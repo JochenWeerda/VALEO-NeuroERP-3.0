@@ -364,7 +364,7 @@ def _lock_matching_tenant(db: Session, tenant_id: str) -> None:
 
 
 def _apply_bank_line_match(db: Session, tenant_id: str, line: dict, op_id: str,
-                           request: Request | None = None) -> MatchResult:
+                           request: Request | None = None, *, automatic: bool = False) -> MatchResult:
     op = db.execute(text("""
         SELECT id,rechnungsnr,konto_typ,offen,waehrung,op_status
         FROM domain_erp.offene_posten
@@ -451,6 +451,7 @@ def _apply_bank_line_match(db: Session, tenant_id: str, line: dict, op_id: str,
                 "previous_open_amount": str(open_amount), "matched_amount": str(amount),
                 "new_open_amount": str(remaining_open), "currency": line['currency'],
                 "signed_bank_amount": str(line['amount']),
+                "automatic": automatic,
             })})
     return MatchResult(payment_id=line['id'], matched_op_id=op_id,
         match_type="FULL" if remaining_open == 0 else "PARTIAL", matched_amount=amount,
@@ -497,7 +498,9 @@ def match_statement_lines(db: Session, tenant_id: str,
         # Never pick the first plausible OP or allocate an untracked overpayment.
         if len(candidates) != 1 or abs(amount) > Decimal(str(candidates[0]['offen'])):
             continue
-        results.append(_apply_bank_line_match(db, tenant_id, line, candidates[0]['id'], request=request))
+        results.append(_apply_bank_line_match(
+            db, tenant_id, line, candidates[0]['id'], request=request, automatic=True,
+        ))
     return results
 
 

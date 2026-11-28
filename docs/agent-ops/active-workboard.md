@@ -1192,9 +1192,11 @@ Stand 23.11.2026: Anmeldung und Stack laufen (Lauf 45173550757). Restliche Fehls
 Fachfehler aus Lauf 45281437646 behoben: Sprungnavigation der durchgehenden Belegseite (SectionPageRenderer) landete zu frueh, weil auf dem Weg nachgeladene Abschnitte das Ziel verschoben (Kundenakte: Klick auf "Praesente" endet bei "Historie"). Das Ziel bleibt nach dem Sprung JUMP_PIN_MS lang angeheftet und wird bei Hoehenaenderung nachgefuehrt; eigenes Scrollen (Rad, Touch, Zeiger, Scrolltasten) loest es. Dateibesitz zusaetzlich: packages/frontend-web/src/components/mask-builder/renderers/SectionPageRenderer.tsx, packages/frontend-web/src/__tests__/components/mask-builder/section-page.test.tsx. Befund 422 bei Aktivitaet anlegen -> Codex (CRM-ACTIVITY-CANONICAL-20261029, Handshake-Nachtrag).
 Stand 23.11.2026 abends: workflow_dispatch-Lauf 45285135642 auf d8963888a gruen (9 bestanden, 15 test.fixme mit Luecken-ID, 0 rot). Offen: Merge von PR #182, danach naechtlicher Lauf auf main. Nach Merge #183 (i18next) Branch auf aktuellen main gebracht.
 
-## M3-BANK-ZUORDNUNG-UI-20261123 — reserviert, Codex, P1 (M3, Bahn Fibu)
+## M3-BANK-ZUORDNUNG-UI-20261123 — in Arbeit, Codex, P1 (M3, Bahn Fibu)
 
 Dateibesitz: Bank-Workbench, ScreenDefinition, generierte Verträge und Bankabgleich-Browserfälle. Die manuelle Bestätigung nutzt die vorhandene transaktionale Zahlungszuordnung.
+
+Die Workbench verwendet stabile Bankzeilen-IDs, lädt Vorschläge lesend und bestätigt die Zuordnung über den Zahlungsabgleich. Die Auto-Match-Quote verwendet die Herkunft aus dem Buchungsprotokoll. Browserabnahme mit echtem offenem Posten steht aus.
 Befund aus M0-E2E-FULL-UAT: finance/bank-abgleich (bank-surface.tsx) kann Kontoauszuege importieren und Salden vergleichen, bietet aber weder manuelle Zuordnung einer Bankzeile zu einem offenen Posten noch Zuordnungsvorschlaege noch Abgleichkennzahlen. Das Backend hat /api/v1/finance/auto-matching/match und /match/{line_id}/apply. Abnahme: die drei test.fixme in playwright-tests/specs/finance/payment-matching.spec.ts sind scharf und gruen.
 
 ## M4-CR-P0-MANDANTENLECK-20261123 — zur Abnahme, Cursor (M4, P0)
