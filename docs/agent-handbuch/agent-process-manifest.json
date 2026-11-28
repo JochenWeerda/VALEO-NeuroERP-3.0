@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-26",
+  "generatedAt": "2026-11-28",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -17205,6 +17205,17 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "studio.finance-workbench.validate",
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": null
+        },
+        {
+          "key": "match",
+          "label": "Zahlung zuordnen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "studio.finance-workbench.match",
           "commandEndpoint": null,
           "method": null,
           "stubReason": null
