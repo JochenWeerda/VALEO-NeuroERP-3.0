@@ -58,6 +58,7 @@ def mandant():
                         "DELETE FROM public.finance_accounting_periods WHERE tenant_id = :t",
                         "DELETE FROM domain_erp.tax_keys WHERE tenant_id = :t",
                         "DELETE FROM domain_erp.chart_of_accounts WHERE tenant_id = :t",
+                        "DELETE FROM domain_shared.fibu_geschaeftsjahre WHERE tenant_id = :t",
                         "DELETE FROM domain_shared.system_properties WHERE tenant_id = :t"):
                 db.execute(text(sql), {"t": kennung})
             db.commit()
@@ -199,6 +200,73 @@ def test_zwei_geschaeftsjahre_mit_monats_und_jahresabschluss(mandant):
     assert eroeffnung_zwei["0800"] == Decimal("-10000.00")
     assert eroeffnung_zwei["0860"] == -(jahr_eins.ergebnis + jahr_zwei.ergebnis)
     assert eroeffnung_zwei == {**bestand_zwei, "0860": eroeffnung_zwei["0860"]}
+
+
+def _lege_geschaeftsjahr_an(mandant: str, jahr: int, beginn: str, ende: str) -> None:
+    with SessionLocal() as db:
+        db.execute(text(
+            "INSERT INTO domain_shared.fibu_geschaeftsjahre (id, tenant_id, jahr_nr, bezeichnung, datum_beginn, "
+            "datum_ende, status) VALUES (:id, :t, :j, :b, CAST(:von AS date), CAST(:bis AS date), 'offen')"),
+            {"id": uuid.uuid4().hex, "t": mandant, "j": jahr, "b": f"GJ {jahr}/{jahr + 1}", "von": beginn,
+             "bis": ende})
+        db.commit()
+
+
+def test_abweichendes_geschaeftsjahr_juli_bis_juni(mandant):
+    """Agrar-eG (Satzung: 01.07.-30.06.): Bilanz, GuV und Vortrag rechnen vom Juli an, nicht vom Januar."""
+    from app.core.exceptions import ConflictError
+    from app.finance.geschaeftsjahr import geschaeftsjahr_der_periode
+    from app.finance.jahresabschluss import jahresbeginn
+    from app.finance.ustva import berechne
+
+    _lege_geschaeftsjahr_an(mandant, JAHR, f"{JAHR}-07-01", f"{JAHR + 1}-06-30")
+    _lege_geschaeftsjahr_an(mandant, JAHR + 1, f"{JAHR + 1}-07-01", f"{JAHR + 2}-06-30")
+    perioden = [f"{JAHR}-{m:02d}" for m in range(7, 13)] + [f"{JAHR + 1}-{m:02d}" for m in range(1, 7)]
+    with SessionLocal() as db:
+        assert geschaeftsjahr_der_periode(db, mandant, f"{JAHR + 1}-03").perioden == perioden
+        assert jahresbeginn(db, mandant, f"{JAHR + 1}-03") == f"{JAHR}-07"
+        with pytest.raises(ConflictError, match="kein Geschaeftsjahr angelegt"):
+            jahresbeginn(db, mandant, f"{JAHR}-06")
+
+    _buche(mandant, datetime(JAHR, 7, 1), "Bareinlage", [("1200", Decimal("10000.00"), NULL),
+                                                        ("0800", NULL, Decimal("10000.00"))])
+    for periode in perioden:
+        jahr, monat = int(periode[:4]), int(periode[5:])
+        ust, vst = _monat(mandant, jahr, monat)
+        with SessionLocal() as db:
+            stand = bilanz(db, mandant, periode)
+            laufend = guv(db, mandant, f"{JAHR}-07", periode)
+            assert berechne(db, mandant, periode).zahllast == ust - vst
+        assert stand.ausgeglichen, periode
+        # Ueber den Jahreswechsel: im Januar zaehlt das Ergebnis seit Juli, nicht seit Januar.
+        assert stand.jahresergebnis == laufend.ergebnis, periode
+        _monatsabschluss(mandant, periode)
+
+    with SessionLocal() as db:
+        jahr_eins = guv(db, mandant, f"{JAHR}-07", f"{JAHR + 1}-06")
+    vortrag = _saldenvortrag(mandant, JAHR)
+    assert vortrag.jahresergebnis == jahr_eins.ergebnis > NULL
+    with SessionLocal() as db:
+        periode_sv = db.execute(text("SELECT period, posting_date::date FROM domain_erp.journal_entries "
+                                     "WHERE tenant_id = :t AND source = 'saldenvortrag'"), {"t": mandant}).one()
+        eroeffnet = bilanz(db, mandant, f"{JAHR + 1}-07")
+    assert periode_sv[0] == f"{JAHR + 1}-07" and str(periode_sv[1]) == f"{JAHR + 1}-07-01"
+    assert eroeffnet.ausgeglichen and eroeffnet.jahresergebnis == NULL
+    gewinnvortrag = next(k for k in eroeffnet.eigenkapital if k.nummer == "0860")
+    assert -gewinnvortrag.saldo == jahr_eins.ergebnis
+
+
+def test_saldenvortrag_wartet_auf_alle_perioden_des_abweichenden_jahres(mandant):
+    from app.core.exceptions import ConflictError
+
+    _lege_geschaeftsjahr_an(mandant, JAHR, f"{JAHR}-07-01", f"{JAHR + 1}-06-30")
+    _monat(mandant, JAHR, 7)
+    _monatsabschluss(mandant, f"{JAHR}-07")
+    with pytest.raises(ConflictError, match=f"offen: {JAHR}-08") as fehler:
+        _saldenvortrag(mandant, JAHR)
+    assert f"{JAHR + 1}-06" in str(fehler.value) and f"{JAHR}-01" not in str(fehler.value)
+    with pytest.raises(ConflictError, match="nicht angelegt"):
+        _saldenvortrag(mandant, JAHR + 3)
 
 
 def test_berichtswege_lesen_dasselbe_wie_das_modul(mandant):
