@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-11-29
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-11-29T18:25:41Z'
+generated_at: '2026-11-29T18:55:59Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1405,6 +1405,7 @@ domains:
     - finance_sepa_service
     - finance_transaction_service
     - fints_connector
+    - genossenschaft_satzung_service
     - ist_aggregation_service
     - l3_report_catalog_service
     - loeschlauf
@@ -2417,13 +2418,12 @@ mapping_stats:
   frontend_routes_total: 1150
   frontend_routes_mapped: 1150
   backend_services_total: 365
-  backend_services_mapped: 364
+  backend_services_mapped: 365
   backend_endpoints_total: 478
   backend_endpoints_mapped: 478
 unmapped:
   frontend_routes: []
-  backend_services:
-  - genossenschaft_satzung_service
+  backend_services: []
   backend_endpoints: []
 status:
   architecture_os_mvp: active

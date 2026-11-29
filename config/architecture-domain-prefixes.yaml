@@ -633,6 +633,7 @@ exact_service_stems:
   eudr_register_service: dms-compliance
   frachtbrief_service: logistics
   genossenschaft_service: platform
+  genossenschaft_satzung_service: finance
   preisfindung_service: finance
   webfleet_connect: logistics
   wiegung_service: inventory
