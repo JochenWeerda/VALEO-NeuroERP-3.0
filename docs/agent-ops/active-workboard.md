@@ -41,11 +41,13 @@ Meilenstein: M0 / Architecture OS Qualitaet.
 **Handoff:** CLI liegt unter `scripts/architecture_impact_preflight.py`. DB-Pflichten werden gelistet und nicht ausgefuehrt. Timeout je Check 600s; kein automatisches `check_all`.
 **Blocked_by:** ARCH-IMPACT-PREFLIGHT-MAP — erfuellt, PR #234 ist auf main. **Gibt frei:** ARCH-IMPACT-PREFLIGHT-WIRE.
 
-## ARCH-IMPACT-PREFLIGHT-WIRE — reserviert, Cursor Cloud Agent
+## ARCH-IMPACT-PREFLIGHT-WIRE — zur Abnahme, Cursor Cloud Agent
 
 Meilenstein: M0 / Architecture OS Qualitaet.
-**Owner:** Cursor Cloud Agent (bc-e746f00c). **Stand:** reserviert 2026-11-29 (Europe/Berlin).
+**Owner:** Cursor Cloud Agent (bc-e746f00c). **Stand:** zur Abnahme 2026-11-29 (Europe/Berlin). Status `abgeschlossen` erst nach Merge; kein Self-Merge.
 **Ziel:** `vor_push` druckt den Impact-Preflight vor dem Pruefstand-Zwang; Fail-safe auf alle Register; selektive Register nur mit `VOR_PUSH_SELECTIVE_REGISTERS=1` (Standard aus); AGENTS-Anti-Loop-Absatz; Protocol After.
+**Abnahme:** `tests/test_vor_push.py` 45 passed, `tests/test_architecture_impact_preflight.py` 26 passed, `tests/test_architecture_impact_map.py` 25 passed, ohne Postgres. Smoke ohne `TEST_DATABASE_URL`: Impact-Druck, danach SystemExit wegen fehlendem Pruefstand (Exit 1).
+**Handoff:** `drucke_impact_preflight` sitzt nach dem Konfliktmarker-Check und vor `_pruefstand_umgebung`. Selektive Register bleiben aus, bis `VOR_PUSH_SELECTIVE_REGISTERS` exakt `1` ist. `unmapped_structural`, unbekannte Register-IDs und Map-Fehler pruefen alle `REGISTER`. Die CLI-Datei ist unveraendert; der Import ist lazy. AGENTS-Anti-Loop liegt in diesem Slice.
 **Dateibesitz:** `scripts/vor_push.py`, `tests/test_vor_push.py`, `AGENTS.md` (Absatz), `docs/architecture/agents/architecture-protocol.md`, `docs/architecture/agents/architecture-os-rollout-prompt.md`, `docs/architecture/quality-gates/architecture-drift-checks.md`, Wire-Abschnitt in `docs/architecture/quality-gates/architecture-impact-preflight.md`, `docs/agent-ops/slices/ARCH-IMPACT-PREFLIGHT-WIRE.yaml`, Workboard-Zeile.
 **Nicht:** Generator-Umbau, Evidence-Vertrag, CLOUD-AGENT-PG-DISPATCH, CLI-Neufassung, externes Hook-Home, Auftrag C, Selective default-on. MAP-Eintrag bleibt unveraendert.
 **Blocked_by:** ARCH-IMPACT-PREFLIGHT-CLI — erfuellt, PR #239 ist auf main.
