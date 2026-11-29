@@ -2144,6 +2144,8 @@ api_router.include_router(sanctions_compliance.router)
 # Genossenschaft — Mitglieder- und Anteilsverwaltung
 from app.api.v1.endpoints import genossenschaft  # noqa: E402
 api_router.include_router(genossenschaft.router)
+from app.api.v1.endpoints import genossenschaft_satzung  # noqa: E402
+api_router.include_router(genossenschaft_satzung.router)
 
 # Gelangensbestätigung §17a UStDV
 from app.api.v1.endpoints import gelangensbestaetigung  # noqa: E402
