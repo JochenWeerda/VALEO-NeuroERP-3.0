@@ -639,7 +639,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_shared.feeding_feed_analysis_findings` | `app/services/feeding_feed_analysis_service.py` | `app/services/feeding_feed_analysis_service.py` | — |
 | `domain_shared.feeding_feed_analysis_revisions` | `app/services/feeding_feed_analysis_service.py` | `app/services/feeding_feed_analysis_service.py` | — |
 | `domain_shared.feeding_feed_analysis_values` | `app/services/feeding_feed_analysis_service.py` | `app/services/feeding_feed_analysis_service.py` | — |
-| `domain_shared.fibu_geschaeftsjahre` | `app/api/v1/endpoints/fibu_geschaeftsjahre.py` | `app/api/v1/endpoints/fibu_geschaeftsjahre.py` | — |
+| `domain_shared.fibu_geschaeftsjahre` | `app/api/v1/endpoints/fibu_geschaeftsjahre.py`, `app/finance/geschaeftsjahr.py` | `app/api/v1/endpoints/fibu_geschaeftsjahre.py` | — |
 | `domain_shared.fibu_perioden` | `app/api/v1/endpoints/fibu_geschaeftsjahre.py` | `app/api/v1/endpoints/fibu_geschaeftsjahre.py` | — |
 | `domain_shared.fibu_periodische_buchungen` | `app/api/v1/endpoints/fibu_geschaeftsjahre.py` | `app/api/v1/endpoints/fibu_geschaeftsjahre.py` | — |
 | `domain_shared.fibu_zahlungsmeldungen` | `app/api/v1/endpoints/fibu_zahlungsmeldungen.py` | `app/api/v1/endpoints/fibu_zahlungsmeldungen.py` | `fibu/zahlungsmeldungen` |

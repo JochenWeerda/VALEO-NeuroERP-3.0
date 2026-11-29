@@ -1,9 +1,9 @@
 """Bilanz, GuV und Summen- und Saldenliste aus dem Journal (M3 Jahresabschluss, 29.11.2026).
 
 Eine Quelle fuer alle Abschlussberichte: gebuchte Zeilen (``posted`` und ``reversed`` - ein Storno zaehlt mit seinem
-Original) in den **Buchungsperioden** des Geschaeftsjahres. Das Geschaeftsjahr ist das Kalenderjahr, wie im
-Saldenvortrag; der Stand des Vorjahres steckt in dessen Eroeffnungsbuchung (Periode JJJJ-01), deshalb liest kein
-Bericht ueber die Jahresgrenze zurueck.
+Original) in den **Buchungsperioden** des Geschaeftsjahres (``app.finance.geschaeftsjahr``: angelegtes, auch
+abweichendes Geschaeftsjahr, sonst das Kalenderjahr). Der Stand des Vorjahres steckt in dessen Eroeffnungsbuchung (erste
+Periode des Folgejahres), deshalb liest kein Bericht ueber die Jahresgrenze zurueck.
 
 Ob ein Konto in Bilanz oder GuV steht, entscheidet seine Kontoart (``asset``, ``liability``, ``equity`` bzw.
 ``revenue``, ``expense``), nie die Kontonummer: In SKR03 sind 4xxx Aufwand und 8xxx Erloese, in SKR04 ist es anders.
@@ -112,9 +112,11 @@ def zerlege_periode(periode: str) -> tuple[int, int]:
     return int(treffer.group(1)), int(treffer.group(2))
 
 
-def jahresbeginn(periode: str) -> str:
-    jahr, _ = zerlege_periode(periode)
-    return f"{jahr}-01"
+def jahresbeginn(db: Session, tenant_id: str, periode: str) -> str:
+    """Erste Periode des Geschaeftsjahres, in das ``periode`` faellt (``app.finance.geschaeftsjahr``)."""
+    from app.finance.geschaeftsjahr import geschaeftsjahr_der_periode
+
+    return geschaeftsjahr_der_periode(db, tenant_id, periode).erste_periode
 
 
 def kontensalden(db: Session, tenant_id: str, von: str, bis: str) -> list[Kontosaldo]:
@@ -150,7 +152,7 @@ def _pruefe_kontoarten(salden: list[Kontosaldo]) -> None:
 
 def bilanz(db: Session, tenant_id: str, periode: str) -> Bilanz:
     """Bilanz zum Ende von ``periode``: Bestandskonten und laufendes Ergebnis seit Jahresbeginn."""
-    salden = kontensalden(db, tenant_id, jahresbeginn(periode), periode)
+    salden = kontensalden(db, tenant_id, jahresbeginn(db, tenant_id, periode), periode)
     _pruefe_kontoarten(salden)
     ergebnis = -sum((k.saldo for k in salden if k.art in ERFOLG), NULL)
     mit_saldo = [k for k in salden if k.saldo != NULL]
