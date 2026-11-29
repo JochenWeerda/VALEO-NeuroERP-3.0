@@ -298825,7 +298825,7 @@
     },
     "/api/v1/finance/closing/saldenvortrag": {
       "post": {
-        "description": "Eroeffnungsbuchung am 01.01. des Folgejahres: Bestandskonten gegen 9000, Jahresergebnis auf Gewinn-/Verlustvortrag.\n\nErst wenn alle Perioden des Jahres gesperrt sind; ein zweiter Vortrag fuer dasselbe Jahr wird abgewiesen (409).",
+        "description": "Eroeffnungsbuchung am ersten Tag des folgenden Geschaeftsjahres: Bestandskonten gegen 9000, Jahresergebnis auf\nGewinn-/Verlustvortrag.\n\nErst wenn alle Perioden des Jahres gesperrt sind; ein zweiter Vortrag fuer dasselbe Jahr wird abgewiesen (409).",
         "operationId": "saldenvortrag_api_v1_finance_closing_saldenvortrag_post",
         "requestBody": {
           "content": {
@@ -302478,7 +302478,7 @@
     },
     "/api/v1/finance/financial-reports/balance-sheet": {
       "get": {
-        "description": "Bilanz zum Ende der Periode: Bestandskonten seit Jahresbeginn (Eroeffnungsbuchung eingeschlossen) und das\nlaufende Jahresergebnis im Eigenkapital (``app.finance.jahresabschluss``).",
+        "description": "Bilanz zum Ende der Periode: Bestandskonten seit Beginn des Geschaeftsjahres (Eroeffnungsbuchung eingeschlossen)\nund das laufende Jahresergebnis im Eigenkapital (``app.finance.jahresabschluss``).",
         "operationId": "get_balance_sheet_api_v1_finance_financial_reports_balance_sheet_get",
         "parameters": [
           {
@@ -302601,7 +302601,7 @@
     },
     "/api/v1/finance/financial-reports/bwa": {
       "get": {
-        "description": "BWA: Periode, Vorperiode und aufgelaufenes Jahr (Januar bis Periode).\n\nMaterialaufwand sind die Konten der Kategorie Wareneinsatz; alles andere ist sonstiger Aufwand. Eine eigene\nPersonalzeile gibt es nicht, weil der Kontenplan Personalaufwand nicht kennzeichnet - die Kontonummer sagt es\nje Kontenrahmen anders (bis 29.11.2026 galt \"beginnt mit 6\").",
+        "description": "BWA: Periode, Vorperiode und aufgelaufenes Geschaeftsjahr (erste Periode des Geschaeftsjahres bis Periode).\n\nMaterialaufwand sind die Konten der Kategorie Wareneinsatz; alles andere ist sonstiger Aufwand. Eine eigene\nPersonalzeile gibt es nicht, weil der Kontenplan Personalaufwand nicht kennzeichnet - die Kontonummer sagt es\nje Kontenrahmen anders (bis 29.11.2026 galt \"beginnt mit 6\").",
         "operationId": "get_bwa_api_v1_finance_financial_reports_bwa_get",
         "parameters": [
           {
