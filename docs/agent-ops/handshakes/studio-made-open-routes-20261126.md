@@ -1,7 +1,7 @@
 # Handshake: 2026-11-26 — STUDIO-MADE-OPEN-ROUTES-20261125
 
-**Von:** Cursor Cloud (`bc-da4b7dae-d1f9-5d66-9f4d-0b1eee0c8809`)  
-**An:** Lead / Integrator (Merge `main` + Sync `develop`); Codex für Gate-D Rest  
+**Von:** Cursor Cloud (`bc-da4b7dae-d1f9-5d66-9f4d-0b1eee0c8809`)\
+**An:** Lead / Integrator (Merge `main` + Sync `develop`); Codex für Gate-D Rest\
 **Ziel des Slices:** Offene Frontend-Routen und Altmasken auf Studio-made Qualität (ObjectPage/ListReport/Wizard → ScreenDefinition/`creation` → UniversalNative*; ProcessBand/Tabs/Tokens/Mutations-Invarianten).
 
 ## Stand (Abschluss 2026-11-27)

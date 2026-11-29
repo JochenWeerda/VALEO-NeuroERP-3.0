@@ -1427,6 +1427,9 @@ Personenkonto auch fuer Genossenschaft (Auseinandersetzungsguthaben § 73 GenG: 
 ## M7-LIZENZPRUEFUNG-20261126 — zur Abnahme, Claude Code (M7)
 Lizenzpruefung: app/core/lizenz.py (Ed25519-Signatur ueber kanonisches JSON: Kunde, Module, Mandanten, Ablauf), ModuleRegistry.is_enabled schneidet in STAGING/PRODUCTION (VALEO_UMGEBUNG ausdruecklich) mit der Lizenz; ohne gueltige Lizenz nur core. Herstellerwerkzeug scripts/lizenz_ausstellen.py (privater Schluessel nie im Repo). Produktions-Compose setzt VALEO_UMGEBUNG=production und verlangt Lizenzdatei + oeffentlichen Schluessel.
 
+## M8-MANDANTENANTRAG-20261126 — zur Abnahme, Claude Code (M8)
+Mandanten-Selbstanlage mit Freigabe durch eine Person: domain_shared.mandantenantraege (global, Klasse D; DB-Check Freigeber <> Antragsteller; eine offene Anfrage je Domain), Dienst app/services/mandantenantrag.py (nur gepruefte Personen, keine Agenten/technischen Konten; Freigabe legt ueber TenantLifecycleService.create an, verlangt platform:tenants:manage), Wege /tenants/antraege. Offen: Registrierungsmaske, Bestaetigungsmail, Lizenz je neuem Mandanten.
+
 ## SELF-BILLING-ATOMIC-M3-KONSOLIDIERUNG — in Arbeit, Cursor Cloud (Claim-Owner)
 
 Meilenstein: M3. Lead-Plan freigegeben (Agent-Store `docs/self-billing-atomic-plan.md`).

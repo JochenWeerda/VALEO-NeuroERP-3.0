@@ -90,3 +90,13 @@ def geraete_schreibrecht(user: dict = Depends(get_current_user)) -> dict:
 
 SCHREIBEN["EIGENE_DATEN"] = [Depends(eigene_daten_schreibrecht)]
 SCHREIBEN["GERAET"] = [Depends(geraete_schreibrecht)]
+
+
+def mandantenantrag_schreibrecht(user: dict = Depends(get_current_user)) -> dict:
+    """Ausdrueckliche Berechtigung fuer den Mandantenantrag (M8 Selbstanlage): jede gepruefte Person. Dass es eine
+    Person und kein technisches Konto ist, prueft ``app/services/mandantenantrag.person``; angelegt wird erst nach
+    Freigabe durch eine zweite Person mit Plattformrecht."""
+    return user
+
+
+SCHREIBEN["MANDANTENANTRAG"] = [Depends(mandantenantrag_schreibrecht)]
