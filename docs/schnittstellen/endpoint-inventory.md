@@ -248,6 +248,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `gdpr_requests` | GDPR Data-Subject Requests API |
 | `gelangensbestaetigung` | Gelangensbestätigung API — §17a UStDV |
 | `genossenschaft` | Genossenschaft API — Mitgliederregister und Anteilsbewegungen einer eG. |
+| `genossenschaft_ergebnisverwendung` | Genossenschaft - Ergebnisverwendungslauf als Fachaktionen (M3, ADR-087, Schnitt 4). |
 | `genossenschaft_satzung` | Genossenschaft - Satzungsprofile und Kontenrollen der Ergebnisverwendung (M3, ADR-087). |
 | `geo` | Geo-Endpoints für den Außendienst-Kartenviewer. |
 | `gobd_archiv` | GoBD: Archiv (document_artifacts), E-Rechnung XML, Audit-Package Export (Z1/Z2/Z3). |

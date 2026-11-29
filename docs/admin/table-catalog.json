@@ -20374,6 +20374,7 @@
             "app/services/finance_closing_service.py",
             "app/services/finance_freigabe.py",
             "app/services/finance_transaction_service.py",
+            "app/services/genossenschaft_ergebnisverwendung_service.py",
             "app/services/genossenschaft_satzung_service.py"
           ],
           "written_by": [
@@ -21849,6 +21850,7 @@
             "app/services/finance_read_model_service.py",
             "app/services/finance_saldenvortrag_service.py",
             "app/services/finance_transaction_service.py",
+            "app/services/genossenschaft_ergebnisverwendung_service.py",
             "app/services/kontrollkorb.py",
             "app/services/loeschpruefung.py",
             "app/services/open_item_read_source.py",
@@ -21980,7 +21982,8 @@
             "app/infrastructure/models/journal.py",
             "app/services/finance_closing_service.py",
             "app/services/finance_datev_service.py",
-            "app/services/finance_freigabe.py"
+            "app/services/finance_freigabe.py",
+            "app/services/genossenschaft_ergebnisverwendung_service.py"
           ]
         },
         "lohn_import_runs": {

@@ -1,21 +1,21 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 782,
+  "tables": 784,
   "by_class": {
-   "A": 716,
+   "A": 718,
    "B": 22,
    "C": 8,
    "D": 36
   },
-  "rls_enabled": 684,
+  "rls_enabled": 686,
   "tenant_types": {
    "character varying": 335,
    "character varying(100)": 9,
    "character varying(120)": 63,
    "character varying(128)": 1,
    "character varying(255)": 1,
-   "character varying(36)": 83,
+   "character varying(36)": 85,
    "character varying(50)": 1,
    "character varying(64)": 103,
    "character varying(80)": 24,
@@ -4965,6 +4965,22 @@
    "table": "domain_shared.futtermittel_vlog_meldungen",
    "class": "A",
    "tenant_type": "text",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.geno_ergebnisverwendung_protokoll",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.geno_ergebnisverwendungen",
+   "class": "A",
+   "tenant_type": "character varying(36)",
    "rls": true,
    "force_rls": false,
    "policies": 4
