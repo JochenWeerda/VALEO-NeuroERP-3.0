@@ -78,8 +78,10 @@ def hauptbuch():
                    VALUES (:id, :t, :nr, CAST(:tag AS date), CAST(:tag AS date), :p, :s)""",
                 id=je, t=t, nr=f"U-{je[:12]}", tag=f"{periode}-15", p=periode, s=status)
             for i, (nr, soll, haben) in enumerate(zeilen, 1):
-                sql("""INSERT INTO domain_erp.journal_entry_lines(id, journal_entry_id, account_id, line_number, debit, credit)
-                       VALUES (:id, :je, :k, :i, :d, :c)""",
+                # Beide Spaltenpaare wie der Buchungsdienst; die UStVA liest seit 29.11.2026 die kanonischen *_amount.
+                sql("""INSERT INTO domain_erp.journal_entry_lines(id, journal_entry_id, account_id, line_number, debit, credit,
+                                                                   debit_amount, credit_amount)
+                       VALUES (:id, :je, :k, :i, :d, :c, :d, :c)""",
                     id=str(uuid4()), je=je, k=konto[(t, nr)], i=i, d=Decimal(str(soll)), c=Decimal(str(haben)))
             return je
 

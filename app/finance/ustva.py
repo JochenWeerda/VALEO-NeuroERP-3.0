@@ -29,6 +29,8 @@ from sqlalchemy.orm import Session
 
 CENT = Decimal("0.01")
 NULL = Decimal("0")
+#: Quelle der Eroeffnungsbuchung (finance_saldenvortrag_service) - kein Umsatz, gehoert in keine Voranmeldung.
+SALDENVORTRAG = "saldenvortrag"
 
 _MONAT = re.compile(r"^(\d{4})-(0[1-9]|1[0-2])$")
 _QUARTAL = re.compile(r"^(\d{4})-Q([1-4])$")
@@ -116,15 +118,18 @@ def berechne(db: Session, tenant_id: str, zeitraum: str) -> UStVAStand:
         for r in db.execute(
             text(
                 """
-                SELECT coa.account_number AS konto, SUM(jel.debit) AS soll, SUM(jel.credit) AS haben
+                SELECT coa.account_number AS konto, SUM(jel.debit_amount) AS soll, SUM(jel.credit_amount) AS haben
                 FROM domain_erp.journal_entry_lines jel
                 JOIN domain_erp.journal_entries je ON je.id = jel.journal_entry_id
-                JOIN domain_erp.chart_of_accounts coa ON coa.id = jel.account_id
+                JOIN domain_erp.chart_of_accounts coa ON coa.id = jel.account_id AND coa.tenant_id = je.tenant_id
                 WHERE je.tenant_id = :tid AND je.status IN ('posted', 'reversed') AND je.period = ANY(:ps)
+                  AND je.source IS DISTINCT FROM :vortrag
                 GROUP BY coa.account_number
                 """
             ),
-            {"tid": tenant_id, "ps": ps},
+            # Die Eroeffnungsbuchung traegt Steuersalden des Vorjahres in die Periode JJJJ-01 vor; sie ist kein
+            # Umsatz. Bis 29.11.2026 meldete die Januar-Voranmeldung den ganzen Vortrag als Umsatzsteuer.
+            {"tid": tenant_id, "ps": ps, "vortrag": SALDENVORTRAG},
         ).mappings()
     }
     stand = db.execute(
@@ -133,10 +138,10 @@ def berechne(db: Session, tenant_id: str, zeitraum: str) -> UStVAStand:
             SELECT COUNT(*) FILTER (WHERE status IN ('posted', 'reversed')) AS gebucht,
                    COUNT(*) FILTER (WHERE status = 'draft')  AS entwurf
             FROM domain_erp.journal_entries
-            WHERE tenant_id = :tid AND period = ANY(:ps)
+            WHERE tenant_id = :tid AND period = ANY(:ps) AND source IS DISTINCT FROM :vortrag
             """
         ),
-        {"tid": tenant_id, "ps": ps},
+        {"tid": tenant_id, "ps": ps, "vortrag": SALDENVORTRAG},
     ).mappings().one()
 
     def bewegt(konto: Optional[str]) -> bool:
