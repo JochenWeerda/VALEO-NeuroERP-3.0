@@ -634,6 +634,7 @@ exact_service_stems:
   frachtbrief_service: logistics
   genossenschaft_service: platform
   genossenschaft_satzung_service: finance
+  genossenschaft_ergebnisverwendung_service: finance
   preisfindung_service: finance
   webfleet_connect: logistics
   wiegung_service: inventory
