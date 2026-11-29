@@ -37,7 +37,7 @@ die nicht vom Abschluss von M6 abhaengen. Bestand ermittelt aus dem Repository a
 | Lieferung | Haengt an M6? | Bestand | Naechster Schritt |
 |---|---|---|---|
 | Betrieb auf Helm/ArgoCD | nein | `docs/deployment/gitops/argocd.md`, Helm-Werte unter `docs/deployment/helm/` (Teilbestand) | Chart fuer Backend/Frontend/Worker vervollstaendigen |
-| Mandanten-Selbstanlage | nein (baut auf M5-Anlageweg) | Mandanten-Anlageweg M5 | Selbstanlage mit Freigabe durch eine Person |
+| Mandanten-Selbstanlage | nein (baut auf M5-Anlageweg) | **umgesetzt 26.11.2026**: Mandantenantrag (`app/services/mandantenantrag.py`, `domain_shared.mandantenantraege`, `POST/GET /tenants/antraege`, Entscheid `POST /tenants/antraege/{id}/entscheidung`) - beantragt von einer Person, angelegt erst nach Freigabe durch eine zweite Person mit Plattformrecht | Registrierungsmaske und Bestaetigungsmail (Mailversand ueber `sende_mail`); Lizenz je Mandant ausstellen |
 | Abo-Abrechnung | nein | - | nach Preismodell (M7) |
 | Rufbereitschaft | nein, organisatorisch | Ueberwachung/Alarme (M5) | Bereitschaftsplan |
 | ISO-27001-Luecken | nein | Geheimnis-Inventar, Agentenmatrix, RLS-Kernel | Lueckenanalyse gegen Annex A |

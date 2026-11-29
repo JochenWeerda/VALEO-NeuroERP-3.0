@@ -13,6 +13,51 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 > M0-Bereinigung 23.11.2026: Hier stehen nur offene Eintraege (offen, reserviert, in Arbeit, zur Abnahme), jeder mit Meilenstein-ID nach docs/roadmap/fahrplan-verkaufsprodukt.md. Abgeschlossene und Altabschnitte ohne Status stehen woertlich in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md). Statuswoerter: offen, reserviert, in Arbeit, zur Abnahme, abgeschlossen, verworfen. Abgeschlossenes wandert beim naechsten Aufraeumen ins Archiv.
 
+## M1-DOCFLOW-POSTGRES-NACHWEIS — zur Abnahme, Codex (M1)
+
+Owner: Codex. M1-Fachreste (Bestellversand, Drei-Wege-Abgleich und Beleg-E-Rechnung) im strikten PostgreSQL-Lauf pruefen. Dateibesitz: die drei zugehoerigen Testsuiten, Slice-YAML und dieser Eintrag. Abnahme: Auswahl mit needs_live_db, echte Transaktionspruefungen, kein stiller Fallback.
+
+Die drei Suiten verwenden die gemeinsame `require_db`-Fixture. PostgreSQL-Abnahme 29.11. (Claude): Prüfstand `valeo_probe` von `mandantenantrag_20261126` (ungemergt, wt-m6t) zurückgerollt und auf main-Kopf `self_billing_m3_konsolidierung_20261127` gehoben; die drei Suiten dort 13 passed, 0 skipped, 0 deselected.
+
+## ARCH-IMPACT-PREFLIGHT-MAP — abgeschlossen (PR #234 gemergt 29.11.), Cursor Cloud Agent
+
+Meilenstein: M0 / Architecture OS Qualitaet (Generator-Drift-Praevention).
+**Owner:** Cursor Cloud Agent (bc-bf6a9f4b). **Stand:** in Arbeit 2026-11-27 (Europe/Berlin).
+**Ziel:** deklarative Impact-Map + Matcher. Pfadlisten werden auf Architekturvertraege und Generatorpflichten abgebildet; Ausgabe deterministisch aus der Map.
+**Dateibesitz (exklusiv):** `config/architecture-impact-map.yaml`, `scripts/architecture_impact_map.py`, `tests/test_architecture_impact_map.py`, `tests/fixtures/architecture_impact/**`, `docs/architecture/quality-gates/architecture-impact-preflight.md`, `docs/agent-ops/slices/ARCH-IMPACT-PREFLIGHT-MAP.yaml`, Workboard-Zeile.
+**Nicht anfassen:** CLI (`architecture_impact_preflight.py`), `vor_push.py`, Generatoren (`generate_*.py` / `rls_*.py` / `check_all_doc_generators.sh`), `AGENTS.md`, `architecture-index.yaml`, Process Kernel, PR-232-Fachcode.
+**Abnahme:** zehn Pflichtklassen inkl. PR-232-Refs R1b/R2b/R3b/R4a/R5; Schema-Validierung; Fixtures gruen ohne DB; Quality-Gate-Doku.
+**Blocked_by:** — (P1). **Gibt frei:** ARCH-IMPACT-PREFLIGHT-CLI.
+
+## ARCH-IMPACT-PREFLIGHT-CLI — offen (MAP mit #234 gemergt, nicht mehr blockiert)
+
+Meilenstein: M0 / Architecture OS Qualitaet.
+**Owner:** — (Status `offen`, nicht reserviert). **Stand:** offen 2026-11-27.
+**Ziel:** CLI `--print/--json/--check-dbfree`. **Dateibesitz:** `scripts/architecture_impact_preflight.py`, `tests/test_architecture_impact_preflight.py`, CLI-Abschnitt Gate-Doc, Slice-YAML. **Reuse:** `vor_push._geaenderte_dateien`, Map-Matcher. **Nicht:** vor_push-Wire, AGENTS-Commit. **Blocked_by:** ARCH-IMPACT-PREFLIGHT-MAP.
+
+## ARCH-IMPACT-PREFLIGHT-WIRE — offen (blocked_by CLI)
+
+Meilenstein: M0 / Architecture OS Qualitaet.
+**Owner:** — (Status `offen`, nicht reserviert). **Stand:** offen 2026-11-27.
+**Ziel:** vor_push ruft Preflight (Print vor DB-Zwang); Fail-safe; AGENTS-Anti-Loop-Absatz; Protocol After. **Dateibesitz:** `vor_push.py`, `test_vor_push.py`, `AGENTS.md` (Absatz), Protocol/Rollout/Drift-Checks-Querverweise, Slice-YAML. **Nicht:** externes Hook-Home, Auftrag C, Selective default-on ohne Lead-OK. **Blocked_by:** ARCH-IMPACT-PREFLIGHT-CLI.
+
+## CLOUD-AGENT-PG-SOP — abgeschlossen (PR #233 gemergt 29.11.), Cursor Cloud (bc-e6058277)
+
+Meilenstein: M0 (CI-/Agent-Betrieb).
+**Owner:** Cursor Cloud `bc-e6058277-d007-5f6b-a9b0-a58684d8ce0c`. **Stand:** zur Abnahme 2026-11-27 (Europe/Berlin) — Doku-PR bereit, kein Self-Merge; Status `abgeschlossen` erst nach Merge durch Claude Admin. **Ziel:** Alternative A (CI-only Evidence) verbindlich dokumentieren: Cloud-Agenten ohne lokalen `valeo_probe` nutzen GitHub-Actions-Postgres als Prüfstand; Artifact-Consume und Verbotsliste klar; `AGENTS.md` + Session-Checklist um Cloud-Pfad ergänzen. **Dateibesitz:** `docs/quality-assurance/cloud-agent-postgres-pruefstand.md` (neu); Querverweise in `docs/quality-assurance/pruefstand-datenbank.md`, `docs/quality-assurance/test-database-resource-policy-20261001.md`; `AGENTS.md`; `docs/agent-ops/session-start-checklist.md`; Slice-YAML `docs/agent-ops/slices/CLOUD-AGENT-PG-SOP.yaml`; dieses Workboard; Handshake `docs/agent-ops/handshakes/cloud-agent-pg-sop-20261127.md`. **Abnahme:** SOP mit Erkennung/CI-Evidence/Artifact/Handoff/Verbotsliste; Cloud-Zweig widerspricht Host-`valeo_probe`-Regel nicht; kein Workflow-/Compose-/Secret-Diff; Docs-Gates grün; kein Self-Merge. **Abgrenzung:** kein Workflow-Edit, kein Compose, kein Environment-Postgres; `CLOUD-AGENT-PG-DISPATCH` und ENV bleiben außen; Fachslices PR #232 unberührt. **Risiken:** Doku-Drift vs. Host-Prüfstand-Regel; keine Abschwächung von P0-Postgres-Nachweisen; keine Secrets in Doku.
+
+
+## M3-M7-ABNAHMESIMULATION — reserviert, Codex
+
+Meilensteine M3 bis M7. Owner: Codex. Dateibesitz: Abnahme-Skill, assessornahe Simulation und Szenariobericht. Abnahme: synthetische Praxisfaelle mit Gegenproben; externe Freigaben bleiben separat.
+
+### M6-SPIEGEL-NULLBETRAG — zur Abnahme, Codex
+
+Dateibesitz: Betragsnormalisierung im Spiegel-Belegabgleich. Abnahme: Numerische Null bleibt ein Vergleichswert. Fehlende Beträge bleiben leer.
+
+Die Gegenprobe aus der Abnahmesimulation hat einen L3-Nullbetrag gegen 42,00 im VALEO-Beleg verglichen und die erwartete Abweichung geliefert. Numerische und textuelle Null werden gleich normalisiert. Geprüft wurde mit simuliertem Datenzugriff.
+
+
 ## PREISE-OHNE-SCHEINWERTE-20261104 — lokal abgenommen, Codex
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -1208,6 +1253,12 @@ Abnahme: Integrationstest gegen PostgreSQL mit Fremdmandant 404/leere Liste; eig
 Hinweis Bahn: M4-LO-P0 (ops_fahrer/transporte, PR #190) und M4-PM-P0 (Charge/Freigabe) bleiben offen fuer Bahn Logistik bzw. Produktion.
 
 ## M4-CRM-KUNDENAKTE-PARITAET-20261123 — offen, P1 (M4, Bahn CRM)
+
+### M4-CRM-KUNDENLISTE-AKTENROUTE — in Arbeit, Codex
+
+Teilabnahme CR-01. Dateibesitz: ScreenDefinition der CRM-Kundenliste, ihre generierten Projektionen und der Browserfall Liste → Kundenakte. Abnahme: Eine Zeile verwendet die ID aus dem mandantengebundenen Aktenvertrag und öffnet dieselbe Akte wie der Detail-Endpunkt.
+
+Liste und Akte verwenden denselben Kundenvertrag. Studio-Katalog und Agentenhandbuch sind regeneriert. Vor Freigabe bleibt der Browserfall offen. Bei aktivem CRM-Dienst ist außerdem zu prüfen, ob der Dienst vor der Seitenbildung nach Mandant filtert und auch lokal angelegte Kunden liefert.
 Befund aus M0-E2E-FULL-UAT: Die native Kundenakte crm/customer-360 bietet Bearbeiten, Aktivitaet anlegen und die Pflege der sechs Partner-Untertabellen; die Schnellaktionen des frueheren Cockpits fehlen: Drucken, Waehlen/TAPI mit Kontaktprotokoll, Ansprechpartner-Detail, KI-Zusammenfassung, Angebot/Auftrag mit Kundenkontext anlegen, Beleg aus dem Register oeffnen (keine Zeilenroute), Sprung in finance/op-debitoren mit Kundenfilter, Lead-Register und Karte, Unterlagenablage (Register Dokumente zeigt offene Posten). Abnahme: die test.fixme in playwright-tests/specs/crm/crm360-kundenakte.spec.ts sind scharf und gruen; Teilschliessungen pro Aktion erlaubt.
 
 main 5f5888862 integriert. Architekturindex frisch und vollstaendig (1.146 Routen, 349 Dienste, 474 Endpoint-Module). L3-YAML-Vorspann repariert; Validator meldet 8 Tabellen, 26 Zuordnungen, 0 Fehler, 0 Warnungen. CI behandelt einen Validatorfehler jetzt als Fehler. Kein L3-Datenimport durchgefuehrt.
@@ -1379,6 +1430,9 @@ Personenkonto auch in Verkaufs-/Einkaufsgutschrift und Ernte-Abrechnung; Storno 
 Personenkonto auch fuer Genossenschaft (Auseinandersetzungsguthaben § 73 GenG: Kreditorenkonto des Partners ueber business_partner_cooperative_memberships.membership_number) und Fracht (Spediteur als Lieferant). Damit tragen alle Journal-Buchungswege auf die Sammelkonten das Personenkonto, ausser der defekten Selbstfakturierung (Entscheid USt-Pauschalierung offen).
 ## M7-LIZENZPRUEFUNG-20261126 — zur Abnahme, Claude Code (M7)
 Lizenzpruefung: app/core/lizenz.py (Ed25519-Signatur ueber kanonisches JSON: Kunde, Module, Mandanten, Ablauf), ModuleRegistry.is_enabled schneidet in STAGING/PRODUCTION (VALEO_UMGEBUNG ausdruecklich) mit der Lizenz; ohne gueltige Lizenz nur core. Herstellerwerkzeug scripts/lizenz_ausstellen.py (privater Schluessel nie im Repo). Produktions-Compose setzt VALEO_UMGEBUNG=production und verlangt Lizenzdatei + oeffentlichen Schluessel.
+
+## M8-MANDANTENANTRAG-20261126 — zur Abnahme, Claude Code (M8)
+Mandanten-Selbstanlage mit Freigabe durch eine Person: domain_shared.mandantenantraege (global, Klasse D; DB-Check Freigeber <> Antragsteller; eine offene Anfrage je Domain), Dienst app/services/mandantenantrag.py (nur gepruefte Personen, keine Agenten/technischen Konten; Freigabe legt ueber TenantLifecycleService.create an, verlangt platform:tenants:manage), Wege /tenants/antraege. Offen: Registrierungsmaske, Bestaetigungsmail, Lizenz je neuem Mandanten.
 
 ## SELF-BILLING-ATOMIC-M3-KONSOLIDIERUNG — in Arbeit, Cursor Cloud (Claim-Owner)
 

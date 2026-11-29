@@ -619,6 +619,7 @@ exact_service_stems:
   versandprofil_commands: logistics
   mask_commands: platform
   tenant_lifecycle_service: platform
+  mandantenantrag: platform
   ebilanz_xbrl_service: finance
   bewerbung_service: hr
   bewerbung_loeschlauf_service: hr

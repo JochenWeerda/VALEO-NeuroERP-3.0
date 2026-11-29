@@ -1,7 +1,7 @@
 # Handshake: 2026-11-26 — M4-DOMAENEN-ABNAHME-BLAETTER-20261126
 
-**Von:** Cursor Cloud  
-**An:** Lead  
+**Von:** Cursor Cloud\
+**An:** Lead\
 **Ziel:** Domänen-Abnahmeblätter aktuell; P0-Schliessungen; `domaenen_abnahme.py --check` grün.
 
 ## Stand (Abschluss 2026-11-27)
