@@ -19506,6 +19506,11 @@
             "title": "Assets",
             "type": "array"
           },
+          "current_year_result": {
+            "default": "0.00",
+            "title": "Current Year Result",
+            "type": "string"
+          },
           "equity": {
             "items": {
               "$ref": "#/components/schemas/BalanceSheetItem"
@@ -302473,22 +302478,22 @@
     },
     "/api/v1/finance/financial-reports/balance-sheet": {
       "get": {
-        "description": "Get balance sheet for a period.",
+        "description": "Bilanz zum Ende der Periode: Bestandskonten seit Jahresbeginn (Eroeffnungsbuchung eingeschlossen) und das\nlaufende Jahresergebnis im Eigenkapital (``app.finance.jahresabschluss``).",
         "operationId": "get_balance_sheet_api_v1_finance_financial_reports_balance_sheet_get",
         "parameters": [
           {
-            "description": "Accounting period (YYYY-MM)",
+            "description": "Buchungsperiode (YYYY-MM)",
             "in": "query",
             "name": "period",
             "required": true,
             "schema": {
-              "description": "Accounting period (YYYY-MM)",
+              "description": "Buchungsperiode (YYYY-MM)",
               "title": "Period",
               "type": "string"
             }
           },
           {
-            "description": "As of date (defaults to end of period)",
+            "description": "Stichtag (Vorgabe: Ende der Periode)",
             "in": "query",
             "name": "as_of_date",
             "required": false,
@@ -302502,7 +302507,7 @@
                   "type": "null"
                 }
               ],
-              "description": "As of date (defaults to end of period)",
+              "description": "Stichtag (Vorgabe: Ende der Periode)",
               "title": "As Of Date"
             }
           }
@@ -302534,7 +302539,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Balance sheet abrufen",
+        "summary": "Bilanz zum Periodenende",
         "tags": [
           "finance",
           "reports",
@@ -302596,16 +302601,16 @@
     },
     "/api/v1/finance/financial-reports/bwa": {
       "get": {
-        "description": "Get BWA (Betriebswirtschaftliche Auswertung) for a period.",
+        "description": "BWA: Periode, Vorperiode und aufgelaufenes Jahr (Januar bis Periode).\n\nMaterialaufwand sind die Konten der Kategorie Wareneinsatz; alles andere ist sonstiger Aufwand. Eine eigene\nPersonalzeile gibt es nicht, weil der Kontenplan Personalaufwand nicht kennzeichnet - die Kontonummer sagt es\nje Kontenrahmen anders (bis 29.11.2026 galt \"beginnt mit 6\").",
         "operationId": "get_bwa_api_v1_finance_financial_reports_bwa_get",
         "parameters": [
           {
-            "description": "Accounting period (YYYY-MM)",
+            "description": "Buchungsperiode (YYYY-MM)",
             "in": "query",
             "name": "period",
             "required": true,
             "schema": {
-              "description": "Accounting period (YYYY-MM)",
+              "description": "Buchungsperiode (YYYY-MM)",
               "title": "Period",
               "type": "string"
             }
@@ -302638,7 +302643,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Bwa abrufen",
+        "summary": "Betriebswirtschaftliche Auswertung",
         "tags": [
           "finance",
           "reports",
@@ -302649,7 +302654,7 @@
     },
     "/api/v1/finance/financial-reports/drilldown": {
       "get": {
-        "description": "FIBU-REP-02: Drilldown â€” list journal entry lines for an account in a period.",
+        "description": "FIBU-REP-02: Drilldown - list journal entry lines for an account in a period.",
         "operationId": "get_report_drilldown_api_v1_finance_financial_reports_drilldown_get",
         "parameters": [
           {
@@ -302829,12 +302834,12 @@
             }
           },
           {
-            "description": "Kontoklasse-Präfix (z.B. '4' für Erlöse)",
+            "description": "Kontonummern-Präfix (z. B. '8' für Erlöse in SKR03)",
             "in": "query",
             "name": "konto_klasse",
             "required": false,
             "schema": {
-              "description": "Kontoklasse-Präfix (z.B. '4' für Erlöse)",
+              "description": "Kontonummern-Präfix (z. B. '8' für Erlöse in SKR03)",
               "title": "Konto Klasse",
               "type": "string"
             }
@@ -302890,18 +302895,36 @@
     },
     "/api/v1/finance/financial-reports/profit-loss": {
       "get": {
-        "description": "Get profit & loss statement for a period.",
+        "description": "GuV der Perioden ``from_period`` bis ``period``; Erloese und Aufwand nach der Kontoart.",
         "operationId": "get_profit_loss_api_v1_finance_financial_reports_profit_loss_get",
         "parameters": [
           {
-            "description": "Accounting period (YYYY-MM)",
+            "description": "Buchungsperiode (YYYY-MM), bis einschliesslich",
             "in": "query",
             "name": "period",
             "required": true,
             "schema": {
-              "description": "Accounting period (YYYY-MM)",
+              "description": "Buchungsperiode (YYYY-MM), bis einschliesslich",
               "title": "Period",
               "type": "string"
+            }
+          },
+          {
+            "description": "Ab Periode (YYYY-MM); Vorgabe: dieselbe Periode",
+            "in": "query",
+            "name": "from_period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Ab Periode (YYYY-MM); Vorgabe: dieselbe Periode",
+              "title": "From Period"
             }
           }
         ],
@@ -302932,7 +302955,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Profit loss abrufen",
+        "summary": "Gewinn- und Verlustrechnung",
         "tags": [
           "finance",
           "reports",

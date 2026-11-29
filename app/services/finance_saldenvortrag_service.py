@@ -7,7 +7,8 @@ Eroeffnungsbuchung am 01.01. des Folgejahres ueber den kanonischen Buchungsdiens
 * das Jahresergebnis (Saldo aller Erfolgskonten) auf Gewinnvortrag bzw. Verlustvortrag gegen 9000.
 
 9000 gleicht sich damit aus. Gebucht ist, was im Journal ``posted`` oder ``reversed`` steht (ein Storno zaehlt mit
-seinem Original). Ein zweiter Vortrag fuer dasselbe Jahr wird abgewiesen; fehlt ein Konto, wird nichts gebucht.
+seinem Original), und zwar in den Perioden des Geschaeftsjahres (``app.finance.jahresabschluss``). Ein zweiter
+Vortrag fuer dasselbe Jahr wird abgewiesen; fehlt ein Konto, wird nichts gebucht.
 """
 from __future__ import annotations
 
@@ -20,13 +21,11 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import ConflictError
 from app.core.finance_periods import gesperrter_zustand
+from app.finance.jahresabschluss import BESTAND, ERFOLG, NULL, kontensalden
 from app.finance.steuerschluessel import kontenrahmen
 
 #: Kontenrahmen -> (Saldenvortrag Sachkonten, Gewinnvortrag, Verlustvortrag)
 VORTRAGSKONTEN = {"SKR03": ("9000", "0860", "0868"), "SKR04": ("9000", "2970", "2978")}
-BESTAND = ("asset", "liability", "equity")
-ERFOLG = ("revenue", "expense")
-NULL = Decimal("0.00")
 
 
 @dataclass
@@ -39,17 +38,13 @@ class Saldenvortrag:
 
 
 def _salden(db: Session, tenant_id: str, jahr: int) -> list[tuple[str, str, Decimal]]:
-    """(Kontonummer, Kontoart, Soll minus Haben) aller gebuchten Zeilen bis Ende ``jahr``."""
-    zeilen = db.execute(text(
-        "SELECT coa.account_number, LOWER(coa.account_type), "
-        "COALESCE(SUM(jel.debit_amount - jel.credit_amount), 0) "
-        "FROM domain_erp.journal_entry_lines jel "
-        "JOIN domain_erp.journal_entries je ON je.id = jel.journal_entry_id AND je.tenant_id = jel.tenant_id "
-        "JOIN domain_erp.chart_of_accounts coa ON coa.id = jel.account_id AND coa.tenant_id = je.tenant_id "
-        "WHERE je.tenant_id = :t AND je.status IN ('posted', 'reversed') AND je.period <= :bis "
-        "GROUP BY coa.account_number, coa.account_type ORDER BY coa.account_number"),
-        {"t": tenant_id, "bis": f"{jahr}-12"}).fetchall()
-    return [(str(nr), str(art or ""), Decimal(str(saldo)).quantize(Decimal("0.01"))) for nr, art, saldo in zeilen]
+    """(Kontonummer, Kontoart, Soll minus Haben) der gebuchten Zeilen des Geschaeftsjahres ``jahr``.
+
+    Nur die Perioden JJJJ-01 bis JJJJ-12: Der Stand des Vorjahres steckt in dessen Eroeffnungsbuchung (Periode JJJJ-01).
+    Bis 29.11.2026 las diese Abfrage ``period <= JJJJ-12`` ueber alle Jahre - ab dem zweiten Vortrag waeren die
+    Bestandskonten doppelt vorgetragen und die Erfolge der Vorjahre noch einmal ins Ergebnis gegangen.
+    """
+    return [(k.nummer, k.art, k.saldo) for k in kontensalden(db, tenant_id, f"{jahr}-01", f"{jahr}-12")]
 
 
 def trage_salden_vor(db: Session, tenant_id: str, jahr: int, *, actor: str | None = None) -> Saldenvortrag:

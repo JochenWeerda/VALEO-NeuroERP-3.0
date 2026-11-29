@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import OperationalError
 
 from app.api.v1.endpoints import finance_actions
 from app.core.database import get_db
@@ -137,9 +138,9 @@ class FakeDb:
             return _FakeResult(fetchall=self.direct_debit_ids)
 
         if "FROM domain_erp.journal_entries je JOIN domain_erp.journal_entry_lines jl" in sql:
-            if params["period"] == "2026-04":
+            if params["period"] in ("2026-04", "2026-05"):
                 return _FakeResult(first=(2, 150.0, 150.0))
-            raise RuntimeError("period calc failed")
+            raise OperationalError("period calc", {}, Exception("period calc failed"))
 
         # Der echte Periodendienst (app/services/finance_period_service.py):
         # lesen, dann anlegen oder fortschreiben. Hier stand bis zum 01.10.2026
@@ -323,9 +324,13 @@ def test_closing_calculate_lock_run_and_approve_paths(monkeypatch):
     assert calculated.json()["balance"] == 0.0
     assert calculated.json()["entry_count"] == 2
 
-    fallback = client.post("/finance/closing/calculate", json={"period": "broken", "closing_type": "month"})
-    assert fallback.status_code == 200
-    assert fallback.json()["entry_count"] == 0
+    # Ein Lesefehler ist "nicht verfuegbar", nie ein Ergebnis mit null Buchungen (bis 29.11.2026 kam 200 und
+    # ``run`` sperrte danach eine Periode, deren Salden nie gelesen wurden).
+    nicht_lesbar = client.post("/finance/closing/calculate", json={"period": "broken", "closing_type": "month"})
+    assert nicht_lesbar.status_code == 503
+    ohne_salden = client.post("/finance/closing/run", json={"period": "broken", "closing_type": "month"})
+    assert ohne_salden.status_code >= 500
+    assert "broken" not in db.closed_period_updates
 
     # Sperren wirkt jetzt wirklich: Die Periode wird in
     # public.finance_accounting_periods festgeschrieben. Vorher meldete der

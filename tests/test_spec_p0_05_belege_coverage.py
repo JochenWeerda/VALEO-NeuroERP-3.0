@@ -33,19 +33,8 @@ PERIOD = "2026-03"
 # ── Pure Helpers (kein I/O) ───────────────────────────────────────────────────
 
 
-def test_financial_report_empty_builders_and_row_flattening():
-    bs = fr._empty_balance_sheet(PERIOD, date(2026, 3, 31))
-    assert bs.is_balanced is True
-    assert bs.total_assets == Decimal("0.00")
-    assert bs.assets == []
-
-    pl = fr._empty_profit_loss(PERIOD)
-    assert pl.net_income == Decimal("0.00")
-
-    bwa = fr._empty_bwa(PERIOD)
-    assert bwa.items == []
-    assert bwa.net_result == Decimal("0.00")
-
+def test_financial_report_row_flattening():
+    # Leere Ersatzberichte gibt es seit 29.11.2026 nicht mehr: ein Lesefehler ist 503 (test_musterjahr_abschluss).
     filled = fr.BalanceSheet(
         period=PERIOD,
         as_of_date=date(2026, 3, 31),
@@ -82,6 +71,7 @@ def test_financial_report_empty_builders_and_row_flattening():
     assert rows[0][0].startswith("Bericht:")
     assert any(r[0] == "1000" for r in rows)
     assert any(r[0] == "1600" for r in rows)
+    assert ["Summe Passiva", "", "10.00"] in rows  # Fremd- und Eigenkapital, bis 29.11.2026 nur das Fremdkapital
 
 
 
