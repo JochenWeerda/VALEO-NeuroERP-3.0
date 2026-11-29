@@ -9,7 +9,7 @@ Revises: mandantenantrag_20261126
 - ``domain_shared.geno_kontenrollen``: je Mandant das Konto einer fachlichen Rolle (gesetzliche Ruecklage,
   Dividendenverbindlichkeit ...). Die Kontoart prueft der Dienst gegen den Kontenplan.
 
-Beide mandantengebunden mit getrennter Policy je Befehl.
+Beide mandantengebunden mit getrennter Policy je Befehl. DDL als feste Texte, damit es statisch pruefbar bleibt.
 """
 from __future__ import annotations
 
@@ -20,22 +20,10 @@ down_revision = "mandantenantrag_20261126"
 branch_labels = None
 depends_on = None
 
-PROFILE = "domain_shared.geno_satzungsprofile"
-ROLLEN = "domain_shared.geno_kontenrollen"
-OWN = "tenant_id = public.rls_current_tenant()"
-
-
-def _enable(table: str) -> None:
-    op.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")
-    op.execute(f"CREATE POLICY tenant_isolation_select ON {table} FOR SELECT USING ({OWN})")
-    op.execute(f"CREATE POLICY tenant_isolation_insert ON {table} FOR INSERT WITH CHECK ({OWN})")
-    op.execute(f"CREATE POLICY tenant_isolation_update ON {table} FOR UPDATE USING ({OWN}) WITH CHECK ({OWN})")
-    op.execute(f"CREATE POLICY tenant_isolation_delete ON {table} FOR DELETE USING ({OWN})")
-
 
 def upgrade() -> None:
-    op.execute(f"""
-        CREATE TABLE {PROFILE} (
+    op.execute("""
+        CREATE TABLE domain_shared.geno_satzungsprofile (
             id text PRIMARY KEY,
             tenant_id varchar(36) NOT NULL DEFAULT public.rls_current_tenant(),
             version integer NOT NULL CHECK (version > 0),
@@ -59,10 +47,12 @@ def upgrade() -> None:
         END;
         $$
     """)
-    op.execute(f"CREATE TRIGGER tr_geno_satzungsprofil_unveraenderlich BEFORE UPDATE ON {PROFILE} "
-               "FOR EACH ROW EXECUTE FUNCTION domain_shared.geno_satzungsprofil_unveraenderlich()")
-    op.execute(f"""
-        CREATE TABLE {ROLLEN} (
+    op.execute("""
+        CREATE TRIGGER tr_geno_satzungsprofil_unveraenderlich BEFORE UPDATE ON domain_shared.geno_satzungsprofile
+        FOR EACH ROW EXECUTE FUNCTION domain_shared.geno_satzungsprofil_unveraenderlich()
+    """)
+    op.execute("""
+        CREATE TABLE domain_shared.geno_kontenrollen (
             tenant_id varchar(36) NOT NULL DEFAULT public.rls_current_tenant(),
             rolle text NOT NULL CHECK (rolle ~ '^[a-z][a-z_]*$'),
             account_number varchar(20) NOT NULL,
@@ -71,11 +61,31 @@ def upgrade() -> None:
             PRIMARY KEY (tenant_id, rolle)
         )
     """)
-    _enable(PROFILE)
-    _enable(ROLLEN)
+    op.execute("""
+        ALTER TABLE domain_shared.geno_satzungsprofile ENABLE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_isolation_select ON domain_shared.geno_satzungsprofile FOR SELECT
+            USING (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_insert ON domain_shared.geno_satzungsprofile FOR INSERT
+            WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_update ON domain_shared.geno_satzungsprofile FOR UPDATE
+            USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_delete ON domain_shared.geno_satzungsprofile FOR DELETE
+            USING (tenant_id = public.rls_current_tenant());
+    """)
+    op.execute("""
+        ALTER TABLE domain_shared.geno_kontenrollen ENABLE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_isolation_select ON domain_shared.geno_kontenrollen FOR SELECT
+            USING (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_insert ON domain_shared.geno_kontenrollen FOR INSERT
+            WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_update ON domain_shared.geno_kontenrollen FOR UPDATE
+            USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_delete ON domain_shared.geno_kontenrollen FOR DELETE
+            USING (tenant_id = public.rls_current_tenant());
+    """)
 
 
 def downgrade() -> None:
-    op.execute(f"DROP TABLE IF EXISTS {ROLLEN}")
-    op.execute(f"DROP TABLE IF EXISTS {PROFILE}")
+    op.execute("DROP TABLE IF EXISTS domain_shared.geno_kontenrollen")
+    op.execute("DROP TABLE IF EXISTS domain_shared.geno_satzungsprofile")
     op.execute("DROP FUNCTION IF EXISTS domain_shared.geno_satzungsprofil_unveraenderlich()")

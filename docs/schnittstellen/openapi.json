@@ -91269,6 +91269,55 @@
         "title": "KontaktOut",
         "type": "object"
       },
+      "KontenrolleIn": {
+        "properties": {
+          "account_number": {
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Account Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_number"
+        ],
+        "title": "KontenrolleIn",
+        "type": "object"
+      },
+      "KontenrolleOut": {
+        "properties": {
+          "account_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Number"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "kontoart": {
+            "title": "Kontoart",
+            "type": "string"
+          },
+          "rolle": {
+            "title": "Rolle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rolle",
+          "bezeichnung",
+          "kontoart"
+        ],
+        "title": "KontenrolleOut",
+        "type": "object"
+      },
       "KontoLookupResult": {
         "properties": {
           "ekz_nr": {
@@ -148339,6 +148388,128 @@
           "aehnlichkeit"
         ],
         "title": "SanktionsTreffer",
+        "type": "object"
+      },
+      "SatzungsprofilIn": {
+        "properties": {
+          "beschluss_datum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beschluss Datum"
+          },
+          "beschluss_organ": {
+            "anyOf": [
+              {
+                "pattern": "^(GENERAL_ASSEMBLY|BOARD_AND_SUPERVISORY_BOARD)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beschluss Organ"
+          },
+          "gueltig_ab": {
+            "format": "date",
+            "title": "Gueltig Ab",
+            "type": "string"
+          },
+          "profil": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Satzungsprofil (Schema app/finance/satzungsprofil.py)",
+            "title": "Profil"
+          },
+          "quelle": {
+            "description": "Satzungsfassung bzw. Beschluss, aus dem die Regeln stammen",
+            "minLength": 1,
+            "title": "Quelle",
+            "type": "string"
+          },
+          "referenzprofil_uebernehmen": {
+            "default": false,
+            "description": "Das Referenzprofil Agrar-eG uebernehmen - nur auf ausdruecklichen Auftrag, statt profil",
+            "title": "Referenzprofil Uebernehmen",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "gueltig_ab",
+          "quelle"
+        ],
+        "title": "SatzungsprofilIn",
+        "type": "object"
+      },
+      "SatzungsprofilOut": {
+        "properties": {
+          "beschluss_datum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beschluss Datum"
+          },
+          "beschluss_organ": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beschluss Organ"
+          },
+          "erfasst_von": {
+            "title": "Erfasst Von",
+            "type": "string"
+          },
+          "gueltig_ab": {
+            "format": "date",
+            "title": "Gueltig Ab",
+            "type": "string"
+          },
+          "profil": {
+            "additionalProperties": true,
+            "title": "Profil",
+            "type": "object"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "gueltig_ab",
+          "quelle",
+          "erfasst_von",
+          "profil"
+        ],
+        "title": "SatzungsprofilOut",
         "type": "object"
       },
       "SaveIn": {
@@ -317933,6 +318104,97 @@
         ]
       }
     },
+    "/api/v1/genossenschaft/kontenrollen": {
+      "get": {
+        "operationId": "liste_kontenrollen_api_v1_genossenschaft_kontenrollen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KontenrolleOut"
+                  },
+                  "title": "Response Liste Kontenrollen Api V1 Genossenschaft Kontenrollen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kontenrollen der Ergebnisverwendung",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/kontenrollen/{rolle}": {
+      "put": {
+        "operationId": "setze_kontenrolle_api_v1_genossenschaft_kontenrollen__rolle__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rolle",
+            "required": true,
+            "schema": {
+              "title": "Rolle",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KontenrolleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KontenrolleOut"
+                  },
+                  "title": "Response Setze Kontenrolle Api V1 Genossenschaft Kontenrollen  Rolle  Put",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kontenrolle zuordnen",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
     "/api/v1/genossenschaft/mitglieder": {
       "get": {
         "description": "Die Mitgliederliste des Mandanten samt abgeleitetem Anteilsbestand.\n\nEin Lesefehler ist ein 503 und keine leere Liste: \"Keine Mitglieder\" ist bei\neiner eG keine moegliche Antwort, sondern ein Befund.",
@@ -318221,6 +318483,156 @@
         "summary": "Anteilsbewegung buchen",
         "tags": [
           "Genossenschaft"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/satzungsprofile": {
+      "get": {
+        "operationId": "liste_satzungsprofile_api_v1_genossenschaft_satzungsprofile_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SatzungsprofilOut"
+                  },
+                  "title": "Response Liste Satzungsprofile Api V1 Genossenschaft Satzungsprofile Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Satzungsprofil-Versionen",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      },
+      "post": {
+        "operationId": "lege_satzungsprofil_an_api_v1_genossenschaft_satzungsprofile_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SatzungsprofilIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SatzungsprofilOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Neue Satzungsprofil-Version anlegen",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/satzungsprofile/gueltig": {
+      "get": {
+        "operationId": "gueltiges_satzungsprofil_api_v1_genossenschaft_satzungsprofile_gueltig_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "stichtag",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Stichtag",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SatzungsprofilOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Am Stichtag gueltiges Profil",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/satzungsprofile/referenz": {
+      "get": {
+        "operationId": "referenzprofil_api_v1_genossenschaft_satzungsprofile_referenz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Referenzprofil Api V1 Genossenschaft Satzungsprofile Referenz Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Referenzprofil Agrar-eG (Vorlage)",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
         ]
       }
     },
