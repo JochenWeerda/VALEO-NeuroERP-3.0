@@ -20364,6 +20364,7 @@
             "app/api/v1/endpoints/subsidiary_ledger_reconciliation.py",
             "app/core/connectors/workflow.py",
             "app/core/screen_definitions_capture.py",
+            "app/finance/jahresabschluss.py",
             "app/finance/personenkonto.py",
             "app/finance/router.py",
             "app/finance/steuerschluessel.py",
@@ -20372,7 +20373,6 @@
             "app/infrastructure/models/journal.py",
             "app/services/finance_closing_service.py",
             "app/services/finance_freigabe.py",
-            "app/services/finance_saldenvortrag_service.py",
             "app/services/finance_transaction_service.py"
           ],
           "written_by": [
@@ -21834,6 +21834,7 @@
             "app/api/v1/schemas/finance.py",
             "app/core/connectors/workflow.py",
             "app/finance/gobd.py",
+            "app/finance/jahresabschluss.py",
             "app/finance/personenkonto.py",
             "app/finance/router.py",
             "app/finance/ustva.py",
@@ -21971,14 +21972,14 @@
             "app/api/v1/endpoints/finance_actions.py",
             "app/api/v1/endpoints/financial_reports.py",
             "app/api/v1/endpoints/subsidiary_ledger_reconciliation.py",
+            "app/finance/jahresabschluss.py",
             "app/finance/personenkonto.py",
             "app/finance/router.py",
             "app/finance/ustva.py",
             "app/infrastructure/models/journal.py",
             "app/services/finance_closing_service.py",
             "app/services/finance_datev_service.py",
-            "app/services/finance_freigabe.py",
-            "app/services/finance_saldenvortrag_service.py"
+            "app/services/finance_freigabe.py"
           ]
         },
         "lohn_import_runs": {

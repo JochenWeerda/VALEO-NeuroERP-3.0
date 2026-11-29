@@ -1545,6 +1545,7 @@
     "app/domains/finance/domain/entities/account.py",
     "app/domains/shared/domain_events.py",
     "app/finance/export_sepa.py",
+    "app/finance/jahresabschluss.py",
     "app/finance/personenkonto.py",
     "app/finance/router.py",
     "app/finance/ustva.py",
@@ -1554,7 +1555,6 @@
     "app/security/audit_service.py",
     "app/services/finance_closing_service.py",
     "app/services/finance_freigabe.py",
-    "app/services/finance_saldenvortrag_service.py",
     "app/services/finance_transaction_service.py",
     "app/services/sales_posting_service.py",
     "app/services/sepa_xml_generator.py",
@@ -1588,15 +1588,8 @@
     "app/finance/router.py:396",
     "app/finance/router.py:431"
    ],
-   "null_stellen": [
-    "app/api/v1/endpoints/financial_reports.py:178",
-    "app/api/v1/endpoints/financial_reports.py:282",
-    "app/api/v1/endpoints/financial_reports.py:325"
-   ],
+   "null_stellen": [],
    "gemeinsam_stellen": [
-    "app/api/v1/endpoints/financial_reports.py:178",
-    "app/api/v1/endpoints/financial_reports.py:282",
-    "app/api/v1/endpoints/financial_reports.py:325",
     "app/finance/steuerschluessel.py:290"
    ],
    "daten": {
