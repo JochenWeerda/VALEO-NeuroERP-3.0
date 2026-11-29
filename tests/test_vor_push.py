@@ -327,7 +327,7 @@ def test_fail_safe_unmapped(monkeypatch, capsys):
     ausgabe = capsys.readouterr().out
     assert "unmapped_structural" in ausgabe
     assert "alle Register" in ausgabe
-    vor_push._REGISTER_FILTER = None
+    monkeypatch.setattr(vor_push, "_REGISTER_FILTER", None)
     laeufe = []
 
     def fake_run(befehl, **_kwargs):
@@ -340,8 +340,7 @@ def test_fail_safe_unmapped(monkeypatch, capsys):
 
 
 def test_map_fehler_ist_fail_safe(monkeypatch, capsys):
-    import sys
-    sys.path.insert(0, str(vor_push.HIER))
+    monkeypatch.syspath_prepend(str(vor_push.HIER))
     import architecture_impact_map as impact_map
 
     def kaputt(path=None):
@@ -377,8 +376,7 @@ def test_selective_nur_exakt_eins(monkeypatch, wert):
 def test_selective_flag_nur_gemappte_register(monkeypatch, capsys):
     """Mit Flag nur die Union der Map-Register, in REGISTER-Reihenfolge."""
     import subprocess
-    import sys
-    sys.path.insert(0, str(vor_push.HIER))
+    monkeypatch.syspath_prepend(str(vor_push.HIER))
     from architecture_impact_map import match_paths
 
     pfad = "app/api/v1/endpoints/self_billing.py"
@@ -393,7 +391,7 @@ def test_selective_flag_nur_gemappte_register(monkeypatch, capsys):
     assert auswahl
     assert len(auswahl) < len(vor_push.REGISTER)
     assert "Docs-Governance" not in auswahl
-    vor_push._REGISTER_FILTER = auswahl
+    monkeypatch.setattr(vor_push, "_REGISTER_FILTER", auswahl)
     laeufe = []
 
     def fake_run(befehl, **_kwargs):
@@ -401,11 +399,8 @@ def test_selective_flag_nur_gemappte_register(monkeypatch, capsys):
         return subprocess.CompletedProcess(befehl, 0, "", "")
 
     monkeypatch.setattr(vor_push.subprocess, "run", fake_run)
-    try:
-        assert vor_push.pruefe_register("origin/main") == []
-        assert len(laeufe) == len(auswahl)
-    finally:
-        vor_push._REGISTER_FILTER = None
+    assert vor_push.pruefe_register("origin/main") == []
+    assert len(laeufe) == len(auswahl)
 
 
 def test_selective_leere_union(monkeypatch):
