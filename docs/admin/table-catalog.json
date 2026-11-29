@@ -20373,7 +20373,8 @@
             "app/infrastructure/models/journal.py",
             "app/services/finance_closing_service.py",
             "app/services/finance_freigabe.py",
-            "app/services/finance_transaction_service.py"
+            "app/services/finance_transaction_service.py",
+            "app/services/genossenschaft_satzung_service.py"
           ],
           "written_by": [
             "app/finance/steuerschluessel.py"
