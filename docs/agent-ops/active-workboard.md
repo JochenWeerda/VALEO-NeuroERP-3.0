@@ -19,10 +19,33 @@ Owner: Codex. M1-Fachreste (Bestellversand, Drei-Wege-Abgleich und Beleg-E-Rechn
 
 Die drei Suiten verwenden die gemeinsame `require_db`-Fixture. PostgreSQL-Abnahme 29.11. (Claude): Prüfstand `valeo_probe` von `mandantenantrag_20261126` (ungemergt, wt-m6t) zurückgerollt und auf main-Kopf `self_billing_m3_konsolidierung_20261127` gehoben; die drei Suiten dort 13 passed, 0 skipped, 0 deselected.
 
-## CLOUD-AGENT-PG-SOP — zur Abnahme, Cursor Cloud (bc-e6058277)
+## ARCH-IMPACT-PREFLIGHT-MAP — abgeschlossen (PR #234 gemergt 29.11.), Cursor Cloud Agent
+
+Meilenstein: M0 / Architecture OS Qualitaet (Generator-Drift-Praevention).
+**Owner:** Cursor Cloud Agent (bc-bf6a9f4b). **Stand:** in Arbeit 2026-11-27 (Europe/Berlin).
+**Ziel:** deklarative Impact-Map + Matcher. Pfadlisten werden auf Architekturvertraege und Generatorpflichten abgebildet; Ausgabe deterministisch aus der Map.
+**Dateibesitz (exklusiv):** `config/architecture-impact-map.yaml`, `scripts/architecture_impact_map.py`, `tests/test_architecture_impact_map.py`, `tests/fixtures/architecture_impact/**`, `docs/architecture/quality-gates/architecture-impact-preflight.md`, `docs/agent-ops/slices/ARCH-IMPACT-PREFLIGHT-MAP.yaml`, Workboard-Zeile.
+**Nicht anfassen:** CLI (`architecture_impact_preflight.py`), `vor_push.py`, Generatoren (`generate_*.py` / `rls_*.py` / `check_all_doc_generators.sh`), `AGENTS.md`, `architecture-index.yaml`, Process Kernel, PR-232-Fachcode.
+**Abnahme:** zehn Pflichtklassen inkl. PR-232-Refs R1b/R2b/R3b/R4a/R5; Schema-Validierung; Fixtures gruen ohne DB; Quality-Gate-Doku.
+**Blocked_by:** — (P1). **Gibt frei:** ARCH-IMPACT-PREFLIGHT-CLI.
+
+## ARCH-IMPACT-PREFLIGHT-CLI — offen (MAP mit #234 gemergt, nicht mehr blockiert)
+
+Meilenstein: M0 / Architecture OS Qualitaet.
+**Owner:** — (Status `offen`, nicht reserviert). **Stand:** offen 2026-11-27.
+**Ziel:** CLI `--print/--json/--check-dbfree`. **Dateibesitz:** `scripts/architecture_impact_preflight.py`, `tests/test_architecture_impact_preflight.py`, CLI-Abschnitt Gate-Doc, Slice-YAML. **Reuse:** `vor_push._geaenderte_dateien`, Map-Matcher. **Nicht:** vor_push-Wire, AGENTS-Commit. **Blocked_by:** ARCH-IMPACT-PREFLIGHT-MAP.
+
+## ARCH-IMPACT-PREFLIGHT-WIRE — offen (blocked_by CLI)
+
+Meilenstein: M0 / Architecture OS Qualitaet.
+**Owner:** — (Status `offen`, nicht reserviert). **Stand:** offen 2026-11-27.
+**Ziel:** vor_push ruft Preflight (Print vor DB-Zwang); Fail-safe; AGENTS-Anti-Loop-Absatz; Protocol After. **Dateibesitz:** `vor_push.py`, `test_vor_push.py`, `AGENTS.md` (Absatz), Protocol/Rollout/Drift-Checks-Querverweise, Slice-YAML. **Nicht:** externes Hook-Home, Auftrag C, Selective default-on ohne Lead-OK. **Blocked_by:** ARCH-IMPACT-PREFLIGHT-CLI.
+
+## CLOUD-AGENT-PG-SOP — abgeschlossen (PR #233 gemergt 29.11.), Cursor Cloud (bc-e6058277)
 
 Meilenstein: M0 (CI-/Agent-Betrieb).
 **Owner:** Cursor Cloud `bc-e6058277-d007-5f6b-a9b0-a58684d8ce0c`. **Stand:** zur Abnahme 2026-11-27 (Europe/Berlin) — Doku-PR bereit, kein Self-Merge; Status `abgeschlossen` erst nach Merge durch Claude Admin. **Ziel:** Alternative A (CI-only Evidence) verbindlich dokumentieren: Cloud-Agenten ohne lokalen `valeo_probe` nutzen GitHub-Actions-Postgres als Prüfstand; Artifact-Consume und Verbotsliste klar; `AGENTS.md` + Session-Checklist um Cloud-Pfad ergänzen. **Dateibesitz:** `docs/quality-assurance/cloud-agent-postgres-pruefstand.md` (neu); Querverweise in `docs/quality-assurance/pruefstand-datenbank.md`, `docs/quality-assurance/test-database-resource-policy-20261001.md`; `AGENTS.md`; `docs/agent-ops/session-start-checklist.md`; Slice-YAML `docs/agent-ops/slices/CLOUD-AGENT-PG-SOP.yaml`; dieses Workboard; Handshake `docs/agent-ops/handshakes/cloud-agent-pg-sop-20261127.md`. **Abnahme:** SOP mit Erkennung/CI-Evidence/Artifact/Handoff/Verbotsliste; Cloud-Zweig widerspricht Host-`valeo_probe`-Regel nicht; kein Workflow-/Compose-/Secret-Diff; Docs-Gates grün; kein Self-Merge. **Abgrenzung:** kein Workflow-Edit, kein Compose, kein Environment-Postgres; `CLOUD-AGENT-PG-DISPATCH` und ENV bleiben außen; Fachslices PR #232 unberührt. **Risiken:** Doku-Drift vs. Host-Prüfstand-Regel; keine Abschwächung von P0-Postgres-Nachweisen; keine Secrets in Doku.
+
 
 ## M3-M7-ABNAHMESIMULATION — reserviert, Codex
 
@@ -33,6 +56,7 @@ Meilensteine M3 bis M7. Owner: Codex. Dateibesitz: Abnahme-Skill, assessornahe S
 Dateibesitz: Betragsnormalisierung im Spiegel-Belegabgleich. Abnahme: Numerische Null bleibt ein Vergleichswert. Fehlende Beträge bleiben leer.
 
 Die Gegenprobe aus der Abnahmesimulation hat einen L3-Nullbetrag gegen 42,00 im VALEO-Beleg verglichen und die erwartete Abweichung geliefert. Numerische und textuelle Null werden gleich normalisiert. Geprüft wurde mit simuliertem Datenzugriff.
+
 
 ## PREISE-OHNE-SCHEINWERTE-20261104 — lokal abgenommen, Codex
 
