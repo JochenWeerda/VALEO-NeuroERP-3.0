@@ -11,6 +11,8 @@ description: Tracker aller bekannten offenen Luecken, Issues und technischen Sch
 
 # Open Gaps and Known Issues
 
+**Genossenschaftliche Ergebnisverwendung 29.11.2026 (M3, ADR-087):** Rechenkern und Satzungsprofil stehen (`app/finance/ergebnisverwendung.py`, `app/finance/satzungsprofil.py`); gebucht wird noch nichts. Offen in dieser Reihenfolge: abweichendes Geschaeftsjahr, Persistenz mit Zustaenden und Kontenrollen, Mitglieder-Nebenbuch, Rueckverguetung (§ 22 KStG, § 17 UStG), Dividendenabrechnung mit Kapitalertragsteuer, Verlustdeckung, Studio-Masken, Musterjahr mit DATEV. Fachliche Pruefpunkte vor produktiver Buchung (Auslegung § 38 Satzung, KapESt bei Zuschreibung, Abstandnahme, ausgeschiedene Mitglieder) stehen in der ADR.
+
 **Leistungsnachweise 23.11.2026:** Die native Liste verwendet den mandantengebundenen Leistungsnachweis-Endpunkt mit typisierter Antwort. Statusfilter und Tabellenfelder sind im Vertrag geprueft. Die bestehende Quelle liefert hoechstens 1.000 Datensaetze. Anlage, Bearbeitung und Freigabe in Studio sowie der Wareneingangsabgleich bleiben offen.
 
 
