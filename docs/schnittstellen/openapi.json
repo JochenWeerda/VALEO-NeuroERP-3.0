@@ -319080,9 +319080,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Referenzprofil Api V1 Genossenschaft Satzungsprofile Referenz Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/TypedObjectOut"
                 }
               }
             },

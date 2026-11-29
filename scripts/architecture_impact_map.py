@@ -22,6 +22,7 @@ KNOWN_REGISTER_IDS: frozenset[str] = frozenset(
         "Baseline-Integritaet",
         "Improvement-Pipelines (Godfiles, Paginierung, ...)",
         "Doc-Generatoren (OpenAPI, C4, Architektur-Index, MCP, Aktionsmatrix)",
+        "Schwache Response-Modelle",
         "Tabellenkatalog (Lineage)",
         "RLS-Inventar (frisches Schema)",
         "RLS-Domaenenmatrix",
