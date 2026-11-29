@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 704 Tabellen, 9208 Spalten.**
+**31 Schemas, 706 Tabellen, 9231 Spalten.**
 
 ## Schemas
 
@@ -52,7 +52,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_procurement` | `procurement` | 5 | 50 |
 | `domain_reporting` | `finance` | 6 | 80 |
 | `domain_sales` | `crm` | 6 | 56 |
-| `domain_shared` | `platform` | 169 | 2036 |
+| `domain_shared` | `platform` | 171 | 2059 |
 | `domain_workflow` | `platform` | 3 | 37 |
 
 ## Geschwister-Modelle
@@ -655,6 +655,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_shared.futtermittel_rezepturgruppen` | `app/api/v1/endpoints/produktion_rezepturgruppen.py` | `app/api/v1/endpoints/produktion_rezepturgruppen.py` | — |
 | `domain_shared.futtermittel_schnellerfassung` | `app/api/v1/endpoints/produktion_rezepturgruppen.py` | `app/api/v1/endpoints/produktion_rezepturgruppen.py` | — |
 | `domain_shared.futtermittel_vlog_meldungen` | `app/api/v1/endpoints/futtermittel_qs.py`, `app/api/v1/schemas/futtermittel_qs_schemas.py` | `app/api/v1/endpoints/futtermittel_qs.py` | — |
+| `domain_shared.geno_ergebnisverwendung_protokoll` | `app/services/genossenschaft_ergebnisverwendung_service.py` | — | — |
+| `domain_shared.geno_ergebnisverwendungen` | `app/services/genossenschaft_ergebnisverwendung_service.py` | — | — |
 | `domain_shared.geno_kontenrollen` | `app/services/genossenschaft_satzung_service.py` | — | — |
 | `domain_shared.geno_satzungsprofile` | `app/services/genossenschaft_satzung_service.py` | — | — |
 | `domain_shared.genossenschaft_anteilsbewegungen` | `app/services/genossenschaft_service.py` | — | — |
@@ -1506,6 +1508,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `futtermittel_rezepturgruppen` | `platform` | native | `id` | id, tenant_id, gruppe_nr, bezeichnung, tierart, nutzungsrichtung, aktiv, created_at |
 | `futtermittel_schnellerfassung` | `platform` | native | `id` | id, tenant_id, bezeichnung, rezept_id, rezept_name, standard_menge_t, ziel_lager_id, abteilung, letzter_einsatz, anzahl_auftraege, aktiv, created_at |
 | `futtermittel_vlog_meldungen` | `platform` | native | `id` | id, tenant_id, rezeptur_id, meldedatum, menge_kg, rohstoff_liste, gvo_frei, zertifikat_nr, status, notiz, erstellt_am, geaendert_am |
+| `geno_ergebnisverwendung_protokoll` | `platform` | native | `id` | id, tenant_id, lauf_id, aktion, von_status, nach_status, akteur, zeitpunkt, bemerkung |
+| `geno_ergebnisverwendungen` | `platform` | native | `id` | id, tenant_id, geschaeftsjahr, profil_version, status, eingaben, vorschlag, beschluss, rueckverguetung_journal_id, vorweg_journal_id, beschluss_journal_id, angelegt_von, angelegt_am, geaendert_am |
 | `geno_kontenrollen` | `platform` | native | `tenant_id`, `rolle` | tenant_id, rolle, account_number, geaendert_von, geaendert_am |
 | `geno_satzungsprofile` | `platform` | native | `id` | id, tenant_id, version, gueltig_ab, profil, beschluss_datum, beschluss_organ, quelle, erfasst_von, erfasst_am |
 | `genossenschaft_anteilsbewegungen` | `platform` | native | `id` | id, tenant_id, mitglieds_id, bewegungstyp, anzahl_anteile, wert_eur, datum, bemerkung, gegen_mitglieds_id, journal_entry_id, erfasst_durch, created_at |

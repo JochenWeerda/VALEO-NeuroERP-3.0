@@ -53929,6 +53929,167 @@
             "app/api/v1/endpoints/futtermittel_qs.py"
           ]
         },
+        "geno_ergebnisverwendung_protokoll": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "lauf_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "aktion",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "von_status",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "nach_status",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "akteur",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "zeitpunkt",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "bemerkung",
+              "nullable": true,
+              "type": "text"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "lauf_id",
+              "references": "domain_shared.geno_ergebnisverwendungen.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.geno_ergebnisverwendungen.tenant_id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/genossenschaft_ergebnisverwendung_service.py"
+          ]
+        },
+        "geno_ergebnisverwendungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "geschaeftsjahr",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "profil_version",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "eingaben",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "vorschlag",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "beschluss",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "rueckverguetung_journal_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "vorweg_journal_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "beschluss_journal_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "angelegt_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "geaendert_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "profil_version",
+              "references": "domain_shared.geno_satzungsprofile.version"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.geno_satzungsprofile.tenant_id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/genossenschaft_ergebnisverwendung_service.py"
+          ]
+        },
         "geno_kontenrollen": {
           "columns": [
             {
