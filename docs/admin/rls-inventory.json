@@ -1,12 +1,12 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 779,
+  "tables": 780,
   "by_class": {
    "A": 714,
    "B": 22,
    "C": 8,
-   "D": 35
+   "D": 36
   },
   "rls_enabled": 682,
   "tenant_types": {
@@ -5184,6 +5184,14 @@
    "rls": true,
    "force_rls": false,
    "policies": 4
+  },
+  {
+   "table": "domain_shared.mandantenantraege",
+   "class": "D",
+   "tenant_type": null,
+   "rls": false,
+   "force_rls": false,
+   "policies": 0
   },
   {
    "table": "domain_shared.master_data_entries",

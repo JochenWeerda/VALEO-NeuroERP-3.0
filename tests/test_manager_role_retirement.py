@@ -34,7 +34,8 @@ def test_all_role_guards_ignore_manager_without_mutating_verified_identity(guard
     assert user["roles"] == roles
 
 
-@pytest.mark.parametrize("area", [k for k in SCHREIBEN if k not in {"EIGENE_DATEN", "GERAET"}])
+# Rollenfrei mit Absicht: eigene Daten, Geraetewege, Mandantenantrag (Anlage erst nach Freigabe durch eine Person)
+@pytest.mark.parametrize("area", [k for k in SCHREIBEN if k not in {"EIGENE_DATEN", "GERAET", "MANDANTENANTRAG"}])
 def test_current_area_dependencies_deny_manager_alone(area):
     for dependency in SCHREIBEN[area]:
         with pytest.raises(HTTPException) as error:

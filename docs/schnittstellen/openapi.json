@@ -104643,6 +104643,62 @@
         "title": "MailTransferOut",
         "type": "object"
       },
+      "MandantenantragEntscheid": {
+        "additionalProperties": false,
+        "properties": {
+          "erteilt": {
+            "title": "Erteilt",
+            "type": "boolean"
+          },
+          "grund": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grund"
+          }
+        },
+        "required": [
+          "erteilt"
+        ],
+        "title": "MandantenantragEntscheid",
+        "type": "object"
+      },
+      "MandantenantragIn": {
+        "additionalProperties": false,
+        "properties": {
+          "domain": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Domain",
+            "type": "string"
+          },
+          "firmenname": {
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Firmenname",
+            "type": "string"
+          },
+          "kontakt_email": {
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Kontakt Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "firmenname",
+          "domain",
+          "kontakt_email"
+        ],
+        "title": "MandantenantragIn",
+        "type": "object"
+      },
       "MarkToMarketResult": {
         "properties": {
           "aktueller_futures_preis": {
@@ -400869,6 +400925,145 @@
           }
         ],
         "summary": "Mandanten mit Plattformberechtigung anlegen",
+        "tags": [
+          "tenants",
+          "tenants"
+        ]
+      }
+    },
+    "/api/v1/tenants/antraege": {
+      "get": {
+        "operationId": "mandantenantraege_api_v1_tenants_antraege_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Mandantenantraege Api V1 Tenants Antraege Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Offene Mandantenantraege (Plattform)",
+        "tags": [
+          "tenants",
+          "tenants"
+        ]
+      },
+      "post": {
+        "operationId": "mandant_beantragen_api_v1_tenants_antraege_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MandantenantragIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Mandant Beantragen Api V1 Tenants Antraege Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mandanten beantragen (Selbstanlage, Freigabe durch eine Person)",
+        "tags": [
+          "tenants",
+          "tenants"
+        ]
+      }
+    },
+    "/api/v1/tenants/antraege/{antrag_id}/entscheidung": {
+      "post": {
+        "operationId": "mandantenantrag_entscheiden_api_v1_tenants_antraege__antrag_id__entscheidung_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "antrag_id",
+            "required": true,
+            "schema": {
+              "title": "Antrag Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MandantenantragEntscheid"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Mandantenantrag Entscheiden Api V1 Tenants Antraege  Antrag Id  Entscheidung Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mandantenantrag freigeben oder ablehnen (Plattform, zweite Person)",
         "tags": [
           "tenants",
           "tenants"
