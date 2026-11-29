@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from app.api.v1.schemas.base import TypedObjectOut
 from app.auth.finance_roles import finance_admin, finance_read
 from app.core.akteur import gepruefter_akteur_aus_request
 from app.core.database import get_db
@@ -84,7 +85,7 @@ def gueltiges_satzungsprofil(stichtag: date = Query(...), tenant_id: str = Depen
         raise _nicht_lesbar(db, exc) from exc
 
 
-@router.get("/satzungsprofile/referenz", response_model=dict[str, Any], summary="Referenzprofil Agrar-eG (Vorlage)",
+@router.get("/satzungsprofile/referenz", response_model=TypedObjectOut, summary="Referenzprofil Agrar-eG (Vorlage)",
             dependencies=[Depends(finance_read)])
 def referenzprofil():
     return referenzprofil_daten()
