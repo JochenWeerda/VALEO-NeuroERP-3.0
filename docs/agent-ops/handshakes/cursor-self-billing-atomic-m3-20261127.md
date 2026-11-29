@@ -1,8 +1,8 @@
 # Handshake: SELF-BILLING-ATOMIC-M3-KONSOLIDIERUNG
 
-**Von:** Cursor Cloud (Claim-Owner)  
-**An:** Lead / Claude (Admin-Merge); Codex (zur Kenntnis — Slice war nicht aktiv)  
-**Datum:** 2026-11-27 (Europe/Berlin)  
+**Von:** Cursor Cloud (Claim-Owner)\
+**An:** Lead / Claude (Admin-Merge); Codex (zur Kenntnis — Slice war nicht aktiv)\
+**Datum:** 2026-11-27 (Europe/Berlin)\
 **Plan:** Agent-Store `/cursor/stores/bc-09bb92a0-aa51-4a65-9673-4842242a5460/docs/self-billing-atomic-plan.md`
 
 ## Claim

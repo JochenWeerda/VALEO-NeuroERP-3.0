@@ -2,8 +2,8 @@
 
 Diff-basierte Zuordnung von geänderten Pfaden zu Architekturverträgen, Generatorpflichten und `vor_push.REGISTER`-IDs.
 
-**Status P1:** deklarative Map + Matcher-Bibliothek (ohne CLI, ohne `vor_push`-Wire).  
-**Slice:** `ARCH-IMPACT-PREFLIGHT-MAP`  
+**Status P1:** deklarative Map + Matcher-Bibliothek (ohne CLI, ohne `vor_push`-Wire).\
+**Slice:** `ARCH-IMPACT-PREFLIGHT-MAP`\
 **Bezug:** PR #232 Generator-Drift (R1b, R2b, R3b, R4a, R5) — Feinplan/Vorschlag im Project-Store.
 
 ## Artefakte

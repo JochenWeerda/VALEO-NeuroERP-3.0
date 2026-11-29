@@ -56525,6 +56525,83 @@
             "app/services/mailkonto_service.py"
           ]
         },
+        "mandantenantraege": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "firmenname",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "domain",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "kontakt_email",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "beantragt_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "beantragt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "entschieden_von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "entschieden_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "grund",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "angelegter_mandant",
+              "nullable": true,
+              "type": "text"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "angelegter_mandant",
+              "references": "domain_shared.tenants.id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/mandantenantrag.py"
+          ],
+          "written_by": [
+            "app/services/mandantenantrag.py"
+          ]
+        },
         "master_data_entries": {
           "columns": [
             {
@@ -59926,6 +60003,7 @@
             "app/services/connector_config.py",
             "app/services/finance_read_model_service.py",
             "app/services/llm_gateway.py",
+            "app/services/mandantenantrag.py",
             "app/services/portal_tenant_directory.py",
             "app/services/studio_entity_commands.py",
             "app/services/studio_entity_simulation.py",

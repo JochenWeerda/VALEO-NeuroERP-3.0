@@ -1,7 +1,7 @@
 # Handshake: 2026-11-27 — CLOUD-AGENT-PG-SOP
 
-**Von:** Cursor Cloud `bc-e6058277-d007-5f6b-a9b0-a58684d8ce0c`  
-**An:** Lead / Claude Admin  
+**Von:** Cursor Cloud `bc-e6058277-d007-5f6b-a9b0-a58684d8ce0c`\
+**An:** Lead / Claude Admin\
 **Ziel:** Alternative A (CI-only Evidence) als verbindlichen Cloud-Postgres-Pfad dokumentieren.
 
 ## Stand (abgeschlossen, Europe/Berlin 2026-11-29)
