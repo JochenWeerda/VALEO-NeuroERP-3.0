@@ -23,11 +23,15 @@ Meilenstein: M0 / Architecture OS Qualitaet (Generator-Drift-Praevention).
 **Abnahme:** zehn Pflichtklassen inkl. PR-232-Refs R1b/R2b/R3b/R4a/R5; Schema-Validierung; Fixtures gruen ohne DB; Quality-Gate-Doku.
 **Blocked_by:** — (P1). **Gibt frei:** ARCH-IMPACT-PREFLIGHT-CLI.
 
-## ARCH-IMPACT-PREFLIGHT-CLI — offen (blocked_by MAP)
+## ARCH-IMPACT-PREFLIGHT-CLI — reserviert, Cursor Cloud Agent
 
 Meilenstein: M0 / Architecture OS Qualitaet.
-**Owner:** — (Status `offen`, nicht reserviert). **Stand:** offen 2026-11-27.
-**Ziel:** CLI `--print/--json/--check-dbfree`. **Dateibesitz:** `scripts/architecture_impact_preflight.py`, `tests/test_architecture_impact_preflight.py`, CLI-Abschnitt Gate-Doc, Slice-YAML. **Reuse:** `vor_push._geaenderte_dateien`, Map-Matcher. **Nicht:** vor_push-Wire, AGENTS-Commit. **Blocked_by:** ARCH-IMPACT-PREFLIGHT-MAP.
+**Owner:** Cursor Cloud Agent (bc-1a18d8b2). **Stand:** reserviert 2026-11-29 (Europe/Berlin).
+**Ziel:** CLI `--print/--json/--check-dbfree`. Diff gegen die Merge-Basis lesen, Impact drucken oder als JSON ausgeben, nur DB-freie Checks der getroffenen Klassen ausfuehren.
+**Dateibesitz (exklusiv):** `scripts/architecture_impact_preflight.py`, `tests/test_architecture_impact_preflight.py`, CLI-Abschnitt in `docs/architecture/quality-gates/architecture-impact-preflight.md`, `docs/agent-ops/slices/ARCH-IMPACT-PREFLIGHT-CLI.yaml`, Workboard-Zeile.
+**Reuse:** `vor_push._geaenderte_dateien` und `_base_gueltig`, `architecture_impact_map.match_paths`. Generatoren nur als Subprocess bei `--check-dbfree`.
+**Nicht anfassen:** `vor_push.py`-Wire (P3), Generator-Umbau, `AGENTS.md`-Anti-Loop, Evidence-Vertrag, CLOUD-AGENT-PG-DISPATCH, Closeout von CLOUD-AGENT-PG-SOP.
+**Blocked_by:** ARCH-IMPACT-PREFLIGHT-MAP — erfuellt, PR #234 ist auf main. **Gibt frei:** ARCH-IMPACT-PREFLIGHT-WIRE nach Abnahme.
 
 ## ARCH-IMPACT-PREFLIGHT-WIRE — offen (blocked_by CLI)
 
