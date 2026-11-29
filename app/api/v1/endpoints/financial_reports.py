@@ -159,8 +159,8 @@ async def get_balance_sheet(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db)
 ):
-    """Bilanz zum Ende der Periode: Bestandskonten seit Jahresbeginn (Eroeffnungsbuchung eingeschlossen) und das
-    laufende Jahresergebnis im Eigenkapital (``app.finance.jahresabschluss``)."""
+    """Bilanz zum Ende der Periode: Bestandskonten seit Beginn des Geschaeftsjahres (Eroeffnungsbuchung eingeschlossen)
+    und das laufende Jahresergebnis im Eigenkapital (``app.finance.jahresabschluss``)."""
     _parse_period_yyyy_mm(period)
     if not as_of_date:
         as_of_date = _period_end_date(period)
@@ -212,7 +212,7 @@ async def get_bwa(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db)
 ):
-    """BWA: Periode, Vorperiode und aufgelaufenes Jahr (Januar bis Periode).
+    """BWA: Periode, Vorperiode und aufgelaufenes Geschaeftsjahr (erste Periode des Geschaeftsjahres bis Periode).
 
     Materialaufwand sind die Konten der Kategorie Wareneinsatz; alles andere ist sonstiger Aufwand. Eine eigene
     Personalzeile gibt es nicht, weil der Kontenplan Personalaufwand nicht kennzeichnet - die Kontonummer sagt es
@@ -222,7 +222,11 @@ async def get_bwa(
     vorperiode = f"{jahr - 1}-12" if monat == 1 else f"{jahr}-{monat - 1:02d}"
     aktuell = _lies_guv(db, tenant_id, period, period)
     vorher = _lies_guv(db, tenant_id, vorperiode, vorperiode)
-    jahr_bisher = _lies_guv(db, tenant_id, jahresbeginn(period), period)
+    try:
+        ab = jahresbeginn(db, tenant_id, period)
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, "BWA", exc) from exc
+    jahr_bisher = _lies_guv(db, tenant_id, ab, period)
     umsatz = aktuell.summe_erloese
 
     def zeile(position: str, text_: str, wert) -> BWAItem:
