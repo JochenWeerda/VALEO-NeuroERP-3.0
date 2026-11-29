@@ -1,0 +1,99 @@
+# ADR-087: Genossenschaftliche Ergebnisverwendung - Satzung als Daten, ein Hauptbuch
+
+**Status:** Accepted (fachliche Vorgabe des Produktverantwortlichen vom 29.11.2026, M3)
+**Datum:** 2026-11-29
+
+## Kontext
+
+Der Musterjahrtest (PR #243) schliesst ein Geschaeftsjahr mit Bilanz, GuV und Saldenvortrag ab. Die
+**Ergebnisverwendung** fehlte. Fuer eine eingetragene Genossenschaft (eG) ist sie kein Buchungssatz, sondern ein
+Verfahren mit drei Organen und drei Zeitpunkten:
+
+* **Vor dem Abschluss:** Vorstand und Aufsichtsrat beschliessen die genossenschaftliche Rückvergütung (Aufwand bzw.
+  Erloesschmaelerung des Geschaeftsjahres, § 22 KStG).
+* **Bei der Aufstellung:** satzungsmaessige Mindestzufuehrungen zu den Rücklagen (Vorwegzuweisung, § 268 Abs. 1 HGB),
+  Bilanzgewinn, Verwendungsvorschlag.
+* **Generalversammlung:** Feststellung (§ 48 GenG), Verwendungsbeschluss, Dividende, Zuschreibung zum
+  Geschaeftsguthaben, Auszahlung, Kapitalertragsteuer.
+
+Vorhanden waren das Mitgliederregister mit Anteilsbewegungen und Hauptbuchbuchung
+(`app/services/genossenschaft_service.py`, `app/api/v1/endpoints/genossenschaft.py`), Geschaeftsjahre
+(`domain_shared.fibu_geschaeftsjahre`) und das Journal als einzige Buchungsquelle (`FinanceTransactionService`).
+
+## Entscheidung
+
+1. **Die Satzung ist Daten.** Rücklagensaetze, Zielgroesse, Dividendenbasis, Quartalsregel, Zuschreibung bis zur
+   Volleinzahlung, Beschlussorgane und Verlustschluessel stehen in einem versionierten **Satzungsprofil** je Mandant
+   (`app/finance/satzungsprofil.py`). Das Profil hat **keine Vorgabewerte**; fehlt ein Schluessel, ist es ungueltig.
+   Das Referenzprofil der Raiffeisen-Warengenossenschaft Niedersachsen Mitte eG (Satzung §§ 37-44) liegt als Datei bei
+   und wird nur auf ausdruecklichen Auftrag uebernommen.
+2. **Ein Rechenkern, der nicht bucht.** `app/finance/ergebnisverwendung.py` rechnet Vorschlag und Kontrollen,
+   Dividendenbasis je Mitglied, Aufteilung in Zuschreibung und Auszahlung, Steuerabzug und Verlustanteile - in
+   `Decimal`, mit einer dokumentierten Rundungsregel je Groesse. Ein Vorschlag erzeugt **keine**
+   Dividendenverbindlichkeit.
+3. **Ein Hauptbuch.** Gebucht wird ausschliesslich ueber `FinanceTransactionService`. Das Mitglieder-Nebenbuch
+   (Geschaeftsguthaben je Mitglied als Einzelbewegungen) ist ein Nebenbuch wie Debitoren und Kreditoren und muss mit
+   dem Hauptbuch centgenau abstimmen.
+4. **Kontenrollen statt Kontonummern.** Die Buchungsengine kennt fachliche Rollen (gesetzliche Rücklage, andere
+   Ergebnisrücklagen, Kapitalrücklage, Geschaeftsguthaben, Bilanzgewinn/-verlust, Gewinn-/Verlustvortrag,
+   Rückvergütungs-, Dividenden-, Auseinandersetzungsverbindlichkeit, Kapitalertragsteuer, SolZ, KiSt,
+   Erloes-/Wareneinsatzkorrektur). Die Rolle wird je Mandant einem Konto zugeordnet und gegen dessen Kontoart geprueft
+   (Muster `steuerschluessel.KONTENROLLEN`). Keine ungeprueften SKR-Nummern im Code.
+5. **Rechtsform schaltet.** Nur ein Mandant mit gueltigem eG-Profil erhaelt die Genossenschaftsprozesse; alle anderen
+   Finanzfunktionen bleiben unveraendert.
+6. **Ein Lauf je Geschaeftsjahr mit Zustaenden** (Entwurf -> ... -> Archiviert, 14 Zustaende nach Auftrag). Jede
+   Buchung eines Laufs traegt eine eindeutige Referenz (Lauf + Schritt); ein zweiter Buchungslauf wird abgewiesen.
+   Bei der Aufstellung gebuchte Mindestzufuehrungen werden beim Verwendungsbeschluss **nicht** erneut gebucht.
+
+## Satzungsauslegung im Referenzprofil
+
+| Satzung | Regel im Profil |
+| --- | --- |
+| § 38 Abs. 2: mindestens 50 % von Jahresueberschuss +/- Vortrag, "solange" die Rücklage 20 % der Bilanzsumme nicht erreicht | `when_target_reached = NO_MINIMUM`: Ist der Bestand vor Zufuehrung auf Zielhoehe, entfaellt die Mindestzufuehrung, sonst gilt der volle Satz. Alternative `CAP_AT_TARGET` (Kappung auf den Abstand). |
+| § 39: mindestens 25 % derselben Basis + 5 % der vorgesehenen Rückvergütung | `other_revenue_reserves` |
+| § 42a: Rückvergütung durch Vorstand und Aufsichtsrat vor Bilanzerstellung, 100 % Zuschreibung bis Volleinzahlung | `member_rebate` |
+| § 43: Dividende nach Guthaben zum Schluss des Vorjahres, Einzahlungen ab dem folgenden Kalendervierteljahr, Zuschreibung bis zum vollen Anteil bzw. Wiederauffuellung | `dividend`; zeitanteilig in vollen Monaten |
+| § 44 Abs. 3: Verlustanteile nach Geschaeftsanteilen zu Beginn des Verlustjahres | `loss_coverage.member_allocation_key` |
+| § 40: keine Nachschusspflicht | `additional_contribution_obligation = false`; ungedeckter Rest bleibt ausgewiesen |
+| § 41: Geschaeftsjahr 01.07.-30.06. | `fiscal_year` |
+
+## Rundung
+
+Mindestzufuehrungen auf den Cent aufgerundet ("mindestens"); Dividende und Rückvergütung je Mitglied kaufmaennisch,
+Summe = Summe der Mitglieder; Steuerabzuege abgerundet; Verlustanteile nach groesstem Rest.
+
+## Schnittfolge (je ein PR)
+
+1. Rechenkern, Satzungsprofil, Referenzprofil, diese ADR. *(dieser PR)*
+2. Abweichendes Geschaeftsjahr in Jahresabschluss, Saldenvortrag und Berichten (heute Kalenderjahr).
+3. Persistenz: versionierte Satzungsprofile, Kontenrollen je Mandant, Ergebnisverwendungslauf mit Zustaenden und
+   Beschluessen, idempotente Buchung, Periodensperre.
+4. Mitglieder-Nebenbuch: historisierte Mitgliedschaft am Geschaeftspartner, Geschaeftsguthabenkonto in Einzelbewegungen,
+   Abstimmung mit dem Hauptbuch.
+5. Rückvergütung: Umsatzermittlung aus gebuchten Belegen (Mitglieder-/Nichtmitglieder-/Nebengeschaeft, Bezug/Absatz),
+   USt-Korrektur nach § 17 UStG aus dem Originalbeleg, Hoechstbetrag nach § 22 KStG / R 22 KStR.
+6. Dividendenabrechnung, Kapitalertragsteuer, Auszahlung bzw. Zuschreibung.
+7. Verlustdeckung.
+8. Studio-Masken (Genossenschaftsstammdaten, Ergebnisverwendungs-, Rückvergütungs-, Verlustdeckungsassistent,
+   Beschluesse, Mitgliederabrechnung, Nebenbuchabstimmung).
+9. Musterjahrtest mit Referenzfall, DATEV-Export, Saldenvortrag.
+
+## Fachliche Pruefpunkte (vor produktiver Buchung mit Pruefungsverband/Steuerberater klaeren)
+
+Bis zur Klaerung bucht kein Lauf produktiv, der einen dieser Punkte beruehrt; der Lauf weist sie als offene Punkte aus.
+
+* § 38 Satzung: Wortlaut-Auslegung (`NO_MINIMUM`) gegen Kappung (`CAP_AT_TARGET`); massgebliche Bilanzsumme.
+* Kapitalertragsteuer bei Zuschreibung zum Geschaeftsguthaben: Zufluss liegt vor, aber wer traegt die Steuer, wenn
+  nichts ausgezahlt wird? Rundung der Kapitalertrag- und Kirchensteuer.
+* Mitglieder mit Betriebsvermoegen und Koerperschaften (Abstandnahme, § 44a Abs. 4/5 EStG).
+* Dividende fuer im Geschaeftsjahr ausgeschiedene Mitglieder.
+* Rückvergütung: Abgrenzung Mitglieder-/Nichtmitgliedergeschaeft je Sparte, einheitliche Saetze, § 24 UStG-Umsaetze.
+* Nachtraegliche Abschlussaenderung nach Feststellung (§ 48 GenG).
+
+## Konsequenzen
+
+* Satzungsaenderungen sind neue Profilversionen mit Gueltigkeit, kein Code-Release.
+* Die Kontrollen des Vorschlags (Mindestzufuehrungen gedeckt, verteilbares Ergebnis nicht ueberschritten) sind
+  Voraussetzung jedes Beschlusses.
+* Andere Rechtsformen (GmbH-Gewinnverwendung, KG-Kapitalkonten) koennen denselben Aufbau nutzen, sind aber nicht Teil
+  dieser Entscheidung.
