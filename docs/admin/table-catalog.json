@@ -5359,7 +5359,6 @@
             "app/services/wf_trigger_service.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/self_billing.py",
             "app/services/mobile_sync_service.py",
             "app/services/qs_charge_service.py"
           ]
@@ -15695,6 +15694,7 @@
             "app/services/sales_credit_service.py",
             "app/services/sales_match_service.py",
             "app/services/sales_offer_import.py",
+            "app/services/self_billing_docflow.py",
             "app/services/settlement_document_archive_service.py",
             "app/services/spiegel_beleg_abgleich.py",
             "app/services/warehouse_service.py",
@@ -22363,7 +22363,8 @@
           "screens": [
             "disposition/strecken-disposition",
             "fibu/op-skonto-auszifferung",
-            "fibu/zahlungsmeldungen"
+            "fibu/zahlungsmeldungen",
+            "verkauf/dauerauftraege"
           ],
           "written_by": [
             "app/api/v1/endpoints/credit_debit_memos.py",
@@ -22385,6 +22386,7 @@
             "app/services/finance_dunning_service.py",
             "app/services/finance_eingangsrechnung_buchung.py",
             "app/services/sales_posting_service.py",
+            "app/services/self_billing_buchung.py",
             "app/services/wf_trigger_service.py"
           ]
         },
@@ -24940,6 +24942,26 @@
               "name": "updated_by",
               "nullable": true,
               "type": "character varying"
+            },
+            {
+              "name": "docflow_header_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "journal_entry_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "taxation_type",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "tax_context",
+              "nullable": true,
+              "type": "jsonb"
             }
           ],
           "foreign_keys": [
@@ -24959,7 +24981,13 @@
             "id"
           ],
           "read_by": [
-            "app/infrastructure/models/l3c_models.py"
+            "app/infrastructure/models/l3c_models.py",
+            "app/services/self_billing_buchung.py",
+            "app/services/self_billing_docflow.py"
+          ],
+          "written_by": [
+            "app/services/self_billing_buchung.py",
+            "app/services/self_billing_docflow.py"
           ]
         },
         "ustva_voranmeldungen": {
@@ -32004,11 +32032,16 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/crm_360.py",
+            "app/api/v1/endpoints/self_billing.py",
             "app/api/v1/endpoints/supplier_portal.py",
             "app/infrastructure/models/l3c_models.py",
             "app/services/agrar_partie_aggregate_service.py",
             "app/services/agri_lot_link_booking_service.py",
+            "app/services/self_billing_buchung.py",
             "app/services/supply_chain_trace_service.py"
+          ],
+          "written_by": [
+            "app/api/v1/endpoints/self_billing.py"
           ]
         },
         "harvest_control_events": {
@@ -50184,6 +50217,9 @@
           "read_by": [
             "app/api/v1/endpoints/artikel_stoffstrom.py"
           ],
+          "screens": [
+            "stammdaten/artikel-stoffstrom"
+          ],
           "written_by": [
             "app/api/v1/endpoints/artikel_stoffstrom.py"
           ]
@@ -50287,7 +50323,8 @@
             "app/api/v1/endpoints/artikel_verpackung.py"
           ],
           "screens": [
-            "artikel/verpackungen"
+            "artikel/verpackungen",
+            "stammdaten/artikelverpackung"
           ],
           "written_by": [
             "app/api/v1/endpoints/artikel_verpackung.py"
@@ -50525,6 +50562,9 @@
           "read_by": [
             "app/api/v1/endpoints/beleg_vordrucke.py"
           ],
+          "screens": [
+            "admin/vordruck-editor"
+          ],
           "written_by": [
             "app/api/v1/endpoints/beleg_vordrucke.py"
           ]
@@ -50624,13 +50664,7 @@
           ],
           "screens": [
             "betrieb/standorte",
-            "stammdaten/artikel-stoffstrom",
-            "stammdaten/artikelbestandteile",
-            "stammdaten/artikelverpackung",
-            "stammdaten/betriebsstaetten",
-            "stammdaten/hausbanken",
-            "stammdaten/individuelle-artikelnummern",
-            "stammdaten/mengeneinheiten"
+            "stammdaten/betriebsstaetten"
           ],
           "written_by": [
             "app/api/v1/endpoints/betriebsstaetten.py"
@@ -51580,6 +51614,9 @@
           "read_by": [
             "app/api/v1/endpoints/dauerauftraege.py"
           ],
+          "screens": [
+            "verkauf/dauerauftraege"
+          ],
           "written_by": [
             "app/api/v1/endpoints/dauerauftraege.py"
           ]
@@ -51636,6 +51673,9 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/dauerauftraege.py"
+          ],
+          "screens": [
+            "verkauf/dauerauftraege"
           ],
           "written_by": [
             "app/api/v1/endpoints/dauerauftraege.py"
@@ -51703,6 +51743,9 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/dauerauftraege.py"
+          ],
+          "screens": [
+            "verkauf/dauerauftraege"
           ],
           "written_by": [
             "app/api/v1/endpoints/dauerauftraege.py"
@@ -54614,7 +54657,8 @@
             "app/api/v1/endpoints/hausbankenstamm.py"
           ],
           "screens": [
-            "stammdaten/hausbank"
+            "stammdaten/hausbank",
+            "stammdaten/hausbanken"
           ],
           "written_by": [
             "app/api/v1/endpoints/hausbankenstamm.py"
@@ -54779,7 +54823,8 @@
             "app/api/v1/endpoints/individuelle_artikelnummern.py"
           ],
           "screens": [
-            "stammdaten/individuelle-artikelnummer"
+            "stammdaten/individuelle-artikelnummer",
+            "stammdaten/individuelle-artikelnummern"
           ],
           "written_by": [
             "app/api/v1/endpoints/individuelle_artikelnummern.py"
@@ -54933,6 +54978,9 @@
           "read_by": [
             "app/api/v1/endpoints/inventur_piv.py"
           ],
+          "screens": [
+            "lager/permanente-inventur"
+          ],
           "written_by": [
             "app/api/v1/endpoints/inventur_piv.py"
           ]
@@ -55019,6 +55067,9 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/inventur_piv.py"
+          ],
+          "screens": [
+            "lager/permanente-inventur"
           ],
           "written_by": [
             "app/api/v1/endpoints/inventur_piv.py"
@@ -55546,8 +55597,7 @@
             "agrar/kontrakte",
             "agrar/kontrakte/formular",
             "agrar/vertraege/formular",
-            "disposition/kontrakt-abruf",
-            "kontrakte/mengenzeitraeume"
+            "disposition/kontrakt-abruf"
           ],
           "written_by": [
             "app/api/v1/endpoints/kontrakt_mengenzeitraum.py"
@@ -55753,8 +55803,7 @@
             "agrar/kontrakte",
             "agrar/kontrakte/formular",
             "agrar/vertraege/formular",
-            "disposition/kontrakt-abruf",
-            "kontrakte/mengenzeitraeume"
+            "disposition/kontrakt-abruf"
           ],
           "written_by": [
             "app/api/v1/endpoints/kontrakt_mengenzeitraum.py"
@@ -55813,8 +55862,7 @@
             "agrar/kontrakte",
             "agrar/kontrakte/formular",
             "agrar/vertraege/formular",
-            "disposition/kontrakt-abruf",
-            "kontrakte/mengenzeitraeume"
+            "disposition/kontrakt-abruf"
           ],
           "written_by": [
             "app/api/v1/endpoints/kontrakt_mengenzeitraum.py"
@@ -58571,6 +58619,9 @@
             "app/api/v1/endpoints/rohwarengruppen.py",
             "app/services/rohware_schema_service.py"
           ],
+          "screens": [
+            "agrar/rohwarengruppen"
+          ],
           "written_by": [
             "app/api/v1/endpoints/rohware_schema.py",
             "app/services/rohware_schema_service.py"
@@ -58970,6 +59021,9 @@
           "read_by": [
             "app/api/v1/endpoints/rohwarengruppen.py"
           ],
+          "screens": [
+            "agrar/rohwarengruppen"
+          ],
           "written_by": [
             "app/api/v1/endpoints/rohwarengruppen.py"
           ]
@@ -59099,6 +59153,9 @@
           "read_by": [
             "app/api/v1/endpoints/rohwarengruppen.py"
           ],
+          "screens": [
+            "agrar/rohwarengruppen"
+          ],
           "written_by": [
             "app/api/v1/endpoints/rohwarengruppen.py"
           ]
@@ -59180,6 +59237,9 @@
           "read_by": [
             "app/api/v1/endpoints/rohwarengruppen.py"
           ],
+          "screens": [
+            "agrar/rohwarengruppen"
+          ],
           "written_by": [
             "app/api/v1/endpoints/rohwarengruppen.py"
           ]
@@ -59253,6 +59313,9 @@
             "app/api/v1/endpoints/rohware_schema.py",
             "app/api/v1/endpoints/rohwarengruppen.py",
             "app/services/rohware_schema_service.py"
+          ],
+          "screens": [
+            "agrar/rohwarengruppen"
           ],
           "written_by": [
             "app/api/v1/endpoints/rohwarengruppen.py"
@@ -59363,7 +59426,8 @@
           ],
           "screens": [
             "agrar/saatgut/vermehrung",
-            "agrar/sorten-vermehrung"
+            "agrar/sorten-vermehrung",
+            "agrar/vermehrungsvertraege"
           ],
           "written_by": [
             "app/api/v1/endpoints/vermehrungsvertrag.py"
@@ -59857,8 +59921,7 @@
             "app/finance/steuerschluessel.py",
             "app/infrastructure/models/l3c_models.py",
             "app/services/finance_freigabe.py",
-            "app/services/freigabe_engine.py",
-            "app/services/harvest_acceptance_service.py"
+            "app/services/freigabe_engine.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/compat.py",

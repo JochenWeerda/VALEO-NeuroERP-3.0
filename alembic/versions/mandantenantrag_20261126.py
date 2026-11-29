@@ -1,7 +1,7 @@
 """Mandantenantrag - Selbstanlage mit Freigabe durch eine Person (M8, 26.11.2026).
 
 Revision ID: mandantenantrag_20261126
-Revises: loeschauftrag_20261126
+Revises: self_billing_m3_konsolidierung_20261127
 
 Ein Interessent beantragt seinen Mandanten selbst; angelegt wird er erst, wenn eine Person mit Plattformrecht
 freigibt - nie der Antragsteller, nie ein technisches Konto. Die Tabelle ist global (Klasse D): der Mandant existiert
@@ -13,7 +13,7 @@ from __future__ import annotations
 from alembic import op
 
 revision = "mandantenantrag_20261126"
-down_revision = "loeschauftrag_20261126"
+down_revision = "self_billing_m3_konsolidierung_20261127"
 branch_labels = None
 depends_on = None
 

@@ -13,6 +13,21 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 > M0-Bereinigung 23.11.2026: Hier stehen nur offene Eintraege (offen, reserviert, in Arbeit, zur Abnahme), jeder mit Meilenstein-ID nach docs/roadmap/fahrplan-verkaufsprodukt.md. Abgeschlossene und Altabschnitte ohne Status stehen woertlich in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md). Statuswoerter: offen, reserviert, in Arbeit, zur Abnahme, abgeschlossen, verworfen. Abgeschlossenes wandert beim naechsten Aufraeumen ins Archiv.
 
+## CLOUD-AGENT-PG-SOP — zur Abnahme, Cursor Cloud (bc-e6058277)
+
+Meilenstein: M0 (CI-/Agent-Betrieb).
+**Owner:** Cursor Cloud `bc-e6058277-d007-5f6b-a9b0-a58684d8ce0c`. **Stand:** zur Abnahme 2026-11-27 (Europe/Berlin) — Doku-PR bereit, kein Self-Merge; Status `abgeschlossen` erst nach Merge durch Claude Admin. **Ziel:** Alternative A (CI-only Evidence) verbindlich dokumentieren: Cloud-Agenten ohne lokalen `valeo_probe` nutzen GitHub-Actions-Postgres als Prüfstand; Artifact-Consume und Verbotsliste klar; `AGENTS.md` + Session-Checklist um Cloud-Pfad ergänzen. **Dateibesitz:** `docs/quality-assurance/cloud-agent-postgres-pruefstand.md` (neu); Querverweise in `docs/quality-assurance/pruefstand-datenbank.md`, `docs/quality-assurance/test-database-resource-policy-20261001.md`; `AGENTS.md`; `docs/agent-ops/session-start-checklist.md`; Slice-YAML `docs/agent-ops/slices/CLOUD-AGENT-PG-SOP.yaml`; dieses Workboard; Handshake `docs/agent-ops/handshakes/cloud-agent-pg-sop-20261127.md`. **Abnahme:** SOP mit Erkennung/CI-Evidence/Artifact/Handoff/Verbotsliste; Cloud-Zweig widerspricht Host-`valeo_probe`-Regel nicht; kein Workflow-/Compose-/Secret-Diff; Docs-Gates grün; kein Self-Merge. **Abgrenzung:** kein Workflow-Edit, kein Compose, kein Environment-Postgres; `CLOUD-AGENT-PG-DISPATCH` und ENV bleiben außen; Fachslices PR #232 unberührt. **Risiken:** Doku-Drift vs. Host-Prüfstand-Regel; keine Abschwächung von P0-Postgres-Nachweisen; keine Secrets in Doku.
+
+## M3-M7-ABNAHMESIMULATION — reserviert, Codex
+
+Meilensteine M3 bis M7. Owner: Codex. Dateibesitz: Abnahme-Skill, assessornahe Simulation und Szenariobericht. Abnahme: synthetische Praxisfaelle mit Gegenproben; externe Freigaben bleiben separat.
+
+### M6-SPIEGEL-NULLBETRAG — zur Abnahme, Codex
+
+Dateibesitz: Betragsnormalisierung im Spiegel-Belegabgleich. Abnahme: Numerische Null bleibt ein Vergleichswert. Fehlende Beträge bleiben leer.
+
+Die Gegenprobe aus der Abnahmesimulation hat einen L3-Nullbetrag gegen 42,00 im VALEO-Beleg verglichen und die erwartete Abweichung geliefert. Numerische und textuelle Null werden gleich normalisiert. Geprüft wurde mit simuliertem Datenzugriff.
+
 ## PREISE-OHNE-SCHEINWERTE-20261104 — lokal abgenommen, Codex
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
@@ -1204,6 +1219,12 @@ Abnahme: Integrationstest gegen PostgreSQL mit Fremdmandant 404/leere Liste; eig
 Hinweis Bahn: M4-LO-P0 (ops_fahrer/transporte, PR #190) und M4-PM-P0 (Charge/Freigabe) bleiben offen fuer Bahn Logistik bzw. Produktion.
 
 ## M4-CRM-KUNDENAKTE-PARITAET-20261123 — offen, P1 (M4, Bahn CRM)
+
+### M4-CRM-KUNDENLISTE-AKTENROUTE — in Arbeit, Codex
+
+Teilabnahme CR-01. Dateibesitz: ScreenDefinition der CRM-Kundenliste, ihre generierten Projektionen und der Browserfall Liste → Kundenakte. Abnahme: Eine Zeile verwendet die ID aus dem mandantengebundenen Aktenvertrag und öffnet dieselbe Akte wie der Detail-Endpunkt.
+
+Liste und Akte verwenden denselben Kundenvertrag. Studio-Katalog und Agentenhandbuch sind regeneriert. Vor Freigabe bleibt der Browserfall offen. Bei aktivem CRM-Dienst ist außerdem zu prüfen, ob der Dienst vor der Seitenbildung nach Mandant filtert und auch lokal angelegte Kunden liefert.
 Befund aus M0-E2E-FULL-UAT: Die native Kundenakte crm/customer-360 bietet Bearbeiten, Aktivitaet anlegen und die Pflege der sechs Partner-Untertabellen; die Schnellaktionen des frueheren Cockpits fehlen: Drucken, Waehlen/TAPI mit Kontaktprotokoll, Ansprechpartner-Detail, KI-Zusammenfassung, Angebot/Auftrag mit Kundenkontext anlegen, Beleg aus dem Register oeffnen (keine Zeilenroute), Sprung in finance/op-debitoren mit Kundenfilter, Lead-Register und Karte, Unterlagenablage (Register Dokumente zeigt offene Posten). Abnahme: die test.fixme in playwright-tests/specs/crm/crm360-kundenakte.spec.ts sind scharf und gruen; Teilschliessungen pro Aktion erlaubt.
 
 main 5f5888862 integriert. Architekturindex frisch und vollstaendig (1.146 Routen, 349 Dienste, 474 Endpoint-Module). L3-YAML-Vorspann repariert; Validator meldet 8 Tabellen, 26 Zuordnungen, 0 Fehler, 0 Warnungen. CI behandelt einen Validatorfehler jetzt als Fehler. Kein L3-Datenimport durchgefuehrt.
@@ -1313,6 +1334,9 @@ Meilenstein: M6 Spiegelbetrieb L3 (Nutzerauftrag 25.11.2026). Auf der vorhandene
 ## M5-UMGEBUNG-AGENTENMATRIX-20261125 — zur Abnahme, Claude Code (M5)
 Meilenstein: M5 (Nutzerentscheid 25.11.2026). app/core/umgebung.py: VALEO_UMGEBUNG local|ci|staging|production, nicht gesetzt = production (geschlossen). Agenten schreiben autonom nur in LOCAL/CI ueber alle deklarierten Kommandowege; STAGING/PRODUCTION Freigabe je Aktion; Fachregeln der Maske gelten ueberall. docker-compose.yml setzt local. Fiskaly-Werte aus .env.example entfernt (Werte nicht ausgegeben). Bestand der Umgebungen: docs/security/umgebungen-und-agentenrechte.md (nur LOCAL und CI in Betrieb).
 
+## STUDIO-MADE-OPEN-ROUTES-20261125 — abgeschlossen, Cursor Cloud (PR #213)
+Nutzerziel 25.11.2026 / Goal Bahn 1 (M2 Masken-Routen). **Gemergt 27.11.2026 07:39 Europe/Berlin** von JochenWeerda (Merge-Commit `aa0b8829e`, Head `e949b97be`). Inventar: `handgebaut_routen` **0**, `altmuster_routen` **0**; Migration `hand_built` **0**. Goal-Audit auf `main` 27.11.2026: `mask_studio_inventory.py --check` OK. **Nicht dieser Slice:** Gate D Live-SSO + Image-CI → Codex `STUDIO-ENTITY-RELEASE`. Handshake: `docs/agent-ops/handshakes/studio-made-open-routes-20261126.md`.
+
 ## M2-UEBERNAHME-CODEX-CLAIMS-FREI-20261125 — Hinweis, Claude Code (M2)
 Nutzer 25.11.2026: Codex arbeitet nicht mehr, M2 uebernimmt Claude Code. Alle offenen Codex-Claims dieses Workboards (STUDIO-*, QUALITY-GATE-MASK-CONTRACT, Runtime46 u. a.) gelten als freigegeben; offene Codex-PRs (#163, #178, #179) fuehrt Claude Code weiter.
 
@@ -1359,11 +1383,11 @@ Nutzerentscheid 26.11.: guenstigerer Preis gilt. Kaskadenstufe aktion (Preislist
 ## M6-SALDENABGLEICH-20261126 — zur Abnahme, Claude Code (M6)
 Monatlicher Saldenabgleich L3 (DEBITOREN/KREDITOREN, Saldo zum Monatsende) gegen personenkonto.saldenliste je Personenkonto: gleich/abweichend/fehlt in VALEO, fehlt in L3, Zeilen ohne Personenkonto; liest nur. Gestapelt auf #223.
 
-## M4-DOMAENEN-ABNAHME-BLAETTER-20261126 — zur Abnahme, Cursor Cloud (PR #225)
-Meilenstein: M4. Goal 26.11.2026 Bahn 2: Abnahmeblaetter aktuell; `python scripts/domaenen_abnahme.py --check` gruen. Dateibesitz: `docs/abnahme/domaenen/*`, Code fuer P0-Schliessungen (`quality_lot_binding`, `ChargeRepository.delete`, `buche_schnellerfassung`→erstellt), Workboard. Alle dokumentierten Domänen-P0 geschlossen (CRM, LO-02, PM-11, PM-06); P1/P2 bleiben offen. Merge: Claude Admin nach CI-gruen.
+## M4-DOMAENEN-ABNAHME-BLAETTER-20261126 — abgeschlossen, Cursor Cloud (PR #225)
+Meilenstein: M4. PR #225 gemergt. Goal-Audit auf `main` 27.11.2026 Europe/Berlin: `python scripts/domaenen_abnahme.py --check` → **8 Blaetter OK**. Dokumentierte Domänen-P0 geschlossen (CRM, LO-02, PM-11, PM-06); P1/P2 bleiben offen.
 
-## M7-INSTALL-DEMO-A11Y-20261126 — zur Abnahme, Cursor Cloud (PR #226)
-Meilenstein: M7 (ohne M6). Goal 26.11.2026 Bahn 3: Installationshandbuch-Geruest, Demo-Mandant (`scripts/demo_mandant.py` anlegen/loeschen, synthetisch, nur valeo_probe), Barrierefreiheitsbericht-Geruest aus axe. Dateibesitz: `docs/deployment/installationshandbuch.md`, `docs/compliance/barrierefreiheitsbericht.md`, `scripts/demo_mandant.py`, `tests/test_demo_mandant.py` (Unit Mock + Integration Probe), Handshake `docs/agent-ops/handshakes/m7-install-demo-a11y-20261126.md`, Querverweise in `docs/roadmap/m7-m8-vorarbeiten.md`. Abnahme: `node scripts/docs-governance-check.cjs` gruen; Unit 3/3; Integration gegen valeo_probe in CI/Prüfstand. Abgrenzung: Claude-Claim `M7-M8-VORARBEITEN-20261125` unangetastet. Merge: Claude Admin nach CI-grün (PR #226 gemergt).
+## M7-INSTALL-DEMO-A11Y-20261126 — abgeschlossen, Cursor Cloud (PR #226)
+Meilenstein: M7 (ohne M6). PR #226 gemergt. Goal-Audit auf `main` 27.11.2026 Europe/Berlin: `docs-governance-check.cjs` OK (116 Dateien); `demo_mandant.py --anlegen/--loeschen` auf `valeo_probe` OK (synthetisch). Handshake: `docs/agent-ops/handshakes/m7-install-demo-a11y-20261126.md`. Abgrenzung: Claude-Claim `M7-M8-VORARBEITEN-20261125` unangetastet.
 
 ## M3-PERSONENKONTEN-WEGE-20261126 — zur Abnahme, Claude Code (M3)
 Personenkonto auch in Verkaufs-/Einkaufsgutschrift und Ernte-Abrechnung; Storno kopiert es. Ernte-Abrechnung: Verbindlichkeitskonto ohne Angabe = Kreditorenkonto des Kontenrahmens (vorher fest 3300 = im SKR03 Wareneingang); Aufwandskonto-Vorgabe 5000/5490 (SKR04-Stil) bleibt offene Fachfrage. BEFUND Selbstfakturierung (self_billing.py Buchungsweg): importiert nicht vorhandenes Modell Buchung -> Weg bricht ab (500); inhaltlich zudem falsch (Soll Kreditor an Erloes 4200, USt auf 1400 = Forderungen). Neubau ueber Finance braucht Entscheid zur USt-Pauschalierung (§ 24 UStG). Offen: Genossenschaft, Fracht.
@@ -1375,3 +1399,14 @@ Lizenzpruefung: app/core/lizenz.py (Ed25519-Signatur ueber kanonisches JSON: Kun
 
 ## M8-MANDANTENANTRAG-20261126 — zur Abnahme, Claude Code (M8)
 Mandanten-Selbstanlage mit Freigabe durch eine Person: domain_shared.mandantenantraege (global, Klasse D; DB-Check Freigeber <> Antragsteller; eine offene Anfrage je Domain), Dienst app/services/mandantenantrag.py (nur gepruefte Personen, keine Agenten/technischen Konten; Freigabe legt ueber TenantLifecycleService.create an, verlangt platform:tenants:manage), Wege /tenants/antraege. Offen: Registrierungsmaske, Bestaetigungsmail, Lizenz je neuem Mandanten.
+
+## SELF-BILLING-ATOMIC-M3-KONSOLIDIERUNG — in Arbeit, Cursor Cloud (Claim-Owner)
+
+Meilenstein: M3. Lead-Plan freigegeben (Agent-Store `docs/self-billing-atomic-plan.md`).
+**Owner:** Cursor Cloud (User: Claude/Cursor uebernimmt; Codex nicht aktiv am Slice).
+**Stand:** in Arbeit 2026-11-27; Branch `cursor/self-billing-atomic-m3-34fe`.
+**Ziel:** Konsolidierung Self-Billing auf einen kreditorischen Kern (`buche_eingangsrechnung`), Multi-Parameter-Steuer, DocFlow BELEG-052 fuehrend (`purchase_invoice` + Agrar-Erweiterung `SelfBillingInvoice`), endgueltige Freigabe posted+Personenkonto+1 OP, API nur Adapter, Storno Originalkontext, Vereinbarungspflicht (`self_billing_purchase`), DB-Idempotenz.
+**Dateibesitz:** `app/api/v1/endpoints/self_billing.py`, `app/services/harvest_acceptance_service.py` (Self-Billing-Buchungsweg), `modules/agrar/services/tax_profile_service.py`, `modules/agrar/services/harvest_rule_store.py` (`_accounting_context`), `modules/agrar/services/self_billing_service.py`, `modules/agrar/repositories/self_billing_repo.py`, neu `app/services/self_billing_buchung.py`, neu `app/services/self_billing_docflow.py`, Migration Self-Billing-Erweiterung, zugehoerige Tests/QA/Handshake/Workboard.
+**Nicht anfassen:** fremde M3-Personenkonto-Slices ausser Nutzung von `buche_eingangsrechnung`/`personenkonto`; kein Reset Prüfstand.
+**Abnahme:** P0 laut Plan; Contract + PostgreSQL-Verhaltenstests; Claude-Admin-Merge (kein Self-Merge).
+**Hinweis:** Historischer Slice `SELF-BILLING-ATOMIC-20261014` bleibt abgeschlossen — kein aktiver Claim.
