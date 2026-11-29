@@ -11,6 +11,8 @@ description: Tracker aller bekannten offenen Luecken, Issues und technischen Sch
 
 # Open Gaps and Known Issues
 
+**Abweichendes Geschaeftsjahr 29.11.2026 (M3):** Bilanz, BWA-Jahreswert und Saldenvortrag folgen dem angelegten Geschaeftsjahr (`app/finance/geschaeftsjahr.py`, Quelle `fibu_geschaeftsjahre`), ohne angelegtes Jahr dem Kalenderjahr. Offen: Die Maske FIBU Geschaeftsjahre prueft Monatsgrenzen und Ueberschneidungen beim Anlegen noch nicht selbst - erst Bericht und Vortrag weisen ein ungueltiges Jahr ab. Monatsabschluss, UStVA und Periodensperre bleiben monatlich und sind nicht betroffen.
+
 **Leistungsnachweise 23.11.2026:** Die native Liste verwendet den mandantengebundenen Leistungsnachweis-Endpunkt mit typisierter Antwort. Statusfilter und Tabellenfelder sind im Vertrag geprueft. Die bestehende Quelle liefert hoechstens 1.000 Datensaetze. Anlage, Bearbeitung und Freigabe in Studio sowie der Wareneingangsabgleich bleiben offen.
 
 
