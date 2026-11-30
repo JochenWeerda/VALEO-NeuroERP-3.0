@@ -9824,6 +9824,19 @@
       },
       "AktionIn": {
         "properties": {
+          "auszahlungstag": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Im Beschluss bestimmter Auszahlungstag (§ 44 Abs. 2 EStG)",
+            "title": "Auszahlungstag"
+          },
           "datum": {
             "anyOf": [
               {
