@@ -1247,6 +1247,8 @@ Stand 23.11.2026 abends: workflow_dispatch-Lauf 45285135642 auf d8963888a gruen 
 
 Dateibesitz: Bank-Workbench, ScreenDefinition, generierte Verträge und Bankabgleich-Browserfälle. Die manuelle Bestätigung nutzt die vorhandene transaktionale Zahlungszuordnung.
 
+Dateibesitz erweitert auf die lesende Vorschlagsabfrage in `payment_matching.py` und ihre gezielten Tests. Vorschläge müssen dieselbe Zahlungsrichtung, Währung und Betragsgrenze wie die Bestätigung einhalten. Der automatische Buchungsweg behält seine Regeln.
+
 Die Workbench verwendet stabile Bankzeilen-IDs, lädt Vorschläge lesend und bestätigt die Zuordnung über den Zahlungsabgleich. Die Auto-Match-Quote verwendet die Herkunft aus dem Buchungsprotokoll. Browserabnahme mit echtem offenem Posten steht aus.
 Befund aus M0-E2E-FULL-UAT: finance/bank-abgleich (bank-surface.tsx) kann Kontoauszuege importieren und Salden vergleichen, bietet aber weder manuelle Zuordnung einer Bankzeile zu einem offenen Posten noch Zuordnungsvorschlaege noch Abgleichkennzahlen. Das Backend hat /api/v1/finance/auto-matching/match und /match/{line_id}/apply. Abnahme: die drei test.fixme in playwright-tests/specs/finance/payment-matching.spec.ts sind scharf und gruen.
 
