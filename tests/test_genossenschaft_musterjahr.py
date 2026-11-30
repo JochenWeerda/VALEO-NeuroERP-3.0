@@ -336,8 +336,9 @@ def test_drei_geschaeftsjahre_gewinn_verlust_erholung(mandanten):
         faden.start()
     for faden in faeden:
         faden.join(timeout=60)
-    assert sorted(ergebnisse)[0] == "gebucht" and len(ergebnisse) == 2, ergebnisse
-    assert "steht auf GEBUCHT" in sorted(ergebnisse)[1] or "besteht bereits" in sorted(ergebnisse)[1], ergebnisse
+    assert len(ergebnisse) == 2 and ergebnisse.count("gebucht") == 1, ergebnisse
+    abgewiesen = next(e for e in ergebnisse if e != "gebucht")
+    assert "steht auf GEBUCHT" in abgewiesen or "besteht bereits" in abgewiesen, ergebnisse
     with SessionLocal() as db:
         assert db.execute(text("SELECT COUNT(*) FROM domain_erp.journal_entries WHERE tenant_id = :t AND reference = "
                                "'EV-2027-BESCHLUSS'"), {"t": m}).scalar() == 1

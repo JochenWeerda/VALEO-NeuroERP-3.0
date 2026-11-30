@@ -112,7 +112,7 @@ class FinanceDatevService:
             text("""
                 SELECT je.id AS beleg, je.entry_date, je.entry_number, je.description AS je_desc,
                        COALESCE(je.period, LEFT(je.entry_date::text, 7)) AS periode,
-                       jel.debit_amount, jel.credit_amount, jel.description, jel.cost_center_id,
+                       jel.debit_amount, jel.credit_amount, jel.description, jel.cost_center,
                        coa.account_number
                 FROM domain_erp.journal_entries je
                 JOIN domain_erp.journal_entry_lines jel ON jel.journal_entry_id = je.id
@@ -137,7 +137,7 @@ class FinanceDatevService:
                 saetze = buchungssaetze([
                     Belegzeile(konto=str(z["account_number"]), soll=Decimal(str(z["debit_amount"] or 0)),
                                haben=Decimal(str(z["credit_amount"] or 0)),
-                               kostenstelle=str(z["cost_center_id"]) if z["cost_center_id"] else None,
+                               kostenstelle=z["cost_center"] or None,
                                text=z["description"] or None)
                     for z in zeilen])
             except BelegNichtAusgeglichen as exc:
