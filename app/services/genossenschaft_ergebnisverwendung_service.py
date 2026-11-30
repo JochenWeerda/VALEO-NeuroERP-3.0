@@ -158,6 +158,9 @@ def _eingaben_aus_hauptbuch(db: Session, tenant_id: str, gj: Geschaeftsjahr, bes
         "jahresergebnis": ergebnis,
         "bilanzsumme": bilanz(db, tenant_id, gj.letzte_periode).summe_aktiva,
         "gesetzliche_ruecklage": -_saldo_der_rolle(db, tenant_id, gj, "gesetzliche_ruecklage"),
+        # Bestaende fuer eine Verlustdeckung (Satzung § 44): was entnommen werden kann.
+        "andere_ruecklagen_bestand": -_saldo_der_rolle(db, tenant_id, gj, "andere_ergebnisruecklagen"),
+        "kapitalruecklage_bestand": -_saldo_der_rolle(db, tenant_id, gj, "kapitalruecklage", pflicht=False),
         "gewinnvortrag": max(-_saldo_der_rolle(db, tenant_id, gj, "gewinnvortrag"), NULL),
         "verlustvortrag": max(_saldo_der_rolle(db, tenant_id, gj, "verlustvortrag_vor_verwendung", pflicht=False)
                               + _saldo_der_rolle(db, tenant_id, gj, "verlustvortrag", pflicht=False), NULL),
@@ -289,12 +292,24 @@ def pruefe(db: Session, tenant_id: str, jahr: int, *, akteur: str) -> dict:
     _verlange(lauf, "BERECHNET")
     if _letzter_akteur(db, lauf, "berechnen") == akteur:
         raise ConflictError("Fachliche Pruefung durch eine andere Person als die, die gerechnet hat (vier Augen).")
-    if not lauf["vorschlag"].get("beschlussfaehig"):
+    if not _pruefbar(lauf["vorschlag"]):
         raise ConflictError("Der Vorschlag ist nicht beschlussfaehig - Kontrollen pruefen und neu berechnen.")
-    if Decimal(str(lauf["vorschlag"]["basis"])) <= NULL:
-        raise ConflictError("Kein Bilanzgewinn zu verwenden - Verlustdeckung bzw. Vortrag (Schnitt 7).")
-    _setze(db, lauf, "pruefen", "GEPRUEFT", akteur)
+    _setze(db, lauf, "pruefen", "GEPRUEFT", akteur,
+           "Verlustjahr: Deckung beschliesst die Generalversammlung (Satzung § 44)" if _verlustjahr(lauf) else None)
     return lies(db, tenant_id, jahr)
+
+
+#: Die Kontrolle, die ein Verlustjahr offen laesst, bis die Generalversammlung die Deckung beschliesst.
+VERLUSTKONTROLLE = "Bilanzverlust gedeckt oder vorgetragen"
+
+
+def _verlustjahr(lauf: dict) -> bool:
+    return Decimal(str((lauf["vorschlag"] or {}).get("basis", "0"))) <= NULL
+
+
+def _pruefbar(vorschlag: dict) -> bool:
+    """Alle Kontrollen erfuellt - ausser der Deckung eines Bilanzverlusts, die erst der Beschluss liefert."""
+    return all(k["erfuellt"] for k in vorschlag.get("kontrollen", []) if k["name"] != VERLUSTKONTROLLE)
 
 
 def _rueckverguetung(lauf: dict) -> Decimal:
@@ -400,8 +415,13 @@ def stelle_auf(db: Session, tenant_id: str, jahr: int, *, akteur: str) -> dict:
     if (lauf["eingaben"] or {}).get("rueckverguetung_beschluss"):
         eingaben["rueckverguetung_beschluss"] = lauf["eingaben"]["rueckverguetung_beschluss"]
     vorschlag = _vorschlag(db, tenant_id, lauf, eingaben)
-    if not vorschlag.beschlussfaehig or vorschlag.basis <= NULL:
+    if not _pruefbar(_vorschlag_als_dict(vorschlag)):
         raise ConflictError("Nach dem gebuchten Stand ist der Vorschlag nicht beschlussfaehig - neu pruefen.")
+    if vorschlag.basis <= NULL:
+        # Verlust- oder Nulljahr: keine Mindestzufuehrung; die Deckung beschliesst die Generalversammlung.
+        _setze(db, lauf, "aufstellen", "AUFGESTELLT", akteur, "ohne Vorwegzuweisung (kein Bilanzgewinn)",
+               eingaben=eingaben, vorschlag=_vorschlag_als_dict(vorschlag))
+        return lies(db, tenant_id, jahr)
     zeilen = [("ergebnisverwendung", vorschlag.gesetzliche_mindest + vorschlag.andere_mindest),
               ("gesetzliche_ruecklage", -vorschlag.gesetzliche_mindest),
               ("andere_ergebnisruecklagen", -vorschlag.andere_mindest)]
@@ -447,6 +467,8 @@ def beschliesse(db: Session, tenant_id: str, jahr: int, *, akteur: str, beschlus
     """
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
     _verlange(lauf, "FESTGESTELLT", "BESCHLOSSEN")
+    if _verlustjahr(lauf):
+        raise ConflictError("Kein Bilanzgewinn zu verwenden - Verlustdeckung beschliessen (Satzung § 44).")
     werte = _beschlussfelder(beschlossen)
     if "rueckverguetung" in werte:
         raise BadRequestError("Die Rückvergütung beschliessen Vorstand und Aufsichtsrat vor der Bilanz, nicht die "
@@ -488,6 +510,8 @@ def buche_verwendung(db: Session, tenant_id: str, jahr: int, *, akteur: str) -> 
 
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
     _verlange(lauf, "BESCHLOSSEN")
+    if lauf["beschluss"].get("typ") == "verlustdeckung":
+        return _buche_verlustdeckung(db, tenant_id, lauf, akteur)
     v = lauf["beschluss"]["verwendung"]
     tag = date.fromisoformat(str(lauf["beschluss"]["datum"]))
     gj = geschaeftsjahr(db, tenant_id, jahr)
@@ -562,6 +586,125 @@ def zahle_aus(db: Session, tenant_id: str, jahr: int, *, akteur: str, auszahlung
 
 def archiviere(db: Session, tenant_id: str, jahr: int, *, akteur: str) -> dict:
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
-    _verlange(lauf, "AUSGEZAHLT")
+    if (lauf.get("beschluss") or {}).get("typ") == "verlustdeckung":
+        _verlange(lauf, "GEBUCHT")  # nichts auszuzahlen
+    else:
+        _verlange(lauf, "AUSGEZAHLT")
     _setze(db, lauf, "archivieren", "ARCHIVIERT", akteur)
+    return lies(db, tenant_id, jahr)
+
+
+# --- Verlustdeckung (Schnitt 7) ------------------------------------------------------------------------------------
+
+#: Deckungsarten des Beschlusses -> Kontenrolle, aus der entnommen bzw. auf die vorgetragen wird (Satzung § 44 Abs. 2).
+DECKUNGSARTEN = {"vortrag": "verlustvortrag", "andere_ruecklagen": "andere_ergebnisruecklagen",
+                 "gesetzliche_ruecklage": "gesetzliche_ruecklage", "kapitalruecklage": "kapitalruecklage",
+                 "geschaeftsguthaben": "geschaeftsguthaben"}
+_BESTAND = {"andere_ruecklagen": "andere_ruecklagen_bestand", "gesetzliche_ruecklage": "gesetzliche_ruecklage",
+            "kapitalruecklage": "kapitalruecklage_bestand"}
+
+
+def beschliesse_verlustdeckung(db: Session, tenant_id: str, jahr: int, *, akteur: str, beschluss_datum: date,
+                               deckung: dict[str, Any]) -> dict:
+    """Beschluss der Generalversammlung ueber die Deckung eines Bilanzverlusts (Satzung § 44).
+
+    Die Betraege je Deckungsart muessen den Bilanzverlust genau ergeben; keine Ruecklage wird ueber ihren Bestand
+    entnommen. Eine Abschreibung auf die Geschaeftsguthaben wird nach den Anteilen bei Beginn des Verlustjahres
+    verteilt und darf kein Guthaben negativ machen (keine Nachschusspflicht). Ohne diesen Beschluss wird kein Verlust
+    verteilt.
+    """
+    from app.finance.ergebnisverwendung import verlustanteile
+    from app.services.genossenschaft_nebenbuch_service import konten
+
+    lauf = _lauf(db, tenant_id, jahr, sperren=True)
+    _verlange(lauf, "FESTGESTELLT", "BESCHLOSSEN")
+    if not _verlustjahr(lauf):
+        raise ConflictError("Kein Bilanzverlust - die Verwendung des Bilanzgewinns beschliessen.")
+    unbekannt = set(deckung) - set(DECKUNGSARTEN)
+    if unbekannt:
+        raise BadRequestError(f"Unbekannte Deckungsarten: {', '.join(sorted(unbekannt))}")
+    betraege = {art: Decimal(str(wert)).quantize(NULL) for art, wert in deckung.items() if wert is not None}
+    if any(b < NULL for b in betraege.values()):
+        raise BadRequestError("Deckungsbetraege duerfen nicht negativ sein.")
+    verlust = Decimal(str(lauf["vorschlag"]["bilanzverlust"]))
+    gedeckt = sum(betraege.values(), NULL)
+    if gedeckt != verlust:
+        raise ConflictError(f"Die Deckung ({gedeckt:.2f}) muss den Bilanzverlust ({verlust:.2f}) genau ergeben.")
+    eingaben = lauf["eingaben"]
+    for art, feld in _BESTAND.items():
+        bestand = Decimal(str(eingaben.get(feld) or "0"))
+        if betraege.get(art, NULL) > bestand:
+            raise ConflictError(f"{art}: Entnahme {betraege[art]:.2f} uebersteigt den Bestand {bestand:.2f}.")
+    anteile_je: dict[str, str] = {}
+    if betraege.get("geschaeftsguthaben", NULL) > NULL:
+        gj = geschaeftsjahr(db, tenant_id, jahr)
+        beginn = {k.mitglieds_id: k for k in konten(db, tenant_id, gj.beginn)}
+        jetzt = {k.mitglieds_id: k.guthaben for k in konten(db, tenant_id, beschluss_datum)}
+        verteilung = verlustanteile(betraege["geschaeftsguthaben"],
+                                    {m: k.anteile for m, k in beginn.items() if k.anteile > 0}, jetzt)
+        if verteilung.ungedeckt > NULL:
+            raise ConflictError(f"Die Geschaeftsguthaben tragen {verteilung.ungedeckt:.2f} nicht (keine "
+                                "Nachschusspflicht) - anders decken oder vortragen.")
+        anteile_je = {m: str(b) for m, b in verteilung.anteile.items() if b > NULL}
+    beschluss = {"typ": "verlustdeckung", "datum": beschluss_datum, "bilanzverlust": verlust,
+                 "deckung": betraege, "verlustanteile": anteile_je, "eingaben": eingaben}
+    _setze(db, lauf, "verlustdeckung_beschliessen", "BESCHLOSSEN", akteur,
+           "geaenderter Beschluss" if lauf["status"] == "BESCHLOSSEN" else None, beschluss=beschluss)
+    return lies(db, tenant_id, jahr)
+
+
+def _buche_verlustdeckung(db: Session, tenant_id: str, lauf: dict, akteur: str) -> dict:
+    """Bucht die beschlossene Deckung im Folgejahr am Beschlusstag; Abschreibungen zugleich im Nebenbuch.
+
+    Nach dem Saldenvortrag steht ein Jahresfehlbetrag auf "Verlustvortrag vor Verwendung" (ein Jahresueberschuss, der
+    einen alten Verlustvortrag nicht deckt, auf "Gewinnvortrag vor Verwendung"). Beide werden aufgeloest, ebenso der
+    alte Gewinn- und Verlustvortrag; die Deckung entnimmt aus den Ruecklagen bzw. traegt neu vor.
+    """
+    from app.finance.steuerschluessel import kontenrahmen
+    from app.services.finance_saldenvortrag_service import VORTRAGSKONTEN
+    from app.services.genossenschaft_nebenbuch_service import schreibe_bewegung
+
+    jahr = lauf["geschaeftsjahr"]
+    b = lauf["beschluss"]
+    tag = date.fromisoformat(str(b["datum"]))
+    gj = geschaeftsjahr(db, tenant_id, jahr)
+    folge = geschaeftsjahr_am(db, tenant_id, gj.folgebeginn)
+    if not folge.beginn <= tag <= folge.ende:
+        raise ConflictError(f"Der Beschluss vom {tag:%d.%m.%Y} liegt nicht im Folgejahr des Geschaeftsjahres {jahr}.")
+    if not db.execute(text("SELECT 1 FROM domain_erp.journal_entries WHERE tenant_id = :t AND source = "
+                           "'saldenvortrag' AND reference = :r AND status = 'posted'"),
+                      {"t": tenant_id, "r": f"SV-{jahr}"}).first():
+        raise ConflictError(f"Erst den Saldenvortrag {jahr} buchen.")
+    eingaben = b["eingaben"]
+    ergebnis = Decimal(str(eingaben["jahresergebnis"]))
+    rolle_vor = "gewinnvortrag_vor_verwendung" if ergebnis >= NULL else "verlustvortrag_vor_verwendung"
+    sv_konten = VORTRAGSKONTEN.get(kontenrahmen(db, tenant_id), (None, None, None))
+    erwartet = sv_konten[1] if ergebnis >= NULL else sv_konten[2]
+    if erwartet != satzung.konto_der_rolle(db, tenant_id, rolle_vor):
+        raise ConflictError(f"Die Rolle '{satzung.KONTENROLLEN[rolle_vor][0]}' muss das Konto des Saldenvortrags sein.")
+    vorgetragen = -_saldo_der_rolle(db, tenant_id, folge, rolle_vor, f"{tag:%Y-%m}")
+    if vorgetragen != ergebnis:
+        raise ConflictError(f"Vorgetragen sind {vorgetragen:.2f}, das Jahresergebnis war {ergebnis:.2f}.")
+    profil = _profil(db, tenant_id, lauf)
+    alt_gv = Decimal(str(eingaben.get("gewinnvortrag") or "0")) if profil.basis_mit_gewinnvortrag else NULL
+    alt_vv = Decimal(str(eingaben.get("verlustvortrag") or "0")) if profil.basis_abzueglich_verlustvortrag else NULL
+    deckung = {art: Decimal(str(w)) for art, w in b["deckung"].items()}
+    zeilen = [(rolle_vor, ergebnis), ("gewinnvortrag", alt_gv)]
+    vortrag = deckung.get("vortrag", NULL) - alt_vv
+    if vortrag != NULL or alt_vv:
+        zeilen.append(("verlustvortrag", vortrag))
+    for art in ("andere_ruecklagen", "gesetzliche_ruecklage", "kapitalruecklage", "geschaeftsguthaben"):
+        if deckung.get(art, NULL) > NULL:
+            zeilen.append((DECKUNGSARTEN[art], deckung[art]))
+    beleg = _buche(db, tenant_id, f"EV-{jahr}-VERLUST", f"Verlustdeckung {jahr} (Beschluss vom {tag:%d.%m.%Y})", tag,
+                   zeilen, akteur)
+    try:
+        for mitglied, betrag in sorted(b.get("verlustanteile", {}).items()):
+            schreibe_bewegung(db, tenant_id, mitglied, art="VERLUSTABSCHREIBUNG", betrag=Decimal(betrag), datum=tag,
+                              quelle_id=lauf["id"], journal_entry_id=beleg, akteur=akteur,
+                              bemerkung=f"Verlustdeckung {jahr} (Satzung § 44 Abs. 3)")
+    except Exception:
+        db.rollback()
+        raise
+    _setze(db, lauf, "buchen", "GEBUCHT", akteur, beschluss_journal_id=beleg)
     return lies(db, tenant_id, jahr)
