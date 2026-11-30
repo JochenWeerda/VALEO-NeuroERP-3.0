@@ -1,0 +1,137 @@
+"""Genossenschaft - Ergebnisverwendungslauf als Fachaktionen (M3, ADR-087, Schnitt 4).
+
+Ein Lauf je Geschaeftsjahr; jeder Schritt ist eine Aktion mit eigenem Zustandswechsel und Protokolleintrag
+(``app/services/genossenschaft_ergebnisverwendung_service.py``). Lesen mit Finanz-Leserecht, Schritte nur mit
+Finanz-Administration. Wer fuer welches Organ (Vorstand, Aufsichtsrat, Generalversammlung) handelt, steht im
+Protokoll; eine eigene Organrolle je Schritt ist offen (ADR-087).
+"""
+from __future__ import annotations
+
+from datetime import date, datetime
+from typing import Any, Literal, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, Field
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app.auth.finance_roles import finance_admin, finance_read
+from app.core.akteur import gepruefter_akteur_aus_request
+from app.core.database import get_db
+from app.core.tenant import get_tenant_id
+from app.services import genossenschaft_ergebnisverwendung_service as dienst
+
+router = APIRouter(prefix="/genossenschaft/ergebnisverwendung", tags=["Genossenschaft - Ergebnisverwendung"])
+
+AKTIONEN = ("berechnen", "pruefen", "rueckverguetung_beschliessen", "rueckverguetung_nachweisen", "aufstellen",
+            "aufsichtsrat_pruefen", "vorschlagen", "feststellen", "beschliessen", "buchen")
+
+
+class LaufOut(BaseModel):
+    geschaeftsjahr: int
+    profil_version: int
+    status: str
+    eingaben: Optional[dict[str, Any]] = None
+    vorschlag: Optional[dict[str, Any]] = None
+    beschluss: Optional[dict[str, Any]] = None
+    rueckverguetung_journal_id: Optional[str] = None
+    vorweg_journal_id: Optional[str] = None
+    beschluss_journal_id: Optional[str] = None
+    angelegt_von: str
+    geaendert_am: datetime
+
+
+class ProtokollOut(BaseModel):
+    aktion: str
+    von_status: Optional[str] = None
+    nach_status: str
+    akteur: str
+    zeitpunkt: datetime
+    bemerkung: Optional[str] = None
+
+
+class AktionIn(BaseModel):
+    rueckverguetung: Optional[str] = Field(None, description="Vorgesehene Rückvergütung (nur beim Berechnen)")
+    dividendensatz: Optional[str] = Field(None, description="z. B. 0.04 fuer 4 %")
+    dividendenbasis: Optional[str] = Field(None, description="Dividendenberechtigtes Guthaben (bis Schnitt 6)")
+    weitere_gesetzliche: Optional[str] = None
+    weitere_andere: Optional[str] = None
+    datum: Optional[date] = Field(None, description="Beschluss- bzw. Versammlungsdatum")
+    journal_entry_id: Optional[str] = Field(None, description="Beleg der Rückvergütungsbuchung")
+
+
+def _aus(lauf: dict) -> LaufOut:
+    return LaufOut(**{k: lauf.get(k) for k in LaufOut.model_fields})
+
+
+def _nicht_verfuegbar(db: Session, exc: Exception) -> HTTPException:
+    db.rollback()
+    return HTTPException(status_code=503, detail=f"Ergebnisverwendung nicht verfuegbar: {exc.__class__.__name__}")
+
+
+@router.get("/{jahr}", response_model=LaufOut, summary="Ergebnisverwendungslauf", dependencies=[Depends(finance_read)])
+def lies_lauf(jahr: int, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
+    try:
+        return _aus(dienst.lies(db, tenant_id, jahr))
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+
+
+@router.get("/{jahr}/protokoll", response_model=list[ProtokollOut], summary="Protokoll des Laufs",
+            dependencies=[Depends(finance_read)])
+def lies_protokoll(jahr: int, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
+    try:
+        return [ProtokollOut(**z) for z in dienst.protokoll(db, tenant_id, jahr)]
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+
+
+@router.post("/{jahr}", response_model=LaufOut, status_code=201, summary="Lauf anlegen",
+             dependencies=[Depends(finance_admin)])
+def lege_lauf_an(jahr: int, request: Request, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
+    try:
+        return _aus(dienst.lege_an(db, tenant_id, jahr, akteur=gepruefter_akteur_aus_request(request)))
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+
+
+def _datum(body: AktionIn) -> date:
+    if body.datum is None:
+        raise HTTPException(status_code=400, detail="datum fehlt")
+    return body.datum
+
+
+@router.post("/{jahr}/aktionen/{aktion}", response_model=LaufOut, summary="Schritt des Laufs ausfuehren",
+             dependencies=[Depends(finance_admin)])
+def fuehre_aus(jahr: int, aktion: Literal[AKTIONEN], body: AktionIn, request: Request,  # type: ignore[valid-type]
+               tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
+    akteur = gepruefter_akteur_aus_request(request)
+    zahlen = {k: v for k, v in body.model_dump().items()
+              if k in dienst.BESCHLUSSFELDER and v is not None}
+    try:
+        if aktion == "berechnen":
+            lauf = dienst.berechne(db, tenant_id, jahr, akteur=akteur, **zahlen)
+        elif aktion == "pruefen":
+            lauf = dienst.pruefe(db, tenant_id, jahr, akteur=akteur)
+        elif aktion == "rueckverguetung_beschliessen":
+            lauf = dienst.beschliesse_rueckverguetung(db, tenant_id, jahr, akteur=akteur, beschluss_datum=_datum(body))
+        elif aktion == "rueckverguetung_nachweisen":
+            if not body.journal_entry_id:
+                raise HTTPException(status_code=400, detail="journal_entry_id fehlt")
+            lauf = dienst.weise_rueckverguetungsbuchung_nach(db, tenant_id, jahr, akteur=akteur,
+                                                             journal_entry_id=body.journal_entry_id)
+        elif aktion == "aufstellen":
+            lauf = dienst.stelle_auf(db, tenant_id, jahr, akteur=akteur)
+        elif aktion == "aufsichtsrat_pruefen":
+            lauf = dienst.pruefe_durch_aufsichtsrat(db, tenant_id, jahr, akteur=akteur)
+        elif aktion == "vorschlagen":
+            lauf = dienst.schlage_vor(db, tenant_id, jahr, akteur=akteur)
+        elif aktion == "feststellen":
+            lauf = dienst.stelle_fest(db, tenant_id, jahr, akteur=akteur, versammlung_datum=_datum(body))
+        elif aktion == "beschliessen":
+            lauf = dienst.beschliesse(db, tenant_id, jahr, akteur=akteur, beschluss_datum=_datum(body), **zahlen)
+        else:
+            lauf = dienst.buche_verwendung(db, tenant_id, jahr, akteur=akteur)
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+    return _aus(lauf)

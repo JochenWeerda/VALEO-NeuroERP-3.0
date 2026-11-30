@@ -9658,6 +9658,95 @@
         "title": "Aktion",
         "type": "string"
       },
+      "AktionIn": {
+        "properties": {
+          "datum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Beschluss- bzw. Versammlungsdatum",
+            "title": "Datum"
+          },
+          "dividendenbasis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dividendenberechtigtes Guthaben (bis Schnitt 6)",
+            "title": "Dividendenbasis"
+          },
+          "dividendensatz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "z. B. 0.04 fuer 4 %",
+            "title": "Dividendensatz"
+          },
+          "journal_entry_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Beleg der Rückvergütungsbuchung",
+            "title": "Journal Entry Id"
+          },
+          "rueckverguetung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vorgesehene Rückvergütung (nur beim Berechnen)",
+            "title": "Rueckverguetung"
+          },
+          "weitere_andere": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weitere Andere"
+          },
+          "weitere_gesetzliche": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weitere Gesetzliche"
+          }
+        },
+        "title": "AktionIn",
+        "type": "object"
+      },
       "Alert": {
         "description": "Alert für Policy-Matching",
         "properties": {
@@ -98609,6 +98698,109 @@
         "title": "LastOrderInfo",
         "type": "object"
       },
+      "LaufOut": {
+        "properties": {
+          "angelegt_von": {
+            "title": "Angelegt Von",
+            "type": "string"
+          },
+          "beschluss": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beschluss"
+          },
+          "beschluss_journal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beschluss Journal Id"
+          },
+          "eingaben": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eingaben"
+          },
+          "geaendert_am": {
+            "format": "date-time",
+            "title": "Geaendert Am",
+            "type": "string"
+          },
+          "geschaeftsjahr": {
+            "title": "Geschaeftsjahr",
+            "type": "integer"
+          },
+          "profil_version": {
+            "title": "Profil Version",
+            "type": "integer"
+          },
+          "rueckverguetung_journal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rueckverguetung Journal Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "vorschlag": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorschlag"
+          },
+          "vorweg_journal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorweg Journal Id"
+          }
+        },
+        "required": [
+          "geschaeftsjahr",
+          "profil_version",
+          "status",
+          "angelegt_von",
+          "geaendert_am"
+        ],
+        "title": "LaufOut",
+        "type": "object"
+      },
       "LeadAktivitaetRowOut": {
         "additionalProperties": true,
         "properties": {
@@ -134228,6 +134420,57 @@
         "description": "Response schema for prospecting endpoints.",
         "properties": {},
         "title": "ProspectingOut",
+        "type": "object"
+      },
+      "ProtokollOut": {
+        "properties": {
+          "akteur": {
+            "title": "Akteur",
+            "type": "string"
+          },
+          "aktion": {
+            "title": "Aktion",
+            "type": "string"
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "nach_status": {
+            "title": "Nach Status",
+            "type": "string"
+          },
+          "von_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Von Status"
+          },
+          "zeitpunkt": {
+            "format": "date-time",
+            "title": "Zeitpunkt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "aktion",
+          "nach_status",
+          "akteur",
+          "zeitpunkt"
+        ],
+        "title": "ProtokollOut",
         "type": "object"
       },
       "ProtokollPayload": {
@@ -318074,6 +318317,227 @@
         "tags": [
           "Gelangensbestätigung",
           "UStDV"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{jahr}": {
+      "get": {
+        "operationId": "lies_lauf_api_v1_genossenschaft_ergebnisverwendung__jahr__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jahr",
+            "required": true,
+            "schema": {
+              "title": "Jahr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LaufOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendungslauf",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      },
+      "post": {
+        "operationId": "lege_lauf_an_api_v1_genossenschaft_ergebnisverwendung__jahr__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jahr",
+            "required": true,
+            "schema": {
+              "title": "Jahr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LaufOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lauf anlegen",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{jahr}/aktionen/{aktion}": {
+      "post": {
+        "operationId": "fuehre_aus_api_v1_genossenschaft_ergebnisverwendung__jahr__aktionen__aktion__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jahr",
+            "required": true,
+            "schema": {
+              "title": "Jahr",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "aktion",
+            "required": true,
+            "schema": {
+              "enum": [
+                "berechnen",
+                "pruefen",
+                "rueckverguetung_beschliessen",
+                "rueckverguetung_nachweisen",
+                "aufstellen",
+                "aufsichtsrat_pruefen",
+                "vorschlagen",
+                "feststellen",
+                "beschliessen",
+                "buchen"
+              ],
+              "title": "Aktion",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AktionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LaufOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Schritt des Laufs ausfuehren",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{jahr}/protokoll": {
+      "get": {
+        "operationId": "lies_protokoll_api_v1_genossenschaft_ergebnisverwendung__jahr__protokoll_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jahr",
+            "required": true,
+            "schema": {
+              "title": "Jahr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProtokollOut"
+                  },
+                  "title": "Response Lies Protokoll Api V1 Genossenschaft Ergebnisverwendung  Jahr  Protokoll Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Protokoll des Laufs",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
         ]
       }
     },

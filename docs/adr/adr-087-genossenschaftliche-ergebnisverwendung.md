@@ -57,6 +57,21 @@ Vorhanden waren das Mitgliederregister mit Anteilsbewegungen und Hauptbuchbuchun
 | § 40: keine Nachschusspflicht | `additional_contribution_obligation = false`; ungedeckter Rest bleibt ausgewiesen |
 | § 41: Geschaeftsjahr 01.07.-30.06. | `fiscal_year` |
 
+## Buchungsfolge (Schnitt 4)
+
+* **Aufstellung:** Die satzungsmaessigen Mindestzufuehrungen werden als Vorwegzuweisung am letzten Tag des
+  Geschaeftsjahres gebucht: Soll *Ergebnisverwendung* (Eigenkapital), Haben gesetzliche und andere Ergebnisrücklagen.
+  Die GuV bleibt unberuehrt - der Jahresueberschuss erscheint voll, die Bilanz zeigt die Rücklagen. Der letzte Monat
+  darf dafuer nicht gesperrt sein (offen oder ``ADJUSTING``); erst danach Monatsabschluss und Saldenvortrag.
+* **Saldenvortrag:** traegt das Jahresergebnis auf *Gewinnvortrag vor Verwendung* und die Vorwegzuweisung als
+  Bestandskonto vor.
+* **Verwendungsbeschluss:** im Folgejahr am Beschlusstag: Soll *Gewinnvortrag vor Verwendung* (Jahresergebnis) und
+  alter Gewinnvortrag, Haben *Ergebnisverwendung* (loest die Vorwegzuweisung auf), weitere Zufuehrungen,
+  Dividendenverbindlichkeit, neuer Gewinnvortrag. Mindestzufuehrungen werden nicht noch einmal gebucht.
+* Rückvergütung: bis Schnitt 5 wird ihre Buchung nachgewiesen (gebuchter Beleg, Haben auf der
+  Rückvergütungsverbindlichkeit in Hoehe des Beschlusses), nicht erzeugt. Verlustjahre enden vor der Aufstellung
+  (Schnitt 7). Fachliche Pruefung im Vier-Augen-Prinzip (pruefen ≠ berechnen).
+
 ## Rundung
 
 Mindestzufuehrungen auf den Cent aufgerundet ("mindestens"); Dividende und Rückvergütung je Mitglied kaufmaennisch,
@@ -64,7 +79,7 @@ Summe = Summe der Mitglieder; Steuerabzuege abgerundet; Verlustanteile nach groe
 
 ## Schnittfolge (je ein PR)
 
-1. Rechenkern, Satzungsprofil, Referenzprofil, diese ADR. *(dieser PR)*
+1. Rechenkern, Satzungsprofil, Referenzprofil, diese ADR. *(#244)*
 2. Abweichendes Geschaeftsjahr in Jahresabschluss, Saldenvortrag und Berichten (heute Kalenderjahr).
 3. Persistenz: versionierte Satzungsprofile, Kontenrollen je Mandant, Ergebnisverwendungslauf mit Zustaenden und
    Beschluessen, idempotente Buchung, Periodensperre.
