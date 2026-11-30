@@ -1,7 +1,7 @@
-# Architecture Index — generiert 2026-11-29
+# Architecture Index — generiert 2026-11-30
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-11-29T00:49:01Z'
+generated_at: '2026-11-30T02:52:55Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1405,6 +1405,11 @@ domains:
     - finance_sepa_service
     - finance_transaction_service
     - fints_connector
+    - genossenschaft_ergebnisverwendung_service
+    - genossenschaft_mitgliederabrechnung_service
+    - genossenschaft_nebenbuch_service
+    - genossenschaft_rueckverguetung_service
+    - genossenschaft_satzung_service
     - ist_aggregation_service
     - l3_report_catalog_service
     - loeschlauf
@@ -1524,6 +1529,7 @@ domains:
     - docs/adr/adr-078-canonical-lead-postgresql-pdf.md
     - docs/adr/adr-079-ebilanz-xbrl-drafts.md
     - docs/adr/adr-086-risk-based-autonomous-erp.md
+    - docs/adr/adr-087-genossenschaftliche-ergebnisverwendung.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
     status: active
   hr:
@@ -2182,6 +2188,9 @@ domains:
     - flow_spines
     - gap
     - genossenschaft
+    - genossenschaft_ergebnisverwendung
+    - genossenschaft_nebenbuch
+    - genossenschaft_satzung
     - geo
     - idempotency_monitoring
     - identity_management
@@ -2414,10 +2423,10 @@ domains:
 mapping_stats:
   frontend_routes_total: 1150
   frontend_routes_mapped: 1150
-  backend_services_total: 364
-  backend_services_mapped: 364
-  backend_endpoints_total: 477
-  backend_endpoints_mapped: 477
+  backend_services_total: 369
+  backend_services_mapped: 369
+  backend_endpoints_total: 480
+  backend_endpoints_mapped: 480
 unmapped:
   frontend_routes: []
   backend_services: []

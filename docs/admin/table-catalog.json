@@ -12191,6 +12191,7 @@
             "app/services/customer_service.py",
             "app/services/docflow_belegadapter.py",
             "app/services/finance_dunning_service.py",
+            "app/services/genossenschaft_rueckverguetung_service.py",
             "app/services/kunden_merge.py",
             "app/services/mcp_execution_service.py",
             "app/services/rfq_service.py",
@@ -20364,6 +20365,7 @@
             "app/api/v1/endpoints/subsidiary_ledger_reconciliation.py",
             "app/core/connectors/workflow.py",
             "app/core/screen_definitions_capture.py",
+            "app/finance/jahresabschluss.py",
             "app/finance/personenkonto.py",
             "app/finance/router.py",
             "app/finance/steuerschluessel.py",
@@ -20372,8 +20374,11 @@
             "app/infrastructure/models/journal.py",
             "app/services/finance_closing_service.py",
             "app/services/finance_freigabe.py",
-            "app/services/finance_saldenvortrag_service.py",
-            "app/services/finance_transaction_service.py"
+            "app/services/finance_transaction_service.py",
+            "app/services/genossenschaft_ergebnisverwendung_service.py",
+            "app/services/genossenschaft_nebenbuch_service.py",
+            "app/services/genossenschaft_rueckverguetung_service.py",
+            "app/services/genossenschaft_satzung_service.py"
           ],
           "written_by": [
             "app/finance/steuerschluessel.py"
@@ -21834,6 +21839,7 @@
             "app/api/v1/schemas/finance.py",
             "app/core/connectors/workflow.py",
             "app/finance/gobd.py",
+            "app/finance/jahresabschluss.py",
             "app/finance/personenkonto.py",
             "app/finance/router.py",
             "app/finance/ustva.py",
@@ -21847,6 +21853,10 @@
             "app/services/finance_read_model_service.py",
             "app/services/finance_saldenvortrag_service.py",
             "app/services/finance_transaction_service.py",
+            "app/services/genossenschaft_ergebnisverwendung_service.py",
+            "app/services/genossenschaft_mitgliederabrechnung_service.py",
+            "app/services/genossenschaft_nebenbuch_service.py",
+            "app/services/genossenschaft_rueckverguetung_service.py",
             "app/services/kontrollkorb.py",
             "app/services/loeschpruefung.py",
             "app/services/open_item_read_source.py",
@@ -21971,6 +21981,7 @@
             "app/api/v1/endpoints/finance_actions.py",
             "app/api/v1/endpoints/financial_reports.py",
             "app/api/v1/endpoints/subsidiary_ledger_reconciliation.py",
+            "app/finance/jahresabschluss.py",
             "app/finance/personenkonto.py",
             "app/finance/router.py",
             "app/finance/ustva.py",
@@ -21978,7 +21989,9 @@
             "app/services/finance_closing_service.py",
             "app/services/finance_datev_service.py",
             "app/services/finance_freigabe.py",
-            "app/services/finance_saldenvortrag_service.py"
+            "app/services/genossenschaft_ergebnisverwendung_service.py",
+            "app/services/genossenschaft_nebenbuch_service.py",
+            "app/services/genossenschaft_rueckverguetung_service.py"
           ]
         },
         "lohn_import_runs": {
@@ -23152,6 +23165,7 @@
             "app/services/docflow_service.py",
             "app/services/finance_freigabe.py",
             "app/services/fiscalization/service.py",
+            "app/services/genossenschaft_rueckverguetung_service.py",
             "app/services/lagergeld_rechnung.py",
             "app/services/pos_accounting_service.py"
           ],
@@ -52588,7 +52602,8 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/fibu_geschaeftsjahre.py"
+            "app/api/v1/endpoints/fibu_geschaeftsjahre.py",
+            "app/finance/geschaeftsjahr.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/fibu_geschaeftsjahre.py"
@@ -53924,6 +53939,523 @@
             "app/api/v1/endpoints/futtermittel_qs.py"
           ]
         },
+        "geno_ergebnisverwendung_protokoll": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "lauf_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "aktion",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "von_status",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "nach_status",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "akteur",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "zeitpunkt",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "bemerkung",
+              "nullable": true,
+              "type": "text"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "lauf_id",
+              "references": "domain_shared.geno_ergebnisverwendungen.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.geno_ergebnisverwendungen.tenant_id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/genossenschaft_ergebnisverwendung_service.py"
+          ]
+        },
+        "geno_ergebnisverwendungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "geschaeftsjahr",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "profil_version",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "eingaben",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "vorschlag",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "beschluss",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "rueckverguetung_journal_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "vorweg_journal_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "beschluss_journal_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "angelegt_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "geaendert_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "profil_version",
+              "references": "domain_shared.geno_satzungsprofile.version"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.geno_satzungsprofile.tenant_id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/genossenschaft_ergebnisverwendung_service.py"
+          ]
+        },
+        "geno_guthabenbewegungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "mitglieds_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "datum",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "betrag",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "journal_entry_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "quelle_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "bemerkung",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mitglieds_id",
+              "references": "domain_shared.genossenschaft_mitglieder.id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/genossenschaft_nebenbuch_service.py"
+          ]
+        },
+        "geno_kontenrollen": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "rolle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "account_number",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "geaendert_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "geaendert_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id",
+            "rolle"
+          ],
+          "read_by": [
+            "app/services/genossenschaft_satzung_service.py"
+          ]
+        },
+        "geno_mitgliederabrechnungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "lauf_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "mitglieds_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "zufluss_datum",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "basis",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "satz",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "brutto",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "freigestellt",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "kapitalertragsteuer",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "solidaritaetszuschlag",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "kirchensteuer",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "netto",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "zuschreibung",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "auszahlung",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "hinweis",
+              "nullable": true,
+              "type": "text"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "lauf_id",
+              "references": "domain_shared.geno_ergebnisverwendungen.id"
+            },
+            {
+              "column": "mitglieds_id",
+              "references": "domain_shared.genossenschaft_mitglieder.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.geno_ergebnisverwendungen.tenant_id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/genossenschaft_mitgliederabrechnung_service.py"
+          ]
+        },
+        "geno_satzungsprofile": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "version",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "gueltig_ab",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "profil",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "beschluss_datum",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "beschluss_organ",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/genossenschaft_satzung_service.py"
+          ]
+        },
+        "geno_steuerprofile": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "mitglieds_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gueltig_ab",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "kirchensteuersatz",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "freistellungsauftrag",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "nv_bescheinigung_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "kirchensteuermerkmal_abgefragt",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mitglieds_id",
+              "references": "domain_shared.genossenschaft_mitglieder.id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id",
+            "mitglieds_id",
+            "gueltig_ab"
+          ],
+          "read_by": [
+            "app/services/genossenschaft_mitgliederabrechnung_service.py"
+          ]
+        },
         "genossenschaft_anteilsbewegungen": {
           "columns": [
             {
@@ -54068,6 +54600,11 @@
               "name": "created_at",
               "nullable": false,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "business_partner_id",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [],
@@ -54078,6 +54615,7 @@
             "id"
           ],
           "read_by": [
+            "app/services/genossenschaft_rueckverguetung_service.py",
             "app/services/genossenschaft_service.py"
           ]
         },

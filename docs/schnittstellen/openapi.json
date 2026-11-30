@@ -104,6 +104,91 @@
         "title": "AblehnenBody",
         "type": "object"
       },
+      "AbrechnungOut": {
+        "properties": {
+          "art": {
+            "title": "Art",
+            "type": "string"
+          },
+          "auszahlung": {
+            "title": "Auszahlung",
+            "type": "string"
+          },
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "brutto": {
+            "title": "Brutto",
+            "type": "string"
+          },
+          "freigestellt": {
+            "title": "Freigestellt",
+            "type": "string"
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hinweis"
+          },
+          "kapitalertragsteuer": {
+            "title": "Kapitalertragsteuer",
+            "type": "string"
+          },
+          "kirchensteuer": {
+            "title": "Kirchensteuer",
+            "type": "string"
+          },
+          "mitglieds_id": {
+            "title": "Mitglieds Id",
+            "type": "string"
+          },
+          "netto": {
+            "title": "Netto",
+            "type": "string"
+          },
+          "satz": {
+            "title": "Satz",
+            "type": "string"
+          },
+          "solidaritaetszuschlag": {
+            "title": "Solidaritaetszuschlag",
+            "type": "string"
+          },
+          "zufluss_datum": {
+            "format": "date",
+            "title": "Zufluss Datum",
+            "type": "string"
+          },
+          "zuschreibung": {
+            "title": "Zuschreibung",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mitglieds_id",
+          "art",
+          "zufluss_datum",
+          "basis",
+          "satz",
+          "brutto",
+          "freigestellt",
+          "kapitalertragsteuer",
+          "solidaritaetszuschlag",
+          "kirchensteuer",
+          "netto",
+          "zuschreibung",
+          "auszahlung"
+        ],
+        "title": "AbrechnungOut",
+        "type": "object"
+      },
       "AbrechnungsschemaCreate": {
         "properties": {
           "artikel_nr": {
@@ -471,6 +556,40 @@
           "passt"
         ],
         "title": "AbsenderOut",
+        "type": "object"
+      },
+      "AbstimmungOut": {
+        "properties": {
+          "abgestimmt": {
+            "title": "Abgestimmt",
+            "type": "boolean"
+          },
+          "differenz": {
+            "title": "Differenz",
+            "type": "string"
+          },
+          "hauptbuch": {
+            "title": "Hauptbuch",
+            "type": "string"
+          },
+          "nebenbuch": {
+            "title": "Nebenbuch",
+            "type": "string"
+          },
+          "stichtag": {
+            "format": "date",
+            "title": "Stichtag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stichtag",
+          "nebenbuch",
+          "hauptbuch",
+          "differenz",
+          "abgestimmt"
+        ],
+        "title": "AbstimmungOut",
         "type": "object"
       },
       "Abweichung": {
@@ -9657,6 +9776,110 @@
         ],
         "title": "Aktion",
         "type": "string"
+      },
+      "AktionIn": {
+        "properties": {
+          "datum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Beschluss- bzw. Versammlungsdatum",
+            "title": "Datum"
+          },
+          "dividendenbasis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dividendenberechtigtes Guthaben (bis Schnitt 6)",
+            "title": "Dividendenbasis"
+          },
+          "dividendensatz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "z. B. 0.04 fuer 4 %",
+            "title": "Dividendensatz"
+          },
+          "journal_entry_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Beleg der Rückvergütungsbuchung",
+            "title": "Journal Entry Id"
+          },
+          "rueckverguetung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vorgesehene Rückvergütung (nur beim Berechnen)",
+            "title": "Rueckverguetung"
+          },
+          "sparten": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SparteIn"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Saetze je Sparte (Rückvergütungsbeschluss)",
+            "title": "Sparten"
+          },
+          "weitere_andere": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weitere Andere"
+          },
+          "weitere_gesetzliche": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weitere Gesetzliche"
+          }
+        },
+        "title": "AktionIn",
+        "type": "object"
       },
       "Alert": {
         "description": "Alert für Policy-Matching",
@@ -19505,6 +19728,11 @@
             },
             "title": "Assets",
             "type": "array"
+          },
+          "current_year_result": {
+            "default": "0.00",
+            "title": "Current Year Result",
+            "type": "string"
           },
           "equity": {
             "items": {
@@ -52730,6 +52958,32 @@
           "dispute_reason"
         ],
         "title": "DisputeCreateIn",
+        "type": "object"
+      },
+      "DividendenbasisOut": {
+        "properties": {
+          "geschaeftsjahr": {
+            "title": "Geschaeftsjahr",
+            "type": "integer"
+          },
+          "je_mitglied": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Je Mitglied",
+            "type": "object"
+          },
+          "summe": {
+            "title": "Summe",
+            "type": "string"
+          }
+        },
+        "required": [
+          "geschaeftsjahr",
+          "summe",
+          "je_mitglied"
+        ],
+        "title": "DividendenbasisOut",
         "type": "object"
       },
       "DmsBootstrapResponse": {
@@ -91269,6 +91523,55 @@
         "title": "KontaktOut",
         "type": "object"
       },
+      "KontenrolleIn": {
+        "properties": {
+          "account_number": {
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Account Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_number"
+        ],
+        "title": "KontenrolleIn",
+        "type": "object"
+      },
+      "KontenrolleOut": {
+        "properties": {
+          "account_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Number"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "kontoart": {
+            "title": "Kontoart",
+            "type": "string"
+          },
+          "rolle": {
+            "title": "Rolle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rolle",
+          "bezeichnung",
+          "kontoart"
+        ],
+        "title": "KontenrolleOut",
+        "type": "object"
+      },
       "KontoLookupResult": {
         "properties": {
           "ekz_nr": {
@@ -98558,6 +98861,109 @@
           "unit"
         ],
         "title": "LastOrderInfo",
+        "type": "object"
+      },
+      "LaufOut": {
+        "properties": {
+          "angelegt_von": {
+            "title": "Angelegt Von",
+            "type": "string"
+          },
+          "beschluss": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beschluss"
+          },
+          "beschluss_journal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beschluss Journal Id"
+          },
+          "eingaben": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eingaben"
+          },
+          "geaendert_am": {
+            "format": "date-time",
+            "title": "Geaendert Am",
+            "type": "string"
+          },
+          "geschaeftsjahr": {
+            "title": "Geschaeftsjahr",
+            "type": "integer"
+          },
+          "profil_version": {
+            "title": "Profil Version",
+            "type": "integer"
+          },
+          "rueckverguetung_journal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rueckverguetung Journal Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "vorschlag": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorschlag"
+          },
+          "vorweg_journal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorweg Journal Id"
+          }
+        },
+        "required": [
+          "geschaeftsjahr",
+          "profil_version",
+          "status",
+          "angelegt_von",
+          "geaendert_am"
+        ],
+        "title": "LaufOut",
         "type": "object"
       },
       "LeadAktivitaetRowOut": {
@@ -110723,6 +111129,54 @@
         "title": "MitgliedPatch",
         "type": "object"
       },
+      "MitgliedskontoOut": {
+        "properties": {
+          "anteile": {
+            "title": "Anteile",
+            "type": "integer"
+          },
+          "guthaben": {
+            "title": "Guthaben",
+            "type": "string"
+          },
+          "mitglieds_id": {
+            "title": "Mitglieds Id",
+            "type": "string"
+          },
+          "mitglieds_nr": {
+            "title": "Mitglieds Nr",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "offene_einzahlung": {
+            "title": "Offene Einzahlung",
+            "type": "string"
+          },
+          "soll": {
+            "title": "Soll",
+            "type": "string"
+          },
+          "verlustminderung": {
+            "title": "Verlustminderung",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mitglieds_id",
+          "mitglieds_nr",
+          "name",
+          "anteile",
+          "soll",
+          "guthaben",
+          "offene_einzahlung",
+          "verlustminderung"
+        ],
+        "title": "MitgliedskontoOut",
+        "type": "object"
+      },
       "MixerExportOut": {
         "properties": {
           "animal_count": {
@@ -113372,6 +113826,33 @@
           "updated_at"
         ],
         "title": "NebenbuchAbstimmungResponse",
+        "type": "object"
+      },
+      "NebenbuchOut": {
+        "properties": {
+          "konten": {
+            "items": {
+              "$ref": "#/components/schemas/MitgliedskontoOut"
+            },
+            "title": "Konten",
+            "type": "array"
+          },
+          "stichtag": {
+            "format": "date",
+            "title": "Stichtag",
+            "type": "string"
+          },
+          "summe_guthaben": {
+            "title": "Summe Guthaben",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stichtag",
+          "summe_guthaben",
+          "konten"
+        ],
+        "title": "NebenbuchOut",
         "type": "object"
       },
       "NeuroAssistGateActionRequest": {
@@ -134181,6 +134662,57 @@
         "title": "ProspectingOut",
         "type": "object"
       },
+      "ProtokollOut": {
+        "properties": {
+          "akteur": {
+            "title": "Akteur",
+            "type": "string"
+          },
+          "aktion": {
+            "title": "Aktion",
+            "type": "string"
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "nach_status": {
+            "title": "Nach Status",
+            "type": "string"
+          },
+          "von_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Von Status"
+          },
+          "zeitpunkt": {
+            "format": "date-time",
+            "title": "Zeitpunkt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "aktion",
+          "nach_status",
+          "akteur",
+          "zeitpunkt"
+        ],
+        "title": "ProtokollOut",
+        "type": "object"
+      },
       "ProtokollPayload": {
         "properties": {
           "art": {
@@ -148341,6 +148873,128 @@
         "title": "SanktionsTreffer",
         "type": "object"
       },
+      "SatzungsprofilIn": {
+        "properties": {
+          "beschluss_datum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beschluss Datum"
+          },
+          "beschluss_organ": {
+            "anyOf": [
+              {
+                "pattern": "^(GENERAL_ASSEMBLY|BOARD_AND_SUPERVISORY_BOARD)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beschluss Organ"
+          },
+          "gueltig_ab": {
+            "format": "date",
+            "title": "Gueltig Ab",
+            "type": "string"
+          },
+          "profil": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Satzungsprofil (Schema app/finance/satzungsprofil.py)",
+            "title": "Profil"
+          },
+          "quelle": {
+            "description": "Satzungsfassung bzw. Beschluss, aus dem die Regeln stammen",
+            "minLength": 1,
+            "title": "Quelle",
+            "type": "string"
+          },
+          "referenzprofil_uebernehmen": {
+            "default": false,
+            "description": "Das Referenzprofil Agrar-eG uebernehmen - nur auf ausdruecklichen Auftrag, statt profil",
+            "title": "Referenzprofil Uebernehmen",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "gueltig_ab",
+          "quelle"
+        ],
+        "title": "SatzungsprofilIn",
+        "type": "object"
+      },
+      "SatzungsprofilOut": {
+        "properties": {
+          "beschluss_datum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beschluss Datum"
+          },
+          "beschluss_organ": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beschluss Organ"
+          },
+          "erfasst_von": {
+            "title": "Erfasst Von",
+            "type": "string"
+          },
+          "gueltig_ab": {
+            "format": "date",
+            "title": "Gueltig Ab",
+            "type": "string"
+          },
+          "profil": {
+            "additionalProperties": true,
+            "title": "Profil",
+            "type": "object"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "gueltig_ab",
+          "quelle",
+          "erfasst_von",
+          "profil"
+        ],
+        "title": "SatzungsprofilOut",
+        "type": "object"
+      },
       "SaveIn": {
         "properties": {
           "aggregations": {
@@ -155322,6 +155976,44 @@
         "title": "SourceProposalRequest",
         "type": "object"
       },
+      "SparteIn": {
+        "properties": {
+          "art": {
+            "enum": [
+              "BEZUG",
+              "ABSATZ"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
+          "konten": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Konten",
+            "type": "array"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "satz": {
+            "description": "z. B. 0.02 fuer 2 %",
+            "title": "Satz",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "art",
+          "konten",
+          "satz"
+        ],
+        "title": "SparteIn",
+        "type": "object"
+      },
       "SperreIn": {
         "properties": {
           "grund": {
@@ -156134,6 +156826,79 @@
           "steuer"
         ],
         "title": "Steuergruppe",
+        "type": "object"
+      },
+      "SteuerprofilGespeichert": {
+        "properties": {
+          "gueltig_ab": {
+            "format": "date",
+            "title": "Gueltig Ab",
+            "type": "string"
+          },
+          "mitglieds_id": {
+            "title": "Mitglieds Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mitglieds_id",
+          "gueltig_ab"
+        ],
+        "title": "SteuerprofilGespeichert",
+        "type": "object"
+      },
+      "SteuerprofilIn": {
+        "properties": {
+          "freistellungsauftrag": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Freistellungsauftrag"
+          },
+          "gueltig_ab": {
+            "format": "date",
+            "title": "Gueltig Ab",
+            "type": "string"
+          },
+          "kirchensteuermerkmal_abgefragt": {
+            "default": false,
+            "title": "Kirchensteuermerkmal Abgefragt",
+            "type": "boolean"
+          },
+          "kirchensteuersatz": {
+            "default": "0",
+            "enum": [
+              "0",
+              "0.08",
+              "0.09"
+            ],
+            "title": "Kirchensteuersatz",
+            "type": "string"
+          },
+          "nv_bescheinigung_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nv Bescheinigung Bis"
+          }
+        },
+        "required": [
+          "gueltig_ab"
+        ],
+        "title": "SteuerprofilIn",
         "type": "object"
       },
       "StockMovement": {
@@ -298825,7 +299590,7 @@
     },
     "/api/v1/finance/closing/saldenvortrag": {
       "post": {
-        "description": "Eroeffnungsbuchung am 01.01. des Folgejahres: Bestandskonten gegen 9000, Jahresergebnis auf Gewinn-/Verlustvortrag.\n\nErst wenn alle Perioden des Jahres gesperrt sind; ein zweiter Vortrag fuer dasselbe Jahr wird abgewiesen (409).",
+        "description": "Eroeffnungsbuchung am ersten Tag des folgenden Geschaeftsjahres: Bestandskonten gegen 9000, Jahresergebnis auf\nGewinn-/Verlustvortrag.\n\nErst wenn alle Perioden des Jahres gesperrt sind; ein zweiter Vortrag fuer dasselbe Jahr wird abgewiesen (409).",
         "operationId": "saldenvortrag_api_v1_finance_closing_saldenvortrag_post",
         "requestBody": {
           "content": {
@@ -302478,22 +303243,22 @@
     },
     "/api/v1/finance/financial-reports/balance-sheet": {
       "get": {
-        "description": "Get balance sheet for a period.",
+        "description": "Bilanz zum Ende der Periode: Bestandskonten seit Beginn des Geschaeftsjahres (Eroeffnungsbuchung eingeschlossen)\nund das laufende Jahresergebnis im Eigenkapital (``app.finance.jahresabschluss``).",
         "operationId": "get_balance_sheet_api_v1_finance_financial_reports_balance_sheet_get",
         "parameters": [
           {
-            "description": "Accounting period (YYYY-MM)",
+            "description": "Buchungsperiode (YYYY-MM)",
             "in": "query",
             "name": "period",
             "required": true,
             "schema": {
-              "description": "Accounting period (YYYY-MM)",
+              "description": "Buchungsperiode (YYYY-MM)",
               "title": "Period",
               "type": "string"
             }
           },
           {
-            "description": "As of date (defaults to end of period)",
+            "description": "Stichtag (Vorgabe: Ende der Periode)",
             "in": "query",
             "name": "as_of_date",
             "required": false,
@@ -302507,7 +303272,7 @@
                   "type": "null"
                 }
               ],
-              "description": "As of date (defaults to end of period)",
+              "description": "Stichtag (Vorgabe: Ende der Periode)",
               "title": "As Of Date"
             }
           }
@@ -302539,7 +303304,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Balance sheet abrufen",
+        "summary": "Bilanz zum Periodenende",
         "tags": [
           "finance",
           "reports",
@@ -302601,16 +303366,16 @@
     },
     "/api/v1/finance/financial-reports/bwa": {
       "get": {
-        "description": "Get BWA (Betriebswirtschaftliche Auswertung) for a period.",
+        "description": "BWA: Periode, Vorperiode und aufgelaufenes Geschaeftsjahr (erste Periode des Geschaeftsjahres bis Periode).\n\nMaterialaufwand sind die Konten der Kategorie Wareneinsatz; alles andere ist sonstiger Aufwand. Eine eigene\nPersonalzeile gibt es nicht, weil der Kontenplan Personalaufwand nicht kennzeichnet - die Kontonummer sagt es\nje Kontenrahmen anders (bis 29.11.2026 galt \"beginnt mit 6\").",
         "operationId": "get_bwa_api_v1_finance_financial_reports_bwa_get",
         "parameters": [
           {
-            "description": "Accounting period (YYYY-MM)",
+            "description": "Buchungsperiode (YYYY-MM)",
             "in": "query",
             "name": "period",
             "required": true,
             "schema": {
-              "description": "Accounting period (YYYY-MM)",
+              "description": "Buchungsperiode (YYYY-MM)",
               "title": "Period",
               "type": "string"
             }
@@ -302643,7 +303408,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Bwa abrufen",
+        "summary": "Betriebswirtschaftliche Auswertung",
         "tags": [
           "finance",
           "reports",
@@ -302654,7 +303419,7 @@
     },
     "/api/v1/finance/financial-reports/drilldown": {
       "get": {
-        "description": "FIBU-REP-02: Drilldown â€” list journal entry lines for an account in a period.",
+        "description": "FIBU-REP-02: Drilldown - list journal entry lines for an account in a period.",
         "operationId": "get_report_drilldown_api_v1_finance_financial_reports_drilldown_get",
         "parameters": [
           {
@@ -302834,12 +303599,12 @@
             }
           },
           {
-            "description": "Kontoklasse-Präfix (z.B. '4' für Erlöse)",
+            "description": "Kontonummern-Präfix (z. B. '8' für Erlöse in SKR03)",
             "in": "query",
             "name": "konto_klasse",
             "required": false,
             "schema": {
-              "description": "Kontoklasse-Präfix (z.B. '4' für Erlöse)",
+              "description": "Kontonummern-Präfix (z. B. '8' für Erlöse in SKR03)",
               "title": "Konto Klasse",
               "type": "string"
             }
@@ -302895,18 +303660,36 @@
     },
     "/api/v1/finance/financial-reports/profit-loss": {
       "get": {
-        "description": "Get profit & loss statement for a period.",
+        "description": "GuV der Perioden ``from_period`` bis ``period``; Erloese und Aufwand nach der Kontoart.",
         "operationId": "get_profit_loss_api_v1_finance_financial_reports_profit_loss_get",
         "parameters": [
           {
-            "description": "Accounting period (YYYY-MM)",
+            "description": "Buchungsperiode (YYYY-MM), bis einschliesslich",
             "in": "query",
             "name": "period",
             "required": true,
             "schema": {
-              "description": "Accounting period (YYYY-MM)",
+              "description": "Buchungsperiode (YYYY-MM), bis einschliesslich",
               "title": "Period",
               "type": "string"
+            }
+          },
+          {
+            "description": "Ab Periode (YYYY-MM); Vorgabe: dieselbe Periode",
+            "in": "query",
+            "name": "from_period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Ab Periode (YYYY-MM); Vorgabe: dieselbe Periode",
+              "title": "From Period"
             }
           }
         ],
@@ -302937,7 +303720,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Profit loss abrufen",
+        "summary": "Gewinn- und Verlustrechnung",
         "tags": [
           "finance",
           "reports",
@@ -317888,6 +318671,282 @@
         ]
       }
     },
+    "/api/v1/genossenschaft/ergebnisverwendung/{jahr}": {
+      "get": {
+        "operationId": "lies_lauf_api_v1_genossenschaft_ergebnisverwendung__jahr__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jahr",
+            "required": true,
+            "schema": {
+              "title": "Jahr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LaufOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendungslauf",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      },
+      "post": {
+        "operationId": "lege_lauf_an_api_v1_genossenschaft_ergebnisverwendung__jahr__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jahr",
+            "required": true,
+            "schema": {
+              "title": "Jahr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LaufOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lauf anlegen",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{jahr}/abrechnungen": {
+      "get": {
+        "operationId": "lies_abrechnungen_api_v1_genossenschaft_ergebnisverwendung__jahr__abrechnungen_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jahr",
+            "required": true,
+            "schema": {
+              "title": "Jahr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AbrechnungOut"
+                  },
+                  "title": "Response Lies Abrechnungen Api V1 Genossenschaft Ergebnisverwendung  Jahr  Abrechnungen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mitgliederabrechnungen des Laufs",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{jahr}/aktionen/{aktion}": {
+      "post": {
+        "operationId": "fuehre_aus_api_v1_genossenschaft_ergebnisverwendung__jahr__aktionen__aktion__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jahr",
+            "required": true,
+            "schema": {
+              "title": "Jahr",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "aktion",
+            "required": true,
+            "schema": {
+              "enum": [
+                "berechnen",
+                "pruefen",
+                "rueckverguetung_beschliessen",
+                "rueckverguetung_buchen",
+                "rueckverguetung_nachweisen",
+                "aufstellen",
+                "aufsichtsrat_pruefen",
+                "vorschlagen",
+                "feststellen",
+                "beschliessen",
+                "buchen",
+                "mitglieder_abrechnen",
+                "auszahlen",
+                "archivieren"
+              ],
+              "title": "Aktion",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AktionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LaufOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Schritt des Laufs ausfuehren",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{jahr}/protokoll": {
+      "get": {
+        "operationId": "lies_protokoll_api_v1_genossenschaft_ergebnisverwendung__jahr__protokoll_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jahr",
+            "required": true,
+            "schema": {
+              "title": "Jahr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProtokollOut"
+                  },
+                  "title": "Response Lies Protokoll Api V1 Genossenschaft Ergebnisverwendung  Jahr  Protokoll Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Protokoll des Laufs",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
     "/api/v1/genossenschaft/kapitaluebersicht": {
       "get": {
         "description": "Die Aggregatsicht auf das Geschaeftsguthaben.\n\nSummiert wird ueber die abgeleiteten Bestaende, nicht ueber eine\nfortgeschriebene Spalte. Ein Lesefehler ist ein 503: Ein Kapital von\n0,00 EUR ist eine Bilanzaussage und darf nicht aus einem Fehler entstehen.",
@@ -317912,6 +318971,97 @@
         "summary": "Geschaeftsguthaben der Mitglieder (§ 337 HGB)",
         "tags": [
           "Genossenschaft"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/kontenrollen": {
+      "get": {
+        "operationId": "liste_kontenrollen_api_v1_genossenschaft_kontenrollen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KontenrolleOut"
+                  },
+                  "title": "Response Liste Kontenrollen Api V1 Genossenschaft Kontenrollen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kontenrollen der Ergebnisverwendung",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/kontenrollen/{rolle}": {
+      "put": {
+        "operationId": "setze_kontenrolle_api_v1_genossenschaft_kontenrollen__rolle__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rolle",
+            "required": true,
+            "schema": {
+              "title": "Rolle",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KontenrolleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KontenrolleOut"
+                  },
+                  "title": "Response Setze Kontenrolle Api V1 Genossenschaft Kontenrollen  Rolle  Put",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kontenrolle zuordnen",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
         ]
       }
     },
@@ -318203,6 +319353,354 @@
         "summary": "Anteilsbewegung buchen",
         "tags": [
           "Genossenschaft"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/nebenbuch": {
+      "get": {
+        "operationId": "nebenbuch_api_v1_genossenschaft_nebenbuch_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "stichtag",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Stichtag",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NebenbuchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Geschaeftsguthaben je Mitglied zum Stichtag",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/nebenbuch/abstimmung": {
+      "get": {
+        "operationId": "abstimmung_api_v1_genossenschaft_nebenbuch_abstimmung_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "stichtag",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Stichtag",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AbstimmungOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Abstimmung Nebenbuch gegen Hauptbuch",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/nebenbuch/dividendenbasen": {
+      "get": {
+        "operationId": "dividendenbasen_api_v1_genossenschaft_nebenbuch_dividendenbasen_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "geschaeftsjahr",
+            "required": true,
+            "schema": {
+              "title": "Geschaeftsjahr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DividendenbasisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dividendenberechtigtes Guthaben",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/nebenbuch/steuerprofile/{mitglieds_id}": {
+      "post": {
+        "operationId": "setze_steuerprofil_api_v1_genossenschaft_nebenbuch_steuerprofile__mitglieds_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mitglieds_id",
+            "required": true,
+            "schema": {
+              "title": "Mitglieds Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SteuerprofilIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SteuerprofilGespeichert"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Steuerprofil eines Mitglieds ab einem Datum",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/satzungsprofile": {
+      "get": {
+        "operationId": "liste_satzungsprofile_api_v1_genossenschaft_satzungsprofile_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SatzungsprofilOut"
+                  },
+                  "title": "Response Liste Satzungsprofile Api V1 Genossenschaft Satzungsprofile Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Satzungsprofil-Versionen",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      },
+      "post": {
+        "operationId": "lege_satzungsprofil_an_api_v1_genossenschaft_satzungsprofile_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SatzungsprofilIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SatzungsprofilOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Neue Satzungsprofil-Version anlegen",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/satzungsprofile/gueltig": {
+      "get": {
+        "operationId": "gueltiges_satzungsprofil_api_v1_genossenschaft_satzungsprofile_gueltig_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "stichtag",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Stichtag",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SatzungsprofilOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Am Stichtag gueltiges Profil",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/satzungsprofile/referenz": {
+      "get": {
+        "operationId": "referenzprofil_api_v1_genossenschaft_satzungsprofile_referenz_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Referenzprofil Agrar-eG (Vorlage)",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
         ]
       }
     },

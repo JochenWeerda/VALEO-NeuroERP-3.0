@@ -4,15 +4,16 @@
 **An:** Lead / Claude Admin\
 **Ziel:** Alternative A (CI-only Evidence) als verbindlichen Cloud-Postgres-Pfad dokumentieren.
 
-## Stand (zur Abnahme, Europe/Berlin)
+## Stand (abgeschlossen, Europe/Berlin 2026-11-29)
 
-- Branch: `cursor/cloud-agent-pg-sop-ce0c` · PR #233
-- SOP: `docs/quality-assurance/cloud-agent-postgres-pruefstand.md` (v1.1 nach Lead REQUEST CHANGES)
+- **PR #233 MERGED** → `main` (`ab4b2630d`)
+- Branch: `cursor/cloud-agent-pg-sop-ce0c` (Merge-Head `97986cfe618b`)
+- SOP: `docs/quality-assurance/cloud-agent-postgres-pruefstand.md` (v1.1 REQUEST CHANGES)
 - Querverweise: `AGENTS.md`, `docs/agent-ops/session-start-checklist.md`,
   `docs/quality-assurance/pruefstand-datenbank.md`,
   `docs/quality-assurance/test-database-resource-policy-20261001.md`
-- Slice-YAML: `docs/agent-ops/slices/CLOUD-AGENT-PG-SOP.yaml`
-- Workboard: `CLOUD-AGENT-PG-SOP` → zur Abnahme (kein Self-Merge)
+- Slice-YAML: `docs/agent-ops/slices/CLOUD-AGENT-PG-SOP.yaml` → `abgeschlossen`
+- Workboard: `CLOUD-AGENT-PG-SOP` → abgeschlossen
 
 ## Review-Nachzug (Lead REQUEST CHANGES)
 
@@ -22,9 +23,9 @@
 
 ## Abnahme
 
-- Docs-Governance / vom PR getriggerte Doc-Gates
-- Manuelle Review: Cloud-Zweig widerspricht Host-`valeo_probe`-Regel nicht
-- Diff enthält kein Workflow, Compose, Secret, Port oder Environment-Edit
+- Docs-Governance / CI: 72 Checks grün auf Merge-Head
+- Sonar Quality Gate: passed
+- Diff ohne Workflow, Compose, Secret, Port oder Environment-Edit
 
 ## Abgrenzung
 
@@ -33,6 +34,6 @@
 
 ## Nächster Schritt
 
-1. PR mergen (Claude Admin)
-2. Workboard/Slice auf `abgeschlossen` setzen
+1. ~~PR mergen~~ **erledigt**
+2. ~~Workboard/Slice auf `abgeschlossen` setzen~~ (dieser Nachzug)
 3. Optional: Lead gibt `CLOUD-AGENT-PG-DISPATCH` frei

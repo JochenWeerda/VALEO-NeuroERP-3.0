@@ -275,8 +275,9 @@ async def calculate_closing(
         }
     except ClosingError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Berechnung fehlgeschlagen: {exc}")
+    except SQLAlchemyError as exc:
+        db.rollback()
+        raise HTTPException(status_code=503, detail="Abschluss-Berechnung ist vorübergehend nicht verfügbar.") from exc
 
 
 @router.post("/closing/lock", response_model=ActionResponse, summary="Closing sperren", dependencies=[Depends(finance_admin)])
@@ -351,7 +352,8 @@ def saldenvortrag(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> SaldenvortragOut:
-    """Eroeffnungsbuchung am 01.01. des Folgejahres: Bestandskonten gegen 9000, Jahresergebnis auf Gewinn-/Verlustvortrag.
+    """Eroeffnungsbuchung am ersten Tag des folgenden Geschaeftsjahres: Bestandskonten gegen 9000, Jahresergebnis auf
+    Gewinn-/Verlustvortrag.
 
     Erst wenn alle Perioden des Jahres gesperrt sind; ein zweiter Vortrag fuer dasselbe Jahr wird abgewiesen (409).
     """

@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "profile": "DE_AGRAR_EG",
+  "legal_form": "eG",
+  "reference_profile": "RWG_NIEDERSACHSEN_MITTE",
+  "source": "Satzung Raiffeisen-Warengenossenschaft Niedersachsen Mitte eG, §§ 37-44 (Stand der Fassung vom 25.03.2024)",
+  "notice": "Referenzprofil, kein Standard: Massgeblich ist die Satzung des Mandanten. Wird nur auf ausdruecklichen Auftrag uebernommen.",
+  "fiscal_year": {"start_month": 7, "start_day": 1},
+  "share": {"nominal_value": "1000.00", "max_shares": 60, "minimum_payment_rate_additional_share": "0.10"},
+  "legal_reserve": {
+    "minimum_allocation_rate": "0.50",
+    "target_basis": "TOTAL_ASSETS",
+    "target_rate": "0.20",
+    "when_target_reached": "NO_MINIMUM"
+  },
+  "other_revenue_reserves": {"minimum_allocation_rate": "0.25", "additional_rebate_rate": "0.05"},
+  "allocation_basis": {"include_profit_carryforward": true, "deduct_loss_carryforward": true},
+  "dividend": {
+    "basis": "PRIOR_YEAR_END_CAPITAL",
+    "additional_payments": "FROM_NEXT_CALENDAR_QUARTER",
+    "credit_until_fully_paid": true,
+    "restore_capital_after_losses": true,
+    "approval": "GENERAL_ASSEMBLY"
+  },
+  "member_rebate": {
+    "enabled": true,
+    "approval": "BOARD_AND_SUPERVISORY_BOARD",
+    "approval_before_balance_sheet": true,
+    "credit_until_fully_paid": true,
+    "credit_rate": "1.00"
+  },
+  "loss_coverage": {
+    "approval": "GENERAL_ASSEMBLY",
+    "member_allocation_key": "SHARES_AT_FISCAL_YEAR_START"
+  },
+  "additional_contribution_obligation": false
+}

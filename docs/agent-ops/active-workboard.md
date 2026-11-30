@@ -29,11 +29,17 @@ Meilenstein: M0 / Architecture OS Qualitaet (Generator-Drift-Praevention).
 **Abnahme:** zehn Pflichtklassen inkl. PR-232-Refs R1b/R2b/R3b/R4a/R5; Schema-Validierung; Fixtures gruen ohne DB; Quality-Gate-Doku.
 **Blocked_by:** — (P1). **Gibt frei:** ARCH-IMPACT-PREFLIGHT-CLI.
 
-## ARCH-IMPACT-PREFLIGHT-CLI — offen (MAP mit #234 gemergt, nicht mehr blockiert)
+## ARCH-IMPACT-PREFLIGHT-CLI — zur Abnahme, Cursor Cloud Agent
 
 Meilenstein: M0 / Architecture OS Qualitaet.
-**Owner:** — (Status `offen`, nicht reserviert). **Stand:** offen 2026-11-27.
-**Ziel:** CLI `--print/--json/--check-dbfree`. **Dateibesitz:** `scripts/architecture_impact_preflight.py`, `tests/test_architecture_impact_preflight.py`, CLI-Abschnitt Gate-Doc, Slice-YAML. **Reuse:** `vor_push._geaenderte_dateien`, Map-Matcher. **Nicht:** vor_push-Wire, AGENTS-Commit. **Blocked_by:** ARCH-IMPACT-PREFLIGHT-MAP.
+**Owner:** Cursor Cloud Agent (bc-1a18d8b2). **Stand:** zur Abnahme 2026-11-29 (Europe/Berlin). Status `abgeschlossen` erst nach Merge; kein Self-Merge.
+**Ziel:** CLI `--print/--json/--check-dbfree`. Diff gegen die Merge-Basis lesen, Impact drucken oder als JSON ausgeben, nur DB-freie Checks der getroffenen Klassen ausfuehren.
+**Dateibesitz (exklusiv):** `scripts/architecture_impact_preflight.py`, `tests/test_architecture_impact_preflight.py`, CLI-Abschnitt in `docs/architecture/quality-gates/architecture-impact-preflight.md`, `docs/agent-ops/slices/ARCH-IMPACT-PREFLIGHT-CLI.yaml`, Workboard-Zeile.
+**Reuse:** `vor_push._geaenderte_dateien` und `_base_gueltig`, `architecture_impact_map.match_paths`. Generatoren nur als Subprocess bei `--check-dbfree`.
+**Nicht anfassen:** `vor_push.py`-Wire (P3), Generator-Umbau, `AGENTS.md`-Anti-Loop, Evidence-Vertrag, CLOUD-AGENT-PG-DISPATCH, Closeout von CLOUD-AGENT-PG-SOP.
+**Abnahme:** leerer Diff Exit 0; Fixture-Diff gleiche Klassen wie die Map; `--check-dbfree` rot → Exit 1; `migration-schema` mit `requires_db` ohne `generate_table_catalog`; `vor_push.REGISTER` beim CLI-Import unveraendert. Tests: `tests/test_architecture_impact_preflight.py` 26 passed, ohne Postgres.
+**Handoff:** CLI liegt unter `scripts/architecture_impact_preflight.py`. DB-Pflichten werden gelistet und nicht ausgefuehrt. Timeout je Check 600s; kein automatisches `check_all`. Naechster Slice bleibt `ARCH-IMPACT-PREFLIGHT-WIRE` (offen, blocked_by CLI bis Merge).
+**Blocked_by:** ARCH-IMPACT-PREFLIGHT-MAP — erfuellt, PR #234 ist auf main. **Gibt frei:** ARCH-IMPACT-PREFLIGHT-WIRE nach Abnahme.
 
 ## ARCH-IMPACT-PREFLIGHT-WIRE — offen (blocked_by CLI)
 
@@ -44,7 +50,7 @@ Meilenstein: M0 / Architecture OS Qualitaet.
 ## CLOUD-AGENT-PG-SOP — abgeschlossen (PR #233 gemergt 29.11.), Cursor Cloud (bc-e6058277)
 
 Meilenstein: M0 (CI-/Agent-Betrieb).
-**Owner:** Cursor Cloud `bc-e6058277-d007-5f6b-a9b0-a58684d8ce0c`. **Stand:** zur Abnahme 2026-11-27 (Europe/Berlin) — Doku-PR bereit, kein Self-Merge; Status `abgeschlossen` erst nach Merge durch Claude Admin. **Ziel:** Alternative A (CI-only Evidence) verbindlich dokumentieren: Cloud-Agenten ohne lokalen `valeo_probe` nutzen GitHub-Actions-Postgres als Prüfstand; Artifact-Consume und Verbotsliste klar; `AGENTS.md` + Session-Checklist um Cloud-Pfad ergänzen. **Dateibesitz:** `docs/quality-assurance/cloud-agent-postgres-pruefstand.md` (neu); Querverweise in `docs/quality-assurance/pruefstand-datenbank.md`, `docs/quality-assurance/test-database-resource-policy-20261001.md`; `AGENTS.md`; `docs/agent-ops/session-start-checklist.md`; Slice-YAML `docs/agent-ops/slices/CLOUD-AGENT-PG-SOP.yaml`; dieses Workboard; Handshake `docs/agent-ops/handshakes/cloud-agent-pg-sop-20261127.md`. **Abnahme:** SOP mit Erkennung/CI-Evidence/Artifact/Handoff/Verbotsliste; Cloud-Zweig widerspricht Host-`valeo_probe`-Regel nicht; kein Workflow-/Compose-/Secret-Diff; Docs-Gates grün; kein Self-Merge. **Abgrenzung:** kein Workflow-Edit, kein Compose, kein Environment-Postgres; `CLOUD-AGENT-PG-DISPATCH` und ENV bleiben außen; Fachslices PR #232 unberührt. **Risiken:** Doku-Drift vs. Host-Prüfstand-Regel; keine Abschwächung von P0-Postgres-Nachweisen; keine Secrets in Doku.
+**Owner:** Cursor Cloud `bc-e6058277-d007-5f6b-a9b0-a58684d8ce0c`. **Stand:** abgeschlossen 2026-11-29 (Europe/Berlin) — PR #233 gemergt (`ab4b2630d`). **Ergebnis:** Alternative A (CI-only Evidence) dokumentiert; SOP + Querverweise in `AGENTS.md` / Session-Checklist / Host-Runbooks; Slice-YAML + Handshake. REQUEST CHANGES (P0-Evidence, PR-Trigger, Artifact-SHA, Probe-Erkennung) in Head `68cce3daf` enthalten. **Abgrenzung unverändert:** kein Workflow-/Compose-/ENV; DISPATCH optional nach Lead-Freigabe.
 
 
 ## M3-M7-ABNAHMESIMULATION — reserviert, Codex

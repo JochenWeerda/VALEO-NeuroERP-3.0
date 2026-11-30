@@ -1,0 +1,59 @@
+slice_id: ARCH-IMPACT-PREFLIGHT-CLI
+title: Architecture Impact Preflight — CLI (P2)
+owner: Cursor Cloud Agent (bc-1a18d8b2)
+status: zur_abnahme
+created_at: "2026-11-29"
+started_at: "2026-11-29"
+milestone: M0
+coordination: >-
+  P1 ARCH-IMPACT-PREFLIGHT-MAP ist auf main (PR #234). Nur P2 CLI.
+  Kein vor_push-Wire, kein AGENTS.md-Absatz, kein CLOUD-AGENT-PG-SOP-Closeout,
+  kein CLOUD-AGENT-PG-DISPATCH. Gibt frei ARCH-IMPACT-PREFLIGHT-WIRE nach Abnahme.
+goal: >-
+  Agent-CLI liest den Diff wie vor_push, druckt den Impact oder JSON und
+  fuehrt nur DB-freie Checks der getroffenen Klassen aus.
+file_ownership:
+  - scripts/architecture_impact_preflight.py
+  - tests/test_architecture_impact_preflight.py
+  - docs/architecture/quality-gates/architecture-impact-preflight.md
+  - docs/agent-ops/slices/ARCH-IMPACT-PREFLIGHT-CLI.yaml
+  - docs/agent-ops/active-workboard.md
+non_scope:
+  - scripts/vor_push.py Wire (P3)
+  - Generator-Umbau (generate_*.py, rls_*.py, check_all_doc_generators.sh)
+  - AGENTS.md Anti-Loop-Absatz (P3)
+  - Evidence-Vertrag
+  - CLOUD-AGENT-PG-DISPATCH
+  - Closeout CLOUD-AGENT-PG-SOP
+acceptance:
+  - CLI auf leerem Diff exit 0 mit Minimalausgabe
+  - Monkeypatch-Diff liefert dieselben Klassen wie die Map-Fixtures
+  - --check-dbfree mit rotem Mock exit 1, mit gruenem Mock exit 0
+  - migration-schema im Report mit requires_db, ohne Ausfuehrung von generate_table_catalog
+  - Gate-Doku enthaelt CLI-Modi und Beispielbefehl
+  - Import der CLI laesst vor_push.REGISTER unveraendert
+tests:
+  - "python3 -m pytest tests/test_architecture_impact_preflight.py --noconftest -p no:cacheprovider --no-cov -o addopts= -q"
+risks:
+  - Zirkularimport vor_push — CLI importiert nur Hilfen; vor_push importiert die CLI nicht
+  - --check-dbfree bleibt auf checks_dbfree beschraenkt; kein automatisches check_all; Timeout 600s
+ai_harness:
+  fachlicher_vertrag: >-
+    Der Agent sieht vor dem Push die Pflichtgeneratoren der getroffenen Klassen.
+    DB-Pflichten werden gelistet und nicht als gruen ausgegeben.
+  architektur_vertrag: >-
+    Orchestrierung only. Diff-Semantik ist vor_push._geaenderte_dateien.
+    Kein zweites Register und kein vor_push-Wire.
+  daten_vertrag: >-
+    Keine DB, keine Secrets in der Ausgabe, nur Pfadstrings und die versionierte Map.
+  test_vertrag: >-
+    Unit-Tests und Subprocess-Mocks ohne Postgres. Fixtures der Map werden wiederverwendet.
+  security_vertrag: >-
+    Keine Credential- oder URL-Ausgabe aus Check-Subprozessen. Keine Netzwerkcalls der CLI selbst.
+  betriebs_vertrag: >-
+    Exit 0/1/2 wie Gate-Doku. Timeout je DB-freiem Check 600s. Keine Schreibartefakte.
+  dokumentations_vertrag: >-
+    CLI-Abschnitt in docs/architecture/quality-gates/architecture-impact-preflight.md,
+    Slice-YAML und Workboard.
+external_gates:
+  - not_applicable
