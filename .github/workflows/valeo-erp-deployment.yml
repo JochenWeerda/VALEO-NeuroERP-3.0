@@ -42,7 +42,7 @@ jobs:
         with:
           ref: ${{ inputs.release_sha }}
       - uses: azure/setup-kubectl@v4
-      - uses: azure/setup-helm@v4
+      - uses: azure/setup-helm@v5
 
       - name: Resolve Helm dependencies
         run: |
