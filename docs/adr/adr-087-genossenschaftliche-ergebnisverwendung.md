@@ -72,6 +72,21 @@ Vorhanden waren das Mitgliederregister mit Anteilsbewegungen und Hauptbuchbuchun
   Rückvergütungsverbindlichkeit in Hoehe des Beschlusses), nicht erzeugt. Verlustjahre enden vor der Aufstellung
   (Schnitt 7). Fachliche Pruefung im Vier-Augen-Prinzip (pruefen ≠ berechnen).
 
+## Mitglieder-Nebenbuch (Schnitt 4b)
+
+* Es gibt zwei Mitgliedermodelle: das **Mitgliederregister** (`genossenschaft_mitglieder` mit Anteilsbewegungen und
+  Hauptbuchbuchung) und die **Mitgliedsrolle am Geschaeftspartner** (`business_partner_cooperative_memberships`).
+  Nebenbuch ist das Register; es erhaelt `business_partner_id` als Verweis auf den Partner. Die Partnerrolle bleibt
+  Stammdatenansicht, bis beide zusammengefuehrt sind (offen).
+* Gezeichnete Anteile folgen aus den Anteilsbewegungen, das **Geschaeftsguthaben** aus Einzelbewegungen in Euro
+  (`geno_guthabenbewegungen`: Einzahlung, Rueckzahlung, Uebertrag, Dividenden-/Rueckverguetungszuschreibung,
+  Verlustabschreibung) - nie aus "Anteile mal Nennwert". Daraus: offene Einzahlung, Verlustminderung,
+  Dividendenbasis nach der Quartalsregel. Die Abstimmung vergleicht die Summe centgenau mit dem Konto der Rolle
+  `geschaeftsguthaben`.
+* Bis 30.11.2026 blieb die Hauptbuchbuchung einer Anteilsbewegung ein **Entwurf** (`draft`): Das Hauptbuch zeigte kein
+  Geschaeftsguthaben. Seither wird sie in derselben Transaktion gebucht. Die Konten 1200/0900/1600 der Anteilsbewegung
+  sind noch fest im Code (Altbestand) - Umstellung auf Kontenrollen offen.
+
 ## Rundung
 
 Mindestzufuehrungen auf den Cent aufgerundet ("mindestens"); Dividende und Rückvergütung je Mitglied kaufmaennisch,

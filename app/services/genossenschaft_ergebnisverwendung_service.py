@@ -150,6 +150,9 @@ def _eingaben_aus_hauptbuch(db: Session, tenant_id: str, gj: Geschaeftsjahr, bes
     if not rueckverguetung_gebucht:
         # Vorschau vor der Rückvergütungsbuchung: Jahresueberschuss nach der vorgesehenen Rückvergütung.
         ergebnis -= rueckverguetung
+    werte = {feld: beschlossen.get(feld) for feld in BESCHLUSSFELDER}
+    if werte.get("dividendenbasis") is None:
+        werte["dividendenbasis"] = _dividendenbasis_aus_nebenbuch(db, tenant_id, gj)
     return {
         "jahresergebnis": ergebnis,
         "bilanzsumme": bilanz(db, tenant_id, gj.letzte_periode).summe_aktiva,
@@ -157,8 +160,16 @@ def _eingaben_aus_hauptbuch(db: Session, tenant_id: str, gj: Geschaeftsjahr, bes
         "gewinnvortrag": max(-_saldo_der_rolle(db, tenant_id, gj, "gewinnvortrag"), NULL),
         "verlustvortrag": max(_saldo_der_rolle(db, tenant_id, gj, "verlustvortrag_vor_verwendung", pflicht=False)
                               + _saldo_der_rolle(db, tenant_id, gj, "verlustvortrag", pflicht=False), NULL),
-        **{feld: beschlossen.get(feld) for feld in BESCHLUSSFELDER},
+        **werte,
     }
+
+
+def _dividendenbasis_aus_nebenbuch(db: Session, tenant_id: str, gj: Geschaeftsjahr) -> Decimal:
+    """Summe der dividendenberechtigten Guthaben laut Mitglieder-Nebenbuch (Satzung § 43, Quartalsregel)."""
+    from app.services.genossenschaft_nebenbuch_service import dividendenbasen
+
+    profil = satzung.profil_am(db, tenant_id, gj.ende).profil
+    return sum(dividendenbasen(db, tenant_id, gj, profil).values(), NULL)
 
 
 def _profil(db: Session, tenant_id: str, lauf: dict):
@@ -379,8 +390,10 @@ def beschliesse(db: Session, tenant_id: str, jahr: int, *, akteur: str, beschlus
         raise BadRequestError("Die Rückvergütung beschliessen Vorstand und Aufsichtsrat vor der Bilanz, nicht die "
                               "Generalversammlung.")
     eingaben = dict(lauf["eingaben"])
-    for feld in ("dividendensatz", "dividendenbasis", "weitere_gesetzliche", "weitere_andere"):
+    for feld in ("dividendensatz", "weitere_gesetzliche", "weitere_andere"):
         eingaben[feld] = werte.get(feld)
+    if werte.get("dividendenbasis") is not None:
+        eingaben["dividendenbasis"] = werte["dividendenbasis"]
     vorschlag = _vorschlag(db, tenant_id, lauf, eingaben)
     alt = lauf["vorschlag"]
     if (str(vorschlag.gesetzliche_mindest) != str(alt["gesetzliche_mindest"])

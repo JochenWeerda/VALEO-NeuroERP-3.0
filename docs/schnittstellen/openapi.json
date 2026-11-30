@@ -473,6 +473,40 @@
         "title": "AbsenderOut",
         "type": "object"
       },
+      "AbstimmungOut": {
+        "properties": {
+          "abgestimmt": {
+            "title": "Abgestimmt",
+            "type": "boolean"
+          },
+          "differenz": {
+            "title": "Differenz",
+            "type": "string"
+          },
+          "hauptbuch": {
+            "title": "Hauptbuch",
+            "type": "string"
+          },
+          "nebenbuch": {
+            "title": "Nebenbuch",
+            "type": "string"
+          },
+          "stichtag": {
+            "format": "date",
+            "title": "Stichtag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stichtag",
+          "nebenbuch",
+          "hauptbuch",
+          "differenz",
+          "abgestimmt"
+        ],
+        "title": "AbstimmungOut",
+        "type": "object"
+      },
       "Abweichung": {
         "properties": {
           "art": {
@@ -52819,6 +52853,32 @@
           "dispute_reason"
         ],
         "title": "DisputeCreateIn",
+        "type": "object"
+      },
+      "DividendenbasisOut": {
+        "properties": {
+          "geschaeftsjahr": {
+            "title": "Geschaeftsjahr",
+            "type": "integer"
+          },
+          "je_mitglied": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Je Mitglied",
+            "type": "object"
+          },
+          "summe": {
+            "title": "Summe",
+            "type": "string"
+          }
+        },
+        "required": [
+          "geschaeftsjahr",
+          "summe",
+          "je_mitglied"
+        ],
+        "title": "DividendenbasisOut",
         "type": "object"
       },
       "DmsBootstrapResponse": {
@@ -110964,6 +111024,54 @@
         "title": "MitgliedPatch",
         "type": "object"
       },
+      "MitgliedskontoOut": {
+        "properties": {
+          "anteile": {
+            "title": "Anteile",
+            "type": "integer"
+          },
+          "guthaben": {
+            "title": "Guthaben",
+            "type": "string"
+          },
+          "mitglieds_id": {
+            "title": "Mitglieds Id",
+            "type": "string"
+          },
+          "mitglieds_nr": {
+            "title": "Mitglieds Nr",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "offene_einzahlung": {
+            "title": "Offene Einzahlung",
+            "type": "string"
+          },
+          "soll": {
+            "title": "Soll",
+            "type": "string"
+          },
+          "verlustminderung": {
+            "title": "Verlustminderung",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mitglieds_id",
+          "mitglieds_nr",
+          "name",
+          "anteile",
+          "soll",
+          "guthaben",
+          "offene_einzahlung",
+          "verlustminderung"
+        ],
+        "title": "MitgliedskontoOut",
+        "type": "object"
+      },
       "MixerExportOut": {
         "properties": {
           "animal_count": {
@@ -113613,6 +113721,33 @@
           "updated_at"
         ],
         "title": "NebenbuchAbstimmungResponse",
+        "type": "object"
+      },
+      "NebenbuchOut": {
+        "properties": {
+          "konten": {
+            "items": {
+              "$ref": "#/components/schemas/MitgliedskontoOut"
+            },
+            "title": "Konten",
+            "type": "array"
+          },
+          "stichtag": {
+            "format": "date",
+            "title": "Stichtag",
+            "type": "string"
+          },
+          "summe_guthaben": {
+            "title": "Summe Guthaben",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stichtag",
+          "summe_guthaben",
+          "konten"
+        ],
+        "title": "NebenbuchOut",
         "type": "object"
       },
       "NeuroAssistGateActionRequest": {
@@ -318947,6 +319082,149 @@
         "summary": "Anteilsbewegung buchen",
         "tags": [
           "Genossenschaft"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/nebenbuch": {
+      "get": {
+        "operationId": "nebenbuch_api_v1_genossenschaft_nebenbuch_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "stichtag",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Stichtag",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NebenbuchOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Geschaeftsguthaben je Mitglied zum Stichtag",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/nebenbuch/abstimmung": {
+      "get": {
+        "operationId": "abstimmung_api_v1_genossenschaft_nebenbuch_abstimmung_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "stichtag",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Stichtag",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AbstimmungOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Abstimmung Nebenbuch gegen Hauptbuch",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/nebenbuch/dividendenbasen": {
+      "get": {
+        "operationId": "dividendenbasen_api_v1_genossenschaft_nebenbuch_dividendenbasen_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "geschaeftsjahr",
+            "required": true,
+            "schema": {
+              "title": "Geschaeftsjahr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DividendenbasisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dividendenberechtigtes Guthaben",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
         ]
       }
     },

@@ -20375,6 +20375,7 @@
             "app/services/finance_freigabe.py",
             "app/services/finance_transaction_service.py",
             "app/services/genossenschaft_ergebnisverwendung_service.py",
+            "app/services/genossenschaft_nebenbuch_service.py",
             "app/services/genossenschaft_satzung_service.py"
           ],
           "written_by": [
@@ -21851,6 +21852,7 @@
             "app/services/finance_saldenvortrag_service.py",
             "app/services/finance_transaction_service.py",
             "app/services/genossenschaft_ergebnisverwendung_service.py",
+            "app/services/genossenschaft_nebenbuch_service.py",
             "app/services/kontrollkorb.py",
             "app/services/loeschpruefung.py",
             "app/services/open_item_read_source.py",
@@ -21983,7 +21985,8 @@
             "app/services/finance_closing_service.py",
             "app/services/finance_datev_service.py",
             "app/services/finance_freigabe.py",
-            "app/services/genossenschaft_ergebnisverwendung_service.py"
+            "app/services/genossenschaft_ergebnisverwendung_service.py",
+            "app/services/genossenschaft_nebenbuch_service.py"
           ]
         },
         "lohn_import_runs": {
@@ -54090,6 +54093,80 @@
             "app/services/genossenschaft_ergebnisverwendung_service.py"
           ]
         },
+        "geno_guthabenbewegungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "mitglieds_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "datum",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "betrag",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "journal_entry_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "quelle_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "bemerkung",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mitglieds_id",
+              "references": "domain_shared.genossenschaft_mitglieder.id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/genossenschaft_nebenbuch_service.py"
+          ]
+        },
         "geno_kontenrollen": {
           "columns": [
             {
@@ -54338,6 +54415,11 @@
               "name": "created_at",
               "nullable": false,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "business_partner_id",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [],
