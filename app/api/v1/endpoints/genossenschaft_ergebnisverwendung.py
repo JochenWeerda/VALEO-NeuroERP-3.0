@@ -23,7 +23,8 @@ from app.services import genossenschaft_ergebnisverwendung_service as dienst
 
 router = APIRouter(prefix="/genossenschaft/ergebnisverwendung", tags=["Genossenschaft - Ergebnisverwendung"])
 
-AKTIONEN = ("berechnen", "pruefen", "rueckverguetung_beschliessen", "rueckverguetung_nachweisen", "aufstellen",
+AKTIONEN = ("berechnen", "pruefen", "rueckverguetung_beschliessen", "rueckverguetung_buchen",
+            "rueckverguetung_nachweisen", "aufstellen",
             "aufsichtsrat_pruefen", "vorschlagen", "feststellen", "beschliessen", "buchen")
 
 
@@ -50,6 +51,13 @@ class ProtokollOut(BaseModel):
     bemerkung: Optional[str] = None
 
 
+class SparteIn(BaseModel):
+    name: str = Field(..., min_length=1)
+    art: Literal["BEZUG", "ABSATZ"]
+    konten: list[str] = Field(..., min_length=1)
+    satz: str = Field(..., description="z. B. 0.02 fuer 2 %")
+
+
 class AktionIn(BaseModel):
     rueckverguetung: Optional[str] = Field(None, description="Vorgesehene Rückvergütung (nur beim Berechnen)")
     dividendensatz: Optional[str] = Field(None, description="z. B. 0.04 fuer 4 %")
@@ -58,6 +66,7 @@ class AktionIn(BaseModel):
     weitere_andere: Optional[str] = None
     datum: Optional[date] = Field(None, description="Beschluss- bzw. Versammlungsdatum")
     journal_entry_id: Optional[str] = Field(None, description="Beleg der Rückvergütungsbuchung")
+    sparten: Optional[list[SparteIn]] = Field(None, description="Saetze je Sparte (Rückvergütungsbeschluss)")
 
 
 def _aus(lauf: dict) -> LaufOut:
@@ -114,7 +123,11 @@ def fuehre_aus(jahr: int, aktion: Literal[AKTIONEN], body: AktionIn, request: Re
         elif aktion == "pruefen":
             lauf = dienst.pruefe(db, tenant_id, jahr, akteur=akteur)
         elif aktion == "rueckverguetung_beschliessen":
-            lauf = dienst.beschliesse_rueckverguetung(db, tenant_id, jahr, akteur=akteur, beschluss_datum=_datum(body))
+            lauf = dienst.beschliesse_rueckverguetung(
+                db, tenant_id, jahr, akteur=akteur, beschluss_datum=_datum(body),
+                sparten=[sp.model_dump() for sp in body.sparten] if body.sparten is not None else None)
+        elif aktion == "rueckverguetung_buchen":
+            lauf = dienst.buche_rueckverguetung(db, tenant_id, jahr, akteur=akteur)
         elif aktion == "rueckverguetung_nachweisen":
             if not body.journal_entry_id:
                 raise HTTPException(status_code=400, detail="journal_entry_id fehlt")

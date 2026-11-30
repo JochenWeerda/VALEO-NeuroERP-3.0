@@ -87,6 +87,19 @@ Vorhanden waren das Mitgliederregister mit Anteilsbewegungen und Hauptbuchbuchun
   Geschaeftsguthaben. Seither wird sie in derselben Transaktion gebucht. Die Konten 1200/0900/1600 der Anteilsbewegung
   sind noch fest im Code (Altbestand) - Umstellung auf Kontenrollen offen.
 
+## Rückvergütung (Schnitt 5)
+
+* Vorstand und Aufsichtsrat beschliessen **einen Satz je Sparte** (Name, Bezug/Absatz, Konten). Ein Konto gehoert zu
+  hoechstens einer Sparte.
+* Umsaetze aus dem **Hauptbuch**: gebuchte Belege des Geschaeftsjahres, Gutschriften und Stornos eingerechnet. Ein Beleg
+  gehoert einem Mitglied, wenn eine Zeile das Personenkonto seines Geschaeftspartners traegt und das Belegdatum in die
+  Mitgliedschaft faellt (Ein- und Austritt); sonst Nichtmitgliedergeschaeft.
+* Steuersatz aus dem Konto ueber die Steuerschluessel (Erloes- bzw. Aufwandskonto) - mehrdeutig = Abbruch.
+* Buchung am letzten Tag des Geschaeftsjahres: Bezug Soll Erloesschmaelerung + Umsatzsteuer (§ 17 UStG), Absatz Soll
+  Wareneinsatz + Vorsteuer (auch § 24 UStG), Haben Rückvergütungsverbindlichkeit je Mitglied mit seinem Kreditorkonto.
+* § 22 KStG: Hoechstbetrag vereinfacht = Ueberschuss vor Rückvergütung x Mitgliederanteil der Spartenumsaetze; ein
+  nicht abziehbarer Teil wird im Protokoll ausgewiesen (fachlicher Pruefpunkt, keine automatische Korrektur).
+
 ## Rundung
 
 Mindestzufuehrungen auf den Cent aufgerundet ("mindestens"); Dividende und Rückvergütung je Mitglied kaufmaennisch,
