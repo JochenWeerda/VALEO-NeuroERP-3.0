@@ -466,6 +466,7 @@ nav:
           - "ADR-085: Generierte Studio-Stammdatencommands": adr/adr-085-studio-generated-master-data.md
           - "ADR-086: Risk-based Autonomous ERP - Agent Trust & Autonomy Engine": adr/adr-086-risk-based-autonomous-erp.md
           - "ADR-087: Genossenschaftliche Ergebnisverwendung - Satzung als Daten, ein Hauptbuch": adr/adr-087-genossenschaftliche-ergebnisverwendung.md
+          - "ADR-088: Vorschau ohne Wirkung - zentrale Schranke und nur lesende Transaktionen": adr/adr-088-vorschau-ohne-wirkung.md
           - ADR-CRM-001 – CRM as Independent AI-First Bounded Context: adr/ADR-CRM-001.md
           - "ADR: Geschäftspartnerstamm führt Debitoren und Kreditoren": adr/adr-business-partner-debitoren-kreditoren-20261101.md
           - Kanonischer CRM-Aktivitaetsspeicher und gemeinsamer Command-Vertrag: adr/adr-crm-activity-canonical-20261029.md

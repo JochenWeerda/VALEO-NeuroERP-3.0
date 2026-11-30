@@ -22,6 +22,7 @@ from app.services.feeding_feed_analysis_service import (
     FeedingFeedAnalysisService,
 )
 from app.api.v1.schemas.base import TypedObjectOut
+from app.core.vorschau import vorschaufaehig
 
 router = APIRouter(prefix="/feed-analyses", tags=["feeding-feed-analyses"])
 
@@ -371,6 +372,7 @@ def _run_action(*, analysis_id: str, target: AnalysisStatus, body: AnalysisActio
 
 
 @router.post("/{analysis_id}/actions/release", response_model=TypedObjectOut, summary="Analyse via ActionRuntime freigeben")
+@vorschaufaehig
 def release_action(analysis_id: str, body: AnalysisActionIn, db: Session = Depends(get_db),
                    tenant_id: str = Depends(get_tenant_id), user: User = Depends(get_current_user)) -> dict[str, Any]:
     require_roles(user, APPROVE_ROLES)
@@ -382,6 +384,7 @@ def release_action(analysis_id: str, body: AnalysisActionIn, db: Session = Depen
 
 
 @router.post("/{analysis_id}/actions/reject", response_model=TypedObjectOut, summary="Analyse via ActionRuntime zurueckweisen")
+@vorschaufaehig
 def reject_action(analysis_id: str, body: AnalysisActionIn, db: Session = Depends(get_db),
                   tenant_id: str = Depends(get_tenant_id), user: User = Depends(get_current_user)) -> dict[str, Any]:
     require_roles(user, WRITE_ROLES)
@@ -394,6 +397,7 @@ def reject_action(analysis_id: str, body: AnalysisActionIn, db: Session = Depend
 
 @router.post("/{analysis_id}/actions/validate", response_model=TypedObjectOut,
              summary="Analyse via ActionRuntime plausibilisieren")
+@vorschaufaehig
 def validate_action(analysis_id: str, body: AnalysisActionIn, db: Session = Depends(get_db),
                     tenant_id: str = Depends(get_tenant_id), user: User = Depends(get_current_user)) -> dict[str, Any]:
     """Derselbe Fachweg wie ``/validate`` auf dem aktuellen Stand der Analyse (Maske, CLI, MCP)."""
