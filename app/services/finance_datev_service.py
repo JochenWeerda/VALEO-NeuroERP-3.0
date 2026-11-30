@@ -98,65 +98,68 @@ class FinanceDatevService:
     ]
 
     def export_journal(self, periode_von: str, periode_bis: str) -> dict:
-        """Exportiert Journal-Einträge als DATEV-EXTF-kompatibler Buchungsstapel
-        (vereinfacht; KOST1/KOST2 aus kostenstelle_id wenn vorhanden).
+        """Gebuchte Belege der Perioden ``periode_von`` bis ``periode_bis`` (YYYY-MM) als DATEV-Buchungsstapel.
 
-        periode_von / periode_bis: YYYY-MM Format.
+        Je Beleg Saetze aus Kontonummer und Gegenkonto (``app.finance.datev_buchungssaetze``): Ein mehrzeiliger Beleg
+        wird in Paare aus Soll- und Habenzeile zerlegt, ohne Hilfskonto. Bis 30.11.2026 standen hier die internen
+        Konto-IDs und kein Gegenkonto - DATEV haette den Stapel nicht einlesen koennen. Massgeblich ist die Periode des
+        Belegs (ein Saldenvortrag liegt in der ersten Periode des Folgejahres); ein unausgeglichener Beleg bricht den
+        Export ab, statt still zu fehlen.
         """
+        from app.finance.datev_buchungssaetze import BelegNichtAusgeglichen, Belegzeile, buchungssaetze
+
         rows = self.db.execute(
             text("""
-                SELECT
-                    jel.debit_amount,
-                    jel.credit_amount,
-                    jel.account_id,
-                    jel.description,
-                    je.entry_date,
-                    je.entry_number,
-                    je.description AS je_desc,
-                    COALESCE(je.period, LEFT(je.entry_date::text, 7)) AS periode,
-                    jel.cost_center_id
+                SELECT je.id AS beleg, je.entry_date, je.entry_number, je.description AS je_desc,
+                       COALESCE(je.period, LEFT(je.entry_date::text, 7)) AS periode,
+                       jel.debit_amount, jel.credit_amount, jel.description, jel.cost_center_id,
+                       coa.account_number
                 FROM domain_erp.journal_entries je
                 JOIN domain_erp.journal_entry_lines jel ON jel.journal_entry_id = je.id
+                JOIN domain_erp.chart_of_accounts coa ON coa.id = jel.account_id AND coa.tenant_id = je.tenant_id
                 WHERE je.tenant_id = :tid
                   AND je.status IN ('posted', 'reversed')
-                  AND LEFT(je.entry_date::text, 7) BETWEEN :von AND :bis
-                ORDER BY je.entry_date, je.sequence_number, jel.id
+                  AND COALESCE(je.period, LEFT(je.entry_date::text, 7)) BETWEEN :von AND :bis
+                ORDER BY je.entry_date, je.sequence_number, je.id, jel.id
             """),
             {"tid": self.tenant_id, "von": periode_von, "bis": periode_bis},
         ).mappings().all()
 
-        datev_rows: list[list] = []
-        total_debit = Decimal("0")
-
+        belege: dict[str, list] = {}
         for r in rows:
-            debit = Decimal(str(r["debit_amount"] or 0))
-            credit = Decimal(str(r["credit_amount"] or 0))
-            is_debit = debit > Decimal("0")
-            betrag = debit if is_debit else credit
-            if betrag <= Decimal("0"):
-                continue
-            total_debit += betrag if is_debit else Decimal("0")
+            belege.setdefault(str(r["beleg"]), []).append(r)
 
-            entry_date = r["entry_date"]
-            belegdatum = (
-                entry_date.strftime("%d%m%Y")
-                if hasattr(entry_date, "strftime")
-                else str(entry_date or "")[:10].replace("-", "")
-            )
-
-            datev_rows.append([
-                f"{betrag:.2f}".replace(".", ","),
-                "S" if is_debit else "H",
-                str(r["account_id"] or "")[:13],
-                "",  # Gegenkonto — aus Buchungssatz komplex; vereinfacht leer
-                belegdatum,
-                str(r["entry_number"] or "")[:36],
-                (str(r["description"] or r["je_desc"] or ""))[:60],
-                "EUR",
-                str(r["cost_center_id"] or "")[:36],  # KOST1
-                "",  # KOST2 — Kostenträger, ggf. erweiterbar
-                str(r["periode"] or ""),
-            ])
+        datev_rows: list[list] = []
+        total = Decimal("0")
+        for zeilen in belege.values():
+            kopf = zeilen[0]
+            try:
+                saetze = buchungssaetze([
+                    Belegzeile(konto=str(z["account_number"]), soll=Decimal(str(z["debit_amount"] or 0)),
+                               haben=Decimal(str(z["credit_amount"] or 0)),
+                               kostenstelle=str(z["cost_center_id"]) if z["cost_center_id"] else None,
+                               text=z["description"] or None)
+                    for z in zeilen])
+            except BelegNichtAusgeglichen as exc:
+                raise ValueError(f"Beleg {kopf['entry_number']} ist nicht ausgeglichen: {exc}") from exc
+            entry_date = kopf["entry_date"]
+            belegdatum = (entry_date.strftime("%d%m%Y") if hasattr(entry_date, "strftime")
+                          else str(entry_date or "")[:10].replace("-", ""))
+            for satz in saetze:
+                total += satz.betrag
+                datev_rows.append([
+                    f"{satz.betrag:.2f}".replace(".", ","),
+                    "S",
+                    satz.konto,
+                    satz.gegenkonto,
+                    belegdatum,
+                    str(kopf["entry_number"] or "")[:36],
+                    str(satz.text or kopf["je_desc"] or "")[:60],
+                    "EUR",
+                    (satz.kostenstelle or "")[:36],  # KOST1
+                    "",  # KOST2 - Kostentraeger, ggf. erweiterbar
+                    str(kopf["periode"] or ""),
+                ])
 
         buf = io.StringIO()
         w = csv.writer(buf, delimiter=";", lineterminator="\n")
@@ -167,6 +170,7 @@ class FinanceDatevService:
         return {
             "filename": f"DATEV_Journal_{periode_von}_{periode_bis}.csv",
             "zeilen": len(datev_rows),
-            "summe_debit": float(total_debit),
+            "belege": len(belege),
+            "summe_debit": float(total),
             "csv": buf.getvalue(),
         }

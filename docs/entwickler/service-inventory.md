@@ -190,6 +190,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `genossenschaft_rueckverguetung_service` | Genossenschaftliche Rückvergütung aus dem Hauptbuch ermitteln und buchen (M3, ADR-087, Schnitt 5). |
 | `genossenschaft_satzung_service` | Satzungsprofile und Kontenrollen einer eG - Ablage und Pruefung (M3, ADR-087). |
 | `genossenschaft_service` | Mitgliederregister einer eG — eine Wahrheit uber den Anteilsbestand. |
+| `genossenschaft_spiegel_service` | Ruecklagen- und Mitgliederkapitalspiegel einer eG je Geschaeftsjahr (M3, ADR-087, Schnitt 9). |
 | `geo_pipeline` | Geo-Pipeline – Betriebsadressen → Koordinaten für den Außendienst-Viewer. |
 | `guardrails` | Guardrails Service — NC-C3 |
 | `gutschrift_docflow` | Verkaufsgutschrift in DocFlow (BELEG-052, 09.11.2026: DocFlow einziger Belegspeicher). |

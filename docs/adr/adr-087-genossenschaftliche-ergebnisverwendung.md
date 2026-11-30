@@ -125,6 +125,23 @@ Vorhanden waren das Mitgliederregister mit Anteilsbewegungen und Hauptbuchbuchun
   alte Vortraege) auf, entnimmt aus den Ruecklagen, schreibt die Guthaben ab (zugleich im Nebenbuch) und traegt den
   Rest vor. Eine Reihenfolge der Deckungsarten erzwingt das System nicht - sie liegt beim Beschluss (Pruefpunkt).
 
+## Musterjahr, Spiegel und DATEV (Schnitt 9)
+
+* **Musterjahr** `tests/test_genossenschaft_musterjahr.py`: drei Geschaeftsjahre in Folge gegen den Pruefstand -
+  Gewinn mit Rückvergütung und Dividende (KapESt einbehalten), Verlust gedeckt aus Ruecklagen und Geschaeftsguthaben,
+  Erholung mit Wiederauffuellung der abgeschriebenen Guthaben aus der Dividende. Je Jahr Bilanz und GuV, Abstimmung
+  Haupt-/Nebenbuch, Periodensperre, Wiederanlauf (kein zweiter Auszahlungslauf), paralleler Buchungsversuch (genau ein
+  Beleg) und Mandantentrennung.
+* **Ruecklagenspiegel** (`genossenschaft_spiegel_service.ruecklagenspiegel`, `GET /genossenschaft/spiegel/{jahr}/
+  ruecklagen`): je Ruecklagen- und Vortragskonto Anfang (Saldenvortrag), Vorwegzuweisung, Verwendung des Vorjahres,
+  Verlustdeckung, Sonstiges und Ende - aus dem Hauptbuch, zugeordnet ueber die Belegreferenz des Laufs.
+* **Mitgliederkapitalspiegel** (`.../{jahr}/mitgliederkapital`, § 338 HGB): Mitglieder und Anteile zu Beginn und am
+  Ende, Geschaeftsguthaben mit den Bewegungen des Nebenbuchs, abgestimmt mit dem Hauptbuch.
+* **DATEV-Journal** (`FinanceDatevService.export_journal`): Bis 30.11.2026 standen dort interne Konto-IDs und kein
+  Gegenkonto - kein Stapel waere einlesbar gewesen. Jetzt Kontonummer und Gegenkonto je Satz; ein mehrzeiliger Beleg
+  wird ohne Hilfskonto in Paare aus Soll- und Habenzeile zerlegt (`app/finance/datev_buchungssaetze.py`), massgeblich
+  ist die Periode des Belegs. Offen: BU-Schluessel, zertifizierter EXTF-Kopf (Abnahme Steuerberater).
+
 ## Rundung
 
 Mindestzufuehrungen auf den Cent aufgerundet ("mindestens"); Dividende und Rückvergütung je Mitglied kaufmaennisch,
@@ -144,7 +161,7 @@ Summe = Summe der Mitglieder; Steuerabzuege abgerundet; Verlustanteile nach groe
 7. Verlustdeckung.
 8. Studio-Masken (Genossenschaftsstammdaten, Ergebnisverwendungs-, Rückvergütungs-, Verlustdeckungsassistent,
    Beschluesse, Mitgliederabrechnung, Nebenbuchabstimmung).
-9. Musterjahrtest mit Referenzfall, DATEV-Export, Saldenvortrag.
+9. Musterjahrtest mit Referenzfall, DATEV-Export, Saldenvortrag. *(Musterjahr ueber drei Jahre, Spiegel, DATEV-Saetze)*
 
 ## Fachliche Pruefpunkte (vor produktiver Buchung mit Pruefungsverband/Steuerberater klaeren)
 
