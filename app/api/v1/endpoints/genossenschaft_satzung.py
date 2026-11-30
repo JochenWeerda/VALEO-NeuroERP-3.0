@@ -45,6 +45,7 @@ class SatzungsprofilIn(BaseModel):
 
 
 class KontenrolleOut(BaseModel):
+    id: str = Field(..., description="Rolle als Kennung der Listenzeile")
     rolle: str
     bezeichnung: str
     kontoart: str
@@ -115,7 +116,7 @@ def liste_kontenrollen(tenant_id: str = Depends(get_tenant_id), db: Session = De
         zugeordnet = dienst.kontenrollen(db, tenant_id)
     except SQLAlchemyError as exc:
         raise _nicht_lesbar(db, exc) from exc
-    return [KontenrolleOut(rolle=r, bezeichnung=name, kontoart=art, account_number=zugeordnet.get(r))
+    return [KontenrolleOut(id=r, rolle=r, bezeichnung=name, kontoart=art, account_number=zugeordnet.get(r))
             for r, (name, art) in dienst.KONTENROLLEN.items()]
 
 

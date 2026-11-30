@@ -125,6 +125,25 @@ Vorhanden waren das Mitgliederregister mit Anteilsbewegungen und Hauptbuchbuchun
   alte Vortraege) auf, entnimmt aus den Ruecklagen, schreibt die Guthaben ab (zugleich im Nebenbuch) und traegt den
   Rest vor. Eine Reihenfolge der Deckungsarten erzwingt das System nicht - sie liegt beim Beschluss (Pruefpunkt).
 
+## Studio-Masken (Schnitt 8)
+
+* **Eine Maske je Lauf, keine Assistenten je Schritt:** `genossenschaft/ergebnisverwendung` (Kennung = Geschaeftsjahr)
+  traegt alle Schritte als Aktionen - Berechnen, Pruefen, Rückvergütung, Aufstellen, Organbeschluesse,
+  Verlustdeckung, Buchen, Mitgliederabrechnung, Auszahlung, Archivieren. Der Stand steht im ProcessBand (Phasen =
+  Zustaende des Laufs); Verwendungsrechnung (Vorschlag neben Beschluss), Kontrollen, Mitgliederabrechnung und
+  Protokoll sind Reiter. Getrennte Assistentenmasken waeren dieselbe Folge in mehreren Masken.
+* Listen: Laeufe (mit "Lauf anlegen"), Satzungsprofile (Referenzprofil nur durch ausdrueckliches Ankreuzen),
+  Kontenrollen (Konto zuordnen), Mitglieder-Nebenbuch (Steuerprofil ab Datum), Abstimmung Nebenbuch/Hauptbuch zu
+  jedem Geschaeftsjahresende mit Lauf und zu heute.
+* Die Schritte laufen in der Maske ueber `POST .../ergebnisverwendung/{jahr}/actions/{schritt}` - derselbe Fachweg wie
+  der REST-Schritt, dazu Trockenlauf ohne Schreiben, Audit, Ereignis und Wiederholschutz. Grund: die Objektmaske
+  schickt ab Gefahrstufe "moderate" einen Trockenlauf, den der REST-Schritt echt ausgefuehrt haette. Aus welchem
+  Zustand ein Schritt kommen darf, steht einmal im Dienst (`SCHRITT_ZUSTAENDE`).
+* Agenten duerfen lesen und den Vorschlag berechnen; Organentscheidungen, Buchungen und Zahlungen sind menschliche
+  Aktionen (`forbiddenForAgents`), die Auszahlung verlangt eine Begruendung.
+* Offen: Spartensaetze der Rückvergütung im Dialog (eine Tabelle - bis dahin wird eine ohne Sparten beschlossene
+  Rückvergütung nachgewiesen), eigene Organrollen je Schritt, Mitgliedsname statt ID in der Mitgliederabrechnung.
+
 ## Rundung
 
 Mindestzufuehrungen auf den Cent aufgerundet ("mindestens"); Dividende und Rückvergütung je Mitglied kaufmaennisch,
@@ -141,9 +160,9 @@ Summe = Summe der Mitglieder; Steuerabzuege abgerundet; Verlustanteile nach groe
 5. Rückvergütung: Umsatzermittlung aus gebuchten Belegen (Mitglieder-/Nichtmitglieder-/Nebengeschaeft, Bezug/Absatz),
    USt-Korrektur nach § 17 UStG aus dem Originalbeleg, Hoechstbetrag nach § 22 KStG / R 22 KStR.
 6. Dividendenabrechnung, Kapitalertragsteuer, Auszahlung bzw. Zuschreibung.
-7. Verlustdeckung.
+7. Verlustdeckung. *(#251)*
 8. Studio-Masken (Genossenschaftsstammdaten, Ergebnisverwendungs-, Rückvergütungs-, Verlustdeckungsassistent,
-   Beschluesse, Mitgliederabrechnung, Nebenbuchabstimmung).
+   Beschluesse, Mitgliederabrechnung, Nebenbuchabstimmung) - als eine Laufmaske mit Schritten und fuenf Listen.
 9. Musterjahrtest mit Referenzfall, DATEV-Export, Saldenvortrag.
 
 ## Fachliche Pruefpunkte (vor produktiver Buchung mit Pruefungsverband/Steuerberater klaeren)

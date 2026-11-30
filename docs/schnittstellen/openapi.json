@@ -592,6 +592,51 @@
         "title": "AbstimmungOut",
         "type": "object"
       },
+      "AbstimmungZeileOut": {
+        "properties": {
+          "abgestimmt": {
+            "title": "Abgestimmt",
+            "type": "boolean"
+          },
+          "anlass": {
+            "title": "Anlass",
+            "type": "string"
+          },
+          "differenz": {
+            "title": "Differenz",
+            "type": "string"
+          },
+          "hauptbuch": {
+            "title": "Hauptbuch",
+            "type": "string"
+          },
+          "id": {
+            "description": "Stichtag als Kennung der Listenzeile",
+            "title": "Id",
+            "type": "string"
+          },
+          "nebenbuch": {
+            "title": "Nebenbuch",
+            "type": "string"
+          },
+          "stichtag": {
+            "format": "date",
+            "title": "Stichtag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stichtag",
+          "nebenbuch",
+          "hauptbuch",
+          "differenz",
+          "abgestimmt",
+          "id",
+          "anlass"
+        ],
+        "title": "AbstimmungZeileOut",
+        "type": "object"
+      },
       "Abweichung": {
         "properties": {
           "art": {
@@ -91622,6 +91667,11 @@
             "title": "Bezeichnung",
             "type": "string"
           },
+          "id": {
+            "description": "Rolle als Kennung der Listenzeile",
+            "title": "Id",
+            "type": "string"
+          },
           "kontoart": {
             "title": "Kontoart",
             "type": "string"
@@ -91632,6 +91682,7 @@
           }
         },
         "required": [
+          "id",
           "rolle",
           "bezeichnung",
           "kontoart"
@@ -93898,6 +93949,40 @@
           "contract_no"
         ],
         "title": "KontraktVorgangKopf",
+        "type": "object"
+      },
+      "KontrolleOut": {
+        "properties": {
+          "erfuellt": {
+            "title": "Erfuellt",
+            "type": "boolean"
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hinweis"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "erfuellt"
+        ],
+        "title": "KontrolleOut",
         "type": "object"
       },
       "KonvertierungResult": {
@@ -99031,6 +99116,115 @@
           "geaendert_am"
         ],
         "title": "LaufOut",
+        "type": "object"
+      },
+      "LaufZeileOut": {
+        "properties": {
+          "angelegt_von": {
+            "title": "Angelegt Von",
+            "type": "string"
+          },
+          "beschluss": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beschluss"
+          },
+          "beschluss_journal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beschluss Journal Id"
+          },
+          "eingaben": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eingaben"
+          },
+          "geaendert_am": {
+            "format": "date-time",
+            "title": "Geaendert Am",
+            "type": "string"
+          },
+          "geschaeftsjahr": {
+            "title": "Geschaeftsjahr",
+            "type": "integer"
+          },
+          "id": {
+            "description": "Geschaeftsjahr als Kennung der Listenzeile",
+            "title": "Id",
+            "type": "string"
+          },
+          "profil_version": {
+            "title": "Profil Version",
+            "type": "integer"
+          },
+          "rueckverguetung_journal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rueckverguetung Journal Id"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "vorschlag": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorschlag"
+          },
+          "vorweg_journal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorweg Journal Id"
+          }
+        },
+        "required": [
+          "geschaeftsjahr",
+          "profil_version",
+          "status",
+          "angelegt_von",
+          "geaendert_am",
+          "id"
+        ],
+        "title": "LaufZeileOut",
         "type": "object"
       },
       "LeadAktivitaetRowOut": {
@@ -111242,6 +111436,60 @@
           "verlustminderung"
         ],
         "title": "MitgliedskontoOut",
+        "type": "object"
+      },
+      "MitgliedskontoZeileOut": {
+        "properties": {
+          "anteile": {
+            "title": "Anteile",
+            "type": "integer"
+          },
+          "guthaben": {
+            "title": "Guthaben",
+            "type": "string"
+          },
+          "id": {
+            "description": "Mitglieds-ID als Kennung der Listenzeile",
+            "title": "Id",
+            "type": "string"
+          },
+          "mitglieds_id": {
+            "title": "Mitglieds Id",
+            "type": "string"
+          },
+          "mitglieds_nr": {
+            "title": "Mitglieds Nr",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "offene_einzahlung": {
+            "title": "Offene Einzahlung",
+            "type": "string"
+          },
+          "soll": {
+            "title": "Soll",
+            "type": "string"
+          },
+          "verlustminderung": {
+            "title": "Verlustminderung",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mitglieds_id",
+          "mitglieds_nr",
+          "name",
+          "anteile",
+          "soll",
+          "guthaben",
+          "offene_einzahlung",
+          "verlustminderung",
+          "id"
+        ],
+        "title": "MitgliedskontoZeileOut",
         "type": "object"
       },
       "MixerExportOut": {
@@ -171665,6 +171913,46 @@
           "label"
         ],
         "title": "VerwendungOut",
+        "type": "object"
+      },
+      "VerwendungspostenOut": {
+        "properties": {
+          "beschluss": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beschluss"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "posten": {
+            "title": "Posten",
+            "type": "string"
+          },
+          "vorschlag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorschlag"
+          }
+        },
+        "required": [
+          "id",
+          "posten"
+        ],
+        "title": "VerwendungspostenOut",
         "type": "object"
       },
       "ViolationOut": {
@@ -318738,6 +319026,954 @@
         ]
       }
     },
+    "/api/v1/genossenschaft/ergebnisverwendung": {
+      "get": {
+        "operationId": "liste_laeufe_api_v1_genossenschaft_ergebnisverwendung_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LaufZeileOut"
+                  },
+                  "title": "Response Liste Laeufe Api V1 Genossenschaft Ergebnisverwendung Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendungslaeufe des Mandanten",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/actions/anlegen": {
+      "post": {
+        "description": "Das Geschaeftsjahr steht im Rumpf (``geschaeftsjahr``); es ist zugleich die Kennung des neuen Laufs.",
+        "operationId": "maskenschritt_anlegen_api_v1_genossenschaft_ergebnisverwendung_actions_anlegen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendung: Lauf anlegen (Maskenaktion)",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/archivieren": {
+      "post": {
+        "operationId": "maskenschritt_archivieren_api_v1_genossenschaft_ergebnisverwendung__entity_id__actions_archivieren_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendung: archivieren (Maskenaktion)",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/aufsichtsrat_pruefen": {
+      "post": {
+        "operationId": "maskenschritt_aufsichtsrat_pruefen_api_v1_genossenschaft_ergebnisverwendung__entity_id__actions_aufsichtsrat_pruefen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendung: aufsichtsrat pruefen (Maskenaktion)",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/aufstellen": {
+      "post": {
+        "operationId": "maskenschritt_aufstellen_api_v1_genossenschaft_ergebnisverwendung__entity_id__actions_aufstellen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendung: aufstellen (Maskenaktion)",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/auszahlen": {
+      "post": {
+        "operationId": "maskenschritt_auszahlen_api_v1_genossenschaft_ergebnisverwendung__entity_id__actions_auszahlen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendung: auszahlen (Maskenaktion)",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/berechnen": {
+      "post": {
+        "operationId": "maskenschritt_berechnen_api_v1_genossenschaft_ergebnisverwendung__entity_id__actions_berechnen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendung: berechnen (Maskenaktion)",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/beschliessen": {
+      "post": {
+        "operationId": "maskenschritt_beschliessen_api_v1_genossenschaft_ergebnisverwendung__entity_id__actions_beschliessen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendung: beschliessen (Maskenaktion)",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/buchen": {
+      "post": {
+        "operationId": "maskenschritt_buchen_api_v1_genossenschaft_ergebnisverwendung__entity_id__actions_buchen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendung: buchen (Maskenaktion)",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/feststellen": {
+      "post": {
+        "operationId": "maskenschritt_feststellen_api_v1_genossenschaft_ergebnisverwendung__entity_id__actions_feststellen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendung: feststellen (Maskenaktion)",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/mitglieder_abrechnen": {
+      "post": {
+        "operationId": "maskenschritt_mitglieder_abrechnen_api_v1_genossenschaft_ergebnisverwendung__entity_id__actions_mitglieder_abrechnen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendung: mitglieder abrechnen (Maskenaktion)",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/pruefen": {
+      "post": {
+        "operationId": "maskenschritt_pruefen_api_v1_genossenschaft_ergebnisverwendung__entity_id__actions_pruefen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendung: pruefen (Maskenaktion)",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_beschliessen": {
+      "post": {
+        "operationId": "maskenschritt_rueckverguetung_beschliessen_api_v1_genossenschaft_ergebnisverwendung__entity_id__actions_rueckverguetung_beschliessen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendung: rueckverguetung beschliessen (Maskenaktion)",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_buchen": {
+      "post": {
+        "operationId": "maskenschritt_rueckverguetung_buchen_api_v1_genossenschaft_ergebnisverwendung__entity_id__actions_rueckverguetung_buchen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendung: rueckverguetung buchen (Maskenaktion)",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_nachweisen": {
+      "post": {
+        "operationId": "maskenschritt_rueckverguetung_nachweisen_api_v1_genossenschaft_ergebnisverwendung__entity_id__actions_rueckverguetung_nachweisen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendung: rueckverguetung nachweisen (Maskenaktion)",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/verlustdeckung_beschliessen": {
+      "post": {
+        "operationId": "maskenschritt_verlustdeckung_beschliessen_api_v1_genossenschaft_ergebnisverwendung__entity_id__actions_verlustdeckung_beschliessen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendung: verlustdeckung beschliessen (Maskenaktion)",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/vorschlagen": {
+      "post": {
+        "operationId": "maskenschritt_vorschlagen_api_v1_genossenschaft_ergebnisverwendung__entity_id__actions_vorschlagen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ergebnisverwendung: vorschlagen (Maskenaktion)",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
     "/api/v1/genossenschaft/ergebnisverwendung/{jahr}": {
       "get": {
         "operationId": "lies_lauf_api_v1_genossenschaft_ergebnisverwendung__jahr__get",
@@ -318964,6 +320200,57 @@
         ]
       }
     },
+    "/api/v1/genossenschaft/ergebnisverwendung/{jahr}/kontrollen": {
+      "get": {
+        "operationId": "lies_kontrollen_api_v1_genossenschaft_ergebnisverwendung__jahr__kontrollen_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jahr",
+            "required": true,
+            "schema": {
+              "title": "Jahr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KontrolleOut"
+                  },
+                  "title": "Response Lies Kontrollen Api V1 Genossenschaft Ergebnisverwendung  Jahr  Kontrollen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kontrollen des Vorschlags",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
     "/api/v1/genossenschaft/ergebnisverwendung/{jahr}/protokoll": {
       "get": {
         "operationId": "lies_protokoll_api_v1_genossenschaft_ergebnisverwendung__jahr__protokoll_get",
@@ -319010,6 +320297,57 @@
           }
         ],
         "summary": "Protokoll des Laufs",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/ergebnisverwendung/{jahr}/verwendungsrechnung": {
+      "get": {
+        "operationId": "lies_verwendungsrechnung_api_v1_genossenschaft_ergebnisverwendung__jahr__verwendungsrechnung_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jahr",
+            "required": true,
+            "schema": {
+              "title": "Jahr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VerwendungspostenOut"
+                  },
+                  "title": "Response Lies Verwendungsrechnung Api V1 Genossenschaft Ergebnisverwendung  Jahr  Verwendungsrechnung Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Verwendungsrechnung: Vorschlag und Beschluss je Posten",
         "tags": [
           "Genossenschaft - Ergebnisverwendung"
         ]
@@ -319520,6 +320858,36 @@
         ]
       }
     },
+    "/api/v1/genossenschaft/nebenbuch/abstimmungen": {
+      "get": {
+        "operationId": "abstimmungen_api_v1_genossenschaft_nebenbuch_abstimmungen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AbstimmungZeileOut"
+                  },
+                  "title": "Response Abstimmungen Api V1 Genossenschaft Nebenbuch Abstimmungen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Abstimmung zu jedem Geschaeftsjahresende mit Ergebnisverwendungslauf und zu heute",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
     "/api/v1/genossenschaft/nebenbuch/dividendenbasen": {
       "get": {
         "operationId": "dividendenbasen_api_v1_genossenschaft_nebenbuch_dividendenbasen_get",
@@ -319562,6 +320930,65 @@
           }
         ],
         "summary": "Dividendenberechtigtes Guthaben",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/nebenbuch/konten": {
+      "get": {
+        "operationId": "konten_api_v1_genossenschaft_nebenbuch_konten_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "stichtag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stichtag"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MitgliedskontoZeileOut"
+                  },
+                  "title": "Response Konten Api V1 Genossenschaft Nebenbuch Konten Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mitgliedskonten zum Stichtag (ohne Angabe: heute)",
         "tags": [
           "Genossenschaft - Ergebnisverwendung"
         ]

@@ -1904,6 +1904,130 @@
         ]
       ]
     },
+    "genossenschaft/ergebnisverwendung": {
+      "finance.genossenschaft.berechnen": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ],
+      "finance.genossenschaft.pruefen": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ],
+      "finance.genossenschaft.rueckverguetung_beschliessen": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ],
+      "finance.genossenschaft.rueckverguetung_buchen": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ],
+      "finance.genossenschaft.rueckverguetung_nachweisen": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ],
+      "finance.genossenschaft.aufstellen": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ],
+      "finance.genossenschaft.aufsichtsrat_pruefen": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ],
+      "finance.genossenschaft.vorschlagen": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ],
+      "finance.genossenschaft.feststellen": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ],
+      "finance.genossenschaft.beschliessen": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ],
+      "finance.genossenschaft.verlustdeckung_beschliessen": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ],
+      "finance.genossenschaft.buchen": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ],
+      "finance.genossenschaft.mitglieder_abrechnen": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ],
+      "finance.genossenschaft.auszahlen": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ],
+      "finance.genossenschaft.archivieren": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ]
+    },
+    "genossenschaft/ergebnisverwendung-liste": {
+      "finance.genossenschaft.anlegen": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ]
+    },
+    "genossenschaft/kontenrollen": {
+      "finance.genossenschaft.kontenrolle": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ]
+    },
+    "genossenschaft/nebenbuch": {
+      "finance.genossenschaft.steuerprofil": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ]
+    },
+    "genossenschaft/satzungsprofile": {
+      "finance.genossenschaft.satzung": [
+        [
+          "FINANCE_ADMIN",
+          "admin"
+        ]
+      ]
+    },
     "inbox": {
       "dms.inbox.read": [
         [

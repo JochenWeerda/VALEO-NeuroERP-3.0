@@ -51,6 +51,26 @@ QUELLE = "geno_ergebnisverwendung"
 ZUSTAENDE = ("ENTWURF", "BERECHNET", "GEPRUEFT", "RV_BESCHLOSSEN", "RV_GEBUCHT", "AUFGESTELLT", "AR_GEPRUEFT",
              "VORGESCHLAGEN", "FESTGESTELLT", "BESCHLOSSEN", "GEBUCHT", "ABGERECHNET", "AUSGEZAHLT", "ARCHIVIERT")
 
+#: Aus welchen Zustaenden ein Schritt kommen darf - die Vorpruefung der Maske (Trockenlauf) liest das hier; die
+#: Schritte selbst pruefen dieselben Zustaende (und wo noetig mehr, etwa die Rückvergütung beim Aufstellen).
+SCHRITT_ZUSTAENDE: dict[str, tuple[str, ...]] = {
+    "berechnen": ("ENTWURF", "BERECHNET", "GEPRUEFT"),
+    "pruefen": ("BERECHNET",),
+    "rueckverguetung_beschliessen": ("GEPRUEFT",),
+    "rueckverguetung_buchen": ("RV_BESCHLOSSEN",),
+    "rueckverguetung_nachweisen": ("RV_BESCHLOSSEN",),
+    "aufstellen": ("GEPRUEFT", "RV_GEBUCHT"),
+    "aufsichtsrat_pruefen": ("AUFGESTELLT",),
+    "vorschlagen": ("AR_GEPRUEFT",),
+    "feststellen": ("VORGESCHLAGEN",),
+    "beschliessen": ("FESTGESTELLT", "BESCHLOSSEN"),
+    "verlustdeckung_beschliessen": ("FESTGESTELLT", "BESCHLOSSEN"),
+    "buchen": ("BESCHLOSSEN",),
+    "mitglieder_abrechnen": ("GEBUCHT",),
+    "auszahlen": ("ABGERECHNET",),
+    "archivieren": ("GEBUCHT", "AUSGEZAHLT"),
+}
+
 #: Rollen, ohne die kein Lauf rechnet - alle werden spaeter gebucht oder gelesen.
 PFLICHTROLLEN = ("gesetzliche_ruecklage", "andere_ergebnisruecklagen", "ergebnisverwendung",
                  "gewinnvortrag_vor_verwendung", "gewinnvortrag", "dividende_verbindlichkeit")
@@ -122,6 +142,46 @@ def protokoll(db: Session, tenant_id: str, jahr: int) -> list[dict]:
 
 def lies(db: Session, tenant_id: str, jahr: int) -> dict:
     return _lauf(db, tenant_id, jahr)
+
+
+def laeufe(db: Session, tenant_id: str) -> list[dict]:
+    """Alle Laeufe des Mandanten, das juengste Geschaeftsjahr zuerst."""
+    return [dict(z) for z in db.execute(text(
+        f"SELECT * FROM {LAEUFE} WHERE tenant_id = :t ORDER BY geschaeftsjahr DESC"),  # nosec B608  # reviewed-safe: Tabellenname ist ein Code-Literal
+        {"t": tenant_id}).mappings()]
+
+
+#: Zeilen der Verwendungsrechnung in der Reihenfolge von § 38/§ 39 der Satzung (Schluessel des Vorschlags).
+VERWENDUNGSPOSTEN = (
+    ("jahresergebnis", "Jahresergebnis nach Rückvergütung"),
+    ("basis", "Ergebnisbasis (mit Vortrag)"),
+    ("gesetzliche_mindest", "Mindestzuführung gesetzliche Rücklage"),
+    ("gesetzliche", "Zuführung gesetzliche Rücklage"),
+    ("andere_mindest", "Mindestzuführung andere Ergebnisrücklagen"),
+    ("andere", "Zuführung andere Ergebnisrücklagen"),
+    ("dividende", "Dividende"),
+    ("gewinnvortrag_neu", "Vortrag auf neue Rechnung"),
+    ("bilanzverlust", "Bilanzverlust (zu decken oder vorzutragen)"),
+)
+
+
+def verwendungsrechnung(lauf: dict) -> list[dict]:
+    """Vorschlag und Beschluss nebeneinander, je Posten eine Zeile; fehlt beides, gibt es die Zeile nicht."""
+    vorschlag = lauf.get("vorschlag") or {}
+    beschluss = lauf.get("beschluss") or {}
+    zeilen = []
+    for schluessel, posten in VERWENDUNGSPOSTEN:
+        v, b = vorschlag.get(schluessel), beschluss.get(schluessel)
+        if v is None and b is None:
+            continue
+        zeilen.append({"id": schluessel, "posten": posten, "vorschlag": v, "beschluss": b})
+    return zeilen
+
+
+def kontrollen(lauf: dict) -> list[dict]:
+    """Die Kontrollen des Vorschlags (Mindestzufuehrungen gedeckt, verteilbares Ergebnis nicht ueberschritten)."""
+    return [{"id": str(i), "name": k.get("name"), "erfuellt": bool(k.get("erfuellt")), "hinweis": k.get("hinweis") or None}
+            for i, k in enumerate((lauf.get("vorschlag") or {}).get("kontrollen") or [], start=1)]
 
 
 # --- Hauptbuch -----------------------------------------------------------------------------------------------------
@@ -270,7 +330,7 @@ def lege_an(db: Session, tenant_id: str, jahr: int, *, akteur: str) -> dict:
 
 def berechne(db: Session, tenant_id: str, jahr: int, *, akteur: str, **beschlossen: Any) -> dict:
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
-    _verlange(lauf, "ENTWURF", "BERECHNET", "GEPRUEFT")
+    _verlange(lauf, *SCHRITT_ZUSTAENDE["berechnen"])
     gj = geschaeftsjahr(db, tenant_id, jahr)
     eingaben = _eingaben_aus_hauptbuch(db, tenant_id, gj, _beschlussfelder(beschlossen), rueckverguetung_gebucht=False)
     vorschlag = _vorschlag(db, tenant_id, lauf, eingaben)
@@ -289,7 +349,7 @@ def _letzter_akteur(db: Session, lauf: dict, aktion: str) -> str | None:
 
 def pruefe(db: Session, tenant_id: str, jahr: int, *, akteur: str) -> dict:
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
-    _verlange(lauf, "BERECHNET")
+    _verlange(lauf, *SCHRITT_ZUSTAENDE["pruefen"])
     if _letzter_akteur(db, lauf, "berechnen") == akteur:
         raise ConflictError("Fachliche Pruefung durch eine andere Person als die, die gerechnet hat (vier Augen).")
     if not _pruefbar(lauf["vorschlag"]):
@@ -328,7 +388,7 @@ def beschliesse_rueckverguetung(db: Session, tenant_id: str, jahr: int, *, akteu
     from app.services import genossenschaft_rueckverguetung_service as rvdienst
 
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
-    _verlange(lauf, "GEPRUEFT")
+    _verlange(lauf, *SCHRITT_ZUSTAENDE["rueckverguetung_beschliessen"])
     if _rueckverguetung(lauf) <= NULL:
         raise ConflictError("Keine Rückvergütung vorgesehen - direkt aufstellen.")
     bemerkung = f"Beschluss Vorstand und Aufsichtsrat vom {beschluss_datum:%d.%m.%Y}"
@@ -362,7 +422,7 @@ def buche_rueckverguetung(db: Session, tenant_id: str, jahr: int, *, akteur: str
     from app.services import genossenschaft_rueckverguetung_service as rvdienst
 
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
-    _verlange(lauf, "RV_BESCHLOSSEN")
+    _verlange(lauf, *SCHRITT_ZUSTAENDE["rueckverguetung_buchen"])
     beschluss = (lauf["eingaben"] or {}).get("rueckverguetung_beschluss")
     if not beschluss:
         raise ConflictError("Die Rückvergütung wurde ohne Sparten beschlossen - ihre Buchung ist nachzuweisen.")
@@ -382,7 +442,7 @@ def weise_rueckverguetungsbuchung_nach(db: Session, tenant_id: str, jahr: int, *
     """Die Rückvergütung ist im Geschaeftsjahr gebucht: gebuchter Beleg, Haben auf der Rückvergütungsverbindlichkeit
     in Hoehe des Beschlusses. Die Buchung je Mitglied mit Umsatzsteuerkorrektur entsteht in Schnitt 5."""
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
-    _verlange(lauf, "RV_BESCHLOSSEN")
+    _verlange(lauf, *SCHRITT_ZUSTAENDE["rueckverguetung_nachweisen"])
     gj = geschaeftsjahr(db, tenant_id, jahr)
     konto = satzung.konto_der_rolle(db, tenant_id, "rueckverguetung_verbindlichkeit")
     zeile = db.execute(text(
@@ -404,7 +464,7 @@ def weise_rueckverguetungsbuchung_nach(db: Session, tenant_id: str, jahr: int, *
 def stelle_auf(db: Session, tenant_id: str, jahr: int, *, akteur: str) -> dict:
     """Aufstellung: Vorschlag aus dem nun gebuchten Hauptbuch neu rechnen, Mindestzufuehrungen vorweg buchen."""
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
-    _verlange(lauf, "GEPRUEFT", "RV_GEBUCHT")
+    _verlange(lauf, *SCHRITT_ZUSTAENDE["aufstellen"])
     if lauf["status"] == "GEPRUEFT" and _rueckverguetung(lauf) > NULL:
         raise ConflictError("Die vorgesehene Rückvergütung ist erst zu beschliessen und zu buchen.")
     gj = geschaeftsjahr(db, tenant_id, jahr)
@@ -436,21 +496,21 @@ def stelle_auf(db: Session, tenant_id: str, jahr: int, *, akteur: str) -> dict:
 
 def pruefe_durch_aufsichtsrat(db: Session, tenant_id: str, jahr: int, *, akteur: str) -> dict:
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
-    _verlange(lauf, "AUFGESTELLT")
+    _verlange(lauf, *SCHRITT_ZUSTAENDE["aufsichtsrat_pruefen"])
     _setze(db, lauf, "aufsichtsrat_pruefen", "AR_GEPRUEFT", akteur)
     return lies(db, tenant_id, jahr)
 
 
 def schlage_vor(db: Session, tenant_id: str, jahr: int, *, akteur: str) -> dict:
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
-    _verlange(lauf, "AR_GEPRUEFT")
+    _verlange(lauf, *SCHRITT_ZUSTAENDE["vorschlagen"])
     _setze(db, lauf, "vorschlagen", "VORGESCHLAGEN", akteur, "Vorschlag an die Generalversammlung")
     return lies(db, tenant_id, jahr)
 
 
 def stelle_fest(db: Session, tenant_id: str, jahr: int, *, akteur: str, versammlung_datum: date) -> dict:
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
-    _verlange(lauf, "VORGESCHLAGEN")
+    _verlange(lauf, *SCHRITT_ZUSTAENDE["feststellen"])
     if versammlung_datum <= geschaeftsjahr(db, tenant_id, jahr).ende:
         raise ConflictError("Die Generalversammlung stellt einen abgelaufenen Jahresabschluss fest.")
     _setze(db, lauf, "feststellen", "FESTGESTELLT", akteur,
@@ -466,7 +526,7 @@ def beschliesse(db: Session, tenant_id: str, jahr: int, *, akteur: str, beschlus
     weitere Zufuehrungen. Bis zur Buchung kann ein geaenderter Beschluss den vorigen ersetzen.
     """
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
-    _verlange(lauf, "FESTGESTELLT", "BESCHLOSSEN")
+    _verlange(lauf, *SCHRITT_ZUSTAENDE["beschliessen"])
     if _verlustjahr(lauf):
         raise ConflictError("Kein Bilanzgewinn zu verwenden - Verlustdeckung beschliessen (Satzung § 44).")
     werte = _beschlussfelder(beschlossen)
@@ -509,7 +569,7 @@ def buche_verwendung(db: Session, tenant_id: str, jahr: int, *, akteur: str) -> 
     from app.services.finance_saldenvortrag_service import VORTRAGSKONTEN
 
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
-    _verlange(lauf, "BESCHLOSSEN")
+    _verlange(lauf, *SCHRITT_ZUSTAENDE["buchen"])
     if lauf["beschluss"].get("typ") == "verlustdeckung":
         return _buche_verlustdeckung(db, tenant_id, lauf, akteur)
     v = lauf["beschluss"]["verwendung"]
@@ -563,7 +623,7 @@ def rechne_mitglieder_ab(db: Session, tenant_id: str, jahr: int, *, akteur: str)
     from app.services import genossenschaft_mitgliederabrechnung_service as abrechnung
 
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
-    _verlange(lauf, "GEBUCHT")
+    _verlange(lauf, *SCHRITT_ZUSTAENDE["mitglieder_abrechnen"])
     zeilen = abrechnung.erstelle(db, tenant_id, lauf)
     hinweise = sorted({z["hinweis"] for z in zeilen if z.get("hinweis")})
     _setze(db, lauf, "mitglieder_abrechnen", "ABGERECHNET", akteur,
@@ -576,7 +636,7 @@ def zahle_aus(db: Session, tenant_id: str, jahr: int, *, akteur: str, auszahlung
     from app.services import genossenschaft_mitgliederabrechnung_service as abrechnung
 
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
-    _verlange(lauf, "ABGERECHNET")
+    _verlange(lauf, *SCHRITT_ZUSTAENDE["auszahlen"])
     if auszahlungsdatum < date.fromisoformat(str(lauf["beschluss"]["datum"])):
         raise ConflictError("Ausgezahlt wird nicht vor dem Beschluss der Generalversammlung.")
     beleg = abrechnung.buche_auszahlung(db, tenant_id, lauf, auszahlungsdatum, akteur)
@@ -617,7 +677,7 @@ def beschliesse_verlustdeckung(db: Session, tenant_id: str, jahr: int, *, akteur
     from app.services.genossenschaft_nebenbuch_service import konten
 
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
-    _verlange(lauf, "FESTGESTELLT", "BESCHLOSSEN")
+    _verlange(lauf, *SCHRITT_ZUSTAENDE["verlustdeckung_beschliessen"])
     if not _verlustjahr(lauf):
         raise ConflictError("Kein Bilanzverlust - die Verwendung des Bilanzgewinns beschliessen.")
     unbekannt = set(deckung) - set(DECKUNGSARTEN)

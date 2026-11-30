@@ -6206,6 +6206,39 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "genossenschaft/ergebnisverwendung": {
+      "definition_hash": "5a1f39f88768c25f165584a2aa8976b5d5dcfcdda78e3c563ca677ede3d9c98b",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "genossenschaft/ergebnisverwendung-liste": {
+      "definition_hash": "bf10e97da4aafc8629226b57971a7d2bcadda5edab0eec41394b7fdf1f31feef",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "genossenschaft/kontenrollen": {
+      "definition_hash": "4e58316cb7e76fa86c0b0ef3c1eb01bdb1ae58301a98b91e71badcfb746959be",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "genossenschaft/mitglieder": {
       "definition_hash": "4182e263f170007d770f6a354a8bbd887114f783795d0ef217b3e5206f1dd4ae",
       "gates_passed": [
@@ -6219,6 +6252,39 @@
     },
     "genossenschaft/mitglieder-liste": {
       "definition_hash": "a3e4d0fb44acdcba3ace1a29bf8672130a5e7c921f59413c09117874c4edccf3",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "genossenschaft/nebenbuch": {
+      "definition_hash": "0e891e6b7117a049713d7de5a7102fcdf87164e23248efcf3d36b4df0057d02e",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "genossenschaft/nebenbuch-abstimmung": {
+      "definition_hash": "2fecf4e2dfb8f2418d3139115bedaba609bb01e1592c84b78309381ac0f88286",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "genossenschaft/satzungsprofile": {
+      "definition_hash": "b8294412ce033396963826038e5dab8c65e9b977574a133b46b83e8a10b1ecc5",
       "gates_passed": [
         "A",
         "B",

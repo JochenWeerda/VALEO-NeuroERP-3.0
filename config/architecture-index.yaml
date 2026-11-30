@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-11-30
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-11-30T02:52:55Z'
+generated_at: '2026-11-30T07:22:02Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1992,7 +1992,13 @@ domains:
     - /einstellungen/system
     - /errors/NotFound
     - /genossenschaft
+    - /genossenschaft/ergebnisverwendung
+    - /genossenschaft/ergebnisverwendung/:id
+    - /genossenschaft/kontenrollen
     - /genossenschaft/mitglieder
+    - /genossenschaft/nebenbuch
+    - /genossenschaft/nebenbuch-abstimmung
+    - /genossenschaft/satzungsprofile
     - /hilfe
     - /login
     - /management/executive-dashboard
@@ -2189,6 +2195,7 @@ domains:
     - gap
     - genossenschaft
     - genossenschaft_ergebnisverwendung
+    - genossenschaft_masken_kommandos
     - genossenschaft_nebenbuch
     - genossenschaft_satzung
     - geo
@@ -2421,12 +2428,12 @@ domains:
     - docs/adr/adr-086-risk-based-autonomous-erp.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1150
-  frontend_routes_mapped: 1150
+  frontend_routes_total: 1156
+  frontend_routes_mapped: 1156
   backend_services_total: 369
   backend_services_mapped: 369
-  backend_endpoints_total: 480
-  backend_endpoints_mapped: 480
+  backend_endpoints_total: 481
+  backend_endpoints_mapped: 481
 unmapped:
   frontend_routes: []
   backend_services: []

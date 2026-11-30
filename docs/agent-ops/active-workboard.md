@@ -1446,3 +1446,10 @@ Meilenstein: M3. Lead-Plan freigegeben (Agent-Store `docs/self-billing-atomic-pl
 **Nicht anfassen:** fremde M3-Personenkonto-Slices ausser Nutzung von `buche_eingangsrechnung`/`personenkonto`; kein Reset Prüfstand.
 **Abnahme:** P0 laut Plan; Contract + PostgreSQL-Verhaltenstests; Claude-Admin-Merge (kein Self-Merge).
 **Hinweis:** Historischer Slice `SELF-BILLING-ATOMIC-20261014` bleibt abgeschlossen — kein aktiver Claim.
+
+M3-GENO-MASKEN-20261130 (Claude, Branch claude/m3-geno-masken-20261130, ADR-087 Schnitt 8): Studio-Masken der
+Ergebnisverwendung - Objektmaske genossenschaft/ergebnisverwendung (alle Laufschritte als Aktionen, ProcessBand aus den
+Zustaenden, Reiter Verwendungsrechnung/Kontrollen/Mitgliederabrechnung/Protokoll) und Listen Laeufe, Satzungsprofile,
+Kontenrollen, Mitglieder-Nebenbuch, Abstimmung. Neuer Maskenweg .../{jahr}/actions/{schritt} mit Trockenlauf, Audit und
+Wiederholschutz (der REST-Schritt haette den Trockenlauf der Maske ausgefuehrt). Offen: Spartensaetze im Dialog,
+Organrollen je Schritt; Schnitt 9 (Musterjahr, DATEV-Export, Saldenvortrag).
