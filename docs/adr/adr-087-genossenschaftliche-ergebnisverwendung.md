@@ -113,6 +113,18 @@ Vorhanden waren das Mitgliederregister mit Anteilsbewegungen und Hauptbuchbuchun
   KiSt, Geschaeftsguthaben (Zuschreibung) und Bank; die Zuschreibungen gleichzeitig im Nebenbuch. Danach stimmen
   Nebenbuch und Hauptbuch ab. Auszahlung ueber einen Zahlungslauf (SEPA) und die KapESt-Anmeldung sind offen.
 
+## Verlustdeckung (Schnitt 7)
+
+* Ein Verlustjahr wird geprueft und aufgestellt wie ein Gewinnjahr, nur ohne Vorwegzuweisung; eine Dividende macht es
+  nicht pruefbar. Statt des Verwendungsbeschlusses beschliesst die Generalversammlung die **Deckung**: Vortrag, andere
+  Ergebnisruecklagen, gesetzliche Ruecklage, Kapitalruecklage, Abschreibung auf die Geschaeftsguthaben - in Summe genau
+  der Bilanzverlust, keine Entnahme ueber den Bestand.
+* Die Abschreibung verteilt sich nach den Anteilen bei Beginn des Verlustjahres (Satzung § 44 Abs. 3) und macht kein
+  Guthaben negativ; was die Guthaben nicht tragen, weist den Beschluss ab (keine Nachschusspflicht, § 40).
+* Buchung im Folgejahr am Beschlusstag: loest "Verlustvortrag vor Verwendung" (bzw. "Gewinnvortrag vor Verwendung" und
+  alte Vortraege) auf, entnimmt aus den Ruecklagen, schreibt die Guthaben ab (zugleich im Nebenbuch) und traegt den
+  Rest vor. Eine Reihenfolge der Deckungsarten erzwingt das System nicht - sie liegt beim Beschluss (Pruefpunkt).
+
 ## Rundung
 
 Mindestzufuehrungen auf den Cent aufgerundet ("mindestens"); Dividende und Rückvergütung je Mitglied kaufmaennisch,

@@ -26,7 +26,8 @@ router = APIRouter(prefix="/genossenschaft/ergebnisverwendung", tags=["Genossens
 
 AKTIONEN = ("berechnen", "pruefen", "rueckverguetung_beschliessen", "rueckverguetung_buchen",
             "rueckverguetung_nachweisen", "aufstellen",
-            "aufsichtsrat_pruefen", "vorschlagen", "feststellen", "beschliessen", "buchen", "mitglieder_abrechnen",
+            "aufsichtsrat_pruefen", "vorschlagen", "feststellen", "beschliessen", "verlustdeckung_beschliessen",
+            "buchen", "mitglieder_abrechnen",
             "auszahlen", "archivieren")
 
 
@@ -77,6 +78,14 @@ class SparteIn(BaseModel):
     satz: str = Field(..., description="z. B. 0.02 fuer 2 %")
 
 
+class DeckungIn(BaseModel):
+    vortrag: Optional[str] = None
+    andere_ruecklagen: Optional[str] = None
+    gesetzliche_ruecklage: Optional[str] = None
+    kapitalruecklage: Optional[str] = None
+    geschaeftsguthaben: Optional[str] = None
+
+
 class AktionIn(BaseModel):
     rueckverguetung: Optional[str] = Field(None, description="Vorgesehene Rückvergütung (nur beim Berechnen)")
     dividendensatz: Optional[str] = Field(None, description="z. B. 0.04 fuer 4 %")
@@ -86,6 +95,7 @@ class AktionIn(BaseModel):
     datum: Optional[date] = Field(None, description="Beschluss- bzw. Versammlungsdatum")
     journal_entry_id: Optional[str] = Field(None, description="Beleg der Rückvergütungsbuchung")
     sparten: Optional[list[SparteIn]] = Field(None, description="Saetze je Sparte (Rückvergütungsbeschluss)")
+    deckung: Optional[DeckungIn] = Field(None, description="Deckung eines Bilanzverlusts (Satzung § 44)")
 
 
 def _aus(lauf: dict) -> LaufOut:
@@ -175,6 +185,12 @@ def fuehre_aus(jahr: int, aktion: Literal[AKTIONEN], body: AktionIn, request: Re
             lauf = dienst.stelle_fest(db, tenant_id, jahr, akteur=akteur, versammlung_datum=_datum(body))
         elif aktion == "beschliessen":
             lauf = dienst.beschliesse(db, tenant_id, jahr, akteur=akteur, beschluss_datum=_datum(body), **zahlen)
+        elif aktion == "verlustdeckung_beschliessen":
+            if body.deckung is None:
+                raise HTTPException(status_code=400, detail="deckung fehlt")
+            lauf = dienst.beschliesse_verlustdeckung(
+                db, tenant_id, jahr, akteur=akteur, beschluss_datum=_datum(body),
+                deckung={k: v for k, v in body.deckung.model_dump().items() if v is not None})
         elif aktion == "buchen":
             lauf = dienst.buche_verwendung(db, tenant_id, jahr, akteur=akteur)
         elif aktion == "mitglieder_abrechnen":
