@@ -2150,6 +2150,8 @@ from app.api.v1.endpoints import genossenschaft_ergebnisverwendung  # noqa: E402
 api_router.include_router(genossenschaft_ergebnisverwendung.router)
 from app.api.v1.endpoints import genossenschaft_nebenbuch  # noqa: E402
 api_router.include_router(genossenschaft_nebenbuch.router)
+from app.api.v1.endpoints import genossenschaft_masken_kommandos  # noqa: E402  # Laufschritte als Maskenaktionen
+api_router.include_router(genossenschaft_masken_kommandos.router)
 from app.api.v1.endpoints import genossenschaft_spiegel  # noqa: E402
 api_router.include_router(genossenschaft_spiegel.router)
 

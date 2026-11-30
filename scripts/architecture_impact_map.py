@@ -31,6 +31,7 @@ KNOWN_REGISTER_IDS: frozenset[str] = frozenset(
         "CLI-Register der Maskenaktionen",
         "Aktionskatalog der KI-Bedienung",
         "Masken-Studio-Ratsche",
+        "Listen-Routen der Omnibox",
         "Domaenenabnahme (M4)",
         "Maskenfamilien-Versionen",
         "Belegmasken-Versionen",

@@ -4,14 +4,14 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-11-29
+last_reviewed: 2026-11-30
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (820 Masken).
+> Generiert aus `app/core/screen_definitions.py` (826 Masken).
 
 ## Übersicht
 
@@ -595,8 +595,14 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `futtermittel/rationsoptimierung` | Rationsoptimierung | futtermittel | niedrig | — | `GET /api/v1/masks/futtermittel/rationsoptimierung/agent-contract` |
 | `futtermittel/rationsvergleich` | Rationsvergleich | futtermittel | niedrig | — | `GET /api/v1/masks/futtermittel/rationsvergleich/agent-contract` |
 | `futtermittel/wareneingang` | Futtermittel wareneingang | futtermittel | niedrig | — | `GET /api/v1/masks/futtermittel/wareneingang/agent-contract` |
+| `genossenschaft/ergebnisverwendung` | Ergebnisverwendung | finance | hoch | — | `GET /api/v1/masks/genossenschaft/ergebnisverwendung/agent-contract` |
+| `genossenschaft/ergebnisverwendung-liste` | Ergebnisverwendung | finance | niedrig | — | `GET /api/v1/masks/genossenschaft/ergebnisverwendung-liste/agent-contract` |
+| `genossenschaft/kontenrollen` | Kontenrollen | finance | niedrig | — | `GET /api/v1/masks/genossenschaft/kontenrollen/agent-contract` |
 | `genossenschaft/mitglieder` | Mitglieder | platform | niedrig | — | `GET /api/v1/masks/genossenschaft/mitglieder/agent-contract` |
 | `genossenschaft/mitglieder-liste` | Mitglieder | genossenschaft | niedrig | — | `GET /api/v1/masks/genossenschaft/mitglieder-liste/agent-contract` |
+| `genossenschaft/nebenbuch` | Mitglieder-Nebenbuch | finance | niedrig | — | `GET /api/v1/masks/genossenschaft/nebenbuch/agent-contract` |
+| `genossenschaft/nebenbuch-abstimmung` | Abstimmung Nebenbuch | finance | niedrig | — | `GET /api/v1/masks/genossenschaft/nebenbuch-abstimmung/agent-contract` |
+| `genossenschaft/satzungsprofile` | Satzungsprofile | finance | mittel | — | `GET /api/v1/masks/genossenschaft/satzungsprofile/agent-contract` |
 | `inbox` | Posteingang | dms-compliance | niedrig | — | `GET /api/v1/masks/inbox/agent-contract` |
 | `inventory-reports` | Inventory reports | workspace | niedrig | — | `GET /api/v1/masks/inventory-reports/agent-contract` |
 | `inventory/epcis` | Index | inventory | niedrig | — | `GET /api/v1/masks/inventory/epcis/agent-contract` |
@@ -17790,6 +17796,237 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `genossenschaft/ergebnisverwendung` — Ergebnisverwendung
+
+**Zweck:** Ergebnisverwendung der Genossenschaft nach Satzung und GenG: Vorschlag mit Kontrollen, Vier-Augen-Pruefung, Organbeschluesse, Buchung, Mitgliederabrechnung und Auszahlung.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/genossenschaft/ergebnisverwendung/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/genossenschaft/ergebnisverwendung/agent-contract` |
+| Readiness | `GET /api/v1/masks/genossenschaft/ergebnisverwendung/readiness` |
+| Rollout-Route | `/mask-rollout/genossenschaft__ergebnisverwendung/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `entity` → `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}`
+- `verwendungsrechnung` → `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/verwendungsrechnung`
+- `kontrollen` → `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/kontrollen`
+- `abrechnungen` → `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/abrechnungen`
+- `protokoll` → `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/protokoll`
+
+**MCP-Tools (Domäne):**
+
+- `finance.ap_invoice.propose` — scope `finance:write`, Risiko hoch
+- `fibu.open_items.list` — scope `finance:read`, Risiko niedrig
+- `fibu.dunning.status` — scope `finance:read`, Risiko niedrig
+
+**Beispiel-Prompts:**
+
+- Wie steht die Ergebnisverwendung {entity_id}?
+- Welche Kontrollen des Vorschlags {entity_id} sind nicht erfuellt?
+- Wie hoch ist die Dividende im Beschluss {entity_id}?
+
+**Sensible Felder:** `abrechnungen`
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `berechnen` | Berechnen | safe | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/berechnen` |
+| `pruefen` | Fachlich prüfen | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/pruefen` |
+| `rueckverguetung_beschliessen` | Rückvergütung beschließen | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_beschliessen` |
+| `rueckverguetung_buchen` | Rückvergütung buchen | high | ja | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_buchen` |
+| `rueckverguetung_nachweisen` | Rückvergütungsbuchung nachweisen | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_nachweisen` |
+| `aufstellen` | Abschluss aufstellen | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/aufstellen` |
+| `aufsichtsrat_pruefen` | Prüfung durch den Aufsichtsrat | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/aufsichtsrat_pruefen` |
+| `vorschlagen` | Vorschlag an die Generalversammlung | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/vorschlagen` |
+| `feststellen` | Abschluss feststellen | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/feststellen` |
+| `beschliessen` | Verwendung beschließen | high | ja | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/beschliessen` |
+| `verlustdeckung_beschliessen` | Verlustdeckung beschließen | high | ja | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/verlustdeckung_beschliessen` |
+| `buchen` | Verwendung buchen | high | ja | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/buchen` |
+| `mitglieder_abrechnen` | Mitglieder abrechnen | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/mitglieder_abrechnen` |
+| `auszahlen` | Auszahlen | critical | ja | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/auszahlen` |
+| `archivieren` | Archivieren | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/archivieren` |
+
+---
+
+### `genossenschaft/ergebnisverwendung-liste` — Ergebnisverwendung
+
+**Zweck:** Laeufe der Ergebnisverwendung finden und einen neuen Lauf fuer ein Geschaeftsjahr anlegen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/genossenschaft/ergebnisverwendung-liste/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/genossenschaft/ergebnisverwendung-liste/agent-contract` |
+| Readiness | `GET /api/v1/masks/genossenschaft/ergebnisverwendung-liste/readiness` |
+| Rollout-Route | `/mask-rollout/genossenschaft__ergebnisverwendung-liste/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/genossenschaft/ergebnisverwendung`
+
+**MCP-Tools (Domäne):**
+
+- `finance.ap_invoice.propose` — scope `finance:write`, Risiko hoch
+- `fibu.open_items.list` — scope `finance:read`, Risiko niedrig
+- `fibu.dunning.status` — scope `finance:read`, Risiko niedrig
+
+**Beispiel-Prompts:**
+
+- Welche Ergebnisverwendung ist noch nicht gebucht?
+- Wie steht der Lauf fuer das letzte Jahr?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `anlegen` | Lauf anlegen | safe | nein | `/api/v1/genossenschaft/ergebnisverwendung/actions/anlegen` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `genossenschaft/kontenrollen` — Kontenrollen
+
+**Zweck:** Jeder Rolle der Ergebnisverwendung (Ruecklagen, Vortraege, Verbindlichkeiten) ihr Sachkonto zuordnen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/genossenschaft/kontenrollen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/genossenschaft/kontenrollen/agent-contract` |
+| Readiness | `GET /api/v1/masks/genossenschaft/kontenrollen/readiness` |
+| Rollout-Route | `/mask-rollout/genossenschaft__kontenrollen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/genossenschaft/kontenrollen`
+
+**MCP-Tools (Domäne):**
+
+- `finance.ap_invoice.propose` — scope `finance:write`, Risiko hoch
+- `fibu.open_items.list` — scope `finance:read`, Risiko niedrig
+- `fibu.dunning.status` — scope `finance:read`, Risiko niedrig
+
+**Beispiel-Prompts:**
+
+- Welche Kontenrollen sind noch ohne Konto?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `genossenschaft/nebenbuch` — Mitglieder-Nebenbuch
+
+**Zweck:** Geschaeftsguthaben, offene Einzahlungen und Verlustminderungen je Mitglied pruefen; Steuerprofile fuer die Kapitalertragsteuer pflegen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/genossenschaft/nebenbuch/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/genossenschaft/nebenbuch/agent-contract` |
+| Readiness | `GET /api/v1/masks/genossenschaft/nebenbuch/readiness` |
+| Rollout-Route | `/mask-rollout/genossenschaft__nebenbuch/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/genossenschaft/nebenbuch/konten`
+
+**MCP-Tools (Domäne):**
+
+- `finance.ap_invoice.propose` — scope `finance:write`, Risiko hoch
+- `fibu.open_items.list` — scope `finance:read`, Risiko niedrig
+- `fibu.dunning.status` — scope `finance:read`, Risiko niedrig
+
+**Beispiel-Prompts:**
+
+- Wie hoch ist das Geschaeftsguthaben von Mitglied 1001?
+- Welche Mitglieder haben offene Einzahlungen?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `genossenschaft/nebenbuch-abstimmung` — Abstimmung Nebenbuch
+
+**Zweck:** Pruefen, ob Nebenbuch und Hauptbuch zu jedem Geschaeftsjahresende und heute uebereinstimmen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/genossenschaft/nebenbuch-abstimmung/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/genossenschaft/nebenbuch-abstimmung/agent-contract` |
+| Readiness | `GET /api/v1/masks/genossenschaft/nebenbuch-abstimmung/readiness` |
+| Rollout-Route | `/mask-rollout/genossenschaft__nebenbuch-abstimmung/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/genossenschaft/nebenbuch/abstimmungen`
+
+**MCP-Tools (Domäne):**
+
+- `finance.ap_invoice.propose` — scope `finance:write`, Risiko hoch
+- `fibu.open_items.list` — scope `finance:read`, Risiko niedrig
+- `fibu.dunning.status` — scope `finance:read`, Risiko niedrig
+
+**Beispiel-Prompts:**
+
+- Stimmt das Nebenbuch zum letzten Jahresende mit dem Hauptbuch?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `genossenschaft/satzungsprofile` — Satzungsprofile
+
+**Zweck:** Pruefen, welche Satzungsregeln ab wann gelten; eine neue Fassung ist eine neue Version.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/genossenschaft/satzungsprofile/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/genossenschaft/satzungsprofile/agent-contract` |
+| Readiness | `GET /api/v1/masks/genossenschaft/satzungsprofile/readiness` |
+| Rollout-Route | `/mask-rollout/genossenschaft__satzungsprofile/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/genossenschaft/satzungsprofile`
+
+**MCP-Tools (Domäne):**
+
+- `finance.ap_invoice.propose` — scope `finance:write`, Risiko hoch
+- `fibu.open_items.list` — scope `finance:read`, Risiko niedrig
+- `fibu.dunning.status` — scope `finance:read`, Risiko niedrig
+
+**Beispiel-Prompts:**
+
+- Welches Satzungsprofil gilt heute?
+- Seit wann gilt die Version 2?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `referenzprofil_uebernehmen` | Referenzprofil übernehmen | moderate | nein | `/api/v1/genossenschaft/satzungsprofile` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---

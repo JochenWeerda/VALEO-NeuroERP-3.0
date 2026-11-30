@@ -1,12 +1,12 @@
 schema_version: '1.0'
 slice_id: MCP-MASK-WRITE-PARITY-20261008
-generated_on: '2026-11-26'
+generated_on: '2026-11-30'
 sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 901
-    screens_with_actions: 436
+    actions: 925
+    screens_with_actions: 442
     domains: 50
 mcp_write_tools:
 - crm.contact.log
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 407
-  mask_mutations_considered: 348
+  mask_actions_considered: 426
+  mask_mutations_considered: 367
   by_coverage:
-    blocked_human_only: 141
-    blocked_unreleased: 162
+    blocked_human_only: 159
+    blocked_unreleased: 163
     local_ui: 59
     mapped: 38
     mapped_generic: 1
@@ -3444,6 +3444,214 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:genossenschaft/ergebnisverwendung-liste:anlegen
+  mask: genossenschaft/ergebnisverwendung-liste
+  domain: finance
+  action_key: anlegen
+  label: Lauf anlegen
+  command_endpoint: /api/v1/genossenschaft/ergebnisverwendung/actions/anlegen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:genossenschaft/ergebnisverwendung:archivieren
+  mask: genossenschaft/ergebnisverwendung
+  domain: finance
+  action_key: archivieren
+  label: Archivieren
+  command_endpoint: /api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/archivieren
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:genossenschaft/ergebnisverwendung:aufsichtsrat_pruefen
+  mask: genossenschaft/ergebnisverwendung
+  domain: finance
+  action_key: aufsichtsrat_pruefen
+  label: Prüfung durch den Aufsichtsrat
+  command_endpoint: /api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/aufsichtsrat_pruefen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:genossenschaft/ergebnisverwendung:aufstellen
+  mask: genossenschaft/ergebnisverwendung
+  domain: finance
+  action_key: aufstellen
+  label: Abschluss aufstellen
+  command_endpoint: /api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/aufstellen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:genossenschaft/ergebnisverwendung:auszahlen
+  mask: genossenschaft/ergebnisverwendung
+  domain: finance
+  action_key: auszahlen
+  label: Auszahlen
+  command_endpoint: /api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/auszahlen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:genossenschaft/ergebnisverwendung:berechnen
+  mask: genossenschaft/ergebnisverwendung
+  domain: finance
+  action_key: berechnen
+  label: Berechnen
+  command_endpoint: /api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/berechnen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:genossenschaft/ergebnisverwendung:beschliessen
+  mask: genossenschaft/ergebnisverwendung
+  domain: finance
+  action_key: beschliessen
+  label: Verwendung beschließen
+  command_endpoint: /api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/beschliessen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:genossenschaft/ergebnisverwendung:buchen
+  mask: genossenschaft/ergebnisverwendung
+  domain: finance
+  action_key: buchen
+  label: Verwendung buchen
+  command_endpoint: /api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/buchen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:genossenschaft/ergebnisverwendung:feststellen
+  mask: genossenschaft/ergebnisverwendung
+  domain: finance
+  action_key: feststellen
+  label: Abschluss feststellen
+  command_endpoint: /api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/feststellen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:genossenschaft/ergebnisverwendung:mitglieder_abrechnen
+  mask: genossenschaft/ergebnisverwendung
+  domain: finance
+  action_key: mitglieder_abrechnen
+  label: Mitglieder abrechnen
+  command_endpoint: /api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/mitglieder_abrechnen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:genossenschaft/ergebnisverwendung:pruefen
+  mask: genossenschaft/ergebnisverwendung
+  domain: finance
+  action_key: pruefen
+  label: Fachlich prüfen
+  command_endpoint: /api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/pruefen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:genossenschaft/ergebnisverwendung:rueckverguetung_beschliessen
+  mask: genossenschaft/ergebnisverwendung
+  domain: finance
+  action_key: rueckverguetung_beschliessen
+  label: Rückvergütung beschließen
+  command_endpoint: /api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_beschliessen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:genossenschaft/ergebnisverwendung:rueckverguetung_buchen
+  mask: genossenschaft/ergebnisverwendung
+  domain: finance
+  action_key: rueckverguetung_buchen
+  label: Rückvergütung buchen
+  command_endpoint: /api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_buchen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:genossenschaft/ergebnisverwendung:rueckverguetung_nachweisen
+  mask: genossenschaft/ergebnisverwendung
+  domain: finance
+  action_key: rueckverguetung_nachweisen
+  label: Rückvergütungsbuchung nachweisen
+  command_endpoint: /api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_nachweisen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:genossenschaft/ergebnisverwendung:verlustdeckung_beschliessen
+  mask: genossenschaft/ergebnisverwendung
+  domain: finance
+  action_key: verlustdeckung_beschliessen
+  label: Verlustdeckung beschließen
+  command_endpoint: /api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/verlustdeckung_beschliessen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:genossenschaft/ergebnisverwendung:vorschlagen
+  mask: genossenschaft/ergebnisverwendung
+  domain: finance
+  action_key: vorschlagen
+  label: Vorschlag an die Generalversammlung
+  command_endpoint: /api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/vorschlagen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:genossenschaft/kontenrollen:zuordnen
+  mask: genossenschaft/kontenrollen
+  domain: finance
+  action_key: zuordnen
+  label: Konto zuordnen
+  command_endpoint: /api/v1/genossenschaft/kontenrollen/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:genossenschaft/nebenbuch:steuerprofil
+  mask: genossenschaft/nebenbuch
+  domain: finance
+  action_key: steuerprofil
+  label: Steuerprofil ab Datum
+  command_endpoint: /api/v1/genossenschaft/nebenbuch/steuerprofile/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:genossenschaft/satzungsprofile:referenzprofil_uebernehmen
+  mask: genossenschaft/satzungsprofile
+  domain: finance
+  action_key: referenzprofil_uebernehmen
+  label: Referenzprofil übernehmen
+  command_endpoint: /api/v1/genossenschaft/satzungsprofile
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:inbox:create_beleg
   mask: inbox
   domain: dms-compliance
@@ -4303,5 +4511,5 @@ mappings:
 next_medium_candidates: []
 classification_complete: true
 classification_notes: 'FUHRPARK-TENANT-CE-20261009: Fuhrpark 5× mapped (tenant_id+CE+MCP Isolation); blocked_missing_tenant
-  0. Rest: open_high 4; open_medium 0; blocked_human_only 141; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
+  0. Rest: open_high 4; open_medium 0; blocked_human_only 159; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
   blocked_adr_076.'
