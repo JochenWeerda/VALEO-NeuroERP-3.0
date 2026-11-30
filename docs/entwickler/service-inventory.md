@@ -186,6 +186,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `gebinde_aufloesung` | Gebinderechnung mit Stammdaten - der eine Weg fuer Einkauf, Verkauf, Lager, Waage, Fakturierung, Bewertung. |
 | `genossenschaft_ergebnisverwendung_service` | Ergebnisverwendungslauf einer eG - Zustaende, Kontrollen und Buchungen (M3, ADR-087, Schnitt 4). |
 | `genossenschaft_nebenbuch_service` | Mitglieder-Nebenbuch einer eG: Geschaeftsguthaben je Mitglied aus Einzelbewegungen (M3, ADR-087). |
+| `genossenschaft_rueckverguetung_service` | Genossenschaftliche Rückvergütung aus dem Hauptbuch ermitteln und buchen (M3, ADR-087, Schnitt 5). |
 | `genossenschaft_satzung_service` | Satzungsprofile und Kontenrollen einer eG - Ablage und Pruefung (M3, ADR-087). |
 | `genossenschaft_service` | Mitgliederregister einer eG — eine Wahrheit uber den Anteilsbestand. |
 | `geo_pipeline` | Geo-Pipeline – Betriebsadressen → Koordinaten für den Außendienst-Viewer. |

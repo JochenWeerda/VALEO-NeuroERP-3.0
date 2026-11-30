@@ -294,13 +294,64 @@ def _rueckverguetung(lauf: dict) -> Decimal:
     return Decimal(str((lauf["eingaben"] or {}).get("rueckverguetung") or "0"))
 
 
-def beschliesse_rueckverguetung(db: Session, tenant_id: str, jahr: int, *, akteur: str, beschluss_datum: date) -> dict:
+def beschliesse_rueckverguetung(db: Session, tenant_id: str, jahr: int, *, akteur: str, beschluss_datum: date,
+                                sparten: list[dict] | None = None) -> dict:
+    """Beschluss von Vorstand und Aufsichtsrat (Satzung § 42a) - vor der Bilanz.
+
+    Mit ``sparten`` (Name, Art BEZUG/ABSATZ, Konten, Satz) wird die Rückvergütung je Mitglied aus den gebuchten
+    Umsaetzen gerechnet; der beschlossene Betrag ersetzt den vorgesehenen. Ohne Sparten bleibt der vorgesehene
+    Betrag, und die Buchung ist nachzuweisen.
+    """
+    from app.finance.rueckverguetung import hoechstbetrag
+    from app.services import genossenschaft_rueckverguetung_service as rvdienst
+
     lauf = _lauf(db, tenant_id, jahr, sperren=True)
     _verlange(lauf, "GEPRUEFT")
     if _rueckverguetung(lauf) <= NULL:
         raise ConflictError("Keine Rückvergütung vorgesehen - direkt aufstellen.")
-    _setze(db, lauf, "rueckverguetung_beschliessen", "RV_BESCHLOSSEN", akteur,
-           f"Beschluss Vorstand und Aufsichtsrat vom {beschluss_datum:%d.%m.%Y}")
+    bemerkung = f"Beschluss Vorstand und Aufsichtsrat vom {beschluss_datum:%d.%m.%Y}"
+    spalten: dict[str, Any] = {}
+    if sparten is not None:
+        gj = geschaeftsjahr(db, tenant_id, jahr)
+        liste = rvdienst.sparten_aus(sparten)
+        rv = rvdienst.ermittle(db, tenant_id, gj, liste)
+        if rv.netto <= NULL:
+            raise ConflictError("Nach den beschlossenen Saetzen entsteht keine Rückvergütung.")
+        ueberschuss = guv(db, tenant_id, gj.erste_periode, gj.letzte_periode).ergebnis
+        grenze = hoechstbetrag(ueberschuss, rv)
+        eingaben = dict(lauf["eingaben"])
+        eingaben["rueckverguetung"] = rv.netto
+        eingaben["rueckverguetung_beschluss"] = {
+            "datum": beschluss_datum, "sparten": sparten, "berechnung": rvdienst.als_dict(rv),
+            "hoechstbetrag": {"ueberschuss_vor_rueckverguetung": grenze.ueberschuss_vor_rueckverguetung,
+                              "mitgliederanteil": grenze.mitgliederanteil, "hoechstbetrag": grenze.hoechstbetrag,
+                              "abziehbar": grenze.abziehbar, "nicht_abziehbar": grenze.nicht_abziehbar}}
+        spalten["eingaben"] = eingaben
+        if grenze.nicht_abziehbar > NULL:
+            bemerkung += (f"; steuerlich nicht abziehbar {grenze.nicht_abziehbar:.2f} (§ 22 KStG, Hoechstbetrag "
+                          f"{grenze.hoechstbetrag:.2f}) - fachlich pruefen")
+    _setze(db, lauf, "rueckverguetung_beschliessen", "RV_BESCHLOSSEN", akteur, bemerkung, **spalten)
+    return lies(db, tenant_id, jahr)
+
+
+def buche_rueckverguetung(db: Session, tenant_id: str, jahr: int, *, akteur: str) -> dict:
+    """Bucht die nach Sparten beschlossene Rückvergütung je Mitglied (Erloesschmaelerung bzw. Wareneinsatz,
+    Steuerberichtigung nach § 17 UStG, Verbindlichkeit je Mitglied) am letzten Tag des Geschaeftsjahres."""
+    from app.services import genossenschaft_rueckverguetung_service as rvdienst
+
+    lauf = _lauf(db, tenant_id, jahr, sperren=True)
+    _verlange(lauf, "RV_BESCHLOSSEN")
+    beschluss = (lauf["eingaben"] or {}).get("rueckverguetung_beschluss")
+    if not beschluss:
+        raise ConflictError("Die Rückvergütung wurde ohne Sparten beschlossen - ihre Buchung ist nachzuweisen.")
+    gj = geschaeftsjahr(db, tenant_id, jahr)
+    sparten = rvdienst.sparten_aus(beschluss["sparten"])
+    rv = rvdienst.ermittle(db, tenant_id, gj, sparten)
+    if str(rv.netto) != str(beschluss["berechnung"]["netto"]):
+        raise ConflictError(f"Die Umsaetze haben sich seit dem Beschluss geaendert ({rv.netto:.2f} statt "
+                            f"{Decimal(beschluss['berechnung']['netto']):.2f}) - neu beschliessen.")
+    beleg = rvdienst.buche(db, tenant_id, gj, jahr, sparten, rv, akteur)
+    _setze(db, lauf, "rueckverguetung_buchen", "RV_GEBUCHT", akteur, rueckverguetung_journal_id=beleg)
     return lies(db, tenant_id, jahr)
 
 
