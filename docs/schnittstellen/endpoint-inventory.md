@@ -249,6 +249,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `gelangensbestaetigung` | Gelangensbestätigung API — §17a UStDV |
 | `genossenschaft` | Genossenschaft API — Mitgliederregister und Anteilsbewegungen einer eG. |
 | `genossenschaft_ergebnisverwendung` | Genossenschaft - Ergebnisverwendungslauf als Fachaktionen (M3, ADR-087, Schnitt 4). |
+| `genossenschaft_masken_kommandos` | Genossenschaft - Schritte des Ergebnisverwendungslaufs als Maskenaktionen (M3, ADR-087, Schnitt 8). |
 | `genossenschaft_nebenbuch` | Genossenschaft - Mitglieder-Nebenbuch: Geschaeftsguthaben je Mitglied und Abstimmung mit dem Hauptbuch (ADR-087). |
 | `genossenschaft_satzung` | Genossenschaft - Satzungsprofile und Kontenrollen der Ergebnisverwendung (M3, ADR-087). |
 | `geo` | Geo-Endpoints für den Außendienst-Kartenviewer. |

@@ -3996,9 +3996,39 @@
       "source": "alias"
     },
     {
+      "module": "@/pages/genossenschaft/ergebnisverwendung",
+      "path": "genossenschaft/ergebnisverwendung",
+      "source": "alias"
+    },
+    {
+      "module": "@/pages/genossenschaft/ergebnisverwendung-native",
+      "path": "genossenschaft/ergebnisverwendung/:id",
+      "source": "alias"
+    },
+    {
+      "module": "@/pages/genossenschaft/kontenrollen",
+      "path": "genossenschaft/kontenrollen",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/genossenschaft/mitglieder",
       "path": "genossenschaft/mitglieder",
       "source": "auto"
+    },
+    {
+      "module": "@/pages/genossenschaft/nebenbuch",
+      "path": "genossenschaft/nebenbuch",
+      "source": "alias"
+    },
+    {
+      "module": "@/pages/genossenschaft/nebenbuch-abstimmung",
+      "path": "genossenschaft/nebenbuch-abstimmung",
+      "source": "alias"
+    },
+    {
+      "module": "@/pages/genossenschaft/satzungsprofile",
+      "path": "genossenschaft/satzungsprofile",
+      "source": "alias"
     },
     {
       "module": "@/pages/hilfe",

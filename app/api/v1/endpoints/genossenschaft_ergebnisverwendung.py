@@ -58,6 +58,9 @@ class LaufOut(BaseModel):
     rueckverguetung_journal_id: Optional[str] = None
     vorweg_journal_id: Optional[str] = None
     beschluss_journal_id: Optional[str] = None
+    rueckverguetung_journal_nr: Optional[str] = None
+    vorweg_journal_nr: Optional[str] = None
+    beschluss_journal_nr: Optional[str] = None
     angelegt_von: str
     geaendert_am: datetime
 
@@ -107,10 +110,57 @@ def _nicht_verfuegbar(db: Session, exc: Exception) -> HTTPException:
     return HTTPException(status_code=503, detail=f"Ergebnisverwendung nicht verfuegbar: {exc.__class__.__name__}")
 
 
+class LaufZeileOut(LaufOut):
+    id: str = Field(..., description="Geschaeftsjahr als Kennung der Listenzeile")
+
+
+class VerwendungspostenOut(BaseModel):
+    id: str
+    posten: str
+    vorschlag: Optional[Decimal] = None
+    beschluss: Optional[Decimal] = None
+
+
+class KontrolleOut(BaseModel):
+    id: str
+    name: str
+    erfuellt: bool
+    hinweis: Optional[str] = None
+
+
+@router.get("", response_model=list[LaufZeileOut], summary="Ergebnisverwendungslaeufe des Mandanten",
+            dependencies=[Depends(finance_read)])
+def liste_laeufe(tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
+    try:
+        return [LaufZeileOut(id=str(lauf["geschaeftsjahr"]), **_aus(lauf).model_dump())
+                for lauf in dienst.laeufe(db, tenant_id)]
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+
+
+@router.get("/{jahr}/verwendungsrechnung", response_model=list[VerwendungspostenOut],
+            summary="Verwendungsrechnung: Vorschlag und Beschluss je Posten", dependencies=[Depends(finance_read)])
+def lies_verwendungsrechnung(jahr: int, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
+    try:
+        return [VerwendungspostenOut(**z) for z in dienst.verwendungsrechnung(dienst.lies(db, tenant_id, jahr))]
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+
+
+@router.get("/{jahr}/kontrollen", response_model=list[KontrolleOut], summary="Kontrollen des Vorschlags",
+            dependencies=[Depends(finance_read)])
+def lies_kontrollen(jahr: int, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
+    try:
+        return [KontrolleOut(**z) for z in dienst.kontrollen(dienst.lies(db, tenant_id, jahr))]
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+
+
 @router.get("/{jahr}", response_model=LaufOut, summary="Ergebnisverwendungslauf", dependencies=[Depends(finance_read)])
 def lies_lauf(jahr: int, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
     try:
-        return _aus(dienst.lies(db, tenant_id, jahr))
+        lauf = dienst.lies(db, tenant_id, jahr)
+        return _aus({**lauf, **dienst.belegnummern(db, tenant_id, lauf)})
     except SQLAlchemyError as exc:
         raise _nicht_verfuegbar(db, exc) from exc
 
@@ -156,49 +206,51 @@ def _datum(body: AktionIn) -> date:
              dependencies=[Depends(finance_admin)])
 def fuehre_aus(jahr: int, aktion: Literal[AKTIONEN], body: AktionIn, request: Request,  # type: ignore[valid-type]
                tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
-    akteur = gepruefter_akteur_aus_request(request)
-    zahlen = {k: v for k, v in body.model_dump().items()
-              if k in dienst.BESCHLUSSFELDER and v is not None}
     try:
-        if aktion == "berechnen":
-            lauf = dienst.berechne(db, tenant_id, jahr, akteur=akteur, **zahlen)
-        elif aktion == "pruefen":
-            lauf = dienst.pruefe(db, tenant_id, jahr, akteur=akteur)
-        elif aktion == "rueckverguetung_beschliessen":
-            lauf = dienst.beschliesse_rueckverguetung(
-                db, tenant_id, jahr, akteur=akteur, beschluss_datum=_datum(body),
-                sparten=[sp.model_dump() for sp in body.sparten] if body.sparten is not None else None)
-        elif aktion == "rueckverguetung_buchen":
-            lauf = dienst.buche_rueckverguetung(db, tenant_id, jahr, akteur=akteur)
-        elif aktion == "rueckverguetung_nachweisen":
-            if not body.journal_entry_id:
-                raise HTTPException(status_code=400, detail="journal_entry_id fehlt")
-            lauf = dienst.weise_rueckverguetungsbuchung_nach(db, tenant_id, jahr, akteur=akteur,
-                                                             journal_entry_id=body.journal_entry_id)
-        elif aktion == "aufstellen":
-            lauf = dienst.stelle_auf(db, tenant_id, jahr, akteur=akteur)
-        elif aktion == "aufsichtsrat_pruefen":
-            lauf = dienst.pruefe_durch_aufsichtsrat(db, tenant_id, jahr, akteur=akteur)
-        elif aktion == "vorschlagen":
-            lauf = dienst.schlage_vor(db, tenant_id, jahr, akteur=akteur)
-        elif aktion == "feststellen":
-            lauf = dienst.stelle_fest(db, tenant_id, jahr, akteur=akteur, versammlung_datum=_datum(body))
-        elif aktion == "beschliessen":
-            lauf = dienst.beschliesse(db, tenant_id, jahr, akteur=akteur, beschluss_datum=_datum(body), **zahlen)
-        elif aktion == "verlustdeckung_beschliessen":
-            if body.deckung is None:
-                raise HTTPException(status_code=400, detail="deckung fehlt")
-            lauf = dienst.beschliesse_verlustdeckung(
-                db, tenant_id, jahr, akteur=akteur, beschluss_datum=_datum(body),
-                deckung={k: v for k, v in body.deckung.model_dump().items() if v is not None})
-        elif aktion == "buchen":
-            lauf = dienst.buche_verwendung(db, tenant_id, jahr, akteur=akteur)
-        elif aktion == "mitglieder_abrechnen":
-            lauf = dienst.rechne_mitglieder_ab(db, tenant_id, jahr, akteur=akteur)
-        elif aktion == "auszahlen":
-            lauf = dienst.zahle_aus(db, tenant_id, jahr, akteur=akteur, auszahlungsdatum=_datum(body))
-        else:
-            lauf = dienst.archiviere(db, tenant_id, jahr, akteur=akteur)
+        return _aus(_schritt(db, tenant_id, jahr, aktion, body, gepruefter_akteur_aus_request(request)))
     except SQLAlchemyError as exc:
         raise _nicht_verfuegbar(db, exc) from exc
-    return _aus(lauf)
+
+
+def _schritt(db: Session, tenant_id: str, jahr: int, aktion: str, body: AktionIn, akteur: str) -> dict:
+    """Ein Schritt des Laufs - derselbe Fachweg fuer REST, Maske, CLI und MCP."""
+    zahlen = {k: v for k, v in body.model_dump().items()
+              if k in dienst.BESCHLUSSFELDER and v is not None}
+    if aktion == "berechnen":
+        return dienst.berechne(db, tenant_id, jahr, akteur=akteur, **zahlen)
+    if aktion == "pruefen":
+        return dienst.pruefe(db, tenant_id, jahr, akteur=akteur)
+    if aktion == "rueckverguetung_beschliessen":
+        return dienst.beschliesse_rueckverguetung(
+            db, tenant_id, jahr, akteur=akteur, beschluss_datum=_datum(body),
+            sparten=[sp.model_dump() for sp in body.sparten] if body.sparten is not None else None)
+    if aktion == "rueckverguetung_buchen":
+        return dienst.buche_rueckverguetung(db, tenant_id, jahr, akteur=akteur)
+    if aktion == "rueckverguetung_nachweisen":
+        if not body.journal_entry_id:
+            raise HTTPException(status_code=400, detail="journal_entry_id fehlt")
+        return dienst.weise_rueckverguetungsbuchung_nach(db, tenant_id, jahr, akteur=akteur,
+                                                         journal_entry_id=body.journal_entry_id)
+    if aktion == "aufstellen":
+        return dienst.stelle_auf(db, tenant_id, jahr, akteur=akteur)
+    if aktion == "aufsichtsrat_pruefen":
+        return dienst.pruefe_durch_aufsichtsrat(db, tenant_id, jahr, akteur=akteur)
+    if aktion == "vorschlagen":
+        return dienst.schlage_vor(db, tenant_id, jahr, akteur=akteur)
+    if aktion == "feststellen":
+        return dienst.stelle_fest(db, tenant_id, jahr, akteur=akteur, versammlung_datum=_datum(body))
+    if aktion == "beschliessen":
+        return dienst.beschliesse(db, tenant_id, jahr, akteur=akteur, beschluss_datum=_datum(body), **zahlen)
+    if aktion == "verlustdeckung_beschliessen":
+        if body.deckung is None:
+            raise HTTPException(status_code=400, detail="deckung fehlt")
+        return dienst.beschliesse_verlustdeckung(
+            db, tenant_id, jahr, akteur=akteur, beschluss_datum=_datum(body),
+            deckung={k: v for k, v in body.deckung.model_dump().items() if v is not None})
+    if aktion == "buchen":
+        return dienst.buche_verwendung(db, tenant_id, jahr, akteur=akteur)
+    if aktion == "mitglieder_abrechnen":
+        return dienst.rechne_mitglieder_ab(db, tenant_id, jahr, akteur=akteur)
+    if aktion == "auszahlen":
+        return dienst.zahle_aus(db, tenant_id, jahr, akteur=akteur, auszahlungsdatum=_datum(body))
+    return dienst.archiviere(db, tenant_id, jahr, akteur=akteur)
