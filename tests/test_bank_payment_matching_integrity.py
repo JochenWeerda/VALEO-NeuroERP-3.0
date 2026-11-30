@@ -367,14 +367,36 @@ def test_open_item_reader_uses_migrated_amount_column(import_case):
     assert Decimal(response.json()[0]["amount"]) == 100
 
 
-@pytest.mark.parametrize("kind", ["unmatched", "open-items", "statement-lines"])
+@pytest.mark.parametrize(("payment", "direction"), [("75", "debitoren"), ("-75", "kreditoren")])
+def test_suggestions_only_offer_settleable_items(import_case, payment, direction):
+    _, client, tenant = import_case
+    expected = seed_op(import_case, direction=direction, doc=False)
+    foreign_currency = f"CHF-{tenant}"
+    too_small = f"SMALL-{tenant}"
+    wrong_direction = f"WRONG-{tenant}"
+    seed_op(import_case, direction=direction, number=foreign_currency, currency="CHF", doc=False)
+    seed_op(import_case, direction=direction, number=too_small, amount="74", doc=False)
+    opposite = "kreditoren" if direction == "debitoren" else "debitoren"
+    seed_op(import_case, direction=opposite, number=wrong_direction, doc=False)
+    reference = f"RE-{tenant} {foreign_currency} {too_small} {wrong_direction}"
+    assert upload(import_case, amount=payment, reference=reference, auto=False).status_code == 200
+    path = f"/payments/match-suggestions/{line_id(import_case)}"
+    response = client.get(path)
+    assert response.status_code == 200, response.text
+    assert [row["op_id"] for row in response.json()] == [expected]
+    assert manual(import_case, expected).status_code == 200
+    assert client.get(path).json() == []
+
+
+@pytest.mark.parametrize("kind", ["unmatched", "open-items", "statement-lines", "suggestions"])
 def test_financial_readers_ignore_foreign_tenant_query(import_case, kind):
     seed_op(import_case)
     response = upload(import_case, auto=False)
     assert response.status_code == 200
     tenant = import_case[2]
     paths = {"unmatched": "/payments/unmatched", "open-items": f"/payments/open-items/{tenant}",
-             "statement-lines": f"/bank-statements/{response.json()['statement_id']}/lines"}
+             "statement-lines": f"/bank-statements/{response.json()['statement_id']}/lines",
+             "suggestions": f"/payments/match-suggestions/{line_id(import_case)}"}
     response = import_case[1].get(paths[kind], headers={"X-Tenant-ID": str(uuid4())},
                                   params={"tenant_id": tenant})
     assert response.status_code == 200, response.text
