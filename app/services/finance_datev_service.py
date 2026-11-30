@@ -89,74 +89,79 @@ class FinanceDatevService:
             "csv": datev_csv(datev_rows),
         }
 
-    # ── INT-DATEV-001: Journal-Export mit KOST1/KOST2 ────────────────────────
+    # ── INT-DATEV-001: Journal-Export als Buchungssaetze ────────────────────
 
     DATEV_JOURNAL_HEADER = [
-        "Umsatz", "Soll/Haben", "Konto", "Gegenkonto",
+        "Umsatz", "Soll/Haben", "Konto", "Gegenkonto", "BU-Schlüssel",
         "Belegdatum", "Belegfeld1", "Buchungstext", "Währung",
         "KOST1", "KOST2", "Periode",
     ]
 
     def export_journal(self, periode_von: str, periode_bis: str) -> dict:
-        """Exportiert Journal-Einträge als DATEV-EXTF-kompatibler Buchungsstapel
-        (vereinfacht; KOST1/KOST2 aus kostenstelle_id wenn vorhanden).
+        """Gebuchte Belege der Perioden als DATEV-Buchungssaetze (``app.finance.datev_buchungssatz``).
 
-        periode_von / periode_bis: YYYY-MM Format.
+        Je Beleg Konto und Gegenkonto, Personenkonto statt Sammelkonto, Steuer brutto mit BU-Schluessel eingerechnet
+        (auf Automatikkonten ohne). Eroeffnungsbuchungen (Saldenvortrag) gehoeren nicht in den Buchungsstapel. Bis
+        30.11.2026 las die Abfrage eine Spalte, die es nicht gibt (``cost_center_id``) - der Export scheiterte immer;
+        davor stand die Konto-UUID als Konto und kein Gegenkonto.
         """
+        from app.finance.datev_buchungssatz import Steuerschluessel, Zeile, zerlege
+        from app.finance.jahresabschluss import zerlege_periode
+
+        zerlege_periode(periode_von)
+        zerlege_periode(periode_bis)
         rows = self.db.execute(
             text("""
-                SELECT
-                    jel.debit_amount,
-                    jel.credit_amount,
-                    jel.account_id,
-                    jel.description,
-                    je.entry_date,
-                    je.entry_number,
-                    je.description AS je_desc,
-                    COALESCE(je.period, LEFT(je.entry_date::text, 7)) AS periode,
-                    jel.cost_center_id
+                SELECT je.id, je.entry_date, je.entry_number, je.description AS je_desc, je.period,
+                       coa.account_number, jel.debit_amount, jel.credit_amount, jel.partner_konto, jel.tax_code,
+                       jel.cost_center, jel.description
                 FROM domain_erp.journal_entries je
                 JOIN domain_erp.journal_entry_lines jel ON jel.journal_entry_id = je.id
+                JOIN domain_erp.chart_of_accounts coa ON coa.id = jel.account_id AND coa.tenant_id = je.tenant_id
                 WHERE je.tenant_id = :tid
                   AND je.status IN ('posted', 'reversed')
-                  AND LEFT(je.entry_date::text, 7) BETWEEN :von AND :bis
-                ORDER BY je.entry_date, je.sequence_number, jel.id
+                  AND je.period BETWEEN :von AND :bis
+                  AND je.source IS DISTINCT FROM 'saldenvortrag'
+                ORDER BY je.entry_date, je.sequence_number, je.id, jel.line_number, jel.id
             """),
             {"tid": self.tenant_id, "von": periode_von, "bis": periode_bis},
         ).mappings().all()
+        schluessel = []
+        for code, satz, ust, vst, erloes, aufwand in self.db.execute(text(
+                "SELECT code, steuersatz, credit_account, debit_account, revenue_account, expense_account "
+                "FROM domain_erp.tax_keys WHERE tenant_id = :tid AND active"), {"tid": self.tenant_id}):
+            satz = Decimal(str(satz))
+            if ust or erloes:
+                schluessel.append(Steuerschluessel(code=str(code), satz=satz, steuerkonto=ust, bemessungskonto=erloes))
+            if vst or aufwand:
+                schluessel.append(Steuerschluessel(code=str(code), satz=satz, steuerkonto=vst, bemessungskonto=aufwand))
+        automatik = {str(nr) for (nr,) in self.db.execute(text(
+            "SELECT account_number FROM domain_erp.chart_of_accounts WHERE tenant_id = :tid "
+            "AND COALESCE(datev_automatikkonto, false)"), {"tid": self.tenant_id})}
 
-        datev_rows: list[list] = []
-        total_debit = Decimal("0")
-
+        belege: dict[str, list] = {}
         for r in rows:
-            debit = Decimal(str(r["debit_amount"] or 0))
-            credit = Decimal(str(r["credit_amount"] or 0))
-            is_debit = debit > Decimal("0")
-            betrag = debit if is_debit else credit
-            if betrag <= Decimal("0"):
-                continue
-            total_debit += betrag if is_debit else Decimal("0")
-
-            entry_date = r["entry_date"]
-            belegdatum = (
-                entry_date.strftime("%d%m%Y")
-                if hasattr(entry_date, "strftime")
-                else str(entry_date or "")[:10].replace("-", "")
-            )
-
-            datev_rows.append([
-                f"{betrag:.2f}".replace(".", ","),
-                "S" if is_debit else "H",
-                str(r["account_id"] or "")[:13],
-                "",  # Gegenkonto — aus Buchungssatz komplex; vereinfacht leer
-                belegdatum,
-                str(r["entry_number"] or "")[:36],
-                (str(r["description"] or r["je_desc"] or ""))[:60],
-                "EUR",
-                str(r["cost_center_id"] or "")[:36],  # KOST1
-                "",  # KOST2 — Kostenträger, ggf. erweiterbar
-                str(r["periode"] or ""),
-            ])
+            belege.setdefault(str(r["id"]), []).append(r)
+        datev_rows: list[list] = []
+        hinweise: list[str] = []
+        summe = Decimal("0")
+        for zeilen in belege.values():
+            kopf = zeilen[0]
+            teil = zerlege([Zeile(konto=str(z["account_number"]), soll=Decimal(str(z["debit_amount"] or 0)),
+                                  haben=Decimal(str(z["credit_amount"] or 0)), partner_konto=z["partner_konto"],
+                                  tax_code=z["tax_code"], text=str(z["description"] or ""),
+                                  kostenstelle=z["cost_center"]) for z in zeilen],
+                           schluessel, automatik, belegtext=str(kopf["je_desc"] or ""))
+            hinweise += [f"{kopf['entry_number']}: {h}" for h in teil.hinweise]
+            tag = kopf["entry_date"]
+            belegdatum = tag.strftime("%d%m%Y") if hasattr(tag, "strftime") else str(tag or "")[:10].replace("-", "")
+            for satz in teil.saetze:
+                summe += satz.umsatz
+                datev_rows.append([
+                    f"{satz.umsatz:.2f}".replace(".", ","), "S", satz.soll_konto, satz.haben_konto, satz.bu,
+                    belegdatum, str(kopf["entry_number"] or "")[:36], satz.text, "EUR", satz.kost1[:36], "",
+                    str(kopf["period"] or ""),
+                ])
 
         buf = io.StringIO()
         w = csv.writer(buf, delimiter=";", lineterminator="\n")
@@ -167,6 +172,7 @@ class FinanceDatevService:
         return {
             "filename": f"DATEV_Journal_{periode_von}_{periode_bis}.csv",
             "zeilen": len(datev_rows),
-            "summe_debit": float(total_debit),
+            "summe_umsatz": float(summe),
+            "hinweise": hinweise,
             "csv": buf.getvalue(),
         }

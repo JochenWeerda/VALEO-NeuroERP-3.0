@@ -38,20 +38,20 @@ def sparten_aus(daten: list[dict]) -> list[Sparte]:
     return sparten
 
 
-def _steuer(db: Session, tenant_id: str, konto: str, art: str) -> tuple[Decimal, str | None]:
-    """(Satz in Prozent, Steuerkonto) des Kontos laut Steuerschluessel - eindeutig oder ``ConflictError``."""
+def _steuer(db: Session, tenant_id: str, konto: str, art: str) -> tuple[Decimal, str | None, str]:
+    """(Satz in Prozent, Steuerkonto, Schluessel) des Kontos laut Steuerschluessel - eindeutig oder ``ConflictError``."""
     feld, steuerkonto = ("revenue_account", "credit_account") if art == "BEZUG" else ("expense_account", "debit_account")
     zeilen = db.execute(text(
-        f"SELECT DISTINCT steuersatz, {steuerkonto} FROM domain_erp.tax_keys "  # nosec B608  # reviewed-safe: Spaltennamen aus festen Paaren
+        f"SELECT DISTINCT steuersatz, {steuerkonto}, code FROM domain_erp.tax_keys "  # nosec B608  # reviewed-safe: Spaltennamen aus festen Paaren
         f"WHERE tenant_id = :t AND active AND {feld} = :k"), {"t": tenant_id, "k": konto}).fetchall()
     if len(zeilen) != 1:
         raise ConflictError(f"Konto {konto}: {'kein' if not zeilen else 'mehr als ein'} Steuerschluessel ordnet ihm "
                             "einen Steuersatz zu - die Umsatzsteuerkorrektur ist so nicht bestimmbar.")
-    satz, steuerkonto_nr = zeilen[0]
+    satz, steuerkonto_nr, code = zeilen[0]
     satz = Decimal(str(satz))
     if satz > 0 and not steuerkonto_nr:
         raise ConflictError(f"Konto {konto}: Steuerschluessel ohne Steuerkonto.")
-    return satz, (str(steuerkonto_nr) if steuerkonto_nr else None)
+    return satz, (str(steuerkonto_nr) if steuerkonto_nr else None), str(code)
 
 
 def umsaetze(db: Session, tenant_id: str, gj: Geschaeftsjahr, sparten: list[Sparte]) -> list[Umsatz]:
@@ -124,27 +124,32 @@ def buche(db: Session, tenant_id: str, gj: Geschaeftsjahr, jahr: int, sparten: l
              "ABSATZ": satzung.konto_der_rolle(db, tenant_id, "wareneinsatz_rueckverguetung")
              if any(s.art == "ABSATZ" for s in sparten) else None}
     verbindlichkeit = satzung.konto_der_rolle(db, tenant_id, "rueckverguetung_verbindlichkeit")
-    steuerkonto = {}
+    steuerkonto: dict[tuple[str, Decimal], str] = {}
+    schluessel: dict[tuple[str, Decimal], str] = {}
     for s in sparten:
         for k in s.konten:
-            satz, konto = _steuer(db, tenant_id, k, s.art)
+            satz, konto, code = _steuer(db, tenant_id, k, s.art)
+            schluessel.setdefault((s.art, satz), code)
             if satz > 0:
                 bekannt = steuerkonto.setdefault((s.art, satz), konto)
                 if bekannt != konto:
                     raise ConflictError(f"Steuersatz {satz} % fuehrt auf zwei Steuerkonten ({bekannt}, {konto}).")
     aufwand: dict[tuple[str, Decimal], Decimal] = defaultdict(lambda: NULL)
-    steuer: dict[str, Decimal] = defaultdict(lambda: NULL)
+    steuer: dict[tuple[str, str], Decimal] = defaultdict(lambda: NULL)
     for p in rv.positionen:
         aufwand[(p.art, p.steuersatz)] += p.netto
         if p.steuer:
-            steuer[steuerkonto[(p.art, p.steuersatz)]] += p.steuer
+            steuer[(steuerkonto[(p.art, p.steuersatz)], schluessel[(p.art, p.steuersatz)])] += p.steuer
     dienst = FinanceTransactionService(db, tenant_id, commit_on_success=False)
     konto = dienst.account_id_for_number
+    # Der Steuerschluessel an Bemessungs- und Steuerzeile fuehrt den DATEV-Export zusammen (brutto mit BU-Schluessel).
     zeilen = [{"account_id": konto(gegen[a]), "debit_amount": str(b), "credit_amount": "0",
+               "tax_code": schluessel[(a, satz)],
                "description": f"Rückvergütung {jahr} {'Bezug' if a == 'BEZUG' else 'Absatz'} {satz.normalize():f} %"}
               for (a, satz), b in sorted(aufwand.items())]
-    zeilen += [{"account_id": konto(nr), "debit_amount": str(b), "credit_amount": "0",
-                "description": f"Steuerberichtigung Rückvergütung {jahr} (§ 17 UStG)"} for nr, b in sorted(steuer.items())]
+    zeilen += [{"account_id": konto(nr), "debit_amount": str(b), "credit_amount": "0", "tax_code": code,
+                "description": f"Steuerberichtigung Rückvergütung {jahr} (§ 17 UStG)"}
+               for (nr, code), b in sorted(steuer.items())]
     zeilen += [{"account_id": konto(verbindlichkeit), "debit_amount": "0", "credit_amount": str(b),
                 "description": f"Rückvergütung {jahr} Mitglied", "partner_konto": _kreditorkonto(db, tenant_id, m)}
                for m, b in sorted(rv.je_mitglied().items())]
