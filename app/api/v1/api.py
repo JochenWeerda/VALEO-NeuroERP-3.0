@@ -2148,6 +2148,8 @@ from app.api.v1.endpoints import genossenschaft_satzung  # noqa: E402
 api_router.include_router(genossenschaft_satzung.router)
 from app.api.v1.endpoints import genossenschaft_ergebnisverwendung  # noqa: E402
 api_router.include_router(genossenschaft_ergebnisverwendung.router)
+from app.api.v1.endpoints import genossenschaft_nebenbuch  # noqa: E402
+api_router.include_router(genossenschaft_nebenbuch.router)
 
 # Gelangensbestätigung §17a UStDV
 from app.api.v1.endpoints import gelangensbestaetigung  # noqa: E402

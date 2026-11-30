@@ -1,0 +1,96 @@
+"""Genossenschaft - Mitglieder-Nebenbuch: Geschaeftsguthaben je Mitglied und Abstimmung mit dem Hauptbuch (ADR-087).
+
+Nur lesend; geschrieben wird das Nebenbuch von den Fachaktionen (Anteilsbewegung, Ergebnisverwendung).
+"""
+from __future__ import annotations
+
+from datetime import date
+from decimal import Decimal
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app.auth.finance_roles import finance_read
+from app.core.database import get_db
+from app.core.tenant import get_tenant_id
+from app.finance.geschaeftsjahr import geschaeftsjahr
+from app.services import genossenschaft_nebenbuch_service as dienst
+from app.services.genossenschaft_satzung_service import profil_am
+
+router = APIRouter(prefix="/genossenschaft/nebenbuch", tags=["Genossenschaft - Ergebnisverwendung"])
+
+
+class MitgliedskontoOut(BaseModel):
+    mitglieds_id: str
+    mitglieds_nr: str
+    name: str
+    anteile: int
+    soll: Decimal
+    guthaben: Decimal
+    offene_einzahlung: Decimal
+    verlustminderung: Decimal
+
+
+class NebenbuchOut(BaseModel):
+    stichtag: date
+    summe_guthaben: Decimal
+    konten: list[MitgliedskontoOut]
+
+
+class AbstimmungOut(BaseModel):
+    stichtag: date
+    nebenbuch: Decimal
+    hauptbuch: Decimal
+    differenz: Decimal
+    abgestimmt: bool
+
+
+class DividendenbasisOut(BaseModel):
+    geschaeftsjahr: int
+    summe: Decimal
+    je_mitglied: dict[str, Decimal]
+
+
+def _nicht_verfuegbar(db: Session, exc: Exception) -> HTTPException:
+    db.rollback()
+    return HTTPException(status_code=503, detail=f"Mitglieder-Nebenbuch nicht verfuegbar: {exc.__class__.__name__}")
+
+
+@router.get("", response_model=NebenbuchOut, summary="Geschaeftsguthaben je Mitglied zum Stichtag",
+            dependencies=[Depends(finance_read)])
+def nebenbuch(stichtag: date = Query(...), tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
+    try:
+        konten = dienst.konten(db, tenant_id, stichtag)
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+    return NebenbuchOut(stichtag=stichtag, summe_guthaben=sum((k.guthaben for k in konten), Decimal("0.00")),
+                        konten=[MitgliedskontoOut(mitglieds_id=k.mitglieds_id, mitglieds_nr=k.mitglieds_nr,
+                                                  name=k.name, anteile=k.anteile, soll=k.soll, guthaben=k.guthaben,
+                                                  offene_einzahlung=k.offene_einzahlung,
+                                                  verlustminderung=k.verlustminderung) for k in konten])
+
+
+@router.get("/abstimmung", response_model=AbstimmungOut, summary="Abstimmung Nebenbuch gegen Hauptbuch",
+            dependencies=[Depends(finance_read)])
+def abstimmung(stichtag: date = Query(...), tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
+    try:
+        a = dienst.stimme_ab(db, tenant_id, stichtag)
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+    return AbstimmungOut(stichtag=a.stichtag, nebenbuch=a.nebenbuch, hauptbuch=a.hauptbuch, differenz=a.differenz,
+                         abgestimmt=a.abgestimmt)
+
+
+@router.get("/dividendenbasen", response_model=DividendenbasisOut, summary="Dividendenberechtigtes Guthaben",
+            dependencies=[Depends(finance_read)])
+def dividendenbasen(geschaeftsjahr_nr: int = Query(..., alias="geschaeftsjahr"),
+                    tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
+    try:
+        gj = geschaeftsjahr(db, tenant_id, geschaeftsjahr_nr)
+        basen = dienst.dividendenbasen(db, tenant_id, gj, profil_am(db, tenant_id, gj.ende).profil)
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+    return DividendenbasisOut(geschaeftsjahr=geschaeftsjahr_nr, summe=sum(basen.values(), Decimal("0.00")),
+                              je_mitglied=basen)

@@ -42,6 +42,7 @@ from app.api.v1.schemas.genossenschaft_schemas import (
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.core.uuid7 import uuid7
+from app.services import genossenschaft_nebenbuch_service as nebenbuch
 from app.services import genossenschaft_service as dienst
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 
@@ -154,6 +155,8 @@ def create_mitglied(
                 journal_entry_id=journal_id,
                 erfasst_durch=anmeldename(nutzer) or None,
             )
+            nebenbuch.aus_anteilsbewegung(db, tenant_id, mitglied_id, "ZEICHNUNG", wert, payload.eintrittsdatum,
+                                          bewegung_id, journal_id, anmeldename(nutzer) or None)
         db.commit()
     except HTTPException:
         db.rollback()
@@ -318,7 +321,8 @@ def _hauptbuch_buchen(
     from app.finance.personenkonto import kreditorkonto_fuer_mitglied
     from app.services.finance_transaction_service import FinanceTransactionService
 
-    fin = FinanceTransactionService(db, tenant_id)
+    # Ohne eigenen Commit: Buchung, Bewegung und Nebenbuch gehen zusammen durch oder gar nicht.
+    fin = FinanceTransactionService(db, tenant_id, commit_on_success=False)
     try:
         if typ in ("ZEICHNUNG", "ERHOEHUNG"):
             lines = [
@@ -350,6 +354,9 @@ def _hauptbuch_buchen(
             document_type="anteilsbewegung",
             period=str(datum)[:7],
         )
+        # Bis 30.11.2026 blieb der Beleg ein Entwurf: Das Hauptbuch zeigte kein Geschaeftsguthaben, die Abstimmung
+        # mit dem Mitglieder-Nebenbuch wich um das ganze gezeichnete Kapital ab.
+        fin.post(eintrag.id)
     except HTTPException:
         raise
     except Exception as fehler:  # noqa: BLE001
@@ -437,8 +444,14 @@ def create_anteilsbewegung(
             journal_entry_id=journal_id,
             erfasst_durch=anmeldename(nutzer) or None,
         )
+        # Euro-Seite im Mitglieder-Nebenbuch, in derselben Transaktion (ADR-087).
+        nebenbuch.aus_anteilsbewegung(db, tenant_id, mitglied_id, payload.bewegungstyp, payload.wert_eur,
+                                      payload.datum, bewegung_id, journal_id, anmeldename(nutzer) or None)
         if gegenseite is not None:
             gegenbewegung_id = str(uuid7())
+            nebenbuch.aus_anteilsbewegung(db, tenant_id, payload.gegen_mitglieds_id,
+                                          dienst.GEGENTYP[payload.bewegungstyp], payload.wert_eur, payload.datum,
+                                          gegenbewegung_id, None, anmeldename(nutzer) or None)
             dienst.bewegung_schreiben(
                 db, tenant_id, gegenbewegung_id, payload.gegen_mitglieds_id,
                 dienst.GEGENTYP[payload.bewegungstyp], payload.anzahl_anteile,

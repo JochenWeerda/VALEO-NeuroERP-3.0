@@ -124,6 +124,10 @@ def _aufraeumen(engine) -> None:
             {"h": list(haeuser)},
         )
         v.execute(
+            text("DELETE FROM domain_shared.geno_guthabenbewegungen WHERE tenant_id = ANY(:h)"),
+            {"h": list(haeuser)},
+        )
+        v.execute(
             text(f"DELETE FROM {BEWEGUNGEN} WHERE tenant_id = ANY(:h)"), {"h": list(haeuser)}
         )
         v.execute(
