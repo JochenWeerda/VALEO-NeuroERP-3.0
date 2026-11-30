@@ -16750,6 +16750,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 |---|---|---|---|---|
 | `import` | Kontoauszug importieren | safe | nein | `—` |
 | `validate` | Salden vergleichen | safe | nein | `—` |
+| `match` | Zahlung zuordnen | safe | nein | `—` |
 | `export` | Umsatzzeilen exportieren | safe | nein | `—` |
 
 ---
