@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict, fields
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -532,8 +532,16 @@ def stelle_fest(db: Session, tenant_id: str, jahr: int, *, akteur: str, versamml
     return lies(db, tenant_id, jahr)
 
 
+def zuflusstag(beschluss: dict) -> date:
+    """Steuerlicher Zufluss der Dividende (§ 44 Abs. 2 EStG): der im Beschluss bestimmte Auszahlungstag, sonst der Tag
+    nach der Beschlussfassung - nicht der Tag der Ueberweisung. Bis 30.11.2026 galt hier der Beschlusstag selbst."""
+    if beschluss.get("auszahlungstag"):
+        return date.fromisoformat(str(beschluss["auszahlungstag"]))
+    return date.fromisoformat(str(beschluss["datum"])) + timedelta(days=1)
+
+
 def beschliesse(db: Session, tenant_id: str, jahr: int, *, akteur: str, beschluss_datum: date,
-                **beschlossen: Any) -> dict:
+                auszahlungstag: date | None = None, **beschlossen: Any) -> dict:
     """Verwendungsbeschluss der Generalversammlung - darf vom Vorschlag abweichen, nicht von der Satzung.
 
     Rückvergütung und Mindestzufuehrungen stehen seit der Aufstellung fest; beschlossen werden Dividende und
@@ -565,7 +573,10 @@ def beschliesse(db: Session, tenant_id: str, jahr: int, *, akteur: str, beschlus
     if not vorschlag.beschlussfaehig:
         hinweise = "; ".join(k.hinweis for k in vorschlag.kontrollen if not k.erfuellt)
         raise ConflictError(f"Der Beschluss ist so nicht zulaessig: {hinweise}")
-    beschluss = {"datum": beschluss_datum, "eingaben": eingaben, "verwendung": _vorschlag_als_dict(vorschlag)}
+    if auszahlungstag is not None and auszahlungstag < beschluss_datum:
+        raise BadRequestError("Der Auszahlungstag liegt vor dem Beschluss.")
+    beschluss = {"datum": beschluss_datum, "auszahlungstag": auszahlungstag, "eingaben": eingaben,
+                 "verwendung": _vorschlag_als_dict(vorschlag)}
     _setze(db, lauf, "beschliessen", "BESCHLOSSEN", akteur,
            "geaenderter Beschluss" if lauf["status"] == "BESCHLOSSEN" else None, beschluss=beschluss)
     return lies(db, tenant_id, jahr)
