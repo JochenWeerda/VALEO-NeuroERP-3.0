@@ -89,3 +89,16 @@ it('confirms a bound post without inventing a dry-run and carries the displayed 
   expect(executeAction.mock.calls[0][0]).toMatchObject({ mode: 'execute', expectedVersion: 7, payload: {}, bindingSnapshot: JSON.stringify({ adapter: 'docflow.v1', command: 'post', preview: false }) })
   state.binding = false
 })
+
+
+it('executes once after the server offers no preview (ADR-088), never twice', async () => {
+  state.data = { aktion_buchen: true }
+  executeAction.mockReset()
+    .mockResolvedValueOnce({ success: false, previewUnsupported: true, error: 'Für diese Aktion gibt es keine Vorschau.' })
+    .mockResolvedValueOnce({ success: true, summary: 'Gebucht.' })
+  render(<UniversalNativeDetailPage screenId="beleg/purchase-invoice" entityId="test" />)
+  fireEvent.click(screen.getByRole('button', { name: 'Buchen' }))
+  await waitFor(() => expect(executeAction).toHaveBeenCalledTimes(2))
+  expect(executeAction.mock.calls.map(([request]) => request.mode)).toEqual(['dryRun', 'execute'])
+  expect(screen.queryByText('Für diese Aktion gibt es keine Vorschau.')).not.toBeInTheDocument()
+})

@@ -42,6 +42,8 @@ export interface ActionResult {
   /** Downstream entity IDs created/modified */
   affectedIds?: string[]
   error?: string
+  /** ADR-088: Der Weg bietet keine Vorschau an; nichts wurde ausgefuehrt. */
+  previewUnsupported?: boolean
   /** Typed adapters may expose their server receipt to the owning controller. */
   data?: Record<string, unknown>
 }

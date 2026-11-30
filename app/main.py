@@ -57,6 +57,9 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 app = FastAPI(title="VALEO-NeuroERP Test App", lifespan=lifespan)
 register_domain_exception_handlers(app)
 # Middleware stack: outermost first → Tenant runs before Audit
+from app.core.vorschau import installiere_schranke  # noqa: E402
+
+installiere_schranke(app)  # innerste Middleware (ADR-088)
 app.add_middleware(AuditMiddleware)
 app.add_middleware(TenantEnforcementMiddleware)
 app.include_router(api_router, prefix="/api/v1")

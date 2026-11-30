@@ -1453,3 +1453,10 @@ Zustaenden, Reiter Verwendungsrechnung/Kontrollen/Mitgliederabrechnung/Protokoll
 Kontenrollen, Mitglieder-Nebenbuch, Abstimmung. Neuer Maskenweg .../{jahr}/actions/{schritt} mit Trockenlauf, Audit und
 Wiederholschutz (der REST-Schritt haette den Trockenlauf der Maske ausgefuehrt). Offen: Spartensaetze im Dialog,
 Organrollen je Schritt; Schnitt 9 (Musterjahr, DATEV-Export, Saldenvortrag).
+
+M3-VORSCHAU-SCHRANKE-20261130 (Claude, Branch claude/vorschau-schranke-20261130, ADR-088, Schnitt 10a): Vorschau
+ohne Wirkung systemweit. Befund: 128 von 342 Maskenaktionen ignorierten _mode - CLI --modus dryRun und die
+Objektmaske (ab moderate) haetten ausgefuehrt, u. a. Loeschen von Vordrucken und Sammelabrechnungen. Zentral in
+app/core/vorschau.py: Schranke vor dem Fachweg (nur Wege mit MaskActionResult oder @vorschaufaehig, sonst 409
+vorschau_nicht_unterstuetzt), nur lesende Transaktionen waehrend der Vorschau, Vertragstest ueber alle Maskenaktionen
+gegen den Pruefstand. Gap-Analyse A-H: docs/quality-assurance/m3-gap-analyse-architekturhaertung-20261130.md.

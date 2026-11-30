@@ -13,6 +13,7 @@ from app.domains.crm.activity_contracts import ActivityRead, ActivityCreateComma
 from app.infrastructure.models import Activity
 from app.services.crm_activity_service import activity_or_404, execute_activity, read_activity, preview_activity
 from app.api.v1.schemas.base import PaginatedResponse
+from app.core.vorschau import vorschaufaehig
 
 router=APIRouter()
 
@@ -100,16 +101,19 @@ def delete_activity(activity_id:str,
 
 
 @router.post("/actions/create",response_model=ActivityCommandResult,summary="Aktivitaet erstellen v1",dependencies=SCHREIBEN["CRM"])
+@vorschaufaehig
 def create_activity_action(payload:ActivityCreateAction,db:Session=Depends(get_db),tenant_id:str=Depends(get_tenant_id)) -> ActivityCommandResult:
     return ActivityCommandResult.model_validate(_action(db,tenant_id,"create",payload))
 
 
 @router.post("/{activity_id}/actions/update",response_model=ActivityCommandResult,summary="Aktivitaet bearbeiten v1",dependencies=SCHREIBEN["CRM"])
+@vorschaufaehig
 def update_activity_action(activity_id:str,payload:ActivityUpdateAction,db:Session=Depends(get_db),tenant_id:str=Depends(get_tenant_id)) -> ActivityCommandResult:
     return ActivityCommandResult.model_validate(_action(db,tenant_id,"update",payload,activity_id))
 
 
 @router.post("/{activity_id}/actions/delete",response_model=ActivityCommandResult,summary="Aktivitaet entfernen v1",dependencies=SCHREIBEN["CRM"])
+@vorschaufaehig
 def delete_activity_action(activity_id:str,payload:ActivityDeleteAction,db:Session=Depends(get_db),tenant_id:str=Depends(get_tenant_id)) -> ActivityCommandResult:
     return ActivityCommandResult.model_validate(_action(db,tenant_id,"delete",payload,activity_id))
 
