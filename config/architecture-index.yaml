@@ -1,7 +1,7 @@
-# Architecture Index — generiert 2026-11-29
+# Architecture Index — generiert 2026-11-30
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-11-29T19:44:30Z'
+generated_at: '2026-11-30T00:55:20Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1406,6 +1406,7 @@ domains:
     - finance_transaction_service
     - fints_connector
     - genossenschaft_ergebnisverwendung_service
+    - genossenschaft_nebenbuch_service
     - genossenschaft_satzung_service
     - ist_aggregation_service
     - l3_report_catalog_service
@@ -2186,6 +2187,7 @@ domains:
     - gap
     - genossenschaft
     - genossenschaft_ergebnisverwendung
+    - genossenschaft_nebenbuch
     - genossenschaft_satzung
     - geo
     - idempotency_monitoring
@@ -2419,10 +2421,10 @@ domains:
 mapping_stats:
   frontend_routes_total: 1150
   frontend_routes_mapped: 1150
-  backend_services_total: 366
-  backend_services_mapped: 366
-  backend_endpoints_total: 479
-  backend_endpoints_mapped: 479
+  backend_services_total: 367
+  backend_services_mapped: 367
+  backend_endpoints_total: 480
+  backend_endpoints_mapped: 480
 unmapped:
   frontend_routes: []
   backend_services: []
