@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 709 Tabellen, 9269 Spalten.**
+**31 Schemas, 709 Tabellen, 9270 Spalten.**
 
 ## Schemas
 
@@ -33,7 +33,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_docflow` | `dms-compliance` | 28 | 360 |
 | `domain_docs` | `platform` | 2 | 25 |
 | `domain_einkauf` | `procurement` | 19 | 291 |
-| `domain_erp` | `finance` | 46 | 602 |
+| `domain_erp` | `finance` | 46 | 603 |
 | `domain_finance` | `finance` | 22 | 246 |
 | `domain_futtermittel` | `agrar` | 8 | 83 |
 | `domain_hr` | `hr` | 30 | 361 |
@@ -284,7 +284,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_erp.booking_templates` | `app/api/v1/endpoints/booking_templates.py` | `app/api/v1/endpoints/booking_templates.py` | — |
 | `domain_erp.business_partners` | `app/api/v1/endpoints/crm_360.py`, `app/api/v1/endpoints/crm_360_sql.py`, `app/api/v1/endpoints/finance_actions.py`, `app/api/v1/endpoints/stmd_duplikat.py` | — | — |
 | `domain_erp.cash_movements` | `app/api/v1/endpoints/admin_pos.py`, `app/services/finance_read_model_service.py` | — | — |
-| `domain_erp.chart_of_accounts` | `app/api/v1/endpoints/bank_accounts.py`, `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/budget_planning.py`, `app/api/v1/endpoints/chart_of_accounts.py`, `app/api/v1/endpoints/export_service.py`, `app/api/v1/endpoints/finance_actions.py`, `app/api/v1/endpoints/financial_reports.py`, `app/api/v1/endpoints/journal_entries.py`, `app/api/v1/endpoints/subsidiary_ledger_reconciliation.py`, `app/core/connectors/workflow.py`, `app/core/screen_definitions_capture.py`, `app/finance/jahresabschluss.py`, `app/finance/personenkonto.py`, `app/finance/router.py`, `app/finance/steuerschluessel.py`, `app/finance/ustva.py`, `app/infrastructure/models/__init__.py`, `app/infrastructure/models/journal.py`, `app/services/finance_closing_service.py`, `app/services/finance_freigabe.py`, `app/services/finance_transaction_service.py`, `app/services/genossenschaft_ergebnisverwendung_service.py`, `app/services/genossenschaft_nebenbuch_service.py`, `app/services/genossenschaft_rueckverguetung_service.py`, `app/services/genossenschaft_satzung_service.py` | `app/finance/steuerschluessel.py` | — |
+| `domain_erp.chart_of_accounts` | `app/api/v1/endpoints/bank_accounts.py`, `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/budget_planning.py`, `app/api/v1/endpoints/chart_of_accounts.py`, `app/api/v1/endpoints/export_service.py`, `app/api/v1/endpoints/finance_actions.py`, `app/api/v1/endpoints/financial_reports.py`, `app/api/v1/endpoints/journal_entries.py`, `app/api/v1/endpoints/subsidiary_ledger_reconciliation.py`, `app/core/connectors/workflow.py`, `app/core/screen_definitions_capture.py`, `app/finance/jahresabschluss.py`, `app/finance/personenkonto.py`, `app/finance/router.py`, `app/finance/steuerschluessel.py`, `app/finance/ustva.py`, `app/infrastructure/models/__init__.py`, `app/infrastructure/models/journal.py`, `app/services/finance_closing_service.py`, `app/services/finance_datev_service.py`, `app/services/finance_freigabe.py`, `app/services/finance_transaction_service.py`, `app/services/genossenschaft_ergebnisverwendung_service.py`, `app/services/genossenschaft_nebenbuch_service.py`, `app/services/genossenschaft_rueckverguetung_service.py`, `app/services/genossenschaft_satzung_service.py` | `app/finance/steuerschluessel.py` | — |
 | `domain_erp.closing_checklist_templates` | `app/api/v1/endpoints/closing_checklists.py` | `app/api/v1/endpoints/closing_checklists.py` | — |
 | `domain_erp.closing_checklists` | `app/api/v1/endpoints/closing_checklists.py` | `app/api/v1/endpoints/closing_checklists.py` | — |
 | `domain_erp.collaterals` | `app/api/v1/endpoints/finance_actions.py` | — | — |
@@ -315,7 +315,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_erp.pos_transactions` | `app/api/v1/endpoints/admin_pos.py` | — | — |
 | `domain_erp.schaden_meldungen` | `app/services/schaden_service.py` | — | — |
 | `domain_erp.serial_numbers` | `app/api/v1/endpoints/admin_pos.py` | — | — |
-| `domain_erp.tax_keys` | `app/api/v1/endpoints/preis_kalkulation_bridge.py`, `app/api/v1/endpoints/tax_keys.py`, `app/core/screen_definitions_capture.py`, `app/finance/steuerschluessel.py`, `app/finance/tax_resolver.py`, `app/finance/ustva.py`, `app/services/beleg_erechnung.py`, `app/services/docflow_service.py`, `app/services/finance_freigabe.py`, `app/services/fiscalization/service.py`, `app/services/genossenschaft_rueckverguetung_service.py`, `app/services/lagergeld_rechnung.py`, `app/services/pos_accounting_service.py` | `app/api/v1/endpoints/tax_keys.py`, `app/finance/steuerschluessel.py` | — |
+| `domain_erp.tax_keys` | `app/api/v1/endpoints/preis_kalkulation_bridge.py`, `app/api/v1/endpoints/tax_keys.py`, `app/core/screen_definitions_capture.py`, `app/finance/steuerschluessel.py`, `app/finance/tax_resolver.py`, `app/finance/ustva.py`, `app/services/beleg_erechnung.py`, `app/services/docflow_service.py`, `app/services/finance_datev_service.py`, `app/services/finance_freigabe.py`, `app/services/fiscalization/service.py`, `app/services/genossenschaft_rueckverguetung_service.py`, `app/services/lagergeld_rechnung.py`, `app/services/pos_accounting_service.py` | `app/api/v1/endpoints/tax_keys.py`, `app/finance/steuerschluessel.py` | — |
 | `domain_erp.vat_returns` | `app/api/v1/endpoints/compliance.py`, `app/api/v1/endpoints/vat_return_export.py`, `app/services/closing_checklist_validation.py` | `app/api/v1/endpoints/vat_return_export.py` | — |
 | `domain_erp.versicherungen` | `app/services/schaden_service.py` | — | — |
 | `domain_finance.asset_depreciation_runs` | `app/api/v1/endpoints/asset_accounting.py` | — | — |
@@ -1027,7 +1027,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `booking_templates` | `finance` | native | `id` | id, tenant_id, name, description, category, trigger_type, trigger_config, lines, default_amount, currency, active, created_at, updated_at |
 | `business_partners` | `finance` | native | `id` | id, tenant_id, partner_name, credit_limit, used_credit, currency, created_at, updated_at, partner_number, name, partner_type, vat_id, tax_number, iban, bic, payment_terms, active |
 | `cash_movements` | `finance` | native | `id` | id, tenant_id, created_at |
-| `chart_of_accounts` | `finance` | native | `id` | id, tenant_id, account_number, account_name, account_type, category, is_active, created_at, updated_at, subcategory, description, is_summary, balance, last_transaction_date, parent_account_id, deleted_at, posting_blocked |
+| `chart_of_accounts` | `finance` | native | `id` | id, tenant_id, account_number, account_name, account_type, category, is_active, created_at, updated_at, subcategory, description, is_summary, balance, last_transaction_date, parent_account_id, deleted_at, posting_blocked, datev_automatikkonto |
 | `closing_checklist_templates` | `finance` | native | `id` | id, tenant_id, template_name, description, closing_type, items, active, created_at, updated_at |
 | `closing_checklists` | `finance` | native | `id` | id, tenant_id, period, closing_type, template_id, status, progress_percentage, total_items, completed_items, required_items, completed_required_items, items, completed_at, completed_by, created_at, updated_at, period_start, period_end, notes |
 | `collaterals` | `finance` | native | `id` | id, tenant_id, collateral_type, description, value, currency, created_at, updated_at |

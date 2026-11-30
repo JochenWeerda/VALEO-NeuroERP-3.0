@@ -20339,6 +20339,11 @@
               "name": "posting_blocked",
               "nullable": false,
               "type": "boolean"
+            },
+            {
+              "name": "datev_automatikkonto",
+              "nullable": false,
+              "type": "boolean"
             }
           ],
           "foreign_keys": [
@@ -20373,6 +20378,7 @@
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/journal.py",
             "app/services/finance_closing_service.py",
+            "app/services/finance_datev_service.py",
             "app/services/finance_freigabe.py",
             "app/services/finance_transaction_service.py",
             "app/services/genossenschaft_ergebnisverwendung_service.py",
@@ -23163,6 +23169,7 @@
             "app/finance/ustva.py",
             "app/services/beleg_erechnung.py",
             "app/services/docflow_service.py",
+            "app/services/finance_datev_service.py",
             "app/services/finance_freigabe.py",
             "app/services/fiscalization/service.py",
             "app/services/genossenschaft_rueckverguetung_service.py",

@@ -1554,6 +1554,7 @@
     "app/security/access_control.py",
     "app/security/audit_service.py",
     "app/services/finance_closing_service.py",
+    "app/services/finance_datev_service.py",
     "app/services/finance_freigabe.py",
     "app/services/finance_transaction_service.py",
     "app/services/genossenschaft_ergebnisverwendung_service.py",
