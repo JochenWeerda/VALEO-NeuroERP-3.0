@@ -58,6 +58,9 @@ class LaufOut(BaseModel):
     rueckverguetung_journal_id: Optional[str] = None
     vorweg_journal_id: Optional[str] = None
     beschluss_journal_id: Optional[str] = None
+    rueckverguetung_journal_nr: Optional[str] = None
+    vorweg_journal_nr: Optional[str] = None
+    beschluss_journal_nr: Optional[str] = None
     angelegt_von: str
     geaendert_am: datetime
 
@@ -156,7 +159,8 @@ def lies_kontrollen(jahr: int, tenant_id: str = Depends(get_tenant_id), db: Sess
 @router.get("/{jahr}", response_model=LaufOut, summary="Ergebnisverwendungslauf", dependencies=[Depends(finance_read)])
 def lies_lauf(jahr: int, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
     try:
-        return _aus(dienst.lies(db, tenant_id, jahr))
+        lauf = dienst.lies(db, tenant_id, jahr)
+        return _aus({**lauf, **dienst.belegnummern(db, tenant_id, lauf)})
     except SQLAlchemyError as exc:
         raise _nicht_verfuegbar(db, exc) from exc
 

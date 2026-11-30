@@ -53,7 +53,7 @@ def _schritt(key: str, label: str, *, gefahr: str = "moderate", felder: list[dic
         "key": key, "label": label, "kind": kind, "dangerLevel": gefahr, "permission": f"{_RECHT}.{key}",
         "zone": "header", "commandEndpoint": f"{_LAUF}/{{entity_id}}/actions/{key}", "method": "POST",
         "requiresConfirmation": gefahr != "safe", "requiresIdempotencyKey": True,
-        "auditReasonRequired": begruendung, "humanApprovalRequired": False,
+        "auditReasonRequired": begruendung, "humanApprovalRequired": gefahr in {"high", "critical"},
     }
     if not agent:
         aktion["forbiddenForAgents"] = True
@@ -119,9 +119,9 @@ def build_genossenschaft_ergebnisverwendung() -> dict[str, Any]:
                 {"key": "geschaeftsjahr", "label": "Geschäftsjahr", "type": "number", "readOnly": True},
                 {"key": "status", "label": "Stand", "type": "text", "readOnly": True},
                 {"key": "profil_version", "label": "Satzungsversion", "type": "number", "readOnly": True},
-                {"key": "rueckverguetung_journal_id", "label": "Beleg Rückvergütung", "type": "text", "readOnly": True},
-                {"key": "vorweg_journal_id", "label": "Beleg Vorwegzuweisung", "type": "text", "readOnly": True},
-                {"key": "beschluss_journal_id", "label": "Beleg Verwendung", "type": "text", "readOnly": True},
+                {"key": "rueckverguetung_journal_nr", "label": "Beleg Rückvergütung", "type": "text", "readOnly": True},
+                {"key": "vorweg_journal_nr", "label": "Beleg Vorwegzuweisung", "type": "text", "readOnly": True},
+                {"key": "beschluss_journal_nr", "label": "Beleg Verwendung", "type": "text", "readOnly": True},
                 {"key": "angelegt_von", "label": "Angelegt von", "type": "text", "readOnly": True},
                 {"key": "geaendert_am", "label": "Geändert am", "type": "datetime", "readOnly": True},
             ], label="Lauf"),

@@ -14,6 +14,14 @@ vor_push = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(vor_push)
 
 
+@pytest.fixture(autouse=True)
+def eigene_sperre(tmp_path, monkeypatch):
+    """main() nimmt die Pruefstandssperre; laeuft dieser Test in vor_push selbst, haelt der aeussere Lauf sie
+    (30.11.2026: nur rot, wenn ein Branch vor_push.py aendert - erst dann waehlt vor_push diesen Test aus)."""
+    monkeypatch.setattr(vor_push, "SPERRE", tmp_path / "eigene-sperre.lock")
+    monkeypatch.delenv("VALEO_PRUEFSTAND_SPERRE", raising=False)
+
+
 @pytest.mark.parametrize("zeile", [
     "SKIPPED [1] tests/test_x.py:12: TEST_DATABASE_URL (frischer Pruefstand) nicht gesetzt",
     "SKIPPED [5] tests/test_y.py:82: Datenbank nicht erreichbar: Could not parse SQLAlchemy URL from given URL string",

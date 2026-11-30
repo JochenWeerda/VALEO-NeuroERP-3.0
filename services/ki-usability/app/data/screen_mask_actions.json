@@ -14096,7 +14096,7 @@
         "method": "POST",
         "permission": "finance.genossenschaft.auszahlen",
         "forbiddenForAgents": true,
-        "humanApprovalRequired": false,
+        "humanApprovalRequired": true,
         "requiresConfirmation": true,
         "auditReasonRequired": true,
         "dangerLevel": "critical"
@@ -14151,7 +14151,7 @@
         "method": "POST",
         "permission": "finance.genossenschaft.beschliessen",
         "forbiddenForAgents": true,
-        "humanApprovalRequired": false,
+        "humanApprovalRequired": true,
         "requiresConfirmation": true,
         "auditReasonRequired": false,
         "dangerLevel": "high"
@@ -14179,7 +14179,7 @@
         "method": "POST",
         "permission": "finance.genossenschaft.buchen",
         "forbiddenForAgents": true,
-        "humanApprovalRequired": false,
+        "humanApprovalRequired": true,
         "requiresConfirmation": true,
         "auditReasonRequired": false,
         "dangerLevel": "high"
@@ -14319,7 +14319,7 @@
         "method": "POST",
         "permission": "finance.genossenschaft.rueckverguetung_buchen",
         "forbiddenForAgents": true,
-        "humanApprovalRequired": false,
+        "humanApprovalRequired": true,
         "requiresConfirmation": true,
         "auditReasonRequired": false,
         "dangerLevel": "high"
@@ -14375,7 +14375,7 @@
         "method": "POST",
         "permission": "finance.genossenschaft.verlustdeckung_beschliessen",
         "forbiddenForAgents": true,
-        "humanApprovalRequired": false,
+        "humanApprovalRequired": true,
         "requiresConfirmation": true,
         "auditReasonRequired": false,
         "dangerLevel": "high"

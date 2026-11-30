@@ -6207,7 +6207,7 @@
       "version": "1.0.0"
     },
     "genossenschaft/ergebnisverwendung": {
-      "definition_hash": "5a1f39f88768c25f165584a2aa8976b5d5dcfcdda78e3c563ca677ede3d9c98b",
+      "definition_hash": "57457794faf060892e575f28beb913c8fd23708241ef3e5971622a8e3c77f56f",
       "gates_passed": [
         "A",
         "B",

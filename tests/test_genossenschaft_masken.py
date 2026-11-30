@@ -92,7 +92,7 @@ def mandant_mit_audit(mandant):  # noqa: F811
 @pytest.mark.integration
 def test_maskenaktionen_pruefen_ohne_zu_schreiben_und_fuehren_den_schritt_einmal_aus(mandant_mit_audit):
     kennung = mandant_mit_audit
-    _buche(kennung, date(JAHR + 1, 3, 15), "Warenverkauf", [("1200", D("100000")), ("8400", D("-100000"))])
+    beleg = _buche(kennung, date(JAHR + 1, 3, 15), "Warenverkauf", [("1200", D("100000")), ("8400", D("-100000"))])
     berechnen = {"dividendensatz": 0.04, "dividendenbasis": 10000, "_idempotencyKey": "gev-berechnen-1"}
     with _client(kennung, "FINANCE_LESEN") as leser:
         verboten = leser.post(f"{BASIS}/actions/anlegen", json={"geschaeftsjahr": JAHR})
@@ -128,3 +128,13 @@ def test_maskenaktionen_pruefen_ohne_zu_schreiben_und_fuehren_den_schritt_einmal
     assert {"Heute", f"Ende Geschaeftsjahr {JAHR}"} <= {a["anlass"] for a in abstimmungen}
     assert all(r["id"] == r["rolle"] for r in rollen)
     assert konten.status_code == 200 and isinstance(konten.json(), list)
+    # Der Kopf zeigt Belegnummern, keine Journal-IDs.
+    from app.core.tenant_context import tenant_scope
+    from app.services.genossenschaft_ergebnisverwendung_service import belegnummern
+
+    with tenant_scope(kennung, "Belegnummern im Test"), SessionLocal() as db:
+        nummer = db.execute(text("SELECT entry_number FROM domain_erp.journal_entries WHERE id::text = :i"),
+                            {"i": beleg}).scalar()
+        nummern = belegnummern(db, kennung, {"rueckverguetung_journal_id": beleg, "vorweg_journal_id": None})
+    assert nummer and nummern == {"rueckverguetung_journal_nr": nummer, "vorweg_journal_nr": None,
+                                  "beschluss_journal_nr": None}

@@ -99044,6 +99044,17 @@
             ],
             "title": "Beschluss Journal Id"
           },
+          "beschluss_journal_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beschluss Journal Nr"
+          },
           "eingaben": {
             "anyOf": [
               {
@@ -99080,6 +99091,17 @@
             ],
             "title": "Rueckverguetung Journal Id"
           },
+          "rueckverguetung_journal_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rueckverguetung Journal Nr"
+          },
           "status": {
             "title": "Status",
             "type": "string"
@@ -99106,6 +99128,17 @@
               }
             ],
             "title": "Vorweg Journal Id"
+          },
+          "vorweg_journal_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorweg Journal Nr"
           }
         },
         "required": [
@@ -99146,6 +99179,17 @@
               }
             ],
             "title": "Beschluss Journal Id"
+          },
+          "beschluss_journal_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beschluss Journal Nr"
           },
           "eingaben": {
             "anyOf": [
@@ -99188,6 +99232,17 @@
             ],
             "title": "Rueckverguetung Journal Id"
           },
+          "rueckverguetung_journal_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rueckverguetung Journal Nr"
+          },
           "status": {
             "title": "Status",
             "type": "string"
@@ -99214,6 +99269,17 @@
               }
             ],
             "title": "Vorweg Journal Id"
+          },
+          "vorweg_journal_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorweg Journal Nr"
           }
         },
         "required": [

@@ -144,6 +144,20 @@ def lies(db: Session, tenant_id: str, jahr: int) -> dict:
     return _lauf(db, tenant_id, jahr)
 
 
+#: Belege des Laufs: Feld mit der Journal-ID -> Feld mit der lesbaren Belegnummer.
+BELEGFELDER = {"rueckverguetung_journal_id": "rueckverguetung_journal_nr", "vorweg_journal_id": "vorweg_journal_nr",
+               "beschluss_journal_id": "beschluss_journal_nr"}
+
+
+def belegnummern(db: Session, tenant_id: str, lauf: dict) -> dict[str, str | None]:
+    """Die Belegnummern (``entry_number``) der gebuchten Belege - die Maske zeigt keine Journal-IDs."""
+    ids = {str(lauf[feld]) for feld in BELEGFELDER if lauf.get(feld)}
+    nummern = {str(z.id): z.entry_number for z in db.execute(text(
+        "SELECT id::text AS id, entry_number FROM domain_erp.journal_entries "
+        "WHERE tenant_id = :t AND id::text = ANY(:ids)"), {"t": tenant_id, "ids": list(ids)})} if ids else {}
+    return {nr: nummern.get(str(lauf.get(feld))) if lauf.get(feld) else None for feld, nr in BELEGFELDER.items()}
+
+
 def laeufe(db: Session, tenant_id: str) -> list[dict]:
     """Alle Laeufe des Mandanten, das juengste Geschaeftsjahr zuerst."""
     return [dict(z) for z in db.execute(text(

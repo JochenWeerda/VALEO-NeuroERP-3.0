@@ -17841,17 +17841,17 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `berechnen` | Berechnen | safe | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/berechnen` |
 | `pruefen` | Fachlich prüfen | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/pruefen` |
 | `rueckverguetung_beschliessen` | Rückvergütung beschließen | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_beschliessen` |
-| `rueckverguetung_buchen` | Rückvergütung buchen | high | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_buchen` |
+| `rueckverguetung_buchen` | Rückvergütung buchen | high | ja | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_buchen` |
 | `rueckverguetung_nachweisen` | Rückvergütungsbuchung nachweisen | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_nachweisen` |
 | `aufstellen` | Abschluss aufstellen | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/aufstellen` |
 | `aufsichtsrat_pruefen` | Prüfung durch den Aufsichtsrat | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/aufsichtsrat_pruefen` |
 | `vorschlagen` | Vorschlag an die Generalversammlung | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/vorschlagen` |
 | `feststellen` | Abschluss feststellen | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/feststellen` |
-| `beschliessen` | Verwendung beschließen | high | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/beschliessen` |
-| `verlustdeckung_beschliessen` | Verlustdeckung beschließen | high | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/verlustdeckung_beschliessen` |
-| `buchen` | Verwendung buchen | high | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/buchen` |
+| `beschliessen` | Verwendung beschließen | high | ja | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/beschliessen` |
+| `verlustdeckung_beschliessen` | Verlustdeckung beschließen | high | ja | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/verlustdeckung_beschliessen` |
+| `buchen` | Verwendung buchen | high | ja | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/buchen` |
 | `mitglieder_abrechnen` | Mitglieder abrechnen | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/mitglieder_abrechnen` |
-| `auszahlen` | Auszahlen | critical | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/auszahlen` |
+| `auszahlen` | Auszahlen | critical | ja | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/auszahlen` |
 | `archivieren` | Archivieren | moderate | nein | `/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/archivieren` |
 
 ---
