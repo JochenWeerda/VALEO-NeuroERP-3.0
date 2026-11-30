@@ -20373,12 +20373,14 @@
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/journal.py",
             "app/services/finance_closing_service.py",
+            "app/services/finance_datev_service.py",
             "app/services/finance_freigabe.py",
             "app/services/finance_transaction_service.py",
             "app/services/genossenschaft_ergebnisverwendung_service.py",
             "app/services/genossenschaft_nebenbuch_service.py",
             "app/services/genossenschaft_rueckverguetung_service.py",
-            "app/services/genossenschaft_satzung_service.py"
+            "app/services/genossenschaft_satzung_service.py",
+            "app/services/genossenschaft_spiegel_service.py"
           ],
           "written_by": [
             "app/finance/steuerschluessel.py"
@@ -21857,6 +21859,7 @@
             "app/services/genossenschaft_mitgliederabrechnung_service.py",
             "app/services/genossenschaft_nebenbuch_service.py",
             "app/services/genossenschaft_rueckverguetung_service.py",
+            "app/services/genossenschaft_spiegel_service.py",
             "app/services/kontrollkorb.py",
             "app/services/loeschpruefung.py",
             "app/services/open_item_read_source.py",
@@ -21991,7 +21994,8 @@
             "app/services/finance_freigabe.py",
             "app/services/genossenschaft_ergebnisverwendung_service.py",
             "app/services/genossenschaft_nebenbuch_service.py",
-            "app/services/genossenschaft_rueckverguetung_service.py"
+            "app/services/genossenschaft_rueckverguetung_service.py",
+            "app/services/genossenschaft_spiegel_service.py"
           ]
         },
         "lohn_import_runs": {

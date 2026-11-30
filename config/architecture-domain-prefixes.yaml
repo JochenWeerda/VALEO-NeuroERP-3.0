@@ -636,6 +636,7 @@ exact_service_stems:
   genossenschaft_satzung_service: finance
   genossenschaft_ergebnisverwendung_service: finance
   genossenschaft_nebenbuch_service: finance
+  genossenschaft_spiegel_service: finance
   genossenschaft_rueckverguetung_service: finance
   genossenschaft_mitgliederabrechnung_service: finance
   preisfindung_service: finance

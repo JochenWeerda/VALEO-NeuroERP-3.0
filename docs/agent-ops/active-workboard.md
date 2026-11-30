@@ -1460,3 +1460,9 @@ Objektmaske (ab moderate) haetten ausgefuehrt, u. a. Loeschen von Vordrucken und
 app/core/vorschau.py: Schranke vor dem Fachweg (nur Wege mit MaskActionResult oder @vorschaufaehig, sonst 409
 vorschau_nicht_unterstuetzt), nur lesende Transaktionen waehrend der Vorschau, Vertragstest ueber alle Maskenaktionen
 gegen den Pruefstand. Gap-Analyse A-H: docs/quality-assurance/m3-gap-analyse-architekturhaertung-20261130.md.
+
+M3-GENO-MUSTERJAHR-20261130 (Claude, Branch claude/m3-geno-musterjahr-20261130, ADR-087 Schnitt 9): Musterjahr ueber
+drei Geschaeftsjahre (Gewinn mit Rueckverguetung/Dividende/KapESt, Verlust mit Deckung aus Ruecklagen und Guthaben,
+Erholung mit Wiederauffuellung), Ruecklagen- und Mitgliederkapitalspiegel (GET /genossenschaft/spiegel/{jahr}/...),
+DATEV-Journal mit Kontonummer und Gegenkonto statt interner IDs. Perioden-/Abschlusssperre, Wiederanlauf, paralleler
+Buchungsversuch und Mandantentrennung im Musterjahrtest.

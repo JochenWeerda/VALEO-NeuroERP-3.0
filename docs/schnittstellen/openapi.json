@@ -111456,6 +111456,77 @@
         "title": "MitgliedPatch",
         "type": "object"
       },
+      "MitgliederkapitalOut": {
+        "properties": {
+          "abgestimmt": {
+            "title": "Abgestimmt",
+            "type": "boolean"
+          },
+          "anteile_anfang": {
+            "title": "Anteile Anfang",
+            "type": "integer"
+          },
+          "anteile_ende": {
+            "title": "Anteile Ende",
+            "type": "integer"
+          },
+          "bewegungen": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Bewegungen",
+            "type": "object"
+          },
+          "geschaeftsjahr": {
+            "title": "Geschaeftsjahr",
+            "type": "integer"
+          },
+          "guthaben_anfang": {
+            "title": "Guthaben Anfang",
+            "type": "string"
+          },
+          "guthaben_ende": {
+            "title": "Guthaben Ende",
+            "type": "string"
+          },
+          "hauptbuch_ende": {
+            "title": "Hauptbuch Ende",
+            "type": "string"
+          },
+          "mitglieder_abgang": {
+            "title": "Mitglieder Abgang",
+            "type": "integer"
+          },
+          "mitglieder_anfang": {
+            "title": "Mitglieder Anfang",
+            "type": "integer"
+          },
+          "mitglieder_ende": {
+            "title": "Mitglieder Ende",
+            "type": "integer"
+          },
+          "mitglieder_zugang": {
+            "title": "Mitglieder Zugang",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "geschaeftsjahr",
+          "mitglieder_anfang",
+          "mitglieder_zugang",
+          "mitglieder_abgang",
+          "mitglieder_ende",
+          "anteile_anfang",
+          "anteile_ende",
+          "guthaben_anfang",
+          "bewegungen",
+          "guthaben_ende",
+          "hauptbuch_ende",
+          "abgestimmt"
+        ],
+        "title": "MitgliederkapitalOut",
+        "type": "object"
+      },
       "MitgliedskontoOut": {
         "properties": {
           "anteile": {
@@ -146003,6 +146074,69 @@
         ],
         "title": "RoundingMode",
         "type": "string"
+      },
+      "RuecklagenzeileOut": {
+        "properties": {
+          "anfang": {
+            "title": "Anfang",
+            "type": "string"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "ende": {
+            "title": "Ende",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "konto": {
+            "title": "Konto",
+            "type": "string"
+          },
+          "rolle": {
+            "title": "Rolle",
+            "type": "string"
+          },
+          "sonstige": {
+            "title": "Sonstige",
+            "type": "string"
+          },
+          "stimmt": {
+            "title": "Stimmt",
+            "type": "boolean"
+          },
+          "verlustdeckung": {
+            "title": "Verlustdeckung",
+            "type": "string"
+          },
+          "verwendung_vorjahr": {
+            "title": "Verwendung Vorjahr",
+            "type": "string"
+          },
+          "vorwegzuweisung": {
+            "title": "Vorwegzuweisung",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "rolle",
+          "bezeichnung",
+          "konto",
+          "anfang",
+          "vorwegzuweisung",
+          "verwendung_vorjahr",
+          "verlustdeckung",
+          "sonstige",
+          "ende",
+          "stimmt"
+        ],
+        "title": "RuecklagenzeileOut",
+        "type": "object"
       },
       "RueckmeldungCreate": {
         "properties": {
@@ -321260,6 +321394,104 @@
           }
         ],
         "summary": "Referenzprofil Agrar-eG (Vorlage)",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/spiegel/{jahr}/mitgliederkapital": {
+      "get": {
+        "operationId": "mitgliederkapital_api_v1_genossenschaft_spiegel__jahr__mitgliederkapital_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jahr",
+            "required": true,
+            "schema": {
+              "title": "Jahr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MitgliederkapitalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mitgliederkapitalspiegel",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/spiegel/{jahr}/ruecklagen": {
+      "get": {
+        "operationId": "ruecklagen_api_v1_genossenschaft_spiegel__jahr__ruecklagen_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jahr",
+            "required": true,
+            "schema": {
+              "title": "Jahr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RuecklagenzeileOut"
+                  },
+                  "title": "Response Ruecklagen Api V1 Genossenschaft Spiegel  Jahr  Ruecklagen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ruecklagenspiegel",
         "tags": [
           "Genossenschaft - Ergebnisverwendung"
         ]
