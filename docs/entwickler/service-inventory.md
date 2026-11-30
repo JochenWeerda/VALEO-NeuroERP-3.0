@@ -185,6 +185,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `gdpr_request_processor` | Explicit CRM-subject processing; never substitutes a system-user lookup. |
 | `gebinde_aufloesung` | Gebinderechnung mit Stammdaten - der eine Weg fuer Einkauf, Verkauf, Lager, Waage, Fakturierung, Bewertung. |
 | `genossenschaft_ergebnisverwendung_service` | Ergebnisverwendungslauf einer eG - Zustaende, Kontrollen und Buchungen (M3, ADR-087, Schnitt 4). |
+| `genossenschaft_mitgliederabrechnung_service` | Mitgliederabrechnung einer eG: Dividende und Rückvergütung je Mitglied, Steuerabzug, Zuschreibung, Auszahlung |
 | `genossenschaft_nebenbuch_service` | Mitglieder-Nebenbuch einer eG: Geschaeftsguthaben je Mitglied aus Einzelbewegungen (M3, ADR-087). |
 | `genossenschaft_rueckverguetung_service` | Genossenschaftliche Rückvergütung aus dem Hauptbuch ermitteln und buchen (M3, ADR-087, Schnitt 5). |
 | `genossenschaft_satzung_service` | Satzungsprofile und Kontenrollen einer eG - Ablage und Pruefung (M3, ADR-087). |

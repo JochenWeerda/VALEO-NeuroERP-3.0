@@ -104,6 +104,91 @@
         "title": "AblehnenBody",
         "type": "object"
       },
+      "AbrechnungOut": {
+        "properties": {
+          "art": {
+            "title": "Art",
+            "type": "string"
+          },
+          "auszahlung": {
+            "title": "Auszahlung",
+            "type": "string"
+          },
+          "basis": {
+            "title": "Basis",
+            "type": "string"
+          },
+          "brutto": {
+            "title": "Brutto",
+            "type": "string"
+          },
+          "freigestellt": {
+            "title": "Freigestellt",
+            "type": "string"
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hinweis"
+          },
+          "kapitalertragsteuer": {
+            "title": "Kapitalertragsteuer",
+            "type": "string"
+          },
+          "kirchensteuer": {
+            "title": "Kirchensteuer",
+            "type": "string"
+          },
+          "mitglieds_id": {
+            "title": "Mitglieds Id",
+            "type": "string"
+          },
+          "netto": {
+            "title": "Netto",
+            "type": "string"
+          },
+          "satz": {
+            "title": "Satz",
+            "type": "string"
+          },
+          "solidaritaetszuschlag": {
+            "title": "Solidaritaetszuschlag",
+            "type": "string"
+          },
+          "zufluss_datum": {
+            "format": "date",
+            "title": "Zufluss Datum",
+            "type": "string"
+          },
+          "zuschreibung": {
+            "title": "Zuschreibung",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mitglieds_id",
+          "art",
+          "zufluss_datum",
+          "basis",
+          "satz",
+          "brutto",
+          "freigestellt",
+          "kapitalertragsteuer",
+          "solidaritaetszuschlag",
+          "kirchensteuer",
+          "netto",
+          "zuschreibung",
+          "auszahlung"
+        ],
+        "title": "AbrechnungOut",
+        "type": "object"
+      },
       "AbrechnungsschemaCreate": {
         "properties": {
           "artikel_nr": {
@@ -156736,6 +156821,79 @@
           "steuer"
         ],
         "title": "Steuergruppe",
+        "type": "object"
+      },
+      "SteuerprofilGespeichert": {
+        "properties": {
+          "gueltig_ab": {
+            "format": "date",
+            "title": "Gueltig Ab",
+            "type": "string"
+          },
+          "mitglieds_id": {
+            "title": "Mitglieds Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mitglieds_id",
+          "gueltig_ab"
+        ],
+        "title": "SteuerprofilGespeichert",
+        "type": "object"
+      },
+      "SteuerprofilIn": {
+        "properties": {
+          "freistellungsauftrag": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Freistellungsauftrag"
+          },
+          "gueltig_ab": {
+            "format": "date",
+            "title": "Gueltig Ab",
+            "type": "string"
+          },
+          "kirchensteuermerkmal_abgefragt": {
+            "default": false,
+            "title": "Kirchensteuermerkmal Abgefragt",
+            "type": "boolean"
+          },
+          "kirchensteuersatz": {
+            "default": "0",
+            "enum": [
+              "0",
+              "0.08",
+              "0.09"
+            ],
+            "title": "Kirchensteuersatz",
+            "type": "string"
+          },
+          "nv_bescheinigung_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nv Bescheinigung Bis"
+          }
+        },
+        "required": [
+          "gueltig_ab"
+        ],
+        "title": "SteuerprofilIn",
         "type": "object"
       },
       "StockMovement": {
@@ -318600,6 +318758,57 @@
         ]
       }
     },
+    "/api/v1/genossenschaft/ergebnisverwendung/{jahr}/abrechnungen": {
+      "get": {
+        "operationId": "lies_abrechnungen_api_v1_genossenschaft_ergebnisverwendung__jahr__abrechnungen_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "jahr",
+            "required": true,
+            "schema": {
+              "title": "Jahr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AbrechnungOut"
+                  },
+                  "title": "Response Lies Abrechnungen Api V1 Genossenschaft Ergebnisverwendung  Jahr  Abrechnungen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mitgliederabrechnungen des Laufs",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
     "/api/v1/genossenschaft/ergebnisverwendung/{jahr}/aktionen/{aktion}": {
       "post": {
         "operationId": "fuehre_aus_api_v1_genossenschaft_ergebnisverwendung__jahr__aktionen__aktion__post",
@@ -318629,7 +318838,10 @@
                 "vorschlagen",
                 "feststellen",
                 "beschliessen",
-                "buchen"
+                "buchen",
+                "mitglieder_abrechnen",
+                "auszahlen",
+                "archivieren"
               ],
               "title": "Aktion",
               "type": "string"
@@ -319277,6 +319489,63 @@
           }
         ],
         "summary": "Dividendenberechtigtes Guthaben",
+        "tags": [
+          "Genossenschaft - Ergebnisverwendung"
+        ]
+      }
+    },
+    "/api/v1/genossenschaft/nebenbuch/steuerprofile/{mitglieds_id}": {
+      "post": {
+        "operationId": "setze_steuerprofil_api_v1_genossenschaft_nebenbuch_steuerprofile__mitglieds_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mitglieds_id",
+            "required": true,
+            "schema": {
+              "title": "Mitglieds Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SteuerprofilIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SteuerprofilGespeichert"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Steuerprofil eines Mitglieds ab einem Datum",
         "tags": [
           "Genossenschaft - Ergebnisverwendung"
         ]
