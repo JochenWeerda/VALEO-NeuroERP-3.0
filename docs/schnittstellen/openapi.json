@@ -9792,6 +9792,17 @@
             "description": "Beschluss- bzw. Versammlungsdatum",
             "title": "Datum"
           },
+          "deckung": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeckungIn"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Deckung eines Bilanzverlusts (Satzung § 44)"
+          },
           "dividendenbasis": {
             "anyOf": [
               {
@@ -50572,6 +50583,67 @@
           "type"
         ],
         "title": "Decision",
+        "type": "object"
+      },
+      "DeckungIn": {
+        "properties": {
+          "andere_ruecklagen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Andere Ruecklagen"
+          },
+          "geschaeftsguthaben": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geschaeftsguthaben"
+          },
+          "gesetzliche_ruecklage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gesetzliche Ruecklage"
+          },
+          "kapitalruecklage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kapitalruecklage"
+          },
+          "vortrag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vortrag"
+          }
+        },
+        "title": "DeckungIn",
         "type": "object"
       },
       "DeductionInput": {
@@ -318838,6 +318910,7 @@
                 "vorschlagen",
                 "feststellen",
                 "beschliessen",
+                "verlustdeckung_beschliessen",
                 "buchen",
                 "mitglieder_abrechnen",
                 "auszahlen",

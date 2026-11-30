@@ -215,13 +215,22 @@ def test_gesperrter_letzter_monat_verhindert_die_aufstellung(mandant):
                                "'geno_ergebnisverwendung'"), {"t": mandant}).scalar() == 0
 
 
-def test_verlustjahr_wird_nicht_verteilt(mandant):
+def test_verlustjahr_geht_ohne_vorwegzuweisung_in_die_aufstellung(mandant):
     _buche(mandant, date(JAHR, 9, 1), "Erloesminderung", [("8710", D("50000")), ("1200", D("-50000"))])
     with SessionLocal() as db:
         ev.lege_an(db, mandant, JAHR, akteur="buchhaltung")
         lauf = ev.berechne(db, mandant, JAHR, akteur="buchhaltung")
         assert D(lauf["vorschlag"]["bilanzverlust"]) == D("50000.00")
-        with pytest.raises(ConflictError):
+        # Pruefen und Aufstellen gehen - ohne Vorwegzuweisung; eine Dividende waere nicht pruefbar.
+        ev.pruefe(db, mandant, JAHR, akteur="pruefung")
+        aufgestellt = ev.stelle_auf(db, mandant, JAHR, akteur="vorstand")
+        assert aufgestellt["vorweg_journal_id"] is None
+    with SessionLocal() as db:
+        db.execute(text("DELETE FROM domain_shared.geno_ergebnisverwendungen WHERE tenant_id = :t"), {"t": mandant})
+        db.commit()
+        ev.lege_an(db, mandant, JAHR, akteur="buchhaltung")
+        ev.berechne(db, mandant, JAHR, akteur="buchhaltung", dividendensatz="0.04", dividendenbasis="1000")
+        with pytest.raises(ConflictError, match="nicht beschlussfaehig"):
             ev.pruefe(db, mandant, JAHR, akteur="pruefung")
 
 
