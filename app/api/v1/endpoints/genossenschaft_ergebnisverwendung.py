@@ -8,6 +8,7 @@ Protokoll; eine eigene Organrolle je Schritt ist offen (ADR-087).
 from __future__ import annotations
 
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -25,7 +26,25 @@ router = APIRouter(prefix="/genossenschaft/ergebnisverwendung", tags=["Genossens
 
 AKTIONEN = ("berechnen", "pruefen", "rueckverguetung_beschliessen", "rueckverguetung_buchen",
             "rueckverguetung_nachweisen", "aufstellen",
-            "aufsichtsrat_pruefen", "vorschlagen", "feststellen", "beschliessen", "buchen")
+            "aufsichtsrat_pruefen", "vorschlagen", "feststellen", "beschliessen", "buchen", "mitglieder_abrechnen",
+            "auszahlen", "archivieren")
+
+
+class AbrechnungOut(BaseModel):
+    mitglieds_id: str
+    art: str
+    zufluss_datum: date
+    basis: Decimal
+    satz: Decimal
+    brutto: Decimal
+    freigestellt: Decimal
+    kapitalertragsteuer: Decimal
+    solidaritaetszuschlag: Decimal
+    kirchensteuer: Decimal
+    netto: Decimal
+    zuschreibung: Decimal
+    auszahlung: Decimal
+    hinweis: Optional[str] = None
 
 
 class LaufOut(BaseModel):
@@ -95,6 +114,19 @@ def lies_protokoll(jahr: int, tenant_id: str = Depends(get_tenant_id), db: Sessi
         raise _nicht_verfuegbar(db, exc) from exc
 
 
+@router.get("/{jahr}/abrechnungen", response_model=list[AbrechnungOut], summary="Mitgliederabrechnungen des Laufs",
+            dependencies=[Depends(finance_read)])
+def lies_abrechnungen(jahr: int, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
+    from app.services import genossenschaft_mitgliederabrechnung_service as abrechnung
+
+    try:
+        lauf = dienst.lies(db, tenant_id, jahr)
+        return [AbrechnungOut(**{k: z[k] for k in AbrechnungOut.model_fields}) for z in
+                abrechnung.abrechnungen(db, tenant_id, lauf["id"])]
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+
+
 @router.post("/{jahr}", response_model=LaufOut, status_code=201, summary="Lauf anlegen",
              dependencies=[Depends(finance_admin)])
 def lege_lauf_an(jahr: int, request: Request, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
@@ -143,8 +175,14 @@ def fuehre_aus(jahr: int, aktion: Literal[AKTIONEN], body: AktionIn, request: Re
             lauf = dienst.stelle_fest(db, tenant_id, jahr, akteur=akteur, versammlung_datum=_datum(body))
         elif aktion == "beschliessen":
             lauf = dienst.beschliesse(db, tenant_id, jahr, akteur=akteur, beschluss_datum=_datum(body), **zahlen)
-        else:
+        elif aktion == "buchen":
             lauf = dienst.buche_verwendung(db, tenant_id, jahr, akteur=akteur)
+        elif aktion == "mitglieder_abrechnen":
+            lauf = dienst.rechne_mitglieder_ab(db, tenant_id, jahr, akteur=akteur)
+        elif aktion == "auszahlen":
+            lauf = dienst.zahle_aus(db, tenant_id, jahr, akteur=akteur, auszahlungsdatum=_datum(body))
+        else:
+            lauf = dienst.archiviere(db, tenant_id, jahr, akteur=akteur)
     except SQLAlchemyError as exc:
         raise _nicht_verfuegbar(db, exc) from exc
     return _aus(lauf)

@@ -1,18 +1,20 @@
 """Genossenschaft - Mitglieder-Nebenbuch: Geschaeftsguthaben je Mitglied und Abstimmung mit dem Hauptbuch (ADR-087).
 
-Nur lesend; geschrieben wird das Nebenbuch von den Fachaktionen (Anteilsbewegung, Ergebnisverwendung).
+Lesen mit Finanz-Leserecht; geschrieben wird das Nebenbuch von den Fachaktionen (Anteilsbewegung, Ergebnisverwendung).
+Steuerprofile der Mitglieder (Kapitalertragsteuer) pflegt die Finanz-Administration.
 """
 from __future__ import annotations
 
 from datetime import date
 from decimal import Decimal
+from typing import Literal, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
-from sqlalchemy.exc import SQLAlchemyError
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel, Field
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from app.auth.finance_roles import finance_read
+from app.auth.finance_roles import finance_admin, finance_read
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.finance.geschaeftsjahr import geschaeftsjahr
@@ -94,3 +96,39 @@ def dividendenbasen(geschaeftsjahr_nr: int = Query(..., alias="geschaeftsjahr"),
         raise _nicht_verfuegbar(db, exc) from exc
     return DividendenbasisOut(geschaeftsjahr=geschaeftsjahr_nr, summe=sum(basen.values(), Decimal("0.00")),
                               je_mitglied=basen)
+
+
+class SteuerprofilIn(BaseModel):
+    gueltig_ab: date
+    kirchensteuersatz: Literal["0", "0.08", "0.09"] = "0"
+    freistellungsauftrag: Decimal = Field(Decimal("0"), ge=0)
+    nv_bescheinigung_bis: Optional[date] = None
+    kirchensteuermerkmal_abgefragt: bool = False
+
+
+class SteuerprofilGespeichert(BaseModel):
+    mitglieds_id: str
+    gueltig_ab: date
+
+
+@router.post("/steuerprofile/{mitglieds_id}", response_model=SteuerprofilGespeichert, status_code=201,
+             summary="Steuerprofil eines Mitglieds ab einem Datum", dependencies=[Depends(finance_admin)])
+def setze_steuerprofil(mitglieds_id: str, body: SteuerprofilIn, request: Request,
+                       tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
+    from app.core.akteur import gepruefter_akteur_aus_request
+    from app.services import genossenschaft_mitgliederabrechnung_service as abrechnung
+
+    try:
+        abrechnung.setze_steuerprofil(db, tenant_id, mitglieds_id, gueltig_ab=body.gueltig_ab,
+                                      akteur=gepruefter_akteur_aus_request(request),
+                                      kirchensteuersatz=Decimal(body.kirchensteuersatz),
+                                      freistellungsauftrag=body.freistellungsauftrag,
+                                      nv_bescheinigung_bis=body.nv_bescheinigung_bis,
+                                      kirchensteuermerkmal_abgefragt=body.kirchensteuermerkmal_abgefragt)
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Fuer dieses Datum besteht schon ein Steuerprofil oder das "
+                                                    "Mitglied ist unbekannt.") from exc
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+    return SteuerprofilGespeichert(mitglieds_id=mitglieds_id, gueltig_ab=body.gueltig_ab)
