@@ -100,6 +100,19 @@ Vorhanden waren das Mitgliederregister mit Anteilsbewegungen und Hauptbuchbuchun
 * § 22 KStG: Hoechstbetrag vereinfacht = Ueberschuss vor Rückvergütung x Mitgliederanteil der Spartenumsaetze; ein
   nicht abziehbarer Teil wird im Protokoll ausgewiesen (fachlicher Pruefpunkt, keine automatische Korrektur).
 
+## Mitgliederabrechnung (Schnitt 6)
+
+* Dividende je Mitglied aus dem Nebenbuch (Quartalsregel), kaufmaennisch gerundet; kommt die Basis aus dem Nebenbuch,
+  bucht der Beschluss genau die Summe der Mitgliederbetraege. Eine von Hand angegebene Basis ist nicht je Mitglied
+  abrechenbar.
+* Steuerprofil je Mitglied ab Datum (`geno_steuerprofile`): Kirchensteuer 0/8/9 %, Freistellungsauftrag (verbraucht im
+  Kalenderjahr des Zuflusses), NV-Bescheinigung, Merkmalsabfrage. Ohne Profil: kein Freibetrag, keine Kirchensteuer,
+  Hinweis in Abrechnung und Protokoll.
+* Die Luecke im Geschaeftsguthaben fuellt zuerst die Rückvergütung (§ 42a), dann die Dividende netto (§ 43).
+* Auszahlung in einem Beleg: Soll Dividenden- und Rückvergütungsverbindlichkeit, Haben Kapitalertragsteuer, SolZ,
+  KiSt, Geschaeftsguthaben (Zuschreibung) und Bank; die Zuschreibungen gleichzeitig im Nebenbuch. Danach stimmen
+  Nebenbuch und Hauptbuch ab. Auszahlung ueber einen Zahlungslauf (SEPA) und die KapESt-Anmeldung sind offen.
+
 ## Rundung
 
 Mindestzufuehrungen auf den Cent aufgerundet ("mindestens"); Dividende und Rückvergütung je Mitglied kaufmaennisch,

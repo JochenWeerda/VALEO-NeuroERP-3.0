@@ -21854,6 +21854,7 @@
             "app/services/finance_saldenvortrag_service.py",
             "app/services/finance_transaction_service.py",
             "app/services/genossenschaft_ergebnisverwendung_service.py",
+            "app/services/genossenschaft_mitgliederabrechnung_service.py",
             "app/services/genossenschaft_nebenbuch_service.py",
             "app/services/genossenschaft_rueckverguetung_service.py",
             "app/services/kontrollkorb.py",
@@ -54212,6 +54213,118 @@
             "app/services/genossenschaft_satzung_service.py"
           ]
         },
+        "geno_mitgliederabrechnungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "lauf_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "mitglieds_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "zufluss_datum",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "basis",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "satz",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "brutto",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "freigestellt",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "kapitalertragsteuer",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "solidaritaetszuschlag",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "kirchensteuer",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "netto",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "zuschreibung",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "auszahlung",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "hinweis",
+              "nullable": true,
+              "type": "text"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "lauf_id",
+              "references": "domain_shared.geno_ergebnisverwendungen.id"
+            },
+            {
+              "column": "mitglieds_id",
+              "references": "domain_shared.genossenschaft_mitglieder.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.geno_ergebnisverwendungen.tenant_id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/genossenschaft_mitgliederabrechnung_service.py"
+          ]
+        },
         "geno_satzungsprofile": {
           "columns": [
             {
@@ -54274,6 +54387,72 @@
           ],
           "read_by": [
             "app/services/genossenschaft_satzung_service.py"
+          ]
+        },
+        "geno_steuerprofile": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "mitglieds_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gueltig_ab",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "kirchensteuersatz",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "freistellungsauftrag",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "nv_bescheinigung_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "kirchensteuermerkmal_abgefragt",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "mitglieds_id",
+              "references": "domain_shared.genossenschaft_mitglieder.id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id",
+            "mitglieds_id",
+            "gueltig_ab"
+          ],
+          "read_by": [
+            "app/services/genossenschaft_mitgliederabrechnung_service.py"
           ]
         },
         "genossenschaft_anteilsbewegungen": {

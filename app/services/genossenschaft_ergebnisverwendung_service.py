@@ -150,9 +150,10 @@ def _eingaben_aus_hauptbuch(db: Session, tenant_id: str, gj: Geschaeftsjahr, bes
     if not rueckverguetung_gebucht:
         # Vorschau vor der Rückvergütungsbuchung: Jahresueberschuss nach der vorgesehenen Rückvergütung.
         ergebnis -= rueckverguetung
-    werte = {feld: beschlossen.get(feld) for feld in BESCHLUSSFELDER}
+    werte: dict[str, Any] = {feld: beschlossen.get(feld) for feld in BESCHLUSSFELDER}
+    werte["dividendenbasis_quelle"] = "angegeben"
     if werte.get("dividendenbasis") is None:
-        werte["dividendenbasis"] = _dividendenbasis_aus_nebenbuch(db, tenant_id, gj)
+        werte.update(_dividende_aus_nebenbuch(db, tenant_id, gj, werte.get("dividendensatz")))
     return {
         "jahresergebnis": ergebnis,
         "bilanzsumme": bilanz(db, tenant_id, gj.letzte_periode).summe_aktiva,
@@ -164,12 +165,18 @@ def _eingaben_aus_hauptbuch(db: Session, tenant_id: str, gj: Geschaeftsjahr, bes
     }
 
 
-def _dividendenbasis_aus_nebenbuch(db: Session, tenant_id: str, gj: Geschaeftsjahr) -> Decimal:
-    """Summe der dividendenberechtigten Guthaben laut Mitglieder-Nebenbuch (Satzung § 43, Quartalsregel)."""
+def _dividende_aus_nebenbuch(db: Session, tenant_id: str, gj: Geschaeftsjahr, satz: Any) -> dict[str, Any]:
+    """Basis und - bei Satz - Dividende als Summe der je Mitglied gerundeten Betraege (Mitglieder-Nebenbuch,
+    Satzung § 43). So ist die gebuchte Dividende genau die Summe der spaeteren Mitgliederabrechnungen."""
+    from app.finance.ergebnisverwendung import dividende_je_mitglied
     from app.services.genossenschaft_nebenbuch_service import dividendenbasen
 
-    profil = satzung.profil_am(db, tenant_id, gj.ende).profil
-    return sum(dividendenbasen(db, tenant_id, gj, profil).values(), NULL)
+    basen = dividendenbasen(db, tenant_id, gj, satzung.profil_am(db, tenant_id, gj.ende).profil)
+    werte: dict[str, Any] = {"dividendenbasis": sum(basen.values(), NULL), "dividendenbasis_quelle": "nebenbuch",
+                             "dividende_je_mitglied_summe": None}
+    if satz:
+        werte["dividende_je_mitglied_summe"] = sum(dividende_je_mitglied(Decimal(str(satz)), basen).values(), NULL)
+    return werte
 
 
 def _profil(db: Session, tenant_id: str, lauf: dict):
@@ -387,7 +394,11 @@ def stelle_auf(db: Session, tenant_id: str, jahr: int, *, akteur: str) -> dict:
         raise ConflictError("Die vorgesehene Rückvergütung ist erst zu beschliessen und zu buchen.")
     gj = geschaeftsjahr(db, tenant_id, jahr)
     beschlossen = {f: (lauf["eingaben"] or {}).get(f) for f in BESCHLUSSFELDER}
+    if (lauf["eingaben"] or {}).get("dividendenbasis_quelle") == "nebenbuch":
+        beschlossen["dividendenbasis"] = None  # zum Stand der Aufstellung neu aus dem Nebenbuch
     eingaben = _eingaben_aus_hauptbuch(db, tenant_id, gj, beschlossen, rueckverguetung_gebucht=True)
+    if (lauf["eingaben"] or {}).get("rueckverguetung_beschluss"):
+        eingaben["rueckverguetung_beschluss"] = lauf["eingaben"]["rueckverguetung_beschluss"]
     vorschlag = _vorschlag(db, tenant_id, lauf, eingaben)
     if not vorschlag.beschlussfaehig or vorschlag.basis <= NULL:
         raise ConflictError("Nach dem gebuchten Stand ist der Vorschlag nicht beschlussfaehig - neu pruefen.")
@@ -444,7 +455,11 @@ def beschliesse(db: Session, tenant_id: str, jahr: int, *, akteur: str, beschlus
     for feld in ("dividendensatz", "weitere_gesetzliche", "weitere_andere"):
         eingaben[feld] = werte.get(feld)
     if werte.get("dividendenbasis") is not None:
-        eingaben["dividendenbasis"] = werte["dividendenbasis"]
+        eingaben.update(dividendenbasis=werte["dividendenbasis"], dividendenbasis_quelle="angegeben",
+                        dividende_je_mitglied_summe=None)
+    elif eingaben.get("dividendenbasis_quelle") == "nebenbuch":
+        eingaben.update(_dividende_aus_nebenbuch(db, tenant_id, geschaeftsjahr(db, tenant_id, jahr),
+                                                 werte.get("dividendensatz")))
     vorschlag = _vorschlag(db, tenant_id, lauf, eingaben)
     alt = lauf["vorschlag"]
     if (str(vorschlag.gesetzliche_mindest) != str(alt["gesetzliche_mindest"])
@@ -516,4 +531,37 @@ def buche_verwendung(db: Session, tenant_id: str, jahr: int, *, akteur: str) -> 
     beleg = _buche(db, tenant_id, f"EV-{jahr}-BESCHLUSS", f"Ergebnisverwendung {jahr} (Beschluss vom {tag:%d.%m.%Y})",
                    tag, zeilen, akteur)
     _setze(db, lauf, "buchen", "GEBUCHT", akteur, beschluss_journal_id=beleg)
+    return lies(db, tenant_id, jahr)
+
+
+def rechne_mitglieder_ab(db: Session, tenant_id: str, jahr: int, *, akteur: str) -> dict:
+    """Einzelabrechnung je Mitglied (Dividende mit Steuerabzug, Rückvergütung, Zuschreibung/Auszahlung) - ohne Buchung."""
+    from app.services import genossenschaft_mitgliederabrechnung_service as abrechnung
+
+    lauf = _lauf(db, tenant_id, jahr, sperren=True)
+    _verlange(lauf, "GEBUCHT")
+    zeilen = abrechnung.erstelle(db, tenant_id, lauf)
+    hinweise = sorted({z["hinweis"] for z in zeilen if z.get("hinweis")})
+    _setze(db, lauf, "mitglieder_abrechnen", "ABGERECHNET", akteur,
+           f"{len(zeilen)} Abrechnungen" + (f"; {'; '.join(hinweise)}" if hinweise else ""))
+    return lies(db, tenant_id, jahr)
+
+
+def zahle_aus(db: Session, tenant_id: str, jahr: int, *, akteur: str, auszahlungsdatum: date) -> dict:
+    """Bucht Steuerabzug, Zuschreibung zum Geschaeftsguthaben (Hauptbuch und Nebenbuch) und Auszahlung."""
+    from app.services import genossenschaft_mitgliederabrechnung_service as abrechnung
+
+    lauf = _lauf(db, tenant_id, jahr, sperren=True)
+    _verlange(lauf, "ABGERECHNET")
+    if auszahlungsdatum < date.fromisoformat(str(lauf["beschluss"]["datum"])):
+        raise ConflictError("Ausgezahlt wird nicht vor dem Beschluss der Generalversammlung.")
+    beleg = abrechnung.buche_auszahlung(db, tenant_id, lauf, auszahlungsdatum, akteur)
+    _setze(db, lauf, "auszahlen", "AUSGEZAHLT", akteur, f"Beleg {beleg}")
+    return lies(db, tenant_id, jahr)
+
+
+def archiviere(db: Session, tenant_id: str, jahr: int, *, akteur: str) -> dict:
+    lauf = _lauf(db, tenant_id, jahr, sperren=True)
+    _verlange(lauf, "AUSGEZAHLT")
+    _setze(db, lauf, "archivieren", "ARCHIVIERT", akteur)
     return lies(db, tenant_id, jahr)

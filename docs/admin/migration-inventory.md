@@ -292,6 +292,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `gdpr_request_processing_20261031` | Explicit CRM subject type and processing receipts; no guessed legacy identity. |
 | `gebinde_stamm_beleg_20261124` | Gebinde-Mengeneinheit am Stamm, Gebindefaktoren je Artikel, versionierte Berechnungsabbilder (24.11.2026). |
 | `geno_ergebnisverwendung_lauf_20261129` | Ergebnisverwendungslauf einer Genossenschaft mit Zustaenden und Protokoll (M3, 29.11.2026, ADR-087). |
+| `geno_mitgliederabrechnung_20261130` | Steuerprofile und Mitgliederabrechnungen der Genossenschaft (M3, 30.11.2026, ADR-087, Schnitt 6). |
 | `geno_nebenbuch_20261130` | Mitglieder-Nebenbuch der Genossenschaft: Geschaeftsguthaben als Einzelbewegungen (M3, 30.11.2026, ADR-087). |
 | `geno_satzung_kontenrollen_20261129` | Satzungsprofile und Kontenrollen einer Genossenschaft (M3, 29.11.2026, ADR-087). |
 | `genossenschaft_mitgliederregister_20261005` | Das Mitgliederregister einer eingetragenen Genossenschaft. |

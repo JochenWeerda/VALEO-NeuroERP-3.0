@@ -68,6 +68,9 @@ class Abschlusszahlen:
     dividendensatz: Decimal | None = None
     #: Dividendenberechtigtes Geschaeftsguthaben (Summe der Mitgliederbasen, ``dividendenbasis``).
     dividendenbasis: Decimal = NULL
+    #: Summe der je Mitglied gerundeten Dividenden (``dividende_je_mitglied``). Gesetzt, wenn die Basis aus dem
+    #: Mitglieder-Nebenbuch kommt - dann ist die gebuchte Dividende genau die Summe der Mitgliederabrechnungen.
+    dividende_je_mitglied_summe: Decimal | None = None
     #: Ueber die Mindestzufuehrung hinaus vorgeschlagene Zufuehrungen.
     weitere_gesetzliche: Decimal = NULL
     weitere_andere: Decimal = NULL
@@ -151,7 +154,9 @@ def schlage_verwendung_vor(profil: Satzungsprofil, zahlen: Abschlusszahlen) -> V
         satz = Decimal(str(zahlen.dividendensatz))
         if not NULL < satz <= Decimal("1"):
             raise ValueError("Dividendensatz muss zwischen 0 und 1 liegen")
-        vorschlag.dividende = _kaufmaennisch(satz * _betrag(zahlen.dividendenbasis, "Dividendenbasis"))
+        vorschlag.dividende = (_betrag(zahlen.dividende_je_mitglied_summe, "Dividende")
+                               if zahlen.dividende_je_mitglied_summe is not None
+                               else _kaufmaennisch(satz * _betrag(zahlen.dividendenbasis, "Dividendenbasis")))
 
     rest = basis - vorschlag.gesetzliche - vorschlag.andere - vorschlag.dividende
     vorschlag.gewinnvortrag_neu = max(rest, NULL)
