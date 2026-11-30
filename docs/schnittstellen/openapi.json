@@ -9755,6 +9755,21 @@
             "description": "Vorgesehene Rückvergütung (nur beim Berechnen)",
             "title": "Rueckverguetung"
           },
+          "sparten": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SparteIn"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Saetze je Sparte (Rückvergütungsbeschluss)",
+            "title": "Sparten"
+          },
           "weitere_andere": {
             "anyOf": [
               {
@@ -155869,6 +155884,44 @@
           "lines"
         ],
         "title": "SourceProposalRequest",
+        "type": "object"
+      },
+      "SparteIn": {
+        "properties": {
+          "art": {
+            "enum": [
+              "BEZUG",
+              "ABSATZ"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
+          "konten": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Konten",
+            "type": "array"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "satz": {
+            "description": "z. B. 0.02 fuer 2 %",
+            "title": "Satz",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "art",
+          "konten",
+          "satz"
+        ],
+        "title": "SparteIn",
         "type": "object"
       },
       "SperreIn": {
@@ -318569,6 +318622,7 @@
                 "berechnen",
                 "pruefen",
                 "rueckverguetung_beschliessen",
+                "rueckverguetung_buchen",
                 "rueckverguetung_nachweisen",
                 "aufstellen",
                 "aufsichtsrat_pruefen",

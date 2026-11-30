@@ -12191,6 +12191,7 @@
             "app/services/customer_service.py",
             "app/services/docflow_belegadapter.py",
             "app/services/finance_dunning_service.py",
+            "app/services/genossenschaft_rueckverguetung_service.py",
             "app/services/kunden_merge.py",
             "app/services/mcp_execution_service.py",
             "app/services/rfq_service.py",
@@ -20376,6 +20377,7 @@
             "app/services/finance_transaction_service.py",
             "app/services/genossenschaft_ergebnisverwendung_service.py",
             "app/services/genossenschaft_nebenbuch_service.py",
+            "app/services/genossenschaft_rueckverguetung_service.py",
             "app/services/genossenschaft_satzung_service.py"
           ],
           "written_by": [
@@ -21853,6 +21855,7 @@
             "app/services/finance_transaction_service.py",
             "app/services/genossenschaft_ergebnisverwendung_service.py",
             "app/services/genossenschaft_nebenbuch_service.py",
+            "app/services/genossenschaft_rueckverguetung_service.py",
             "app/services/kontrollkorb.py",
             "app/services/loeschpruefung.py",
             "app/services/open_item_read_source.py",
@@ -21986,7 +21989,8 @@
             "app/services/finance_datev_service.py",
             "app/services/finance_freigabe.py",
             "app/services/genossenschaft_ergebnisverwendung_service.py",
-            "app/services/genossenschaft_nebenbuch_service.py"
+            "app/services/genossenschaft_nebenbuch_service.py",
+            "app/services/genossenschaft_rueckverguetung_service.py"
           ]
         },
         "lohn_import_runs": {
@@ -23160,6 +23164,7 @@
             "app/services/docflow_service.py",
             "app/services/finance_freigabe.py",
             "app/services/fiscalization/service.py",
+            "app/services/genossenschaft_rueckverguetung_service.py",
             "app/services/lagergeld_rechnung.py",
             "app/services/pos_accounting_service.py"
           ],
@@ -54430,6 +54435,7 @@
             "id"
           ],
           "read_by": [
+            "app/services/genossenschaft_rueckverguetung_service.py",
             "app/services/genossenschaft_service.py"
           ]
         },
