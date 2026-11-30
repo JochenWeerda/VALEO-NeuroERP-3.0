@@ -10,6 +10,11 @@ from app.services.studio_validation import validate_studio_draft
 
 
 def source_ids(tenant_id):
+    from app.core.stamm_object_page_parent import ensure_stamm_screen_registry
+
+    # Die Stamm-Masken kommen erst beim ersten Laden in den Katalog; ohne das meldete die erste Seite des Inventars
+    # eine kleinere Gesamtzahl als die zweite, und der Migrationsplan brach in einem frischen Prozess ab.
+    ensure_stamm_screen_registry()
     ids = set(SCREEN_DEFINITION_BUILDERS)
     if beleg_freigegeben(tenant_id):
         ids.update(screen_id(art) for art in BELEGARTEN)

@@ -271,7 +271,7 @@ class TestZahlungslauf:
     def test_trockenlauf_prueft_und_schreibt_nichts(self, client, engine):
         lauf = zahlungslauf(engine, HAUS_A)
         gut = client.post(ZAHLUNGSLAUF.format(lauf), json={"_mode": "dryRun"}, headers=kopf(HAUS_A)).json()
-        assert gut["success"] is True
+        assert gut["success"] is True, gut
         fehlt = client.post(
             ZAHLUNGSLAUF.format(str(uuid.uuid4())), json={"_mode": "dryRun"}, headers=kopf(HAUS_A)
         ).json()
