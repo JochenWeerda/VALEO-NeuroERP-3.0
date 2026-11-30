@@ -45,6 +45,10 @@ REGISTER: list[tuple[str, list[str], str]] = [
      ["bash", "scripts/check_all_doc_generators.sh", "--check"],
      "python scripts/generate_openapi.py; python scripts/generate_code_inventories.py; "
      "bash scripts/check_all_doc_generators.sh  (das Sammelskript schreibt OpenAPI und Inventare nicht)"),
+    # 29.11.2026: response_model=dict[str, Any] machte "Backend (pytest + Postgres)" rot (test_welle14), vor_push
+    # waehlte den Test nicht aus, weil er die neue Datei nicht nennt.
+    ("Schwache Response-Modelle", ["python", "scripts/check_weak_response_models.py"],
+     "TypedObjectOut bzw. ein eigenes Schema statt dict/list/Any (app/api/v1/schemas/base.py)"),
     ("Tabellenkatalog (Lineage)", ["python", "scripts/tabellenkatalog_lineage.py", "--check"],
      "python scripts/tabellenkatalog_lineage.py"),
     ("RLS-Inventar (frisches Schema)", ["python", "scripts/rls_inventory.py", "--check"], "python scripts/rls_inventory.py"),

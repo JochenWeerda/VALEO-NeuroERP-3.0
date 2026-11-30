@@ -20373,7 +20373,8 @@
             "app/infrastructure/models/journal.py",
             "app/services/finance_closing_service.py",
             "app/services/finance_freigabe.py",
-            "app/services/finance_transaction_service.py"
+            "app/services/finance_transaction_service.py",
+            "app/services/genossenschaft_satzung_service.py"
           ],
           "written_by": [
             "app/finance/steuerschluessel.py"
@@ -53923,6 +53924,110 @@
           ],
           "written_by": [
             "app/api/v1/endpoints/futtermittel_qs.py"
+          ]
+        },
+        "geno_kontenrollen": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "rolle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "account_number",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "geaendert_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "geaendert_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id",
+            "rolle"
+          ],
+          "read_by": [
+            "app/services/genossenschaft_satzung_service.py"
+          ]
+        },
+        "geno_satzungsprofile": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "version",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "gueltig_ab",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "profil",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "beschluss_datum",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "beschluss_organ",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/genossenschaft_satzung_service.py"
           ]
         },
         "genossenschaft_anteilsbewegungen": {

@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 702 Tabellen, 9193 Spalten.**
+**31 Schemas, 704 Tabellen, 9208 Spalten.**
 
 ## Schemas
 
@@ -52,7 +52,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_procurement` | `procurement` | 5 | 50 |
 | `domain_reporting` | `finance` | 6 | 80 |
 | `domain_sales` | `crm` | 6 | 56 |
-| `domain_shared` | `platform` | 167 | 2021 |
+| `domain_shared` | `platform` | 169 | 2036 |
 | `domain_workflow` | `platform` | 3 | 37 |
 
 ## Geschwister-Modelle
@@ -284,7 +284,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_erp.booking_templates` | `app/api/v1/endpoints/booking_templates.py` | `app/api/v1/endpoints/booking_templates.py` | — |
 | `domain_erp.business_partners` | `app/api/v1/endpoints/crm_360.py`, `app/api/v1/endpoints/crm_360_sql.py`, `app/api/v1/endpoints/finance_actions.py`, `app/api/v1/endpoints/stmd_duplikat.py` | — | — |
 | `domain_erp.cash_movements` | `app/api/v1/endpoints/admin_pos.py`, `app/services/finance_read_model_service.py` | — | — |
-| `domain_erp.chart_of_accounts` | `app/api/v1/endpoints/bank_accounts.py`, `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/budget_planning.py`, `app/api/v1/endpoints/chart_of_accounts.py`, `app/api/v1/endpoints/export_service.py`, `app/api/v1/endpoints/finance_actions.py`, `app/api/v1/endpoints/financial_reports.py`, `app/api/v1/endpoints/journal_entries.py`, `app/api/v1/endpoints/subsidiary_ledger_reconciliation.py`, `app/core/connectors/workflow.py`, `app/core/screen_definitions_capture.py`, `app/finance/jahresabschluss.py`, `app/finance/personenkonto.py`, `app/finance/router.py`, `app/finance/steuerschluessel.py`, `app/finance/ustva.py`, `app/infrastructure/models/__init__.py`, `app/infrastructure/models/journal.py`, `app/services/finance_closing_service.py`, `app/services/finance_freigabe.py`, `app/services/finance_transaction_service.py` | `app/finance/steuerschluessel.py` | — |
+| `domain_erp.chart_of_accounts` | `app/api/v1/endpoints/bank_accounts.py`, `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/budget_planning.py`, `app/api/v1/endpoints/chart_of_accounts.py`, `app/api/v1/endpoints/export_service.py`, `app/api/v1/endpoints/finance_actions.py`, `app/api/v1/endpoints/financial_reports.py`, `app/api/v1/endpoints/journal_entries.py`, `app/api/v1/endpoints/subsidiary_ledger_reconciliation.py`, `app/core/connectors/workflow.py`, `app/core/screen_definitions_capture.py`, `app/finance/jahresabschluss.py`, `app/finance/personenkonto.py`, `app/finance/router.py`, `app/finance/steuerschluessel.py`, `app/finance/ustva.py`, `app/infrastructure/models/__init__.py`, `app/infrastructure/models/journal.py`, `app/services/finance_closing_service.py`, `app/services/finance_freigabe.py`, `app/services/finance_transaction_service.py`, `app/services/genossenschaft_satzung_service.py` | `app/finance/steuerschluessel.py` | — |
 | `domain_erp.closing_checklist_templates` | `app/api/v1/endpoints/closing_checklists.py` | `app/api/v1/endpoints/closing_checklists.py` | — |
 | `domain_erp.closing_checklists` | `app/api/v1/endpoints/closing_checklists.py` | `app/api/v1/endpoints/closing_checklists.py` | — |
 | `domain_erp.collaterals` | `app/api/v1/endpoints/finance_actions.py` | — | — |
@@ -655,6 +655,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_shared.futtermittel_rezepturgruppen` | `app/api/v1/endpoints/produktion_rezepturgruppen.py` | `app/api/v1/endpoints/produktion_rezepturgruppen.py` | — |
 | `domain_shared.futtermittel_schnellerfassung` | `app/api/v1/endpoints/produktion_rezepturgruppen.py` | `app/api/v1/endpoints/produktion_rezepturgruppen.py` | — |
 | `domain_shared.futtermittel_vlog_meldungen` | `app/api/v1/endpoints/futtermittel_qs.py`, `app/api/v1/schemas/futtermittel_qs_schemas.py` | `app/api/v1/endpoints/futtermittel_qs.py` | — |
+| `domain_shared.geno_kontenrollen` | `app/services/genossenschaft_satzung_service.py` | — | — |
+| `domain_shared.geno_satzungsprofile` | `app/services/genossenschaft_satzung_service.py` | — | — |
 | `domain_shared.genossenschaft_anteilsbewegungen` | `app/services/genossenschaft_service.py` | — | — |
 | `domain_shared.genossenschaft_mitglieder` | `app/services/genossenschaft_service.py` | — | — |
 | `domain_shared.grundfutter_analysen` | `app/infrastructure/models/futtermittel_models.py`, `app/services/feeding_feed_analysis_service.py`, `app/services/rations_readiness_service.py` | `app/services/feeding_feed_analysis_service.py` | — |
@@ -1504,6 +1506,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `futtermittel_rezepturgruppen` | `platform` | native | `id` | id, tenant_id, gruppe_nr, bezeichnung, tierart, nutzungsrichtung, aktiv, created_at |
 | `futtermittel_schnellerfassung` | `platform` | native | `id` | id, tenant_id, bezeichnung, rezept_id, rezept_name, standard_menge_t, ziel_lager_id, abteilung, letzter_einsatz, anzahl_auftraege, aktiv, created_at |
 | `futtermittel_vlog_meldungen` | `platform` | native | `id` | id, tenant_id, rezeptur_id, meldedatum, menge_kg, rohstoff_liste, gvo_frei, zertifikat_nr, status, notiz, erstellt_am, geaendert_am |
+| `geno_kontenrollen` | `platform` | native | `tenant_id`, `rolle` | tenant_id, rolle, account_number, geaendert_von, geaendert_am |
+| `geno_satzungsprofile` | `platform` | native | `id` | id, tenant_id, version, gueltig_ab, profil, beschluss_datum, beschluss_organ, quelle, erfasst_von, erfasst_am |
 | `genossenschaft_anteilsbewegungen` | `platform` | native | `id` | id, tenant_id, mitglieds_id, bewegungstyp, anzahl_anteile, wert_eur, datum, bemerkung, gegen_mitglieds_id, journal_entry_id, erfasst_durch, created_at |
 | `genossenschaft_mitglieder` | `platform` | native | `id` | id, tenant_id, mitglieds_nr, name, adresse, eintrittsdatum, austrittsdatum, anteilswert_eur, status, iban, bank_name, created_at |
 | `grundfutter_analysen` | `platform` | native | `id` | id, tenant_id, labor, probe_nr, auftragsnummer, kundennummer, bezeichnung, probenart, erntetermin, eingangsdatum, analyse_datum, probenahme_ort, schnitt, quelle_datei, aussehen, geruch, ph_wert, trockensubstanz_os, rohprotein_ts, rohfaser_ts, rohfett_ts, rohasche_ts, gesamtzucker_ts, sand_ts, nfc_ts, adfom_ts, andfom_ts, adl_ts, hemicellulose_ts, gasbildung_ts, omd_ts, me_rind_gfe2008_ts, nel_ts, me_gfe2023_ts, bruttoenergie_ts, strukturwert_ts, nxp_ts, nxp_udp_ts, rnb_ts, rnb_udp_ts, reineiweis_ts, anteil_reineiweis_ts, xp_fraktion_a_ts, xp_fraktion_b1_ts, xp_fraktion_b2_ts, xp_fraktion_b3_ts, xp_fraktion_c_ts, udp2_ts, udp5_ts, udp8_ts, sidp_ts, sidlys_ts, sidmet_ts, rmd_ts, cp_abbau_a_ts, cp_abbau_b_ts, cp_abbau_c_ts, cp_abbau_lag_ts, calcium_ts, phosphor_ts, natrium_ts, magnesium_ts, kalium_ts, notizen, verifiziert, created_at, updated_at, feed_id, scope_code, status, is_active, method, sampled_at, valid_from, valid_until, original_document_id, original_sha256, revision, released_at, released_by, changed_by |
