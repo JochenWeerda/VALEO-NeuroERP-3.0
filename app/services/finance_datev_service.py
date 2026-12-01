@@ -92,10 +92,31 @@ class FinanceDatevService:
     # ── INT-DATEV-001: Journal-Export mit KOST1/KOST2 ────────────────────────
 
     DATEV_JOURNAL_HEADER = [
-        "Umsatz", "Soll/Haben", "Konto", "Gegenkonto",
+        "Umsatz", "Soll/Haben", "Konto", "Gegenkonto", "BU-Schlüssel",
         "Belegdatum", "Belegfeld1", "Buchungstext", "Währung",
         "KOST1", "KOST2", "Periode",
     ]
+
+    def _steuerkonten(self) -> dict:
+        """Umsatz- und Vorsteuerkonten der aktiven Steuerschluessel des Mandanten - in DATEV Automatikkonten.
+
+        Der Code des Steuerschluessels ist der BU-Schluessel (SKR03: 2/3 Umsatzsteuer, 8/9 Vorsteuer).
+        """
+        from app.finance.datev_buchungssaetze import Steuerkonto
+
+        konten: dict[str, list] = {}
+        for z in self.db.execute(text("""
+                SELECT code, steuersatz, credit_account, revenue_account, debit_account, expense_account
+                FROM domain_erp.tax_keys WHERE tenant_id = :tid AND COALESCE(active, true) AND steuersatz > 0
+                ORDER BY code
+            """), {"tid": self.tenant_id}).mappings():
+            for steuerkonto, basis in ((z["credit_account"], z["revenue_account"]),
+                                       (z["debit_account"], z["expense_account"])):
+                if steuerkonto:
+                    konten.setdefault(str(steuerkonto), []).append(
+                        Steuerkonto(code=str(z["code"]), satz=Decimal(str(z["steuersatz"])),
+                                    basiskonto=str(basis) if basis else None))
+        return konten
 
     def export_journal(self, periode_von: str, periode_bis: str) -> dict:
         """Gebuchte Belege der Perioden ``periode_von`` bis ``periode_bis`` (YYYY-MM) als DATEV-Buchungsstapel.
@@ -106,7 +127,14 @@ class FinanceDatevService:
         Belegs (ein Saldenvortrag liegt in der ersten Periode des Folgejahres); ein unausgeglichener Beleg bricht den
         Export ab, statt still zu fehlen.
         """
-        from app.finance.datev_buchungssaetze import BelegNichtAusgeglichen, Belegzeile, buchungssaetze
+        from app.finance.datev_buchungssaetze import (
+            BelegNichtAusgeglichen,
+            Belegzeile,
+            SteuerNichtKonsistent,
+            buchungssaetze,
+        )
+
+        steuerkonten = self._steuerkonten()
 
         rows = self.db.execute(
             text("""
@@ -139,9 +167,11 @@ class FinanceDatevService:
                                haben=Decimal(str(z["credit_amount"] or 0)),
                                kostenstelle=z["cost_center"] or None,
                                text=z["description"] or None)
-                    for z in zeilen])
+                    for z in zeilen], steuerkonten)
             except BelegNichtAusgeglichen as exc:
                 raise ValueError(f"Beleg {kopf['entry_number']} ist nicht ausgeglichen: {exc}") from exc
+            except SteuerNichtKonsistent as exc:
+                raise ValueError(f"Beleg {kopf['entry_number']}: {exc}") from exc
             entry_date = kopf["entry_date"]
             belegdatum = (entry_date.strftime("%d%m%Y") if hasattr(entry_date, "strftime")
                           else str(entry_date or "")[:10].replace("-", ""))
@@ -152,6 +182,7 @@ class FinanceDatevService:
                     "S",
                     satz.konto,
                     satz.gegenkonto,
+                    satz.bu or "",
                     belegdatum,
                     str(kopf["entry_number"] or "")[:36],
                     str(satz.text or kopf["je_desc"] or "")[:60],
