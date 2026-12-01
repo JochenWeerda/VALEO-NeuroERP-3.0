@@ -1,5 +1,6 @@
 import { checkResourceAction, resourceActionResult, resourceActionPayload } from './resource-response-adapter'
 import { identityBudgetInput } from './identity-budget-command-adapter'
+import { isAxiosError } from 'axios'
 import { useCallback, useRef, useState } from 'react'
 import { apiClient } from '@/lib/api-client'
 import type { ScreenActionDefinition } from '../schema'
@@ -145,6 +146,14 @@ export function useActionRuntime(
       } catch (err) {
         if (actionDef.commandBinding) {
           const result = docflowErrorResult(req, err)
+          setLastResult(result)
+          return result
+        }
+        // ADR-088: Der Weg hat keinen Vorschauvertrag; der Server hat nichts ausgefuehrt.
+        if (req.mode !== 'execute' && isAxiosError(err) && err.response?.status === 409 &&
+          (err.response.data as { code?: unknown } | undefined)?.code === 'vorschau_nicht_unterstuetzt') {
+          const result: ActionResult = { actionKey: req.actionKey, mode: req.mode, success: false, previewUnsupported: true,
+            error: 'Für diese Aktion gibt es keine Vorschau.' }
           setLastResult(result)
           return result
         }

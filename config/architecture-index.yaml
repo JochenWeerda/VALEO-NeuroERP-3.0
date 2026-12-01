@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-11-30
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-11-30T02:52:55Z'
+generated_at: '2026-11-30T20:38:17Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -549,6 +549,7 @@ domains:
     - docs/adr/adr-078-canonical-lead-postgresql-pdf.md
     - docs/adr/adr-079-ebilanz-xbrl-drafts.md
     - docs/adr/adr-085-studio-generated-master-data.md
+    - docs/adr/adr-088-vorschau-ohne-wirkung.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
     - docs/adr/adr-harvest-deduction-resolver.md
     - docs/adr/adr-studio-semantic-contracts.md
@@ -937,6 +938,7 @@ domains:
     - docs/adr/adr-081-whatsapp-browser-notification-persistence.md
     - docs/adr/adr-085-studio-generated-master-data.md
     - docs/adr/adr-086-risk-based-autonomous-erp.md
+    - docs/adr/adr-088-vorschau-ohne-wirkung.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
     - docs/adr/adr-crm-activity-canonical-20261029.md
     - docs/adr/adr-customer-master-profile-20261117.md
@@ -1410,6 +1412,7 @@ domains:
     - genossenschaft_nebenbuch_service
     - genossenschaft_rueckverguetung_service
     - genossenschaft_satzung_service
+    - genossenschaft_spiegel_service
     - ist_aggregation_service
     - l3_report_catalog_service
     - loeschlauf
@@ -1992,7 +1995,13 @@ domains:
     - /einstellungen/system
     - /errors/NotFound
     - /genossenschaft
+    - /genossenschaft/ergebnisverwendung
+    - /genossenschaft/ergebnisverwendung/:id
+    - /genossenschaft/kontenrollen
     - /genossenschaft/mitglieder
+    - /genossenschaft/nebenbuch
+    - /genossenschaft/nebenbuch-abstimmung
+    - /genossenschaft/satzungsprofile
     - /hilfe
     - /login
     - /management/executive-dashboard
@@ -2189,8 +2198,10 @@ domains:
     - gap
     - genossenschaft
     - genossenschaft_ergebnisverwendung
+    - genossenschaft_masken_kommandos
     - genossenschaft_nebenbuch
     - genossenschaft_satzung
+    - genossenschaft_spiegel
     - geo
     - idempotency_monitoring
     - identity_management
@@ -2421,12 +2432,12 @@ domains:
     - docs/adr/adr-086-risk-based-autonomous-erp.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1150
-  frontend_routes_mapped: 1150
-  backend_services_total: 369
-  backend_services_mapped: 369
-  backend_endpoints_total: 480
-  backend_endpoints_mapped: 480
+  frontend_routes_total: 1156
+  frontend_routes_mapped: 1156
+  backend_services_total: 370
+  backend_services_mapped: 370
+  backend_endpoints_total: 482
+  backend_endpoints_mapped: 482
 unmapped:
   frontend_routes: []
   backend_services: []

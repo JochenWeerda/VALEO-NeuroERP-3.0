@@ -85,6 +85,54 @@ def abstimmung(stichtag: date = Query(...), tenant_id: str = Depends(get_tenant_
                          abgestimmt=a.abgestimmt)
 
 
+class MitgliedskontoZeileOut(MitgliedskontoOut):
+    id: str = Field(..., description="Mitglieds-ID als Kennung der Listenzeile")
+
+
+class AbstimmungZeileOut(AbstimmungOut):
+    id: str = Field(..., description="Stichtag als Kennung der Listenzeile")
+    anlass: str
+
+
+@router.get("/konten", response_model=list[MitgliedskontoZeileOut],
+            summary="Mitgliedskonten zum Stichtag (ohne Angabe: heute)", dependencies=[Depends(finance_read)])
+def konten(stichtag: Optional[date] = Query(None), tenant_id: str = Depends(get_tenant_id),
+           db: Session = Depends(get_db)):
+    from app.core.business_time import business_today
+
+    try:
+        liste = dienst.konten(db, tenant_id, stichtag or business_today())
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+    return [MitgliedskontoZeileOut(id=k.mitglieds_id, mitglieds_id=k.mitglieds_id, mitglieds_nr=k.mitglieds_nr,
+                                   name=k.name, anteile=k.anteile, soll=k.soll, guthaben=k.guthaben,
+                                   offene_einzahlung=k.offene_einzahlung, verlustminderung=k.verlustminderung)
+            for k in liste]
+
+
+@router.get("/abstimmungen", response_model=list[AbstimmungZeileOut],
+            summary="Abstimmung zu jedem Geschaeftsjahresende mit Ergebnisverwendungslauf und zu heute",
+            dependencies=[Depends(finance_read)])
+def abstimmungen(tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
+    from app.core.business_time import business_today
+    from app.services import genossenschaft_ergebnisverwendung_service as verwendung
+
+    try:
+        stichtage = {business_today(): "Heute"}
+        for lauf in verwendung.laeufe(db, tenant_id):
+            gj = geschaeftsjahr(db, tenant_id, lauf["geschaeftsjahr"])
+            stichtage.setdefault(gj.ende, f"Ende Geschaeftsjahr {lauf['geschaeftsjahr']}")
+        zeilen = []
+        for tag in sorted(stichtage, reverse=True):
+            a = dienst.stimme_ab(db, tenant_id, tag)
+            zeilen.append(AbstimmungZeileOut(id=tag.isoformat(), anlass=stichtage[tag], stichtag=a.stichtag,
+                                             nebenbuch=a.nebenbuch, hauptbuch=a.hauptbuch, differenz=a.differenz,
+                                             abgestimmt=a.abgestimmt))
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+    return zeilen
+
+
 @router.get("/dividendenbasen", response_model=DividendenbasisOut, summary="Dividendenberechtigtes Guthaben",
             dependencies=[Depends(finance_read)])
 def dividendenbasen(geschaeftsjahr_nr: int = Query(..., alias="geschaeftsjahr"),

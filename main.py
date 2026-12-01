@@ -244,6 +244,10 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 from app.core.exceptions import register_domain_exception_handlers
 register_domain_exception_handlers(app)
 
+# ADR-088: Vorschau (_mode != execute) nur fuer Wege mit Vorschauvertrag - innerste Middleware.
+from app.core.vorschau import installiere_schranke
+installiere_schranke(app)
+
 app.add_middleware(CORSMiddleware, **cors_kwargs)
 
 app.add_middleware(GZipMiddleware, minimum_size=500)

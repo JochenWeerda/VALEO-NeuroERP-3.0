@@ -389,6 +389,25 @@
   "mask:futtermittel/einzelfuttermittel-liste:stilllegen",
   "mask:futtermittel/mischfuttermittel-liste:deaktivieren",
   "mask:futtermittel/mischfuttermittel:bearbeiten",
+  "mask:genossenschaft/ergebnisverwendung-liste:anlegen",
+  "mask:genossenschaft/ergebnisverwendung:archivieren",
+  "mask:genossenschaft/ergebnisverwendung:aufsichtsrat_pruefen",
+  "mask:genossenschaft/ergebnisverwendung:aufstellen",
+  "mask:genossenschaft/ergebnisverwendung:auszahlen",
+  "mask:genossenschaft/ergebnisverwendung:berechnen",
+  "mask:genossenschaft/ergebnisverwendung:beschliessen",
+  "mask:genossenschaft/ergebnisverwendung:buchen",
+  "mask:genossenschaft/ergebnisverwendung:feststellen",
+  "mask:genossenschaft/ergebnisverwendung:mitglieder_abrechnen",
+  "mask:genossenschaft/ergebnisverwendung:pruefen",
+  "mask:genossenschaft/ergebnisverwendung:rueckverguetung_beschliessen",
+  "mask:genossenschaft/ergebnisverwendung:rueckverguetung_buchen",
+  "mask:genossenschaft/ergebnisverwendung:rueckverguetung_nachweisen",
+  "mask:genossenschaft/ergebnisverwendung:verlustdeckung_beschliessen",
+  "mask:genossenschaft/ergebnisverwendung:vorschlagen",
+  "mask:genossenschaft/kontenrollen:zuordnen",
+  "mask:genossenschaft/nebenbuch:steuerprofil",
+  "mask:genossenschaft/satzungsprofile:referenzprofil_uebernehmen",
   "mask:inbox:create_beleg",
   "mask:inbox:discard",
   "mask:konditionen/konditionssystem:individualpreis_anlegen",
@@ -468,7 +487,7 @@
   "mask:waage/wiegungen:create"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 994,
+  "kein_endpunkt": 999,
   "pfadparameter": 7
  }
 }

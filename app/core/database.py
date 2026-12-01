@@ -39,6 +39,11 @@ from app.core.rls_session import install_tenant_setting  # noqa: E402
 
 install_tenant_setting(engine)
 
+# ADR-088: waehrend einer Vorschau laeuft jede Transaktion nur lesend.
+from app.core.vorschau import installiere_nur_lesen  # noqa: E402
+
+installiere_nur_lesen(engine)
+
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 Base = declarative_base()
@@ -74,6 +79,7 @@ def system_session() -> Session:
             logger.warning("SYSTEM_DATABASE_URL nicht gesetzt: mandantenuebergreifende Arbeit nutzt die "
                            "Anwendungsanmeldung und sieht unter RLS keine Mandantenzeilen")
             system_engine = engine
+        installiere_nur_lesen(system_engine)
         _system_sessionmaker = sessionmaker(autocommit=False, autoflush=False, bind=system_engine)
     return _system_sessionmaker()
 

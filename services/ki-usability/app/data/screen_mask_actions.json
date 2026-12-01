@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 902,
-    "screens_with_actions": 436,
+    "actions": 926,
+    "screens_with_actions": 442,
     "domains": 50
   },
   "actions": [
@@ -13969,6 +13969,517 @@
       }
     },
     {
+      "id": "mask:genossenschaft/ergebnisverwendung-liste:anlegen",
+      "label": "Lauf anlegen",
+      "description": "Lauf anlegen (genossenschaft/ergebnisverwendung-liste)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung-liste",
+      "intent_phrases": [
+        "Lauf anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung-liste",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/actions/anlegen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.anlegen",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": false,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung-liste:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (genossenschaft/ergebnisverwendung-liste)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung-liste",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung-liste",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:archivieren",
+      "label": "Archivieren",
+      "description": "Archivieren (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Archivieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "archivieren",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/archivieren",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.archivieren",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:aufsichtsrat_pruefen",
+      "label": "Prüfung durch den Aufsichtsrat",
+      "description": "Prüfung durch den Aufsichtsrat (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Prüfung durch den Aufsichtsrat"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "aufsichtsrat_pruefen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/aufsichtsrat_pruefen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.aufsichtsrat_pruefen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:aufstellen",
+      "label": "Abschluss aufstellen",
+      "description": "Abschluss aufstellen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Abschluss aufstellen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "aufstellen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/aufstellen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.aufstellen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:auszahlen",
+      "label": "Auszahlen",
+      "description": "Auszahlen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Auszahlen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "auszahlen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/auszahlen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.auszahlen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": true,
+        "requiresConfirmation": true,
+        "auditReasonRequired": true,
+        "dangerLevel": "critical"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:berechnen",
+      "label": "Berechnen",
+      "description": "Berechnen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Berechnen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "berechnen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/berechnen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.berechnen",
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:beschliessen",
+      "label": "Verwendung beschließen",
+      "description": "Verwendung beschließen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Verwendung beschließen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "beschliessen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/beschliessen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.beschliessen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": true,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "high"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:buchen",
+      "label": "Verwendung buchen",
+      "description": "Verwendung buchen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Verwendung buchen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "buchen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/buchen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.buchen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": true,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "high"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:feststellen",
+      "label": "Abschluss feststellen",
+      "description": "Abschluss feststellen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Abschluss feststellen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "feststellen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/feststellen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.feststellen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:mitglieder_abrechnen",
+      "label": "Mitglieder abrechnen",
+      "description": "Mitglieder abrechnen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Mitglieder abrechnen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "mitglieder_abrechnen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/mitglieder_abrechnen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.mitglieder_abrechnen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:pruefen",
+      "label": "Fachlich prüfen",
+      "description": "Fachlich prüfen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Fachlich prüfen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "pruefen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/pruefen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.pruefen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:rueckverguetung_beschliessen",
+      "label": "Rückvergütung beschließen",
+      "description": "Rückvergütung beschließen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Rückvergütung beschließen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "rueckverguetung_beschliessen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_beschliessen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.rueckverguetung_beschliessen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:rueckverguetung_buchen",
+      "label": "Rückvergütung buchen",
+      "description": "Rückvergütung buchen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Rückvergütung buchen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "rueckverguetung_buchen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_buchen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.rueckverguetung_buchen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": true,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "high"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:rueckverguetung_nachweisen",
+      "label": "Rückvergütungsbuchung nachweisen",
+      "description": "Rückvergütungsbuchung nachweisen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Rückvergütungsbuchung nachweisen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "rueckverguetung_nachweisen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_nachweisen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.rueckverguetung_nachweisen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:verlustdeckung_beschliessen",
+      "label": "Verlustdeckung beschließen",
+      "description": "Verlustdeckung beschließen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Verlustdeckung beschließen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "verlustdeckung_beschliessen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/verlustdeckung_beschliessen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.verlustdeckung_beschliessen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": true,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "high"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:vorschlagen",
+      "label": "Vorschlag an die Generalversammlung",
+      "description": "Vorschlag an die Generalversammlung (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Vorschlag an die Generalversammlung"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "vorschlagen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/vorschlagen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.vorschlagen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/kontenrollen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (genossenschaft/kontenrollen)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/kontenrollen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "genossenschaft/kontenrollen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/kontenrollen:zuordnen",
+      "label": "Konto zuordnen",
+      "description": "Konto zuordnen (genossenschaft/kontenrollen)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/kontenrollen",
+      "intent_phrases": [
+        "Konto zuordnen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/kontenrollen",
+        "actionKey": "zuordnen",
+        "commandEndpoint": "/api/v1/genossenschaft/kontenrollen/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "finance.genossenschaft.kontenrolle",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:genossenschaft/mitglieder-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (genossenschaft/mitglieder-liste)",
@@ -14008,6 +14519,119 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/nebenbuch-abstimmung:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (genossenschaft/nebenbuch-abstimmung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/nebenbuch-abstimmung",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "genossenschaft/nebenbuch-abstimmung",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/nebenbuch:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (genossenschaft/nebenbuch)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/nebenbuch",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "genossenschaft/nebenbuch",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/nebenbuch:steuerprofil",
+      "label": "Steuerprofil ab Datum",
+      "description": "Steuerprofil ab Datum (genossenschaft/nebenbuch)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/nebenbuch",
+      "intent_phrases": [
+        "Steuerprofil ab Datum"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/nebenbuch",
+        "actionKey": "steuerprofil",
+        "commandEndpoint": "/api/v1/genossenschaft/nebenbuch/steuerprofile/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.steuerprofil",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/satzungsprofile:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (genossenschaft/satzungsprofile)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/satzungsprofile",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "genossenschaft/satzungsprofile",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/satzungsprofile:referenzprofil_uebernehmen",
+      "label": "Referenzprofil übernehmen",
+      "description": "Referenzprofil übernehmen (genossenschaft/satzungsprofile)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/satzungsprofile",
+      "intent_phrases": [
+        "Referenzprofil übernehmen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "genossenschaft/satzungsprofile",
+        "actionKey": "referenzprofil_uebernehmen",
+        "commandEndpoint": "/api/v1/genossenschaft/satzungsprofile",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.satzung",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {

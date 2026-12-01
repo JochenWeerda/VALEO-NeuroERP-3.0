@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29",
+  "generatedAt": "2026-11-30",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -18199,6 +18199,364 @@
       ]
     },
     {
+      "mask_id": "genossenschaft/ergebnisverwendung",
+      "title": "Ergebnisverwendung",
+      "domain": "finance",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/genossenschaft__ergebnisverwendung/:entityId",
+      "agent_contract_url": "/api/v1/masks/genossenschaft/ergebnisverwendung/agent-contract",
+      "screen_definition_url": "/api/v1/masks/genossenschaft/ergebnisverwendung/screen-definition",
+      "readiness_url": "/api/v1/masks/genossenschaft/ergebnisverwendung/readiness",
+      "risk_summary": "high",
+      "actions": [
+        {
+          "key": "berechnen",
+          "label": "Berechnen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.berechnen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/berechnen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "pruefen",
+          "label": "Fachlich prüfen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.pruefen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/pruefen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "rueckverguetung_beschliessen",
+          "label": "Rückvergütung beschließen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.rueckverguetung_beschliessen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_beschliessen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "rueckverguetung_buchen",
+          "label": "Rückvergütung buchen",
+          "dangerLevel": "high",
+          "humanApprovalRequired": true,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.rueckverguetung_buchen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_buchen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "rueckverguetung_nachweisen",
+          "label": "Rückvergütungsbuchung nachweisen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.rueckverguetung_nachweisen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_nachweisen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "aufstellen",
+          "label": "Abschluss aufstellen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.aufstellen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/aufstellen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "aufsichtsrat_pruefen",
+          "label": "Prüfung durch den Aufsichtsrat",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.aufsichtsrat_pruefen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/aufsichtsrat_pruefen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "vorschlagen",
+          "label": "Vorschlag an die Generalversammlung",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.vorschlagen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/vorschlagen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "feststellen",
+          "label": "Abschluss feststellen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.feststellen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/feststellen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "beschliessen",
+          "label": "Verwendung beschließen",
+          "dangerLevel": "high",
+          "humanApprovalRequired": true,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.beschliessen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/beschliessen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "verlustdeckung_beschliessen",
+          "label": "Verlustdeckung beschließen",
+          "dangerLevel": "high",
+          "humanApprovalRequired": true,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.verlustdeckung_beschliessen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/verlustdeckung_beschliessen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "buchen",
+          "label": "Verwendung buchen",
+          "dangerLevel": "high",
+          "humanApprovalRequired": true,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.buchen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/buchen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "mitglieder_abrechnen",
+          "label": "Mitglieder abrechnen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.mitglieder_abrechnen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/mitglieder_abrechnen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "auszahlen",
+          "label": "Auszahlen",
+          "dangerLevel": "critical",
+          "humanApprovalRequired": true,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.auszahlen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/auszahlen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "archivieren",
+          "label": "Archivieren",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.archivieren",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/archivieren",
+          "method": "POST",
+          "stubReason": null
+        }
+      ],
+      "sensitive_fields": [
+        "abrechnungen"
+      ],
+      "mcp_tool_ids": [
+        "finance.ap_invoice.propose",
+        "fibu.open_items.list",
+        "fibu.dunning.status"
+      ]
+    },
+    {
+      "mask_id": "genossenschaft/ergebnisverwendung-liste",
+      "title": "Ergebnisverwendung",
+      "domain": "finance",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/genossenschaft__ergebnisverwendung-liste/:entityId",
+      "agent_contract_url": "/api/v1/masks/genossenschaft/ergebnisverwendung-liste/agent-contract",
+      "screen_definition_url": "/api/v1/masks/genossenschaft/ergebnisverwendung-liste/screen-definition",
+      "readiness_url": "/api/v1/masks/genossenschaft/ergebnisverwendung-liste/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "anlegen",
+          "label": "Lauf anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "finance.genossenschaft.anlegen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/actions/anlegen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "finance.ap_invoice.propose",
+        "fibu.open_items.list",
+        "fibu.dunning.status"
+      ]
+    },
+    {
+      "mask_id": "genossenschaft/kontenrollen",
+      "title": "Kontenrollen",
+      "domain": "finance",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/genossenschaft__kontenrollen/:entityId",
+      "agent_contract_url": "/api/v1/masks/genossenschaft/kontenrollen/agent-contract",
+      "screen_definition_url": "/api/v1/masks/genossenschaft/kontenrollen/screen-definition",
+      "readiness_url": "/api/v1/masks/genossenschaft/kontenrollen/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "finance.ap_invoice.propose",
+        "fibu.open_items.list",
+        "fibu.dunning.status"
+      ]
+    },
+    {
+      "mask_id": "genossenschaft/nebenbuch",
+      "title": "Mitglieder-Nebenbuch",
+      "domain": "finance",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/genossenschaft__nebenbuch/:entityId",
+      "agent_contract_url": "/api/v1/masks/genossenschaft/nebenbuch/agent-contract",
+      "screen_definition_url": "/api/v1/masks/genossenschaft/nebenbuch/screen-definition",
+      "readiness_url": "/api/v1/masks/genossenschaft/nebenbuch/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "finance.ap_invoice.propose",
+        "fibu.open_items.list",
+        "fibu.dunning.status"
+      ]
+    },
+    {
+      "mask_id": "genossenschaft/nebenbuch-abstimmung",
+      "title": "Abstimmung Nebenbuch",
+      "domain": "finance",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/genossenschaft__nebenbuch-abstimmung/:entityId",
+      "agent_contract_url": "/api/v1/masks/genossenschaft/nebenbuch-abstimmung/agent-contract",
+      "screen_definition_url": "/api/v1/masks/genossenschaft/nebenbuch-abstimmung/screen-definition",
+      "readiness_url": "/api/v1/masks/genossenschaft/nebenbuch-abstimmung/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "finance.ap_invoice.propose",
+        "fibu.open_items.list",
+        "fibu.dunning.status"
+      ]
+    },
+    {
+      "mask_id": "genossenschaft/satzungsprofile",
+      "title": "Satzungsprofile",
+      "domain": "finance",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/genossenschaft__satzungsprofile/:entityId",
+      "agent_contract_url": "/api/v1/masks/genossenschaft/satzungsprofile/agent-contract",
+      "screen_definition_url": "/api/v1/masks/genossenschaft/satzungsprofile/screen-definition",
+      "readiness_url": "/api/v1/masks/genossenschaft/satzungsprofile/readiness",
+      "risk_summary": "medium",
+      "actions": [
+        {
+          "key": "referenzprofil_uebernehmen",
+          "label": "Referenzprofil übernehmen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.satzung",
+          "commandEndpoint": "/api/v1/genossenschaft/satzungsprofile",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "finance.ap_invoice.propose",
+        "fibu.open_items.list",
+        "fibu.dunning.status"
+      ]
+    },
+    {
       "mask_id": "mahnwesen/mahnlauf",
       "title": "Mahnlauf",
       "domain": "finance",
@@ -29291,5 +29649,5 @@
       "endpoint": "POST /api/v1/mcp/tools/call"
     }
   ],
-  "event_count": 143
+  "event_count": 144
 }

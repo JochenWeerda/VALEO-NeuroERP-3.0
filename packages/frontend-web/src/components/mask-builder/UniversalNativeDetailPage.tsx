@@ -361,6 +361,11 @@ function NativeExistingDetailPage({
         expectedVersion: pending.expectedVersion,
         bindingSnapshot: pending.bindingSnapshot,
       })
+      // ADR-088: ohne Vorschauvertrag weiter wie eine Aktion ohne Vorschau (Bestaetigung liegt schon vor).
+      if (!result.success && result.previewUnsupported) {
+        await advanceFromPreview(pending)
+        return
+      }
       if (!result.success) {
         const conversion = isDocflowConvert(schemaQuery.data?.actions?.find(action => action.key === pending.actionKey))
         setStage(conversion ? 'input' : null)
