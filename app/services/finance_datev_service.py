@@ -118,6 +118,12 @@ class FinanceDatevService:
                                     basiskonto=str(basis) if basis else None))
         return konten
 
+    def _automatikkonten(self) -> frozenset[str]:
+        """Konten, auf denen DATEV die Steuer selbst rechnet - Kennzeichen der Kanzlei am Sachkonto."""
+        return frozenset(str(nr) for nr in self.db.execute(text(
+            "SELECT account_number FROM domain_erp.chart_of_accounts "
+            "WHERE tenant_id = :tid AND datev_automatikkonto"), {"tid": self.tenant_id}).scalars())
+
     def export_journal(self, periode_von: str, periode_bis: str) -> dict:
         """Gebuchte Belege der Perioden ``periode_von`` bis ``periode_bis`` (YYYY-MM) als DATEV-Buchungsstapel.
 
@@ -135,6 +141,7 @@ class FinanceDatevService:
         )
 
         steuerkonten = self._steuerkonten()
+        automatikkonten = self._automatikkonten()
 
         rows = self.db.execute(
             text("""
@@ -167,7 +174,7 @@ class FinanceDatevService:
                                haben=Decimal(str(z["credit_amount"] or 0)),
                                kostenstelle=z["cost_center"] or None,
                                text=z["description"] or None)
-                    for z in zeilen], steuerkonten)
+                    for z in zeilen], steuerkonten, automatikkonten)
             except BelegNichtAusgeglichen as exc:
                 raise ValueError(f"Beleg {kopf['entry_number']} ist nicht ausgeglichen: {exc}") from exc
             except SteuerNichtKonsistent as exc:

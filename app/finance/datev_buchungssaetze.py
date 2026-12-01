@@ -12,6 +12,11 @@ Erloes- oder Aufwandskontos und dem BU-Schluessel heraus. Eine Steuerzeile wird 
 auf derselben Seite zum Bruttobetrag zusammengefasst und traegt den Code des Steuerschluessels als BU-Schluessel.
 Geprueft wird zweimal: vorher, dass Satz mal Grundlage die gebuchte Steuer ergibt; nachher, dass die Steuer, die DATEV
 aus den zerlegten Saetzen herausrechnet, centgenau die gebuchte ist. Sonst wird der Beleg nicht exportiert.
+
+**Automatikkonten** (Erloes-/Aufwandskonten, auf denen DATEV die Steuer selbst rechnet, z. B. SKR03 8400): welche das
+sind, entscheidet die Kanzlei (``chart_of_accounts.datev_automatikkonto``). Dorthin geht der Bruttobetrag **ohne**
+BU-Schluessel - mit Schluessel rechnete DATEV die Steuer doppelt bzw. lehnte den Satz ab. Eine Buchung ohne Steuer auf
+einem Automatikkonto (Umbuchung, Storno ohne Steuer) traegt BU 40, sonst erfaende DATEV eine Steuer.
 """
 from __future__ import annotations
 
@@ -147,11 +152,20 @@ def _fasse_steuer_zusammen(seite: list[_Posten], konten_des_belegs: set[str]) ->
     return grundlagen
 
 
+def _ausgabe_bu(posten: _Posten, automatikkonten: frozenset[str] | set[str]) -> str | None:
+    """Auf einem Automatikkonto rechnet DATEV die Steuer selbst - der Steuerschluessel geht dann nicht mit."""
+    if posten.satz is not None and posten.zeile.konto in automatikkonten:
+        return None
+    return posten.bu
+
+
 def buchungssaetze(zeilen: list[Belegzeile],
-                   steuerkonten: dict[str, list[Steuerkonto]] | None = None) -> list[Buchungssatz]:
+                   steuerkonten: dict[str, list[Steuerkonto]] | None = None,
+                   automatikkonten: frozenset[str] | set[str] = frozenset()) -> list[Buchungssatz]:
     """Zerlegt einen Beleg in DATEV-Saetze; die Reihenfolge der Zeilen bleibt erhalten.
 
     ``steuerkonten``: Kontonummer -> Steuerschluessel, zu denen das Konto als Umsatz- oder Vorsteuerkonto gehoert.
+    ``automatikkonten``: Kontonummern der DATEV-Automatikkonten des Mandanten.
     """
     steuerkonten = steuerkonten or {}
     soll: list[_Posten] = []
@@ -167,6 +181,9 @@ def buchungssaetze(zeilen: list[Belegzeile],
         raise BelegNichtAusgeglichen(f"Soll {summe_soll:.2f} und Haben {summe_haben:.2f} weichen ab.")
     konten = {z.konto for z in zeilen}
     soll, haben = _fasse_steuer_zusammen(soll, konten), _fasse_steuer_zusammen(haben, konten)
+    for p in soll + haben:
+        if p.zeile.konto in automatikkonten and p.bu is None:
+            p.bu = AUFHEBUNG_DER_AUTOMATIK  # keine Steuer gebucht - DATEV darf keine herausrechnen
 
     saetze: list[Buchungssatz] = []
     rest_soll = [p.betrag for p in soll]
@@ -182,7 +199,7 @@ def buchungssaetze(zeilen: list[Belegzeile],
             betrag=betrag, konto=s.zeile.konto, gegenkonto=h.zeile.konto,
             # Die Kostenstelle haengt an der Erfolgszeile; steht sie nur auf der Habenseite, gilt sie dort.
             kostenstelle=s.zeile.kostenstelle or h.zeile.kostenstelle,
-            text=s.zeile.text or h.zeile.text, bu=s.bu or h.bu))
+            text=s.zeile.text or h.zeile.text, bu=_ausgabe_bu(s, automatikkonten) or _ausgabe_bu(h, automatikkonten)))
         if s.bu or h.bu:
             (s if s.bu else h).teile.append(betrag)
         rest_soll[i] -= betrag

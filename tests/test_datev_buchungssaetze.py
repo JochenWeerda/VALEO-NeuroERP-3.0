@@ -140,3 +140,40 @@ def test_saldenvortrag_und_zahllast_ohne_steuerfall_mit_bu_40():
 def test_erloeskonto_im_beleg_und_falsche_steuer_bleibt_ein_fehler():
     with pytest.raises(SteuerNichtKonsistent, match="keine passende"):
         buchungssaetze([z("1400", soll="125"), z("8400", haben="100"), z("1776", haben="25")], SKR03)
+
+
+# --- DATEV-Automatikkonten (Kennzeichen der Kanzlei am Sachkonto, 01.12.2026) ------------------------------------
+
+def test_automatikkonto_brutto_ohne_bu_schluessel():
+    saetze = buchungssaetze([z("1400", soll="119"), z("8400", haben="100"), z("1776", haben="19")], SKR03,
+                            automatikkonten={"8400"})
+    assert saetze == [Buchungssatz(D("119.00"), "1400", "8400", None, None, bu=None)]
+
+
+def test_nur_das_automatikkonto_verliert_den_schluessel():
+    beleg = [z("1400", soll="226.00"), z("8400", haben="100"), z("1776", haben="19"), z("8300", haben="100"),
+             z("1771", haben="7")]
+    saetze = buchungssaetze(beleg, SKR03, automatikkonten={"8400"})
+    assert [(s.gegenkonto, s.betrag, s.bu) for s in saetze] == [("8400", D("119.00"), None),
+                                                                 ("8300", D("107.00"), "2")]
+
+
+def test_automatikkonto_bei_eingangsrechnung_und_gutschrift():
+    eingang = buchungssaetze([z("3400", soll="100"), z("1576", soll="19"), z("1600", haben="119")], SKR03,
+                             automatikkonten={"3400"})
+    assert [(s.konto, s.gegenkonto, s.betrag, s.bu) for s in eingang] == [("3400", "1600", D("119.00"), None)]
+    gutschrift = buchungssaetze([z("8400", soll="50"), z("1776", soll="9.50"), z("1400", haben="59.50")], SKR03,
+                                automatikkonten={"8400"})
+    assert [(s.konto, s.betrag, s.bu) for s in gutschrift] == [("8400", D("59.50"), None)]
+
+
+def test_buchung_ohne_steuer_auf_automatikkonto_hebt_die_automatik_auf():
+    """Umbuchung zwischen zwei Erloeskonten ohne Steuerzeile: sonst rechnete DATEV eine Steuer heraus."""
+    saetze = buchungssaetze([z("8400", soll="100"), z("8300", haben="100")], SKR03, automatikkonten={"8400"})
+    assert saetze == [Buchungssatz(D("100.00"), "8400", "8300", None, None, bu="40")]
+
+
+def test_automatikkonto_aendert_die_steuerpruefung_nicht():
+    with pytest.raises(SteuerNichtKonsistent):
+        buchungssaetze([z("1400", soll="120"), z("8400", haben="100"), z("1776", haben="20")], SKR03,
+                       automatikkonten={"8400"})
