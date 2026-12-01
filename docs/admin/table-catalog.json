@@ -20339,6 +20339,11 @@
               "name": "posting_blocked",
               "nullable": false,
               "type": "boolean"
+            },
+            {
+              "name": "datev_automatikkonto",
+              "nullable": false,
+              "type": "boolean"
             }
           ],
           "foreign_keys": [
