@@ -15281,12 +15281,14 @@
             "app/services/docflow_belegadapter.py",
             "app/services/docflow_evidence_service.py",
             "app/services/docflow_return_service.py",
+            "app/services/governance_beschluss_service.py",
             "app/services/settlement_document_archive_service.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/gobd_archiv.py",
             "app/core/gobd_artifact.py",
             "app/services/docflow_artifact_service.py",
+            "app/services/governance_beschluss_service.py",
             "app/services/settlement_document_archive_service.py"
           ]
         },
@@ -15682,6 +15684,7 @@
             "app/services/einkauf_compat_service.py",
             "app/services/finance_freigabe.py",
             "app/services/gebinde_aufloesung.py",
+            "app/services/governance_beschluss_service.py",
             "app/services/gutschrift_docflow.py",
             "app/services/ist_aggregation_service.py",
             "app/services/kontrollkorb.py",
@@ -15710,6 +15713,7 @@
             "app/services/docflow_gobd_service.py",
             "app/services/docflow_service.py",
             "app/services/docflow_update_command.py",
+            "app/services/governance_beschluss_service.py",
             "app/services/loeschlauf.py",
             "app/services/mcp_execution_service.py",
             "app/services/settlement_document_archive_service.py",

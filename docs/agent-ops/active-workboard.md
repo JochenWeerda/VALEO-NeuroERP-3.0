@@ -1466,3 +1466,9 @@ drei Geschaeftsjahre (Gewinn mit Rueckverguetung/Dividende/KapESt, Verlust mit D
 Erholung mit Wiederauffuellung), Ruecklagen- und Mitgliederkapitalspiegel (GET /genossenschaft/spiegel/{jahr}/...),
 DATEV-Journal mit Kontonummer und Gegenkonto statt interner IDs. Perioden-/Abschlusssperre, Wiederanlauf, paralleler
 Buchungsversuch und Mandantentrennung im Musterjahrtest.
+
+M3-GOVERNANCE-KERN-20261201 (Claude, Branch claude/m3-governance-beschluesse-20261201, ADR-089 Schnitt 11a):
+Governance-Kern fuer Organe, Mandate, Sitzungen und Beschluesse (domain_shared.governance_*), Beschlussordnung als
+Abschnitt governance des Satzungsprofils (Referenzsatzung §§ 19, 23, 25, 31, 33), gefasst != wirksam (Protokoll,
+Zweitbestaetigung mit Vorsitzmandat, Nachtragspruefung § 48 Abs. 2 GenG), Ausfuehrung einmalig und nur mit dem
+beschlossenen Inhalt. Lauf-Anbindung (11b) und Masken (11c) folgen.

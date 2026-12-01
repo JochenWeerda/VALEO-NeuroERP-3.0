@@ -15,7 +15,11 @@ Grundlage: Vorgaben des Produktverantwortlichen vom 30.11.2026 (A-H). Stand `mai
 | Unveraenderbares Audit | `domain_crm.crm_action_audit_log`, keine Sperre gegen UPDATE/DELETE in den Migrationen | Append-only-Regel |
 | Zentrale Vertragstests | **Neu:** `tests/test_vorschau_vertrag.py` (alle Maskenaktionen gegen den Pruefstand) | MCP-Vertrag |
 
-## B Organrollen und Beschluesse (P0) - offen
+## B Organrollen und Beschluesse (P0) - entschieden 01.12.2026 (ADR-089), Kern in Umsetzung
+
+Entscheidungen: Mitgliederorgan aus der Satzung (keine Umstellung nach Mitgliederzahl); Rueckverguetung in gemeinsamer
+Sitzung mit getrennter Abstimmung (Referenzsatzung § 23); Treasury und Pruefungsverband sind Fach- bzw. externe
+Pruefrollen; Beschlussverwaltung als Governance-Kern; gefasst != wirksam (§ 48 Abs. 2 GenG).
 
 | Punkt | Ist | Luecke |
 | --- | --- | --- |
@@ -63,10 +67,12 @@ Laufzeit angebunden, ohne Bibliotheken im Repository.
 | Schnitt | Inhalt | Stand |
 | --- | --- | --- |
 | 8 | Studio-Masken der Ergebnisverwendung | PR #253 |
-| 10a | Vorschau ohne Wirkung: Schranke, nur lesend, Vertragstest (ADR-088) | dieser PR - vorgezogen, weil die Luecke heute ausnutzbar ist (CLI-Trockenlauf loescht) |
-| 9 | Musterjahr ueber drei Jahre, DATEV, Saldenvortrag | als Naechstes |
+| 10a | Vorschau ohne Wirkung: Schranke, nur lesend, Vertragstest (ADR-088) | PR #254 |
+| 9 | Musterjahr ueber drei Jahre, DATEV, Saldenvortrag | PR #255 |
 | 10b | MCP-Vertrag, Vorschau-Fingerabdruck, Append-only-Audit | |
-| 11 | Organrollen und Beschlussverwaltung | |
+| 11a | Governance-Kern: Organe, Mandate, Sitzungen, Beschluesse (ADR-089) | dieser PR |
+| 11b | Lauf verlangt wirksamen Beschluss, Funktionstrennung, Musterjahr mit Beschluessen | |
+| 11c | Masken, REST/MCP/CLI, Pruefungszugang | |
 | 12 | Rueckverguetungsdialog je Sparte, Mitgliederabrechnung mit Partnerstamm | |
 | 13 | SEPA-Auszahlung, KapESt-Anmeldung, BZSt, ERiC optional | |
 | 14 | Production Readiness, Mehrjahresabnahme | |
