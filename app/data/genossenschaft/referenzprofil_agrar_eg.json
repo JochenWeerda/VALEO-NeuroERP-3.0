@@ -5,16 +5,29 @@
   "reference_profile": "RWG_NIEDERSACHSEN_MITTE",
   "source": "Satzung Raiffeisen-Warengenossenschaft Niedersachsen Mitte eG, §§ 37-44 (Stand der Fassung vom 25.03.2024)",
   "notice": "Referenzprofil, kein Standard: Massgeblich ist die Satzung des Mandanten. Wird nur auf ausdruecklichen Auftrag uebernommen.",
-  "fiscal_year": {"start_month": 7, "start_day": 1},
-  "share": {"nominal_value": "1000.00", "max_shares": 60, "minimum_payment_rate_additional_share": "0.10"},
+  "fiscal_year": {
+    "start_month": 7,
+    "start_day": 1
+  },
+  "share": {
+    "nominal_value": "1000.00",
+    "max_shares": 60,
+    "minimum_payment_rate_additional_share": "0.10"
+  },
   "legal_reserve": {
     "minimum_allocation_rate": "0.50",
     "target_basis": "TOTAL_ASSETS",
     "target_rate": "0.20",
     "when_target_reached": "NO_MINIMUM"
   },
-  "other_revenue_reserves": {"minimum_allocation_rate": "0.25", "additional_rebate_rate": "0.05"},
-  "allocation_basis": {"include_profit_carryforward": true, "deduct_loss_carryforward": true},
+  "other_revenue_reserves": {
+    "minimum_allocation_rate": "0.25",
+    "additional_rebate_rate": "0.05"
+  },
+  "allocation_basis": {
+    "include_profit_carryforward": true,
+    "deduct_loss_carryforward": true
+  },
   "dividend": {
     "basis": "PRIOR_YEAR_END_CAPITAL",
     "additional_payments": "FROM_NEXT_CALENDAR_QUARTER",
@@ -33,5 +46,33 @@
     "approval": "GENERAL_ASSEMBLY",
     "member_allocation_key": "SHARES_AT_FISCAL_YEAR_START"
   },
-  "additional_contribution_obligation": false
+  "additional_contribution_obligation": false,
+  "governance": {
+    "source": "Referenzsatzung §§ 13, 19 Abs. 2-3, 23 Abs. 1 j, 3, 5-7, 25 Abs. 2-3, 30 c, 31 Abs. 1, 33 Abs. 2, 42a Abs. 1",
+    "member_body": "GENERAL_ASSEMBLY",
+    "bodies": {
+      "BOARD": {
+        "quorum": "MORE_THAN_HALF",
+        "majority": "SIMPLE",
+        "circular": "NO_OBJECTION"
+      },
+      "SUPERVISORY_BOARD": {
+        "quorum": "MORE_THAN_HALF",
+        "majority": "SIMPLE",
+        "circular": "CHAIR_INITIATES_NO_OBJECTION"
+      },
+      "GENERAL_ASSEMBLY": {
+        "quorum": "NONE",
+        "majority": "SIMPLE",
+        "circular": "NOT_ALLOWED"
+      }
+    },
+    "joint": {
+      "procedures": [
+        "JOINT_SESSION_SEPARATE_VOTES",
+        "CIRCULAR_RESOLUTION"
+      ],
+      "circular": "CHAIR_INITIATES_NO_OBJECTION"
+    }
+  }
 }
