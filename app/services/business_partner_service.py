@@ -735,6 +735,16 @@ class BusinessPartnerService:
             self.db.rollback()
             return False
 
+    @staticmethod
+    def suchbegriff_aus_payload(payload: Any) -> Optional[str]:
+        """Suchbegriff (Nutzervorgabe 02.12.2026): vom Bearbeiter gesetzt bleibt er stehen; leer wird er vorgeschlagen -
+        Person "Nachname Vorname", sonst Name mit Rechtsform (``app.core.suchbegriff.bilde_suchbegriff``)."""
+        ci = payload.core_identity
+        legacy = payload.legacy_customer_fields
+        return (ci.matchcode or "").strip()[:120] or bilde_suchbegriff(
+            ci.name_1, vorname=legacy.first_name if legacy else None, nachname=legacy.last_name if legacy else None,
+            rechtsform=ci.legal_form) or None
+
     def partner_fuer_rolle(
         self,
         rolle: str,
