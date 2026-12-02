@@ -138,6 +138,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `c4d5e6f7a8b9_add_harvest_acceptance_extensions_20260217` | add_harvest_acceptance_extensions_20260217 |
 | `c68442f4d6dd_kontrakt_klasse_variante_enum` | kontrakt_klasse_variante_enum |
 | `calendar_items_uix063` | UIX-063: Planungskalender Read-Model und ICS-Token. |
+| `coa_datev_automatikkonto_20261201` | DATEV-Automatikkonto am Sachkonto (M3, 01.12.2026). |
 | `comp_artikel_sperren_20260618` | COMP-SPERR-001: Artikel-Sperr-Engine (artikel_sperren) |
 | `compliance_pcn_audit_20260623` | DOM-COMPLIANCE-004: compliance_pcn_meldungen, pcn_status_log, vvvo/sachkunde registers, artikel_sperre_audit |
 | `compliance_register_mandant_20261104` | Batch 9: Compliance-Register und Zertifikate im Mandanten, Disposition und zertifikate_api entfernt. |

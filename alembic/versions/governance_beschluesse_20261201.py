@@ -18,7 +18,7 @@ from __future__ import annotations
 from alembic import op
 
 revision = "governance_beschluesse_20261201"
-down_revision = "geno_mitgliederabrechnung_20261130"
+down_revision = "coa_datev_automatikkonto_20261201"
 branch_labels = None
 depends_on = None
 
