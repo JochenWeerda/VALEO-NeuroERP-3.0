@@ -15,6 +15,17 @@ const screen: ScreenDefinition = {
   ],
 }
 describe('authenticated mask permission projection', () => {
+  it('projects mail workspace write and send rights only for CRM API write roles', () => {
+    const mail: ScreenDefinition = { ...screen, id: 'crm/mail-arbeitsplatz', domain: 'crm',
+      actions: [{ key: 'draft', label: 'Neue Mail', permission: 'crm.mail.write' }],
+      tables: [{ key: 'messages', label: 'Rollenpostfach', columns: [],
+        rowActions: [{ key: 'queue', label: 'Senden', permission: 'crm.mail.send' }] }],
+    }
+    expect(getScreenPermissions(mail, user([], ['SALES_BEARBEITEN']))).toEqual(['crm.mail.write', 'crm.mail.send'])
+    expect(getScreenPermissions(mail, user(['crm.mail.send'], ['CRM_LESEN']))).toEqual([])
+    expect(getScreenPermissions(mail, user([], ['manager']))).toEqual([])
+  })
+
   it('denies anonymous users and ignores schema grants', () => {
     expect(getScreenPermissions(screen, null)).toEqual([])
     expect(getScreenPermissions(screen, user())).toEqual([])

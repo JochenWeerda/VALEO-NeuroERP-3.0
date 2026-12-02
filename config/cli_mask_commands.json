@@ -309,7 +309,10 @@
   "mask:crm/kunden-cockpit:stammdaten_pflegen",
   "mask:crm/lead:bearbeiten",
   "mask:crm/lead:qualifizieren",
+  "mask:crm/mail-arbeitsplatz:assign",
   "mask:crm/mail-arbeitsplatz:draft",
+  "mask:crm/mail-arbeitsplatz:queue",
+  "mask:crm/mail-arbeitsplatz:transfer",
   "mask:crm/opportunities-liste:gewonnen",
   "mask:crm/opportunities-liste:verloren",
   "mask:crm/opportunity:bearbeiten",
@@ -547,7 +550,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 755,
+  "kein_endpunkt": 752,
   "pfadparameter": 6
  }
 }

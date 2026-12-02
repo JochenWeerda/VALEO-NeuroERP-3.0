@@ -1238,6 +1238,26 @@
         ]
       ]
     },
+    "crm/mail-arbeitsplatz": {
+      "crm.mail.write": [
+        [
+          "CRM_ADMIN",
+          "CRM_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "crm.mail.send": [
+        [
+          "CRM_ADMIN",
+          "CRM_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "crm/opportunities-liste": {
       "crm.chance.gewonnen": [
         [

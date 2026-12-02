@@ -6,7 +6,7 @@ owner: Claude Code
 status: aktiv
 last_reviewed: 2026-12-02
 version: 1.0.0
-description: Ratsche aktionen_nicht_deklariert von 264 auf 4 - Befund, Entscheidungsregeln, seitenweise Nachzuege.
+description: Ratsche aktionen_nicht_deklariert von 264 auf 0 - Befund, Entscheidungsregeln, seitenweise Nachzuege.
 ---
 
 # Maskenaktionen ohne Weg (02.12.2026)
@@ -50,7 +50,7 @@ Die Freigabe steht gleichlautend in `valeo_cli/resource.py` und
 | Bearbeiten mit echtem Schreibweg | 12 |
 | Bearbeiten entfernt (Grund in `NUR_LESEN`) | 95 |
 | seitenweise nachgezogen (Weg deklariert, Seite auf den deklarierten Weg) | 64 |
-| offen (crm/mail-arbeitsplatz, Claim Codex) | 4 |
+| Rollenpostfach (aus der Codex-Uebernahme M2-CRM-ROLLENPOSTFACH) | 4 |
 
 ## Seitenweise Nachzuege (64)
 
@@ -73,10 +73,18 @@ Nebenbefunde behoben: Bearbeiter kam in Klaerfall-Inbox (`resolvedBy`) und Nachw
 und Altsystem-Adapter verschluckten Fehler. Die MCP/CLI-Sperre "docflow ohne Adapter" meint den Belegspeicher;
 `/docflow/evidence` (Nachweisraum) ist ausgenommen, Agenten bleiben ueber die Faehigkeitspruefung gesperrt.
 
-## Offen (4)
+## Rollenpostfach (Uebernahme von Codex, 02.12.2026)
 
-`crm/mail-arbeitsplatz` (Zuordnen, Senden, Beleg, In DMS uebernehmen): Claim M2-CRM-ROLLENPOSTFACH von Codex,
-dort bereits lokal umgesetzt.
+Codex (M2-CRM-ROLLENPOSTFACH, lokal, ungepusht) hatte Zuordnen/Senden/DMS-Uebernahme als `inputFlow` und eine
+feste Rollenregel in `screen-permissions.ts` vorgesehen. Uebernommen: Belegsprung ueber `resolveRowRoute`,
+Rechtetest. Ersetzt: Senden und Uebernahme laufen ueber die vorhandenen Maskenkommandos, Zuordnen ueber den
+Fachweg mit Eingaben; die Rechte kommen aus der generierten Projektion (gleiche Rollen wie die feste Regel),
+die Seite hat eine Sperre je Nachricht. Nicht uebernommen: Inbox-`inputFlow` und Batch-12-"Oeffnen" als
+Zeilendialog (hier bereits ueber deklarierte Wege bzw. entfernt).
+
+Offen aus der Uebernahme: Betriebsprofil bearbeiten (PUT mit allen sechs Feldern). Der Aenderungsweg
+`/crm/betriebsprofile/{id}` war nicht eindeutig einem Handler zuzuordnen (zwei Modelle mit verschiedenen
+Feldern); bleibt bis zur Klaerung `NUR_LESEN`.
 
 ## Folgeauftraege aus `NUR_LESEN`
 

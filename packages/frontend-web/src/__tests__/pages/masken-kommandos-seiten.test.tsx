@@ -24,6 +24,7 @@ import KlaerfallInboxPage from '@/pages/crm/klaerfall-inbox'
 import ArtefaktFreigabePage from '@/pages/docflow/artefakt-freigabe'
 import DocflowWiedervorlagenPage from '@/pages/docflow/wiedervorlagen'
 import GobdExportPage from '@/pages/docflow/gobd-export'
+import MailArbeitsplatzPage from '@/pages/crm/mail-arbeitsplatz'
 
 const FAELLE: Array<[string, () => JSX.Element, string, string, Record<string, unknown>]> = [
   ['Rechnungsstapel freigeben', RechnungstapelPage, 'release', '/api/v1/billing-batches/b-1/actions/release', {}],
@@ -33,14 +34,17 @@ const FAELLE: Array<[string, () => JSX.Element, string, string, Record<string, u
   ['Produktion starten', ProduktionsleitstandPage, 'start', '/api/v1/production-control/operations/b-1/actions/start', {}],
   ['MDE wiederholen', MdeInboxPage, 'retry_event', '/api/v1/mobile/sync-queue/b-1/actions/retry_event', {}],
   ['Tankeingang pruefen', TankAdapterInboxPage, 'validate', '/api/v1/tank-adapter/intake/b-1/actions/validate', {}],
+  ['Mail senden', MailArbeitsplatzPage, 'queue', '/api/v1/mail-workspace/b-1/actions/queue', {}],
+  ['Anhang ins DMS', MailArbeitsplatzPage, 'transfer', '/api/v1/mail-workspace/attachments/b-1/actions/transfer', {}],
 ]
 
 /** Fachwege ohne Pflichtbegruendung: Pfad und Nutzdaten, nie ein Bearbeiter aus dem Client. */
 const OHNE_GRUND: Array<[string, () => JSX.Element, string, string, Record<string, unknown>]> = [
   ['Bestellung bestaetigen', BestellInboxPage, 'bestaetigen', '/api/v1/crm/bestell-inbox/b-1/bestaetigen', {}],
-  ['Klaerfall zuordnen', KlaerfallInboxPage, 'assign', '/api/v1/crm/kim/capture-inbox/b-1/assign', { kundenNr: 'K-7' }],
+  ['Klaerfall zuordnen', KlaerfallInboxPage, 'assign', '/api/v1/crm/kim/capture-inbox/b-1/assign', { kundenNr: 'K-7 Test' }],
   ['Artefakt archivieren', ArtefaktFreigabePage, 'archivieren', '/api/v1/docflow/evidence/artifacts/b-1/actions/archivieren', {}],
   ['Wiedervorlage erledigen', DocflowWiedervorlagenPage, 'complete', '/api/v1/docflow/evidence/followups/b-1/complete', {}],
+  ['Mail zuordnen', MailArbeitsplatzPage, 'assign', '/api/v1/mail-workspace/b-1/assign', { reason: 'K-7 Test' }],
   ['GoBD-Paket', GobdExportPage, 'export_gobd', '/api/v1/docflow/evidence/gobd-export', { doc: 'RE-1' }],
 ]
 
@@ -61,7 +65,7 @@ describe('Zeilenaktionen ueber Maskenkommandos', () => {
   })
 
   it.each(OHNE_GRUND)('%s', async (_name, Seite, aktion, pfad, nutzdaten) => {
-    vi.spyOn(window, 'prompt').mockReturnValue('K-7')
+    vi.spyOn(window, 'prompt').mockReturnValue('K-7 Test')
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     mocks.post.mockResolvedValue({ data: { id: 'b-1' } })
     render(<Seite />)

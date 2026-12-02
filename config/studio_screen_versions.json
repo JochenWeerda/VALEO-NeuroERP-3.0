@@ -4094,7 +4094,7 @@
       "version": "1.0.0"
     },
     "crm/mail-arbeitsplatz": {
-      "definition_hash": "092548bb70626c24ba9483409e18f220680a6b73668c9c79e0cb6852f5a3ac32",
+      "definition_hash": "eaf7a5382fa860a505fb39063c643f16e5986814f07206c4e90e6e5679be2baa",
       "gates_passed": [
         "A",
         "B",

@@ -2,12 +2,7 @@
  "_hinweis": "Nur schrumpfen. Erzeugt von scripts/mask_studio_inventory.py --write-baseline; siehe Modul-Docstring.",
  "handgebaut_routen": [],
  "altmuster_routen": [],
- "aktionen_nicht_deklariert": [
-  "mask:crm/mail-arbeitsplatz:assign",
-  "mask:crm/mail-arbeitsplatz:open_document",
-  "mask:crm/mail-arbeitsplatz:queue",
-  "mask:crm/mail-arbeitsplatz:transfer"
- ],
+ "aktionen_nicht_deklariert": [],
  "aktionen_nicht_verfuegbar": [
   "mask:admin/postfaecher:anmelden",
   "mask:fuhrpark/fahrzeug-stamm:drucken",
