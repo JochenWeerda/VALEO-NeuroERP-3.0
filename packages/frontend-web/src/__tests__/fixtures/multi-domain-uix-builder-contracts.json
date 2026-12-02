@@ -4601,12 +4601,7 @@
             "width": 130
           }
         ],
-        "rowActions": [
-          {
-            "key": "open",
-            "label": "Oeffnen"
-          }
-        ],
+        "rowActions": [],
         "rowRouteTemplate": "{source_route}"
       }
     ],
