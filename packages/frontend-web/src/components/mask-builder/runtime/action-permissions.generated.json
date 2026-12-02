@@ -1798,6 +1798,15 @@
         ]
       ]
     },
+    "finance/rechnungstapel": {
+      "finance.billing_batch.retry": [
+        [
+          "FINANCE_ADMIN",
+          "FINANCE_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "finance/steuerschluessel": {
       "finance.steuerschluessel.write": [
         [
@@ -2577,6 +2586,13 @@
     },
     "schnittstelle/mde-inbox": {
       "mobile.sync.process": [
+        [
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "mobile.sync.retry": [
         [
           "LAGER_ADMIN",
           "LAGER_BEARBEITEN",

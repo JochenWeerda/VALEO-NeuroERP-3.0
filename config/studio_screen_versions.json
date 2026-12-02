@@ -5712,10 +5712,9 @@
       "version": "1.0.0"
     },
     "finance/rechnungstapel": {
-      "definition_hash": "7777bde1cc73e2ec04b829fa5ab72e671cd563b8c38c0c6483de38b2ba56193d",
+      "definition_hash": "061d64b7758ecfb447a13cc3af0c47142765f1032b96c1f3ab1e0c23f12fb004",
       "gates_passed": [
         "A",
-        "B",
         "C",
         "E"
       ],
@@ -6504,10 +6503,9 @@
       "version": "1.0.0"
     },
     "lager/fremdware": {
-      "definition_hash": "c3bce7a07dbee9905520404d0182655b6150fda22b3f27375aadab3442204f6b",
+      "definition_hash": "d6aa02a27da90a0b3f318c37558d0aabc0f4e032e8b2b37653deee4431f5f3b9",
       "gates_passed": [
         "A",
-        "B",
         "C",
         "E"
       ],
@@ -6548,10 +6546,9 @@
       "version": "1.0.0"
     },
     "lager/inventur-nebenlaeufe": {
-      "definition_hash": "df339122ac1031402480d9b8c26a05599062d5c64506318daebd33a3530066aa",
+      "definition_hash": "cf7330109e64e90315b73ddb3e1703d5016875e8eac9401a55dfcbda2a2c5cc8",
       "gates_passed": [
         "A",
-        "B",
         "C",
         "E"
       ],
@@ -7439,10 +7436,9 @@
       "version": "1.0.0"
     },
     "produktion/produktionsleitstand": {
-      "definition_hash": "476e1acae3cedce8977bdaa202ad19ef791c80604eeefff47a1d057f688a8e07",
+      "definition_hash": "924867cf7b51182364d4625a14127ca2805b36446921c6fe4e38b4b83ed609ac",
       "gates_passed": [
         "A",
-        "B",
         "C",
         "E"
       ],
@@ -7725,7 +7721,7 @@
       "version": "1.0.0"
     },
     "schnittstelle/mde-inbox": {
-      "definition_hash": "f594104fff1583242fa0a7c2862af5a3a1940a90661edeba7ccc25fb7d52db13",
+      "definition_hash": "545a67a86c6371383078b2404b05a9da0ef75d62c9e0848fe242edddf51bb55b",
       "gates_passed": [
         "A",
         "B",
@@ -8110,10 +8106,9 @@
       "version": "1.0.0"
     },
     "tankstelle/adapter-inbox": {
-      "definition_hash": "b61a4dd60ba0f8efb26c86d97bc58ef2ac1a4bd121f2d7b3b1c60ed0bce56411",
+      "definition_hash": "b49748102d32d93fff773725996de2b4530ed09bcb574635c56c77e89d21f1b3",
       "gates_passed": [
         "A",
-        "B",
         "C",
         "E"
       ],

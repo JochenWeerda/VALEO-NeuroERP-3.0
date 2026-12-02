@@ -4210,7 +4210,7 @@ def build_mde_inbox_screen_definition() -> dict[str, Any]:
                 ],
                 "rowActions": [
                     {
-                        "key": "retry_event",
+                        "key": "retry_event", "commandEndpoint": "/api/v1/mobile/sync-queue/{entity_id}/actions/retry_event", "method": "POST", "auditReasonRequired": True,
                         "label": "Wiederholen",
                         "dangerLevel": "moderate",
                         "permission": "mobile.sync.retry",
@@ -4313,10 +4313,10 @@ def build_production_control_screen_definition() -> dict[str, Any]:
                 {"key": "notes", "label": "Hinweis", "width": 220},
             ],
             "rowActions": [
-                {"key": "release", "label": "Freigeben", "visibleWhen": {"field": "status", "values": ["queued", "rework"]}},
-                {"key": "start", "label": "Starten", "visibleWhen": {"field": "status", "values": ["released", "paused", "rework"]}},
-                {"key": "complete", "label": "Fertig", "visibleWhen": {"field": "status", "values": ["running", "rework"]}},
-                {"key": "mark_rework", "label": "Nachbearbeitung", "dangerLevel": "moderate", "permission": "production.control.rework", "visibleWhen": {"field": "status", "values": ["running", "paused", "completed"]}},
+                {"key": "release", "commandEndpoint": "/api/v1/production-control/operations/{entity_id}/actions/release", "method": "POST", "auditReasonRequired": True, "label": "Freigeben", "visibleWhen": {"field": "status", "values": ["queued", "rework"]}},
+                {"key": "start", "commandEndpoint": "/api/v1/production-control/operations/{entity_id}/actions/start", "method": "POST", "auditReasonRequired": True, "label": "Starten", "visibleWhen": {"field": "status", "values": ["released", "paused", "rework"]}},
+                {"key": "complete", "commandEndpoint": "/api/v1/production-control/operations/{entity_id}/actions/complete", "method": "POST", "auditReasonRequired": True, "label": "Fertig", "visibleWhen": {"field": "status", "values": ["running", "rework"]}},
+                {"key": "mark_rework", "commandEndpoint": "/api/v1/production-control/operations/{entity_id}/actions/mark_rework", "method": "POST", "auditReasonRequired": True, "label": "Nachbearbeitung", "dangerLevel": "moderate", "permission": "production.control.rework", "visibleWhen": {"field": "status", "values": ["running", "paused", "completed"]}},
                 {"key": "open_source", "label": "Ursprung", "localEffect": "navigation"},
                 {"key": "print", "label": "Drucken", "dangerLevel": "safe", "localEffect": "navigation"},
             ],
@@ -4368,9 +4368,9 @@ def build_inventory_auxiliary_screen_definition() -> dict[str, Any]:
                 {"key": "source_hash", "label": "SHA-256", "width": 230},
             ],
             "rowActions": [
-                {"key": "review", "label": "Pruefen", "visibleWhen": {"field": "status", "values": ["generated"]}},
-                {"key": "approve", "label": "Freigeben", "visibleWhen": {"field": "status", "values": ["reviewed"]}},
-                {"key": "apply", "label": "Uebernehmen", "dangerLevel": "moderate", "permission": "inventory.aux.apply", "visibleWhen": {"field": "status", "values": ["approved"]}},
+                {"key": "review", "commandEndpoint": "/api/v1/inventory/auxiliary/batches/{entity_id}/actions/review", "method": "POST", "auditReasonRequired": True, "label": "Pruefen", "visibleWhen": {"field": "status", "values": ["generated"]}},
+                {"key": "approve", "commandEndpoint": "/api/v1/inventory/auxiliary/batches/{entity_id}/actions/approve", "method": "POST", "auditReasonRequired": True, "label": "Freigeben", "visibleWhen": {"field": "status", "values": ["reviewed"]}},
+                {"key": "apply", "commandEndpoint": "/api/v1/inventory/auxiliary/batches/{entity_id}/actions/apply", "method": "POST", "auditReasonRequired": True, "label": "Uebernehmen", "dangerLevel": "moderate", "permission": "inventory.aux.apply", "visibleWhen": {"field": "status", "values": ["approved"]}},
                 {"key": "open_source", "label": "Inventur", "localEffect": "navigation"}, {"key": "print", "label": "Drucken", "dangerLevel": "safe", "localEffect": "print"},
             ]}],
         "actions": [
@@ -4459,9 +4459,9 @@ def build_billing_batch_screen_definition() -> dict[str, Any]:
                 {"key": "checker", "label": "Freigeber", "filterable": True, "width": 115},
                 {"key": "status", "label": "Status", "renderKind": "status", "sortable": True, "filterable": True, "width": 110}],
              "rowActions": [
-                {"key": "validate", "label": "Pruefen", "visibleWhen": {"field": "status", "values": ["draft"]}},
-                {"key": "release", "label": "Freigeben", "visibleWhen": {"field": "status", "values": ["validated"]}},
-                {"key": "execute", "label": "Ausfuehren", "dangerLevel": "moderate", "permission": "finance.billing_batch.execute", "visibleWhen": {"field": "status", "values": ["released"]}}]},
+                {"key": "validate", "commandEndpoint": "/api/v1/billing-batches/{entity_id}/actions/validate", "method": "POST", "auditReasonRequired": True, "label": "Pruefen", "visibleWhen": {"field": "status", "values": ["draft"]}},
+                {"key": "release", "commandEndpoint": "/api/v1/billing-batches/{entity_id}/actions/release", "method": "POST", "auditReasonRequired": True, "label": "Freigeben", "visibleWhen": {"field": "status", "values": ["validated"]}},
+                {"key": "execute", "commandEndpoint": "/api/v1/billing-batches/{entity_id}/actions/execute", "method": "POST", "auditReasonRequired": True, "label": "Ausfuehren", "dangerLevel": "moderate", "permission": "finance.billing_batch.execute", "visibleWhen": {"field": "status", "values": ["released"]}}]},
             {"key": "errors", "label": "Fehlerzeilen", "dataSourceKey": "errors", "serverPagination": False,
              "pageSize": 100, "virtualized": True, "rowHeight": 44,
              "columns": [
@@ -4470,7 +4470,7 @@ def build_billing_batch_screen_definition() -> dict[str, Any]:
                 {"key": "amount", "label": "Betrag", "numeric": True, "width": 110},
                 {"key": "validation_error", "label": "Fehler", "filterable": True, "width": 360},
                 {"key": "retry_count", "label": "Versuche", "numeric": True, "width": 85}],
-             "rowActions": [{"key": "retry", "label": "Wiederholen", "dangerLevel": "moderate", "permission": "finance.billing_batch.retry"},
+             "rowActions": [{"key": "retry", "commandEndpoint": "/api/v1/billing-batches/lines/{entity_id}/actions/retry", "method": "POST", "auditReasonRequired": True, "label": "Wiederholen", "dangerLevel": "moderate", "permission": "finance.billing_batch.retry"},
                             {"key": "open_source", "label": "Quellbeleg", "localEffect": "navigation"}, {"key": "open_evidence", "label": "Nachweis", "localEffect": "navigation"}]},
         ],
         "workflow": {"processKey": "billing-batch", "status": "four-eyes", "nextActionKey": "validate", "auditRequired": True},
@@ -4561,8 +4561,8 @@ def build_foreign_goods_screen_definition() -> dict[str, Any]:
                 {"key": "status", "label": "Status", "renderKind": "status", "sortable": True, "filterable": True, "width": 120},
             ],
             "rowActions": [
-                {"key": "transfer", "label": "Umbuchen", "visibleWhen": {"field": "status", "values": ["eingelagert", "teilausgelagert"]}},
-                {"key": "complete", "label": "Auslagern / erledigen", "dangerLevel": "moderate", "permission": "inventory.foreign_goods.complete", "visibleWhen": {"field": "status", "values": ["eingelagert", "teilausgelagert"]}},
+                {"key": "transfer", "commandEndpoint": "/api/v1/foreign-goods/{entity_id}/actions/transfer", "method": "POST", "auditReasonRequired": True, "inputFields": [{"key": "warehouse_id", "label": "Ziellager", "type": "text", "required": True}, {"key": "location", "label": "Lagerort", "type": "text"}], "label": "Umbuchen", "visibleWhen": {"field": "status", "values": ["eingelagert", "teilausgelagert"]}},
+                {"key": "complete", "commandEndpoint": "/api/v1/foreign-goods/{entity_id}/actions/complete", "method": "POST", "auditReasonRequired": True, "inputFields": [{"key": "remaining_quantity", "label": "Restmenge nach Auslagerung", "type": "number", "required": True}], "label": "Auslagern / erledigen", "dangerLevel": "moderate", "permission": "inventory.foreign_goods.complete", "visibleWhen": {"field": "status", "values": ["eingelagert", "teilausgelagert"]}},
                 {"key": "open_source", "label": "Ursprung", "localEffect": "navigation"},
                 {"key": "print", "label": "Drucken", "dangerLevel": "safe", "localEffect": "print"},
             ],
@@ -4827,7 +4827,7 @@ _SCREEN_DEFINITIONS: dict[str, Any] = {
         "summary": [{"key": "received", "label": "Neu", "tone": "warning"}, {"key": "validated", "label": "Validiert", "tone": "info"}, {"key": "error", "label": "Fehlerkorb", "tone": "danger"}, {"key": "processed", "label": "Uebernommen", "tone": "success"}, {"key": "delivery_handover", "label": "Lieferschein-Handover", "tone": "neutral"}],
         "tables": [{"key": "intake", "label": "Tankanlagen-Datensaetze", "dataSourceKey": "intake", "serverPagination": True, "pageSize": 50, "virtualized": True, "rowHeight": 44,
             "columns": [{"key": "received_at", "label": "Eingang", "renderKind": "datetime", "sortable": True, "width": 145}, {"key": "adapter_key", "label": "Adapter", "sortable": True, "filterable": True, "width": 120}, {"key": "external_id", "label": "Externe ID", "filterable": True, "width": 160}, {"key": "payload_hash", "label": "SHA-256", "width": 240}, {"key": "status", "label": "Status", "renderKind": "status", "sortable": True, "filterable": True, "width": 105}, {"key": "validation_errors", "label": "Fehler", "width": 300}, {"key": "rule_result", "label": "Regelentscheidung", "width": 220}, {"key": "zapfung_id", "label": "Zapfung", "width": 135}, {"key": "delivery_handover_id", "label": "LS-Handover", "width": 145}, {"key": "retry_count", "label": "Versuche", "numeric": True, "width": 80}],
-            "rowActions": [{"key": "validate", "label": "Pruefen", "visibleWhen": {"field": "status", "values": ["received"]}}, {"key": "process", "label": "Uebernehmen", "dangerLevel": "moderate", "permission": "tank.adapter.process", "visibleWhen": {"field": "status", "values": ["validated"]}}, {"key": "retry", "label": "Wiederholen", "visibleWhen": {"field": "status", "values": ["error"]}}, {"key": "open_source", "label": "Einzelnachweis"}]}],
+            "rowActions": [{"key": "validate", "commandEndpoint": "/api/v1/tank-adapter/intake/{entity_id}/actions/validate", "method": "POST", "auditReasonRequired": True, "label": "Pruefen", "visibleWhen": {"field": "status", "values": ["received"]}}, {"key": "process", "commandEndpoint": "/api/v1/tank-adapter/intake/{entity_id}/actions/process", "method": "POST", "auditReasonRequired": True, "label": "Uebernehmen", "dangerLevel": "moderate", "permission": "tank.adapter.process", "visibleWhen": {"field": "status", "values": ["validated"]}}, {"key": "retry", "commandEndpoint": "/api/v1/tank-adapter/intake/{entity_id}/actions/retry", "method": "POST", "auditReasonRequired": True, "label": "Wiederholen", "visibleWhen": {"field": "status", "values": ["error"]}}, {"key": "open_source", "localEffect": "navigation", "navigationRoute": "/tankstelle/adapter-inbox?focus={entity_id}", "label": "Einzelnachweis"}]}],
         "workflow": {"processKey": "tank-adapter-intake", "status": "error-inbox", "nextActionKey": "validate", "auditRequired": True},
         "layout": {"floorplan": "worklist", "density": "expertDense", "contextRail": "audit", "tableProfile": "inventory"},
         "performance": {"initialPayloadBudgetKb": 48, "requiresLazyTabs": False, "requiresVirtualTables": True, "lookupMinChars": 2, "bundleGroup": "agrar"},

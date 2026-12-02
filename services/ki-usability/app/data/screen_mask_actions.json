@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 937,
-    "screens_with_actions": 454,
+    "actions": 955,
+    "screens_with_actions": 457,
     "domains": 50
   },
   "actions": [
@@ -12756,6 +12756,102 @@
       }
     },
     {
+      "id": "mask:finance/rechnungstapel:execute",
+      "label": "Ausfuehren",
+      "description": "Ausfuehren (finance/rechnungstapel)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "finance/rechnungstapel",
+      "intent_phrases": [
+        "Ausfuehren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "finance/rechnungstapel",
+        "actionKey": "execute",
+        "commandEndpoint": "/api/v1/billing-batches/{entity_id}/actions/execute",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.billing_batch.execute",
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:finance/rechnungstapel:release",
+      "label": "Freigeben",
+      "description": "Freigeben (finance/rechnungstapel)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "finance/rechnungstapel",
+      "intent_phrases": [
+        "Freigeben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "finance/rechnungstapel",
+        "actionKey": "release",
+        "commandEndpoint": "/api/v1/billing-batches/{entity_id}/actions/release",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:finance/rechnungstapel:retry",
+      "label": "Wiederholen",
+      "description": "Wiederholen (finance/rechnungstapel)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "finance/rechnungstapel",
+      "intent_phrases": [
+        "Wiederholen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "finance/rechnungstapel",
+        "actionKey": "retry",
+        "commandEndpoint": "/api/v1/billing-batches/lines/{entity_id}/actions/retry",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.billing_batch.retry",
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:finance/rechnungstapel:validate",
+      "label": "Pruefen",
+      "description": "Pruefen (finance/rechnungstapel)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "finance/rechnungstapel",
+      "intent_phrases": [
+        "Pruefen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "finance/rechnungstapel",
+        "actionKey": "validate",
+        "commandEndpoint": "/api/v1/billing-batches/{entity_id}/actions/validate",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
       "id": "mask:finance/skonto-optimizer-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (finance/skonto-optimizer-liste)",
@@ -17199,6 +17295,54 @@
       }
     },
     {
+      "id": "mask:lager/fremdware:complete",
+      "label": "Auslagern / erledigen",
+      "description": "Auslagern / erledigen (lager/fremdware)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "lager/fremdware",
+      "intent_phrases": [
+        "Auslagern / erledigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/fremdware",
+        "actionKey": "complete",
+        "commandEndpoint": "/api/v1/foreign-goods/{entity_id}/actions/complete",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "inventory.foreign_goods.complete",
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:lager/fremdware:transfer",
+      "label": "Umbuchen",
+      "description": "Umbuchen (lager/fremdware)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "lager/fremdware",
+      "intent_phrases": [
+        "Umbuchen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/fremdware",
+        "actionKey": "transfer",
+        "commandEndpoint": "/api/v1/foreign-goods/{entity_id}/actions/transfer",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
       "id": "mask:lager/gs1-scanner:export",
       "label": "CSV-Export",
       "description": "CSV-Export (lager/gs1-scanner)",
@@ -17238,6 +17382,54 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/inventur-nebenlaeufe:apply",
+      "label": "Uebernehmen",
+      "description": "Uebernehmen (lager/inventur-nebenlaeufe)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "lager/inventur-nebenlaeufe",
+      "intent_phrases": [
+        "Uebernehmen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/inventur-nebenlaeufe",
+        "actionKey": "apply",
+        "commandEndpoint": "/api/v1/inventory/auxiliary/batches/{entity_id}/actions/apply",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "inventory.aux.apply",
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:lager/inventur-nebenlaeufe:approve",
+      "label": "Freigeben",
+      "description": "Freigeben (lager/inventur-nebenlaeufe)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "lager/inventur-nebenlaeufe",
+      "intent_phrases": [
+        "Freigeben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/inventur-nebenlaeufe",
+        "actionKey": "approve",
+        "commandEndpoint": "/api/v1/inventory/auxiliary/batches/{entity_id}/actions/approve",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
       }
     },
     {
@@ -17332,6 +17524,29 @@
         "permission": "inventory.aux.write",
         "auditReasonRequired": true,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/inventur-nebenlaeufe:review",
+      "label": "Pruefen",
+      "description": "Pruefen (lager/inventur-nebenlaeufe)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "lager/inventur-nebenlaeufe",
+      "intent_phrases": [
+        "Pruefen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/inventur-nebenlaeufe",
+        "actionKey": "review",
+        "commandEndpoint": "/api/v1/inventory/auxiliary/batches/{entity_id}/actions/review",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
       }
     },
     {
@@ -19448,6 +19663,100 @@
       }
     },
     {
+      "id": "mask:produktion/produktionsleitstand:complete",
+      "label": "Fertig",
+      "description": "Fertig (produktion/produktionsleitstand)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "produktion/produktionsleitstand",
+      "intent_phrases": [
+        "Fertig"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/produktionsleitstand",
+        "actionKey": "complete",
+        "commandEndpoint": "/api/v1/production-control/operations/{entity_id}/actions/complete",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:produktion/produktionsleitstand:mark_rework",
+      "label": "Nachbearbeitung",
+      "description": "Nachbearbeitung (produktion/produktionsleitstand)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "produktion/produktionsleitstand",
+      "intent_phrases": [
+        "Nachbearbeitung"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/produktionsleitstand",
+        "actionKey": "mark_rework",
+        "commandEndpoint": "/api/v1/production-control/operations/{entity_id}/actions/mark_rework",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "production.control.rework",
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:produktion/produktionsleitstand:release",
+      "label": "Freigeben",
+      "description": "Freigeben (produktion/produktionsleitstand)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "produktion/produktionsleitstand",
+      "intent_phrases": [
+        "Freigeben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/produktionsleitstand",
+        "actionKey": "release",
+        "commandEndpoint": "/api/v1/production-control/operations/{entity_id}/actions/release",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:produktion/produktionsleitstand:start",
+      "label": "Starten",
+      "description": "Starten (produktion/produktionsleitstand)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "produktion/produktionsleitstand",
+      "intent_phrases": [
+        "Starten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/produktionsleitstand",
+        "actionKey": "start",
+        "commandEndpoint": "/api/v1/production-control/operations/{entity_id}/actions/start",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
       "id": "mask:produktion/produktionsleitstand:sync",
       "label": "Auftraege synchronisieren",
       "description": "Auftraege synchronisieren (produktion/produktionsleitstand)",
@@ -19923,6 +20232,31 @@
       }
     },
     {
+      "id": "mask:schnittstelle/mde-inbox:retry_event",
+      "label": "Wiederholen",
+      "description": "Wiederholen (schnittstelle/mde-inbox)",
+      "category": "mask-action",
+      "domain": "platform",
+      "mask": "schnittstelle/mde-inbox",
+      "intent_phrases": [
+        "Wiederholen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "schnittstelle/mde-inbox",
+        "actionKey": "retry_event",
+        "commandEndpoint": "/api/v1/mobile/sync-queue/{entity_id}/actions/retry_event",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "mobile.sync.retry",
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:service/abschluss:export",
       "label": "CSV-Export",
       "description": "CSV-Export (service/abschluss)",
@@ -20140,6 +20474,99 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:tankstelle/adapter-inbox:open_source",
+      "label": "Einzelnachweis",
+      "description": "Einzelnachweis (tankstelle/adapter-inbox)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "tankstelle/adapter-inbox",
+      "intent_phrases": [
+        "Einzelnachweis"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "tankstelle/adapter-inbox",
+        "actionKey": "open_source",
+        "commandEndpoint": null,
+        "navigationRoute": "/tankstelle/adapter-inbox?focus={entity_id}",
+        "command": null,
+        "method": null
+      }
+    },
+    {
+      "id": "mask:tankstelle/adapter-inbox:process",
+      "label": "Uebernehmen",
+      "description": "Uebernehmen (tankstelle/adapter-inbox)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "tankstelle/adapter-inbox",
+      "intent_phrases": [
+        "Uebernehmen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "tankstelle/adapter-inbox",
+        "actionKey": "process",
+        "commandEndpoint": "/api/v1/tank-adapter/intake/{entity_id}/actions/process",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "tank.adapter.process",
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:tankstelle/adapter-inbox:retry",
+      "label": "Wiederholen",
+      "description": "Wiederholen (tankstelle/adapter-inbox)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "tankstelle/adapter-inbox",
+      "intent_phrases": [
+        "Wiederholen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "tankstelle/adapter-inbox",
+        "actionKey": "retry",
+        "commandEndpoint": "/api/v1/tank-adapter/intake/{entity_id}/actions/retry",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:tankstelle/adapter-inbox:validate",
+      "label": "Pruefen",
+      "description": "Pruefen (tankstelle/adapter-inbox)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "tankstelle/adapter-inbox",
+      "intent_phrases": [
+        "Pruefen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "tankstelle/adapter-inbox",
+        "actionKey": "validate",
+        "commandEndpoint": "/api/v1/tank-adapter/intake/{entity_id}/actions/validate",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
       }
     },
     {

@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { UniversalNativeCockpitPage } from '@/components/mask-builder/UniversalNativeCockpitPage'
 import { apiClient } from '@/lib/api-client'
+import { seg, useMaskRowCommands } from '@/components/mask-builder/runtime/useMaskRowCommands'
 import { useToast } from '@/hooks/use-toast'
 
 const SCREEN_ID = 'lager/inventur-nebenlaeufe'
@@ -10,6 +11,14 @@ export default function InventurNebenlaeufePage(): JSX.Element {
   const queryClient = useQueryClient()
   const { toast } = useToast()
   const countSheetKeys = useRef(new Map<string, string>())
+  // Statuswechsel ueber die Maskenkommandos, die auch CLI und MCP rufen (Begruendung, Wiederholungsschutz je Zeile).
+  const statuswechsel = useMaskRowCommands({
+    screenId: SCREEN_ID,
+    commands: Object.fromEntries((['review', 'approve', 'apply'] as const).map(key =>
+      [key, (row: Record<string, unknown>) => `/api/v1/inventory/auxiliary/batches/${seg(row.id)}/actions/${key}`])),
+    reasonPrompt: 'Grund fuer den Statuswechsel (Audit):',
+    successTitle: 'Inventur-Nebenlauf aktualisiert',
+  })
 
   async function handleAction(actionKey: string, row: Record<string, unknown>): Promise<void> {
     if (actionKey === 'open_source') {
@@ -60,19 +69,7 @@ export default function InventurNebenlaeufePage(): JSX.Element {
       }
       return
     }
-    const target = actionKey === 'review' ? 'reviewed' : actionKey === 'approve' ? 'approved'
-      : actionKey === 'apply' ? 'applied' : undefined
-    const batchId = String(row.id ?? '')
-    if (!target || !batchId) return
-    const reason = window.prompt('Grund fuer den Statuswechsel (Audit):')?.trim()
-    if (!reason || reason.length < 5) return
-    try {
-      await apiClient.post(`/api/v1/inventory/auxiliary/batches/${encodeURIComponent(batchId)}/transition`, { target, reason })
-      await queryClient.invalidateQueries({ queryKey: [SCREEN_ID] })
-      toast({ title: 'Inventur-Nebenlauf aktualisiert' })
-    } catch (error) {
-      toast({ title: 'Statuswechsel fehlgeschlagen', description: error instanceof Error ? error.message : 'Unbekannter Fehler', variant: 'destructive' })
-    }
+    await statuswechsel(actionKey, row)
   }
 
   return <UniversalNativeCockpitPage screenId={SCREEN_ID} testId="inventur-nebenlaeufe"
