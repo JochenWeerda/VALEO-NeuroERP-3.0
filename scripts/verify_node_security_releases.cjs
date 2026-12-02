@@ -145,19 +145,8 @@ test('translation query URLs reject language parameter injection before any requ
   assert.deepEqual(requests, ['/locales/resources.json?lng=de&ns=common']);
 });
 
-test('malformed percent runs are decoded within a bounded subprocess', () => {
-  const { spawnSync } = require('node:child_process');
-  const entry = patched.resolve('decode-uri-component');
-  const code = `import(${JSON.stringify(require('node:url').pathToFileURL(entry).href)}).then(({default: decode}) => {
-    let input = '';
-    for (let i = 0; i < 32000; i++) input += '%' + (i >> 8).toString(16).padStart(2, '0') + '%' + (i & 255).toString(16).padStart(2, '0') + 'x';
-    input += '%zz';
-    if (!decode(input).endsWith('%zz') || decode('hello%20world') !== 'hello world') process.exit(2);
-  });`;
-  const result = spawnSync(process.execPath, ['-e', code], { timeout: 5000, encoding: 'utf8' });
-  assert.equal(result.error, undefined, result.error?.message);
-  assert.equal(result.status, 0, result.stderr);
-});
+// decode-uri-component-Vertrag entfernt (02.12.2026): einzige Verbraucher (query-string ueber react-navigation)
+// gehoerten zu packages/mobile-app, das nicht mehr zum Workspace gehoert.
 
 test('Vite denies sensitive files even with raw and inline query parameters', async () => {
   const fs = require('node:fs');
