@@ -24,6 +24,7 @@ const RESOURCE_ROUTES: Record<string, string[]> = {
   'agrar/duenger': ['PATCH /api/v1/agrar/duenger/{entity_id}'],
   'agrar/psm': ['PUT /api/v1/agrar/psm/{entity_id}'],
   'agrar/saatgut': ['PATCH /api/v1/agrar/saatgut/{entity_id}'],
+  'crm/betriebsprofil': ['PUT /api/v1/crm/betriebsprofile/{entity_id}'],
   'artikel/zoll-intrastat': ['PUT /api/v1/intrastat/meldungen/{entity_id}'],
   'fibu/anlage': ['PATCH /api/v1/finance/asset-accounting/assets/{entity_id}'],
   'finance/bank-account': ['PUT /api/v1/finance/bank-accounts/{entity_id}'],

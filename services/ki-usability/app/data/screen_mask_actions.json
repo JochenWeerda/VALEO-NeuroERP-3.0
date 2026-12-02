@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 991,
-    "screens_with_actions": 474,
+    "actions": 992,
+    "screens_with_actions": 475,
     "domains": 52
   },
   "actions": [
@@ -7558,6 +7558,31 @@
         "permission": "crm.bestell_inbox.write",
         "requiresConfirmation": true,
         "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/betriebsprofil:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (crm/betriebsprofil)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/betriebsprofil",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/betriebsprofil",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/crm/betriebsprofile/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "crm.betriebsprofil.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
       }
     },
     {

@@ -10355,7 +10355,19 @@
       "screen_definition_url": "/api/v1/masks/crm/betriebsprofil/screen-definition",
       "readiness_url": "/api/v1/masks/crm/betriebsprofil/readiness",
       "risk_summary": "low",
-      "actions": [],
+      "actions": [
+        {
+          "key": "edit",
+          "label": "Bearbeiten",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "crm.betriebsprofil.update",
+          "commandEndpoint": "/api/v1/crm/betriebsprofile/{entity_id}",
+          "method": "PUT",
+          "stubReason": null
+        }
+      ],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "crm.customer.search",

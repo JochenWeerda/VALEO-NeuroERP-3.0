@@ -1043,6 +1043,15 @@
       ]
     },
     "crm/betriebsprofil": {
+      "crm.betriebsprofil.update": [
+        [
+          "CRM_ADMIN",
+          "CRM_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
       "crm.betriebsprofil.create": [
         [
           "CRM_ADMIN",

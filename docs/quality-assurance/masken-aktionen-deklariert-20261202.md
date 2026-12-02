@@ -47,8 +47,8 @@ Die Freigabe steht gleichlautend in `valeo_cli/resource.py` und
 | Ergebnis | Anzahl |
 |---|---|
 | Oeffnen-Ersatzaktion entfernt | 89 |
-| Bearbeiten mit echtem Schreibweg | 12 |
-| Bearbeiten entfernt (Grund in `NUR_LESEN`) | 95 |
+| Bearbeiten mit echtem Schreibweg | 13 |
+| Bearbeiten entfernt (Grund in `NUR_LESEN`) | 94 |
 | seitenweise nachgezogen (Weg deklariert, Seite auf den deklarierten Weg) | 64 |
 | Rollenpostfach (aus der Codex-Uebernahme M2-CRM-ROLLENPOSTFACH) | 4 |
 
@@ -82,12 +82,13 @@ Fachweg mit Eingaben; die Rechte kommen aus der generierten Projektion (gleiche 
 die Seite hat eine Sperre je Nachricht. Nicht uebernommen: Inbox-`inputFlow` und Batch-12-"Oeffnen" als
 Zeilendialog (hier bereits ueber deklarierte Wege bzw. entfernt).
 
-Offen aus der Uebernahme: Betriebsprofil bearbeiten (PUT mit allen sechs Feldern). Der Aenderungsweg
-`/crm/betriebsprofile/{id}` war nicht eindeutig einem Handler zuzuordnen (zwei Modelle mit verschiedenen
-Feldern); bleibt bis zur Klaerung `NUR_LESEN`.
+Betriebsprofil (aus Codex' Entwurf, geklaert): `/crm/betriebsprofile/{id}` bedient `app/crm/router.py`
+(PUT mit `exclude_unset`, mandantengebunden, Antwort mit `id`); `farm_profiles.py` ist ein anderer Pfad. Der
+Maskenkopf zeigte `vvvo_nr`/`ort`/`status`, die das Betriebsprofil nicht fuehrt - jetzt die Felder der Ressource.
+Bearbeiten ueber `BEARBEITEN_WEGE` (13 Wege).
 
 ## Folgeauftraege aus `NUR_LESEN`
 
 - Platzhaltermasken (Kategorie `PLATZHALTER`): echte Ressource und Felder festlegen oder Maske entfernen.
-- Kontakt, Lieferant, Kunde, Kontrakt, Betriebsprofil: Feldvertrag mit dem Aenderungsweg abstimmen.
+- Kontakt, Lieferant, Kunde, Kontrakt: Feldvertrag mit dem Aenderungsweg abstimmen.
 - Vertreter, Einzel-/Mischfutterstamm: Maske um alle Felder des Vollersatzes ergaenzen.

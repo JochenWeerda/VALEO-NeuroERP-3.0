@@ -10582,7 +10582,13 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Welche VVVO hat Betrieb {entity_id}?
+- Welche Betriebsform hat Betrieb {entity_id}?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `edit` | Bearbeiten | safe | nein | `/api/v1/crm/betriebsprofile/{entity_id}` |
 
 ---
 

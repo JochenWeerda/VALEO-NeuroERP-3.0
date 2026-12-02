@@ -264,6 +264,7 @@
   "mask:crm/aktivitaet:update",
   "mask:crm/bestell-inbox:bestaetigen",
   "mask:crm/bestell-inbox:verwerfen",
+  "mask:crm/betriebsprofil:edit",
   "mask:crm/campaign-template:delete",
   "mask:crm/campaign-template:duplicate",
   "mask:crm/campaign-template:edit",
