@@ -22,24 +22,6 @@ down_revision = "geno_mitgliederabrechnung_20261130"
 branch_labels = None
 depends_on = None
 
-TABELLEN = ("governance_beschluss_ereignisse", "governance_nachweise", "governance_abstimmungen",
-            "governance_beschluesse", "governance_sitzungen", "governance_mandate", "governance_gremien")
-
-
-def _rls(tabelle: str) -> str:
-    return f"""
-        ALTER TABLE domain_shared.{tabelle} ENABLE ROW LEVEL SECURITY;
-        CREATE POLICY tenant_isolation_select ON domain_shared.{tabelle} FOR SELECT
-            USING (tenant_id = public.rls_current_tenant());
-        CREATE POLICY tenant_isolation_insert ON domain_shared.{tabelle} FOR INSERT
-            WITH CHECK (tenant_id = public.rls_current_tenant());
-        CREATE POLICY tenant_isolation_update ON domain_shared.{tabelle} FOR UPDATE
-            USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
-        CREATE POLICY tenant_isolation_delete ON domain_shared.{tabelle} FOR DELETE
-            USING (tenant_id = public.rls_current_tenant());
-    """
-
-
 def upgrade() -> None:
     op.execute("""
         CREATE TABLE domain_shared.governance_gremien (
@@ -275,11 +257,18 @@ def upgrade() -> None:
         END;
         $$
     """)
-    for tabelle in ("governance_abstimmungen", "governance_nachweise", "governance_beschluss_ereignisse"):
-        op.execute(f"""
-            CREATE TRIGGER tr_{tabelle}_nur_anfuegen BEFORE UPDATE OR DELETE ON domain_shared.{tabelle}
-            FOR EACH ROW EXECUTE FUNCTION domain_shared.governance_nur_anfuegen()
-        """)
+    op.execute("""
+        CREATE TRIGGER tr_governance_abstimmungen_nur_anfuegen BEFORE UPDATE OR DELETE ON domain_shared.governance_abstimmungen
+        FOR EACH ROW EXECUTE FUNCTION domain_shared.governance_nur_anfuegen()
+    """)
+    op.execute("""
+        CREATE TRIGGER tr_governance_nachweise_nur_anfuegen BEFORE UPDATE OR DELETE ON domain_shared.governance_nachweise
+        FOR EACH ROW EXECUTE FUNCTION domain_shared.governance_nur_anfuegen()
+    """)
+    op.execute("""
+        CREATE TRIGGER tr_governance_beschluss_ereignisse_nur_anfuegen BEFORE UPDATE OR DELETE ON domain_shared.governance_beschluss_ereignisse
+        FOR EACH ROW EXECUTE FUNCTION domain_shared.governance_nur_anfuegen()
+    """)
     op.execute("""
         CREATE TRIGGER tr_governance_mandat_aenderung BEFORE UPDATE OR DELETE ON domain_shared.governance_mandate
         FOR EACH ROW EXECUTE FUNCTION domain_shared.governance_mandat_aenderung()
@@ -293,13 +282,94 @@ def upgrade() -> None:
         ON domain_shared.governance_beschluesse
         FOR EACH ROW EXECUTE FUNCTION domain_shared.governance_beschluss_aenderung()
     """)
-    for tabelle in reversed(TABELLEN):
-        op.execute(_rls(tabelle))
+    op.execute("""
+        ALTER TABLE domain_shared.governance_gremien ENABLE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_isolation_select ON domain_shared.governance_gremien FOR SELECT
+            USING (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_insert ON domain_shared.governance_gremien FOR INSERT
+            WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_update ON domain_shared.governance_gremien FOR UPDATE
+            USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_delete ON domain_shared.governance_gremien FOR DELETE
+            USING (tenant_id = public.rls_current_tenant());
+    """)
+    op.execute("""
+        ALTER TABLE domain_shared.governance_mandate ENABLE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_isolation_select ON domain_shared.governance_mandate FOR SELECT
+            USING (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_insert ON domain_shared.governance_mandate FOR INSERT
+            WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_update ON domain_shared.governance_mandate FOR UPDATE
+            USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_delete ON domain_shared.governance_mandate FOR DELETE
+            USING (tenant_id = public.rls_current_tenant());
+    """)
+    op.execute("""
+        ALTER TABLE domain_shared.governance_sitzungen ENABLE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_isolation_select ON domain_shared.governance_sitzungen FOR SELECT
+            USING (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_insert ON domain_shared.governance_sitzungen FOR INSERT
+            WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_update ON domain_shared.governance_sitzungen FOR UPDATE
+            USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_delete ON domain_shared.governance_sitzungen FOR DELETE
+            USING (tenant_id = public.rls_current_tenant());
+    """)
+    op.execute("""
+        ALTER TABLE domain_shared.governance_beschluesse ENABLE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_isolation_select ON domain_shared.governance_beschluesse FOR SELECT
+            USING (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_insert ON domain_shared.governance_beschluesse FOR INSERT
+            WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_update ON domain_shared.governance_beschluesse FOR UPDATE
+            USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_delete ON domain_shared.governance_beschluesse FOR DELETE
+            USING (tenant_id = public.rls_current_tenant());
+    """)
+    op.execute("""
+        ALTER TABLE domain_shared.governance_abstimmungen ENABLE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_isolation_select ON domain_shared.governance_abstimmungen FOR SELECT
+            USING (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_insert ON domain_shared.governance_abstimmungen FOR INSERT
+            WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_update ON domain_shared.governance_abstimmungen FOR UPDATE
+            USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_delete ON domain_shared.governance_abstimmungen FOR DELETE
+            USING (tenant_id = public.rls_current_tenant());
+    """)
+    op.execute("""
+        ALTER TABLE domain_shared.governance_nachweise ENABLE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_isolation_select ON domain_shared.governance_nachweise FOR SELECT
+            USING (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_insert ON domain_shared.governance_nachweise FOR INSERT
+            WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_update ON domain_shared.governance_nachweise FOR UPDATE
+            USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_delete ON domain_shared.governance_nachweise FOR DELETE
+            USING (tenant_id = public.rls_current_tenant());
+    """)
+    op.execute("""
+        ALTER TABLE domain_shared.governance_beschluss_ereignisse ENABLE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_isolation_select ON domain_shared.governance_beschluss_ereignisse FOR SELECT
+            USING (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_insert ON domain_shared.governance_beschluss_ereignisse FOR INSERT
+            WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_update ON domain_shared.governance_beschluss_ereignisse FOR UPDATE
+            USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_delete ON domain_shared.governance_beschluss_ereignisse FOR DELETE
+            USING (tenant_id = public.rls_current_tenant());
+    """)
 
 
 def downgrade() -> None:
-    for tabelle in TABELLEN:
-        op.execute(f"DROP TABLE IF EXISTS domain_shared.{tabelle}")
-    for funktion in ("governance_beschluss_aenderung", "governance_sitzung_aenderung", "governance_mandat_aenderung",
-                     "governance_nur_anfuegen"):
-        op.execute(f"DROP FUNCTION IF EXISTS domain_shared.{funktion}()")
+    op.execute("DROP TABLE IF EXISTS domain_shared.governance_beschluss_ereignisse")
+    op.execute("DROP TABLE IF EXISTS domain_shared.governance_nachweise")
+    op.execute("DROP TABLE IF EXISTS domain_shared.governance_abstimmungen")
+    op.execute("DROP TABLE IF EXISTS domain_shared.governance_beschluesse")
+    op.execute("DROP TABLE IF EXISTS domain_shared.governance_sitzungen")
+    op.execute("DROP TABLE IF EXISTS domain_shared.governance_mandate")
+    op.execute("DROP TABLE IF EXISTS domain_shared.governance_gremien")
+    op.execute("DROP FUNCTION IF EXISTS domain_shared.governance_beschluss_aenderung()")
+    op.execute("DROP FUNCTION IF EXISTS domain_shared.governance_sitzung_aenderung()")
+    op.execute("DROP FUNCTION IF EXISTS domain_shared.governance_mandat_aenderung()")
+    op.execute("DROP FUNCTION IF EXISTS domain_shared.governance_nur_anfuegen()")
