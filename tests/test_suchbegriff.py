@@ -52,11 +52,11 @@ def verbindung():
         pytest.skip("Nur gegen den Pruefstand")
     motor = create_engine(url)
     with motor.connect() as conn:
-        if not conn.execute(text("SELECT 1 FROM information_schema.columns WHERE table_schema='domain_crm' "
-                                 "AND table_name='business_partners' AND column_name='suchschluessel'")).first():
-            pytest.skip("Migration suchbegriff_suchschluessel_20261202 nicht eingespielt")
         tx = conn.begin()
         try:
+            if not conn.execute(text("SELECT 1 FROM information_schema.columns WHERE table_schema='domain_crm' "
+                                     "AND table_name='business_partners' AND column_name='suchschluessel'")).first():
+                pytest.skip("Migration suchbegriff_suchschluessel_20261202 nicht eingespielt")
             yield conn
         finally:
             tx.rollback()
@@ -92,8 +92,16 @@ def test_belegsuche_findet_ueber_suchbegriff_nummer_und_name(verbindung):
 def test_praefixsuche_nutzt_den_index(verbindung):
     from sqlalchemy import text
 
-    verbindung.execute(text("SET LOCAL enable_seqscan = off"))
+    # Ohne Statistik schaetzt der Planer eine Zeile und nimmt irgendeinen tenant-Index. Mit Bestand und ANALYZE
+    # (in der Transaktion, wird zurueckgerollt; sperrt weder Lesen noch Schreiben) muss er den Praefix-Index nehmen.
+    tid = "00000000-0000-0000-0000-000000000001"
+    verbindung.execute(text(
+        "INSERT INTO domain_crm.business_partners (partner_id, tenant_id, partner_number, name_1, matchcode, status, "
+        "created_at, updated_at) SELECT 'bp-plan-' || g, :t, 'GP-PLAN' || g, 'Name ' || g, md5(g::text), 'active', "
+        "now(), now() FROM generate_series(1, 2000) g"), {"t": tid})
+    verbindung.execute(text("ANALYZE domain_crm.business_partners"))
     plan = "\n".join(verbindung.execute(text(
-        "EXPLAIN SELECT partner_id FROM domain_crm.business_partners WHERE tenant_id = 't' "
-        "AND suchschluessel LIKE 'muel%' LIMIT 25")).scalars())
+        "EXPLAIN SELECT partner_id FROM domain_crm.business_partners WHERE tenant_id = :t "
+        "AND suchschluessel LIKE 'muel%' LIMIT 25"), {"t": tid}).scalars())
     assert "ix_business_partners_tenant_suchschluessel" in plan
+    assert "~>=~ 'muel'" in plan  # Bereich im Index, kein Filter ueber alle Zeilen des Mandanten
