@@ -1466,3 +1466,7 @@ drei Geschaeftsjahre (Gewinn mit Rueckverguetung/Dividende/KapESt, Verlust mit D
 Erholung mit Wiederauffuellung), Ruecklagen- und Mitgliederkapitalspiegel (GET /genossenschaft/spiegel/{jahr}/...),
 DATEV-Journal mit Kontonummer und Gegenkonto statt interner IDs. Perioden-/Abschlusssperre, Wiederanlauf, paralleler
 Buchungsversuch und Mandantentrennung im Musterjahrtest.
+
+## M3-GENO-ZUFLUSS-20261130 — zur Abnahme, Claude Code (PR #262)
+
+Dividendenzufluss nach § 44 Abs. 2 EStG: Zufluss ist der im GV-Beschluss bestimmte Auszahlungstag, sonst der Tag nach der Beschlussfassung (bisher der Beschlusstag; am Jahreswechsel das falsche Jahr fuer den Freistellungsauftrag). Beschluss nimmt `auszahlungstag`; die Mitgliederabrechnung rechnet mit `zuflusstag()`. Dazu die Production-Readiness-Gap-Analyse der eG-Finanzbuchhaltung (`docs/quality-assurance/geno-production-readiness-gap-20261130.md`) und ADR-087 (Nettozuschreibung). Keine Migration.
