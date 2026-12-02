@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 955,
-    "screens_with_actions": 457,
+    "actions": 967,
+    "screens_with_actions": 465,
     "domains": 50
   },
   "actions": [
@@ -7468,6 +7468,54 @@
       }
     },
     {
+      "id": "mask:crm/bestell-inbox:bestaetigen",
+      "label": "Bestaetigen",
+      "description": "Bestaetigen (crm/bestell-inbox)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/bestell-inbox",
+      "intent_phrases": [
+        "Bestaetigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/bestell-inbox",
+        "actionKey": "bestaetigen",
+        "commandEndpoint": "/api/v1/crm/bestell-inbox/{entity_id}/bestaetigen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.bestell_inbox.write"
+      }
+    },
+    {
+      "id": "mask:crm/bestell-inbox:verwerfen",
+      "label": "Verwerfen",
+      "description": "Verwerfen (crm/bestell-inbox)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/bestell-inbox",
+      "intent_phrases": [
+        "Verwerfen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/bestell-inbox",
+        "actionKey": "verwerfen",
+        "commandEndpoint": "/api/v1/crm/bestell-inbox/{entity_id}/verwerfen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.bestell_inbox.write",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:crm/betriebsprofile-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (crm/betriebsprofile-liste)",
@@ -8624,6 +8672,54 @@
         "command": null,
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:crm/klaerfall-inbox:assign",
+      "label": "Zuordnen",
+      "description": "Zuordnen (crm/klaerfall-inbox)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/klaerfall-inbox",
+      "intent_phrases": [
+        "Zuordnen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/klaerfall-inbox",
+        "actionKey": "assign",
+        "commandEndpoint": "/api/v1/crm/kim/capture-inbox/{entity_id}/assign",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.capture_inbox.write"
+      }
+    },
+    {
+      "id": "mask:crm/klaerfall-inbox:dismiss",
+      "label": "Verwerfen",
+      "description": "Verwerfen (crm/klaerfall-inbox)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/klaerfall-inbox",
+      "intent_phrases": [
+        "Verwerfen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/klaerfall-inbox",
+        "actionKey": "dismiss",
+        "commandEndpoint": "/api/v1/crm/kim/capture-inbox/{entity_id}/dismiss",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.capture_inbox.write",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -9939,6 +10035,120 @@
         "method": "DELETE",
         "permission": "dms.inbox.write",
         "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:docflow/artefakt-freigabe:archivieren",
+      "label": "Archivieren",
+      "description": "Archivieren (docflow/artefakt-freigabe)",
+      "category": "mask-action",
+      "domain": "dms-compliance",
+      "mask": "docflow/artefakt-freigabe",
+      "intent_phrases": [
+        "Archivieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "docflow/artefakt-freigabe",
+        "actionKey": "archivieren",
+        "commandEndpoint": "/api/v1/docflow/evidence/artifacts/{entity_id}/actions/archivieren",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "docflow.artifact.write"
+      }
+    },
+    {
+      "id": "mask:docflow/artefakt-freigabe:freigeben",
+      "label": "Freigeben",
+      "description": "Freigeben (docflow/artefakt-freigabe)",
+      "category": "mask-action",
+      "domain": "dms-compliance",
+      "mask": "docflow/artefakt-freigabe",
+      "intent_phrases": [
+        "Freigeben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "docflow/artefakt-freigabe",
+        "actionKey": "freigeben",
+        "commandEndpoint": "/api/v1/docflow/evidence/artifacts/{entity_id}/actions/freigeben",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "docflow.artifact.write"
+      }
+    },
+    {
+      "id": "mask:docflow/gobd-export:export_gobd",
+      "label": "GoBD-Paket",
+      "description": "GoBD-Paket (docflow/gobd-export)",
+      "category": "mask-action",
+      "domain": "dms-compliance",
+      "mask": "docflow/gobd-export",
+      "intent_phrases": [
+        "GoBD-Paket"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "docflow/gobd-export",
+        "actionKey": "export_gobd",
+        "commandEndpoint": "/api/v1/docflow/evidence/gobd-export",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "docflow.gobd.export"
+      }
+    },
+    {
+      "id": "mask:docflow/nachweisraum:open_detail",
+      "label": "Nachweis oeffnen",
+      "description": "Nachweis oeffnen (docflow/nachweisraum)",
+      "category": "mask-action",
+      "domain": "dms-compliance",
+      "mask": "docflow/nachweisraum",
+      "intent_phrases": [
+        "Nachweis oeffnen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "docflow/nachweisraum",
+        "actionKey": "open_detail",
+        "commandEndpoint": null,
+        "navigationRoute": "/docflow/nachweisraum/{doc_number}",
+        "command": null,
+        "method": null
+      }
+    },
+    {
+      "id": "mask:docflow/wiedervorlagen:complete",
+      "label": "Erledigen",
+      "description": "Erledigen (docflow/wiedervorlagen)",
+      "category": "mask-action",
+      "domain": "dms-compliance",
+      "mask": "docflow/wiedervorlagen",
+      "intent_phrases": [
+        "Erledigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "docflow/wiedervorlagen",
+        "actionKey": "complete",
+        "commandEndpoint": "/api/v1/docflow/evidence/followups/{entity_id}/complete",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "docflow.followup.write"
       }
     },
     {
@@ -12753,6 +12963,28 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:finance/pruefkorb:pruefen",
+      "label": "Bewerten",
+      "description": "Bewerten (finance/pruefkorb)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "finance/pruefkorb",
+      "intent_phrases": [
+        "Bewerten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "finance/pruefkorb",
+        "actionKey": "pruefen",
+        "commandEndpoint": "/api/v1/kontrolle/befunde/{entity_id}/actions/pruefen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST"
       }
     },
     {
@@ -17292,6 +17524,54 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/foreign-goods-queue:complete",
+      "label": "Abschliessen",
+      "description": "Abschliessen (lager/foreign-goods-queue)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "lager/foreign-goods-queue",
+      "intent_phrases": [
+        "Abschliessen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/foreign-goods-queue",
+        "actionKey": "complete",
+        "commandEndpoint": "/api/v1/foreign-goods/{entity_id}/actions/complete",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "inventory.foreign_goods.write",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:lager/foreign-goods-queue:transfer",
+      "label": "Umlagern",
+      "description": "Umlagern (lager/foreign-goods-queue)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "lager/foreign-goods-queue",
+      "intent_phrases": [
+        "Umlagern"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/foreign-goods-queue",
+        "actionKey": "transfer",
+        "commandEndpoint": "/api/v1/foreign-goods/{entity_id}/actions/transfer",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "inventory.foreign_goods.write",
+        "auditReasonRequired": true
       }
     },
     {

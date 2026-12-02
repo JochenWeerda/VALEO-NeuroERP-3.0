@@ -1164,6 +1164,17 @@
         ]
       ]
     },
+    "crm/klaerfall-inbox": {
+      "crm.capture_inbox.write": [
+        [
+          "CRM_ADMIN",
+          "CRM_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "crm/kontakt": {
       "crm.contact.create": [
         [
@@ -1352,6 +1363,36 @@
         ]
       ],
       "dms.inbox.write": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "FINANCE_ADMIN",
+          "FINANCE_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "docflow/gobd-export": {
+      "docflow.gobd.export": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "FINANCE_ADMIN",
+          "FINANCE_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "docflow/wiedervorlagen": {
+      "docflow.followup.write": [
         [
           "EINKAUF_ADMIN",
           "EINKAUF_BEARBEITEN",

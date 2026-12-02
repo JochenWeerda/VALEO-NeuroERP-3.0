@@ -3688,7 +3688,7 @@
       "version": "1.0.0"
     },
     "crm/bestell-inbox": {
-      "definition_hash": "51a37965e057da1a13b085b8a925e769d19be440934cffa114bca8885f491eae",
+      "definition_hash": "e71782aff159abb6c37a51bc4229d2f0b4dbd5cc0e09c310cd0784b96985ebf1",
       "gates_passed": [
         "A",
         "B",
@@ -3974,7 +3974,7 @@
       "version": "1.0.0"
     },
     "crm/klaerfall-inbox": {
-      "definition_hash": "8a99857abc74bba72d66a99a175ad3bed70c5089a7469e59093e843519dba43c",
+      "definition_hash": "195150f45a6c53b52bea39e66423e94fed09d3efbd7ed3ecde77fd44faf5c8fe",
       "gates_passed": [
         "A",
         "B",
@@ -4469,7 +4469,7 @@
       "version": "1.0.0"
     },
     "docflow/artefakt-freigabe": {
-      "definition_hash": "18f5e772e246f6b823f277449d55ac26edf3b0762ffaa2bfc58c60637e73db56",
+      "definition_hash": "dd089c966731117bb01f06937b0a8c6585a89c9b9d141505e9b7acf089744420",
       "gates_passed": [
         "A",
         "B",
@@ -4491,7 +4491,7 @@
       "version": "1.0.0"
     },
     "docflow/gobd-export": {
-      "definition_hash": "1266356d71534e2b4f6fc7a5f8ba2f9ca4e806fa531482290341b6ee64c60c95",
+      "definition_hash": "d027d4ff31b0c2860d0940dae15dd0871dcce319d3d802fe39c8edc8bddb9e9c",
       "gates_passed": [
         "A",
         "B",
@@ -4502,7 +4502,7 @@
       "version": "1.0.0"
     },
     "docflow/nachweisraum": {
-      "definition_hash": "7107b338e4d6a2a47e280823e37daccabeaa8baabfbe7550476d03bd6f35c794",
+      "definition_hash": "53b17476c635ffb99b9212f305baac63c3cae8e7a9d87fed5ac1926b7c550918",
       "gates_passed": [
         "A",
         "B",
@@ -4513,7 +4513,7 @@
       "version": "1.0.0"
     },
     "docflow/wiedervorlagen": {
-      "definition_hash": "58be72843a17baec4f7a31b4a1b4a236f67ffa842a31e3a6cd4c4afb37e8f171",
+      "definition_hash": "6d0479d2cc60c31d2aad59d3b69e8e658f2ad6e89f28a2300c3e43dfdb8015c6",
       "gates_passed": [
         "A",
         "B",
@@ -5701,10 +5701,9 @@
       "version": "1.0.0"
     },
     "finance/pruefkorb": {
-      "definition_hash": "6da0e1e1e941839fbb59da62ecc2e158bcc2e891f604bc849c1bf4e88f0ecbbd",
+      "definition_hash": "3cba7929700401d678f77b334432c42f6deaefef9a96be0878b729a2cc001cc4",
       "gates_passed": [
         "A",
-        "B",
         "C",
         "E"
       ],
@@ -6492,7 +6491,7 @@
       "version": "1.0.0"
     },
     "lager/foreign-goods-queue": {
-      "definition_hash": "a5e7937583cb46532da8ce87c63e6961788b21913192c28aef0ca73e43a4ad6e",
+      "definition_hash": "6876ba2fb5a513ef9c476c41df77df9fce29c2e1c320749b8525e04300ca7d13",
       "gates_passed": [
         "A",
         "B",
