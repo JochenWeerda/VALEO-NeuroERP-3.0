@@ -25537,7 +25537,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `create` | Neue Abfrage | safe | nein | `—` |
+| `create` | Neue Abfrage | safe | nein | `/api/v1/query-center` |
 | `import` | Signiert importieren | moderate | nein | `/api/v1/query-center/actions/import` |
 
 ---

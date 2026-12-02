@@ -2445,14 +2445,14 @@
       "version": "1.0.0"
     },
     "auswertungen/abfrage-center": {
-      "definition_hash": "c189844992924dc5c2a5f361287f894d77f02e183a99d79567af9f2863d7afac",
+      "definition_hash": "2487848f6d068300cc55e9089fb961d4549032e14c8d3ea2204f72e46ac0b05f",
       "gates_passed": [
         "A",
         "B",
         "C",
         "E"
       ],
-      "studio_draft_clean": true,
+      "studio_draft_clean": false,
       "version": "1.0.0"
     },
     "auswertungen/abfrage-generator": {
@@ -2467,7 +2467,7 @@
       "version": "1.0.0"
     },
     "auswertungen/aenderungshistorie": {
-      "definition_hash": "46c4b5e8495149bf43ac14db9265d07fa5b01dabe749aec4784fecae74f62afc",
+      "definition_hash": "dd343d25aa9baa609515edd7e467b0f8436b629c4a10c5112f2d827cc5217dde",
       "gates_passed": [
         "A",
         "B",
@@ -2511,10 +2511,9 @@
       "version": "1.0.0"
     },
     "auswertungen/bonus-berechnung": {
-      "definition_hash": "4a851d4e6026de751543075d5b242ec587005f2833d82fcc33b27f2d0ca6bf3c",
+      "definition_hash": "29d022356a871c11edc86b6015ad3fda00bde95843e4225c4ee77b8f6e10a62b",
       "gates_passed": [
         "A",
-        "B",
         "C",
         "E"
       ],
@@ -2577,7 +2576,7 @@
       "version": "1.0.0"
     },
     "auswertungen/l3-berichtskatalog": {
-      "definition_hash": "da2017350876ee255193e3b15e938c6e9aea988082bf0f09987c784c9ed78e70",
+      "definition_hash": "f12ad870ca70185c79540fd284d62701677310e7cbdb2d2188ffa451a7bb0c22",
       "gates_passed": [
         "A",
         "B",
@@ -4480,10 +4479,9 @@
       "version": "1.0.0"
     },
     "docflow/dokumenten-ruecklauf": {
-      "definition_hash": "58ef05e749ae9e9280dac375a7253210de707af3d2f78a445d0d8309641dadf3",
+      "definition_hash": "1b5c5dfdc1088f641c351552ab03867d660b927f6f737b20438662d9521d71b0",
       "gates_passed": [
         "A",
-        "B",
         "C",
         "E"
       ],
@@ -6588,7 +6586,7 @@
       "version": "1.0.0"
     },
     "lager/leitstand": {
-      "definition_hash": "40e42612b1cfa1853ce20e53eaa07df8e7981de4ab53919a8a01703377327391",
+      "definition_hash": "d775bb58986339ac1ea61b16558a4982744cfeb07ad2f55bb11d126082fde372",
       "gates_passed": [
         "A",
         "B",
@@ -7017,7 +7015,7 @@
       "version": "1.0.0"
     },
     "platform/studio-history": {
-      "definition_hash": "4746a138368784c4df957a6caa57377d950f9a4dca6c660a51262cb7a7f99a86",
+      "definition_hash": "de1b20af7015548e93d6ebcb0912350ced2e25c522a41a8babe81603ba6fe317",
       "gates_passed": [
         "A",
         "B",
@@ -7402,10 +7400,9 @@
       "version": "1.0.0"
     },
     "produktion/chargen-bearbeiten": {
-      "definition_hash": "5342ecd33073b06e9b1501e460d17f66cfb5b266fc0a8cf94d5072b4afad5fe2",
+      "definition_hash": "5b7ba617d02239774ef97163078948a65f093fa7c5c8e1bb5b23f74a0811f63b",
       "gates_passed": [
         "A",
-        "B",
         "C",
         "E"
       ],
@@ -7709,10 +7706,9 @@
       "version": "1.0.0"
     },
     "schnittstelle/legacy-adapter-monitor": {
-      "definition_hash": "244def11b957f1964666faad09e71a230b303817fb2ef0a6722f1452d30ae603",
+      "definition_hash": "ff06a4deb14b3a621d200a891688ee21f4cb08f09132b6002e1a0b89ba4f870d",
       "gates_passed": [
         "A",
-        "B",
         "C",
         "E"
       ],
@@ -8753,10 +8749,9 @@
       "version": "1.0.0"
     },
     "workspace/letzte-dokumente": {
-      "definition_hash": "21a0ff372ab4e21d3cb8312781de0e791a3aa12be18e2d1a620ead38ca9bdbdf",
+      "definition_hash": "9d111afdb8ab6eade00f5542fd264d2d74a66fb03fd3a9a5ecba4a22e0e361de",
       "gates_passed": [
         "A",
-        "B",
         "C",
         "E"
       ],

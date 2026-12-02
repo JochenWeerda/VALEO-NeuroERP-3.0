@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 967,
-    "screens_with_actions": 465,
-    "domains": 50
+    "actions": 977,
+    "screens_with_actions": 469,
+    "domains": 52
   },
   "actions": [
     {
@@ -4808,6 +4808,28 @@
       }
     },
     {
+      "id": "mask:auswertungen/abfrage-center:create",
+      "label": "Neue Abfrage",
+      "description": "Neue Abfrage (auswertungen/abfrage-center)",
+      "category": "mask-action",
+      "domain": "reporting",
+      "mask": "auswertungen/abfrage-center",
+      "intent_phrases": [
+        "Neue Abfrage"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "auswertungen/abfrage-center",
+        "actionKey": "create",
+        "commandEndpoint": "/api/v1/query-center",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "reporting.query.write",
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:auswertungen/abfrage-center:import",
       "label": "Signiert importieren",
       "description": "Signiert importieren (auswertungen/abfrage-center)",
@@ -5050,6 +5072,29 @@
         "permission": "reporting.bonus.write",
         "requiresConfirmation": true,
         "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:auswertungen/bonus-berechnung:correct",
+      "label": "Korrektur",
+      "description": "Korrektur (auswertungen/bonus-berechnung)",
+      "category": "mask-action",
+      "domain": "reporting",
+      "mask": "auswertungen/bonus-berechnung",
+      "intent_phrases": [
+        "Korrektur"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "auswertungen/bonus-berechnung",
+        "actionKey": "correct",
+        "commandEndpoint": "/api/v1/l3-report-catalog/bonus-runs/{entity_id}/corrections",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
         "dangerLevel": "moderate"
       }
     },
@@ -10081,6 +10126,75 @@
         "command": null,
         "method": "POST",
         "permission": "docflow.artifact.write"
+      }
+    },
+    {
+      "id": "mask:docflow/dokumenten-ruecklauf:mark_received",
+      "label": "Eingegangen",
+      "description": "Eingegangen (docflow/dokumenten-ruecklauf)",
+      "category": "mask-action",
+      "domain": "dms-compliance",
+      "mask": "docflow/dokumenten-ruecklauf",
+      "intent_phrases": [
+        "Eingegangen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "docflow/dokumenten-ruecklauf",
+        "actionKey": "mark_received",
+        "commandEndpoint": "/api/v1/document-returns/{entity_id}/actions/mark_received",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:docflow/dokumenten-ruecklauf:mark_sent",
+      "label": "Versendet",
+      "description": "Versendet (docflow/dokumenten-ruecklauf)",
+      "category": "mask-action",
+      "domain": "dms-compliance",
+      "mask": "docflow/dokumenten-ruecklauf",
+      "intent_phrases": [
+        "Versendet"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "docflow/dokumenten-ruecklauf",
+        "actionKey": "mark_sent",
+        "commandEndpoint": "/api/v1/document-returns/{entity_id}/actions/mark_sent",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:docflow/dokumenten-ruecklauf:verify_return",
+      "label": "Pruefen",
+      "description": "Pruefen (docflow/dokumenten-ruecklauf)",
+      "category": "mask-action",
+      "domain": "dms-compliance",
+      "mask": "docflow/dokumenten-ruecklauf",
+      "intent_phrases": [
+        "Pruefen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "docflow/dokumenten-ruecklauf",
+        "actionKey": "verify_return",
+        "commandEndpoint": "/api/v1/document-returns/{entity_id}/actions/verify_return",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
       }
     },
     {
@@ -19901,6 +20015,29 @@
       }
     },
     {
+      "id": "mask:produktion/chargen-bearbeiten:edit_metadata",
+      "label": "Kennzeichen pflegen",
+      "description": "Kennzeichen pflegen (produktion/chargen-bearbeiten)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "produktion/chargen-bearbeiten",
+      "intent_phrases": [
+        "Kennzeichen pflegen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/chargen-bearbeiten",
+        "actionKey": "edit_metadata",
+        "commandEndpoint": "/api/v1/chargen/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:produktion/mischfutter-produktion:export",
       "label": "CSV-Export",
       "description": "CSV-Export (produktion/mischfutter-produktion)",
@@ -20485,6 +20622,75 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:schnittstelle/legacy-adapter-monitor:approve",
+      "label": "Fuer Pilot freigeben",
+      "description": "Fuer Pilot freigeben (schnittstelle/legacy-adapter-monitor)",
+      "category": "mask-action",
+      "domain": "integration",
+      "mask": "schnittstelle/legacy-adapter-monitor",
+      "intent_phrases": [
+        "Fuer Pilot freigeben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "schnittstelle/legacy-adapter-monitor",
+        "actionKey": "approve",
+        "commandEndpoint": "/api/v1/legacy-interface-adapters/batches/{entity_id}/actions/approve",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:schnittstelle/legacy-adapter-monitor:reconcile",
+      "label": "Abstimmen",
+      "description": "Abstimmen (schnittstelle/legacy-adapter-monitor)",
+      "category": "mask-action",
+      "domain": "integration",
+      "mask": "schnittstelle/legacy-adapter-monitor",
+      "intent_phrases": [
+        "Abstimmen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "schnittstelle/legacy-adapter-monitor",
+        "actionKey": "reconcile",
+        "commandEndpoint": "/api/v1/legacy-interface-adapters/batches/{entity_id}/actions/reconcile",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:schnittstelle/legacy-adapter-monitor:stage",
+      "label": "Dry-run Staging",
+      "description": "Dry-run Staging (schnittstelle/legacy-adapter-monitor)",
+      "category": "mask-action",
+      "domain": "integration",
+      "mask": "schnittstelle/legacy-adapter-monitor",
+      "intent_phrases": [
+        "Dry-run Staging"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "schnittstelle/legacy-adapter-monitor",
+        "actionKey": "stage",
+        "commandEndpoint": "/api/v1/legacy-interface-adapters/batches/{entity_id}/actions/stage",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
       }
     },
     {
@@ -21898,6 +22104,29 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:workspace/letzte-dokumente:remove",
+      "label": "Aus Liste entfernen",
+      "description": "Aus Liste entfernen (workspace/letzte-dokumente)",
+      "category": "mask-action",
+      "domain": "workspace",
+      "mask": "workspace/letzte-dokumente",
+      "intent_phrases": [
+        "Aus Liste entfernen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "workspace/letzte-dokumente",
+        "actionKey": "remove",
+        "commandEndpoint": "/api/v1/recent-documents/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "DELETE",
         "dangerLevel": "safe"
       }
     },

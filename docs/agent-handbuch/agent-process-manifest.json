@@ -25350,8 +25350,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "reporting.query.write",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/query-center",
+          "method": "POST",
           "stubReason": null
         },
         {

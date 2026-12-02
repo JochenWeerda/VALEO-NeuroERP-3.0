@@ -102,7 +102,7 @@ Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 16:
 - `lager/silo-uebersicht-liste` — Silo-Uebersicht
 - `lager/terminal` — Terminal
 
-Aktionen der Domaenenmasken: 75, davon serverwirksam 35; ohne CLI 0; nicht verfuegbar 1; nicht deklariert 2.
+Aktionen der Domaenenmasken: 75, davon serverwirksam 36; ohne CLI 0; nicht verfuegbar 1; nicht deklariert 0.
 
 ## Demo- und Festwerte (Stichwortsuche in den Seitenquellen)
 

@@ -136,6 +136,7 @@
   "mask:artikel/stamm:bearbeiten",
   "mask:artikel/texte-medien:bearbeiten",
   "mask:artikel/zoll-intrastat:edit",
+  "mask:auswertungen/abfrage-center:create",
   "mask:auswertungen/abfrage-center:import",
   "mask:auswertungen/auftrags-kontrolle:assign_me",
   "mask:auswertungen/auftrags-kontrolle:resolve",
@@ -146,6 +147,7 @@
   "mask:auswertungen/beleg-kontrolle:start_work",
   "mask:auswertungen/beleg-kontrolle:waive",
   "mask:auswertungen/bonus-berechnung:calculate",
+  "mask:auswertungen/bonus-berechnung:correct",
   "mask:auswertungen/lieferschein-kontrolle:assign_me",
   "mask:auswertungen/lieferschein-kontrolle:resolve",
   "mask:auswertungen/lieferschein-kontrolle:start_work",
@@ -328,6 +330,9 @@
   "mask:dms/inbox:discard",
   "mask:docflow/artefakt-freigabe:archivieren",
   "mask:docflow/artefakt-freigabe:freigeben",
+  "mask:docflow/dokumenten-ruecklauf:mark_received",
+  "mask:docflow/dokumenten-ruecklauf:mark_sent",
+  "mask:docflow/dokumenten-ruecklauf:verify_return",
   "mask:docflow/gobd-export:export_gobd",
   "mask:docflow/wiedervorlagen:complete",
   "mask:einkauf/anfrage:bearbeiten",
@@ -493,6 +498,7 @@
   "mask:personal/schulungen:loeschen",
   "mask:personal/schulungen:speichern",
   "mask:planung/kalender:reproject",
+  "mask:produktion/chargen-bearbeiten:edit_metadata",
   "mask:produktion/produktionsleitstand:complete",
   "mask:produktion/produktionsleitstand:mark_rework",
   "mask:produktion/produktionsleitstand:release",
@@ -500,6 +506,9 @@
   "mask:produktion/produktionsleitstand:sync",
   "mask:qualitaet/reklamation:abschliessen",
   "mask:qualitaet/reklamation:bearbeiten",
+  "mask:schnittstelle/legacy-adapter-monitor:approve",
+  "mask:schnittstelle/legacy-adapter-monitor:reconcile",
+  "mask:schnittstelle/legacy-adapter-monitor:stage",
   "mask:schnittstelle/mde-inbox:process_pending",
   "mask:schnittstelle/mde-inbox:retry_event",
   "mask:service/anfrage:edit",
@@ -524,10 +533,11 @@
   "mask:waage/wiegungen-liste:create",
   "mask:waage/wiegungen:allocate",
   "mask:waage/wiegungen:close",
-  "mask:waage/wiegungen:create"
+  "mask:waage/wiegungen:create",
+  "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 775,
+  "kein_endpunkt": 765,
   "pfadparameter": 6
  }
 }
