@@ -13098,7 +13098,8 @@
         "commandEndpoint": "/api/v1/kontrolle/befunde/{entity_id}/actions/pruefen",
         "navigationRoute": null,
         "command": null,
-        "method": "POST"
+        "method": "POST",
+        "permission": "finance.kontrolle.pruefen"
       }
     },
     {

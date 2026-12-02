@@ -61,7 +61,7 @@ def build_pruefkorb_screen_definition() -> dict[str, Any]:
                     {"key": "bewertung", "label": "Bewertung", "width": 260},
                 ],
                 row_actions=[
-                    {"key": "pruefen", "commandEndpoint": "/api/v1/kontrolle/befunde/{entity_id}/actions/pruefen", "method": "POST", "inputFields": [{"key": "note", "label": "Bewertung", "type": "textarea", "required": True}], "label": "Bewerten", "visibleWhen": nur_offen},
+                    {"key": "pruefen", "permission": "finance.kontrolle.pruefen", "commandEndpoint": "/api/v1/kontrolle/befunde/{entity_id}/actions/pruefen", "method": "POST", "inputFields": [{"key": "note", "label": "Bewertung", "type": "textarea", "required": True}], "label": "Bewerten", "visibleWhen": nur_offen},
                     {"key": "open_source", "label": "Zum Beleg", "dangerLevel": "safe", "localEffect": "navigation"},
                 ],
             ),

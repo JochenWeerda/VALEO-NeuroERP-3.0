@@ -5699,9 +5699,10 @@
       "version": "1.0.0"
     },
     "finance/pruefkorb": {
-      "definition_hash": "3cba7929700401d678f77b334432c42f6deaefef9a96be0878b729a2cc001cc4",
+      "definition_hash": "33f5d3392e03156b8bd10640858fc4e08a4212ca7cf7f3e311eaa5f7c92a5515",
       "gates_passed": [
         "A",
+        "B",
         "C",
         "E"
       ],

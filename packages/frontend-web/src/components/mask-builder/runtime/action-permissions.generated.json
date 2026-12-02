@@ -1839,6 +1839,16 @@
         ]
       ]
     },
+    "finance/pruefkorb": {
+      "finance.kontrolle.pruefen": [
+        [
+          "CONTROLLING",
+          "FINANCE_ADMIN",
+          "admin",
+          "controller"
+        ]
+      ]
+    },
     "finance/rechnungstapel": {
       "finance.billing_batch.retry": [
         [
