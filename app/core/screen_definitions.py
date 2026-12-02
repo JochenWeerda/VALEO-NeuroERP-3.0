@@ -2508,6 +2508,19 @@ def build_futtermittel_einzelfuttermittel_screen_definition() -> dict[str, Any]:
             ),
         ],
         edit_permission="futtermittel.einzelfm.update",
+        # Gefuehrte Revision (FeedingFeedDetail): erwartete Revision und Begruendung sind Pflicht des Fachwegs.
+        edit_action_overrides={
+            "commandEndpoint": "/api/v1/agrar/rations-optimization/feed-catalog/feeds/{entity_id}", "method": "PATCH",
+            "inputFields": [
+                {"key": "name", "label": "Bezeichnung", "type": "text", "required": True},
+                {"key": "art", "label": "Kategorie", "type": "text"},
+                {"key": "feed_kind", "label": "Futterart", "type": "text"},
+                {"key": "approval_status", "label": "Freigabestatus", "type": "text"},
+                {"key": "trockensubstanz", "label": "Trockensubstanz %", "type": "number"},
+                {"key": "expected_revision", "label": "Gelesene Revision", "type": "number", "required": True},
+                {"key": "reason", "label": "Aenderungsgrund", "type": "textarea", "required": True},
+            ],
+        },
         no_workflow_reason="Futtermittel-Stammdaten sind Referenzdaten ohne Prozess-Lebenszyklus.",
         business_purpose="Einzelfuttermittel-Stamm: Naehrstoffgehalte und Preise fuer Rationsoptimierung.",
         example_prompts=[
@@ -3874,7 +3887,7 @@ def build_agrar_feeding_actuals_screen_definition() -> dict[str, Any]:
             ],
         }],
         "actions": [
-            {"key": "export_csv", "label": "CSV exportieren", "kind": "primary", "dangerLevel": "safe", "permission": "futtermittel.rations.read"},
+            {"key": "export_csv", "localEffect": "download", "label": "CSV exportieren", "kind": "primary", "dangerLevel": "safe", "permission": "futtermittel.rations.read"},
             {"key": "create_measure", "label": "Massnahme aus Abweichung", **_human_input_flow("/api/v1/agrar/rations-optimization/feeding/actuals/measures"), "kind": "secondary", "dangerLevel": "confirm", "permission": "futtermittel.rations.update"},
             {"key": "configure_threshold", "label": "Schwellen konfigurieren", **_human_input_flow("/api/v1/agrar/rations-optimization/feeding/actuals/deviation-policies"), "kind": "secondary", "dangerLevel": "confirm", "permission": "futtermittel.rations.update"},
             {"key": "open_mobile", "label": "Ist-Fuetterung erfassen", "localEffect": "navigation", "kind": "secondary", "dangerLevel": "safe", "permission": "futtermittel.rations.update"},
@@ -4854,7 +4867,7 @@ _SCREEN_DEFINITIONS: dict[str, Any] = {
                 {"key": "updated_at", "label": "Geaendert", "renderKind": "datetime", "sortable": True, "width": 150}],
             "rowActions": [{"key": "preview", "localEffect": "view", "dangerLevel": "safe", "label": "Vorschau"}, {"key": "print", "label": "Drucken", "dangerLevel": "safe", "localEffect": "print"}, {"key": "export", "localEffect": "download", "dangerLevel": "safe", "label": "Signiert exportieren"}]}],
         "actions": [
-            {"key": "create", "commandEndpoint": "/api/v1/query-center", "method": "POST", "surfaceOnly": True, "label": "Neue Abfrage", "kind": "primary", "permission": "reporting.query.write", "dangerLevel": "low"},
+            {"key": "create", "commandEndpoint": "/api/v1/query-center", "method": "POST", "label": "Neue Abfrage", "kind": "primary", "permission": "reporting.query.write", "dangerLevel": "low"},
             {
                 "key": "import",
                 "label": "Signiert importieren",

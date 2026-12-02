@@ -5,8 +5,8 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 977
-    screens_with_actions: 469
+    actions: 987
+    screens_with_actions: 474
     domains: 52
 mcp_write_tools:
 - crm.contact.log
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 476
-  mask_mutations_considered: 417
+  mask_actions_considered: 486
+  mask_mutations_considered: 427
   by_coverage:
-    blocked_human_only: 172
-    blocked_unreleased: 200
+    blocked_human_only: 177
+    blocked_unreleased: 205
     local_ui: 59
     mapped: 38
     mapped_generic: 1
@@ -1471,8 +1471,8 @@ mappings:
   command_endpoint: /api/v1/query-center
   command: null
   mcp_tool_id: null
-  coverage: blocked_human_only
-  notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:auswertungen/abfrage-center:import
   mask: auswertungen/abfrage-center
   domain: reporting
@@ -3671,6 +3671,36 @@ mappings:
   coverage: blocked_human_only
   notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
     Endpunkt.
+- mask_action_id: mask:futtermittel/einzelfuttermittel:edit
+  mask: futtermittel/einzelfuttermittel
+  domain: futtermittel
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/agrar/rations-optimization/feed-catalog/feeds/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:futtermittel/fuetterungsdokumentation-mobil:record_actual
+  mask: futtermittel/fuetterungsdokumentation-mobil
+  domain: futtermittel
+  action_key: record_actual
+  label: Fütterung erfassen
+  command_endpoint: /api/v1/agrar/rations-optimization/feeding/actuals
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
+- mask_action_id: mask:futtermittel/fuetterungsdokumentation-mobil:replay_pending
+  mask: futtermittel/fuetterungsdokumentation-mobil
+  domain: futtermittel
+  action_key: replay_pending
+  label: Ausstehende Meldungen senden
+  command_endpoint: /api/v1/agrar/rations-optimization/feeding/actuals
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
 - mask_action_id: mask:futtermittel/mischfuttermittel-liste:deaktivieren
   mask: futtermittel/mischfuttermittel-liste
   domain: futtermittel
@@ -3712,6 +3742,46 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:futtermittel/rationseditor:evaluate
+  mask: futtermittel/rationseditor
+  domain: futtermittel
+  action_key: evaluate
+  label: Ration bewerten
+  command_endpoint: /api/v1/agrar/rations-optimization/feeding/ration-drafts/evaluate
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
+- mask_action_id: mask:futtermittel/rationseditor:save_ration
+  mask: futtermittel/rationseditor
+  domain: futtermittel
+  action_key: save_ration
+  label: Ration speichern
+  command_endpoint: /api/v1/agrar/rations-optimization/lifecycle/rations/{entity_id}/versions
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
+- mask_action_id: mask:futtermittel/rationsoptimierung:optimize
+  mask: futtermittel/rationsoptimierung
+  domain: futtermittel
+  action_key: optimize
+  label: Ration optimieren
+  command_endpoint: /api/v1/agrar/rations-optimization/optimize/from-profile
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
+- mask_action_id: mask:futtermittel/rationsoptimierung:submit
+  mask: futtermittel/rationsoptimierung
+  domain: futtermittel
+  action_key: submit
+  label: Ration einreichen
+  command_endpoint: /api/v1/agrar/rations-optimization/lifecycle/rations
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
 - mask_action_id: mask:genossenschaft/ergebnisverwendung-liste:anlegen
   mask: genossenschaft/ergebnisverwendung-liste
   domain: finance
@@ -4401,6 +4471,16 @@ mappings:
   coverage: blocked_human_only
   notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
     Endpunkt.
+- mask_action_id: mask:logistik/tour-fracht-arbeitsraum:storno
+  mask: logistik/tour-fracht-arbeitsraum
+  domain: logistics
+  action_key: storno
+  label: Stornieren
+  command_endpoint: /api/v1/logistik/freight-tariffs/{entity_id}/cancel
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:logistik/tourenplanung:anlegen
   mask: logistik/tourenplanung
   domain: logistics
@@ -4858,6 +4938,26 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:strecke/disposition:loeschen
+  mask: strecke/disposition
+  domain: logistics
+  action_key: loeschen
+  label: Löschen
+  command_endpoint: /api/v1/tours/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:strecke/disposition:neu
+  mask: strecke/disposition
+  domain: logistics
+  action_key: neu
+  label: Neue Strecke
+  command_endpoint: /api/v1/tours
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:tankstelle/adapter-inbox:process
   mask: tankstelle/adapter-inbox
   domain: agrar
@@ -5023,5 +5123,5 @@ mappings:
 next_medium_candidates: []
 classification_complete: true
 classification_notes: 'FUHRPARK-TENANT-CE-20261009: Fuhrpark 5× mapped (tenant_id+CE+MCP Isolation); blocked_missing_tenant
-  0. Rest: open_high 4; open_medium 0; blocked_human_only 172; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
+  0. Rest: open_high 4; open_medium 0; blocked_human_only 177; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
   blocked_adr_076.'

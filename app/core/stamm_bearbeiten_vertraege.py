@@ -105,8 +105,7 @@ NUR_LESEN: dict[str, str] = {
     "crm/kontakt": FREMDER_DIENST,
     "crm/lieferant": FREMDER_DIENST,
     "verkauf/kunde": FREMDER_DIENST,
-    # futtermittel/einzelfuttermittel bleibt bewusst aussen vor: FeedingFeedDetail setzt "edit" selbst als
-    # gefuehrte Revision mit Begruendung um; der Knopf bleibt, bis die Seite ihren Weg deklariert.
+    # futtermittel/einzelfuttermittel deklariert seinen Weg im Builder (gefuehrte Revision mit Begruendung).
 }
 
 

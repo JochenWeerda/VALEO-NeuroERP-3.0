@@ -412,9 +412,16 @@
   "mask:futtermittel/analysen:import_analysis",
   "mask:futtermittel/einzelfuttermittel-liste:stilllegen",
   "mask:futtermittel/einzelfuttermittel/stamm/new:edit",
+  "mask:futtermittel/einzelfuttermittel:edit",
+  "mask:futtermittel/fuetterungsdokumentation-mobil:record_actual",
+  "mask:futtermittel/fuetterungsdokumentation-mobil:replay_pending",
   "mask:futtermittel/mischfuttermittel-liste:deaktivieren",
   "mask:futtermittel/mischfuttermittel/stamm/new:edit",
   "mask:futtermittel/mischfuttermittel:bearbeiten",
+  "mask:futtermittel/rationseditor:evaluate",
+  "mask:futtermittel/rationseditor:save_ration",
+  "mask:futtermittel/rationsoptimierung:optimize",
+  "mask:futtermittel/rationsoptimierung:submit",
   "mask:genossenschaft/ergebnisverwendung-liste:anlegen",
   "mask:genossenschaft/ergebnisverwendung:archivieren",
   "mask:genossenschaft/ergebnisverwendung:aufsichtsrat_pruefen",
@@ -480,6 +487,7 @@
   "mask:lager/stock-movement:stornieren",
   "mask:logistik/frachttabellen:anlegen",
   "mask:logistik/frachttabellen:loeschen",
+  "mask:logistik/tour-fracht-arbeitsraum:storno",
   "mask:logistik/tourenplanung:anlegen",
   "mask:logistik/tourenplanung:storno",
   "mask:logistik/versandprofile:loeschen",
@@ -514,6 +522,8 @@
   "mask:service/anfrage:edit",
   "mask:stammdaten/hausbank:edit",
   "mask:stammdaten/mengeneinheit:edit",
+  "mask:strecke/disposition:loeschen",
+  "mask:strecke/disposition:neu",
   "mask:tankstelle/adapter-inbox:process",
   "mask:tankstelle/adapter-inbox:retry",
   "mask:tankstelle/adapter-inbox:validate",
@@ -537,7 +547,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 765,
+  "kein_endpunkt": 755,
   "pfadparameter": 6
  }
 }

@@ -253,7 +253,8 @@ def build_strecke_disposition_screen_definition() -> dict[str, Any]:
                     {"key": "notes", "label": "Notiz"},
                 ],
                 "rowActions": [
-                    {"key": "loeschen", "label": "Löschen", "dangerLevel": "moderate", "permission": "logistics.strecke.delete"},
+                    {"key": "loeschen", "label": "Löschen", "dangerLevel": "moderate", "permission": "logistics.strecke.delete",
+                     "commandEndpoint": "/api/v1/tours/{entity_id}", "method": "DELETE", "requiresConfirmation": True},
                 ],
             },
         ],
@@ -265,6 +266,12 @@ def build_strecke_disposition_screen_definition() -> dict[str, Any]:
                 "dangerLevel": "safe",
                 "permission": "logistics.strecke.schreiben",
                 "zone": "header",
+                "commandEndpoint": "/api/v1/tours",
+                "method": "POST",
+                "inputFields": [
+                    {"key": "date", "label": "Datum", "type": "date", "required": True},
+                    {"key": "notes", "label": "Notiz", "type": "text"},
+                ],
             },
         ],
         "noWorkflowReason": "Die Disposition plant Touren. Eine Belegkette haengt nicht an dieser Liste.",
@@ -1145,6 +1152,10 @@ def build_logistik_tour_fracht_arbeitsraum_screen_definition() -> dict[str, Any]
                         "dangerLevel": "moderate",
                         "permission": "logistics.fracht.storno",
                         "visibleWhen": {"field": "stornierbar", "values": [True]},
+                        "commandEndpoint": "/api/v1/logistik/freight-tariffs/{entity_id}/cancel",
+                        "method": "POST",
+                        "requiresConfirmation": True,
+                        "inputFields": [{"key": "grund", "label": "Grund", "type": "text"}],
                     },
                 ],
                 "columns": [

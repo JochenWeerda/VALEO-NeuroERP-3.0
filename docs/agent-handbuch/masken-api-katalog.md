@@ -18250,7 +18250,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/agrar/rations-optimization/feed-catalog/feeds/{entity_id}` |
 
 ---
 
@@ -18334,8 +18334,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `record_actual` | Fütterung erfassen | safe | nein | `—` |
-| `replay_pending` | Ausstehende Meldungen senden | safe | nein | `—` |
+| `record_actual` | Fütterung erfassen | safe | nein | `/api/v1/agrar/rations-optimization/feeding/actuals` |
+| `replay_pending` | Ausstehende Meldungen senden | safe | nein | `/api/v1/agrar/rations-optimization/feeding/actuals` |
 
 ---
 
@@ -18618,8 +18618,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `open_ration` | Ration öffnen | safe | nein | `—` |
-| `evaluate` | Ration bewerten | safe | nein | `—` |
-| `save_ration` | Ration speichern | safe | nein | `—` |
+| `evaluate` | Ration bewerten | safe | nein | `/api/v1/agrar/rations-optimization/feeding/ration-drafts/evaluate` |
+| `save_ration` | Ration speichern | safe | nein | `/api/v1/agrar/rations-optimization/lifecycle/rations/{entity_id}/versions` |
 
 ---
 
@@ -18645,9 +18645,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `optimize` | Ration optimieren | safe | nein | `—` |
+| `optimize` | Ration optimieren | safe | nein | `/api/v1/agrar/rations-optimization/optimize/from-profile` |
 | `review` | Ergebnis prüfen | safe | nein | `—` |
-| `submit` | Ration einreichen | safe | nein | `—` |
+| `submit` | Ration einreichen | safe | nein | `/api/v1/agrar/rations-optimization/lifecycle/rations` |
 
 ---
 
@@ -22341,7 +22341,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `neu` | Neue Strecke | safe | nein | `—` |
+| `neu` | Neue Strecke | safe | nein | `/api/v1/tours` |
 
 ---
 

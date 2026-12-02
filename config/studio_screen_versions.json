@@ -982,7 +982,7 @@
       "version": "1.0.0"
     },
     "agrar/feeding-actuals": {
-      "definition_hash": "55bf36b6fa0cab7583741dd9e5a8c2df0149a3c6cb5030c9af3381c7c1ffb12c",
+      "definition_hash": "9cc4b8aedb288c1f8b332276f957a3e573475607eaaa682e0e736b6c37989e48",
       "gates_passed": [
         "A",
         "B",
@@ -2445,14 +2445,14 @@
       "version": "1.0.0"
     },
     "auswertungen/abfrage-center": {
-      "definition_hash": "2487848f6d068300cc55e9089fb961d4549032e14c8d3ea2204f72e46ac0b05f",
+      "definition_hash": "ad7552a53c9d97348e9f8aa693eb659765e709fd00e77f93ee1dd630079d5fe8",
       "gates_passed": [
         "A",
         "B",
         "C",
         "E"
       ],
-      "studio_draft_clean": false,
+      "studio_draft_clean": true,
       "version": "1.0.0"
     },
     "auswertungen/abfrage-generator": {
@@ -6016,7 +6016,7 @@
       "version": "1.0.0"
     },
     "futtermittel/einzelfuttermittel": {
-      "definition_hash": "8e847fd522d601d3d1955995f8309a7f53116fda026fcac8768c62aa7255193e",
+      "definition_hash": "758ece0f1b0b5b55c9981dc4f0dcb2d78ca0cd9aa4d47188c430c3db6a11f691",
       "gates_passed": [
         "A",
         "B",
@@ -6049,7 +6049,7 @@
       "version": "1.0.0"
     },
     "futtermittel/fuetterungsdokumentation-mobil": {
-      "definition_hash": "592bc411d9ca4a8b5fa0fc390997b53d337a91e9d200003153fc24886bfe1ddd",
+      "definition_hash": "82684cc8fc3c68f36d74b57a6078b15a54eb5306ea8cbbcef909a5eb1ec30cf8",
       "gates_passed": [
         "A",
         "B",
@@ -6159,7 +6159,7 @@
       "version": "1.0.0"
     },
     "futtermittel/rationseditor": {
-      "definition_hash": "623e70b1ee2d7f0955e5caae671b9f0570f413d588b899d8bb07f9f093629711",
+      "definition_hash": "83a3df8699fb9af78314d1243cd4e53bc1d20dba0bd57df682158d8f5e5d14cf",
       "gates_passed": [
         "A",
         "B",
@@ -6170,7 +6170,7 @@
       "version": "1.0.0"
     },
     "futtermittel/rationsoptimierung": {
-      "definition_hash": "4fb6061ecf89271e6e3a0fa8a57b3de20562c0123e6f88a70448c137a14071d8",
+      "definition_hash": "0d6a49c178abf1fa3794c614471be9030a4ee8f266aab31adc988762c71da48a",
       "gates_passed": [
         "A",
         "B",
@@ -6740,7 +6740,7 @@
       "version": "1.0.0"
     },
     "logistik/tour-fracht-arbeitsraum": {
-      "definition_hash": "24e55a544a63686728f6ca69fc276548cfa9651277cb9433a5d78eb3cbe7bb5b",
+      "definition_hash": "67ae09503183e483db34f389f7ca3769903ed85cf0e1510ea2d87f78a048db7b",
       "gates_passed": [
         "A",
         "B",
@@ -7147,7 +7147,7 @@
       "version": "1.0.0"
     },
     "portal/rationsoptimierung": {
-      "definition_hash": "522c4d222c527ed47a07756d3c2218c32dcb6db0af66afefe2d7397b1dee5e2b",
+      "definition_hash": "eb30f4f52fbe83c2c8f5e3eff68bb0b31aa7d83c2ca069d920bfac12b20840d5",
       "gates_passed": [
         "A",
         "B",
@@ -7936,7 +7936,7 @@
       "version": "1.0.0"
     },
     "strecke/disposition": {
-      "definition_hash": "9bfa5e43b5b66ec22a68077598160c4a604330366f8fb6af7c0519c4016519ce",
+      "definition_hash": "3bd0aa8b07e324c958b7a40d1f1fa45a116c48ec3fb4318080ddd7fe88cdd3e6",
       "gates_passed": [
         "A",
         "B",

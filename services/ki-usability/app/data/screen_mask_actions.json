@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 977,
-    "screens_with_actions": 469,
+    "actions": 987,
+    "screens_with_actions": 474,
     "domains": 52
   },
   "actions": [
@@ -14324,6 +14324,76 @@
       }
     },
     {
+      "id": "mask:futtermittel/einzelfuttermittel:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (futtermittel/einzelfuttermittel)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/einzelfuttermittel",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "futtermittel/einzelfuttermittel",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/agrar/rations-optimization/feed-catalog/feeds/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "futtermittel.einzelfm.update",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:futtermittel/fuetterungsdokumentation-mobil:record_actual",
+      "label": "Fütterung erfassen",
+      "description": "Fütterung erfassen (futtermittel/fuetterungsdokumentation-mobil)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/fuetterungsdokumentation-mobil",
+      "intent_phrases": [
+        "Fütterung erfassen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "futtermittel/fuetterungsdokumentation-mobil",
+        "actionKey": "record_actual",
+        "commandEndpoint": "/api/v1/agrar/rations-optimization/feeding/actuals",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "futtermittel.rations.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:futtermittel/fuetterungsdokumentation-mobil:replay_pending",
+      "label": "Ausstehende Meldungen senden",
+      "description": "Ausstehende Meldungen senden (futtermittel/fuetterungsdokumentation-mobil)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/fuetterungsdokumentation-mobil",
+      "intent_phrases": [
+        "Ausstehende Meldungen senden"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "futtermittel/fuetterungsdokumentation-mobil",
+        "actionKey": "replay_pending",
+        "commandEndpoint": "/api/v1/agrar/rations-optimization/feeding/actuals",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "futtermittel.rations.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:futtermittel/futtermittel-bestellung:export",
       "label": "CSV-Export",
       "description": "CSV-Export (futtermittel/futtermittel-bestellung)",
@@ -14542,6 +14612,100 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:futtermittel/rationseditor:evaluate",
+      "label": "Ration bewerten",
+      "description": "Ration bewerten (futtermittel/rationseditor)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/rationseditor",
+      "intent_phrases": [
+        "Ration bewerten"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "futtermittel/rationseditor",
+        "actionKey": "evaluate",
+        "commandEndpoint": "/api/v1/agrar/rations-optimization/feeding/ration-drafts/evaluate",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "futtermittel.rations.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:futtermittel/rationseditor:save_ration",
+      "label": "Ration speichern",
+      "description": "Ration speichern (futtermittel/rationseditor)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/rationseditor",
+      "intent_phrases": [
+        "Ration speichern"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "futtermittel/rationseditor",
+        "actionKey": "save_ration",
+        "commandEndpoint": "/api/v1/agrar/rations-optimization/lifecycle/rations/{entity_id}/versions",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "futtermittel.rations.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:futtermittel/rationsoptimierung:optimize",
+      "label": "Ration optimieren",
+      "description": "Ration optimieren (futtermittel/rationsoptimierung)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/rationsoptimierung",
+      "intent_phrases": [
+        "Ration optimieren"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "futtermittel/rationsoptimierung",
+        "actionKey": "optimize",
+        "commandEndpoint": "/api/v1/agrar/rations-optimization/optimize/from-profile",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "futtermittel.rations.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:futtermittel/rationsoptimierung:submit",
+      "label": "Ration einreichen",
+      "description": "Ration einreichen (futtermittel/rationsoptimierung)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/rationsoptimierung",
+      "intent_phrases": [
+        "Ration einreichen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "futtermittel/rationsoptimierung",
+        "actionKey": "submit",
+        "commandEndpoint": "/api/v1/agrar/rations-optimization/lifecycle/rations",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "futtermittel.rations.update",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -18437,6 +18601,31 @@
       }
     },
     {
+      "id": "mask:logistik/tour-fracht-arbeitsraum:storno",
+      "label": "Stornieren",
+      "description": "Stornieren (logistik/tour-fracht-arbeitsraum)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "logistik/tour-fracht-arbeitsraum",
+      "intent_phrases": [
+        "Stornieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "logistik/tour-fracht-arbeitsraum",
+        "actionKey": "storno",
+        "commandEndpoint": "/api/v1/logistik/freight-tariffs/{entity_id}/cancel",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "logistics.fracht.storno",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:logistik/tour-fracht-arbeitsraum:tabellen",
       "label": "Frachttabellen",
       "description": "Frachttabellen (logistik/tour-fracht-arbeitsraum)",
@@ -20917,6 +21106,53 @@
         "command": null,
         "method": "PUT",
         "permission": "stammdaten.mengeneinheit.update",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:strecke/disposition:loeschen",
+      "label": "Löschen",
+      "description": "Löschen (strecke/disposition)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "strecke/disposition",
+      "intent_phrases": [
+        "Löschen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "strecke/disposition",
+        "actionKey": "loeschen",
+        "commandEndpoint": "/api/v1/tours/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "DELETE",
+        "permission": "logistics.strecke.delete",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:strecke/disposition:neu",
+      "label": "Neue Strecke",
+      "description": "Neue Strecke (strecke/disposition)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "strecke/disposition",
+      "intent_phrases": [
+        "Neue Strecke"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "strecke/disposition",
+        "actionKey": "neu",
+        "commandEndpoint": "/api/v1/tours",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "logistics.strecke.schreiben",
         "dangerLevel": "safe"
       }
     },

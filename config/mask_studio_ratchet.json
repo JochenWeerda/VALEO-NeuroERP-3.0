@@ -3,24 +3,10 @@
  "handgebaut_routen": [],
  "altmuster_routen": [],
  "aktionen_nicht_deklariert": [
-  "mask:agrar/feeding-actuals:export_csv",
   "mask:crm/mail-arbeitsplatz:assign",
   "mask:crm/mail-arbeitsplatz:open_document",
   "mask:crm/mail-arbeitsplatz:queue",
-  "mask:crm/mail-arbeitsplatz:transfer",
-  "mask:futtermittel/einzelfuttermittel:edit",
-  "mask:futtermittel/fuetterungsdokumentation-mobil:record_actual",
-  "mask:futtermittel/fuetterungsdokumentation-mobil:replay_pending",
-  "mask:futtermittel/rationseditor:evaluate",
-  "mask:futtermittel/rationseditor:open_ration",
-  "mask:futtermittel/rationseditor:save_ration",
-  "mask:futtermittel/rationsoptimierung:optimize",
-  "mask:futtermittel/rationsoptimierung:review",
-  "mask:futtermittel/rationsoptimierung:submit",
-  "mask:logistik/tour-fracht-arbeitsraum:storno",
-  "mask:portal/rationsoptimierung:open_workspace",
-  "mask:strecke/disposition:loeschen",
-  "mask:strecke/disposition:neu"
+  "mask:crm/mail-arbeitsplatz:transfer"
  ],
  "aktionen_nicht_verfuegbar": [
   "mask:admin/postfaecher:anmelden",
