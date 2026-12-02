@@ -301,6 +301,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `gobd_archiv_erechnung_20260301` | GoBD: Archiv (document_artifacts) + E-Rechnung XML-Speicher |
 | `gobd_aufbewahrungsfristen_20260301` | GoBD: domain_finance.aufbewahrungsfristen (operative Fristentabelle) |
 | `gobd_journal_hash_chain_trigger_20260303` | GoBD Hash-Chain: Trigger für journal_entries (sequence_number, hash_prev, hash_current) |
+| `governance_beschluesse_20261201` | Governance-Kern: Organe, Mandate, Sitzungen, Beschluesse, Abstimmungen, Nachweise (M3, 01.12.2026, ADR-089). |
 | `governance_ddl_log_20261026` | Record every schema change (DDL) independent of the tool that issues it. |
 | `governance_ddl_log_roles_20261026` | Prepare governance.ddl_events for separated database roles. |
 | `grundfutteranalysen_20260419` | Grundfutter-Laboranalysen: LUFA/VDLUFA-Prüfberichts-Schema (GfE-2023) |

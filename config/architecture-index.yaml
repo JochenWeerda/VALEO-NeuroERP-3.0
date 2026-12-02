@@ -1,7 +1,7 @@
-# Architecture Index — generiert 2026-11-30
+# Architecture Index — generiert 2026-12-01
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-11-30T20:38:17Z'
+generated_at: '2026-12-01T07:49:32Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1533,6 +1533,7 @@ domains:
     - docs/adr/adr-079-ebilanz-xbrl-drafts.md
     - docs/adr/adr-086-risk-based-autonomous-erp.md
     - docs/adr/adr-087-genossenschaftliche-ergebnisverwendung.md
+    - docs/adr/adr-089-organe-und-beschluesse.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
     status: active
   hr:
@@ -2076,6 +2077,7 @@ domains:
     - fast_track
     - gap_pipeline_service
     - genossenschaft_service
+    - governance_beschluss_service
     - guardrails
     - integration_bootstrap
     - interaction_state_manager
@@ -2434,8 +2436,8 @@ domains:
 mapping_stats:
   frontend_routes_total: 1156
   frontend_routes_mapped: 1156
-  backend_services_total: 370
-  backend_services_mapped: 370
+  backend_services_total: 371
+  backend_services_mapped: 371
   backend_endpoints_total: 482
   backend_endpoints_mapped: 482
 unmapped:
