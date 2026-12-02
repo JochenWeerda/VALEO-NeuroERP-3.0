@@ -108,9 +108,9 @@ def build_batch12_kontroll_screen(screen_id: str) -> dict[str, Any]:
     domain = spec['domain']
     title = spec['title']
     queue_key = 'items'
+    # Oeffnen laeuft ueber rowRouteTemplate (Zeilenklick, Detailband) und nur, wenn die Zeile ein Ziel hat.
+    # Eine eigene Zeilenaktion "open" ohne Ziel war ein toter Knopf (02.12.2026, Ratsche aktionen_nicht_deklariert).
     row_actions = list(_ROW_ACTIONS.get(screen_id, []))
-    if not row_actions:
-        row_actions = [{'key': 'open', 'label': 'Oeffnen'}]
     return build_kontroll_worklist_screen(
         screen_id=screen_id,
         domain=domain,

@@ -199,7 +199,7 @@ def _batch8_builders() -> dict[str, Any]:
                 ("status", "Status", 120),
                 ("created_at", "Eingang", 150),
             ),
-            "row_actions": [{"key": "open_source", "label": "Zur Rechnung"}],
+            "row_actions": [],
             "business_purpose": "AI-/Agent-Vorschlaege fuer Einkaufsrechnungen freigeben.",
             "example_prompts": ["Welche Rechnungen warten auf Freigabe?"],
         },
