@@ -30,8 +30,8 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`kontrakte-strecke.yaml`](
 | KS-18 | Streckendisposition und vorlaeufige Streckengeschaefte | Disposition der Strecken (Lkw, Verladedatum, Be-/Entladestelle) | `strecke/disposition` (studio_versioniert)<br>`strecke/vorlaeufige-streckengeschaefte` (studio_versioniert)<br>`disposition/strecken-disposition` (studio_versioniert) | LOGISTIK | — | teilweise |
 | KS-19 | Fracht der Strecke (Speditionen, Frachttarife) | Strecken-Spalten Sped.-Nr., Fracht-Art, Sped.-Preis, Fracht Soll/Ist | `strecke/speditionen-fracht-preise` (studio_versioniert, **Platzhalter**) | LOGISTIK; Mandantengrenze der Tarife | `tests/test_rls_domain_ops_teil2.py::test_frachttarife_und_rahmenvertraege_im_eigenen_mandanten` | teilweise |
 | KS-20 | Streckendokumente drucken (Lieferung, Rechnung, Frachtauftrag der Strecke) | Strecke Reiter LIEFERUNG/RECHNUNG und Druck der Streckenbelege | `strecke/dokumente-drucken` (studio_versioniert)<br>`strecke/menu` (studio_versioniert) | LOGISTIK | — | fehlt |
-| KS-21 | NaWaRo-Vertragsblatt und Flaechenblatt | Stammdaten > Weitere > NaWaRo (nachwachsende Rohstoffe), Felder Nachhaltige Biomasse | `nawaro/vertraege` (studio_versioniert)<br>`nawaro/anbauflaechen` (studio_versioniert)<br>`agrar/nawaro-kaskade` (studio_versioniert)<br>`strecke/nawaro-vertraege-pruefen` (studio_versioniert) | AGRAR (Schreibrecht); Mandantengrenze | — | teilweise |
-| KS-22 | NaWaRo-Erntemitteilung, Ernteerklaerung und Uebersicht drucken | NaWaRo-Untermenue (Mitteilungen, Uebersicht, Ernteerklaerung) | `agrar/nawaro-erntemeldung` (studio_versioniert)<br>`nawaro/mitteilung-drucken` (screen_definition)<br>`strecke/nawaro-ernterklaerung-drucken` (studio_versioniert)<br>`strecke/nawaro-uebersicht` (studio_versioniert)<br>`strecke/nawaro-uebersicht-drucken` (studio_versioniert)<br>`strecke/nawaro-lieferungen` (studio_versioniert) | AGRAR (Schreibrecht) | `tests/test_rls_domain_inventory.py::test_mandantengrenze_je_tabelle` | teilweise |
+| KS-21 | NaWaRo-Vertragsblatt und Flaechenblatt | Stammdaten > Weitere > NaWaRo (nachwachsende Rohstoffe), Felder Nachhaltige Biomasse | `nawaro/vertraege` (studio_versioniert, **Platzhalter**)<br>`nawaro/anbauflaechen` (studio_versioniert, **Platzhalter**)<br>`agrar/nawaro-kaskade` (studio_versioniert, **Platzhalter**)<br>`strecke/nawaro-vertraege-pruefen` (studio_versioniert) | AGRAR (Schreibrecht); Mandantengrenze | — | teilweise |
+| KS-22 | NaWaRo-Erntemitteilung, Ernteerklaerung und Uebersicht drucken | NaWaRo-Untermenue (Mitteilungen, Uebersicht, Ernteerklaerung) | `agrar/nawaro-erntemeldung` (studio_versioniert, **Platzhalter**)<br>`nawaro/mitteilung-drucken` (screen_definition)<br>`strecke/nawaro-ernterklaerung-drucken` (studio_versioniert)<br>`strecke/nawaro-uebersicht` (studio_versioniert)<br>`strecke/nawaro-uebersicht-drucken` (studio_versioniert)<br>`strecke/nawaro-lieferungen` (studio_versioniert) | AGRAR (Schreibrecht) | `tests/test_rls_domain_inventory.py::test_mandantengrenze_je_tabelle` | teilweise |
 | KS-23 | Raps-Profil (Nachhaltige Biomasse, THG) | Artikel LH Block Nachhaltige Biomasse und NaWaRo Enderzeugnis | `nawaro/raps-profil` (studio_versioniert) | AGRAR (Schreibrecht) | `tests/test_rls_domain_inventory.py::test_kein_verweis_auf_fremden_eltern` | teilweise |
 
 ## Befunde je Prozess
@@ -109,13 +109,14 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`kontrakte-strecke.yaml`](
 
 Bereiche im Inventar: contracts, kontrakte, nawaro, strecke, vertrag. Routen: 33 — screen_definition 2, studio_versioniert 31.
 
-Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 3:
+Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 4:
 
+- `contracts/contract` — Contract
 - `kontrakte/positionen` — KontraktPositionsmonitor
 - `strecke/speditionen-fracht-preise` — Speditionen fracht preise
 - `vertrag/rahmenvertraege` — Rahmenvertraege
 
-Aktionen der Domaenenmasken: 63, davon serverwirksam 18; ohne CLI 1; nicht verfuegbar 11; nicht deklariert 4.
+Aktionen der Domaenenmasken: 62, davon serverwirksam 18; ohne CLI 1; nicht verfuegbar 11; nicht deklariert 3.
 
 ## Demo- und Festwerte (Stichwortsuche in den Seitenquellen)
 

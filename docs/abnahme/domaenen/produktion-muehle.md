@@ -119,7 +119,7 @@ Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 10:
 - `produktion/produktions-dokumente-drucken` — Produktions dokumente drucken
 - `rezepte/editor` — Grunddaten
 
-Aktionen der Domaenenmasken: 43, davon serverwirksam 7; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 18.
+Aktionen der Domaenenmasken: 36, davon serverwirksam 9; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 9.
 
 ## Demo- und Festwerte (Stichwortsuche in den Seitenquellen)
 

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 925,
-    "screens_with_actions": 442,
+    "actions": 937,
+    "screens_with_actions": 454,
     "domains": 50
   },
   "actions": [
@@ -2105,6 +2105,31 @@
       }
     },
     {
+      "id": "mask:agrar/duenger:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (agrar/duenger)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/duenger",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "agrar/duenger",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/agrar/duenger/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "agrar.duenger.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:agrar/ernte-annahme-energiemais-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (agrar/ernte-annahme-energiemais-liste)",
@@ -3285,6 +3310,31 @@
       }
     },
     {
+      "id": "mask:agrar/psm:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (agrar/psm)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/psm",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "agrar/psm",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/agrar/psm/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "agrar.psm.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:agrar/ration:activate",
       "label": "Jetzt aktivieren",
       "description": "Jetzt aktivieren (agrar/ration)",
@@ -3590,6 +3640,31 @@
         "command": null,
         "method": "PUT",
         "permission": "agrar.sorte.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:agrar/saatgut:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (agrar/saatgut)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/saatgut",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "agrar/saatgut",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/agrar/saatgut/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "agrar.saatgut.update",
         "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
@@ -4704,6 +4779,31 @@
         "command": null,
         "method": "POST",
         "permission": "artikel.texte-medien.update",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:artikel/zoll-intrastat:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (artikel/zoll-intrastat)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "artikel/zoll-intrastat",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "artikel/zoll-intrastat",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/intrastat/meldungen/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "artikel.zoll-intrastat.update",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -11329,6 +11429,31 @@
       }
     },
     {
+      "id": "mask:fibu/anlage:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (fibu/anlage)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "fibu/anlage",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "fibu/anlage",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/finance/asset-accounting/assets/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "finance.asset.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:fibu/anlagen-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (fibu/anlagen-liste)",
@@ -12047,6 +12172,31 @@
         "command": null,
         "method": null,
         "permission": "studio.finance-workbench.validate",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:finance/bank-account:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (finance/bank-account)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "finance/bank-account",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "finance/bank-account",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/finance/bank-accounts/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "finance.bank_account.update",
         "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
@@ -13707,6 +13857,31 @@
       }
     },
     {
+      "id": "mask:futtermittel/einzelfuttermittel/stamm/new:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (futtermittel/einzelfuttermittel/stamm/new)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/einzelfuttermittel/stamm/new",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "futtermittel/einzelfuttermittel/stamm/new",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/futter/einzelfuttermittel/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "futtermittel.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:futtermittel/futtermittel-bestellung:export",
       "label": "CSV-Export",
       "description": "CSV-Export (futtermittel/futtermittel-bestellung)",
@@ -13834,6 +14009,31 @@
         "navigationRoute": "/futtermittel/mischfuttermittel/stamm/new",
         "command": null,
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:futtermittel/mischfuttermittel/stamm/new:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (futtermittel/mischfuttermittel/stamm/new)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/mischfuttermittel/stamm/new",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "futtermittel/mischfuttermittel/stamm/new",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/futter/mischfuttermittel/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "futtermittel.write",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -16869,6 +17069,31 @@
       }
     },
     {
+      "id": "mask:lager/article-stock:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (lager/article-stock)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/article-stock",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/article-stock",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/articles/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "lager.artikel.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:lager/auslagerung:export",
       "label": "CSV-Export",
       "description": "CSV-Export (lager/auslagerung)",
@@ -18271,6 +18496,56 @@
       }
     },
     {
+      "id": "mask:personal/mitarbeiter/neu:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (personal/mitarbeiter/neu)",
+      "category": "mask-action",
+      "domain": "personal",
+      "mask": "personal/mitarbeiter/neu",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "personal/mitarbeiter/neu",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/personal/mitarbeiter/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "personal.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:personal/mitarbeiter:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (personal/mitarbeiter)",
+      "category": "mask-action",
+      "domain": "personal",
+      "mask": "personal/mitarbeiter",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "personal/mitarbeiter",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/personal/mitarbeiter/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "personal.mitarbeiter.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:personal/onboarding:loeschen",
       "label": "Löschen",
       "description": "Löschen (personal/onboarding)",
@@ -19665,6 +19940,31 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:service/anfrage:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (service/anfrage)",
+      "category": "mask-action",
+      "domain": "service",
+      "mask": "service/anfrage",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "service/anfrage",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/service/anfragen/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "service.anfrage.update",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },

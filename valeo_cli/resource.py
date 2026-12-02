@@ -12,6 +12,21 @@ ROUTES = {
     'crm/gdpr-request': {f'POST /api/v1/gdpr/requests/{{entity_id}}/{k}' for k in ('verify', 'reject', 'export', 'delete')},
     'crm/segment': {f'{m} /api/v1/crm/segments/{{entity_id}}{suffix}' for m, suffix in [('PUT', ''), ('DELETE', ''), *[('POST', '/' + k) for k in ('calculate', 'members', 'members/remove')]]},
 }
+# Bearbeiten der Stamm-ObjectPages (gleich app/core/stamm_bearbeiten_vertraege.BEARBEITEN_WEGE, 02.12.2026).
+ROUTES.update({
+    'agrar/duenger': {'PATCH /api/v1/agrar/duenger/{entity_id}'},
+    'agrar/psm': {'PUT /api/v1/agrar/psm/{entity_id}'},
+    'agrar/saatgut': {'PATCH /api/v1/agrar/saatgut/{entity_id}'},
+    'artikel/zoll-intrastat': {'PUT /api/v1/intrastat/meldungen/{entity_id}'},
+    'fibu/anlage': {'PATCH /api/v1/finance/asset-accounting/assets/{entity_id}'},
+    'finance/bank-account': {'PUT /api/v1/finance/bank-accounts/{entity_id}'},
+    'futtermittel/einzelfuttermittel/stamm/new': {'PUT /api/v1/futter/einzelfuttermittel/{entity_id}'},
+    'futtermittel/mischfuttermittel/stamm/new': {'PUT /api/v1/futter/mischfuttermittel/{entity_id}'},
+    'lager/article-stock': {'PUT /api/v1/articles/{entity_id}'},
+    'personal/mitarbeiter': {'PUT /api/v1/personal/mitarbeiter/{entity_id}'},
+    'personal/mitarbeiter/neu': {'PUT /api/v1/personal/mitarbeiter/{entity_id}'},
+    'service/anfrage': {'PUT /api/v1/service/anfragen/{entity_id}'},
+})
 DELETE_ROUTES = {'DELETE /api/v1/crm/campaigns/{entity_id}', 'DELETE /api/v1/crm/campaigns/templates/{entity_id}'}
 VERSIONED_ROUTES = {
     ('crm/segment', value) for value in ROUTES['crm/segment']
