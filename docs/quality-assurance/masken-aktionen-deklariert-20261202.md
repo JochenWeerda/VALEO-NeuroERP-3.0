@@ -6,7 +6,7 @@ owner: Claude Code
 status: aktiv
 last_reviewed: 2026-12-02
 version: 1.0.0
-description: Ratsche aktionen_nicht_deklariert von 264 auf 68 - Befund, Entscheidungsregeln und offener Rest.
+description: Ratsche aktionen_nicht_deklariert von 264 auf 4 - Befund, Entscheidungsregeln, seitenweise Nachzuege.
 ---
 
 # Maskenaktionen ohne Weg (02.12.2026)
@@ -49,18 +49,34 @@ Die Freigabe steht gleichlautend in `valeo_cli/resource.py` und
 | Oeffnen-Ersatzaktion entfernt | 89 |
 | Bearbeiten mit echtem Schreibweg | 12 |
 | Bearbeiten entfernt (Grund in `NUR_LESEN`) | 95 |
-| offen | 68 |
+| seitenweise nachgezogen (Weg deklariert, Seite auf den deklarierten Weg) | 64 |
+| offen (crm/mail-arbeitsplatz, Claim Codex) | 4 |
 
-## Offener Rest (68)
+## Seitenweise Nachzuege (64)
 
-Echte Fachaktionen, deren Seite einen eigenen Endpunkt ruft, ohne dass die ScreenDefinition ihn kennt
-(Rechnungsstapel, Produktionsleitstand, Fremdware, Inventur-Nebenlaeufe, Tankstellen- und Legacy-Adapter,
-Dokumentenruecklauf, CRM-Postfach und -Inboxen, Rationseditor, Futtermittelkatalog-Bearbeiten u. a.).
-Vor dem Entfernen eines Knopfs wurde je Maske geprueft, ob die Seite den Schluessel selbst behandelt;
-nur `FeedingFeedDetail` tut das (gefuehrte Revision) - dort bleibt der Knopf. Je Seite: Endpunkt in die
-ScreenDefinition, Body-Vertrag pruefen (Seiten schicken teils `{reason}`, der generische Weg
-`_auditReason`), Seite auf den generischen Renderer mit Doppelausfuehrungsschutz, MCP-Klassifikation und
-CLI. Eigener Auftrag, seitenweise.
+Je Seite: Weg in die ScreenDefinition, Body-Vertrag geprueft, Seite ruft denselben Weg (meist ueber
+`useMaskRowCommands`: Sperre je Zeile, Begruendung, Wiederholungsschutz). Tests:
+`packages/frontend-web/src/__tests__/pages/masken-kommandos-seiten.test.tsx`,
+`tests/test_identitaet_klaerfall_nachweisraum.py`.
+
+| Bereich | Weg |
+|---|---|
+| Rechnungsstapel, Fremdware (+Queue), Inventur-Nebenlaeufe, Produktionsleitstand, MDE, Tankstelle, Altsystem-Adapter, Dokumentenruecklauf | vorhandene Maskenkommandos `/actions/<key>` |
+| Bestell-/Klaerfall-Inbox, Wiedervorlagen, GoBD-Export, Pruefkorb | vorhandene Fachwege; Klaerfall-Seite schickte `kunden_nr` statt `kundenNr` (422) |
+| Artefakt-Freigabe | neuer Aktionsweg `/artifacts/{id}/actions/{freigeben,archivieren}` |
+| Chargen, Bonus-Korrektur, Futtermittelkatalog, Strecke, Fracht-Storno, Letzte Dokumente | PATCH/POST/DELETE der Ressource mit deklarierten Eingaben |
+| Auswertungen, Vorschauen, Studio-Historie, Leitstand | `view`/`download`/`refresh` (lokal); `refresh` jetzt generisch im Cockpit-Renderer |
+| Fuetterungs-Spezialoberflaechen | Weg der Oberflaeche bzw. lokale Ansicht, `surfaceOnly` |
+
+Nebenbefunde behoben: Bearbeiter kam in Klaerfall-Inbox (`resolvedBy`) und Nachweisraum (`bediener`, Rueckfall
+"KIM") aus dem Rumpf statt aus dem Token; Aenderungshistorie las `valid` aus der Axios-Antwort; Letzte Dokumente
+und Altsystem-Adapter verschluckten Fehler. Die MCP/CLI-Sperre "docflow ohne Adapter" meint den Belegspeicher;
+`/docflow/evidence` (Nachweisraum) ist ausgenommen, Agenten bleiben ueber die Faehigkeitspruefung gesperrt.
+
+## Offen (4)
+
+`crm/mail-arbeitsplatz` (Zuordnen, Senden, Beleg, In DMS uebernehmen): Claim M2-CRM-ROLLENPOSTFACH von Codex,
+dort bereits lokal umgesetzt.
 
 ## Folgeauftraege aus `NUR_LESEN`
 
