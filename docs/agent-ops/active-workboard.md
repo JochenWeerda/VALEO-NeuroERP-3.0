@@ -1472,3 +1472,7 @@ Governance-Kern fuer Organe, Mandate, Sitzungen und Beschluesse (domain_shared.g
 Abschnitt governance des Satzungsprofils (Referenzsatzung §§ 19, 23, 25, 31, 33), gefasst != wirksam (Protokoll,
 Zweitbestaetigung mit Vorsitzmandat, Nachtragspruefung § 48 Abs. 2 GenG), Ausfuehrung einmalig und nur mit dem
 beschlossenen Inhalt. Lauf-Anbindung (11b) und Masken (11c) folgen.
+
+## M3-GOVERNANCE-BESCHLUESSE-20261201 — zur Abnahme, Claude Code (PR #263, ADR-089 Schnitt 11a)
+
+Governance-Kern: Organe, Mandate, Sitzungen, Beschluesse, Abstimmungen und Nachweise; gefasst ist nicht wirksam (archiviertes Protokoll, Zweitbestaetigung Vorsitz, ggf. Nachtragspruefung § 48 Abs. 2 GenG). Migration `governance_beschluesse_20261201` mit festem DDL. `scripts/check_fachrollen.py` nimmt die Teilnehmerklassen `RESOLUTION_ADMIN` und `SYSTEM_ADMIN` der Beschlussordnung ausdruecklich aus (`KEINE_FACHROLLEN`): sie sind keine Anmelderollen.

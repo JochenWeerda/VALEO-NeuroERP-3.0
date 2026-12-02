@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 709 Tabellen, 9269 Spalten.**
+**31 Schemas, 716 Tabellen, 9364 Spalten.**
 
 ## Schemas
 
@@ -52,7 +52,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_procurement` | `procurement` | 5 | 50 |
 | `domain_reporting` | `finance` | 6 | 80 |
 | `domain_sales` | `crm` | 6 | 56 |
-| `domain_shared` | `platform` | 174 | 2097 |
+| `domain_shared` | `platform` | 181 | 2192 |
 | `domain_workflow` | `platform` | 3 | 37 |
 
 ## Geschwister-Modelle
@@ -1520,6 +1520,13 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `geno_steuerprofile` | `platform` | native | `tenant_id`, `mitglieds_id`, `gueltig_ab` | tenant_id, mitglieds_id, gueltig_ab, kirchensteuersatz, freistellungsauftrag, nv_bescheinigung_bis, kirchensteuermerkmal_abgefragt, erfasst_von, erfasst_am |
 | `genossenschaft_anteilsbewegungen` | `platform` | native | `id` | id, tenant_id, mitglieds_id, bewegungstyp, anzahl_anteile, wert_eur, datum, bemerkung, gegen_mitglieds_id, journal_entry_id, erfasst_durch, created_at |
 | `genossenschaft_mitglieder` | `platform` | native | `id` | id, tenant_id, mitglieds_nr, name, adresse, eintrittsdatum, austrittsdatum, anteilswert_eur, status, iban, bank_name, created_at, business_partner_id |
+| `governance_abstimmungen` | `platform` | native | `tenant_id`, `beschluss_id`, `organ` | tenant_id, beschluss_id, organ, gremium_id, sitzung_id, mitglieder, mitwirkende_mandate, mitwirkende, ja, nein, enthaltung, ungueltig, beschlussfaehig, angenommen, grund, erfasst_von, erfasst_am |
+| `governance_beschluesse` | `platform` | native | `id` | id, tenant_id, gegenstand, geschaeftsjahr, satzungsprofil_id, verfahren, beschluss_datum, inhalt, inhalt_hash, prozess_referenz, abschluss_hash, ersetzt_beschluss, ersetzungsart, status, ergebnis, bedingungen, wirksam_ab, erfasst_von, erfasst_am, bestaetigt_von, bestaetigt_am, ausgefuehrt_von, ausgefuehrt_am, ausfuehrung |
+| `governance_beschluss_ereignisse` | `platform` | native | `id` | id, tenant_id, beschluss_id, von, nach, akteur, bemerkung, zeitpunkt |
+| `governance_gremien` | `platform` | native | `id` | id, tenant_id, organ, bezeichnung, gueltig_ab, gueltig_bis, erfasst_von, erfasst_am |
+| `governance_mandate` | `platform` | native | `id` | id, tenant_id, gremium_id, person_name, partner_id, mitglieds_id, identitaet, funktion, wahlbezirk, stimmrecht, amtsbeginn, amtsende, bestellungsnachweis, erfasst_von, erfasst_am |
+| `governance_nachweise` | `platform` | native | `id` | id, tenant_id, art, geschaeftsjahr, abschluss_hash, rolle, aussteller, artifact_id, sha256, erfasst_von, erfasst_am |
+| `governance_sitzungen` | `platform` | native | `id` | id, tenant_id, art, datum, gremien, veranlasst_von_mandat, widerspruch, protokoll_nummer, protokoll_artifact_id, protokoll_sha256, erfasst_von, erfasst_am |
 | `grundfutter_analysen` | `platform` | native | `id` | id, tenant_id, labor, probe_nr, auftragsnummer, kundennummer, bezeichnung, probenart, erntetermin, eingangsdatum, analyse_datum, probenahme_ort, schnitt, quelle_datei, aussehen, geruch, ph_wert, trockensubstanz_os, rohprotein_ts, rohfaser_ts, rohfett_ts, rohasche_ts, gesamtzucker_ts, sand_ts, nfc_ts, adfom_ts, andfom_ts, adl_ts, hemicellulose_ts, gasbildung_ts, omd_ts, me_rind_gfe2008_ts, nel_ts, me_gfe2023_ts, bruttoenergie_ts, strukturwert_ts, nxp_ts, nxp_udp_ts, rnb_ts, rnb_udp_ts, reineiweis_ts, anteil_reineiweis_ts, xp_fraktion_a_ts, xp_fraktion_b1_ts, xp_fraktion_b2_ts, xp_fraktion_b3_ts, xp_fraktion_c_ts, udp2_ts, udp5_ts, udp8_ts, sidp_ts, sidlys_ts, sidmet_ts, rmd_ts, cp_abbau_a_ts, cp_abbau_b_ts, cp_abbau_c_ts, cp_abbau_lag_ts, calcium_ts, phosphor_ts, natrium_ts, magnesium_ts, kalium_ts, notizen, verifiziert, created_at, updated_at, feed_id, scope_code, status, is_active, method, sampled_at, valid_from, valid_until, original_document_id, original_sha256, revision, released_at, released_by, changed_by |
 | `hauptwarengruppen` | `platform` | native | `id` | id, tenant_id, gruppe_nr, bezeichnung, aktiv, created_at |
 | `hausbankenstamm` | `platform` | native | `id` | id, tenant_id, bank_nr, bezeichnung, iban, bic, bank_name, kontonummer, blz, waehrung, erechnung_aktiv, sepa_glaeubiger_id, standard, aktiv, created_at, updated_at |

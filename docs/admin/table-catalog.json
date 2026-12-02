@@ -54626,6 +54626,625 @@
             "app/services/genossenschaft_service.py"
           ]
         },
+        "governance_abstimmungen": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "beschluss_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "organ",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "gremium_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "sitzung_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "mitglieder",
+              "nullable": true,
+              "type": "integer"
+            },
+            {
+              "name": "mitwirkende_mandate",
+              "nullable": true,
+              "type": "ARRAY"
+            },
+            {
+              "name": "mitwirkende",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "ja",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "nein",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "enthaltung",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "ungueltig",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "beschlussfaehig",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "angenommen",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "grund",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "beschluss_id",
+              "references": "domain_shared.governance_beschluesse.id"
+            },
+            {
+              "column": "gremium_id",
+              "references": "domain_shared.governance_gremien.id"
+            },
+            {
+              "column": "sitzung_id",
+              "references": "domain_shared.governance_sitzungen.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.governance_beschluesse.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.governance_gremien.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.governance_sitzungen.tenant_id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id",
+            "beschluss_id",
+            "organ"
+          ]
+        },
+        "governance_beschluesse": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gegenstand",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "geschaeftsjahr",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "satzungsprofil_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "verfahren",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "beschluss_datum",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "inhalt",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "inhalt_hash",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "prozess_referenz",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "abschluss_hash",
+              "nullable": true,
+              "type": "character"
+            },
+            {
+              "name": "ersetzt_beschluss",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "ersetzungsart",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "ergebnis",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "bedingungen",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "wirksam_ab",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "bestaetigt_von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "bestaetigt_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "ausgefuehrt_von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "ausgefuehrt_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "ausfuehrung",
+              "nullable": true,
+              "type": "jsonb"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "ersetzt_beschluss",
+              "references": "domain_shared.governance_beschluesse.id"
+            },
+            {
+              "column": "satzungsprofil_id",
+              "references": "domain_shared.geno_satzungsprofile.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.governance_beschluesse.tenant_id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ]
+        },
+        "governance_beschluss_ereignisse": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "beschluss_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "nach",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "akteur",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "bemerkung",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "zeitpunkt",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "beschluss_id",
+              "references": "domain_shared.governance_beschluesse.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.governance_beschluesse.tenant_id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ]
+        },
+        "governance_gremien": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "organ",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "gueltig_ab",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ]
+        },
+        "governance_mandate": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gremium_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "person_name",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "partner_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "mitglieds_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "identitaet",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "funktion",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "wahlbezirk",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "stimmrecht",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "amtsbeginn",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "amtsende",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "bestellungsnachweis",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "gremium_id",
+              "references": "domain_shared.governance_gremien.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.governance_gremien.tenant_id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ]
+        },
+        "governance_nachweise": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "geschaeftsjahr",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "abschluss_hash",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "rolle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "aussteller",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "artifact_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "sha256",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ]
+        },
+        "governance_sitzungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "datum",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gremien",
+              "nullable": false,
+              "type": "ARRAY"
+            },
+            {
+              "name": "veranlasst_von_mandat",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "widerspruch",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "protokoll_nummer",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "protokoll_artifact_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "protokoll_sha256",
+              "nullable": true,
+              "type": "character"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.governance_mandate.tenant_id"
+            },
+            {
+              "column": "veranlasst_von_mandat",
+              "references": "domain_shared.governance_mandate.id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ]
+        },
         "grundfutter_analysen": {
           "columns": [
             {
