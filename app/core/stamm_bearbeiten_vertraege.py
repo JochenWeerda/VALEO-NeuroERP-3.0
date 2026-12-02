@@ -39,7 +39,7 @@ BEARBEITEN_WEGE: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "agrar/saatgut": ("PATCH", "/api/v1/agrar/saatgut/{entity_id}",
                       ("name", "sorte", "art", "zulassungsnummer", "tkm")),
     "crm/betriebsprofil": ("PUT", "/api/v1/crm/betriebsprofile/{entity_id}",
-                           ("name", "betriebsform", "flaeche_ha", "tierbestand", "contact_id", "notes")),
+                           ("name", "vvvo_nr", "betriebsform", "flaeche_ha", "tierbestand", "contact_id", "notes")),
     "artikel/zoll-intrastat": ("PUT", "/api/v1/intrastat/meldungen/{entity_id}",
                                ("cn8_warennummer", "ursprungsland", "bestimmungsland", "statistischer_wert_eur",
                                 "nettomasse_kg", "menge", "mengeneinheit", "geschaeftsvorgang_code")),

@@ -78,6 +78,8 @@ class BetriebsProfil(Base):
 
     id = Column(String(36), primary_key=True)
     name = Column(String(255), nullable=False, index=True)
+    # Registriernummer nach ViehVerkV: Kennung des Tierhaltungsbetriebs fuer Futtermittellieferung, Rueckruf, QS.
+    vvvo_nr = Column(String(15))
     betriebsform = Column(String(100))
     flaeche_ha = Column(Numeric(10, 2))
     tierbestand = Column(Integer)

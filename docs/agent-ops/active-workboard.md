@@ -1470,3 +1470,7 @@ Buchungsversuch und Mandantentrennung im Musterjahrtest.
 ## M3-GENO-ZUFLUSS-20261130 — zur Abnahme, Claude Code (PR #262)
 
 Dividendenzufluss nach § 44 Abs. 2 EStG: Zufluss ist der im GV-Beschluss bestimmte Auszahlungstag, sonst der Tag nach der Beschlussfassung (bisher der Beschlusstag; am Jahreswechsel das falsche Jahr fuer den Freistellungsauftrag). Beschluss nimmt `auszahlungstag`; die Mitgliederabrechnung rechnet mit `zuflusstag()`. Dazu die Production-Readiness-Gap-Analyse der eG-Finanzbuchhaltung (`docs/quality-assurance/geno-production-readiness-gap-20261130.md`) und ADR-087 (Nettozuschreibung). Keine Migration.
+
+## STUDIO-AKTIONEN-DEKLARIERT-20261202 — zur Abnahme, Claude Code (PR #264)
+
+Ratsche `aktionen_nicht_deklariert` 264 -> 0: tote Oeffnen-/Bearbeiten-Knoepfe entfernt, echte Wege deklariert (Maskenkommandos, Fachwege, lokale Wirkung), Seiten auf `useMaskRowCommands`. Uebernahme M2-CRM-ROLLENPOSTFACH von Codex (ruht bis ca. 06.12.). Nebenbefunde: Bearbeiter aus dem Token statt aus dem Rumpf (Klaerfall, Nachweisraum), Klaerfall-Zuordnen scheiterte mit 422. Betriebsprofil: Maske auf die Felder der Ressource, Bearbeiten ueber den Teil-PUT, VVVO-Nr. als eigene Spalte (Futtermittellieferung, Rueckruf, QS; Migration `crm_betriebsprofil_vvvo_20261202`). QA: `docs/quality-assurance/masken-aktionen-deklariert-20261202.md`.

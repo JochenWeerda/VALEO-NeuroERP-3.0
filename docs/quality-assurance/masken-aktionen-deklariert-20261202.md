@@ -87,6 +87,11 @@ Betriebsprofil (aus Codex' Entwurf, geklaert): `/crm/betriebsprofile/{id}` bedie
 Maskenkopf zeigte `vvvo_nr`/`ort`/`status`, die das Betriebsprofil nicht fuehrt - jetzt die Felder der Ressource.
 Bearbeiten ueber `BEARBEITEN_WEGE` (13 Wege).
 
+VVVO-Nr. (Nutzervorgabe 02.12.2026): Die Registriernummer nach ViehVerkV gehoert zu jeder
+Futtermittellieferung und wird bei Rueckrufen und in der QS gebraucht. Das Betriebsprofil fuehrt sie jetzt als
+Spalte `vvvo_nr` (Migration `crm_betriebsprofil_vvvo_20261202`: 12 Ziffern, wahlweise mit 276; Index je Mandant).
+Die API normalisiert Leerzeichen/Punkte und lehnt andere Formate ab; Kopf, Anlage und Bearbeiten fuehren das Feld.
+
 ## Folgeauftraege aus `NUR_LESEN`
 
 - Platzhaltermasken (Kategorie `PLATZHALTER`): echte Ressource und Felder festlegen oder Maske entfernen.

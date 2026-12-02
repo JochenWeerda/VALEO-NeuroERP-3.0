@@ -382,11 +382,13 @@ def build_crm_kontakt_stamm() -> dict[str, Any]:
 
 
 def build_crm_betriebsprofil_stamm() -> dict[str, Any]:
-    # Felder der Ressource (app/crm/schemas.BetriebsProfil). Bis 02.12.2026 zeigte der Kopf vvvo_nr/ort/status,
-    # die das Betriebsprofil nicht fuehrt; Bearbeiten: stamm_bearbeiten_vertraege.BEARBEITEN_WEGE.
+    # Felder der Ressource (app/crm/schemas.BetriebsProfil). Die VVVO-Nr. kennzeichnet den Tierhaltungsbetrieb
+    # (Futtermittellieferung, Rueckruf, QS) und wird seit 02.12.2026 am Profil gefuehrt; ort/status fuehrt es nicht.
+    # Bearbeiten: stamm_bearbeiten_vertraege.BEARBEITEN_WEGE.
     base = "/api/v1/crm/betriebsprofile"
     fields = [
         _feld("name", "Betrieb", required=True),
+        _feld("vvvo_nr", "VVVO-Nr.", placeholder="12 Ziffern, wahlweise mit 276"),
         _feld("betriebsform", "Betriebsform"),
         _feld("flaeche_ha", "Flaeche (ha)", "number"),
         _feld("tierbestand", "Tierbestand", "number"),
@@ -410,7 +412,7 @@ def build_crm_betriebsprofil_stamm() -> dict[str, Any]:
         },
         test_id="crm-betriebsprofil-stamm",
         purpose="Betriebsprofil fuer Agrarkunden.",
-        prompts=["Welche Betriebsform hat Betrieb {entity_id}?"],
+        prompts=["Welche VVVO-Nr. hat Betrieb {entity_id}?"],
     )
 
 
