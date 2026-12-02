@@ -633,6 +633,7 @@ exact_service_stems:
   eudr_register_service: dms-compliance
   frachtbrief_service: logistics
   genossenschaft_service: platform
+  governance_beschluss_service: platform
   genossenschaft_satzung_service: finance
   genossenschaft_ergebnisverwendung_service: finance
   genossenschaft_nebenbuch_service: finance

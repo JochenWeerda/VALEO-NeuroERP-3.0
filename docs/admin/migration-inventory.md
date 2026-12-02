@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-01
+last_reviewed: 2026-12-02
 version: 3.0.0
 description: Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Beschreibungen sind aus den Datei-Docstrings extrahiert.
 ---
@@ -153,6 +153,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `controlling_module_initial_20260215` | controlling module initial tables |
 | `crm360_o2c_delivery_20260608` | Repair canonical sales delivery-note tables for CRM360 O2C. |
 | `crm_activity_canonical_20261029` | Unify the existing domain_crm.activities aggregate; preserve source provenance. |
+| `crm_betriebsprofil_vvvo_20261202` | VVVO-Nr. am Betriebsprofil (02.12.2026). |
 | `crm_campaigns_20260524` | CRM: campaign_templates, campaigns, campaign_recipients |
 | `crm_capture_inbox_kim_20260609` | crm_capture_inbox — Klärfall-Inbox für nicht zuordenbare Auto-Captures (KIM) |
 | `crm_consent_segments_20260305` | CRM: consent, segments and segment_members tables |
@@ -301,6 +302,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `gobd_archiv_erechnung_20260301` | GoBD: Archiv (document_artifacts) + E-Rechnung XML-Speicher |
 | `gobd_aufbewahrungsfristen_20260301` | GoBD: domain_finance.aufbewahrungsfristen (operative Fristentabelle) |
 | `gobd_journal_hash_chain_trigger_20260303` | GoBD Hash-Chain: Trigger für journal_entries (sequence_number, hash_prev, hash_current) |
+| `governance_beschluesse_20261201` | Governance-Kern: Organe, Mandate, Sitzungen, Beschluesse, Abstimmungen, Nachweise (M3, 01.12.2026, ADR-089). |
 | `governance_ddl_log_20261026` | Record every schema change (DDL) independent of the tool that issues it. |
 | `governance_ddl_log_roles_20261026` | Prepare governance.ddl_events for separated database roles. |
 | `grundfutteranalysen_20260419` | Grundfutter-Laboranalysen: LUFA/VDLUFA-Prüfberichts-Schema (GfE-2023) |

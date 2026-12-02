@@ -402,7 +402,8 @@ def build_crm_betriebsprofil_stamm() -> dict[str, Any]:
         subtitle="Betriebsprofil",
         endpoint=base + "/{entity_id}",
         identity="name",
-        felder=[*fields, _feld("created_at", "Erfasst", "datetime", readOnly=True)],
+        felder=[*fields, _feld("contact_name", "Kontakt", readOnly=True),
+                _feld("created_at", "Erfasst", "datetime", readOnly=True)],
         edit_permission="crm.betriebsprofil.update",
         creation={
             "endpoint": base,

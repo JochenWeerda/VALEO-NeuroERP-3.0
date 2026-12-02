@@ -23176,6 +23176,17 @@
             ],
             "title": "Contact Id"
           },
+          "contact_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Name"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -23223,6 +23234,18 @@
               }
             ],
             "title": "Tierbestand"
+          },
+          "vvvo_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Registriernummer nach ViehVerkV (Rueckverfolgung, QS)",
+            "title": "Vvvo Nr"
           }
         },
         "required": [
@@ -23295,6 +23318,18 @@
               }
             ],
             "title": "Tierbestand"
+          },
+          "vvvo_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Registriernummer nach ViehVerkV (Rueckverfolgung, QS)",
+            "title": "Vvvo Nr"
           }
         },
         "required": [
@@ -23370,6 +23405,17 @@
               }
             ],
             "title": "Tierbestand"
+          },
+          "vvvo_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vvvo Nr"
           }
         },
         "title": "BetriebsProfilUpdate",

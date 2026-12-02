@@ -164,6 +164,7 @@ class BetriebsProfil(BetriebsProfilBase):
 
     id: str
     created_at: datetime
+    contact_name: Optional[str] = None
 
 
 # --- Opportunity Schemas ---

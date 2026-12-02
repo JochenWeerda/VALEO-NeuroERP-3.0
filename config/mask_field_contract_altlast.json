@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Altlast Runtime46/batch15 (Workboard STUDIO-UMBAU-RUNTIME46, Nutzerentscheidung 02.11.2026 Weg 2). Masken, deren Felder die Antwort ihres Endpunkts nicht kennt, und Quellen ohne deklarierte Antwort. Darf nur schrumpfen: tests/test_mask_field_contracts.py. 19.11.2026: Seit der Feldvertrag gegen die produktive OpenAPI (main:app) prueft, sind Betriebsprofil, Kontakt und Bank-Stamm pruefbar und zeigen Felder, die ihre Antwort nicht hat (Workboard M2-MASKENFELDER-PRODUKTIV-20261119).",
+  "_hinweis": "Altlast Runtime46/batch15 (Workboard STUDIO-UMBAU-RUNTIME46, Nutzerentscheidung 02.11.2026 Weg 2). Masken, deren Felder die Antwort ihres Endpunkts nicht kennt, und Quellen ohne deklarierte Antwort. Darf nur schrumpfen: tests/test_mask_field_contracts.py. 19.11.2026: Seit der Feldvertrag gegen die produktive OpenAPI (main:app) prueft, sind Betriebsprofil, Kontakt und Bank-Stamm pruefbar und zeigen Felder, die ihre Antwort nicht hat (Workboard M2-MASKENFELDER-PRODUKTIV-20261119). 02.12.2026: Betriebsprofil zeigt die Felder seiner Ressource (STUDIO-AKTIONEN-DEKLARIERT-20261202).",
   "abweichungen_masken": [
     "admin/backup-restore",
     "admin/berechtigungen-matrix",
@@ -48,7 +48,6 @@
     "auswertungen/lagerumschlag",
     "auswertungen/lieferantenbewertung",
     "auswertungen/rohertrag",
-    "crm/betriebsprofil",
     "crm/lieferant",
     "einkauf/angebot",
     "einkauf/anlieferavis",
