@@ -80,7 +80,9 @@ def erstelle(db: Session, tenant_id: str, lauf: dict) -> list[dict]:
     gj = geschaeftsjahr(db, tenant_id, jahr)
     profil = satzung.profil_am(db, tenant_id, gj.ende).profil
     beschluss = lauf["beschluss"]
-    zufluss = date.fromisoformat(str(beschluss["datum"]))
+    from app.services.genossenschaft_ergebnisverwendung_service import zuflusstag
+
+    zufluss = zuflusstag(beschluss)
     eingaben = beschluss["eingaben"]
     verwendung = beschluss["verwendung"]
     konten = {k.mitglieds_id: k for k in nebenbuch.konten(db, tenant_id, zufluss)}
