@@ -20,6 +20,21 @@ const RESOURCE_ROUTES: Record<string, string[]> = {
 
   'crm/segment': ['PUT /api/v1/crm/segments/{entity_id}', 'DELETE /api/v1/crm/segments/{entity_id}', 'POST /api/v1/crm/segments/{entity_id}/calculate', 'POST /api/v1/crm/segments/{entity_id}/members', 'POST /api/v1/crm/segments/{entity_id}/members/remove'],
 
+  // Bearbeiten der Stamm-ObjectPages (gleich app/core/stamm_bearbeiten_vertraege.BEARBEITEN_WEGE, 02.12.2026).
+  'agrar/duenger': ['PATCH /api/v1/agrar/duenger/{entity_id}'],
+  'agrar/psm': ['PUT /api/v1/agrar/psm/{entity_id}'],
+  'agrar/saatgut': ['PATCH /api/v1/agrar/saatgut/{entity_id}'],
+  'crm/betriebsprofil': ['PUT /api/v1/crm/betriebsprofile/{entity_id}'],
+  'artikel/zoll-intrastat': ['PUT /api/v1/intrastat/meldungen/{entity_id}'],
+  'fibu/anlage': ['PATCH /api/v1/finance/asset-accounting/assets/{entity_id}'],
+  'finance/bank-account': ['PUT /api/v1/finance/bank-accounts/{entity_id}'],
+  'futtermittel/einzelfuttermittel/stamm/new': ['PUT /api/v1/futter/einzelfuttermittel/{entity_id}'],
+  'futtermittel/mischfuttermittel/stamm/new': ['PUT /api/v1/futter/mischfuttermittel/{entity_id}'],
+  'lager/article-stock': ['PUT /api/v1/articles/{entity_id}'],
+  'personal/mitarbeiter': ['PUT /api/v1/personal/mitarbeiter/{entity_id}'],
+  'personal/mitarbeiter/neu': ['PUT /api/v1/personal/mitarbeiter/{entity_id}'],
+  'service/anfrage': ['PUT /api/v1/service/anfragen/{entity_id}'],
+
 }
 
 export function checkResourceAction(action: ScreenActionDefinition, req: ActionRequest, opts: ActionRuntimeOptions): void {

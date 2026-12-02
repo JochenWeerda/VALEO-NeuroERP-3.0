@@ -23176,6 +23176,17 @@
             ],
             "title": "Contact Id"
           },
+          "contact_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Name"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -23223,6 +23234,18 @@
               }
             ],
             "title": "Tierbestand"
+          },
+          "vvvo_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Registriernummer nach ViehVerkV (Rueckverfolgung, QS)",
+            "title": "Vvvo Nr"
           }
         },
         "required": [
@@ -23295,6 +23318,18 @@
               }
             ],
             "title": "Tierbestand"
+          },
+          "vvvo_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Registriernummer nach ViehVerkV (Rueckverfolgung, QS)",
+            "title": "Vvvo Nr"
           }
         },
         "required": [
@@ -23370,6 +23405,17 @@
               }
             ],
             "title": "Tierbestand"
+          },
+          "vvvo_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vvvo Nr"
           }
         },
         "title": "BetriebsProfilUpdate",
@@ -35188,6 +35234,34 @@
           "error"
         ],
         "title": "CompensateRequest",
+        "type": "object"
+      },
+      "CompleteIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          },
+          "remaining_quantity": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Remaining Quantity"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "CompleteIn",
         "type": "object"
       },
       "ComplianceDsgvoOut": {
@@ -52449,23 +52523,6 @@
           }
         },
         "title": "DiscountItemUpdate",
-        "type": "object"
-      },
-      "DismissIn": {
-        "properties": {
-          "resolvedBy": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Resolvedby"
-          }
-        },
-        "title": "DismissIn",
         "type": "object"
       },
       "DispatchMedium": {
@@ -73084,17 +73141,6 @@
             "title": "Art",
             "type": "string"
           },
-          "bediener": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bediener"
-          },
           "betreff": {
             "title": "Betreff",
             "type": "string"
@@ -78714,17 +78760,6 @@
       },
       "GobdExportIn": {
         "properties": {
-          "bediener": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bediener"
-          },
           "doc": {
             "title": "Doc",
             "type": "string"
@@ -168413,17 +168448,6 @@
             "default": "pdf",
             "title": "Artifacttype"
           },
-          "bediener": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bediener"
-          },
           "content": {
             "title": "Content",
             "type": "string"
@@ -183549,21 +183573,11 @@
         "type": "object"
       },
       "app__api__v1__endpoints__crm_capture_inbox__AssignIn": {
+        "description": "Bearbeiter kommt aus dem geprueften Token, nie aus dem Rumpf (02.12.2026).",
         "properties": {
           "kundenNr": {
             "title": "Kundennr",
             "type": "string"
-          },
-          "resolvedBy": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Resolvedby"
           }
         },
         "required": [
@@ -183810,17 +183824,6 @@
       },
       "app__api__v1__endpoints__docflow_artifact__FreigabeIn": {
         "properties": {
-          "bediener": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bediener"
-          },
           "zielStatus": {
             "title": "Zielstatus",
             "type": "string"
@@ -183830,23 +183833,6 @@
           "zielStatus"
         ],
         "title": "FreigabeIn",
-        "type": "object"
-      },
-      "app__api__v1__endpoints__docflow_followup__CompleteIn": {
-        "properties": {
-          "bediener": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bediener"
-          }
-        },
-        "title": "CompleteIn",
         "type": "object"
       },
       "app__api__v1__endpoints__docflow_return__TransitionIn": {
@@ -184185,34 +184171,6 @@
           "action_label"
         ],
         "title": "TransitionRequest",
-        "type": "object"
-      },
-      "app__api__v1__endpoints__foreign_goods_worklist__CompleteIn": {
-        "properties": {
-          "reason": {
-            "maxLength": 500,
-            "minLength": 5,
-            "title": "Reason",
-            "type": "string"
-          },
-          "remaining_quantity": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "default": "0",
-            "title": "Remaining Quantity"
-          }
-        },
-        "required": [
-          "reason"
-        ],
-        "title": "CompleteIn",
         "type": "object"
       },
       "app__api__v1__endpoints__futter_stamm__RezeptIn": {
@@ -267720,16 +267678,6 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DismissIn"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "200": {
             "content": {
@@ -277153,6 +277101,72 @@
         ]
       }
     },
+    "/api/v1/docflow/evidence/artifacts/{entity_id}/actions/{action_key}": {
+      "post": {
+        "description": "Derselbe Fachweg wie ``/freigabe``; der Zielstatus folgt aus der Aktion, nicht aus dem Rumpf.",
+        "operationId": "run_artifact_action_api_v1_docflow_evidence_artifacts__entity_id__actions__action_key__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "action_key",
+            "required": true,
+            "schema": {
+              "enum": [
+                "freigeben",
+                "archivieren"
+              ],
+              "title": "Action Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Artefakt freigeben oder archivieren (Maskenaktion, Bearbeiter aus dem Token)",
+        "tags": [
+          "docflow",
+          "dms",
+          "gobd",
+          "docflow",
+          "dms",
+          "gobd"
+        ]
+      }
+    },
     "/api/v1/docflow/evidence/detail": {
       "get": {
         "operationId": "evidence_api_v1_docflow_evidence_detail_get",
@@ -277379,16 +277393,6 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/app__api__v1__endpoints__docflow_followup__CompleteIn"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "200": {
             "content": {
@@ -311285,7 +311289,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__api__v1__endpoints__foreign_goods_worklist__CompleteIn"
+                "$ref": "#/components/schemas/CompleteIn"
               }
             }
           },

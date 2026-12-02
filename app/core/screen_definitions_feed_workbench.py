@@ -25,31 +25,39 @@ _FIELDS: dict[str, tuple[tuple[str, str, str], ...]] = {
 }
 
 
-def _surface_action(key: str, label: str, *, primary: bool = False) -> dict[str, Any]:
+def _surface_action(key: str, label: str, *, primary: bool = False, **weg: Any) -> dict[str, Any]:
+    """Aktion der Spezialoberflaeche. ``weg``: der Fachweg, den die Oberflaeche dafuer ruft (commandEndpoint/method)
+    oder ihre lokale Wirkung (localEffect) - deklariert, damit Maske, Inventar und Agentensperre denselben Weg kennen."""
     return {
         "key": key, "label": label, "kind": "primary" if primary else "secondary",
         "dangerLevel": "safe", "permission": "futtermittel.rations.update",
-        "forbiddenForAgents": True, "surfaceOnly": True,
+        "forbiddenForAgents": True, "surfaceOnly": True, **weg,
     }
+
+
+_BASIS = "/api/v1/agrar/rations-optimization"
+_IST = {"commandEndpoint": f"{_BASIS}/feeding/actuals", "method": "POST"}
 
 
 _ACTIONS: dict[str, list[dict[str, Any]]] = {
     "futtermittel/rationseditor": [
-        _surface_action("open_ration", "Ration öffnen", primary=True),
-        _surface_action("evaluate", "Ration bewerten"),
-        _surface_action("save_ration", "Ration speichern"),
+        _surface_action("open_ration", "Ration öffnen", primary=True, localEffect="view"),
+        _surface_action("evaluate", "Ration bewerten", commandEndpoint=f"{_BASIS}/feeding/ration-drafts/evaluate", method="POST"),
+        _surface_action("save_ration", "Ration speichern",
+                        commandEndpoint=f"{_BASIS}/lifecycle/rations/{{entity_id}}/versions", method="POST"),
     ],
     "futtermittel/rationsoptimierung": [
-        _surface_action("optimize", "Ration optimieren", primary=True),
-        _surface_action("review", "Ergebnis prüfen"),
-        _surface_action("submit", "Ration einreichen"),
+        _surface_action("optimize", "Ration optimieren", primary=True,
+                        commandEndpoint=f"{_BASIS}/optimize/from-profile", method="POST"),
+        _surface_action("review", "Ergebnis prüfen", localEffect="view"),
+        _surface_action("submit", "Ration einreichen", commandEndpoint=f"{_BASIS}/lifecycle/rations", method="POST"),
     ],
     "portal/rationsoptimierung": [
-        _surface_action("open_workspace", "Planungswerkzeug öffnen", primary=True),
+        _surface_action("open_workspace", "Planungswerkzeug öffnen", primary=True, localEffect="view"),
     ],
     "futtermittel/fuetterungsdokumentation-mobil": [
-        _surface_action("record_actual", "Fütterung erfassen", primary=True),
-        _surface_action("replay_pending", "Ausstehende Meldungen senden"),
+        _surface_action("record_actual", "Fütterung erfassen", primary=True, **_IST),
+        _surface_action("replay_pending", "Ausstehende Meldungen senden", **_IST),
     ],
 }
 

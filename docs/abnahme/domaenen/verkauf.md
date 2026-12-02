@@ -65,7 +65,7 @@ Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 8:
 - `verkauf/unerledigte-auftrags-positionen` — Unerledigte auftrags positionen
 - `vertrieb/kundenumsatz` — Kundenumsatz
 
-Aktionen der Domaenenmasken: 119, davon serverwirksam 61; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 7.
+Aktionen der Domaenenmasken: 112, davon serverwirksam 61; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
 
 ## Demo- und Festwerte (Stichwortsuche in den Seitenquellen)
 

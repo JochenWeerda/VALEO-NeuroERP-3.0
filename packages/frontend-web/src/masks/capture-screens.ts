@@ -433,7 +433,10 @@ export const streckeDispositionScreen = {
           "key": "loeschen",
           "label": "Löschen",
           "dangerLevel": "moderate",
-          "permission": "logistics.strecke.delete"
+          "permission": "logistics.strecke.delete",
+          "commandEndpoint": "/api/v1/tours/{entity_id}",
+          "method": "DELETE",
+          "requiresConfirmation": true
         }
       ]
     }
@@ -445,7 +448,22 @@ export const streckeDispositionScreen = {
       "kind": "primary",
       "dangerLevel": "safe",
       "permission": "logistics.strecke.schreiben",
-      "zone": "header"
+      "zone": "header",
+      "commandEndpoint": "/api/v1/tours",
+      "method": "POST",
+      "inputFields": [
+        {
+          "key": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "notes",
+          "label": "Notiz",
+          "type": "text"
+        }
+      ]
     }
   ],
   "noWorkflowReason": "Die Disposition plant Touren. Eine Belegkette haengt nicht an dieser Liste.",
@@ -1856,7 +1874,17 @@ export const tourFrachtArbeitsraumScreen = {
             "values": [
               true
             ]
-          }
+          },
+          "commandEndpoint": "/api/v1/logistik/freight-tariffs/{entity_id}/cancel",
+          "method": "POST",
+          "requiresConfirmation": true,
+          "inputFields": [
+            {
+              "key": "grund",
+              "label": "Grund",
+              "type": "text"
+            }
+          ]
         }
       ],
       "columns": [

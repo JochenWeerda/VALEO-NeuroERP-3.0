@@ -382,36 +382,38 @@ def build_crm_kontakt_stamm() -> dict[str, Any]:
 
 
 def build_crm_betriebsprofil_stamm() -> dict[str, Any]:
+    # Felder der Ressource (app/crm/schemas.BetriebsProfil). Die VVVO-Nr. kennzeichnet den Tierhaltungsbetrieb
+    # (Futtermittellieferung, Rueckruf, QS) und wird seit 02.12.2026 am Profil gefuehrt; ort/status fuehrt es nicht.
+    # Bearbeiten: stamm_bearbeiten_vertraege.BEARBEITEN_WEGE.
+    base = "/api/v1/crm/betriebsprofile"
+    fields = [
+        _feld("name", "Betrieb", required=True),
+        _feld("vvvo_nr", "VVVO-Nr.", placeholder="12 Ziffern, wahlweise mit 276"),
+        _feld("betriebsform", "Betriebsform"),
+        _feld("flaeche_ha", "Flaeche (ha)", "number"),
+        _feld("tierbestand", "Tierbestand", "number"),
+        _feld("contact_id", "Kontakt-ID"),
+        _feld("notes", "Notizen", "textarea"),
+    ]
     return _stamm(
         screen_id="crm/betriebsprofil",
         domain="crm",
         title="Betriebsprofil",
         subtitle="Betriebsprofil",
-        endpoint="/api/v1/crm/betriebsprofile/{entity_id}",
+        endpoint=base + "/{entity_id}",
         identity="name",
-        felder=[
-        _feld("name", "Betrieb"),
-        _feld("vvvo_nr", "VVVO-Nr."),
-        _feld("ort", "Ort"),
-        _feld("status", "Status"),
-        ],
+        felder=[*fields, _feld("contact_name", "Kontakt", readOnly=True),
+                _feld("created_at", "Erfasst", "datetime", readOnly=True)],
         edit_permission="crm.betriebsprofil.update",
         creation={
-            "endpoint": "/api/v1/crm/betriebsprofile",
+            "endpoint": base,
             "permission": "crm.betriebsprofil.create",
             "detailRoute": "/crm/betriebsprofile/{entity_id}",
-            "fields": [
-                {"key": "name", "label": "Betrieb", "type": "text", "required": True},
-                {"key": "betriebsform", "label": "Betriebsform", "type": "text"},
-                {"key": "flaeche_ha", "label": "Flaeche (ha)", "type": "number"},
-                {"key": "tierbestand", "label": "Tierbestand", "type": "number"},
-                {"key": "contact_id", "label": "Kontakt-ID", "type": "text"},
-                {"key": "notes", "label": "Notizen", "type": "textarea"},
-            ],
+            "fields": fields,
         },
         test_id="crm-betriebsprofil-stamm",
         purpose="Betriebsprofil fuer Agrarkunden.",
-        prompts=['Welche VVVO hat Betrieb {entity_id}?'],
+        prompts=["Welche VVVO-Nr. hat Betrieb {entity_id}?"],
     )
 
 

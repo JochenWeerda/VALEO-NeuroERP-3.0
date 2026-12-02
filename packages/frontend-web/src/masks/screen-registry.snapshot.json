@@ -2442,10 +2442,20 @@
      "pageSize": 20,
      "rowActions": [
       {
+       "commandEndpoint": "/api/v1/logistik/freight-tariffs/{entity_id}/cancel",
        "dangerLevel": "moderate",
+       "inputFields": [
+        {
+         "key": "grund",
+         "label": "Grund",
+         "type": "text"
+        }
+       ],
        "key": "storno",
        "label": "Stornieren",
+       "method": "POST",
        "permission": "logistics.fracht.storno",
+       "requiresConfirmation": true,
        "visibleWhen": {
         "field": "stornierbar",
         "values": [
@@ -4246,10 +4256,25 @@
   "strecke/disposition": {
    "actions": [
     {
+     "commandEndpoint": "/api/v1/tours",
      "dangerLevel": "safe",
+     "inputFields": [
+      {
+       "key": "date",
+       "label": "Datum",
+       "required": true,
+       "type": "date"
+      },
+      {
+       "key": "notes",
+       "label": "Notiz",
+       "type": "text"
+      }
+     ],
      "key": "neu",
      "kind": "primary",
      "label": "Neue Strecke",
+     "method": "POST",
      "permission": "logistics.strecke.schreiben",
      "zone": "header"
     }
@@ -4329,10 +4354,13 @@
      "pageSize": 100,
      "rowActions": [
       {
+       "commandEndpoint": "/api/v1/tours/{entity_id}",
        "dangerLevel": "moderate",
        "key": "loeschen",
        "label": "Löschen",
-       "permission": "logistics.strecke.delete"
+       "method": "DELETE",
+       "permission": "logistics.strecke.delete",
+       "requiresConfirmation": true
       }
      ],
      "rowHeight": 36,
