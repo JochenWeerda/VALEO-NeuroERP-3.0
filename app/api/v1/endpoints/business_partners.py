@@ -14,6 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.suchbegriff import bilde_suchbegriff
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
 from app.core.uuid7 import uuid7
 from app.core.akteur import gepruefter_akteur_aus_request
@@ -1129,7 +1130,12 @@ def _to_out(row: BusinessPartner) -> BusinessPartnerEnvelope:
 def _apply_payload(row: BusinessPartner, payload: BusinessPartnerPayload) -> None:
     ci = payload.core_identity
     row.partner_number = ci.partner_number
-    row.matchcode = ci.matchcode
+    # Suchbegriff (Nutzervorgabe 02.12.2026): vom Bearbeiter gesetzt bleibt er stehen; leer wird er vorgeschlagen -
+    # Person "Nachname Vorname", sonst Name mit Rechtsform.
+    legacy = payload.legacy_customer_fields
+    row.matchcode = (ci.matchcode or "").strip()[:120] or bilde_suchbegriff(
+        ci.name_1, vorname=legacy.first_name if legacy else None, nachname=legacy.last_name if legacy else None,
+        rechtsform=ci.legal_form) or None
     row.name_1 = ci.name_1
     row.name_2 = ci.name_2
     row.legal_form = ci.legal_form

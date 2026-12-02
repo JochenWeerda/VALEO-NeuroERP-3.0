@@ -8,6 +8,8 @@ from decimal import Decimal
 from typing import Any, List, Optional, Tuple
 
 from sqlalchemy import text
+
+from app.core.suchbegriff import bilde_suchbegriff
 from sqlalchemy.exc import IntegrityError, OperationalError, ProgrammingError
 from sqlalchemy.orm import Session
 
@@ -749,6 +751,7 @@ class BusinessPartnerService:
         neu_erzwingen: bool = False,
         rollenfelder: Optional[dict[str, Any]] = None,
         konto: Optional[str] = None,
+        suchbegriff: Optional[str] = None,
     ) -> str:
         """Partnerbruecke (ADR Geschaeftspartnerstamm, Stufe 1): Partner-ID fuer eine neue Kunden- oder
         Lieferantenrolle.
@@ -789,11 +792,14 @@ class BusinessPartnerService:
         werte = ", FALSE" * len(flags)
         self.db.execute(
             text(f"INSERT INTO domain_crm.business_partners (partner_id, tenant_id, partner_number, name_1, "  # nosec B608
-                 f"street, postal_code, city, country, vat_id, email, phone, status, {flag}, created_at, updated_at"
-                 f"{spalten}) VALUES (:pid, :tid, :nr, :name, :street, :plz, :ort, :land, :ust, :email, :tel, "
-                 f"'active', TRUE, NOW(), NOW(){werte})"),  # reviewed-safe: Spalten aus _ROLLEN_FLAG/Katalog
+                 f"matchcode, street, postal_code, city, country, vat_id, email, phone, status, {flag}, created_at, "
+                 f"updated_at{spalten}) VALUES (:pid, :tid, :nr, :name, :suchbegriff, :street, :plz, :ort, :land, "
+                 f":ust, :email, :tel, 'active', TRUE, NOW(), NOW(){werte})"),  # reviewed-safe: Spalten aus _ROLLEN_FLAG/Katalog
             {"pid": neu, "tid": self.tenant_id, "nr": "GP-" + neu.replace("-", "").upper()[:20],
-             "name": (name or "").strip()[:255] or "Geschaeftspartner", "street": (street or None) and street[:120],
+             "name": (name or "").strip()[:255] or "Geschaeftspartner",
+             # Suchbegriff (Nutzervorgabe 02.12.2026): Vorschlag aus dem Namen, vom Bearbeiter aenderbar.
+             "suchbegriff": (suchbegriff or "").strip()[:120] or bilde_suchbegriff(name) or None,
+             "street": (street or None) and street[:120],
              "plz": (postal_code or None) and postal_code[:20], "ort": (city or None) and city[:120],
              "land": _land_iso2(country), "ust": (vat_id or None) and vat_id.strip()[:50],
              "email": email or None, "tel": phone or None},
