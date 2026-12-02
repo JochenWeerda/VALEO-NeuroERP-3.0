@@ -1041,6 +1041,12 @@
             "description": "Currency code",
             "title": "Currency"
           },
+          "datev_automatikkonto": {
+            "default": false,
+            "description": "DATEV-Automatikkonto (Kanzlei)",
+            "title": "Datev Automatikkonto",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -1261,6 +1267,12 @@
             "description": "Currency code",
             "title": "Currency"
           },
+          "datev_automatikkonto": {
+            "default": false,
+            "description": "DATEV-Automatikkonto (Kanzlei)",
+            "title": "Datev Automatikkonto",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -1378,6 +1390,18 @@
               }
             ],
             "title": "Currency"
+          },
+          "datev_automatikkonto": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "DATEV-Automatikkonto: DATEV rechnet die Steuer selbst, Export ohne BU-Schluessel",
+            "title": "Datev Automatikkonto"
           },
           "posting_blocked": {
             "anyOf": [
@@ -9824,6 +9848,19 @@
       },
       "AktionIn": {
         "properties": {
+          "auszahlungstag": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Im Beschluss bestimmter Auszahlungstag (§ 44 Abs. 2 EStG)",
+            "title": "Auszahlungstag"
+          },
           "datum": {
             "anyOf": [
               {

@@ -96,6 +96,7 @@ class AktionIn(BaseModel):
     weitere_gesetzliche: Optional[str] = None
     weitere_andere: Optional[str] = None
     datum: Optional[date] = Field(None, description="Beschluss- bzw. Versammlungsdatum")
+    auszahlungstag: Optional[date] = Field(None, description="Im Beschluss bestimmter Auszahlungstag (§ 44 Abs. 2 EStG)")
     journal_entry_id: Optional[str] = Field(None, description="Beleg der Rückvergütungsbuchung")
     sparten: Optional[list[SparteIn]] = Field(None, description="Saetze je Sparte (Rückvergütungsbeschluss)")
     deckung: Optional[DeckungIn] = Field(None, description="Deckung eines Bilanzverlusts (Satzung § 44)")
@@ -240,7 +241,8 @@ def _schritt(db: Session, tenant_id: str, jahr: int, aktion: str, body: AktionIn
     if aktion == "feststellen":
         return dienst.stelle_fest(db, tenant_id, jahr, akteur=akteur, versammlung_datum=_datum(body))
     if aktion == "beschliessen":
-        return dienst.beschliesse(db, tenant_id, jahr, akteur=akteur, beschluss_datum=_datum(body), **zahlen)
+        return dienst.beschliesse(db, tenant_id, jahr, akteur=akteur, beschluss_datum=_datum(body),
+                                  auszahlungstag=body.auszahlungstag, **zahlen)
     if aktion == "verlustdeckung_beschliessen":
         if body.deckung is None:
             raise HTTPException(status_code=400, detail="deckung fehlt")
