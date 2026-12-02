@@ -686,8 +686,16 @@ def build_beleg_maske_parent(
             "permission": "belege.bearbeiten",
             "detailRoute": f"/belege/{belegart}/{{entity_id}}",
             "defaults": {"currency": "EUR", "items": []},
+            # Suche nach Suchbegriff/Nummer/Name; "Neu anlegen" springt in die Stammanlage und kehrt mit dem neuen
+            # Partner zurueck (Nutzervorgabe 02.12.2026). Die Zielmaske prueft ihr Anlagerecht selbst.
             "dataSources": [
-                {"key": "partner", "endpoint": f"/api/v1/belege/{belegart}/partner-auswahl"}
+                {
+                    "key": "partner",
+                    "endpoint": f"/api/v1/belege/{belegart}/partner-auswahl",
+                    "createRoute": "/einkauf/lieferanten/neu" if variante.partnerrolle == "lieferant" else "/crm/kunden/neu",
+                    "createLabel": "Neuen Lieferanten anlegen" if variante.partnerrolle == "lieferant"
+                    else "Neuen Kunden anlegen",
+                }
             ],
             "fields": [
                 {

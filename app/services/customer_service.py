@@ -981,6 +981,7 @@ class CustomerService:
             phone=customer_data.phone,
             partner_id=getattr(customer_data, "business_partner_id", None) or None,
             rollenfelder=rollenfelder,
+            suchbegriff=(getattr(customer_data, "suchbegriff", None) or "").strip() or None,
         )
         customer_data = customer_data.model_copy(update={"business_partner_id": partner})
         payload = _map_create_payload(customer_data)

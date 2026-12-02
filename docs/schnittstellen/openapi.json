@@ -44142,6 +44142,19 @@
             "description": "Price group (standard, premium, wholesale, retail)",
             "title": "Price Group"
           },
+          "suchbegriff": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Suchbegriff des Geschaeftspartners; leer = Vorschlag aus Name und Rechtsform (app/core/suchbegriff.py)",
+            "title": "Suchbegriff"
+          },
           "tax_category": {
             "anyOf": [
               {
@@ -101745,6 +101758,18 @@
             ],
             "title": "Strasse"
           },
+          "suchbegriff": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suchbegriff"
+          },
           "telefon": {
             "anyOf": [
               {
@@ -102012,6 +102037,18 @@
               }
             ],
             "title": "Strasse"
+          },
+          "suchbegriff": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suchbegriff"
           },
           "telefon": {
             "anyOf": [

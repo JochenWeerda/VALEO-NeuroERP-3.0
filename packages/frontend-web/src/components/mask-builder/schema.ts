@@ -97,6 +97,9 @@ export interface ScreenDataSource {
   pageSize?: number
   searchParam?: string
   minSearchChars?: number
+  /** Stammanlage fuer eine Auswahlquelle (z. B. ``/crm/kunden/neu``); kehrt nach dem Speichern zurueck. */
+  createRoute?: string
+  createLabel?: string
 }
 
 export interface TextFileContentContract {

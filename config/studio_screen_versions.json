@@ -3841,7 +3841,7 @@
       "version": "1.0.0"
     },
     "crm/customer-360": {
-      "definition_hash": "bd643b9309ac96d8f09016413ddd2d9576d30c656c8742f00182b0a5e71402b3",
+      "definition_hash": "d137885ea592955ae220f2935c29bfa57245f33e4b88a47e5e7c3be484d1dfcd",
       "gates_passed": [
         "A",
         "B",
@@ -4028,7 +4028,7 @@
       "version": "1.0.0"
     },
     "crm/kunden-cockpit": {
-      "definition_hash": "96006544cbc2b37553708de6c345f08bcfe773dc54f3a7da871ea072ded47f59",
+      "definition_hash": "a4cf875bf5a60b64e61a202b5af2a72f7db2ab3d98ada03639afd4f3b1b474c2",
       "gates_passed": [
         "A",
         "B",
@@ -4907,7 +4907,7 @@
       "version": "1.0.0"
     },
     "einkauf/supplier": {
-      "definition_hash": "baf54425a14846d8aa7d2ccf655711c9f6074dac2fd42a3dc4d9093d6bc03af7",
+      "definition_hash": "1077e695b6fbeb326c6b8d66926d688428c1bfa0f65eaf5ec33d81195d905093",
       "gates_passed": [
         "A",
         "B",
