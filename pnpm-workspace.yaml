@@ -1,3 +1,6 @@
 packages:
   - "packages/*"
   - "packages/shared/*"
+  # Archiviert 02.12.2026: Expo 48 zieht ueber @expo/cli tar 7 (18 Advisories, Fix nur in tar 8
+  # mit neuer API). Ordner bleibt als Fachkonzept, siehe packages/mobile-app/ARCHIVIERT.md.
+  - "!packages/mobile-app"
