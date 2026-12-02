@@ -10582,7 +10582,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Welche Betriebsform hat Betrieb {entity_id}?
+- Welche VVVO-Nr. hat Betrieb {entity_id}?
 
 **Actions:**
 

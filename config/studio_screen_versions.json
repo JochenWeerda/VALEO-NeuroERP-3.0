@@ -3720,7 +3720,7 @@
       "version": "1.0.0"
     },
     "crm/betriebsprofil": {
-      "definition_hash": "cb0fc4e226767b8dc5d740e3203cb68f2f17f8bb154575d28d13e24e59987f28",
+      "definition_hash": "bc7ec5cb13703aa55bfa1a987ebc4a9fd7d7e4e89e822881cc86e74158b6b6ba",
       "gates_passed": [
         "A",
         "B",
