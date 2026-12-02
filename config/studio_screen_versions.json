@@ -6020,7 +6020,7 @@
       "version": "1.0.0"
     },
     "futtermittel/einzelfuttermittel": {
-      "definition_hash": "ad1b5c4fcdf389d1cb5682ee24d44b7df77b567fca0b5295b84fe969a4379bb8",
+      "definition_hash": "8e847fd522d601d3d1955995f8309a7f53116fda026fcac8768c62aa7255193e",
       "gates_passed": [
         "A",
         "B",

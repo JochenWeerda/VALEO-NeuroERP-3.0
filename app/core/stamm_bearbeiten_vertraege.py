@@ -30,8 +30,6 @@ VOLLERSATZ = ("Der Aenderungsweg ersetzt den ganzen Datensatz und verlangt Felde
               "Bearbeiten erst mit vollstaendigem Feldvertrag.")
 FREMDER_DIENST = ("Die Felder der Maske passen nicht zum Aenderungsweg der Ressource; "
                   "Bearbeiten erst mit abgestimmtem Feldvertrag.")
-GEFUEHRTE_AENDERUNG = ("Die Aenderung verlangt Revision und Begruendung (gefuehrter Weg); "
-                       "der einfache Bearbeiten-Knopf traegt das nicht.")
 
 #: Maske -> (Methode, Endpunkt, editierbare Felder). Felder werden aus den Tabs der Maske uebernommen.
 BEARBEITEN_WEGE: dict[str, tuple[str, str, tuple[str, ...]]] = {
@@ -107,7 +105,8 @@ NUR_LESEN: dict[str, str] = {
     "crm/kontakt": FREMDER_DIENST,
     "crm/lieferant": FREMDER_DIENST,
     "verkauf/kunde": FREMDER_DIENST,
-    "futtermittel/einzelfuttermittel": GEFUEHRTE_AENDERUNG,
+    # futtermittel/einzelfuttermittel bleibt bewusst aussen vor: FeedingFeedDetail setzt "edit" selbst als
+    # gefuehrte Revision mit Begruendung um; der Knopf bleibt, bis die Seite ihren Weg deklariert.
 }
 
 

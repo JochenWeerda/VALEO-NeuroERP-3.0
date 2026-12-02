@@ -6,7 +6,7 @@ owner: Claude Code
 status: aktiv
 last_reviewed: 2026-12-02
 version: 1.0.0
-description: Ratsche aktionen_nicht_deklariert von 264 auf 67 - Befund, Entscheidungsregeln und offener Rest.
+description: Ratsche aktionen_nicht_deklariert von 264 auf 68 - Befund, Entscheidungsregeln und offener Rest.
 ---
 
 # Maskenaktionen ohne Weg (02.12.2026)
@@ -48,14 +48,16 @@ Die Freigabe steht gleichlautend in `valeo_cli/resource.py` und
 |---|---|
 | Oeffnen-Ersatzaktion entfernt | 89 |
 | Bearbeiten mit echtem Schreibweg | 12 |
-| Bearbeiten entfernt (Grund in `NUR_LESEN`) | 96 |
-| offen | 67 |
+| Bearbeiten entfernt (Grund in `NUR_LESEN`) | 95 |
+| offen | 68 |
 
-## Offener Rest (67)
+## Offener Rest (68)
 
 Echte Fachaktionen, deren Seite einen eigenen Endpunkt ruft, ohne dass die ScreenDefinition ihn kennt
 (Rechnungsstapel, Produktionsleitstand, Fremdware, Inventur-Nebenlaeufe, Tankstellen- und Legacy-Adapter,
-Dokumentenruecklauf, CRM-Postfach und -Inboxen, Rationseditor u. a.). Je Seite: Endpunkt in die
+Dokumentenruecklauf, CRM-Postfach und -Inboxen, Rationseditor, Futtermittelkatalog-Bearbeiten u. a.).
+Vor dem Entfernen eines Knopfs wurde je Maske geprueft, ob die Seite den Schluessel selbst behandelt;
+nur `FeedingFeedDetail` tut das (gefuehrte Revision) - dort bleibt der Knopf. Je Seite: Endpunkt in die
 ScreenDefinition, Body-Vertrag pruefen (Seiten schicken teils `{reason}`, der generische Weg
 `_auditReason`), Seite auf den generischen Renderer mit Doppelausfuehrungsschutz, MCP-Klassifikation und
 CLI. Eigener Auftrag, seitenweise.

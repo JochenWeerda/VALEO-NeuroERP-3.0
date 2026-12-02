@@ -35,6 +35,7 @@
   "mask:finance/rechnungstapel:release",
   "mask:finance/rechnungstapel:retry",
   "mask:finance/rechnungstapel:validate",
+  "mask:futtermittel/einzelfuttermittel:edit",
   "mask:futtermittel/fuetterungsdokumentation-mobil:record_actual",
   "mask:futtermittel/fuetterungsdokumentation-mobil:replay_pending",
   "mask:futtermittel/rationseditor:evaluate",

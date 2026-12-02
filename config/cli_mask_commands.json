@@ -499,7 +499,7 @@
   "mask:waage/wiegungen:create"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 802,
+  "kein_endpunkt": 803,
   "pfadparameter": 6
  }
 }
