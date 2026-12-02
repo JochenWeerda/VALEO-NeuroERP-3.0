@@ -60,7 +60,7 @@
     "redis": "^4.6.10",
     "ioredis": "^5.3.2",
     "jsonwebtoken": "^9.0.2",
-    "bcrypt": "^5.1.1",
+    "bcrypt": "^6.0.0",
     "crypto": "^1.0.1",
     "node-cron": "^3.0.3",
     "axios": "^1.6.0"
