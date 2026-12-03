@@ -10,11 +10,12 @@ Zustandsschritte Pruefen und Bestaetigen. Die Reklamation aendert Zustaendigkeit
 """
 from __future__ import annotations
 
+import re
 from datetime import date
 from typing import Any, Optional
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 
 from app.auth.bereich_roles import SCHREIBEN
@@ -138,6 +139,55 @@ async def kunde_bearbeiten(entity_id: str, body: dict[str, Any] = Body(default_f
                             "FROM domain_crm.customers WHERE id::text = :id AND tenant_id = :tid "
                             "AND deleted_at IS NULL"),
         aendern=aendern, event_type="crm.customer.updated")
+
+
+class _Steuerangaben(BaseModel):
+    vat_id: Optional[str] = Field(None, max_length=20)
+    tax_number: Optional[str] = Field(None, max_length=40)
+    tax_type: Optional[str] = None
+
+    @model_validator(mode="after")
+    def _pruefen(self) -> "_Steuerangaben":
+        from app.core.steuerarten import MIT_UST_ID, STEUERARTEN
+
+        if self.tax_type is not None and self.tax_type not in {k for k, _l in STEUERARTEN}:
+            raise ValueError(f"Steuerart {self.tax_type} ist nicht zulaessig.")
+        if self.vat_id is not None:
+            self.vat_id = self.vat_id.replace(" ", "").upper()
+            if not re.fullmatch(r"[A-Z]{2}[0-9A-Z+*.]{2,13}", self.vat_id):
+                raise ValueError("USt-IdNr.: zwei Buchstaben Laenderkennung, dann die Nummer (z. B. NL123456789B01).")
+        if self.tax_type in MIT_UST_ID and not self.vat_id:
+            raise ValueError("Diese Steuerart verlangt die USt-IdNr. des Partners.")
+        return self
+
+
+# Steuerangaben am Geschaeftspartner des Kunden (Nutzervorgabe 03.12.2026): sie bestimmen die Steuerschluessel.
+@router.post("/crm/customers/{entity_id}/actions/steuern", response_model=MaskActionResult,
+             summary="Steuerangaben des Kunden pflegen", dependencies=SCHREIBEN["CRM"])
+async def kunde_steuern(entity_id: str, body: dict[str, Any] = Body(default_factory=dict),
+                        db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id)):
+    from sqlalchemy import text
+
+    def aendern(session: Session, werte: Any, eid: str, tid: str) -> None:
+        daten = werte.model_dump(exclude_unset=True)
+        if not daten:
+            return
+        satz = ", ".join(f"{feld} = :{feld}" for feld in daten)
+        getroffen = session.execute(text(
+            f"UPDATE domain_crm.business_partners SET {satz}, updated_at = now() "  # nosec B608 - Felder aus Modell
+            "WHERE tenant_id = :tid AND partner_id::text = (SELECT business_partner_id::text FROM domain_crm.customers "
+            "WHERE tenant_id = :tid AND id::text = :id)"), {**daten, "tid": tid, "id": eid}).rowcount
+        if not getroffen:
+            raise HTTPException(409, "Der Kunde hat keinen Geschaeftspartner - Steuerangaben dort pflegen.")
+
+    return await bearbeiten(
+        db, entity_type="customer", entity_id=entity_id, tenant_id=tenant_id, body=body,
+        felder={"ust_id": "vat_id", "steuernummer": "tax_number", "steuerart": "tax_type"},
+        modell=_Steuerangaben,
+        lesen=zeile_per_sql("SELECT CASE WHEN COALESCE(is_active, TRUE) THEN 'active' ELSE 'inactive' END AS status "
+                            "FROM domain_crm.customers WHERE id::text = :id AND tenant_id = :tid "
+                            "AND deleted_at IS NULL"),
+        aendern=aendern, event_type="crm.customer.tax_updated")
 
 
 # --------------------------------------------------------------------------- Lieferant

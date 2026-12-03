@@ -5,7 +5,7 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 995
+    actions: 997
     screens_with_actions: 476
     domains: 52
 mcp_write_tools:
@@ -93,10 +93,10 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 493
-  mask_mutations_considered: 434
+  mask_actions_considered: 495
+  mask_mutations_considered: 436
   by_coverage:
-    blocked_human_only: 180
+    blocked_human_only: 182
     blocked_unreleased: 209
     local_ui: 59
     mapped: 38
@@ -2156,6 +2156,17 @@ mappings:
   coverage: blocked_human_only
   notes: Maske behaelt die Aktion Menschen vor (menschliche_genehmigung); CLI und Maske nutzen denselben
     Endpunkt.
+- mask_action_id: mask:crm/customer-360:steuern
+  mask: crm/customer-360
+  domain: crm
+  action_key: steuern
+  label: Steuerangaben
+  command_endpoint: /api/v1/crm/customers/{entity_id}/actions/steuern
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:crm/dsgvo-anfragen-liste:ablehnen
   mask: crm/dsgvo-anfragen-liste
   domain: crm
@@ -2403,6 +2414,17 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_human_only
   notes: Maske behaelt die Aktion Menschen vor (menschliche_genehmigung); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:crm/kunden-cockpit:steuern
+  mask: crm/kunden-cockpit
+  domain: crm
+  action_key: steuern
+  label: Steuerangaben
+  command_endpoint: /api/v1/crm/customers/{entity_id}/actions/steuern
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
     Endpunkt.
 - mask_action_id: mask:crm/kunden-liste:neu
   mask: crm/kunden-liste
@@ -5196,5 +5218,5 @@ mappings:
 next_medium_candidates: []
 classification_complete: true
 classification_notes: 'FUHRPARK-TENANT-CE-20261009: Fuhrpark 5× mapped (tenant_id+CE+MCP Isolation); blocked_missing_tenant
-  0. Rest: open_high 4; open_medium 0; blocked_human_only 180; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
+  0. Rest: open_high 4; open_medium 0; blocked_human_only 182; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
   blocked_adr_076.'

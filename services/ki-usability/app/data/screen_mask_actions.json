@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 995,
+    "actions": 997,
     "screens_with_actions": 476,
     "domains": 52
   },
@@ -8351,6 +8351,32 @@
       }
     },
     {
+      "id": "mask:crm/customer-360:steuern",
+      "label": "Steuerangaben",
+      "description": "Steuerangaben (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Steuerangaben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "steuern",
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/steuern",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:crm/dsgvo-anfragen-liste:ablehnen",
       "label": "Ablehnen",
       "description": "Ablehnen (crm/dsgvo-anfragen-liste)",
@@ -9157,6 +9183,32 @@
         "requiresConfirmation": true,
         "auditReasonRequired": true,
         "dangerLevel": "high"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:steuern",
+      "label": "Steuerangaben",
+      "description": "Steuerangaben (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Steuerangaben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "steuern",
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/steuern",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {

@@ -316,11 +316,13 @@ class CustomerService:
         if not row:
             return
         shares = row["mandatory_shares"]
+        from app.core.steuerarten import steuerart
+
         customer_dict.update(
             {
                 "ust_id": row["vat_id"] or customer_dict.get("tax_id"),
                 "steuernummer": row["tax_number"],
-                "steuerart": row["tax_type"],
+                "steuerart": steuerart(row["tax_type"]),
                 "iban": row["iban"],
                 "bic": row["bic"],
                 "bankname": row["bank_name"],
