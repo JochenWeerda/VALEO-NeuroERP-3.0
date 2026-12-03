@@ -32,12 +32,11 @@ Vorgabe verlangt einen zentralen, deterministischen Dienst mit versionierten Kat
    Hinweis, Pruefkorb und Wiedervorlage statt Sperre; gesperrt wird nur, was nachweislich falsch waere.
 5. **Keine produktive Aktivierung** ungepruefter Konten- und Buchungsregeln; neue Saetze und Zuordnungen tragen einen
    Freigabestatus.
-6. **Korrekturen an #271/#272:** Der EZB-Tageskurs ist kein Ersatz fuer den BMF-Monatskurs (nur fuer Waehrungen ohne
-   BMF-Kurs, § 16 Abs. 6 Satz 4 UStG/Abschn. 16.4 UStAE); fehlt der Monatskurs noch, wird die Rechnung mit vorlaeufigem
-   Status freigegeben und spaeter abgeglichen. Die Kunden-Steuerart "§ 13b" entfaellt (Reverse Charge nur je
+6. **Korrekturen an #271/#272:** Der EZB-Tageskurs ist kein Ersatz fuer den BMF-Monatskurs, er bleibt Handelskurs;
+   fehlt der Monatskurs noch, wird die Rechnung mit vorlaeufigem Status freigegeben und nach dem Kursabruf abgeglichen. Die Kunden-Steuerart "§ 13b" entfaellt (Reverse Charge nur je
    Tatbestand). `app/finance/tax_resolver.py` (Steuerfreiheit aus dem Land der Anschrift) wird entfernt.
 
-## Folgen
+## Konsequenzen
 
 Wave B bindet Partnerstatus, § 24 und VIES an; C die Warenbewegung und Nachweise; D Konten/UStVA/DATEV; E Snapshot
 und Fremdwaehrung; F Nummern. Jede Wave ergaenzt diese ADR oder eine eigene.
