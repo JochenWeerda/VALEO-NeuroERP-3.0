@@ -457,6 +457,10 @@ def richte_skr03_ein(db: Session, tenant_id: str, gueltig_von: date = date(2021,
             },
         )
         angelegt["steuerschluessel"].append(code)
+    # Versionierte Saetze der Steuerfindung (Vorgabe 03.12.2026) gehoeren zur Steuereinrichtung des Mandanten.
+    from app.finance.steuerfindung.saetze import richte_steuersaetze_ein
+
+    richte_steuersaetze_ein(db, tenant_id)
     return angelegt
 
 

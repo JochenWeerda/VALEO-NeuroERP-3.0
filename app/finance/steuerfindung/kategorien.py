@@ -1,0 +1,58 @@
+"""Fachliche Steuerkategorien (Vorgabe 03.12.2026, Abschnitt 2).
+
+Eine Kategorie sagt, *was* steuerlich vorliegt - nicht, auf welches Konto gebucht oder in welche UStVA-Kennzahl
+gemeldet wird (das sind eigene, versionierte Zuordnungen, Wave D). Steuerfrei, nicht steuerbar, 0 % und Reverse Charge
+sind verschiedene Arten und werden nie zu einem allgemeinen "0 %" zusammengefasst.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+from typing import Optional
+
+
+class Art(str, Enum):
+    STEUERPFLICHTIG = "steuerpflichtig"
+    NULLSATZ = "nullsatz"
+    PAUSCHAL = "pauschal"  # § 24 UStG (Durchschnittssatz des Landwirts)
+    KLEINUNTERNEHMER = "kleinunternehmer"
+    STEUERFREI = "steuerfrei"
+    NICHT_STEUERBAR = "nicht_steuerbar"
+    ERWERB = "erwerb"  # innergemeinschaftlicher Erwerb: Erwerbsteuer und Vorsteuer getrennt
+    REVERSE_CHARGE = "reverse_charge"
+    EINFUHR = "einfuhr"  # Einfuhrumsatzsteuer ueber den Zoll
+    PRUEFUNG = "pruefung"
+
+
+@dataclass(frozen=True)
+class Kategorie:
+    key: str
+    art: Art
+    satzart: Optional[str]  # Schluessel in domain_erp.steuersaetze; None = ohne Satz oder Satz der Ware
+    rechtsgrundlage: str
+
+
+_K = (
+    Kategorie("DE_DOMESTIC_STANDARD", Art.STEUERPFLICHTIG, "regel", "§ 1 Abs. 1 Nr. 1, § 12 Abs. 1 UStG"),
+    Kategorie("DE_DOMESTIC_REDUCED", Art.STEUERPFLICHTIG, "ermaessigt", "§ 1 Abs. 1 Nr. 1, § 12 Abs. 2 UStG"),
+    Kategorie("DE_DOMESTIC_ZERO_RATE", Art.NULLSATZ, "null", "§ 12 Abs. 3 UStG"),
+    Kategorie("DE_AGRICULTURE_FLAT_RATE", Art.PAUSCHAL, "pauschal_24", "§ 24 Abs. 1 Satz 1 Nr. 3 UStG"),
+    Kategorie("DE_FORESTRY_FLAT_RATE", Art.PAUSCHAL, "forst_24", "§ 24 Abs. 1 Satz 1 Nr. 1 UStG"),
+    Kategorie("DE_SMALL_BUSINESS", Art.KLEINUNTERNEHMER, None, "§ 19 UStG"),
+    Kategorie("EU_INTRA_COMMUNITY_SUPPLY", Art.STEUERFREI, None, "§ 4 Nr. 1b, § 6a UStG"),
+    Kategorie("EU_INTRA_COMMUNITY_ACQUISITION_STANDARD", Art.ERWERB, "regel", "§ 1 Abs. 1 Nr. 5, § 1a UStG"),
+    Kategorie("EU_INTRA_COMMUNITY_ACQUISITION_REDUCED", Art.ERWERB, "ermaessigt", "§ 1 Abs. 1 Nr. 5, § 1a UStG"),
+    Kategorie("EU_INTRA_COMMUNITY_TRANSFER", Art.STEUERFREI, None, "§ 3 Abs. 1a, § 6a Abs. 2 UStG"),
+    Kategorie("EU_REVERSE_CHARGE_SERVICES", Art.REVERSE_CHARGE, None, "§ 13b Abs. 1 UStG"),
+    Kategorie("DE_REVERSE_CHARGE", Art.REVERSE_CHARGE, None, "§ 13b Abs. 2 UStG"),
+    Kategorie("THIRD_COUNTRY_EXPORT", Art.STEUERFREI, None, "§ 4 Nr. 1a, § 6 UStG"),
+    Kategorie("THIRD_COUNTRY_IMPORT", Art.EINFUHR, None, "§ 1 Abs. 1 Nr. 4 UStG"),
+    Kategorie("NON_TAXABLE_IN_GERMANY", Art.NICHT_STEUERBAR, None, "§ 3 Abs. 6-8, § 3a UStG (Leistungsort)"),
+    Kategorie("TAX_REVIEW_REQUIRED", Art.PRUEFUNG, None, "-"),
+)
+
+KATEGORIEN: dict[str, Kategorie] = {k.key: k for k in _K}
+
+
+def kategorie(key: str) -> Kategorie:
+    return KATEGORIEN[key]

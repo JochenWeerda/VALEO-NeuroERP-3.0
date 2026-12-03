@@ -36,6 +36,20 @@ Vorgabe verlangt einen zentralen, deterministischen Dienst mit versionierten Kat
    fehlt der Monatskurs noch, wird die Rechnung mit vorlaeufigem Status freigegeben und nach dem Kursabruf abgeglichen. Die Kunden-Steuerart "§ 13b" entfaellt (Reverse Charge nur je
    Tatbestand). `app/finance/tax_resolver.py` (Steuerfreiheit aus dem Land der Anschrift) wird entfernt.
 
+## Wave A2 (umgesetzt)
+
+- `app/finance/steuerfindung/kategorien.py`: die 16 Kategorien der Vorgabe mit Art (steuerpflichtig, Nullsatz,
+  pauschal, Kleinunternehmer, steuerfrei, nicht steuerbar, Erwerb, Reverse Charge, Einfuhr, Pruefung), Satzart und
+  Rechtsgrundlage.
+- `domain_erp.steuersaetze` (Migration `steuersaetze_20261203`): Satz je Mandant, Land, Satzart und Zeitraum mit
+  Rechtsgrundlage, Quelle und Freigabestatus; nur freigegebene Saetze zaehlen; RLS je Befehl. Saat: 19/7/0 %, § 24
+  7,8 % und 5,5 % ab 2025 - fruehere § 24-Saetze sind bewusst nicht angelegt (Pruefbedarf statt Annahme).
+- `app/finance/steuerfindung/engine.py`: `bestimme(Steuerfall, Satzleser)` je Position. Inland ohne USt-IdNr./
+  Nachweis; ig. Lieferung nur mit Warenbewegung, Unternehmer und gueltiger USt-IdNr. (ungueltig -> Inlandssteuer,
+  nicht pruefbar -> Pruefbedarf, Nachweis ausstehend -> Wiedervorlage); Ausfuhr; Erwerb mit getrennter Vorsteuer und
+  eingeschraenktem Abzug; Einfuhr; § 24 nur fuer Eigenerzeugnisse; Kleinunternehmer; § 13b nur mit Tatbestand.
+- Noch nicht angebunden: Belegposition und Gutschrift nutzen die Engine ab Wave B/C.
+
 ## Konsequenzen
 
 Wave B bindet Partnerstatus, § 24 und VIES an; C die Warenbewegung und Nachweise; D Konten/UStVA/DATEV; E Snapshot
