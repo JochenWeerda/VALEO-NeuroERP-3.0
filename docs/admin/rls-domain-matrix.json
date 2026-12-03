@@ -2771,6 +2771,7 @@
     "app/infrastructure/models/futtermittel_models.py",
     "app/infrastructure/models/l3c_models.py",
     "app/services/beleg_artikel.py",
+    "app/services/beleg_positionsauswahl.py",
     "app/services/compliance_service.py",
     "app/services/docflow_service.py",
     "app/services/esg_footprint_service.py",
@@ -2784,6 +2785,7 @@
    ],
    "schreiber": [
     "app/api/v1/endpoints/beleg_vordrucke.py",
+    "app/api/v1/endpoints/belege.py",
     "app/api/v1/endpoints/charges.py",
     "app/api/v1/endpoints/compat.py",
     "app/api/v1/endpoints/compliance.py",
@@ -2813,7 +2815,7 @@
     "kopfzeile": 1,
     "nutzlast": 1,
     "standardmandant": 3,
-    "token": 14
+    "token": 15
    },
    "standardmandant_stellen": [
     "app/api/v1/endpoints/compliance.py:797",
