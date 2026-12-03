@@ -1178,7 +1178,22 @@ def build_futter_misch_stamm() -> dict[str, Any]:
 
 
 
+def build_transporte_fahrer_detail() -> dict[str, Any]:
+    screen = _stamm(
+        screen_id="transporte/fahrer-detail", domain="logistics", title="Fahrer", subtitle="Fahrerdetails",
+        endpoint="/api/v1/transporte/fahrer/{entity_id}", identity="name",
+        felder=[_feld("name", "Name"), _feld("vorname", "Vorname"), _feld("status", "Status"),
+                _feld("fahrzeug", "Fahrzeug"), _feld("fuehrerschein", "Führerschein")],
+        edit_permission="logistics:write", test_id="transporte-fahrer-detail",
+        purpose="Detailansicht des ausgewählten Fahrers.", prompts=["Welchen Status hat der Fahrer?"],
+    )
+    screen["actions"] = []
+    screen["agentContract"]["testSelectors"].pop("primaryAction", None)
+    return screen
+
+
 STAMM_SCREEN_BUILDERS = {
+    "transporte/fahrer-detail": build_transporte_fahrer_detail,
     "artikel/stamm": build_artikel_stamm,
     "lager/charge": build_lager_charge_stamm,
     "personal/mitarbeiter": build_personal_mitarbeiter_stamm,

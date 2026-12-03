@@ -4957,16 +4957,6 @@
      "zone": "header"
     },
     {
-     "command": "driver.openAvailable",
-     "dangerLevel": "safe",
-     "enabledWhen": "driver.hasAvailable",
-     "key": "verfuegbar",
-     "kind": "secondary",
-     "label": "Verfügbaren Fahrer öffnen",
-     "stubReason": "Oeffnet den ersten verfuegbaren Fahrer.",
-     "zone": "footer"
-    },
-    {
      "dangerLevel": "safe",
      "key": "touren",
      "kind": "secondary",
@@ -5129,6 +5119,21 @@
      "key": "list",
      "label": "Fahrer",
      "pageSize": 200,
+     "rowActions": [
+      {
+       "dangerLevel": "safe",
+       "key": "verfuegbar",
+       "label": "Verfügbaren Fahrer öffnen",
+       "localEffect": "navigation",
+       "navigationRoute": "/transporte/fahrer/{id}",
+       "visibleWhen": {
+        "field": "status",
+        "values": [
+         "verfuegbar"
+        ]
+       }
+      }
+     ],
      "rowHeight": 44,
      "rowRouteTemplate": "/transporte/fahrer/{id}",
      "serverPagination": false,

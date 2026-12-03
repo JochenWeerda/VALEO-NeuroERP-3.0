@@ -22692,17 +22692,6 @@
           "stubReason": "Oeffnet das bestehende Fahrerformular."
         },
         {
-          "key": "verfuegbar",
-          "label": "Verfügbaren Fahrer öffnen",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": null,
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": "Oeffnet den ersten verfuegbaren Fahrer."
-        },
-        {
           "key": "touren",
           "label": "Tourenplanung",
           "dangerLevel": "safe",
@@ -22736,6 +22725,28 @@
           "stubReason": null
         }
       ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "logistik.frachttabelle.anlegen",
+        "logistik.tour.anlegen",
+        "logistik.fahrzeug.speichern",
+        "logistik.fahrzeug.loeschen",
+        "logistik.terminart.speichern",
+        "logistik.rechnung.speichern",
+        "logistik.ausgehendes_dokument.speichern"
+      ]
+    },
+    {
+      "mask_id": "transporte/fahrer-detail",
+      "title": "Fahrer",
+      "domain": "logistics",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/transporte__fahrer-detail/:entityId",
+      "agent_contract_url": "/api/v1/masks/transporte/fahrer-detail/agent-contract",
+      "screen_definition_url": "/api/v1/masks/transporte/fahrer-detail/screen-definition",
+      "readiness_url": "/api/v1/masks/transporte/fahrer-detail/readiness",
+      "risk_summary": "low",
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "logistik.frachttabelle.anlegen",

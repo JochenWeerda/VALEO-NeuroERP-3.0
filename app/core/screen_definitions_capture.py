@@ -962,16 +962,6 @@ def build_transporte_fahrer_screen_definition() -> dict[str, Any]:
                 "stubReason": "Oeffnet das bestehende Fahrerformular.",
             },
             {
-                "key": "verfuegbar",
-                "label": "Verfügbaren Fahrer öffnen",
-                "command": "driver.openAvailable",
-                "enabledWhen": "driver.hasAvailable",
-                "kind": "secondary",
-                "dangerLevel": "safe",
-                "zone": "footer",
-                "stubReason": "Oeffnet den ersten verfuegbaren Fahrer.",
-            },
-            {
                 "key": "touren",
                 "label": "Tourenplanung",
                 "navigationRoute": "/logistik/tourenplanung",
@@ -1008,6 +998,10 @@ def build_transporte_fahrer_screen_definition() -> dict[str, Any]:
                 "virtualized": True,
                 "rowHeight": 44,
                 "rowRouteTemplate": "/transporte/fahrer/{id}",
+                "rowActions": [{"key": "verfuegbar", "label": "Verfügbaren Fahrer öffnen",
+                                "dangerLevel": "safe", "localEffect": "navigation",
+                                "navigationRoute": "/transporte/fahrer/{id}",
+                                "visibleWhen": {"field": "status", "values": ["verfuegbar"]}}],
                 "columns": [
                     {"key": "name", "label": "Name", "sortable": True, "filterable": True, "priority": "primary"},
                     {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},

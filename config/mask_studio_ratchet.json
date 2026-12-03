@@ -6,8 +6,7 @@
  "aktionen_nicht_verfuegbar": [
   "mask:fuhrpark/fahrzeug-stamm:drucken",
   "mask:fuhrpark/fahrzeug-stamm:drucker",
-  "mask:fuhrpark/fahrzeug-stamm:unfall",
-  "mask:transporte/fahrer:verfuegbar"
+  "mask:fuhrpark/fahrzeug-stamm:unfall"
  ],
  "aktionen_ohne_mcp_klassifikation": [],
  "aktionen_ohne_cli": [],

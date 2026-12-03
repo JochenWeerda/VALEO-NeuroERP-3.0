@@ -8145,7 +8145,18 @@
       "version": "1.0.0"
     },
     "transporte/fahrer": {
-      "definition_hash": "b407d09cd7a4fa843d16076ddc54d9273b351f37217749ff991501bf4a3f84a2",
+      "definition_hash": "49b7964cee7d0854b869a8d52a718a35d7a9fb24f895e4ce522fd9dcde4f6f5f",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "transporte/fahrer-detail": {
+      "definition_hash": "736b0b23d2f1253eddb469cd21855a7dd020f3d3f29c551d2b8d928b54322a80",
       "gates_passed": [
         "A",
         "B",

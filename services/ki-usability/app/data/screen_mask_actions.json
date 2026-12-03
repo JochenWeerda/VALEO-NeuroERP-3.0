@@ -21743,13 +21743,15 @@
       "intent_phrases": [
         "Verfügbaren Fahrer öffnen"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "transporte/fahrer",
         "actionKey": "verfuegbar",
         "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "driver.openAvailable",
+        "navigationRoute": "/transporte/fahrer/{id}",
+        "command": null,
         "method": null,
         "dangerLevel": "safe"
       }

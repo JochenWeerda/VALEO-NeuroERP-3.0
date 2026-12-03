@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (827 Masken).
+> Generiert aus `app/core/screen_definitions.py` (828 Masken).
 
 ## Übersicht
 
@@ -784,6 +784,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `tankstelle/zapfungen` | Zapfungen | tankstelle | niedrig | — | `GET /api/v1/masks/tankstelle/zapfungen/agent-contract` |
 | `tankstelle/zapfungen-liste` | Zapfungen | logistik | niedrig | — | `GET /api/v1/masks/tankstelle/zapfungen-liste/agent-contract` |
 | `transporte/fahrer` | Fahrer | logistics | niedrig | — | `GET /api/v1/masks/transporte/fahrer/agent-contract` |
+| `transporte/fahrer-detail` | Fahrer | logistics | niedrig | — | `GET /api/v1/masks/transporte/fahrer-detail/agent-contract` |
 | `transporte/fahrer-liste` | Fahrer | logistik | niedrig | — | `GET /api/v1/masks/transporte/fahrer-liste/agent-contract` |
 | `transporte/fahrer/neu` | Fahrer liste | transporte | niedrig | — | `GET /api/v1/masks/transporte/fahrer/neu/agent-contract` |
 | `verkauf/auftraege/neu` | Order editor | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/auftraege/neu/agent-contract` |
@@ -22557,10 +22558,41 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `neu` | Neuer Fahrer | safe | nein | `Oeffnet das bestehende Fahrerformular.` |
-| `verfuegbar` | Verfügbaren Fahrer öffnen | safe | nein | `Oeffnet den ersten verfuegbaren Fahrer.` |
 | `touren` | Tourenplanung | safe | nein | `—` |
 | `dokumente` | Dokumente | safe | nein | `—` |
 | `export` | Export | safe | nein | `—` |
+
+---
+
+### `transporte/fahrer-detail` — Fahrer
+
+**Zweck:** Detailansicht des ausgewählten Fahrers.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/transporte/fahrer-detail/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/transporte/fahrer-detail/agent-contract` |
+| Readiness | `GET /api/v1/masks/transporte/fahrer-detail/readiness` |
+| Rollout-Route | `/mask-rollout/transporte__fahrer-detail/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `entity` → `/api/v1/transporte/fahrer/{entity_id}`
+
+**MCP-Tools (Domäne):**
+
+- `logistik.frachttabelle.anlegen` — scope `logistics:write`, Risiko mittel
+- `logistik.tour.anlegen` — scope `logistics:write`, Risiko mittel
+- `logistik.fahrzeug.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.fahrzeug.loeschen` — scope `logistics:write`, Risiko hoch
+- `logistik.terminart.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.rechnung.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.ausgehendes_dokument.speichern` — scope `logistics:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welchen Status hat der Fahrer?
 
 ---
 
