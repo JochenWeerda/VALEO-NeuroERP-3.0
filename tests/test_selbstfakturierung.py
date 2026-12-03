@@ -95,3 +95,50 @@ def test_24_widerspruch_nimmt_die_rechnungswirkung_ohne_ueberschreiben(sitzung):
         widerspruch_erfassen(db, TID, gs, "nochmal")
     with pytest.raises(ValidationFailedError, match="Grund"):
         widerspruch_erfassen(db, TID, gs, "  ")
+
+
+def test_widerspruch_fehlerzweige_und_protokoll_am_beleg(sitzung):
+    from sqlalchemy import text
+
+    from app.core.exceptions import EntityNotFoundError, ValidationFailedError
+    from app.finance.steuerfindung.gutschrift import widerspruch_erfassen
+
+    db, _bp = sitzung
+    with pytest.raises(EntityNotFoundError):
+        widerspruch_erfassen(db, TID, "gibt-es-nicht", "Grund")
+    kopf = f"h-{uuid.uuid4().hex[:8]}"
+    db.execute(text("INSERT INTO domain_docflow.document_headers (id, tenant_id, doc_type, doc_number, status, "
+                    "document_date) VALUES (:id, :t, 'purchase_invoice', :nr, 'open', now())"),
+               {"id": kopf, "t": TID, "nr": f"GS-{kopf}"})
+    for gs, status in ((f"sb-e-{uuid.uuid4().hex[:6]}", "draft"), (f"sb-b-{uuid.uuid4().hex[:6]}", "booked")):
+        db.execute(text(
+            "INSERT INTO domain_finance.self_billing_invoices (id, tenant_id, invoice_number, status, dispute_status, "
+            "total_net_amount_eur, total_vat_amount_eur, total_gross_amount_eur, vat_rate_percent, docflow_header_id, "
+            "created_at) VALUES (:id, :t, :nr, :st, 'none', 1000, 78, 1078, 7.8, :kopf, now())"),
+            {"id": gs, "t": TID, "nr": f"GS-{gs}", "st": status, "kopf": kopf})
+        if status == "draft":
+            with pytest.raises(ValidationFailedError, match="ausgestellte"):
+                widerspruch_erfassen(db, TID, gs, "Grund")
+        else:
+            widerspruch_erfassen(db, TID, gs, "Preis nicht anerkannt", "lieferant-1")
+            protokoll = db.execute(text("SELECT payload FROM domain_docflow.document_command_log WHERE header_id = :h "
+                                        "AND command = 'gutschrift_widerspruch'"), {"h": kopf}).scalar()
+            assert protokoll["gutschrift"] == gs and protokoll["vorsteuer"] == "78.00"
+
+
+def test_widerspruch_endpunkt(monkeypatch):
+    from app.api.v1.endpoints import self_billing
+    from app.finance.steuerfindung import gutschrift
+
+    aufrufe = []
+
+    class Sitzung:
+        def commit(self):
+            aufrufe.append("commit")
+
+    monkeypatch.setattr(gutschrift, "widerspruch_erfassen",
+                        lambda db, t, gid, grund, von: aufrufe.append((t, gid, grund, von)) or {"gutschrift": gid})
+    monkeypatch.setattr(self_billing, "_get_user_id_from_request", lambda request: "lieferant-1")
+    antwort = self_billing.widerspruch("gs-1", self_billing._Widerspruch(grund="Menge falsch"), request=None,
+                                       tenant_id="t", db=Sitzung())
+    assert antwort == {"gutschrift": "gs-1"} and aufrufe == [("t", "gs-1", "Menge falsch", "lieferant-1"), "commit"]
