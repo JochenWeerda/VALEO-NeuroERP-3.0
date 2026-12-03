@@ -35,6 +35,7 @@ PREISFELDER: tuple[str, ...] = (
 # Fachliche Sonderteile: Bausteine, die eine Variante einhaengt. Sie gehoeren nicht zum Grundgeruest.
 BAUSTEINE: dict[str, str] = {
     "lieferung": "Liefer- und Ladetermine, Versandart, Incoterms, Lieferadresse, Selbstabholung, Fahrzeug",
+    "warenbewegung": "Abgangs- und Bestimmungsland der Ware (Steuerfindung)",
     "zahlung": "Zahlungsbedingung, Faelligkeit, Skonto, Fremdwaehrung",
     "texte": "Betreff, Kopf- und Fusstext, Notizen",
     "kontakt": "Ansprechpartner beim Partner",
@@ -62,6 +63,8 @@ BAUSTEIN_FELDER: dict[str, tuple[tuple[str, str, str], ...]] = {
     "lieferung": (("liefertermin", "Liefertermin", "date"), ("versandart", "Versandart", "select"),
                   ("abladestelle", "Abladestelle", "lookup"), ("lieferadresse", "Lieferadresse", "textarea"),
                   ("incoterm", "Incoterm", "select"), ("selbstabholung", "Selbstabholung", "boolean")),
+    # Warenbewegung fuer die Steuerfindung (leer = Inland); die Anschrift allein entscheidet nie (Vorgabe 03.12.2026).
+    "warenbewegung": (("abgangsland", "Abgangsland", "select"), ("bestimmungsland", "Bestimmungsland", "select")),
     # Zahlungsbedingung aus dem Stamm; Skonto, Faelligkeit und Zahlungstext fuellt der Server daraus
     # (app/services/beleg_kopfauswahl.py) - der Zahlungstext ist nie Eingabe.
     "zahlung": (("zahlungsbedingung", "Zahlungsbedingung", "lookup"), ("faellig_am", "Faellig am", "date"),
@@ -79,6 +82,18 @@ BAUSTEIN_FELDER: dict[str, tuple[tuple[str, str, str], ...]] = {
     "bestellfall": (("bestellfall", "Bestellfall", "select"), ("hinweis", "Hinweis zum Bestellfall", "text")),
 }
 
+#: Laender der Warenbewegung (ISO 3166): Inland, EU, haeufige Drittlaender.
+LAENDER: tuple[tuple[str, str], ...] = (
+    ("DE", "Deutschland"), ("AT", "Oesterreich"), ("BE", "Belgien"), ("BG", "Bulgarien"), ("CY", "Zypern"),
+    ("CZ", "Tschechien"), ("DK", "Daenemark"), ("EE", "Estland"), ("ES", "Spanien"), ("FI", "Finnland"),
+    ("FR", "Frankreich"), ("GR", "Griechenland"), ("HR", "Kroatien"), ("HU", "Ungarn"), ("IE", "Irland"),
+    ("IT", "Italien"), ("LT", "Litauen"), ("LU", "Luxemburg"), ("LV", "Lettland"), ("MT", "Malta"),
+    ("NL", "Niederlande"), ("PL", "Polen"), ("PT", "Portugal"), ("RO", "Rumaenien"), ("SE", "Schweden"),
+    ("SI", "Slowenien"), ("SK", "Slowakei"), ("CH", "Schweiz"), ("GB", "Vereinigtes Koenigreich"),
+    ("NO", "Norwegen"), ("UA", "Ukraine"), ("RS", "Serbien"), ("TR", "Tuerkei"), ("US", "Vereinigte Staaten"),
+    ("CN", "China"),
+)
+
 # Auswahlwerte der Bausteinfelder vom Typ select: (Wert, Anzeige).
 BAUSTEIN_AUSWAHL: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
     ("bestellfall", "bestellfall"): (("bestand_abgleich", "Lagerbestand auffuellen"),
@@ -87,6 +102,8 @@ BAUSTEIN_AUSWAHL: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
     ("lieferung", "versandart"): (("eigener_lkw", "Eigener LKW"), ("spedition", "Spedition"),
                                   ("paketdienst", "Paketdienst"), ("abholung", "Abholung durch den Kunden"),
                                   ("direkt", "Direktlieferung durch den Lieferanten")),
+    ("warenbewegung", "abgangsland"): LAENDER,
+    ("warenbewegung", "bestimmungsland"): LAENDER,
     # Incoterms 2020 (ICC).
     ("lieferung", "incoterm"): tuple((k, f"{k} - {t}") for k, t in (
         ("EXW", "Ab Werk"), ("FCA", "Frei Frachtfuehrer"), ("CPT", "Frachtfrei"), ("CIP", "Frachtfrei versichert"),
@@ -124,15 +141,16 @@ BAUSTEIN_SYSTEMFELDER: frozenset[tuple[str, str]] = frozenset({("zahlung", "zahl
 
 # Kopfbausteine je Belegart (Reihenfolge = Reihenfolge in der Maske).
 KOPFBAUSTEINE: dict[str, tuple[str, ...]] = {
-    "sales_offer": ("organisation", "texte", "kontakt", "lieferung", "zahlung", "referenzen"),
-    "sales_order": ("organisation", "texte", "kontakt", "lieferung", "zahlung", "referenzen"),
-    "sales_delivery": ("organisation", "texte", "kontakt", "lieferung", "referenzen"),
-    "sales_invoice": ("organisation", "texte", "zahlung", "referenzen"),
-    "sales_credit_memo": ("organisation", "texte", "referenzen"),
-    "purchase_order": ("organisation", "bestellfall", "texte", "kontakt", "lieferung", "zahlung", "referenzen"),
-    "goods_receipt": ("organisation", "lager", "texte", "lieferung", "referenzen"),
-    "purchase_invoice": ("organisation", "texte", "zahlung", "referenzen"),
-    "purchase_credit_memo": ("organisation", "texte", "referenzen"),
+    "sales_offer": ("organisation", "texte", "kontakt", "lieferung", "warenbewegung", "zahlung", "referenzen"),
+    "sales_order": ("organisation", "texte", "kontakt", "lieferung", "warenbewegung", "zahlung", "referenzen"),
+    "sales_delivery": ("organisation", "texte", "kontakt", "lieferung", "warenbewegung", "referenzen"),
+    "sales_invoice": ("organisation", "texte", "warenbewegung", "zahlung", "referenzen"),
+    "sales_credit_memo": ("organisation", "texte", "warenbewegung", "referenzen"),
+    "purchase_order": ("organisation", "bestellfall", "texte", "kontakt", "lieferung", "warenbewegung", "zahlung",
+                       "referenzen"),
+    "goods_receipt": ("organisation", "lager", "texte", "lieferung", "warenbewegung", "referenzen"),
+    "purchase_invoice": ("organisation", "texte", "warenbewegung", "zahlung", "referenzen"),
+    "purchase_credit_memo": ("organisation", "texte", "warenbewegung", "referenzen"),
 }
 
 TRENNER = "__"

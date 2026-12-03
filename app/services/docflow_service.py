@@ -627,6 +627,22 @@ class DocflowService:
         lagerplatz = lagerplatz_pruefen(self.db, self.tenant_id, idx, getattr(line, "lagerplatz", None))
         return json.dumps({"lagerplatz": lagerplatz}) if lagerplatz else None
 
+    def _steuerentscheidung_festhalten(self, doc_id: str, header: dict[str, Any]) -> None:
+        """Steuerfindung je Position bei der Freigabe festhalten (Steuer-Wave C1): Entscheidung an der Position,
+        Abweichungen zum gewaehlten Schluessel ins Belegprotokoll. Sperrt nicht (Verhaeltnismaessigkeit)."""
+        from app.finance.steuerfindung.beleg import steuerpruefung
+
+        pruefung = steuerpruefung(self.db, self.tenant_id, header, self.fetch_items(doc_id))
+        for p in pruefung:
+            self.db.execute(text(
+                "UPDATE domain_docflow.document_items SET metadata = coalesce(metadata, '{}'::jsonb) || "
+                "jsonb_build_object('steuerentscheidung', CAST(:e AS jsonb)) "
+                "WHERE tenant_id = :t AND header_id = :h AND line_number = :n"),
+                {"e": json.dumps(p), "t": self.tenant_id, "h": doc_id, "n": p["pos"]})
+        abweichungen = [p for p in pruefung if p["abweichung"]]
+        if abweichungen:
+            self._protokolliere("steuerpruefung", doc_id, {"abweichungen": abweichungen})
+
     def _kontrakt_der_position(self, idx: int, nummer: Optional[str]) -> Optional[str]:
         """Ein Kontraktbezug muss ein offener Kontrakt des Mandanten sein - sonst Pruefgrund, nicht stilles Verwerfen."""
         nummer = (nummer or "").strip()
@@ -730,6 +746,7 @@ class DocflowService:
         )
         if str(header.get("doc_type")) == "sales_delivery":
             self._kontrakt_abrufe_buchen({**header, "doc_number": new_number}, self._wer(released_by))
+        self._steuerentscheidung_festhalten(doc_id, header)
         response = {"command": "release", "source_doc_id": doc_id, "target_doc_id": None, "status": "ok",
                     "payload": {"doc_number": new_number, "doc_type": str(header.get("doc_type") or "")}}
         self.store_idempotent_response("release", doc_id, idempotency_key, response, {})
@@ -1028,9 +1045,11 @@ class DocflowService:
             text("""
                 INSERT INTO domain_docflow.document_headers
                 (id, tenant_id, doc_type, doc_number, status, source_system, source_ref, customer_id, supplier_id,
-                 currency, total_net, total_tax, total_gross, document_date, version, created_by, updated_by, created_at, updated_at)
+                 currency, total_net, total_tax, total_gross, document_date, version, created_by, updated_by, created_at, updated_at,
+                 bausteine)
                 VALUES (:id, :tenant_id, :doc_type, :doc_number, 'open', 'docflow.convert', :source_ref, :customer_id, :supplier_id,
-                 :currency, :total_net, :total_tax, :total_gross, :document_date, 1, :created_by, :updated_by, NOW(), NOW())
+                 :currency, :total_net, :total_tax, :total_gross, :document_date, 1, :created_by, :updated_by, NOW(), NOW(),
+                 CAST(:bausteine AS jsonb))
             """),
             {
                 "id": target_id, "tenant_id": self.tenant_id, "doc_type": payload.target_doc_type,
@@ -1039,6 +1058,7 @@ class DocflowService:
                 "currency": source.get("currency") or "EUR",
                 "total_net": _money(total_net), "total_tax": _money(total_tax), "total_gross": _money(total_gross),
                 "document_date": now, "created_by": self._wer(payload.created_by), "updated_by": self._wer(payload.created_by),
+                "bausteine": json.dumps(_geerbte_bausteine(source.get("bausteine"), payload.target_doc_type), default=str),
             },
         )
         self.db.execute(
@@ -1332,3 +1352,12 @@ class DocflowService:
         self.best_effort_audit("docflow_reverse", "docflow_document", doc_id, response)
         self.db.commit()
         return response
+
+
+def _geerbte_bausteine(quelle: Any, zielart: str) -> dict[str, Any]:
+    """Kopfbausteine, die der Folgebeleg vom Vorgaenger erbt: nur die der Zielbelegart (Belegvertrag), nie
+    Systembausteine wie ``umrechnung`` - z. B. traegt die Rechnung die Warenbewegung des Lieferscheins weiter."""
+    from app.core.belegvertrag import KOPFBAUSTEINE
+
+    erlaubt = set(KOPFBAUSTEINE.get(zielart, ()))
+    return {name: inhalt for name, inhalt in (quelle or {}).items() if name in erlaubt and isinstance(inhalt, dict)}

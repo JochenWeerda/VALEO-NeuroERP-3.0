@@ -139,6 +139,8 @@ def beleg_kopffelder(variante: Belegvariante) -> list[dict[str, Any]]:
         from app.core.belegvertrag import UMRECHNUNG_FELDER
 
         felder += [feld(f"umrechnung__{key}", label, typ) for key, label, typ in UMRECHNUNG_FELDER]
+        # Steuerfindung je Position (app/finance/steuerfindung/beleg.py): nur Abweichungen und Pruefbedarf.
+        felder.append(feld("steuerhinweise", "Hinweise der Steuerfindung", "textarea"))
     if variante.bucht:
         felder += [
             feld("buchungsstand", "Buchung"),

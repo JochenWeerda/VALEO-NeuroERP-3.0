@@ -85,6 +85,18 @@ Vorgabe verlangt einen zentralen, deterministischen Dienst mit versionierten Kat
   und protokolliert am DocFlow-Beleg; Gutschrift und Dokument bleiben unveraendert. Die Korrekturbuchung folgt mit dem
   Kontenmapping (Wave D).
 
+## Wave C1 (umgesetzt)
+
+- Die Steuerfindung entscheidet am Beleg je Position (`app/finance/steuerfindung/beleg.py`): Steuerfall aus Artikel
+  (Steuerklasse ueber den Artikelschluessel, neue Merkmale `urerzeugnis`/`forstwirtschaftlich`, Migration
+  `steuerfall_merkmale_20261203`), Partnerstatus zum Leistungsdatum, VIES-Status, Ansaessigkeit und Warenbewegung (neuer
+  Baustein `warenbewegung` mit Abgangs- und Bestimmungsland in allen Belegarten mit Preisen; Folgebelege erben die
+  Bausteine ihrer Zielart).
+- **Pruefend, nicht ersetzend:** Bis die Schluessel fuer steuerfreie/nicht steuerbare/Reverse-Charge-Umsaetze mit dem
+  Kontenmapping freigegeben sind (Wave D), bleibt der gewaehlte Schluessel; Abweichungen erscheinen im Belegkopf
+  ("Hinweise der Steuerfindung"), bei der Freigabe steht die Entscheidung an der Position und Abweichungen im
+  Belegprotokoll. Der stimmige Inlandsfall erzeugt keinen Hinweis; nichts sperrt.
+
 ## Konsequenzen
 
 Wave B bindet Partnerstatus, § 24 und VIES an; C die Warenbewegung und Nachweise; D Konten/UStVA/DATEV; E Snapshot

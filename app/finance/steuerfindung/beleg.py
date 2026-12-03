@@ -1,0 +1,124 @@
+"""Steuerfindung am Beleg (Steuer-Wave C1, Vorgabe 03.12.2026).
+
+Setzt je Position den Steuerfall aus Beleg, Artikel, Partnerstatus, USt-IdNr.-Pruefung und Warenbewegung zusammen,
+entscheidet mit ``engine.bestimme`` und gleicht mit dem gewaehlten Steuerschluessel ab.
+
+Noch **pruefend, nicht ersetzend**: Die Schluessel fuer steuerfreie, nicht steuerbare und Reverse-Charge-Umsaetze
+werden erst mit dem Kontenmapping (Wave D) freigegeben; bis dahin waehlt der Beleg weiter seinen Schluessel, und die
+Steuerfindung meldet Abweichungen als Hinweis. Verhaeltnismaessigkeit: der stimmige Inlandsfall erzeugt keinen
+Hinweis, nichts sperrt.
+"""
+from __future__ import annotations
+
+from datetime import date, datetime
+from decimal import Decimal
+from typing import Any, Optional
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.core.business_time import business_today
+from app.finance.steuerfindung.engine import Steuerfall, bestimme
+from app.finance.steuerfindung.kategorien import Art, kategorie
+from app.finance.steuerfindung.saetze import leser
+
+_KLASSE = {Decimal("19"): "regel", Decimal("7"): "ermaessigt", Decimal("0"): "null"}
+_UNTERNEHMER = {"eu_unternehmer": True, "eu_privat": False}
+
+
+def _tag(wert: Any) -> Optional[date]:
+    if isinstance(wert, datetime):
+        return wert.date()
+    if isinstance(wert, date):
+        return wert
+    if isinstance(wert, str) and wert:
+        return date.fromisoformat(wert[:10])
+    return None
+
+
+def _partner(db: Session, tenant_id: str, header: dict[str, Any]) -> Optional[dict[str, Any]]:
+    from app.services.beleg_abladestellen import geschaeftspartner
+
+    kennung = header.get("customer_id") or header.get("supplier_id")
+    bp = geschaeftspartner(db, tenant_id, str(header.get("doc_type")), str(kennung)) if kennung else None
+    if not bp:
+        return None
+    zeile = db.execute(text("SELECT partner_id, country, vat_id, tax_type FROM domain_crm.business_partners "
+                            "WHERE tenant_id = :t AND partner_id::text = :bp"), {"t": tenant_id, "bp": bp}).mappings().first()
+    return dict(zeile) if zeile else None
+
+
+def _artikel(db: Session, tenant_id: str, nummern: list[str], einkauf: bool) -> dict[str, dict[str, Any]]:
+    spalte = "steuerschluessel_einkauf" if einkauf else "steuerschluessel_verkauf"
+    zeilen = db.execute(text(  # nosec B608 - Spalte aus fester Auswahl
+        f"""SELECT a.article_number, a.urerzeugnis, a.forstwirtschaftlich, k.steuersatz
+            FROM domain_inventory.articles a
+            LEFT JOIN domain_erp.tax_keys k ON k.tenant_id = a.tenant_id AND k.code = a.{spalte}
+            WHERE a.tenant_id = :t AND a.article_number = ANY(:nr) AND a.deleted_at IS NULL"""),
+        {"t": tenant_id, "nr": nummern}).mappings().all()
+    return {z["article_number"]: dict(z) for z in zeilen}
+
+
+def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
+                   positionen: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Steuerentscheidung je Position mit Abgleich gegen den gewaehlten Satz."""
+    from app.core.belegvertrag import BELEGARTEN
+    from app.finance.steuerfindung.partnerstatus import status_am
+    from app.finance.steuerfindung.ust_id_pruefung import auslaendisch_eu, letzter_status
+
+    variante = BELEGARTEN.get(str(header.get("doc_type")))
+    if variante is None or not variante.mit_preisen:
+        return []
+    einkauf = variante.richtung == "einkauf"
+    bausteine = header.get("bausteine") or {}
+    lieferung = bausteine.get("lieferung") or {}
+    bewegung = bausteine.get("warenbewegung") or {}
+    datum = _tag(lieferung.get("liefertermin")) or _tag(header.get("document_date")) or business_today()
+    partner = _partner(db, tenant_id, header) or {}
+    stand = status_am(db, tenant_id, partner["partner_id"], datum) if partner.get("partner_id") else None
+    vat_id = partner.get("vat_id") or ""
+    ust_status = letzter_status(db, tenant_id, vat_id) if vat_id and auslaendisch_eu(vat_id) else "NOT_CHECKED"
+    artikel = _artikel(db, tenant_id, [str(p.get("article_number") or "") for p in positionen], einkauf)
+    saetze = leser(db, tenant_id)
+    ergebnis = []
+    for pos in positionen:
+        art = artikel.get(str(pos.get("article_number") or "")) or {}
+        satz_artikel = Decimal(str(art["steuersatz"])) if art.get("steuersatz") is not None else None
+        fall = Steuerfall(
+            richtung="einkauf" if einkauf else "verkauf", leistungsdatum=datum,
+            warenklasse=_KLASSE.get(satz_artikel, "unbekannt") if satz_artikel is not None else "unbekannt",
+            eigenerzeugnis=bool(art.get("urerzeugnis")), forstwirtschaftlich=bool(art.get("forstwirtschaftlich")),
+            partnerstatus=stand.status if stand else "unbekannt",
+            partner_land=str(partner.get("country") or "DE").upper()[:2] or "DE",
+            partner_unternehmer=_UNTERNEHMER.get(str(partner.get("tax_type") or "")),
+            abgangsland=str(bewegung.get("abgangsland") or "DE"), bestimmungsland=str(bewegung.get("bestimmungsland") or "DE"),
+            ust_id_status=ust_status)
+        entscheidung = bestimme(fall, saetze)
+        ergebnis.append(_abgleich(pos, entscheidung, (stand.hinweise if stand else ())))
+    return ergebnis
+
+
+def _abgleich(pos: dict[str, Any], e: Any, statushinweise: tuple[str, ...]) -> dict[str, Any]:
+    gewaehlt = Decimal(str(pos.get("tax_rate") or 0))
+    art = kategorie(e.kategorie).art
+    abweichung: Optional[str] = None
+    if e.pruefung_noetig:
+        abweichung = f"Pruefbedarf: {e.begruendung}"
+    elif art in (Art.STEUERPFLICHTIG, Art.PAUSCHAL, Art.NULLSATZ) and e.satz is not None and gewaehlt != e.satz:
+        abweichung = (f"Steuersatz {gewaehlt.normalize():f} % - Steuerfindung ergibt {e.satz.normalize():f} % "
+                      f"({e.begruendung} {e.rechtsgrundlage}).")
+    elif art not in (Art.STEUERPFLICHTIG, Art.PAUSCHAL, Art.NULLSATZ) and gewaehlt > 0:
+        abweichung = (f"Steuerfindung: {e.begruendung} ({e.rechtsgrundlage}) - der passende Steuerschluessel wird "
+                      "mit dem Kontenmapping freigegeben.")
+    hinweise = [*([abweichung] if abweichung else []), *e.hinweise,
+                *(statushinweise if art == Art.PAUSCHAL else ())]
+    return {"pos": pos.get("line_number"), "kategorie": e.kategorie,
+            "satz": str(e.satz) if e.satz is not None else None, "rechtsgrundlage": e.rechtsgrundlage,
+            "begruendung": e.begruendung, "hinweise": hinweise, "wiedervorlage": e.wiedervorlage,
+            "abweichung": abweichung is not None}
+
+
+def hinweistext(pruefung: list[dict[str, Any]]) -> Optional[str]:
+    """Hinweise fuer den Belegkopf, je Position eine Zeile; ``None`` wenn alles stimmig ist."""
+    zeilen = [f"Pos. {p['pos']}: {h}" for p in pruefung for h in p["hinweise"]]
+    return "\n".join(zeilen) or None
