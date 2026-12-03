@@ -4,6 +4,7 @@ import { apiClient, getAxiosErrorMessage } from '@/lib/api-client'
 import type { ScreenFieldDefinition } from '../schema'
 import type { RenderFieldPlan } from '../render-plan/types'
 import { useFormStateContext } from '../runtime/FormStateContext'
+import { useBezug } from '../runtime/BezugsKontext'
 import { validTableInputStructure } from '../runtime/table-input-contract'
 import { vorbelegungAnwenden, vorbelegungHinweise, type PositionsVorbelegung } from '../runtime/positions-vorbelegung'
 import { LookupField } from './LookupField'
@@ -18,6 +19,7 @@ export function TableFieldRenderer({ field, value, onChange, renderCell }: {
   renderCell: (field: ScreenFieldDefinition, value: unknown, onChange?: (value: unknown) => void) => ReactNode
 }) {
   const formState = useFormStateContext()
+  const bezug = useBezug()
   // Hinweise je Zeile (Lager, letzte Preise, Chargen) - Anzeige, nicht Teil der Nutzdaten.
   const [hinweise, setHinweise] = useState<Record<number, Hinweis[]>>({})
   const aktuell = useRef<Record<string, unknown>[]>([])
@@ -43,7 +45,8 @@ export function TableFieldRenderer({ field, value, onChange, renderCell }: {
     setHinweise(alt => ({ ...alt, [index]: [] }))
     if (!artikel || !column.fillEndpoint) return
     const werte = formState?.values ?? {}
-    const partner = String(werte.customer_id ?? werte.supplier_id ?? '') || undefined
+    // Partner aus dem Formular (neuer Beleg) oder aus dem offenen Beleg (Dialog "Beleg bearbeiten").
+    const partner = String(werte.customer_id ?? werte.supplier_id ?? bezug.partner ?? '') || undefined
     try {
       const { data } = await apiClient.get<PositionsVorbelegung>(column.fillEndpoint, {
         params: { artikel, partner, menge: Number(records[index]?.quantity) || 1 } })

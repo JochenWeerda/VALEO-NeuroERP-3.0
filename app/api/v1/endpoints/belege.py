@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Any, Optional
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.auth.beleg_roles import darf, verlange
@@ -124,6 +124,47 @@ async def _preisvorschlag(db: Session, tenant_id: str, belegart: str, daten: dic
             'quelle': ergebnis.source}
 
 
+@router.get("/{belegart}/abladestellen", response_model=TypedObjectOut,
+            summary="Abladestellen (Anschriften) des Belegpartners, zuletzt benutzte zuerst")
+def beleg_abladestellen(
+    belegart: str, partner: Optional[str] = Query(None, max_length=64), q: str = Query('', max_length=120),
+    artikel: Optional[str] = Query(None, max_length=80), limit: int = Query(25, ge=1, le=50),
+    tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+) -> dict[str, Any]:
+    if belegart not in BELEGARTEN:
+        raise HTTPException(404, 'Belegvariante nicht gefunden')
+    verlange(nutzer, 'bearbeiten', belegart)
+    from app.services.beleg_abladestellen import abladestellen
+    return {'items': abladestellen(db, tenant_id, belegart, partner, q, artikel, limit)}
+
+
+class _NeueAbladestelle(BaseModel):
+    name_1: str = Field(..., min_length=1, max_length=255)
+    name_2: Optional[str] = Field(None, max_length=255)
+    street: str = Field(..., min_length=1, max_length=255)
+    house_number: Optional[str] = Field(None, max_length=20)
+    postal_code: str = Field(..., min_length=1, max_length=20)
+    city: str = Field(..., min_length=1, max_length=255)
+    country: Optional[str] = Field(None, max_length=60)
+
+
+@router.post("/{belegart}/abladestellen", response_model=TypedObjectOut, status_code=201,
+             summary="Neue Abladestelle als Lieferanschrift am Geschaeftspartner anlegen",
+             dependencies=SCHREIBEN["CRM"])
+def beleg_abladestelle_anlegen(
+    belegart: str, daten: _NeueAbladestelle, partner: str = Query(..., min_length=1, max_length=64),
+    tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+) -> dict[str, Any]:
+    """Stammdaten, nicht nur Beleg: die Anschrift steht danach in der Kundenakte und in jeder weiteren Auswahl."""
+    if belegart not in BELEGARTEN:
+        raise HTTPException(404, 'Belegvariante nicht gefunden')
+    verlange(nutzer, 'bearbeiten', belegart)
+    from app.services.beleg_abladestellen import abladestelle_anlegen
+    return abladestelle_anlegen(db, tenant_id, belegart, partner, daten.model_dump(exclude_none=True))
+
+
 @router.get("/{belegart}/kennzahlen", response_model=TypedObjectOut, summary="Kennzahlen einer Belegart fuer Cockpits")
 def beleg_kennzahlen(
     belegart: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db),
@@ -190,6 +231,7 @@ def beleg_kopf(
         "belegdatum": beleg.belegdatum.isoformat(), "version": beleg.version,
         "partner_nummer": beleg.partner.nummer if beleg.partner else None,
         "partner_name": beleg.partner.name if beleg.partner else None,
+        "partner_id": beleg.partner.kennung if beleg.partner else None,
         "preise_sichtbar": beleg.preise_sichtbar,
         "buchungsstand": beleg.buchung.stand, "buchungsgrund": beleg.buchung.grund,
         "aktionen": [a.model_dump(mode="json") for a in beleg.aktionen],

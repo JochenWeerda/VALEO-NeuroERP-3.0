@@ -683,6 +683,18 @@
   "Partner": {
    "additionalProperties": false,
    "properties": {
+    "kennung": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Kennung"
+    },
     "name": {
      "anyOf": [
       {

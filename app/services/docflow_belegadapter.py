@@ -146,8 +146,9 @@ def _partner(svc: DocflowService, variante: Belegvariante, wert: Any) -> Optiona
     except (OperationalError, ProgrammingError):
         zeile = None
     if not zeile:
-        return Partner(rolle=variante.partnerrolle, nummer=kennung)
-    return Partner(rolle=variante.partnerrolle, nummer=str(zeile[0] or kennung), name=(zeile[1] or None))
+        return Partner(rolle=variante.partnerrolle, nummer=kennung, kennung=kennung)
+    return Partner(rolle=variante.partnerrolle, nummer=str(zeile[0] or kennung), name=(zeile[1] or None),
+                   kennung=kennung)
 
 
 def _dokumente(svc: DocflowService, doc_id: str) -> list[Belegdokument]:

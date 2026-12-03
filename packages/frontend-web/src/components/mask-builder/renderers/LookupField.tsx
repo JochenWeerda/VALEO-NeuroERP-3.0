@@ -38,6 +38,7 @@ export const LookupField = memo(function LookupField({
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<{ value: string; label: string; endpoint?: string } | null>(null)
   const [aktiv, setAktiv] = useState(-1)
+  const [fokus, setFokus] = useState(false)
   const displayValue = value == null || value === '' ? '' : String(value)
   const localClear = useRef<{ endpoint?: string } | null>(null)
   useEffect(() => {
@@ -55,26 +56,33 @@ export const LookupField = memo(function LookupField({
     debounceMs: performance?.lookupDebounceMs ?? 150,
     enabled: !field.readOnly && Boolean(lookupEndpoint),
   })
-  const treffer = query.trim().length >= minChars ? (search.data ?? []) : []
+  // Ohne Mindestzeichen (z. B. Abladestellen) zeigt das Feld seine Vorschlaege, sobald es den Fokus hat.
+  const treffer = query.trim().length >= minChars && (minChars > 0 || fokus) ? (search.data ?? []) : []
   useEffect(() => { setAktiv(treffer.length > 0 ? 0 : -1) }, [search.data, treffer.length])
 
   const inputValue = field.readOnly
     ? displayValue
     : query.length > 0
       ? query
-      : (picked?.label ?? (displayValue && selectedLabel ? selectedLabel : displayValue))
+      : (picked?.label ?? (displayValue && selectedLabel ? selectedLabel
+        // Nur aktuelle Treffer dieser Quelle - zurueckgehaltene einer frueheren Quelle (anderer Mandant) nie.
+        : (search.isPlaceholderData ? undefined : search.data?.find(item => item.value === displayValue)?.label)
+          ?? displayValue))
   const listId = `lookup-results-${field.key}`
   const keinTreffer = !field.readOnly && query.trim().length >= minChars && search.isSuccess && !search.isPlaceholderData
     && treffer.length === 0
 
   function waehle(item: { value: string; label: string }): void {
     setQuery('')
+    setFokus(false)
     setPicked({ ...item, endpoint: lookupEndpoint })
     onSelect?.(item.value, item)
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2" onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFokus(false)
+    }}>
       <Label htmlFor={field.key}>{field.label}</Label>
       <div className="flex items-center gap-2">
         <Input
@@ -86,6 +94,7 @@ export const LookupField = memo(function LookupField({
           role={!field.readOnly ? 'combobox' : undefined}
           aria-expanded={!field.readOnly ? treffer.length > 0 : undefined}
           aria-autocomplete="list"
+          onFocus={() => setFokus(true)}
           aria-controls={!field.readOnly ? listId : undefined}
           aria-activedescendant={aktiv >= 0 && treffer[aktiv] ? `${listId}-${aktiv}` : undefined}
           onKeyDown={(event) => {

@@ -132,6 +132,10 @@ export interface ScreenFieldDefinition {
   lookupEndpoint?: string
   /** Vorbelegung der Zeile nach der Wahl (z. B. Artikel -> Bezeichnung, Einheit, Preis, Charge). */
   fillEndpoint?: string
+  /** Schnellanlage am Suchfeld (z. B. neue Abladestelle): POST-Weg, Knopftext und Eingabefelder. */
+  createEndpoint?: string
+  createLabel?: string
+  createFields?: ScreenFieldDefinition[]
   /** Structured table input; adds no persistence or business command. */
   rowFields?: ScreenFieldDefinition[]
   tableEditing?: { allowAdd?: boolean; allowDelete?: boolean; maxRows?: number }

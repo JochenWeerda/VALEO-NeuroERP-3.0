@@ -386,6 +386,7 @@ domains:
       - beleg_druck
       - beleg_anlage
       - beleg_artikel
+      - beleg_abladestellen
       - auftrag_lesewege
       - beleg_erechnung
       - gutschrift_docflow
