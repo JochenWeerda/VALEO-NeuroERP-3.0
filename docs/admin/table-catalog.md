@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 717 Tabellen, 9378 Spalten.**
+**31 Schemas, 717 Tabellen, 9383 Spalten.**
 
 ## Schemas
 
@@ -28,7 +28,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_compliance` | `dms-compliance` | 15 | 188 |
 | `domain_contracts` | `agrar` | 3 | 30 |
 | `domain_controlling` | `finance` | 9 | 88 |
-| `domain_crm` | `crm` | 46 | 820 |
+| `domain_crm` | `crm` | 46 | 825 |
 | `domain_dev_mock` | `platform` | 1 | 7 |
 | `domain_docflow` | `dms-compliance` | 28 | 360 |
 | `domain_docs` | `platform` | 2 | 25 |
@@ -223,7 +223,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_crm.opportunity` | `app/services/crm_opportunity_reference.py` | — | — |
 | `domain_crm.partner_klaerfaelle` | `app/api/v1/endpoints/crm_partner_klaerfaelle.py` | `app/api/v1/endpoints/crm_partner_klaerfaelle.py` | — |
 | `domain_crm.sales_offers` | `app/api/v1/endpoints/mask_frontend_bridges.py`, `app/api/v1/endpoints/sales_reports.py`, `app/services/sales_offer_import.py` | — | — |
-| `domain_crm.supplier_tax_profiles` | `app/infrastructure/models/l3c_models.py` | — | — |
+| `domain_crm.supplier_tax_profiles` | `app/finance/steuerfindung/partnerstatus.py`, `app/infrastructure/models/l3c_models.py` | `app/finance/steuerfindung/partnerstatus.py` | — |
 | `domain_docflow.approval_log` | `app/services/freigabe_engine.py` | `app/services/freigabe_engine.py` | — |
 | `domain_docflow.approvals` | `app/services/freigabe_engine.py` | `app/services/freigabe_engine.py` | — |
 | `domain_docflow.command_idempotency_keys` | `app/services/docflow_service.py` | `app/services/docflow_service.py` | — |
@@ -941,7 +941,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `partner_rueckfuellung_protokoll` | `crm` | native | `quelle`, `satz_id` | quelle, satz_id, tenant_id, partner_id, partner_neu, zugeordnet_am |
 | `sales_offer_items` | `crm` | legacy | `id` | id, tenant_id, offer_id, line_number, article_number, description, quantity, unit, unit_price, ek_price, discount_percent, line_total, created_at, updated_at |
 | `sales_offers` | `crm` | legacy | `id` | id, tenant_id, customer_inquiry_id, customer_id, offer_number, subject, description, total_amount, currency, valid_until, status, contact_person, delivery_date, payment_terms, notes, created_at, updated_at, deleted_at, version, printed_at, print_count, posted_at, customer_name, is_pauschale |
-| `supplier_tax_profiles` | `crm` | native | `id` | id, supplier_id, taxation_type, vat_id, valid_from, valid_to, notes, tenant_id, created_at, created_by, updated_at, updated_by |
+| `supplier_tax_profiles` | `crm` | native | `id` | id, supplier_id, taxation_type, vat_id, valid_from, valid_to, notes, tenant_id, created_at, created_by, updated_at, updated_by, bestaetigt_am, bestaetigungsquelle, nachweis, pruefstatus, umsatzgrenze_24_bestaetigt |
 
 ## `domain_dev_mock`
 

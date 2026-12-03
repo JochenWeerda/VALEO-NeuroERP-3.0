@@ -77,6 +77,12 @@ def _human_input_flow(endpoint: str) -> dict[str, Any]:
             "forbiddenForAgents": True}
 
 
+def _steuerstatus_optionen() -> list[dict[str, str]]:
+    from app.finance.steuerfindung.partnerstatus import STATUS
+
+    return [{"value": k, "label": label} for k, label in STATUS]
+
+
 def _steuerart_optionen() -> list[dict[str, str]]:
     from app.core.steuerarten import STEUERARTEN
 
@@ -283,8 +289,13 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
                     {"key": "ust_id", "label": "USt-IdNr.", "type": "text"},
                     {"key": "steuernummer", "label": "Steuernummer", "type": "text"},
                     # Auswahl (app/core/steuerarten.py); gepflegt ueber die Aktion "Steuerangaben".
-                    {"key": "steuerart", "label": "Steuerart", "type": "select", "readOnly": True,
+                    {"key": "steuerart", "label": "Ansässigkeit", "type": "select", "readOnly": True,
                      "options": _steuerart_optionen()},
+                    # Status mit Gueltigkeit (Aktion "Steuerstatus"): Regel, § 24, Kleinunternehmer.
+                    {"key": "steuerstatus", "label": "Steuerstatus", "type": "text", "readOnly": True},
+                    {"key": "steuerstatus_ab", "label": "Steuerstatus gültig ab", "type": "date", "readOnly": True},
+                    {"key": "steuerstatus_pruefung", "label": "Steuerstatus geprüft", "type": "text",
+                     "readOnly": True},
                 ],
             },
             {
@@ -543,6 +554,26 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
                       {'key': 'ust_id', 'label': 'USt-IdNr.', 'type': 'text',
                        'helpText': 'Pflicht fuer EU-Unternehmer.'},
                       {'key': 'steuernummer', 'label': 'Steuernummer', 'type': 'text'}]},
+     {'key': 'steuerstatus',
+      'label': 'Steuerstatus',
+      'kind': 'secondary',
+      'dangerLevel': 'moderate',
+      'permission': 'crm.customer.update',
+      'zone': 'header',
+      'requiresConfirmation': True,
+      'forbiddenForAgents': True,
+      'commandEndpoint': '/api/v1/crm/customers/{entity_id}/actions/steuerstatus',
+      'method': 'POST',
+      'inputFields': [{'key': 'status', 'label': 'Steuerstatus', 'type': 'select', 'required': True,
+                       'options': _steuerstatus_optionen()},
+                      {'key': 'gueltig_ab', 'label': 'Gültig ab', 'type': 'date', 'required': True,
+                       'helpText': 'Der bisherige Status endet am Vortag; nichts wird überschrieben.'},
+                      {'key': 'quelle', 'label': 'Bestätigungsquelle', 'type': 'text',
+                       'helpText': 'z. B. Bescheinigung des Finanzamts, Erklärung des Landwirts'},
+                      {'key': 'bestaetigt_am', 'label': 'Bestätigt am', 'type': 'date'},
+                      {'key': 'nachweis', 'label': 'Nachweis (Dokument)', 'type': 'text'},
+                      {'key': 'umsatzgrenze_24_bestaetigt', 'label': 'Vorjahresumsatz bis 600.000 EUR bestätigt (§ 24)',
+                       'type': 'boolean'}]},
      {'key': 'create_activity',
       'requiresIdempotencyKey': True,
       'forbiddenForAgents': True,

@@ -14,12 +14,13 @@ def test_steuerarten_und_pruefung():
     from app.api.v1.endpoints.stammdaten_bearbeiten import _Steuerangaben
     from app.core.steuerarten import STEUERARTEN, steuerart
 
-    assert [k for k, _l in STEUERARTEN] == ["inland", "landwirt_pauschal", "landwirt_optierend", "eu_unternehmer",
+    assert [k for k, _l in STEUERARTEN] == ["inland", "eu_unternehmer",
                                            "eu_privat", "drittland"]  # § 13b ist keine Partnerart
     assert steuerart(None) == steuerart("standard") == "inland" and steuerart("drittland") == "drittland"
     assert _Steuerangaben(tax_type="eu_unternehmer", vat_id="nl 1234 56789 b01").vat_id == "NL123456789B01"
-    assert _Steuerangaben(tax_type="landwirt_pauschal").tax_type == "landwirt_pauschal"
+    assert _Steuerangaben(tax_type="drittland").tax_type == "drittland"
     for falsch in ({"tax_type": "eu_unternehmer"}, {"tax_type": "frei"}, {"vat_id": "123"},
+                   {"tax_type": "landwirt_pauschal"},  # Steuerstatus steht jetzt in der Statushistorie
                    {"tax_type": "reverse_charge", "vat_id": "NL123456789B01"}):
         with pytest.raises(ValidationError):
             _Steuerangaben(**falsch)
@@ -32,8 +33,8 @@ def test_kundenakte_fuehrt_die_aktion_steuerangaben():
     aktion = next(a for a in definition["actions"] if a["key"] == "steuern")
     assert aktion["commandEndpoint"] == "/api/v1/crm/customers/{entity_id}/actions/steuern"
     assert [f["key"] for f in aktion["inputFields"]] == ["steuerart", "ust_id", "steuernummer"]
-    assert aktion["inputFields"][0]["options"][1] == {"value": "landwirt_pauschal",
-                                                      "label": "Landwirt, pauschalierend (§ 24 UStG)"}
+    assert aktion["inputFields"][0]["options"][1] == {"value": "eu_unternehmer",
+                                                      "label": "EU-Unternehmer mit USt-IdNr. (innergemeinschaftlich)"}
 
 
 @pytest.fixture()

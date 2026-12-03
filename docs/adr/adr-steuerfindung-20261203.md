@@ -50,6 +50,18 @@ Vorgabe verlangt einen zentralen, deterministischen Dienst mit versionierten Kat
   eingeschraenktem Abzug; Einfuhr; § 24 nur fuer Eigenerzeugnisse; Kleinunternehmer; § 13b nur mit Tatbestand.
 - Noch nicht angebunden: Belegposition und Gutschrift nutzen die Engine ab Wave B/C.
 
+## Wave B1 (umgesetzt)
+
+- Steuerstatus je Geschaeftspartner mit Gueltigkeit in der vorhandenen Tabelle `domain_crm.supplier_tax_profiles`
+  (gilt fuer alle Partner), erweitert um Bestaetigungsdatum, -quelle, Nachweis, Pruefstatus
+  (unbestaetigt/bestaetigt/zweifelhaft) und die bestaetigte § 24-Umsatzgrenze (Migration
+  `partner_steuerstatus_20261203`). Ein neuer Status schliesst den alten am Vortag; Rueckdatierung vor einen
+  bestehenden Zeitraum wird abgelehnt - Historie wird nie ueberschrieben.
+- `partnerstatus.status_am` liefert den Status fuer die Steuerfindung; "zweifelhaft" zaehlt als unbekannt
+  (Pruefbedarf), § 24 ohne bestaetigte Umsatzgrenze bleibt § 24 mit Hinweis (Verhaeltnismaessigkeit).
+- Die Steuerart am Partner beschreibt nur noch die Ansaessigkeit (Inland/EU/Drittland); Landwirt-Arten wurden als
+  unbestaetigter Status uebernommen. Kundenakte: Aktion "Steuerstatus", Anzeige im Reiter Steuern.
+
 ## Konsequenzen
 
 Wave B bindet Partnerstatus, § 24 und VIES an; C die Warenbewegung und Nachweise; D Konten/UStVA/DATEV; E Snapshot

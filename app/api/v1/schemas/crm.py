@@ -153,6 +153,10 @@ class Customer(CustomerBase, TimestampMixin, SoftDeleteMixin):
     ust_id: Optional[str] = None
     steuernummer: Optional[str] = None
     steuerart: Optional[str] = None
+    # Steuerstatus am Geschaeftspartner zum heutigen Tag (app/finance/steuerfindung/partnerstatus.py).
+    steuerstatus: Optional[str] = None
+    steuerstatus_ab: Optional[str] = None
+    steuerstatus_pruefung: Optional[str] = None
     iban: Optional[str] = None
     bic: Optional[str] = None
     bankname: Optional[str] = None

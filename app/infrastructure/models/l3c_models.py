@@ -4,7 +4,7 @@ Database models for inventory extensions, logistics, messaging, webhooks,
 and master-data tables required for L3-Connect API parity.
 """
 
-from sqlalchemy import Column, String, Integer, Boolean, DateTime, Date, Text, ForeignKey, DECIMAL, UniqueConstraint
+from sqlalchemy import Column, String, Integer, Boolean, DateTime, Date, Text, ForeignKey, DECIMAL, UniqueConstraint, text
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.sql import func
@@ -506,6 +506,12 @@ class SupplierTaxProfile(Base):
     valid_from = Column(Date, nullable=False, comment="Gültig ab")
     valid_to = Column(Date, nullable=True, comment="Gültig bis (NULL = unbegrenzt)")
     notes = Column(Text, nullable=True, comment="Hinweise/Texts")
+    # Steuer-Wave B (Vorgabe 03.12.2026): Nachweis und Pruefung des Status (app/finance/steuerfindung/partnerstatus.py).
+    bestaetigt_am = Column(Date, nullable=True)
+    bestaetigungsquelle = Column(String(200), nullable=True)
+    nachweis = Column(Text, nullable=True)
+    pruefstatus = Column(String(20), nullable=False, server_default="unbestaetigt")
+    umsatzgrenze_24_bestaetigt = Column(Boolean, nullable=False, server_default=text("false"))
     tenant_id = Column(String, ForeignKey("domain_shared.tenants.id"), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     created_by = Column(String(64), nullable=True)
