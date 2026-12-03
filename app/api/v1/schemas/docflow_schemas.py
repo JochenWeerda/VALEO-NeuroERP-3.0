@@ -2,7 +2,7 @@
 from __future__ import annotations
 from datetime import date, datetime
 from typing import Annotated, Any, Optional
-from pydantic import BaseModel, Field, ConfigDict as _ConfigDict, model_validator
+from pydantic import BaseModel, Field, ConfigDict as _ConfigDict, field_validator, model_validator
 from app.api.v1.schemas.base import BaseSchema
 from app.api.v1.schemas.docflow_screen_context import DocflowScreenContextIn, DocflowScreenContextOut
 
@@ -26,6 +26,8 @@ class DocflowItemOut(BaseModel):
     expense_account: Optional[str] = None
     batch_id: Optional[str] = None
     charge: Optional[str] = None
+    contract_ref: Optional[str] = None
+    lagerplatz: Optional[str] = None  # aus document_items.metadata
     tax_rate: float
     line_total_net: float
     line_total_tax: float
@@ -53,6 +55,8 @@ class DocflowHeaderOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     items: list[DocflowItemOut] = Field(default_factory=list)
+    # Kopfbausteine (Belegvertrag): der Dialog "Beleg bearbeiten" startet mit dem gespeicherten Stand.
+    bausteine: dict[str, dict[str, Any]] = Field(default_factory=dict)
     pos_compliance: Optional[dict[str, Any]] = None
     printed_at: Optional[datetime] = None
     printed_by: Optional[str] = None
@@ -154,6 +158,13 @@ class PosComplianceInput(BaseModel):
     original_header_id: Optional[str] = Field(default=None, max_length=36)
 
 
+def _zugelassene_waehrung(wert: Any) -> Any:
+    """Belegwaehrung aus der festen Liste (app/core/belegvertrag.WAEHRUNGEN)."""
+    from app.core.belegvertrag import pruefe_waehrung
+
+    return pruefe_waehrung(wert)
+
+
 def _bausteine_aus_flach(daten: Any) -> Any:
     """Flache Maskenfelder ``<baustein>__<feld>`` (Belegmaske, CLI, MCP) in ``bausteine`` zusammenfassen."""
     if not isinstance(daten, dict):
@@ -193,6 +204,11 @@ class DocflowCreateRequest(BaseModel):
     def _flach(cls, daten: Any) -> Any:
         return _bausteine_aus_flach(daten)
 
+    @field_validator("currency")
+    @classmethod
+    def _waehrung(cls, wert: str) -> str:
+        return _zugelassene_waehrung(wert)
+
 
 class DocflowUpdateRequest(BaseModel):
     expected_version: int = Field(..., ge=1, strict=True)
@@ -215,6 +231,11 @@ class DocflowUpdateRequest(BaseModel):
     @classmethod
     def _flach(cls, daten: Any) -> Any:
         return _bausteine_aus_flach(daten)
+
+    @field_validator("currency")
+    @classmethod
+    def _waehrung(cls, wert: Optional[str]) -> Optional[str]:
+        return _zugelassene_waehrung(wert)
 
 
 class DocflowApprovalRequest(BaseModel):

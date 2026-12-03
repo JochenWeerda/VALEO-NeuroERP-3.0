@@ -42,7 +42,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.core.belegkommandos import BELEGKOMMANDOS, Belegkommando
-from app.core.belegvertrag import BELEGARTEN, Belegvariante
+from app.core.belegvertrag import BELEGARTEN, WAEHRUNGEN, Belegvariante
 
 
 # ── Konstanten ──────────────────────────────────────────────────────────────
@@ -350,7 +350,8 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
             BELEGKOMMANDOS["docflow.update"],
             inputFields=[
                 {"key": "document_date", "label": "Belegdatum", "type": "date", "required": True},
-                {"key": "currency", "label": "Waehrung", "type": "text", "required": True},
+                {"key": "currency", "label": "Waehrung", "type": "select", "required": True,
+                 "options": [{"value": c, "label": f"{c} - {n}"} for c, n in WAEHRUNGEN]},
                 {"key": "source_ref", "label": "Externe Referenz", "type": "text"},
                 *beleg_kopfbaustein_felder(variante),
                 {

@@ -25,6 +25,16 @@ describe('Canonical document edit input and transport', () => {
     rows[0].quantity = 900
     expect(document.items[0].quantity).toBe(0)
   })
+  it('starts with the saved header blocks, contract and warehouse of each line', () => {
+    const mitKopf = { ...action, inputFields: [{ key: 'zahlung__zahlungsbedingung', label: 'Zahlungsbedingung', type: 'lookup' },
+      { key: 'zahlung__skonto_prozent', label: 'Skonto %', type: 'number' }] } as ScreenActionDefinition
+    const values = docflowEditInput(mitKopf, { ...document, items: [{ ...document.items[0], contract_ref: 'K-1', lagerplatz: 'HL-1' }],
+      bausteine: { zahlung: { zahlungsbedingung: 'ZB14', skonto_prozent: 2, zahlungstext: 'x' }, intern: 'kaputt' } },
+    'doc-1', 7, 'sales_offer')
+    expect(values).toMatchObject({ zahlung__zahlungsbedingung: 'ZB14', zahlung__skonto_prozent: 2 })
+    expect(values).not.toHaveProperty('zahlung__zahlungstext')  // nicht im Dialog
+    expect((values.items as Record<string, unknown>[])[0]).toMatchObject({ contract_ref: 'K-1', lagerplatz: 'HL-1' })
+  })
   it.each([{ id: 'foreign' }, { version: 8 }, { doc_type: 'purchase_invoice' }, { status: 'posted' }, { items: null },
     { items: [{ source_line_id: 'predecessor' }] }])('rejects mismatched or linked data %j', change => {
     expect(() => docflowEditInput(action, { ...document, ...change }, 'doc-1', 7, 'sales_offer')).toThrow()

@@ -95,6 +95,24 @@ BAUSTEIN_AUSWAHL: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
         ("CFR", "Kosten und Fracht"), ("CIF", "Kosten, Versicherung und Fracht"))),
 }
 
+#: Belegwaehrungen (ISO 4217): Auswahl in der Maske, beim Speichern geprueft (docflow_schemas).
+WAEHRUNGEN: tuple[tuple[str, str], ...] = (
+    ("EUR", "Euro"), ("USD", "US-Dollar"), ("GBP", "Britisches Pfund"), ("CHF", "Schweizer Franken"),
+    ("DKK", "Daenische Krone"), ("PLN", "Polnischer Zloty"), ("CZK", "Tschechische Krone"),
+    ("SEK", "Schwedische Krone"), ("NOK", "Norwegische Krone"), ("HUF", "Forint"),
+)
+
+
+def pruefe_waehrung(wert: str | None) -> str | None:
+    """Gross geschrieben und aus WAEHRUNGEN - sonst ValueError (Pruefgrund statt stiller Uebernahme)."""
+    if wert is None:
+        return None
+    code = wert.strip().upper()
+    if code not in {c for c, _n in WAEHRUNGEN}:
+        raise ValueError(f"Waehrung {wert} ist nicht zugelassen ({', '.join(c for c, _n in WAEHRUNGEN)}).")
+    return code
+
+
 #: Felder, die das System fuellt - in der Maske nur lesbar.
 BAUSTEIN_SYSTEMFELDER: frozenset[tuple[str, str]] = frozenset({("zahlung", "zahlungstext")})
 

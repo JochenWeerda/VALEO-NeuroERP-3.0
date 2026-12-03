@@ -54144,6 +54144,14 @@
       },
       "DocflowHeaderOut": {
         "properties": {
+          "bausteine": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Bausteine",
+            "type": "object"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -54376,6 +54384,17 @@
             ],
             "title": "Charge"
           },
+          "contract_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract Ref"
+          },
           "description": {
             "anyOf": [
               {
@@ -54405,6 +54424,17 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "lagerplatz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lagerplatz"
           },
           "line_number": {
             "title": "Line Number",
