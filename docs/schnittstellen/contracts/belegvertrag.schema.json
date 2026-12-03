@@ -268,6 +268,18 @@
      "default": null,
      "title": "Kontrakt"
     },
+    "lagerplatz": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Lagerplatz"
+    },
     "menge": {
      "anyOf": [
       {
