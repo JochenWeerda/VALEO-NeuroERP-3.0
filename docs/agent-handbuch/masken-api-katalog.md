@@ -22238,7 +22238,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `touren` | Zur Tourenplanung | safe | nein | `—` |
 | `fracht` | Zu Frachtbriefen | safe | nein | `—` |
 | `tabellen` | Frachttabellen | safe | nein | `—` |
-| `probe` | Probe berechnen | safe | nein | `Berechnet die Frachtprobe aus den Feldern des Arbeitsraums.` |
+| `probe` | Probe berechnen | safe | nein | `—` |
 
 ---
 

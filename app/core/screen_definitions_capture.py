@@ -1104,10 +1104,16 @@ def build_logistik_tour_fracht_arbeitsraum_screen_definition() -> dict[str, Any]
                 "kind": "primary",
                 "dangerLevel": "safe",
                 "zone": "footer",
-                "command": "fracht.calculateProbe",
                 "permission": "logistics:read",
                 "forbiddenForAgents": True,
-                "stubReason": "Berechnet die Frachtprobe aus den Feldern des Arbeitsraums.",
+                "localEffect": "view",
+                "inputFields": [
+                    {"key": "carrier_id", "label": "Spediteur", "type": "select", "required": True},
+                    {"key": "distance_km", "label": "Entfernung (km)", "type": "number", "required": True},
+                    {"key": "weight_kg", "label": "Gewicht (kg)", "type": "number", "required": True},
+                    {"key": "postal_code_from", "label": "Abgangs-PLZ", "type": "text", "required": True},
+                    {"key": "postal_code_to", "label": "Ziel-PLZ", "type": "text", "required": True},
+                ],
             },
         ],
         "tables": [

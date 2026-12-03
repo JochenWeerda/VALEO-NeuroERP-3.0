@@ -1809,10 +1809,41 @@ export const tourFrachtArbeitsraumScreen = {
       "kind": "primary",
       "dangerLevel": "safe",
       "zone": "footer",
-      "command": "fracht.calculateProbe",
       "permission": "logistics:read",
       "forbiddenForAgents": true,
-      "stubReason": "Berechnet die Frachtprobe aus den Feldern des Arbeitsraums."
+      "localEffect": "view",
+      "inputFields": [
+        {
+          "key": "carrier_id",
+          "label": "Spediteur",
+          "type": "select",
+          "required": true
+        },
+        {
+          "key": "distance_km",
+          "label": "Entfernung (km)",
+          "type": "number",
+          "required": true
+        },
+        {
+          "key": "weight_kg",
+          "label": "Gewicht (kg)",
+          "type": "number",
+          "required": true
+        },
+        {
+          "key": "postal_code_from",
+          "label": "Abgangs-PLZ",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "postal_code_to",
+          "label": "Ziel-PLZ",
+          "type": "text",
+          "required": true
+        }
+      ]
     }
   ],
   "tables": [

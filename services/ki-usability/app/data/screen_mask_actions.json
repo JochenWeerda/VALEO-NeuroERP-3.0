@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 997,
+    "actions": 996,
     "screens_with_actions": 477,
     "domains": 52
   },
@@ -18900,29 +18900,6 @@
         "command": null,
         "method": null,
         "permission": "logistics:read",
-        "dangerLevel": "safe"
-      }
-    },
-    {
-      "id": "mask:logistik/tour-fracht-arbeitsraum:probe",
-      "label": "Probe berechnen",
-      "description": "Probe berechnen (logistik/tour-fracht-arbeitsraum)",
-      "category": "mask-action",
-      "domain": "logistics",
-      "mask": "logistik/tour-fracht-arbeitsraum",
-      "intent_phrases": [
-        "Probe berechnen"
-      ],
-      "required_data": [],
-      "source": {
-        "screenId": "logistik/tour-fracht-arbeitsraum",
-        "actionKey": "probe",
-        "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "fracht.calculateProbe",
-        "method": null,
-        "permission": "logistics:read",
-        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },

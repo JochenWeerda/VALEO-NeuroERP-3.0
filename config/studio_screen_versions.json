@@ -6752,7 +6752,7 @@
       "version": "1.0.0"
     },
     "logistik/tour-fracht-arbeitsraum": {
-      "definition_hash": "67ae09503183e483db34f389f7ca3769903ed85cf0e1510ea2d87f78a048db7b",
+      "definition_hash": "b4c4accf611bc9bdfd0bf56f33b25a24c58e9941800564cea5fa5f7d88522d4b",
       "gates_passed": [
         "A",
         "B",

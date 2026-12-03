@@ -22398,7 +22398,7 @@
           "permission": "logistics:read",
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Berechnet die Frachtprobe aus den Feldern des Arbeitsraums."
+          "stubReason": null
         }
       ],
       "sensitive_fields": [],
