@@ -97,7 +97,9 @@ def _apply_update(self, doc_id: str, payload: Any) -> None:
                    or header.get("customer_id") or header.get("supplier_id"))
         geprueft = _kopf_aus_stamm(self.db, self.tenant_id, effective_doc_type, partner,
                                    _kopfbausteine(effective_doc_type, payload.bausteine),
-                                   getattr(payload, "document_date", None) or header.get("document_date"))
+                                   getattr(payload, "document_date", None) or header.get("document_date"),
+                                   # Nur wenn der Baustein Organisation geaendert wird: leer = Hauptgeschaeftsstelle.
+                                   niederlassung_vorgeben="organisation" in payload.bausteine)
         bisher = dict(header.get("bausteine") or {})
         for name in payload.bausteine:
             if name in geprueft:

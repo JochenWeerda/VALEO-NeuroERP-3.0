@@ -58,6 +58,7 @@ from app.api.v1.endpoints import (
     financial_reports,
     bulk_journal_import,
     exchange_rates,
+    waehrung,
     booking_templates,
     dunning,
     ap_approval_workflow,
@@ -742,6 +743,8 @@ api_router.include_router(
     prefix="/finance",
     tags=["finance", "currency"]
 )
+# Standardwaehrung und amtliche Kurse (BMF-Umsatzsteuer-Umrechnungskurse, EZB-Referenzkurse).
+api_router.include_router(waehrung.router, prefix="/finance")
 
 api_router.include_router(
     booking_templates.router,

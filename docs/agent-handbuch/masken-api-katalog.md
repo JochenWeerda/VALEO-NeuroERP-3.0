@@ -41,7 +41,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `admin/belegfolgekonfig` | Belegfolgekonfig | admin | niedrig | — | `GET /api/v1/masks/admin/belegfolgekonfig/agent-contract` |
 | `admin/benutzer-liste` | Benutzer | admin | niedrig | — | `GET /api/v1/masks/admin/benutzer-liste/agent-contract` |
 | `admin/berechtigungen-matrix` | Berechtigungen matrix | admin | niedrig | — | `GET /api/v1/masks/admin/berechtigungen-matrix/agent-contract` |
-| `admin/branches` | Niederlassungen | admin | niedrig | — | `GET /api/v1/masks/admin/branches/agent-contract` |
+| `admin/branches` | Niederlassungen | admin | mittel | — | `GET /api/v1/masks/admin/branches/agent-contract` |
 | `admin/branches/detail` | Niederlassung | admin | mittel | — | `GET /api/v1/masks/admin/branches/detail/agent-contract` |
 | `admin/command-monitor` | Command Monitor | admin | niedrig | — | `GET /api/v1/masks/admin/command-monitor/agent-contract` |
 | `admin/compliance-dashboard` | Compliance-Dashboard | compliance | niedrig | — | `GET /api/v1/masks/admin/compliance-dashboard/agent-contract` |
@@ -1498,6 +1498,12 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Data Sources:**
 
 - `branches` → `/api/v1/admin/branches`
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `anlegen` | Niederlassung anlegen | moderate | nein | `/api/v1/admin/branches` |
 
 ---
 

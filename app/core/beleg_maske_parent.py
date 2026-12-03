@@ -135,6 +135,10 @@ def beleg_kopffelder(variante: Belegvariante) -> list[dict[str, Any]]:
             feld("steuer", "Vorsteuer" if variante.richtung == "einkauf" else "Umsatzsteuer", "currency"),
             feld("brutto", "Brutto", "currency"),
         ]
+        # Fremde Waehrung: bei der Freigabe festgehaltene Umrechnung in Euro (app/services/beleg_umrechnung.py).
+        from app.core.belegvertrag import UMRECHNUNG_FELDER
+
+        felder += [feld(f"umrechnung__{key}", label, typ) for key, label, typ in UMRECHNUNG_FELDER]
     if variante.bucht:
         felder += [
             feld("buchungsstand", "Buchung"),
@@ -718,7 +722,8 @@ def build_beleg_maske_parent(
             "endpoint": "/api/v1/docflow/",
             "permission": "belege.bearbeiten",
             "detailRoute": f"/belege/{belegart}/{{entity_id}}",
-            "defaults": {"currency": "EUR", "items": []},
+            # Waehrung ohne Vorgabe: der Server nimmt die des Partners, sonst die Standardwaehrung des Mandanten.
+            "defaults": {"items": []},
             # Suche nach Suchbegriff/Nummer/Name; "Neu anlegen" springt in die Stammanlage und kehrt mit dem neuen
             # Partner zurueck (Nutzervorgabe 02.12.2026). Die Zielmaske prueft ihr Anlagerecht selbst.
             "dataSources": [

@@ -21,6 +21,7 @@
   "mask:admin/GapPipelineConsole:import_pipeline",
   "mask:admin/GapPipelineConsole:run_pipeline",
   "mask:admin/branches/detail:bearbeiten",
+  "mask:admin/branches:anlegen",
   "mask:admin/control-center:escalate",
   "mask:admin/control-center:plan",
   "mask:admin/control-center:resolve",

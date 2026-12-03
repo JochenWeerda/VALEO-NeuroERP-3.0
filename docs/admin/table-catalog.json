@@ -12196,6 +12196,7 @@
             "app/services/customer_reference.py",
             "app/services/customer_service.py",
             "app/services/docflow_belegadapter.py",
+            "app/services/docflow_create_command.py",
             "app/services/docflow_creation_context.py",
             "app/services/finance_dunning_service.py",
             "app/services/genossenschaft_rueckverguetung_service.py",
@@ -21407,11 +21408,13 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/exchange_rates.py",
-            "app/api/v1/endpoints/finance_stammdaten_kommandos.py"
+            "app/api/v1/endpoints/finance_stammdaten_kommandos.py",
+            "app/services/waehrungskurse.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/exchange_rates.py",
-            "app/api/v1/endpoints/finance_stammdaten_kommandos.py"
+            "app/api/v1/endpoints/finance_stammdaten_kommandos.py",
+            "app/services/waehrungskurse.py"
           ]
         },
         "fibu_connector_profiles": {
@@ -50882,7 +50885,8 @@
             "admin/branches/detail"
           ],
           "written_by": [
-            "app/api/v1/endpoints/branches.py"
+            "app/api/v1/endpoints/branches.py",
+            "app/services/beleg_kopfauswahl.py"
           ]
         },
         "calendar_ics_tokens": {
@@ -61200,6 +61204,7 @@
             "app/seeds/inventory_seed.py",
             "app/services/admin_core_service.py",
             "app/services/beleg_erechnung.py",
+            "app/services/beleg_kopfauswahl.py",
             "app/services/connector_config.py",
             "app/services/finance_read_model_service.py",
             "app/services/llm_gateway.py",
@@ -61209,11 +61214,13 @@
             "app/services/studio_entity_simulation.py",
             "app/services/studio_migration.py",
             "app/services/studio_process_simulation.py",
+            "app/services/waehrungskurse.py",
             "app/workers/mail_poll_worker.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/admin_monitoring.py",
             "app/api/v1/endpoints/admin_suite.py",
+            "app/api/v1/endpoints/waehrung.py",
             "app/core/workflow_template_marketplace.py",
             "app/seeds/inventory_seed.py",
             "app/services/admin_core_service.py",

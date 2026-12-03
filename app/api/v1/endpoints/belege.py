@@ -275,6 +275,10 @@ def beleg_kopf(
     # Jedes Feld der Bausteine der Belegart steht im Kopf (leer = None): der Feldvertrag der Maske haelt.
     kopf.update({f"{name}{TRENNER}{feld}": None for name in KOPFBAUSTEINE.get(belegart, ())
                  for feld, _label, _typ in BAUSTEIN_FELDER[name]})
+    if BELEGARTEN[belegart].mit_preisen:
+        from app.core.belegvertrag import UMRECHNUNG_FELDER
+
+        kopf.update({f"umrechnung__{feld}": None for feld, _label, _typ in UMRECHNUNG_FELDER})
     kopf.update(kopfbausteine_flach(beleg.bausteine))
     # Je Aktion ein Feld, an dem der Knopf der Maske haengt (``enabledWhen``). Was der Beleg nicht anbietet, fehlt.
     for aktion in beleg.aktionen:

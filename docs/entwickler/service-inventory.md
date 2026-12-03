@@ -59,6 +59,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `beleg_kopfauswahl` | Kopffelder des Belegs als Auswahl aus den Stammdaten (Nutzervorgabe 03.12.2026). |
 | `beleg_liste` | Belegliste aus DocFlow: eine Quelle fuer Maske (Familie ``beleg-liste``), CLI, MCP (``beleg_suchen``) und REST. |
 | `beleg_positionsauswahl` | Felder der Belegposition als Auswahl (Nutzervorgabe 03.12.2026). |
+| `beleg_umrechnung` | Belege in fremder Waehrung: Umrechnung bei der Freigabe festhalten (Nutzervorgabe 03.12.2026). |
 | `bestandsbewertung` | Bestandsbewertung zum gleitenden Durchschnittspreis (Nutzerentscheid 24.11.2026, HGB § 240 Abs. 4 / § 256). |
 | `bestandsbuchung_schluessel` | Buchungsschluessel: eine Bestandsbewegung je fachlichem Vorgang (Schnitt 2b-2, 24.11.2026). |
 | `bestell_kommunikation_service` | Kommunikation zu einer Bestellung (Reiter "Kommunikation") - nur noch lesend. |
@@ -379,6 +380,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `vies_service` | VIES Service |
 | `voice_adapter` | Voice Adapter Layer — NC-003 |
 | `waage_import_service` | Tenant-bound ASCII import into the canonical weighing-ticket aggregate. |
+| `waehrungskurse` | Amtliche Waehrungskurse fuer Belege in fremder Waehrung (Nutzervorgabe 03.12.2026). |
 | `warehouse_service` | — |
 | `wareneingang_avis_service` | Wareneingang aus dem Anlieferavis — DocFlow-Bestellung beliefert, Ware im Lager (BELEG-052 Phase 3b). |
 | `webfleet_connect` | Aktuelle Fahrzeugpositionen über WEBFLEET.connect. |

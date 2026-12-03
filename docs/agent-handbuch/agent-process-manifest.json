@@ -1525,8 +1525,20 @@
       "agent_contract_url": "/api/v1/masks/admin/branches/agent-contract",
       "screen_definition_url": "/api/v1/masks/admin/branches/screen-definition",
       "readiness_url": "/api/v1/masks/admin/branches/readiness",
-      "risk_summary": "low",
-      "actions": [],
+      "risk_summary": "medium",
+      "actions": [
+        {
+          "key": "anlegen",
+          "label": "Niederlassung anlegen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "admin:all",
+          "commandEndpoint": "/api/v1/admin/branches",
+          "method": "POST",
+          "stubReason": null
+        }
+      ],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },

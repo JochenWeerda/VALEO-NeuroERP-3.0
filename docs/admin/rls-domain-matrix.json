@@ -3297,6 +3297,7 @@
     "app/services/geo_pipeline.py",
     "app/services/notification_service.py",
     "app/services/studio_semantic_model.py",
+    "app/services/waehrungskurse.py",
     "app/services/workflow_guards.py",
     "modules/agrar/services/vat_service.py",
     "services/ai/app/api/v1/endpoints/assistants.py",

@@ -267,7 +267,7 @@
       "version": "1.0.0"
     },
     "admin/branches": {
-      "definition_hash": "83355e63b56dba0b9b9214b3e7c685d41696a1643c5c2a0870d4b4dead8097a5",
+      "definition_hash": "d6aa09ffba6f5cd27f1fee7dd5a43a02009aee70e31d8fa7da3c2b603af465f6",
       "gates_passed": [
         "A",
         "B",
@@ -278,7 +278,7 @@
       "version": "1.0.0"
     },
     "admin/branches/detail": {
-      "definition_hash": "80b2565be3f4d0975164202a164579a74e84736eaf661bea9c81279559798056",
+      "definition_hash": "8f315d086412bad240fa1e513c0d96050f1298b9f75270e3511449c79d2d894b",
       "gates_passed": [
         "A",
         "B",

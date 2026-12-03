@@ -110,6 +110,7 @@ domains:
       - vies_
       - ist_aggregation_
       - query_center
+      - waehrungskurse
     endpoint_prefixes:
       - finance
       - finanz
@@ -133,6 +134,7 @@ domains:
       - ebilanz_
       - erloeskennziffern
       - exchange_rates
+      - waehrung
       - financial_reports
       - forderungsgruppen
       - gelangensbestaetigung
@@ -389,6 +391,7 @@ domains:
       - beleg_abladestellen
       - beleg_kopfauswahl
       - beleg_positionsauswahl
+      - beleg_umrechnung
       - auftrag_lesewege
       - beleg_erechnung
       - gutschrift_docflow
