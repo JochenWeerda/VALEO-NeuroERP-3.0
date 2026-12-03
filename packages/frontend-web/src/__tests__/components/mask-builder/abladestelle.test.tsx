@@ -15,7 +15,7 @@ afterEach(() => vi.restoreAllMocks())
 
 const WEG = '/api/v1/belege/sales_delivery/abladestellen?partner={partner}'
 const feld: ScreenFieldDefinition = {
-  key: 'lieferung__abladestelle', label: 'Abladestelle', type: 'lookup', minSearchChars: 0,
+  key: 'lieferung__abladestelle', label: 'Abladestelle', type: 'lookup', minSearchChars: 1, suggestOnFocus: true,
   lookupEndpoint: WEG, createEndpoint: WEG, createLabel: 'Neue Abladestelle',
   createFields: [{ key: 'name_1', label: 'Name', type: 'text', required: true },
     { key: 'city', label: 'Ort', type: 'text', required: true }],
@@ -53,6 +53,13 @@ describe('Abladestelle im Belegkopf', () => {
     expect(beobachter).toHaveBeenCalledWith('adr-2')
     expect(get.mock.calls[0][0]).toBe('/api/v1/belege/sales_delivery/abladestellen?partner=kd-abl')
     expect(screen.getByLabelText('Abladestelle')).toHaveValue('Silo Sued, Weg 3, 26600 Ihlow · zuletzt 23.11.2026')
+  })
+
+  it('zeigt fuer eine gespeicherte Abladestelle die Bezeichnung statt der Kennung', async () => {
+    vi.spyOn(apiClient, 'get').mockResolvedValue({ data: { items: [{ value: 'adr-1', label: 'Stall Nord, Wiesmoor' }] } } as never)
+    render(<Umgebung partner="kd-abl"><FieldRenderer field={feld} value="adr-1" voiceEnabled={false} onChange={vi.fn()} /></Umgebung>)
+    await waitFor(() => expect(screen.getByLabelText('Abladestelle')).toHaveValue('Stall Nord, Wiesmoor'))
+    expect(screen.queryByRole('option')).not.toBeInTheDocument()
   })
 
   it('ohne Partner bittet das Feld zuerst um den Partner', () => {

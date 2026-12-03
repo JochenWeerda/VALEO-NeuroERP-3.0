@@ -132,6 +132,8 @@ export interface ScreenFieldDefinition {
   lookupEndpoint?: string
   /** Vorbelegung der Zeile nach der Wahl (z. B. Artikel -> Bezeichnung, Einheit, Preis, Charge). */
   fillEndpoint?: string
+  /** Begrenzte Auswahl (z. B. Anschriften eines Partners): Vorschlaege schon beim Fokussieren, ohne Eingabe. */
+  suggestOnFocus?: boolean
   /** Schnellanlage am Suchfeld (z. B. neue Abladestelle): POST-Weg, Knopftext und Eingabefelder. */
   createEndpoint?: string
   createLabel?: string

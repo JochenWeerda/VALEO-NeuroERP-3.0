@@ -160,6 +160,7 @@ export interface RenderFieldPlan {
   format?: ScreenFieldDefinition['format']
   computed?: ScreenFieldDefinition['computed']
   lookupEndpoint?: string
+  suggestOnFocus?: boolean
   fillEndpoint?: string
   createEndpoint?: string
   createLabel?: string

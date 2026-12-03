@@ -8756,7 +8756,7 @@
       "1.17.0": {
         "baseHash": "a8a675227b79d7cbbe8e85a460432b387f7fdbe404bebcccbf97eabbf53fde29",
         "baseVersion": "1.17.0",
-        "definitionHash": "848bb6f005d579751021a3dad51a1ddb746e4f5cdea96bd1d917ec70a41c4ef1",
+        "definitionHash": "7c2e4ebadc3ab53443e3ed8bf3b37e95567a77010361dbd90ff8ab028ef38367",
         "patch": {
           "actions": [
             {
@@ -8891,7 +8891,8 @@
                   "key": "lieferung__abladestelle",
                   "label": "Abladestelle",
                   "lookupEndpoint": "/api/v1/belege/goods_receipt/abladestellen?partner={partner}",
-                  "minSearchChars": 0,
+                  "minSearchChars": 1,
+                  "suggestOnFocus": true,
                   "type": "lookup"
                 },
                 {
@@ -9433,7 +9434,8 @@
                 "key": "lieferung__abladestelle",
                 "label": "Abladestelle",
                 "lookupEndpoint": "/api/v1/belege/goods_receipt/abladestellen?partner={partner}",
-                "minSearchChars": 0,
+                "minSearchChars": 1,
+                "suggestOnFocus": true,
                 "type": "lookup"
               },
               {
@@ -9715,8 +9717,9 @@
                   "key": "lieferung__abladestelle",
                   "label": "Abladestelle",
                   "lookupEndpoint": "/api/v1/belege/goods_receipt/abladestellen?partner={partner}",
-                  "minSearchChars": 0,
+                  "minSearchChars": 1,
                   "readOnly": true,
+                  "suggestOnFocus": true,
                   "type": "lookup"
                 },
                 {
@@ -10006,7 +10009,7 @@
             "processKey": "beleg.goods_receipt"
           }
         },
-        "patchHash": "4c584e1aeca4857dd84e976ad726945db0cb1fe1c8f8325c9857a197bd9189c2"
+        "patchHash": "c8524c7c409bea7e740c11aa745363b26d1e02781e741a4962959b9aaac333d1"
       },
       "1.2.0": {
         "baseHash": "3a71fab023d4824c640a7d4171ee1720dfa6576089e18ed8c327c65ababc3b86",
@@ -64784,7 +64787,7 @@
       "1.17.0": {
         "baseHash": "a8a675227b79d7cbbe8e85a460432b387f7fdbe404bebcccbf97eabbf53fde29",
         "baseVersion": "1.17.0",
-        "definitionHash": "bd93275b67c42dafc68f4790bc45a0b6f641267aebf35cc129ca4f4e22fe7166",
+        "definitionHash": "b2e0151a75248795dc73c7384537df4a80ff48c0aabaca37c68861734f6ef98d",
         "patch": {
           "actions": [
             {
@@ -64957,7 +64960,8 @@
                   "key": "lieferung__abladestelle",
                   "label": "Abladestelle",
                   "lookupEndpoint": "/api/v1/belege/purchase_order/abladestellen?partner={partner}",
-                  "minSearchChars": 0,
+                  "minSearchChars": 1,
+                  "suggestOnFocus": true,
                   "type": "lookup"
                 },
                 {
@@ -65669,7 +65673,8 @@
                 "key": "lieferung__abladestelle",
                 "label": "Abladestelle",
                 "lookupEndpoint": "/api/v1/belege/purchase_order/abladestellen?partner={partner}",
-                "minSearchChars": 0,
+                "minSearchChars": 1,
+                "suggestOnFocus": true,
                 "type": "lookup"
               },
               {
@@ -66067,8 +66072,9 @@
                   "key": "lieferung__abladestelle",
                   "label": "Abladestelle",
                   "lookupEndpoint": "/api/v1/belege/purchase_order/abladestellen?partner={partner}",
-                  "minSearchChars": 0,
+                  "minSearchChars": 1,
                   "readOnly": true,
+                  "suggestOnFocus": true,
                   "type": "lookup"
                 },
                 {
@@ -66415,7 +66421,7 @@
             "processKey": "beleg.purchase_order"
           }
         },
-        "patchHash": "9cb3f849731d2c8cc34bd63b44614b7629b8638c92b3685227ec2929e73cf618"
+        "patchHash": "03b0773e0ea0112f77ccceefe55af416536d84158f3a5530fa8eaac821822f22"
       },
       "1.2.0": {
         "baseHash": "3a71fab023d4824c640a7d4171ee1720dfa6576089e18ed8c327c65ababc3b86",
@@ -100693,7 +100699,7 @@
       "1.17.0": {
         "baseHash": "a8a675227b79d7cbbe8e85a460432b387f7fdbe404bebcccbf97eabbf53fde29",
         "baseVersion": "1.17.0",
-        "definitionHash": "c04ddeb07908f73a60c105826209d60429cd2c62d343becfce631a0611b30261",
+        "definitionHash": "5fec085bb4b8395c631d69c4da804ce72ab184ad760598e173ac9fc5eb86a65e",
         "patch": {
           "actions": [
             {
@@ -100840,7 +100846,8 @@
                   "key": "lieferung__abladestelle",
                   "label": "Abladestelle",
                   "lookupEndpoint": "/api/v1/belege/sales_delivery/abladestellen?partner={partner}",
-                  "minSearchChars": 0,
+                  "minSearchChars": 1,
+                  "suggestOnFocus": true,
                   "type": "lookup"
                 },
                 {
@@ -101367,7 +101374,8 @@
                 "key": "lieferung__abladestelle",
                 "label": "Abladestelle",
                 "lookupEndpoint": "/api/v1/belege/sales_delivery/abladestellen?partner={partner}",
-                "minSearchChars": 0,
+                "minSearchChars": 1,
+                "suggestOnFocus": true,
                 "type": "lookup"
               },
               {
@@ -101663,8 +101671,9 @@
                   "key": "lieferung__abladestelle",
                   "label": "Abladestelle",
                   "lookupEndpoint": "/api/v1/belege/sales_delivery/abladestellen?partner={partner}",
-                  "minSearchChars": 0,
+                  "minSearchChars": 1,
                   "readOnly": true,
+                  "suggestOnFocus": true,
                   "type": "lookup"
                 },
                 {
@@ -101954,7 +101963,7 @@
             "processKey": "beleg.sales_delivery"
           }
         },
-        "patchHash": "6ebcd0fa7bb32acc8786b132f85c483165c27a17c22e6a725871a1955588bf64"
+        "patchHash": "39e6f01d579eebbda1c850934c21f9c2d97bd2291e17f37a85b42ccf28257002"
       },
       "1.2.0": {
         "baseHash": "3a71fab023d4824c640a7d4171ee1720dfa6576089e18ed8c327c65ababc3b86",
@@ -138014,7 +138023,7 @@
       "1.17.0": {
         "baseHash": "a8a675227b79d7cbbe8e85a460432b387f7fdbe404bebcccbf97eabbf53fde29",
         "baseVersion": "1.17.0",
-        "definitionHash": "6103706f6da09918a02c067fc1a409952b1bad2439c55a723232afe565f36cbe",
+        "definitionHash": "f558b5be84dc9410665f114d75ccbb3b86c30a8a6e467c46e8c3c01dec6b6cb4",
         "patch": {
           "actions": [
             {
@@ -138161,7 +138170,8 @@
                   "key": "lieferung__abladestelle",
                   "label": "Abladestelle",
                   "lookupEndpoint": "/api/v1/belege/sales_offer/abladestellen?partner={partner}",
-                  "minSearchChars": 0,
+                  "minSearchChars": 1,
+                  "suggestOnFocus": true,
                   "type": "lookup"
                 },
                 {
@@ -138739,7 +138749,8 @@
                 "key": "lieferung__abladestelle",
                 "label": "Abladestelle",
                 "lookupEndpoint": "/api/v1/belege/sales_offer/abladestellen?partner={partner}",
-                "minSearchChars": 0,
+                "minSearchChars": 1,
+                "suggestOnFocus": true,
                 "type": "lookup"
               },
               {
@@ -139104,8 +139115,9 @@
                   "key": "lieferung__abladestelle",
                   "label": "Abladestelle",
                   "lookupEndpoint": "/api/v1/belege/sales_offer/abladestellen?partner={partner}",
-                  "minSearchChars": 0,
+                  "minSearchChars": 1,
                   "readOnly": true,
+                  "suggestOnFocus": true,
                   "type": "lookup"
                 },
                 {
@@ -139446,7 +139458,7 @@
             "processKey": "beleg.sales_offer"
           }
         },
-        "patchHash": "ee326630ce6bead015ecdab6698bbd52054e4b900050a31d66a97cfe3f12ba05"
+        "patchHash": "f6d75ef8ba570ba3f243a1b1f5b317985e73844ae765b864618fab75a8e83dc6"
       },
       "1.2.0": {
         "baseHash": "3a71fab023d4824c640a7d4171ee1720dfa6576089e18ed8c327c65ababc3b86",
@@ -157751,7 +157763,7 @@
       "1.17.0": {
         "baseHash": "a8a675227b79d7cbbe8e85a460432b387f7fdbe404bebcccbf97eabbf53fde29",
         "baseVersion": "1.17.0",
-        "definitionHash": "29a10b2edc4f43bc32d746e96f763bcd3b0df2310fc21e41cd0baa94dbc1286a",
+        "definitionHash": "a741a9934c3cb130724fa3a3eab71f5f4d8157500a32705aa3fb1b4b21428ae8",
         "patch": {
           "actions": [
             {
@@ -157898,7 +157910,8 @@
                   "key": "lieferung__abladestelle",
                   "label": "Abladestelle",
                   "lookupEndpoint": "/api/v1/belege/sales_order/abladestellen?partner={partner}",
-                  "minSearchChars": 0,
+                  "minSearchChars": 1,
+                  "suggestOnFocus": true,
                   "type": "lookup"
                 },
                 {
@@ -158570,7 +158583,8 @@
                 "key": "lieferung__abladestelle",
                 "label": "Abladestelle",
                 "lookupEndpoint": "/api/v1/belege/sales_order/abladestellen?partner={partner}",
-                "minSearchChars": 0,
+                "minSearchChars": 1,
+                "suggestOnFocus": true,
                 "type": "lookup"
               },
               {
@@ -158935,8 +158949,9 @@
                   "key": "lieferung__abladestelle",
                   "label": "Abladestelle",
                   "lookupEndpoint": "/api/v1/belege/sales_order/abladestellen?partner={partner}",
-                  "minSearchChars": 0,
+                  "minSearchChars": 1,
                   "readOnly": true,
+                  "suggestOnFocus": true,
                   "type": "lookup"
                 },
                 {
@@ -159278,7 +159293,7 @@
             "processKey": "beleg.sales_order"
           }
         },
-        "patchHash": "5fca9abe1ea6d572ccabdc0b625a7f12bb05dfc67c2865f29f2ed552ccd0241d"
+        "patchHash": "3f3912bfdcaea3f7e0c865127500d675074e167d2d738e909264a768e477f687"
       },
       "1.2.0": {
         "baseHash": "3a71fab023d4824c640a7d4171ee1720dfa6576089e18ed8c327c65ababc3b86",

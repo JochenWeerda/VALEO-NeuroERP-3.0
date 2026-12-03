@@ -113,7 +113,7 @@ def test_abladestelle_ist_im_belegkopf_eine_auswahl_mit_schnellanlage():
     definition = build_beleg_maske_parent("sales_delivery", business_purpose="T", example_prompts=["T"], test_id="t")
     bearbeiten = next(a for a in definition["actions"] if a["key"] == "bearbeiten")
     feld = next(f for f in bearbeiten["inputFields"] if f["key"] == "lieferung__abladestelle")
-    assert feld["type"] == "lookup" and feld["minSearchChars"] == 0
+    assert feld["type"] == "lookup" and feld["minSearchChars"] == 1 and feld["suggestOnFocus"] is True
     assert feld["lookupEndpoint"] == "/api/v1/belege/sales_delivery/abladestellen?partner={partner}"
     assert feld["createEndpoint"] == feld["lookupEndpoint"]
     assert [f["key"] for f in feld["createFields"] if f.get("required")] == ["name_1", "street", "postal_code", "city"]

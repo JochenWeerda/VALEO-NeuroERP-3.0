@@ -25,7 +25,7 @@ export function BezugsSuchfeld({ field, value, onChange }: {
     key: field.key, label: field.label, componentKind: 'lookup', dataPath: field.key, order: 0,
     required: Boolean(field.required), readOnly: Boolean(field.readOnly) || !onChange, visible: true,
     placeholder: suchweg ? field.placeholder : 'Erst den Partner wählen', minSearchChars: field.minSearchChars ?? 2,
-    helpText: field.helpText,
+    helpText: field.helpText, suggestOnFocus: field.suggestOnFocus,
   }
   return <>
     <LookupField field={plan} value={value} lookupEndpoint={suchweg}

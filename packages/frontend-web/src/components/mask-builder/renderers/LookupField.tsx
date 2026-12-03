@@ -47,17 +47,20 @@ export const LookupField = memo(function LookupField({
     setPicked(current => current?.value === displayValue && current.endpoint === lookupEndpoint ? current : null)
   }, [displayValue, lookupEndpoint])
   const minChars = field.minSearchChars ?? performance?.lookupMinChars ?? 2
+  // Begrenzte Auswahl: ohne Eingabe die Vorschlaege laden (auch fuer die Bezeichnung eines gesetzten Werts).
+  const vorschlagsliste = Boolean(field.suggestOnFocus) && !query.trim()
   const search = useLookupSearch({
     endpoint: lookupEndpoint,
     query,
-    minChars,
+    minChars: vorschlagsliste ? 0 : minChars,
     limit: performance?.lookupResultLimit ?? 25,
     cacheTtlMs: performance?.lookupCacheTtlMs ?? 900_000,
     debounceMs: performance?.lookupDebounceMs ?? 150,
     enabled: !field.readOnly && Boolean(lookupEndpoint),
   })
-  // Ohne Mindestzeichen (z. B. Abladestellen) zeigt das Feld seine Vorschlaege, sobald es den Fokus hat.
-  const treffer = query.trim().length >= minChars && (minChars > 0 || fokus) ? (search.data ?? []) : []
+  // Liste nur mit Fokus, wenn das Feld ohne Eingabe vorschlaegt (Abladestellen) oder ohne Mindestzeichen sucht.
+  const zeigen = vorschlagsliste ? fokus : query.trim().length >= minChars && (minChars > 0 || fokus)
+  const treffer = zeigen ? (search.data ?? []) : []
   useEffect(() => { setAktiv(treffer.length > 0 ? 0 : -1) }, [search.data, treffer.length])
 
   const inputValue = field.readOnly

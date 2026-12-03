@@ -159,7 +159,7 @@ def beleg_kopfbaustein_felder(variante: Belegvariante) -> list[dict[str, Any]]:
             if (name, feld_key) == ("lieferung", "abladestelle"):
                 # Anschriften des Partners, zuletzt benutzte zuerst; Schnellanlage legt eine Lieferanschrift an.
                 pfad = f"/api/v1/belege/{variante.belegart}/abladestellen?partner={{partner}}"
-                eingabe.update({"lookupEndpoint": pfad, "minSearchChars": 0, "createEndpoint": pfad,
+                eingabe.update({"lookupEndpoint": pfad, "minSearchChars": 1, "suggestOnFocus": True, "createEndpoint": pfad,
                                 "createLabel": "Neue Abladestelle",
                                 "createFields": [{"key": k, "label": lbl, "type": "text", **({"required": True} if req else {})}
                                                  for k, lbl, req in (("name_1", "Name", True), ("street", "Strasse", True),

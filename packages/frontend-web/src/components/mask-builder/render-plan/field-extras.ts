@@ -1,6 +1,6 @@
 import type { ScreenFieldDefinition, ScreenTableColumn } from '../schema'
 
-type FeldZusatz = Pick<ScreenFieldDefinition, 'unit' | 'unitField' | 'format' | 'computed' | 'lookupEndpoint' | 'fillEndpoint'
+type FeldZusatz = Pick<ScreenFieldDefinition, 'unit' | 'unitField' | 'format' | 'computed' | 'lookupEndpoint' | 'suggestOnFocus' | 'fillEndpoint'
   | 'createEndpoint' | 'createLabel' | 'createFields'>
 type SpaltenZusatz = Pick<ScreenTableColumn, 'unit' | 'unitField' | 'displayUnit' | 'pricePer' | 'displayPricePer' | 'computed' | 'aggregate'>
 
@@ -13,6 +13,7 @@ export function fieldExtras(field: FeldZusatz): FeldZusatz {
     ...(field.computed !== undefined ? { computed: field.computed } : {}),
     // Suchfeld mit eigenem Suchweg und Schnellanlage (Abladestelle, Artikel in der Position).
     ...(field.lookupEndpoint !== undefined ? { lookupEndpoint: field.lookupEndpoint } : {}),
+    ...(field.suggestOnFocus !== undefined ? { suggestOnFocus: field.suggestOnFocus } : {}),
     ...(field.fillEndpoint !== undefined ? { fillEndpoint: field.fillEndpoint } : {}),
     ...(field.createEndpoint !== undefined ? { createEndpoint: field.createEndpoint } : {}),
     ...(field.createLabel !== undefined ? { createLabel: field.createLabel } : {}),
