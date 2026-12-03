@@ -26,7 +26,9 @@ export interface PositionsVorbelegung {
   lagerplatz?: string | null
   letzter_preis_erhalten?: LetzterPreis | null
   letzter_preis_angeboten?: LetzterPreis | null
-  preis?: { unit_price: number | null; discount_percent: number | null; quelle: string | null; fehler?: string } | null
+  preis?: { unit_price: number | null; discount_percent: number | null; quelle: string | null; fehler?: string
+    /** Kursangabe, wenn der Vorschlag in die Belegwaehrung umgerechnet wurde. */
+    umrechnung?: string } | null
 }
 
 const BELEGART_NAMEN: Record<string, string> = {
@@ -77,6 +79,7 @@ export function vorbelegungHinweise(daten: PositionsVorbelegung): Array<{ text: 
   const hinweise: Array<{ text: string; warnung?: boolean }> = []
   if (daten.letzter_preis_erhalten) hinweise.push({ text: preisText('Zuletzt erhalten', daten.letzter_preis_erhalten) })
   if (daten.letzter_preis_angeboten) hinweise.push({ text: preisText('Zuletzt angeboten', daten.letzter_preis_angeboten) })
+  if (daten.preis?.umrechnung) hinweise.push({ text: `Preis umgerechnet: ${daten.preis.umrechnung}` })
   if (daten.preis?.fehler) hinweise.push({ text: `Kein Preisvorschlag: ${daten.preis.fehler}`, warnung: true })
   if (daten.chargenpflicht) {
     const chargen = daten.chargen ?? []
