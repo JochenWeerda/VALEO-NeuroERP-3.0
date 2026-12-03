@@ -56,8 +56,10 @@ BAUSTEIN_FELDER: dict[str, tuple[tuple[str, str, str], ...]] = {
               ("fusstext", "Fusstext", "textarea"), ("notiz", "Interne Notiz", "textarea")),
     "kontakt": (("ansprechpartner", "Ansprechpartner", "text"), ("telefon", "Telefon", "text"),
                 ("email", "E-Mail", "text")),
+    # Abladestelle = Anschrift des Geschaeftspartners (Auswahl); den Adresstext schreibt der Server beim Speichern
+    # (app/services/beleg_abladestellen.py). Freitext bleibt fuer Abweichungen, z. B. Direktlieferung.
     "lieferung": (("liefertermin", "Liefertermin", "date"), ("versandart", "Versandart", "text"),
-                  ("lieferadresse", "Lieferadresse", "textarea"), ("incoterm", "Incoterm", "text"),
+                  ("abladestelle", "Abladestelle", "lookup"), ("lieferadresse", "Lieferadresse", "textarea"), ("incoterm", "Incoterm", "text"),
                   ("selbstabholung", "Selbstabholung", "boolean")),
     "zahlung": (("zahlungsbedingung", "Zahlungsbedingung", "text"), ("faellig_am", "Faellig am", "date"),
                 ("skonto_prozent", "Skonto %", "number"), ("skonto_tage", "Skonto-Tage", "number")),
@@ -146,6 +148,8 @@ class Partner(_Teil):
     rolle: Literal["kunde", "lieferant"]
     nummer: str | None = None
     name: str | None = None
+    # Kennung im Beleg (customer_id/supplier_id): Bezug fuer Vorbelegung und letzte Preise in der Maske.
+    kennung: str | None = None
 
 
 class Belegposition(_Teil):

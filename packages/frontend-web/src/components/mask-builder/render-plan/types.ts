@@ -159,6 +159,12 @@ export interface RenderFieldPlan {
   unitField?: string
   format?: ScreenFieldDefinition['format']
   computed?: ScreenFieldDefinition['computed']
+  lookupEndpoint?: string
+  suggestOnFocus?: boolean
+  fillEndpoint?: string
+  createEndpoint?: string
+  createLabel?: string
+  createFields?: ScreenFieldDefinition[]
   key: string
   label: string
   componentKind: RenderComponentKind

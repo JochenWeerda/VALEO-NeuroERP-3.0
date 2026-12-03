@@ -90,7 +90,10 @@ def _apply_create(self: Any, payload: Any, context=None) -> str:
             "source_ref": payload.source_ref, "customer_id": payload.customer_id,
             "supplier_id": payload.supplier_id, "currency": payload.currency,
             "total_net": _money(total_net), "total_tax": _money(total_tax), "total_gross": _money(total_gross),
-            "bausteine": _json.dumps(_kopfbausteine(payload.doc_type, getattr(payload, "bausteine", None)), default=str),
+            "bausteine": _json.dumps(_abladestelle(self.db, self.tenant_id, payload.doc_type,
+                                                   payload.customer_id or payload.supplier_id,
+                                                   _kopfbausteine(payload.doc_type, getattr(payload, "bausteine", None))),
+                                     default=str),
             "document_date": document_date,
             "posting_date": payload.posting_date,
             "created_by": self._wer(payload.created_by), "updated_by": self._wer(payload.created_by),
@@ -110,6 +113,13 @@ def _apply_create(self: Any, payload: Any, context=None) -> str:
                            {"doc_type": payload.doc_type, "doc_number": payload.doc_number, "status": payload.status})
     return doc_id
 
+
+
+def _abladestelle(db: Any, tenant_id: str, belegart: str, partner: Any, bausteine: dict) -> dict:
+    """Gewaehlte Abladestelle pruefen und den Adresstext aus der Anschrift schreiben (beleg_abladestellen)."""
+    from app.services.beleg_abladestellen import abladestelle_aufloesen
+
+    return abladestelle_aufloesen(db, tenant_id, belegart, str(partner) if partner else None, bausteine)
 
 
 def _kopfbausteine(belegart: str, werte: Any) -> dict:

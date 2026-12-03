@@ -1,6 +1,7 @@
 import { type ChangeEvent, useMemo, useRef } from 'react'
 import { Checkbox } from '@/components/ui/checkbox'
 import { TableFieldRenderer } from './TableFieldRenderer'
+import { BezugsSuchfeld } from './BezugsSuchfeld'
 import { TextFileField } from './TextFileField'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
@@ -185,6 +186,10 @@ export function FieldRenderer({
         {field.helpText && <p className="text-xs text-muted-foreground">{field.helpText}</p>}
       </fieldset>
     )
+  }
+
+  if (field.type === 'lookup' && field.lookupEndpoint) {
+    return <BezugsSuchfeld field={field} value={value} onChange={isReadOnly ? undefined : onChange} />
   }
 
   if (field.type === 'lookup') {
