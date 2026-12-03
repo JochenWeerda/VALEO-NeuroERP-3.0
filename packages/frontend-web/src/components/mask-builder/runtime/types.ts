@@ -44,6 +44,11 @@ export interface TableBinding {
   staleTimeMs?: number
 }
 
+export interface LookupCreateAction {
+  label: string
+  onCreate: () => void
+}
+
 export interface LookupBinding {
   fieldKey: string
   lookupEndpoint: string
@@ -51,6 +56,10 @@ export interface LookupBinding {
   resultLimit: number
   cacheTtlMs: number
   debounceMs: number
+  /** Neuanlage mit Ruecksprung (Datenquelle mit ``createRoute``). */
+  create?: LookupCreateAction
+  /** Anzeige fuer einen von aussen gesetzten Wert (nach der Neuanlage). */
+  selectedLabel?: string
 }
 
 export interface EntityBinding {

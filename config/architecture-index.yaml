@@ -1,7 +1,7 @@
-# Architecture Index — generiert 2026-12-01
+# Architecture Index — generiert 2026-12-03
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-01T07:49:32Z'
+generated_at: '2026-12-03T00:16:14Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1057,6 +1057,7 @@ domains:
     - audit_hardening
     - auftrag_lesewege
     - beleg_anlage
+    - beleg_artikel
     - beleg_druck
     - beleg_erechnung
     - beleg_liste
@@ -2436,8 +2437,8 @@ domains:
 mapping_stats:
   frontend_routes_total: 1156
   frontend_routes_mapped: 1156
-  backend_services_total: 371
-  backend_services_mapped: 371
+  backend_services_total: 372
+  backend_services_mapped: 372
   backend_endpoints_total: 482
   backend_endpoints_mapped: 482
 unmapped:

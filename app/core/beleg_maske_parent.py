@@ -294,7 +294,11 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
     Stornieren, Freigabe-Anfragen und -Entscheidungen.
     """
     zeilenfelder = [
-        {"key": "article_number", "label": "Artikel-Nr.", "type": "text", "required": True},
+        # Auswahl statt Freitext (Nutzervorgabe 02.12.2026): Suche nach Suchbegriff/Nummer/Name; die Wahl fuellt
+        # Bezeichnung, Einheit, Steuerschluessel, Charge (FEFO) und Preis vor und zeigt den letzten Preis des Partners.
+        {"key": "article_number", "label": "Artikel", "type": "lookup", "required": True, "minSearchChars": 2,
+         "lookupEndpoint": f"/api/v1/belege/{variante.belegart}/artikel-auswahl",
+         "fillEndpoint": f"/api/v1/belege/{variante.belegart}/artikel-vorbelegung"},
         {"key": "description", "label": "Bezeichnung", "type": "text"},
         {"key": "quantity", "label": "Menge", "type": "number", "required": True},
         {"key": "unit", "label": "Einheit", "type": "text"},
@@ -686,8 +690,16 @@ def build_beleg_maske_parent(
             "permission": "belege.bearbeiten",
             "detailRoute": f"/belege/{belegart}/{{entity_id}}",
             "defaults": {"currency": "EUR", "items": []},
+            # Suche nach Suchbegriff/Nummer/Name; "Neu anlegen" springt in die Stammanlage und kehrt mit dem neuen
+            # Partner zurueck (Nutzervorgabe 02.12.2026). Die Zielmaske prueft ihr Anlagerecht selbst.
             "dataSources": [
-                {"key": "partner", "endpoint": f"/api/v1/belege/{belegart}/partner-auswahl"}
+                {
+                    "key": "partner",
+                    "endpoint": f"/api/v1/belege/{belegart}/partner-auswahl",
+                    "createRoute": "/einkauf/lieferanten/neu" if variante.partnerrolle == "lieferant" else "/crm/kunden/neu",
+                    "createLabel": "Neuen Lieferanten anlegen" if variante.partnerrolle == "lieferant"
+                    else "Neuen Kunden anlegen",
+                }
             ],
             "fields": [
                 {

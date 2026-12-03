@@ -60,15 +60,17 @@ const FastFieldItem = memo(function FastFieldItem({
   }
 
   if (field.componentKind === 'lookup') {
-    const lookupEndpoint = lookupBindings[field.key]?.lookupEndpoint
+    const binding = lookupBindings[field.key]
     return (
       <div data-meridian-field={field.key}>
         <LookupField
           field={field}
           value={value}
-          lookupEndpoint={lookupEndpoint}
+          lookupEndpoint={binding?.lookupEndpoint}
           performance={performance}
           onSelect={isEditable ? (next) => handleChange(next) : undefined}
+          create={isEditable ? binding?.create : undefined}
+          selectedLabel={binding?.selectedLabel}
         />
         {fieldErrors.map((err) => (
           <p

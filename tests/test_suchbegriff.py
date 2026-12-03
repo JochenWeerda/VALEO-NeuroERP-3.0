@@ -105,3 +105,46 @@ def test_praefixsuche_nutzt_den_index(verbindung):
         "AND suchschluessel LIKE 'muel%' LIMIT 25"), {"t": tid}).scalars())
     assert "ix_business_partners_tenant_suchschluessel" in plan
     assert "~>=~ 'muel'" in plan  # Bereich im Index, kein Filter ueber alle Zeilen des Mandanten
+
+
+@pytest.mark.parametrize(("belegart", "route"), [("sales_offer", "/crm/kunden/neu"),
+                                                  ("purchase_order", "/einkauf/lieferanten/neu")])
+def test_belegsuche_bietet_die_neuanlage_mit_ruecksprung(belegart, route):
+    from app.core.beleg_maske_parent import build_beleg_maske_parent
+
+    definition = build_beleg_maske_parent(belegart, business_purpose="Test", example_prompts=["Test"], test_id="t")
+    quelle = definition["creation"]["dataSources"][0]
+    assert quelle["key"] == "partner" and quelle["createRoute"] == route and quelle["createLabel"]
+
+
+def test_anlagemasken_fuehren_den_suchbegriff():
+    from app.core.screen_definitions import build_crm_customer_360_screen_definition, get_screen_definition
+
+    kunde = build_crm_customer_360_screen_definition()["creation"]["fields"]
+    lieferant = get_screen_definition("einkauf/supplier")["creation"]["fields"]
+    for felder in (kunde, lieferant):
+        assert any(f["key"] == "suchbegriff" and not f.get("required") for f in felder)
+
+
+def test_lieferantenanlage_gibt_den_suchbegriff_dem_geschaeftspartner(monkeypatch):
+    from unittest.mock import MagicMock
+
+    from app.services import business_partner_service, procurement_service
+
+    gesehen: dict = {}
+
+    def partner_fuer_rolle(self, rolle, **kwargs):
+        gesehen.update(rolle=rolle, **kwargs)
+        return "bp-1"
+
+    monkeypatch.setattr(business_partner_service.BusinessPartnerService, "partner_fuer_rolle", partner_fuer_rolle)
+    zeilen: list = []
+    modell = MagicMock(side_effect=lambda **spalten: zeilen.append(spalten) or MagicMock(
+        id="lf-1", lieferantennummer="L-1", firmenname="Agrar Nord eG"))
+    monkeypatch.setattr(procurement_service, "EinkaufLieferant", modell)
+    db = MagicMock()
+    db.query.return_value.filter.return_value.first.return_value = None
+    procurement_service.ProcurementService(db, "t1").create_lieferant(
+        {"lieferantennummer": "L-1", "firmenname": "Agrar Nord eG", "suchbegriff": "  Agrar Nord Hof  "})
+    assert gesehen["rolle"] == "lieferant" and gesehen["suchbegriff"] == "Agrar Nord Hof"
+    assert "suchbegriff" not in zeilen[0]  # gehoert dem Geschaeftspartner, nicht der Lieferantenzeile

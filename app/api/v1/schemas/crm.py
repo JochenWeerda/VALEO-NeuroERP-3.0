@@ -72,6 +72,10 @@ class CustomerCreate(CustomerBase):
     payment_terms: Optional[int] = Field(None, ge=0, description="Payment terms in days")
     tax_id: Optional[str] = Field(None, max_length=50, description="Tax identification number")
     is_active: bool = Field(default=True, description="Whether customer is active")
+    suchbegriff: Optional[str] = Field(
+        None, max_length=120,
+        description="Suchbegriff des Geschaeftspartners; leer = Vorschlag aus Name und Rechtsform (app/core/suchbegriff.py)",
+    )
 
     @model_validator(mode="before")
     @classmethod

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { apiClient } from '@/lib/api-client'
 
 export interface LookupSearchResult {
@@ -34,7 +34,7 @@ export function useLookupSearch({
   minChars = 2,
   limit = 25,
   cacheTtlMs = 900_000,
-  debounceMs = 300,
+  debounceMs = 150,
   enabled = true,
 }: UseLookupSearchOptions) {
   const debouncedQuery = useDebouncedValue(query.trim(), debounceMs)
@@ -53,5 +53,7 @@ export function useLookupSearch({
     },
     enabled: canSearch,
     staleTime: cacheTtlMs,
+    // Beim Weitertippen bleiben die bisherigen Treffer stehen, bis die neuen da sind (kein Flackern).
+    placeholderData: keepPreviousData,
   })
 }
