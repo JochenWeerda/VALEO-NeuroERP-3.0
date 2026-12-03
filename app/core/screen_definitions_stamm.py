@@ -1028,9 +1028,11 @@ def build_stammdaten_individuelle_artikelnummer_stamm() -> dict[str, Any]:
         purpose="Partner-spezifische Artikelnummern.",
         prompts=['Welcher Artikel steckt hinter Nummer {entity_id}?'],
         edit_action_overrides={
-            "label": "Bearbeiten nicht verfügbar",
-            "disabled": True,
-            "stubReason": "Der bestehende API-Vertrag bietet für individuelle Artikelnummern keine Aktualisierung an.",
+            "commandEndpoint": "/api/v1/artikel/individuelle-nummern/{entity_id}", "method": "PATCH",
+            "responseAdapter": "resource.v1", "forbiddenForAgents": True, "inputPrefill": "entity",
+            "inputFields": [_feld("indiv_bezeichnung", "Bezeichnung", clearable=True),
+                            _feld("gueltig_von", "Gültig von", "date", clearable=True),
+                            _feld("gueltig_bis", "Gültig bis", "date", clearable=True)],
         },
     )
     return definition

@@ -7,7 +7,6 @@
   "mask:fuhrpark/fahrzeug-stamm:drucken",
   "mask:fuhrpark/fahrzeug-stamm:drucker",
   "mask:fuhrpark/fahrzeug-stamm:unfall",
-  "mask:stammdaten/individuelle-artikelnummer:edit",
   "mask:transporte/fahrer:verfuegbar"
  ],
  "aktionen_ohne_mcp_klassifikation": [],

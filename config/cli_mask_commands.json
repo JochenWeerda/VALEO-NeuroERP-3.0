@@ -539,6 +539,7 @@
   "mask:schnittstelle/mde-inbox:retry_event",
   "mask:service/anfrage:edit",
   "mask:stammdaten/hausbank:edit",
+  "mask:stammdaten/individuelle-artikelnummer:edit",
   "mask:stammdaten/mengeneinheit:edit",
   "mask:strecke/disposition:loeschen",
   "mask:strecke/disposition:neu",
@@ -565,7 +566,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 747,
+  "kein_endpunkt": 746,
   "pfadparameter": 6
  }
 }

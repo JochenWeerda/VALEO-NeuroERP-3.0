@@ -7893,7 +7893,7 @@
       "version": "1.0.0"
     },
     "stammdaten/individuelle-artikelnummer": {
-      "definition_hash": "e6b549a03ceb8ad8c7855682d9a3e19f6e5e06b82d756b21841a7be240d7a7fa",
+      "definition_hash": "a379fc605c2a79f533cb10c61b21303bd3e4beee4c72bf7a9a0a8da5943f45a8",
       "gates_passed": [
         "A",
         "B",

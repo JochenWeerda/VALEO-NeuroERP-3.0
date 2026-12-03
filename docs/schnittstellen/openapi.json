@@ -86382,6 +86382,48 @@
         "title": "IndivArtikelNrOut",
         "type": "object"
       },
+      "IndivArtikelNrUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "gueltig_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Bis"
+          },
+          "gueltig_von": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Von"
+          },
+          "indiv_bezeichnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indiv Bezeichnung"
+          }
+        },
+        "title": "IndivArtikelNrUpdate",
+        "type": "object"
+      },
       "IndividualpreisCreate": {
         "properties": {
           "artikel_nr": {
@@ -239216,6 +239258,61 @@
           }
         ],
         "summary": "Individuelle Artikelnummer lesen",
+        "tags": [
+          "Artikelstamm - Individuelle Artikelnummern"
+        ]
+      },
+      "patch": {
+        "operationId": "update_individuelle_nummer_api_v1_artikel_individuelle_nummern__indiv_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "indiv_id",
+            "required": true,
+            "schema": {
+              "title": "Indiv Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IndivArtikelNrUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndivArtikelNrOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bezeichnung und Gültigkeit einer individuellen Artikelnummer pflegen",
         "tags": [
           "Artikelstamm - Individuelle Artikelnummern"
         ]

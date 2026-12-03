@@ -2927,6 +2927,19 @@
         ]
       ]
     },
+    "stammdaten/individuelle-artikelnummer": {
+      "stammdaten.individuelle_artikelnummer.update": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "stammdaten/individuelle-artikelnummern": {
       "stammdaten.indiv_artikel.create": [
         [

@@ -7,6 +7,7 @@ import type { ActionRequest, ActionResult, ActionRuntimeOptions } from './Action
 /** Execute-only compatibility for fixed human REST handlers, never an agent command. */
 
 const RESOURCE_ROUTES: Record<string, string[]> = {
+  'stammdaten/individuelle-artikelnummer': ['PATCH /api/v1/artikel/individuelle-nummern/{entity_id}'],
   'crm/kontakt': ['PUT /api/v1/crm/contacts/{entity_id}'],
 
   'agrar/saatgut/sorte': ['PUT /api/v1/agrar/varieties/{entity_id}'],

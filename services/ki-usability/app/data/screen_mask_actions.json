@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 996,
-    "screens_with_actions": 477,
+    "actions": 997,
+    "screens_with_actions": 478,
     "domains": 52
   },
   "actions": [
@@ -21352,6 +21352,31 @@
         "command": null,
         "method": "PUT",
         "permission": "finance.hausbank.update",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:stammdaten/individuelle-artikelnummer:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (stammdaten/individuelle-artikelnummer)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "stammdaten/individuelle-artikelnummer",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "stammdaten/individuelle-artikelnummer",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/artikel/individuelle-nummern/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "stammdaten.individuelle_artikelnummer.update",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },

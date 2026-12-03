@@ -5,6 +5,7 @@ import re
 from urllib.parse import quote
 
 ROUTES = {
+    'stammdaten/individuelle-artikelnummer': {'PATCH /api/v1/artikel/individuelle-nummern/{entity_id}'},
     'crm/kontakt': {'PUT /api/v1/crm/contacts/{entity_id}'},
     'agrar/saatgut/sorte': {'PUT /api/v1/agrar/varieties/{entity_id}'},
     'crm/campaign-template': {f'{m} /api/v1/crm/campaigns/templates/{{entity_id}}{suffix}' for m, suffix in [('DELETE', ''), ('PUT', ''), ('POST', '/duplicate')]},

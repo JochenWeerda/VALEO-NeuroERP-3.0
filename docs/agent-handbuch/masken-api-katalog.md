@@ -21434,7 +21434,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten nicht verfügbar | safe | nein | `Der bestehende API-Vertrag bietet für individuelle Artikelnummern keine Aktualisierung an.` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/artikel/individuelle-nummern/{entity_id}` |
 
 ---
 
