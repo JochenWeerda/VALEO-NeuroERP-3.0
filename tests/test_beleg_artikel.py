@@ -114,3 +114,102 @@ def test_artikelfeld_der_position_ist_eine_auswahl_mit_vorbelegung():
     assert artikel["type"] == "lookup"
     assert artikel["lookupEndpoint"] == "/api/v1/belege/sales_offer/artikel-auswahl"
     assert artikel["fillEndpoint"] == "/api/v1/belege/sales_offer/artikel-vorbelegung"
+
+
+def _endpunkt_umgebung(monkeypatch, *, preisrecht: bool, daten: dict | None):
+    from app.api.v1.endpoints import belege
+    from app.services import beleg_artikel
+
+    monkeypatch.setattr(belege, "verlange", lambda nutzer, recht, art: None)
+    monkeypatch.setattr(belege, "darf", lambda nutzer, recht, art: preisrecht if recht == "preise" else True)
+    monkeypatch.setattr(beleg_artikel, "vorbelegung", lambda *a, **k: None if daten is None else dict(daten))
+    return belege
+
+
+_DATEN = {"artikel_id": "art-1", "article_number": "A-1", "stammpreis": 25.0, "mit_preisen": True,
+          "letzter_preis_erhalten": {"preis": 24.0, "rabatt_prozent": 1.0}, "letzter_preis_angeboten": None}
+
+
+@pytest.mark.asyncio
+async def test_vorbelegung_ohne_preisrecht_nennt_keine_preise(monkeypatch):
+    belege = _endpunkt_umgebung(monkeypatch, preisrecht=False, daten=_DATEN)
+    antwort = await belege.beleg_artikel_vorbelegung("sales_offer", artikel="A-1", partner="kd-1", menge=1,
+                                                     tenant_id="t", db=None, nutzer=object())
+    assert antwort["preis"] is None and antwort["stammpreis"] is None and antwort["letzter_preis_erhalten"] is None
+
+
+@pytest.mark.asyncio
+async def test_vorbelegung_verkauf_nutzt_die_preiskaskade(monkeypatch):
+    from decimal import Decimal
+    from types import SimpleNamespace
+
+    from app.api.v1.endpoints import pricing
+
+    belege = _endpunkt_umgebung(monkeypatch, preisrecht=True, daten=_DATEN)
+    aufrufe = []
+
+    async def kaskade(**kwargs):
+        aufrufe.append(kwargs)
+        return SimpleNamespace(list_price=Decimal("32.50"), discount=Decimal("3"), source="price_list")
+
+    monkeypatch.setattr(pricing, "calculate_price", kaskade)
+    antwort = await belege.beleg_artikel_vorbelegung("sales_offer", artikel="A-1", partner="kd-1", menge=4,
+                                                     tenant_id="t", db=None, nutzer=object())
+    assert antwort["preis"] == {"unit_price": 32.5, "discount_percent": 3.0, "quelle": "price_list"}
+    assert aufrufe[0]["article_id"] == "art-1" and aufrufe[0]["customer_id"] == "kd-1"
+    assert aufrufe[0]["quantity"] == Decimal("4")
+
+
+@pytest.mark.asyncio
+async def test_vorbelegung_nennt_keinen_preis_wenn_die_kaskade_scheitert(monkeypatch):
+    from fastapi import HTTPException
+
+    from app.api.v1.endpoints import pricing
+
+    belege = _endpunkt_umgebung(monkeypatch, preisrecht=True, daten=_DATEN)
+
+    async def kaskade(**kwargs):
+        raise HTTPException(503, "Preisliste nicht lesbar")
+
+    monkeypatch.setattr(pricing, "calculate_price", kaskade)
+    antwort = await belege.beleg_artikel_vorbelegung("sales_offer", artikel="A-1", partner=None, menge=1,
+                                                     tenant_id="t", db=None, nutzer=object())
+    assert antwort["preis"]["unit_price"] is None and antwort["preis"]["fehler"] == "Preisliste nicht lesbar"
+
+
+@pytest.mark.asyncio
+async def test_vorbelegung_einkauf_letzter_einkaufspreis_sonst_stamm(monkeypatch):
+    belege = _endpunkt_umgebung(monkeypatch, preisrecht=True, daten=_DATEN)
+    antwort = await belege.beleg_artikel_vorbelegung("purchase_order", artikel="A-1", partner="lf-1", menge=1,
+                                                     tenant_id="t", db=None, nutzer=object())
+    assert antwort["preis"] == {"unit_price": 24.0, "discount_percent": 1.0, "quelle": "letzter_einkauf"}
+    belege = _endpunkt_umgebung(monkeypatch, preisrecht=True, daten={**_DATEN, "letzter_preis_erhalten": None})
+    antwort = await belege.beleg_artikel_vorbelegung("purchase_order", artikel="A-1", partner="lf-1", menge=1,
+                                                     tenant_id="t", db=None, nutzer=object())
+    assert antwort["preis"] == {"unit_price": 25.0, "discount_percent": 0, "quelle": "stamm"}
+
+
+@pytest.mark.asyncio
+async def test_vorbelegung_unbekannter_artikel_und_belegart(monkeypatch):
+    from fastapi import HTTPException
+
+    belege = _endpunkt_umgebung(monkeypatch, preisrecht=True, daten=None)
+    for art in ("sales_offer", "gibt_es_nicht"):
+        with pytest.raises(HTTPException) as fehler:
+            await belege.beleg_artikel_vorbelegung(art, artikel="X", partner=None, menge=1, tenant_id="t", db=None,
+                                                   nutzer=object())
+        assert fehler.value.status_code == 404
+
+
+def test_artikelauswahl_endpunkt(monkeypatch):
+    from fastapi import HTTPException
+
+    from app.api.v1.endpoints import belege
+    from app.services import beleg_artikel
+
+    monkeypatch.setattr(belege, "verlange", lambda nutzer, recht, art: None)
+    monkeypatch.setattr(beleg_artikel, "suche_artikel", lambda db, t, q, limit: [{"value": q, "limit": limit}])
+    assert belege.beleg_artikel_auswahl("sales_offer", q="mlf", limit=5, tenant_id="t", db=None,
+                                        nutzer=object()) == {"items": [{"value": "mlf", "limit": 5}]}
+    with pytest.raises(HTTPException):
+        belege.beleg_artikel_auswahl("gibt_es_nicht", q="", limit=5, tenant_id="t", db=None, nutzer=object())
