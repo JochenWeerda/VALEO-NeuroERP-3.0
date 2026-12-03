@@ -15684,6 +15684,7 @@
             "app/services/beleg_artikel.py",
             "app/services/beleg_erechnung.py",
             "app/services/beleg_liste.py",
+            "app/services/beleg_umrechnung.py",
             "app/services/bestell_kommunikation_service.py",
             "app/services/customer_reference.py",
             "app/services/docflow_artifact_service.py",
@@ -15722,6 +15723,7 @@
           ],
           "written_by": [
             "app/core/gobd_artifact.py",
+            "app/services/beleg_umrechnung.py",
             "app/services/docflow_create_command.py",
             "app/services/docflow_gobd_service.py",
             "app/services/docflow_service.py",
@@ -23191,7 +23193,6 @@
             "app/api/v1/endpoints/tax_keys.py",
             "app/core/screen_definitions_capture.py",
             "app/finance/steuerschluessel.py",
-            "app/finance/tax_resolver.py",
             "app/finance/ustva.py",
             "app/services/beleg_erechnung.py",
             "app/services/beleg_positionsauswahl.py",

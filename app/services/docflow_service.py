@@ -714,8 +714,8 @@ class DocflowService:
             raise ValidationFailedError("Nur Dokumente im Status Entwurf (draft) können freigegeben werden")
         now = datetime.now(timezone.utc)
         self._kommando("release")
-        # Fremde Waehrung: Kurs und Euro-Betraege jetzt festhalten (§ 16 Abs. 6 UStG, beleg_umrechnung) - vor der
-        # Nummernvergabe, damit eine Rechnung ohne Kurs keine Nummer verbraucht.
+        # Fremde Waehrung: steuerlichen Kurs und Euro-Betraege festhalten (§ 16 Abs. 6 UStG, beleg_umrechnung); fehlt
+        # der BMF-Monatskurs noch, ist die Umrechnung vorlaeufig - die Freigabe wird nicht gesperrt.
         from app.services.beleg_umrechnung import umrechnung
 
         umgerechnet = umrechnung(self.db, self.tenant_id, header)

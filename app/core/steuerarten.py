@@ -1,9 +1,9 @@
 """Steuerart des Geschaeftspartners (Nutzervorgabe 03.12.2026).
 
-Die Steuerart entscheidet, welcher Steuerschluessel in den Belegen dieses Partners gilt: Inland mit Regelsteuer,
-innergemeinschaftlich (EU-Unternehmer mit USt-IdNr., steuerfreie Lieferung § 4 Nr. 1b / § 6a UStG), Drittland
-(Ausfuhr § 4 Nr. 1a / § 6 UStG), Steuerschuld des Leistungsempfaengers (§ 13b UStG) und Landwirte, die nach
-Durchschnittssaetzen besteuert werden (pauschalierend, § 24 UStG) oder zur Regelbesteuerung optiert haben.
+Die Steuerart ist **ein** Merkmal der Steuerfindung (``app/finance/steuerfindung``), nie allein entscheidend: Inland
+mit Regelsteuer, Landwirte pauschalierend (§ 24 UStG) oder optierend, EU-Unternehmer mit USt-IdNr., EU ohne USt-IdNr.,
+Drittland. Reverse Charge (§ 13b UStG) ist **keine** Partnerart - er haengt am Tatbestand des Umsatzes
+(Vorgabe 03.12.2026, Abschnitt 8).
 
 Gespeichert in ``domain_crm.business_partners.tax_type``; der Altwert ``standard`` bedeutet Inland.
 """
@@ -16,11 +16,10 @@ STEUERARTEN: tuple[tuple[str, str], ...] = (
     ("eu_unternehmer", "EU-Unternehmer mit USt-IdNr. (innergemeinschaftlich)"),
     ("eu_privat", "EU ohne USt-IdNr."),
     ("drittland", "Drittland (Ausfuhr/Einfuhr)"),
-    ("reverse_charge", "Leistungsempfänger schuldet die Steuer (§ 13b UStG)"),
 )
 
 #: Steuerarten, die eine USt-IdNr. verlangen.
-MIT_UST_ID = frozenset({"eu_unternehmer", "reverse_charge"})
+MIT_UST_ID = frozenset({"eu_unternehmer"})
 
 
 def steuerart(wert: str | None) -> str:

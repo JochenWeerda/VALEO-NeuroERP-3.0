@@ -15,11 +15,12 @@ def test_steuerarten_und_pruefung():
     from app.core.steuerarten import STEUERARTEN, steuerart
 
     assert [k for k, _l in STEUERARTEN] == ["inland", "landwirt_pauschal", "landwirt_optierend", "eu_unternehmer",
-                                           "eu_privat", "drittland", "reverse_charge"]
+                                           "eu_privat", "drittland"]  # § 13b ist keine Partnerart
     assert steuerart(None) == steuerart("standard") == "inland" and steuerart("drittland") == "drittland"
     assert _Steuerangaben(tax_type="eu_unternehmer", vat_id="nl 1234 56789 b01").vat_id == "NL123456789B01"
     assert _Steuerangaben(tax_type="landwirt_pauschal").tax_type == "landwirt_pauschal"
-    for falsch in ({"tax_type": "eu_unternehmer"}, {"tax_type": "frei"}, {"vat_id": "123"}):
+    for falsch in ({"tax_type": "eu_unternehmer"}, {"tax_type": "frei"}, {"vat_id": "123"},
+                   {"tax_type": "reverse_charge", "vat_id": "NL123456789B01"}):
         with pytest.raises(ValidationError):
             _Steuerangaben(**falsch)
 
@@ -77,5 +78,5 @@ def test_steuerangaben_werden_am_geschaeftspartner_gespeichert(sitzung):
                        {"bp": bp}).one()
     assert tuple(zeile) == ("eu_unternehmer", "NL123456789B01")
     abgelehnt = asyncio.run(kunde_steuern(kd, body={"_mode": "execute", "_idempotencyKey": f"st-{uuid.uuid4().hex}",
-                                                    "steuerart": "reverse_charge", "ust_id": ""}, db=db, tenant_id=t))
+                                                    "steuerart": "eu_unternehmer", "ust_id": ""}, db=db, tenant_id=t))
     assert not abgelehnt.success
