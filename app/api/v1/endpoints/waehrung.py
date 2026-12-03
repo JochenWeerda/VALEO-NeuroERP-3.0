@@ -11,6 +11,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.api.v1.schemas.base import TypedObjectOut
+from app.core.business_time import business_today
 from app.auth.finance_roles import finance_read, finance_write
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
@@ -60,7 +61,7 @@ def kurse_abrufen(jahr: Optional[int] = Query(None, ge=2010, le=2100), tenant_id
     from app.services import waehrungskurse
 
     try:
-        anzahl = waehrungskurse.kurse_abrufen(db, tenant_id, jahr or date.today().year)
+        anzahl = waehrungskurse.kurse_abrufen(db, tenant_id, jahr or business_today().year)
     except (httpx.HTTPError, ValueError) as fehler:
         db.rollback()
         raise HTTPException(502, f"Kursquelle nicht erreichbar oder Format geaendert: {fehler}") from fehler
@@ -75,7 +76,7 @@ def kurs_lesen(waehrung: str = Query(..., min_length=3, max_length=3), stichtag:
                tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> dict[str, Any]:
     from app.services.waehrungskurse import kurs_fuer
 
-    kurs = kurs_fuer(db, tenant_id, waehrung, stichtag or date.today(), art)
+    kurs = kurs_fuer(db, tenant_id, waehrung, stichtag or business_today(), art)
     if kurs is None:
         raise HTTPException(404, f"Kein Kurs fuer {waehrung.upper()} - Kurse zuerst abrufen.")
     return {"waehrung": kurs.waehrung, "kurs": str(kurs.kurs), "stichtag": kurs.stichtag.isoformat(), "art": kurs.art,

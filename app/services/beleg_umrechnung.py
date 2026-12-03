@@ -16,6 +16,7 @@ from typing import Any, Optional
 
 from sqlalchemy.orm import Session
 
+from app.core.business_time import business_today
 from app.core.exceptions import ValidationFailedError
 
 #: Belegarten, die ohne Steuerbetrag in Euro nicht ausgestellt werden duerfen.
@@ -51,7 +52,7 @@ def umrechnung(db: Session, tenant_id: str, header: dict[str, Any]) -> Optional[
         return None
     bausteine = header.get("bausteine") or {}
     stichtag = _tag((bausteine.get("lieferung") or {}).get("liefertermin")) or _tag(header.get("document_date")) \
-        or date.today()
+        or business_today()
     kurs = kurs_fuer(db, tenant_id, waehrung, stichtag)
     if kurs is None:
         if str(header.get("doc_type")) in KURS_PFLICHTIG:

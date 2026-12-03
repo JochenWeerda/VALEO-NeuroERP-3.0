@@ -125,9 +125,14 @@ def niederlassung_vorgeben(db: Session, tenant_id: str, bausteine: dict[str, dic
     organisation = bausteine.get("organisation") or {}
     if organisation.get("niederlassung") not in (None, ""):
         return bausteine
-    for nummer, name in SYSTEMNIEDERLASSUNGEN:
+    for nummer, name in SYSTEMNIEDERLASSUNGEN:  # nur fuer angelegte Mandanten (Fremdschluessel)
         db.execute(text(
             "INSERT INTO domain_shared.branches (id, tenant_id, branch_number, name, address, is_active, created_at, "
-            "updated_at) VALUES (gen_random_uuid()::text, :t, :nr, :name, '{}'::jsonb, TRUE, now(), now()) "
-            "ON CONFLICT (tenant_id, branch_number) DO NOTHING"), {"t": tenant_id, "nr": nummer, "name": name})
+            "updated_at) SELECT gen_random_uuid()::text, t.id, :nr, :name, '{}'::jsonb, TRUE, now(), now() "
+            "FROM domain_shared.tenants t WHERE t.id = :t ON CONFLICT (tenant_id, branch_number) DO NOTHING"),
+            {"t": tenant_id, "nr": nummer, "name": name})
+    vorhanden = db.execute(text("SELECT 1 FROM domain_shared.branches WHERE tenant_id = :t AND branch_number = :nr "
+                                "AND is_active"), {"t": tenant_id, "nr": STANDARD}).first()
+    if not vorhanden:
+        return bausteine  # ohne Hauptgeschaeftsstelle keine Vorgabe (Pruefung lehnte sonst den Beleg ab)
     return {**bausteine, "organisation": {**organisation, "niederlassung": str(STANDARD)}}
