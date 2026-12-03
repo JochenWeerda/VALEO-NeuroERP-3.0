@@ -177,6 +177,7 @@ class Belegposition(_Teil):
     einheit: str | None = None
     charge: str | None = None
     kontrakt: str | None = None
+    lagerplatz: str | None = None
     # In Folgebelege uebernommene und noch offene Menge (nur Belegarten mit Folgebeleg).
     menge_uebernommen: Decimal | None = None
     menge_offen: Decimal | None = None

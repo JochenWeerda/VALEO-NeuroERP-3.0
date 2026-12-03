@@ -4,7 +4,7 @@ import { apiClient, getAxiosErrorMessage } from '@/lib/api-client'
 import type { ScreenFieldDefinition } from '../schema'
 import type { RenderFieldPlan } from '../render-plan/types'
 import { useFormStateContext } from '../runtime/FormStateContext'
-import { useBezug } from '../runtime/BezugsKontext'
+import { useBezug, zeilenWeg } from '../runtime/BezugsKontext'
 import { validTableInputStructure } from '../runtime/table-input-contract'
 import { vorbelegungAnwenden, vorbelegungHinweise, type PositionsVorbelegung } from '../runtime/positions-vorbelegung'
 import { LookupField } from './LookupField'
@@ -63,11 +63,17 @@ export function TableFieldRenderer({ field, value, onChange, renderCell }: {
     const plan = { ...column, key: `${field.key}-${index}-${column.key}`, label: `${column.label}, Zeile ${index + 1}`,
       readOnly: !editable || column.readOnly }
     if (column.type === 'lookup' && column.lookupEndpoint) {
+      // Platzhalter im Suchweg aus der Zeile bzw. dem Partner: Chargen des Artikels, Kontrakte des Partners.
+      const { weg, fehlt } = zeilenWeg(column.lookupEndpoint, row, formState?.values, bezug)
       const lookupPlan: RenderFieldPlan = { key: plan.key, label: plan.label, componentKind: 'lookup', dataPath: column.key,
         order: 0, required: Boolean(column.required), readOnly: Boolean(plan.readOnly), visible: true,
-        placeholder: column.placeholder ?? 'Suchbegriff oder Nummer', minSearchChars: column.minSearchChars ?? 2 }
-      return <LookupField field={lookupPlan} value={row[column.key]} lookupEndpoint={column.lookupEndpoint}
-        onSelect={plan.readOnly ? undefined : (next) => { void waehleArtikel(index, column, next) }} />
+        placeholder: fehlt ?? column.placeholder ?? 'Suchbegriff oder Nummer', minSearchChars: column.minSearchChars ?? 2,
+        suggestOnFocus: column.suggestOnFocus }
+      return <LookupField field={lookupPlan} value={row[column.key]} lookupEndpoint={weg}
+        onSelect={plan.readOnly ? undefined : (next) => {
+          if (column.fillEndpoint) void waehleArtikel(index, column, next)
+          else changeCell(index, column, next)
+        }} />
     }
     return renderCell(plan, row[column.key], editable && !column.readOnly ? next => changeCell(index, column, next) : undefined)
   }

@@ -134,6 +134,8 @@ class DocflowLineInput(BaseModel):
     charge: Optional[str] = Field(default=None, max_length=64)
     # Kontraktnummer (domain_ops.kon_contract.contract_no des Mandanten); der Lieferschein bucht darauf den Abruf.
     contract_ref: Optional[str] = Field(default=None, max_length=50)
+    # Lager der Position (Lagercode, domain_inventory.warehouses); gespeichert in document_items.metadata.
+    lagerplatz: Optional[str] = Field(default=None, max_length=64)
 
 
 class PosComplianceInput(BaseModel):

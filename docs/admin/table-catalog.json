@@ -23188,6 +23188,7 @@
             "app/finance/tax_resolver.py",
             "app/finance/ustva.py",
             "app/services/beleg_erechnung.py",
+            "app/services/beleg_positionsauswahl.py",
             "app/services/docflow_service.py",
             "app/services/finance_datev_service.py",
             "app/services/finance_freigabe.py",
@@ -30571,6 +30572,7 @@
             "app/seeds/inventory_seed.py",
             "app/services/agri_flush_booking.py",
             "app/services/beleg_artikel.py",
+            "app/services/beleg_positionsauswahl.py",
             "app/services/bestandsbewertung.py",
             "app/services/customer_reference.py",
             "app/services/docflow_lagerzugang.py",
@@ -36380,6 +36382,7 @@
           "read_by": [
             "app/api/v1/endpoints/inventory_operations.py",
             "app/api/v1/endpoints/pos_retoure.py",
+            "app/api/v1/schemas/docflow_schemas.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/einkauf_models.py",
             "app/infrastructure/models/l3c_models.py",
@@ -36387,6 +36390,7 @@
             "app/seeds/inventory_seed.py",
             "app/services/beleg_artikel.py",
             "app/services/beleg_kopfauswahl.py",
+            "app/services/beleg_positionsauswahl.py",
             "app/services/customer_reference.py",
             "app/services/docflow_lagerzugang.py",
             "app/services/feed_inventory_link_service.py",
@@ -38921,6 +38925,7 @@
             "app/api/v1/schemas/docflow_schemas.py",
             "app/documents/inbox_service.py",
             "app/domains/operations/models.py",
+            "app/services/beleg_positionsauswahl.py",
             "app/services/calendar_projection_service.py",
             "app/services/contract_engagement_service.py",
             "app/services/contract_fixing_service.py",
@@ -50046,6 +50051,7 @@
           "read_by": [
             "app/api/v1/endpoints/artikel_mengeneinheiten.py",
             "app/services/beleg_erechnung.py",
+            "app/services/beleg_positionsauswahl.py",
             "app/services/gebinde_aufloesung.py",
             "app/services/mengeneinheiten_grund.py",
             "app/services/spiegel_uebernahme.py"

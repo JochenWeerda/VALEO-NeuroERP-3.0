@@ -602,9 +602,9 @@ class DocflowService:
                 text("""
                     INSERT INTO domain_docflow.document_items
                     (id, tenant_id, header_id, line_number, source_line_id, article_number, description, quantity, unit,
-                     unit_price, price_unit_quantity, discount_percent, tax_code, tax_rate, line_total_net, line_total_tax, line_total_gross, batch_id, charge, expense_account, contract_ref, created_at, updated_at)
+                     unit_price, price_unit_quantity, discount_percent, tax_code, tax_rate, line_total_net, line_total_tax, line_total_gross, batch_id, charge, expense_account, contract_ref, metadata, created_at, updated_at)
                     VALUES (:id, :tenant_id, :header_id, :line_number, NULL, :article_number, :description, :quantity, :unit,
-                     :unit_price, :price_unit_quantity, :discount_percent, :tax_code, :tax_rate, :line_total_net, :line_total_tax, :line_total_gross, :batch_id, :charge, :expense_account, :contract_ref, NOW(), NOW())
+                     :unit_price, :price_unit_quantity, :discount_percent, :tax_code, :tax_rate, :line_total_net, :line_total_tax, :line_total_gross, :batch_id, :charge, :expense_account, :contract_ref, CAST(:metadata AS jsonb), NOW(), NOW())
                 """),
                 {
                     "id": str(uuid4()), "tenant_id": self.tenant_id, "header_id": header_id,
@@ -615,9 +615,17 @@ class DocflowService:
                     "charge": getattr(line, "charge", None),
                     "expense_account": (getattr(line, "expense_account", None) or "").strip() or None,
                     "contract_ref": self._kontrakt_der_position(idx, getattr(line, "contract_ref", None)),
+                    "metadata": self._positionsmerkmale(idx, line),
                 },
             )
         return total_net, total_tax, total_gross
+
+    def _positionsmerkmale(self, idx: int, line: Any) -> Optional[str]:
+        """Merkmale ohne eigene Spalte (``metadata``): der Lagerplatz, geprueft gegen die Lager des Mandanten."""
+        from app.services.beleg_positionsauswahl import lagerplatz_pruefen
+
+        lagerplatz = lagerplatz_pruefen(self.db, self.tenant_id, idx, getattr(line, "lagerplatz", None))
+        return json.dumps({"lagerplatz": lagerplatz}) if lagerplatz else None
 
     def _kontrakt_der_position(self, idx: int, nummer: Optional[str]) -> Optional[str]:
         """Ein Kontraktbezug muss ein offener Kontrakt des Mandanten sein - sonst Pruefgrund, nicht stilles Verwerfen."""
@@ -1059,7 +1067,11 @@ class DocflowService:
                     "batch_id": src.get("batch_id"), "charge": src.get("charge"), "contract_ref": src.get("contract_ref"),
                     "tax_rate": tax_rate, "line_total_net": line_net,
                     "line_total_tax": line_tax,
-                    "line_total_gross": line_gross, "metadata": json.dumps({"converted_from": str(src["id"])}),
+                    "line_total_gross": line_gross,
+                    # Der Lagerplatz geht mit, wie Charge und Kontrakt.
+                    "metadata": json.dumps({"converted_from": str(src["id"]),
+                                            **({"lagerplatz": (src.get("metadata") or {}).get("lagerplatz")}
+                                               if (src.get("metadata") or {}).get("lagerplatz") else {})}),
                 },
             )
             self.db.execute(

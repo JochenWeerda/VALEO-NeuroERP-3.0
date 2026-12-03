@@ -23,3 +23,21 @@ export function mitBezug(endpunkt: string | undefined, werte: Record<string, unk
   const partner = String(werte?.customer_id ?? werte?.supplier_id ?? bezug.partner ?? '').trim()
   return partner ? endpunkt.split('{partner}').join(encodeURIComponent(partner)) : undefined
 }
+
+/** Was eine Zeile zuerst braucht, wenn ihr Suchweg einen Platzhalter enthaelt. */
+const ZEILENBEZUG_FEHLT: Record<string, string> = { partner: 'Erst den Partner wählen', article_number: 'Erst den Artikel wählen' }
+
+/**
+ * Suchweg einer Tabellenzelle: ``{partner}`` wie ``mitBezug``, jeder andere Platzhalter aus der Zeile (z. B.
+ * ``{article_number}`` fuer die Chargen des Artikels). Fehlt ein Wert, sucht die Zelle nicht und nennt, was fehlt.
+ */
+export function zeilenWeg(endpunkt: string, zeile: Record<string, unknown>, werte: Record<string, unknown> | undefined,
+  bezug: Bezug): { weg?: string; fehlt?: string } {
+  let fehlt: string | undefined
+  const weg = endpunkt.replace(/\{(\w+)\}/g, (_, key: string) => {
+    const wert = String((key === 'partner' ? werte?.customer_id ?? werte?.supplier_id ?? bezug.partner : zeile[key]) ?? '').trim()
+    if (!wert) fehlt ??= ZEILENBEZUG_FEHLT[key] ?? `Erst ${key} angeben`
+    return encodeURIComponent(wert)
+  })
+  return fehlt ? { fehlt } : { weg }
+}

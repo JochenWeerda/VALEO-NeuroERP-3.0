@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-03
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-03T03:32:17Z'
+generated_at: '2026-12-03T04:41:55Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1063,6 +1063,7 @@ domains:
     - beleg_erechnung
     - beleg_kopfauswahl
     - beleg_liste
+    - beleg_positionsauswahl
     - compliance_pcn_lifecycle_service
     - compliance_service
     - compliance_sperre_audit_service
@@ -2439,8 +2440,8 @@ domains:
 mapping_stats:
   frontend_routes_total: 1156
   frontend_routes_mapped: 1156
-  backend_services_total: 374
-  backend_services_mapped: 374
+  backend_services_total: 375
+  backend_services_mapped: 375
   backend_endpoints_total: 482
   backend_endpoints_mapped: 482
 unmapped:

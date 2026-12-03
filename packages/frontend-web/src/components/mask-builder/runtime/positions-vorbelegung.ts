@@ -43,6 +43,7 @@ export function vorbelegungAnwenden(zeile: Record<string, unknown>, daten: Posit
     unit: daten.unit,
     tax_code: daten.tax_code,
     charge: daten.charge,
+    lagerplatz: daten.lagerplatz,
   }
   if (daten.preis?.unit_price != null) {
     vorschlag.unit_price = daten.preis.unit_price
@@ -74,7 +75,6 @@ function preisText(titel: string, preis: LetzterPreis): string {
 /** Hinweise unter der Zeile; ``warnung`` markiert, was der Bearbeiter klaeren muss. */
 export function vorbelegungHinweise(daten: PositionsVorbelegung): Array<{ text: string; warnung?: boolean }> {
   const hinweise: Array<{ text: string; warnung?: boolean }> = []
-  if (daten.lagerplatz) hinweise.push({ text: `Lager: ${daten.lagerplatz}` })
   if (daten.letzter_preis_erhalten) hinweise.push({ text: preisText('Zuletzt erhalten', daten.letzter_preis_erhalten) })
   if (daten.letzter_preis_angeboten) hinweise.push({ text: preisText('Zuletzt angeboten', daten.letzter_preis_angeboten) })
   if (daten.preis?.fehler) hinweise.push({ text: `Kein Preisvorschlag: ${daten.preis.fehler}`, warnung: true })
