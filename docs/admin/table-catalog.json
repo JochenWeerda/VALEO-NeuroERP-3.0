@@ -14799,6 +14799,89 @@
           "written_by": [
             "app/finance/steuerfindung/partnerstatus.py"
           ]
+        },
+        "ust_id_pruefungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "partner_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "geprueft_ust_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "anfragende_ust_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "geprueft_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "provider",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "transaktionsreferenz",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "qualifiziert",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "fehler",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "beleg_referenz",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "naechste_pruefung",
+              "nullable": true,
+              "type": "date"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "crm",
+          "ownership_reason": "Custodian domain_crm / Domain crm.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/api/v1/endpoints/ust_id_pruefung.py",
+            "app/finance/steuerfindung/ust_id_pruefung.py"
+          ],
+          "written_by": [
+            "app/finance/steuerfindung/ust_id_pruefung.py"
+          ]
         }
       }
     },
@@ -61299,6 +61382,7 @@
             "app/domains/inventory/api/charge_lineage.py",
             "app/domains/inventory/api/stock_movements.py",
             "app/finance/gobd.py",
+            "app/finance/steuerfindung/ust_id_pruefung.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/agrar_models.py",
             "app/infrastructure/models/journal.py",

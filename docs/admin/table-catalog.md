@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 717 Tabellen, 9383 Spalten.**
+**31 Schemas, 718 Tabellen, 9396 Spalten.**
 
 ## Schemas
 
@@ -28,7 +28,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_compliance` | `dms-compliance` | 15 | 188 |
 | `domain_contracts` | `agrar` | 3 | 30 |
 | `domain_controlling` | `finance` | 9 | 88 |
-| `domain_crm` | `crm` | 46 | 825 |
+| `domain_crm` | `crm` | 47 | 838 |
 | `domain_dev_mock` | `platform` | 1 | 7 |
 | `domain_docflow` | `dms-compliance` | 28 | 360 |
 | `domain_docs` | `platform` | 2 | 25 |
@@ -224,6 +224,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_crm.partner_klaerfaelle` | `app/api/v1/endpoints/crm_partner_klaerfaelle.py` | `app/api/v1/endpoints/crm_partner_klaerfaelle.py` | — |
 | `domain_crm.sales_offers` | `app/api/v1/endpoints/mask_frontend_bridges.py`, `app/api/v1/endpoints/sales_reports.py`, `app/services/sales_offer_import.py` | — | — |
 | `domain_crm.supplier_tax_profiles` | `app/finance/steuerfindung/partnerstatus.py`, `app/infrastructure/models/l3c_models.py` | `app/finance/steuerfindung/partnerstatus.py` | — |
+| `domain_crm.ust_id_pruefungen` | `app/api/v1/endpoints/ust_id_pruefung.py`, `app/finance/steuerfindung/ust_id_pruefung.py` | `app/finance/steuerfindung/ust_id_pruefung.py` | — |
 | `domain_docflow.approval_log` | `app/services/freigabe_engine.py` | `app/services/freigabe_engine.py` | — |
 | `domain_docflow.approvals` | `app/services/freigabe_engine.py` | `app/services/freigabe_engine.py` | — |
 | `domain_docflow.command_idempotency_keys` | `app/services/docflow_service.py` | `app/services/docflow_service.py` | — |
@@ -731,7 +732,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_shared.stuecklisten` | `app/api/v1/endpoints/stuecklisten.py` | `app/api/v1/endpoints/stuecklisten.py` | `artikel/stuecklisten` |
 | `domain_shared.stuecklisten_positionen` | `app/api/v1/endpoints/stuecklisten.py` | `app/api/v1/endpoints/stuecklisten.py` | `artikel/stuecklisten` |
 | `domain_shared.system_properties` | `app/api/v1/endpoints/compat.py`, `app/finance/steuerschluessel.py`, `app/infrastructure/models/l3c_models.py`, `app/services/finance_freigabe.py`, `app/services/freigabe_engine.py` | `app/api/v1/endpoints/compat.py`, `app/finance/steuerschluessel.py`, `app/services/studio_process_simulation.py` | — |
-| `domain_shared.tenants` | `app/api/v1/endpoints/admin_monitoring.py`, `app/api/v1/endpoints/admin_suite.py`, `app/api/v1/endpoints/agrar_wetter.py`, `app/api/v1/endpoints/health.py`, `app/api/v1/endpoints/vat_return_export.py`, `app/core/geheimnis.py`, `app/core/policy_overrides.py`, `app/core/process_config.py`, `app/core/tenant_registry.py`, `app/core/workflow_template_marketplace.py`, `app/domains/crm/models.py`, `app/domains/inventory/api/charge_lineage.py`, `app/domains/inventory/api/stock_movements.py`, `app/finance/gobd.py`, `app/infrastructure/models/__init__.py`, `app/infrastructure/models/agrar_models.py`, `app/infrastructure/models/journal.py`, `app/infrastructure/models/l3c_models.py`, `app/infrastructure/models/studio_models.py`, `app/models/blockchain_anchors.py`, `app/models/channel_threads.py`, `app/models/knowledge.py`, `app/seeds/inventory_seed.py`, `app/services/admin_core_service.py`, `app/services/beleg_erechnung.py`, `app/services/beleg_kopfauswahl.py`, `app/services/connector_config.py`, `app/services/finance_read_model_service.py`, `app/services/llm_gateway.py`, `app/services/mandantenantrag.py`, `app/services/portal_tenant_directory.py`, `app/services/studio_entity_commands.py`, `app/services/studio_entity_simulation.py`, `app/services/studio_migration.py`, `app/services/studio_process_simulation.py`, `app/services/waehrungskurse.py`, `app/workers/mail_poll_worker.py` | `app/api/v1/endpoints/admin_monitoring.py`, `app/api/v1/endpoints/admin_suite.py`, `app/api/v1/endpoints/waehrung.py`, `app/core/workflow_template_marketplace.py`, `app/seeds/inventory_seed.py`, `app/services/admin_core_service.py`, `app/services/connector_config.py` | — |
+| `domain_shared.tenants` | `app/api/v1/endpoints/admin_monitoring.py`, `app/api/v1/endpoints/admin_suite.py`, `app/api/v1/endpoints/agrar_wetter.py`, `app/api/v1/endpoints/health.py`, `app/api/v1/endpoints/vat_return_export.py`, `app/core/geheimnis.py`, `app/core/policy_overrides.py`, `app/core/process_config.py`, `app/core/tenant_registry.py`, `app/core/workflow_template_marketplace.py`, `app/domains/crm/models.py`, `app/domains/inventory/api/charge_lineage.py`, `app/domains/inventory/api/stock_movements.py`, `app/finance/gobd.py`, `app/finance/steuerfindung/ust_id_pruefung.py`, `app/infrastructure/models/__init__.py`, `app/infrastructure/models/agrar_models.py`, `app/infrastructure/models/journal.py`, `app/infrastructure/models/l3c_models.py`, `app/infrastructure/models/studio_models.py`, `app/models/blockchain_anchors.py`, `app/models/channel_threads.py`, `app/models/knowledge.py`, `app/seeds/inventory_seed.py`, `app/services/admin_core_service.py`, `app/services/beleg_erechnung.py`, `app/services/beleg_kopfauswahl.py`, `app/services/connector_config.py`, `app/services/finance_read_model_service.py`, `app/services/llm_gateway.py`, `app/services/mandantenantrag.py`, `app/services/portal_tenant_directory.py`, `app/services/studio_entity_commands.py`, `app/services/studio_entity_simulation.py`, `app/services/studio_migration.py`, `app/services/studio_process_simulation.py`, `app/services/waehrungskurse.py`, `app/workers/mail_poll_worker.py` | `app/api/v1/endpoints/admin_monitoring.py`, `app/api/v1/endpoints/admin_suite.py`, `app/api/v1/endpoints/waehrung.py`, `app/core/workflow_template_marketplace.py`, `app/seeds/inventory_seed.py`, `app/services/admin_core_service.py`, `app/services/connector_config.py` | — |
 | `domain_shared.user_screen_overlays` | `app/api/v1/endpoints/ux_overlays.py` | `app/api/v1/endpoints/ux_overlays.py` | — |
 | `domain_shared.users` | `app/api/v1/endpoints/collab_notes.py`, `app/api/v1/endpoints/export_service.py`, `app/api/v1/endpoints/personal.py`, `app/core/akteur.py`, `app/infrastructure/models/__init__.py`, `app/infrastructure/models/journal.py`, `app/infrastructure/models/l3c_models.py`, `app/services/admin_core_service.py`, `app/services/einkauf_compat_service.py`, `app/services/finance_transaction_service.py`, `app/services/personal_service.py` | `app/services/admin_core_service.py`, `app/services/personal_service.py` | — |
 | `domain_shared.versandprofile` | `app/api/v1/endpoints/versandprofile.py`, `app/services/versandprofil_commands.py` | `app/api/v1/endpoints/versandprofile.py`, `app/services/versandprofil_commands.py` | — |
@@ -942,6 +943,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `sales_offer_items` | `crm` | legacy | `id` | id, tenant_id, offer_id, line_number, article_number, description, quantity, unit, unit_price, ek_price, discount_percent, line_total, created_at, updated_at |
 | `sales_offers` | `crm` | legacy | `id` | id, tenant_id, customer_inquiry_id, customer_id, offer_number, subject, description, total_amount, currency, valid_until, status, contact_person, delivery_date, payment_terms, notes, created_at, updated_at, deleted_at, version, printed_at, print_count, posted_at, customer_name, is_pauschale |
 | `supplier_tax_profiles` | `crm` | native | `id` | id, supplier_id, taxation_type, vat_id, valid_from, valid_to, notes, tenant_id, created_at, created_by, updated_at, updated_by, bestaetigt_am, bestaetigungsquelle, nachweis, pruefstatus, umsatzgrenze_24_bestaetigt |
+| `ust_id_pruefungen` | `crm` | native | `id` | id, tenant_id, partner_id, geprueft_ust_id, anfragende_ust_id, geprueft_am, provider, status, transaktionsreferenz, qualifiziert, fehler, beleg_referenz, naechste_pruefung |
 
 ## `domain_dev_mock`
 

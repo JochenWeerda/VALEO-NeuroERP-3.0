@@ -168,7 +168,7 @@ async def kunde_steuern(entity_id: str, body: dict[str, Any] = Body(default_fact
                         db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id)):
     from sqlalchemy import text
 
-    def aendern(session: Session, werte: Any, eid: str, tid: str) -> None:
+    async def aendern(session: Session, werte: Any, eid: str, tid: str) -> None:
         daten = werte.model_dump(exclude_unset=True)
         if not daten:
             return
@@ -179,6 +179,15 @@ async def kunde_steuern(entity_id: str, body: dict[str, Any] = Body(default_fact
             "WHERE tenant_id = :tid AND id::text = :id)"), {**daten, "tid": tid, "id": eid}).rowcount
         if not getroffen:
             raise HTTPException(409, "Der Kunde hat keinen Geschaeftspartner - Steuerangaben dort pflegen.")
+        if daten.get("vat_id"):
+            # Auslaendische EU-Nummer: VIES-Pruefung mit Protokoll (Vorgabe Abschnitt 6). Ein Ausfall haelt das
+            # Speichern nicht auf - er wird als SERVICE_UNAVAILABLE festgehalten und am Folgetag wiederholt.
+            from app.finance.steuerfindung.ust_id_pruefung import pruefen
+
+            partner = session.execute(text(
+                "SELECT business_partner_id::text FROM domain_crm.customers WHERE tenant_id = :tid AND id::text = :id"),
+                {"tid": tid, "id": eid}).scalar()
+            await pruefen(session, tid, daten["vat_id"], partner_id=partner)
 
     return await bearbeiten(
         db, entity_type="customer", entity_id=entity_id, tenant_id=tenant_id, body=body,

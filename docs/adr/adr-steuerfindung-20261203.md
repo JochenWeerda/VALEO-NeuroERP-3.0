@@ -62,6 +62,18 @@ Vorgabe verlangt einen zentralen, deterministischen Dienst mit versionierten Kat
 - Die Steuerart am Partner beschreibt nur noch die Ansaessigkeit (Inland/EU/Drittland); Landwirt-Arten wurden als
   unbestaetigter Status uebernommen. Kundenakte: Aktion "Steuerstatus", Anzeige im Reiter Steuern.
 
+## Wave B2 (umgesetzt)
+
+- VIES-Pruefung auslaendischer EU-USt-IdNrn. mit Protokoll `domain_crm.ust_id_pruefungen` (Migration
+  `ust_id_pruefungen_20261203`, RLS): gepruefte und anfragende Nummer (`tenants.settings.ust_id`), Zeitpunkt,
+  Provider, die sieben Status der Vorgabe, VIES-`requestIdentifier` als Transaktionsreferenz, Fehler, Belegreferenz,
+  naechste Pruefung.
+- Ungueltig und Ausfall sind getrennt; ein Ausfall haelt das Speichern nicht auf, wird nie positiv gewertet und fuehrt
+  in der Steuerfindung zu Pruefbedarf. Wiederholung: Ausfall am Folgetag, gueltig nach 90 Tagen
+  (`POST /finance/ust-id/pruefungen/wiederholen`).
+- Die Aktion "Steuerangaben" prueft eine geaenderte EU-Nummer sofort. Das qualifizierte BZSt-Verfahren ist als
+  Provider/Status vorgesehen und wird angebunden, sobald der Zugang des Mandanten besteht.
+
 ## Konsequenzen
 
 Wave B bindet Partnerstatus, § 24 und VIES an; C die Warenbewegung und Nachweise; D Konten/UStVA/DATEV; E Snapshot

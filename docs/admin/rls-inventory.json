@@ -1,21 +1,21 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 795,
+  "tables": 796,
   "by_class": {
-   "A": 729,
+   "A": 730,
    "B": 22,
    "C": 8,
    "D": 36
   },
-  "rls_enabled": 697,
+  "rls_enabled": 698,
   "tenant_types": {
    "character varying": 335,
    "character varying(100)": 9,
    "character varying(120)": 63,
    "character varying(128)": 1,
    "character varying(255)": 1,
-   "character varying(36)": 96,
+   "character varying(36)": 97,
    "character varying(50)": 1,
    "character varying(64)": 103,
    "character varying(80)": 24,
@@ -1417,6 +1417,14 @@
    "table": "domain_crm.supplier_tax_profiles",
    "class": "A",
    "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_crm.ust_id_pruefungen",
+   "class": "A",
+   "tenant_type": "character varying(36)",
    "rls": true,
    "force_rls": false,
    "policies": 4

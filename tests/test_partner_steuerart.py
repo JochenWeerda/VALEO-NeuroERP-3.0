@@ -65,12 +65,19 @@ def sitzung():
             tx.rollback()
 
 
-def test_steuerangaben_werden_am_geschaeftspartner_gespeichert(sitzung):
+def test_steuerangaben_werden_am_geschaeftspartner_gespeichert(sitzung, monkeypatch):
     from sqlalchemy import text
 
     from app.api.v1.endpoints.stammdaten_bearbeiten import kunde_steuern
+    from app.finance.steuerfindung import ust_id_pruefung
 
     db, t, kd, bp = sitzung
+    geprueft = []
+
+    async def pruefen(session, tid, nummer, partner_id=None, **_):
+        geprueft.append((nummer, partner_id))
+
+    monkeypatch.setattr(ust_id_pruefung, "pruefen", pruefen)  # kein Netz im Test
     ergebnis = asyncio.run(kunde_steuern(kd, body={"_mode": "execute", "_idempotencyKey": f"st-{uuid.uuid4().hex}",
                                                    "steuerart": "eu_unternehmer", "ust_id": "NL123456789B01"},
                                          db=db, tenant_id=t))
@@ -78,6 +85,7 @@ def test_steuerangaben_werden_am_geschaeftspartner_gespeichert(sitzung):
     zeile = db.execute(text("SELECT tax_type, vat_id FROM domain_crm.business_partners WHERE partner_id = :bp"),
                        {"bp": bp}).one()
     assert tuple(zeile) == ("eu_unternehmer", "NL123456789B01")
+    assert geprueft == [("NL123456789B01", bp)]  # geaenderte EU-Nummer wird ueber VIES geprueft
     abgelehnt = asyncio.run(kunde_steuern(kd, body={"_mode": "execute", "_idempotencyKey": f"st-{uuid.uuid4().hex}",
                                                     "steuerart": "eu_unternehmer", "ust_id": ""}, db=db, tenant_id=t))
     assert not abgelehnt.success
