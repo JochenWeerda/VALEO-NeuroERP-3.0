@@ -242581,6 +242581,163 @@
         ]
       }
     },
+    "/api/v1/belege/{belegart}/artikel-auswahl": {
+      "get": {
+        "operationId": "beleg_artikel_auswahl_api_v1_belege__belegart__artikel_auswahl_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "belegart",
+            "required": true,
+            "schema": {
+              "title": "Belegart",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 120,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Artikelauswahl fuer Belegpositionen (Suchbegriff, Nummer, Name)",
+        "tags": [
+          "belege"
+        ]
+      }
+    },
+    "/api/v1/belege/{belegart}/artikel-vorbelegung": {
+      "get": {
+        "description": "Alles ist Vorschlag; der Server prueft beim Speichern wie bisher. Preise nur mit Preisrecht.",
+        "operationId": "beleg_artikel_vorbelegung_api_v1_belege__belegart__artikel_vorbelegung_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "belegart",
+            "required": true,
+            "schema": {
+              "title": "Belegart",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "artikel",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Artikel",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "partner",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Partner"
+            }
+          },
+          {
+            "in": "query",
+            "name": "menge",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 0,
+              "title": "Menge",
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Vorschlaege fuer eine Belegposition: Stammdaten, Chargen (FEFO), Lagerplatz, Preise",
+        "tags": [
+          "belege"
+        ]
+      }
+    },
     "/api/v1/belege/{belegart}/kennzahlen": {
       "get": {
         "description": "Offene Belege, Volumen und Partner einer Belegart aus DocFlow (BELEG-052).\n\nErsetzt die alte Bestellstatistik, deren Schluessel nie zu den Cockpit-Kacheln passten. Offen: freigegeben oder\nbestaetigt. Volumen: Brutto aller ausgestellten, nicht stornierten Belege - nur mit Preisrecht, sonst ``None``.",

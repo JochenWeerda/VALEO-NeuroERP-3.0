@@ -128,6 +128,10 @@ export interface ScreenFieldDefinition {
   options?: Array<{ value: string | number; label: string }>
   dataSourceKey?: string
   minSearchChars?: number
+  /** Suchauswahl in einer Tabellenzeile (``type: 'lookup'``): Suchweg der Zeile. */
+  lookupEndpoint?: string
+  /** Vorbelegung der Zeile nach der Wahl (z. B. Artikel -> Bezeichnung, Einheit, Preis, Charge). */
+  fillEndpoint?: string
   /** Structured table input; adds no persistence or business command. */
   rowFields?: ScreenFieldDefinition[]
   tableEditing?: { allowAdd?: boolean; allowDelete?: boolean; maxRows?: number }

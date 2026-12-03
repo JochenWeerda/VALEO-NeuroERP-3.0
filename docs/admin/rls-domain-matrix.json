@@ -2769,6 +2769,7 @@
     "app/infrastructure/models/__init__.py",
     "app/infrastructure/models/futtermittel_models.py",
     "app/infrastructure/models/l3c_models.py",
+    "app/services/beleg_artikel.py",
     "app/services/compliance_service.py",
     "app/services/docflow_service.py",
     "app/services/esg_footprint_service.py",

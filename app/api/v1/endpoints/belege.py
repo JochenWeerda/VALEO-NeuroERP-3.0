@@ -64,6 +64,66 @@ def beleg_partner_auswahl(
     return {'items': search_partners(db, tenant_id, belegart, q.strip(), limit)}
 
 
+@router.get("/{belegart}/artikel-auswahl", response_model=TypedObjectOut,
+            summary="Artikelauswahl fuer Belegpositionen (Suchbegriff, Nummer, Name)")
+def beleg_artikel_auswahl(
+    belegart: str, q: str = Query('', max_length=120), limit: int = Query(25, ge=1, le=50),
+    tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+) -> dict[str, Any]:
+    if belegart not in BELEGARTEN:
+        raise HTTPException(404, 'Belegvariante nicht gefunden')
+    verlange(nutzer, 'bearbeiten', belegart)
+    from app.services.beleg_artikel import suche_artikel
+    return {'items': suche_artikel(db, tenant_id, q, limit)}
+
+
+@router.get("/{belegart}/artikel-vorbelegung", response_model=TypedObjectOut,
+            summary="Vorschlaege fuer eine Belegposition: Stammdaten, Chargen (FEFO), Lagerplatz, Preise")
+async def beleg_artikel_vorbelegung(
+    belegart: str, artikel: str = Query(..., min_length=1, max_length=80),
+    partner: Optional[str] = Query(None, max_length=64), menge: float = Query(1, ge=0),
+    tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+) -> dict[str, Any]:
+    """Alles ist Vorschlag; der Server prueft beim Speichern wie bisher. Preise nur mit Preisrecht."""
+    if belegart not in BELEGARTEN:
+        raise HTTPException(404, 'Belegvariante nicht gefunden')
+    verlange(nutzer, 'bearbeiten', belegart)
+    from app.services.beleg_artikel import vorbelegung
+    daten = vorbelegung(db, tenant_id, belegart, artikel.strip(), partner)
+    if daten is None:
+        raise HTTPException(404, 'Artikel im Mandanten nicht gefunden')
+    if not (daten.pop('mit_preisen') and darf(nutzer, 'preise', belegart)):
+        for feld in ('stammpreis', 'letzter_preis_erhalten', 'letzter_preis_angeboten'):
+            daten[feld] = None
+        return {**daten, 'preis': None}
+    return {**daten, 'preis': await _preisvorschlag(db, tenant_id, belegart, daten, partner, menge)}
+
+
+async def _preisvorschlag(db: Session, tenant_id: str, belegart: str, daten: dict[str, Any],
+                          partner: Optional[str], menge: float) -> dict[str, Any]:
+    """Verkauf: die Preiskaskade (eine Quelle, ``pricing.calculate_price``). Einkauf: letzter Einkaufspreis beim
+    Lieferanten, sonst der Einkaufspreis des Stamms."""
+    from decimal import Decimal
+
+    if BELEGARTEN[belegart].richtung == 'einkauf':
+        letzter = daten.get('letzter_preis_erhalten')
+        if letzter:
+            return {'unit_price': letzter['preis'], 'discount_percent': letzter['rabatt_prozent'], 'quelle': 'letzter_einkauf'}
+        return {'unit_price': daten['stammpreis'], 'discount_percent': 0, 'quelle': 'stamm'}
+    from app.api.v1.endpoints.pricing import calculate_price
+    try:
+        ergebnis = await calculate_price(article_id=daten['artikel_id'], customer_id=partner,
+                                         quantity=Decimal(str(menge or 1)), contract_id=None, user_role=None,
+                                         tenant_id=tenant_id, db=db)
+    except HTTPException as exc:
+        # Wer einen Preis nicht vollstaendig ermitteln kann, nennt keinen (Preiskaskade); der Bearbeiter sieht warum.
+        return {'unit_price': None, 'discount_percent': None, 'quelle': None, 'fehler': str(exc.detail)}
+    return {'unit_price': float(ergebnis.list_price), 'discount_percent': float(ergebnis.discount),
+            'quelle': ergebnis.source}
+
+
 @router.get("/{belegart}/kennzahlen", response_model=TypedObjectOut, summary="Kennzahlen einer Belegart fuer Cockpits")
 def beleg_kennzahlen(
     belegart: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db),
