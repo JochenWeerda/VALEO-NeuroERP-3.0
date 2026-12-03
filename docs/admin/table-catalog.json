@@ -12155,6 +12155,11 @@
               "name": "updated_by",
               "nullable": true,
               "type": "character varying"
+            },
+            {
+              "name": "suchschluessel",
+              "nullable": true,
+              "type": "text"
             }
           ],
           "foreign_keys": [
@@ -12190,6 +12195,7 @@
             "app/services/customer_reference.py",
             "app/services/customer_service.py",
             "app/services/docflow_belegadapter.py",
+            "app/services/docflow_creation_context.py",
             "app/services/finance_dunning_service.py",
             "app/services/genossenschaft_rueckverguetung_service.py",
             "app/services/kunden_merge.py",
@@ -30505,6 +30511,11 @@
               "name": "steuerschluessel_einkauf",
               "nullable": true,
               "type": "character varying"
+            },
+            {
+              "name": "suchschluessel",
+              "nullable": true,
+              "type": "text"
             }
           ],
           "foreign_keys": [
