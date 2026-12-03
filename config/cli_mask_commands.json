@@ -34,6 +34,7 @@
   "mask:admin/nummernkreise:konfigurieren",
   "mask:admin/nummernkreise:stilllegen",
   "mask:admin/postfaecher-anmeldung-rueckruf:callback",
+  "mask:admin/postfaecher:anmelden",
   "mask:admin/postfaecher:entfernen",
   "mask:admin/postfaecher:speichern",
   "mask:admin/postfaecher:testen",
@@ -300,6 +301,7 @@
   "mask:crm/gdpr-request:verify",
   "mask:crm/klaerfall-inbox:assign",
   "mask:crm/klaerfall-inbox:dismiss",
+  "mask:crm/kontakt:edit",
   "mask:crm/kunden-cockpit:aendern",
   "mask:crm/kunden-cockpit:anschrift_anlegen",
   "mask:crm/kunden-cockpit:ansprechpartner_anlegen",
@@ -498,13 +500,18 @@
   "mask:lager/stock-movement:stornieren",
   "mask:logistik/frachttabellen:anlegen",
   "mask:logistik/frachttabellen:loeschen",
+  "mask:logistik/frachttabellen:position",
   "mask:logistik/tour-fracht-arbeitsraum:storno",
   "mask:logistik/tourenplanung:anlegen",
   "mask:logistik/tourenplanung:storno",
+  "mask:logistik/versandprofile:avis",
   "mask:logistik/versandprofile:loeschen",
+  "mask:logistik/versandprofile:profil",
   "mask:mahnwesen/mahnlauf:run",
   "mask:mahnwesen/mahnlauf:sendEmail",
   "mask:mahnwesen/mahnlauf:sendPost",
+  "mask:personal/bewerbung-einwilligung:erteilen",
+  "mask:personal/bewerbung-einwilligung:widerrufen",
   "mask:personal/bewerbungen:loeschen",
   "mask:personal/bewerbungen:speichern",
   "mask:personal/einwilligungserklaerungen:anlegen",
@@ -558,7 +565,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 753,
+  "kein_endpunkt": 747,
   "pfadparameter": 6
  }
 }

@@ -35,6 +35,14 @@ describe('explicit human resource adapter', () => {
  it('rejects resource receipts with missing, wrong or unsafe identities', () => {
   for (const id of [undefined, '', 'foreign-id', '../other', 'id?x=1']) expect(() => resourceActionResult(action, req, opts, { id })).toThrow()
  })
+ it('checks the nested contact identity on the contact route', () => {
+  const contact: ScreenActionDefinition = { ...action, permission: 'crm.contact.update', commandEndpoint: '/api/v1/crm/contacts/{entity_id}' }
+  const caller = { screenId: 'crm/kontakt', entityId: 'contact-1', permissions: ['crm.contact.update'] }
+  expect(() => checkResourceAction(contact, req, caller)).not.toThrow()
+  expect(resourceActionResult(contact, req, caller, { data: { id: 'contact-1' } }).resourceId).toBe('contact-1')
+  expect(() => resourceActionResult(contact, req, caller, { id: 'contact-1' })).toThrow()
+  expect(() => resourceActionResult(contact, req, caller, { data: { id: 'contact-2' } })).toThrow()
+ })
  it('requires a new identity for duplicate and rejects a different endpoint', () => {
   const duplicate = { ...action, method: 'POST' as const, commandEndpoint: action.commandEndpoint + '/duplicate' }
   expect(() => checkResourceAction(duplicate, req, opts)).not.toThrow()

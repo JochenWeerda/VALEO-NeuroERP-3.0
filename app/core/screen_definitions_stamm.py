@@ -345,6 +345,11 @@ def build_crm_aktivitaet_stamm() -> dict[str, Any]:
 
 
 def build_crm_kontakt_stamm() -> dict[str, Any]:
+    edit_fields = [
+        _feld("first_name", "Vorname"), _feld("last_name", "Nachname"),
+        _feld("email", "E-Mail", "email"), _feld("phone", "Telefon"),
+        _feld("position", "Funktion"), _feld("department", "Abteilung"),
+    ]
     return _stamm(
         screen_id="crm/kontakt",
         domain="crm",
@@ -354,13 +359,14 @@ def build_crm_kontakt_stamm() -> dict[str, Any]:
         identity="name",
         felder=[
         _feld("id", "Kontakt-ID", readOnly=True),
-        _feld("name", "Name"),
-        _feld("email", "E-Mail", "email"),
-        _feld("phone", "Telefon"),
-        _feld("position", "Funktion"),
+        _feld("name", "Name", readOnly=True),
+        *edit_fields,
         ],
-        entity_projection={key: f"data.{key}" for key in ("id", "name", "email", "phone", "position")},
+        entity_projection={key: f"data.{key}" for key in ("id", "name", *(field["key"] for field in edit_fields))},
         edit_permission="crm.contact.update",
+        edit_action_overrides={"commandEndpoint": "/api/v1/crm/contacts/{entity_id}", "method": "PUT",
+                               "responseAdapter": "resource.v1", "forbiddenForAgents": True,
+                               "inputPrefill": "entity", "inputFields": edit_fields},
         creation={
             # ContactCreate — Antwort ist {data:{id,…}}; NativeCreate liest nested data.id.
             "endpoint": "/api/v1/crm/contacts/",

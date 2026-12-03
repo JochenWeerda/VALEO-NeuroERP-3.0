@@ -7,6 +7,7 @@ import type { ActionRequest, ActionResult, ActionRuntimeOptions } from './Action
 /** Execute-only compatibility for fixed human REST handlers, never an agent command. */
 
 const RESOURCE_ROUTES: Record<string, string[]> = {
+  'crm/kontakt': ['PUT /api/v1/crm/contacts/{entity_id}'],
 
   'agrar/saatgut/sorte': ['PUT /api/v1/agrar/varieties/{entity_id}'],
 
@@ -56,7 +57,9 @@ export function resourceActionResult(action: ScreenActionDefinition, req: Action
   }
   if (deletion) throw new Error('Die Löschung wurde nicht eindeutig bestätigt.')
 
-  const resource = body && typeof body === 'object' ? body as Record<string, unknown> : undefined
+  const envelope = body && typeof body === 'object' ? body as Record<string, unknown> : undefined
+  const item = action.method === 'PUT' && action.commandEndpoint === '/api/v1/crm/contacts/{entity_id}' ? envelope?.data : envelope
+  const resource = item && typeof item === 'object' ? item as Record<string, unknown> : undefined
 
   const id = resource?.id
 

@@ -1376,11 +1376,10 @@ export const tourenplanungScreen = {
     {
       "key": "aufloesen",
       "label": "Auflösen",
-      "command": "tour.resolveDeliveryNote",
       "kind": "secondary",
       "dangerLevel": "safe",
       "zone": "footer",
-      "stubReason": "Liest den Lieferschein und setzt das Ziel."
+      "localEffect": "view"
     },
     {
       "key": "anlegen",
@@ -1438,10 +1437,9 @@ export const tourenplanungScreen = {
         {
           "key": "hinweise",
           "label": "Hinweise",
-          "command": "tour.showHints",
           "dangerLevel": "safe",
           "permission": "logistics.tour.read",
-          "stubReason": "Zeigt die Hinweise zur Tour in der Maske."
+          "localEffect": "view"
         },
         {
           "key": "storno",
@@ -1612,11 +1610,10 @@ export const transporteFahrerScreen = {
     {
       "key": "export",
       "label": "Export",
-      "command": "driver.export",
       "kind": "secondary",
       "dangerLevel": "safe",
       "zone": "footer",
-      "stubReason": "Exportiert die sichtbare Fahrerliste."
+      "localEffect": "download"
     }
   ],
   "tables": [
@@ -1666,6 +1663,40 @@ export const transporteFahrerScreen = {
     }
   ],
   "noWorkflowReason": "Der Status haengt am Fahrer. Touren heute wird aus den Touren gezaehlt.",
+  "listExperience": {
+    "searchFields": [
+      "name",
+      "fahrzeug",
+      "status"
+    ],
+    "aggregates": [],
+    "export": {
+      "filenamePrefix": "Fahrer_",
+      "delimiter": ";",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Name"
+        },
+        {
+          "key": "status",
+          "label": "Status"
+        },
+        {
+          "key": "fahrzeug",
+          "label": "Fahrzeug"
+        },
+        {
+          "key": "fuehrerschein",
+          "label": "Führerschein"
+        },
+        {
+          "key": "touren_heute",
+          "label": "Touren heute"
+        }
+      ]
+    }
+  },
   "layout": {
     "floorplan": "worklist",
     "density": "expertDense",
@@ -2055,7 +2086,12 @@ export const frachttabellenScreen = {
       "command": "fracht.addPosition",
       "permission": "logistics:write",
       "forbiddenForAgents": true,
-      "stubReason": "Erfasst eine Staffelposition in der Maske; gespeichert wird mit der Tabelle."
+      "inputFlow": {
+        "kind": "humanForm",
+        "projectPermission": true,
+        "submitEndpoint": "/api/v1/logistik/frachttabellen/{entity_id}/positionen",
+        "method": "POST"
+      }
     }
   ],
   "tables": [
@@ -2214,7 +2250,14 @@ export const versandprofileScreen = {
       "kind": "primary",
       "dangerLevel": "safe",
       "zone": "header",
-      "stubReason": "Legt das Versandprofil an."
+      "permission": "logistics.versandprofil.write",
+      "inputFlow": {
+        "kind": "humanForm",
+        "projectPermission": true,
+        "submitEndpoint": "/api/v1/logistik/versand/profile",
+        "method": "POST"
+      },
+      "forbiddenForAgents": true
     },
     {
       "key": "avis",
@@ -2223,7 +2266,14 @@ export const versandprofileScreen = {
       "kind": "secondary",
       "dangerLevel": "safe",
       "zone": "footer",
-      "stubReason": "Legt ein Lieferavis an."
+      "permission": "logistics.versandprofil.write",
+      "inputFlow": {
+        "kind": "humanForm",
+        "projectPermission": true,
+        "submitEndpoint": "/api/v1/logistik/versand/avise",
+        "method": "POST"
+      },
+      "forbiddenForAgents": true
     }
   ],
   "tabs": [
@@ -4244,7 +4294,14 @@ export const personalBewerbungEinwilligungScreen = {
       "kind": "primary",
       "dangerLevel": "safe",
       "zone": "header",
-      "stubReason": "Erteilt die Einwilligung gegen die gewaehlte Fassung."
+      "permission": "personal.bewerbung.write",
+      "inputFlow": {
+        "kind": "humanForm",
+        "projectPermission": true,
+        "submitEndpoint": "/api/v1/personal/applications/{entity_id}/einwilligung",
+        "method": "POST"
+      },
+      "forbiddenForAgents": true
     },
     {
       "key": "widerrufen",
@@ -4254,7 +4311,14 @@ export const personalBewerbungEinwilligungScreen = {
       "dangerLevel": "moderate",
       "zone": "header",
       "requiresConfirmation": true,
-      "stubReason": "Widerruft die Einwilligung sofort, ohne Grund."
+      "permission": "personal.bewerbung.write",
+      "inputFlow": {
+        "kind": "humanForm",
+        "projectPermission": true,
+        "submitEndpoint": "/api/v1/personal/applications/{entity_id}/einwilligung",
+        "method": "DELETE"
+      },
+      "forbiddenForAgents": true
     },
     {
       "key": "zurueck",
@@ -4833,7 +4897,14 @@ export const adminPostfaecherScreen = {
       "kind": "secondary",
       "dangerLevel": "safe",
       "zone": "header",
-      "stubReason": "Fuehrt zur Anmeldung bei Google bzw. Microsoft fuer das geladene Postfach."
+      "permission": "admin.postfach.write",
+      "inputFlow": {
+        "kind": "humanForm",
+        "projectPermission": true,
+        "submitEndpoint": "/api/v1/admin/postfaecher/{entity_id}/anmeldung/start",
+        "method": "POST"
+      },
+      "forbiddenForAgents": true
     },
     {
       "key": "neu",

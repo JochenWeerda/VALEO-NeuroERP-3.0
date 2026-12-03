@@ -5,6 +5,7 @@ import re
 from urllib.parse import quote
 
 ROUTES = {
+    'crm/kontakt': {'PUT /api/v1/crm/contacts/{entity_id}'},
     'agrar/saatgut/sorte': {'PUT /api/v1/agrar/varieties/{entity_id}'},
     'crm/campaign-template': {f'{m} /api/v1/crm/campaigns/templates/{{entity_id}}{suffix}' for m, suffix in [('DELETE', ''), ('PUT', ''), ('POST', '/duplicate')]},
     'crm/campaign': {f'{m} /api/v1/crm/campaigns/{{entity_id}}{suffix}' for m, suffix in [('DELETE', ''), ('PUT', ''), *[('POST', '/' + k) for k in ('activate', 'pause', 'resume', 'complete', 'archive', 'recipients')]]},
@@ -85,6 +86,9 @@ def result(action, entity_id, body, status):
             return {'success': True, 'resourceId': entity_id, 'affectedIds': [entity_id]}
         raise ValueError('Die Loeschung wurde nicht eindeutig bestaetigt.')
     item = body if isinstance(body, dict) else {}
+    if route_key == 'PUT /api/v1/crm/contacts/{entity_id}':
+        nested = item.get('data')
+        item = nested if isinstance(nested, dict) else {}
     identifier = item.get('id')
     creates_child = action.get('method') == 'POST' and (action['commandEndpoint'].endswith('/duplicate') or action['commandEndpoint'] == '/api/v1/crm/campaigns/{entity_id}/recipients')
     if (not safe_id(identifier) or (identifier == entity_id if creates_child else identifier != entity_id)

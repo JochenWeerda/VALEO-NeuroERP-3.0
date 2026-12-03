@@ -11664,6 +11664,12 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Welche E-Mail hat Kontakt {entity_id}?
 
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `edit` | Bearbeiten | safe | nein | `/api/v1/crm/contacts/{entity_id}` |
+
 ---
 
 ### `crm/kontakt-management-liste` — Kontakt-Management
@@ -18992,8 +18998,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `erteilen` | Einwilligung erteilen | safe | nein | `Erteilt die Einwilligung gegen die gewaehlte Fassung.` |
-| `widerrufen` | Einwilligung widerrufen | moderate | nein | `Widerruft die Einwilligung sofort, ohne Grund.` |
+| `erteilen` | Einwilligung erteilen | safe | nein | `—` |
+| `widerrufen` | Einwilligung widerrufen | moderate | nein | `—` |
 | `zurueck` | Zu den Bewerbungen | safe | nein | `—` |
 | `erklaerungen` | Einwilligungserklärungen | safe | nein | `—` |
 
@@ -22189,7 +22195,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `anlegen` | Tabelle speichern | safe | nein | `/api/v1/logistik/frachttabellen/actions/anlegen` |
-| `position` | Position anlegen | safe | nein | `Erfasst eine Staffelposition in der Maske; gespeichert wird mit der Tabelle.` |
+| `position` | Position anlegen | safe | nein | `—` |
 
 ---
 
@@ -22273,7 +22279,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `dispo` | Dispo-Arbeitsraum | safe | nein | `—` |
-| `aufloesen` | Auflösen | safe | nein | `Liest den Lieferschein und setzt das Ziel.` |
+| `aufloesen` | Auflösen | safe | nein | `—` |
 | `anlegen` | Tour anlegen | safe | nein | `/api/v1/logistik/tours/actions/anlegen` |
 
 ---
@@ -22351,8 +22357,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `profil` | Profil speichern | safe | nein | `Legt das Versandprofil an.` |
-| `avis` | Avis speichern | safe | nein | `Legt ein Lieferavis an.` |
+| `profil` | Profil speichern | safe | nein | `—` |
+| `avis` | Avis speichern | safe | nein | `—` |
 
 ---
 
@@ -22554,7 +22560,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `verfuegbar` | Verfügbaren Fahrer öffnen | safe | nein | `Oeffnet den ersten verfuegbaren Fahrer.` |
 | `touren` | Tourenplanung | safe | nein | `—` |
 | `dokumente` | Dokumente | safe | nein | `—` |
-| `export` | Export | safe | nein | `Exportiert die sichtbare Fahrerliste.` |
+| `export` | Export | safe | nein | `—` |
 
 ---
 
@@ -23545,7 +23551,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 |---|---|---|---|---|
 | `speichern` | Postfach speichern | safe | nein | `/api/v1/admin/postfaecher/actions/speichern` |
 | `testen` | Testmail senden | safe | nein | `/api/v1/admin/postfaecher/{entity_id}/testen` |
-| `anmelden` | Beim Anbieter anmelden | safe | nein | `Fuehrt zur Anmeldung bei Google bzw. Microsoft fuer das geladene Postfach.` |
+| `anmelden` | Beim Anbieter anmelden | safe | nein | `—` |
 | `neu` | Neues Postfach | safe | nein | `Leert die Eingabe fuer ein neues Postfach.` |
 
 ---

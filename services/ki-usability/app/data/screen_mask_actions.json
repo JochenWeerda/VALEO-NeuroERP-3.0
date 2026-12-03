@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 999,
-    "screens_with_actions": 476,
+    "actions": 997,
+    "screens_with_actions": 477,
     "domains": 52
   },
   "actions": [
@@ -1120,7 +1120,9 @@
       "intent_phrases": [
         "Beim Anbieter anmelden"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "admin/postfaecher",
         "actionKey": "anmelden",
@@ -1128,6 +1130,8 @@
         "navigationRoute": null,
         "command": "admin.postfachAnmelden",
         "method": null,
+        "permission": "admin.postfach.write",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -8886,6 +8890,31 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:crm/kontakt:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (crm/kontakt)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kontakt",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kontakt",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/crm/contacts/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "crm.contact.update",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -18837,7 +18866,9 @@
       "intent_phrases": [
         "Position anlegen"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "logistik/frachttabellen",
         "actionKey": "position",
@@ -18987,51 +19018,6 @@
       }
     },
     {
-      "id": "mask:logistik/tourenplanung:aufloesen",
-      "label": "Auflösen",
-      "description": "Auflösen (logistik/tourenplanung)",
-      "category": "mask-action",
-      "domain": "logistics",
-      "mask": "logistik/tourenplanung",
-      "intent_phrases": [
-        "Auflösen"
-      ],
-      "required_data": [],
-      "source": {
-        "screenId": "logistik/tourenplanung",
-        "actionKey": "aufloesen",
-        "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "tour.resolveDeliveryNote",
-        "method": null,
-        "dangerLevel": "safe"
-      }
-    },
-    {
-      "id": "mask:logistik/tourenplanung:hinweise",
-      "label": "Hinweise",
-      "description": "Hinweise (logistik/tourenplanung)",
-      "category": "mask-action",
-      "domain": "logistics",
-      "mask": "logistik/tourenplanung",
-      "intent_phrases": [
-        "Hinweise"
-      ],
-      "required_data": [
-        "entity_id"
-      ],
-      "source": {
-        "screenId": "logistik/tourenplanung",
-        "actionKey": "hinweise",
-        "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "tour.showHints",
-        "method": null,
-        "permission": "logistics.tour.read",
-        "dangerLevel": "safe"
-      }
-    },
-    {
       "id": "mask:logistik/tourenplanung:storno",
       "label": "Stornieren",
       "description": "Stornieren (logistik/tourenplanung)",
@@ -19096,6 +19082,8 @@
         "navigationRoute": null,
         "command": "versand.saveAvis",
         "method": null,
+        "permission": "logistics.versandprofil.write",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -19144,6 +19132,8 @@
         "navigationRoute": null,
         "command": "versand.saveProfile",
         "method": null,
+        "permission": "logistics.versandprofil.write",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -19314,7 +19304,9 @@
       "intent_phrases": [
         "Einwilligung erteilen"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "personal/bewerbung-einwilligung",
         "actionKey": "erteilen",
@@ -19322,6 +19314,8 @@
         "navigationRoute": null,
         "command": "personal.erteileEinwilligung",
         "method": null,
+        "permission": "personal.bewerbung.write",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -19335,7 +19329,9 @@
       "intent_phrases": [
         "Einwilligung widerrufen"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "personal/bewerbung-einwilligung",
         "actionKey": "widerrufen",
@@ -19343,6 +19339,8 @@
         "navigationRoute": null,
         "command": "personal.widerrufeEinwilligung",
         "method": null,
+        "permission": "personal.bewerbung.write",
+        "forbiddenForAgents": true,
         "requiresConfirmation": true,
         "dangerLevel": "moderate"
       }
@@ -21687,27 +21685,6 @@
         "commandEndpoint": null,
         "navigationRoute": "/dokumente/ablage",
         "command": null,
-        "method": null,
-        "dangerLevel": "safe"
-      }
-    },
-    {
-      "id": "mask:transporte/fahrer:export",
-      "label": "Export",
-      "description": "Export (transporte/fahrer)",
-      "category": "mask-action",
-      "domain": "logistics",
-      "mask": "transporte/fahrer",
-      "intent_phrases": [
-        "Export"
-      ],
-      "required_data": [],
-      "source": {
-        "screenId": "transporte/fahrer",
-        "actionKey": "export",
-        "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "driver.export",
         "method": null,
         "dangerLevel": "safe"
       }

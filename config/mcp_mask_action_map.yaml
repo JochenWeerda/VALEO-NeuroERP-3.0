@@ -5,8 +5,8 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 999
-    screens_with_actions: 476
+    actions: 997
+    screens_with_actions: 477
     domains: 52
 mcp_write_tools:
 - crm.contact.log
@@ -93,10 +93,10 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 497
-  mask_mutations_considered: 438
+  mask_actions_considered: 498
+  mask_mutations_considered: 439
   by_coverage:
-    blocked_human_only: 184
+    blocked_human_only: 185
     blocked_unreleased: 209
     local_ui: 59
     mapped: 38
@@ -2304,6 +2304,17 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/kontakt:edit
+  mask: crm/kontakt
+  domain: crm
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/crm/contacts/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:crm/kontakte-liste:neu
   mask: crm/kontakte-liste
   domain: crm
@@ -5240,5 +5251,5 @@ mappings:
 next_medium_candidates: []
 classification_complete: true
 classification_notes: 'FUHRPARK-TENANT-CE-20261009: Fuhrpark 5× mapped (tenant_id+CE+MCP Isolation); blocked_missing_tenant
-  0. Rest: open_high 4; open_medium 0; blocked_human_only 184; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
+  0. Rest: open_high 4; open_medium 0; blocked_human_only 185; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
   blocked_adr_076.'

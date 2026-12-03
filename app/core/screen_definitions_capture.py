@@ -838,11 +838,10 @@ def build_logistik_tourenplanung_screen_definition() -> dict[str, Any]:
             {
                 "key": "aufloesen",
                 "label": "Auflösen",
-                "command": "tour.resolveDeliveryNote",
                 "kind": "secondary",
                 "dangerLevel": "safe",
                 "zone": "footer",
-                "stubReason": "Liest den Lieferschein und setzt das Ziel.",
+                "localEffect": "view",
             },
             {
                 "key": "anlegen",
@@ -876,8 +875,8 @@ def build_logistik_tourenplanung_screen_definition() -> dict[str, Any]:
                 "rowActions": [
                     {"key": "beladung", "label": "Beladung", "dangerLevel": "safe", "permission": "logistics.tour.loading",
                      "localEffect": "navigation"},
-                    {"key": "hinweise", "label": "Hinweise", "command": "tour.showHints", "dangerLevel": "safe", "permission": "logistics.tour.read",
-                     "stubReason": "Zeigt die Hinweise zur Tour in der Maske."},
+                    {"key": "hinweise", "label": "Hinweise", "dangerLevel": "safe", "permission": "logistics.tour.read",
+                     "localEffect": "view"},
                     {
                         "key": "storno",
                         "label": "Stornieren",
@@ -993,11 +992,10 @@ def build_transporte_fahrer_screen_definition() -> dict[str, Any]:
             {
                 "key": "export",
                 "label": "Export",
-                "command": "driver.export",
                 "kind": "secondary",
                 "dangerLevel": "safe",
                 "zone": "footer",
-                "stubReason": "Exportiert die sichtbare Fahrerliste.",
+                "localEffect": "download",
             },
         ],
         "tables": [
@@ -1020,6 +1018,15 @@ def build_transporte_fahrer_screen_definition() -> dict[str, Any]:
             },
         ],
         "noWorkflowReason": "Der Status haengt am Fahrer. Touren heute wird aus den Touren gezaehlt.",
+        "listExperience": {
+            "searchFields": ["name", "fahrzeug", "status"],
+            "aggregates": [],
+            "export": {"filenamePrefix": "Fahrer_", "delimiter": ";", "columns": [
+                {"key": "name", "label": "Name"}, {"key": "status", "label": "Status"},
+                {"key": "fahrzeug", "label": "Fahrzeug"}, {"key": "fuehrerschein", "label": "Führerschein"},
+                {"key": "touren_heute", "label": "Touren heute"},
+            ]},
+        },
         "agentContract": {
             "businessPurpose": "Fahrer nach Name und Status suchen. Touren heute ist die Zahl der heutigen Touren.",
             "examplePrompts": ["Welche Fahrer sind heute unterwegs?"],
@@ -1250,7 +1257,7 @@ def build_logistik_frachttabellen_screen_definition() -> dict[str, Any]:
                 "command": "fracht.addPosition",
                 "permission": "logistics:write",
                 "forbiddenForAgents": True,
-                "stubReason": "Erfasst eine Staffelposition in der Maske; gespeichert wird mit der Tabelle.",
+                "inputFlow": {"kind": "humanForm", "projectPermission": True, "submitEndpoint": "/api/v1/logistik/frachttabellen/{entity_id}/positionen", "method": "POST"},
             },
         ],
         "tables": [
@@ -1366,7 +1373,7 @@ def build_logistik_versandprofile_screen_definition() -> dict[str, Any]:
                 "kind": "primary",
                 "dangerLevel": "safe",
                 "zone": "header",
-                "stubReason": "Legt das Versandprofil an.",
+                "permission": "logistics.versandprofil.write", "inputFlow": {"kind": "humanForm", "projectPermission": True, "submitEndpoint": "/api/v1/logistik/versand/profile", "method": "POST"}, "forbiddenForAgents": True,
             },
             {
                 "key": "avis",
@@ -1375,7 +1382,7 @@ def build_logistik_versandprofile_screen_definition() -> dict[str, Any]:
                 "kind": "secondary",
                 "dangerLevel": "safe",
                 "zone": "footer",
-                "stubReason": "Legt ein Lieferavis an.",
+                "permission": "logistics.versandprofil.write", "inputFlow": {"kind": "humanForm", "projectPermission": True, "submitEndpoint": "/api/v1/logistik/versand/avise", "method": "POST"}, "forbiddenForAgents": True,
             },
         ],
         "tabs": [
@@ -2562,7 +2569,7 @@ def build_personal_bewerbung_einwilligung_screen_definition() -> dict[str, Any]:
                 "kind": "primary",
                 "dangerLevel": "safe",
                 "zone": "header",
-                "stubReason": "Erteilt die Einwilligung gegen die gewaehlte Fassung.",
+                "permission": "personal.bewerbung.write", "inputFlow": {"kind": "humanForm", "projectPermission": True, "submitEndpoint": "/api/v1/personal/applications/{entity_id}/einwilligung", "method": "POST"}, "forbiddenForAgents": True,
             },
             {
                 # Gleich weit vorn wie das Erteilen und ohne Eingabe. Die Bestaetigung
@@ -2575,7 +2582,7 @@ def build_personal_bewerbung_einwilligung_screen_definition() -> dict[str, Any]:
                 "dangerLevel": "moderate",
                 "zone": "header",
                 "requiresConfirmation": True,
-                "stubReason": "Widerruft die Einwilligung sofort, ohne Grund.",
+                "permission": "personal.bewerbung.write", "inputFlow": {"kind": "humanForm", "projectPermission": True, "submitEndpoint": "/api/v1/personal/applications/{entity_id}/einwilligung", "method": "DELETE"}, "forbiddenForAgents": True,
             },
             {
                 "key": "zurueck",
@@ -2876,7 +2883,7 @@ def build_admin_postfaecher_screen_definition() -> dict[str, Any]:
                               "helpText": "Leer = an die Absender-Adresse selbst."}]},
             {"key": "anmelden", "label": "Beim Anbieter anmelden", "command": "admin.postfachAnmelden",
              "kind": "secondary", "dangerLevel": "safe", "zone": "header",
-             "stubReason": "Fuehrt zur Anmeldung bei Google bzw. Microsoft fuer das geladene Postfach."},
+             "permission": "admin.postfach.write", "inputFlow": {"kind": "humanForm", "projectPermission": True, "submitEndpoint": "/api/v1/admin/postfaecher/{entity_id}/anmeldung/start", "method": "POST"}, "forbiddenForAgents": True},
             {"key": "neu", "label": "Neues Postfach", "command": "admin.postfachNeu",
              "kind": "secondary", "dangerLevel": "safe", "zone": "footer",
              "localEffect": "form_reset",
