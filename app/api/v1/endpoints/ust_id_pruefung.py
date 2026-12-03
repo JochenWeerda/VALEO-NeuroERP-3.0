@@ -25,7 +25,7 @@ def pruefungen(ust_id: str = Query(..., min_length=4, max_length=20), tenant_id:
         "SELECT geprueft_ust_id, anfragende_ust_id, geprueft_am, provider, status, transaktionsreferenz, fehler, "
         "beleg_referenz, naechste_pruefung FROM domain_crm.ust_id_pruefungen WHERE tenant_id = :t "
         "AND geprueft_ust_id = :nr ORDER BY geprueft_am DESC LIMIT 50"),
-        {"t": tenant_id, "nr": normalisieren(ust_id)}).mappings().all()
+        {"t": tenant_id, "nr": normalisieren(ust_id)}).mappings().fetchmany(50)
     return {"items": [{k: (v.isoformat() if hasattr(v, "isoformat") else v) for k, v in z.items()} for z in zeilen]}
 
 
