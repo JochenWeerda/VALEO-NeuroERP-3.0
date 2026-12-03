@@ -56,7 +56,7 @@ def build_einstellungen_system() -> dict[str, Any]:
              "commandEndpoint": "/api/v1/finance/waehrung/kurse/abrufen", "method": "POST"},
         ],
         no_workflow_reason="Einstellungen ohne Prozesslebenszyklus.",
-        context_rail="none",
+        context_rail="combined",
     )
 
 

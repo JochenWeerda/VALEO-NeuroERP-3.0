@@ -4951,9 +4951,11 @@
       "version": "1.0.0"
     },
     "einstellungen/system": {
-      "definition_hash": "4d5c6cc4bfac1f35f0aac85eaa411482cedfc7e7bbee2edac16a7e86fe89abcf",
+      "definition_hash": "48a83f503c58cbe02e780bf23425e2f03eb81e8dab357ae9c8b39b5c6de7dfd3",
       "gates_passed": [
+        "A",
         "B",
+        "C",
         "E"
       ],
       "studio_draft_clean": true,

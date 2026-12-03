@@ -5,10 +5,9 @@ from __future__ import annotations
 import json
 import logging
 from datetime import datetime
-from math import ceil
 
 from app.core.address import Address, parse_address
-from typing import Any, Optional, Union
+from typing import Any, Optional
 from uuid import UUID
 
 import httpx

@@ -5609,6 +5609,7 @@ _SCREEN_LIST_ROUTE: dict[str, str] = {
     "agrar/harvest-controls": "/admin/screen-studio?harvestControls=1",
     **KONTROLLE_ROUTEN,
     "admin/identity-budgets": "/admin/identity-budgets",
+    "einstellungen/system": "/einstellungen",
     "admin/token-consumption": "/admin/token-consumption",
     "schnittstelle/legacy-adapter-monitor": "/schnittstelle/legacy-adapter-monitor",
     "workspace/letzte-dokumente": "/workspace/letzte-dokumente",
