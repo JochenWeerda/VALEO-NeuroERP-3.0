@@ -627,7 +627,7 @@ class DocflowService:
         lagerplatz = lagerplatz_pruefen(self.db, self.tenant_id, idx, getattr(line, "lagerplatz", None))
         return json.dumps({"lagerplatz": lagerplatz}) if lagerplatz else None
 
-    def _steuerentscheidung_festhalten(self, doc_id: str, header: dict[str, Any]) -> None:
+    def _steuerentscheidung_festhalten(self, doc_id: str, header: dict[str, Any], akteur: Optional[str] = None) -> None:
         """Steuerfindung je Position bei der Freigabe festhalten (Steuer-Wave C1): Entscheidung an der Position,
         Abweichungen zum gewaehlten Schluessel ins Belegprotokoll. Sperrt nicht (Verhaeltnismaessigkeit)."""
         from app.finance.steuerfindung.beleg import steuerpruefung
@@ -642,6 +642,16 @@ class DocflowService:
         abweichungen = [p for p in pruefung if p["abweichung"]]
         if abweichungen:
             self._protokolliere("steuerpruefung", doc_id, {"abweichungen": abweichungen})
+        # Ausstehender Nachweis (Gelangens-/Ausfuhrnachweis) mit Frist und Verantwortlichem - nur Verkaufsseite,
+        # auch fuer den Lieferschein ohne Preise.
+        from app.core.belegvertrag import BELEGARTEN
+        from app.finance.steuerfindung.beleg import nachweisbedarf
+        from app.finance.steuerfindung.nachweise import anlegen
+
+        variante = BELEGARTEN.get(str(header.get("doc_type")))
+        art = nachweisbedarf(self.db, self.tenant_id, header) if variante and variante.richtung == "verkauf" else None
+        if art:
+            anlegen(self.db, self.tenant_id, header, art, akteur)
 
     def _kontrakt_der_position(self, idx: int, nummer: Optional[str]) -> Optional[str]:
         """Ein Kontraktbezug muss ein offener Kontrakt des Mandanten sein - sonst Pruefgrund, nicht stilles Verwerfen."""
@@ -746,7 +756,7 @@ class DocflowService:
         )
         if str(header.get("doc_type")) == "sales_delivery":
             self._kontrakt_abrufe_buchen({**header, "doc_number": new_number}, self._wer(released_by))
-        self._steuerentscheidung_festhalten(doc_id, header)
+        self._steuerentscheidung_festhalten(doc_id, {**header, "doc_number": new_number}, self._wer(released_by))
         response = {"command": "release", "source_doc_id": doc_id, "target_doc_id": None, "status": "ok",
                     "payload": {"doc_number": new_number, "doc_type": str(header.get("doc_type") or "")}}
         self.store_idempotent_response("release", doc_id, idempotency_key, response, {})

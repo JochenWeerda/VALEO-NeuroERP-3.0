@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-03
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-03T21:01:31Z'
+generated_at: '2026-12-03T21:57:54Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1515,6 +1515,7 @@ domains:
     - query_center
     - report_print
     - reporting_api
+    - steuernachweise
     - stmd_duplikat
     - subsidiary_ledger_reconciliation
     - tax_keys
@@ -2449,8 +2450,8 @@ mapping_stats:
   frontend_routes_mapped: 1156
   backend_services_total: 377
   backend_services_mapped: 377
-  backend_endpoints_total: 484
-  backend_endpoints_mapped: 484
+  backend_endpoints_total: 485
+  backend_endpoints_mapped: 485
 unmapped:
   frontend_routes: []
   backend_services: []

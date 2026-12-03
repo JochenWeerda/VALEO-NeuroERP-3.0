@@ -97,6 +97,16 @@ Vorgabe verlangt einen zentralen, deterministischen Dienst mit versionierten Kat
   ("Hinweise der Steuerfindung"), bei der Freigabe steht die Entscheidung an der Position und Abweichungen im
   Belegprotokoll. Der stimmige Inlandsfall erzeugt keinen Hinweis; nichts sperrt.
 
+## Wave C2 (umgesetzt)
+
+- Nachweise je Beleg (`domain_compliance.steuernachweise`, Migration `steuernachweise_20261203`, RLS): bei der
+  Freigabe eines Verkaufsbelegs mit Auslandsziel (auch Lieferschein ohne Preise) ein offener Gelangens- bzw.
+  Ausfuhrnachweis mit Frist (Versand + 30 Tage), Verantwortlichem (wer freigibt) und Eskalation (Frist + 30 Tage).
+- Status fuer die Steuerfindung: liegt vor / ausstehend (Wiedervorlage) / fehlt (Frist ueberschritten - Hinweis,
+  Korrektur pruefen). Eine im vorhandenen Register bestaetigte Gelangensbestaetigung zaehlt als Nachweis; Folgebelege
+  nutzen den Nachweis ihres Vorgaengers. Erfassung mit Referenz (z. B. MRN): `POST /finance/steuernachweise/{id}/
+  erfassen`; offene Liste `GET /finance/steuernachweise`. Nichts sperrt.
+
 ## Konsequenzen
 
 Wave B bindet Partnerstatus, § 24 und VIES an; C die Warenbewegung und Nachweise; D Konten/UStVA/DATEV; E Snapshot

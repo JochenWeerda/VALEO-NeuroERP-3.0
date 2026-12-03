@@ -79,6 +79,14 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
     vat_id = partner.get("vat_id") or ""
     ust_status = letzter_status(db, tenant_id, vat_id) if vat_id and auslaendisch_eu(vat_id) else "NOT_CHECKED"
     artikel = _artikel(db, tenant_id, [str(p.get("article_number") or "") for p in positionen], einkauf)
+    ziel = str(bewegung.get("bestimmungsland") or "DE").upper()
+    nachweis = "ausstehend"
+    if ziel != "DE" and header.get("id"):
+        from app.finance.steuerfindung.engine import EU
+        from app.finance.steuerfindung.nachweise import status as nachweisstatus
+
+        nachweis = nachweisstatus(db, tenant_id, str(header["id"]),
+                                  "gelangensnachweis" if ziel in EU else "ausfuhrnachweis")
     saetze = leser(db, tenant_id)
     ergebnis = []
     inland = str(bewegung.get("abgangsland") or "DE").upper() == "DE" and         str(bewegung.get("bestimmungsland") or "DE").upper() == "DE"
@@ -96,7 +104,7 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
             partner_land=str(partner.get("country") or "DE").upper()[:2] or "DE",
             partner_unternehmer=_UNTERNEHMER.get(str(partner.get("tax_type") or "")),
             abgangsland=str(bewegung.get("abgangsland") or "DE"), bestimmungsland=str(bewegung.get("bestimmungsland") or "DE"),
-            ust_id_status=ust_status)
+            ust_id_status=ust_status, nachweis=nachweis)
         entscheidung = bestimme(fall, saetze)
         ergebnis.append(_abgleich(pos, entscheidung, (stand.hinweise if stand else ())))
     return ergebnis
@@ -120,6 +128,25 @@ def _abgleich(pos: dict[str, Any], e: Any, statushinweise: tuple[str, ...]) -> d
             "satz": str(e.satz) if e.satz is not None else None, "rechtsgrundlage": e.rechtsgrundlage,
             "begruendung": e.begruendung, "hinweise": hinweise, "wiedervorlage": e.wiedervorlage,
             "abweichung": abweichung is not None}
+
+
+def nachweisbedarf(db: Session, tenant_id: str, header: dict[str, Any]) -> Optional[str]:
+    """Welcher Nachweis zum Beleg gehoert (``gelangensnachweis``/``ausfuhrnachweis``) - aus Warenbewegung und Partner,
+    unabhaengig von Preisen (auch der Lieferschein); ``None`` im Inland oder wenn keine Steuerfreiheit in Frage kommt."""
+    from app.finance.steuerfindung.ust_id_pruefung import auslaendisch_eu, letzter_status
+
+    bewegung = (header.get("bausteine") or {}).get("warenbewegung") or {}
+    if str(bewegung.get("bestimmungsland") or "DE").upper() == "DE":
+        return None
+    partner = _partner(db, tenant_id, header) or {}
+    vat_id = partner.get("vat_id") or ""
+    fall = Steuerfall(
+        richtung="verkauf", leistungsdatum=_tag(header.get("document_date")) or business_today(), warenklasse="regel",
+        partner_land=str(partner.get("country") or "DE").upper()[:2] or "DE",
+        partner_unternehmer=_UNTERNEHMER.get(str(partner.get("tax_type") or "")),
+        abgangsland=str(bewegung.get("abgangsland") or "DE"), bestimmungsland=str(bewegung.get("bestimmungsland")),
+        ust_id_status=letzter_status(db, tenant_id, vat_id) if vat_id and auslaendisch_eu(vat_id) else "NOT_CHECKED")
+    return bestimme(fall, lambda art, am: Decimal("0")).wiedervorlage
 
 
 def hinweistext(pruefung: list[dict[str, Any]]) -> Optional[str]:
