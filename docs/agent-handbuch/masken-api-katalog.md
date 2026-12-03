@@ -11101,6 +11101,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 |---|---|---|---|---|
 | `bearbeiten` | Bearbeiten | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/bearbeiten` |
 | `steuern` | Steuerangaben | moderate | nein | `/api/v1/crm/customers/{entity_id}/actions/steuern` |
+| `steuerstatus` | Steuerstatus | moderate | nein | `/api/v1/crm/customers/{entity_id}/actions/steuerstatus` |
 | `create_activity` | Aktivitaet anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/create_activity` |
 | `ansprechpartner_anlegen` | Ansprechpartner anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/ansprechpartner_anlegen` |
 | `anweisung_anlegen` | Chef-Anweisung anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/anweisung_anlegen` |
@@ -11802,6 +11803,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 |---|---|---|---|---|
 | `bearbeiten` | Bearbeiten | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/bearbeiten` |
 | `steuern` | Steuerangaben | moderate | nein | `/api/v1/crm/customers/{entity_id}/actions/steuern` |
+| `steuerstatus` | Steuerstatus | moderate | nein | `/api/v1/crm/customers/{entity_id}/actions/steuerstatus` |
 | `create_activity` | Aktivitaet anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/create_activity` |
 | `ansprechpartner_anlegen` | Ansprechpartner anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/ansprechpartner_anlegen` |
 | `anweisung_anlegen` | Chef-Anweisung anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/anweisung_anlegen` |

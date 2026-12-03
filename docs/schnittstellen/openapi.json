@@ -47176,6 +47176,39 @@
             ],
             "title": "Steuernummer"
           },
+          "steuerstatus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerstatus"
+          },
+          "steuerstatus_ab": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerstatus Ab"
+          },
+          "steuerstatus_pruefung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerstatus Pruefung"
+          },
           "tax_category": {
             "anyOf": [
               {
@@ -187802,6 +187835,39 @@
             ],
             "title": "Steuernummer"
           },
+          "steuerstatus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerstatus"
+          },
+          "steuerstatus_ab": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerstatus Ab"
+          },
+          "steuerstatus_pruefung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerstatus Pruefung"
+          },
           "tax_category": {
             "anyOf": [
               {
@@ -266680,6 +266746,64 @@
           }
         ],
         "summary": "Steuerangaben des Kunden pflegen",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/crm/customers/{entity_id}/actions/steuerstatus": {
+      "post": {
+        "operationId": "kunde_steuerstatus_api_v1_crm_customers__entity_id__actions_steuerstatus_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Steuerstatus des Kunden erfassen (mit Gueltigkeit)",
         "tags": [
           "mask-actions"
         ]

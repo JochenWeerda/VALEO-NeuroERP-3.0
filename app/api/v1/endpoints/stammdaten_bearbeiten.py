@@ -190,6 +190,45 @@ async def kunde_steuern(entity_id: str, body: dict[str, Any] = Body(default_fact
         aendern=aendern, event_type="crm.customer.tax_updated")
 
 
+class _Steuerstatus(BaseModel):
+    status: str
+    gueltig_ab: date
+    quelle: Optional[str] = Field(None, max_length=200)
+    bestaetigt_am: Optional[date] = None
+    nachweis: Optional[str] = Field(None, max_length=500)
+    umsatzgrenze_24_bestaetigt: bool = False
+
+
+# Steuerstatus mit Gueltigkeit am Geschaeftspartner des Kunden (Steuer-Wave B, Vorgabe 03.12.2026 Abschnitt 3).
+@router.post("/crm/customers/{entity_id}/actions/steuerstatus", response_model=MaskActionResult,
+             summary="Steuerstatus des Kunden erfassen (mit Gueltigkeit)", dependencies=SCHREIBEN["CRM"])
+async def kunde_steuerstatus(entity_id: str, body: dict[str, Any] = Body(default_factory=dict),
+                             db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id)):
+    from sqlalchemy import text
+
+    from app.finance.steuerfindung.partnerstatus import status_erfassen
+
+    def aendern(session: Session, werte: Any, eid: str, tid: str) -> None:
+        partner = session.execute(text(
+            "SELECT business_partner_id::text FROM domain_crm.customers WHERE tenant_id = :t AND id::text = :id"),
+            {"t": tid, "id": eid}).scalar()
+        if not partner:
+            raise HTTPException(409, "Der Kunde hat keinen Geschaeftspartner - Steuerstatus dort erfassen.")
+        status_erfassen(session, tid, partner, status=werte.status, gueltig_ab=werte.gueltig_ab, quelle=werte.quelle,
+                        bestaetigt_am=werte.bestaetigt_am, nachweis=werte.nachweis,
+                        umsatzgrenze_24_bestaetigt=werte.umsatzgrenze_24_bestaetigt)
+
+    return await bearbeiten(
+        db, entity_type="customer", entity_id=entity_id, tenant_id=tenant_id, body=body,
+        felder={k: k for k in ("status", "gueltig_ab", "quelle", "bestaetigt_am", "nachweis",
+                               "umsatzgrenze_24_bestaetigt")},
+        modell=_Steuerstatus,
+        lesen=zeile_per_sql("SELECT CASE WHEN COALESCE(is_active, TRUE) THEN 'active' ELSE 'inactive' END AS status "
+                            "FROM domain_crm.customers WHERE id::text = :id AND tenant_id = :tid "
+                            "AND deleted_at IS NULL"),
+        aendern=aendern, event_type="crm.customer.tax_status_recorded")
+
+
 # --------------------------------------------------------------------------- Lieferant
 
 # Dieselben Rollen wie der Lieferanten-Aenderungsweg (``update_lieferant``: Einkauf schreiben).

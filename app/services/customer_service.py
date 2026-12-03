@@ -284,6 +284,18 @@ class CustomerService:
         self._attach_credit_exception(customer_dict)
         return customer_dict
 
+    def _steuerstatus(self, partner_id: str) -> dict[str, Any]:
+        """Steuerstatus des Geschaeftspartners heute (Statushistorie mit Gueltigkeit)."""
+        from app.core.business_time import business_today
+        from app.finance.steuerfindung.partnerstatus import STATUS, status_am
+
+        stand = status_am(self.db, str(self.tenant_id), partner_id, business_today())
+        namen = {"regel": "regular", "pauschal_24": "ustg24_flat_rate", "klein": "small_business",
+                 "unbekannt": "unknown"}
+        return {"steuerstatus": dict(STATUS)[namen[stand.status]],
+                "steuerstatus_ab": stand.gueltig_von.isoformat() if stand.gueltig_von else None,
+                "steuerstatus_pruefung": stand.pruefstatus}
+
     def _attach_partner_mask_fields(self, customer_dict: dict[str, Any]) -> None:
         """Legacy-Register Steuern, Bank, System, Qualitaet, Marketing, Genossenschaft, Ausgabe, Schnittstellen."""
         partner_id = customer_dict.get("business_partner_id")
@@ -322,6 +334,7 @@ class CustomerService:
                 "ust_id": row["vat_id"] or customer_dict.get("tax_id"),
                 "steuernummer": row["tax_number"],
                 "steuerart": steuerart(row["tax_type"]),
+                **self._steuerstatus(str(partner_id)),
                 "iban": row["iban"],
                 "bic": row["bic"],
                 "bankname": row["bank_name"],

@@ -14745,6 +14745,31 @@
               "name": "updated_by",
               "nullable": true,
               "type": "character varying"
+            },
+            {
+              "name": "bestaetigt_am",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "bestaetigungsquelle",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "nachweis",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "pruefstatus",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "umsatzgrenze_24_bestaetigt",
+              "nullable": false,
+              "type": "boolean"
             }
           ],
           "foreign_keys": [
@@ -14768,7 +14793,11 @@
             "id"
           ],
           "read_by": [
+            "app/finance/steuerfindung/partnerstatus.py",
             "app/infrastructure/models/l3c_models.py"
+          ],
+          "written_by": [
+            "app/finance/steuerfindung/partnerstatus.py"
           ]
         }
       }

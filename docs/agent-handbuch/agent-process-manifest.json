@@ -10981,6 +10981,17 @@
           "stubReason": null
         },
         {
+          "key": "steuerstatus",
+          "label": "Steuerstatus",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "crm.customer.update",
+          "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/steuerstatus",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
           "key": "create_activity",
           "label": "Aktivitaet anlegen",
           "dangerLevel": "safe",
@@ -11783,6 +11794,17 @@
           "requiresConfirmation": true,
           "permission": "crm.customer.update",
           "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/steuern",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "steuerstatus",
+          "label": "Steuerstatus",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "crm.customer.update",
+          "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/steuerstatus",
           "method": "POST",
           "stubReason": null
         },
@@ -28593,5 +28615,5 @@
       "endpoint": "POST /api/v1/mcp/tools/call"
     }
   ],
-  "event_count": 145
+  "event_count": 146
 }
