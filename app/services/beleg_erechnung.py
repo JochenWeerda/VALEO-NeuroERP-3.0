@@ -85,7 +85,9 @@ def xrechnung_eingabe(db: Session, tenant_id: str, beleg: Beleg) -> dict[str, An
         "invoice_number": beleg.beleg_nr, "invoice_date": beleg.belegdatum.isoformat(),
         "invoice_type_code": E_RECHNUNG_ARTEN[beleg.belegart], "currency": beleg.waehrung,
         "buyer_reference": (beleg.bausteine.get("referenzen") or {}).get("fremde_referenz") or beleg.beleg_nr,
-        "payment_due_date": zahlung.get("faellig_am", ""), "payment_terms_text": zahlung.get("zahlungsbedingung", ""),
+        "payment_due_date": zahlung.get("faellig_am", ""),
+        # Zahlungstext aus dem Stamm (beleg_kopfauswahl), sonst die Bedingung selbst (Altbelege mit Freitext).
+        "payment_terms_text": zahlung.get("zahlungstext") or zahlung.get("zahlungsbedingung", ""),
         "supplier": _verkaeufer(db, tenant_id), "customer": kunde, "lines": zeilen,
         "total_net": float(summen.netto if summen else 0), "total_vat": float(summen.steuer if summen else 0),
         "total_gross": float(summen.brutto if summen else 0),

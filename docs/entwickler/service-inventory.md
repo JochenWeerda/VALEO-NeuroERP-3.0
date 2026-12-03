@@ -56,6 +56,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `beleg_artikel` | Artikel in der Belegposition: schnelle Auswahl und Vorbelegung (Nutzervorgabe 02.12.2026). |
 | `beleg_druck` | Belegdruck: ein PDF je DocFlow-Beleg aus dem Belegvertrag (BELEG-052 Stufe 2b, 09.11.2026). |
 | `beleg_erechnung` | E-Rechnung (XRechnung 3.0, UBL 2.1) aus dem DocFlow-Beleg (BELEG-052 Phase 2, 10.11.2026). |
+| `beleg_kopfauswahl` | Kopffelder des Belegs als Auswahl aus den Stammdaten (Nutzervorgabe 03.12.2026). |
 | `beleg_liste` | Belegliste aus DocFlow: eine Quelle fuer Maske (Familie ``beleg-liste``), CLI, MCP (``beleg_suchen``) und REST. |
 | `bestandsbewertung` | Bestandsbewertung zum gleitenden Durchschnittspreis (Nutzerentscheid 24.11.2026, HGB § 240 Abs. 4 / § 256). |
 | `bestandsbuchung_schluessel` | Buchungsschluessel: eine Bestandsbewegung je fachlichem Vorgang (Schnitt 2b-2, 24.11.2026). |

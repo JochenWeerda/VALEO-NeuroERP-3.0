@@ -91,12 +91,13 @@ def _apply_update(self, doc_id: str, payload: Any) -> None:
     if getattr(payload, "bausteine", None) is not None:
         import json as _json
 
-        from app.services.docflow_create_command import _abladestelle, _kopfbausteine
+        from app.services.docflow_create_command import _kopf_aus_stamm, _kopfbausteine
 
         partner = (getattr(payload, "customer_id", None) or getattr(payload, "supplier_id", None)
                    or header.get("customer_id") or header.get("supplier_id"))
-        geprueft = _abladestelle(self.db, self.tenant_id, effective_doc_type, partner,
-                                 _kopfbausteine(effective_doc_type, payload.bausteine))
+        geprueft = _kopf_aus_stamm(self.db, self.tenant_id, effective_doc_type, partner,
+                                   _kopfbausteine(effective_doc_type, payload.bausteine),
+                                   getattr(payload, "document_date", None) or header.get("document_date"))
         bisher = dict(header.get("bausteine") or {})
         for name in payload.bausteine:
             if name in geprueft:

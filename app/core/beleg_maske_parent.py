@@ -147,7 +147,8 @@ def beleg_kopffelder(variante: Belegvariante) -> list[dict[str, Any]]:
 
 def beleg_kopfbaustein_felder(variante: Belegvariante) -> list[dict[str, Any]]:
     """Felder der Kopfbausteine der Belegart (BELEG-052): was die alten Belegseiten pflegten, pflegt die Variante."""
-    from app.core.belegvertrag import BAUSTEIN_AUSWAHL, BAUSTEIN_FELDER, BAUSTEINE, KOPFBAUSTEINE, TRENNER
+    from app.core.belegvertrag import (BAUSTEIN_AUSWAHL, BAUSTEIN_FELDER, BAUSTEIN_SYSTEMFELDER, BAUSTEINE,
+                                       KOPFBAUSTEINE, TRENNER)
 
     felder: list[dict[str, Any]] = []
     for name in KOPFBAUSTEINE.get(variante.belegart, ()):
@@ -156,6 +157,13 @@ def beleg_kopfbaustein_felder(variante: Belegvariante) -> list[dict[str, Any]]:
                        "helpText": f"{name.capitalize()}: {BAUSTEINE[name]}"}
             if (name, feld_key) in BAUSTEIN_AUSWAHL:
                 eingabe["options"] = [{"value": w, "label": a} for w, a in BAUSTEIN_AUSWAHL[(name, feld_key)]]
+            if (name, feld_key) in BAUSTEIN_SYSTEMFELDER:
+                eingabe["readOnly"] = True
+            if typ == "lookup" and (name, feld_key) != ("lieferung", "abladestelle"):
+                # Auswahl aus dem Stamm (app/services/beleg_kopfauswahl.py); ohne Eingabe zeigt das Feld beim
+                # Anklicken die ersten Eintraege.
+                eingabe.update({"lookupEndpoint": f"/api/v1/belege/{variante.belegart}/kopfauswahl/{name}/{feld_key}",
+                                "minSearchChars": 1, "suggestOnFocus": True})
             if (name, feld_key) == ("lieferung", "abladestelle"):
                 # Anschriften des Partners, zuletzt benutzte zuerst; Schnellanlage legt eine Lieferanschrift an.
                 pfad = f"/api/v1/belege/{variante.belegart}/abladestellen?partner={{partner}}"

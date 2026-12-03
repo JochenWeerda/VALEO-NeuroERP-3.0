@@ -58,16 +58,21 @@ BAUSTEIN_FELDER: dict[str, tuple[tuple[str, str, str], ...]] = {
                 ("email", "E-Mail", "text")),
     # Abladestelle = Anschrift des Geschaeftspartners (Auswahl); den Adresstext schreibt der Server beim Speichern
     # (app/services/beleg_abladestellen.py). Freitext bleibt fuer Abweichungen, z. B. Direktlieferung.
-    "lieferung": (("liefertermin", "Liefertermin", "date"), ("versandart", "Versandart", "text"),
-                  ("abladestelle", "Abladestelle", "lookup"), ("lieferadresse", "Lieferadresse", "textarea"), ("incoterm", "Incoterm", "text"),
-                  ("selbstabholung", "Selbstabholung", "boolean")),
-    "zahlung": (("zahlungsbedingung", "Zahlungsbedingung", "text"), ("faellig_am", "Faellig am", "date"),
-                ("skonto_prozent", "Skonto %", "number"), ("skonto_tage", "Skonto-Tage", "number")),
+    # Versandart und Incoterm sind feste Listen (BAUSTEIN_AUSWAHL), keine Freitexte.
+    "lieferung": (("liefertermin", "Liefertermin", "date"), ("versandart", "Versandart", "select"),
+                  ("abladestelle", "Abladestelle", "lookup"), ("lieferadresse", "Lieferadresse", "textarea"),
+                  ("incoterm", "Incoterm", "select"), ("selbstabholung", "Selbstabholung", "boolean")),
+    # Zahlungsbedingung aus dem Stamm; Skonto, Faelligkeit und Zahlungstext fuellt der Server daraus
+    # (app/services/beleg_kopfauswahl.py) - der Zahlungstext ist nie Eingabe.
+    "zahlung": (("zahlungsbedingung", "Zahlungsbedingung", "lookup"), ("faellig_am", "Faellig am", "date"),
+                ("skonto_prozent", "Skonto %", "number"), ("skonto_tage", "Skonto-Tage", "number"),
+                ("zahlungstext", "Zahlungstext", "textarea")),
     "referenzen": (("eigene_referenz", "Eigene Referenz", "text"), ("fremde_referenz", "Fremde Referenz", "text")),
     # Ziellager des Wareneingangs (Kennung oder Lagercode): die Freigabe bucht den Zugang dorthin.
-    "lager": (("lager", "Lager", "text"),),
+    "lager": (("lager", "Lager", "lookup"),),
     # Wer bearbeitet, traegt das System aus der Anmeldung ein - kein Eingabefeld fuer den eigenen Namen.
-    "organisation": (("niederlassung", "Niederlassung (Nummer)", "text"), ("kostenstelle", "Kostenstelle", "text"),
+    # Niederlassung und Kostenstelle sind Auswahl aus dem Stamm (beleg_kopfauswahl).
+    "organisation": (("niederlassung", "Niederlassung", "lookup"), ("kostenstelle", "Kostenstelle", "lookup"),
                      ("kommission", "Kommission", "text")),
     # Direktlieferung = Bestellfall plus Kundenanschrift im Baustein Lieferung; Innovation = Probebestellung eines
     # neuen Artikels, die Nachschau (GET /einkauf/innovationen) bewertet den Abverkauf ab der ersten Lieferung.
@@ -79,7 +84,19 @@ BAUSTEIN_AUSWAHL: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
     ("bestellfall", "bestellfall"): (("bestand_abgleich", "Lagerbestand auffuellen"),
                                      ("direktlieferung", "Direktlieferung an den Kunden"),
                                      ("innovation", "Probebestellung neuer Artikel")),
+    ("lieferung", "versandart"): (("eigener_lkw", "Eigener LKW"), ("spedition", "Spedition"),
+                                  ("paketdienst", "Paketdienst"), ("abholung", "Abholung durch den Kunden"),
+                                  ("direkt", "Direktlieferung durch den Lieferanten")),
+    # Incoterms 2020 (ICC).
+    ("lieferung", "incoterm"): tuple((k, f"{k} - {t}") for k, t in (
+        ("EXW", "Ab Werk"), ("FCA", "Frei Frachtfuehrer"), ("CPT", "Frachtfrei"), ("CIP", "Frachtfrei versichert"),
+        ("DAP", "Geliefert benannter Ort"), ("DPU", "Geliefert benannter Ort entladen"),
+        ("DDP", "Geliefert verzollt"), ("FAS", "Frei Laengsseite Schiff"), ("FOB", "Frei an Bord"),
+        ("CFR", "Kosten und Fracht"), ("CIF", "Kosten, Versicherung und Fracht"))),
 }
+
+#: Felder, die das System fuellt - in der Maske nur lesbar.
+BAUSTEIN_SYSTEMFELDER: frozenset[tuple[str, str]] = frozenset({("zahlung", "zahlungstext")})
 
 # Kopfbausteine je Belegart (Reihenfolge = Reihenfolge in der Maske).
 KOPFBAUSTEINE: dict[str, tuple[str, ...]] = {
