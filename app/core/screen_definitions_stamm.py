@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.core.screen_definitions_sorte import build_agrar_sorte_stamm
 from app.core.stamm_object_page_parent import (
+    ensure_stamm_screen_registry,
     build_stamm_object_page,
     patch_get_screen_definition_for_stamm,
     stamm_entity_source,
@@ -1167,7 +1169,6 @@ def build_futter_misch_stamm() -> dict[str, Any]:
     )
 
 
-from app.core.screen_definitions_sorte import build_agrar_sorte_stamm
 
 STAMM_SCREEN_BUILDERS = {
     "artikel/stamm": build_artikel_stamm,
@@ -1275,6 +1276,5 @@ STAMM_SYNONYME = {
 }
 
 patch_get_screen_definition_for_stamm()
-from app.core.stamm_object_page_parent import ensure_stamm_screen_registry
 
 ensure_stamm_screen_registry()
