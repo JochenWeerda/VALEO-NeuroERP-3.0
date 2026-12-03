@@ -30,14 +30,17 @@ class Quelle:
     anzeige: str
     aktiv: str
     stammname: str
+    sortierung: str = ""  # leer = nach Schluessel
 
 
 #: (Baustein, Feld) -> Stammquelle. Tabellen und Spalten aus fester Auswahl, nie aus der Anfrage.
 QUELLEN: dict[tuple[str, str], Quelle] = {
     ("zahlung", "zahlungsbedingung"): Quelle("domain_shared.zahlungsbedingungen", "zabd_nr", "bezeichnung", "aktiv",
                                             "Zahlungsbedingung"),
-    ("organisation", "niederlassung"): Quelle("domain_shared.branches", "branch_number::text", "name", "is_active",
-                                             "Niederlassung"),
+    # Nummer 0-19, Art nach Nummernbereich (app/core/niederlassungen.py); Anzeige mit Ort.
+    ("organisation", "niederlassung"): Quelle("domain_shared.branches", "branch_number::text",
+                                             "concat_ws(' · ', name, address ->> 'city')", "is_active",
+                                             "Niederlassung", "branch_number"),
     ("organisation", "kostenstelle"): Quelle("domain_finance.kostenstellen", "nummer", "bezeichnung", "aktiv",
                                             "Kostenstelle"),
     ("lager", "lager"): Quelle("domain_inventory.warehouses", "warehouse_code", "name", "is_active", "Lager"),
@@ -59,7 +62,7 @@ def kopfauswahl(db: Session, tenant_id: str, baustein: str, feld: str, eingabe: 
         f"""SELECT {q.schluessel} AS wert, {q.anzeige} AS name FROM {q.tabelle}
             WHERE tenant_id = :t AND coalesce({q.aktiv}, TRUE)
               AND (:m = '' OR {q.schluessel} ILIKE :praefix OR {q.anzeige} ILIKE :teil)
-            ORDER BY ({q.schluessel} ILIKE :praefix) DESC, {q.schluessel}
+            ORDER BY ({q.schluessel} ILIKE :praefix) DESC, {q.sortierung or q.schluessel}
             LIMIT :limit"""),
         {"t": tenant_id, "m": muster, "praefix": f"{muster}%", "teil": f"%{muster}%", "limit": limit}).mappings().all()
     return [{"value": z["wert"], "label": " · ".join(t for t in (z["wert"], z["name"]) if t)} for z in zeilen]
@@ -113,3 +116,18 @@ def kopfauswahl_pruefen(db: Session, tenant_id: str, bausteine: dict[str, dict[s
     elif "zahlungstext" in zahlung:
         ergebnis["zahlung"] = {k: v for k, v in zahlung.items() if k != "zahlungstext"}
     return ergebnis
+
+
+def niederlassung_vorgeben(db: Session, tenant_id: str, bausteine: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Ohne Angabe gehoert der Beleg zur Hauptgeschaeftsstelle (0); die Systemniederlassungen legt das System an."""
+    from app.core.niederlassungen import STANDARD, SYSTEMNIEDERLASSUNGEN
+
+    organisation = bausteine.get("organisation") or {}
+    if organisation.get("niederlassung") not in (None, ""):
+        return bausteine
+    for nummer, name in SYSTEMNIEDERLASSUNGEN:
+        db.execute(text(
+            "INSERT INTO domain_shared.branches (id, tenant_id, branch_number, name, address, is_active, created_at, "
+            "updated_at) VALUES (gen_random_uuid()::text, :t, :nr, :name, '{}'::jsonb, TRUE, now(), now()) "
+            "ON CONFLICT (tenant_id, branch_number) DO NOTHING"), {"t": tenant_id, "nr": nummer, "name": name})
+    return {**bausteine, "organisation": {**organisation, "niederlassung": str(STANDARD)}}

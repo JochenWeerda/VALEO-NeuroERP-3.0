@@ -118,15 +118,19 @@ def _apply_create(self: Any, payload: Any, context=None) -> str:
 
 
 
-def _kopf_aus_stamm(db: Any, tenant_id: str, belegart: str, partner: Any, bausteine: dict, belegdatum: Any) -> dict:
+def _kopf_aus_stamm(db: Any, tenant_id: str, belegart: str, partner: Any, bausteine: dict, belegdatum: Any,
+                    niederlassung_vorgeben: bool = True) -> dict:
     """Auswahlfelder des Kopfs gegen den Stamm pruefen und Systemfelder fuellen: Abladestelle -> Adresstext
     (beleg_abladestellen), Zahlungsbedingung/Niederlassung/Kostenstelle/Lager (beleg_kopfauswahl)."""
     from app.services.beleg_abladestellen import abladestelle_aufloesen
-    from app.services.beleg_kopfauswahl import kopfauswahl_pruefen
+    from app.services import beleg_kopfauswahl
 
+    if niederlassung_vorgeben:
+        bausteine = beleg_kopfauswahl.niederlassung_vorgeben(db, tenant_id, bausteine)
     stichtag = belegdatum.date() if hasattr(belegdatum, "date") and callable(belegdatum.date) else belegdatum
     geprueft = abladestelle_aufloesen(db, tenant_id, belegart, str(partner) if partner else None, bausteine)
-    return kopfauswahl_pruefen(db, tenant_id, geprueft, stichtag if isinstance(stichtag, date) else None)
+    return beleg_kopfauswahl.kopfauswahl_pruefen(db, tenant_id, geprueft,
+                                                 stichtag if isinstance(stichtag, date) else None)
 
 
 def _belegwaehrung(db: Any, tenant_id: str, belegart: str, partner: Any) -> str:
