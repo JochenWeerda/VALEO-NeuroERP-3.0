@@ -36,8 +36,20 @@ def upgrade() -> None:
                 CHECK (pruefstatus IN ('unbestaetigt', 'bestaetigt', 'zweifelhaft')),
             ADD CONSTRAINT ck_steuerstatus_zeitraum CHECK (valid_to IS NULL OR valid_to >= valid_from)
     """)
-    for anweisung in UEBERNAHME:
-        op.execute(anweisung)
+    # Datenuebernahme - woertlich wie UEBERNAHME (statisch auswertbar; der Test prueft die Gleichheit).
+    op.execute("""
+    INSERT INTO domain_crm.supplier_tax_profiles (id, supplier_id, tenant_id, taxation_type, valid_from,
+        bestaetigungsquelle, notes, created_at)
+    SELECT gen_random_uuid()::text, bp.partner_id, bp.tenant_id,
+           CASE bp.tax_type WHEN 'landwirt_pauschal' THEN 'ustg24_flat_rate' ELSE 'regular' END,
+           current_date, 'Uebernahme aus der Steuerart am Partner', 'Migration partner_steuerstatus_20261203', now()
+    FROM domain_crm.business_partners bp
+    WHERE bp.tax_type IN ('landwirt_pauschal', 'landwirt_optierend')
+      AND NOT EXISTS (SELECT 1 FROM domain_crm.supplier_tax_profiles p
+                      WHERE p.supplier_id = bp.partner_id AND p.tenant_id = bp.tenant_id)
+    """)
+    op.execute("UPDATE domain_crm.business_partners SET tax_type = 'inland' "
+               "WHERE tax_type IN ('landwirt_pauschal', 'landwirt_optierend')")
 
 
 #: Datenuebernahme (nur DML, im Test einzeln pruefbar): Landwirt-Steuerarten -> unbestaetigter Status ab heute.

@@ -63,6 +63,10 @@ def test_migration_uebernimmt_landwirt_steuerart_als_status(sitzung):
     spec = importlib.util.spec_from_file_location("m", WURZEL / "alembic/versions/partner_steuerstatus_20261203.py")
     modul = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modul)
+    import inspect
+
+    quelle = " ".join(inspect.getsource(modul.upgrade).split()).replace('" "', "")
+    assert all(" ".join(a.split()) in quelle for a in modul.UEBERNAHME)  # upgrade fuehrt genau diese Anweisungen aus
     for anweisung in modul.UEBERNAHME:  # nur die Datenuebernahme (DML), keine DDL am echten Schema
         db.execute(text(anweisung))
     art = db.execute(text("SELECT tax_type FROM domain_crm.business_partners WHERE partner_id = :bp"), {"bp": bp}).scalar()
