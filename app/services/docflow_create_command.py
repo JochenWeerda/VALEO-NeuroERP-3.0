@@ -5,7 +5,7 @@ import json as _json
 import json
 from typing import Any
 from uuid import NAMESPACE_URL, uuid5, uuid4
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from sqlalchemy import text
 from app.core.exceptions import ConflictError, ValidationFailedError
@@ -90,9 +90,10 @@ def _apply_create(self: Any, payload: Any, context=None) -> str:
             "source_ref": payload.source_ref, "customer_id": payload.customer_id,
             "supplier_id": payload.supplier_id, "currency": payload.currency,
             "total_net": _money(total_net), "total_tax": _money(total_tax), "total_gross": _money(total_gross),
-            "bausteine": _json.dumps(_abladestelle(self.db, self.tenant_id, payload.doc_type,
-                                                   payload.customer_id or payload.supplier_id,
-                                                   _kopfbausteine(payload.doc_type, getattr(payload, "bausteine", None))),
+            "bausteine": _json.dumps(_kopf_aus_stamm(self.db, self.tenant_id, payload.doc_type,
+                                                     payload.customer_id or payload.supplier_id,
+                                                     _kopfbausteine(payload.doc_type, getattr(payload, "bausteine", None)),
+                                                     document_date),
                                      default=str),
             "document_date": document_date,
             "posting_date": payload.posting_date,
@@ -115,11 +116,15 @@ def _apply_create(self: Any, payload: Any, context=None) -> str:
 
 
 
-def _abladestelle(db: Any, tenant_id: str, belegart: str, partner: Any, bausteine: dict) -> dict:
-    """Gewaehlte Abladestelle pruefen und den Adresstext aus der Anschrift schreiben (beleg_abladestellen)."""
+def _kopf_aus_stamm(db: Any, tenant_id: str, belegart: str, partner: Any, bausteine: dict, belegdatum: Any) -> dict:
+    """Auswahlfelder des Kopfs gegen den Stamm pruefen und Systemfelder fuellen: Abladestelle -> Adresstext
+    (beleg_abladestellen), Zahlungsbedingung/Niederlassung/Kostenstelle/Lager (beleg_kopfauswahl)."""
     from app.services.beleg_abladestellen import abladestelle_aufloesen
+    from app.services.beleg_kopfauswahl import kopfauswahl_pruefen
 
-    return abladestelle_aufloesen(db, tenant_id, belegart, str(partner) if partner else None, bausteine)
+    stichtag = belegdatum.date() if hasattr(belegdatum, "date") and callable(belegdatum.date) else belegdatum
+    geprueft = abladestelle_aufloesen(db, tenant_id, belegart, str(partner) if partner else None, bausteine)
+    return kopfauswahl_pruefen(db, tenant_id, geprueft, stichtag if isinstance(stichtag, date) else None)
 
 
 def _kopfbausteine(belegart: str, werte: Any) -> dict:
