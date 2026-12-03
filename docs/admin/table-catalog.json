@@ -61204,6 +61204,7 @@
             "app/seeds/inventory_seed.py",
             "app/services/admin_core_service.py",
             "app/services/beleg_erechnung.py",
+            "app/services/beleg_kopfauswahl.py",
             "app/services/connector_config.py",
             "app/services/finance_read_model_service.py",
             "app/services/llm_gateway.py",
