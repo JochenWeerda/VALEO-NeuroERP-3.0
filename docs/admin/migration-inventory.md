@@ -405,6 +405,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `nebenbuch_abstimmung_tabelle_20261123` | Die Nebenbuch-Abstimmung bekommt ihre Tabelle auch auf einer frischen Installation (M3). |
 | `neuro_step_audit_einkauf_tenant_20260405` | neuro_step_audit_trace + einkauf_bestellungen.tenant_id |
 | `neuroassist_state_graph_confidence_ledger_20260329` | Neuro State Graph + Confidence Ledger tables |
+| `niederlassungen_standard_20261203` | Systemniederlassungen je Mandant: 0 Hauptgeschaeftsstelle, 10 Strecke, 11 Vorkaeufe (03.12.2026). |
 | `normalize_finance_hr_contracts_20260610` | Normalize finance account values and restore HR shift schema. |
 | `nummernkreis_mandant_cascade_20261102` | Nummernkreise gehoeren dem Mandanten: Fremdschluessel mit ON DELETE CASCADE. |
 | `offene_posten_fields_crud_20260214` | Extend offene_posten with L3 fields for full CRUD. |

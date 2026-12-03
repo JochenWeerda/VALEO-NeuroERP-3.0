@@ -61,6 +61,13 @@
         ]
       ]
     },
+    "admin/branches": {
+      "admin:all": [
+        [
+          "admin"
+        ]
+      ]
+    },
     "admin/branches/detail": {
       "admin:all": [
         [

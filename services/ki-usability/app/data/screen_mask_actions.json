@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 992,
+    "actions": 993,
     "screens_with_actions": 475,
     "domains": 52
   },
@@ -659,6 +659,30 @@
         "permission": "admin:all",
         "forbiddenForAgents": true,
         "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:admin/branches:anlegen",
+      "label": "Niederlassung anlegen",
+      "description": "Niederlassung anlegen (admin/branches)",
+      "category": "mask-action",
+      "domain": "admin",
+      "mask": "admin/branches",
+      "intent_phrases": [
+        "Niederlassung anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "admin/branches",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/admin/branches",
+        "navigationRoute": null,
+        "command": "admin.branch.create.v1",
+        "method": "POST",
+        "permission": "admin:all",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
         "dangerLevel": "moderate"
       }
     },

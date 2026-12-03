@@ -391,6 +391,7 @@ domains:
       - beleg_abladestellen
       - beleg_kopfauswahl
       - beleg_positionsauswahl
+      - beleg_umrechnung
       - auftrag_lesewege
       - beleg_erechnung
       - gutschrift_docflow
