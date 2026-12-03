@@ -718,7 +718,8 @@ def build_beleg_maske_parent(
             "endpoint": "/api/v1/docflow/",
             "permission": "belege.bearbeiten",
             "detailRoute": f"/belege/{belegart}/{{entity_id}}",
-            "defaults": {"currency": "EUR", "items": []},
+            # Waehrung ohne Vorgabe: der Server nimmt die des Partners, sonst die Standardwaehrung des Mandanten.
+            "defaults": {"items": []},
             # Suche nach Suchbegriff/Nummer/Name; "Neu anlegen" springt in die Stammanlage und kehrt mit dem neuen
             # Partner zurueck (Nutzervorgabe 02.12.2026). Die Zielmaske prueft ihr Anlagerecht selbst.
             "dataSources": [

@@ -477,6 +477,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `waage` | — |
 | `waage_mobile` | WGE-MOB-001: Mobile-Sync für Waagenbelege. |
 | `waagen_vorlagen` | Waagenvorlagen / Wiederholfall-Anlieferungen (Agrar-Spezialsoftware Feature). |
+| `waehrung` | Standardwaehrung des Mandanten und amtliche Kurse (Nutzervorgabe 03.12.2026, app/services/waehrungskurse.py). |
 | `warehouse_transfers` | Warehouse transfer & stock correction endpoints (l3c-lager) |
 | `warehouse_wms` | — |
 | `warehouses` | Warehouse management endpoints |

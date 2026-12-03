@@ -379,6 +379,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `vies_service` | VIES Service |
 | `voice_adapter` | Voice Adapter Layer — NC-003 |
 | `waage_import_service` | Tenant-bound ASCII import into the canonical weighing-ticket aggregate. |
+| `waehrungskurse` | Amtliche Waehrungskurse fuer Belege in fremder Waehrung (Nutzervorgabe 03.12.2026). |
 | `warehouse_service` | — |
 | `wareneingang_avis_service` | Wareneingang aus dem Anlieferavis — DocFlow-Bestellung beliefert, Ware im Lager (BELEG-052 Phase 3b). |
 | `webfleet_connect` | Aktuelle Fahrzeugpositionen über WEBFLEET.connect. |

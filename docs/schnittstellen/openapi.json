@@ -53999,11 +53999,17 @@
             "title": "Created By"
           },
           "currency": {
-            "default": "EUR",
-            "maxLength": 3,
-            "minLength": 3,
-            "title": "Currency",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 3,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
           },
           "customer_id": {
             "anyOf": [
@@ -182274,6 +182280,21 @@
           "unten_pct"
         ],
         "title": "_ShakerBoxIn",
+        "type": "object"
+      },
+      "_Standardwaehrung": {
+        "properties": {
+          "waehrung": {
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Waehrung",
+            "type": "string"
+          }
+        },
+        "required": [
+          "waehrung"
+        ],
+        "title": "_Standardwaehrung",
         "type": "object"
       },
       "app__api__v1__endpoints__admin_pos__DsfinvkExportOut": {
@@ -311359,6 +311380,213 @@
           "finance",
           "tax",
           "vat"
+        ]
+      }
+    },
+    "/api/v1/finance/waehrung/kurs": {
+      "get": {
+        "operationId": "kurs_lesen_api_v1_finance_waehrung_kurs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "waehrung",
+            "required": true,
+            "schema": {
+              "maxLength": 3,
+              "minLength": 3,
+              "title": "Waehrung",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stichtag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stichtag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "art",
+            "required": false,
+            "schema": {
+              "default": "UST_MONAT",
+              "pattern": "^(UST_MONAT|EZB_REFERENZ)$",
+              "title": "Art",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kurs fuer Waehrung und Stichtag",
+        "tags": [
+          "finance",
+          "currency"
+        ]
+      }
+    },
+    "/api/v1/finance/waehrung/kurse/abrufen": {
+      "post": {
+        "operationId": "kurse_abrufen_api_v1_finance_waehrung_kurse_abrufen_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "jahr",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2010,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Jahr"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Amtliche Kurse laden (BMF-Monat, EZB-Tag)",
+        "tags": [
+          "finance",
+          "currency"
+        ]
+      }
+    },
+    "/api/v1/finance/waehrung/standard": {
+      "get": {
+        "operationId": "standard_lesen_api_v1_finance_waehrung_standard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Standardwaehrung des Mandanten",
+        "tags": [
+          "finance",
+          "currency"
+        ]
+      },
+      "put": {
+        "operationId": "standard_setzen_api_v1_finance_waehrung_standard_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Standardwaehrung"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Standardwaehrung des Mandanten setzen",
+        "tags": [
+          "finance",
+          "currency"
         ]
       }
     },

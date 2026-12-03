@@ -189,7 +189,8 @@ class DocflowCreateRequest(BaseModel):
     source_ref: Optional[str] = Field(default=None, max_length=80)
     customer_id: Optional[str] = None
     supplier_id: Optional[str] = None
-    currency: str = Field(default="EUR", min_length=3, max_length=3)
+    # Leer: Waehrung des Partners, sonst Standardwaehrung des Mandanten (docflow_create_command._belegwaehrung).
+    currency: Optional[str] = Field(default=None, min_length=3, max_length=3)
     document_date: Optional[datetime] = None
     posting_date: Optional[date] = None
     created_by: Optional[str] = Field(default=None, max_length=100)
@@ -206,7 +207,7 @@ class DocflowCreateRequest(BaseModel):
 
     @field_validator("currency")
     @classmethod
-    def _waehrung(cls, wert: str) -> str:
+    def _waehrung(cls, wert: Optional[str]) -> Optional[str]:
         return _zugelassene_waehrung(wert)
 
 

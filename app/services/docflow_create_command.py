@@ -88,7 +88,9 @@ def _apply_create(self: Any, payload: Any, context=None) -> str:
             "doc_number": payload.doc_number, "status": payload.status,
             "source_system": payload.source_system or "docflow.ui",
             "source_ref": payload.source_ref, "customer_id": payload.customer_id,
-            "supplier_id": payload.supplier_id, "currency": payload.currency,
+            "supplier_id": payload.supplier_id,
+            "currency": payload.currency or _belegwaehrung(self.db, self.tenant_id, payload.doc_type,
+                                                           payload.customer_id or payload.supplier_id),
             "total_net": _money(total_net), "total_tax": _money(total_tax), "total_gross": _money(total_gross),
             "bausteine": _json.dumps(_kopf_aus_stamm(self.db, self.tenant_id, payload.doc_type,
                                                      payload.customer_id or payload.supplier_id,
@@ -125,6 +127,18 @@ def _kopf_aus_stamm(db: Any, tenant_id: str, belegart: str, partner: Any, bauste
     stichtag = belegdatum.date() if hasattr(belegdatum, "date") and callable(belegdatum.date) else belegdatum
     geprueft = abladestelle_aufloesen(db, tenant_id, belegart, str(partner) if partner else None, bausteine)
     return kopfauswahl_pruefen(db, tenant_id, geprueft, stichtag if isinstance(stichtag, date) else None)
+
+
+def _belegwaehrung(db: Any, tenant_id: str, belegart: str, partner: Any) -> str:
+    """Ohne Angabe: Waehrung des Geschaeftspartners (Stamm), sonst Standardwaehrung des Mandanten."""
+    from app.core.belegvertrag import WAEHRUNGEN
+    from app.services.beleg_abladestellen import geschaeftspartner
+    from app.services.waehrungskurse import standardwaehrung
+
+    bp = geschaeftspartner(db, tenant_id, belegart, str(partner)) if partner else None
+    eigene = db.execute(text("SELECT upper(currency_code) FROM domain_crm.business_partners WHERE tenant_id = :t "
+                             "AND partner_id::text = :bp"), {"t": tenant_id, "bp": bp}).scalar() if bp else None
+    return eigene if eigene in {c for c, _n in WAEHRUNGEN} else standardwaehrung(db, tenant_id)
 
 
 def _kopfbausteine(belegart: str, werte: Any) -> dict:
