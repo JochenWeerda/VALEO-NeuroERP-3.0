@@ -9964,6 +9964,26 @@
               "name": "tenant_id",
               "nullable": false,
               "type": "character varying"
+            },
+            {
+              "name": "gutschrift_vereinbart_am",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "gutschrift_gueltig_ab",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "gutschrift_gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "gutschrift_nachweis",
+              "nullable": true,
+              "type": "text"
             }
           ],
           "foreign_keys": [
@@ -25197,6 +25217,26 @@
               "name": "tax_context",
               "nullable": true,
               "type": "jsonb"
+            },
+            {
+              "name": "widerspruch_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "widerspruch_grund",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "widerspruch_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "vorsteuer_korrektur",
+              "nullable": false,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
@@ -25216,11 +25256,13 @@
             "id"
           ],
           "read_by": [
+            "app/finance/steuerfindung/gutschrift.py",
             "app/infrastructure/models/l3c_models.py",
             "app/services/self_billing_buchung.py",
             "app/services/self_billing_docflow.py"
           ],
           "written_by": [
+            "app/finance/steuerfindung/gutschrift.py",
             "app/services/self_billing_buchung.py",
             "app/services/self_billing_docflow.py"
           ]

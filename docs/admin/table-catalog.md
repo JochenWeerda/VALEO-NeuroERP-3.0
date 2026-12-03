@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 718 Tabellen, 9396 Spalten.**
+**31 Schemas, 718 Tabellen, 9404 Spalten.**
 
 ## Schemas
 
@@ -28,13 +28,13 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_compliance` | `dms-compliance` | 15 | 188 |
 | `domain_contracts` | `agrar` | 3 | 30 |
 | `domain_controlling` | `finance` | 9 | 88 |
-| `domain_crm` | `crm` | 47 | 838 |
+| `domain_crm` | `crm` | 47 | 842 |
 | `domain_dev_mock` | `platform` | 1 | 7 |
 | `domain_docflow` | `dms-compliance` | 28 | 360 |
 | `domain_docs` | `platform` | 2 | 25 |
 | `domain_einkauf` | `procurement` | 19 | 291 |
 | `domain_erp` | `finance` | 47 | 614 |
-| `domain_finance` | `finance` | 22 | 246 |
+| `domain_finance` | `finance` | 22 | 250 |
 | `domain_futtermittel` | `agrar` | 8 | 83 |
 | `domain_hr` | `hr` | 30 | 361 |
 | `domain_hrm` | `hr` | 3 | 32 |
@@ -338,7 +338,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_finance.kostenstellen` | `app/api/v1/endpoints/budget_planning.py`, `app/api/v1/endpoints/kostenrechnung.py`, `app/services/beleg_kopfauswahl.py`, `app/services/personal_organisation_service.py` | `app/api/v1/endpoints/kostenrechnung.py` | — |
 | `domain_finance.kostenstellen_buchungen` | `app/api/v1/endpoints/kostenrechnung.py` | `app/api/v1/endpoints/kostenrechnung.py` | — |
 | `domain_finance.kostenstellen_umlagen` | `app/api/v1/endpoints/kostenrechnung.py` | `app/api/v1/endpoints/kostenrechnung.py` | — |
-| `domain_finance.self_billing_invoices` | `app/infrastructure/models/l3c_models.py`, `app/services/self_billing_buchung.py`, `app/services/self_billing_docflow.py` | `app/services/self_billing_buchung.py`, `app/services/self_billing_docflow.py` | — |
+| `domain_finance.self_billing_invoices` | `app/finance/steuerfindung/gutschrift.py`, `app/infrastructure/models/l3c_models.py`, `app/services/self_billing_buchung.py`, `app/services/self_billing_docflow.py` | `app/finance/steuerfindung/gutschrift.py`, `app/services/self_billing_buchung.py`, `app/services/self_billing_docflow.py` | — |
 | `domain_finance.ustva_voranmeldungen` | `app/api/v1/endpoints/ebilanz_elster.py` | — | — |
 | `domain_futtermittel.feed_produktion_log` | — | `app/services/feed_produktion_lifecycle_service.py` | — |
 | `domain_futtermittel.feed_produktionsauftraege` | `app/services/feed_produktion_lifecycle_service.py` | `app/services/feed_produktion_lifecycle_service.py` | — |
@@ -899,7 +899,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 |---|---|---|---|---|
 | `activities` | `crm` | native | `id` | id, type, title, customer, contact_person, date, status, assigned_to, description, tenant_id, created_at, updated_at, opportunity_id, customer_id, contact_id, version, main_topics, orders_placed, follow_up_actions, origin, created_by, updated_by |
 | `business_partner_addresses` | `crm` | native | `id` | id, partner_id, address_type, name_1, name_2, name_3, street, house_number, country, postal_code, city, po_box, po_box_postal_code, po_box_city, phone, fax, email, website, salutation, brief_salutation, free_field_1, free_field_2, free_field_3, area_code, is_default, created_by, updated_by, created_at, updated_at, tenant_id |
-| `business_partner_billing_configs` | `crm` | native | `id` | id, partner_id, customer_group, customer_type, account_statement_print, account_statement_separate, account_statement_reprint, last_account_statement_number, last_account_statement_date, account_balance, print_ad_text, shipping_expenses_enabled, settlement_mode, admin_overhead_surcharge_percent, invoice_number_range, bonus_eligible, self_billing_sales, self_billing_purchase, remarkable_claim, vat_optimizer, created_by, updated_by, created_at, updated_at, tenant_id |
+| `business_partner_billing_configs` | `crm` | native | `id` | id, partner_id, customer_group, customer_type, account_statement_print, account_statement_separate, account_statement_reprint, last_account_statement_number, last_account_statement_date, account_balance, print_ad_text, shipping_expenses_enabled, settlement_mode, admin_overhead_surcharge_percent, invoice_number_range, bonus_eligible, self_billing_sales, self_billing_purchase, remarkable_claim, vat_optimizer, created_by, updated_by, created_at, updated_at, tenant_id, gutschrift_vereinbart_am, gutschrift_gueltig_ab, gutschrift_gueltig_bis, gutschrift_nachweis |
 | `business_partner_communities` | `crm` | native | `id` | id, community_number, description, created_at, updated_at |
 | `business_partner_community_members` | `crm` | native | `id` | id, community_id, partner_id, share_percent, created_at, updated_at, tenant_id |
 | `business_partner_contacts` | `crm` | native | `id` | id, partner_id, priority, salutation, brief_salutation, title, first_name, last_name, position, department, phone_1, phone_2, mobile, email, street, postal_code, city, birth_date, hobbies, info_1, info_2, invoice_email_recipient, reminder_email_recipient, contact_type, cad_system, software_systems, is_data_protection_officer, created_by, updated_by, created_at, updated_at, tenant_id |
@@ -1091,7 +1091,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `kostenstellen_umlagen` | `finance` | native | `id` | id, tenant_id, periode, von_kostenstelle_id, nach_kostenstelle_id, umlage_art, umlage_wert, umlage_basis, umlagebetrag_eur, created_at |
 | `period_closure` | `finance` | native | `id` | id, tenant_id, fiscal_year, fiscal_period, code, dim_cost_center, dim_profit_center, dim_account_line, dim_project_tag, dim_region, created_at, updated_at |
 | `sales_order` | `finance` | legacy | `id` | id, tenant_id, currency_code, fx_rate, fx_rate_ts, amount_txn, amount_base, created_at, updated_at |
-| `self_billing_invoices` | `finance` | native | `id` | id, tenant_id, harvest_acceptance_id, invoice_number, provisional_invoice_number, status, dispute_status, dispute_reason, dispute_date, dispute_user_id, total_net_amount_eur, total_vat_amount_eur, total_gross_amount_eur, vat_rate_percent, einvoice_xml, einvoice_pdf, einvoice_sent_at, einvoice_received_at, mandatory_texts, created_at, created_by, updated_at, updated_by, docflow_header_id, journal_entry_id, taxation_type, tax_context |
+| `self_billing_invoices` | `finance` | native | `id` | id, tenant_id, harvest_acceptance_id, invoice_number, provisional_invoice_number, status, dispute_status, dispute_reason, dispute_date, dispute_user_id, total_net_amount_eur, total_vat_amount_eur, total_gross_amount_eur, vat_rate_percent, einvoice_xml, einvoice_pdf, einvoice_sent_at, einvoice_received_at, mandatory_texts, created_at, created_by, updated_at, updated_by, docflow_header_id, journal_entry_id, taxation_type, tax_context, widerspruch_am, widerspruch_grund, widerspruch_von, vorsteuer_korrektur |
 | `ustva_voranmeldungen` | `finance` | native | `id` | id, tenant_id, steuernummer, finanzamt_nr, voranmeldungszeitraum, zahllast_eur, erstattung_eur, elster_status, transfer_ticket, payload_json, erstellt_am |
 
 ## `domain_futtermittel`

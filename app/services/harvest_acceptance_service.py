@@ -703,7 +703,7 @@ class HarvestAcceptanceService:
                 )
             if not supplier_id:
                 raise ValidationFailedError("Self-Billing erfordert einen Lieferanten an der Annahme.")
-            require_self_billing_agreement(self.db, self.tenant_id, supplier_id)
+            require_self_billing_agreement(self.db, self.tenant_id, supplier_id, obj.delivery_date)
             taxation_type = get_taxation_type_for_supplier(
                 db=self.db,
                 supplier_id=supplier_id,

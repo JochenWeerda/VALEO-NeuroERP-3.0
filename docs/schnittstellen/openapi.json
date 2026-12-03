@@ -182368,6 +182368,21 @@
         "title": "_Standardwaehrung",
         "type": "object"
       },
+      "_Widerspruch": {
+        "properties": {
+          "grund": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "_Widerspruch",
+        "type": "object"
+      },
       "app__api__v1__endpoints__admin_pos__DsfinvkExportOut": {
         "properties": {
           "checksum_sha256": {
@@ -230589,6 +230604,66 @@
           }
         ],
         "summary": "Invoice storno",
+        "tags": [
+          "agrar",
+          "self-billing",
+          "invoices",
+          "e-invoice"
+        ]
+      }
+    },
+    "/api/v1/agrar/self-billing/{invoice_id}/widerspruch": {
+      "post": {
+        "operationId": "widerspruch_api_v1_agrar_self_billing__invoice_id__widerspruch_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Widerspruch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelfBillingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Widerspruch des Lieferanten gegen die Gutschrift erfassen",
         "tags": [
           "agrar",
           "self-billing",
