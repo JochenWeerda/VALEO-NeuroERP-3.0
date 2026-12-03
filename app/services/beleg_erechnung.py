@@ -91,7 +91,16 @@ def xrechnung_eingabe(db: Session, tenant_id: str, beleg: Beleg) -> dict[str, An
         "supplier": _verkaeufer(db, tenant_id), "customer": kunde, "lines": zeilen,
         "total_net": float(summen.netto if summen else 0), "total_vat": float(summen.steuer if summen else 0),
         "total_gross": float(summen.brutto if summen else 0),
+        # Fremde Waehrung: Steuer zusaetzlich in Euro (BT-6/BT-111) mit dem bei der Freigabe festgehaltenen Kurs.
+        **_steuer_in_euro(beleg.bausteine.get("umrechnung") or {}),
     }
+
+
+def _steuer_in_euro(umrechnung: dict) -> dict:
+    if not umrechnung.get("steuer_eur"):
+        return {}
+    return {"tax_currency": "EUR", "total_vat_tax_currency": float(umrechnung["steuer_eur"]),
+            "exchange_rate_note": umrechnung.get("angabe")}
 
 
 def archivierte_xrechnung(db: Session, tenant_id: str, beleg_id: str) -> Optional[tuple[str, bytes]]:

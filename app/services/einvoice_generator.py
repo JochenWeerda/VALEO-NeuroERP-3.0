@@ -94,6 +94,14 @@ def set_xrechnung_generator(callable_or_none: Optional[Callable[[EInvoiceInput],
     _xrechnung_generator = callable_or_none
 
 
+def _steuerwaehrung(data: dict, currency: str) -> tuple[str, float] | None:
+    """(Steuerwaehrung, Steuersumme darin), wenn sie von der Rechnungswaehrung abweicht (§ 16 Abs. 6 UStG)."""
+    code = _esc(str(data.get("tax_currency") or "")).upper()
+    if not code or code == currency.upper() or data.get("total_vat_tax_currency") is None:
+        return None
+    return code, float(data["total_vat_tax_currency"])
+
+
 def _money(value: Any, *, places: int = 2) -> str:
     """Formatiert Geldbetrag für UBL/CII (2 Nachkommastellen, Punkt als Dezimaltrenner)."""
     if value is None:
@@ -220,7 +228,12 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
     note = data.get("payment_terms_text")
     if note:
         parts.append(f"<cbc:Note>{_esc(note)}</cbc:Note>")
+    if data.get("exchange_rate_note"):  # BT-22: Kurs und Quelle der Umrechnung
+        parts.append(f"<cbc:Note>Umrechnung: {_esc(data['exchange_rate_note'])}</cbc:Note>")
     parts.append(f"<cbc:DocumentCurrencyCode>{currency}</cbc:DocumentCurrencyCode>")
+    steuerwaehrung = _steuerwaehrung(data, currency)
+    if steuerwaehrung:  # BT-6: Steuerbetrag zusaetzlich in Euro (fremde Rechnungswaehrung)
+        parts.append(f"<cbc:TaxCurrencyCode>{steuerwaehrung[0]}</cbc:TaxCurrencyCode>")
     parts.append(f"<cbc:BuyerReference>{buyer_reference}</cbc:BuyerReference>")
 
     parts.append("<cac:AccountingSupplierParty><cac:Party>")
@@ -300,6 +313,9 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
             "</cac:TaxSubtotal>"
         )
     parts.append("</cac:TaxTotal>")
+    if steuerwaehrung:  # BT-111: Steuersumme in der Steuerwaehrung, ohne Aufgliederung
+        parts.append(f'<cac:TaxTotal><cbc:TaxAmount currencyID="{steuerwaehrung[0]}">{_money(steuerwaehrung[1])}'
+                     "</cbc:TaxAmount></cac:TaxTotal>")
 
     parts.append(
         "<cac:LegalMonetaryTotal>"
@@ -462,6 +478,9 @@ def build_zugferd_cii_xml(data: EInvoiceInput) -> str:
 
     parts.append("<ram:ApplicableHeaderTradeDelivery/>")
     parts.append("<ram:ApplicableHeaderTradeSettlement>")
+    steuerwaehrung = _steuerwaehrung(data, currency)
+    if steuerwaehrung:  # BT-6 steht im CII-Schema vor der Rechnungswaehrung
+        parts.append(f"<ram:TaxCurrencyCode>{steuerwaehrung[0]}</ram:TaxCurrencyCode>")
     parts.append(f"<ram:InvoiceCurrencyCode>{currency}</ram:InvoiceCurrencyCode>")
     for sub in tax_subtotals:
         parts.append(
@@ -478,7 +497,9 @@ def build_zugferd_cii_xml(data: EInvoiceInput) -> str:
         f"<ram:LineTotalAmount>{_money(total_net)}</ram:LineTotalAmount>"
         f"<ram:TaxBasisTotalAmount>{_money(total_net)}</ram:TaxBasisTotalAmount>"
         f'<ram:TaxTotalAmount currencyID="{currency}">{_money(total_vat)}</ram:TaxTotalAmount>'
-        f"<ram:GrandTotalAmount>{_money(total_gross)}</ram:GrandTotalAmount>"
+        + (f'<ram:TaxTotalAmount currencyID="{steuerwaehrung[0]}">{_money(steuerwaehrung[1])}</ram:TaxTotalAmount>'
+           if steuerwaehrung else "")
+        + f"<ram:GrandTotalAmount>{_money(total_gross)}</ram:GrandTotalAmount>"
         f"<ram:DuePayableAmount>{_money(total_gross)}</ram:DuePayableAmount>"
         "</ram:SpecifiedTradeSettlementHeaderMonetarySummation>"
     )

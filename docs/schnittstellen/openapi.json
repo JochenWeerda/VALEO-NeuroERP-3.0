@@ -27181,8 +27181,19 @@
             ],
             "title": "Address"
           },
+          "art": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "readOnly": true,
+            "title": "Art"
+          },
           "branch_number": {
-            "description": "Branch number (0 = main branch)",
             "minimum": 0.0,
             "title": "Branch Number",
             "type": "integer"
@@ -27207,6 +27218,18 @@
             "title": "Name",
             "type": "string"
           },
+          "ort": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "readOnly": true,
+            "title": "Ort"
+          },
           "tenant_id": {
             "title": "Tenant Id",
             "type": "string"
@@ -27229,6 +27252,8 @@
           "tenant_id",
           "created_at",
           "updated_at",
+          "art",
+          "ort",
           "version"
         ],
         "title": "Branch",
@@ -27249,7 +27274,8 @@
             "title": "Address"
           },
           "branch_number": {
-            "description": "Branch number (0 = main branch)",
+            "description": "Niederlassung 0-19 (0 = Hauptgeschaeftsstelle)",
+            "maximum": 19.0,
             "minimum": 0.0,
             "title": "Branch Number",
             "type": "integer"
@@ -27264,6 +27290,18 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "ort": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ort"
           }
         },
         "required": [

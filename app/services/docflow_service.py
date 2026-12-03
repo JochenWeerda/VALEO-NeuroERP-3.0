@@ -714,10 +714,19 @@ class DocflowService:
             raise ValidationFailedError("Nur Dokumente im Status Entwurf (draft) können freigegeben werden")
         now = datetime.now(timezone.utc)
         self._kommando("release")
+        # Fremde Waehrung: Kurs und Euro-Betraege jetzt festhalten (§ 16 Abs. 6 UStG, beleg_umrechnung) - vor der
+        # Nummernvergabe, damit eine Rechnung ohne Kurs keine Nummer verbraucht.
+        from app.services.beleg_umrechnung import umrechnung
+
+        umgerechnet = umrechnung(self.db, self.tenant_id, header)
         new_number = self.allocate_doc_number(str(header.get("doc_type") or ""), now)
         self.db.execute(
-            text("UPDATE domain_docflow.document_headers SET doc_number=:doc_number, status='open', updated_at=NOW(), version=version+1, updated_by=:updated_by WHERE id=:id AND tenant_id=:tenant_id"),
-            {"id": doc_id, "tenant_id": self.tenant_id, "doc_number": new_number, "updated_by": self._wer(released_by)},
+            text("UPDATE domain_docflow.document_headers SET doc_number=:doc_number, status='open', updated_at=NOW(), version=version+1, updated_by=:updated_by, "
+                 "bausteine = CASE WHEN CAST(:umrechnung AS jsonb) IS NULL THEN bausteine "
+                 "ELSE coalesce(bausteine, '{}'::jsonb) || jsonb_build_object('umrechnung', CAST(:umrechnung AS jsonb)) END "
+                 "WHERE id=:id AND tenant_id=:tenant_id"),
+            {"id": doc_id, "tenant_id": self.tenant_id, "doc_number": new_number, "updated_by": self._wer(released_by),
+             "umrechnung": json.dumps(umgerechnet) if umgerechnet else None},
         )
         if str(header.get("doc_type")) == "sales_delivery":
             self._kontrakt_abrufe_buchen({**header, "doc_number": new_number}, self._wer(released_by))

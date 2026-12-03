@@ -95,6 +95,12 @@ BAUSTEIN_AUSWAHL: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
         ("CFR", "Kosten und Fracht"), ("CIF", "Kosten, Versicherung und Fracht"))),
 }
 
+#: Systembaustein ``umrechnung`` (fremde Waehrung, bei der Freigabe geschrieben: app/services/beleg_umrechnung.py);
+#: nie Eingabe, in der Maske nur lesbar.
+UMRECHNUNG_FELDER: tuple[tuple[str, str, str], ...] = (
+    ("angabe", "Umrechnungskurs", "text"), ("netto_eur", "Netto in EUR", "currency"),
+    ("steuer_eur", "Steuer in EUR", "currency"), ("brutto_eur", "Brutto in EUR", "currency"))
+
 #: Belegwaehrungen (ISO 4217): Auswahl in der Maske, beim Speichern geprueft (docflow_schemas).
 WAEHRUNGEN: tuple[tuple[str, str], ...] = (
     ("EUR", "Euro"), ("USD", "US-Dollar"), ("GBP", "Britisches Pfund"), ("CHF", "Schweizer Franken"),

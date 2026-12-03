@@ -135,6 +135,10 @@ def beleg_kopffelder(variante: Belegvariante) -> list[dict[str, Any]]:
             feld("steuer", "Vorsteuer" if variante.richtung == "einkauf" else "Umsatzsteuer", "currency"),
             feld("brutto", "Brutto", "currency"),
         ]
+        # Fremde Waehrung: bei der Freigabe festgehaltene Umrechnung in Euro (app/services/beleg_umrechnung.py).
+        from app.core.belegvertrag import UMRECHNUNG_FELDER
+
+        felder += [feld(f"umrechnung__{key}", label, typ) for key, label, typ in UMRECHNUNG_FELDER]
     if variante.bucht:
         felder += [
             feld("buchungsstand", "Buchung"),
