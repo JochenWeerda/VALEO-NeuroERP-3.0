@@ -85,7 +85,7 @@ def test_vorbelegung_fuellt_aus_stamm_chargen_und_letzten_preisen(verbindung):
     assert daten["description"] == "Milchleistungsfutter 18/4" and daten["unit"] == "dt" and daten["tax_code"] == "1"
     assert daten["chargenpflicht"] is True
     assert [c["charge"] for c in daten["chargen"]] == ["CH-FRUEH", "CH-SPAET"]  # FEFO, leere Charge nicht
-    assert daten["charge"] == "CH-FRUEH" and daten["lagerplatz"] == "HL-T · Hauptlager Test"
+    assert daten["charge"] == "CH-FRUEH" and daten["lagerplatz"] == "HL-T"
     assert daten["letzter_preis_erhalten"]["preis"] == 30.0 and daten["letzter_preis_erhalten"]["beleg_nr"] == "T-1"
     assert daten["letzter_preis_angeboten"]["preis"] == 29.5
 

@@ -134,7 +134,7 @@ def _lagerplatz(db: Session, tenant_id: str, lager_id: Optional[str], lagerorte:
                                 "WHERE tenant_id = :tenant AND id::text = :id"),
                            {"tenant": tenant_id, "id": lager_id}).mappings().first()
         if zeile:
-            return " · ".join(t for t in (zeile["warehouse_code"], zeile["name"]) if t) or None
+            return zeile["warehouse_code"] or None  # Lagercode = Wert der Positionsauswahl "Lager"
     if isinstance(lagerorte, list) and lagerorte:
         return str(lagerorte[0])
     return None

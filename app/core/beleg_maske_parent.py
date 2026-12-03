@@ -94,6 +94,7 @@ def beleg_positionsspalten(variante: Belegvariante) -> list[dict[str, Any]]:
         _spalte("einheit", "Einheit", width=70),
         _spalte("charge", "Charge", width=120),
         _spalte("kontrakt", "Kontrakt", width=120),
+        _spalte("lagerplatz", "Lager", width=100),
     ]
     if variante.folgebelege:
         spalten.append(_spalte("menge_offen", "Offen", numeric=True, renderKind="number"))
@@ -176,6 +177,12 @@ def beleg_kopfbaustein_felder(variante: Belegvariante) -> list[dict[str, Any]]:
                                                                      ("country", "Land", False))]})
             felder.append(eingabe)
     return felder
+
+
+def _positionsauswahl(variante: Belegvariante, key: str, label: str, feld: str, bezug: str = "") -> dict[str, Any]:
+    """Positionsfeld als Auswahl; Vorschlaege beim Anklicken, Platzhalter im Weg fuellt die Zeile."""
+    return {"key": key, "label": label, "type": "lookup", "minSearchChars": 1, "suggestOnFocus": True,
+            "lookupEndpoint": f"/api/v1/belege/{variante.belegart}/positionsauswahl/{feld}{bezug}"}
 
 
 # ── Tabellen-Helper (Kette, Dokumente, Historie) ───────────────────────────
@@ -319,15 +326,18 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
          "fillEndpoint": f"/api/v1/belege/{variante.belegart}/artikel-vorbelegung"},
         {"key": "description", "label": "Bezeichnung", "type": "text"},
         {"key": "quantity", "label": "Menge", "type": "number", "required": True},
-        {"key": "unit", "label": "Einheit", "type": "text"},
-        {"key": "charge", "label": "Charge", "type": "text"},
-        {"key": "contract_ref", "label": "Kontrakt", "type": "text"},
+        # Auswahl statt Freitext (Nutzervorgabe 03.12.2026, app/services/beleg_positionsauswahl.py): {article_number}
+        # und {partner} setzt die Zeile ein - Chargen des Artikels, Kontrakte des Partners.
+        _positionsauswahl(variante, "unit", "Einheit", "einheit", "?artikel={article_number}"),
+        _positionsauswahl(variante, "charge", "Charge", "charge", "?artikel={article_number}"),
+        _positionsauswahl(variante, "lagerplatz", "Lager", "lagerplatz"),
+        _positionsauswahl(variante, "contract_ref", "Kontrakt", "kontrakt", "?partner={partner}"),
     ]
     if variante.mit_preisen:
         zeilenfelder += [
             {"key": "unit_price", "label": "Einzelpreis", "type": "currency", "required": True},
             {"key": "discount_percent", "label": "Rabatt %", "type": "number"},
-            {"key": "tax_code", "label": "Steuerschluessel", "type": "text"},
+            _positionsauswahl(variante, "tax_code", "Steuerschluessel", "steuerschluessel"),
             {"key": "tax_rate", "label": "Steuersatz %", "type": "number"},
         ]
         if variante.richtung == "einkauf":

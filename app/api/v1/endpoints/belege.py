@@ -152,6 +152,20 @@ def beleg_kopfauswahl(
     return {'items': kopfauswahl(db, tenant_id, baustein, feld, q, limit)}
 
 
+@router.get("/{belegart}/positionsauswahl/{feld}", response_model=TypedObjectOut,
+            summary="Auswahlwerte eines Positionsfelds (Charge, Einheit, Steuerschluessel, Kontrakt, Lager)")
+def beleg_positionsauswahl(
+    belegart: str, feld: str, q: str = Query('', max_length=120), artikel: Optional[str] = Query(None, max_length=80),
+    partner: Optional[str] = Query(None, max_length=64), limit: int = Query(25, ge=1, le=50),
+    tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db), nutzer: Any = Depends(get_current_user),
+) -> dict[str, Any]:
+    from app.services.beleg_positionsauswahl import FELDER, positionsauswahl
+    if belegart not in BELEGARTEN or feld not in FELDER:
+        raise HTTPException(404, 'Auswahl nicht gefunden')
+    verlange(nutzer, 'bearbeiten', belegart)
+    return {'items': positionsauswahl(db, tenant_id, belegart, feld, q, artikel, partner, limit)}
+
+
 class _NeueAbladestelle(BaseModel):
     name_1: str = Field(..., min_length=1, max_length=255)
     name_2: Optional[str] = Field(None, max_length=255)
