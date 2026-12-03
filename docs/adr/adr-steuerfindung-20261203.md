@@ -74,6 +74,17 @@ Vorgabe verlangt einen zentralen, deterministischen Dienst mit versionierten Kat
 - Die Aktion "Steuerangaben" prueft eine geaenderte EU-Nummer sofort. Das qualifizierte BZSt-Verfahren ist als
   Provider/Status vorgesehen und wird angebunden, sobald der Zugang des Mandanten besteht.
 
+## Wave B3 (umgesetzt)
+
+- Gutschriftsvereinbarung mit Vereinbarungsdatum, Gueltigkeit und Nachweis (`business_partner_billing_configs`,
+  Migration `selbstfakturierung_20261203`). `require_self_billing_agreement(..., am=Lieferdatum)` lehnt eine Gutschrift
+  ab, deren Vereinbarung erst nach der Lieferung getroffen wurde oder am Liefertag nicht galt; Altvereinbarungen ohne
+  Datum gelten weiter.
+- Steuerlicher Widerspruch (§ 14 Abs. 2 Satz 3 UStG) getrennt von der kaufmaennischen Beanstandung:
+  `POST /self-billing/{id}/widerspruch` haelt Zeitpunkt, Grund und Person fest, markiert die Vorsteuerkorrektur als offen
+  und protokolliert am DocFlow-Beleg; Gutschrift und Dokument bleiben unveraendert. Die Korrekturbuchung folgt mit dem
+  Kontenmapping (Wave D).
+
 ## Konsequenzen
 
 Wave B bindet Partnerstatus, § 24 und VIES an; C die Warenbewegung und Nachweise; D Konten/UStVA/DATEV; E Snapshot
