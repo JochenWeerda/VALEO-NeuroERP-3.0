@@ -81,8 +81,12 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
     artikel = _artikel(db, tenant_id, [str(p.get("article_number") or "") for p in positionen], einkauf)
     saetze = leser(db, tenant_id)
     ergebnis = []
+    inland = str(bewegung.get("abgangsland") or "DE").upper() == "DE" and         str(bewegung.get("bestimmungsland") or "DE").upper() == "DE"
     for pos in positionen:
         art = artikel.get(str(pos.get("article_number") or "")) or {}
+        if not art and inland:
+            # Freitextposition ohne Artikelstamm im Inland: nicht beurteilbar, kein Hinweis (Verhaeltnismaessigkeit).
+            continue
         satz_artikel = Decimal(str(art["steuersatz"])) if art.get("steuersatz") is not None else None
         fall = Steuerfall(
             richtung="einkauf" if einkauf else "verkauf", leistungsdatum=datum,

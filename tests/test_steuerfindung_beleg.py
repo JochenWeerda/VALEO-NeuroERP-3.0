@@ -174,3 +174,11 @@ def test_folgebeleg_erbt_die_warenbewegung(stand):
     neu = svc.convert(ls, DocflowConvertRequest(target_doc_type="sales_invoice", idempotency_key=f"k-{uuid.uuid4().hex}"))
     rechnung = neu.get("target_doc_id") or neu.get("payload", {}).get("target_doc_id")
     assert (svc.fetch_header(rechnung)["bausteine"] or {}).get("warenbewegung") == {"bestimmungsland": "NL"}
+
+
+
+def test_freitextposition_im_inland_erzeugt_keinen_hinweis(stand):
+    _db, t, _l = stand
+    beleg = _beleg(stand, "sales_invoice", f"{t}-kd-DE", [
+        {"article_number": "FREITEXT", "quantity": 1, "unit_price": 100, "tax_code": "3"}])
+    assert _pruefung(stand, beleg) == []
