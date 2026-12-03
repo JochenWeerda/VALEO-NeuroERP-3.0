@@ -29,7 +29,13 @@ def standard_lesen(tenant_id: str = Depends(get_tenant_id), db: Session = Depend
     from app.core.belegvertrag import WAEHRUNGEN
     from app.services.waehrungskurse import standardwaehrung
 
-    return {"waehrung": standardwaehrung(db, tenant_id),
+    stand = db.execute(text(
+        "SELECT max(rate_date) FILTER (WHERE rate_type = 'UST_MONAT'), max(rate_date) FILTER "
+        "(WHERE rate_type = 'EZB_REFERENZ') FROM domain_erp.exchange_rates WHERE tenant_id = :t AND active"),
+        {"t": tenant_id}).first()
+    return {"id": tenant_id, "waehrung": standardwaehrung(db, tenant_id),
+            "letzter_monatskurs": f"{stand[0]:%m.%Y}" if stand and stand[0] else None,
+            "letzter_tageskurs": f"{stand[1]:%d.%m.%Y}" if stand and stand[1] else None,
             "auswahl": [{"value": c, "label": f"{c} - {n}"} for c, n in WAEHRUNGEN]}
 
 

@@ -135,3 +135,47 @@ def test_kursabruf_meldet_ausfall_der_quelle(monkeypatch):
     monkeypatch.setattr(waehrungskurse, "kurse_abrufen", lambda db, t, jahr: {"ust_monat": 3, "ezb_referenz": 2})
     assert waehrung.kurse_abrufen(jahr=2026, tenant_id="t", db=db) == {"ust_monat": 3, "ezb_referenz": 2}
     assert db.stand[-1] == "commit"
+
+
+def test_umrechnen_ueber_den_ezb_tageskurs(sitzung):
+    from app.services.waehrungskurse import EZB_REFERENZ, Kurs, kurse_speichern, umrechnen
+
+    db, mandant = sitzung
+    kurse_speichern(db, mandant, [Kurs("USD", date(2026, 12, 2), Decimal("1.0856"), EZB_REFERENZ),
+                                  Kurs("CHF", date(2026, 12, 2), Decimal("0.9223"), EZB_REFERENZ)])
+    wert, angabe = umrechnen(db, mandant, Decimal("32.50"), "EUR", "usd", date(2026, 12, 3))
+    assert wert == Decimal("35.2820") and angabe == "1 EUR = 1,0856 USD, EZB Euro-Referenzkurs, 02.12.2026"
+    assert umrechnen(db, mandant, Decimal("10"), "CHF", "USD", date(2026, 12, 3))[0] == Decimal("11.7706")
+    assert umrechnen(db, mandant, Decimal("10"), "EUR", "EUR", date(2026, 12, 3)) == (Decimal("10"), "")
+    assert umrechnen(db, mandant, Decimal("10"), "EUR", "GBP", date(2026, 12, 3)) is None
+
+
+def test_preisvorschlag_in_belegwaehrung(monkeypatch):
+    from decimal import Decimal as D
+
+    from app.api.v1.endpoints import belege
+    from app.services import waehrungskurse
+
+    monkeypatch.setattr(waehrungskurse, "umrechnen",
+                        lambda db, t, betrag, von, nach, tag: (betrag * D("1.0856"), "Kurs") if nach == "USD" else None)
+    preis = {"unit_price": 32.5, "discount_percent": 0, "quelle": "base"}
+    assert belege._in_belegwaehrung(None, "t", dict(preis), None) == preis
+    assert belege._in_belegwaehrung(None, "t", dict(preis), "EUR") == preis
+    usd = belege._in_belegwaehrung(None, "t", dict(preis), "USD")
+    assert (round(usd["unit_price"], 4), usd["umrechnung"]) == (35.282, "Kurs")
+    ohne = belege._in_belegwaehrung(None, "t", {**preis, "waehrung": "EUR"}, "GBP")
+    assert ohne["unit_price"] is None and "Kein Tageskurs fuer EUR/GBP" in ohne["fehler"]
+    # Letzter Einkaufspreis schon in Belegwaehrung: keine Umrechnung.
+    assert belege._in_belegwaehrung(None, "t", {**preis, "waehrung": "USD"}, "usd")["unit_price"] == 32.5
+
+
+def test_systemeinstellungen_ist_eine_registrierte_maske():
+    from app.core.screen_definitions import get_screen_definition
+
+    definition = get_screen_definition("einstellungen/system")
+    assert definition["dataSources"][0]["endpoint"] == "/api/v1/finance/waehrung/standard"
+    aktionen = {a["key"]: a for a in definition["actions"]}
+    festlegen = aktionen["standardwaehrung"]
+    assert (festlegen["commandEndpoint"], festlegen["method"]) == ("/api/v1/finance/waehrung/standard", "PUT")
+    assert festlegen["inputFields"][0]["options"][0]["value"] == "EUR"
+    assert aktionen["kurse_abrufen"]["commandEndpoint"] == "/api/v1/finance/waehrung/kurse/abrufen"

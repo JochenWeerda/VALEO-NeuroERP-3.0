@@ -12184,6 +12184,7 @@
             "app/api/v1/endpoints/crm_segments.py",
             "app/api/v1/endpoints/finance_stammdaten.py",
             "app/core/public_kunden_mandant.py",
+            "app/core/steuerarten.py",
             "app/crm/router.py",
             "app/finance/personenkonto.py",
             "app/infrastructure/models/__init__.py",
@@ -12213,6 +12214,7 @@
             "crm/zielgruppen"
           ],
           "written_by": [
+            "app/api/v1/endpoints/stammdaten_bearbeiten.py",
             "app/services/business_partner_service.py"
           ]
         },
@@ -21409,6 +21411,7 @@
           "read_by": [
             "app/api/v1/endpoints/exchange_rates.py",
             "app/api/v1/endpoints/finance_stammdaten_kommandos.py",
+            "app/api/v1/endpoints/waehrung.py",
             "app/services/waehrungskurse.py"
           ],
           "written_by": [

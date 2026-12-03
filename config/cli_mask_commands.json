@@ -290,6 +290,7 @@
   "mask:crm/customer-360:preis_anlegen",
   "mask:crm/customer-360:rabatt_anlegen",
   "mask:crm/customer-360:stammdaten_pflegen",
+  "mask:crm/customer-360:steuern",
   "mask:crm/dsgvo-anfragen-liste:ablehnen",
   "mask:crm/dsgvo-anfragen-liste:pruefen",
   "mask:crm/gdpr-request:delete",
@@ -309,6 +310,7 @@
   "mask:crm/kunden-cockpit:preis_anlegen",
   "mask:crm/kunden-cockpit:rabatt_anlegen",
   "mask:crm/kunden-cockpit:stammdaten_pflegen",
+  "mask:crm/kunden-cockpit:steuern",
   "mask:crm/lead:bearbeiten",
   "mask:crm/lead:qualifizieren",
   "mask:crm/mail-arbeitsplatz:assign",
@@ -375,6 +377,8 @@
   "mask:einkauf/zahlungsbedingungen:bearbeiten",
   "mask:einkauf/zahlungsbedingungen:deaktivieren",
   "mask:einkauf/zahlungsbedingungen:neu",
+  "mask:einstellungen/system:kurse_abrufen",
+  "mask:einstellungen/system:standardwaehrung",
   "mask:fibu/abschluss-checklist-detail:saldenvortrag",
   "mask:fibu/anlage:edit",
   "mask:finance/ar-open-item:mahnen",
@@ -552,7 +556,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 752,
+  "kein_endpunkt": 753,
   "pfadparameter": 6
  }
 }

@@ -243019,7 +243019,7 @@
     },
     "/api/v1/belege/{belegart}/artikel-vorbelegung": {
       "get": {
-        "description": "Alles ist Vorschlag; der Server prueft beim Speichern wie bisher. Preise nur mit Preisrecht.",
+        "description": "Alles ist Vorschlag; der Server prueft beim Speichern wie bisher. Preise nur mit Preisrecht.\n\n``waehrung`` = Belegwaehrung: der Preisvorschlag wird mit dem EZB-Tageskurs dorthin umgerechnet.",
         "operationId": "beleg_artikel_vorbelegung_api_v1_belege__belegart__artikel_vorbelegung_get",
         "parameters": [
           {
@@ -243068,6 +243068,24 @@
               "minimum": 0,
               "title": "Menge",
               "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "waehrung",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 3,
+                  "minLength": 3,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Waehrung"
             }
           }
         ],
@@ -266605,6 +266623,64 @@
         "summary": "Rabatt zum Kunden anlegen",
         "tags": [
           "crm",
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/crm/customers/{entity_id}/actions/steuern": {
+      "post": {
+        "operationId": "kunde_steuern_api_v1_crm_customers__entity_id__actions_steuern_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Steuerangaben des Kunden pflegen",
+        "tags": [
           "mask-actions"
         ]
       }

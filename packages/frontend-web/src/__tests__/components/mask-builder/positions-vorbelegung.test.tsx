@@ -47,6 +47,12 @@ describe('Vorbelegung der Position', () => {
       'Chargenpflichtig – keine Charge am Lager. Bitte Charge angeben.'])
   })
 
+  it('nennt die Kursangabe eines umgerechneten Preises', () => {
+    const texte = vorbelegungHinweise({ ...daten, preis: { unit_price: 35.28, discount_percent: 0, quelle: 'base',
+      umrechnung: '1 EUR = 1,0856 USD, EZB Euro-Referenzkurs, 02.12.2026' } }).map(h => h.text)
+    expect(texte).toContain('Preis umgerechnet: 1 EUR = 1,0856 USD, EZB Euro-Referenzkurs, 02.12.2026')
+  })
+
   it('laesst eine Suchzelle nur mit eigenem API-Suchweg zu', () => {
     const tabelle = (spalte: Partial<ScreenFieldDefinition>): ScreenFieldDefinition => ({
       key: 'items', label: 'Positionen', type: 'table', rowFields: [{ key: 'article_number', label: 'Artikel', type: 'lookup', ...spalte }] })

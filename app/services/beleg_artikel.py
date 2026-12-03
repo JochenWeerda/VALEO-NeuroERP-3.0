@@ -62,7 +62,7 @@ def _letzter_preis(db: Session, tenant_id: str, partner_spalte: str, partner_id:
         return None
     zeile = db.execute(text(  # nosec B608 - partner_spalte aus fester Auswahl (customer_id/supplier_id)
         f"""SELECT i.unit_price, i.discount_percent, i.price_unit_quantity, i.unit, h.doc_type, h.doc_number,
-                   h.document_date
+                   h.document_date, h.currency
             FROM domain_docflow.document_headers h
             JOIN domain_docflow.document_items i ON i.header_id = h.id AND i.tenant_id = h.tenant_id
             WHERE h.tenant_id = :tenant AND h.{partner_spalte} = :partner AND h.doc_type = ANY(:arten)
@@ -75,7 +75,7 @@ def _letzter_preis(db: Session, tenant_id: str, partner_spalte: str, partner_id:
         return None
     return {"preis": float(zeile["unit_price"]), "rabatt_prozent": float(zeile["discount_percent"] or 0),
             "preisbezug": float(zeile["price_unit_quantity"] or 1), "einheit": zeile["unit"],
-            "belegart": zeile["doc_type"], "beleg_nr": zeile["doc_number"],
+            "belegart": zeile["doc_type"], "beleg_nr": zeile["doc_number"], "waehrung": zeile["currency"] or "EUR",
             "datum": zeile["document_date"].isoformat() if zeile["document_date"] else None}
 
 

@@ -149,3 +149,19 @@ def standardwaehrung(db: Session, tenant_id: str) -> str:
     wert = db.execute(text("SELECT settings ->> 'standardwaehrung' FROM domain_shared.tenants WHERE id = :t"),
                       {"t": tenant_id}).scalar()
     return (wert or "EUR").upper()
+
+
+def umrechnen(db: Session, tenant_id: str, betrag: Decimal, von: str, nach: str,
+              stichtag: date) -> Optional[tuple[Decimal, str]]:
+    """Betrag von einer Waehrung in eine andere ueber den EZB-Tageskurs (kaufmaennisch, nicht steuerlich);
+    ``None``, wenn ein Kurs fehlt. Liefert (Betrag auf 4 Stellen, Angabe des Kurses)."""
+    von, nach = von.upper(), nach.upper()
+    if von == nach:
+        return betrag, ""
+    kurse = [kurs_fuer(db, tenant_id, w, stichtag, EZB_REFERENZ) for w in (von, nach)]
+    if None in kurse:
+        return None
+    quelle, ziel = kurse
+    wert = (Decimal(str(betrag)) / quelle.kurs * ziel.kurs).quantize(Decimal("0.0001"))
+    angabe = " / ".join(k.beschreibung for k in kurse if k.waehrung != "EUR")
+    return wert, angabe

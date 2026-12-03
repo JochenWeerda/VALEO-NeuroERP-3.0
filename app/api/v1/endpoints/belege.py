@@ -83,10 +83,13 @@ def beleg_artikel_auswahl(
 async def beleg_artikel_vorbelegung(
     belegart: str, artikel: str = Query(..., min_length=1, max_length=80),
     partner: Optional[str] = Query(None, max_length=64), menge: float = Query(1, ge=0),
+    waehrung: Optional[str] = Query(None, min_length=3, max_length=3),
     tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db),
     nutzer: Any = Depends(get_current_user),
 ) -> dict[str, Any]:
-    """Alles ist Vorschlag; der Server prueft beim Speichern wie bisher. Preise nur mit Preisrecht."""
+    """Alles ist Vorschlag; der Server prueft beim Speichern wie bisher. Preise nur mit Preisrecht.
+
+    ``waehrung`` = Belegwaehrung: der Preisvorschlag wird mit dem EZB-Tageskurs dorthin umgerechnet."""
     if belegart not in BELEGARTEN:
         raise HTTPException(404, 'Belegvariante nicht gefunden')
     verlange(nutzer, 'bearbeiten', belegart)
@@ -98,7 +101,25 @@ async def beleg_artikel_vorbelegung(
         for feld in ('stammpreis', 'letzter_preis_erhalten', 'letzter_preis_angeboten'):
             daten[feld] = None
         return {**daten, 'preis': None}
-    return {**daten, 'preis': await _preisvorschlag(db, tenant_id, belegart, daten, partner, menge)}
+    preis = await _preisvorschlag(db, tenant_id, belegart, daten, partner, menge)
+    return {**daten, 'preis': _in_belegwaehrung(db, tenant_id, preis, waehrung)}
+
+
+def _in_belegwaehrung(db: Session, tenant_id: str, preis: dict[str, Any], waehrung: Optional[str]) -> dict[str, Any]:
+    """Preisvorschlag in die Belegwaehrung (EZB-Tageskurs); ohne Kurs kein Preis, aber der Grund."""
+    from decimal import Decimal
+
+    from app.core.business_time import business_today
+    from app.services.waehrungskurse import umrechnen
+
+    von = preis.pop('waehrung', 'EUR') or 'EUR'
+    if preis.get('unit_price') is None or not waehrung or waehrung.upper() == von.upper():
+        return preis
+    ergebnis = umrechnen(db, tenant_id, Decimal(str(preis['unit_price'])), von, waehrung, business_today())
+    if ergebnis is None:
+        return {**preis, 'unit_price': None,
+                'fehler': f'Kein Tageskurs fuer {von}/{waehrung.upper()} - bitte die amtlichen Kurse abrufen.'}
+    return {**preis, 'unit_price': float(ergebnis[0]), 'umrechnung': ergebnis[1]}
 
 
 async def _preisvorschlag(db: Session, tenant_id: str, belegart: str, daten: dict[str, Any],
@@ -110,7 +131,8 @@ async def _preisvorschlag(db: Session, tenant_id: str, belegart: str, daten: dic
     if BELEGARTEN[belegart].richtung == 'einkauf':
         letzter = daten.get('letzter_preis_erhalten')
         if letzter:
-            return {'unit_price': letzter['preis'], 'discount_percent': letzter['rabatt_prozent'], 'quelle': 'letzter_einkauf'}
+            return {'unit_price': letzter['preis'], 'discount_percent': letzter['rabatt_prozent'], 'quelle': 'letzter_einkauf',
+                    'waehrung': letzter.get('waehrung') or 'EUR'}
         return {'unit_price': daten['stammpreis'], 'discount_percent': 0, 'quelle': 'stamm'}
     from app.api.v1.endpoints.pricing import calculate_price
     try:

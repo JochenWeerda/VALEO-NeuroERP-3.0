@@ -49,7 +49,9 @@ export function TableFieldRenderer({ field, value, onChange, renderCell }: {
     const partner = String(werte.customer_id ?? werte.supplier_id ?? bezug.partner ?? '') || undefined
     try {
       const { data } = await apiClient.get<PositionsVorbelegung>(column.fillEndpoint, {
-        params: { artikel, partner, menge: Number(records[index]?.quantity) || 1 } })
+        // Belegwaehrung: der Server rechnet den Preisvorschlag mit dem EZB-Tageskurs um.
+        params: { artikel, partner, menge: Number(records[index]?.quantity) || 1,
+          waehrung: typeof werte.currency === 'string' && werte.currency ? werte.currency : undefined } })
       // Die Antwort kommt spaeter: auf den dann aktuellen Zeilen aufsetzen, nur wenn der Artikel noch derselbe ist.
       const jetzt = aktuell.current
       if (jetzt[index]?.[column.key] !== artikel) return

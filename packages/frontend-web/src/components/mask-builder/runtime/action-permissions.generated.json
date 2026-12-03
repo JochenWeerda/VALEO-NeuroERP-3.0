@@ -1699,6 +1699,15 @@
         ]
       ]
     },
+    "einstellungen/system": {
+      "finance.waehrung.write": [
+        [
+          "FINANCE_ADMIN",
+          "FINANCE_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "fibu/abschluss-checklist-detail": {
       "finance.closing.saldenvortrag": [
         [

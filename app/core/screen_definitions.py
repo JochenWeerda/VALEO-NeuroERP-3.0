@@ -77,6 +77,12 @@ def _human_input_flow(endpoint: str) -> dict[str, Any]:
             "forbiddenForAgents": True}
 
 
+def _steuerart_optionen() -> list[dict[str, str]]:
+    from app.core.steuerarten import STEUERARTEN
+
+    return [{"value": k, "label": label} for k, label in STEUERARTEN]
+
+
 def build_crm_customer_360_screen_definition() -> dict[str, Any]:
     """Canonical ScreenDefinition for crm/customer-360 (Wave 29)."""
 
@@ -276,7 +282,9 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
                 "fields": [
                     {"key": "ust_id", "label": "USt-IdNr.", "type": "text"},
                     {"key": "steuernummer", "label": "Steuernummer", "type": "text"},
-                    {"key": "steuerart", "label": "Steuerart", "type": "text"},
+                    # Auswahl (app/core/steuerarten.py); gepflegt ueber die Aktion "Steuerangaben".
+                    {"key": "steuerart", "label": "Steuerart", "type": "select", "readOnly": True,
+                     "options": _steuerart_optionen()},
                 ],
             },
             {
@@ -518,6 +526,23 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
                       {'key': 'telefon', 'label': 'Telefon', 'type': 'text'},
                       {'key': 'email', 'label': 'E-Mail', 'type': 'email'},
                       {'key': 'branche', 'label': 'Branche', 'type': 'text'}]},
+     {'key': 'steuern',
+      'label': 'Steuerangaben',
+      'kind': 'secondary',
+      'dangerLevel': 'moderate',
+      'permission': 'crm.customer.update',
+      'zone': 'header',
+      'requiresConfirmation': True,
+      'forbiddenForAgents': True,
+      'commandEndpoint': '/api/v1/crm/customers/{entity_id}/actions/steuern',
+      'method': 'POST',
+      'inputPrefill': 'entity',
+      'inputFields': [{'key': 'steuerart', 'label': 'Steuerart', 'type': 'select', 'required': True,
+                       'options': _steuerart_optionen(),
+                       'helpText': 'Bestimmt die Steuerschluessel in den Belegen dieses Partners.'},
+                      {'key': 'ust_id', 'label': 'USt-IdNr.', 'type': 'text',
+                       'helpText': 'Pflicht fuer EU-Unternehmer und Paragraf 13b.'},
+                      {'key': 'steuernummer', 'label': 'Steuernummer', 'type': 'text'}]},
      {'key': 'create_activity',
       'requiresIdempotencyKey': True,
       'forbiddenForAgents': True,
@@ -5584,6 +5609,7 @@ _SCREEN_LIST_ROUTE: dict[str, str] = {
     "agrar/harvest-controls": "/admin/screen-studio?harvestControls=1",
     **KONTROLLE_ROUTEN,
     "admin/identity-budgets": "/admin/identity-budgets",
+    "einstellungen/system": "/einstellungen",
     "admin/token-consumption": "/admin/token-consumption",
     "schnittstelle/legacy-adapter-monitor": "/schnittstelle/legacy-adapter-monitor",
     "workspace/letzte-dokumente": "/workspace/letzte-dokumente",
