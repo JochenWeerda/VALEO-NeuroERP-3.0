@@ -23063,6 +23063,79 @@
             "app/api/v1/endpoints/admin_pos.py"
           ]
         },
+        "steuersaetze": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "satzart",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "land",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "satz",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "gueltig_von",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "rechtsgrundlage",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "freigabe",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/steuerfindung/kategorien.py",
+            "app/finance/steuerfindung/saetze.py"
+          ],
+          "written_by": [
+            "app/finance/steuerfindung/saetze.py"
+          ]
+        },
         "tax_keys": {
           "columns": [
             {
