@@ -74,8 +74,9 @@ def test_kurse_speichern_und_fuer_den_beleg_finden(sitzung):
     kurse_speichern(db, mandant, ezb_kurse_lesen(EZB))
     monat = kurs_fuer(db, mandant, "usd", date(2026, 2, 17))
     assert (monat.kurs, monat.art, monat.stichtag) == (Decimal("1.0398"), UST_MONAT, date(2026, 2, 1))
-    # Ohne Monatskurs gilt der Tageskurs (BMF); Tageskurs = letzter bis zum Stichtag.
-    tag = kurs_fuer(db, mandant, "USD", date(2026, 12, 5))
+    # Steuerlich kein Rueckfall auf den EZB-Tageskurs (Vorgabe 03.12.2026); der bleibt Handelskurs.
+    assert kurs_fuer(db, mandant, "USD", date(2026, 12, 5)) is None
+    tag = kurs_fuer(db, mandant, "USD", date(2026, 12, 5), EZB_REFERENZ)
     assert (tag.kurs, tag.art, tag.stichtag) == (Decimal("1.0856"), EZB_REFERENZ, date(2026, 12, 2))
     assert kurs_fuer(db, mandant, "USD", date(2026, 12, 1), EZB_REFERENZ).kurs == Decimal("1.0907")
     assert kurs_fuer(db, mandant, "GBP", date(2026, 12, 1)) is None

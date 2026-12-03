@@ -541,7 +541,7 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
                        'options': _steuerart_optionen(),
                        'helpText': 'Bestimmt die Steuerschluessel in den Belegen dieses Partners.'},
                       {'key': 'ust_id', 'label': 'USt-IdNr.', 'type': 'text',
-                       'helpText': 'Pflicht fuer EU-Unternehmer und Paragraf 13b.'},
+                       'helpText': 'Pflicht fuer EU-Unternehmer.'},
                       {'key': 'steuernummer', 'label': 'Steuernummer', 'type': 'text'}]},
      {'key': 'create_activity',
       'requiresIdempotencyKey': True,

@@ -5,8 +5,8 @@ Zwei Kursarten, beide aus amtlichen Quellen, gespeichert in ``domain_erp.exchang
 - ``UST_MONAT`` - Umsatzsteuer-Umrechnungskurs des BMF fuer einen Monat (§ 16 Abs. 6 UStG). Mit ihm rechnet der Beleg
   Umsatzsteuer und Vorsteuer in Euro um; massgeblich ist der Monat der Leistung (bzw. der Vereinnahmung vor der
   Leistung). Quelle: BMF-Datenportal, Datenlizenz Deutschland - Namensnennung 2.0, monatlich am ersten Werktag.
-- ``EZB_REFERENZ`` - Euro-Referenzkurs der EZB fuer einen Tag. Fuer Waehrungen ohne BMF-Monatskurs gilt nach BMF der
-  Tageskurs; ausserdem rechnet der Beleg damit Stammpreise in die Belegwaehrung um.
+- ``EZB_REFERENZ`` - Euro-Referenzkurs der EZB fuer einen Tag: Handelskurs (Preise in Belegwaehrung), nie
+  endgueltiger Steuerkurs (Vorgabe 03.12.2026).
 
 Was ein Beleg verwendet hat, haelt er selbst fest (Kurs, Kursart, Stichtag, Quelle) - ein spaeter geaenderter Kurs
 aendert keinen ausgestellten Beleg.
@@ -113,8 +113,8 @@ def kurse_speichern(db: Session, tenant_id: str, kurse: Iterable[Kurs]) -> int:
 
 def kurs_fuer(db: Session, tenant_id: str, waehrung: str, stichtag: date,
               art: str = UST_MONAT) -> Optional[Kurs]:
-    """Kurs fuer einen Beleg. ``UST_MONAT``: Monatskurs des Stichtagsmonats, sonst (Waehrung ohne BMF-Kurs) der
-    letzte EZB-Tageskurs bis zum Stichtag. ``EZB_REFERENZ``: letzter Tageskurs bis zum Stichtag."""
+    """``UST_MONAT``: BMF-Monatskurs des Stichtagsmonats oder ``None`` (steuerlich; kein Tageskurs-Ersatz).
+    ``EZB_REFERENZ``: letzter EZB-Tageskurs bis zum Stichtag (Handelskurs, z. B. fuer Preise)."""
     if waehrung.upper() == "EUR":
         return Kurs("EUR", stichtag, Decimal("1"), art)
     if art == UST_MONAT:
@@ -124,6 +124,8 @@ def kurs_fuer(db: Session, tenant_id: str, waehrung: str, stichtag: date,
             {"t": tenant_id, "w": waehrung.upper(), "art": UST_MONAT, "monat": stichtag.replace(day=1)}).first()
         if zeile:
             return Kurs(waehrung.upper(), zeile[1], Decimal(str(zeile[0])), UST_MONAT)
+        # Kein Rueckfall auf den EZB-Tageskurs: der ist kein steuerlicher Kurs (Vorgabe 03.12.2026, Abschnitt 11).
+        return None
     zeile = db.execute(text(
         "SELECT rate, rate_date FROM domain_erp.exchange_rates WHERE tenant_id = :t AND from_currency = 'EUR' "
         "AND to_currency = :w AND rate_type = :art AND rate_date <= :tag AND active ORDER BY rate_date DESC LIMIT 1"),
@@ -140,8 +142,12 @@ def kurse_abrufen(db: Session, tenant_id: str, jahr: int, ezb_tage: int = 10) ->
     bmf.raise_for_status()
     ezb = httpx.get(EZB_URL, params={"lastNObservations": ezb_tage, "format": "csvdata"}, headers=kopf, timeout=30)
     ezb.raise_for_status()
-    return {"ust_monat": kurse_speichern(db, tenant_id, bmf_kurse_lesen(bmf.content, jahr)),
-            "ezb_referenz": kurse_speichern(db, tenant_id, ezb_kurse_lesen(ezb.text))}
+    from app.services.beleg_umrechnung import abgleichen
+
+    anzahl = {"ust_monat": kurse_speichern(db, tenant_id, bmf_kurse_lesen(bmf.content, jahr)),
+              "ezb_referenz": kurse_speichern(db, tenant_id, ezb_kurse_lesen(ezb.text))}
+    # Vorlaeufig freigegebene Fremdwaehrungsbelege mit dem jetzt vorhandenen Monatskurs abschliessen.
+    return {**anzahl, "abgeglichen": abgleichen(db, tenant_id)}
 
 
 def standardwaehrung(db: Session, tenant_id: str) -> str:

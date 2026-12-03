@@ -14,7 +14,12 @@ def _has_tables(screen: dict) -> bool:
 
 
 def test_every_native_screen_declares_column_navigation() -> None:
-    for screen_id in SCREEN_DEFINITION_BUILDERS:
+    # Stamm-Masken registrieren sich beim ersten Bedarf (get_screen_definition): erst vollstaendig laden, dann ueber
+    # eine Kopie iterieren - sonst haengt das Ergebnis von der Testreihenfolge ab.
+    from app.core.stamm_object_page_parent import ensure_stamm_screen_registry
+
+    ensure_stamm_screen_registry()
+    for screen_id in list(SCREEN_DEFINITION_BUILDERS):
         screen = get_screen_definition(screen_id)
         assert screen is not None
         if screen.get("adapter", {}).get("temporary"):
