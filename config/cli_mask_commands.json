@@ -375,6 +375,8 @@
   "mask:einkauf/zahlungsbedingungen:bearbeiten",
   "mask:einkauf/zahlungsbedingungen:deaktivieren",
   "mask:einkauf/zahlungsbedingungen:neu",
+  "mask:einstellungen/system:kurse_abrufen",
+  "mask:einstellungen/system:standardwaehrung",
   "mask:fibu/abschluss-checklist-detail:saldenvortrag",
   "mask:fibu/anlage:edit",
   "mask:finance/ar-open-item:mahnen",
@@ -552,7 +554,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 752,
+  "kein_endpunkt": 753,
   "pfadparameter": 6
  }
 }

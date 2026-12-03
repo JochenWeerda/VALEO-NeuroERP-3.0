@@ -2346,6 +2346,54 @@
       "mcp_tool_ids": []
     },
     {
+      "mask_id": "einstellungen/system",
+      "title": "Systemeinstellungen",
+      "domain": "admin",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/einstellungen__system/:entityId",
+      "agent_contract_url": "/api/v1/masks/einstellungen/system/agent-contract",
+      "screen_definition_url": "/api/v1/masks/einstellungen/system/screen-definition",
+      "readiness_url": "/api/v1/masks/einstellungen/system/readiness",
+      "risk_summary": "medium",
+      "actions": [
+        {
+          "key": "refresh",
+          "label": "Aktualisieren",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "finance.read",
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": null
+        },
+        {
+          "key": "standardwaehrung",
+          "label": "Standardwährung festlegen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.waehrung.write",
+          "commandEndpoint": "/api/v1/finance/waehrung/standard",
+          "method": "PUT",
+          "stubReason": null
+        },
+        {
+          "key": "kurse_abrufen",
+          "label": "Amtliche Kurse abrufen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "finance.waehrung.write",
+          "commandEndpoint": "/api/v1/finance/waehrung/kurse/abrufen",
+          "method": "POST",
+          "stubReason": null
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": []
+    },
+    {
       "mask_id": "agrar/annahme-abrechnung",
       "title": "Annahme abrechnung",
       "domain": "agrar",

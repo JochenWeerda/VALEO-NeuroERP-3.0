@@ -4950,6 +4950,15 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "einstellungen/system": {
+      "definition_hash": "4d5c6cc4bfac1f35f0aac85eaa411482cedfc7e7bbee2edac16a7e86fe89abcf",
+      "gates_passed": [
+        "B",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "errors/NotFound": {
       "definition_hash": "df43316b86b4d95c7ad1e22cf93b7432c2bf3e80ab86e32530eed3a4d356a8ad",
       "gates_passed": [

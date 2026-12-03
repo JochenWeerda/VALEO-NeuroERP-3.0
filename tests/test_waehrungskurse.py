@@ -167,3 +167,15 @@ def test_preisvorschlag_in_belegwaehrung(monkeypatch):
     assert ohne["unit_price"] is None and "Kein Tageskurs fuer EUR/GBP" in ohne["fehler"]
     # Letzter Einkaufspreis schon in Belegwaehrung: keine Umrechnung.
     assert belege._in_belegwaehrung(None, "t", {**preis, "waehrung": "USD"}, "usd")["unit_price"] == 32.5
+
+
+def test_systemeinstellungen_ist_eine_registrierte_maske():
+    from app.core.screen_definitions import get_screen_definition
+
+    definition = get_screen_definition("einstellungen/system")
+    assert definition["dataSources"][0]["endpoint"] == "/api/v1/finance/waehrung/standard"
+    aktionen = {a["key"]: a for a in definition["actions"]}
+    festlegen = aktionen["standardwaehrung"]
+    assert (festlegen["commandEndpoint"], festlegen["method"]) == ("/api/v1/finance/waehrung/standard", "PUT")
+    assert festlegen["inputFields"][0]["options"][0]["value"] == "EUR"
+    assert aktionen["kurse_abrufen"]["commandEndpoint"] == "/api/v1/finance/waehrung/kurse/abrufen"

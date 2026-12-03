@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (826 Masken).
+> Generiert aus `app/core/screen_definitions.py` (827 Masken).
 
 ## Übersicht
 
@@ -481,6 +481,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `einkauf/wareneingangsabgleich` | Wareneingangsabgleich | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/wareneingangsabgleich/agent-contract` |
 | `einkauf/warengruppen` | Warengruppen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/warengruppen/agent-contract` |
 | `einkauf/zahlungsbedingungen` | Zahlungsbedingungen | finance | niedrig | — | `GET /api/v1/masks/einkauf/zahlungsbedingungen/agent-contract` |
+| `einstellungen/system` | Systemeinstellungen | admin | mittel | — | `GET /api/v1/masks/einstellungen/system/agent-contract` |
 | `errors/NotFound` | Seite nicht gefunden | platform | niedrig | — | `GET /api/v1/masks/errors/NotFound/agent-contract` |
 | `etiketten/druck-liste` | Etikettendruck | lager | niedrig | — | `GET /api/v1/masks/etiketten/druck-liste/agent-contract` |
 | `etiketten/drucken` | Etikettendruck | lager | niedrig | — | `GET /api/v1/masks/etiketten/drucken/agent-contract` |
@@ -2370,6 +2371,38 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Zeitachsen editor {entity_id}.
+
+---
+
+### `einstellungen/system` — Systemeinstellungen
+
+**Zweck:** Standardwaehrung des Mandanten festlegen und die amtlichen Umrechnungskurse aktuell halten.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/einstellungen/system/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/einstellungen/system/agent-contract` |
+| Readiness | `GET /api/v1/masks/einstellungen/system/readiness` |
+| Rollout-Route | `/mask-rollout/einstellungen__system/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `entity` → `/api/v1/finance/waehrung/standard`
+- `kurse` → `/api/v1/finance/exchange-rates`
+
+**Beispiel-Prompts:**
+
+- Welche Standardwährung gilt?
+- Sind die Kurse für diesen Monat abgerufen?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `refresh` | Aktualisieren | safe | nein | `—` |
+| `standardwaehrung` | Standardwährung festlegen | moderate | nein | `/api/v1/finance/waehrung/standard` |
+| `kurse_abrufen` | Amtliche Kurse abrufen | moderate | nein | `/api/v1/finance/waehrung/kurse/abrufen` |
 
 ---
 
