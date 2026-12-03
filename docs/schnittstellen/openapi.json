@@ -311107,6 +311107,83 @@
         ]
       }
     },
+    "/api/v1/finance/ust-id/pruefungen": {
+      "get": {
+        "operationId": "pruefungen_api_v1_finance_ust_id_pruefungen_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ust_id",
+            "required": true,
+            "schema": {
+              "maxLength": 20,
+              "minLength": 4,
+              "title": "Ust Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pruefprotokoll einer USt-IdNr.",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
+    "/api/v1/finance/ust-id/pruefungen/wiederholen": {
+      "post": {
+        "operationId": "wiederholen_api_v1_finance_ust_id_pruefungen_wiederholen_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Faellige USt-IdNr.-Pruefungen wiederholen (Ausfall am Folgetag, gueltig nach 90 Tagen)",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
     "/api/v1/finance/vat-return": {
       "get": {
         "description": "Anmeldungen des Mandanten, neueste zuerst (Vorgabe 120 = zehn Jahre Monatsmeldungen). Lesefehler: 503.",

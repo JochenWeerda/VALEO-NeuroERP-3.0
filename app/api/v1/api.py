@@ -59,6 +59,7 @@ from app.api.v1.endpoints import (
     bulk_journal_import,
     exchange_rates,
     waehrung,
+    ust_id_pruefung,
     booking_templates,
     dunning,
     ap_approval_workflow,
@@ -745,6 +746,8 @@ api_router.include_router(
 )
 # Standardwaehrung und amtliche Kurse (BMF-Umsatzsteuer-Umrechnungskurse, EZB-Referenzkurse).
 api_router.include_router(waehrung.router, prefix="/finance")
+# USt-IdNr.-Pruefprotokoll und Wiederholungen (VIES, Steuer-Wave B).
+api_router.include_router(ust_id_pruefung.router, prefix="/finance")
 
 api_router.include_router(
     booking_templates.router,

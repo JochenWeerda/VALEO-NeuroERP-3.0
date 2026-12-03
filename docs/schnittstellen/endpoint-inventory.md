@@ -463,6 +463,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `training` | Training, qualification and onboarding CRUD endpoints. |
 | `transporte` | Transporte — Fahrerverwaltung, vollständiges CRUD (mandantengefiltert, M4-LO-P0). |
 | `users` | User API endpoints |
+| `ust_id_pruefung` | USt-IdNr.-Pruefungen: Protokoll lesen, faellige Wiederholungen ausfuehren (Steuer-Wave B, Vorgabe Abschnitt 6). |
 | `ux_overlays` | User-scoped ScreenDefinition overlays (UIX-071). |
 | `ux_telemetry` | UX-Telemetrie — Omnibox-Intent-Signale (UIX-060). |
 | `vat_return_export` | VAT Return Export API |
