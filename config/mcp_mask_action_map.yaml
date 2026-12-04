@@ -93,10 +93,10 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 500
-  mask_mutations_considered: 441
+  mask_actions_considered: 501
+  mask_mutations_considered: 442
   by_coverage:
-    blocked_human_only: 187
+    blocked_human_only: 188
     blocked_unreleased: 209
     local_ui: 59
     mapped: 38
@@ -3561,6 +3561,17 @@ mappings:
   mcp_tool_id: logistik.ausgehendes_dokument.speichern
   coverage: mapped
   notes: FUHRPARK-TENANT-CE-20261009; CE /api/v1/fuhrpark/ausgehende-dokumente/actions/speichern; Token-Mandant.
+- mask_action_id: mask:fuhrpark/fahrzeug-stamm:drucker
+  mask: fuhrpark/fahrzeug-stamm
+  domain: logistics
+  action_key: drucker
+  label: Drucker einrichten
+  command_endpoint: /api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:fuhrpark/fahrzeug-stamm:loeschen
   mask: fuhrpark/fahrzeug-stamm
   domain: logistics
@@ -5273,5 +5284,5 @@ mappings:
 next_medium_candidates: []
 classification_complete: true
 classification_notes: 'FUHRPARK-TENANT-CE-20261009: Fuhrpark 5× mapped (tenant_id+CE+MCP Isolation); blocked_missing_tenant
-  0. Rest: open_high 4; open_medium 0; blocked_human_only 187; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
+  0. Rest: open_high 4; open_medium 0; blocked_human_only 188; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
   blocked_adr_076.'
