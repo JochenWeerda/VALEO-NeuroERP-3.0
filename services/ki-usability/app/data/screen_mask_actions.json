@@ -10745,14 +10745,15 @@
       "source": {
         "screenId": "einkauf/angebot",
         "actionKey": "ablehnen",
-        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/reject",
+        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/ablehnen",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.angebot.update",
+        "permission": "einkauf.angebot.reject",
         "humanApprovalRequired": true,
         "requiresConfirmation": true,
-        "dangerLevel": "critical"
+        "auditReasonRequired": true,
+        "dangerLevel": "high"
       }
     },
     {
@@ -10776,6 +10777,7 @@
         "command": null,
         "method": "PUT",
         "permission": "einkauf.angebot.update",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -10820,12 +10822,15 @@
       "source": {
         "screenId": "einkauf/angebot",
         "actionKey": "genehmigen",
-        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/approve",
+        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/genehmigen",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.angebot.update",
-        "dangerLevel": "safe"
+        "permission": "einkauf.angebot.approve",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -10844,11 +10849,12 @@
       "source": {
         "screenId": "einkauf/angebot",
         "actionKey": "pruefen",
-        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/review",
+        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/pruefen",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.angebot.update",
+        "permission": "einkauf.angebot.review",
+        "requiresConfirmation": true,
         "dangerLevel": "safe"
       }
     },
@@ -11161,6 +11167,7 @@
         "command": null,
         "method": "PUT",
         "permission": "einkauf.anlieferavis.update",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -11180,11 +11187,12 @@
       "source": {
         "screenId": "einkauf/anlieferavis",
         "actionKey": "bestaetigen",
-        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/confirm",
+        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/bestaetigen",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.anlieferavis.update",
+        "permission": "einkauf.avis.bestaetigen",
+        "requiresConfirmation": true,
         "dangerLevel": "safe"
       }
     },
@@ -11204,11 +11212,12 @@
       "source": {
         "screenId": "einkauf/anlieferavis",
         "actionKey": "senden",
-        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/send",
+        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/senden",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.anlieferavis.update",
+        "permission": "einkauf.avis.senden",
+        "requiresConfirmation": true,
         "dangerLevel": "safe"
       }
     },
@@ -11228,14 +11237,15 @@
       "source": {
         "screenId": "einkauf/anlieferavis",
         "actionKey": "stornieren",
-        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/cancel",
+        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/stornieren",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.anlieferavis.update",
+        "permission": "einkauf.avis.stornieren",
         "humanApprovalRequired": true,
         "requiresConfirmation": true,
-        "dangerLevel": "critical"
+        "auditReasonRequired": true,
+        "dangerLevel": "high"
       }
     },
     {

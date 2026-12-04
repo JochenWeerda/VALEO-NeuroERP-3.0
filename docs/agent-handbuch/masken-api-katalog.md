@@ -451,11 +451,11 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `einkauf/anfrage-erstellen` | Anfrage erstellen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/anfrage-erstellen/agent-contract` |
 | `einkauf/anfragen` | Anfragen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/anfragen/agent-contract` |
 | `einkauf/anfragen-create-liste` | Anfragen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/anfragen-create-liste/agent-contract` |
-| `einkauf/angebot` | Lieferantenangebot | einkauf | mittel | — | `GET /api/v1/masks/einkauf/angebot/agent-contract` |
+| `einkauf/angebot` | Lieferantenangebot | einkauf | hoch | — | `GET /api/v1/masks/einkauf/angebot/agent-contract` |
 | `einkauf/angebot-erfassen` | Angebot erfassen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/angebot-erfassen/agent-contract` |
 | `einkauf/angebote` | Angebote | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/angebote/agent-contract` |
 | `einkauf/angebote-vergleich-liste` | Angebotsvergleich | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/angebote-vergleich-liste/agent-contract` |
-| `einkauf/anlieferavis` | Anlieferavis | einkauf | mittel | — | `GET /api/v1/masks/einkauf/anlieferavis/agent-contract` |
+| `einkauf/anlieferavis` | Anlieferavis | einkauf | hoch | — | `GET /api/v1/masks/einkauf/anlieferavis/agent-contract` |
 | `einkauf/anlieferavis-erfassen` | Anlieferavis erfassen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/anlieferavis-erfassen/agent-contract` |
 | `einkauf/anlieferavis-liste` | Anlieferavis | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/anlieferavis-liste/agent-contract` |
 | `einkauf/auftragsbestaetigung` | Auftragsbestaetigung | einkauf | mittel | — | `GET /api/v1/masks/einkauf/auftragsbestaetigung/agent-contract` |
@@ -13706,9 +13706,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `bearbeiten` | Bearbeiten | safe | nein | `/api/v1/einkauf/angebote/{entity_id}` |
-| `pruefen` | Pruefen | safe | nein | `/api/v1/einkauf/angebote/{entity_id}/review` |
-| `genehmigen` | Genehmigen | safe | nein | `/api/v1/einkauf/angebote/{entity_id}/approve` |
-| `ablehnen` | Ablehnen | critical | ja | `/api/v1/einkauf/angebote/{entity_id}/reject` |
+| `pruefen` | Pruefen | safe | nein | `/api/v1/einkauf/angebote/{entity_id}/actions/pruefen` |
+| `genehmigen` | Genehmigen | moderate | ja | `/api/v1/einkauf/angebote/{entity_id}/actions/genehmigen` |
+| `ablehnen` | Ablehnen | high | ja | `/api/v1/einkauf/angebote/{entity_id}/actions/ablehnen` |
 | `bestellen` | In Bestellung | moderate | nein | `/api/v1/einkauf/angebote/{entity_id}/actions/bestellen` |
 
 ---
@@ -13857,9 +13857,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `bearbeiten` | Bearbeiten | safe | nein | `/api/v1/einkauf/anlieferavis/{entity_id}` |
-| `senden` | Avis senden | safe | nein | `/api/v1/einkauf/anlieferavis/{entity_id}/send` |
-| `bestaetigen` | Bestaetigen | safe | nein | `/api/v1/einkauf/anlieferavis/{entity_id}/confirm` |
-| `stornieren` | Stornieren | critical | ja | `/api/v1/einkauf/anlieferavis/{entity_id}/cancel` |
+| `senden` | Avis senden | safe | nein | `/api/v1/einkauf/anlieferavis/{entity_id}/actions/senden` |
+| `bestaetigen` | Bestaetigen | safe | nein | `/api/v1/einkauf/anlieferavis/{entity_id}/actions/bestaetigen` |
+| `stornieren` | Stornieren | high | ja | `/api/v1/einkauf/anlieferavis/{entity_id}/actions/stornieren` |
 | `wareneingang` | Wareneingang buchen | moderate | nein | `/api/v1/einkauf/anlieferavis/{entity_id}/actions/wareneingang` |
 
 ---

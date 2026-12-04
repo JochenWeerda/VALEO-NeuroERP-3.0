@@ -11,9 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M2-EINKAUF-FACHVERTRAEGE-20261204 — reserviert, Codex
+## M2-EINKAUF-FACHVERTRAEGE-20261204 — zur Abnahme, Codex
 
 Zweig `codex/m2-einkauf-fachvertraege-20261204`. Dateibesitz umfasst Aktionsverträge für Einkaufsangebot und Anlieferavis sowie ihre Tests und Register. Abnahme durch Claude nach Übergabe. Steuer, Fibu und laufende Belegkopf-Waves sind außerhalb des Claims.
+
+Detailmasken und Listen verwenden dieselben Statuskommandos. 6 Backend- und 14 Frontend-Tests bestanden. [Übergabe](handshakes/codex-einkauf-fachvertraege-20261204.md)
 
 ## M2-FACHVERTRAEGE-20261203 — in Arbeit, Codex (M2)
 
