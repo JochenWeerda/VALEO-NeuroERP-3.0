@@ -1,21 +1,21 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 801,
+  "tables": 802,
   "by_class": {
-   "A": 735,
+   "A": 734,
    "B": 22,
    "C": 8,
-   "D": 36
+   "D": 38
   },
-  "rls_enabled": 703,
+  "rls_enabled": 702,
   "tenant_types": {
    "character varying": 335,
    "character varying(100)": 9,
    "character varying(120)": 63,
    "character varying(128)": 1,
    "character varying(255)": 1,
-   "character varying(36)": 102,
+   "character varying(36)": 101,
    "character varying(50)": 1,
    "character varying(64)": 103,
    "character varying(80)": 24,
@@ -2086,20 +2086,28 @@
    "policies": 4
   },
   {
-   "table": "domain_erp.kontenplan_vorlage_konten",
+   "table": "domain_erp.kontenplan_uebernahmen",
    "class": "A",
    "tenant_type": "character varying(36)",
    "rls": true,
    "force_rls": false,
-   "policies": 4
+   "policies": 2
   },
   {
-   "table": "domain_erp.kontenplan_vorlagen",
-   "class": "A",
-   "tenant_type": "character varying(36)",
-   "rls": true,
+   "table": "domain_erp.kontenrahmen_vorlage_konten",
+   "class": "D",
+   "tenant_type": null,
+   "rls": false,
    "force_rls": false,
-   "policies": 4
+   "policies": 0
+  },
+  {
+   "table": "domain_erp.kontenrahmen_vorlagen",
+   "class": "D",
+   "tenant_type": null,
+   "rls": false,
+   "force_rls": false,
+   "policies": 0
   },
   {
    "table": "domain_erp.konto_berichtszuordnungen",

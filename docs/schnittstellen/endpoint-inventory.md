@@ -283,7 +283,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `kasse_tagesabschluss` | Kasse – Tagesabschluss: Aktueller Tag + Buchung |
 | `ki_usability` | KI-Usability API. |
 | `knowledge_api` | Knowledge Core API — Wave 69 |
-| `kontenplan_vorlagen` | Kontenplan-Vorlage je Mandant: Probelauf, Import, Vergleich, Auswahl, Freigabe (Finanz-Wave D4a). |
+| `kontenplan_vorlagen` | Branchenvorlage Kontenrahmen: Probelauf, Vergleich, Uebernahme je Mandant, Zuordnung, Freigabe (Wave D4a). |
 | `kontrakt_hedging` | Kontrakt-Hedging und MATIF-Preisbindung. |
 | `kontrakt_klassen` | Kontrakt-Klassen und Kontraktvarianten (Agrar-Spezialsoftware Feature). |
 | `kontrakt_mengenzeitraum` | Kontraktmengenzeitraum — Ratierliche Lieferpläne für Rohwarenkontrakte. |

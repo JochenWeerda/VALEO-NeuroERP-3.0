@@ -1,4 +1,4 @@
-"""Kontenplan-Vorlage je Mandant: Import mit Probelauf, Vergleich, Auswahl und Freigabe (Finanz-Wave D4a).
+"""Branchenvorlage Kontenrahmen und Uebernahme je Mandant: Probelauf, Vergleich, Auswahl, Freigabe (Wave D4a).
 
 Vorgabe 04.12.2026 (Finanzbuchhaltung, Abschn. 3/4/7/8/22). Ein historischer Kontenplan (z. B. L3-Export
 "Bilanz-Zuordnungen" mit den Spalten Sachkonto, Bilanz-Aktiva, Bilanz-Passiva, Bezeichnung) ist ein **Vorschlag**:
@@ -12,8 +12,11 @@ Vorgabe 04.12.2026 (Finanzbuchhaltung, Abschn. 3/4/7/8/22). Ein historischer Kon
   bestaetigten Berichtsregel - bis dahin Pruefstatus ``offen``.
 * **Kontonummern bleiben Text.** Ein Tabellenprogramm speichert sie als Zahl und verliert fuehrende Nullen; bei
   festgelegter Kontolaenge werden sie aufgefuellt.
+* **Branchenvorlage ohne Mandant** (Entscheidung 04.12.2026), versioniert, geschrieben nur vom Betreiber; ein Entwurf
+  geht nur in Testmandanten, eine freigegebene Vorlage in jeden Mandanten.
 * **Auswahl je Mandant:** Vorschlag und bestehende Zuordnung stehen je Konto nebeneinander; uebernommen werden nur die
-  gewaehlten Konten, als Entwurf. Eine abweichende Kanzleizuordnung bleibt gueltig, bis der Mandant aendert.
+  gewaehlten Konten - fehlende Sachkonten werden angelegt, bestehende nie veraendert, die Zuordnung entsteht als
+  Entwurf, jede Uebernahme wird protokolliert. Eine abweichende Kanzleizuordnung bleibt gueltig, bis der Mandant aendert.
 
 Der betriebliche Kontenplan selbst gehoert nicht ins Repository; er wird aus einem privaten Pfad oder per Upload gelesen.
 """
@@ -22,6 +25,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
+import json
 import re
 import zipfile
 from dataclasses import dataclass, field
@@ -186,73 +190,94 @@ def probelauf(zeilen: Iterable[Zeile]) -> dict[str, Any]:
     }
 
 
-def importieren(db: Session, tenant_id: str, zeilen: list[Zeile], *, name: str, kontenrahmen: str, quelle: str,
-                summe: str, quelle_stand: Optional[date] = None, wer: Optional[str] = None) -> dict[str, Any]:
-    """Vorlage anlegen - oder die bestehende derselben Datei zurueckgeben (idempotent)."""
-    vorhanden = db.execute(text("SELECT id, zeilen FROM domain_erp.kontenplan_vorlagen WHERE tenant_id = :t "
-                                "AND pruefsumme = :s"), {"t": tenant_id, "s": summe}).mappings().first()
+
+
+# --- Branchenvorlage (mandantenunabhaengig; schreibt nur der Betreiber) ---------------------------------------------
+
+
+def importieren(db: Session, zeilen: list[Zeile], *, schluessel: str, name: str, kontenrahmen: str, quelle: str,
+                summe: str, quelle_stand: Optional[date] = None) -> dict[str, Any]:
+    """Neue Version der Branchenvorlage - oder die bestehende derselben Datei (gleiche Pruefsumme, idempotent)."""
+    vorhanden = db.execute(text("SELECT id, version, zeilen FROM domain_erp.kontenrahmen_vorlagen WHERE pruefsumme = :s"),
+                           {"s": summe}).mappings().first()
     if vorhanden:
-        return {"vorlage_id": vorhanden["id"], "angelegt": False, "zeilen": vorhanden["zeilen"]}
+        return {"vorlage_id": vorhanden["id"], "version": vorhanden["version"], "angelegt": False,
+                "zeilen": vorhanden["zeilen"]}
+    version = int(db.execute(text("SELECT COALESCE(MAX(version), 0) + 1 FROM domain_erp.kontenrahmen_vorlagen "
+                                  "WHERE schluessel = :k"), {"k": schluessel}).scalar_one())
     vorlage_id = db.execute(text(
-        "INSERT INTO domain_erp.kontenplan_vorlagen (tenant_id, name, kontenrahmen, quelle, quelle_stand, pruefsumme, "
-        "zeilen, importiert_von) VALUES (:t, :n, :r, :q, :st, :s, :z, :w) RETURNING id"),
-        {"t": tenant_id, "n": name, "r": kontenrahmen, "q": quelle, "st": quelle_stand, "s": summe,
-         "z": len(zeilen), "w": wer}).scalar_one()
+        "INSERT INTO domain_erp.kontenrahmen_vorlagen (schluessel, name, version, kontenrahmen, quelle, quelle_stand, "
+        "pruefsumme, zeilen) VALUES (:k, :n, :ver, :r, :q, :st, :s, :z) RETURNING id"),
+        {"k": schluessel, "n": name, "ver": version, "r": kontenrahmen, "q": quelle, "st": quelle_stand, "s": summe,
+         "z": len(zeilen)}).scalar_one()
     for z in zeilen:
         db.execute(text(
-            "INSERT INTO domain_erp.kontenplan_vorlage_konten (tenant_id, vorlage_id, konto, bezeichnung, aktiva_code, "
-            "passiva_code, guv_code, quelle_zeile, pruefstatus, hinweis) VALUES (:t, :v, :k, :b, :a, :p, :g, :zl, "
-            ":ps, :h)"),
-            {"t": tenant_id, "v": vorlage_id, "k": z.konto, "b": z.bezeichnung, "a": z.aktiva_code,
-             "p": z.passiva_code, "g": z.guv_code, "zl": z.quelle_zeile, "ps": z.pruefstatus,
-             "h": " ".join(z.hinweise) or None})
-    return {"vorlage_id": vorlage_id, "angelegt": True, "zeilen": len(zeilen)}
+            "INSERT INTO domain_erp.kontenrahmen_vorlage_konten (vorlage_id, konto, bezeichnung, aktiva_code, "
+            "passiva_code, guv_code, quelle_zeile, pruefstatus, hinweis) VALUES (:v, :k, :b, :a, :p, :g, :zl, :ps, :h)"),
+            {"v": vorlage_id, "k": z.konto, "b": z.bezeichnung, "a": z.aktiva_code, "p": z.passiva_code,
+             "g": z.guv_code, "zl": z.quelle_zeile, "ps": z.pruefstatus, "h": " ".join(z.hinweise) or None})
+    return {"vorlage_id": vorlage_id, "version": version, "angelegt": True, "zeilen": len(zeilen)}
 
 
-def vorlagen(db: Session, tenant_id: str) -> list[dict[str, Any]]:
+def vorlage_freigeben(db: Session, vorlage_id: str, wer: str, grund: str) -> None:
+    """Fachliche Freigabe der Branchenvorlage (Betreiber, mit Begruendung) - erst dann fuer alle Mandanten."""
+    if not (grund or "").strip():
+        raise ValidationFailedError("Die Freigabe braucht eine Begruendung.")
+    if not db.execute(text("UPDATE domain_erp.kontenrahmen_vorlagen SET status = 'freigegeben', freigegeben_von = :w, "
+                           "freigegeben_am = now(), freigabe_grund = :g WHERE id = :v AND status = 'entwurf' "
+                           "RETURNING id"), {"v": vorlage_id, "w": wer, "g": grund.strip()}).scalar():
+        raise ValidationFailedError("Nur ein Entwurf der Vorlage kann freigegeben werden.")
+
+
+def vorlagen(db: Session) -> list[dict[str, Any]]:
     return [dict(r) for r in db.execute(text(
-        "SELECT id, name, kontenrahmen, quelle, quelle_stand, zeilen, importiert_von, created_at "
-        "FROM domain_erp.kontenplan_vorlagen WHERE tenant_id = :t ORDER BY created_at DESC"),
-        {"t": tenant_id}).mappings().fetchmany(100)]
+        "SELECT id, schluessel, name, version, kontenrahmen, quelle, quelle_stand, zeilen, status, freigegeben_am, "
+        "created_at FROM domain_erp.kontenrahmen_vorlagen ORDER BY schluessel, version DESC")).mappings().fetchmany(200)]
 
 
-def _vorlage(db: Session, tenant_id: str, vorlage_id: str) -> None:
-    if not db.execute(text("SELECT 1 FROM domain_erp.kontenplan_vorlagen WHERE tenant_id = :t AND id = :v"),
-                      {"t": tenant_id, "v": vorlage_id}).scalar():
-        raise EntityNotFoundError("Kontenplan-Vorlage", vorlage_id)
+def _vorlage(db: Session, vorlage_id: str) -> dict[str, Any]:
+    zeile = db.execute(text("SELECT id, status, version FROM domain_erp.kontenrahmen_vorlagen WHERE id = :v"),
+                       {"v": vorlage_id}).mappings().first()
+    if zeile is None:
+        raise EntityNotFoundError("Kontenrahmen-Vorlage", vorlage_id)
+    return dict(zeile)
+
+
+def ist_testmandant(db: Session, tenant_id: str) -> bool:
+    """Testmandant = ``domain_shared.tenants.settings.testmandant`` ist wahr."""
+    return bool(db.execute(text("SELECT COALESCE((settings->>'testmandant')::boolean, false) "
+                                "FROM domain_shared.tenants WHERE id = :t"), {"t": tenant_id}).scalar())
+
+
+# --- Mandant: Vergleich, Uebernahme, eigene Zuordnung, Freigabe ------------------------------------------------------
 
 
 def vergleich(db: Session, tenant_id: str, vorlage_id: str, am: date) -> list[dict[str, Any]]:
     """Je Konto: Vorschlag der Vorlage, Konto im Kontenplan des Mandanten, aktuelle Berichtszuordnung, Status."""
-    _vorlage(db, tenant_id, vorlage_id)
+    _vorlage(db, vorlage_id)
     zeilen = db.execute(text(
         """
         SELECT v.konto, v.bezeichnung, v.aktiva_code, v.passiva_code, v.guv_code, v.pruefstatus, v.hinweis,
                coa.account_name AS kontenplan_name,
                b.aktiva_code AS b_aktiva, b.passiva_code AS b_passiva, b.guv_code AS b_guv, b.quelle AS b_quelle,
                b.freigabe AS b_freigabe
-        FROM domain_erp.kontenplan_vorlage_konten v
+        FROM domain_erp.kontenrahmen_vorlage_konten v
         LEFT JOIN domain_erp.chart_of_accounts coa
-               ON coa.tenant_id = v.tenant_id AND coa.account_number = v.konto AND coa.deleted_at IS NULL
+               ON coa.tenant_id = :t AND coa.account_number = v.konto AND coa.deleted_at IS NULL
         LEFT JOIN LATERAL (
             SELECT aktiva_code, passiva_code, guv_code, quelle, freigabe FROM domain_erp.konto_berichtszuordnungen
-            WHERE tenant_id = v.tenant_id AND konto = v.konto AND freigabe <> 'gesperrt' AND gueltig_von <= :am
+            WHERE tenant_id = :t AND konto = v.konto AND freigabe <> 'gesperrt' AND gueltig_von <= :am
               AND (gueltig_bis IS NULL OR gueltig_bis >= :am)
             ORDER BY gueltig_von DESC, (freigabe = 'freigegeben') DESC LIMIT 1
         ) b ON true
-        WHERE v.tenant_id = :t AND v.vorlage_id = :v
+        WHERE v.vorlage_id = :v
         ORDER BY v.konto
         """), {"t": tenant_id, "v": vorlage_id, "am": am}).mappings().fetchmany(20000)
     ergebnis = []
     for z in zeilen:
         vorschlag = (z["aktiva_code"], z["passiva_code"], z["guv_code"])
         bestehend = (z["b_aktiva"], z["b_passiva"], z["b_guv"])
-        if z["b_quelle"] is None:
-            status = "neu"
-        elif bestehend == vorschlag:
-            status = "gleich"
-        else:
-            status = "abweichend"
+        status = "neu" if z["b_quelle"] is None else ("gleich" if bestehend == vorschlag else "abweichend")
         ergebnis.append({
             "konto": z["konto"], "bezeichnung": z["bezeichnung"], "pruefstatus": z["pruefstatus"],
             "hinweis": z["hinweis"], "im_kontenplan": z["kontenplan_name"] is not None,
@@ -266,17 +291,46 @@ def vergleich(db: Session, tenant_id: str, vorlage_id: str, am: date) -> list[di
     return ergebnis
 
 
-def uebernehmen(db: Session, tenant_id: str, vorlage_id: str, konten: list[str], gueltig_von: date) -> dict[str, Any]:
-    """Die gewaehlten Konten als Entwurf der Berichtszuordnung uebernehmen. Konflikte werden nicht uebernommen."""
-    _vorlage(db, tenant_id, vorlage_id)
+def kontoart(aktiva: Optional[str], passiva: Optional[str], guv: Optional[str]) -> Optional[str]:
+    """Kontoart fuer ``chart_of_accounts`` aus den Berichtscodes der Quelle - sonst None (nicht ableitbar).
+
+    GuV 31xxx = Ertraege, uebrige GuV = Aufwand; Passiva 21xxx = Eigenkapital, uebrige Passiva = Verbindlichkeit;
+    Aktiva (auch Wechselkonto mit Aktiva-Code) = Vermoegen. Abgeleitet aus der Codeliste der Quelle.
+    """
+    if guv:
+        return "revenue" if guv.startswith("31") else "expense"
+    if aktiva:
+        return "asset"
+    if passiva:
+        return "equity" if passiva.startswith("21") else "liability"
+    return None
+
+
+def uebernehmen(db: Session, tenant_id: str, vorlage_id: str, konten: list[str], gueltig_von: date,
+                wer: Optional[str] = None) -> dict[str, Any]:
+    """Gewaehlte Konten der Vorlage in den Mandanten uebernehmen - mit Protokoll.
+
+    Fehlende Sachkonten werden angelegt, **bestehende nie veraendert**. Die Berichtszuordnung entsteht als Entwurf
+    (Konten mit Aktiva- und Passiva-Code als Wechselkonto). Konflikte der Quelle und freigegebene Zuordnungen werden
+    uebersprungen. Ein Entwurf der Vorlage geht nur in Testmandanten.
+    """
+    vorlage = _vorlage(db, vorlage_id)
+    if vorlage["status"] == "gesperrt":
+        raise ValidationFailedError("Die Vorlage ist gesperrt.")
+    if vorlage["status"] == "entwurf" and not ist_testmandant(db, tenant_id):
+        raise ValidationFailedError("Ein Entwurf der Vorlage kann nur in einen Testmandanten uebernommen werden.")
     gewaehlt = sorted({k.strip() for k in konten if k and k.strip()})
     if not gewaehlt:
         raise ValidationFailedError("Keine Konten gewaehlt.")
     zeilen = {z["konto"]: z for z in db.execute(text(
-        "SELECT konto, aktiva_code, passiva_code, guv_code, pruefstatus FROM domain_erp.kontenplan_vorlage_konten "
-        "WHERE tenant_id = :t AND vorlage_id = :v AND konto = ANY(:k)"),
-        {"t": tenant_id, "v": vorlage_id, "k": gewaehlt}).mappings().fetchmany(20000)}
-    uebernommen, uebersprungen = [], []
+        "SELECT konto, bezeichnung, aktiva_code, passiva_code, guv_code, pruefstatus "
+        "FROM domain_erp.kontenrahmen_vorlage_konten WHERE vorlage_id = :v AND konto = ANY(:k)"),
+        {"v": vorlage_id, "k": gewaehlt}).mappings().fetchmany(20000)}
+    bestand = {r["account_number"]: r["account_name"] for r in db.execute(text(
+        "SELECT account_number, account_name FROM domain_erp.chart_of_accounts WHERE tenant_id = :t "
+        "AND account_number = ANY(:k) AND deleted_at IS NULL"), {"t": tenant_id, "k": gewaehlt}).mappings()
+        .fetchmany(20000)}
+    angelegt, zugeordnet, uebersprungen = [], [], []
     for konto in gewaehlt:
         z = zeilen.get(konto)
         if z is None:
@@ -285,45 +339,77 @@ def uebernehmen(db: Session, tenant_id: str, vorlage_id: str, konten: list[str],
         if z["pruefstatus"] == "konflikt":
             uebersprungen.append({"konto": konto, "grund": "Konflikt in der Quelle"})
             continue
-        bestehend = db.execute(text(
+        if konto in bestand:
+            if (bestand[konto] or "").strip() != z["bezeichnung"].strip():
+                uebersprungen.append({"konto": konto, "grund": "Sachkonto besteht mit anderer Bezeichnung - "
+                                                               "unveraendert, nur Zuordnung"})
+        else:
+            art = kontoart(z["aktiva_code"], z["passiva_code"], z["guv_code"])
+            if art is None:
+                uebersprungen.append({"konto": konto, "grund": "Kontoart nicht ableitbar (ohne Berichtscode)"})
+                continue
+            db.execute(text(
+                "INSERT INTO domain_erp.chart_of_accounts (id, tenant_id, account_number, account_name, account_type, "
+                "category, is_active, posting_blocked) VALUES (gen_random_uuid()::text, :t, :k, :n, :a, :c, true, "
+                "false)"),
+                {"t": tenant_id, "k": konto, "n": z["bezeichnung"][:100], "a": art,
+                 "c": "wechselkonto" if z["aktiva_code"] and z["passiva_code"] else "vorlage"})
+            angelegt.append(konto)
+        frueher = db.execute(text(
             "SELECT id, freigabe FROM domain_erp.konto_berichtszuordnungen WHERE tenant_id = :t AND konto = :k "
             "AND gueltig_von = :von"), {"t": tenant_id, "k": konto, "von": gueltig_von}).mappings().first()
-        if bestehend and bestehend["freigabe"] != "entwurf":
-            uebersprungen.append({"konto": konto, "grund": "zu diesem Datum bereits freigegeben oder gesperrt"})
+        if frueher and frueher["freigabe"] != "entwurf":
+            uebersprungen.append({"konto": konto, "grund": "Zuordnung zu diesem Datum bereits freigegeben oder gesperrt"})
             continue
         werte = {"t": tenant_id, "k": konto, "a": z["aktiva_code"], "p": z["passiva_code"], "g": z["guv_code"],
-                 "von": gueltig_von, "v": vorlage_id}
-        if bestehend:
+                 "w": bool(z["aktiva_code"] and z["passiva_code"]), "von": gueltig_von, "v": vorlage_id}
+        if frueher:
             db.execute(text("UPDATE domain_erp.konto_berichtszuordnungen SET aktiva_code = :a, passiva_code = :p, "
-                            "guv_code = :g, quelle = 'vorlage', vorlage_id = :v WHERE id = :id"),
-                       {**werte, "id": bestehend["id"]})
+                            "guv_code = :g, wechselkonto = :w, quelle = 'vorlage', vorlage_id = :v WHERE id = :id"),
+                       {**werte, "id": frueher["id"]})
         else:
             db.execute(text("INSERT INTO domain_erp.konto_berichtszuordnungen (tenant_id, konto, aktiva_code, "
-                            "passiva_code, guv_code, gueltig_von, quelle, vorlage_id) VALUES (:t, :k, :a, :p, :g, "
-                            ":von, 'vorlage', :v)"), werte)
-        uebernommen.append(konto)
-    return {"uebernommen": uebernommen, "uebersprungen": uebersprungen}
+                            "passiva_code, guv_code, wechselkonto, gueltig_von, quelle, vorlage_id) VALUES (:t, :k, "
+                            ":a, :p, :g, :w, :von, 'vorlage', :v)"), werte)
+        zugeordnet.append(konto)
+    protokoll = db.execute(text(
+        "INSERT INTO domain_erp.kontenplan_uebernahmen (tenant_id, vorlage_id, gueltig_von, gewaehlt, konten_angelegt, "
+        "zuordnungen, uebersprungen, ausgefuehrt_von) VALUES (:t, :v, :von, :n, CAST(:a AS jsonb), CAST(:z AS jsonb), "
+        "CAST(:u AS jsonb), :w) RETURNING id"),
+        {"t": tenant_id, "v": vorlage_id, "von": gueltig_von, "n": len(gewaehlt), "a": json.dumps(angelegt),
+         "z": json.dumps(zugeordnet), "u": json.dumps(uebersprungen, ensure_ascii=False), "w": wer}).scalar_one()
+    return {"protokoll_id": protokoll, "konten_angelegt": angelegt, "zuordnungen": zugeordnet,
+            "uebersprungen": uebersprungen}
+
+
+def uebernahmen(db: Session, tenant_id: str) -> list[dict[str, Any]]:
+    return [dict(r) for r in db.execute(text(
+        "SELECT id, vorlage_id, gueltig_von, gewaehlt, konten_angelegt, zuordnungen, uebersprungen, ausgefuehrt_von, "
+        "created_at FROM domain_erp.kontenplan_uebernahmen WHERE tenant_id = :t ORDER BY created_at DESC"),
+        {"t": tenant_id}).mappings().fetchmany(200)]
 
 
 def zuordnung_erfassen(db: Session, tenant_id: str, konto: str, *, aktiva_code: Optional[str],
                        passiva_code: Optional[str], guv_code: Optional[str], gueltig_von: date,
-                       quelle: str = "kanzlei") -> str:
+                       quelle: str = "kanzlei", wechselkonto: bool = False) -> str:
     """Eigene Zuordnung (Kanzlei oder manuell) als Entwurf - eine gueltige Mandantenentscheidung."""
     if quelle not in ("kanzlei", "manuell"):
         raise ValidationFailedError("Quelle ist 'kanzlei' oder 'manuell'.")
     if not (aktiva_code or passiva_code or guv_code):
         raise ValidationFailedError("Mindestens ein Berichtscode.")
+    if wechselkonto and not (aktiva_code and passiva_code):
+        raise ValidationFailedError("Ein Wechselkonto braucht Aktiva- und Passiva-Code.")
     return db.execute(text(
         "INSERT INTO domain_erp.konto_berichtszuordnungen (tenant_id, konto, aktiva_code, passiva_code, guv_code, "
-        "gueltig_von, quelle) VALUES (:t, :k, :a, :p, :g, :von, :q) RETURNING id"),
-        {"t": tenant_id, "k": konto.strip(), "a": aktiva_code, "p": passiva_code, "g": guv_code, "von": gueltig_von,
-         "q": quelle}).scalar_one()
+        "wechselkonto, gueltig_von, quelle) VALUES (:t, :k, :a, :p, :g, :w, :von, :q) RETURNING id"),
+        {"t": tenant_id, "k": konto.strip(), "a": aktiva_code, "p": passiva_code, "g": guv_code, "w": wechselkonto,
+         "von": gueltig_von, "q": quelle}).scalar_one()
 
 
 def zuordnungen(db: Session, tenant_id: str, freigabe: Optional[str] = None) -> list[dict[str, Any]]:
     return [dict(r) for r in db.execute(text(
-        "SELECT id, konto, aktiva_code, passiva_code, guv_code, gueltig_von, gueltig_bis, quelle, vorlage_id, freigabe, "
-        "freigegeben_von, freigegeben_am, freigabe_grund FROM domain_erp.konto_berichtszuordnungen "
+        "SELECT id, konto, aktiva_code, passiva_code, guv_code, wechselkonto, gueltig_von, gueltig_bis, quelle, "
+        "vorlage_id, freigabe, freigegeben_von, freigegeben_am, freigabe_grund FROM domain_erp.konto_berichtszuordnungen "
         "WHERE tenant_id = :t AND (CAST(:f AS text) IS NULL OR freigabe = :f) ORDER BY konto, gueltig_von"),
         {"t": tenant_id, "f": freigabe}).mappings().fetchmany(20000)]
 
@@ -349,8 +435,8 @@ def freigeben(db: Session, tenant_id: str, zuordnung_ids: list[str], wer: str, g
 def aktuell(db: Session, tenant_id: str, konto: str, am: date) -> Optional[dict[str, Any]]:
     """Die am Stichtag gueltige **freigegebene** Berichtszuordnung eines Kontos - nur sie wirkt in Berichten."""
     zeile = db.execute(text(
-        "SELECT konto, aktiva_code, passiva_code, guv_code, gueltig_von, quelle FROM domain_erp.konto_berichtszuordnungen "
-        "WHERE tenant_id = :t AND konto = :k AND freigabe = 'freigegeben' AND gueltig_von <= :am "
-        "AND (gueltig_bis IS NULL OR gueltig_bis >= :am) ORDER BY gueltig_von DESC LIMIT 1"),
+        "SELECT konto, aktiva_code, passiva_code, guv_code, wechselkonto, gueltig_von, quelle "
+        "FROM domain_erp.konto_berichtszuordnungen WHERE tenant_id = :t AND konto = :k AND freigabe = 'freigegeben' "
+        "AND gueltig_von <= :am AND (gueltig_bis IS NULL OR gueltig_bis >= :am) ORDER BY gueltig_von DESC LIMIT 1"),
         {"t": tenant_id, "k": konto, "am": am}).mappings().first()
     return dict(zeile) if zeile else None

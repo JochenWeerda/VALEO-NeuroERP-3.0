@@ -84,20 +84,6 @@ def test_falsche_datei_und_fehlender_kopf():
         kv.zeilen_lesen([["Konto", "Name"]])
 
 
-def test_werkzeug_liest_nichts_aus_dem_repository(tmp_path, capsys):
-    import importlib
-
-    werkzeug = importlib.import_module("scripts.kontenplan_vorlage_import")
-    assert werkzeug.main(["--datei", str(WURZEL / "README.md")]) == 2
-    datei = tmp_path / "plan.csv"
-    datei.write_text(CSV, encoding="utf-8")
-    assert werkzeug.main(["--datei", str(datei)]) == 0
-    ausgabe = capsys.readouterr().out
-    assert '"zeilen": 7' in ausgabe and "Testkonto" not in ausgabe
-    assert werkzeug.main(["--datei", str(datei), "--schreiben"]) == 2  # ohne Mandant
-    assert werkzeug.main(["--datei", str(tmp_path / "fehlt.csv")]) == 2
-
-
 @pytest.fixture()
 def sitzung():
     from alembic.migration import MigrationContext
@@ -113,7 +99,7 @@ def sitzung():
     with create_engine(url).connect() as conn:
         tx = conn.begin()
         try:
-            if not conn.execute(text("SELECT to_regclass('domain_erp.konto_berichtszuordnungen')")).scalar():
+            if not conn.execute(text("SELECT to_regclass('domain_erp.kontenrahmen_vorlagen')")).scalar():
                 conn.execute(text("SET LOCAL lock_timeout = '5s'"))
                 spec = importlib.util.spec_from_file_location(
                     "m", WURZEL / "alembic/versions/kontenplan_vorlage_20261204.py")
@@ -121,116 +107,177 @@ def sitzung():
                 spec.loader.exec_module(modul)
                 with Operations.context(MigrationContext.configure(conn)):
                     modul.upgrade()
-            a, b = f"ka-{uuid.uuid4().hex[:8]}", f"kb-{uuid.uuid4().hex[:8]}"
-            for t in (a, b):
-                conn.execute(text("INSERT INTO domain_shared.tenants (id, name, is_active) VALUES (:t, :t, true)"),
-                             {"t": t})
-            yield Session(bind=conn, join_transaction_mode="create_savepoint"), a, b
+            test_t, echt_t = f"kt-{uuid.uuid4().hex[:8]}", f"ke-{uuid.uuid4().hex[:8]}"
+            conn.execute(text("INSERT INTO domain_shared.tenants (id, name, is_active, settings) VALUES "
+                              "(:a, :a, true, '{\"testmandant\": true}'::jsonb), (:b, :b, true, '{}'::jsonb)"),
+                         {"a": test_t, "b": echt_t})
+            yield Session(bind=conn, join_transaction_mode="create_savepoint"), test_t, echt_t
         finally:
             tx.rollback()
 
 
-def _import(db, t):
+def _import(db, inhalt: str = CSV):
     from app.finance import kontenplan_vorlage as kv
 
-    zeilen = kv.zeilen_lesen(kv.tabellenzeilen("x.csv", CSV.encode()))
-    return kv.importieren(db, t, zeilen, name="Testvorlage", kontenrahmen="SKR03", quelle="x.csv",
-                          summe=kv.pruefsumme(CSV.encode()), wer="test")
+    zeilen = kv.zeilen_lesen(kv.tabellenzeilen("x.csv", inhalt.encode()))
+    return kv.importieren(db, zeilen, schluessel=f"test-{uuid.uuid4().hex[:6]}" if inhalt != CSV else "test-agrar",
+                          name="Testvorlage", kontenrahmen="SKR03", quelle="x.csv", summe=kv.pruefsumme(inhalt.encode()))
 
 
-def test_import_wiederholbar_vergleich_auswahl_und_mandanten(sitzung):
-    from app.core.exceptions import EntityNotFoundError
-    from app.finance import kontenplan_vorlage as kv
+def _konto(db, t, nr, name):
+    from sqlalchemy import text
 
-    db, a, b = sitzung
-    erst = _import(db, a)
-    assert erst["angelegt"] and _import(db, a) == {**erst, "angelegt": False}  # gleiche Datei, gleiche Vorlage
-    vid = erst["vorlage_id"]
-    stichtag = date(2026, 1, 1)
-
-    # Kanzleizuordnung fuer 0007 besteht schon und weicht ab - sie bleibt, bis der Mandant waehlt.
-    kanzlei = kv.zuordnung_erfassen(db, a, "0007", aktiva_code="11102", passiva_code=None, guv_code=None,
-                                    gueltig_von=stichtag)
-    kv.freigeben(db, a, [kanzlei], "test", "Kanzleivorgabe")
-    v = {z["konto"]: z for z in kv.vergleich(db, a, vid, stichtag)}
-    assert v["0007"]["status"] == "abweichend" and v["0007"]["bestehend"]["quelle"] == "kanzlei"
-    assert v["0120"]["status"] == "neu" and v["0120"]["vorschlag"]["passiva_code"] == "23201"
-    assert not v["0120"]["im_kontenplan"]
-
-    ergebnis = kv.uebernehmen(db, a, vid, ["0120", "4712", "4713", "9999", "0007"], stichtag)
-    assert ergebnis["uebernommen"] == ["0120", "4712"]
-    gruende = {u["konto"]: u["grund"] for u in ergebnis["uebersprungen"]}
-    assert gruende["4713"].startswith("Konflikt") and gruende["9999"] == "nicht in der Vorlage"
-    assert "freigegeben" in gruende["0007"]  # freigegebene Kanzleizuordnung wird nicht ueberschrieben
-    assert kv.aktuell(db, a, "0007", stichtag)["aktiva_code"] == "11102"
-    assert kv.aktuell(db, a, "0120", stichtag) is None  # Entwurf wirkt nicht
-    assert kv.uebernehmen(db, a, vid, ["0120"], stichtag)["uebernommen"] == ["0120"]  # Entwurf erneut: gleich
-
-    entwuerfe = [z["id"] for z in kv.zuordnungen(db, a, "entwurf")]
-    assert kv.freigeben(db, a, entwuerfe, "test", "fachlich geprueft") == 2
-    assert kv.aktuell(db, a, "0120", stichtag)["passiva_code"] == "23201"
-    with pytest.raises(Exception):
-        kv.freigeben(db, a, entwuerfe, "test", "nochmal")  # nur Entwuerfe
-
-    # Mandant B sieht nichts von A und kann dasselbe Konto anders zuordnen.
-    assert kv.vorlagen(db, b) == [] and kv.zuordnungen(db, b) == []
-    with pytest.raises(EntityNotFoundError):
-        kv.vergleich(db, b, vid, stichtag)
-    kv.zuordnung_erfassen(db, b, "0120", aktiva_code="12301", passiva_code=None, guv_code=None,
-                          gueltig_von=stichtag, quelle="manuell")
-    assert {z["aktiva_code"] for z in kv.zuordnungen(db, b)} == {"12301"}
-    assert kv.aktuell(db, a, "0120", stichtag)["aktiva_code"] == "12302"
+    db.execute(text("INSERT INTO domain_erp.chart_of_accounts (id, tenant_id, account_number, account_name, "
+                    "account_type, category, is_active, posting_blocked) VALUES (gen_random_uuid()::text, :t, :nr, "
+                    ":n, 'asset', 'test', true, false)"), {"t": t, "nr": nr, "n": name})
 
 
-def test_eingabefehler(sitzung):
+def test_branchenvorlage_testmandant_uebernahme_und_protokoll(sitzung):
+    from sqlalchemy import text
+
     from app.core.exceptions import ValidationFailedError
     from app.finance import kontenplan_vorlage as kv
 
-    db, a, _b = sitzung
-    vid = _import(db, a)["vorlage_id"]
+    db, test_t, echt_t = sitzung
+    erst = _import(db)
+    assert erst["angelegt"] and _import(db) == {**erst, "angelegt": False}  # gleiche Datei, gleiche Version
+    vid = erst["vorlage_id"]
+    stichtag = date(2026, 1, 1)
+    assert kv.ist_testmandant(db, test_t) and not kv.ist_testmandant(db, echt_t)
+
+    with pytest.raises(ValidationFailedError):  # Entwurf nur in Testmandanten
+        kv.uebernehmen(db, echt_t, vid, ["0120"], stichtag)
+
+    _konto(db, test_t, "4712", "Eigene Bezeichnung")  # besteht: wird nie veraendert
+    kanzlei = kv.zuordnung_erfassen(db, test_t, "0007", aktiva_code="11102", passiva_code=None, guv_code=None,
+                                    gueltig_von=stichtag)
+    kv.freigeben(db, test_t, [kanzlei], "test", "Kanzleivorgabe")
+    v = {z["konto"]: z for z in kv.vergleich(db, test_t, vid, stichtag)}
+    assert v["0007"]["status"] == "abweichend" and v["0120"]["status"] == "neu" and v["4712"]["im_kontenplan"]
+
+    ergebnis = kv.uebernehmen(db, test_t, vid, ["0007", "0120", "4711", "4712", "4713", "4714", "9999"], stichtag, "t")
+    assert ergebnis["konten_angelegt"] == ["0007", "0120"]
+    assert ergebnis["zuordnungen"] == ["0120", "4712"]
+    gruende = {u["konto"]: u["grund"] for u in ergebnis["uebersprungen"]}
+    assert gruende["4711"].startswith("Konflikt") and gruende["4713"].startswith("Konflikt")
+    assert gruende["4714"].startswith("Kontoart nicht ableitbar") and gruende["9999"] == "nicht in der Vorlage"
+    assert "freigegeben" in gruende["0007"] and "anderer Bezeichnung" in gruende["4712"]
+    assert db.execute(text("SELECT account_name FROM domain_erp.chart_of_accounts WHERE tenant_id = :t "
+                           "AND account_number = '4712'"), {"t": test_t}).scalar() == "Eigene Bezeichnung"
+    arten = dict(db.execute(text("SELECT account_number, account_type FROM domain_erp.chart_of_accounts "
+                                 "WHERE tenant_id = :t AND account_number IN ('0007', '0120')"), {"t": test_t}).all())
+    assert arten == {"0007": "asset", "0120": "asset"}
+    protokoll = kv.uebernahmen(db, test_t)
+    assert protokoll[0]["id"] == ergebnis["protokoll_id"] and protokoll[0]["gewaehlt"] == 7
+    assert kv.uebernahmen(db, echt_t) == []
+
+    entwurf = {z["konto"]: z for z in kv.zuordnungen(db, test_t, "entwurf")}
+    assert entwurf["0120"]["wechselkonto"] is True and entwurf["4712"]["wechselkonto"] is False
+    assert kv.aktuell(db, test_t, "0120", stichtag) is None  # Entwurf wirkt nicht
+    assert kv.freigeben(db, test_t, [z["id"] for z in entwurf.values()], "test", "fachlich geprueft") == 2
+    assert kv.aktuell(db, test_t, "0120", stichtag)["wechselkonto"] is True
+    with pytest.raises(ValidationFailedError):
+        kv.freigeben(db, test_t, [entwurf["0120"]["id"]], "test", "nochmal")
+
+    kv.vorlage_freigeben(db, vid, "test", "fachlich geprueft")  # danach fuer jeden Mandanten
+    assert kv.uebernehmen(db, echt_t, vid, ["0120"], stichtag)["zuordnungen"] == ["0120"]
+    assert {z["konto"] for z in kv.zuordnungen(db, echt_t)} == {"0120"}
+    with pytest.raises(ValidationFailedError):
+        kv.vorlage_freigeben(db, vid, "test", "schon freigegeben")
+    zweite = _import(db, CSV.replace("Testkonto Bank", "Testkonto Bank neu"))
+    assert zweite["angelegt"] and zweite["version"] == 1  # anderer Schluessel im Test, eigene Versionsreihe
+    assert {v["id"] for v in kv.vorlagen(db)} >= {vid, zweite["vorlage_id"]}
+
+
+def test_kontoart_und_eingabefehler(sitzung):
+    from sqlalchemy import text
+
+    from app.core.exceptions import EntityNotFoundError, ValidationFailedError
+    from app.finance import kontenplan_vorlage as kv
+
+    assert [kv.kontoart("1", None, None), kv.kontoart(None, "21101", None), kv.kontoart(None, "23101", None),
+            kv.kontoart(None, None, "31101"), kv.kontoart(None, None, "36101"), kv.kontoart(None, None, None)] == [
+        "asset", "equity", "liability", "revenue", "expense", None]
+    db, test_t, _e = sitzung
+    vid = _import(db)["vorlage_id"]
     for aufruf in (
-        lambda: kv.uebernehmen(db, a, vid, [" "], date(2026, 1, 1)),
-        lambda: kv.zuordnung_erfassen(db, a, "1", aktiva_code=None, passiva_code=None, guv_code=None,
+        lambda: kv.uebernehmen(db, test_t, vid, [" "], date(2026, 1, 1)),
+        lambda: kv.zuordnung_erfassen(db, test_t, "1", aktiva_code=None, passiva_code=None, guv_code=None,
                                       gueltig_von=date(2026, 1, 1)),
-        lambda: kv.zuordnung_erfassen(db, a, "1", aktiva_code="1", passiva_code=None, guv_code=None,
+        lambda: kv.zuordnung_erfassen(db, test_t, "1", aktiva_code="1", passiva_code=None, guv_code=None,
                                       gueltig_von=date(2026, 1, 1), quelle="raten"),
-        lambda: kv.freigeben(db, a, ["x"], "test", " "),
-        lambda: kv.freigeben(db, a, [], "test", "Grund genug"),
+        lambda: kv.zuordnung_erfassen(db, test_t, "1", aktiva_code="1", passiva_code=None, guv_code=None,
+                                      gueltig_von=date(2026, 1, 1), wechselkonto=True),
+        lambda: kv.freigeben(db, test_t, ["x"], "test", " "),
+        lambda: kv.freigeben(db, test_t, [], "test", "Grund genug"),
+        lambda: kv.vorlage_freigeben(db, vid, "test", " "),
     ):
         with pytest.raises(ValidationFailedError):
             aufruf()
+    with pytest.raises(EntityNotFoundError):
+        kv.vergleich(db, test_t, "gibt-es-nicht", date(2026, 1, 1))
+    db.execute(text("UPDATE domain_erp.kontenrahmen_vorlagen SET status = 'gesperrt' WHERE id = :v"), {"v": vid})
+    with pytest.raises(ValidationFailedError):
+        kv.uebernehmen(db, test_t, vid, ["0120"], date(2026, 1, 1))
 
 
 def test_wege(sitzung):
     from starlette.datastructures import Headers, UploadFile
 
     from app.api.v1.endpoints import kontenplan_vorlagen as ep
+    from app.core.exceptions import ValidationFailedError
 
-    db, a, _b = sitzung
+    db, test_t, _e = sitzung
 
     class Anfrage:
         headers: dict = {}
         state = type("S", (), {})()
 
-    def datei(name="plan.csv", inhalt=CSV.encode()):
-        return UploadFile(io.BytesIO(inhalt), filename=name, headers=Headers({}))
+    def datei(inhalt=CSV.encode()):
+        return UploadFile(io.BytesIO(inhalt), filename="plan.csv", headers=Headers({}))
 
     bericht = asyncio.run(ep.probelauf(datei=datei(), kontolaenge=4))
     assert bericht["zeilen"] == 7 and len(bericht["pruefsumme"]) == 64
-    angelegt = asyncio.run(ep.importieren(Anfrage(), datei=datei(), name="Testvorlage", kontenrahmen="SKR03",
-                                          quelle_stand=date(2019, 1, 29), kontolaenge=4, tenant_id=a, db=db))
-    vid = angelegt["vorlage_id"]
-    assert angelegt["angelegt"] and ep.liste(tenant_id=a, db=db)["items"][0]["quelle_stand"] == "2019-01-29"
-    assert len(ep.vergleich(vid, am=None, tenant_id=a, db=db)["items"]) == 7
-    assert ep.uebernehmen(vid, ep._Auswahl(konten=["0120"], gueltig_von=date(2026, 1, 1)), tenant_id=a,
-                          db=db)["uebernommen"] == ["0120"]
-    eigene = ep.eigene_zuordnung(ep._Eigene(konto="0999", guv_code="31101", gueltig_von=date(2026, 1, 1)),
-                                 tenant_id=a, db=db)["id"]
-    ids = [z["id"] for z in ep.berichtszuordnungen(freigabe="entwurf", tenant_id=a, db=db)["items"]]
-    assert eigene in ids
-    assert ep.freigabe(ep._Freigabe(zuordnungen=ids, grund="fachlich geprueft"), Anfrage(), tenant_id=a,
-                       db=db)["freigegeben"] == 2
-    from app.core.exceptions import ValidationFailedError
-
     with pytest.raises(ValidationFailedError):
-        asyncio.run(ep.probelauf(datei=datei(inhalt=b"x" * (ep.MAX_BYTES + 1)), kontolaenge=4))
+        asyncio.run(ep.probelauf(datei=datei(b"x" * (ep.MAX_BYTES + 1)), kontolaenge=4))
+    vid = _import(db)["vorlage_id"]
+    assert any(v["id"] == vid for v in ep.liste(db=db)["items"])
+    assert len(ep.vergleich(vid, am=None, tenant_id=test_t, db=db)["items"]) == 7
+    ergebnis = ep.uebernehmen(vid, ep._Auswahl(konten=["0120"], gueltig_von=date(2026, 1, 1)), Anfrage(),
+                              tenant_id=test_t, db=db)
+    assert ergebnis["zuordnungen"] == ["0120"]
+    assert ep.uebernahmen(tenant_id=test_t, db=db)["items"][0]["gewaehlt"] == 1
+    eigene = ep.eigene_zuordnung(ep._Eigene(konto="0999", aktiva_code="12302", passiva_code="23201",
+                                            wechselkonto=True, gueltig_von=date(2026, 1, 1)),
+                                 tenant_id=test_t, db=db)["id"]
+    ids = [z["id"] for z in ep.berichtszuordnungen(freigabe="entwurf", tenant_id=test_t, db=db)["items"]]
+    assert eigene in ids
+    assert ep.freigabe(ep._Freigabe(zuordnungen=ids, grund="fachlich geprueft"), Anfrage(), tenant_id=test_t,
+                       db=db)["freigegeben"] == 2
+
+
+def test_werkzeug(sitzung, tmp_path, capsys, monkeypatch):
+    import contextlib
+    import importlib
+
+    werkzeug = importlib.import_module("scripts.kontenplan_vorlage_import")
+    db, test_t, _e = sitzung
+    monkeypatch.setattr(werkzeug, "_sitzung", lambda: contextlib.nullcontext(db))
+
+    assert werkzeug.main(["--datei", str(WURZEL / "README.md")]) == 2  # nie aus dem Repository
+    assert werkzeug.main([]) == 2 and werkzeug.main(["--datei", str(tmp_path / "fehlt.csv")]) == 2
+    datei = tmp_path / "plan.csv"
+    datei.write_text(CSV, encoding="utf-8")
+    assert werkzeug.main(["--datei", str(datei)]) == 0
+    assert '"zeilen": 7' in capsys.readouterr().out
+
+    assert werkzeug.main(["--datei", str(datei), "--schreiben", "--schluessel", "test-werkzeug",
+                          "--stand", "2019-01-29"]) == 0
+    ausgabe = capsys.readouterr().out
+    assert "Testkonto" not in ausgabe  # nur Zahlen
+    vid = next(v["id"] for v in __import__("app.finance.kontenplan_vorlage", fromlist=["x"]).vorlagen(db)
+               if v["schluessel"] == "test-werkzeug")
+    assert werkzeug.main(["--uebernehmen", vid]) == 2
+    assert werkzeug.main(["--uebernehmen", vid, "--mandant", test_t, "--ab", "2026-01-01"]) == 0
+    assert '"konten_angelegt": 3' in capsys.readouterr().out  # 0007, 0120, 4712 (4714 ohne Code nicht)
+    assert werkzeug.main(["--freigeben", vid, "--grund", "fachlich geprueft"]) == 0

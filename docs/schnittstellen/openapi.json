@@ -26388,59 +26388,6 @@
         "title": "Body_import_rechnung_pdf_upload_api_v1_einkauf_rechnungseingaenge_import_pdf_upload_post",
         "type": "object"
       },
-      "Body_importieren_api_v1_finance_kontenplan_vorlagen_post": {
-        "properties": {
-          "datei": {
-            "contentMediaType": "application/octet-stream",
-            "title": "Datei",
-            "type": "string"
-          },
-          "kontenrahmen": {
-            "default": "SKR03",
-            "maxLength": 20,
-            "title": "Kontenrahmen",
-            "type": "string"
-          },
-          "kontolaenge": {
-            "anyOf": [
-              {
-                "maximum": 10.0,
-                "minimum": 1.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": 4,
-            "title": "Kontolaenge"
-          },
-          "name": {
-            "maxLength": 200,
-            "minLength": 3,
-            "title": "Name",
-            "type": "string"
-          },
-          "quelle_stand": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Quelle Stand"
-          }
-        },
-        "required": [
-          "datei",
-          "name"
-        ],
-        "title": "Body_importieren_api_v1_finance_kontenplan_vorlagen_post",
-        "type": "object"
-      },
       "Body_lookup_verkauf_kontrakte_api_v1_kontrakte_lookup_verkauf_post": {
         "properties": {
           "limit": {
@@ -182063,6 +182010,11 @@
             "pattern": "^(kanzlei|manuell)$",
             "title": "Quelle",
             "type": "string"
+          },
+          "wechselkonto": {
+            "default": false,
+            "title": "Wechselkonto",
+            "type": "boolean"
           }
         },
         "required": [
@@ -307816,52 +307768,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Vorlagen des Mandanten",
-        "tags": [
-          "finance",
-          "kontenplan"
-        ]
-      },
-      "post": {
-        "operationId": "importieren_api_v1_finance_kontenplan_vorlagen_post",
-        "requestBody": {
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "$ref": "#/components/schemas/Body_importieren_api_v1_finance_kontenplan_vorlagen_post"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TypedObjectOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Vorlage importieren (gleiche Datei = gleiche Vorlage)",
+        "summary": "Branchenvorlagen (alle Versionen)",
         "tags": [
           "finance",
           "kontenplan"
@@ -307909,6 +307816,33 @@
           }
         ],
         "summary": "Probelauf: Datei pruefen, nichts schreiben",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/uebernahmen": {
+      "get": {
+        "operationId": "uebernahmen_api_v1_finance_kontenplan_vorlagen_uebernahmen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Protokoll der Uebernahmen in den Mandanten",
         "tags": [
           "finance",
           "kontenplan"
@@ -308114,7 +308048,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Gewaehlte Konten als Entwurf uebernehmen",
+        "summary": "Gewaehlte Konten uebernehmen (fehlende anlegen, bestehende nie aendern, Protokoll)",
         "tags": [
           "finance",
           "kontenplan"

@@ -1,6 +1,8 @@
-"""Kontenplan-Vorlage je Mandant: Probelauf, Import, Vergleich, Auswahl, Freigabe (Finanz-Wave D4a).
+"""Branchenvorlage Kontenrahmen: Probelauf, Vergleich, Uebernahme je Mandant, Zuordnung, Freigabe (Wave D4a).
 
-Fachlogik in ``app/finance/kontenplan_vorlage.py``; hier nur Rechte, Upload und Antwortform. Der Probelauf schreibt nichts.
+Fachlogik in ``app/finance/kontenplan_vorlage.py``; hier nur Rechte, Upload und Antwortform. Der Probelauf schreibt
+nichts. Die Branchenvorlage selbst (mandantenunabhaengig) importiert nur der Betreiber mit
+``scripts/kontenplan_vorlage_import.py`` - die Anwendung liest sie.
 """
 from __future__ import annotations
 
@@ -38,6 +40,7 @@ class _Eigene(BaseModel):
     guv_code: Optional[str] = Field(None, max_length=12)
     gueltig_von: date
     quelle: str = Field("kanzlei", pattern="^(kanzlei|manuell)$")
+    wechselkonto: bool = False
 
 
 class _Freigabe(BaseModel):
@@ -63,23 +66,16 @@ async def probelauf(datei: UploadFile = File(...), kontolaenge: Optional[int] = 
     return {"pruefsumme": kv.pruefsumme(inhalt), **kv.probelauf(zeilen)}
 
 
-@router.post("", response_model=TypedObjectOut, summary="Vorlage importieren (gleiche Datei = gleiche Vorlage)",
-             dependencies=[Depends(finance_admin)])
-async def importieren(request: Request, datei: UploadFile = File(...), name: str = Form(..., min_length=3, max_length=200),
-                      kontenrahmen: str = Form("SKR03", max_length=20), quelle_stand: Optional[date] = Form(None),
-                      kontolaenge: Optional[int] = Form(4, ge=1, le=10), tenant_id: str = Depends(get_tenant_id),
-                      db: Session = Depends(get_db)) -> dict[str, Any]:
-    inhalt, zeilen = await _lesen(datei, kontolaenge)
-    ergebnis = kv.importieren(db, tenant_id, zeilen, name=name, kontenrahmen=kontenrahmen,
-                              quelle=datei.filename or "upload", summe=kv.pruefsumme(inhalt), quelle_stand=quelle_stand,
-                              wer=akteur_aus_request(request))
-    db.commit()
-    return {**ergebnis, **kv.probelauf(zeilen)}
+@router.get("", response_model=TypedObjectOut, summary="Branchenvorlagen (alle Versionen)",
+            dependencies=[Depends(finance_read)])
+def liste(db: Session = Depends(get_db)) -> dict[str, Any]:
+    return {"items": [_json(v) for v in kv.vorlagen(db)]}
 
 
-@router.get("", response_model=TypedObjectOut, summary="Vorlagen des Mandanten", dependencies=[Depends(finance_read)])
-def liste(tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> dict[str, Any]:
-    return {"items": [_json(v) for v in kv.vorlagen(db, tenant_id)]}
+@router.get("/uebernahmen", response_model=TypedObjectOut, summary="Protokoll der Uebernahmen in den Mandanten",
+            dependencies=[Depends(finance_read)])
+def uebernahmen(tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> dict[str, Any]:
+    return {"items": [_json(u) for u in kv.uebernahmen(db, tenant_id)]}
 
 
 @router.get("/zuordnungen", response_model=TypedObjectOut, summary="Berichtszuordnungen der Sachkonten",
@@ -95,7 +91,8 @@ def eigene_zuordnung(daten: _Eigene, tenant_id: str = Depends(get_tenant_id),
                      db: Session = Depends(get_db)) -> dict[str, Any]:
     kennung = kv.zuordnung_erfassen(db, tenant_id, daten.konto, aktiva_code=daten.aktiva_code,
                                     passiva_code=daten.passiva_code, guv_code=daten.guv_code,
-                                    gueltig_von=daten.gueltig_von, quelle=daten.quelle)
+                                    gueltig_von=daten.gueltig_von, quelle=daten.quelle,
+                                    wechselkonto=daten.wechselkonto)
     db.commit()
     return {"id": kennung}
 
@@ -117,9 +114,10 @@ def vergleich(vorlage_id: str, am: Optional[date] = Query(None), tenant_id: str 
 
 
 @router.post("/{vorlage_id}/uebernehmen", response_model=TypedObjectOut,
-             summary="Gewaehlte Konten als Entwurf uebernehmen", dependencies=[Depends(finance_write)])
-def uebernehmen(vorlage_id: str, daten: _Auswahl, tenant_id: str = Depends(get_tenant_id),
+             summary="Gewaehlte Konten uebernehmen (fehlende anlegen, bestehende nie aendern, Protokoll)",
+             dependencies=[Depends(finance_admin)])
+def uebernehmen(vorlage_id: str, daten: _Auswahl, request: Request, tenant_id: str = Depends(get_tenant_id),
                 db: Session = Depends(get_db)) -> dict[str, Any]:
-    ergebnis = kv.uebernehmen(db, tenant_id, vorlage_id, daten.konten, daten.gueltig_von)
+    ergebnis = kv.uebernehmen(db, tenant_id, vorlage_id, daten.konten, daten.gueltig_von, akteur_aus_request(request))
     db.commit()
     return ergebnis
