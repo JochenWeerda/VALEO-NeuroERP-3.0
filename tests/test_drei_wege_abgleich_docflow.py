@@ -157,3 +157,37 @@ def test_auto_match_speichert_gepruefte_belege_und_token_urheber(e):
     assert tuple(db.execute(persisted, {"id": result["match_id"], "tenant": tenant}).one()) == (
         str(order), None, invoice, "einkauf-token",
     )
+
+
+def test_abgleichsmaske_liest_und_speichert_die_ausgewaehlte_bestellung(e):
+    from fastapi import HTTPException, Request
+
+    from app.api.v1.endpoints.procurement_match import MatchToleranceIn, list_orders, record_order_match, review_order_match
+    from app.core.screen_definitions_domain_batch15 import build_einkauf_wareneingangsabgleich_screen_definition
+
+    db, tenant = e["db"], e["t"]
+    order, number, item = _bestellung(e)
+    receipt = _wandle(e, order, "goods_receipt", {item: 6})
+    invoice = _wandle(e, receipt, "purchase_invoice")
+    (row,) = list_orders(50, 0, db, tenant)["items"]
+    assert (row["id"], row["bestellnummer"]) == (str(order), number)
+    assert list_orders(50, 1, db, tenant)["items"] == []
+
+    definition = build_einkauf_wareneingangsabgleich_screen_definition()
+    view, save = definition["tables"][0]["rowActions"]
+    assert view["readView"]["endpoint"] == "/api/v1/procurement/match/orders/{entity_id}/review"
+    assert save["commandEndpoint"] == "/api/v1/procurement/match/orders/{entity_id}/record"
+    review = review_order_match(row["id"], db, tenant)
+    (position,) = [entry for entry in review if entry.art == "Bestellposition"]
+    assert (position.bestellt, position.geliefert, position.offen, position.einheit) == (10, 6, 4, "dt")
+    assert next(entry for entry in review if entry.art == "Eingangsrechnung").bezug == _nummer(e, invoice)
+    with pytest.raises(HTTPException) as foreign:
+        review_order_match(row["id"], db, "fremder-mandant")
+    assert foreign.value.status_code == 404
+
+    request = Request({"type": "http", "state": {"token_claims": {"sub": "einkauf-token"}}})
+    saved = record_order_match(row["id"], MatchToleranceIn(qty_tolerance_pct=5), request, db, tenant)
+    assert saved.match_status == "MISMATCH"
+    assert saved.tolerance_check.qty_tolerance_pct == 5
+    assert db.execute(sa.text("SELECT po_id FROM domain_procurement.procurement_match_results WHERE id = :id"),
+                      {"id": saved.match_id}).scalar_one() == row["id"]

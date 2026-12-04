@@ -176,6 +176,7 @@ class ErsCreditOut(BaseSchema):
 class OrderPickerItemOut(BaseSchema):
     """Bestellung in der Auswahlliste des Match-Pickers."""
 
+    id: str
     bestellnummer: Optional[str] = None
     datum: Optional[str] = Field(default=None, description="Bestelldatum (ISO)")
     status: Optional[str] = None
@@ -268,6 +269,22 @@ class AutoMatchOut(BaseSchema):
     detail: Optional[ThreeWayMatchOut] = Field(
         default=None, description="Vollstaendiges Match-Ergebnis zur Nachvollziehbarkeit"
     )
+
+
+class MatchReviewRow(BaseSchema):
+    art: str
+    bezug: str
+    hinweis: str | None = None
+    bestellt: float | None = None
+    geliefert: float | None = None
+    offen: float | None = None
+    einheit: str | None = None
+    netto: float | None = None
+    abweichung_pct: float | None = None
+
+
+class MatchRecordOut(AutoMatchOut):
+    summary: str
 
 
 class MatchResultRowOut(BaseSchema):

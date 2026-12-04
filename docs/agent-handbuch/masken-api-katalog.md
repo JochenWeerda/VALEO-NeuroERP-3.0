@@ -14669,7 +14669,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `einkauf/wareneingangsabgleich` — Wareneingangsabgleich
 
-**Zweck:** Wareneingangsabgleich im einkauf-Bereich finden und auswerten.
+**Zweck:** Prüfdetails zu Mengen und Wert lesen und Abgleichergebnis speichern.
 
 | | |
 |---|---|
@@ -14681,7 +14681,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/einkauf/anfragen`
+- `list` → `/api/v1/procurement/match/orders`
 
 **MCP-Tools (Domäne):**
 
@@ -14692,7 +14692,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Zeige Wareneingangsabgleich.
+- Zeige die Prüfdetails zu einer Bestellung.
 - Filtere die Liste.
 
 **Actions:**

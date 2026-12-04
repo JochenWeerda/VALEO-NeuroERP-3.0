@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 996,
+    "actions": 998,
     "screens_with_actions": 478,
     "domains": 52
   },
@@ -11703,6 +11703,32 @@
       }
     },
     {
+      "id": "mask:einkauf/wareneingangsabgleich:abgleich_speichern",
+      "label": "Abgleich speichern",
+      "description": "Abgleich speichern (einkauf/wareneingangsabgleich)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/wareneingangsabgleich",
+      "intent_phrases": [
+        "Abgleich speichern"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/wareneingangsabgleich",
+        "actionKey": "abgleich_speichern",
+        "commandEndpoint": "/api/v1/procurement/match/orders/{entity_id}/record",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "einkauf.drei_wege_abgleich.schreiben",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:einkauf/wareneingangsabgleich:export",
       "label": "CSV-Export",
       "description": "CSV-Export (einkauf/wareneingangsabgleich)",
@@ -11720,6 +11746,75 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/wareneingangsabgleich:pruefdetails",
+      "label": "Prüfdetails anzeigen",
+      "description": "Prüfdetails anzeigen (einkauf/wareneingangsabgleich)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/wareneingangsabgleich",
+      "intent_phrases": [
+        "Prüfdetails anzeigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/wareneingangsabgleich",
+        "actionKey": "pruefdetails",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": null,
+        "method": "GET",
+        "readView": {
+          "endpoint": "/api/v1/procurement/match/orders/{entity_id}/review",
+          "columns": [
+            {
+              "key": "art",
+              "label": "Belegstufe"
+            },
+            {
+              "key": "bezug",
+              "label": "Bezug"
+            },
+            {
+              "key": "bestellt",
+              "label": "Bestellt",
+              "renderKind": "number"
+            },
+            {
+              "key": "geliefert",
+              "label": "Geliefert",
+              "renderKind": "number"
+            },
+            {
+              "key": "offen",
+              "label": "Offen",
+              "renderKind": "number"
+            },
+            {
+              "key": "einheit",
+              "label": "Einheit"
+            },
+            {
+              "key": "netto",
+              "label": "Nettowert",
+              "renderKind": "number"
+            },
+            {
+              "key": "abweichung_pct",
+              "label": "Abweichung (%)",
+              "renderKind": "number"
+            },
+            {
+              "key": "hinweis",
+              "label": "Hinweis"
+            }
+          ]
+        },
         "dangerLevel": "safe"
       }
     },

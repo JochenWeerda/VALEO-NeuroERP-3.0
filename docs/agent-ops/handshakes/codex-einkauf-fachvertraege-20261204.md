@@ -12,4 +12,6 @@ Codex an Claude Code, 04.12.2026. Zweig `codex/m2-einkauf-fachvertraege-20261204
 
 `POST /api/v1/procurement/match/auto` übernimmt Bestellung, Wareneingang und Rechnung aus der tatsächlich geprüften Kette. Mitgesendete IDs sind Kompatibilitätsangaben und müssen mit den ermittelten IDs übereinstimmen. Der Urheber kommt aus dem geprüften Token. Die Rückgabe enthält die vom INSERT bestätigte Ergebnis-ID.
 
-Das bestehende Register hat je Belegstufe eine Einzel-ID. Bei mehreren Wareneingängen oder mehreren Rechnungen bleibt die jeweilige Einzel-ID leer. Die vollständige Kette steht im unmittelbaren Ergebnis. Ein dauerhaftes Abbild aller Einzelbeleg-IDs und die Anbindung der Abgleichsmaske sind offen.
+Das bestehende Register hat je Belegstufe eine Einzel-ID. Bei mehreren Wareneingängen oder mehreren Rechnungen bleibt die jeweilige Einzel-ID leer. Die vollständige Kette steht im unmittelbaren Ergebnis. Ein dauerhaftes Abbild aller Einzelbeleg-IDs ist offen.
+
+Die Studio-Route `/einkauf/wareneingangsabgleich` liest echte Bestellungen und bindet beide Zeilenaktionen an deren ID. Die Prüfdetails zeigen Bestellpositionen, gelieferte und offene Mengen, Wareneingänge, Rechnungen und Abweichungen. Die Speicheraktion übernimmt die Eingaben für Mengen- und Werttoleranz und verwendet denselben geprüften Schreibweg. Die Browserabnahme und der Vergleich gegenläufiger Positionspreisabweichungen bleiben offen.

@@ -107693,6 +107693,85 @@
         "title": "MatchPositionOut",
         "type": "object"
       },
+      "MatchRecordOut": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ThreeWayMatchOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vollstaendiges Match-Ergebnis zur Nachvollziehbarkeit"
+          },
+          "discrepancy_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discrepancy Reason"
+          },
+          "drei_wege_abgeglichen": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drei Wege Abgeglichen"
+          },
+          "match_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Id"
+          },
+          "match_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "MATCH_OK | MISMATCH | PENDING | CANCELLED",
+            "title": "Match Status"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "tolerance_check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToleranceCheckOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary"
+        ],
+        "title": "MatchRecordOut",
+        "type": "object"
+      },
       "MatchRequest": {
         "properties": {
           "gr_id": {
@@ -107926,6 +108005,101 @@
         "title": "MatchResultRowOut",
         "type": "object"
       },
+      "MatchReviewRow": {
+        "properties": {
+          "abweichung_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abweichung Pct"
+          },
+          "art": {
+            "title": "Art",
+            "type": "string"
+          },
+          "bestellt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestellt"
+          },
+          "bezug": {
+            "title": "Bezug",
+            "type": "string"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "geliefert": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geliefert"
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hinweis"
+          },
+          "netto": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Netto"
+          },
+          "offen": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offen"
+          }
+        },
+        "required": [
+          "art",
+          "bezug"
+        ],
+        "title": "MatchReviewRow",
+        "type": "object"
+      },
       "MatchSuggestion": {
         "description": "Match suggestion for a bank statement line",
         "properties": {
@@ -108077,6 +108251,26 @@
           }
         },
         "title": "MatchSummaryOut",
+        "type": "object"
+      },
+      "MatchToleranceIn": {
+        "properties": {
+          "price_tolerance_pct": {
+            "default": 1.0,
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Price Tolerance Pct",
+            "type": "number"
+          },
+          "qty_tolerance_pct": {
+            "default": 2.0,
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Qty Tolerance Pct",
+            "type": "number"
+          }
+        },
+        "title": "MatchToleranceIn",
         "type": "object"
       },
       "MatchingRule": {
@@ -117508,6 +117702,10 @@
             ],
             "title": "Hat Wareneingang"
           },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
           "netto_summe": {
             "anyOf": [
               {
@@ -117543,6 +117741,9 @@
             "title": "Status"
           }
         },
+        "required": [
+          "id"
+        ],
         "title": "OrderPickerItemOut",
         "type": "object"
       },
@@ -387272,6 +387473,17 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Skip",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -387302,6 +387514,120 @@
           }
         ],
         "summary": "Bestellungen mit Match-Übersicht (Picker)",
+        "tags": [
+          "procurement",
+          "einkauf",
+          "procurement",
+          "einkauf"
+        ]
+      }
+    },
+    "/api/v1/procurement/match/orders/{entity_id}/record": {
+      "post": {
+        "operationId": "record_order_match_api_v1_procurement_match_orders__entity_id__record_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchToleranceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchRecordOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Abgleich der ausgewählten Bestellung speichern",
+        "tags": [
+          "procurement",
+          "einkauf",
+          "procurement",
+          "einkauf"
+        ]
+      }
+    },
+    "/api/v1/procurement/match/orders/{entity_id}/review": {
+      "get": {
+        "operationId": "review_order_match_api_v1_procurement_match_orders__entity_id__review_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MatchReviewRow"
+                  },
+                  "title": "Response Review Order Match Api V1 Procurement Match Orders  Entity Id  Review Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Prüfdetails zur Bestellung",
         "tags": [
           "procurement",
           "einkauf",

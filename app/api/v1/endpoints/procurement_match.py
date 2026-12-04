@@ -22,7 +22,9 @@ from app.api.v1.schemas.procurement_match_schemas import (
     FollowUpListOut,
     FollowUpOut,
     MatchOut,
+    MatchRecordOut,
     MatchResultListOut,
+    MatchReviewRow,
     OrderPickerListOut,
     RechnungspruefungOut,
     ThreeWayMatchOut,
@@ -53,10 +55,11 @@ class ErsCreditIn(BaseModel):
 @router.get("/match/orders", response_model=OrderPickerListOut, summary="Bestellungen mit Match-Übersicht (Picker)")
 def list_orders(
     limit: int = Query(50, ge=1, le=500),
+    skip: int = Query(0, ge=0),
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
-    return {"items": ProcurementMatchService(db, tenant_id).list_orders(limit=limit)}
+    return {"items": ProcurementMatchService(db, tenant_id).list_orders(limit=limit, skip=skip)}
 
 
 @router.get("/match", response_model=MatchOut, summary="3-Wege-Match je Bestellung (Bestellung ↔ Wareneingang)")
@@ -75,6 +78,37 @@ def match_three_way(
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
     return ProcurementMatchService(db, tenant_id).match_three_way(bestellung)
+
+
+@router.get("/match/orders/{entity_id}/review", response_model=list[MatchReviewRow], summary="Prüfdetails zur Bestellung")
+def review_order_match(
+    entity_id: str,
+    db: Session = Depends(get_db),
+    tenant_id: str = Depends(get_tenant_id),
+) -> list[MatchReviewRow]:
+    result = ProcurementMatchService(db, tenant_id).match_three_way(entity_id)
+    if not result["found"]:
+        raise HTTPException(404, "Bestellung nicht gefunden.")
+    value = result["three_way"]
+    rows = [
+        MatchReviewRow(art="Bestellung", bezug=result["bestellnummer"], netto=value["bestellt_wert"]),
+        MatchReviewRow(art="Gelieferter Wert", bezug=result["bestellnummer"], netto=value["geliefert_wert"]),
+        MatchReviewRow(art="Fakturierter Wert", bezug=result["bestellnummer"], netto=value["fakturiert_netto"],
+                       abweichung_pct=value["abweichung_pct"]),
+    ]
+    rows.extend(MatchReviewRow(
+        art="Bestellposition", bezug=str(item.get("artikel_nr") or item["pos_nr"]),
+        hinweis=item.get("bezeichnung"), bestellt=item["bestellt"], geliefert=item["geliefert"],
+        offen=item["offen"], einheit=item.get("einheit"), abweichung_pct=item["abweichung_pct"],
+    ) for item in result["positionen"])
+    rows.extend(MatchReviewRow(art="Wareneingang", bezug=item["gr_number"], hinweis=item.get("lieferschein"))
+                for item in result["wareneingaenge"])
+    rows.extend(MatchReviewRow(art="Eingangsrechnung", bezug=item["rechnungsnummer"], netto=item["gesamt_netto"],
+                               hinweis=item.get("zugeordneter_lieferschein") or item.get("quelle"))
+                for item in result["rechnungen"])
+    rows.extend(MatchReviewRow(art="Abweichung", bezug=item.get("schwere") or "Hinweis", hinweis=item.get("text"))
+                for item in result["ausnahmen"])
+    return rows
 
 
 @router.get("/match/follow-up", response_model=FollowUpListOut, summary="Folgeaktionen je Bestellung (append-only)")
@@ -131,13 +165,16 @@ def list_ers_credits(
     }
 
 
-class AutoMatchIn(BaseModel):
+class MatchToleranceIn(BaseModel):
+    qty_tolerance_pct: float = Field(default=2.0, ge=0, le=50)
+    price_tolerance_pct: float = Field(default=1.0, ge=0, le=50)
+
+
+class AutoMatchIn(MatchToleranceIn):
     bestellnummer: str = Field(..., min_length=1)
     po_id: Optional[str] = None
     gr_id: Optional[str] = None
     ap_invoice_id: Optional[str] = None
-    qty_tolerance_pct: float = Field(default=2.0, ge=0, le=50)
-    price_tolerance_pct: float = Field(default=1.0, ge=0, le=50)
     matched_by: Optional[str] = None
 
 
@@ -270,6 +307,22 @@ def auto_match_and_persist(
         },
         "detail": result,
     }
+
+
+@router.post("/match/orders/{entity_id}/record", response_model=MatchRecordOut, status_code=201,
+             summary="Abgleich der ausgewählten Bestellung speichern", dependencies=SCHREIBEN["EINKAUF"])
+def record_order_match(
+    entity_id: str,
+    body: MatchToleranceIn,
+    request: Request,
+    db: Session = Depends(get_db),
+    tenant_id: str = Depends(get_tenant_id),
+) -> MatchRecordOut:
+    result = auto_match_and_persist(AutoMatchIn(
+        bestellnummer=entity_id, po_id=entity_id, **body.model_dump(),
+    ), request, db, tenant_id)
+    labels = {"MATCH_OK": "Abgeglichen", "MISMATCH": "Abweichung festgestellt", "PENDING": "Belege fehlen"}
+    return MatchRecordOut(**result, summary=labels[result["match_status"]])
 
 
 @router.get("/match/results", response_model=MatchResultListOut, summary="Gespeicherte Match-Ergebnisse abrufen")

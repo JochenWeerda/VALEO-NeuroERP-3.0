@@ -279,7 +279,7 @@ class ProcurementMatchService:
             },
         }
 
-    def list_orders(self, limit: int = 50) -> list[dict]:
+    def list_orders(self, limit: int = 50, skip: int = 0) -> list[dict]:
         rows = self.db.execute(
             text(
                 "SELECT b.id, b.doc_number AS bestellnummer, b.document_date AS bestelldatum, b.status, "
@@ -293,11 +293,11 @@ class ProcurementMatchService:
                 "       AND z.status NOT IN ('cancelled', 'reversed')) AS hat_we "
                 "FROM domain_docflow.document_headers b "
                 "WHERE b.tenant_id = :t AND b.doc_type = 'purchase_order' AND b.deleted_at IS NULL "
-                "ORDER BY b.document_date DESC NULLS LAST, b.created_at DESC LIMIT :lim"
+                "ORDER BY b.document_date DESC NULLS LAST, b.created_at DESC, b.id LIMIT :lim OFFSET :skip"
             ),
-            {"t": self.tenant_id, "lim": max(1, min(limit, 500))},
+            {"t": self.tenant_id, "lim": max(1, min(limit, 500)), "skip": skip},
         ).mappings().all()
-        return [{"bestellnummer": r["bestellnummer"],
+        return [{"id": str(r["id"]), "bestellnummer": r["bestellnummer"],
                  "datum": r["bestelldatum"].isoformat() if r["bestelldatum"] else None,
                  "status": r["status"], "netto_summe": _f(r["netto_summe"]),
                  "positionen": int(r["pos"]), "hat_wareneingang": bool(r["hat_we"])} for r in rows]

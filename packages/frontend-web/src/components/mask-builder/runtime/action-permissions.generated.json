@@ -1693,6 +1693,15 @@
         ]
       ]
     },
+    "einkauf/wareneingangsabgleich": {
+      "einkauf.drei_wege_abgleich.schreiben": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "einkauf/warengruppen": {
       "stammdaten.warengruppe.create": [
         [

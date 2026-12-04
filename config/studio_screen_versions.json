@@ -4918,7 +4918,7 @@
       "version": "1.0.0"
     },
     "einkauf/wareneingangsabgleich": {
-      "definition_hash": "69eb5d502475f8a54e1c6198b88f3662c94e9812d9c5e20b8122b188fa50762a",
+      "definition_hash": "188d3df5d8dd7195b957163f905c82d9d4fee7e9f8660f1bb1abeca2a831382a",
       "gates_passed": [
         "A",
         "B",
