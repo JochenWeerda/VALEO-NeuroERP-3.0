@@ -13,7 +13,7 @@ berechtigte Uebernahme; ein Entwurf der Vorlage nur in Testmandanten. Bestehende
 * ``konto_berichtszuordnungen`` - die vom Mandanten gewaehlte Zuordnung je Sachkonto mit Gueltigkeit, Quelle,
   Freigabe und Kennzeichen ``wechselkonto`` (saldenabhaengiger Ausweis, nur mit Aktiva- und Passiva-Code).
 * ``kontenplan_uebernahmen`` - Protokoll jeder Uebernahme (angelegte Konten, Zuordnungen, Uebersprungenes mit Grund).
-  Nur Lesen und Anfuegen: keine Aenderungs- oder Loeschregel.
+  Nur Anfuegen: ein Trigger lehnt Aendern und Loeschen ab.
 
 Historische Berichtscodes sind weder DATEV-BU noch UStVA-Kennzahl noch E-Bilanz-Element. Die Tabellen entstehen leer;
 Inhalte des betrieblichen Kontenplans gehoeren nicht ins Repository.
@@ -118,11 +118,28 @@ def upgrade() -> None:
             USING (tenant_id = public.rls_current_tenant());
         CREATE POLICY tenant_isolation_insert ON domain_erp.kontenplan_uebernahmen FOR INSERT
             WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_update ON domain_erp.kontenplan_uebernahmen FOR UPDATE
+            USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_delete ON domain_erp.kontenplan_uebernahmen FOR DELETE
+            USING (tenant_id = public.rls_current_tenant());
+    """)
+    # Das Protokoll wird nur angefuegt: Aendern und Loeschen lehnt der Trigger ab (auch fuer den eigenen Mandanten).
+    op.execute("""
+        CREATE FUNCTION domain_erp.kontenplan_uebernahmen_unveraenderlich() RETURNS trigger
+        LANGUAGE plpgsql AS $$
+        BEGIN
+            RAISE EXCEPTION 'Das Uebernahmeprotokoll ist unveraenderlich.';
+        END;
+        $$;
+        CREATE TRIGGER trg_kontenplan_uebernahmen_unveraenderlich
+            BEFORE UPDATE OR DELETE ON domain_erp.kontenplan_uebernahmen
+            FOR EACH ROW EXECUTE FUNCTION domain_erp.kontenplan_uebernahmen_unveraenderlich();
     """)
 
 
 def downgrade() -> None:
     op.execute("DROP TABLE IF EXISTS domain_erp.kontenplan_uebernahmen")
+    op.execute("DROP FUNCTION IF EXISTS domain_erp.kontenplan_uebernahmen_unveraenderlich()")
     op.execute("DROP TABLE IF EXISTS domain_erp.konto_berichtszuordnungen")
     op.execute("DROP TABLE IF EXISTS domain_erp.kontenrahmen_vorlage_konten")
     op.execute("DROP TABLE IF EXISTS domain_erp.kontenrahmen_vorlagen")

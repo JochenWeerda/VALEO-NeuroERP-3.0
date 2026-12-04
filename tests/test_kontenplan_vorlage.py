@@ -281,3 +281,19 @@ def test_werkzeug(sitzung, tmp_path, capsys, monkeypatch):
     assert werkzeug.main(["--uebernehmen", vid, "--mandant", test_t, "--ab", "2026-01-01"]) == 0
     assert '"konten_angelegt": 3' in capsys.readouterr().out  # 0007, 0120, 4712 (4714 ohne Code nicht)
     assert werkzeug.main(["--freigeben", vid, "--grund", "fachlich geprueft"]) == 0
+
+
+def test_protokoll_ist_unveraenderlich(sitzung):
+    from sqlalchemy import text
+    from sqlalchemy.exc import DBAPIError
+
+    from app.finance import kontenplan_vorlage as kv
+
+    db, test_t, _e = sitzung
+    vid = _import(db)["vorlage_id"]
+    pid = kv.uebernehmen(db, test_t, vid, ["0120"], date(2026, 1, 1))["protokoll_id"]
+    for befehl in ("UPDATE domain_erp.kontenplan_uebernahmen SET gewaehlt = 0 WHERE id = :p",
+                   "DELETE FROM domain_erp.kontenplan_uebernahmen WHERE id = :p"):
+        with pytest.raises(DBAPIError, match="unveraenderlich"):
+            with db.begin_nested():
+                db.execute(text(befehl), {"p": pid})

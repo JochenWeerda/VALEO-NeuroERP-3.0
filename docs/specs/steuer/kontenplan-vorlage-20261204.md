@@ -30,7 +30,7 @@ last_reviewed: 2026-12-04
 | `kontenrahmen_vorlagen` | ohne (Referenzdaten) | Schluessel, Name, Version, Kontenrahmen, Quelle, Stand, Pruefsumme, Status (entwurf/freigegeben/gesperrt) |
 | `kontenrahmen_vorlage_konten` | ohne | Konto (Text), Bezeichnung, Aktiva-/Passiva-/GuV-Code getrennt, Quellzeile, Pruefstatus |
 | `konto_berichtszuordnungen` | ja, RLS | gewaehlte Zuordnung je Sachkonto, Gueltigkeit, Quelle (vorlage/kanzlei/manuell), `wechselkonto`, Freigabe |
-| `kontenplan_uebernahmen` | ja, RLS (nur Lesen/Anfuegen) | Protokoll: gewaehlt, angelegte Konten, Zuordnungen, Uebersprungenes mit Grund, wer, wann |
+| `kontenplan_uebernahmen` | ja, RLS; Trigger lehnt Aendern und Loeschen ab | Protokoll: gewaehlt, angelegte Konten, Zuordnungen, Uebersprungenes mit Grund, wer, wann |
 
 Testmandant: `domain_shared.tenants.settings.testmandant = true`. Eine Vorlage im Status `entwurf` geht nur in
 Testmandanten, eine freigegebene in jeden Mandanten.
