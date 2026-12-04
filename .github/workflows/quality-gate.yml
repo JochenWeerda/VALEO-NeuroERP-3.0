@@ -372,7 +372,17 @@ jobs:
             coverage.xml
             coverage.xml.evidence.json
             backend-context.json
-            test-results.xml
+          if-no-files-found: error
+          retention-days: 30
+          overwrite: true
+
+      # Eigenes Artefakt: das versiegelte backend-coverage-xml hat eine feste Mitgliederliste
+      # (consume_backend_evidence.py, Vertrauensgrenze) - der JUnit-Bericht ist nur Sonar-Anzeige.
+      - name: Upload backend test report (Sonar)
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: test-results.xml
           if-no-files-found: error
           retention-days: 30
           overwrite: true

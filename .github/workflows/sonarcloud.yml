@@ -26,6 +26,12 @@ jobs:
           name: backend-coverage-xml
           path: .
 
+      - name: Download backend test report from this run
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-test-results
+          path: .
+
       - name: Download frontend evidence from this run
         uses: actions/download-artifact@v4
         with:

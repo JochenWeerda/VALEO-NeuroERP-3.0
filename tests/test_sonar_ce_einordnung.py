@@ -54,3 +54,13 @@ def test_quality_gate_bleibt_im_workflow_verbindlich():
     assert "Quality Gate verbindlich" in text and "exit 1" in text
     assert "steps.einordnung.outputs.wiederholen == 'true'" in text
     assert "python scripts/sonar_coverage_preflight.py" in text
+
+
+def test_testbericht_bleibt_ausserhalb_des_versiegelten_artefakts():
+    """consume_backend_evidence.py prueft die Mitglieder von backend-coverage-xml exakt (Vertrauensgrenze)."""
+    quality = (WURZEL / ".github/workflows/quality-gate.yml").read_text(encoding="utf-8")
+    versiegelt = quality.split("name: backend-coverage-xml", 1)[1].split("if-no-files-found", 1)[0]
+    assert "test-results.xml" not in versiegelt
+    assert "name: backend-test-results" in quality and "--junitxml=test-results.xml" in quality
+    sonar = (WURZEL / ".github/workflows/sonarcloud.yml").read_text(encoding="utf-8")
+    assert "name: backend-test-results" in sonar
