@@ -185,6 +185,12 @@ def beleg_kopfbaustein_felder(variante: Belegvariante) -> list[dict[str, Any]]:
     return felder
 
 
+def _rc_tatbestaende() -> tuple[tuple[str, str], ...]:
+    from app.finance.steuerfindung.kategorien import RC_TATBESTAENDE
+
+    return RC_TATBESTAENDE
+
+
 def _positionsauswahl(variante: Belegvariante, key: str, label: str, feld: str, bezug: str = "") -> dict[str, Any]:
     """Positionsfeld als Auswahl; Vorschlaege beim Anklicken, Platzhalter im Weg fuellt die Zeile."""
     return {"key": key, "label": label, "type": "lookup", "minSearchChars": 1, "suggestOnFocus": True,
@@ -344,6 +350,9 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
             {"key": "unit_price", "label": "Einzelpreis", "type": "currency", "required": True},
             {"key": "discount_percent", "label": "Rabatt %", "type": "number"},
             _positionsauswahl(variante, "tax_code", "Steuerschluessel", "steuerschluessel"),
+            # § 13b nur mit ausdruecklichem Tatbestand (Steuerfindung), nie aus dem Partner abgeleitet.
+            {"key": "rc_tatbestand", "label": "§ 13b-Tatbestand", "type": "select",
+             "options": [{"value": k, "label": label} for k, label in _rc_tatbestaende()]},
             {"key": "tax_rate", "label": "Steuersatz %", "type": "number"},
         ]
         if variante.richtung == "einkauf":

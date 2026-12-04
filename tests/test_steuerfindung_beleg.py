@@ -272,3 +272,33 @@ def test_nachweis_endpunkte(monkeypatch):
     antwort = steuernachweise.nachweis_erfassen("n1", steuernachweise._Erfassung(referenz="MRN"), tenant_id="t",
                                                 db=Sitzung())
     assert antwort["ref"] == "MRN" and Sitzung.committed
+
+
+def test_reverse_charge_nur_mit_tatbestand_an_der_position(stand):
+    from app.core.exceptions import ValidationFailedError
+
+    _db, _t, lieferant = stand
+    mit = _beleg(stand, "purchase_invoice", lieferant, [
+        {"article_number": "DU-1", "quantity": 1, "unit_price": 100, "tax_code": "9", "rc_tatbestand": "13b_abs2_nr4"},
+        {"article_number": "DU-1", "quantity": 1, "unit_price": 100, "tax_code": "9"}])
+    rc, normal = _pruefung(stand, mit)
+    assert rc["kategorie"] == "DE_REVERSE_CHARGE" and rc["rechtsgrundlage"] == "§ 13b Abs. 2 UStG"
+    assert normal["kategorie"] == "DE_DOMESTIC_STANDARD"  # ohne Tatbestand kein Reverse Charge
+    with pytest.raises(ValidationFailedError, match="Tatbestand"):
+        _beleg(stand, "purchase_invoice", lieferant, [
+            {"article_number": "DU-1", "quantity": 1, "unit_price": 100, "tax_code": "9", "rc_tatbestand": "getreide"}])
+
+
+def test_einfuhr_mit_zollbeleg(stand):
+    _db, _t, lieferant = stand
+    ohne = _beleg(stand, "purchase_invoice", lieferant, [
+        {"article_number": "DU-1", "quantity": 1, "unit_price": 100, "tax_code": "9"}],
+        **{"warenbewegung__abgangsland": "UA"})
+    (p,) = _pruefung(stand, ohne)
+    assert p["kategorie"] == "THIRD_COUNTRY_IMPORT" and any("Zollbeleg erfassen" in h for h in p["hinweise"])
+    mit = _beleg(stand, "purchase_invoice", lieferant, [
+        {"article_number": "DU-1", "quantity": 1, "unit_price": 100, "tax_code": "9"}],
+        **{"warenbewegung__abgangsland": "UA", "einfuhr__zoll_mrn": "26DE123456789012A1", "einfuhr__eust_betrag": 19,
+           "einfuhr__eust_abziehbar": True})
+    (p,) = _pruefung(stand, mit)
+    assert not any("Zollbeleg erfassen" in h for h in p["hinweise"])

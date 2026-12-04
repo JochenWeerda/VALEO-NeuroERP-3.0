@@ -144,6 +144,7 @@ def _row_to_header_out(svc: DocflowService, header_id: str, snapshot: Optional[d
                 charge=i.get("charge"),
                 contract_ref=i.get("contract_ref"),
                 lagerplatz=(i.get("metadata") or {}).get("lagerplatz") if isinstance(i.get("metadata"), dict) else None,
+                rc_tatbestand=(i.get("metadata") or {}).get("rc_tatbestand") if isinstance(i.get("metadata"), dict) else None,
                 tax_rate=float(i.get("tax_rate") or 0),
                 line_total_net=float(i.get("line_total_net") or 0),
                 line_total_tax=float(i.get("line_total_tax") or 0),

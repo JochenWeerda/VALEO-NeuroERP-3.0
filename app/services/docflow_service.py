@@ -624,8 +624,14 @@ class DocflowService:
         """Merkmale ohne eigene Spalte (``metadata``): der Lagerplatz, geprueft gegen die Lager des Mandanten."""
         from app.services.beleg_positionsauswahl import lagerplatz_pruefen
 
+        from app.finance.steuerfindung.kategorien import RC_TATBESTAENDE
+
         lagerplatz = lagerplatz_pruefen(self.db, self.tenant_id, idx, getattr(line, "lagerplatz", None))
-        return json.dumps({"lagerplatz": lagerplatz}) if lagerplatz else None
+        tatbestand = (getattr(line, "rc_tatbestand", None) or "").strip() or None
+        if tatbestand and tatbestand not in {k for k, _l in RC_TATBESTAENDE}:
+            raise ValidationFailedError(f"Position {idx}: § 13b-Tatbestand {tatbestand} ist nicht zulaessig.")
+        merkmale = {k: v for k, v in (("lagerplatz", lagerplatz), ("rc_tatbestand", tatbestand)) if v}
+        return json.dumps(merkmale) if merkmale else None
 
     def _steuerentscheidung_festhalten(self, doc_id: str, header: dict[str, Any], akteur: Optional[str] = None) -> None:
         """Steuerfindung je Position bei der Freigabe festhalten (Steuer-Wave C1): Entscheidung an der Position,

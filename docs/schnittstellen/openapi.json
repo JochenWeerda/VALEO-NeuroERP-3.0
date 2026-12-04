@@ -54586,6 +54586,17 @@
             "title": "Quantity",
             "type": "number"
           },
+          "rc_tatbestand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rc Tatbestand"
+          },
           "source_line_id": {
             "anyOf": [
               {
@@ -54740,6 +54751,18 @@
             "minimum": 0.0,
             "title": "Quantity",
             "type": "number"
+          },
+          "rc_tatbestand": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rc Tatbestand"
           },
           "tax_code": {
             "anyOf": [
