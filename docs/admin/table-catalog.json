@@ -23349,6 +23349,138 @@
             "app/finance/steuerfindung/saetze.py"
           ]
         },
+        "steuerzuordnungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "kontenrahmen",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "kategorie",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "richtung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gueltig_von",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "erloes_konto",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "aufwand_konto",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "steuer_konto",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "vorsteuer_konto",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "kz_bemessung",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "kz_steuer",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "kz_vorsteuer",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "datev_bu",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "steuerschluessel",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "hinweis",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "freigabe",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "freigegeben_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "freigegeben_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "freigabe_grund",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/steuerfindung/zuordnungen.py"
+          ],
+          "written_by": [
+            "app/finance/steuerfindung/zuordnungen.py"
+          ]
+        },
         "tax_keys": {
           "columns": [
             {
@@ -23479,6 +23611,7 @@
             "app/api/v1/endpoints/tax_keys.py",
             "app/core/screen_definitions_capture.py",
             "app/finance/steuerfindung/beleg.py",
+            "app/finance/steuerfindung/zuordnungen.py",
             "app/finance/steuerschluessel.py",
             "app/finance/ustva.py",
             "app/services/beleg_erechnung.py",
@@ -23493,6 +23626,7 @@
           ],
           "written_by": [
             "app/api/v1/endpoints/tax_keys.py",
+            "app/finance/steuerfindung/zuordnungen.py",
             "app/finance/steuerschluessel.py"
           ]
         },

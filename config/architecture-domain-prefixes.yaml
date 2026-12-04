@@ -137,6 +137,7 @@ domains:
       - waehrung
       - ust_id_pruefung
       - steuernachweise
+      - steuerzuordnungen
       - financial_reports
       - forderungsgruppen
       - gelangensbestaetigung
