@@ -303,16 +303,19 @@ def action_anlegen(
 
 
 @router.delete("/{tabelle_nr}", summary="Frachttabelle löschen",
-    response_model=None, dependencies=SCHREIBEN["LOGISTIK"])
+    status_code=204, response_model=None, dependencies=SCHREIBEN["LOGISTIK"])
 def delete_frachttabelle(
     tabelle_nr: str,
     db=Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
-    db.execute(text("""
+    affected = db.execute(text("""
         UPDATE domain_shared.logistik_frachttabellen SET aktiv = false
-        WHERE tenant_id = :tid AND tabelle_nr = :nr
-    """), {"tid": tenant_id, "nr": tabelle_nr})
+        WHERE tenant_id = :tid AND tabelle_nr = :nr AND aktiv = true
+        RETURNING id
+    """), {"tid": tenant_id, "nr": tabelle_nr}).scalar_one_or_none()
+    if affected is None:
+        raise HTTPException(404, "Aktive Frachttabelle nicht gefunden.")
     db.commit()
     return Response(status_code=204)
 

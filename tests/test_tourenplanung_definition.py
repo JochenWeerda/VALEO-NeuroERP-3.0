@@ -275,6 +275,9 @@ def test_fahrzeug_stamm_folgt_kennzeichen_und_typ() -> None:
     assert funktionen["fields"][0]["key"] == "drucker_name"
     drucker = next(action for action in definition["actions"] if action["key"] == "drucker")
     assert drucker["inputFields"][0]["key"] == "drucker_name"
+    drucken = next(action for action in definition["actions"] if action["key"] == "drucken")
+    assert drucken["localEffect"] == "print"
+    assert "commandEndpoint" not in drucken
     assert definition["layout"]["floorplan"] == "objectPage"
     assert definition["layout"]["contextRail"] == "workflow"
     assert definition["layout"]["statusPlacement"] == "afterFields"

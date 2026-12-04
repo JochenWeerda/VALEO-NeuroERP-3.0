@@ -2384,7 +2384,7 @@ export const versandprofileScreen = {
           "rowActions": [
             {
               "key": "loeschen",
-              "label": "Löschen",
+              "label": "Deaktivieren",
               "command": "versand.deleteProfile",
               "domainCommand": "logistik.versandprofil.deactivate.v1",
               "requiresConfirmation": true,
@@ -2406,8 +2406,7 @@ export const versandprofileScreen = {
                 "values": [
                   true
                 ]
-              },
-              "stubReason": "Entfernt das Versandprofil in der Maske; der Serverweg folgt dem Profil-Register."
+              }
             }
           ],
           "columns": [

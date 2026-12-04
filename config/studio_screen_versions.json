@@ -6785,7 +6785,7 @@
       "version": "1.0.0"
     },
     "logistik/versandprofile": {
-      "definition_hash": "208f0c5319a1ed41d37fd13af6281354f7fced53a63a50c264b628a3f38e7758",
+      "definition_hash": "5a0d84f328ef0ca9f8ff6d162a938e51c20ec9b7bb9e5201c49965a0c02fa9e1",
       "gates_passed": [
         "A",
         "B",

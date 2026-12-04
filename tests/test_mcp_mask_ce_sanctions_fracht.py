@@ -5,12 +5,45 @@ from unittest.mock import Mock, patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
+from sqlalchemy.orm import Session
+from sqlalchemy.pool import StaticPool
 
 from app.api.v1.endpoints import logistik_frachttabellen, sanctions_compliance
 from app.core.database import get_db
 from app.core.dependencies import get_tenant_id as get_tenant_id_deps
 from app.core.tenant import get_tenant_id as get_tenant_id_core
 from testgrenze import ALLE_FACHROLLEN, ersetze_nutzer, setze_identitaet
+
+
+def test_frachttabelle_deaktiviert_nur_aktive_tabelle_im_mandanten():
+    client, _ = _client_fracht()
+    engine = create_engine("sqlite://", poolclass=StaticPool, connect_args={"check_same_thread": False})
+    with engine.begin() as conn:
+        conn.exec_driver_sql("ATTACH DATABASE ':memory:' AS domain_shared")
+        conn.exec_driver_sql(
+            "CREATE TABLE domain_shared.logistik_frachttabellen "
+            "(id TEXT PRIMARY KEY, tenant_id TEXT, tabelle_nr TEXT, aktiv BOOLEAN)"
+        )
+        conn.exec_driver_sql(
+            "INSERT INTO domain_shared.logistik_frachttabellen VALUES "
+            "('eins', 'tenant-a', 'NR-1', TRUE), ('zwei', 'tenant-b', 'NR-1', TRUE)"
+        )
+
+    def session():
+        with Session(engine) as db:
+            yield db
+
+    client.app.dependency_overrides[get_db] = session
+    path = "/api/v1/logistik/frachttabellen/NR-1"
+    assert client.delete(path).status_code == 204
+    assert client.delete(path).status_code == 404
+    with engine.connect() as conn:
+        rows = conn.execute(text(
+            "SELECT tenant_id, aktiv FROM domain_shared.logistik_frachttabellen ORDER BY tenant_id"
+        )).all()
+    assert rows == [("tenant-a", 0), ("tenant-b", 1)]
+    engine.dispose()
 
 
 def _client_sanctions():

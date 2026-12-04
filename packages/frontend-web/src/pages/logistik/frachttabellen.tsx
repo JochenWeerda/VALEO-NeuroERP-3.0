@@ -158,7 +158,7 @@ export default function FrachttabellenPage(): JSX.Element {
   }, [createPosition, form, savingPosition, staffelNr])
 
   const loeschen = useCallback(async (tabelleNr: string) => {
-    if (pendingDeletes.has(tabelleNr)) return
+    if (!tabelleNr || pendingDeletes.has(tabelleNr)) return
     setPendingDeletes((prev) => new Set(prev).add(tabelleNr))
     try {
       await deleteTabelle.mutateAsync(tabelleNr)

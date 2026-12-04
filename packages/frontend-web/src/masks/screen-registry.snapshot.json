@@ -3136,11 +3136,10 @@
           }
          ],
          "key": "loeschen",
-         "label": "Löschen",
+         "label": "Deaktivieren",
          "method": "POST",
          "permission": "logistics.versandprofil.delete",
-         "requiresConfirmation": true,
-         "stubReason": "Entfernt das Versandprofil in der Maske; der Serverweg folgt dem Profil-Register."
+         "requiresConfirmation": true
         }
        ],
        "rowDetail": false,

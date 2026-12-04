@@ -18,6 +18,7 @@ export interface RowDeleteCandidate {
   name: string
   /** Erwartete Revision; Pflicht, solange ``requireVersion`` nicht abgeschaltet ist. */
   version?: string
+  reason?: string
 }
 
 export interface GuardedRowDeleteOptions {
@@ -50,13 +51,13 @@ export function useGuardedRowDelete({
   const deleting = useRef(new Set<string>())
 
   const loeschen = useCallback(async (candidate: RowDeleteCandidate) => {
-    const { id, version } = candidate
+    const { id, version, reason } = candidate
     if (!id || deleting.current.has(id)) return
     if (requireVersion && !version) {
       toast.error('Löschen nicht möglich', { description: 'Version fehlt. Bitte Liste neu laden.' })
       return
     }
-    const intent = version ? `${id}:${version}` : id
+    const intent = JSON.stringify([id, version, reason])
     const key = deleteKeys.current.get(intent) ?? crypto.randomUUID()
     deleteKeys.current.set(intent, key)
     deleting.current.add(id)
@@ -94,6 +95,7 @@ export function RowDeleteConfirmDialog({
   title = 'Eintrag löschen?',
   description = (c) => `Der ausgewählte Eintrag ${c?.name ?? ''} wird gelöscht.`,
   confirmLabel = 'Löschen bestätigen',
+  requireReason = false,
 }: {
   candidate: RowDeleteCandidate | null
   onCancel: () => void
@@ -101,17 +103,34 @@ export function RowDeleteConfirmDialog({
   title?: string
   description?: (candidate: RowDeleteCandidate | null) => string
   confirmLabel?: string
+  requireReason?: boolean
 }) {
+  const [reason, setReason] = useState('')
+  const cleanReason = reason.trim()
   return (
-    <AlertDialog open={candidate !== null} onOpenChange={(open) => { if (!open) onCancel() }}>
+    <AlertDialog open={candidate !== null} onOpenChange={(open) => {
+      if (!open) {
+        setReason('')
+        onCancel()
+      }
+    }}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description(candidate)}</AlertDialogDescription>
         </AlertDialogHeader>
+        {requireReason && (
+          <label className="grid gap-2 text-sm">
+            Begründung
+            <textarea className="rounded border bg-background p-2" rows={3} maxLength={500}
+              value={reason} onChange={(event) => setReason(event.target.value)} />
+          </label>
+        )}
         <AlertDialogFooter>
           <AlertDialogCancel>Abbrechen</AlertDialogCancel>
-          <AlertDialogAction onClick={() => { if (candidate) onConfirm(candidate) }}>{confirmLabel}</AlertDialogAction>
+          <AlertDialogAction disabled={requireReason && !cleanReason} onClick={() => {
+            if (candidate) onConfirm(requireReason ? { ...candidate, reason: cleanReason } : candidate)
+          }}>{confirmLabel}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

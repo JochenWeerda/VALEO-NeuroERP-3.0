@@ -128,10 +128,6 @@ export async function setupFuhrparkDrucker(id: string, drucker_name: string): Pr
   await apiClient.post(`/api/v1/fuhrpark/fahrzeuge/${id}/drucker-einrichten`, { drucker_name })
 }
 
-export async function printFuhrparkAkte(id: string): Promise<void> {
-  await apiClient.post(`/api/v1/fuhrpark/fahrzeuge/${id}/drucken`)
-}
-
 export async function unfallAnzeige(
   id: string,
   payload: { datum: string; ort: string; beschreibung: string },

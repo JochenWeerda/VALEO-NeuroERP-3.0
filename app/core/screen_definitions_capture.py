@@ -1410,7 +1410,7 @@ def build_logistik_versandprofile_screen_definition() -> dict[str, Any]:
                         "rowActions": [
                             {
                                 "key": "loeschen",
-                                "label": "Löschen",
+                                "label": "Deaktivieren",
                                 "command": "versand.deleteProfile",
                                 "domainCommand": "logistik.versandprofil.deactivate.v1",
                                 "requiresConfirmation": True,
@@ -1421,7 +1421,6 @@ def build_logistik_versandprofile_screen_definition() -> dict[str, Any]:
                                 "dangerLevel": "moderate",
                                 "permission": "logistics.versandprofil.delete",
                                 "disabledWhen": {"field": "gesperrt", "values": [True]},
-                                "stubReason": "Entfernt das Versandprofil in der Maske; der Serverweg folgt dem Profil-Register.",
                             },
                         ],
                         "columns": [

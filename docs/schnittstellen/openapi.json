@@ -314137,69 +314137,6 @@
         ]
       }
     },
-    "/api/v1/fuhrpark/fahrzeuge/{fahrzeug_id}/drucken": {
-      "post": {
-        "operationId": "print_fahrzeugakte_api_v1_fuhrpark_fahrzeuge__fahrzeug_id__drucken_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "fahrzeug_id",
-            "required": true,
-            "schema": {
-              "title": "Fahrzeug Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Tenant-ID",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Tenant-Id"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FuhrparkOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Fahrzeugakte drucken",
-        "tags": [
-          "Fuhrpark"
-        ]
-      }
-    },
     "/api/v1/fuhrpark/fahrzeuge/{fahrzeug_id}/drucker-einrichten": {
       "post": {
         "operationId": "setup_fahrzeug_printer_api_v1_fuhrpark_fahrzeuge__fahrzeug_id__drucker_einrichten_post",
@@ -344038,12 +343975,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
+          "204": {
             "description": "Successful Response"
           },
           "422": {

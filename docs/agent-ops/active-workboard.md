@@ -11,9 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M2-LOGISTIK-FUHRPARK-20261204 — reserviert, Codex
+## M2-LOGISTIK-FUHRPARK-20261204 — zur Abnahme, Codex
 
 Zweig `codex/m2-logistik-fuhrpark-20261204`. Dateibesitz umfasst Aktionsverträge für Logistik und Fuhrpark, ihre zugehörigen Masken, Fachendpunkte und Tests. Abnahme durch Claude nach Übergabe. Keine Prüfstandsmigration.
+
+Versandprofil, Frachttabelle und Fahrzeugdruck nachgeschärft. 48 Backend- und 3 Frontend-Tests bestanden. [Übergabe](handshakes/codex-logistik-fuhrpark-20261204.md)
 
 ## M2-FACHVERTRAEGE-20261203 — in Arbeit, Codex (M2)
 

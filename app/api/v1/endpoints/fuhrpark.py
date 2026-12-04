@@ -144,19 +144,6 @@ async def setup_fahrzeug_printer(
     return {"ok": True, "id": fahrzeug_id, "fahrzeug_id": fahrzeug_id, "drucker_name": name}
 
 
-@router.post("/fahrzeuge/{fahrzeug_id}/drucken", response_model=FuhrparkOut, summary="Fahrzeugakte drucken", dependencies=SCHREIBEN["LOGISTIK"])
-async def print_fahrzeugakte(
-    fahrzeug_id: str,
-    db: Session = Depends(get_db),
-    tenant_id: str = Depends(get_tenant_id),
-):
-    repo = FahrzeugRepository(db)
-    fahrzeug = repo.get_by_id(tenant_id, fahrzeug_id)
-    if not fahrzeug:
-        raise HTTPException(status_code=404, detail=f"Fahrzeug {fahrzeug_id} not found")
-    return {"ok": True, "fahrzeug_id": fahrzeug_id, "aktion": "fahrzeugakte_gedruckt"}
-
-
 @router.post("/fahrzeuge/{fahrzeug_id}/unfall-anzeige", response_model=FuhrparkOut, summary="Unfall anzeige anlegen", dependencies=SCHREIBEN["LOGISTIK"])
 async def create_unfall_anzeige(
     fahrzeug_id: str,

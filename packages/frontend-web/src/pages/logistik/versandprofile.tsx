@@ -52,7 +52,10 @@ export default function VersandprofilePage(): JSX.Element {
   const rowDelete = useMemo(() => ({
     entityLabel: 'Versandprofil',
     requireVersion: false,
-    perform: ({ id }: RowDeleteCandidate, key: string) => deleteMutateAsync({ id, key }),
+    perform: ({ id, reason }: RowDeleteCandidate, key: string) => {
+      if (!reason) throw new Error('Die Deaktivierung benötigt eine Begründung.')
+      return deleteMutateAsync({ id, key, reason })
+    },
     successDescription: ({ name }: RowDeleteCandidate) => `Profil ${name} wurde deaktiviert.`,
   }), [deleteMutateAsync])
   const { pendingDeletes, deleteCandidate, setDeleteCandidate, loeschen } = useGuardedRowDelete(rowDelete)
@@ -239,6 +242,7 @@ export default function VersandprofilePage(): JSX.Element {
         title="Versandprofil deaktivieren?"
         description={(candidate) => `Das Profil ${candidate?.name ?? ''} wird deaktiviert.`}
         confirmLabel="Deaktivieren bestätigen"
+        requireReason
       />
       <UniversalMaskRenderer
         plan={plan}
@@ -253,7 +257,7 @@ export default function VersandprofilePage(): JSX.Element {
             bezeichnung: eintrag.bezeichnung,
             versandart: eintrag.versandart,
             absender_email: eintrag.absender_email ?? '',
-            gesperrt: pendingDeletes.has(eintrag.id),
+            gesperrt: !eintrag.aktiv || pendingDeletes.has(eintrag.id),
           })),
           avise: avise.map((eintrag) => ({
             id: eintrag.id,

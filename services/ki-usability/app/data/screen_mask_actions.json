@@ -19054,13 +19054,13 @@
     },
     {
       "id": "mask:logistik/versandprofile:loeschen",
-      "label": "Löschen",
-      "description": "Löschen (logistik/versandprofile)",
+      "label": "Deaktivieren",
+      "description": "Deaktivieren (logistik/versandprofile)",
       "category": "mask-action",
       "domain": "logistics",
       "mask": "logistik/versandprofile",
       "intent_phrases": [
-        "Löschen"
+        "Deaktivieren"
       ],
       "required_data": [
         "entity_id"

@@ -66,10 +66,14 @@ export async function createVersandprofil(payload: VersandprofilPayload): Promis
   return (await apiClient.post<VersandprofilOut>('/api/v1/logistik/versand/profile', payload)).data
 }
 
-export async function deleteVersandprofil(profileId: string, key: string): Promise<void> {
-  await apiClient.post(`/api/v1/logistik/versand/profile/${encodeURIComponent(profileId)}/actions/deactivate`, {
-    expected_active: true, _idempotencyKey: key, _auditReason: 'Deaktivierung aus der Versandprofilverwaltung',
-  })
+export async function deleteVersandprofil(profileId: string, key: string, reason: string): Promise<void> {
+  const { data } = await apiClient.post<{ success: boolean; profile_id: string; auditEntryId: string }>(
+    `/api/v1/logistik/versand/profile/${encodeURIComponent(profileId)}/actions/deactivate`,
+    { expected_active: true, _idempotencyKey: key, _auditReason: reason },
+  )
+  if (data?.success !== true || data.profile_id !== profileId || !data.auditEntryId) {
+    throw new Error('Die Deaktivierung wurde vom Server nicht eindeutig bestätigt.')
+  }
 }
 
 export async function listLieferavise(): Promise<LieferavisOut[]> {
@@ -98,7 +102,7 @@ export function useCreateVersandprofil() {
 export function useDeleteVersandprofil() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, key }: { id: string; key: string }) => deleteVersandprofil(id, key),
+    mutationFn: ({ id, key, reason }: { id: string; key: string; reason: string }) => deleteVersandprofil(id, key, reason),
     onSuccess: () => { void qc.invalidateQueries({ queryKey: ['versandprofile'] }) },
   })
 }

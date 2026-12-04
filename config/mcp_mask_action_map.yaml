@@ -4666,7 +4666,7 @@ mappings:
   mask: logistik/versandprofile
   domain: logistics
   action_key: loeschen
-  label: Löschen
+  label: Deaktivieren
   command_endpoint: /api/v1/logistik/versand/profile/{entity_id}/actions/deactivate
   command: versand.deleteProfile
   mcp_tool_id: mask.action.execute
