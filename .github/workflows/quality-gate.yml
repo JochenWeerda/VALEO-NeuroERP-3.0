@@ -350,7 +350,8 @@ jobs:
 
       - name: Run tests
         # Workflow-only contracts already passed in the required no-DB integrity job.
-        run: pytest -q --deselect tests/test_rls_inventory_contract.py::test_tabellen_entsprechen_dem_frischen_schema --ignore=tests/test_consume_backend_evidence.py --ignore=tests/test_fsx003_quality_gate_wiring.py
+        # --junitxml: Testergebnisse fuer Sonar (sonar.python.xunit.reportPath), bisher fehlte der Bericht.
+        run: pytest -q --deselect tests/test_rls_inventory_contract.py::test_tabellen_entsprechen_dem_frischen_schema --ignore=tests/test_consume_backend_evidence.py --ignore=tests/test_fsx003_quality_gate_wiring.py --junitxml=test-results.xml
 
       - name: Run isolated KI service contracts and merge real coverage
         run: python scripts/run_ki_service_coverage.py
@@ -371,6 +372,7 @@ jobs:
             coverage.xml
             coverage.xml.evidence.json
             backend-context.json
+            test-results.xml
           if-no-files-found: error
           retention-days: 30
           overwrite: true
