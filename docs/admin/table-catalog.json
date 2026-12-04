@@ -41521,6 +41521,11 @@
               "name": "tenant_id",
               "nullable": false,
               "type": "character varying"
+            },
+            {
+              "name": "drucker_name",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [],

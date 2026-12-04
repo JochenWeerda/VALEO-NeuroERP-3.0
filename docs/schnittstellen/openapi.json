@@ -66105,6 +66105,224 @@
         "title": "FaelligOut",
         "type": "object"
       },
+      "FahrerOut": {
+        "additionalProperties": true,
+        "description": "Fahrer mit deklarierten Feldern (Feldvertrag der Masken transporte/fahrer und transporte/fahrer-detail).\n\nZeitpunkte bleiben Zeichenketten: der Weg liefert sie bereits als ISO-Text. Weitere Spalten laufen wie bisher\nunveraendert durch (extra=\"allow\").",
+        "properties": {
+          "adr_bescheinigung": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adr Bescheinigung"
+          },
+          "adr_gueltig_bis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adr Gueltig Bis"
+          },
+          "aktuelles_fahrzeug_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aktuelles Fahrzeug Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "fahrzeug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fahrzeug"
+          },
+          "fuehrerschein": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuehrerschein"
+          },
+          "fuehrerschein_gueltig_bis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuehrerschein Gueltig Bis"
+          },
+          "geburtsdatum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geburtsdatum"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kilometer_heute": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kilometer Heute"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "personalnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personalnummer"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "telefon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefon"
+          },
+          "touren_heute": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Touren Heute"
+          },
+          "touren_woche": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Touren Woche"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "verfuegbar_ab": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verfuegbar Ab"
+          },
+          "vorname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorname"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "FahrerOut",
+        "type": "object"
+      },
       "FahrerPatch": {
         "properties": {
           "aktuelles_fahrzeug_id": {
@@ -409176,7 +409394,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/TransporteOut"
+                    "$ref": "#/components/schemas/FahrerOut"
                   },
                   "title": "Response List Fahrer Api V1 Transporte Fahrer Get",
                   "type": "array"
@@ -409314,7 +409532,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TransporteOut"
+                  "$ref": "#/components/schemas/FahrerOut"
                 }
               }
             },
