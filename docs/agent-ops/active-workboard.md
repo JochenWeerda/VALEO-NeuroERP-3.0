@@ -17,7 +17,7 @@ Zweig `codex/m2-lager-fachvertraege-20261204`. Dateibesitz umfasst Aktionsvertr�
 
 Kontrolllauf und vorläufige Bewertung nutzen ihre deklarierten Kommandos. Fremdware respektiert den Abbruch im Eingabefluss. 31 Frontend-Tests bestanden. [Übergabe](handshakes/codex-lager-fachvertraege-20261204.md)
 
-Nachlieferung LG-05: Status und Eigenbestand pro Charge werden vor der Transferbuchung geprüft. PostgreSQL-Verträge decken Schreibwirkung, Wiederholung und parallele Buchung ab. Die Transfermaske bleibt offen.
+Nachlieferung LG-05: Eigene Studio-Liste für Anlage, Positionsansicht und Buchung. PostgreSQL-Verträge decken Anlage, Schreibwirkung, Wiederholung und parallele Buchung ab. Die Browserabnahme bleibt offen.
 
 ## M2-FACHVERTRAEGE-20261203 — in Arbeit, Codex (M2)
 

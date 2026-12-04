@@ -167135,6 +167135,14 @@
             "title": "From Warehouse Id",
             "type": "string"
           },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/TransferLineCreate"
+            },
+            "maxItems": 100,
+            "title": "Lines",
+            "type": "array"
+          },
           "notes": {
             "anyOf": [
               {
@@ -167161,6 +167169,40 @@
           "to_warehouse_id"
         ],
         "title": "TransferCreate",
+        "type": "object"
+      },
+      "TransferHeadIn": {
+        "properties": {
+          "from_warehouse_id": {
+            "title": "From Warehouse Id",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "to_warehouse_id": {
+            "title": "To Warehouse Id",
+            "type": "string"
+          },
+          "transfer_number": {
+            "title": "Transfer Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "transfer_number",
+          "from_warehouse_id",
+          "to_warehouse_id"
+        ],
+        "title": "TransferHeadIn",
         "type": "object"
       },
       "TransferIn": {
@@ -167215,8 +167257,16 @@
             "title": "Batch Number"
           },
           "quantity": {
-            "title": "Quantity",
-            "type": "number"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
           }
         },
         "required": [
@@ -415340,7 +415390,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TransferCreate"
+                "$ref": "#/components/schemas/TransferHeadIn"
               }
             }
           },

@@ -500,6 +500,8 @@
   "mask:lager/materialfluss:transfer",
   "mask:lager/materialfluss:zelle_anlegen",
   "mask:lager/stock-movement:stornieren",
+  "mask:lager/umlagerung:anlegen",
+  "mask:lager/umlagerung:buchen",
   "mask:logistik/frachttabellen:anlegen",
   "mask:logistik/frachttabellen:loeschen",
   "mask:logistik/frachttabellen:position",
@@ -568,7 +570,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 744,
+  "kein_endpunkt": 745,
   "pfadparameter": 6
  }
 }

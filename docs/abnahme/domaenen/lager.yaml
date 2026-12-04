@@ -123,7 +123,7 @@ prozesse:
   - id: LG-05
     name: Umlagerung Lager zu Lager
     l3: LAGER > Bestands-Buchungen > Lager zu Lager — Beleg von Niederlassung an Niederlassung, Lkw-Nr., Positionen mit von/an Lager, Lagerfach, Charge, Summe Gefahrgutpunkte
-    routen: []
+    routen: [lager/umlagerung]
     rolle: LAGER (SCHREIBEN LAGER)
     nachweise:
       - tests/test_bestandsbuch_mandant_richtung.py::test_eine_umlagerung_steht_in_der_richtungstabelle
@@ -136,9 +136,10 @@ prozesse:
       Artikel und Charge. Bewegungen tragen Artikel-Einheit, Vorher-/Nachher-Saldo, Belegbezug und Token-Urheber.
       PostgreSQL-Verträge prüfen Unterdeckung je Charge sowie die wiederholte und parallele Buchung desselben
       Transfers. Der Gesamtartikelbestand bleibt bei einem Transfer unverändert.
-      lager/umlagerung rendert weiterhin die Platzhalter-Bewegungsliste.
+      Die Studio-Liste lager/umlagerung erlaubt die Anlage eines Entwurfs mit Positionen, zeigt die gespeicherten
+      Positionen vor der Buchung und bietet die bestätigte Buchung für Entwürfe an.
     luecken:
-      - text: Umlagerungsmaske fehlt — Beleg mit von/an Lager, Positionen mit Charge/Lagerfach und Buchen ist nicht bedienbar (lager/umlagerung zeigt die Platzhalter-Bewegungsliste)
+      - text: Browserabnahme der Umlagerung mit zwei Lagerorten und Charge sowie Auswahl der Artikel statt Eingabe der ID
         prio: P1
       - text: Gleichzeitigen Zugriff über andere bestandsbuchende Wege und Mengenreservierungen je Lager in einer gemeinsamen Abnahme prüfen
         prio: P1

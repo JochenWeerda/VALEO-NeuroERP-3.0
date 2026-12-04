@@ -6718,6 +6718,17 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "lager/umlagerung": {
+      "definition_hash": "059ef4b1527d6073775e825fc24272c8ecff7c979cffedc28c5fd520db0a3238",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "logistik/frachtbrief": {
       "definition_hash": "6f9eb5d987644c548e75b8f46c56f88476555e2f6934c5a1a9fc6df7c72dc654",
       "gates_passed": [

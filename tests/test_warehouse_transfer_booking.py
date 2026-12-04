@@ -10,7 +10,8 @@ from fastapi import HTTPException, Request
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
-from app.api.v1.endpoints.warehouse_transfers import delete_transfer, post_transfer
+from app.api.v1.endpoints.warehouse_transfers import TransferCreate, create_transfer, delete_transfer, post_transfer
+from app.core.screen_definitions_listen import build_lager_umlagerung
 from app.infrastructure.models import WarehouseTransfer, WarehouseTransferLine
 from testgrenze import pruefstand_erlaubt
 
@@ -56,7 +57,19 @@ async def test_transfer_bucht_chargenpaar_hoechstens_einmal(require_db, quantity
         outer = conn.begin()
         try:
             with Session(bind=conn, join_transaction_mode="create_savepoint") as db:
-                tenant, transfer_id = _seed(db, quantity)
+                tenant, template_id = _seed(db, quantity)
+                template = db.get(WarehouseTransfer, template_id)
+                line = db.query(WarehouseTransferLine).filter_by(transfer_id=template_id).one()
+                screen = build_lager_umlagerung()
+                assert screen["actions"][0]["commandEndpoint"] == "/api/v1/warehouses/transfers/"
+                assert screen["tables"][0]["rowActions"][1]["commandEndpoint"].endswith("/{entity_id}/post")
+                transfer = await create_transfer(TransferCreate(
+                    transfer_number="UML-Maske",
+                    from_warehouse_id=template.from_warehouse_id,
+                    to_warehouse_id=template.to_warehouse_id,
+                    lines=[{"article_id": line.article_id, "quantity": quantity, "batch_number": "C1"}],
+                ), tenant, db)
+                transfer_id = transfer.id
                 request = _request()
                 if allowed:
                     result = await post_transfer(transfer_id, request, tenant, db)

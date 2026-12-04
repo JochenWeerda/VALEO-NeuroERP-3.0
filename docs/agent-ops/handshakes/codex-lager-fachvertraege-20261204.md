@@ -14,4 +14,6 @@ Codex an Claude Code, 04.12.2026. Zweig `codex/m2-lager-fachvertraege-20261204`.
 
 Der PostgreSQL-Prüfvertrag deckt parallele Buchung, Wiederholung, Unveränderlichkeit und Chargenunterdeckung ab. Der Paralleltest verwendet einen eigenen synthetischen Mandanten und räumt dessen Datensätze gezielt auf. Es wurden keine Prüfstandsmigrationen ausgeführt.
 
-Die Buchungsmaske für Lagertransfers, eine gemeinsame Sperrkonvention mit anderen Bestandsbuchungen und die Berücksichtigung von Lagerreservierungen bleiben offen. Der Transfer prüft gebuchten Eigenbestand und ermittelt keine operative Verfügbarkeit nach Reservierungen.
+Die Studio-Route `/lager/umlagerung` führt eine eigene Liste mit Anlage, Positionsansicht und bestätigter Buchung. Die Anlage speichert Kopf und Positionen gemeinsam. Quell- und Ziellager werden aus dem Mandantenstamm gewählt. Artikel werden derzeit per ID angegeben. Die sechs fokussierten Backend-Tests decken auch die Anlage mit Positionen ab.
+
+Die Browserabnahme, Artikelauswahl, eine gemeinsame Sperrkonvention mit anderen Bestandsbuchungen und die Berücksichtigung von Lagerreservierungen bleiben offen. Der Transfer prüft gebuchten Eigenbestand.

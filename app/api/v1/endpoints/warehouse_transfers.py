@@ -7,7 +7,7 @@ from decimal import Decimal
 from typing import Optional
 
 from fastapi import Response, APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -126,7 +126,7 @@ class TransferLineOut(BaseSchema):
     batch_number: Optional[str] = None
 
 
-class TransferCreate(BaseModel):
+class TransferHeadIn(BaseModel):
     transfer_number: str
     from_warehouse_id: str
     to_warehouse_id: str
@@ -135,8 +135,12 @@ class TransferCreate(BaseModel):
 
 class TransferLineCreate(BaseModel):
     article_id: str
-    quantity: float
+    quantity: Decimal = Field(gt=0, max_digits=12, decimal_places=3)
     batch_number: Optional[str] = None
+
+
+class TransferCreate(TransferHeadIn):
+    lines: list[TransferLineCreate] = Field(default_factory=list, max_length=100)
 
 
 class CorrectionOut(BaseSchema):
@@ -222,6 +226,12 @@ async def create_transfer(
 ):
     from app.core.uuid7 import uuid7
 
+    _check_transfer_warehouses(db, tenant_id, payload.from_warehouse_id, payload.to_warehouse_id)
+    for article in sorted({line.article_id for line in payload.lines}):
+        if not db.execute(text("SELECT id FROM domain_inventory.articles WHERE id = :id "
+                               "AND tenant_id = :tenant AND deleted_at IS NULL"),
+                          {"id": article, "tenant": tenant_id}).scalar_one_or_none():
+            raise HTTPException(404, "Artikel nicht gefunden.")
     obj = WarehouseTransfer(
         id=uuid7(),
         transfer_number=payload.transfer_number,
@@ -231,6 +241,11 @@ async def create_transfer(
         tenant_id=tenant_id,
     )
     db.add(obj)
+    db.flush()
+    db.add_all([
+        WarehouseTransferLine(id=uuid7(), transfer_id=obj.id, tenant_id=tenant_id, **line.model_dump())
+        for line in payload.lines
+    ])
     db.commit()
     db.refresh(obj)
     return TransferOut.model_validate(obj)
@@ -239,16 +254,27 @@ async def create_transfer(
 @router.put("/{transfer_id}", response_model=TransferOut, summary="Transfer aktualisieren", dependencies=SCHREIBEN["LAGER"])
 async def update_transfer(
     transfer_id: str,
-    payload: TransferCreate,
+    payload: TransferHeadIn,
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ):
     obj = _get_draft_transfer(db, transfer_id, tenant_id)
+    _check_transfer_warehouses(db, tenant_id, payload.from_warehouse_id, payload.to_warehouse_id)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(obj, field, value)
     db.commit()
     db.refresh(obj)
     return TransferOut.model_validate(obj)
+
+
+def _check_transfer_warehouses(db: Session, tenant_id: str, source: str, target: str) -> None:
+    if source == target:
+        raise HTTPException(422, "Quell- und Ziellager müssen verschieden sein.")
+    for warehouse in sorted((source, target)):
+        if not db.execute(text("SELECT id FROM domain_inventory.warehouses WHERE id = :id "
+                               "AND tenant_id = :tenant AND deleted_at IS NULL AND is_active IS TRUE FOR SHARE"),
+                          {"id": warehouse, "tenant": tenant_id}).scalar_one_or_none():
+            raise HTTPException(404, "Lager nicht gefunden.")
 
 
 @router.post("/{transfer_id}/post", response_model=TransferPostOut, summary="Transfer buchen", dependencies=SCHREIBEN["LAGER"])
@@ -268,13 +294,7 @@ async def post_transfer(
     if transfer.status != "draft":
         raise HTTPException(409, "Nur Entwürfe können gebucht werden.")
     source, target = transfer.from_warehouse_id, transfer.to_warehouse_id
-    if source == target:
-        raise HTTPException(422, "Quell- und Ziellager müssen verschieden sein.")
-    for warehouse in sorted((source, target)):
-        if not db.execute(text("SELECT id FROM domain_inventory.warehouses WHERE id = :id "
-                               "AND tenant_id = :tenant AND deleted_at IS NULL AND is_active IS TRUE FOR SHARE"),
-                          {"id": warehouse, "tenant": tenant_id}).scalar_one_or_none():
-            raise HTTPException(404, "Lager nicht gefunden.")
+    _check_transfer_warehouses(db, tenant_id, source, target)
 
     lines = db.query(WarehouseTransferLine).filter(
         WarehouseTransferLine.transfer_id == transfer_id,
