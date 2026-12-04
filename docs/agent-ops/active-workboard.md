@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M2-LOGISTIK-FUHRPARK-20261204 — reserviert, Codex
+
+Zweig `codex/m2-logistik-fuhrpark-20261204`. Dateibesitz umfasst Aktionsverträge für Logistik und Fuhrpark, ihre zugehörigen Masken, Fachendpunkte und Tests. Abnahme durch Claude nach Übergabe. Keine Prüfstandsmigration.
+
 ## M2-FACHVERTRAEGE-20261203 — in Arbeit, Codex (M2)
 
 Dateibesitz im lokalen Zweig `codex/m2-fachvertraege-20261203`: Kontaktpflege, bestehende Formulare für Einwilligung, Postfachanmeldung und Versand, zugehörige Tests und Register. Basis ist der gemergte Stand von PR #264. Vor einem gemeinsamen PostgreSQL-Lauf oder der Übernahme konkurrierender Änderungen erfolgt die Abstimmung über den Handshake.
