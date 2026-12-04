@@ -107,6 +107,15 @@ Vorgabe verlangt einen zentralen, deterministischen Dienst mit versionierten Kat
   nutzen den Nachweis ihres Vorgaengers. Erfassung mit Referenz (z. B. MRN): `POST /finance/steuernachweise/{id}/
   erfassen`; offene Liste `GET /finance/steuernachweise`. Nichts sperrt.
 
+## Wave C3 (umgesetzt)
+
+- § 13b als Auswahl je Position (`kategorien.RC_TATBESTAENDE`, Abs. 1 und Abs. 2 Nr. 1-12), gespeichert in
+  `document_items.metadata.rc_tatbestand`, geprueft beim Speichern; die Steuerfindung nimmt Reverse Charge nur mit
+  diesem Tatbestand an (nie aus dem Partner; Getreide ist kein Tatbestand).
+- Baustein `einfuhr` (Zoll-MRN, Datum, Einfuhrumsatzsteuer, abziehbar) fuer Wareneingang und Eingangsrechnung; die
+  EUSt bleibt getrennt von Erwerbsteuer und Rechnung, mit erfasstem Zollbeleg entfaellt der Erfassungshinweis.
+  Meldung (Kz 62) und Buchung folgen mit Wave D.
+
 ## Konsequenzen
 
 Wave B bindet Partnerstatus, § 24 und VIES an; C die Warenbewegung und Nachweise; D Konten/UStVA/DATEV; E Snapshot

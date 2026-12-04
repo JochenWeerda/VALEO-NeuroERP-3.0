@@ -1,7 +1,7 @@
 import type { ScreenActionDefinition } from '../schema'
 
 const LINE_FIELDS = ['article_number', 'description', 'quantity', 'unit', 'unit_price',
-  'discount_percent', 'tax_code', 'tax_rate', 'expense_account', 'batch_id', 'charge', 'contract_ref', 'lagerplatz']
+  'discount_percent', 'tax_code', 'tax_rate', 'expense_account', 'batch_id', 'charge', 'contract_ref', 'lagerplatz', 'rc_tatbestand']
 
 export function isDocflowEdit(action?: ScreenActionDefinition): boolean {
   return action?.commandBinding?.adapter === 'docflow.v1' && action.commandBinding.command === 'update'

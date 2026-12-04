@@ -36,6 +36,7 @@ PREISFELDER: tuple[str, ...] = (
 BAUSTEINE: dict[str, str] = {
     "lieferung": "Liefer- und Ladetermine, Versandart, Incoterms, Lieferadresse, Selbstabholung, Fahrzeug",
     "warenbewegung": "Abgangs- und Bestimmungsland der Ware (Steuerfindung)",
+    "einfuhr": "Zollanmeldung (MRN) und Einfuhrumsatzsteuer",
     "zahlung": "Zahlungsbedingung, Faelligkeit, Skonto, Fremdwaehrung",
     "texte": "Betreff, Kopf- und Fusstext, Notizen",
     "kontakt": "Ansprechpartner beim Partner",
@@ -65,6 +66,10 @@ BAUSTEIN_FELDER: dict[str, tuple[tuple[str, str, str], ...]] = {
                   ("incoterm", "Incoterm", "select"), ("selbstabholung", "Selbstabholung", "boolean")),
     # Warenbewegung fuer die Steuerfindung (leer = Inland); die Anschrift allein entscheidet nie (Vorgabe 03.12.2026).
     "warenbewegung": (("abgangsland", "Abgangsland", "select"), ("bestimmungsland", "Bestimmungsland", "select")),
+    # Einfuhr aus dem Drittland: Einfuhrumsatzsteuer kommt ueber den Zoll, getrennt von Erwerbsteuer und Rechnung
+    # (Vorgabe 03.12.2026 Abschnitt 7; UStVA Kz 62 fuer die abziehbare EUSt).
+    "einfuhr": (("zoll_mrn", "Zollanmeldung (MRN)", "text"), ("zollanmeldung_am", "Zollanmeldung am", "date"),
+                ("eust_betrag", "Einfuhrumsatzsteuer (EUR)", "number"), ("eust_abziehbar", "EUSt abziehbar", "boolean")),
     # Zahlungsbedingung aus dem Stamm; Skonto, Faelligkeit und Zahlungstext fuellt der Server daraus
     # (app/services/beleg_kopfauswahl.py) - der Zahlungstext ist nie Eingabe.
     "zahlung": (("zahlungsbedingung", "Zahlungsbedingung", "lookup"), ("faellig_am", "Faellig am", "date"),
@@ -148,8 +153,8 @@ KOPFBAUSTEINE: dict[str, tuple[str, ...]] = {
     "sales_credit_memo": ("organisation", "texte", "warenbewegung", "referenzen"),
     "purchase_order": ("organisation", "bestellfall", "texte", "kontakt", "lieferung", "warenbewegung", "zahlung",
                        "referenzen"),
-    "goods_receipt": ("organisation", "lager", "texte", "lieferung", "warenbewegung", "referenzen"),
-    "purchase_invoice": ("organisation", "texte", "warenbewegung", "zahlung", "referenzen"),
+    "goods_receipt": ("organisation", "lager", "texte", "lieferung", "warenbewegung", "einfuhr", "referenzen"),
+    "purchase_invoice": ("organisation", "texte", "warenbewegung", "einfuhr", "zahlung", "referenzen"),
     "purchase_credit_memo": ("organisation", "texte", "warenbewegung", "referenzen"),
 }
 

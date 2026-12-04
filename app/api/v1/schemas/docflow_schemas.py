@@ -28,6 +28,7 @@ class DocflowItemOut(BaseModel):
     charge: Optional[str] = None
     contract_ref: Optional[str] = None
     lagerplatz: Optional[str] = None  # aus document_items.metadata
+    rc_tatbestand: Optional[str] = None  # aus document_items.metadata
     tax_rate: float
     line_total_net: float
     line_total_tax: float
@@ -140,6 +141,8 @@ class DocflowLineInput(BaseModel):
     contract_ref: Optional[str] = Field(default=None, max_length=50)
     # Lager der Position (Lagercode, domain_inventory.warehouses); gespeichert in document_items.metadata.
     lagerplatz: Optional[str] = Field(default=None, max_length=64)
+    # § 13b-Tatbestand der Position (app/finance/steuerfindung/kategorien.RC_TATBESTAENDE); gespeichert in metadata.
+    rc_tatbestand: Optional[str] = Field(default=None, max_length=20)
 
 
 class PosComplianceInput(BaseModel):

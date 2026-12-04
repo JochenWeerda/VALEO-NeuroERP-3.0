@@ -73,6 +73,7 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
     bausteine = header.get("bausteine") or {}
     lieferung = bausteine.get("lieferung") or {}
     bewegung = bausteine.get("warenbewegung") or {}
+    einfuhr = bausteine.get("einfuhr") or {}
     datum = _tag(lieferung.get("liefertermin")) or _tag(header.get("document_date")) or business_today()
     partner = _partner(db, tenant_id, header) or {}
     stand = status_am(db, tenant_id, partner["partner_id"], datum) if partner.get("partner_id") else None
@@ -104,8 +105,16 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
             partner_land=str(partner.get("country") or "DE").upper()[:2] or "DE",
             partner_unternehmer=_UNTERNEHMER.get(str(partner.get("tax_type") or "")),
             abgangsland=str(bewegung.get("abgangsland") or "DE"), bestimmungsland=str(bewegung.get("bestimmungsland") or "DE"),
-            ust_id_status=ust_status, nachweis=nachweis)
+            ust_id_status=ust_status, nachweis=nachweis,
+            rc_tatbestand=(pos.get("metadata") or {}).get("rc_tatbestand") if isinstance(pos.get("metadata"), dict)
+            else None)
         entscheidung = bestimme(fall, saetze)
+        if entscheidung.kategorie == "THIRD_COUNTRY_IMPORT" and einfuhr.get("zoll_mrn"):
+            # Zollbeleg liegt vor: kein Erfassungshinweis mehr.
+            from dataclasses import replace
+
+            entscheidung = replace(entscheidung, hinweise=tuple(h for h in entscheidung.hinweise
+                                                                 if not h.startswith("Zollbeleg erfassen")))
         ergebnis.append(_abgleich(pos, entscheidung, (stand.hinweise if stand else ())))
     return ergebnis
 
