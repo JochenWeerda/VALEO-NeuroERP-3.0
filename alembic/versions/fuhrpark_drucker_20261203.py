@@ -4,7 +4,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "fuhrpark_drucker_20261203"
-down_revision = "selbstfakturierung_20261203"
+down_revision = "steuernachweise_20261203"
 branch_labels = None
 depends_on = None
 
