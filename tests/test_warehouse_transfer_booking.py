@@ -11,7 +11,15 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
 from app.api.v1.endpoints.articles import lookup_articles
-from app.api.v1.endpoints.warehouse_transfers import TransferCreate, create_transfer, delete_transfer, post_transfer
+from app.api.v1.endpoints.warehouse_transfers import (
+    TransferCreate,
+    TransferLineCreate,
+    create_transfer,
+    create_transfer_line,
+    delete_transfer,
+    post_transfer,
+    update_transfer_line,
+)
 from app.core.screen_definitions_listen import build_lager_umlagerung
 from app.infrastructure.models import WarehouseTransfer, WarehouseTransferLine
 from testgrenze import pruefstand_erlaubt
@@ -47,6 +55,52 @@ def _seed(db, quantity):
 
 def _request():
     return Request({"type": "http", "state": {"token_claims": {"sub": "lager-person"}}})
+
+
+@pytest.mark.asyncio
+async def test_transfer_lehnt_fremden_und_deaktivierten_artikel_ab(require_db):
+    engine = create_engine(os.environ["TEST_DATABASE_URL"])
+    assert pruefstand_erlaubt(engine.url)
+    with engine.connect() as conn:
+        outer = conn.begin()
+        try:
+            with Session(bind=conn, join_transaction_mode="create_savepoint") as db:
+                tenant, transfer_id = _seed(db, 4)
+                foreign_tenant, foreign_id = _seed(db, 4)
+                transfer = db.get(WarehouseTransfer, transfer_id)
+                line = db.query(WarehouseTransferLine).filter_by(transfer_id=transfer_id).one()
+                foreign = db.query(WarehouseTransferLine).filter_by(transfer_id=foreign_id).one()
+                bad = TransferLineCreate(article_id=foreign.article_id, quantity=4)
+                with pytest.raises(HTTPException) as create_error:
+                    await create_transfer(TransferCreate(
+                        transfer_number="UML-Fremd",
+                        from_warehouse_id=transfer.from_warehouse_id,
+                        to_warehouse_id=transfer.to_warehouse_id,
+                        lines=[bad],
+                    ), tenant, db)
+                with pytest.raises(HTTPException) as append_error:
+                    await create_transfer_line(transfer_id, bad, tenant, db)
+                with pytest.raises(HTTPException) as edit_error:
+                    await update_transfer_line(transfer_id, line.id, bad, tenant, db)
+                assert {create_error.value.status_code, append_error.value.status_code, edit_error.value.status_code} == {404}
+                assert db.query(WarehouseTransfer).filter_by(tenant_id=tenant).count() == 1
+                assert db.query(WarehouseTransferLine).filter_by(transfer_id=transfer_id).count() == 1
+                assert line.article_id != foreign.article_id
+                assert lookup_articles("ART", 5, db, foreign_tenant)[0].value == foreign.article_id
+
+                db.execute(text("UPDATE domain_inventory.articles SET is_active = false WHERE id = :id"),
+                           {"id": line.article_id})
+                assert lookup_articles("ART", 5, db, tenant) == []
+                with pytest.raises(HTTPException) as book_error:
+                    await post_transfer(transfer_id, _request(), tenant, db)
+                assert book_error.value.status_code == 404
+                assert transfer.status == "draft"
+                assert db.execute(text("SELECT count(*) FROM domain_inventory.inventory_stock_movements "
+                                       "WHERE tenant_id = :tenant AND source_document_id = :transfer"),
+                                  {"tenant": tenant, "transfer": transfer_id}).scalar_one() == 0
+        finally:
+            outer.rollback()
+    engine.dispose()
 
 
 @pytest.mark.asyncio

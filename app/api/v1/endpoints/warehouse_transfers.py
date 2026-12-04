@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from ....core.database import get_db
 from ....core.tenant import get_tenant_id
 from ....infrastructure.models import (
+    Article,
     BinLocation,
     StockCorrection,
     StockCorrectionLine,
@@ -228,10 +229,7 @@ async def create_transfer(
 
     _check_transfer_warehouses(db, tenant_id, payload.from_warehouse_id, payload.to_warehouse_id)
     for article in sorted({line.article_id for line in payload.lines}):
-        if not db.execute(text("SELECT id FROM domain_inventory.articles WHERE id = :id "
-                               "AND tenant_id = :tenant AND deleted_at IS NULL"),
-                          {"id": article, "tenant": tenant_id}).scalar_one_or_none():
-            raise HTTPException(404, "Artikel nicht gefunden.")
+        _transfer_article_unit(db, tenant_id, article)
     obj = WarehouseTransfer(
         id=uuid7(),
         transfer_number=payload.transfer_number,
@@ -277,6 +275,16 @@ def _check_transfer_warehouses(db: Session, tenant_id: str, source: str, target:
             raise HTTPException(404, "Lager nicht gefunden.")
 
 
+def _transfer_article_unit(db: Session, tenant_id: str, article_id: str, *, booking: bool = False) -> str:
+    unit = db.query(Article.unit).filter(
+        Article.id == article_id, Article.tenant_id == tenant_id,
+        Article.deleted_at.is_(None), Article.is_active.is_(True),
+    ).with_for_update(read=not booking).scalar()
+    if not unit:
+        raise HTTPException(404, "Aktiver Artikel mit Lagereinheit nicht gefunden.")
+    return unit
+
+
 @router.post("/{transfer_id}/post", response_model=TransferPostOut, summary="Transfer buchen", dependencies=SCHREIBEN["LAGER"])
 async def post_transfer(
     transfer_id: str,
@@ -302,14 +310,10 @@ async def post_transfer(
     ).order_by(WarehouseTransferLine.id).all()
     if not lines:
         raise HTTPException(400, "Transfer hat keine Positionen")
-    units = {}
-    for article in sorted({line.article_id for line in lines}):
-        unit = db.execute(text("SELECT unit FROM domain_inventory.articles WHERE id = :id "
-                               "AND tenant_id = :tenant AND deleted_at IS NULL FOR UPDATE"),
-                          {"id": article, "tenant": tenant_id}).scalar_one_or_none()
-        if not unit:
-            raise HTTPException(422, "Artikel oder Lagereinheit nicht gefunden.")
-        units[article] = unit
+    units = {
+        article: _transfer_article_unit(db, tenant_id, article, booking=True)
+        for article in sorted({line.article_id for line in lines})
+    }
 
     available = text(f"""
         SELECT COALESCE(SUM({direction_sql()}), 0)
@@ -371,6 +375,7 @@ async def create_transfer_line(
     from app.core.uuid7 import uuid7
 
     _get_draft_transfer(db, transfer_id, tenant_id)
+    _transfer_article_unit(db, tenant_id, payload.article_id)
     line = WarehouseTransferLine(
         id=uuid7(),
         transfer_id=transfer_id,
@@ -395,6 +400,7 @@ async def update_transfer_line(
 ):
     _get_draft_transfer(db, transfer_id, tenant_id)
     line = _get_transfer_line_or_404(db, transfer_id, line_id, tenant_id)
+    _transfer_article_unit(db, tenant_id, payload.article_id)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(line, field, value)
     db.commit()

@@ -129,6 +129,7 @@ prozesse:
       - tests/test_bestandsbuch_mandant_richtung.py::test_eine_umlagerung_steht_in_der_richtungstabelle
       - tests/test_warehouse_transfer_booking.py::test_transfer_bucht_chargenpaar_hoechstens_einmal
       - tests/test_warehouse_transfer_booking.py::test_parallele_transferbuchung_hat_genau_einen_schreiber
+      - tests/test_warehouse_transfer_booking.py::test_transfer_lehnt_fremden_und_deaktivierten_artikel_ab
     status: teilweise
     befund: >-
       Backend: POST /warehouses/transfers mit Positionen und /post, das je Position einen Abgang im Quelllager und

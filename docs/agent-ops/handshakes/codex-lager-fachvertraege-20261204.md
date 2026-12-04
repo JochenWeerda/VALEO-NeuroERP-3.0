@@ -17,3 +17,5 @@ Der PostgreSQL-Prüfvertrag deckt parallele Buchung, Wiederholung, Unveränderli
 Die Studio-Route `/lager/umlagerung` führt eine eigene Liste mit Anlage, Positionsansicht und bestätigter Buchung. Die Anlage speichert Kopf und Positionen gemeinsam. Quell- und Ziellager werden aus dem Mandantenstamm gewählt. Die Artikelsuche zeigt Nummer, Name und Lagereinheit. Die Maske übermittelt die ID des ausgewählten Artikels. Die PostgreSQL-Verträge prüfen die Weitergabe in die Buchung und den Ausschluss eines fremden Mandanten.
 
 Die Browserabnahme, eine gemeinsame Sperrkonvention mit anderen Bestandsbuchungen und die Berücksichtigung von Lagerreservierungen bleiben offen. Der Transfer prüft gebuchten Eigenbestand.
+
+Die Artikelprüfung gilt für alle Schreibwege der Umlagerung. Bei Kopfanlage mit Positionen, separater Anlage und Änderung von Positionen sowie bei der Buchung muss der Artikel aktiv sein, eine Lagereinheit haben und zum aktuellen Mandanten gehören. Der Abweisungsfall für deaktivierte Artikel greift auch, wenn der Artikel erst nach der Entwurfsanlage deaktiviert wird.
