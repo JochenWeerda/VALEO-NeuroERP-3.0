@@ -90690,6 +90690,103 @@
         "title": "JournalEntryUpdate",
         "type": "object"
       },
+      "Journalzeile": {
+        "properties": {
+          "beleg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beleg"
+          },
+          "belegart": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Belegart"
+          },
+          "buchungsdatum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buchungsdatum"
+          },
+          "buchungsnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buchungsnummer"
+          },
+          "buchungstext": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buchungstext"
+          },
+          "haben": {
+            "title": "Haben",
+            "type": "string"
+          },
+          "kennzahlen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kennzahlen",
+            "type": "array"
+          },
+          "konto": {
+            "title": "Konto",
+            "type": "string"
+          },
+          "periode": {
+            "title": "Periode",
+            "type": "string"
+          },
+          "soll": {
+            "title": "Soll",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "periode",
+          "konto",
+          "soll",
+          "haben",
+          "kennzahlen",
+          "status"
+        ],
+        "title": "Journalzeile",
+        "type": "object"
+      },
       "JsonPayload": {
         "properties": {
           "data": {
@@ -91043,6 +91140,73 @@
           "periode"
         ],
         "title": "KennzahlSubmitRequest",
+        "type": "object"
+      },
+      "Kennzahlzeile": {
+        "properties": {
+          "bemessungsgrundlage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemessungsgrundlage"
+          },
+          "bemessungsgrundlage_volle_euro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemessungsgrundlage Volle Euro"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "kategorien": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kategorien",
+            "type": "array"
+          },
+          "kennzahl": {
+            "title": "Kennzahl",
+            "type": "string"
+          },
+          "konten": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Konten",
+            "type": "array"
+          },
+          "steuer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuer"
+          }
+        },
+        "required": [
+          "kennzahl",
+          "bezeichnung",
+          "konten",
+          "kategorien"
+        ],
+        "title": "Kennzahlzeile",
         "type": "object"
       },
       "Kettenglied": {
@@ -173007,6 +173171,86 @@
           "raw_text"
         ],
         "title": "VoiceResolveOut",
+        "type": "object"
+      },
+      "Voranmeldung": {
+        "properties": {
+          "freigegebene_zuordnungen": {
+            "title": "Freigegebene Zuordnungen",
+            "type": "integer"
+          },
+          "gebuchte_buchungen": {
+            "title": "Gebuchte Buchungen",
+            "type": "integer"
+          },
+          "hinweise": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hinweise",
+            "type": "array"
+          },
+          "klaerungen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Klaerungen",
+            "type": "array"
+          },
+          "offene_entwuerfe": {
+            "title": "Offene Entwuerfe",
+            "type": "integer"
+          },
+          "perioden": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Perioden",
+            "type": "array"
+          },
+          "quelle": {
+            "default": "steuerzuordnungen",
+            "title": "Quelle",
+            "type": "string"
+          },
+          "umsatzsteuer": {
+            "title": "Umsatzsteuer",
+            "type": "string"
+          },
+          "vorsteuer": {
+            "title": "Vorsteuer",
+            "type": "string"
+          },
+          "zahllast": {
+            "title": "Zahllast",
+            "type": "string"
+          },
+          "zeilen": {
+            "items": {
+              "$ref": "#/components/schemas/Kennzahlzeile"
+            },
+            "title": "Zeilen",
+            "type": "array"
+          },
+          "zeitraum": {
+            "title": "Zeitraum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zeitraum",
+          "perioden",
+          "zeilen",
+          "umsatzsteuer",
+          "vorsteuer",
+          "zahllast",
+          "klaerungen",
+          "hinweise",
+          "freigegebene_zuordnungen",
+          "gebuchte_buchungen",
+          "offene_entwuerfe"
+        ],
+        "title": "Voranmeldung",
         "type": "object"
       },
       "VordruckCreate": {
@@ -312334,6 +312578,77 @@
         ]
       }
     },
+    "/api/v1/finance/vat-return/steuerjournal": {
+      "get": {
+        "description": "Jede gebuchte Zeile auf einem Konto der freigegebenen Zuordnungen, mit Kennzahl und Beleg.",
+        "operationId": "steuerjournal_api_v1_finance_vat_return_steuerjournal_get",
+        "parameters": [
+          {
+            "description": "Zeitraum im Format YYYY-MM oder YYYY-QN",
+            "in": "query",
+            "name": "zeitraum",
+            "required": true,
+            "schema": {
+              "description": "Zeitraum im Format YYYY-MM oder YYYY-QN",
+              "title": "Zeitraum",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 5000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Journalzeile"
+                  },
+                  "title": "Response Steuerjournal Api V1 Finance Vat Return Steuerjournal Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Steuerjournal: Buchungen hinter der Voranmeldung",
+        "tags": [
+          "finance",
+          "tax",
+          "vat",
+          "finance",
+          "tax",
+          "vat"
+        ]
+      }
+    },
     "/api/v1/finance/vat-return/vorberechnung": {
       "get": {
         "description": "Vorberechnung der UStVA aus dem Hauptbuch, ohne eine Anmeldung anzulegen. Ein Lesefehler ist 503, keine Null.",
@@ -312379,6 +312694,61 @@
           }
         ],
         "summary": "Ustva vorberechnung",
+        "tags": [
+          "finance",
+          "tax",
+          "vat",
+          "finance",
+          "tax",
+          "vat"
+        ]
+      }
+    },
+    "/api/v1/finance/vat-return/vorberechnung-zuordnungen": {
+      "get": {
+        "description": "Kennzahlen je freigegebener Zuordnung, Reverse Charge und ig. Erwerb doppelt (Steuer und Vorsteuer getrennt).\n\nLegt keine Anmeldung an. Ohne freigegebene Zuordnung kommen keine Zahlen, sondern ein Hinweis (Wave D3).",
+        "operationId": "vorberechnung_nach_zuordnungen_api_v1_finance_vat_return_vorberechnung_zuordnungen_get",
+        "parameters": [
+          {
+            "description": "Zeitraum im Format YYYY-MM oder YYYY-QN",
+            "in": "query",
+            "name": "zeitraum",
+            "required": true,
+            "schema": {
+              "description": "Zeitraum im Format YYYY-MM oder YYYY-QN",
+              "title": "Zeitraum",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Voranmeldung"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "UStVA-Vorberechnung nach freigegebenen Steuerzuordnungen",
         "tags": [
           "finance",
           "tax",
