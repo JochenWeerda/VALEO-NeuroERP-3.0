@@ -98,22 +98,9 @@ def _konto(wert: Any) -> Optional[str]:
     return str(wert).strip() if wert is not None and str(wert).strip() else None
 
 
-def berechne(db: Session, tenant_id: str, zeitraum: str) -> UStVAStand:
-    """Voranmeldung des Zeitraums aus den gebuchten Salden der Steuerschluessel-Konten."""
-    ps = perioden(zeitraum)
-    schluessel = db.execute(
-        text(
-            """
-            SELECT code, steuersatz, ustva_position, ustva_bezeichnung,
-                   credit_account, debit_account, revenue_account, reverse_charge
-            FROM domain_erp.tax_keys
-            WHERE tenant_id = :tid AND active
-            ORDER BY code
-            """
-        ),
-        {"tid": tenant_id},
-    ).mappings().all()
-    salden: dict[str, tuple[Decimal, Decimal]] = {
+def kontensalden(db: Session, tenant_id: str, ps: list[str]) -> dict[str, tuple[Decimal, Decimal]]:
+    """Konto -> (Soll, Haben) der gebuchten Buchungen in den Perioden, ohne Saldenvortrag."""
+    return {
         str(r["konto"]): (Decimal(str(r["soll"] or 0)), Decimal(str(r["haben"] or 0)))
         for r in db.execute(
             text(
@@ -132,6 +119,10 @@ def berechne(db: Session, tenant_id: str, zeitraum: str) -> UStVAStand:
             {"tid": tenant_id, "ps": ps, "vortrag": SALDENVORTRAG},
         ).mappings()
     }
+
+
+def buchungsstand(db: Session, tenant_id: str, ps: list[str]) -> dict[str, int]:
+    """Gebuchte und noch offene (Entwurf) Buchungen der Perioden."""
     stand = db.execute(
         text(
             """
@@ -143,6 +134,26 @@ def berechne(db: Session, tenant_id: str, zeitraum: str) -> UStVAStand:
         ),
         {"tid": tenant_id, "ps": ps, "vortrag": SALDENVORTRAG},
     ).mappings().one()
+    return {"gebucht": int(stand["gebucht"] or 0), "entwurf": int(stand["entwurf"] or 0)}
+
+
+def berechne(db: Session, tenant_id: str, zeitraum: str) -> UStVAStand:
+    """Voranmeldung des Zeitraums aus den gebuchten Salden der Steuerschluessel-Konten."""
+    ps = perioden(zeitraum)
+    schluessel = db.execute(
+        text(
+            """
+            SELECT code, steuersatz, ustva_position, ustva_bezeichnung,
+                   credit_account, debit_account, revenue_account, reverse_charge
+            FROM domain_erp.tax_keys
+            WHERE tenant_id = :tid AND active
+            ORDER BY code
+            """
+        ),
+        {"tid": tenant_id},
+    ).mappings().all()
+    salden = kontensalden(db, tenant_id, ps)
+    stand = buchungsstand(db, tenant_id, ps)
 
     def bewegt(konto: Optional[str]) -> bool:
         return konto is not None and salden.get(konto, (NULL, NULL)) != (NULL, NULL)
@@ -221,5 +232,5 @@ def berechne(db: Session, tenant_id: str, zeitraum: str) -> UStVAStand:
         zeitraum=zeitraum, perioden=ps, kennzahlen=liste,
         umsatz_netto=umsatz_netto.quantize(CENT), umsatzsteuer=umsatzsteuer.quantize(CENT),
         vorsteuer=vorsteuer.quantize(CENT), zahllast=(umsatzsteuer - vorsteuer).quantize(CENT),
-        klaerungen=klaerungen, gebuchte_buchungen=int(stand["gebucht"] or 0), offene_entwuerfe=int(stand["entwurf"] or 0),
+        klaerungen=klaerungen, gebuchte_buchungen=stand["gebucht"], offene_entwuerfe=stand["entwurf"],
     )

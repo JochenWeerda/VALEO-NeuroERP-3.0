@@ -33,6 +33,7 @@ from app.core.explainability import ExplainabilityView
 from app.core.policy_decisions import PolicyOverrideResolution
 from app.core.tenant import get_tenant_id
 from app.core.uuid7 import uuid7
+from app.finance.steuerfindung import voranmeldung
 from app.finance.ustva import UStVAStand, berechne
 
 from ....core.database import get_db
@@ -245,6 +246,42 @@ async def vorberechnung_ustva(
         klaerungen=stand.klaerungen,
         offene_entwuerfe=stand.offene_entwuerfe,
     )
+
+
+@router.get("/vorberechnung-zuordnungen", response_model=voranmeldung.Voranmeldung,
+            summary="UStVA-Vorberechnung nach freigegebenen Steuerzuordnungen", dependencies=[Depends(finance_read)])
+def vorberechnung_nach_zuordnungen(
+    zeitraum: str = Query(..., description="Zeitraum im Format YYYY-MM oder YYYY-QN"),
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+) -> voranmeldung.Voranmeldung:
+    """Kennzahlen je freigegebener Zuordnung, Reverse Charge und ig. Erwerb doppelt (Steuer und Vorsteuer getrennt).
+
+    Legt keine Anmeldung an. Ohne freigegebene Zuordnung kommen keine Zahlen, sondern ein Hinweis (Wave D3).
+    """
+    try:
+        return voranmeldung.berechne(db, tenant_id, zeitraum)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+
+
+@router.get("/steuerjournal", response_model=list[voranmeldung.Journalzeile],
+            summary="Steuerjournal: Buchungen hinter der Voranmeldung", dependencies=[Depends(finance_read)])
+def steuerjournal(
+    zeitraum: str = Query(..., description="Zeitraum im Format YYYY-MM oder YYYY-QN"),
+    limit: int = Query(500, ge=1, le=5000),
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+) -> list[voranmeldung.Journalzeile]:
+    """Jede gebuchte Zeile auf einem Konto der freigegebenen Zuordnungen, mit Kennzahl und Beleg."""
+    try:
+        return voranmeldung.steuerjournal(db, tenant_id, zeitraum, limit)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
 
 
 @router.post("/calculate", response_model=VATReturnResponse, summary="Vat return berechnen", dependencies=[Depends(finance_write)])
