@@ -11,9 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## VALEO-ERP-REFERENCE-AUDIT-001 — reserviert, Codex
+## VALEO-ERP-REFERENCE-AUDIT-001 — zur Abnahme, Codex
 
 Zweig `codex/m4-referenz-audit-20261204`. Dokumentations-Slice zu Verkauf, Einkauf und Lager im Vergleich mit ERPNext und metasfresh. Befundliste für M4 mit Code- und Testnachweisen.
+
+Der Vergleich dokumentiert zehn priorisierte Befunde und prüfbare Abnahmekriterien, darunter drei P0-Risiken. [Referenz-Audit](../architecture/erp-reference-audit/belegketten-m4-20261204.md)
 
 ## M2-FACHVERTRAEGE-20261203 — in Arbeit, Codex (M2)
 
