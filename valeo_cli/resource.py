@@ -4,7 +4,10 @@ from __future__ import annotations
 import re
 from urllib.parse import quote
 
+UNFALL_ROUTE = 'POST /api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige'
+
 ROUTES = {
+    'fuhrpark/fahrzeug-stamm': {UNFALL_ROUTE, 'POST /api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten'},
     'stammdaten/individuelle-artikelnummer': {'PATCH /api/v1/artikel/individuelle-nummern/{entity_id}'},
     'crm/kontakt': {'PUT /api/v1/crm/contacts/{entity_id}'},
     'agrar/saatgut/sorte': {'PUT /api/v1/agrar/varieties/{entity_id}'},
@@ -91,8 +94,9 @@ def result(action, entity_id, body, status):
         nested = item.get('data')
         item = nested if isinstance(nested, dict) else {}
     identifier = item.get('id')
-    creates_child = action.get('method') == 'POST' and (action['commandEndpoint'].endswith('/duplicate') or action['commandEndpoint'] == '/api/v1/crm/campaigns/{entity_id}/recipients')
-    if (not safe_id(identifier) or (identifier == entity_id if creates_child else identifier != entity_id)
+    unfall = route_key == UNFALL_ROUTE
+    creates_child = unfall or action.get('method') == 'POST' and (action['commandEndpoint'].endswith('/duplicate') or action['commandEndpoint'] == '/api/v1/crm/campaigns/{entity_id}/recipients')
+    if ((unfall and item.get('fahrzeug_id') != entity_id) or not safe_id(identifier) or (identifier == entity_id if creates_child else identifier != entity_id)
             or action['commandEndpoint'] == '/api/v1/crm/campaigns/{entity_id}/recipients' and item.get('campaign_id') != entity_id):
         raise ValueError('Die Serverantwort bestaetigt die betroffene Ressource nicht.')
     return {'success': True, 'resourceId': identifier, 'affectedIds': [entity_id, identifier] if creates_child else [identifier]}

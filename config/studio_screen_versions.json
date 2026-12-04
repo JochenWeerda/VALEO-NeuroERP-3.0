@@ -5863,7 +5863,7 @@
       "version": "1.0.0"
     },
     "fuhrpark/fahrzeug-stamm": {
-      "definition_hash": "54276b137cee7c6442a9848ba013ddac8250cfb7f04a39c2d43004b597b3c9e5",
+      "definition_hash": "b50f5d320746d151c3e9c02525c696ef3aa6ababd3dc3b7c2154ab5edbed96fb",
       "gates_passed": [
         "A",
         "B",

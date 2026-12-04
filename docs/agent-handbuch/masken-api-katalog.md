@@ -21933,9 +21933,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 |---|---|---|---|---|
 | `speichern` | Speichern | safe | nein | `/api/v1/fuhrpark/fahrzeuge/actions/speichern` |
 | `liste` | Zur Liste | safe | nein | `—` |
-| `drucker` | Drucker einrichten | safe | nein | `Hinterlegt den Drucker an der Fahrzeugakte.` |
-| `drucken` | Drucken | safe | nein | `Druckt die Fahrzeugakte.` |
-| `unfall` | Unfall-Anzeige | moderate | nein | `Erfasst eine Unfallanzeige zum Fahrzeug.` |
+| `drucker` | Drucker einrichten | safe | nein | `/api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten` |
+| `drucken` | Drucken | safe | nein | `—` |
+| `unfall` | Unfall-Anzeige | moderate | nein | `/api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige` |
 | `loeschen` | Fahrzeug löschen | high | ja | `/api/v1/fuhrpark/fahrzeuge/{entity_id}/actions/loeschen` |
 
 ---

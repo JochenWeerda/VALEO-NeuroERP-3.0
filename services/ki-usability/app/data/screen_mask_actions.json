@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 997,
+    "actions": 996,
     "screens_with_actions": 478,
     "domains": 52
   },
@@ -13902,27 +13902,6 @@
       }
     },
     {
-      "id": "mask:fuhrpark/fahrzeug-stamm:drucken",
-      "label": "Drucken",
-      "description": "Drucken (fuhrpark/fahrzeug-stamm)",
-      "category": "mask-action",
-      "domain": "logistics",
-      "mask": "fuhrpark/fahrzeug-stamm",
-      "intent_phrases": [
-        "Drucken"
-      ],
-      "required_data": [],
-      "source": {
-        "screenId": "fuhrpark/fahrzeug-stamm",
-        "actionKey": "drucken",
-        "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "fuhrpark.printAkte",
-        "method": null,
-        "dangerLevel": "safe"
-      }
-    },
-    {
       "id": "mask:fuhrpark/fahrzeug-stamm:drucker",
       "label": "Drucker einrichten",
       "description": "Drucker einrichten (fuhrpark/fahrzeug-stamm)",
@@ -13932,14 +13911,18 @@
       "intent_phrases": [
         "Drucker einrichten"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "fuhrpark/fahrzeug-stamm",
         "actionKey": "drucker",
-        "commandEndpoint": null,
+        "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten",
         "navigationRoute": null,
-        "command": "fuhrpark.setupDrucker",
-        "method": null,
+        "command": null,
+        "method": "POST",
+        "permission": "fuhrpark.drucker.write",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -14022,14 +14005,19 @@
       "intent_phrases": [
         "Unfall-Anzeige"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "fuhrpark/fahrzeug-stamm",
         "actionKey": "unfall",
-        "commandEndpoint": null,
+        "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige",
         "navigationRoute": null,
-        "command": "fuhrpark.reportUnfall",
-        "method": null,
+        "command": null,
+        "method": "POST",
+        "permission": "fuhrpark.unfall.create",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
         "dangerLevel": "moderate"
       }
     },

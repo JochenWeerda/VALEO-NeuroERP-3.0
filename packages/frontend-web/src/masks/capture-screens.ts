@@ -3144,29 +3144,64 @@ export const fuhrparkFahrzeugStammScreen = {
     {
       "key": "drucker",
       "label": "Drucker einrichten",
-      "command": "fuhrpark.setupDrucker",
       "kind": "secondary",
       "dangerLevel": "safe",
       "zone": "footer",
-      "stubReason": "Hinterlegt den Drucker an der Fahrzeugakte."
+      "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten",
+      "method": "POST",
+      "permission": "fuhrpark.drucker.write",
+      "responseAdapter": "resource.v1",
+      "forbiddenForAgents": true,
+      "inputPrefill": "entity",
+      "inputFields": [
+        {
+          "key": "drucker_name",
+          "label": "Druckername",
+          "type": "text",
+          "required": true
+        }
+      ]
     },
     {
       "key": "drucken",
       "label": "Drucken",
-      "command": "fuhrpark.printAkte",
       "kind": "secondary",
       "dangerLevel": "safe",
       "zone": "footer",
-      "stubReason": "Druckt die Fahrzeugakte."
+      "localEffect": "print"
     },
     {
       "key": "unfall",
       "label": "Unfall-Anzeige",
-      "command": "fuhrpark.reportUnfall",
       "kind": "secondary",
       "dangerLevel": "moderate",
       "zone": "footer",
-      "stubReason": "Erfasst eine Unfallanzeige zum Fahrzeug."
+      "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige",
+      "method": "POST",
+      "permission": "fuhrpark.unfall.create",
+      "responseAdapter": "resource.v1",
+      "forbiddenForAgents": true,
+      "requiresConfirmation": true,
+      "inputFields": [
+        {
+          "key": "datum",
+          "label": "Unfallzeit",
+          "type": "datetime",
+          "required": true
+        },
+        {
+          "key": "ort",
+          "label": "Unfallort",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "beschreibung",
+          "label": "Beschreibung",
+          "type": "textarea",
+          "required": true
+        }
+      ]
     },
     {
       "key": "loeschen",

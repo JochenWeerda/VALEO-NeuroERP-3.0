@@ -956,30 +956,65 @@
      "zone": "footer"
     },
     {
-     "command": "fuhrpark.setupDrucker",
+     "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten",
      "dangerLevel": "safe",
+     "forbiddenForAgents": true,
+     "inputFields": [
+      {
+       "key": "drucker_name",
+       "label": "Druckername",
+       "required": true,
+       "type": "text"
+      }
+     ],
+     "inputPrefill": "entity",
      "key": "drucker",
      "kind": "secondary",
      "label": "Drucker einrichten",
-     "stubReason": "Hinterlegt den Drucker an der Fahrzeugakte.",
+     "method": "POST",
+     "permission": "fuhrpark.drucker.write",
+     "responseAdapter": "resource.v1",
      "zone": "footer"
     },
     {
-     "command": "fuhrpark.printAkte",
      "dangerLevel": "safe",
      "key": "drucken",
      "kind": "secondary",
      "label": "Drucken",
-     "stubReason": "Druckt die Fahrzeugakte.",
+     "localEffect": "print",
      "zone": "footer"
     },
     {
-     "command": "fuhrpark.reportUnfall",
+     "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige",
      "dangerLevel": "moderate",
+     "forbiddenForAgents": true,
+     "inputFields": [
+      {
+       "key": "datum",
+       "label": "Unfallzeit",
+       "required": true,
+       "type": "datetime"
+      },
+      {
+       "key": "ort",
+       "label": "Unfallort",
+       "required": true,
+       "type": "text"
+      },
+      {
+       "key": "beschreibung",
+       "label": "Beschreibung",
+       "required": true,
+       "type": "textarea"
+      }
+     ],
      "key": "unfall",
      "kind": "secondary",
      "label": "Unfall-Anzeige",
-     "stubReason": "Erfasst eine Unfallanzeige zum Fahrzeug.",
+     "method": "POST",
+     "permission": "fuhrpark.unfall.create",
+     "requiresConfirmation": true,
+     "responseAdapter": "resource.v1",
      "zone": "footer"
     },
     {

@@ -22036,10 +22036,10 @@
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
-          "permission": null,
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": "Hinterlegt den Drucker an der Fahrzeugakte."
+          "permission": "fuhrpark.drucker.write",
+          "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten",
+          "method": "POST",
+          "stubReason": null
         },
         {
           "key": "drucken",
@@ -22050,18 +22050,18 @@
           "permission": null,
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Druckt die Fahrzeugakte."
+          "stubReason": null
         },
         {
           "key": "unfall",
           "label": "Unfall-Anzeige",
           "dangerLevel": "moderate",
           "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": null,
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": "Erfasst eine Unfallanzeige zum Fahrzeug."
+          "requiresConfirmation": true,
+          "permission": "fuhrpark.unfall.create",
+          "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige",
+          "method": "POST",
+          "stubReason": null
         },
         {
           "key": "loeschen",

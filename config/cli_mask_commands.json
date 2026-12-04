@@ -409,8 +409,10 @@
   "mask:finance/wechselkurse:neu",
   "mask:fuhrpark/ausgehende-dokumente:loeschen",
   "mask:fuhrpark/ausgehende-dokumente:speichern",
+  "mask:fuhrpark/fahrzeug-stamm:drucker",
   "mask:fuhrpark/fahrzeug-stamm:loeschen",
   "mask:fuhrpark/fahrzeug-stamm:speichern",
+  "mask:fuhrpark/fahrzeug-stamm:unfall",
   "mask:fuhrpark/fahrzeug-vertiefung:bussgeld_anlegen",
   "mask:fuhrpark/fahrzeug-vertiefung:leasing_rueckgabe",
   "mask:fuhrpark/fahrzeug-vertiefung:schaden_anlegen",
@@ -566,7 +568,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 746,
+  "kein_endpunkt": 744,
   "pfadparameter": 6
  }
 }
