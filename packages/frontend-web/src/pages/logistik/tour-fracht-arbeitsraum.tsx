@@ -27,6 +27,7 @@ import {
 import { OperationalContextPanel } from '@/components/workflow/OperationalContextPanel'
 import { OperationalTimeline } from '@/components/workflow/OperationalTimeline'
 import { UniversalMaskRenderer } from '@/components/mask-builder/UniversalMaskRenderer'
+import { ActionInputDialog } from '@/components/mask-builder/renderers/ActionInputDialog'
 import { compileRenderPlanFromScreenDefinition } from '@/components/mask-builder/render-plan/schema-compiler'
 import type { ScreenDefinition } from '@/components/mask-builder/schema'
 import type { WorkflowState } from '@/components/mask-builder/runtime/WorkflowRuntime'
@@ -76,6 +77,8 @@ export default function TourFrachtArbeitsraumPage(): JSX.Element {
   const { tenantId } = useTenant()
   const [roleFocus, setRoleFocus] = useState<CombinedRoleFocus>('all')
   const [probeBusy, setProbeBusy] = useState(false)
+  const [probeOpen, setProbeOpen] = useState(false)
+  const [probeError, setProbeError] = useState<string>()
   const [probeText, setProbeText] = useState('—')
   const [cancelTarget, setCancelTarget] = useState<FreightTariffRow | null>(null)
   const [cancelBusy, setCancelBusy] = useState(false)
@@ -94,10 +97,15 @@ export default function TourFrachtArbeitsraumPage(): JSX.Element {
   const frachtErstellt = useMemo(() => list.filter((f) => f.status === 'erstellt').length, [list])
   const frachtTransit = useMemo(() => list.filter((f) => f.status === 'unterwegs').length, [list])
   const activeTariffs = useMemo(() => tariffRows.filter((row) => isTariffActive(row)), [tariffRows])
-  const firstCarrierId = useMemo(() => {
-    const carrier = activeTariffs[0]?.carrier_id
-    return typeof carrier === 'string' && carrier.length > 0 ? carrier : null
-  }, [activeTariffs])
+  const carriers = useMemo(() => [...new Set(activeTariffs.flatMap(row =>
+    typeof row.carrier_id === 'string' && row.carrier_id.trim() ? [row.carrier_id] : [],
+  ))].sort(), [activeTariffs])
+  const probeAction = useMemo(() => {
+    const action = tourFrachtArbeitsraumScreen.actions?.find(item => item.key === 'probe')
+    if (!action) return undefined
+    return { ...action, inputFields: action.inputFields?.map(field => field.key === 'carrier_id'
+      ? { ...field, options: carriers.map(value => ({ value, label: value })) } : field) }
+  }, [carriers])
 
   const stand = useMemo(() => dispositionsstand(
     (touren?.tourenListe ?? []).map((tour) => ({
@@ -156,36 +164,46 @@ export default function TourFrachtArbeitsraumPage(): JSX.Element {
     }),
     actions: (tourFrachtArbeitsraumScreen.actions ?? []).map((action) => ({
       ...action,
-      disabled: action.key === 'probe' ? probeBusy || !firstCarrierId || tariffsLoading : false,
+      disabled: action.key === 'probe' ? probeBusy || carriers.length === 0 || tariffsLoading : false,
     })),
-  }), [activeTariffs.length, firstCarrierId, isTouch, list.length, probeBusy, probeText, tariffsLoading, touren])
+  }), [activeTariffs.length, carriers.length, isTouch, list.length, probeBusy, probeText, tariffsLoading, touren])
 
   const permissions = useScreenPermissions(schema)
   const plan = useMemo(() => compileRenderPlanFromScreenDefinition(schema, { permissions }), [schema, permissions])
 
-  const handleFreightProbe = useCallback(async () => {
-    if (!firstCarrierId) {
-      toast({ title: 'Kein Tarif', description: 'Kein Spediteur in der Tarifliste.', variant: 'destructive' })
+  const handleFreightProbe = useCallback(async (values: Record<string, unknown>) => {
+    if (probeBusy || !permissions.includes('logistics:read')) return
+    const carrier = String(values.carrier_id ?? '')
+    const distance = Number(values.distance_km)
+    const weight = Number(values.weight_kg)
+    const from = String(values.postal_code_from ?? '').trim()
+    const to = String(values.postal_code_to ?? '').trim()
+    if (!carriers.includes(carrier) || !Number.isFinite(distance) || distance <= 0 ||
+        !Number.isFinite(weight) || weight <= 0 || !from || !to) {
+      setProbeError('Spediteur, positive Entfernung und Gewicht sowie beide Postleitzahlen angeben.')
       return
     }
     setProbeBusy(true)
+    setProbeError(undefined)
+    setProbeText('—')
     try {
       const res = await simulateFreightCost({
-        carrier_id: firstCarrierId,
-        distance_km: 100,
-        weight_kg: 100,
-        postal_code_from: '10115',
-        postal_code_to: '20095',
+        carrier_id: carrier,
+        distance_km: distance,
+        weight_kg: weight,
+        postal_code_from: from,
+        postal_code_to: to,
       })
       const text = `${res.freight_cost_eur} €`
       setProbeText(res.zone ? `${text}, ${res.zone}` : text)
+      setProbeOpen(false)
       toast({ title: 'Simulation', description: `${res.freight_cost_eur} € (${res.carrier_id})` })
     } catch (e) {
-      toast({ title: 'Simulation fehlgeschlagen', description: getAxiosErrorMessage(e), variant: 'destructive' })
+      setProbeError(getAxiosErrorMessage(e))
     } finally {
       setProbeBusy(false)
     }
-  }, [firstCarrierId, toast])
+  }, [carriers, probeBusy, permissions, toast])
 
   const handleConfirmTariffCancel = useCallback(async () => {
     const id = typeof cancelTarget?.id === 'string' ? cancelTarget.id : ''
@@ -217,14 +235,17 @@ export default function TourFrachtArbeitsraumPage(): JSX.Element {
       return
     }
     if (key === 'probe') {
-      await handleFreightProbe()
+      if (permissions.includes('logistics:read') && carriers.length && !probeBusy) {
+        setProbeError(undefined)
+        setProbeOpen(true)
+      }
       return
     }
     if (key === 'storno') {
       const row = tariffRows.find((tariff) => tariff.id === payload.id)
       if (row && canCancelOwnTariff(row, tenantId)) setCancelTarget(row)
     }
-  }, [handleFreightProbe, navigate, tariffRows, tenantId])
+  }, [carriers.length, navigate, probeBusy, permissions, tariffRows, tenantId])
 
   if (tourenLoading || frachtLoading || !touren) {
     return (
@@ -287,6 +308,11 @@ export default function TourFrachtArbeitsraumPage(): JSX.Element {
         }}
         onAction={handleAction}
       />
+
+      {probeAction && <ActionInputDialog action={probeAction} open={probeOpen && permissions.includes('logistics:read')}
+        error={probeError} submitLabel={probeBusy ? 'Wird berechnet…' : 'Berechnen'}
+        onCancel={() => { if (!probeBusy) setProbeOpen(false) }}
+        onSubmit={values => { void handleFreightProbe(values) }} />}
 
       <AlertDialog open={cancelTarget != null} onOpenChange={(open) => { if (!open && !cancelBusy) setCancelTarget(null) }}>
         <AlertDialogContent>

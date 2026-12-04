@@ -218,7 +218,7 @@ export interface ScreenTableDefinition {
     humanApprovalRequired?: boolean
     forbiddenForAgents?: boolean
     /** Formular der Seite mit Sendeweg; nie automatisch abgeschickt (wie bei Kopfaktionen). */
-    inputFlow?: { kind: 'humanForm'; submitEndpoint: string; method: 'POST' | 'PUT' | 'PATCH' | 'DELETE' }
+    inputFlow?: { kind: 'humanForm'; submitEndpoint: string; method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'; projectPermission?: boolean }
     localEffect?: ScreenActionDefinition['localEffect']
     readView?: ScreenActionDefinition['readView']
     /** Fluechtige Projektion einer einzelnen Zeile; keine Serveraenderung. */
@@ -320,7 +320,7 @@ export interface ScreenActionDefinition {
   /** Eingaben, die die Aktion braucht — deklarativ, vom Mask-Builder gezeichnet. */
   inputFields?: ScreenActionInputField[]
   /** Opens an existing human input flow; submitEndpoint is documentation, never auto-dispatched. */
-  inputFlow?: { kind: 'humanForm'; submitEndpoint: string; method: 'POST' | 'PUT' | 'PATCH' | 'DELETE' }
+  inputFlow?: { kind: 'humanForm'; submitEndpoint: string; method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'; projectPermission?: boolean }
   stubReason?: string
   /**
    * Wirkt nur in der Maske (kein Fachbefehl, keine Serveraenderung): Eingabe leeren, woandershin fuehren,

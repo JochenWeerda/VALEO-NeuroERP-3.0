@@ -2882,6 +2882,7 @@
     "app/api/v1/endpoints/personal.py",
     "app/core/screen_definitions.py",
     "app/core/screen_definitions_listen.py",
+    "app/core/screen_definitions_stamm.py",
     "app/domains/operations/repository.py",
     "app/domains/verladung/repository.py",
     "app/services/einkauf_compat_service.py",

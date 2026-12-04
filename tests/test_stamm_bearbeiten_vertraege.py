@@ -53,6 +53,22 @@ def test_cli_gibt_denselben_weg_frei(screen_id):
     assert resource.supported(aktion, screen_id)
 
 
+def test_kontakt_bearbeiten_verwendet_teilupdate_und_bestaetigt_die_kennung():
+    from app.api.v1.schemas.contacts_schemas import ContactDetail
+    from app.api.v1.schemas.crm import ContactUpdate
+
+    (action,) = _bearbeiten("crm/kontakt")
+    fields = {field["key"] for field in action["inputFields"]}
+    assert fields == set(ContactUpdate.model_fields)
+    assert fields <= set(ContactDetail.model_fields)
+    assert resource.supported(action, "crm/kontakt")
+    valid_id = "kontakt-1"
+    assert resource.result(action, valid_id, {"data": {"id": valid_id}}, 200)["resourceId"] == valid_id
+    for data in ({"id": valid_id}, {"data": {"id": "kontakt-2"}}, {"data": None}):
+        with pytest.raises(ValueError, match="Ressource"):
+            resource.result(action, valid_id, data, 200)
+
+
 def test_frontend_gibt_dieselben_wege_frei():
     text = ADAPTER.read_text(encoding="utf-8")
     for screen_id, (methode, endpunkt, _) in BEARBEITEN_WEGE.items():

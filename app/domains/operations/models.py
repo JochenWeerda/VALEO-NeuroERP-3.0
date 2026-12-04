@@ -151,6 +151,7 @@ class Fahrzeug(Base):
     betrieb = Column(String(120))
     bereich = Column(String(120))
     pol_kennzeichen = Column(String(30))
+    drucker_name = Column(String(255), nullable=True)
     kennzeichen = Column(String(20), nullable=False)
     typ = Column(String(50), nullable=False)
     marke = Column(String(50))

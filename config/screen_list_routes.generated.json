@@ -441,6 +441,7 @@
     "subventionen/dashboard": "/subventionen/dashboard",
     "system/live-monitor": "/system/live-monitor",
     "tankstelle/zapfungen": "/tankstelle",
+    "transporte/fahrer-detail": "/transporte/fahrer",
     "verkauf/betriebs-auftraege": "/verkauf/betriebs-auftraege",
     "verkauf/gutschrift-buchungsvorschlaege": "/verkauf/gutschrift-buchungsvorschlaege",
     "verkauf/kommissions-auftraege": "/verkauf/kommissions-auftraege",

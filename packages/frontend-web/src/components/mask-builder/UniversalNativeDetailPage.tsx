@@ -1,3 +1,4 @@
+import { printTable } from '@/lib/export-utils'
 import { prefillDeclaredInputs } from './runtime/resource-response-adapter'
 import { readDownload, saveReadDownload } from './runtime/read-download'
 /**
@@ -266,6 +267,19 @@ function NativeExistingDetailPage({
       return
     }
     const actionDef = schemaQuery.data?.actions?.find((a) => a.key === actionKey)
+    if (screenId === 'fuhrpark/fahrzeug-stamm' && actionDef?.localEffect === 'print' && !actionDef.commandEndpoint) {
+      const { id, kennzeichen, marke, typ, status, kilometerstand } = runtime.entityData
+      if (!entityId || id !== entityId || typeof kennzeichen !== 'string' || !kennzeichen.trim()) {
+        setActionError('Zum Drucken muss eine gespeicherte Fahrzeugakte geöffnet sein.')
+        return
+      }
+      printTable([{ kennzeichen, marke, typ, status, kilometerstand }], 'Fahrzeugakte', [
+        { key: 'kennzeichen', label: 'Kennzeichen' }, { key: 'marke', label: 'Marke' },
+        { key: 'typ', label: 'Typ' }, { key: 'status', label: 'Status' },
+        { key: 'kilometerstand', label: 'Kilometerstand' },
+      ])
+      return
+    }
     // Lese-Download der Objektseite ohne Kommando: kein Pending-Zustand. Mit Kommando (Belegdruck mit Druckvermerk)
     // laeuft der normale Aktionsweg und der Download folgt dem Erfolg.
     if (actionDef?.download && !actionDef.commandEndpoint && !actionDef.inputFields?.length) {

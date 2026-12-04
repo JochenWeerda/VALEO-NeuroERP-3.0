@@ -6,6 +6,7 @@ from app.api.v1.endpoints.artikel_mengeneinheiten import MengeneinheitCreate, Me
 from app.api.v1.endpoints.hausbankenstamm import HausbankCreate, HausbankOut, router as hausbank_router
 from app.api.v1.endpoints.individuelle_artikelnummern import (
     IndivArtikelNrOut,
+    IndivArtikelNrUpdate,
     router as individuelle_nummern_router,
 )
 from app.api.v1.endpoints.artikel_mengeneinheiten import router as mengeneinheiten_router
@@ -63,15 +64,16 @@ def test_mengeneinheit_definition_matches_detail_and_full_update_contract() -> N
     assert action["permission"] == "stammdaten.mengeneinheit.update"
 
 
-def test_individuelle_artikelnummer_is_read_only_until_update_contract_exists() -> None:
+def test_individuelle_artikelnummer_binds_to_update_contract() -> None:
     definition = build_stammdaten_individuelle_artikelnummer_stamm()
     endpoint = "/api/v1/artikel/individuelle-nummern/{entity_id}"
     action = _action(definition)
 
     assert definition["identityField"] == "id"
     assert definition["dataSources"][0] == {"key": "entity", "endpoint": endpoint}
-    assert _methods(individuelle_nummern_router, "/artikel/individuelle-nummern/{indiv_id}") == {"GET", "DELETE"}
+    assert _methods(individuelle_nummern_router, "/artikel/individuelle-nummern/{indiv_id}") == {"GET", "PATCH", "DELETE"}
     assert _field_keys(definition) <= set(IndivArtikelNrOut.model_fields)
-    assert action["disabled"] is True
-    assert "keine Aktualisierung" in action["stubReason"]
-    assert "commandEndpoint" not in action
+    assert not action.get("disabled")
+    assert action["commandEndpoint"] == endpoint
+    assert action["method"] == "PATCH"
+    assert {field["key"] for field in action["inputFields"]} == set(IndivArtikelNrUpdate.model_fields)

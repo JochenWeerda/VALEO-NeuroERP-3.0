@@ -838,11 +838,10 @@ def build_logistik_tourenplanung_screen_definition() -> dict[str, Any]:
             {
                 "key": "aufloesen",
                 "label": "Auflösen",
-                "command": "tour.resolveDeliveryNote",
                 "kind": "secondary",
                 "dangerLevel": "safe",
                 "zone": "footer",
-                "stubReason": "Liest den Lieferschein und setzt das Ziel.",
+                "localEffect": "view",
             },
             {
                 "key": "anlegen",
@@ -876,8 +875,8 @@ def build_logistik_tourenplanung_screen_definition() -> dict[str, Any]:
                 "rowActions": [
                     {"key": "beladung", "label": "Beladung", "dangerLevel": "safe", "permission": "logistics.tour.loading",
                      "localEffect": "navigation"},
-                    {"key": "hinweise", "label": "Hinweise", "command": "tour.showHints", "dangerLevel": "safe", "permission": "logistics.tour.read",
-                     "stubReason": "Zeigt die Hinweise zur Tour in der Maske."},
+                    {"key": "hinweise", "label": "Hinweise", "dangerLevel": "safe", "permission": "logistics.tour.read",
+                     "localEffect": "view"},
                     {
                         "key": "storno",
                         "label": "Stornieren",
@@ -963,16 +962,6 @@ def build_transporte_fahrer_screen_definition() -> dict[str, Any]:
                 "stubReason": "Oeffnet das bestehende Fahrerformular.",
             },
             {
-                "key": "verfuegbar",
-                "label": "Verfügbaren Fahrer öffnen",
-                "command": "driver.openAvailable",
-                "enabledWhen": "driver.hasAvailable",
-                "kind": "secondary",
-                "dangerLevel": "safe",
-                "zone": "footer",
-                "stubReason": "Oeffnet den ersten verfuegbaren Fahrer.",
-            },
-            {
                 "key": "touren",
                 "label": "Tourenplanung",
                 "navigationRoute": "/logistik/tourenplanung",
@@ -993,11 +982,10 @@ def build_transporte_fahrer_screen_definition() -> dict[str, Any]:
             {
                 "key": "export",
                 "label": "Export",
-                "command": "driver.export",
                 "kind": "secondary",
                 "dangerLevel": "safe",
                 "zone": "footer",
-                "stubReason": "Exportiert die sichtbare Fahrerliste.",
+                "localEffect": "download",
             },
         ],
         "tables": [
@@ -1010,6 +998,10 @@ def build_transporte_fahrer_screen_definition() -> dict[str, Any]:
                 "virtualized": True,
                 "rowHeight": 44,
                 "rowRouteTemplate": "/transporte/fahrer/{id}",
+                "rowActions": [{"key": "verfuegbar", "label": "Verfügbaren Fahrer öffnen",
+                                "dangerLevel": "safe", "localEffect": "navigation",
+                                "navigationRoute": "/transporte/fahrer/{id}",
+                                "visibleWhen": {"field": "status", "values": ["verfuegbar"]}}],
                 "columns": [
                     {"key": "name", "label": "Name", "sortable": True, "filterable": True, "priority": "primary"},
                     {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
@@ -1020,6 +1012,15 @@ def build_transporte_fahrer_screen_definition() -> dict[str, Any]:
             },
         ],
         "noWorkflowReason": "Der Status haengt am Fahrer. Touren heute wird aus den Touren gezaehlt.",
+        "listExperience": {
+            "searchFields": ["name", "fahrzeug", "status"],
+            "aggregates": [],
+            "export": {"filenamePrefix": "Fahrer_", "delimiter": ";", "columns": [
+                {"key": "name", "label": "Name"}, {"key": "status", "label": "Status"},
+                {"key": "fahrzeug", "label": "Fahrzeug"}, {"key": "fuehrerschein", "label": "Führerschein"},
+                {"key": "touren_heute", "label": "Touren heute"},
+            ]},
+        },
         "agentContract": {
             "businessPurpose": "Fahrer nach Name und Status suchen. Touren heute ist die Zahl der heutigen Touren.",
             "examplePrompts": ["Welche Fahrer sind heute unterwegs?"],
@@ -1097,10 +1098,16 @@ def build_logistik_tour_fracht_arbeitsraum_screen_definition() -> dict[str, Any]
                 "kind": "primary",
                 "dangerLevel": "safe",
                 "zone": "footer",
-                "command": "fracht.calculateProbe",
                 "permission": "logistics:read",
                 "forbiddenForAgents": True,
-                "stubReason": "Berechnet die Frachtprobe aus den Feldern des Arbeitsraums.",
+                "localEffect": "view",
+                "inputFields": [
+                    {"key": "carrier_id", "label": "Spediteur", "type": "select", "required": True},
+                    {"key": "distance_km", "label": "Entfernung (km)", "type": "number", "required": True},
+                    {"key": "weight_kg", "label": "Gewicht (kg)", "type": "number", "required": True},
+                    {"key": "postal_code_from", "label": "Abgangs-PLZ", "type": "text", "required": True},
+                    {"key": "postal_code_to", "label": "Ziel-PLZ", "type": "text", "required": True},
+                ],
             },
         ],
         "tables": [
@@ -1250,7 +1257,7 @@ def build_logistik_frachttabellen_screen_definition() -> dict[str, Any]:
                 "command": "fracht.addPosition",
                 "permission": "logistics:write",
                 "forbiddenForAgents": True,
-                "stubReason": "Erfasst eine Staffelposition in der Maske; gespeichert wird mit der Tabelle.",
+                "inputFlow": {"kind": "humanForm", "projectPermission": True, "submitEndpoint": "/api/v1/logistik/frachttabellen/{entity_id}/positionen", "method": "POST"},
             },
         ],
         "tables": [
@@ -1366,7 +1373,7 @@ def build_logistik_versandprofile_screen_definition() -> dict[str, Any]:
                 "kind": "primary",
                 "dangerLevel": "safe",
                 "zone": "header",
-                "stubReason": "Legt das Versandprofil an.",
+                "permission": "logistics.versandprofil.write", "inputFlow": {"kind": "humanForm", "projectPermission": True, "submitEndpoint": "/api/v1/logistik/versand/profile", "method": "POST"}, "forbiddenForAgents": True,
             },
             {
                 "key": "avis",
@@ -1375,7 +1382,7 @@ def build_logistik_versandprofile_screen_definition() -> dict[str, Any]:
                 "kind": "secondary",
                 "dangerLevel": "safe",
                 "zone": "footer",
-                "stubReason": "Legt ein Lieferavis an.",
+                "permission": "logistics.versandprofil.write", "inputFlow": {"kind": "humanForm", "projectPermission": True, "submitEndpoint": "/api/v1/logistik/versand/avise", "method": "POST"}, "forbiddenForAgents": True,
             },
         ],
         "tabs": [
@@ -1875,29 +1882,36 @@ def build_fuhrpark_fahrzeug_stamm_screen_definition() -> dict[str, Any]:
             {
                 "key": "drucker",
                 "label": "Drucker einrichten",
-                "command": "fuhrpark.setupDrucker",
                 "kind": "secondary",
                 "dangerLevel": "safe",
                 "zone": "footer",
-                "stubReason": "Hinterlegt den Drucker an der Fahrzeugakte.",
+                "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten", "method": "POST",
+                "permission": "fuhrpark.drucker.write", "responseAdapter": "resource.v1", "forbiddenForAgents": True,
+                "inputPrefill": "entity",
+                "inputFields": [{"key": "drucker_name", "label": "Druckername", "type": "text", "required": True}],
             },
             {
                 "key": "drucken",
                 "label": "Drucken",
-                "command": "fuhrpark.printAkte",
                 "kind": "secondary",
                 "dangerLevel": "safe",
                 "zone": "footer",
-                "stubReason": "Druckt die Fahrzeugakte.",
+                "localEffect": "print",
             },
             {
                 "key": "unfall",
                 "label": "Unfall-Anzeige",
-                "command": "fuhrpark.reportUnfall",
                 "kind": "secondary",
                 "dangerLevel": "moderate",
                 "zone": "footer",
-                "stubReason": "Erfasst eine Unfallanzeige zum Fahrzeug.",
+                "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige", "method": "POST",
+                "permission": "fuhrpark.unfall.create", "responseAdapter": "resource.v1", "forbiddenForAgents": True,
+                "requiresConfirmation": True,
+                "inputFields": [
+                    {"key": "datum", "label": "Unfallzeit", "type": "datetime", "required": True},
+                    {"key": "ort", "label": "Unfallort", "type": "text", "required": True},
+                    {"key": "beschreibung", "label": "Beschreibung", "type": "textarea", "required": True},
+                ],
             },
             {
                 "key": "loeschen",
@@ -2562,7 +2576,7 @@ def build_personal_bewerbung_einwilligung_screen_definition() -> dict[str, Any]:
                 "kind": "primary",
                 "dangerLevel": "safe",
                 "zone": "header",
-                "stubReason": "Erteilt die Einwilligung gegen die gewaehlte Fassung.",
+                "permission": "personal.bewerbung.write", "inputFlow": {"kind": "humanForm", "projectPermission": True, "submitEndpoint": "/api/v1/personal/applications/{entity_id}/einwilligung", "method": "POST"}, "forbiddenForAgents": True,
             },
             {
                 # Gleich weit vorn wie das Erteilen und ohne Eingabe. Die Bestaetigung
@@ -2575,7 +2589,7 @@ def build_personal_bewerbung_einwilligung_screen_definition() -> dict[str, Any]:
                 "dangerLevel": "moderate",
                 "zone": "header",
                 "requiresConfirmation": True,
-                "stubReason": "Widerruft die Einwilligung sofort, ohne Grund.",
+                "permission": "personal.bewerbung.write", "inputFlow": {"kind": "humanForm", "projectPermission": True, "submitEndpoint": "/api/v1/personal/applications/{entity_id}/einwilligung", "method": "DELETE"}, "forbiddenForAgents": True,
             },
             {
                 "key": "zurueck",
@@ -2876,7 +2890,7 @@ def build_admin_postfaecher_screen_definition() -> dict[str, Any]:
                               "helpText": "Leer = an die Absender-Adresse selbst."}]},
             {"key": "anmelden", "label": "Beim Anbieter anmelden", "command": "admin.postfachAnmelden",
              "kind": "secondary", "dangerLevel": "safe", "zone": "header",
-             "stubReason": "Fuehrt zur Anmeldung bei Google bzw. Microsoft fuer das geladene Postfach."},
+             "permission": "admin.postfach.write", "inputFlow": {"kind": "humanForm", "projectPermission": True, "submitEndpoint": "/api/v1/admin/postfaecher/{entity_id}/anmeldung/start", "method": "POST"}, "forbiddenForAgents": True},
             {"key": "neu", "label": "Neues Postfach", "command": "admin.postfachNeu",
              "kind": "secondary", "dangerLevel": "safe", "zone": "footer",
              "localEffect": "form_reset",
