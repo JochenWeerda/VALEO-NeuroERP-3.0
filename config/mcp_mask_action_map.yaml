@@ -5,8 +5,8 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 996
-    screens_with_actions: 478
+    actions: 997
+    screens_with_actions: 479
     domains: 52
 mcp_write_tools:
 - crm.contact.log
@@ -93,10 +93,10 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 501
-  mask_mutations_considered: 442
+  mask_actions_considered: 502
+  mask_mutations_considered: 443
   by_coverage:
-    blocked_human_only: 188
+    blocked_human_only: 189
     blocked_unreleased: 209
     local_ui: 59
     mapped: 38
@@ -5161,6 +5161,17 @@ mappings:
   notes: Oeffnet /transporte/fahrer/neu; legt keinen Fahrer an. Der separate Speichervorgang braucht seinen
     Fachvertrag.
   mcp_tool_id: null
+- mask_action_id: mask:verkauf/dauerauftraege:deaktivieren
+  mask: verkauf/dauerauftraege
+  domain: verkauf
+  action_key: deaktivieren
+  label: Deaktivieren
+  command_endpoint: /api/v1/dauerauftraege/{entity_id}/actions/deaktivieren
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:verkauf/gutschrift-buchungsvorschlaege:vorschlag_ablehnen
   mask: verkauf/gutschrift-buchungsvorschlaege
   domain: sales
@@ -5284,5 +5295,5 @@ mappings:
 next_medium_candidates: []
 classification_complete: true
 classification_notes: 'FUHRPARK-TENANT-CE-20261009: Fuhrpark 5× mapped (tenant_id+CE+MCP Isolation); blocked_missing_tenant
-  0. Rest: open_high 4; open_medium 0; blocked_human_only 188; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
+  0. Rest: open_high 4; open_medium 0; blocked_human_only 189; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
   blocked_adr_076.'

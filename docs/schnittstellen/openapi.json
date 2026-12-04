@@ -276859,12 +276859,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
+          "204": {
             "description": "Successful Response"
           },
           "422": {
@@ -276883,7 +276878,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Deaktivieren",
+        "summary": "Dauerauftrag deaktivieren",
         "tags": [
           "Warenwirtschaft - Daueraufträge"
         ]
@@ -276941,6 +276936,73 @@
           }
         ],
         "summary": "Starten dauerauftrag",
+        "tags": [
+          "Warenwirtschaft - Daueraufträge"
+        ]
+      }
+    },
+    "/api/v1/dauerauftraege/{entity_id}/actions/deaktivieren": {
+      "post": {
+        "operationId": "dauerauftrag_deaktivieren_api_v1_dauerauftraege__entity_id__actions_deaktivieren_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dauerauftrag mit Begründung deaktivieren",
         "tags": [
           "Warenwirtschaft - Daueraufträge"
         ]

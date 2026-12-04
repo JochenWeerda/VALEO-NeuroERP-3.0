@@ -8222,7 +8222,7 @@
       "version": "1.0.0"
     },
     "verkauf/dauerauftraege": {
-      "definition_hash": "a66f10bae455a88c61b209421120af4c426df0577bd8fee124216807d4eaf511",
+      "definition_hash": "ccffb0d1c1584eb61f73b86206ecf4bedc2427d80b267054dcba1373266ccad2",
       "gates_passed": [
         "A",
         "B",

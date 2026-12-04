@@ -548,6 +548,7 @@
   "mask:tankstelle/adapter-inbox:process",
   "mask:tankstelle/adapter-inbox:retry",
   "mask:tankstelle/adapter-inbox:validate",
+  "mask:verkauf/dauerauftraege:deaktivieren",
   "mask:verkauf/gutschrift-buchungsvorschlaege:vorschlag_ablehnen",
   "mask:verkauf/gutschrift-buchungsvorschlaege:vorschlag_freigeben",
   "mask:waage/liste:calibrate",
