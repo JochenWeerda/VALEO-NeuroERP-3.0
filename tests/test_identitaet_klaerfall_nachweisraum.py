@@ -41,24 +41,29 @@ def aufzeichnung(monkeypatch: pytest.MonkeyPatch) -> _Aufzeichnung:
     class _Inbox:
         def __init__(self, *_a): pass
         def assign(self, inbox_id, kunden_nr, resolved_by=None):
-            rec.aufrufe.append(("assign", inbox_id, kunden_nr, resolved_by)); return {"ok": True}
+            rec.aufrufe.append(("assign", inbox_id, kunden_nr, resolved_by))
+            return {"ok": True}
         def dismiss(self, inbox_id, resolved_by=None):
-            rec.aufrufe.append(("dismiss", inbox_id, resolved_by)); return {"ok": True}
+            rec.aufrufe.append(("dismiss", inbox_id, resolved_by))
+            return {"ok": True}
 
     class _Artifact:
         def __init__(self, *_a): pass
         def set_freigabe(self, artifact_id, ziel, bediener):
-            rec.aufrufe.append(("freigabe", artifact_id, ziel, bediener)); return {"id": artifact_id}
+            rec.aufrufe.append(("freigabe", artifact_id, ziel, bediener))
+            return {"id": artifact_id}
 
     class _Followup:
         def __init__(self, *_a): pass
         def complete_followup(self, followup_id, bediener):
-            rec.aufrufe.append(("complete", followup_id, bediener)); return {"id": followup_id, "status": "erledigt"}
+            rec.aufrufe.append(("complete", followup_id, bediener))
+            return {"id": followup_id, "status": "erledigt"}
 
     class _Gobd:
         def __init__(self, *_a): pass
         def export_package(self, doc, bediener):
-            rec.aufrufe.append(("gobd", doc, bediener)); return {"found": True}
+            rec.aufrufe.append(("gobd", doc, bediener))
+            return {"found": True}
 
     monkeypatch.setattr(inbox, "CrmCaptureInboxService", _Inbox)
     monkeypatch.setattr(artifact, "DocflowArtifactService", _Artifact)

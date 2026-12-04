@@ -5,8 +5,8 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 999
-    screens_with_actions: 476
+    actions: 996
+    screens_with_actions: 478
     domains: 52
 mcp_write_tools:
 - crm.contact.log
@@ -93,10 +93,10 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 497
-  mask_mutations_considered: 438
+  mask_actions_considered: 501
+  mask_mutations_considered: 442
   by_coverage:
-    blocked_human_only: 184
+    blocked_human_only: 188
     blocked_unreleased: 209
     local_ui: 59
     mapped: 38
@@ -2304,6 +2304,17 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/kontakt:edit
+  mask: crm/kontakt
+  domain: crm
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/crm/contacts/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:crm/kontakte-liste:neu
   mask: crm/kontakte-liste
   domain: crm
@@ -3550,6 +3561,17 @@ mappings:
   mcp_tool_id: logistik.ausgehendes_dokument.speichern
   coverage: mapped
   notes: FUHRPARK-TENANT-CE-20261009; CE /api/v1/fuhrpark/ausgehende-dokumente/actions/speichern; Token-Mandant.
+- mask_action_id: mask:fuhrpark/fahrzeug-stamm:drucker
+  mask: fuhrpark/fahrzeug-stamm
+  domain: logistics
+  action_key: drucker
+  label: Drucker einrichten
+  command_endpoint: /api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:fuhrpark/fahrzeug-stamm:loeschen
   mask: fuhrpark/fahrzeug-stamm
   domain: logistics
@@ -3571,6 +3593,17 @@ mappings:
   mcp_tool_id: logistik.fahrzeug.speichern
   coverage: mapped
   notes: FUHRPARK-TENANT-CE-20261009; CE /api/v1/fuhrpark/fahrzeuge/actions/speichern; Token-Mandant.
+- mask_action_id: mask:fuhrpark/fahrzeug-stamm:unfall
+  mask: fuhrpark/fahrzeug-stamm
+  domain: logistics
+  action_key: unfall
+  label: Unfall-Anzeige
+  command_endpoint: /api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:fuhrpark/fahrzeug-vertiefung:bussgeld_anlegen
   mask: fuhrpark/fahrzeug-vertiefung
   domain: logistik
@@ -5045,6 +5078,17 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:stammdaten/individuelle-artikelnummer:edit
+  mask: stammdaten/individuelle-artikelnummer
+  domain: lager
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/artikel/individuelle-nummern/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:stammdaten/mengeneinheit:edit
   mask: stammdaten/mengeneinheit
   domain: lager
@@ -5240,5 +5284,5 @@ mappings:
 next_medium_candidates: []
 classification_complete: true
 classification_notes: 'FUHRPARK-TENANT-CE-20261009: Fuhrpark 5× mapped (tenant_id+CE+MCP Isolation); blocked_missing_tenant
-  0. Rest: open_high 4; open_medium 0; blocked_human_only 184; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
+  0. Rest: open_high 4; open_medium 0; blocked_human_only 188; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
   blocked_adr_076.'

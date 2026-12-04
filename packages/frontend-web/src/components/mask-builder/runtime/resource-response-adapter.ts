@@ -6,7 +6,12 @@ import type { ActionRequest, ActionResult, ActionRuntimeOptions } from './Action
 
 /** Execute-only compatibility for fixed human REST handlers, never an agent command. */
 
+const UNFALL_ENDPOINT = '/api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige'
+
 const RESOURCE_ROUTES: Record<string, string[]> = {
+  'fuhrpark/fahrzeug-stamm': [`POST ${UNFALL_ENDPOINT}`, 'POST /api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten'],
+  'stammdaten/individuelle-artikelnummer': ['PATCH /api/v1/artikel/individuelle-nummern/{entity_id}'],
+  'crm/kontakt': ['PUT /api/v1/crm/contacts/{entity_id}'],
 
   'agrar/saatgut/sorte': ['PUT /api/v1/agrar/varieties/{entity_id}'],
 
@@ -56,13 +61,16 @@ export function resourceActionResult(action: ScreenActionDefinition, req: Action
   }
   if (deletion) throw new Error('Die Löschung wurde nicht eindeutig bestätigt.')
 
-  const resource = body && typeof body === 'object' ? body as Record<string, unknown> : undefined
+  const envelope = body && typeof body === 'object' ? body as Record<string, unknown> : undefined
+  const item = action.method === 'PUT' && action.commandEndpoint === '/api/v1/crm/contacts/{entity_id}' ? envelope?.data : envelope
+  const resource = item && typeof item === 'object' ? item as Record<string, unknown> : undefined
 
   const id = resource?.id
 
-  const createsChild = action.method === 'POST' && (action.commandEndpoint?.endsWith('/duplicate') || action.commandEndpoint === '/api/v1/crm/campaigns/{entity_id}/recipients')
+  const unfall = action.method === 'POST' && action.commandEndpoint === UNFALL_ENDPOINT
+  const createsChild = unfall || action.method === 'POST' && (action.commandEndpoint?.endsWith('/duplicate') || action.commandEndpoint === '/api/v1/crm/campaigns/{entity_id}/recipients')
 
-  if (typeof id !== 'string' || !id.trim() || ['.', '..'].includes(id) || id.length > 128 || /[\s/\\?#]/.test(id)
+  if ((unfall && resource?.fahrzeug_id !== opts.entityId) || typeof id !== 'string' || !id.trim() || ['.', '..'].includes(id) || id.length > 128 || /[\s/\\?#]/.test(id)
 
     || (createsChild ? id === opts.entityId : id !== opts.entityId)
 

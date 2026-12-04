@@ -24,7 +24,6 @@ from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.core.uuid7 import uuid7
 
-from app.api.v1.schemas.base import BaseSchema
 from app.api.v1.schemas.individuelle_artikelnummern_schemas import IndividuelleArtikelNrOut
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 
@@ -56,6 +55,14 @@ class IndivArtikelNrOut(BaseModel):
     gueltig_bis: Optional[date]
     aktiv: bool
     created_at: datetime
+
+
+class IndivArtikelNrUpdate(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    indiv_bezeichnung: str | None = None
+    gueltig_von: date | None = None
+    gueltig_bis: date | None = None
 
 
 # ── Endpoints ─────────────────────────────────────────────────────────────────
@@ -157,6 +164,35 @@ def delete_individuelle_nummer(
     """), {"id": indiv_id, "tid": tenant_id})
     db.commit()
     return Response(status_code=204)
+
+
+@router.patch("/{indiv_id}", response_model=IndivArtikelNrOut,
+              summary="Bezeichnung und Gültigkeit einer individuellen Artikelnummer pflegen",
+              dependencies=SCHREIBEN["STAMMDATEN"])
+def update_individuelle_nummer(
+    indiv_id: str,
+    payload: IndivArtikelNrUpdate,
+    db=Depends(get_db),
+    tenant_id: str = Depends(get_tenant_id),
+):
+    params = {"id": indiv_id, "tid": tenant_id}
+    row = db.execute(text("""
+        SELECT * FROM domain_shared.individuelle_artikelnummern
+        WHERE id = :id AND tenant_id = :tid AND aktiv = true FOR UPDATE
+    """), params).mappings().one_or_none()
+    if row is None:
+        raise HTTPException(404, "Aktive individuelle Artikelnummer nicht gefunden.")
+    values = {**row, **payload.model_dump(exclude_unset=True)}
+    start, end = values["gueltig_von"], values["gueltig_bis"]
+    if start is not None and end is not None and start > end:
+        raise HTTPException(422, "Gültig bis darf nicht vor Gültig von liegen.")
+    db.execute(text("""
+        UPDATE domain_shared.individuelle_artikelnummern
+        SET indiv_bezeichnung = :label, gueltig_von = :start, gueltig_bis = :end
+        WHERE id = :id AND tenant_id = :tid
+    """), {**params, "label": values["indiv_bezeichnung"], "start": start, "end": end})
+    db.commit()
+    return IndivArtikelNrOut(**values)
 
 
 @router.get("/{indiv_id}", response_model=IndivArtikelNrOut, summary="Individuelle Artikelnummer lesen")

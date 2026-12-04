@@ -1192,6 +1192,15 @@
       ]
     },
     "crm/kontakt": {
+      "crm.contact.update": [
+        [
+          "CRM_ADMIN",
+          "CRM_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
       "crm.contact.create": [
         [
           "CRM_ADMIN",
@@ -1970,6 +1979,28 @@
           "SALES_BEARBEITEN",
           "admin"
         ]
+      ],
+      "fuhrpark.drucker.write": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "fuhrpark.unfall.create": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
       ]
     },
     "fuhrpark/fahrzeug-vertiefung": {
@@ -2472,6 +2503,26 @@
           "SALES_BEARBEITEN",
           "admin"
         ]
+      ],
+      "logistics.versandprofil.write": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "personal/bewerbung-einwilligung": {
+      "personal.bewerbung.write": [
+        [
+          "PERSONAL_ADMIN",
+          "PERSONAL_BEARBEITEN",
+          "admin"
+        ]
       ]
     },
     "personal/bewerbungen": {
@@ -2887,6 +2938,19 @@
     },
     "stammdaten/hausbanken": {
       "stammdaten.hausbank.create": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "stammdaten/individuelle-artikelnummer": {
+      "stammdaten.individuelle_artikelnummer.update": [
         [
           "EINKAUF_ADMIN",
           "EINKAUF_BEARBEITEN",

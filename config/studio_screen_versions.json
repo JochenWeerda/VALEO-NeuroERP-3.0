@@ -542,7 +542,7 @@
       "version": "1.0.0"
     },
     "admin/postfaecher": {
-      "definition_hash": "f3e037c8e31169056806a9181362435b913802604f1cc90451adc623d6e7121b",
+      "definition_hash": "aa2c0532df49353224e92c75fc065a3d292390995dc2902e0cbf759543c2499c",
       "gates_passed": [
         "A",
         "B",
@@ -3995,7 +3995,7 @@
       "version": "1.0.0"
     },
     "crm/kontakt": {
-      "definition_hash": "af5e01b8c3bfd1a6a7fc8fc6fdbcc691605b5f19c2da3e6876fdc04422568ba2",
+      "definition_hash": "4a1b995392040b9ac15f51c0a967927b2b32fc55e119e1e0bab099a46046a5d5",
       "gates_passed": [
         "A",
         "B",
@@ -5863,7 +5863,7 @@
       "version": "1.0.0"
     },
     "fuhrpark/fahrzeug-stamm": {
-      "definition_hash": "54276b137cee7c6442a9848ba013ddac8250cfb7f04a39c2d43004b597b3c9e5",
+      "definition_hash": "b50f5d320746d151c3e9c02525c696ef3aa6ababd3dc3b7c2154ab5edbed96fb",
       "gates_passed": [
         "A",
         "B",
@@ -6741,7 +6741,7 @@
       "version": "1.0.0"
     },
     "logistik/frachttabellen": {
-      "definition_hash": "4a27888c39be13225e7d1a997691c4d8190944bc9354ad7b5d6d2f911b4a5277",
+      "definition_hash": "d84c8d514e41ef4a8258391dc37bd54cb644c57fc9025433d431affc79757cbf",
       "gates_passed": [
         "A",
         "B",
@@ -6752,7 +6752,7 @@
       "version": "1.0.0"
     },
     "logistik/tour-fracht-arbeitsraum": {
-      "definition_hash": "67ae09503183e483db34f389f7ca3769903ed85cf0e1510ea2d87f78a048db7b",
+      "definition_hash": "b4c4accf611bc9bdfd0bf56f33b25a24c58e9941800564cea5fa5f7d88522d4b",
       "gates_passed": [
         "A",
         "B",
@@ -6763,7 +6763,7 @@
       "version": "1.0.0"
     },
     "logistik/tourenplanung": {
-      "definition_hash": "e4f1f40a5cbb8fe427e7b544492cf3108b6fd77ffd662c42f72b08e0b23d2a8f",
+      "definition_hash": "78b55a570c40de50851933f75c43602736f5c66ab5d72a1fc0c366f2e54ceac2",
       "gates_passed": [
         "A",
         "B",
@@ -6785,7 +6785,7 @@
       "version": "1.0.0"
     },
     "logistik/versandprofile": {
-      "definition_hash": "c7447ef8d0cf51a5784df26ffca19b89131ebe3799c576044741bf559f6a73ea",
+      "definition_hash": "208f0c5319a1ed41d37fd13af6281354f7fced53a63a50c264b628a3f38e7758",
       "gates_passed": [
         "A",
         "B",
@@ -6851,7 +6851,7 @@
       "version": "1.0.0"
     },
     "personal/bewerbung-einwilligung": {
-      "definition_hash": "c189e703511a426834394341fb8925c8cfdea3b9fff4cc3a07287bb88619b186",
+      "definition_hash": "39ea37b2765f60e51557c75144706d0b183e055e84df268948937cb7e6a594b3",
       "gates_passed": [
         "A",
         "B",
@@ -7893,7 +7893,7 @@
       "version": "1.0.0"
     },
     "stammdaten/individuelle-artikelnummer": {
-      "definition_hash": "e6b549a03ceb8ad8c7855682d9a3e19f6e5e06b82d756b21841a7be240d7a7fa",
+      "definition_hash": "a379fc605c2a79f533cb10c61b21303bd3e4beee4c72bf7a9a0a8da5943f45a8",
       "gates_passed": [
         "A",
         "B",
@@ -8145,7 +8145,18 @@
       "version": "1.0.0"
     },
     "transporte/fahrer": {
-      "definition_hash": "dc45229af98a363ca09cfe9690c2f6e7b40b675b4f8146cfddd0e71f00618352",
+      "definition_hash": "49b7964cee7d0854b869a8d52a718a35d7a9fb24f895e4ce522fd9dcde4f6f5f",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "transporte/fahrer-detail": {
+      "definition_hash": "736b0b23d2f1253eddb469cd21855a7dd020f3d3f29c551d2b8d928b54322a80",
       "gates_passed": [
         "A",
         "B",

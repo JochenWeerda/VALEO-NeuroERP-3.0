@@ -143,6 +143,7 @@ _IDENTITAET = {
     "annahme/labor": "charge",  # Batch 8 (03.11.2026), vorher Platzhalter
     "qualitaet/labor-detail": "charge",
     "fuhrpark/fahrzeug-stamm": "kennzeichen",
+    "transporte/fahrer-detail": "name",
     "agrar/duenger": "artikelnummer",
     "artikel/stamm": "article_number",
     "agrar/feeding-business": "name",

@@ -15,6 +15,16 @@ const screen: ScreenDefinition = {
   ],
 }
 describe('authenticated mask permission projection', () => {
+  it('projects declared form permissions for consent and shipping from the server roles', () => {
+    const consent: ScreenDefinition = { ...screen, id: 'personal/bewerbung-einwilligung',
+      actions: [{ key: 'erteilen', label: 'Erteilen', permission: 'personal.bewerbung.write' }] }
+    const shipping: ScreenDefinition = { ...screen, id: 'logistik/versandprofile',
+      actions: [{ key: 'profil', label: 'Profil speichern', permission: 'logistics.versandprofil.write' }] }
+    expect(getScreenPermissions(consent, user([], ['PERSONAL_BEARBEITEN']))).toEqual(['personal.bewerbung.write'])
+    expect(getScreenPermissions(consent, user(['personal.bewerbung.write'], ['PERSONAL_LESEN']))).toEqual([])
+    expect(getScreenPermissions(shipping, user([], ['LAGER_BEARBEITEN']))).toEqual(['logistics.versandprofil.write'])
+    expect(getScreenPermissions(shipping, user(['logistics.versandprofil.write'], ['LAGER_LESEN']))).toEqual([])
+  })
   it('projects mail workspace write and send rights only for CRM API write roles', () => {
     const mail: ScreenDefinition = { ...screen, id: 'crm/mail-arbeitsplatz', domain: 'crm',
       actions: [{ key: 'draft', label: 'Neue Mail', permission: 'crm.mail.write' }],

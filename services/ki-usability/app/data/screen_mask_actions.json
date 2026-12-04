@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 999,
-    "screens_with_actions": 476,
+    "actions": 996,
+    "screens_with_actions": 478,
     "domains": 52
   },
   "actions": [
@@ -1120,7 +1120,9 @@
       "intent_phrases": [
         "Beim Anbieter anmelden"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "admin/postfaecher",
         "actionKey": "anmelden",
@@ -1128,6 +1130,8 @@
         "navigationRoute": null,
         "command": "admin.postfachAnmelden",
         "method": null,
+        "permission": "admin.postfach.write",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -8890,6 +8894,31 @@
       }
     },
     {
+      "id": "mask:crm/kontakt:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (crm/kontakt)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kontakt",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kontakt",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/crm/contacts/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "crm.contact.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:crm/kontakte-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (crm/kontakte-liste)",
@@ -13873,27 +13902,6 @@
       }
     },
     {
-      "id": "mask:fuhrpark/fahrzeug-stamm:drucken",
-      "label": "Drucken",
-      "description": "Drucken (fuhrpark/fahrzeug-stamm)",
-      "category": "mask-action",
-      "domain": "logistics",
-      "mask": "fuhrpark/fahrzeug-stamm",
-      "intent_phrases": [
-        "Drucken"
-      ],
-      "required_data": [],
-      "source": {
-        "screenId": "fuhrpark/fahrzeug-stamm",
-        "actionKey": "drucken",
-        "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "fuhrpark.printAkte",
-        "method": null,
-        "dangerLevel": "safe"
-      }
-    },
-    {
       "id": "mask:fuhrpark/fahrzeug-stamm:drucker",
       "label": "Drucker einrichten",
       "description": "Drucker einrichten (fuhrpark/fahrzeug-stamm)",
@@ -13903,14 +13911,18 @@
       "intent_phrases": [
         "Drucker einrichten"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "fuhrpark/fahrzeug-stamm",
         "actionKey": "drucker",
-        "commandEndpoint": null,
+        "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten",
         "navigationRoute": null,
-        "command": "fuhrpark.setupDrucker",
-        "method": null,
+        "command": null,
+        "method": "POST",
+        "permission": "fuhrpark.drucker.write",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -13993,14 +14005,19 @@
       "intent_phrases": [
         "Unfall-Anzeige"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "fuhrpark/fahrzeug-stamm",
         "actionKey": "unfall",
-        "commandEndpoint": null,
+        "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige",
         "navigationRoute": null,
-        "command": "fuhrpark.reportUnfall",
-        "method": null,
+        "command": null,
+        "method": "POST",
+        "permission": "fuhrpark.unfall.create",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
         "dangerLevel": "moderate"
       }
     },
@@ -18837,7 +18854,9 @@
       "intent_phrases": [
         "Position anlegen"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "logistik/frachttabellen",
         "actionKey": "position",
@@ -18869,29 +18888,6 @@
         "command": null,
         "method": null,
         "permission": "logistics:read",
-        "dangerLevel": "safe"
-      }
-    },
-    {
-      "id": "mask:logistik/tour-fracht-arbeitsraum:probe",
-      "label": "Probe berechnen",
-      "description": "Probe berechnen (logistik/tour-fracht-arbeitsraum)",
-      "category": "mask-action",
-      "domain": "logistics",
-      "mask": "logistik/tour-fracht-arbeitsraum",
-      "intent_phrases": [
-        "Probe berechnen"
-      ],
-      "required_data": [],
-      "source": {
-        "screenId": "logistik/tour-fracht-arbeitsraum",
-        "actionKey": "probe",
-        "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "fracht.calculateProbe",
-        "method": null,
-        "permission": "logistics:read",
-        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -18987,51 +18983,6 @@
       }
     },
     {
-      "id": "mask:logistik/tourenplanung:aufloesen",
-      "label": "Auflösen",
-      "description": "Auflösen (logistik/tourenplanung)",
-      "category": "mask-action",
-      "domain": "logistics",
-      "mask": "logistik/tourenplanung",
-      "intent_phrases": [
-        "Auflösen"
-      ],
-      "required_data": [],
-      "source": {
-        "screenId": "logistik/tourenplanung",
-        "actionKey": "aufloesen",
-        "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "tour.resolveDeliveryNote",
-        "method": null,
-        "dangerLevel": "safe"
-      }
-    },
-    {
-      "id": "mask:logistik/tourenplanung:hinweise",
-      "label": "Hinweise",
-      "description": "Hinweise (logistik/tourenplanung)",
-      "category": "mask-action",
-      "domain": "logistics",
-      "mask": "logistik/tourenplanung",
-      "intent_phrases": [
-        "Hinweise"
-      ],
-      "required_data": [
-        "entity_id"
-      ],
-      "source": {
-        "screenId": "logistik/tourenplanung",
-        "actionKey": "hinweise",
-        "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "tour.showHints",
-        "method": null,
-        "permission": "logistics.tour.read",
-        "dangerLevel": "safe"
-      }
-    },
-    {
       "id": "mask:logistik/tourenplanung:storno",
       "label": "Stornieren",
       "description": "Stornieren (logistik/tourenplanung)",
@@ -19096,6 +19047,8 @@
         "navigationRoute": null,
         "command": "versand.saveAvis",
         "method": null,
+        "permission": "logistics.versandprofil.write",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -19144,6 +19097,8 @@
         "navigationRoute": null,
         "command": "versand.saveProfile",
         "method": null,
+        "permission": "logistics.versandprofil.write",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -19314,7 +19269,9 @@
       "intent_phrases": [
         "Einwilligung erteilen"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "personal/bewerbung-einwilligung",
         "actionKey": "erteilen",
@@ -19322,6 +19279,8 @@
         "navigationRoute": null,
         "command": "personal.erteileEinwilligung",
         "method": null,
+        "permission": "personal.bewerbung.write",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -19335,7 +19294,9 @@
       "intent_phrases": [
         "Einwilligung widerrufen"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "personal/bewerbung-einwilligung",
         "actionKey": "widerrufen",
@@ -19343,6 +19304,8 @@
         "navigationRoute": null,
         "command": "personal.widerrufeEinwilligung",
         "method": null,
+        "permission": "personal.bewerbung.write",
+        "forbiddenForAgents": true,
         "requiresConfirmation": true,
         "dangerLevel": "moderate"
       }
@@ -21381,6 +21344,31 @@
       }
     },
     {
+      "id": "mask:stammdaten/individuelle-artikelnummer:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (stammdaten/individuelle-artikelnummer)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "stammdaten/individuelle-artikelnummer",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "stammdaten/individuelle-artikelnummer",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/artikel/individuelle-nummern/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "stammdaten.individuelle_artikelnummer.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:stammdaten/mengeneinheit:edit",
       "label": "Bearbeiten",
       "description": "Bearbeiten (stammdaten/mengeneinheit)",
@@ -21692,27 +21680,6 @@
       }
     },
     {
-      "id": "mask:transporte/fahrer:export",
-      "label": "Export",
-      "description": "Export (transporte/fahrer)",
-      "category": "mask-action",
-      "domain": "logistics",
-      "mask": "transporte/fahrer",
-      "intent_phrases": [
-        "Export"
-      ],
-      "required_data": [],
-      "source": {
-        "screenId": "transporte/fahrer",
-        "actionKey": "export",
-        "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "driver.export",
-        "method": null,
-        "dangerLevel": "safe"
-      }
-    },
-    {
       "id": "mask:transporte/fahrer:neu",
       "label": "Neuer Fahrer",
       "description": "Neuer Fahrer (transporte/fahrer)",
@@ -21764,13 +21731,15 @@
       "intent_phrases": [
         "Verfügbaren Fahrer öffnen"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "transporte/fahrer",
         "actionKey": "verfuegbar",
         "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "driver.openAvailable",
+        "navigationRoute": "/transporte/fahrer/{id}",
+        "command": null,
         "method": null,
         "dangerLevel": "safe"
       }

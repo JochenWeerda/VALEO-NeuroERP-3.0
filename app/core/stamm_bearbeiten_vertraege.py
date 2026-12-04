@@ -103,7 +103,6 @@ NUR_LESEN: dict[str, str] = {
     "futter/einzel": VOLLERSATZ,
     "futter/misch": VOLLERSATZ,
     "agrar/kontrakt-detail": FREMDER_DIENST,
-    "crm/kontakt": FREMDER_DIENST,
     "crm/lieferant": FREMDER_DIENST,
     "verkauf/kunde": FREMDER_DIENST,
     # futtermittel/einzelfuttermittel deklariert seinen Weg im Builder (gefuehrte Revision mit Begruendung).

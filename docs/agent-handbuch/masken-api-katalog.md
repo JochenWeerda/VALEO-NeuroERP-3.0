@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (827 Masken).
+> Generiert aus `app/core/screen_definitions.py` (828 Masken).
 
 ## Übersicht
 
@@ -784,6 +784,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `tankstelle/zapfungen` | Zapfungen | tankstelle | niedrig | — | `GET /api/v1/masks/tankstelle/zapfungen/agent-contract` |
 | `tankstelle/zapfungen-liste` | Zapfungen | logistik | niedrig | — | `GET /api/v1/masks/tankstelle/zapfungen-liste/agent-contract` |
 | `transporte/fahrer` | Fahrer | logistics | niedrig | — | `GET /api/v1/masks/transporte/fahrer/agent-contract` |
+| `transporte/fahrer-detail` | Fahrer | logistics | niedrig | — | `GET /api/v1/masks/transporte/fahrer-detail/agent-contract` |
 | `transporte/fahrer-liste` | Fahrer | logistik | niedrig | — | `GET /api/v1/masks/transporte/fahrer-liste/agent-contract` |
 | `transporte/fahrer/neu` | Fahrer liste | transporte | niedrig | — | `GET /api/v1/masks/transporte/fahrer/neu/agent-contract` |
 | `verkauf/auftraege/neu` | Order editor | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/auftraege/neu/agent-contract` |
@@ -11664,6 +11665,12 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Welche E-Mail hat Kontakt {entity_id}?
 
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `edit` | Bearbeiten | safe | nein | `/api/v1/crm/contacts/{entity_id}` |
+
 ---
 
 ### `crm/kontakt-management-liste` — Kontakt-Management
@@ -18992,8 +18999,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `erteilen` | Einwilligung erteilen | safe | nein | `Erteilt die Einwilligung gegen die gewaehlte Fassung.` |
-| `widerrufen` | Einwilligung widerrufen | moderate | nein | `Widerruft die Einwilligung sofort, ohne Grund.` |
+| `erteilen` | Einwilligung erteilen | safe | nein | `—` |
+| `widerrufen` | Einwilligung widerrufen | moderate | nein | `—` |
 | `zurueck` | Zu den Bewerbungen | safe | nein | `—` |
 | `erklaerungen` | Einwilligungserklärungen | safe | nein | `—` |
 
@@ -21428,7 +21435,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten nicht verfügbar | safe | nein | `Der bestehende API-Vertrag bietet für individuelle Artikelnummern keine Aktualisierung an.` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/artikel/individuelle-nummern/{entity_id}` |
 
 ---
 
@@ -21926,9 +21933,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 |---|---|---|---|---|
 | `speichern` | Speichern | safe | nein | `/api/v1/fuhrpark/fahrzeuge/actions/speichern` |
 | `liste` | Zur Liste | safe | nein | `—` |
-| `drucker` | Drucker einrichten | safe | nein | `Hinterlegt den Drucker an der Fahrzeugakte.` |
-| `drucken` | Drucken | safe | nein | `Druckt die Fahrzeugakte.` |
-| `unfall` | Unfall-Anzeige | moderate | nein | `Erfasst eine Unfallanzeige zum Fahrzeug.` |
+| `drucker` | Drucker einrichten | safe | nein | `/api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten` |
+| `drucken` | Drucken | safe | nein | `—` |
+| `unfall` | Unfall-Anzeige | moderate | nein | `/api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige` |
 | `loeschen` | Fahrzeug löschen | high | ja | `/api/v1/fuhrpark/fahrzeuge/{entity_id}/actions/loeschen` |
 
 ---
@@ -22189,7 +22196,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `anlegen` | Tabelle speichern | safe | nein | `/api/v1/logistik/frachttabellen/actions/anlegen` |
-| `position` | Position anlegen | safe | nein | `Erfasst eine Staffelposition in der Maske; gespeichert wird mit der Tabelle.` |
+| `position` | Position anlegen | safe | nein | `—` |
 
 ---
 
@@ -22232,7 +22239,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `touren` | Zur Tourenplanung | safe | nein | `—` |
 | `fracht` | Zu Frachtbriefen | safe | nein | `—` |
 | `tabellen` | Frachttabellen | safe | nein | `—` |
-| `probe` | Probe berechnen | safe | nein | `Berechnet die Frachtprobe aus den Feldern des Arbeitsraums.` |
+| `probe` | Probe berechnen | safe | nein | `—` |
 
 ---
 
@@ -22273,7 +22280,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `dispo` | Dispo-Arbeitsraum | safe | nein | `—` |
-| `aufloesen` | Auflösen | safe | nein | `Liest den Lieferschein und setzt das Ziel.` |
+| `aufloesen` | Auflösen | safe | nein | `—` |
 | `anlegen` | Tour anlegen | safe | nein | `/api/v1/logistik/tours/actions/anlegen` |
 
 ---
@@ -22351,8 +22358,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `profil` | Profil speichern | safe | nein | `Legt das Versandprofil an.` |
-| `avis` | Avis speichern | safe | nein | `Legt ein Lieferavis an.` |
+| `profil` | Profil speichern | safe | nein | `—` |
+| `avis` | Avis speichern | safe | nein | `—` |
 
 ---
 
@@ -22551,10 +22558,41 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `neu` | Neuer Fahrer | safe | nein | `Oeffnet das bestehende Fahrerformular.` |
-| `verfuegbar` | Verfügbaren Fahrer öffnen | safe | nein | `Oeffnet den ersten verfuegbaren Fahrer.` |
 | `touren` | Tourenplanung | safe | nein | `—` |
 | `dokumente` | Dokumente | safe | nein | `—` |
-| `export` | Export | safe | nein | `Exportiert die sichtbare Fahrerliste.` |
+| `export` | Export | safe | nein | `—` |
+
+---
+
+### `transporte/fahrer-detail` — Fahrer
+
+**Zweck:** Detailansicht des ausgewählten Fahrers.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/transporte/fahrer-detail/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/transporte/fahrer-detail/agent-contract` |
+| Readiness | `GET /api/v1/masks/transporte/fahrer-detail/readiness` |
+| Rollout-Route | `/mask-rollout/transporte__fahrer-detail/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `entity` → `/api/v1/transporte/fahrer/{entity_id}`
+
+**MCP-Tools (Domäne):**
+
+- `logistik.frachttabelle.anlegen` — scope `logistics:write`, Risiko mittel
+- `logistik.tour.anlegen` — scope `logistics:write`, Risiko mittel
+- `logistik.fahrzeug.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.fahrzeug.loeschen` — scope `logistics:write`, Risiko hoch
+- `logistik.terminart.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.rechnung.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.ausgehendes_dokument.speichern` — scope `logistics:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welchen Status hat der Fahrer?
 
 ---
 
@@ -23545,7 +23583,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 |---|---|---|---|---|
 | `speichern` | Postfach speichern | safe | nein | `/api/v1/admin/postfaecher/actions/speichern` |
 | `testen` | Testmail senden | safe | nein | `/api/v1/admin/postfaecher/{entity_id}/testen` |
-| `anmelden` | Beim Anbieter anmelden | safe | nein | `Fuehrt zur Anmeldung bei Google bzw. Microsoft fuer das geladene Postfach.` |
+| `anmelden` | Beim Anbieter anmelden | safe | nein | `—` |
 | `neu` | Neues Postfach | safe | nein | `Leert die Eingabe fuer ein neues Postfach.` |
 
 ---

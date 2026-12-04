@@ -11670,7 +11670,19 @@
       "screen_definition_url": "/api/v1/masks/crm/kontakt/screen-definition",
       "readiness_url": "/api/v1/masks/crm/kontakt/readiness",
       "risk_summary": "low",
-      "actions": [],
+      "actions": [
+        {
+          "key": "edit",
+          "label": "Bearbeiten",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "crm.contact.update",
+          "commandEndpoint": "/api/v1/crm/contacts/{entity_id}",
+          "method": "PUT",
+          "stubReason": null
+        }
+      ],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "crm.customer.search",
@@ -19270,10 +19282,10 @@
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
-          "permission": null,
+          "permission": "personal.bewerbung.write",
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Erteilt die Einwilligung gegen die gewaehlte Fassung."
+          "stubReason": null
         },
         {
           "key": "widerrufen",
@@ -19281,10 +19293,10 @@
           "dangerLevel": "moderate",
           "humanApprovalRequired": false,
           "requiresConfirmation": true,
-          "permission": null,
+          "permission": "personal.bewerbung.write",
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Widerruft die Einwilligung sofort, ohne Grund."
+          "stubReason": null
         },
         {
           "key": "zurueck",
@@ -21557,14 +21569,14 @@
       "actions": [
         {
           "key": "edit",
-          "label": "Bearbeiten nicht verfügbar",
+          "label": "Bearbeiten",
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "stammdaten.individuelle_artikelnummer.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": "Der bestehende API-Vertrag bietet für individuelle Artikelnummern keine Aktualisierung an."
+          "commandEndpoint": "/api/v1/artikel/individuelle-nummern/{entity_id}",
+          "method": "PATCH",
+          "stubReason": null
         }
       ],
       "sensitive_fields": [],
@@ -22024,10 +22036,10 @@
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
-          "permission": null,
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": "Hinterlegt den Drucker an der Fahrzeugakte."
+          "permission": "fuhrpark.drucker.write",
+          "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten",
+          "method": "POST",
+          "stubReason": null
         },
         {
           "key": "drucken",
@@ -22038,18 +22050,18 @@
           "permission": null,
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Druckt die Fahrzeugakte."
+          "stubReason": null
         },
         {
           "key": "unfall",
           "label": "Unfall-Anzeige",
           "dangerLevel": "moderate",
           "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": null,
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": "Erfasst eine Unfallanzeige zum Fahrzeug."
+          "requiresConfirmation": true,
+          "permission": "fuhrpark.unfall.create",
+          "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige",
+          "method": "POST",
+          "stubReason": null
         },
         {
           "key": "loeschen",
@@ -22319,7 +22331,7 @@
           "permission": "logistics:write",
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Erfasst eine Staffelposition in der Maske; gespeichert wird mit der Tabelle."
+          "stubReason": null
         }
       ],
       "sensitive_fields": [],
@@ -22386,7 +22398,7 @@
           "permission": "logistics:read",
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Berechnet die Frachtprobe aus den Feldern des Arbeitsraums."
+          "stubReason": null
         }
       ],
       "sensitive_fields": [],
@@ -22431,7 +22443,7 @@
           "permission": null,
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Liest den Lieferschein und setzt das Ziel."
+          "stubReason": null
         },
         {
           "key": "anlegen",
@@ -22507,10 +22519,10 @@
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
-          "permission": null,
+          "permission": "logistics.versandprofil.write",
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Legt das Versandprofil an."
+          "stubReason": null
         },
         {
           "key": "avis",
@@ -22518,10 +22530,10 @@
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
-          "permission": null,
+          "permission": "logistics.versandprofil.write",
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Legt ein Lieferavis an."
+          "stubReason": null
         }
       ],
       "sensitive_fields": [],
@@ -22680,17 +22692,6 @@
           "stubReason": "Oeffnet das bestehende Fahrerformular."
         },
         {
-          "key": "verfuegbar",
-          "label": "Verfügbaren Fahrer öffnen",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": null,
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": "Oeffnet den ersten verfuegbaren Fahrer."
-        },
-        {
           "key": "touren",
           "label": "Tourenplanung",
           "dangerLevel": "safe",
@@ -22721,9 +22722,31 @@
           "permission": null,
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Exportiert die sichtbare Fahrerliste."
+          "stubReason": null
         }
       ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "logistik.frachttabelle.anlegen",
+        "logistik.tour.anlegen",
+        "logistik.fahrzeug.speichern",
+        "logistik.fahrzeug.loeschen",
+        "logistik.terminart.speichern",
+        "logistik.rechnung.speichern",
+        "logistik.ausgehendes_dokument.speichern"
+      ]
+    },
+    {
+      "mask_id": "transporte/fahrer-detail",
+      "title": "Fahrer",
+      "domain": "logistics",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/transporte__fahrer-detail/:entityId",
+      "agent_contract_url": "/api/v1/masks/transporte/fahrer-detail/agent-contract",
+      "screen_definition_url": "/api/v1/masks/transporte/fahrer-detail/screen-definition",
+      "readiness_url": "/api/v1/masks/transporte/fahrer-detail/readiness",
+      "risk_summary": "low",
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "logistik.frachttabelle.anlegen",
@@ -23698,10 +23721,10 @@
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
-          "permission": null,
+          "permission": "admin.postfach.write",
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Fuehrt zur Anmeldung bei Google bzw. Microsoft fuer das geladene Postfach."
+          "stubReason": null
         },
         {
           "key": "neu",

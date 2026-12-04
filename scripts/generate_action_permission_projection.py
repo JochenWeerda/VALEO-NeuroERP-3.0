@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import sys
 from pathlib import Path
@@ -90,16 +89,29 @@ def render() -> str:
         tabellen = [*(definition.get("tables") or []),
                     *(t for tab in definition.get("tabs") or [] for t in tab.get("tables") or [])]
         zeilen = [aktion for tabelle in tabellen for aktion in tabelle.get("rowActions") or []]
+        formularrechte: dict[str, list[list[str]]] = {}
         for action in [*(definition.get("actions") or []), *zeilen, *anlage_als_aktion]:
             permission = action.get("permission")
             download = action.get("download") or {}
+            flow = action.get("inputFlow") or {}
             endpoint = download.get("endpoint") or action.get("commandEndpoint")
+            formular = not endpoint and flow.get("kind") == "humanForm" and flow.get("projectPermission") is True
+            if formular:
+                endpoint = flow.get("submitEndpoint")
             if not permission or not endpoint or permission.startswith(("belege.", "platform:")):
                 continue
-            route = _route(app, endpoint, "GET" if download else str(action.get("method") or "POST").upper())
+            method = flow.get("method") if formular else action.get("method")
+            route = _route(app, endpoint, "GET" if download else str(method or "POST").upper())
             gruppen = _rollen_gruppen(route.dependant) if route is not None and hasattr(route, "dependant") else []
-            if gruppen:
+            if formular:
+                if not gruppen:
+                    raise ValueError(f"{screen_id}: keine Rollen fuer {method} {endpoint}")
+                bekannte = formularrechte.setdefault(permission, [])
+                bekannte.extend(gruppe for gruppe in gruppen if gruppe not in bekannte)
+            elif gruppen:
                 screens.setdefault(screen_id, {})[permission] = gruppen
+        for permission, gruppen in formularrechte.items():
+            screens.setdefault(screen_id, {}).setdefault(permission, gruppen)
     from app.services.studio_entity_contracts import EntitySpec, POLICIES
     from app.services.studio_entity_router import build_router
     generated_entities = {}
