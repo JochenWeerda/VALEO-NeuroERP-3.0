@@ -58,6 +58,14 @@ def sitzung():
             tx.rollback()
 
 
+def _konto(db, t, nr, name, art):
+    from sqlalchemy import text
+
+    db.execute(text("INSERT INTO domain_erp.chart_of_accounts (id, tenant_id, account_number, account_name, "
+                    "account_type, is_active, posting_blocked) VALUES (gen_random_uuid()::text, :t, :nr, :name, :art, "
+                    "true, false)"), {"t": t, "nr": nr, "name": name, "art": art})
+
+
 def test_entwurf_wirkt_nicht_freigabe_nur_vollstaendig(sitzung):
     from app.core.exceptions import ValidationFailedError
     from app.finance.steuerfindung import zuordnungen as z
@@ -73,6 +81,9 @@ def test_entwurf_wirkt_nicht_freigabe_nur_vollstaendig(sitzung):
     with pytest.raises(ValidationFailedError, match="es fehlen: datev_bu"):
         z.freigeben(db, a, eu["id"], "fibu-1", "Kanzlei hat geprueft")
     z.aendern(db, a, eu["id"], {"datev_bu": "10", "fremdes_feld": "x"})
+    with pytest.raises(ValidationFailedError, match="8125 steht nicht im Kontenplan"):
+        z.freigeben(db, a, eu["id"], "fibu-1", "Kanzlei hat geprueft")  # Konto fehlt: keine Freigabe
+    _konto(db, a, "8125", "Steuerfreie ig. Lieferungen", "revenue")
     with pytest.raises(ValidationFailedError, match="Begruendung"):
         z.freigeben(db, a, eu["id"], "fibu-1", "ok")
     z.freigeben(db, a, eu["id"], "fibu-1", "Kanzlei hat geprueft")
@@ -110,3 +121,50 @@ def test_endpunkte(monkeypatch):
     assert ep.freigabe("z1", ep._Freigabe(grund="Kanzlei geprueft"), request=None, tenant_id="t",
                        db=Sitzung())["von"] == "fibu-1"
     assert Sitzung.commits == 3
+
+
+def test_freigabe_legt_steuerschluessel_an_und_beleg_uebernimmt_ihn(sitzung):
+    from sqlalchemy import text
+
+    from app.api.v1.schemas.docflow_schemas import DocflowCreateRequest
+    from app.core.exceptions import ValidationFailedError
+    from app.finance.steuerfindung import zuordnungen as z
+    from app.finance.steuerschluessel import richte_skr03_ein
+    from app.services.docflow_service import DocflowService
+
+    db, a, _b = sitzung
+    richte_skr03_ein(db, a)
+    _konto(db, a, "8125", "Steuerfreie ig. Lieferungen", "revenue")
+    alle = {(e["kategorie"], e["richtung"]): e for e in z.liste(db, a)}
+    # Bestehender Schluessel 3 passt zur Inlandszuordnung; mit falschem Erloeskonto widerspricht er.
+    inland = alle[("DE_DOMESTIC_STANDARD", "verkauf")]
+    z.aendern(db, a, inland["id"], {"datev_bu": "3", "steuerschluessel": "3", "erloes_konto": "8300"})
+    with pytest.raises(ValidationFailedError, match="widerspricht"):
+        z.freigeben(db, a, inland["id"], "fibu-1", "Kanzlei hat geprueft")
+    eu = alle[("EU_INTRA_COMMUNITY_SUPPLY", "verkauf")]
+    z.aendern(db, a, eu["id"], {"datev_bu": "10", "steuerschluessel": "10"})
+    z.freigeben(db, a, eu["id"], "fibu-1", "Kanzlei hat geprueft")
+    schluessel = db.execute(text("SELECT steuersatz, intracom, revenue_account, ustva_position FROM domain_erp.tax_keys "
+                                 "WHERE tenant_id = :t AND code = '10'"), {"t": a}).one()
+    assert (float(schluessel[0]), schluessel[1], schluessel[2], schluessel[3]) == (0.0, True, "8125", "41")
+    # Beleg: EU-Lieferung ohne gewaehlten Schluessel bekommt den der freigegebenen Zuordnung.
+    db.execute(text("INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, "
+                    "steuerschluessel_verkauf, lagerorte, is_active) VALUES (:id, :t, 'DU-9', 'Duenger', 'dt', '3', "
+                    "'[]', true)"), {"id": f"{a}-du", "t": a})
+    db.execute(text("INSERT INTO domain_crm.business_partners (partner_id, tenant_id, partner_number, name_1, status, "
+                    "country, vat_id, tax_type, created_at, updated_at) VALUES (:bp, :t, :bp, 'BV', 'active', 'NL', "
+                    "'NL123456789B01', 'eu_unternehmer', now(), now())"), {"bp": f"{a}-bp", "t": a})
+    db.execute(text("INSERT INTO domain_crm.customers (id, tenant_id, customer_number, company_name, "
+                    "business_partner_id, is_active, created_at, updated_at) VALUES (:kd, :t, :kd, 'BV', :bp, true, "
+                    "now(), now())"), {"kd": f"{a}-kd", "bp": f"{a}-bp", "t": a})
+    db.execute(text("INSERT INTO domain_crm.ust_id_pruefungen (tenant_id, geprueft_ust_id, provider, status) "
+                    "VALUES (:t, 'NL123456789B01', 'VIES', 'VALID')"), {"t": a})
+    db.commit()
+    neu = DocflowService(db, a, "verkauf-1").create_document(DocflowCreateRequest.model_validate({
+        "doc_type": "sales_invoice", "doc_number": f"RE-{uuid.uuid4().hex[:6]}", "customer_id": f"{a}-kd",
+        "document_date": "2026-12-04T10:00:00", "warenbewegung__bestimmungsland": "NL",
+        "items": [{"article_number": "DU-9", "quantity": 10, "unit_price": 100}]}))
+    beleg = neu["id"] if isinstance(neu, dict) else neu
+    position = db.execute(text("SELECT tax_code, tax_rate FROM domain_docflow.document_items WHERE header_id = :h"),
+                          {"h": beleg}).one()
+    assert (position[0], float(position[1])) == ("10", 0.0)

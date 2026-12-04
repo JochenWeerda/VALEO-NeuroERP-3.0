@@ -590,7 +590,9 @@ class DocflowService:
     ) -> tuple[Decimal, Decimal, Decimal]:
         total_net = total_tax = total_gross = Decimal("0")
         saetze: dict[str, Decimal] = {}
+        kopf = self.fetch_header(header_id) if items else None
         for idx, line in enumerate(items, start=1):
+            line = self._schluessel_aus_zuordnung(kopf, line)
             qty = _qty(Decimal(str(line.quantity)))
             price = Decimal(str(line.unit_price))
             discount = Decimal(str(line.discount_percent))
@@ -619,6 +621,18 @@ class DocflowService:
                 },
             )
         return total_net, total_tax, total_gross
+
+    def _schluessel_aus_zuordnung(self, kopf: Optional[dict[str, Any]], line: Any) -> Any:
+        """Position ohne Steuerschluessel: den der freigegebenen Steuerzuordnung uebernehmen (Wave D2). Ein gewaehlter
+        Schluessel bleibt - Abweichungen meldet die Steuerpruefung."""
+        if kopf is None or (getattr(line, "tax_code", None) or "").strip() or getattr(line, "tax_rate", None) is not None:
+            return line
+        from app.finance.steuerfindung.beleg import schluesselvorschlag
+
+        code = schluesselvorschlag(self.db, self.tenant_id, kopf, str(getattr(line, "article_number", "") or ""))
+        if not code or not hasattr(line, "model_copy"):
+            return line
+        return line.model_copy(update={"tax_code": code})
 
     def _positionsmerkmale(self, idx: int, line: Any) -> Optional[str]:
         """Merkmale ohne eigene Spalte (``metadata``): der Lagerplatz, geprueft gegen die Lager des Mandanten."""

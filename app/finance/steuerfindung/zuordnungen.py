@@ -138,6 +138,9 @@ def freigeben(db: Session, tenant_id: str, kennung: str, wer: str, grund: str) -
     fehlend = fehlende_felder(zeile)
     if fehlend:
         raise ValidationFailedError(f"Zuordnung unvollstaendig - es fehlen: {', '.join(fehlend)}.")
+    _konten_pruefen(db, tenant_id, zeile)
+    if zeile.get("steuerschluessel"):
+        _steuerschluessel_sicherstellen(db, tenant_id, zeile)
     db.execute(text(
         "UPDATE domain_erp.steuerzuordnungen SET freigabe = 'freigegeben', freigegeben_von = :wer, "
         "freigegeben_am = now(), freigabe_grund = :grund WHERE tenant_id = :t AND id = :id"),
@@ -154,3 +157,51 @@ def aktuell(db: Session, tenant_id: str, kat: str, richtung: str, am: date,
         "AND (gueltig_bis IS NULL OR gueltig_bis >= :am) ORDER BY gueltig_von DESC LIMIT 1"),
         {"t": tenant_id, "r": kontenrahmen, "k": kat, "ri": richtung, "am": am}).mappings().first()
     return dict(zeile) if zeile else None
+
+
+#: Feld der Zuordnung -> Feld des Steuerschluessels (domain_erp.tax_keys).
+_SCHLUESSELFELD = {"steuer_konto": "credit_account", "vorsteuer_konto": "debit_account",
+                   "erloes_konto": "revenue_account", "aufwand_konto": "expense_account"}
+
+
+def _konten_pruefen(db: Session, tenant_id: str, zeile: dict[str, Any]) -> None:
+    """Jedes genannte Konto muss im Kontenplan des Mandanten bebuchbar sein und zur Rolle passen."""
+    from app.finance.steuerschluessel import konto_hindernis
+
+    hindernisse = [h for feld, rolle in _SCHLUESSELFELD.items() if zeile.get(feld)
+                   for h in [konto_hindernis(db, tenant_id, rolle, str(zeile[feld]))] if h]
+    if hindernisse:
+        raise ValidationFailedError("Freigabe nicht moeglich: " + " ".join(hindernisse))
+
+
+def _steuerschluessel_sicherstellen(db: Session, tenant_id: str, zeile: dict[str, Any]) -> None:
+    """Der genannte Steuerschluessel muss zur Zuordnung passen; fehlt er, wird er aus ihr angelegt - so bucht und meldet
+    der eine vorhandene Weg (tax_keys -> Buchung, UStVA, DATEV) auch die neuen Kategorien."""
+    from uuid import uuid4
+
+    from app.finance.steuerfindung.saetze import satz
+
+    code = str(zeile["steuerschluessel"])
+    vorhanden = db.execute(text(
+        "SELECT credit_account, debit_account, revenue_account, expense_account, ustva_position "
+        "FROM domain_erp.tax_keys WHERE tenant_id = :t AND code = :c"), {"t": tenant_id, "c": code}).mappings().first()
+    soll = {_SCHLUESSELFELD[f]: zeile.get(f) for f in _SCHLUESSELFELD}
+    if vorhanden:
+        abweichend = [k for k, v in soll.items() if v and (vorhanden[k] or None) != v]
+        if abweichend:
+            raise ValidationFailedError(f"Steuerschluessel {code} widerspricht der Zuordnung ({', '.join(abweichend)}).")
+        return
+    kat = kategorie(zeile["kategorie"])
+    wert = satz(db, tenant_id, kat.satzart, zeile["gueltig_von"]) if kat.satzart else None
+    db.execute(text(
+        "INSERT INTO domain_erp.tax_keys (id, tenant_id, code, bezeichnung, steuersatz, ustva_position, "
+        "ustva_bezeichnung, intracom, export, reverse_charge, par_24_ustg, gueltig_von, credit_account, debit_account, "
+        "revenue_account, expense_account, country, active, notizen) VALUES (:id, :t, :c, :name, :satz, :kz, :kztext, "
+        ":intracom, :export, :rc, :p24, :von, :credit_account, :debit_account, :revenue_account, :expense_account, "
+        "'DE', true, :notiz)"),
+        {"id": str(uuid4()), "t": tenant_id, "c": code, "name": f"{zeile['kategorie']} ({zeile['richtung']})"[:100],
+         "satz": wert if wert is not None else 0, "kz": zeile.get("kz_bemessung") or zeile.get("kz_vorsteuer") or "",
+         "kztext": kat.rechtsgrundlage[:200], "intracom": zeile["kategorie"].startswith("EU_INTRA"),
+         "export": zeile["kategorie"] == "THIRD_COUNTRY_EXPORT", "rc": kat.art == Art.REVERSE_CHARGE,
+         "p24": kat.art == Art.PAUSCHAL, "von": zeile["gueltig_von"], **soll,
+         "notiz": f"Aus Steuerzuordnung {zeile['id']} angelegt."})
