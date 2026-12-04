@@ -106,6 +106,12 @@ def review_order_match(
     rows.extend(MatchReviewRow(art="Eingangsrechnung", bezug=item["rechnungsnummer"], netto=item["gesamt_netto"],
                                hinweis=item.get("zugeordneter_lieferschein") or item.get("quelle"))
                 for item in result["rechnungen"])
+    rows.extend(MatchReviewRow(
+        art="Rechnungsposition", bezug=f"{row['rechnung']} / {row.get('rechnungsposition') or '—'}",
+        netto=row.get("fakturiert"), abweichung_pct=row.get("abweichung_pct"),
+        hinweis=(f"Bestellposition {row['bestellposition']}, erwarteter Nettowert {row['bezug']}"
+                 if row.get("bezug") is not None else "Positionswert nicht prüfbar"),
+    ) for row in result["positionswerte"])
     rows.extend(MatchReviewRow(art="Abweichung", bezug=item.get("schwere") or "Hinweis", hinweis=item.get("text"))
                 for item in result["ausnahmen"])
     return rows
@@ -226,7 +232,10 @@ def auto_match_and_persist(
         if supplied is not None and supplied != resolved:
             raise HTTPException(422, "Die angegebene Beleg-ID entspricht nicht eindeutig der geprüften Belegkette.")
     qty_delta_pct = _max_abs_position_delta_pct(positionen)
-    value_delta_pct = _decimal_from(three_way.get("abweichung_pct")).copy_abs()
+    positionswerte = result.get("positionswerte") or []
+    value_delta_pct = max(
+        _decimal_from(three_way.get("abweichung_pct")).copy_abs(), _max_abs_position_delta_pct(positionswerte),
+    )
     qty_tolerance_pct = _decimal_from(body.qty_tolerance_pct)
     price_tolerance_pct = _decimal_from(body.price_tolerance_pct)
 
@@ -235,6 +244,8 @@ def auto_match_and_persist(
         missing_context.append("Wareneingang")
     if not invoices:
         missing_context.append("Eingangsrechnung")
+    if any(row["status"] == "nicht_pruefbar" for row in positionswerte):
+        missing_context.append("Vergleichbarer Rechnungspositionswert")
 
     qty_ok = qty_delta_pct <= qty_tolerance_pct
     value_ok = value_delta_pct <= price_tolerance_pct

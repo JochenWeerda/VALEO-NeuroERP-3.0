@@ -191,3 +191,36 @@ def test_abgleichsmaske_liest_und_speichert_die_ausgewaehlte_bestellung(e):
     assert saved.tolerance_check.qty_tolerance_pct == 5
     assert db.execute(sa.text("SELECT po_id FROM domain_procurement.procurement_match_results WHERE id = :id"),
                       {"id": saved.match_id}).scalar_one() == row["id"]
+
+
+def test_gegenlaeufige_positionspreise_sind_trotz_gleicher_summe_eine_abweichung(e):
+    from fastapi import Request
+
+    from app.api.v1.endpoints.procurement_match import MatchToleranceIn, record_order_match, review_order_match
+    from app.api.v1.schemas.docflow_schemas import DocflowCreateRequest, DocflowLineInput
+    from app.services.procurement_match_service import ProcurementMatchService
+
+    db, tenant = e["db"], e["t"]
+    svc = _svc(e)
+    order = svc.create_document(DocflowCreateRequest.model_validate({
+        "doc_type": "purchase_order", "doc_number": f"ENTWURF-{uuid.uuid4().hex[:6]}", "supplier_id": "L-1",
+        "items": [DocflowLineInput(article_number=number, quantity=10, unit="dt", unit_price=30).model_dump()
+                  for number in ("DUE-1", "DUE-2")],
+    }))
+    svc.release(order, f"rel-{uuid.uuid4().hex}", None, None)
+    receipt = _wandle(e, order, "goods_receipt")
+    invoice = _wandle(e, receipt, "purchase_invoice")
+    items = db.execute(sa.text("SELECT id FROM domain_docflow.document_items WHERE header_id = :invoice "
+                               "ORDER BY line_number"), {"invoice": invoice}).scalars().all()
+    for item, value in zip(items, (330, 270), strict=True):
+        db.execute(sa.text("UPDATE domain_docflow.document_items SET line_total_net = :value WHERE id = :id"),
+                   {"value": value, "id": item})
+    result = ProcurementMatchService(db, tenant).match_three_way(str(order))
+    assert result["three_way"]["abweichung_pct"] == 0
+    assert sorted(row["abweichung_pct"] for row in result["positionswerte"]) == [-10, 10]
+    assert result["summary"]["drei_wege_abgeglichen"] is False
+    assert len([row for row in review_order_match(str(order), db, tenant) if row.art == "Rechnungsposition"]) == 2
+    request = Request({"type": "http", "state": {"token_claims": {"sub": "einkauf-token"}}})
+    saved = record_order_match(str(order), MatchToleranceIn(), request, db, tenant)
+    assert saved.match_status == "MISMATCH"
+    assert saved.tolerance_check.value_delta_pct == 10

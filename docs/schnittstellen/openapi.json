@@ -89317,6 +89317,152 @@
         "title": "InvoiceOut",
         "type": "object"
       },
+      "InvoicePositionValueOut": {
+        "properties": {
+          "abweichung": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abweichung"
+          },
+          "abweichung_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abweichung Pct"
+          },
+          "bestellposition": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestellposition"
+          },
+          "bestellt_wert": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestellt Wert"
+          },
+          "bezug": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezug"
+          },
+          "differenz": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Differenz"
+          },
+          "drei_wege_abgeglichen": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drei Wege Abgeglichen"
+          },
+          "fakturiert": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fakturiert"
+          },
+          "fakturiert_netto": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fakturiert Netto"
+          },
+          "geliefert_wert": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geliefert Wert"
+          },
+          "rechnung": {
+            "title": "Rechnung",
+            "type": "string"
+          },
+          "rechnungsposition": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rechnungsposition"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "abgeglichen | wertabweichung | ohne_bezug | rechnung_ohne_bezug",
+            "title": "Status"
+          }
+        },
+        "required": [
+          "rechnung"
+        ],
+        "title": "InvoicePositionValueOut",
+        "type": "object"
+      },
       "InvoiceXmlCreate": {
         "properties": {
           "content_hash_sha256": {
@@ -165629,6 +165775,13 @@
               "$ref": "#/components/schemas/MatchPositionOut"
             },
             "title": "Positionen",
+            "type": "array"
+          },
+          "positionswerte": {
+            "items": {
+              "$ref": "#/components/schemas/InvoicePositionValueOut"
+            },
+            "title": "Positionswerte",
             "type": "array"
           },
           "rechnungen": {

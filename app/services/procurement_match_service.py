@@ -365,6 +365,58 @@ class ProcurementMatchService:
             for r in rows
         ]
 
+    def _invoice_line_values(self, po_id: str, invoices: list[dict]) -> list[dict]:
+        """Positionsbezug ausschließlich über die DocFlow-Umwandlungen auflösen."""
+        invoice_ids = [invoice["id"] for invoice in invoices if invoice["quelle"] == "docflow"]
+        rows = self.db.execute(text("""
+            WITH origins AS (
+                SELECT to_item_id AS invoice_item, from_item_id AS order_item
+                FROM domain_docflow.document_links
+                WHERE tenant_id = :tenant AND from_header_id = :po AND relation_type = 'order_to_purchase_invoice'
+                UNION
+                SELECT invoice.to_item_id, delivery.from_item_id
+                FROM domain_docflow.document_links delivery
+                JOIN domain_docflow.document_links invoice ON invoice.tenant_id = delivery.tenant_id
+                     AND invoice.from_header_id = delivery.to_header_id
+                     AND invoice.from_item_id = delivery.to_item_id
+                     AND invoice.relation_type = 'receipt_to_purchase_invoice'
+                JOIN domain_docflow.document_headers receipt ON receipt.id = delivery.to_header_id
+                     AND receipt.tenant_id = delivery.tenant_id AND receipt.deleted_at IS NULL
+                     AND receipt.status NOT IN ('cancelled', 'reversed')
+                WHERE delivery.tenant_id = :tenant AND delivery.from_header_id = :po
+                  AND delivery.relation_type = 'order_to_receipt'
+            ), unique_origins AS (
+                SELECT invoice_item, MIN(order_item::text) AS order_item
+                FROM origins GROUP BY invoice_item HAVING count(*) = 1
+            )
+            SELECT h.id AS rechnung_id, h.doc_number AS rechnung, i.line_number AS rechnungsposition,
+                   p.line_number AS bestellposition, p.quantity AS bestellmenge, p.line_total_net AS bestellwert,
+                   i.quantity AS rechnungsmenge, i.line_total_net AS rechnungswert,
+                   (p.unit = i.unit AND h.currency = b.currency) AS vergleichbar
+            FROM domain_docflow.document_items i
+            JOIN domain_docflow.document_headers h ON h.id = i.header_id AND h.tenant_id = i.tenant_id
+            JOIN domain_docflow.document_headers b ON b.id = :po AND b.tenant_id = i.tenant_id
+            LEFT JOIN unique_origins o ON o.invoice_item = i.id
+            LEFT JOIN domain_docflow.document_items p ON p.id::text = o.order_item
+                 AND p.tenant_id = i.tenant_id AND p.header_id = b.id
+            WHERE i.tenant_id = :tenant AND i.header_id::text = ANY(:invoices)
+            ORDER BY h.doc_number, i.line_number, i.id
+        """), {"tenant": self.tenant_id, "po": po_id, "invoices": invoice_ids}).mappings().all() if invoice_ids else []
+        values = []
+        for row in rows:
+            compared = bool(row["vergleichbar"] and row["bestellmenge"] and row["bestellwert"] is not None
+                            and row["rechnungsmenge"] > 0 and row["rechnungswert"] is not None)
+            value = match_three_way_value(
+                row["bestellwert"] * row["rechnungsmenge"] / row["bestellmenge"], row["rechnungswert"],
+            ) if compared else {"status": "nicht_pruefbar", "abweichung": False}
+            values.append({**value, "rechnung": row["rechnung"], "rechnungsposition": row["rechnungsposition"],
+                           "bestellposition": row["bestellposition"]})
+        seen = {str(row["rechnung_id"]) for row in rows}
+        values.extend({"rechnung": invoice["rechnungsnummer"], "status": "nicht_pruefbar", "abweichung": False}
+                      for invoice in invoices
+                      if invoice["quelle"] != "docflow" or invoice["id"] not in seen)
+        return values
+
     def match_three_way(self, bestellung: str) -> dict[str, Any]:
         """Bestellung ↔ Wareneingang ↔ Eingangsrechnung (Kopfebene)."""
         base = self.match(bestellung)
@@ -383,6 +435,7 @@ class ProcurementMatchService:
                       or self._invoices_for_po(base["bestellnummer"]))
         fakturiert_netto = sum(Decimal(str(r.get("gesamt_netto") or 0)) for r in rechnungen)
         wert_match = match_three_way_value(geliefert_wert, fakturiert_netto)
+        positionswerte = self._invoice_line_values(base["bestellung_id"], rechnungen)
 
         ausnahmen: list[dict] = list(base.get("luecken") or [])
         if not rechnungen:
@@ -401,13 +454,24 @@ class ProcurementMatchService:
                 ),
             })
 
+        for zeile in positionswerte:
+            bezug = f"Rechnung {zeile['rechnung']}, Position {zeile.get('rechnungsposition') or 'ohne Bezug'}"
+            if zeile["status"] == "nicht_pruefbar":
+                ausnahmen.append({"schwere": "warnung", "code": "positionswert_nicht_pruefbar",
+                                  "text": f"{bezug}: Position nicht vergleichbar."})
+            elif zeile["abweichung"]:
+                ausnahmen.append({"schwere": "blocker", "code": "rechnungspositionswert_abweichung",
+                                  "text": f"{bezug}: Wertabweichung {zeile['abweichung_pct']} %."})
         po_netto = Decimal(str(base.get("netto_summe") or 0))
         # Rechnungsstufe: gelieferter Wert vs. fakturiert (PO-Mengenabweichung bleibt in base.summary).
-        drei_wege_ok = bool(rechnungen) and not wert_match["abweichung"]
+        drei_wege_ok = bool(rechnungen) and not wert_match["abweichung"] and all(
+            not row["abweichung"] and row["status"] != "nicht_pruefbar" for row in positionswerte
+        )
 
         return {
             **base,
             "rechnungen": rechnungen,
+            "positionswerte": positionswerte,
             "three_way": {
                 "bestellt_wert": _f(po_netto),
                 "geliefert_wert": _f(geliefert_wert),

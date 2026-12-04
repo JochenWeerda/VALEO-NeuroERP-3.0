@@ -215,6 +215,12 @@ class MatchOut(BaseSchema):
     summary: Optional[MatchSummaryOut] = None
 
 
+class InvoicePositionValueOut(ThreeWayValueOut):
+    rechnung: str
+    rechnungsposition: int | None = None
+    bestellposition: int | None = None
+
+
 class ThreeWayMatchOut(MatchOut):
     """``GET /procurement/match/three-way`` und ``.../match/ers/preview``.
 
@@ -222,6 +228,7 @@ class ThreeWayMatchOut(MatchOut):
     """
 
     rechnungen: list[InvoiceOut] = Field(default_factory=list)
+    positionswerte: list[InvoicePositionValueOut] = Field(default_factory=list)
     three_way: Optional[ThreeWayValueOut] = None
     ausnahmen: list[MatchHinweisOut] = Field(default_factory=list)
     follow_ups: list[FollowUpOut] = Field(default_factory=list)
