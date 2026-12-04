@@ -1566,3 +1566,7 @@ Zuordnung Steuerkategorie -> Konten/UStVA-Kennzahlen/DATEV-BU als eigenes, versi
 ## STEUER-WAVE-D2-20261204 — zur Abnahme, Claude Code
 
 Freigegebene Steuerzuordnungen wirken (Vorgabe 03.12.2026 Abschn. 10): Freigabe prueft Konten im Kontenplan und legt den genannten Steuerschluessel an bzw. prueft einen vorhandenen auf Widerspruch; Belegpositionen ohne gewaehlten Schluessel bekommen den der freigegebenen Zuordnung, gewaehlte bleiben (Hinweis bei Abweichung). Tests: `tests/test_steuerzuordnungen.py`; 784 Beleg-/DocFlow-Tests gruen.
+
+## SONAR-CI-HAERTUNG-20261204 — zur Abnahme, Claude Code
+
+Anlass PR #281 (CE-Abbruch bei SonarCloud, "Too many duplication references"). Duplikat-Messung ohne deklarative Routentabellen (`route-builders/**/generated/**`, Konsistenz per check-routing-integrity.mjs), Binaerdateien aus der Analyse, `sonar.typescript.tsconfigPaths` (archivierte tsconfigs), Ersatzzeichen U+FFFD in `mask-builder-customer.json` behoben plus Kodierungspruefung, JUnit-Bericht `test-results.xml`, Coverage-Vorabpruefung (`scripts/sonar_coverage_preflight.py`, begruendete Mehrdeutigkeiten in `config/sonar_coverage_mehrdeutig.json`), begrenzte Wiederholung nur bei Infrastrukturfehlern (`scripts/sonar_ce_einordnung.py`), Quality Gate bleibt verbindlich. Begruendung aller Ausschluesse: `docs/quality-assurance/sonar-ausschluesse.md`. Offen: coverage relative_files, Sonar-Architekturmodell.
