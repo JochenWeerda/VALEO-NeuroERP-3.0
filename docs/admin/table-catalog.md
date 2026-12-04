@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, architect, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-11-27
+last_reviewed: 2026-12-04
 version: 1.0.0
 description: Generierter Katalog der domain_*-Tabellen aus information_schema.
 ---
@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 726 Tabellen, 9513 Spalten.**
+**31 Schemas, 724 Tabellen, 9492 Spalten.**
 
 ## Schemas
 
@@ -33,7 +33,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_docflow` | `dms-compliance` | 28 | 360 |
 | `domain_docs` | `platform` | 2 | 25 |
 | `domain_einkauf` | `procurement` | 19 | 291 |
-| `domain_erp` | `finance` | 54 | 708 |
+| `domain_erp` | `finance` | 52 | 687 |
 | `domain_finance` | `finance` | 22 | 250 |
 | `domain_futtermittel` | `agrar` | 8 | 83 |
 | `domain_hr` | `hr` | 30 | 361 |
@@ -1058,8 +1058,6 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `journal_entries` | `finance` | native | `id` | id, tenant_id, entry_number, entry_date, posting_date, document_type, document_number, reference, description, total_debit, total_credit, status, posted_by, posted_at, created_at, updated_at, source, reversed_entry_id, hash_prev, hash_current, sequence_number, currency, period, source_user |
 | `journal_entry_lines` | `finance` | native | `id` | id, journal_entry_id, account_id, description, debit, credit, cost_center, project, line_number, created_at, tenant_id, debit_amount, credit_amount, tax_code, profit_center, reference, updated_at, partner_konto |
 | `kontenplan_uebernahmen` | `finance` | native | `id` | id, tenant_id, vorlage_id, gueltig_von, gewaehlt, konten_angelegt, zuordnungen, uebersprungen, ausgefuehrt_von, created_at |
-| `kontenplan_vorlage_konten` | `finance` | native | `id` | id, tenant_id, vorlage_id, konto, bezeichnung, aktiva_code, passiva_code, guv_code, quelle_zeile, pruefstatus, hinweis |
-| `kontenplan_vorlagen` | `finance` | native | `id` | id, tenant_id, name, kontenrahmen, quelle, quelle_stand, pruefsumme, zeilen, importiert_von, created_at |
 | `kontenrahmen_vorlage_konten` | `finance` | native | `id` | id, vorlage_id, konto, bezeichnung, aktiva_code, passiva_code, guv_code, quelle_zeile, pruefstatus, hinweis |
 | `kontenrahmen_vorlagen` | `finance` | native | `id` | id, schluessel, name, version, kontenrahmen, quelle, quelle_stand, pruefsumme, zeilen, status, freigegeben_von, freigegeben_am, freigabe_grund, created_at |
 | `konto_berichtszuordnungen` | `finance` | native | `id` | id, tenant_id, konto, aktiva_code, passiva_code, guv_code, wechselkonto, gueltig_von, gueltig_bis, quelle, vorlage_id, freigabe, freigegeben_von, freigegeben_am, freigabe_grund, created_at |
