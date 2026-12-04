@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## VALEO-ERP-REFERENCE-AUDIT-001 — reserviert, Codex
+
+Zweig `codex/m4-referenz-audit-20261204`. Dokumentations-Slice zu Verkauf, Einkauf und Lager im Vergleich mit ERPNext und metasfresh. Befundliste für M4 mit Code- und Testnachweisen.
+
 ## M2-FACHVERTRAEGE-20261203 — in Arbeit, Codex (M2)
 
 Dateibesitz im lokalen Zweig `codex/m2-fachvertraege-20261203`: Kontaktpflege, bestehende Formulare für Einwilligung, Postfachanmeldung und Versand, zugehörige Tests und Register. Basis ist der gemergte Stand von PR #264. Vor einem gemeinsamen PostgreSQL-Lauf oder der Übernahme konkurrierender Änderungen erfolgt die Abstimmung über den Handshake.
