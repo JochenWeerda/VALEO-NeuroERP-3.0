@@ -502,6 +502,7 @@
   "mask:lager/stock-movement:stornieren",
   "mask:lager/umlagerung:anlegen",
   "mask:lager/umlagerung:buchen",
+  "mask:lager/umlagerung:positionen",
   "mask:logistik/frachttabellen:anlegen",
   "mask:logistik/frachttabellen:loeschen",
   "mask:logistik/frachttabellen:position",
