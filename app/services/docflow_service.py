@@ -590,14 +590,18 @@ class DocflowService:
     ) -> tuple[Decimal, Decimal, Decimal]:
         total_net = total_tax = total_gross = Decimal("0")
         saetze: dict[str, Decimal] = {}
+        kopf = self.fetch_header(header_id) if items else None
         for idx, line in enumerate(items, start=1):
+            line = self._schluessel_aus_zuordnung(kopf, line)
             qty = _qty(Decimal(str(line.quantity)))
             price = Decimal(str(line.unit_price))
             discount = Decimal(str(line.discount_percent))
             price_unit_quantity = Decimal(str(getattr(line, "price_unit_quantity", None) or 1))
             tax_code, tax_rate = self._steuer_der_position(idx, line, saetze, richtung, am=am)
             line_net, line_tax, line_gross = _line_amounts(qty, price, discount, tax_rate, price_unit_quantity)
-            total_net += line_net; total_tax += line_tax; total_gross += line_gross
+            total_net += line_net
+            total_tax += line_tax
+            total_gross += line_gross
             self.db.execute(
                 text("""
                     INSERT INTO domain_docflow.document_items
@@ -619,6 +623,18 @@ class DocflowService:
                 },
             )
         return total_net, total_tax, total_gross
+
+    def _schluessel_aus_zuordnung(self, kopf: Optional[dict[str, Any]], line: Any) -> Any:
+        """Position ohne Steuerschluessel: den der freigegebenen Steuerzuordnung uebernehmen (Wave D2). Ein gewaehlter
+        Schluessel bleibt - Abweichungen meldet die Steuerpruefung."""
+        if kopf is None or (getattr(line, "tax_code", None) or "").strip() or getattr(line, "tax_rate", None) is not None:
+            return line
+        from app.finance.steuerfindung.beleg import schluesselvorschlag
+
+        code = schluesselvorschlag(self.db, self.tenant_id, kopf, str(getattr(line, "article_number", "") or ""))
+        if not code or not hasattr(line, "model_copy"):
+            return line
+        return line.model_copy(update={"tax_code": code})
 
     def _positionsmerkmale(self, idx: int, line: Any) -> Optional[str]:
         """Merkmale ohne eigene Spalte (``metadata``): der Lagerplatz, geprueft gegen die Lager des Mandanten."""
@@ -1045,7 +1061,9 @@ class DocflowService:
                 Decimal(str(src.get("discount_percent") or 0)), Decimal(str(src.get("tax_rate") or 0)),
                 Decimal(str(src.get("price_unit_quantity") or 1)),
             )
-            total_net += line_net; total_tax += line_tax; total_gross += line_gross
+            total_net += line_net
+            total_tax += line_tax
+            total_gross += line_gross
         if payload.dry_run:
             self.db.rollback()  # Trockenlauf: nichts geschrieben, Sperre frei
             return {"command": "convert", "source_doc_id": doc_id, "target_doc_id": None, "status": "dry_run",

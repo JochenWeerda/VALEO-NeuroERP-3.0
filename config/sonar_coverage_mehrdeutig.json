@@ -1,0 +1,7 @@
+{
+  "zweck": "Python-Pfade, die coverage.xml relativ zu mehreren --cov-Quellen (app, modules) schreibt und die Sonar deshalb nicht zuordnen kann. Nur Paket-Initialisierungen ohne Logik; jeder neue mehrdeutige Pfad laesst scripts/sonar_coverage_preflight.py scheitern. Behebung an der Wurzel (coverage relative_files) ist ein eigener Schritt, weil die kritischen Coverage-Schwellen und die versiegelten Coverage-Belege Pfade relativ zu app erwarten.",
+  "pfade": {
+    "agrar/__init__.py": "app/agrar/__init__.py und modules/agrar/__init__.py - Paket-Initialisierung",
+    "einkauf/__init__.py": "app/einkauf/__init__.py und modules/einkauf/__init__.py - Paket-Initialisierung"
+  }
+}

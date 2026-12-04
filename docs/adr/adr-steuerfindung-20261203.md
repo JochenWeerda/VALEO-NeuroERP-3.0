@@ -116,6 +116,26 @@ Vorgabe verlangt einen zentralen, deterministischen Dienst mit versionierten Kat
   EUSt bleibt getrennt von Erwerbsteuer und Rechnung, mit erfasstem Zollbeleg entfaellt der Erfassungshinweis.
   Meldung (Kz 62) und Buchung folgen mit Wave D.
 
+## Wave D1 (umgesetzt)
+
+- Zuordnung Kategorie -> Erloes-/Aufwands-, Steuer-, Vorsteuerkonto, UStVA-Kennzahlen (Bemessung, Steuer, Vorsteuer),
+  DATEV-BU und optional Steuerschluessel als eigenes Objekt `domain_erp.steuerzuordnungen` je Mandant, Kontenrahmen,
+  Richtung und Zeitraum mit Freigabestatus (Migration `steuerzuordnungen_20261204`, RLS).
+- SKR03-Vorlage nach der Vorgabe (Konten SKR03 2026, Kennzahlen Vordruck 2026) als **Entwurf**; DATEV-BU und nicht
+  bestaetigte Konten bleiben leer. SKR04/individuell: keine geratene Vorlage.
+- Freigabe nur vollstaendig (Pflichtfelder je Art und Richtung), mit Begruendung, Rolle Finance-Admin; festgehalten wer
+  und wann. Freigegebene Zeilen sind unveraenderlich; Aenderung = neue Zeile mit spaeterem Beginn. Nur freigegebene
+  Zuordnungen wirken - die Steuerfindung nutzt sie ab Wave D2.
+
+## Wave D2 (umgesetzt)
+
+- Freigabe einer Zuordnung prueft, dass ihre Konten im Kontenplan des Mandanten bebuchbar sind und zur Rolle passen
+  (z. B. fehlt 8125, bis die Kanzlei es anlegt). Nennt sie einen Steuerschluessel, muss ein vorhandener Schluessel zu
+  ihr passen; fehlt er, wird er aus ihr angelegt (Satz aus `steuersaetze`, Kennzeichen intracom/export/RC/§ 24) - so
+  buchen und melden die vorhandenen Wege (Buchung, UStVA, DATEV) die neuen Kategorien.
+- Beleg: Eine Position ohne gewaehlten Schluessel bekommt beim Speichern den der freigegebenen Zuordnung; ein bewusst
+  gewaehlter Schluessel bleibt, die Abweichung erscheint als Hinweis. Entwuerfe wirken nie.
+
 ## Konsequenzen
 
 Wave B bindet Partnerstatus, § 24 und VIES an; C die Warenbewegung und Nachweise; D Konten/UStVA/DATEV; E Snapshot

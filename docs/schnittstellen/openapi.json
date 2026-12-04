@@ -66105,6 +66105,224 @@
         "title": "FaelligOut",
         "type": "object"
       },
+      "FahrerOut": {
+        "additionalProperties": true,
+        "description": "Fahrer mit deklarierten Feldern (Feldvertrag der Masken transporte/fahrer und transporte/fahrer-detail).\n\nZeitpunkte bleiben Zeichenketten: der Weg liefert sie bereits als ISO-Text. Weitere Spalten laufen wie bisher\nunveraendert durch (extra=\"allow\").",
+        "properties": {
+          "adr_bescheinigung": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adr Bescheinigung"
+          },
+          "adr_gueltig_bis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adr Gueltig Bis"
+          },
+          "aktuelles_fahrzeug_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aktuelles Fahrzeug Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "fahrzeug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fahrzeug"
+          },
+          "fuehrerschein": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuehrerschein"
+          },
+          "fuehrerschein_gueltig_bis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuehrerschein Gueltig Bis"
+          },
+          "geburtsdatum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geburtsdatum"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kilometer_heute": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kilometer Heute"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "personalnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personalnummer"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "telefon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefon"
+          },
+          "touren_heute": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Touren Heute"
+          },
+          "touren_woche": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Touren Woche"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "verfuegbar_ab": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verfuegbar Ab"
+          },
+          "vorname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorname"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "FahrerOut",
+        "type": "object"
+      },
       "FahrerPatch": {
         "properties": {
           "aktuelles_fahrzeug_id": {
@@ -90618,6 +90836,103 @@
         "title": "JournalEntryUpdate",
         "type": "object"
       },
+      "Journalzeile": {
+        "properties": {
+          "beleg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beleg"
+          },
+          "belegart": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Belegart"
+          },
+          "buchungsdatum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buchungsdatum"
+          },
+          "buchungsnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buchungsnummer"
+          },
+          "buchungstext": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buchungstext"
+          },
+          "haben": {
+            "title": "Haben",
+            "type": "string"
+          },
+          "kennzahlen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kennzahlen",
+            "type": "array"
+          },
+          "konto": {
+            "title": "Konto",
+            "type": "string"
+          },
+          "periode": {
+            "title": "Periode",
+            "type": "string"
+          },
+          "soll": {
+            "title": "Soll",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "periode",
+          "konto",
+          "soll",
+          "haben",
+          "kennzahlen",
+          "status"
+        ],
+        "title": "Journalzeile",
+        "type": "object"
+      },
       "JsonPayload": {
         "properties": {
           "data": {
@@ -90971,6 +91286,73 @@
           "periode"
         ],
         "title": "KennzahlSubmitRequest",
+        "type": "object"
+      },
+      "Kennzahlzeile": {
+        "properties": {
+          "bemessungsgrundlage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemessungsgrundlage"
+          },
+          "bemessungsgrundlage_volle_euro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemessungsgrundlage Volle Euro"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "kategorien": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kategorien",
+            "type": "array"
+          },
+          "kennzahl": {
+            "title": "Kennzahl",
+            "type": "string"
+          },
+          "konten": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Konten",
+            "type": "array"
+          },
+          "steuer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuer"
+          }
+        },
+        "required": [
+          "kennzahl",
+          "bezeichnung",
+          "konten",
+          "kategorien"
+        ],
+        "title": "Kennzahlzeile",
         "type": "object"
       },
       "Kettenglied": {
@@ -173145,6 +173527,86 @@
         "title": "VoiceResolveOut",
         "type": "object"
       },
+      "Voranmeldung": {
+        "properties": {
+          "freigegebene_zuordnungen": {
+            "title": "Freigegebene Zuordnungen",
+            "type": "integer"
+          },
+          "gebuchte_buchungen": {
+            "title": "Gebuchte Buchungen",
+            "type": "integer"
+          },
+          "hinweise": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hinweise",
+            "type": "array"
+          },
+          "klaerungen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Klaerungen",
+            "type": "array"
+          },
+          "offene_entwuerfe": {
+            "title": "Offene Entwuerfe",
+            "type": "integer"
+          },
+          "perioden": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Perioden",
+            "type": "array"
+          },
+          "quelle": {
+            "default": "steuerzuordnungen",
+            "title": "Quelle",
+            "type": "string"
+          },
+          "umsatzsteuer": {
+            "title": "Umsatzsteuer",
+            "type": "string"
+          },
+          "vorsteuer": {
+            "title": "Vorsteuer",
+            "type": "string"
+          },
+          "zahllast": {
+            "title": "Zahllast",
+            "type": "string"
+          },
+          "zeilen": {
+            "items": {
+              "$ref": "#/components/schemas/Kennzahlzeile"
+            },
+            "title": "Zeilen",
+            "type": "array"
+          },
+          "zeitraum": {
+            "title": "Zeitraum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zeitraum",
+          "perioden",
+          "zeilen",
+          "umsatzsteuer",
+          "vorsteuer",
+          "zahllast",
+          "klaerungen",
+          "hinweise",
+          "freigegebene_zuordnungen",
+          "gebuchte_buchungen",
+          "offene_entwuerfe"
+        ],
+        "title": "Voranmeldung",
+        "type": "object"
+      },
       "VordruckCreate": {
         "properties": {
           "aktiv": {
@@ -181796,6 +182258,120 @@
         "title": "_CertificationItem",
         "type": "object"
       },
+      "_Entwurf": {
+        "properties": {
+          "aufwand_konto": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aufwand Konto"
+          },
+          "datev_bu": {
+            "anyOf": [
+              {
+                "maxLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datev Bu"
+          },
+          "erloes_konto": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erloes Konto"
+          },
+          "kz_bemessung": {
+            "anyOf": [
+              {
+                "maxLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kz Bemessung"
+          },
+          "kz_steuer": {
+            "anyOf": [
+              {
+                "maxLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kz Steuer"
+          },
+          "kz_vorsteuer": {
+            "anyOf": [
+              {
+                "maxLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kz Vorsteuer"
+          },
+          "steuer_konto": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuer Konto"
+          },
+          "steuerschluessel": {
+            "anyOf": [
+              {
+                "maxLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerschluessel"
+          },
+          "vorsteuer_konto": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorsteuer Konto"
+          }
+        },
+        "title": "_Entwurf",
+        "type": "object"
+      },
       "_Erfassung": {
         "properties": {
           "erhalten_am": {
@@ -182046,6 +182622,21 @@
           "tm_pct"
         ],
         "title": "_FeedingControlIn",
+        "type": "object"
+      },
+      "_Freigabe": {
+        "properties": {
+          "grund": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "_Freigabe",
         "type": "object"
       },
       "_JahreswechselBody": {
@@ -311056,6 +311647,176 @@
         ]
       }
     },
+    "/api/v1/finance/steuerzuordnungen": {
+      "get": {
+        "operationId": "zuordnungen_api_v1_finance_steuerzuordnungen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zuordnungen mit fehlenden Pflichtfeldern",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
+    "/api/v1/finance/steuerzuordnungen/vorlage": {
+      "post": {
+        "operationId": "vorlage_api_v1_finance_steuerzuordnungen_vorlage_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "SKR03-Vorlage als Entwurf anlegen",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
+    "/api/v1/finance/steuerzuordnungen/{zuordnung_id}": {
+      "put": {
+        "operationId": "entwurf_pflegen_api_v1_finance_steuerzuordnungen__zuordnung_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "zuordnung_id",
+            "required": true,
+            "schema": {
+              "title": "Zuordnung Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Entwurf"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Entwurf pflegen (Konten, Kennzahlen, BU)",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
+    "/api/v1/finance/steuerzuordnungen/{zuordnung_id}/freigeben": {
+      "post": {
+        "operationId": "freigabe_api_v1_finance_steuerzuordnungen__zuordnung_id__freigeben_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "zuordnung_id",
+            "required": true,
+            "schema": {
+              "title": "Zuordnung Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Freigabe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zuordnung fachlich freigeben (nur vollstaendig, mit Begruendung)",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
     "/api/v1/finance/subsidiary-ledger-reconciliation/ap": {
       "get": {
         "description": "Reconcile Accounts Payable (Kreditoren) with General Ledger.",
@@ -312171,6 +312932,77 @@
         ]
       }
     },
+    "/api/v1/finance/vat-return/steuerjournal": {
+      "get": {
+        "description": "Jede gebuchte Zeile auf einem Konto der freigegebenen Zuordnungen, mit Kennzahl und Beleg.",
+        "operationId": "steuerjournal_api_v1_finance_vat_return_steuerjournal_get",
+        "parameters": [
+          {
+            "description": "Zeitraum im Format YYYY-MM oder YYYY-QN",
+            "in": "query",
+            "name": "zeitraum",
+            "required": true,
+            "schema": {
+              "description": "Zeitraum im Format YYYY-MM oder YYYY-QN",
+              "title": "Zeitraum",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 5000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Journalzeile"
+                  },
+                  "title": "Response Steuerjournal Api V1 Finance Vat Return Steuerjournal Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Steuerjournal: Buchungen hinter der Voranmeldung",
+        "tags": [
+          "finance",
+          "tax",
+          "vat",
+          "finance",
+          "tax",
+          "vat"
+        ]
+      }
+    },
     "/api/v1/finance/vat-return/vorberechnung": {
       "get": {
         "description": "Vorberechnung der UStVA aus dem Hauptbuch, ohne eine Anmeldung anzulegen. Ein Lesefehler ist 503, keine Null.",
@@ -312216,6 +313048,61 @@
           }
         ],
         "summary": "Ustva vorberechnung",
+        "tags": [
+          "finance",
+          "tax",
+          "vat",
+          "finance",
+          "tax",
+          "vat"
+        ]
+      }
+    },
+    "/api/v1/finance/vat-return/vorberechnung-zuordnungen": {
+      "get": {
+        "description": "Kennzahlen je freigegebener Zuordnung, Reverse Charge und ig. Erwerb doppelt (Steuer und Vorsteuer getrennt).\n\nLegt keine Anmeldung an. Ohne freigegebene Zuordnung kommen keine Zahlen, sondern ein Hinweis (Wave D3).",
+        "operationId": "vorberechnung_nach_zuordnungen_api_v1_finance_vat_return_vorberechnung_zuordnungen_get",
+        "parameters": [
+          {
+            "description": "Zeitraum im Format YYYY-MM oder YYYY-QN",
+            "in": "query",
+            "name": "zeitraum",
+            "required": true,
+            "schema": {
+              "description": "Zeitraum im Format YYYY-MM oder YYYY-QN",
+              "title": "Zeitraum",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Voranmeldung"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "UStVA-Vorberechnung nach freigegebenen Steuerzuordnungen",
         "tags": [
           "finance",
           "tax",
@@ -409655,7 +410542,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/TransporteOut"
+                    "$ref": "#/components/schemas/FahrerOut"
                   },
                   "title": "Response List Fahrer Api V1 Transporte Fahrer Get",
                   "type": "array"
@@ -409793,7 +410680,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TransporteOut"
+                  "$ref": "#/components/schemas/FahrerOut"
                 }
               }
             },

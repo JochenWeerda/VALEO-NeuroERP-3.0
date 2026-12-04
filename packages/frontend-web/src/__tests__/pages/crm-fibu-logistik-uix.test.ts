@@ -3,7 +3,7 @@ import Confirmations from '@/pages/einkauf/auftragsbestaetigungen-liste'
 import Requests from '@/pages/einkauf/anfragen-liste'
 import OpenItems from '@/pages/fibu/offene-posten'
 import Drivers from '@/pages/transporte/fahrer-liste'
-import { screen, fireEvent, within } from '@testing-library/react'
+import { screen, fireEvent, within, waitFor } from '@testing-library/react'
 import Vehicles from '@/pages/fuhrpark/fahrzeuge'
 import Warengruppen from '@/pages/einkauf/warengruppen'
 import Notifications from '@/pages/benachrichtigungen/liste'
@@ -252,8 +252,18 @@ describe('CRM/FIBU/Logistik UIX', () => {
   // Seit 23.11.2026 (M2, Navigations-Platzhalter) navigiert "Tourenplanung" ueber die ScreenDefinition - die
   // Runtime46-Altlast passt wieder und ist ein normaler Test.
   it('stellt Fahrer 44 px ohne Hover-Blau', async () => {
-    await mountDomainPage(Drivers, 'transporte/fahrer', true)
-    await expectSearchWorkArea('Fahrer')
+    // listExperience (17303114a): vollstaendige Liste, Suche im Browser - keine q=-Anfrage an den Server.
+    await mountDomainPage(Drivers, 'transporte/fahrer', true, [
+      { id: 'f1', version: 1, name: 'Anna Synthetik', status: 'verfuegbar', fahrzeug: 'LKW-1' },
+      { id: 'f2', version: 1, name: 'Bernd Beispiel', status: 'unterwegs', fahrzeug: 'LKW-2' },
+    ])
+    const suche = await screen.findByRole('searchbox', { name: 'Suche in Fahrer' })
+    expect(suche).toHaveClass('min-h-touch')
+    expect(await screen.findByText('Bernd Beispiel')).toBeInTheDocument()
+    fireEvent.change(suche, { target: { value: 'Anna' } })
+    await waitFor(() => expect(screen.queryByText('Bernd Beispiel')).not.toBeInTheDocument())
+    expect(screen.getByText('Anna Synthetik')).toBeInTheDocument()
+    expect(state.get.mock.calls.some(([url]) => String(url).includes('q=Anna'))).toBe(false)
     expect(screen.getByRole('button', { name: 'Tourenplanung' })).toHaveClass('min-h-touch')
     fireEvent.click(screen.getByRole('button', { name: 'Tourenplanung' }))
     expect(state.navigate).toHaveBeenCalledWith('/logistik/tourenplanung')

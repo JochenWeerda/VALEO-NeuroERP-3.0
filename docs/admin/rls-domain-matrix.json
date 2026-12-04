@@ -1549,6 +1549,7 @@
     "app/finance/jahresabschluss.py",
     "app/finance/personenkonto.py",
     "app/finance/router.py",
+    "app/finance/steuerfindung/voranmeldung.py",
     "app/finance/ustva.py",
     "app/infrastructure/models/__init__.py",
     "app/infrastructure/models/journal.py",
@@ -2744,6 +2745,7 @@
     "app/api/v1/endpoints/eudr_register.py",
     "app/api/v1/endpoints/export_service.py",
     "app/api/v1/endpoints/inventory_operations.py",
+    "app/api/v1/endpoints/vat_return_export.py",
     "app/api/v1/schemas/compat_schemas.py",
     "app/api/v1/schemas/eudr_register_schemas.py",
     "app/api/v1/schemas/inventory.py",
@@ -2806,6 +2808,7 @@
     "app/core/screen_definitions_listen.py",
     "app/core/screen_definitions_stamm.py",
     "app/domains/operations/repository.py",
+    "app/finance/steuerfindung/voranmeldung.py",
     "app/services/feed_production_chain_service.py",
     "app/services/harvest_acceptance_service.py",
     "app/services/inventory_compat_service.py",
@@ -2819,7 +2822,7 @@
     "kopfzeile": 1,
     "nutzlast": 1,
     "standardmandant": 3,
-    "token": 15
+    "token": 16
    },
    "standardmandant_stellen": [
     "app/api/v1/endpoints/compliance.py:797",
