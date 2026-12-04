@@ -2767,6 +2767,7 @@
     "app/domains/logistik/sendung.py",
     "app/domains/operations/models.py",
     "app/finance/export_sepa.py",
+    "app/finance/steuerfindung/beleg.py",
     "app/finance/steuerfindung/engine.py",
     "app/finance/steuerfindung/kategorien.py",
     "app/finance/steuerschluessel.py",

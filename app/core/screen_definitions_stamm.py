@@ -107,6 +107,9 @@ _ARTIKEL_PREISE = [
     _feld("einheit_preiseinheit", "Preiseinheit"),
     _feld("steuerschluessel_verkauf", "Steuerschluessel Verkauf"),
     _feld("steuerschluessel_einkauf", "Steuerschluessel Einkauf"),
+    # § 24 UStG nur fuer Urerzeugnisse (Steuerfindung, Vorgabe 03.12.2026).
+    _feld("urerzeugnis", "Land-/forstwirtschaftliches Urerzeugnis", "boolean"),
+    _feld("forstwirtschaftlich", "Forstwirtschaftlich (§ 24: 5,5 %)", "boolean"),
     _feld("rabattfaehig", "Rabattfaehig", "boolean", readOnly=True),
     _feld("skontofaehig", "Skontofaehig", "boolean", readOnly=True),
     _feld("bonus_faehig", "Bonusfaehig", "boolean", readOnly=True),

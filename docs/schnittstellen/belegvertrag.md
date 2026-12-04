@@ -38,6 +38,7 @@ Fachliche Sonderteile, die eine Variante einhängt; sie gehören nicht zum Grund
 | Baustein | Inhalt |
 |---|---|
 | `lieferung` | Liefer- und Ladetermine, Versandart, Incoterms, Lieferadresse, Selbstabholung, Fahrzeug |
+| `warenbewegung` | Abgangs- und Bestimmungsland der Ware (Steuerfindung) |
 | `zahlung` | Zahlungsbedingung, Faelligkeit, Skonto, Fremdwaehrung |
 | `texte` | Betreff, Kopf- und Fusstext, Notizen |
 | `kontakt` | Ansprechpartner beim Partner |
