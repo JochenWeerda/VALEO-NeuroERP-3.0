@@ -26,8 +26,8 @@ from app.services.articles_service import (
     to_article_schema as _to_article_schema,
 )
 
-from app.api.v1.schemas.base import BaseSchema
 from app.api.v1.schemas.articles_schemas import (
+    ArticleLookupItem,
     ArticlesOut,
     ArtikelDokumenteOut,
     ArtikelLieferantenOut,
@@ -114,11 +114,6 @@ def _article_search_query(db: Session, tenant_id: str, term: str):
     return query
 
 
-class ArticleLookupItem(BaseSchema):
-    value: str
-    label: str
-
-
 @router.get("/lookup", response_model=list[ArticleLookupItem], summary="Aktive Artikel für Auswahl suchen")
 def lookup_articles(
     q: str = Query(..., min_length=2, max_length=120),
@@ -126,16 +121,9 @@ def lookup_articles(
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> list[ArticleLookupItem]:
-    matches = (
-        _article_search_query(db, tenant_id, q)
-        .filter(ArticleModel.deleted_at.is_(None), ArticleModel.unit.is_not(None), ArticleModel.unit != "")
-        .limit(limit)
-        .all()
-    )
-    return [
-        ArticleLookupItem(value=str(item.id), label=f"{item.article_number} · {item.name} ({item.unit})")
-        for item in matches
-    ]
+    treffer = _article_search_query(db, tenant_id, q).filter(
+        ArticleModel.deleted_at.is_(None), ArticleModel.unit.is_not(None), ArticleModel.unit != "").limit(limit)
+    return [ArticleLookupItem(value=str(a.id), label=f"{a.article_number} · {a.name} ({a.unit})") for a in treffer.all()]
 
 
 @router.get("/{article_id}", response_model=Article, summary="Article abrufen")

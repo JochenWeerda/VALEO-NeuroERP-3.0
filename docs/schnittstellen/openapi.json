@@ -15042,6 +15042,7 @@
         "type": "object"
       },
       "ArticleLookupItem": {
+        "description": "Auswahleintrag der Artikelsuche (aktive Artikel mit Lagereinheit).",
         "properties": {
           "label": {
             "title": "Label",
