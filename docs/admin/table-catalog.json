@@ -20609,6 +20609,7 @@
             "app/finance/kontenplan_vorlage.py",
             "app/finance/personenkonto.py",
             "app/finance/router.py",
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerschluessel.py",
             "app/finance/ustva.py",
             "app/infrastructure/models/__init__.py",
@@ -22088,6 +22089,7 @@
             "app/finance/jahresabschluss.py",
             "app/finance/personenkonto.py",
             "app/finance/router.py",
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/ustva.py",
             "app/infrastructure/models/journal.py",
             "app/services/ap_invoice_approval_service.py",
@@ -22231,6 +22233,7 @@
             "app/finance/jahresabschluss.py",
             "app/finance/personenkonto.py",
             "app/finance/router.py",
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/ustva.py",
             "app/infrastructure/models/journal.py",
             "app/services/finance_closing_service.py",
@@ -23717,6 +23720,7 @@
             "id"
           ],
           "read_by": [
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zuordnungen.py"
           ],
           "written_by": [
