@@ -2091,7 +2091,7 @@
    "tenant_type": "character varying(36)",
    "rls": true,
    "force_rls": false,
-   "policies": 2
+   "policies": 4
   },
   {
    "table": "domain_erp.kontenrahmen_vorlage_konten",
