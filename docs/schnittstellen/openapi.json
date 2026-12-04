@@ -13350,6 +13350,12 @@
             "description": "Unit type (weight, volume, etc.)",
             "title": "Einheit Typ"
           },
+          "forstwirtschaftlich": {
+            "default": false,
+            "description": "Forstwirtschaftliches Erzeugnis",
+            "title": "Forstwirtschaftlich",
+            "type": "boolean"
+          },
           "gebinde_einheit": {
             "anyOf": [
               {
@@ -13901,6 +13907,12 @@
             "description": "Last update timestamp",
             "title": "Updated At"
           },
+          "urerzeugnis": {
+            "default": false,
+            "description": "Land-/forstwirtschaftliches Urerzeugnis (§ 24 moeglich)",
+            "title": "Urerzeugnis",
+            "type": "boolean"
+          },
           "verwendungszweck": {
             "anyOf": [
               {
@@ -14284,6 +14296,12 @@
             ],
             "description": "Unit type (weight, volume, etc.)",
             "title": "Einheit Typ"
+          },
+          "forstwirtschaftlich": {
+            "default": false,
+            "description": "Forstwirtschaftliches Erzeugnis",
+            "title": "Forstwirtschaftlich",
+            "type": "boolean"
           },
           "gebinde_einheit": {
             "anyOf": [
@@ -14866,6 +14884,12 @@
             "maxLength": 10,
             "title": "Unit",
             "type": "string"
+          },
+          "urerzeugnis": {
+            "default": false,
+            "description": "Land-/forstwirtschaftliches Urerzeugnis (§ 24 moeglich)",
+            "title": "Urerzeugnis",
+            "type": "boolean"
           },
           "verwendungszweck": {
             "anyOf": [
@@ -15539,6 +15563,18 @@
             "description": "Unit type (weight, volume, etc.)",
             "title": "Einheit Typ"
           },
+          "forstwirtschaftlich": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Forstwirtschaftliches Erzeugnis",
+            "title": "Forstwirtschaftlich"
+          },
           "gebinde_einheit": {
             "anyOf": [
               {
@@ -16092,6 +16128,18 @@
             ],
             "description": "Unit of measure",
             "title": "Unit"
+          },
+          "urerzeugnis": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Land-/forstwirtschaftliches Urerzeugnis (§ 24 moeglich)",
+            "title": "Urerzeugnis"
           },
           "warengruppe": {
             "anyOf": [
@@ -54571,6 +54619,17 @@
             "title": "Quantity",
             "type": "number"
           },
+          "rc_tatbestand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rc Tatbestand"
+          },
           "source_line_id": {
             "anyOf": [
               {
@@ -54725,6 +54784,18 @@
             "minimum": 0.0,
             "title": "Quantity",
             "type": "number"
+          },
+          "rc_tatbestand": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rc Tatbestand"
           },
           "tax_code": {
             "anyOf": [
@@ -181371,6 +181442,37 @@
         "title": "_CertificationItem",
         "type": "object"
       },
+      "_Erfassung": {
+        "properties": {
+          "erhalten_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erhalten Am"
+          },
+          "referenz": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "z. B. MRN mit Ausgangsvermerk",
+            "title": "Referenz"
+          }
+        },
+        "title": "_Erfassung",
+        "type": "object"
+      },
       "_FanOptions": {
         "description": "GfE-2023 / FAN1 ⇄ FANi Bewertungsoptionen.\n\nSpec §4 + §8. Alle Felder optional; Defaults werden in `_resolve_fan_options()` gesetzt.",
         "properties": {
@@ -243955,6 +244057,62 @@
           }
         ],
         "summary": "Belegkopf fuer die Belegmaske",
+        "tags": [
+          "belege"
+        ]
+      }
+    },
+    "/api/v1/belege/{belegart}/{beleg_id}/steuerpruefung": {
+      "get": {
+        "operationId": "beleg_steuerpruefung_api_v1_belege__belegart___beleg_id__steuerpruefung_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "belegart",
+            "required": true,
+            "schema": {
+              "title": "Belegart",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "beleg_id",
+            "required": true,
+            "schema": {
+              "title": "Beleg Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Steuerfindung je Position mit Abgleich gegen den gewaehlten Steuerschluessel",
         "tags": [
           "belege"
         ]
@@ -310456,6 +310614,91 @@
         "summary": "Fibu-Kennzahlen",
         "tags": [
           "mask-frontend-bridges"
+        ]
+      }
+    },
+    "/api/v1/finance/steuernachweise": {
+      "get": {
+        "operationId": "offene_nachweise_api_v1_finance_steuernachweise_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Offene Nachweise, ueberfaellige zuerst",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
+    "/api/v1/finance/steuernachweise/{nachweis_id}/erfassen": {
+      "post": {
+        "operationId": "nachweis_erfassen_api_v1_finance_steuernachweise__nachweis_id__erfassen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nachweis_id",
+            "required": true,
+            "schema": {
+              "title": "Nachweis Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Erfassung"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Nachweis liegt vor",
+        "tags": [
+          "finance",
+          "steuer"
         ]
       }
     },

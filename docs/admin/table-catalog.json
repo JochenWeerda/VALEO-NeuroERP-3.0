@@ -8268,7 +8268,8 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/gelangensbestaetigung.py"
+            "app/api/v1/endpoints/gelangensbestaetigung.py",
+            "app/finance/steuerfindung/nachweise.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/gelangensbestaetigung.py"
@@ -8566,6 +8567,83 @@
           ],
           "written_by": [
             "app/api/v1/endpoints/sanctions_compliance.py"
+          ]
+        },
+        "steuernachweise": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "header_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "beleg_nr",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "frist",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "verantwortlich",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "referenz",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "erhalten_am",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "eskaliert_am",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "dms-compliance",
+          "ownership_reason": "Custodian domain_compliance / Domain dms-compliance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/steuerfindung/nachweise.py"
+          ],
+          "written_by": [
+            "app/finance/steuerfindung/nachweise.py"
           ]
         },
         "whistleblower_reports": {
@@ -12207,6 +12285,7 @@
             "app/core/steuerarten.py",
             "app/crm/router.py",
             "app/finance/personenkonto.py",
+            "app/finance/steuerfindung/beleg.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/einkauf_models.py",
             "app/infrastructure/models/l3c_models.py",
@@ -15628,6 +15707,7 @@
           "read_by": [
             "app/api/v1/endpoints/einkauf_kpis.py",
             "app/api/v1/endpoints/logistics_tours.py",
+            "app/finance/steuerfindung/nachweise.py",
             "app/services/agent_pruefagenten.py",
             "app/services/docflow_belegadapter.py",
             "app/services/docflow_freigabe.py",
@@ -15810,6 +15890,7 @@
             "app/api/v1/endpoints/sustainability.py",
             "app/core/dms_ocr_contracts.py",
             "app/core/gobd_artifact.py",
+            "app/finance/steuerfindung/nachweise.py",
             "app/services/agent_pruefagenten.py",
             "app/services/auftrag_lesewege.py",
             "app/services/beleg_abladestellen.py",
@@ -23397,6 +23478,7 @@
             "app/api/v1/endpoints/preis_kalkulation_bridge.py",
             "app/api/v1/endpoints/tax_keys.py",
             "app/core/screen_definitions_capture.py",
+            "app/finance/steuerfindung/beleg.py",
             "app/finance/steuerschluessel.py",
             "app/finance/ustva.py",
             "app/services/beleg_erechnung.py",
@@ -30759,6 +30841,16 @@
               "name": "suchschluessel",
               "nullable": true,
               "type": "text"
+            },
+            {
+              "name": "urerzeugnis",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "forstwirtschaftlich",
+              "nullable": false,
+              "type": "boolean"
             }
           ],
           "foreign_keys": [
@@ -30799,6 +30891,7 @@
             "app/api/v1/endpoints/stammdaten_bearbeiten.py",
             "app/api/v1/endpoints/stmd_duplikat.py",
             "app/api/v1/endpoints/supplier_portal.py",
+            "app/finance/steuerfindung/beleg.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/einkauf_models.py",
             "app/infrastructure/models/futtermittel_models.py",

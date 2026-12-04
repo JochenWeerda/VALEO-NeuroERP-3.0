@@ -139,6 +139,8 @@ def beleg_kopffelder(variante: Belegvariante) -> list[dict[str, Any]]:
         from app.core.belegvertrag import UMRECHNUNG_FELDER
 
         felder += [feld(f"umrechnung__{key}", label, typ) for key, label, typ in UMRECHNUNG_FELDER]
+        # Steuerfindung je Position (app/finance/steuerfindung/beleg.py): nur Abweichungen und Pruefbedarf.
+        felder.append(feld("steuerhinweise", "Hinweise der Steuerfindung", "textarea"))
     if variante.bucht:
         felder += [
             feld("buchungsstand", "Buchung"),
@@ -181,6 +183,12 @@ def beleg_kopfbaustein_felder(variante: Belegvariante) -> list[dict[str, Any]]:
                                                                      ("country", "Land", False))]})
             felder.append(eingabe)
     return felder
+
+
+def _rc_tatbestaende() -> tuple[tuple[str, str], ...]:
+    from app.finance.steuerfindung.kategorien import RC_TATBESTAENDE
+
+    return RC_TATBESTAENDE
 
 
 def _positionsauswahl(variante: Belegvariante, key: str, label: str, feld: str, bezug: str = "") -> dict[str, Any]:
@@ -342,6 +350,9 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
             {"key": "unit_price", "label": "Einzelpreis", "type": "currency", "required": True},
             {"key": "discount_percent", "label": "Rabatt %", "type": "number"},
             _positionsauswahl(variante, "tax_code", "Steuerschluessel", "steuerschluessel"),
+            # § 13b nur mit ausdruecklichem Tatbestand (Steuerfindung), nie aus dem Partner abgeleitet.
+            {"key": "rc_tatbestand", "label": "§ 13b-Tatbestand", "type": "select",
+             "options": [{"value": k, "label": label} for k, label in _rc_tatbestaende()]},
             {"key": "tax_rate", "label": "Steuersatz %", "type": "number"},
         ]
         if variante.richtung == "einkauf":

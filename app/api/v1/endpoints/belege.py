@@ -308,7 +308,31 @@ def beleg_kopf(
     if beleg.summen is not None:
         kopf.update(waehrung=beleg.waehrung, netto=str(beleg.summen.netto), steuer=str(beleg.summen.steuer),
                     brutto=str(beleg.summen.brutto))
+    if BELEGARTEN[belegart].mit_preisen:
+        kopf["steuerhinweise"] = _steuerhinweise(db, tenant_id, beleg.beleg_id)
     return kopf
+
+
+def _steuerpruefung(db: Session, tenant_id: str, beleg_id: str) -> list[dict[str, Any]]:
+    from app.finance.steuerfindung.beleg import steuerpruefung
+    from app.services.docflow_service import DocflowService
+
+    svc = DocflowService(db, tenant_id, "lesen")
+    return steuerpruefung(db, tenant_id, svc.fetch_header(beleg_id) or {}, svc.fetch_items(beleg_id))
+
+
+def _steuerhinweise(db: Session, tenant_id: str, beleg_id: str) -> Optional[str]:
+    from app.finance.steuerfindung.beleg import hinweistext
+
+    return hinweistext(_steuerpruefung(db, tenant_id, beleg_id))
+
+
+@router.get("/{belegart}/{beleg_id}/steuerpruefung", response_model=TypedObjectOut,
+            summary="Steuerfindung je Position mit Abgleich gegen den gewaehlten Steuerschluessel")
+def beleg_steuerpruefung(belegart: str, beleg_id: str, tenant_id: str = Depends(get_tenant_id),
+                         db: Session = Depends(get_db), nutzer: Any = Depends(get_current_user)) -> dict[str, Any]:
+    _lies(belegart, beleg_id, tenant_id, db, nutzer)  # Recht und Mandant wie beim Lesen des Belegs
+    return {"items": _steuerpruefung(db, tenant_id, beleg_id)}
 
 
 @router.get("/{belegart}/{beleg_id}/tabs/{reiter}", response_model=TypedObjectOut, summary="Reiter der Belegmaske")
