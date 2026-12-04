@@ -599,7 +599,9 @@ class DocflowService:
             price_unit_quantity = Decimal(str(getattr(line, "price_unit_quantity", None) or 1))
             tax_code, tax_rate = self._steuer_der_position(idx, line, saetze, richtung, am=am)
             line_net, line_tax, line_gross = _line_amounts(qty, price, discount, tax_rate, price_unit_quantity)
-            total_net += line_net; total_tax += line_tax; total_gross += line_gross
+            total_net += line_net
+            total_tax += line_tax
+            total_gross += line_gross
             self.db.execute(
                 text("""
                     INSERT INTO domain_docflow.document_items
@@ -1059,7 +1061,9 @@ class DocflowService:
                 Decimal(str(src.get("discount_percent") or 0)), Decimal(str(src.get("tax_rate") or 0)),
                 Decimal(str(src.get("price_unit_quantity") or 1)),
             )
-            total_net += line_net; total_tax += line_tax; total_gross += line_gross
+            total_net += line_net
+            total_tax += line_tax
+            total_gross += line_gross
         if payload.dry_run:
             self.db.rollback()  # Trockenlauf: nichts geschrieben, Sperre frei
             return {"command": "convert", "source_doc_id": doc_id, "target_doc_id": None, "status": "dry_run",
