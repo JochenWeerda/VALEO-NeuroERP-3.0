@@ -3014,7 +3014,8 @@ def build_lager_umlagerung() -> dict[str, Any]:
                 {"key": "notes", "label": "Notiz", "type": "textarea"},
                 {"key": "lines", "label": "Positionen", "type": "table", "required": True,
                  "tableEditing": {"allowAdd": True, "allowDelete": True}, "rowFields": [
-                    {"key": "article_id", "label": "Artikel-ID", "type": "text", "required": True},
+                    {"key": "article_id", "label": "Artikel", "type": "lookup", "required": True,
+                     "lookupEndpoint": "/api/v1/articles/lookup"},
                     {"key": "quantity", "label": "Menge in Lagereinheit", "type": "number", "required": True},
                     {"key": "batch_number", "label": "Charge", "type": "text"},
                  ]},

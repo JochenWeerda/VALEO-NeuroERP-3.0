@@ -136,10 +136,10 @@ prozesse:
       Artikel und Charge. Bewegungen tragen Artikel-Einheit, Vorher-/Nachher-Saldo, Belegbezug und Token-Urheber.
       PostgreSQL-Verträge prüfen Unterdeckung je Charge sowie die wiederholte und parallele Buchung desselben
       Transfers. Der Gesamtartikelbestand bleibt bei einem Transfer unverändert.
-      Die Studio-Liste lager/umlagerung erlaubt die Anlage eines Entwurfs mit Positionen, zeigt die gespeicherten
+      Die Studio-Liste lager/umlagerung erlaubt die Anlage eines Entwurfs mit Artikelsuche, zeigt die gespeicherten
       Positionen vor der Buchung und bietet die bestätigte Buchung für Entwürfe an.
     luecken:
-      - text: Browserabnahme der Umlagerung mit zwei Lagerorten und Charge sowie Auswahl der Artikel statt Eingabe der ID
+      - text: Browserabnahme der Umlagerung mit zwei Lagerorten, Artikelauswahl und Charge
         prio: P1
       - text: Gleichzeitigen Zugriff über andere bestandsbuchende Wege und Mengenreservierungen je Lager in einer gemeinsamen Abnahme prüfen
         prio: P1

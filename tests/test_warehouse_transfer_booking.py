@@ -10,6 +10,7 @@ from fastapi import HTTPException, Request
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
+from app.api.v1.endpoints.articles import lookup_articles
 from app.api.v1.endpoints.warehouse_transfers import TransferCreate, create_transfer, delete_transfer, post_transfer
 from app.core.screen_definitions_listen import build_lager_umlagerung
 from app.infrastructure.models import WarehouseTransfer, WarehouseTransferLine
@@ -25,8 +26,8 @@ def _seed(db, quantity):
                     "VALUES (:source, 'SRC', 'Quelle', :tenant, true), "
                     "(:target, 'DST', 'Ziel', :tenant, true)"), scope)
     db.execute(text("INSERT INTO domain_inventory.articles "
-                    "(id, tenant_id, article_number, name, unit, current_stock) "
-                    "VALUES (:article, :tenant, 'ART', 'Artikel', 'kg', 26)"), scope)
+                    "(id, tenant_id, article_number, name, unit, current_stock, is_active) "
+                    "VALUES (:article, :tenant, 'ART', 'Artikel', 'kg', 26, true)"), scope)
     db.execute(text("INSERT INTO domain_inventory.inventory_stock_movements "
                     "(id, tenant_id, warehouse_id, article_id, movement_type, quantity, unit, charge, "
                     "movement_date, previous_stock, new_stock, ownership_type) VALUES "
@@ -63,11 +64,17 @@ async def test_transfer_bucht_chargenpaar_hoechstens_einmal(require_db, quantity
                 screen = build_lager_umlagerung()
                 assert screen["actions"][0]["commandEndpoint"] == "/api/v1/warehouses/transfers/"
                 assert screen["tables"][0]["rowActions"][1]["commandEndpoint"].endswith("/{entity_id}/post")
+                position_fields = screen["actions"][0]["inputFields"][-1]["rowFields"]
+                assert position_fields[0]["lookupEndpoint"] == "/api/v1/articles/lookup"
+                (selected,) = lookup_articles("ART", 5, db, tenant)
+                assert selected.value == line.article_id
+                assert selected.label == "ART · Artikel (kg)"
+                assert lookup_articles("ART", 5, db, str(uuid4())) == []
                 transfer = await create_transfer(TransferCreate(
                     transfer_number="UML-Maske",
                     from_warehouse_id=template.from_warehouse_id,
                     to_warehouse_id=template.to_warehouse_id,
-                    lines=[{"article_id": line.article_id, "quantity": quantity, "batch_number": "C1"}],
+                    lines=[{"article_id": selected.value, "quantity": quantity, "batch_number": "C1"}],
                 ), tenant, db)
                 transfer_id = transfer.id
                 request = _request()
