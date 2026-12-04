@@ -62,6 +62,7 @@ from app.api.v1.endpoints import (
     ust_id_pruefung,
     steuernachweise,
     steuerzuordnungen,
+    kontenplan_vorlagen,
     booking_templates,
     dunning,
     ap_approval_workflow,
@@ -754,6 +755,7 @@ api_router.include_router(ust_id_pruefung.router, prefix="/finance")
 api_router.include_router(steuernachweise.router, prefix="/finance")
 # Zuordnung Steuerkategorie -> Konten/UStVA/DATEV mit Freigabe (Steuer-Wave D1).
 api_router.include_router(steuerzuordnungen.router, prefix="/finance")
+api_router.include_router(kontenplan_vorlagen.router, prefix="/finance")
 
 api_router.include_router(
     booking_templates.router,

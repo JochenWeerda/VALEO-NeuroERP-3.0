@@ -1547,6 +1547,7 @@
     "app/domains/shared/domain_events.py",
     "app/finance/export_sepa.py",
     "app/finance/jahresabschluss.py",
+    "app/finance/kontenplan_vorlage.py",
     "app/finance/personenkonto.py",
     "app/finance/router.py",
     "app/finance/ustva.py",
