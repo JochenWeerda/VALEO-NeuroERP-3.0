@@ -12,6 +12,19 @@ description: Vergleich von Verkauf, Einkauf und Lager mit ERPNext und metasfresh
 
 Prüfstand des Audits ist VALEO `main` auf `8e1281b85`. Die Feststellungen stützen sich auf Quelltext und vorhandene Prüfverträge. Die Referenzsysteme wurden anhand ihrer Herstellerdokumentation verglichen. Für dieses Audit wurden weder Referenzsysteme betrieben noch vollständige VALEO-Browserketten ausgeführt. Vorhandene Tests sind Nachweisstellen für die Integration, keine neuen Laufprotokolle.
 
+## Abdeckung der Maskenaktionsprüfung
+
+Auf dem geprüften Hauptzweig wurden alle 260 Einträge der vier Domänengruppen im generierten Aktionskatalog auf deklarierte Kommando-Endpunkte geprüft. Von 102 Endpunkten stimmen HTTP-Methode und Pfadform bei 89 direkt mit OpenAPI überein. Zehn Lageraktionen lösen über die dort dokumentierten Werte von `{action_key}` auf. Die drei Avisaktionen im Einkauf lösen über den freien `{action}`-Parameter auf und sind Gegenstand der Übergabe auf `codex/m2-einkauf-fachvertraege-20261204`.
+
+| Domänengruppe | Masken im Katalog | Aktionen | Kommando-Endpunkte | Ohne Kommando-Endpunkt |
+|---|---:|---:|---:|---:|
+| Logistik, Fuhrpark und Transporte | 21 | 48 | 24 | 24 |
+| Lager und Inventory | 46 | 61 | 36 | 25 |
+| Einkauf | 30 | 103 | 37 | 66 |
+| Verkauf, Sales und Vertrieb | 16 | 48 | 5 | 43 |
+
+Der Katalog enthält auch Navigation, Formulareinstiege und Exporte. Die Endpunktprüfung belegt die strukturelle Erreichbarkeit. Die vollständige Zuordnung von Eingaben, Validierung und nachweisbarer Schreibwirkung je Aktion ist weiterhin offen. [Aktionskatalog](../../../services/ki-usability/app/data/screen_mask_actions.json), [OpenAPI](../../schnittstellen/openapi.json).
+
 ## Verkauf von Angebot bis Zahlung
 
 ERPNext verbindet Angebot, Auftrag, Lieferschein, Rechnung und Zahlung. Teillieferung und Teilfakturierung werden getrennt nachgehalten. Bei Rechnung aus einem Lieferschein bleibt dessen Lagerbewegung die einzige Bewegung für die Lieferung. metasfresh lässt versandfähige Auftragszeilen in der Versanddisposition und fakturierbare Zeilen unter den Rechnungskandidaten auswählen und bietet einen dokumentierten Gegenlauf für falsche Rechnungen. [ERPNext-Auftrag](https://docs.frappe.io/erpnext/sales-order), [ERPNext-Lieferschein und Faktura](https://docs.frappe.io/erpnext/invoice-from-sales-order-or-delivery-note), [metasfresh-Versand](https://docs.metasfresh.org/webui_collection/EN/Ship_SalesOrder.html), [metasfresh-Faktura](https://docs.metasfresh.org/webui_collection/EN/Invoice_SalesOrder.html), [metasfresh-Rechnungsstorno](https://docs.metasfresh.org/webui_collection/EN/Invoice_reverse_correct).
