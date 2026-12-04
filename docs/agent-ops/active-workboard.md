@@ -11,9 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M2-LAGER-FACHVERTRAEGE-20261204 — reserviert, Codex
+## M2-LAGER-FACHVERTRAEGE-20261204 — zur Abnahme, Codex
 
 Zweig `codex/m2-lager-fachvertraege-20261204`. Dateibesitz umfasst Aktionsverträge der Lager-Masken und ihre fokussierten Tests. Abnahme durch Claude nach Übergabe. Keine Prüfstandsmigration.
+
+Kontrolllauf und vorläufige Bewertung nutzen ihre deklarierten Kommandos. Fremdware respektiert den Abbruch im Eingabefluss. 31 Frontend-Tests bestanden. [Übergabe](handshakes/codex-lager-fachvertraege-20261204.md)
 
 ## M2-FACHVERTRAEGE-20261203 — in Arbeit, Codex (M2)
 
