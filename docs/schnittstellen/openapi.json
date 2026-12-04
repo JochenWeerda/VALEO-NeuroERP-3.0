@@ -167309,6 +167309,70 @@
         "title": "TransferOut",
         "type": "object"
       },
+      "TransferPostOut": {
+        "properties": {
+          "from_warehouse_id": {
+            "title": "From Warehouse Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "movements_created": {
+            "title": "Movements Created",
+            "type": "integer"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "replayed": {
+            "default": false,
+            "title": "Replayed",
+            "type": "boolean"
+          },
+          "status": {
+            "default": "draft",
+            "title": "Status",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          },
+          "to_warehouse_id": {
+            "title": "To Warehouse Id",
+            "type": "string"
+          },
+          "transfer_id": {
+            "title": "Transfer Id",
+            "type": "string"
+          },
+          "transfer_number": {
+            "title": "Transfer Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "transfer_number",
+          "from_warehouse_id",
+          "to_warehouse_id",
+          "transfer_id",
+          "movements_created"
+        ],
+        "title": "TransferPostOut",
+        "type": "object"
+      },
       "TranslationCreate": {
         "properties": {
           "context": {
@@ -415563,7 +415627,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TransferOut"
+                  "$ref": "#/components/schemas/TransferPostOut"
                 }
               }
             },
@@ -415585,7 +415649,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Transfer erstellen",
+        "summary": "Transfer buchen",
         "tags": [
           "inventory",
           "warehouses",

@@ -3,10 +3,12 @@ Warehouse transfer & stock correction endpoints (l3c-lager)
 Covers Lager-zu-Lager, Bestandskorrektur, Lagerhallen, Lagerfaecher, Niederlassung.
 """
 
+from decimal import Decimal
 from typing import Optional
 
-from fastapi import Response, APIRouter, Depends, HTTPException, Query
+from fastapi import Response, APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from ....core.database import get_db
@@ -21,21 +23,29 @@ from ....infrastructure.models import (
 from ..schemas.base import BaseSchema, PaginatedResponse
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 
+from app.core.akteur import gepruefter_akteur_aus_request
+from app.core.business_time import business_today
+from app.services.inventory_movement_direction import direction_sql
+from app.services.inventory_stock_balance import current_stock
+
 router = APIRouter()
 
 
-def _get_transfer_or_404(db: Session, transfer_id: str, tenant_id: str) -> WarehouseTransfer:
-    obj = (
-        db.query(WarehouseTransfer)
-        .filter(
-            WarehouseTransfer.id == transfer_id,
-            WarehouseTransfer.tenant_id == tenant_id,
-        )
-        .first()
+def _get_transfer_or_404(db: Session, transfer_id: str, tenant_id: str, *, lock: bool = False) -> WarehouseTransfer:
+    query = db.query(WarehouseTransfer).filter(
+        WarehouseTransfer.id == transfer_id, WarehouseTransfer.tenant_id == tenant_id,
     )
+    obj = (query.with_for_update() if lock else query).first()
     if not obj:
         raise HTTPException(404, "Transfer not found")
     return obj
+
+
+def _get_draft_transfer(db: Session, transfer_id: str, tenant_id: str) -> WarehouseTransfer:
+    transfer = _get_transfer_or_404(db, transfer_id, tenant_id, lock=True)
+    if transfer.status != "draft":
+        raise HTTPException(409, "Nur Entwürfe können geändert werden.")
+    return transfer
 
 
 def _get_transfer_line_or_404(
@@ -99,6 +109,13 @@ class TransferOut(BaseSchema):
     to_warehouse_id: str
     status: str = "draft"
     notes: Optional[str] = None
+
+
+class TransferPostOut(TransferOut):
+    success: bool = True
+    transfer_id: str
+    movements_created: int
+    replayed: bool = False
 
 
 class TransferLineOut(BaseSchema):
@@ -226,7 +243,7 @@ async def update_transfer(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ):
-    obj = _get_transfer_or_404(db, transfer_id, tenant_id)
+    obj = _get_draft_transfer(db, transfer_id, tenant_id)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(obj, field, value)
     db.commit()
@@ -234,86 +251,83 @@ async def update_transfer(
     return TransferOut.model_validate(obj)
 
 
-@router.post("/{transfer_id}/post", response_model=TransferOut, summary="Transfer erstellen", dependencies=SCHREIBEN["LAGER"])
+@router.post("/{transfer_id}/post", response_model=TransferPostOut, summary="Transfer buchen", dependencies=SCHREIBEN["LAGER"])
 async def post_transfer(
     transfer_id: str,
+    request: Request,
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ):
-    from datetime import date as dt_date
-
     from app.core.uuid7 import uuid7
-    from sqlalchemy import text as sa_text
 
-    transfer = _get_transfer_or_404(db, transfer_id, tenant_id)
+    transfer = _get_transfer_or_404(db, transfer_id, tenant_id, lock=True)
+    actor = gepruefter_akteur_aus_request(request)
+    if transfer.status == "posted":
+        return TransferPostOut(**TransferOut.model_validate(transfer).model_dump(), transfer_id=transfer_id,
+                               movements_created=0, replayed=True)
+    if transfer.status != "draft":
+        raise HTTPException(409, "Nur Entwürfe können gebucht werden.")
+    source, target = transfer.from_warehouse_id, transfer.to_warehouse_id
+    if source == target:
+        raise HTTPException(422, "Quell- und Ziellager müssen verschieden sein.")
+    for warehouse in sorted((source, target)):
+        if not db.execute(text("SELECT id FROM domain_inventory.warehouses WHERE id = :id "
+                               "AND tenant_id = :tenant AND deleted_at IS NULL AND is_active IS TRUE FOR SHARE"),
+                          {"id": warehouse, "tenant": tenant_id}).scalar_one_or_none():
+            raise HTTPException(404, "Lager nicht gefunden.")
+
     lines = db.query(WarehouseTransferLine).filter(
         WarehouseTransferLine.transfer_id == transfer_id,
         WarehouseTransferLine.tenant_id == tenant_id,
-    ).all()
+    ).order_by(WarehouseTransferLine.id).all()
     if not lines:
         raise HTTPException(400, "Transfer hat keine Positionen")
+    units = {}
+    for article in sorted({line.article_id for line in lines}):
+        unit = db.execute(text("SELECT unit FROM domain_inventory.articles WHERE id = :id "
+                               "AND tenant_id = :tenant AND deleted_at IS NULL FOR UPDATE"),
+                          {"id": article, "tenant": tenant_id}).scalar_one_or_none()
+        if not unit:
+            raise HTTPException(422, "Artikel oder Lagereinheit nicht gefunden.")
+        units[article] = unit
 
-    today = dt_date.today()
-    movements_created = 0
+    available = text(f"""
+        SELECT COALESCE(SUM({direction_sql()}), 0)
+        FROM domain_inventory.inventory_stock_movements
+        WHERE tenant_id = :tenant AND warehouse_id = :source AND article_id = :article
+          AND COALESCE(ownership_type, 'owned') = 'owned'
+          AND NULLIF(charge, '') IS NOT DISTINCT FROM :charge
+    """)  # nosec B608 - festes Richtungsfragment, Werte sind Bind-Parameter
+    insert = text("""
+        INSERT INTO domain_inventory.inventory_stock_movements
+            (id, tenant_id, article_id, warehouse_id, movement_type, quantity, unit, charge,
+             reference_number, source_document_type, source_document_id, movement_date,
+             previous_stock, new_stock, booking_user, auto_created, ownership_type, storage_fee_relevant)
+        VALUES (:id, :tenant, :article, :warehouse, :direction, :quantity, :unit, :charge,
+                :reference, 'warehouse_transfer', :transfer, :date,
+                :previous, :new, :actor, true, 'owned', false)
+    """)
+    date = business_today()
     for line in lines:
-        out_id = uuid7()
-        in_id = uuid7()
-        ref = f"UML-{transfer.transfer_number or transfer_id[:8]}"
+        charge = line.batch_number or None
+        quantity = Decimal(str(line.quantity))
+        scope = {"tenant": tenant_id, "source": source, "article": line.article_id, "charge": charge}
+        if quantity <= 0 or quantity > db.execute(available, scope).scalar_one():
+            raise HTTPException(409, "Ungültige Menge oder unzureichender Eigenbestand im Quelllager.")
+        for warehouse, direction, delta in [(source, "out", -quantity), (target, "in", quantity)]:
+            previous = Decimal(str(current_stock(db, tenant_id=tenant_id, article_id=line.article_id,
+                                                 warehouse_id=warehouse)))
+            db.execute(insert, {"id": uuid7(), **scope, "warehouse": warehouse, "direction": direction,
+                                "quantity": quantity, "unit": units[line.article_id],
+                                "reference": transfer.transfer_number, "transfer": transfer_id,
+                                "date": date, "previous": previous, "new": previous + delta,
+                                "actor": actor})
 
-        db.execute(
-            sa_text(
-                """
-                INSERT INTO domain_inventory.inventory_stock_movements
-                (id, article_id, warehouse_id, movement_type, quantity, unit,
-                 charge, reference_number, movement_date, movement_time,
-                 notes, booking_user, auto_created, ownership_type, tenant_id, created_at)
-                VALUES (:id, :art, :wh, 'out', :qty, 't',
-                        :batch, :ref, :date, NOW()::time,
-                        :notes, 'system', true, 'owned', :tid, NOW())
-                """
-            ),
-            {
-                "id": out_id,
-                "art": line.article_id,
-                "wh": transfer.from_warehouse_id,
-                "qty": line.quantity,
-                "batch": getattr(line, "batch_number", None),
-                "ref": ref,
-                "date": today,
-                "notes": f"Umlagerung Abgang {ref}",
-                "tid": tenant_id,
-            },
-        )
-        db.execute(
-            sa_text(
-                """
-                INSERT INTO domain_inventory.inventory_stock_movements
-                (id, article_id, warehouse_id, movement_type, quantity, unit,
-                 charge, reference_number, movement_date, movement_time,
-                 notes, booking_user, auto_created, ownership_type, tenant_id, created_at)
-                VALUES (:id, :art, :wh, 'in', :qty, 't',
-                        :batch, :ref, :date, NOW()::time,
-                        :notes, 'system', true, 'owned', :tid, NOW())
-                """
-            ),
-            {
-                "id": in_id,
-                "art": line.article_id,
-                "wh": transfer.to_warehouse_id,
-                "qty": line.quantity,
-                "batch": getattr(line, "batch_number", None),
-                "ref": ref,
-                "date": today,
-                "notes": f"Umlagerung Zugang {ref}",
-                "tid": tenant_id,
-            },
-        )
-        movements_created += 2
-
-    if hasattr(transfer, "status"):
-        transfer.status = "posted"
+    transfer.status = "posted"
+    result = TransferPostOut(**TransferOut.model_validate(transfer).model_dump(), transfer_id=transfer_id,
+                             movements_created=2 * len(lines))
     db.commit()
-    return {"success": True, "movements_created": movements_created, "transfer_id": transfer_id}
+    return result
 
 
 @router.delete("/{transfer_id}", status_code=204, response_class=Response, response_model=None, summary="Transfer löschen", dependencies=SCHREIBEN["LAGER"])
@@ -322,7 +336,7 @@ async def delete_transfer(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ):
-    obj = _get_transfer_or_404(db, transfer_id, tenant_id)
+    obj = _get_draft_transfer(db, transfer_id, tenant_id)
     db.delete(obj)
     db.commit()
 
@@ -336,7 +350,7 @@ async def create_transfer_line(
 ):
     from app.core.uuid7 import uuid7
 
-    _get_transfer_or_404(db, transfer_id, tenant_id)
+    _get_draft_transfer(db, transfer_id, tenant_id)
     line = WarehouseTransferLine(
         id=uuid7(),
         transfer_id=transfer_id,
@@ -359,7 +373,7 @@ async def update_transfer_line(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ):
-    _get_transfer_or_404(db, transfer_id, tenant_id)
+    _get_draft_transfer(db, transfer_id, tenant_id)
     line = _get_transfer_line_or_404(db, transfer_id, line_id, tenant_id)
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(line, field, value)
@@ -375,7 +389,7 @@ async def delete_transfer_line(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ):
-    _get_transfer_or_404(db, transfer_id, tenant_id)
+    _get_draft_transfer(db, transfer_id, tenant_id)
     line = _get_transfer_line_or_404(db, transfer_id, line_id, tenant_id)
     db.delete(line)
     db.commit()

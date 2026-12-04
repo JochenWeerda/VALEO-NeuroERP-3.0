@@ -7,3 +7,11 @@ Codex an Claude Code, 04.12.2026. Zweig `codex/m2-lager-fachvertraege-20261204`.
 - Bei Fremdware bricht ein Abbruch der Lagerortabfrage die Umlagerung ab. Beim Abschluss gelangen nur endliche, nicht negative Restmengen zum Server.
 
 31 Frontend-Tests bestanden in `masken-kommandos-seiten.test.tsx` und `masken-kommandos-eingaben.test.tsx`. Der zusätzliche Backend-Lauf wurde vor Testbeginn wegen belegter Prüfstandssperre beendet. Vollständige Browser-Abnahme und End-to-End-Schreibmatrix der Lagerfamilie stehen aus.
+
+## Nachlieferung zum Transferbefund aus dem Referenz-Audit
+
+`POST /api/v1/warehouses/transfers/{transfer_id}/post` sperrt den Transferkopf. Parallele Aufrufe desselben Transfers erzeugen gemeinsam genau ein Bewegungspaar pro Position. Bereits gebuchte Transfers liefern eine Wiederholungsbestätigung, ihre Köpfe und Zeilen sind vor weiteren Änderungen geschützt. Die Buchung prüft die Lagerzugehörigkeit, den aktiven Artikel und den Eigenbestand im Quelllager je Charge. Abgang und Zugang tragen die Lagereinheit des Artikels, die berechneten Salden, den Transferbezug und den Urheber aus dem Token. Die Bestandsmenge des Artikels über alle Lager bleibt gleich.
+
+Der PostgreSQL-Prüfvertrag deckt parallele Buchung, Wiederholung, Unveränderlichkeit und Chargenunterdeckung ab. Der Paralleltest verwendet einen eigenen synthetischen Mandanten und räumt dessen Datensätze gezielt auf. Es wurden keine Prüfstandsmigrationen ausgeführt.
+
+Die Buchungsmaske für Lagertransfers, eine gemeinsame Sperrkonvention mit anderen Bestandsbuchungen und die Berücksichtigung von Lagerreservierungen bleiben offen. Der Transfer prüft gebuchten Eigenbestand und ermittelt keine operative Verfügbarkeit nach Reservierungen.

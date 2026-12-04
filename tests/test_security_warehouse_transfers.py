@@ -101,7 +101,7 @@ async def test_create_transfer_line_uses_context_tenant(monkeypatch):
     monkeypatch.setattr(
         warehouse_transfers,
         "_get_transfer_or_404",
-        lambda *_args, **_kwargs: SimpleNamespace(id="tr-1"),
+        lambda *_args, **_kwargs: SimpleNamespace(id="tr-1", status="draft"),
     )
     monkeypatch.setattr("app.core.uuid7.uuid7", lambda: "line-1")
 
