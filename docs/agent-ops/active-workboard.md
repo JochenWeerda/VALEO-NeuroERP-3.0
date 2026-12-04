@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M2-VERKAUF-FACHVERTRAEGE-20261204 — reserviert, Codex
+
+Zweig `codex/m2-verkauf-fachvertraege-20261204`. Dateibesitz umfasst den Aktionsvertrag für Dauerauftragsstammdaten. Belegauslösung, Steuer und Fibu bleiben außerhalb des Slices.
+
 ## M2-FACHVERTRAEGE-20261203 — in Arbeit, Codex (M2)
 
 Dateibesitz im lokalen Zweig `codex/m2-fachvertraege-20261203`: Kontaktpflege, bestehende Formulare für Einwilligung, Postfachanmeldung und Versand, zugehörige Tests und Register. Basis ist der gemergte Stand von PR #264. Vor einem gemeinsamen PostgreSQL-Lauf oder der Übernahme konkurrierender Änderungen erfolgt die Abstimmung über den Handshake.
