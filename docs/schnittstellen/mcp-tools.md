@@ -12,7 +12,7 @@ version: 3.0.0
 
 > Automatisch generiert aus `config/mcp_erp_tools.yaml` via `python scripts/generate_mcp_tool_reference.py`. **Nicht manuell bearbeiten.**
 
-Registry `MCP-ERP-TOOLS-001` (Schema 1.0) — 71 Tools in 22 Domaenen.
+Registry `MCP-ERP-TOOLS-001` (Schema 1.0) — 72 Tools in 22 Domaenen.
 
 ## Uebersicht
 
@@ -35,6 +35,7 @@ Registry `MCP-ERP-TOOLS-001` (Schema 1.0) — 71 Tools in 22 Domaenen.
 | `crm.activity.create` | crm | `crm:write` | ja | niedrig | nein |
 | `crm.activity.delete` | crm | `crm:write` | ja | mittel | nein |
 | `crm.activity.update` | crm | `crm:write` | ja | mittel | nein |
+| `crm.betriebsprofil.update` | crm | `crm:write` | nein | niedrig | nein |
 | `crm.contact.log` | crm | `crm:write` | ja | mittel | nein |
 | `crm.customer.open` | crm | `crm:read` | ja | niedrig | nein |
 | `crm.customer.search` | crm | `crm:read` | ja | niedrig | nein |
@@ -2152,6 +2153,130 @@ Kanonischer CRM-Aktivitaetencommand v1. Gleiche Fachregeln wie REST, Studio und 
       "type": "object"
     }
   }
+}
+```
+
+### `crm.betriebsprofil.update` — CRM-Betriebsprofil bearbeiten
+
+Ändert ausgewählte Betriebsprofilfelder. Fachrolle und geprüfte menschliche Identität erforderlich.
+
+- **Scope:** `crm:write`
+- **Idempotent:** nein
+- **Risikoklasse:** niedrig
+- **Audit:** n/a
+- **Human-Approval erforderlich:** nein
+- **Endpoint:** `POST /api/v1/mcp/tools/call`
+
+**Eingabe-Schema:**
+
+```json
+{
+  "$defs": {
+    "BetriebsProfilFachUpdate": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 255,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "vvvo_nr": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vvvo Nr"
+        },
+        "betriebsform": {
+          "anyOf": [
+            {
+              "maxLength": 100,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Betriebsform"
+        },
+        "flaeche_ha": {
+          "anyOf": [
+            {
+              "maximum": 99999999.99,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Flaeche Ha"
+        },
+        "tierbestand": {
+          "anyOf": [
+            {
+              "maximum": 2147483647,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tierbestand"
+        },
+        "notes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notes"
+        }
+      },
+      "title": "BetriebsProfilFachUpdate",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "profil_id": {
+      "maxLength": 36,
+      "minLength": 1,
+      "title": "Profil Id",
+      "type": "string"
+    },
+    "aenderungen": {
+      "$ref": "#/$defs/BetriebsProfilFachUpdate"
+    }
+  },
+  "required": [
+    "profil_id",
+    "aenderungen"
+  ],
+  "title": "BetriebsProfilMcpUpdate",
+  "type": "object"
 }
 ```
 

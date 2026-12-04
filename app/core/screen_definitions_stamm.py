@@ -395,7 +395,6 @@ def build_crm_kontakt_stamm() -> dict[str, Any]:
 def build_crm_betriebsprofil_stamm() -> dict[str, Any]:
     # Felder der Ressource (app/crm/schemas.BetriebsProfil). Die VVVO-Nr. kennzeichnet den Tierhaltungsbetrieb
     # (Futtermittellieferung, Rueckruf, QS) und wird seit 02.12.2026 am Profil gefuehrt; ort/status fuehrt es nicht.
-    # Bearbeiten: stamm_bearbeiten_vertraege.BEARBEITEN_WEGE.
     base = "/api/v1/crm/betriebsprofile"
     fields = [
         _feld("name", "Betrieb", required=True),
@@ -416,6 +415,14 @@ def build_crm_betriebsprofil_stamm() -> dict[str, Any]:
         felder=[*fields, _feld("contact_name", "Kontakt", readOnly=True),
                 _feld("created_at", "Erfasst", "datetime", readOnly=True)],
         edit_permission="crm.betriebsprofil.update",
+        edit_action_overrides={
+            "commandEndpoint": base + "/{entity_id}", "method": "PUT",
+            "responseAdapter": "resource.v1", "forbiddenForAgents": True, "inputPrefill": "entity",
+            "inputFields": [
+                {**field, "clearable": True} if field["key"] != "name" else field
+                for field in fields if field["key"] != "contact_id"
+            ],
+        },
         creation={
             "endpoint": base,
             "permission": "crm.betriebsprofil.create",

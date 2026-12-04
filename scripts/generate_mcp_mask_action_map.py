@@ -34,6 +34,11 @@ MUT_KEY = re.compile(
 
 # Explicit Mask-ID → MCP tool (writes or supporting reads for same workflow).
 MAPPED_RULES: dict[str, dict[str, str]] = {
+    "mask:crm/betriebsprofil:edit": {
+        "mcp_tool_id": "crm.betriebsprofil.update",
+        "coverage": "mapped",
+        "notes": "Teilaktualisierung über denselben CRM-Schreibdienst; MCP verlangt menschliche Identität und Fachrolle.",
+    },
     "mask:crm/customer-360:create_activity": {
         "mcp_tool_id": "crm.activity.create",
         "coverage": "mapped",

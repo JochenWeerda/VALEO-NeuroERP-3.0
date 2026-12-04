@@ -117,6 +117,81 @@ tools:
     endpoint: "POST /api/v1/mcp/tools/call"
     human_approval_required: false
 
+  - tool_id: crm.betriebsprofil.update
+    domain: crm
+    name: CRM-Betriebsprofil bearbeiten
+    description: Ändert ausgewählte Betriebsprofilfelder. Fachrolle und geprüfte menschliche Identität erforderlich.
+    scope: crm:write
+    idempotent: false
+    risk_class: low
+    data_classification: LOCAL_ONLY
+    input_schema:
+      $defs:
+        BetriebsProfilFachUpdate:
+          additionalProperties: false
+          properties:
+            name:
+              anyOf:
+              - maxLength: 255
+                minLength: 1
+                type: string
+              - type: 'null'
+              default: null
+              title: Name
+            vvvo_nr:
+              anyOf:
+              - type: string
+              - type: 'null'
+              default: null
+              title: Vvvo Nr
+            betriebsform:
+              anyOf:
+              - maxLength: 100
+                type: string
+              - type: 'null'
+              default: null
+              title: Betriebsform
+            flaeche_ha:
+              anyOf:
+              - maximum: 99999999.99
+                minimum: 0
+                type: number
+              - type: 'null'
+              default: null
+              title: Flaeche Ha
+            tierbestand:
+              anyOf:
+              - maximum: 2147483647
+                minimum: 0
+                type: integer
+              - type: 'null'
+              default: null
+              title: Tierbestand
+            notes:
+              anyOf:
+              - type: string
+              - type: 'null'
+              default: null
+              title: Notes
+          title: BetriebsProfilFachUpdate
+          type: object
+      additionalProperties: false
+      properties:
+        profil_id:
+          maxLength: 36
+          minLength: 1
+          title: Profil Id
+          type: string
+        aenderungen:
+          $ref: '#/$defs/BetriebsProfilFachUpdate'
+      required:
+      - profil_id
+      - aenderungen
+      title: BetriebsProfilMcpUpdate
+      type: object
+    endpoint: POST /api/v1/mcp/tools/call
+    human_approval_required: false
+
   - tool_id: crm.activity.create
     domain: crm
     name: CRM-Aktivitaet anlegen

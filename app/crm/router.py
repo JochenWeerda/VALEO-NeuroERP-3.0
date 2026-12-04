@@ -15,6 +15,7 @@ from app.core.database import get_db
 # Mandant nur aus der verifizierten Identitaet; vorher X-Tenant-Header mit Rueckfall "default" (RLS-DOMAIN-CRM).
 from app.core.tenant import get_tenant_id
 from . import models, schemas
+from .betriebsprofil import pflege_betriebsprofil
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 
 logger = logging.getLogger(__name__)
@@ -256,21 +257,10 @@ async def update_betriebsprofil(
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id)
 ):
-    """Update Betriebsprofil"""
-    db_profil = db.query(models.BetriebsProfil).filter(
-        models.BetriebsProfil.id == profil_id,
-        models.BetriebsProfil.tenant_id == tenant_id
-    ).first()
-    
-    if not db_profil:
-        raise HTTPException(status_code=404, detail="Betriebsprofil not found")
-    
-    for field, value in profil_update.model_dump(exclude_unset=True).items():
-        setattr(db_profil, field, value)
-    
+    """Aktualisiert ausschließlich explizit übermittelte Felder."""
+    profil = pflege_betriebsprofil(db, tenant_id, profil_id, profil_update)
     db.commit()
-    db.refresh(db_profil)
-    return db_profil
+    return profil
 
 
 @router.delete("/betriebsprofile/{profil_id}", status_code=204, dependencies=SCHREIBEN["CRM"])

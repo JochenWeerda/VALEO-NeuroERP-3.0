@@ -46,6 +46,7 @@ Vollständige Referenz: [mcp-tools.md](../schnittstellen/mcp-tools.md)
 | `crm.activity.create` | crm | `crm:write` | ja | niedrig | nein | `POST /api/v1/mcp/tools/call` |
 | `crm.activity.delete` | crm | `crm:write` | ja | mittel | nein | `POST /api/v1/mcp/tools/call` |
 | `crm.activity.update` | crm | `crm:write` | ja | mittel | nein | `POST /api/v1/mcp/tools/call` |
+| `crm.betriebsprofil.update` | crm | `crm:write` | nein | niedrig | nein | `POST /api/v1/mcp/tools/call` |
 | `crm.contact.log` | crm | `crm:write` | ja | mittel | nein | `POST /api/v1/mcp/tools/call` |
 | `crm.customer.open` | crm | `crm:read` | ja | niedrig | nein | `POST /api/v1/mcp/tools/call` |
 | `crm.customer.search` | crm | `crm:read` | ja | niedrig | nein | `POST /api/v1/mcp/tools/call` |

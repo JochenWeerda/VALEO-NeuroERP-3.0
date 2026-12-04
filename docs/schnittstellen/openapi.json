@@ -23398,10 +23398,12 @@
         "type": "object"
       },
       "BetriebsProfilUpdate": {
+        "additionalProperties": false,
         "properties": {
           "betriebsform": {
             "anyOf": [
               {
+                "maxLength": 100,
                 "type": "string"
               },
               {
@@ -23424,6 +23426,8 @@
           "flaeche_ha": {
             "anyOf": [
               {
+                "maximum": 99999999.99,
+                "minimum": 0.0,
                 "type": "number"
               },
               {
@@ -23435,6 +23439,8 @@
           "name": {
             "anyOf": [
               {
+                "maxLength": 255,
+                "minLength": 1,
                 "type": "string"
               },
               {
@@ -23457,6 +23463,8 @@
           "tierbestand": {
             "anyOf": [
               {
+                "maximum": 2147483647.0,
+                "minimum": 0.0,
                 "type": "integer"
               },
               {
@@ -254101,7 +254109,7 @@
         ]
       },
       "put": {
-        "description": "Update Betriebsprofil",
+        "description": "Aktualisiert ausschließlich explizit übermittelte Felder.",
         "operationId": "update_betriebsprofil_api_v1_crm_betriebsprofile__profil_id__put",
         "parameters": [
           {

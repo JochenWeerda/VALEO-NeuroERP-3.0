@@ -10260,6 +10260,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10300,6 +10301,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10340,6 +10342,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10380,6 +10383,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10421,6 +10425,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10462,6 +10467,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10502,6 +10508,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10535,6 +10542,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10575,6 +10583,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10615,6 +10624,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10654,6 +10664,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10695,6 +10706,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10737,6 +10749,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10783,6 +10796,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10823,6 +10837,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10865,6 +10880,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10906,6 +10922,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10948,6 +10965,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -10987,6 +11005,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11027,6 +11046,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11083,6 +11103,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11136,6 +11157,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11176,6 +11198,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11216,6 +11239,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11256,6 +11280,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11298,6 +11323,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11341,6 +11367,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11381,6 +11408,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11421,6 +11449,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11461,6 +11490,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11502,6 +11532,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11543,6 +11574,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11583,6 +11615,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11616,6 +11649,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11656,6 +11690,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11695,6 +11730,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11734,6 +11770,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11791,6 +11828,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11844,6 +11882,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11887,6 +11926,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11931,6 +11971,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -11972,6 +12013,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -12005,6 +12047,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -12047,6 +12090,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -12089,6 +12133,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -12135,6 +12180,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -12179,6 +12225,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -12220,6 +12267,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -12265,6 +12313,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -12306,6 +12355,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -12339,6 +12389,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -12381,6 +12432,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -12421,6 +12473,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -12461,6 +12514,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel
@@ -12501,6 +12555,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `crm.customer.summary360` — scope `crm:read`, Risiko niedrig
 - `crm.customer.open` — scope `crm:read`, Risiko niedrig
 - `crm.contact.log` — scope `crm:write`, Risiko mittel
+- `crm.betriebsprofil.update` — scope `crm:write`, Risiko niedrig
 - `crm.activity.create` — scope `crm:write`, Risiko niedrig
 - `crm.activity.update` — scope `crm:write`, Risiko mittel
 - `crm.activity.delete` — scope `crm:write`, Risiko mittel

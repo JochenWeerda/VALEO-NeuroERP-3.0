@@ -11,9 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M2-CRM-BETRIEBSPROFIL-20261204 — reserviert, Codex
+## M2-CRM-BETRIEBSPROFIL-20261204 — zur Abnahme, Codex
 
 Zweig `codex/crm-betriebsprofil-20261204`. Dateibesitz umfasst den CRUD-Vertrag des CRM-Betriebsprofils, seine Maskenaktion, MCP- und CLI-Anbindung sowie zugehörige Tests und Register. Abnahme durch Claude nach Übergabe. Keine Prüfstandsmigration.
+
+Die Bearbeiten-Aktion nutzt den bestehenden Teil-PUT für sechs Fachfelder. MCP nutzt denselben Schreibdienst mit menschlicher Identität und Bereichsrolle. Die fokussierte Prüfung ergab 140 bestandene Tests. [Übergabe](handshakes/codex-crm-betriebsprofil-20261204.md)
 
 ## M2-FACHVERTRAEGE-20261203 — in Arbeit, Codex (M2)
 

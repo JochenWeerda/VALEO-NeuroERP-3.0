@@ -147,16 +147,35 @@ class BetriebsProfilCreate(BetriebsProfilBase):
     _vvvo = field_validator("vvvo_nr")(classmethod(lambda cls, v: _vvvo_normalisiert(v)))
 
 
-class BetriebsProfilUpdate(BaseModel):
-    name: Optional[str] = None
+class BetriebsProfilFachUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: Optional[str] = Field(None, min_length=1, max_length=255)
     vvvo_nr: Optional[str] = None
-    betriebsform: Optional[str] = None
-    flaeche_ha: Optional[float] = None
-    tierbestand: Optional[int] = None
-    contact_id: Optional[str] = None
+    betriebsform: Optional[str] = Field(None, max_length=100)
+    flaeche_ha: Optional[float] = Field(None, ge=0, le=99999999.99)
+    tierbestand: Optional[int] = Field(None, ge=0, le=2147483647)
     notes: Optional[str] = None
 
     _vvvo = field_validator("vvvo_nr")(classmethod(lambda cls, v: _vvvo_normalisiert(v)))
+
+    @field_validator("name")
+    @classmethod
+    def name_nicht_leer(cls, value: str | None) -> str:
+        if value is None or not value.strip():
+            raise ValueError("Der Betriebsname darf nicht leer sein.")
+        return value
+
+
+class BetriebsProfilUpdate(BetriebsProfilFachUpdate):
+    contact_id: Optional[str] = None
+
+
+class BetriebsProfilMcpUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    profil_id: str = Field(min_length=1, max_length=36)
+    aenderungen: BetriebsProfilFachUpdate
 
 
 class BetriebsProfil(BetriebsProfilBase):

@@ -681,6 +681,8 @@ def execute_mcp_tool(db: Session, request: ToolExecutionRequest, user: dict, ten
         return _log_contact(db, request, actor, tenant)
     if request.tool_name in {"crm.activity.create","crm.activity.update","crm.activity.delete"}:
         return _activity_command(db, request, actor, tenant)
+    if request.tool_name == "crm.betriebsprofil.update":
+        return _betriebsprofil_update(db, request, tenant, user)
     if request.tool_name == "crm.lead.qualify":
         return _qualify_lead(db, request, actor, tenant)
     if request.tool_name == "sales.order.status":
@@ -3810,6 +3812,29 @@ def _propose_invoice(db: Session, request: ToolExecutionRequest, actor: str, ten
     except Exception as exc:
         db.rollback()
         raise HTTPException(503, "ERP tool transaction failed; no success confirmed") from exc
+
+
+def _betriebsprofil_update(db: Session, request: ToolExecutionRequest, tenant: str, user: dict) -> dict:
+    from app.auth.bereich_roles import CRM
+    from app.auth.deps import effective_roles
+    from app.crm.betriebsprofil import pflege_betriebsprofil
+    from app.crm.schemas import BetriebsProfilMcpUpdate
+
+    if user["raw"].get("identity_type") != "human" or not effective_roles(user.get("roles")).intersection(CRM):
+        raise HTTPException(403, "Menschliche Identität mit CRM- oder Vertriebs-Schreibrecht erforderlich")
+    try:
+        command = BetriebsProfilMcpUpdate.model_validate(request.parameters)
+    except ValidationError as error:
+        raise HTTPException(422, "Ungültige Betriebsprofil-Änderung") from error
+    if not command.aenderungen.model_fields_set:
+        raise HTTPException(422, "Mindestens ein Änderungsfeld ist erforderlich")
+    preview = request.mode != "execute"
+    profil = pflege_betriebsprofil(db, tenant, command.profil_id, command.aenderungen, vorschau=preview)
+    if preview:
+        return {"success": True, "mode": request.mode, "profil_id": profil.id,
+                "proposedChanges": command.aenderungen.model_dump(mode="json", exclude_unset=True)}
+    db.commit()
+    return {"success": True, "mode": request.mode, "profil": profil.model_dump(mode="json")}
 
 
 def _activity_command(db: Session, request: ToolExecutionRequest, actor: str, tenant: str) -> dict:
