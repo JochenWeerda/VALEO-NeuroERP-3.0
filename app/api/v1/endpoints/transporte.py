@@ -13,7 +13,7 @@ from app.core.tenant import get_tenant_id
 from app.domains.operations.models import FahrerStatus
 from app.domains.operations.repository import FahrerRepository
 
-from app.api.v1.schemas.transporte_schemas import TransporteOut
+from app.api.v1.schemas.transporte_schemas import FahrerOut, TransporteOut
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 
 
@@ -62,7 +62,7 @@ class FahrerPatch(BaseModel):
 
 
 @router.get("/fahrer", summary="Fahrer auflisten",
-    response_model=list[TransporteOut]
+    response_model=list[FahrerOut]
 )
 def list_fahrer(
     status: Optional[str] = None,
@@ -86,7 +86,7 @@ def list_fahrer(
 
 
 @router.get("/fahrer/{fahrer_id}", summary="Fahrer abrufen",
-    response_model=TransporteOut
+    response_model=FahrerOut
 )
 def get_fahrer(
     fahrer_id: str,

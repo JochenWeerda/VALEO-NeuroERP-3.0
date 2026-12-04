@@ -461,6 +461,10 @@ def richte_skr03_ein(db: Session, tenant_id: str, gueltig_von: date = date(2021,
     from app.finance.steuerfindung.saetze import richte_steuersaetze_ein
 
     richte_steuersaetze_ein(db, tenant_id)
+    # Zuordnung Kategorie -> Konten/UStVA als Entwurf (fachliche Freigabe noetig, Wave D).
+    from app.finance.steuerfindung.zuordnungen import richte_vorlage_ein
+
+    richte_vorlage_ein(db, tenant_id)
     return angelegt
 
 

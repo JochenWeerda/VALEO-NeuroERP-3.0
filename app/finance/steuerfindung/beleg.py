@@ -109,21 +109,35 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
             rc_tatbestand=(pos.get("metadata") or {}).get("rc_tatbestand") if isinstance(pos.get("metadata"), dict)
             else None)
         entscheidung = bestimme(fall, saetze)
+        zuordnung = _zuordnung(db, tenant_id, entscheidung.kategorie, fall.richtung, datum)
         if entscheidung.kategorie == "THIRD_COUNTRY_IMPORT" and einfuhr.get("zoll_mrn"):
             # Zollbeleg liegt vor: kein Erfassungshinweis mehr.
             from dataclasses import replace
 
             entscheidung = replace(entscheidung, hinweise=tuple(h for h in entscheidung.hinweise
                                                                  if not h.startswith("Zollbeleg erfassen")))
-        ergebnis.append(_abgleich(pos, entscheidung, (stand.hinweise if stand else ())))
+        ergebnis.append(_abgleich(pos, entscheidung, (stand.hinweise if stand else ()), zuordnung))
     return ergebnis
 
 
-def _abgleich(pos: dict[str, Any], e: Any, statushinweise: tuple[str, ...]) -> dict[str, Any]:
+def _zuordnung(db: Session, tenant_id: str, kat: str, richtung: str, am: date) -> Optional[dict[str, Any]]:
+    """Freigegebene Zuordnung der Kategorie (Wave D) - nur sie wirkt; Entwuerfe nie."""
+    from app.finance.steuerfindung.zuordnungen import aktuell
+    from app.finance.steuerschluessel import kontenrahmen
+
+    return aktuell(db, tenant_id, kat, richtung, am, kontenrahmen(db, tenant_id) or "SKR03")
+
+
+def _abgleich(pos: dict[str, Any], e: Any, statushinweise: tuple[str, ...],
+              zuordnung: Optional[dict[str, Any]] = None) -> dict[str, Any]:
     gewaehlt = Decimal(str(pos.get("tax_rate") or 0))
     art = kategorie(e.kategorie).art
     abweichung: Optional[str] = None
-    if e.pruefung_noetig:
+    soll = (zuordnung or {}).get("steuerschluessel")
+    if soll and not e.pruefung_noetig and (pos.get("tax_code") or "") != soll:
+        abweichung = (f"Steuerschluessel {pos.get('tax_code') or '-'} - freigegebene Zuordnung fuer "
+                      f"{e.kategorie}: {soll} ({e.begruendung}).")
+    elif e.pruefung_noetig:
         abweichung = f"Pruefbedarf: {e.begruendung}"
     elif art in (Art.STEUERPFLICHTIG, Art.PAUSCHAL, Art.NULLSATZ) and e.satz is not None and gewaehlt != e.satz:
         abweichung = (f"Steuersatz {gewaehlt.normalize():f} % - Steuerfindung ergibt {e.satz.normalize():f} % "
@@ -133,7 +147,7 @@ def _abgleich(pos: dict[str, Any], e: Any, statushinweise: tuple[str, ...]) -> d
                       "mit dem Kontenmapping freigegeben.")
     hinweise = [*([abweichung] if abweichung else []), *e.hinweise,
                 *(statushinweise if art == Art.PAUSCHAL else ())]
-    return {"pos": pos.get("line_number"), "kategorie": e.kategorie,
+    return {"pos": pos.get("line_number"), "kategorie": e.kategorie, "steuerschluessel": soll,
             "satz": str(e.satz) if e.satz is not None else None, "rechtsgrundlage": e.rechtsgrundlage,
             "begruendung": e.begruendung, "hinweise": hinweise, "wiedervorlage": e.wiedervorlage,
             "abweichung": abweichung is not None}
@@ -162,3 +176,9 @@ def hinweistext(pruefung: list[dict[str, Any]]) -> Optional[str]:
     """Hinweise fuer den Belegkopf, je Position eine Zeile; ``None`` wenn alles stimmig ist."""
     zeilen = [f"Pos. {p['pos']}: {h}" for p in pruefung for h in p["hinweise"]]
     return "\n".join(zeilen) or None
+
+
+def schluesselvorschlag(db: Session, tenant_id: str, header: dict[str, Any], artikel_nr: str) -> Optional[str]:
+    """Steuerschluessel aus der freigegebenen Zuordnung fuer eine Position ohne gewaehlten Schluessel - oder ``None``."""
+    pruefung = steuerpruefung(db, tenant_id, header, [{"line_number": 0, "article_number": artikel_nr, "tax_rate": 0}])
+    return pruefung[0]["steuerschluessel"] if pruefung else None
