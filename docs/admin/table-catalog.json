@@ -23611,6 +23611,7 @@
             "app/api/v1/endpoints/tax_keys.py",
             "app/core/screen_definitions_capture.py",
             "app/finance/steuerfindung/beleg.py",
+            "app/finance/steuerfindung/zuordnungen.py",
             "app/finance/steuerschluessel.py",
             "app/finance/ustva.py",
             "app/services/beleg_erechnung.py",
@@ -23625,6 +23626,7 @@
           ],
           "written_by": [
             "app/api/v1/endpoints/tax_keys.py",
+            "app/finance/steuerfindung/zuordnungen.py",
             "app/finance/steuerschluessel.py"
           ]
         },
