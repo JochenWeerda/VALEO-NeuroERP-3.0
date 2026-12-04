@@ -159,12 +159,16 @@ def _max_abs_position_delta_pct(positionen: list[dict[str, Any]]) -> Decimal:
 @router.post("/match/auto", response_model=AutoMatchOut, summary="PROC-3WM-001: 3-Wege-Match ausführen und Ergebnis persistieren", status_code=201, dependencies=SCHREIBEN["EINKAUF"])
 def auto_match_and_persist(
     body: AutoMatchIn,
+    request: Request,
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
     """Führt den 3-Wege-Match aus und speichert das Ergebnis in procurement_match_results."""
     from sqlalchemy import text
 
+    actor = gepruefter_akteur_aus_request(request)
+    if body.matched_by is not None and body.matched_by != actor:
+        raise HTTPException(422, "Der angegebene Bearbeiter entspricht nicht der Anmeldung.")
     service = ProcurementMatchService(db, tenant_id)
     result = service.match_three_way(body.bestellnummer)
     if not result.get("found", False):
@@ -174,6 +178,16 @@ def auto_match_and_persist(
     positionen = result.get("positionen") or []
     invoices = result.get("rechnungen") or []
     goods_receipts = result.get("wareneingaenge") or []
+    po_id = result["bestellung_id"]
+    # Der Abgleich umfasst die gesamte Bestellung. Die vorhandenen Einzel-ID-Spalten
+    # dürfen bei mehreren Belegen nicht stellvertretend auf einen davon zeigen.
+    receipt_ids = {row["id"] for row in goods_receipts}
+    invoice_ids = {row["id"] for row in invoices}
+    gr_id = next(iter(receipt_ids)) if len(receipt_ids) == 1 else None
+    invoice_id = next(iter(invoice_ids)) if len(invoice_ids) == 1 else None
+    for supplied, resolved in ((body.po_id, po_id), (body.gr_id, gr_id), (body.ap_invoice_id, invoice_id)):
+        if supplied is not None and supplied != resolved:
+            raise HTTPException(422, "Die angegebene Beleg-ID entspricht nicht eindeutig der geprüften Belegkette.")
     qty_delta_pct = _max_abs_position_delta_pct(positionen)
     value_delta_pct = _decimal_from(three_way.get("abweichung_pct")).copy_abs()
     qty_tolerance_pct = _decimal_from(body.qty_tolerance_pct)
@@ -209,7 +223,7 @@ def auto_match_and_persist(
     try:
         from app.core.uuid7 import uuid7
         match_id = str(uuid7())
-        db.execute(
+        match_id = db.execute(
             text("""
                 INSERT INTO domain_procurement.procurement_match_results
                     (id, tenant_id, po_id, gr_id, ap_invoice_id, match_status,
@@ -219,11 +233,11 @@ def auto_match_and_persist(
                 VALUES (:id, :tid, :po_id, :gr_id, :ap_id, :status,
                         :qty_po, :qty_gr, :qty_ap, :price_po, :price_ap,
                         :qty_tol, :price_tol, :discr, :by, NOW())
-                ON CONFLICT DO NOTHING
+                RETURNING id
             """),
             {
                 "id": match_id, "tid": tenant_id,
-                "po_id": body.po_id, "gr_id": body.gr_id, "ap_id": body.ap_invoice_id,
+                "po_id": po_id, "gr_id": gr_id, "ap_id": invoice_id,
                 "status": match_status,
                 "qty_po": _sum_position_value(positionen, "bestellt"),
                 "qty_gr": _sum_position_value(positionen, "geliefert"),
@@ -232,13 +246,13 @@ def auto_match_and_persist(
                 "price_ap": three_way.get("fakturiert_netto"),
                 "qty_tol": body.qty_tolerance_pct,
                 "price_tol": body.price_tolerance_pct,
-                "discr": discrepancy, "by": body.matched_by,
+                "discr": discrepancy, "by": actor,
             },
-        )
+        ).scalar_one()
         db.commit()
     except Exception as exc:
         db.rollback()
-        raise HTTPException(503, f"Match-Ergebnis konnte nicht gespeichert werden: {exc}") from exc
+        raise HTTPException(503, "Match-Ergebnis konnte nicht gespeichert werden.") from exc
 
     return {
         "match_id": match_id,

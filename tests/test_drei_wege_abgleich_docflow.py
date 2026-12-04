@@ -122,3 +122,38 @@ def test_stornierter_wareneingang_und_fremder_mandant(e):
     fremd = ProcurementMatchService(e["db"], "anderer-mandant")
     assert fremd.match(nummer) == {"found": False, "detail": "Bestellung nicht auflösbar."}
     assert fremd.list_orders() == []
+
+
+def test_auto_match_speichert_gepruefte_belege_und_token_urheber(e):
+    from fastapi import HTTPException, Request
+
+    from app.api.v1.endpoints.procurement_match import AutoMatchIn, auto_match_and_persist
+
+    db, tenant = e["db"], e["t"]
+    order, number, item = _bestellung(e)
+    receipt = _wandle(e, order, "goods_receipt", {item: 6})
+    invoice = _wandle(e, receipt, "purchase_invoice")
+    request = Request({"type": "http", "state": {"token_claims": {"sub": "einkauf-token"}}})
+    persisted = sa.text("SELECT po_id, gr_id, ap_invoice_id, matched_by FROM "
+                        "domain_procurement.procurement_match_results WHERE id = :id AND tenant_id = :tenant")
+
+    for fields in ({"po_id": str(uuid.uuid4())}, {"gr_id": str(uuid.uuid4())},
+                   {"ap_invoice_id": str(uuid.uuid4())}, {"matched_by": "fremder-akteur"}):
+        with pytest.raises(HTTPException) as error:
+            auto_match_and_persist(AutoMatchIn(bestellnummer=number, **fields), request, db, tenant)
+        assert error.value.status_code == 422
+    assert db.execute(sa.text("SELECT count(*) FROM domain_procurement.procurement_match_results "
+                              "WHERE tenant_id = :tenant"), {"tenant": tenant}).scalar_one() == 0
+
+    result = auto_match_and_persist(AutoMatchIn(bestellnummer=number), request, db, tenant)
+    row = db.execute(persisted, {"id": result["match_id"], "tenant": tenant}).one()
+    assert tuple(row) == (str(order), receipt, invoice, "einkauf-token")
+
+    second = _wandle(e, order, "goods_receipt", {item: 4})
+    with pytest.raises(HTTPException) as ambiguous:
+        auto_match_and_persist(AutoMatchIn(bestellnummer=number, gr_id=second), request, db, tenant)
+    assert ambiguous.value.status_code == 422
+    result = auto_match_and_persist(AutoMatchIn(bestellnummer=number), request, db, tenant)
+    assert tuple(db.execute(persisted, {"id": result["match_id"], "tenant": tenant}).one()) == (
+        str(order), None, invoice, "einkauf-token",
+    )

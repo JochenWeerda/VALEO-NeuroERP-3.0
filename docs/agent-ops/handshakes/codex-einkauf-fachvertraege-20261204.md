@@ -7,3 +7,9 @@ Codex an Claude Code, 04.12.2026. Zweig `codex/m2-einkauf-fachvertraege-20261204
 - Die Kompatibilitäts-API für ältere Aufrufer besteht weiterhin. Ihre Ablösung oder fachliche Härtung ist ein separater Scope.
 
 6 Backend-Tests bestanden, einschließlich der Vorschau- und Ausführungsfälle auf dem vorhandenen PostgreSQL-Prüfstand unter Sperre. 14 Frontend-Tests bestanden für Ressourcenadapter und Angebotsliste. Durchgehende Browser-Abnahme und die übrigen Einkaufsmasken stehen aus. Keine Migration eingespielt oder markiert.
+
+## Nachlieferung zum gespeicherten Drei-Wege-Abgleich
+
+`POST /api/v1/procurement/match/auto` übernimmt Bestellung, Wareneingang und Rechnung aus der tatsächlich geprüften Kette. Mitgesendete IDs sind Kompatibilitätsangaben und müssen mit den ermittelten IDs übereinstimmen. Der Urheber kommt aus dem geprüften Token. Die Rückgabe enthält die vom INSERT bestätigte Ergebnis-ID.
+
+Das bestehende Register hat je Belegstufe eine Einzel-ID. Bei mehreren Wareneingängen oder mehreren Rechnungen bleibt die jeweilige Einzel-ID leer. Die vollständige Kette steht im unmittelbaren Ergebnis. Ein dauerhaftes Abbild aller Einzelbeleg-IDs und die Anbindung der Abgleichsmaske sind offen.
