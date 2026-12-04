@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 720 Tabellen, 9441 Spalten.**
+**31 Schemas, 720 Tabellen, 9442 Spalten.**
 
 ## Schemas
 
@@ -45,7 +45,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_meldewesen` | `finance` | 2 | 21 |
 | `domain_mfg` | `inventory` | 3 | 15 |
 | `domain_nachweisraum` | `dms-compliance` | 3 | 31 |
-| `domain_ops` | `inventory` | 75 | 1082 |
+| `domain_ops` | `inventory` | 75 | 1083 |
 | `domain_portal` | `crm` | 9 | 150 |
 | `domain_pos` | `finance` | 4 | 41 |
 | `domain_pricing` | `finance` | 5 | 49 |
@@ -1327,7 +1327,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `ops_fahrzeug_schaeden` | `inventory` | prefix | `id` | id, fahrzeug_id, datum, ort, beschreibung, schadenhoehe_eur, versicherung_gemeldet, versicherungs_nr, gegner_kennzeichen, polizei_aktenzeichen, status, abgeschlossen_am, erstellt_von, created_at, updated_at, tenant_id |
 | `ops_fahrzeug_status_historie` | `inventory` | prefix | `id` | id, fahrzeug_id, von_status, zu_status, grund, benutzer, km_stand, timestamp, tenant_id |
 | `ops_fahrzeug_touren` | `inventory` | prefix | `id` | id, fahrzeug_id, fahrer_id, tour_nummer, start_zeit, ende_zeit, start_adresse, ziel_adresse, kilometer, status, artikel, menge, created_at, created_by, tenant_id |
-| `ops_fahrzeuge` | `inventory` | prefix | `id` | id, kennzeichen, typ, marke, modell, baujahr, kilometerstand, versicherung, naechste_pruefung, naechste_inspektion, letzte_inspektion, status, tank_groesse, aktueller_tank, zulassungsdatum, abmeldedatum, created_at, updated_at, created_by, updated_by, ro_nummer, is_neu, betrieb, bereich, pol_kennzeichen, verwendung, kfz_brief_nummer, schadstoffgruppe, leistung_kw, kraftstoff, fahrgestellnummer, erstzulassung, ausstattung, fahrtenschreiber_vorhanden, ahk_vorhanden, ladekran_vorhanden, fahrer_name, fahrer_vorname, km_stand_alle_eintraege, bestellnummer, bestelldatum, haendler, zustand, kaufsumme_eur, kaufdatum, verkaufsdatum, kostenstelle, abschreibungsart, afa_jahre, afa_eur_jaehrlich, afa_eur_monatlich, leasingdauer_monate, leasinggesellschaft, leasingrate_eur, kfz_steuer_eur, kfz_steuernummer, kontierung, finanzamt, versicherungs_gesellschaft, versicherungsschein_nr, versicherung_satz_eur_monat, versicherung_haftpflicht, versicherung_kasko, naechster_tuev_termin, naechster_asu_termin, leergewicht_kg, nutzlast_kg, gesamtgewicht_kg, anhaengerlast_kg, winterreifen_vorhanden, winterreifen_eingelagert, handy_freisprecheinrichtung, handy_fabrikat, handy_rufnummer, tenant_id |
+| `ops_fahrzeuge` | `inventory` | prefix | `id` | id, kennzeichen, typ, marke, modell, baujahr, kilometerstand, versicherung, naechste_pruefung, naechste_inspektion, letzte_inspektion, status, tank_groesse, aktueller_tank, zulassungsdatum, abmeldedatum, created_at, updated_at, created_by, updated_by, ro_nummer, is_neu, betrieb, bereich, pol_kennzeichen, verwendung, kfz_brief_nummer, schadstoffgruppe, leistung_kw, kraftstoff, fahrgestellnummer, erstzulassung, ausstattung, fahrtenschreiber_vorhanden, ahk_vorhanden, ladekran_vorhanden, fahrer_name, fahrer_vorname, km_stand_alle_eintraege, bestellnummer, bestelldatum, haendler, zustand, kaufsumme_eur, kaufdatum, verkaufsdatum, kostenstelle, abschreibungsart, afa_jahre, afa_eur_jaehrlich, afa_eur_monatlich, leasingdauer_monate, leasinggesellschaft, leasingrate_eur, kfz_steuer_eur, kfz_steuernummer, kontierung, finanzamt, versicherungs_gesellschaft, versicherungsschein_nr, versicherung_satz_eur_monat, versicherung_haftpflicht, versicherung_kasko, naechster_tuev_termin, naechster_asu_termin, leergewicht_kg, nutzlast_kg, gesamtgewicht_kg, anhaengerlast_kg, winterreifen_vorhanden, winterreifen_eingelagert, handy_freisprecheinrichtung, handy_fabrikat, handy_rufnummer, tenant_id, drucker_name |
 | `ops_flow_spine_instance_documents` | `inventory` | prefix | `id` | id, instance_id, tenant_id, process_key, document_type, document_id, relation, linked_by, created_at |
 | `ops_flow_spine_instance_events` | `inventory` | prefix | `id` | id, instance_id, process_key, tenant_id, event_type, from_lifecycle_status, to_lifecycle_status, from_business_status, to_business_status, node_id, actor_id, reason_category, reason_code, reason_note, payload, created_at |
 | `ops_flow_spine_instances` | `inventory` | prefix | `id` | id, case_number, process_key, label, customer_id, customer_name, subject, entry_mode, linked_document_id, linked_document_type, node_statuses, active_node_id, last_actor, last_action_label, tenant_id, created_at, updated_at, lifecycle_status, business_status, resume_node_id, resume_route, resume_payload, assigned_owner, last_activity_at, blocked_until, completion_reason_code, cancellation_reason_category, cancellation_reason_code, failure_reason_category, failure_reason_code, reason_note, closed_at, closed_by, cancelled_at, cancelled_by, failed_at, failed_by, version_no |

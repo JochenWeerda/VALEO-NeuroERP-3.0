@@ -1,7 +1,7 @@
 """Zuordnung Steuerkategorie -> Konten, UStVA-Kennzahlen, DATEV-BU je Mandant, versioniert mit Freigabe (Wave D).
 
 Revision ID: steuerzuordnungen_20261204
-Revises: steuernachweise_20261203
+Revises: fuhrpark_drucker_20261203
 
 Vorgabe ``docs/specs/steuer/steuerfindung-vorgabe-20261203.md`` Abschnitte 9 und 10: Kategorie, Satz, UStVA-Mapping,
 Sachkonto und DATEV-BU-Schluessel sind eigene Objekte; Kontenrahmen (SKR03, SKR04, individuell), Gueltigkeit,
@@ -15,7 +15,7 @@ from __future__ import annotations
 from alembic import op
 
 revision = "steuerzuordnungen_20261204"
-down_revision = "steuernachweise_20261203"
+down_revision = "fuhrpark_drucker_20261203"
 branch_labels = None
 depends_on = None
 
