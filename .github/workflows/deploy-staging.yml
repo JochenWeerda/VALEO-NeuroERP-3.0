@@ -33,7 +33,7 @@ jobs:
       backend_image: ${{ steps.image.outputs.backend_ref }}
       frontend_image: ${{ steps.image.outputs.frontend_ref }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: docker/login-action@v3
         with:
           registry: ${{ env.REGISTRY }}
@@ -67,7 +67,7 @@ jobs:
       name: staging
       url: ${{ vars.STAGING_URL }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: azure/setup-kubectl@v4
       - uses: azure/setup-helm@v4
 
