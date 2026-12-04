@@ -181367,6 +181367,120 @@
         "title": "_CertificationItem",
         "type": "object"
       },
+      "_Entwurf": {
+        "properties": {
+          "aufwand_konto": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aufwand Konto"
+          },
+          "datev_bu": {
+            "anyOf": [
+              {
+                "maxLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datev Bu"
+          },
+          "erloes_konto": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erloes Konto"
+          },
+          "kz_bemessung": {
+            "anyOf": [
+              {
+                "maxLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kz Bemessung"
+          },
+          "kz_steuer": {
+            "anyOf": [
+              {
+                "maxLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kz Steuer"
+          },
+          "kz_vorsteuer": {
+            "anyOf": [
+              {
+                "maxLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kz Vorsteuer"
+          },
+          "steuer_konto": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuer Konto"
+          },
+          "steuerschluessel": {
+            "anyOf": [
+              {
+                "maxLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerschluessel"
+          },
+          "vorsteuer_konto": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorsteuer Konto"
+          }
+        },
+        "title": "_Entwurf",
+        "type": "object"
+      },
       "_Erfassung": {
         "properties": {
           "erhalten_am": {
@@ -181617,6 +181731,21 @@
           "tm_pct"
         ],
         "title": "_FeedingControlIn",
+        "type": "object"
+      },
+      "_Freigabe": {
+        "properties": {
+          "grund": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "_Freigabe",
         "type": "object"
       },
       "_JahreswechselBody": {
@@ -310566,6 +310695,176 @@
           }
         ],
         "summary": "Nachweis liegt vor",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
+    "/api/v1/finance/steuerzuordnungen": {
+      "get": {
+        "operationId": "zuordnungen_api_v1_finance_steuerzuordnungen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zuordnungen mit fehlenden Pflichtfeldern",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
+    "/api/v1/finance/steuerzuordnungen/vorlage": {
+      "post": {
+        "operationId": "vorlage_api_v1_finance_steuerzuordnungen_vorlage_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "SKR03-Vorlage als Entwurf anlegen",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
+    "/api/v1/finance/steuerzuordnungen/{zuordnung_id}": {
+      "put": {
+        "operationId": "entwurf_pflegen_api_v1_finance_steuerzuordnungen__zuordnung_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "zuordnung_id",
+            "required": true,
+            "schema": {
+              "title": "Zuordnung Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Entwurf"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Entwurf pflegen (Konten, Kennzahlen, BU)",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
+    "/api/v1/finance/steuerzuordnungen/{zuordnung_id}/freigeben": {
+      "post": {
+        "operationId": "freigabe_api_v1_finance_steuerzuordnungen__zuordnung_id__freigeben_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "zuordnung_id",
+            "required": true,
+            "schema": {
+              "title": "Zuordnung Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Freigabe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zuordnung fachlich freigeben (nur vollstaendig, mit Begruendung)",
         "tags": [
           "finance",
           "steuer"

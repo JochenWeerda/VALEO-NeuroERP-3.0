@@ -516,6 +516,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `steuersaetze_20261203` | Versionierte Steuersaetze je Mandant fuer die Steuerfindung (03.12.2026, Wave A). |
 | `steuerschluessel_aufwandskonto_20261013` | Steuerschluessel tragen ein Aufwandskonto fuer Eingangsbelege. |
 | `steuerschluessel_einheit_20261012` | Steuerschluessel: eine Quelle. Erloeskonto und Paragraf-24-Kennzeichen an ``tax_keys``. |
+| `steuerzuordnungen_20261204` | Zuordnung Steuerkategorie -> Konten, UStVA-Kennzahlen, DATEV-BU je Mandant, versioniert mit Freigabe (Wave D). |
 | `streckengeschaefte_table_merge_20260424` | Streckengeschaefte persistent (public.streckengeschaefte); merge mehrerer Alembic-Heads. |
 | `studio_history_20261014` | Transactional append-only Studio revision history. |
 | `suchbegriff_suchschluessel_20261202` | Suchbegriff am Geschaeftspartner, Suchschluessel mit Praefix-Index (02.12.2026). |

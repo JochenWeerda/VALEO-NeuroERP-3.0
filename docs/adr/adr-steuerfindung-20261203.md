@@ -116,6 +116,17 @@ Vorgabe verlangt einen zentralen, deterministischen Dienst mit versionierten Kat
   EUSt bleibt getrennt von Erwerbsteuer und Rechnung, mit erfasstem Zollbeleg entfaellt der Erfassungshinweis.
   Meldung (Kz 62) und Buchung folgen mit Wave D.
 
+## Wave D1 (umgesetzt)
+
+- Zuordnung Kategorie -> Erloes-/Aufwands-, Steuer-, Vorsteuerkonto, UStVA-Kennzahlen (Bemessung, Steuer, Vorsteuer),
+  DATEV-BU und optional Steuerschluessel als eigenes Objekt `domain_erp.steuerzuordnungen` je Mandant, Kontenrahmen,
+  Richtung und Zeitraum mit Freigabestatus (Migration `steuerzuordnungen_20261204`, RLS).
+- SKR03-Vorlage nach der Vorgabe (Konten SKR03 2026, Kennzahlen Vordruck 2026) als **Entwurf**; DATEV-BU und nicht
+  bestaetigte Konten bleiben leer. SKR04/individuell: keine geratene Vorlage.
+- Freigabe nur vollstaendig (Pflichtfelder je Art und Richtung), mit Begruendung, Rolle Finance-Admin; festgehalten wer
+  und wann. Freigegebene Zeilen sind unveraenderlich; Aenderung = neue Zeile mit spaeterem Beginn. Nur freigegebene
+  Zuordnungen wirken - die Steuerfindung nutzt sie ab Wave D2.
+
 ## Konsequenzen
 
 Wave B bindet Partnerstatus, § 24 und VIES an; C die Warenbewegung und Nachweise; D Konten/UStVA/DATEV; E Snapshot
