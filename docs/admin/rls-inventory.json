@@ -1,21 +1,21 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 796,
+  "tables": 797,
   "by_class": {
-   "A": 730,
+   "A": 731,
    "B": 22,
    "C": 8,
    "D": 36
   },
-  "rls_enabled": 698,
+  "rls_enabled": 699,
   "tenant_types": {
    "character varying": 335,
    "character varying(100)": 9,
    "character varying(120)": 63,
    "character varying(128)": 1,
    "character varying(255)": 1,
-   "character varying(36)": 97,
+   "character varying(36)": 98,
    "character varying(50)": 1,
    "character varying(64)": 103,
    "character varying(80)": 24,
@@ -956,6 +956,14 @@
    "rls": false,
    "force_rls": false,
    "policies": 0
+  },
+  {
+   "table": "domain_compliance.steuernachweise",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
   },
   {
    "table": "domain_compliance.whistleblower_reports",

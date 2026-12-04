@@ -136,6 +136,7 @@ domains:
       - exchange_rates
       - waehrung
       - ust_id_pruefung
+      - steuernachweise
       - financial_reports
       - forderungsgruppen
       - gelangensbestaetigung

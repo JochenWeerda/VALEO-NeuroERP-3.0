@@ -181344,6 +181344,37 @@
         "title": "_CertificationItem",
         "type": "object"
       },
+      "_Erfassung": {
+        "properties": {
+          "erhalten_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erhalten Am"
+          },
+          "referenz": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "z. B. MRN mit Ausgangsvermerk",
+            "title": "Referenz"
+          }
+        },
+        "title": "_Erfassung",
+        "type": "object"
+      },
       "_FanOptions": {
         "description": "GfE-2023 / FAN1 ⇄ FANi Bewertungsoptionen.\n\nSpec §4 + §8. Alle Felder optional; Defaults werden in `_resolve_fan_options()` gesetzt.",
         "properties": {
@@ -310430,6 +310461,91 @@
         "summary": "Fibu-Kennzahlen",
         "tags": [
           "mask-frontend-bridges"
+        ]
+      }
+    },
+    "/api/v1/finance/steuernachweise": {
+      "get": {
+        "operationId": "offene_nachweise_api_v1_finance_steuernachweise_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Offene Nachweise, ueberfaellige zuerst",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
+    "/api/v1/finance/steuernachweise/{nachweis_id}/erfassen": {
+      "post": {
+        "operationId": "nachweis_erfassen_api_v1_finance_steuernachweise__nachweis_id__erfassen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nachweis_id",
+            "required": true,
+            "schema": {
+              "title": "Nachweis Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Erfassung"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Nachweis liegt vor",
+        "tags": [
+          "finance",
+          "steuer"
         ]
       }
     },

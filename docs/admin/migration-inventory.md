@@ -512,6 +512,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `spiegel_quellreferenz_20261125` | Spiegelbetrieb L3: Quellreferenz je uebernommenem Datensatz und Uebernahmeprotokoll (M6, 25.11.2026). |
 | `steuerfall_merkmale_20261203` | Merkmale fuer die Steuerfindung am Artikel (03.12.2026, Steuer-Wave C). |
 | `steuernachweis_mandant_20261001` | Steuerliche Nachweise bekommen eine Migration — und einen Mandanten. |
+| `steuernachweise_20261203` | Steuerliche Nachweise je Beleg: Gelangens- und Ausfuhrnachweis mit Frist (03.12.2026, Steuer-Wave C). |
 | `steuersaetze_20261203` | Versionierte Steuersaetze je Mandant fuer die Steuerfindung (03.12.2026, Wave A). |
 | `steuerschluessel_aufwandskonto_20261013` | Steuerschluessel tragen ein Aufwandskonto fuer Eingangsbelege. |
 | `steuerschluessel_einheit_20261012` | Steuerschluessel: eine Quelle. Erloeskonto und Paragraf-24-Kennzeichen an ``tax_keys``. |

@@ -40,6 +40,8 @@ def stand():
                                      "AND table_name = 'articles' AND column_name = 'urerzeugnis'")).scalar():
                 conn.execute(text("SET LOCAL lock_timeout = '5s'"))
                 _migration(conn, "steuerfall_merkmale_20261203")
+            if not conn.execute(text("SELECT to_regclass('domain_compliance.steuernachweise')")).scalar():
+                _migration(conn, "steuernachweise_20261203")
             t = f"sf-{uuid.uuid4().hex[:8]}"
             conn.execute(text("INSERT INTO domain_shared.tenants (id, name, is_active) VALUES (:t, :t, true)"), {"t": t})
             s = Session(bind=conn, join_transaction_mode="create_savepoint")
@@ -182,3 +184,91 @@ def test_freitextposition_im_inland_erzeugt_keinen_hinweis(stand):
     beleg = _beleg(stand, "sales_invoice", f"{t}-kd-DE", [
         {"article_number": "FREITEXT", "quantity": 1, "unit_price": 100, "tax_code": "3"}])
     assert _pruefung(stand, beleg) == []
+
+
+def test_eu_lieferung_legt_gelangensnachweis_an_register_bestaetigt_ihn(stand):
+    from sqlalchemy import text
+
+    from app.finance.steuerfindung.nachweise import offene, status
+    from app.services.docflow_service import DocflowService
+
+    db, t, _l = stand
+    db.execute(text("INSERT INTO domain_crm.ust_id_pruefungen (tenant_id, geprueft_ust_id, provider, status) "
+                    "VALUES (:t, 'NL123456789B01', 'VIES', 'VALID')"), {"t": t})
+    svc = DocflowService(db, t, "verkauf-1")
+    ls = _beleg(stand, "sales_delivery", f"{t}-kd-NL", [
+        {"article_number": "DU-1", "quantity": 10, "unit_price": 100, "tax_code": "3"}],
+        **{"warenbewegung__bestimmungsland": "NL"})
+    svc.release(ls, f"r-{uuid.uuid4().hex}", None, "verkauf-1")
+    (offen,) = offene(db, t)
+    assert (offen["art"], offen["verantwortlich"], offen["ueberfaellig"]) == ("gelangensnachweis", "verkauf-1", False)
+    assert status(db, t, ls, "gelangensnachweis") == "ausstehend"
+    nummer = svc.fetch_header(ls)["doc_number"]
+    db.execute(text(
+        "INSERT INTO domain_compliance.gelangensbestaetigung (id, tenant_id, lieferschein_nr, kunde_nr, "
+        "bestimmungsland_code, warenwert_eur, versanddatum, empfaenger_name, status, token, erinnerung_am, erhalten_am, "
+        "created_at) VALUES (gen_random_uuid()::text, :t, :nr, 'K', 'NL', 1000, current_date, 'BV', 'ERHALTEN', "
+        ":tok, current_date, now(), now())"), {"t": t, "nr": nummer, "tok": uuid.uuid4().hex})
+    assert status(db, t, ls, "gelangensnachweis") == "liegt_vor" and offene(db, t) == []  # Register zaehlt
+
+
+def test_ausfuhr_nachweis_mit_mrn_und_ueberfaellig(stand):
+    from sqlalchemy import text
+
+    from app.finance.steuerfindung.nachweise import erfassen, offene, status
+    from app.services.docflow_service import DocflowService
+
+    db, t, _l = stand
+    svc = DocflowService(db, t, "verkauf-1")
+    rg = _beleg(stand, "sales_invoice", f"{t}-kd-DE", [
+        {"article_number": "DU-1", "quantity": 10, "unit_price": 100, "tax_code": "3"}],
+        **{"warenbewegung__bestimmungsland": "CH"})
+    svc.release(rg, f"r-{uuid.uuid4().hex}", None, "verkauf-1")
+    (offen,) = offene(db, t)
+    assert offen["art"] == "ausfuhrnachweis"
+    db.execute(text("UPDATE domain_compliance.steuernachweise SET frist = current_date - 40 WHERE id = :id"),
+               {"id": offen["id"]})
+    assert status(db, t, rg, "ausfuhrnachweis") == "fehlt" and offene(db, t)[0]["eskalation"] is True
+    (p,) = _pruefung(stand, rg)
+    assert any("Ausfuhrnachweis (Ausgangsvermerk/MRN) fehlt" in h for h in p["hinweise"])
+    erfassen(db, t, offen["id"], "26DE123456789012A1")
+    assert status(db, t, rg, "ausfuhrnachweis") == "liegt_vor"
+
+
+def test_rechnung_aus_lieferschein_nutzt_dessen_nachweis(stand):
+    from sqlalchemy import text
+
+    from app.api.v1.schemas.docflow_schemas import DocflowConvertRequest
+    from app.finance.steuerfindung.nachweise import erfassen, offene, status
+    from app.services.docflow_service import DocflowService
+
+    db, t, _l = stand
+    svc = DocflowService(db, t, "verkauf-1")
+    ls = _beleg(stand, "sales_delivery", f"{t}-kd-DE", [
+        {"article_number": "DU-1", "quantity": 10, "unit_price": 100, "tax_code": "3"}],
+        **{"warenbewegung__bestimmungsland": "CH"})
+    svc.release(ls, f"r-{uuid.uuid4().hex}", None, "verkauf-1")
+    erfassen(db, t, offene(db, t)[0]["id"], "MRN-1")
+    neu = svc.convert(ls, DocflowConvertRequest(target_doc_type="sales_invoice", idempotency_key=f"k-{uuid.uuid4().hex}"))
+    rechnung = neu.get("target_doc_id") or neu.get("payload", {}).get("target_doc_id")
+    assert status(db, t, rechnung, "ausfuhrnachweis") == "liegt_vor"
+    assert db.execute(text("SELECT count(*) FROM domain_compliance.steuernachweise WHERE tenant_id = :t"),
+                      {"t": t}).scalar() == 1
+
+
+def test_nachweis_endpunkte(monkeypatch):
+    from app.api.v1.endpoints import steuernachweise
+    from app.finance.steuerfindung import nachweise
+
+    class Sitzung:
+        committed = False
+
+        def commit(self):
+            Sitzung.committed = True
+
+    monkeypatch.setattr(nachweise, "offene", lambda db, t: [{"id": "n1"}])
+    monkeypatch.setattr(nachweise, "erfassen", lambda db, t, nid, ref, am: {"id": nid, "status": "liegt_vor", "ref": ref})
+    assert steuernachweise.offene_nachweise(tenant_id="t", db=None) == {"items": [{"id": "n1"}]}
+    antwort = steuernachweise.nachweis_erfassen("n1", steuernachweise._Erfassung(referenz="MRN"), tenant_id="t",
+                                                db=Sitzung())
+    assert antwort["ref"] == "MRN" and Sitzung.committed
