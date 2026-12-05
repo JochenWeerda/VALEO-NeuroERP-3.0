@@ -140,6 +140,8 @@ domains:
       - steuerzuordnungen
       - kontenplan_vorlagen
       - kontenplan_vorlage
+      - berichtsschemata
+      - berichtsengine
       - financial_reports
       - forderungsgruppen
       - gelangensbestaetigung

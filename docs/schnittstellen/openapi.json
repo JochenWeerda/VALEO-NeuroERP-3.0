@@ -26538,6 +26538,26 @@
         "title": "Body_restore_from_backup_api_mcp_policy_backups_restore_post",
         "type": "object"
       },
+      "Body_selektoren_api_v1_finance_berichtsschemata__schema_id__selektoren_post": {
+        "properties": {
+          "datei": {
+            "contentMediaType": "application/octet-stream",
+            "title": "Datei",
+            "type": "string"
+          },
+          "herkunft": {
+            "default": "l3",
+            "pattern": "^(l3|kanzlei|manuell|entwurf)$",
+            "title": "Herkunft",
+            "type": "string"
+          }
+        },
+        "required": [
+          "datei"
+        ],
+        "title": "Body_selektoren_api_v1_finance_berichtsschemata__schema_id__selektoren_post",
+        "type": "object"
+      },
       "Body_upload_article_file_api_v1_articles_file_upload_post": {
         "properties": {
           "file": {
@@ -182962,6 +182982,26 @@
         "title": "_LagerBody",
         "type": "object"
       },
+      "_Lauf": {
+        "properties": {
+          "bis": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Bis",
+            "type": "string"
+          },
+          "von": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Von",
+            "type": "string"
+          }
+        },
+        "required": [
+          "von",
+          "bis"
+        ],
+        "title": "_Lauf",
+        "type": "object"
+      },
       "_NeueAbladestelle": {
         "properties": {
           "city": {
@@ -184109,6 +184149,21 @@
           "confidence"
         ],
         "title": "MatchResult",
+        "type": "object"
+      },
+      "app__api__v1__endpoints__berichtsschemata___Freigabe": {
+        "properties": {
+          "grund": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "_Freigabe",
         "type": "object"
       },
       "app__api__v1__endpoints__billing_batch__BatchIn": {
@@ -300587,6 +300642,499 @@
           "bank-statements",
           "finance",
           "bank-statements"
+        ]
+      }
+    },
+    "/api/v1/finance/berichtsschemata": {
+      "get": {
+        "operationId": "liste_api_v1_finance_berichtsschemata_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Berichtsschemata des Mandanten",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      }
+    },
+    "/api/v1/finance/berichtsschemata/vorlage/{vorlage}": {
+      "post": {
+        "operationId": "aus_vorlage_api_v1_finance_berichtsschemata_vorlage__vorlage__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vorlage",
+            "required": true,
+            "schema": {
+              "title": "Vorlage",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gueltig_von",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gueltig Von"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Schema-Entwurf aus einer Vorlage anlegen",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      }
+    },
+    "/api/v1/finance/berichtsschemata/{schema_id}": {
+      "get": {
+        "operationId": "lesen_api_v1_finance_berichtsschemata__schema_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schema_id",
+            "required": true,
+            "schema": {
+              "title": "Schema Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Schema mit Zeilen, Selektoren und Pruefung",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      }
+    },
+    "/api/v1/finance/berichtsschemata/{schema_id}/auswertung": {
+      "get": {
+        "operationId": "auswertung_api_v1_finance_berichtsschemata__schema_id__auswertung_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schema_id",
+            "required": true,
+            "schema": {
+              "title": "Schema Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "von",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "title": "Von",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "bis",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "title": "Bis",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Auswertung mit Drilldown, Klaerungen und Abstimmung (ohne Speichern)",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      }
+    },
+    "/api/v1/finance/berichtsschemata/{schema_id}/freigeben": {
+      "post": {
+        "operationId": "freigabe_api_v1_finance_berichtsschemata__schema_id__freigeben_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schema_id",
+            "required": true,
+            "schema": {
+              "title": "Schema Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__v1__endpoints__berichtsschemata___Freigabe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Schema fachlich freigeben (nur berechenbar, mit Begruendung)",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      }
+    },
+    "/api/v1/finance/berichtsschemata/{schema_id}/laeufe": {
+      "get": {
+        "operationId": "laeufe_api_v1_finance_berichtsschemata__schema_id__laeufe_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schema_id",
+            "required": true,
+            "schema": {
+              "title": "Schema Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gespeicherte Berichtslaeufe",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      },
+      "post": {
+        "operationId": "lauf_api_v1_finance_berichtsschemata__schema_id__laeufe_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schema_id",
+            "required": true,
+            "schema": {
+              "title": "Schema Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Lauf"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Berichtslauf speichern (unveraenderlich)",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      }
+    },
+    "/api/v1/finance/berichtsschemata/{schema_id}/neue-version": {
+      "post": {
+        "operationId": "neue_version_api_v1_finance_berichtsschemata__schema_id__neue_version_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schema_id",
+            "required": true,
+            "schema": {
+              "title": "Schema Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gueltig_von",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gueltig Von"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Neue Version als Entwurf",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      }
+    },
+    "/api/v1/finance/berichtsschemata/{schema_id}/selektoren": {
+      "post": {
+        "operationId": "selektoren_api_v1_finance_berichtsschemata__schema_id__selektoren_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schema_id",
+            "required": true,
+            "schema": {
+              "title": "Schema Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_selektoren_api_v1_finance_berichtsschemata__schema_id__selektoren_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kontenzuordnung aus CSV in einen Entwurf (z. B. L3-BWA-Zuordnungen)",
+        "tags": [
+          "finance",
+          "berichte"
         ]
       }
     },

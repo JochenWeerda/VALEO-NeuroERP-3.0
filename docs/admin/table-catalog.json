@@ -20274,6 +20274,289 @@
             "app/api/v1/endpoints/payment_matching.py"
           ]
         },
+        "berichtslaeufe": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schema_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schema_version",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bis",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "ergebnis",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "ausgefuehrt_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "schema_id",
+              "references": "domain_erp.berichtsschemata.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/berichtsengine.py"
+          ],
+          "written_by": [
+            "app/finance/berichtsengine.py"
+          ]
+        },
+        "berichtsschemata": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schluessel",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "typ",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "version",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "name",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gueltig_von",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "freigegeben_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "freigegeben_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "freigabe_grund",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/berichtsengine.py"
+          ],
+          "written_by": [
+            "app/finance/berichtsengine.py"
+          ]
+        },
+        "berichtszeilen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schema_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "zeile",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "reihenfolge",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "formel",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "vorzeichen",
+              "nullable": false,
+              "type": "smallint"
+            },
+            {
+              "name": "bezug_zeile",
+              "nullable": true,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "schema_id",
+              "references": "domain_erp.berichtsschemata.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/berichtsengine.py"
+          ],
+          "written_by": [
+            "app/finance/berichtsengine.py"
+          ]
+        },
+        "berichtszeilen_selektoren": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "zeile_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "konto_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "konto_bis",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bedingung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "herkunft",
+              "nullable": false,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "zeile_id",
+              "references": "domain_erp.berichtszeilen.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/berichtsengine.py"
+          ],
+          "written_by": [
+            "app/finance/berichtsengine.py"
+          ]
+        },
         "booking_templates": {
           "columns": [
             {

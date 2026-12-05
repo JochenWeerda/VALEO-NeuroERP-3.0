@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 724 Tabellen, 9492 Spalten.**
+**31 Schemas, 728 Tabellen, 9532 Spalten.**
 
 ## Schemas
 
@@ -33,7 +33,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_docflow` | `dms-compliance` | 28 | 360 |
 | `domain_docs` | `platform` | 2 | 25 |
 | `domain_einkauf` | `procurement` | 19 | 291 |
-| `domain_erp` | `finance` | 52 | 687 |
+| `domain_erp` | `finance` | 56 | 727 |
 | `domain_finance` | `finance` | 22 | 250 |
 | `domain_futtermittel` | `agrar` | 8 | 83 |
 | `domain_hr` | `hr` | 30 | 361 |
@@ -283,6 +283,10 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_erp.bank_matches` | `app/api/v1/endpoints/auto_matching.py` | `app/api/v1/endpoints/auto_matching.py` | — |
 | `domain_erp.bank_statement_lines` | `app/api/v1/endpoints/auto_matching.py`, `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py` | `app/api/v1/endpoints/auto_matching.py`, `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py` | — |
 | `domain_erp.bank_statements` | `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py` | `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py` | — |
+| `domain_erp.berichtslaeufe` | `app/finance/berichtsengine.py` | `app/finance/berichtsengine.py` | — |
+| `domain_erp.berichtsschemata` | `app/finance/berichtsengine.py` | `app/finance/berichtsengine.py` | — |
+| `domain_erp.berichtszeilen` | `app/finance/berichtsengine.py` | `app/finance/berichtsengine.py` | — |
+| `domain_erp.berichtszeilen_selektoren` | `app/finance/berichtsengine.py` | `app/finance/berichtsengine.py` | — |
 | `domain_erp.booking_templates` | `app/api/v1/endpoints/booking_templates.py` | `app/api/v1/endpoints/booking_templates.py` | — |
 | `domain_erp.business_partners` | `app/api/v1/endpoints/crm_360.py`, `app/api/v1/endpoints/crm_360_sql.py`, `app/api/v1/endpoints/finance_actions.py`, `app/api/v1/endpoints/stmd_duplikat.py` | — | — |
 | `domain_erp.cash_movements` | `app/api/v1/endpoints/admin_pos.py`, `app/services/finance_read_model_service.py` | — | — |
@@ -1034,6 +1038,10 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `bank_matches` | `finance` | native | `id` | id, tenant_id, statement_line_id, op_id, confidence, match_type, auto_matched, matched_at, created_at, bank_line_id, invoice_id, match_score, matched_by, amount_diff, status |
 | `bank_statement_lines` | `finance` | native | `id` | id, tenant_id, statement_id, line_number, booking_date, value_date, amount, currency, reference, remittance_info, creditor_name, creditor_iban, debtor_name, debtor_iban, status, matched_op_id, created_at, updated_at |
 | `bank_statements` | `finance` | native | `id` | id, tenant_id, bank_account_id, account_iban, statement_date, opening_balance, closing_balance, format, total_lines, imported_lines, status, created_at, updated_at |
+| `berichtslaeufe` | `finance` | native | `id` | id, tenant_id, schema_id, schema_version, von, bis, ergebnis, ausgefuehrt_von, created_at |
+| `berichtsschemata` | `finance` | native | `id` | id, tenant_id, schluessel, typ, version, name, status, gueltig_von, gueltig_bis, quelle, freigegeben_von, freigegeben_am, freigabe_grund, created_at |
+| `berichtszeilen` | `finance` | native | `id` | id, tenant_id, schema_id, zeile, bezeichnung, reihenfolge, art, formel, vorzeichen, bezug_zeile |
+| `berichtszeilen_selektoren` | `finance` | native | `id` | id, tenant_id, zeile_id, konto_von, konto_bis, bedingung, herkunft |
 | `booking_templates` | `finance` | native | `id` | id, tenant_id, name, description, category, trigger_type, trigger_config, lines, default_amount, currency, active, created_at, updated_at |
 | `business_partners` | `finance` | native | `id` | id, tenant_id, partner_name, credit_limit, used_credit, currency, created_at, updated_at, partner_number, name, partner_type, vat_id, tax_number, iban, bic, payment_terms, active |
 | `cash_movements` | `finance` | native | `id` | id, tenant_id, created_at |
