@@ -19,7 +19,7 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`verkauf.yaml`](verkauf.ya
 | VK-07 | Verkaufsgutschrift | Lieferschein "Gutschrift kennzeichnen"; Rechnungsausgangsbuch Korrektur | `sales/credit-notes` (studio_versioniert)<br>`sales/credit-note-editor` (studio_versioniert) | VERKAUF; Buchen Sachbearbeitung | `tests/test_gutschrift_umsatzsteuer.py`<br>`tests/test_beleg_aktionen.py::test_die_gutschrift_mit_bezugsrechnung_bucht_die_sachbearbeitung` | teilweise |
 | VK-08 | Storno von Rechnung und Lieferung | Rechnungsausgangsbuch > Stornieren; LS loeschen | `sales/lieferung-storno` (studio_versioniert, **Platzhalter**)<br>`sales/rechnungen` (studio_versioniert) | Storno gebuchter Belege nur Buchhaltung/Bereichsleitung, mit Grund | `tests/test_beleg_aktionen.py::test_storno_aus_der_maske_braucht_einen_grund_und_das_recht`<br>`tests/test_docflow_teilmengen_statushistorie.py::test_stornierte_rechnung_gibt_ihre_menge_wieder_frei`<br>`tests/test_beleg_rechte.py::test_gebuchtes_storniert_nur_buchhaltung_und_bereichsleitung` | teilweise |
 | VK-09 | Kreditlimit pruefen | Auftrag/Lieferschein-Kopf Kredit-Limit | `sales/kreditlimit-pruefung` (studio_versioniert) | VERKAUF lesen | `tests/test_sales_credit.py` | teilweise |
-| VK-10 | Unerledigte Auftragspositionen (Rueckstand) | Auftrag offen/teilgeliefert | `verkauf/unerledigte-auftrags-positionen` (studio_versioniert, **Platzhalter**) | VERKAUF lesen | `tests/test_docflow_teilmengen_statushistorie.py::test_ein_auftrag_drei_teillieferscheine_dann_ist_schluss` | teilweise |
+| VK-10 | Unerledigte Auftragspositionen (Rueckstand) | Auftrag offen/teilgeliefert | `verkauf/unerledigte-auftrags-positionen` (screen_definition) | VERKAUF lesen | `tests/test_docflow_teilmengen_statushistorie.py::test_ein_auftrag_drei_teillieferscheine_dann_ist_schluss` | teilweise |
 
 ## Befunde je Prozess
 
@@ -52,9 +52,9 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`verkauf.yaml`](verkauf.ya
 
 ## Maskenabnahme (maschinell)
 
-Bereiche im Inventar: sales, verkauf, vertrieb. Routen: 48 — studio_versioniert 48.
+Bereiche im Inventar: sales, verkauf, vertrieb. Routen: 48 — screen_definition 1, studio_versioniert 47.
 
-Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 8:
+Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 7:
 
 - `sales/auftrag-lieferschein-abgleich` — Auftrag lieferschein abgleich
 - `sales/auftragskette` — Auftragskette
@@ -62,10 +62,9 @@ Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 8:
 - `sales/lieferung-storno` — Lieferung storno
 - `verkauf/betriebs-auftraege` — Betriebs auftraege
 - `verkauf/kommissions-auftraege` — Kommissions auftraege
-- `verkauf/unerledigte-auftrags-positionen` — Unerledigte auftrags positionen
 - `vertrieb/kundenumsatz` — Kundenumsatz
 
-Aktionen der Domaenenmasken: 112, davon serverwirksam 61; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
+Aktionen der Domaenenmasken: 113, davon serverwirksam 62; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
 
 ## Demo- und Festwerte (Stichwortsuche in den Seitenquellen)
 

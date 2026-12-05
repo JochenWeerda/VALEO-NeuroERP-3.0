@@ -8310,7 +8310,7 @@
       "version": "1.0.0"
     },
     "verkauf/unerledigte-auftrags-positionen": {
-      "definition_hash": "ecd340a72223da1d9879dee41c6a365555c035146c714a05a10f8471cf1cdaff",
+      "definition_hash": "2c59bdcdf44ab9b6ddb499d9c2a768f28267adf0eeb55a2ec5281b1e7508861e",
       "gates_passed": [
         "A",
         "B",
