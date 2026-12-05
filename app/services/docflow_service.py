@@ -1244,6 +1244,7 @@ class DocflowService:
                 gross_amount=Decimal(str(header.get("total_gross") or 0)),
                 posted_by=self._wer(payload.posted_by),
                 steuergruppen=gruppen,
+                docflow_beleg_id=doc_id,
             )
         doc_type = str(header.get("doc_type") or "")
         nummer = str(header["doc_number"])

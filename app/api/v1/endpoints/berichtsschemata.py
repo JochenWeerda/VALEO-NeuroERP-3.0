@@ -31,6 +31,7 @@ class _Freigabe(BaseModel):
 
 
 class _Lauf(BaseModel):
+    sparte: str | None = None
     von: str = Field(..., pattern=_PERIODE)
     bis: str = Field(..., pattern=_PERIODE)
 
@@ -98,15 +99,15 @@ def freigabe(schema_id: str, daten: _Freigabe, request: Request, tenant_id: str 
             summary="Auswertung mit Drilldown, Klaerungen und Abstimmung (ohne Speichern)",
             dependencies=[Depends(finance_read)])
 def auswertung(schema_id: str, von: str = Query(..., pattern=_PERIODE), bis: str = Query(..., pattern=_PERIODE),
-               tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> dict[str, Any]:
-    return be.berechne(db, tenant_id, schema_id, von, bis)
+               tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db), sparte: str | None = None) -> dict[str, Any]:
+    return be.berechne(db, tenant_id, schema_id, von, bis, sparte)
 
 
 @router.post("/{schema_id}/laeufe", response_model=TypedObjectOut, summary="Berichtslauf speichern (unveraenderlich)",
              dependencies=[Depends(finance_write)])
 def lauf(schema_id: str, daten: _Lauf, request: Request, tenant_id: str = Depends(get_tenant_id),
          db: Session = Depends(get_db)) -> dict[str, Any]:
-    ergebnis = be.lauf_speichern(db, tenant_id, schema_id, daten.von, daten.bis, akteur_aus_request(request))
+    ergebnis = be.lauf_speichern(db, tenant_id, schema_id, daten.von, daten.bis, akteur_aus_request(request), daten.sparte)
     db.commit()
     return ergebnis
 

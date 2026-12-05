@@ -119,7 +119,7 @@ def jahresbeginn(db: Session, tenant_id: str, periode: str) -> str:
     return geschaeftsjahr_der_periode(db, tenant_id, periode).erste_periode
 
 
-def kontensalden(db: Session, tenant_id: str, von: str, bis: str) -> list[Kontosaldo]:
+def kontensalden(db: Session, tenant_id: str, von: str, bis: str, *, agrar_sparte: str | None = None) -> list[Kontosaldo]:
     """Soll und Haben je Konto ueber die Buchungsperioden ``von`` bis ``bis`` (beide JJJJ-MM, einschliesslich).
 
     Nur bebuchte Konten; Grundlage der Summen- und Saldenliste und aller Abschlussberichte.
@@ -128,6 +128,17 @@ def kontensalden(db: Session, tenant_id: str, von: str, bis: str) -> list[Kontos
     zerlege_periode(bis)
     if von > bis:
         raise ValueError(f"Periode von {von} liegt nach bis {bis}")
+    spartenfilter = ""
+    parameter = {"t": tenant_id, "von": von, "bis": bis}
+    if agrar_sparte is not None:
+        from app.finance.agrar_rollenkatalog import SPARTEN_V1
+        from app.core.exceptions import ValidationFailedError
+
+        if agrar_sparte not in {s.code for s in SPARTEN_V1}:
+            raise ValidationFailedError("Unbekannte AGRAR-Sparte.")
+        spartenfilter = ("AND EXISTS (SELECT 1 FROM domain_erp.agrar_kontierungsregeln ar "
+                        "WHERE ar.tenant_id = :t AND ar.id = jel.agrar_regel_id AND ar.sparte = :sparte) ")
+        parameter["sparte"] = agrar_sparte
     zeilen = db.execute(text(
         "SELECT coa.account_number, COALESCE(coa.account_name, ''), LOWER(COALESCE(coa.account_type, '')), "
         "LOWER(COALESCE(coa.category, '')), "
@@ -136,9 +147,9 @@ def kontensalden(db: Session, tenant_id: str, von: str, bis: str) -> list[Kontos
         "JOIN domain_erp.journal_entries je ON je.id = jel.journal_entry_id AND je.tenant_id = :t "
         "JOIN domain_erp.chart_of_accounts coa ON coa.id = jel.account_id AND coa.tenant_id = :t "
         "WHERE je.status IN ('posted', 'reversed') AND je.period BETWEEN :von AND :bis "
-        "GROUP BY coa.account_number, coa.account_name, coa.account_type, coa.category "
+        + spartenfilter + "GROUP BY coa.account_number, coa.account_name, coa.account_type, coa.category "
         "ORDER BY coa.account_number"),
-        {"t": tenant_id, "von": von, "bis": bis}).fetchall()
+        parameter).fetchall()
     return [Kontosaldo(nummer=str(nr), name=str(name), art=str(art), kategorie=str(kat),
                        soll=Decimal(str(soll)).quantize(CENT), haben=Decimal(str(haben)).quantize(CENT))
             for nr, name, art, kat, soll, haben in zeilen]

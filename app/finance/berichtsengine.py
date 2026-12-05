@@ -340,14 +340,14 @@ def freigeben(db: Session, tenant_id: str, schema_id: str, wer: str, grund: str)
 # --- Berechnung und Laeufe -----------------------------------------------------------------------------------------
 
 
-def berechne(db: Session, tenant_id: str, schema_id: str, von: str, bis: str) -> dict[str, Any]:
+def berechne(db: Session, tenant_id: str, schema_id: str, von: str, bis: str, sparte: str | None = None) -> dict[str, Any]:
     """Auswertung ueber die Perioden ``von`` bis ``bis`` (JJJJ-MM) mit Drilldown, Klaerungen und SuSa-Abstimmung."""
     schema = _schema(db, tenant_id, schema_id)
     zeilen = _zeilen(db, tenant_id, schema_id)
     selektoren = _selektoren(db, tenant_id, schema_id)
     if fehler := pruefe(zeilen, selektoren):
         raise ValidationFailedError("Schema nicht berechenbar: " + "; ".join(fehler))
-    salden = [k for k in kontensalden(db, tenant_id, von, bis) if k.saldo != NULL]
+    salden = [k for k in kontensalden(db, tenant_id, von, bis, agrar_sparte=sparte) if k.saldo != NULL]
     werte: dict[str, Optional[Decimal]] = {}
     anteile: dict[str, list[dict[str, str]]] = {}
     gezaehlt: dict[str, list[str]] = {}
@@ -389,16 +389,17 @@ def berechne(db: Session, tenant_id: str, schema_id: str, von: str, bis: str) ->
                          "konten": anteile.get(z["zeile"], [])})
     return {
         "schema_id": schema_id, "schluessel": schema["schluessel"], "version": schema["version"],
-        "status": schema["status"], "von": von, "bis": bis, "zeilen": ergebnis, "klaerungen": klaerungen,
+        "status": schema["status"], "von": von, "bis": bis, "sparte": sparte, "zeilen": ergebnis, "klaerungen": klaerungen,
         "nicht_zugeordnet": nicht_zugeordnet,
         "abstimmung": {"erfolgskonten": str(erfolg_summe), "zugeordnet": str(zugeordnet_summe),
                        "nicht_zugeordnet": str(erfolg_summe - zugeordnet_summe)},
     }
 
 
-def lauf_speichern(db: Session, tenant_id: str, schema_id: str, von: str, bis: str, wer: Optional[str]) -> dict[str, Any]:
+def lauf_speichern(db: Session, tenant_id: str, schema_id: str, von: str, bis: str, wer: Optional[str],
+                   sparte: str | None = None) -> dict[str, Any]:
     """Berechnet und speichert einen unveraenderlichen Berichtslauf (reproduzierbar mit Schema-Version)."""
-    ergebnis = berechne(db, tenant_id, schema_id, von, bis)
+    ergebnis = berechne(db, tenant_id, schema_id, von, bis, sparte)
     lauf_id = db.execute(text(
         "INSERT INTO domain_erp.berichtslaeufe (tenant_id, schema_id, schema_version, von, bis, ergebnis, "
         "ausgefuehrt_von) VALUES (:t, :s, :v, :von, :bis, CAST(:e AS jsonb), :w) RETURNING id"),
