@@ -123,25 +123,26 @@ prozesse:
   - id: LG-05
     name: Umlagerung Lager zu Lager
     l3: LAGER > Bestands-Buchungen > Lager zu Lager — Beleg von Niederlassung an Niederlassung, Lkw-Nr., Positionen mit von/an Lager, Lagerfach, Charge, Summe Gefahrgutpunkte
-    routen: []
+    routen: [lager/umlagerung]
     rolle: LAGER (SCHREIBEN LAGER)
     nachweise:
       - tests/test_bestandsbuch_mandant_richtung.py::test_eine_umlagerung_steht_in_der_richtungstabelle
+      - tests/test_warehouse_transfer_booking.py::test_transfer_bucht_chargenpaar_hoechstens_einmal
+      - tests/test_warehouse_transfer_booking.py::test_parallele_transferbuchung_hat_genau_einen_schreiber
+      - tests/test_warehouse_transfer_booking.py::test_transfer_lehnt_fremden_und_deaktivierten_artikel_ab
     status: teilweise
     befund: >-
       Backend: POST /warehouses/transfers mit Positionen und /post, das je Position einen Abgang im Quelllager und
-      einen Zugang im Ziellager bucht. Belegt ist nur, dass die Bewegungsart "transfer" in der Richtungstabelle
-      steht (Einzelbewegung ueber den Bewegungsweg). Die Transferendpunkte sind ausschliesslich mit MagicMock/
-      Recording-Sessions getestet (test_warehouse_transfers_api, test_security_warehouse_transfers) und zaehlen
-      nicht. Im Quelltext des Buchens fehlen: Statuspruefung (ein bereits gebuchter Transfer kann erneut gebucht
-      werden und verdoppelt die Bewegungen), Pruefung des verfuegbaren Bestands im Quelllager, Fortschreibung von
-      previous_stock/new_stock und Artikelbestand (ob ein Trigger das ausgleicht, ist nicht belegt), Einheit
-      ist fest "t". Eine Maske fehlt: lager/umlagerung rendert die Platzhalter-Bewegungsliste und steht nicht im
-      Masken-Inventar; die Maske des Transferbelegs gibt es nicht.
+      einen Zugang im Ziellager bucht. Die Buchung sperrt den Entwurf und prüft Eigenbestand je Quelllager,
+      Artikel und Charge. Bewegungen tragen Artikel-Einheit, Vorher-/Nachher-Saldo, Belegbezug und Token-Urheber.
+      PostgreSQL-Verträge prüfen Unterdeckung je Charge sowie die wiederholte und parallele Buchung desselben
+      Transfers. Der Gesamtartikelbestand bleibt bei einem Transfer unverändert.
+      Die Studio-Liste lager/umlagerung erlaubt die Anlage eines Entwurfs mit Artikelsuche, zeigt die gespeicherten
+      Positionen vor der Buchung und bietet die bestätigte Buchung für Entwürfe an.
     luecken:
-      - text: Umlagerungsmaske fehlt — Beleg mit von/an Lager, Positionen mit Charge/Lagerfach und Buchen ist nicht bedienbar (lager/umlagerung zeigt die Platzhalter-Bewegungsliste)
+      - text: Browserabnahme der Umlagerung mit zwei Lagerorten, Artikelauswahl und Charge
         prio: P1
-      - text: Transfer-Buchen ist nicht idempotent und prueft weder Status noch verfuegbaren Quellbestand; Einheit fest "t" — als Integrationstest gegen PostgreSQL zu belegen und zu haerten
+      - text: Gleichzeitigen Zugriff über andere bestandsbuchende Wege und Mengenreservierungen je Lager in einer gemeinsamen Abnahme prüfen
         prio: P1
       - text: L3-Felder Lkw-Nr., Bediener, Lagerfach, Summe Gefahrgutpunkte und Nachh. Biomasse im Transferbeleg fehlen
         prio: P2

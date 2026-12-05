@@ -2431,6 +2431,22 @@
         ]
       ]
     },
+    "lager/umlagerung": {
+      "lager.umlagerung.anlegen": [
+        [
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "lager.umlagerung.buchen": [
+        [
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "logistik/frachttabellen": {
       "logistics:write": [
         [

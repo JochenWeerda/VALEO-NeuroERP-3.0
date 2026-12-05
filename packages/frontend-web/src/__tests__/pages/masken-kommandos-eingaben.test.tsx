@@ -60,6 +60,13 @@ describe('Fremdware umlagern', () => {
     await ausloesen('transfer')
     expect(mocks.post).not.toHaveBeenCalled()
   })
+
+  it('bricht auch bei abgebrochener Lagerortabfrage ohne Schreibzugriff ab', async () => {
+    vi.spyOn(window, 'prompt').mockReturnValueOnce('L-2').mockReturnValueOnce(null)
+    render(<FremdwarePage />)
+    await ausloesen('transfer')
+    expect(mocks.post).not.toHaveBeenCalled()
+  })
 })
 
 describe('Tankanlagen-Eingang wiederholen', () => {

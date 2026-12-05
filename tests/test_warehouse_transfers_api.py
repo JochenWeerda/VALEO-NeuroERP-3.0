@@ -57,8 +57,10 @@ class TestTransfersCRUD:
         }
         r = client.post("/api/v1/warehouses/transfers/", headers=AUTH, json=payload)
         skip_if_db_unavailable(r)
-        if r.status_code not in (201, 400, 500):
-            pytest.fail(f"Unexpected status {r.status_code}: {r.text}")
+        # Seit der Uebernahme der Lagervertraege (04.12.2026) prueft die Anlage Quell- und Ziellager im
+        # Mandantenstamm: erfundene Lager-IDs sind 404, nicht mehr ein stiller Entwurf.
+        assert r.status_code == 404, r.text
+        assert "Lager nicht gefunden" in r.text
 
     def test_create_transfer_missing_fields_422(self):
         r = client.post("/api/v1/warehouses/transfers/", headers=AUTH, json={})
@@ -296,6 +298,9 @@ class _FakeTransferQuery:
         self._items = list(items or [])
 
     def filter(self, *_a, **_kw):
+        return self
+
+    def with_for_update(self, *_a, **_kw):
         return self
 
     def count(self):

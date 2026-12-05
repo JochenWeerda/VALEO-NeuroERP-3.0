@@ -33776,6 +33776,7 @@
             "app/api/v1/endpoints/inventory_operations.py",
             "app/api/v1/endpoints/mask_actions.py",
             "app/api/v1/endpoints/pos_retoure.py",
+            "app/api/v1/endpoints/warehouse_transfers.py",
             "app/domains/inventory/api/storage_fees.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/l3c_models.py",
@@ -37182,6 +37183,7 @@
           "read_by": [
             "app/api/v1/endpoints/inventory_operations.py",
             "app/api/v1/endpoints/pos_retoure.py",
+            "app/api/v1/endpoints/warehouse_transfers.py",
             "app/api/v1/schemas/docflow_schemas.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/einkauf_models.py",
