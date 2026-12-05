@@ -20326,6 +20326,14 @@
             {
               "column": "schema_id",
               "references": "domain_erp.berichtsschemata.id"
+            },
+            {
+              "column": "schema_version",
+              "references": "domain_erp.berichtsschemata.version"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_erp.berichtsschemata.tenant_id"
             }
           ],
           "owner_domain": "finance",
@@ -20485,6 +20493,10 @@
             {
               "column": "schema_id",
               "references": "domain_erp.berichtsschemata.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_erp.berichtsschemata.tenant_id"
             }
           ],
           "owner_domain": "finance",
@@ -20539,6 +20551,10 @@
             }
           ],
           "foreign_keys": [
+            {
+              "column": "tenant_id",
+              "references": "domain_erp.berichtszeilen.tenant_id"
+            },
             {
               "column": "zeile_id",
               "references": "domain_erp.berichtszeilen.id"
