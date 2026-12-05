@@ -1,7 +1,7 @@
-# Architecture Index — generiert 2026-12-04
+# Architecture Index — generiert 2026-12-05
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-04T21:56:26Z'
+generated_at: '2026-12-05T01:03:23Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1494,6 +1494,7 @@ domains:
     - inventur_piv
     - journal_entries
     - kasse_tagesabschluss
+    - kontenplan_vorlagen
     - kostenrechnung
     - kundenbanken
     - l3_report_catalog
@@ -2452,8 +2453,8 @@ mapping_stats:
   frontend_routes_mapped: 1156
   backend_services_total: 377
   backend_services_mapped: 377
-  backend_endpoints_total: 486
-  backend_endpoints_mapped: 486
+  backend_endpoints_total: 487
+  backend_endpoints_mapped: 487
 unmapped:
   frontend_routes: []
   backend_services: []

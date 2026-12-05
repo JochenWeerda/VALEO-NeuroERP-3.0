@@ -1578,6 +1578,7 @@
     "app/api/v1/endpoints/crm_account_hierarchy.py",
     "app/communication/crisis_plan.py",
     "app/core/repository.py",
+    "app/finance/kontenplan_vorlage.py",
     "app/finance/steuerschluessel.py",
     "app/infrastructure/repositories/implementations.py",
     "app/infrastructure/repositories/interfaces.py",

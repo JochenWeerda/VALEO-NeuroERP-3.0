@@ -20606,6 +20606,7 @@
             "app/core/connectors/workflow.py",
             "app/core/screen_definitions_capture.py",
             "app/finance/jahresabschluss.py",
+            "app/finance/kontenplan_vorlage.py",
             "app/finance/personenkonto.py",
             "app/finance/router.py",
             "app/finance/steuerfindung/voranmeldung.py",
@@ -20624,6 +20625,7 @@
             "app/services/genossenschaft_spiegel_service.py"
           ],
           "written_by": [
+            "app/finance/kontenplan_vorlage.py",
             "app/finance/steuerschluessel.py"
           ]
         },
@@ -22242,6 +22244,339 @@
             "app/services/genossenschaft_nebenbuch_service.py",
             "app/services/genossenschaft_rueckverguetung_service.py",
             "app/services/genossenschaft_spiegel_service.py"
+          ]
+        },
+        "kontenplan_uebernahmen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "vorlage_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gueltig_von",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gewaehlt",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "konten_angelegt",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "zuordnungen",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "uebersprungen",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "ausgefuehrt_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "vorlage_id",
+              "references": "domain_erp.kontenrahmen_vorlagen.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/kontenplan_vorlage.py"
+          ],
+          "written_by": [
+            "app/finance/kontenplan_vorlage.py"
+          ]
+        },
+        "kontenrahmen_vorlage_konten": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "vorlage_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "konto",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "aktiva_code",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "passiva_code",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "guv_code",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle_zeile",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "pruefstatus",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "hinweis",
+              "nullable": true,
+              "type": "text"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "vorlage_id",
+              "references": "domain_erp.kontenrahmen_vorlagen.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/kontenplan_vorlage.py"
+          ],
+          "written_by": [
+            "app/finance/kontenplan_vorlage.py"
+          ]
+        },
+        "kontenrahmen_vorlagen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schluessel",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "name",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "version",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "kontenrahmen",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "quelle_stand",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "pruefsumme",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "zeilen",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "freigegeben_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "freigegeben_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "freigabe_grund",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/kontenplan_vorlage.py"
+          ],
+          "written_by": [
+            "app/finance/kontenplan_vorlage.py"
+          ]
+        },
+        "konto_berichtszuordnungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "konto",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "aktiva_code",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "passiva_code",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "guv_code",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "ausweis",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gueltig_von",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "vorlage_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "freigabe",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "freigegeben_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "freigegeben_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "freigabe_grund",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "vorlage_id",
+              "references": "domain_erp.kontenrahmen_vorlagen.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/kontenplan_vorlage.py"
+          ],
+          "written_by": [
+            "app/finance/kontenplan_vorlage.py"
           ]
         },
         "lohn_import_runs": {
@@ -61662,6 +61997,7 @@
             "app/domains/inventory/api/charge_lineage.py",
             "app/domains/inventory/api/stock_movements.py",
             "app/finance/gobd.py",
+            "app/finance/kontenplan_vorlage.py",
             "app/finance/steuerfindung/ust_id_pruefung.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/agrar_models.py",

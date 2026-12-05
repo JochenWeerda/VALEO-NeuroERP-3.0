@@ -138,6 +138,8 @@ domains:
       - ust_id_pruefung
       - steuernachweise
       - steuerzuordnungen
+      - kontenplan_vorlagen
+      - kontenplan_vorlage
       - financial_reports
       - forderungsgruppen
       - gelangensbestaetigung

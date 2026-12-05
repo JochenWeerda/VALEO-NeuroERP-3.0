@@ -26465,6 +26465,34 @@
         "title": "Body_portal_import_api_v1_portal_feldbuch_import_post",
         "type": "object"
       },
+      "Body_probelauf_api_v1_finance_kontenplan_vorlagen_probelauf_post": {
+        "properties": {
+          "datei": {
+            "contentMediaType": "application/octet-stream",
+            "title": "Datei",
+            "type": "string"
+          },
+          "kontolaenge": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 4,
+            "title": "Kontolaenge"
+          }
+        },
+        "required": [
+          "datei"
+        ],
+        "title": "Body_probelauf_api_v1_finance_kontenplan_vorlagen_probelauf_post",
+        "type": "object"
+      },
       "Body_reject_override_api_v1_positions_overrides__override_id__reject_post": {
         "properties": {
           "payload": {
@@ -182376,6 +182404,30 @@
         "title": "_ArbeitskontextBody",
         "type": "object"
       },
+      "_Auswahl": {
+        "properties": {
+          "gueltig_von": {
+            "format": "date",
+            "title": "Gueltig Von",
+            "type": "string"
+          },
+          "konten": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20000,
+            "minItems": 1,
+            "title": "Konten",
+            "type": "array"
+          }
+        },
+        "required": [
+          "konten",
+          "gueltig_von"
+        ],
+        "title": "_Auswahl",
+        "type": "object"
+      },
       "_CertificationItem": {
         "properties": {
           "value": {
@@ -182389,6 +182441,75 @@
           "value"
         ],
         "title": "_CertificationItem",
+        "type": "object"
+      },
+      "_Eigene": {
+        "properties": {
+          "aktiva_code": {
+            "anyOf": [
+              {
+                "maxLength": 12,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aktiva Code"
+          },
+          "ausweis": {
+            "default": "fest",
+            "pattern": "^(fest|wechsel|personenkonten)$",
+            "title": "Ausweis",
+            "type": "string"
+          },
+          "gueltig_von": {
+            "format": "date",
+            "title": "Gueltig Von",
+            "type": "string"
+          },
+          "guv_code": {
+            "anyOf": [
+              {
+                "maxLength": 12,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guv Code"
+          },
+          "konto": {
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Konto",
+            "type": "string"
+          },
+          "passiva_code": {
+            "anyOf": [
+              {
+                "maxLength": 12,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passiva Code"
+          },
+          "quelle": {
+            "default": "kanzlei",
+            "pattern": "^(kanzlei|manuell)$",
+            "title": "Quelle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "konto",
+          "gueltig_von"
+        ],
+        "title": "_Eigene",
         "type": "object"
       },
       "_Entwurf": {
@@ -182755,21 +182876,6 @@
           "tm_pct"
         ],
         "title": "_FeedingControlIn",
-        "type": "object"
-      },
-      "_Freigabe": {
-        "properties": {
-          "grund": {
-            "maxLength": 500,
-            "minLength": 5,
-            "title": "Grund",
-            "type": "string"
-          }
-        },
-        "required": [
-          "grund"
-        ],
-        "title": "_Freigabe",
         "type": "object"
       },
       "_JahreswechselBody": {
@@ -186160,6 +186266,31 @@
         "title": "StornoIn",
         "type": "object"
       },
+      "app__api__v1__endpoints__kontenplan_vorlagen___Freigabe": {
+        "properties": {
+          "grund": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Grund",
+            "type": "string"
+          },
+          "zuordnungen": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20000,
+            "minItems": 1,
+            "title": "Zuordnungen",
+            "type": "array"
+          }
+        },
+        "required": [
+          "zuordnungen",
+          "grund"
+        ],
+        "title": "_Freigabe",
+        "type": "object"
+      },
       "app__api__v1__endpoints__leads__Lead": {
         "properties": {
           "assigned_to": {
@@ -187627,6 +187758,21 @@
           "harvest_acceptance_id"
         ],
         "title": "PreviewIn",
+        "type": "object"
+      },
+      "app__api__v1__endpoints__steuerzuordnungen___Freigabe": {
+        "properties": {
+          "grund": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "_Freigabe",
         "type": "object"
       },
       "app__api__v1__endpoints__subsidiary_ledger_reconciliation__ReconciliationResult": {
@@ -308156,6 +308302,378 @@
         ]
       }
     },
+    "/api/v1/finance/kontenplan-vorlagen": {
+      "get": {
+        "operationId": "liste_api_v1_finance_kontenplan_vorlagen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Branchenvorlagen (alle Versionen)",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/probelauf": {
+      "post": {
+        "operationId": "probelauf_api_v1_finance_kontenplan_vorlagen_probelauf_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_probelauf_api_v1_finance_kontenplan_vorlagen_probelauf_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Probelauf: Datei pruefen, nichts schreiben",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/uebernahmen": {
+      "get": {
+        "operationId": "uebernahmen_api_v1_finance_kontenplan_vorlagen_uebernahmen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Protokoll der Uebernahmen in den Mandanten",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/zuordnungen": {
+      "get": {
+        "operationId": "berichtszuordnungen_api_v1_finance_kontenplan_vorlagen_zuordnungen_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "freigabe",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(entwurf|freigegeben|gesperrt)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Freigabe"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Berichtszuordnungen der Sachkonten",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      },
+      "post": {
+        "operationId": "eigene_zuordnung_api_v1_finance_kontenplan_vorlagen_zuordnungen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Eigene"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Eigene Zuordnung (Kanzlei/manuell) als Entwurf",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/zuordnungen/freigeben": {
+      "post": {
+        "operationId": "freigabe_api_v1_finance_kontenplan_vorlagen_zuordnungen_freigeben_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__v1__endpoints__kontenplan_vorlagen___Freigabe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Berichtszuordnungen fachlich freigeben (mit Begruendung)",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/{vorlage_id}/uebernehmen": {
+      "post": {
+        "operationId": "uebernehmen_api_v1_finance_kontenplan_vorlagen__vorlage_id__uebernehmen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vorlage_id",
+            "required": true,
+            "schema": {
+              "title": "Vorlage Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Auswahl"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gewaehlte Konten uebernehmen (fehlende anlegen, bestehende nie aendern, Protokoll)",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/{vorlage_id}/vergleich": {
+      "get": {
+        "operationId": "vergleich_api_v1_finance_kontenplan_vorlagen__vorlage_id__vergleich_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vorlage_id",
+            "required": true,
+            "schema": {
+              "title": "Vorlage Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "am",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Am"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Je Konto: Vorschlag neben bestehender Zuordnung",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
     "/api/v1/finance/kreditoren": {
       "get": {
         "operationId": "list_kreditoren_api_v1_finance_kreditoren_get",
@@ -311976,7 +312494,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/_Freigabe"
+                "$ref": "#/components/schemas/app__api__v1__endpoints__steuerzuordnungen___Freigabe"
               }
             }
           },
