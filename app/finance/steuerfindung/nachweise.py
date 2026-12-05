@@ -17,7 +17,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.business_time import business_today
-from app.core.exceptions import EntityNotFoundError
+from app.core.exceptions import EntityNotFoundError, ValidationFailedError
 
 FRIST_TAGE = 30
 ESKALATION_TAGE = 30  # nach Ablauf der Frist
@@ -74,10 +74,13 @@ def status(db: Session, tenant_id: str, header_id: str, art: str) -> str:
 def erfassen(db: Session, tenant_id: str, nachweis_id: str, referenz: Optional[str],
              erhalten_am: Optional[date] = None) -> dict[str, Any]:
     """Nachweis liegt vor (z. B. MRN mit Ausgangsvermerk, Gelangensbestaetigung als Dokument)."""
+    ref = (referenz or "").strip()
+    if not ref or len(ref) > 64:
+        raise ValidationFailedError("Eine Belegreferenz mit 1 bis 64 Zeichen ist erforderlich.")
     getroffen = db.execute(text(
         "UPDATE domain_compliance.steuernachweise SET status = 'liegt_vor', referenz = :ref, erhalten_am = :am "
         "WHERE tenant_id = :t AND id = :id"),
-        {"t": tenant_id, "id": nachweis_id, "ref": referenz, "am": erhalten_am or business_today()}).rowcount
+        {"t": tenant_id, "id": nachweis_id, "ref": ref, "am": erhalten_am or business_today()}).rowcount
     if not getroffen:
         raise EntityNotFoundError("Steuernachweis", nachweis_id)
     return {"id": nachweis_id, "status": "liegt_vor"}
