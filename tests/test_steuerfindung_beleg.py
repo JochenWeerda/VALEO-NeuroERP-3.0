@@ -42,6 +42,8 @@ def stand():
                 _migration(conn, "steuerfall_merkmale_20261203")
             if not conn.execute(text("SELECT to_regclass('domain_compliance.steuernachweise')")).scalar():
                 _migration(conn, "steuernachweise_20261203")
+            if not conn.execute(text("SELECT to_regclass('domain_erp.steuerzuordnungen')")).scalar():
+                _migration(conn, "steuerzuordnungen_20261204")
             t = f"sf-{uuid.uuid4().hex[:8]}"
             conn.execute(text("INSERT INTO domain_shared.tenants (id, name, is_active) VALUES (:t, :t, true)"), {"t": t})
             s = Session(bind=conn, join_transaction_mode="create_savepoint")

@@ -4,14 +4,14 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-05
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (828 Masken).
+> Generiert aus `app/core/screen_definitions.py` (829 Masken).
 
 ## Übersicht
 
@@ -451,11 +451,11 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `einkauf/anfrage-erstellen` | Anfrage erstellen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/anfrage-erstellen/agent-contract` |
 | `einkauf/anfragen` | Anfragen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/anfragen/agent-contract` |
 | `einkauf/anfragen-create-liste` | Anfragen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/anfragen-create-liste/agent-contract` |
-| `einkauf/angebot` | Lieferantenangebot | einkauf | mittel | — | `GET /api/v1/masks/einkauf/angebot/agent-contract` |
+| `einkauf/angebot` | Lieferantenangebot | einkauf | hoch | — | `GET /api/v1/masks/einkauf/angebot/agent-contract` |
 | `einkauf/angebot-erfassen` | Angebot erfassen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/angebot-erfassen/agent-contract` |
 | `einkauf/angebote` | Angebote | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/angebote/agent-contract` |
 | `einkauf/angebote-vergleich-liste` | Angebotsvergleich | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/angebote-vergleich-liste/agent-contract` |
-| `einkauf/anlieferavis` | Anlieferavis | einkauf | mittel | — | `GET /api/v1/masks/einkauf/anlieferavis/agent-contract` |
+| `einkauf/anlieferavis` | Anlieferavis | einkauf | hoch | — | `GET /api/v1/masks/einkauf/anlieferavis/agent-contract` |
 | `einkauf/anlieferavis-erfassen` | Anlieferavis erfassen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/anlieferavis-erfassen/agent-contract` |
 | `einkauf/anlieferavis-liste` | Anlieferavis | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/anlieferavis-liste/agent-contract` |
 | `einkauf/auftragsbestaetigung` | Auftragsbestaetigung | einkauf | mittel | — | `GET /api/v1/masks/einkauf/auftragsbestaetigung/agent-contract` |
@@ -653,6 +653,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `lager/silo-uebersicht-liste` | Silo-Uebersicht | lager | niedrig | — | `GET /api/v1/masks/lager/silo-uebersicht-liste/agent-contract` |
 | `lager/stock-movement` | Lagerbewegung | lager | hoch | `inventory-to-settlement` | `GET /api/v1/masks/lager/stock-movement/agent-contract` |
 | `lager/terminal` | Terminal | lager | niedrig | — | `GET /api/v1/masks/lager/terminal/agent-contract` |
+| `lager/umlagerung` | Umlagerungen | lager | niedrig | — | `GET /api/v1/masks/lager/umlagerung/agent-contract` |
 | `logistik/frachtbrief` | Frachtbriefe | logistics | niedrig | — | `GET /api/v1/masks/logistik/frachtbrief/agent-contract` |
 | `logistik/frachtbriefe` | Frachtbriefe | logistics | niedrig | — | `GET /api/v1/masks/logistik/frachtbriefe/agent-contract` |
 | `logistik/frachttabellen` | Frachttabellen | logistics | niedrig | — | `GET /api/v1/masks/logistik/frachttabellen/agent-contract` |
@@ -797,7 +798,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `verkauf/kunde-neu` | Kunde neu | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/kunde-neu/agent-contract` |
 | `verkauf/kunden-stamm` | Vorlage übernommen | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/kunden-stamm/agent-contract` |
 | `verkauf/kunden-stamm-enhanced` | Kunden stamm enhanced | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/kunden-stamm-enhanced/agent-contract` |
-| `verkauf/unerledigte-auftrags-positionen` | Unerledigte auftrags positionen | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/unerledigte-auftrags-positionen/agent-contract` |
+| `verkauf/unerledigte-auftrags-positionen` | Offene Auftragspositionen | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/unerledigte-auftrags-positionen/agent-contract` |
 | `verladung/liste` | Verladungen | logistik | niedrig | — | `GET /api/v1/masks/verladung/liste/agent-contract` |
 | `verladung/lkw-beladung` | Lkw beladung | verladung | niedrig | — | `GET /api/v1/masks/verladung/lkw-beladung/agent-contract` |
 | `versand/versand-avis` | Versand-Avis | logistics | niedrig | — | `GET /api/v1/masks/versand/versand-avis/agent-contract` |
@@ -13706,9 +13707,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `bearbeiten` | Bearbeiten | safe | nein | `/api/v1/einkauf/angebote/{entity_id}` |
-| `pruefen` | Pruefen | safe | nein | `/api/v1/einkauf/angebote/{entity_id}/review` |
-| `genehmigen` | Genehmigen | safe | nein | `/api/v1/einkauf/angebote/{entity_id}/approve` |
-| `ablehnen` | Ablehnen | critical | ja | `/api/v1/einkauf/angebote/{entity_id}/reject` |
+| `pruefen` | Pruefen | safe | nein | `/api/v1/einkauf/angebote/{entity_id}/actions/pruefen` |
+| `genehmigen` | Genehmigen | moderate | ja | `/api/v1/einkauf/angebote/{entity_id}/actions/genehmigen` |
+| `ablehnen` | Ablehnen | high | ja | `/api/v1/einkauf/angebote/{entity_id}/actions/ablehnen` |
 | `bestellen` | In Bestellung | moderate | nein | `/api/v1/einkauf/angebote/{entity_id}/actions/bestellen` |
 
 ---
@@ -13857,9 +13858,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `bearbeiten` | Bearbeiten | safe | nein | `/api/v1/einkauf/anlieferavis/{entity_id}` |
-| `senden` | Avis senden | safe | nein | `/api/v1/einkauf/anlieferavis/{entity_id}/send` |
-| `bestaetigen` | Bestaetigen | safe | nein | `/api/v1/einkauf/anlieferavis/{entity_id}/confirm` |
-| `stornieren` | Stornieren | critical | ja | `/api/v1/einkauf/anlieferavis/{entity_id}/cancel` |
+| `senden` | Avis senden | safe | nein | `/api/v1/einkauf/anlieferavis/{entity_id}/actions/senden` |
+| `bestaetigen` | Bestaetigen | safe | nein | `/api/v1/einkauf/anlieferavis/{entity_id}/actions/bestaetigen` |
+| `stornieren` | Stornieren | high | ja | `/api/v1/einkauf/anlieferavis/{entity_id}/actions/stornieren` |
 | `wareneingang` | Wareneingang buchen | moderate | nein | `/api/v1/einkauf/anlieferavis/{entity_id}/actions/wareneingang` |
 
 ---
@@ -14669,7 +14670,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `einkauf/wareneingangsabgleich` — Wareneingangsabgleich
 
-**Zweck:** Wareneingangsabgleich im einkauf-Bereich finden und auswerten.
+**Zweck:** Prüfdetails zu Mengen und Wert lesen und Abgleichergebnis speichern.
 
 | | |
 |---|---|
@@ -14681,7 +14682,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/einkauf/anfragen`
+- `list` → `/api/v1/procurement/match/orders`
 
 **MCP-Tools (Domäne):**
 
@@ -14692,7 +14693,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Zeige Wareneingangsabgleich.
+- Zeige die Prüfdetails zu einer Bestellung.
 - Filtere die Liste.
 
 **Actions:**
@@ -21375,6 +21376,43 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
+### `lager/umlagerung` — Umlagerungen
+
+**Zweck:** Umlagerungen mit Quelllager, Ziellager und Positionen anlegen und buchen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/lager/umlagerung/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/lager/umlagerung/agent-contract` |
+| Readiness | `GET /api/v1/masks/lager/umlagerung/readiness` |
+| Rollout-Route | `/mask-rollout/lager__umlagerung/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/warehouses/transfers/`
+
+**MCP-Tools (Domäne):**
+
+- `lager.bestand.get` — scope `lager:read`, Risiko niedrig
+- `lager.inventur.status` — scope `lager:read`, Risiko niedrig
+- `lager.inventur.propose_opening` — scope `lager:write`, Risiko hoch
+- `lager.stock_movement.stornieren` — scope `lager:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Umlagerungen sind noch offen?
+- Zeige die Umlagerung {entity_id}.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `anlegen` | Umlagerung anlegen | safe | nein | `/api/v1/warehouses/transfers/` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
 ### `silo/silo` — Silo
 
 **Zweck:** Silokapazitaeten und Bestand.
@@ -27519,9 +27557,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `verkauf/unerledigte-auftrags-positionen` — Unerledigte auftrags positionen
+### `verkauf/unerledigte-auftrags-positionen` — Offene Auftragspositionen
 
-**Zweck:** Unerledigte auftrags positionen im verkauf-Bereich finden und auswerten.
+**Zweck:** Noch nicht in Lieferscheine übernommene Auftragsmengen sehen und den Auftrag öffnen.
 
 | | |
 |---|---|
@@ -27533,11 +27571,11 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/verkauf/kunden`
+- `list` → `/api/v1/sales/o2c/open-positions`
 
 **Beispiel-Prompts:**
 
-- Zeige Unerledigte auftrags positionen.
+- Zeige offene Auftragspositionen.
 - Filtere die Liste.
 
 **Actions:**

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 997,
-    "screens_with_actions": 479,
+    "actions": 1003,
+    "screens_with_actions": 480,
     "domains": 52
   },
   "actions": [
@@ -10745,14 +10745,15 @@
       "source": {
         "screenId": "einkauf/angebot",
         "actionKey": "ablehnen",
-        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/reject",
+        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/ablehnen",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.angebot.update",
+        "permission": "einkauf.angebot.reject",
         "humanApprovalRequired": true,
         "requiresConfirmation": true,
-        "dangerLevel": "critical"
+        "auditReasonRequired": true,
+        "dangerLevel": "high"
       }
     },
     {
@@ -10776,6 +10777,7 @@
         "command": null,
         "method": "PUT",
         "permission": "einkauf.angebot.update",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -10820,12 +10822,15 @@
       "source": {
         "screenId": "einkauf/angebot",
         "actionKey": "genehmigen",
-        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/approve",
+        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/genehmigen",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.angebot.update",
-        "dangerLevel": "safe"
+        "permission": "einkauf.angebot.approve",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -10844,11 +10849,12 @@
       "source": {
         "screenId": "einkauf/angebot",
         "actionKey": "pruefen",
-        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/review",
+        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/pruefen",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.angebot.update",
+        "permission": "einkauf.angebot.review",
+        "requiresConfirmation": true,
         "dangerLevel": "safe"
       }
     },
@@ -11161,6 +11167,7 @@
         "command": null,
         "method": "PUT",
         "permission": "einkauf.anlieferavis.update",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -11180,11 +11187,12 @@
       "source": {
         "screenId": "einkauf/anlieferavis",
         "actionKey": "bestaetigen",
-        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/confirm",
+        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/bestaetigen",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.anlieferavis.update",
+        "permission": "einkauf.avis.bestaetigen",
+        "requiresConfirmation": true,
         "dangerLevel": "safe"
       }
     },
@@ -11204,11 +11212,12 @@
       "source": {
         "screenId": "einkauf/anlieferavis",
         "actionKey": "senden",
-        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/send",
+        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/senden",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.anlieferavis.update",
+        "permission": "einkauf.avis.senden",
+        "requiresConfirmation": true,
         "dangerLevel": "safe"
       }
     },
@@ -11228,14 +11237,15 @@
       "source": {
         "screenId": "einkauf/anlieferavis",
         "actionKey": "stornieren",
-        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/cancel",
+        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/stornieren",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.anlieferavis.update",
+        "permission": "einkauf.avis.stornieren",
         "humanApprovalRequired": true,
         "requiresConfirmation": true,
-        "dangerLevel": "critical"
+        "auditReasonRequired": true,
+        "dangerLevel": "high"
       }
     },
     {
@@ -11693,6 +11703,32 @@
       }
     },
     {
+      "id": "mask:einkauf/wareneingangsabgleich:abgleich_speichern",
+      "label": "Abgleich speichern",
+      "description": "Abgleich speichern (einkauf/wareneingangsabgleich)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/wareneingangsabgleich",
+      "intent_phrases": [
+        "Abgleich speichern"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/wareneingangsabgleich",
+        "actionKey": "abgleich_speichern",
+        "commandEndpoint": "/api/v1/procurement/match/orders/{entity_id}/record",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "einkauf.drei_wege_abgleich.schreiben",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:einkauf/wareneingangsabgleich:export",
       "label": "CSV-Export",
       "description": "CSV-Export (einkauf/wareneingangsabgleich)",
@@ -11710,6 +11746,75 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/wareneingangsabgleich:pruefdetails",
+      "label": "Prüfdetails anzeigen",
+      "description": "Prüfdetails anzeigen (einkauf/wareneingangsabgleich)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/wareneingangsabgleich",
+      "intent_phrases": [
+        "Prüfdetails anzeigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/wareneingangsabgleich",
+        "actionKey": "pruefdetails",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": null,
+        "method": "GET",
+        "readView": {
+          "endpoint": "/api/v1/procurement/match/orders/{entity_id}/review",
+          "columns": [
+            {
+              "key": "art",
+              "label": "Belegstufe"
+            },
+            {
+              "key": "bezug",
+              "label": "Bezug"
+            },
+            {
+              "key": "bestellt",
+              "label": "Bestellt",
+              "renderKind": "number"
+            },
+            {
+              "key": "geliefert",
+              "label": "Geliefert",
+              "renderKind": "number"
+            },
+            {
+              "key": "offen",
+              "label": "Offen",
+              "renderKind": "number"
+            },
+            {
+              "key": "einheit",
+              "label": "Einheit"
+            },
+            {
+              "key": "netto",
+              "label": "Nettowert",
+              "renderKind": "number"
+            },
+            {
+              "key": "abweichung_pct",
+              "label": "Abweichung (%)",
+              "renderKind": "number"
+            },
+            {
+              "key": "hinweis",
+              "label": "Hinweis"
+            }
+          ]
+        },
         "dangerLevel": "safe"
       }
     },
@@ -18749,6 +18854,117 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/umlagerung:anlegen",
+      "label": "Umlagerung anlegen",
+      "description": "Umlagerung anlegen (lager/umlagerung)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/umlagerung",
+      "intent_phrases": [
+        "Umlagerung anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "lager/umlagerung",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/warehouses/transfers/",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "lager.umlagerung.anlegen",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/umlagerung:buchen",
+      "label": "Umlagerung buchen",
+      "description": "Umlagerung buchen (lager/umlagerung)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/umlagerung",
+      "intent_phrases": [
+        "Umlagerung buchen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/umlagerung",
+        "actionKey": "buchen",
+        "commandEndpoint": "/api/v1/warehouses/transfers/{entity_id}/post",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "lager.umlagerung.buchen",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:lager/umlagerung:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (lager/umlagerung)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/umlagerung",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "lager/umlagerung",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/umlagerung:positionen",
+      "label": "Positionen anzeigen",
+      "description": "Positionen anzeigen (lager/umlagerung)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/umlagerung",
+      "intent_phrases": [
+        "Positionen anzeigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/umlagerung",
+        "actionKey": "positionen",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": null,
+        "method": "GET",
+        "readView": {
+          "endpoint": "/api/v1/warehouses/transfers/{entity_id}/lines",
+          "columns": [
+            {
+              "key": "article_id",
+              "label": "Artikel-ID"
+            },
+            {
+              "key": "quantity",
+              "label": "Menge in Lagereinheit",
+              "renderKind": "quantity"
+            },
+            {
+              "key": "batch_number",
+              "label": "Charge"
+            }
+          ]
+        },
         "dangerLevel": "safe"
       }
     },

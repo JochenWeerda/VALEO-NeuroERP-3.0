@@ -76,6 +76,7 @@ WEGE = {
     ],
     "financial_reports": [
         ("GET", "/financial-reports/balance-sheet", "read"),
+        ("GET", "/financial-reports/balance-sheet/ausweis", "read"),
         ("GET", "/financial-reports/profit-loss", "read"),
         ("GET", "/financial-reports/bwa", "read"),
         ("GET", "/financial-reports/drilldown", "read"),
@@ -93,6 +94,8 @@ WEGE = {
     ],
     "vat_return_export": [
         ("GET", "/vat-return/vorberechnung", "read"),
+        ("GET", "/vat-return/vorberechnung-zuordnungen", "read"),
+        ("GET", "/vat-return/steuerjournal", "read"),
         ("POST", "/vat-return/calculate", "write"),
         ("GET", "/vat-return/{return_id}", "read"),
         ("GET", "/vat-return/export/{return_id}", "read"),

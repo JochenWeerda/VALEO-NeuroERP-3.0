@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04",
+  "generatedAt": "2026-12-05",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -14166,7 +14166,7 @@
       "agent_contract_url": "/api/v1/masks/einkauf/angebot/agent-contract",
       "screen_definition_url": "/api/v1/masks/einkauf/angebot/screen-definition",
       "readiness_url": "/api/v1/masks/einkauf/angebot/readiness",
-      "risk_summary": "medium",
+      "risk_summary": "high",
       "actions": [
         {
           "key": "bearbeiten",
@@ -14184,31 +14184,31 @@
           "label": "Pruefen",
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "einkauf.angebot.update",
-          "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/review",
+          "requiresConfirmation": true,
+          "permission": "einkauf.angebot.review",
+          "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/pruefen",
           "method": "POST",
           "stubReason": null
         },
         {
           "key": "genehmigen",
           "label": "Genehmigen",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "einkauf.angebot.update",
-          "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/approve",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": true,
+          "requiresConfirmation": true,
+          "permission": "einkauf.angebot.approve",
+          "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/genehmigen",
           "method": "POST",
           "stubReason": null
         },
         {
           "key": "ablehnen",
           "label": "Ablehnen",
-          "dangerLevel": "critical",
+          "dangerLevel": "high",
           "humanApprovalRequired": true,
           "requiresConfirmation": true,
-          "permission": "einkauf.angebot.update",
-          "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/reject",
+          "permission": "einkauf.angebot.reject",
+          "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/ablehnen",
           "method": "POST",
           "stubReason": null
         },
@@ -14349,7 +14349,7 @@
       "agent_contract_url": "/api/v1/masks/einkauf/anlieferavis/agent-contract",
       "screen_definition_url": "/api/v1/masks/einkauf/anlieferavis/screen-definition",
       "readiness_url": "/api/v1/masks/einkauf/anlieferavis/readiness",
-      "risk_summary": "medium",
+      "risk_summary": "high",
       "actions": [
         {
           "key": "bearbeiten",
@@ -14367,9 +14367,9 @@
           "label": "Avis senden",
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "einkauf.anlieferavis.update",
-          "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/send",
+          "requiresConfirmation": true,
+          "permission": "einkauf.avis.senden",
+          "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/senden",
           "method": "POST",
           "stubReason": null
         },
@@ -14378,20 +14378,20 @@
           "label": "Bestaetigen",
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "einkauf.anlieferavis.update",
-          "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/confirm",
+          "requiresConfirmation": true,
+          "permission": "einkauf.avis.bestaetigen",
+          "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/bestaetigen",
           "method": "POST",
           "stubReason": null
         },
         {
           "key": "stornieren",
           "label": "Stornieren",
-          "dangerLevel": "critical",
+          "dangerLevel": "high",
           "humanApprovalRequired": true,
           "requiresConfirmation": true,
-          "permission": "einkauf.anlieferavis.update",
-          "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/cancel",
+          "permission": "einkauf.avis.stornieren",
+          "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/stornieren",
           "method": "POST",
           "stubReason": null
         },
@@ -21538,6 +21538,48 @@
       ]
     },
     {
+      "mask_id": "lager/umlagerung",
+      "title": "Umlagerungen",
+      "domain": "lager",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/lager__umlagerung/:entityId",
+      "agent_contract_url": "/api/v1/masks/lager/umlagerung/agent-contract",
+      "screen_definition_url": "/api/v1/masks/lager/umlagerung/screen-definition",
+      "readiness_url": "/api/v1/masks/lager/umlagerung/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "anlegen",
+          "label": "Umlagerung anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "lager.umlagerung.anlegen",
+          "commandEndpoint": "/api/v1/warehouses/transfers/",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "lager.bestand.get",
+        "lager.inventur.status",
+        "lager.inventur.propose_opening",
+        "lager.stock_movement.stornieren"
+      ]
+    },
+    {
       "mask_id": "silo/silo",
       "title": "Silo",
       "domain": "lager",
@@ -27355,7 +27397,7 @@
     },
     {
       "mask_id": "verkauf/unerledigte-auftrags-positionen",
-      "title": "Unerledigte auftrags positionen",
+      "title": "Offene Auftragspositionen",
       "domain": "verkauf",
       "process_keys": [],
       "rollout_route": "/mask-rollout/verkauf__unerledigte-auftrags-positionen/:entityId",

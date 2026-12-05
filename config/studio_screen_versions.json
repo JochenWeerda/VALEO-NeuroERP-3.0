@@ -4621,7 +4621,7 @@
       "version": "1.0.0"
     },
     "einkauf/angebot": {
-      "definition_hash": "62dc791bbcbac0abae365247a44b96070d67b57b25b41269d3e190af21f7b7d5",
+      "definition_hash": "e17c1be80a9cf6cc87d4bf1e17773cc1943d553388bcadb3d4756a088b0a7b1e",
       "gates_passed": [
         "A",
         "B",
@@ -4665,7 +4665,7 @@
       "version": "1.0.0"
     },
     "einkauf/anlieferavis": {
-      "definition_hash": "391d6570cbe826e76a6c88136a8b61e83cae9d438e850ccc5add71801a83e818",
+      "definition_hash": "679168791fa19cbc4d5bfdb634fb746aabbbd969a38b6e5769f412f54c43d2e9",
       "gates_passed": [
         "A",
         "B",
@@ -4918,7 +4918,7 @@
       "version": "1.0.0"
     },
     "einkauf/wareneingangsabgleich": {
-      "definition_hash": "69eb5d502475f8a54e1c6198b88f3662c94e9812d9c5e20b8122b188fa50762a",
+      "definition_hash": "188d3df5d8dd7195b957163f905c82d9d4fee7e9f8660f1bb1abeca2a831382a",
       "gates_passed": [
         "A",
         "B",
@@ -6555,7 +6555,7 @@
       "version": "1.0.0"
     },
     "lager/inventur-nebenlaeufe": {
-      "definition_hash": "cf7330109e64e90315b73ddb3e1703d5016875e8eac9401a55dfcbda2a2c5cc8",
+      "definition_hash": "f7498f76a441a908ff5ad9d9cbbb78204de847d3fb7c4affcdaab79ad6a329b9",
       "gates_passed": [
         "A",
         "C",
@@ -6709,6 +6709,17 @@
     },
     "lager/terminal": {
       "definition_hash": "afbca46478ae35781f45f174cd9b2dbb7f29fd7e332691ebf3c0f3bcb1a0a83b",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "lager/umlagerung": {
+      "definition_hash": "4c905f36e8d867d2649fa899b21d19568ff818714c0702ffb83ab98f187dccbc",
       "gates_passed": [
         "A",
         "B",

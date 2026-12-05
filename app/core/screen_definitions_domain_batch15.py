@@ -75,21 +75,47 @@ def build_einkauf_service_entry_sheets_screen_definition() -> dict[str, Any]:
 
 
 def build_einkauf_wareneingangsabgleich_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
+    endpoint = "/api/v1/procurement/match/orders"
     return build_stamm_list_screen(
         screen_id="einkauf/wareneingangsabgleich",
         domain="einkauf",
         title="Wareneingangsabgleich",
-        subtitle="einkauf",
-        endpoint="/api/v1/einkauf/anfragen",
+        subtitle="Bestellung, Wareneingang und Eingangsrechnung",
+        endpoint=endpoint,
         row_route=None,
-        columns=columns,
+        columns=[
+            {"key": "bestellnummer", "label": "Bestellung", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "datum", "label": "Bestelldatum", "renderKind": "date", "sortable": True},
+            {"key": "status", "label": "Bestellstatus", "renderKind": "status", "filterable": True},
+            {"key": "netto_summe", "label": "Bestellwert netto", "renderKind": "number"},
+            {"key": "positionen", "label": "Positionen", "renderKind": "number"},
+            {"key": "hat_wareneingang", "label": "Wareneingang vorhanden", "renderKind": "boolean"},
+        ],
         actions=[stamm_list_export_action()],
-        row_actions=[],
-        purpose="Wareneingangsabgleich im einkauf-Bereich finden und auswerten.",
-        prompts=["Zeige Wareneingangsabgleich.", _FILTER_LIST_PROMPT],
+        row_actions=[
+            {"key": "pruefdetails", "label": "Prüfdetails anzeigen", "dangerLevel": "safe", "localEffect": "view",
+             "readView": {"endpoint": endpoint + "/{entity_id}/review", "columns": [
+                 {"key": "art", "label": "Belegstufe"}, {"key": "bezug", "label": "Bezug"},
+                 {"key": "bestellt", "label": "Bestellt", "renderKind": "number"},
+                 {"key": "geliefert", "label": "Geliefert", "renderKind": "number"},
+                 {"key": "offen", "label": "Offen", "renderKind": "number"},
+                 {"key": "einheit", "label": "Einheit"},
+                 {"key": "netto", "label": "Nettowert", "renderKind": "number"},
+                 {"key": "abweichung_pct", "label": "Abweichung (%)", "renderKind": "number"},
+                 {"key": "hinweis", "label": "Hinweis"},
+             ]}},
+            {"key": "abgleich_speichern", "label": "Abgleich speichern", "dangerLevel": "moderate",
+             "permission": "einkauf.drei_wege_abgleich.schreiben", "requiresConfirmation": True,
+             "forbiddenForAgents": True, "commandEndpoint": endpoint + "/{entity_id}/record", "method": "POST",
+             "inputFields": [
+                 {"key": "qty_tolerance_pct", "label": "Mengentoleranz in % (Standard 2)", "type": "number"},
+                 {"key": "price_tolerance_pct", "label": "Werttoleranz in % (Standard 1)", "type": "number"},
+             ]},
+        ],
+        purpose="Prüfdetails zu Mengen und Wert lesen und Abgleichergebnis speichern.",
+        prompts=["Zeige die Prüfdetails zu einer Bestellung.", _FILTER_LIST_PROMPT],
         bundle="einkauf",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Der Abgleich speichert ein Prüfergebnis. Die verknüpften Belege behalten ihren Status.",
     )
 
 

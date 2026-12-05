@@ -375,6 +375,8 @@
   "mask:einkauf/supplier:bearbeiten",
   "mask:einkauf/supplier:entsperren",
   "mask:einkauf/supplier:sperren",
+  "mask:einkauf/wareneingangsabgleich:abgleich_speichern",
+  "mask:einkauf/wareneingangsabgleich:pruefdetails",
   "mask:einkauf/warengruppen:bearbeiten",
   "mask:einkauf/warengruppen:deaktivieren",
   "mask:einkauf/warengruppen:neu",
@@ -500,6 +502,9 @@
   "mask:lager/materialfluss:transfer",
   "mask:lager/materialfluss:zelle_anlegen",
   "mask:lager/stock-movement:stornieren",
+  "mask:lager/umlagerung:anlegen",
+  "mask:lager/umlagerung:buchen",
+  "mask:lager/umlagerung:positionen",
   "mask:logistik/frachttabellen:anlegen",
   "mask:logistik/frachttabellen:loeschen",
   "mask:logistik/frachttabellen:position",
@@ -569,7 +574,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 744,
+  "kein_endpunkt": 745,
   "pfadparameter": 6
  }
 }
