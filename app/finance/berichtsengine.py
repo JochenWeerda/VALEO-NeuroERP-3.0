@@ -22,7 +22,9 @@ import csv
 import io
 import json
 import re
+from calendar import monthrange
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Any, Optional, Union
 
@@ -41,11 +43,15 @@ Knoten = Union[tuple, str, Decimal]
 
 def _tokens(formel: str) -> list[str]:
     pos, ergebnis = 0, []
+    if len(formel) > 1024:
+        raise ValidationFailedError("Formel zu lang.")
     formel = formel.strip()
     while pos < len(formel):
         treffer = _TOKEN.match(formel, pos)
         if not treffer or treffer.end() == pos:
             raise ValidationFailedError(f"Formel '{formel}': unerlaubtes Zeichen an Stelle {pos + 1}.")
+        if len(ergebnis) >= 128:
+            raise ValidationFailedError("Zu viele Formelelemente.")
         ergebnis.append(next(g for g in treffer.groups() if g is not None))
         pos = treffer.end()
     if not ergebnis:
@@ -162,6 +168,8 @@ def reihenfolge(zeilen: list[dict[str, Any]]) -> list[str]:
     zustand: dict[str, int] = {}
 
     def besuche(z: str, pfad: list[str]) -> None:
+        if len(pfad) >= 128:
+            raise ValidationFailedError("Zu viele verschachtelte Formelverweise.")
         if zustand.get(z) == 2:
             return
         if zustand.get(z) == 1:
@@ -205,29 +213,36 @@ def pruefe(zeilen: list[dict[str, Any]], selektoren: list[Selektor]) -> list[str
 # --- Datenbank: Schema, Selektoren, Freigabe -----------------------------------------------------------------------
 
 
-def _schema(db: Session, tenant_id: str, schema_id: str) -> dict[str, Any]:
+def _schema(db: Session, tenant_id: str, schema_id: str, *, sperren: bool = False) -> dict[str, Any]:
+    sperre = " FOR UPDATE" if sperren else ""
     zeile = db.execute(text("SELECT id, schluessel, typ, version, name, status, gueltig_von, gueltig_bis, quelle, "
                             "freigegeben_von, freigegeben_am FROM domain_erp.berichtsschemata "
-                            "WHERE tenant_id = :t AND id = :s"), {"t": tenant_id, "s": schema_id}).mappings().first()
+                            "WHERE tenant_id = :t AND id = :s" + sperre), {"t": tenant_id, "s": schema_id}).mappings().first()
     if zeile is None:
         raise EntityNotFoundError("Berichtsschema", schema_id)
     return dict(zeile)
 
 
 def _zeilen(db: Session, tenant_id: str, schema_id: str) -> list[dict[str, Any]]:
-    return [dict(r) for r in db.execute(text(
+    rows = db.execute(text(
         "SELECT id, zeile, bezeichnung, reihenfolge, art, formel, vorzeichen, bezug_zeile FROM domain_erp.berichtszeilen "
         "WHERE tenant_id = :t AND schema_id = :s ORDER BY reihenfolge, zeile"),
-        {"t": tenant_id, "s": schema_id}).mappings().fetchmany(2000)]
+        {"t": tenant_id, "s": schema_id}).mappings().fetchmany(2001)
+    if len(rows) > 2000:
+        raise ValidationFailedError("Zu viele Berichtszeilen.")
+    return [dict(r) for r in rows]
 
 
 def _selektoren(db: Session, tenant_id: str, schema_id: str) -> list[Selektor]:
-    return [Selektor(zeile=r["zeile"], von=r["konto_von"], bis=r["konto_bis"], bedingung=r["bedingung"],
-                     herkunft=r["herkunft"]) for r in db.execute(text(
+    rows = db.execute(text(
         "SELECT z.zeile, s.konto_von, s.konto_bis, s.bedingung, s.herkunft FROM domain_erp.berichtszeilen_selektoren s "
         "JOIN domain_erp.berichtszeilen z ON z.id = s.zeile_id AND z.tenant_id = s.tenant_id "
         "WHERE s.tenant_id = :t AND z.schema_id = :s ORDER BY z.reihenfolge, s.konto_von"),
-        {"t": tenant_id, "s": schema_id}).mappings().fetchmany(20000)]
+        {"t": tenant_id, "s": schema_id}).mappings().fetchmany(20001)
+    if len(rows) > 20000:
+        raise ValidationFailedError("Zu viele Kontenselektoren.")
+    return [Selektor(zeile=r["zeile"], von=r["konto_von"], bis=r["konto_bis"], bedingung=r["bedingung"],
+                     herkunft=r["herkunft"]) for r in rows]
 
 
 def schema_anlegen(db: Session, tenant_id: str, vorlage: dict[str, Any], gueltig_von: Any) -> str:
@@ -236,6 +251,8 @@ def schema_anlegen(db: Session, tenant_id: str, vorlage: dict[str, Any], gueltig
     selektoren = [Selektor(**s) for s in vorlage.get("selektoren", [])]
     if fehler := pruefe(zeilen, selektoren):
         raise ValidationFailedError("Vorlage nicht berechenbar: " + "; ".join(fehler))
+    db.execute(text("SELECT pg_advisory_xact_lock(hashtext(:t), hashtext(:k))"),
+               {"t": tenant_id, "k": vorlage["schluessel"]})
     version = int(db.execute(text("SELECT COALESCE(MAX(version), 0) + 1 FROM domain_erp.berichtsschemata "
                                   "WHERE tenant_id = :t AND schluessel = :k"),
                              {"t": tenant_id, "k": vorlage["schluessel"]}).scalar_one())
@@ -281,7 +298,7 @@ def selektoren_importieren(db: Session, tenant_id: str, schema_id: str, inhalt: 
     """
     if herkunft not in ("l3", "kanzlei", "manuell", "entwurf"):
         raise ValidationFailedError("Herkunft ist l3, kanzlei, manuell oder entwurf.")
-    if _schema(db, tenant_id, schema_id)["status"] != "entwurf":
+    if _schema(db, tenant_id, schema_id, sperren=True)["status"] != "entwurf":
         raise ValidationFailedError("Nur ein Entwurf nimmt Zuordnungen auf.")
     zeilen = {z["zeile"]: z for z in _zeilen(db, tenant_id, schema_id)}
     vorhanden = {(s.zeile, s.von, s.bis, s.bedingung) for s in _selektoren(db, tenant_id, schema_id)}
@@ -325,9 +342,11 @@ def schemata(db: Session, tenant_id: str) -> list[dict[str, Any]]:
 
 def freigeben(db: Session, tenant_id: str, schema_id: str, wer: str, grund: str) -> None:
     """Fachliche Freigabe - nur fuer einen berechenbaren Entwurf, mit Begruendung."""
+    if not (wer or "").strip():
+        raise ValidationFailedError("Die Freigabe erfordert einen geprüften Bearbeiter.")
     if not (grund or "").strip():
         raise ValidationFailedError("Die Freigabe braucht eine Begruendung.")
-    schema = _schema(db, tenant_id, schema_id)
+    schema = _schema(db, tenant_id, schema_id, sperren=True)
     if schema["status"] != "entwurf":
         raise ValidationFailedError("Nur ein Entwurf kann freigegeben werden.")
     if fehler := pruefe(_zeilen(db, tenant_id, schema_id), _selektoren(db, tenant_id, schema_id)):
@@ -399,12 +418,30 @@ def berechne(db: Session, tenant_id: str, schema_id: str, von: str, bis: str, sp
 def lauf_speichern(db: Session, tenant_id: str, schema_id: str, von: str, bis: str, wer: Optional[str],
                    sparte: str | None = None) -> dict[str, Any]:
     """Berechnet und speichert einen unveraenderlichen Berichtslauf (reproduzierbar mit Schema-Version)."""
+    schema = _schema(db, tenant_id, schema_id, sperren=True)
+    if schema["status"] != "freigegeben":
+        raise ValidationFailedError("Gespeicherte Berichtsläufe benötigen ein freigegebenes Schema.")
+    if von > bis or von + "-01" < schema["gueltig_von"].isoformat():
+        raise ValidationFailedError("Berichtszeitraum außerhalb der Schemagültigkeit.")
+    monatsbeginn = date.fromisoformat(bis + "-01")
+    monatsende = monatsbeginn.replace(day=monthrange(monatsbeginn.year, monatsbeginn.month)[1])
+    if schema["gueltig_bis"] and monatsende > schema["gueltig_bis"]:
+        raise ValidationFailedError("Berichtszeitraum außerhalb der Schemagültigkeit.")
     ergebnis = berechne(db, tenant_id, schema_id, von, bis, sparte)
     lauf_id = db.execute(text(
         "INSERT INTO domain_erp.berichtslaeufe (tenant_id, schema_id, schema_version, von, bis, ergebnis, "
         "ausgefuehrt_von) VALUES (:t, :s, :v, :von, :bis, CAST(:e AS jsonb), :w) RETURNING id"),
         {"t": tenant_id, "s": schema_id, "v": ergebnis["version"], "von": von, "bis": bis,
          "e": json.dumps(ergebnis, ensure_ascii=False), "w": wer}).scalar_one()
+    return {"lauf_id": lauf_id, **ergebnis}
+
+
+def lauf_lesen(db: Session, tenant_id: str, schema_id: str, lauf_id: str) -> dict[str, Any]:
+    ergebnis = db.execute(text(
+        "SELECT ergebnis FROM domain_erp.berichtslaeufe WHERE tenant_id = :t AND schema_id = :s AND id = :l"),
+        {"t": tenant_id, "s": schema_id, "l": lauf_id}).scalar_one_or_none()
+    if ergebnis is None:
+        raise EntityNotFoundError("Berichtslauf", lauf_id)
     return {"lauf_id": lauf_id, **ergebnis}
 
 

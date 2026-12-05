@@ -1607,3 +1607,6 @@ Berichts-Engine nach Vorgabe D4c (Migration `berichtsschemata_20261205`: Schemat
 
 ## D4d – AGRAR-Rollenkatalog (Codex)
 Version 1 über die Kontenplan-Vorlagen-API: neun Sparten, getrennte Waren- und Dienstleistungsrollen sowie ein separat prüfpflichtiges Genossenschaftsprofil. Freigegebene Regeln mit Zeitraum, Mandantenkonto, Artikelgruppe und Belegart. DocFlow-Ausgangsrechnungen buchen die Spartenreferenz positionsweise. Die BWA kann nach der gebuchten Sparte filtern. Die DocFlow-Eingangsrechnung und bewertete Lagerabgänge verwenden dieselben Regeln. Kontraktabrufe bleiben in der vorhandenen DocFlow-Belegkette. Steuerkonten kommen weiterhin aus dem Steuerschlüssel.
+
+## D4b/D4c – Review der Abschluss- und Berichtsfreigaben (Codex)
+Fehlende Bilanzzuordnungstabelle blockiert den Abschluss. Berichte und Unterobjekte binden ihre Fremdschlüssel an den Mandanten. Import und Freigabe sperren denselben Schemakopf. Gespeicherte Läufe setzen ein freigegebenes, im gesamten Zeitraum gültiges Schema voraus und sind mit ihrem gespeicherten Ergebnis abrufbar.

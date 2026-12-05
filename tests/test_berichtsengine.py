@@ -173,6 +173,12 @@ def test_import_freigabe_version_und_lauf(sitzung):
         be.berechne(db, t, neu, "2026-01", "2026-02")
 
     lauf = be.lauf_speichern(db, t, sid, "2026-01", "2026-02", "test")
+    assert be.lauf_lesen(db, t, sid, lauf["lauf_id"]) == lauf
+    from app.core.exceptions import EntityNotFoundError
+    with pytest.raises(EntityNotFoundError):
+        be.lauf_lesen(db, "fremder-testmandant", sid, lauf["lauf_id"])
+    with pytest.raises(ValidationFailedError, match="Schemagültigkeit"):
+        be.lauf_speichern(db, t, sid, "2025-12", "2026-01", "test")
     assert lauf["version"] == 1 and be.laeufe(db, t, sid)[0]["id"] == lauf["lauf_id"]
     with pytest.raises(DBAPIError, match="unveraenderlich"):
         with db.begin_nested():
@@ -195,9 +201,9 @@ def test_wege(sitzung):
 
     class Anfrage:
         headers: dict = {}
-        state = type("S", (), {})()
+        state = type("S", (), {"token_claims": {"sub": "synthetisch"}})()
 
-    sid = ep.aus_vorlage("bwa-agrar", gueltig_von=None, tenant_id=t, db=db)["id"]
+    sid = ep.aus_vorlage("bwa-agrar", gueltig_von=date(2026, 1, 1), tenant_id=t, db=db)["id"]
     with pytest.raises(EntityNotFoundError):
         ep.aus_vorlage("gibt-es-nicht", gueltig_von=None, tenant_id=t, db=db)
     assert ep.liste(tenant_id=t, db=db)["items"][0]["id"] == sid
@@ -212,3 +218,23 @@ def test_wege(sitzung):
     lauf = ep.lauf(sid, ep._Lauf(von="2026-01", bis="2026-02"), Anfrage(), tenant_id=t, db=db)
     assert ep.laeufe(sid, tenant_id=t, db=db)["items"][0]["id"] == lauf["lauf_id"]
     assert ep.neue_version(sid, gueltig_von=None, tenant_id=t, db=db)["id"] != sid
+
+def test_schemafreigabe_schuetzt_positionen_und_laufzuordnung(sitzung):
+    from sqlalchemy import text
+    from sqlalchemy.exc import DBAPIError
+    from app.finance import berichtsengine as be
+
+    db, tenant, _ = sitzung
+    sid = be.schema_anlegen(db, tenant, be.BWA_AGRAR_ENTWURF, date(2026, 1, 1))
+    with pytest.raises(ValidationFailedError, match="freigegebenes Schema"):
+        be.lauf_speichern(db, tenant, sid, "2026-01", "2026-01", "test")
+    be.freigeben(db, tenant, sid, "test", "synthetischer Freigabetest")
+    with pytest.raises(DBAPIError, match="Schemaentwurf"), db.begin_nested():
+        db.execute(text("UPDATE domain_erp.berichtszeilen SET vorzeichen = -vorzeichen WHERE schema_id = :s"),
+                   {"s": sid})
+    with pytest.raises(DBAPIError) as fehler, db.begin_nested():
+        db.execute(text("""
+            INSERT INTO domain_erp.berichtslaeufe(tenant_id, schema_id, schema_version, von, bis, ergebnis)
+            VALUES ('anderer-synthetischer-mandant', :s, 1, '2026-01', '2026-01', '{}')
+        """), {"s": sid})
+    assert fehler.value.orig.pgcode == "23503"

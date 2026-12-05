@@ -301110,6 +301110,63 @@
         ]
       }
     },
+    "/api/v1/finance/berichtsschemata/{schema_id}/laeufe/{lauf_id}": {
+      "get": {
+        "operationId": "lauf_lesen_api_v1_finance_berichtsschemata__schema_id__laeufe__lauf_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schema_id",
+            "required": true,
+            "schema": {
+              "title": "Schema Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "lauf_id",
+            "required": true,
+            "schema": {
+              "title": "Lauf Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gespeichertes Berichtsergebnis",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      }
+    },
     "/api/v1/finance/berichtsschemata/{schema_id}/neue-version": {
       "post": {
         "operationId": "neue_version_api_v1_finance_berichtsschemata__schema_id__neue_version_post",

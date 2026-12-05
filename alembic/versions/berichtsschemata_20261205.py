@@ -41,6 +41,8 @@ def upgrade() -> None:
             freigegeben_am timestamptz,
             freigabe_grund text,
             created_at timestamptz NOT NULL DEFAULT now(),
+            UNIQUE (tenant_id, id),
+            UNIQUE (tenant_id, id, version),
             CONSTRAINT uq_berichtsschema_version UNIQUE (tenant_id, schluessel, version),
             CONSTRAINT ck_berichtsschema_zeitraum CHECK (gueltig_bis IS NULL OR gueltig_bis >= gueltig_von)
         )
@@ -49,7 +51,9 @@ def upgrade() -> None:
         CREATE TABLE domain_erp.berichtszeilen (
             id varchar(36) PRIMARY KEY DEFAULT gen_random_uuid()::text,
             tenant_id varchar(36) NOT NULL DEFAULT public.rls_current_tenant(),
-            schema_id varchar(36) NOT NULL REFERENCES domain_erp.berichtsschemata(id) ON DELETE CASCADE,
+            schema_id varchar(36) NOT NULL,
+            FOREIGN KEY (tenant_id, schema_id) REFERENCES domain_erp.berichtsschemata(tenant_id, id) ON DELETE CASCADE,
+            UNIQUE (tenant_id, id),
             zeile varchar(20) NOT NULL,
             bezeichnung text NOT NULL,
             reihenfolge integer NOT NULL,
@@ -65,7 +69,8 @@ def upgrade() -> None:
         CREATE TABLE domain_erp.berichtszeilen_selektoren (
             id varchar(36) PRIMARY KEY DEFAULT gen_random_uuid()::text,
             tenant_id varchar(36) NOT NULL DEFAULT public.rls_current_tenant(),
-            zeile_id varchar(36) NOT NULL REFERENCES domain_erp.berichtszeilen(id) ON DELETE CASCADE,
+            zeile_id varchar(36) NOT NULL,
+            FOREIGN KEY (tenant_id, zeile_id) REFERENCES domain_erp.berichtszeilen(tenant_id, id) ON DELETE CASCADE,
             konto_von varchar(20) NOT NULL,
             konto_bis varchar(20) NOT NULL,
             bedingung varchar(8) NOT NULL DEFAULT 'alle' CHECK (bedingung IN ('alle', 'soll', 'haben')),
@@ -77,7 +82,9 @@ def upgrade() -> None:
         CREATE TABLE domain_erp.berichtslaeufe (
             id varchar(36) PRIMARY KEY DEFAULT gen_random_uuid()::text,
             tenant_id varchar(36) NOT NULL DEFAULT public.rls_current_tenant(),
-            schema_id varchar(36) NOT NULL REFERENCES domain_erp.berichtsschemata(id),
+            schema_id varchar(36) NOT NULL,
+            FOREIGN KEY (tenant_id, schema_id, schema_version)
+                REFERENCES domain_erp.berichtsschemata(tenant_id, id, version),
             schema_version integer NOT NULL,
             von varchar(7) NOT NULL,
             bis varchar(7) NOT NULL,
@@ -130,6 +137,51 @@ def upgrade() -> None:
         CREATE POLICY tenant_isolation_delete ON domain_erp.berichtslaeufe FOR DELETE
             USING (tenant_id = public.rls_current_tenant());
     """)
+    op.execute("""
+        CREATE FUNCTION domain_erp.berichtsentwurf_pruefen() RETURNS trigger LANGUAGE plpgsql AS $$
+        DECLARE
+            eintrag record;
+            zustand text;
+        BEGIN
+            IF TG_TABLE_NAME = 'berichtsschemata' THEN
+                IF OLD.status <> 'entwurf' THEN
+                    RAISE EXCEPTION 'Freigegebenes Berichtsschema ist unveraenderlich';
+                END IF;
+            ELSE
+                IF TG_OP = 'UPDATE' THEN
+                    IF TG_TABLE_NAME = 'berichtszeilen' THEN
+                        IF (OLD.tenant_id, OLD.schema_id) IS DISTINCT FROM (NEW.tenant_id, NEW.schema_id) THEN
+                            RAISE EXCEPTION 'Schemawechsel unzulaessig';
+                        END IF;
+                    ELSIF (OLD.tenant_id, OLD.zeile_id) IS DISTINCT FROM (NEW.tenant_id, NEW.zeile_id) THEN
+                        RAISE EXCEPTION 'Zeilenwechsel unzulaessig';
+                    END IF;
+                END IF;
+                IF TG_OP = 'DELETE' THEN eintrag := OLD; ELSE eintrag := NEW; END IF;
+                IF TG_TABLE_NAME = 'berichtszeilen' THEN
+                    SELECT status INTO zustand FROM domain_erp.berichtsschemata
+                    WHERE id = eintrag.schema_id AND tenant_id = eintrag.tenant_id FOR UPDATE;
+                ELSE
+                    SELECT s.status INTO zustand FROM domain_erp.berichtsschemata s
+                    JOIN domain_erp.berichtszeilen z ON (z.tenant_id, z.schema_id) = (s.tenant_id, s.id)
+                    WHERE z.id = eintrag.zeile_id AND z.tenant_id = eintrag.tenant_id FOR UPDATE OF s;
+                END IF;
+                IF zustand IS NULL AND TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+                IF zustand IS DISTINCT FROM 'entwurf' THEN
+                    RAISE EXCEPTION 'Berichtsposition braucht eigenen Schemaentwurf';
+                END IF;
+            END IF;
+            IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+            RETURN NEW;
+        END;
+        $$;
+        CREATE TRIGGER berichtsschema_schutz BEFORE UPDATE OR DELETE ON domain_erp.berichtsschemata
+            FOR EACH ROW EXECUTE FUNCTION domain_erp.berichtsentwurf_pruefen();
+        CREATE TRIGGER berichtszeile_schutz BEFORE INSERT OR UPDATE OR DELETE ON domain_erp.berichtszeilen
+            FOR EACH ROW EXECUTE FUNCTION domain_erp.berichtsentwurf_pruefen();
+        CREATE TRIGGER berichtsselektor_schutz BEFORE INSERT OR UPDATE OR DELETE ON domain_erp.berichtszeilen_selektoren
+            FOR EACH ROW EXECUTE FUNCTION domain_erp.berichtsentwurf_pruefen();
+    """)
     # Berichtslaeufe werden nur angefuegt: Aendern und Loeschen lehnt der Trigger ab.
     op.execute("""
         CREATE FUNCTION domain_erp.berichtslaeufe_unveraenderlich() RETURNS trigger
@@ -150,3 +202,4 @@ def downgrade() -> None:
     op.execute("DROP TABLE IF EXISTS domain_erp.berichtszeilen_selektoren")
     op.execute("DROP TABLE IF EXISTS domain_erp.berichtszeilen")
     op.execute("DROP TABLE IF EXISTS domain_erp.berichtsschemata")
+    op.execute("DROP FUNCTION IF EXISTS domain_erp.berichtsentwurf_pruefen()")

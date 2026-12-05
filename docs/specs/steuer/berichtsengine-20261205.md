@@ -46,7 +46,7 @@ Duenger, Pflanzenschutz, Saatgut, Betriebsmittel, Dienstleistungen, Logistik) ko
 `/api/v1/finance/berichtsschemata`: Liste, `POST /vorlage/bwa-agrar` (Entwurf), `GET /{id}` (mit Pruefung),
 `POST /{id}/neue-version`, `POST /{id}/selektoren` (CSV `zeile;konto_von;konto_bis;bedingung`, Herkunft z. B. `l3` -
 fuer spaeter bereitgestellte L3-BWA-Zuordnungen), `POST /{id}/freigeben` (Finance-Admin), `GET /{id}/auswertung`,
-`POST/GET /{id}/laeufe`.
+`POST/GET /{id}/laeufe`. Der Abruf unter `GET /{id}/laeufe/{lauf_id}` liefert den gespeicherten Stand. Entwürfe können als Vorschau berechnet werden. Speichern setzt eine Freigabe und einen vollständig in der Gültigkeit liegenden Zeitraum voraus.
 
 ## Offen
 
