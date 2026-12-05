@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-06
 version: 3.0.0
 description: Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Beschreibungen sind aus den Datei-Docstrings extrahiert.
 ---
@@ -529,6 +529,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `team_calendar_20260821` | Team calendar ownership and privacy model. |
 | `user_screen_overlays_uix071` | UIX-071 user screen overlays. |
 | `ust_id_pruefungen_20261203` | Pruefprotokoll der USt-IdNr. (VIES/BZSt) je Mandant (03.12.2026, Steuer-Wave B). |
+| `ustva_quelle_20261206` | Berechnungsquelle im UStVA-Snapshot speichern. |
 | `ustva_voranmeldungen_20260527` | UStVA Voranmeldungen Tabelle (§ 18 UStG ELSTER-Übertragung). |
 | `vat_codes_entfernt_20261012` | vat_codes entfaellt: Steuerschluessel kommen allein aus domain_erp.tax_keys. |
 | `vat_return_bearbeiter_20261027` | UStVA-Anmeldungen speichern, wer berechnet, geprueft, freigegeben und uebermittelt hat. |

@@ -23974,6 +23974,53 @@
             "app/finance/steuerschluessel.py"
           ]
         },
+        "ustva_quellenfreigaben": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "ab_monat",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bearbeiter",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "begruendung",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "freigegeben_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.tenants.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id"
+          ],
+          "read_by": [
+            "app/api/v1/endpoints/vat_return_export.py"
+          ],
+          "written_by": [
+            "app/api/v1/endpoints/vat_return_export.py"
+          ]
+        },
         "vat_returns": {
           "columns": [
             {
@@ -24100,6 +24147,11 @@
               "name": "elster_transferticket",
               "nullable": true,
               "type": "character varying"
+            },
+            {
+              "name": "berechnungsquelle",
+              "nullable": false,
+              "type": "text"
             }
           ],
           "foreign_keys": [],

@@ -74,6 +74,7 @@ class Voranmeldung(BaseModel):
     perioden: list[str]
     quelle: str = "steuerzuordnungen"
     zeilen: list[Kennzahlzeile]
+    umsatz_netto: Decimal
     umsatzsteuer: Decimal
     vorsteuer: Decimal
     zahllast: Decimal  # Kennzahl 83: positiv Zahlung, negativ Erstattung
@@ -82,6 +83,7 @@ class Voranmeldung(BaseModel):
     freigegebene_zuordnungen: int
     gebuchte_buchungen: int
     offene_entwuerfe: int
+    perioden_ohne_freigabe: list[str]
 
 
 @dataclass(frozen=True)
@@ -143,17 +145,24 @@ def berechne(db: Session, tenant_id: str, zeitraum: str) -> Voranmeldung:
     zeilen: dict[str, dict[str, Any]] = {}
     klaerungen: list[str] = []
     hinweise: list[str] = []
+    umsatz_netto = NULL
     freigegeben_gesamt: set[tuple[str, str]] = set()
+    perioden_ohne_freigabe: list[str] = []
     plausibel: dict[str, list[tuple[str, date]]] = {}
 
     for periode in ps:
         am = _monatserster(periode)
         zuordnungen = _freigegeben(db, tenant_id, am)
+        if not zuordnungen:
+            perioden_ohne_freigabe.append(periode)
         freigegeben_gesamt |= {(z["kategorie"], z["richtung"]) for z in zuordnungen}
         je_konto: dict[str, set[_Ziel]] = {}
+        erloeskonten: set[str] = set()
         for z in zuordnungen:
             for konto, ziel in ziele(z):
                 je_konto.setdefault(konto, set()).add(ziel)
+                if z["richtung"] == "verkauf" and ziel.feld == "bemessung":
+                    erloeskonten.add(konto)
             if z["richtung"] == "verkauf" and kategorie(z["kategorie"]).art == Art.STEUERPFLICHTIG and z.get("kz_bemessung"):
                 plausibel.setdefault(z["kz_bemessung"], []).append((z["kategorie"], am))
         salden = kontensalden(db, tenant_id, [periode])
@@ -176,6 +185,8 @@ def berechne(db: Session, tenant_id: str, zeitraum: str) -> Voranmeldung:
                 continue
             ziel = next(iter(zielmenge))
             betrag = (haben - soll) if ziel.vorzeichen > 0 else (soll - haben)
+            if ziel.feld == "bemessung" and konto in erloeskonten:
+                umsatz_netto += betrag
             eintrag = zeilen.setdefault(ziel.kennzahl, {"bemessung": None, "steuer": None, "konten": set(),
                                                          "kategorien": set()})
             eintrag[ziel.feld] = (eintrag[ziel.feld] or NULL) + betrag
@@ -215,10 +226,12 @@ def berechne(db: Session, tenant_id: str, zeitraum: str) -> Voranmeldung:
     vorsteuer = sum((z.steuer or NULL for z in liste if z.kennzahl in VORSTEUER), NULL)
     stand = buchungsstand(db, tenant_id, ps)
     return Voranmeldung(
-        zeitraum=zeitraum, perioden=ps, zeilen=liste, umsatzsteuer=umsatzsteuer.quantize(CENT),
+        zeitraum=zeitraum, perioden=ps, zeilen=liste, umsatz_netto=umsatz_netto.quantize(CENT),
+        umsatzsteuer=umsatzsteuer.quantize(CENT),
         vorsteuer=vorsteuer.quantize(CENT), zahllast=(umsatzsteuer - vorsteuer).quantize(CENT),
         klaerungen=klaerungen, hinweise=hinweise, freigegebene_zuordnungen=len(freigegeben_gesamt),
         gebuchte_buchungen=stand["gebucht"], offene_entwuerfe=stand["entwurf"],
+        perioden_ohne_freigabe=perioden_ohne_freigabe,
     )
 
 

@@ -138094,6 +138094,27 @@
         "title": "QualityReleaseDecision",
         "type": "object"
       },
+      "Quellenfreigabe": {
+        "properties": {
+          "ab_monat": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Ab Monat",
+            "type": "string"
+          },
+          "begruendung": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Begruendung",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ab_monat",
+          "begruendung"
+        ],
+        "title": "Quellenfreigabe",
+        "type": "object"
+      },
       "QueryCatalogItemOut": {
         "properties": {
           "aggregations": {
@@ -170100,7 +170121,6 @@
         "type": "object"
       },
       "VATReturnResponse": {
-        "description": "Response schema for VAT return",
         "properties": {
           "approval_can_submit": {
             "default": false,
@@ -170160,6 +170180,11 @@
               }
             ],
             "title": "Approved By"
+          },
+          "berechnungsquelle": {
+            "default": "steuerschluessel",
+            "title": "Berechnungsquelle",
+            "type": "string"
           },
           "calculated_at": {
             "anyOf": [
@@ -173723,9 +173748,20 @@
             "title": "Perioden",
             "type": "array"
           },
+          "perioden_ohne_freigabe": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Perioden Ohne Freigabe",
+            "type": "array"
+          },
           "quelle": {
             "default": "steuerzuordnungen",
             "title": "Quelle",
+            "type": "string"
+          },
+          "umsatz_netto": {
+            "title": "Umsatz Netto",
             "type": "string"
           },
           "umsatzsteuer": {
@@ -173756,6 +173792,7 @@
           "zeitraum",
           "perioden",
           "zeilen",
+          "umsatz_netto",
           "umsatzsteuer",
           "vorsteuer",
           "zahllast",
@@ -173763,7 +173800,8 @@
           "hinweise",
           "freigegebene_zuordnungen",
           "gebuchte_buchungen",
-          "offene_entwuerfe"
+          "offene_entwuerfe",
+          "perioden_ohne_freigabe"
         ],
         "title": "Voranmeldung",
         "type": "object"
@@ -313692,6 +313730,50 @@
           }
         ],
         "summary": "Vat return download exportieren",
+        "tags": [
+          "finance",
+          "tax",
+          "vat",
+          "finance",
+          "tax",
+          "vat"
+        ]
+      }
+    },
+    "/api/v1/finance/vat-return/quellenfreigabe": {
+      "post": {
+        "operationId": "quelle_freigeben_api_v1_finance_vat_return_quellenfreigabe_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Quellenfreigabe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "UStVA-Berechnung nach Steuerzuordnungen freigeben",
         "tags": [
           "finance",
           "tax",

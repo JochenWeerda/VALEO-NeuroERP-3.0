@@ -97,6 +97,7 @@ WEGE = {
         ("GET", "/vat-return/vorberechnung-zuordnungen", "read"),
         ("GET", "/vat-return/steuerjournal", "read"),
         ("POST", "/vat-return/calculate", "write"),
+        ("POST", "/vat-return/quellenfreigabe", "admin"),
         ("GET", "/vat-return/{return_id}", "read"),
         ("GET", "/vat-return/export/{return_id}", "read"),
         ("GET", "/vat-return/{return_id}/elster-xml", "read"),

@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, architect, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-06
 version: 1.0.0
 description: Generierter Katalog der domain_*-Tabellen aus information_schema.
 ---
@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 724 Tabellen, 9492 Spalten.**
+**31 Schemas, 725 Tabellen, 9498 Spalten.**
 
 ## Schemas
 
@@ -33,7 +33,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_docflow` | `dms-compliance` | 28 | 360 |
 | `domain_docs` | `platform` | 2 | 25 |
 | `domain_einkauf` | `procurement` | 19 | 291 |
-| `domain_erp` | `finance` | 52 | 687 |
+| `domain_erp` | `finance` | 53 | 693 |
 | `domain_finance` | `finance` | 22 | 250 |
 | `domain_futtermittel` | `agrar` | 8 | 83 |
 | `domain_hr` | `hr` | 30 | 361 |
@@ -324,6 +324,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_erp.steuersaetze` | `app/finance/steuerfindung/kategorien.py`, `app/finance/steuerfindung/saetze.py` | `app/finance/steuerfindung/saetze.py` | — |
 | `domain_erp.steuerzuordnungen` | `app/finance/steuerfindung/voranmeldung.py`, `app/finance/steuerfindung/zuordnungen.py` | `app/finance/steuerfindung/zuordnungen.py` | — |
 | `domain_erp.tax_keys` | `app/api/v1/endpoints/preis_kalkulation_bridge.py`, `app/api/v1/endpoints/tax_keys.py`, `app/core/screen_definitions_capture.py`, `app/finance/steuerfindung/beleg.py`, `app/finance/steuerfindung/voranmeldung.py`, `app/finance/steuerfindung/zuordnungen.py`, `app/finance/steuerschluessel.py`, `app/finance/ustva.py`, `app/services/beleg_erechnung.py`, `app/services/beleg_positionsauswahl.py`, `app/services/docflow_service.py`, `app/services/finance_datev_service.py`, `app/services/finance_freigabe.py`, `app/services/fiscalization/service.py`, `app/services/genossenschaft_rueckverguetung_service.py`, `app/services/lagergeld_rechnung.py`, `app/services/pos_accounting_service.py` | `app/api/v1/endpoints/tax_keys.py`, `app/finance/steuerfindung/zuordnungen.py`, `app/finance/steuerschluessel.py` | — |
+| `domain_erp.ustva_quellenfreigaben` | `app/api/v1/endpoints/vat_return_export.py` | `app/api/v1/endpoints/vat_return_export.py` | — |
 | `domain_erp.vat_returns` | `app/api/v1/endpoints/compliance.py`, `app/api/v1/endpoints/vat_return_export.py`, `app/services/closing_checklist_validation.py` | `app/api/v1/endpoints/vat_return_export.py` | — |
 | `domain_erp.versicherungen` | `app/services/schaden_service.py` | — | — |
 | `domain_finance.asset_depreciation_runs` | `app/api/v1/endpoints/asset_accounting.py` | — | — |
@@ -1076,7 +1077,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `steuersaetze` | `finance` | native | `id` | id, tenant_id, satzart, land, satz, gueltig_von, gueltig_bis, rechtsgrundlage, quelle, freigabe, created_at |
 | `steuerzuordnungen` | `finance` | native | `id` | id, tenant_id, kontenrahmen, kategorie, richtung, gueltig_von, gueltig_bis, erloes_konto, aufwand_konto, steuer_konto, vorsteuer_konto, kz_bemessung, kz_steuer, kz_vorsteuer, datev_bu, steuerschluessel, quelle, hinweis, freigabe, freigegeben_von, freigegeben_am, freigabe_grund, created_at |
 | `tax_keys` | `finance` | native | `id` | id, tenant_id, code, bezeichnung, steuersatz, ustva_position, ustva_bezeichnung, intracom, export, reverse_charge, gueltig_von, gueltig_bis, notizen, debit_account, credit_account, country, region, active, created_at, updated_at, revenue_account, par_24_ustg, expense_account |
-| `vat_returns` | `finance` | native | `id` | id, tenant_id, period, return_type, taxpayer_name, tax_id, vat_id, total_sales_net, total_input_tax, total_output_tax, vat_payable, positions, status, calculated_at, validated_at, submitted_at, notes, created_at, updated_at, calculated_by, validated_by, approved_by, approved_at, submitted_by, elster_transferticket |
+| `ustva_quellenfreigaben` | `finance` | native | `tenant_id` | tenant_id, ab_monat, bearbeiter, begruendung, freigegeben_am |
+| `vat_returns` | `finance` | native | `id` | id, tenant_id, period, return_type, taxpayer_name, tax_id, vat_id, total_sales_net, total_input_tax, total_output_tax, vat_payable, positions, status, calculated_at, validated_at, submitted_at, notes, created_at, updated_at, calculated_by, validated_by, approved_by, approved_at, submitted_by, elster_transferticket, berechnungsquelle |
 | `versicherungen` | `finance` | native | `id` | id, tenant_id, bezeichnung, vertragsnummer, typ, versicherer, gueltig_von, gueltig_bis, meldefrist_tage, ansprechpartner, kontakt, aktiv, created_at, updated_at |
 
 ## `domain_finance`
