@@ -16172,6 +16172,7 @@
             "app/services/loeschlauf.py",
             "app/services/logistics_disposition_service.py",
             "app/services/mcp_execution_service.py",
+            "app/services/o2c_chain_service.py",
             "app/services/procurement_match_service.py",
             "app/services/procurement_service.py",
             "app/services/sales_match_service.py",
@@ -16283,6 +16284,7 @@
             "app/services/document_control_projection.py",
             "app/services/loeschlauf.py",
             "app/services/mcp_execution_service.py",
+            "app/services/o2c_chain_service.py",
             "app/services/procurement_match_service.py",
             "app/services/sales_match_service.py"
           ],
