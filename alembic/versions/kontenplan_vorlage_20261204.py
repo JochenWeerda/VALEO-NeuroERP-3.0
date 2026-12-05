@@ -11,7 +11,9 @@ berechtigte Uebernahme; ein Entwurf der Vorlage nur in Testmandanten. Bestehende
   Sanktionsliste oder Bewertungssysteme). Geschrieben nur vom Betreiber (Werkzeug ``scripts/kontenplan_vorlage_import.py``),
   die Anwendung liest sie nur. Aktiva-, Passiva- und GuV-Code getrennt, Quellzeile, Pruefstatus.
 * ``konto_berichtszuordnungen`` - die vom Mandanten gewaehlte Zuordnung je Sachkonto mit Gueltigkeit, Quelle,
-  Freigabe und Kennzeichen ``wechselkonto`` (saldenabhaengiger Ausweis, nur mit Aktiva- und Passiva-Code).
+  Freigabe und Ausweisverfahren ``ausweis``: ``fest`` (eine Bilanzseite), ``wechsel`` (Einzelkonto, Soll-Saldo aktiv,
+  Haben-Saldo passiv) oder ``personenkonten`` (Sammelkonto brutto je Personenkonto - Saldierungsverbot § 246 Abs. 2 HGB);
+  die beiden letzten nur mit Aktiva- und Passiva-Code.
 * ``kontenplan_uebernahmen`` - Protokoll jeder Uebernahme (angelegte Konten, Zuordnungen, Uebersprungenes mit Grund).
   Nur Anfuegen: ein Trigger lehnt Aendern und Loeschen ab.
 
@@ -71,7 +73,7 @@ def upgrade() -> None:
             aktiva_code varchar(12),
             passiva_code varchar(12),
             guv_code varchar(12),
-            wechselkonto boolean NOT NULL DEFAULT false,
+            ausweis varchar(16) NOT NULL DEFAULT 'fest' CHECK (ausweis IN ('fest', 'wechsel', 'personenkonten')),
             gueltig_von date NOT NULL,
             gueltig_bis date,
             quelle varchar(16) NOT NULL CHECK (quelle IN ('vorlage', 'kanzlei', 'manuell')),
@@ -83,8 +85,8 @@ def upgrade() -> None:
             created_at timestamptz NOT NULL DEFAULT now(),
             CONSTRAINT uq_konto_berichtszuordnung UNIQUE (tenant_id, konto, gueltig_von),
             CONSTRAINT ck_konto_berichtszuordnung_zeitraum CHECK (gueltig_bis IS NULL OR gueltig_bis >= gueltig_von),
-            CONSTRAINT ck_konto_berichtszuordnung_wechsel CHECK (
-                NOT wechselkonto OR (aktiva_code IS NOT NULL AND passiva_code IS NOT NULL))
+            CONSTRAINT ck_konto_berichtszuordnung_ausweis CHECK (
+                ausweis = 'fest' OR (aktiva_code IS NOT NULL AND passiva_code IS NOT NULL))
         )
     """)
     op.execute("""

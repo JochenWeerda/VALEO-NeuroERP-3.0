@@ -38,6 +38,9 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import EntityNotFoundError, ValidationFailedError
 
+#: Ausweisverfahren: fest (eine Seite), wechsel (Einzelkonto nach Saldo), personenkonten (brutto je Personenkonto).
+AUSWEIS = ("fest", "wechsel", "personenkonten")
+
 KOPF = ("sachkonto", "bilanz-aktiva", "bilanz-passiva", "bezeichnung sachkonto")
 _ZAHL = re.compile(r"^\d+(?:[.,]0+)?$")
 _CODE = re.compile(r"^\d{5}$")
@@ -362,14 +365,14 @@ def uebernehmen(db: Session, tenant_id: str, vorlage_id: str, konten: list[str],
             uebersprungen.append({"konto": konto, "grund": "Zuordnung zu diesem Datum bereits freigegeben oder gesperrt"})
             continue
         werte = {"t": tenant_id, "k": konto, "a": z["aktiva_code"], "p": z["passiva_code"], "g": z["guv_code"],
-                 "w": bool(z["aktiva_code"] and z["passiva_code"]), "von": gueltig_von, "v": vorlage_id}
+                 "w": "wechsel" if z["aktiva_code"] and z["passiva_code"] else "fest", "von": gueltig_von, "v": vorlage_id}
         if frueher:
             db.execute(text("UPDATE domain_erp.konto_berichtszuordnungen SET aktiva_code = :a, passiva_code = :p, "
-                            "guv_code = :g, wechselkonto = :w, quelle = 'vorlage', vorlage_id = :v WHERE id = :id"),
+                            "guv_code = :g, ausweis = :w, quelle = 'vorlage', vorlage_id = :v WHERE id = :id"),
                        {**werte, "id": frueher["id"]})
         else:
             db.execute(text("INSERT INTO domain_erp.konto_berichtszuordnungen (tenant_id, konto, aktiva_code, "
-                            "passiva_code, guv_code, wechselkonto, gueltig_von, quelle, vorlage_id) VALUES (:t, :k, "
+                            "passiva_code, guv_code, ausweis, gueltig_von, quelle, vorlage_id) VALUES (:t, :k, "
                             ":a, :p, :g, :w, :von, 'vorlage', :v)"), werte)
         zugeordnet.append(konto)
     protokoll = db.execute(text(
@@ -391,24 +394,26 @@ def uebernahmen(db: Session, tenant_id: str) -> list[dict[str, Any]]:
 
 def zuordnung_erfassen(db: Session, tenant_id: str, konto: str, *, aktiva_code: Optional[str],
                        passiva_code: Optional[str], guv_code: Optional[str], gueltig_von: date,
-                       quelle: str = "kanzlei", wechselkonto: bool = False) -> str:
+                       quelle: str = "kanzlei", ausweis: str = "fest") -> str:
     """Eigene Zuordnung (Kanzlei oder manuell) als Entwurf - eine gueltige Mandantenentscheidung."""
     if quelle not in ("kanzlei", "manuell"):
         raise ValidationFailedError("Quelle ist 'kanzlei' oder 'manuell'.")
     if not (aktiva_code or passiva_code or guv_code):
         raise ValidationFailedError("Mindestens ein Berichtscode.")
-    if wechselkonto and not (aktiva_code and passiva_code):
-        raise ValidationFailedError("Ein Wechselkonto braucht Aktiva- und Passiva-Code.")
+    if ausweis not in AUSWEIS:
+        raise ValidationFailedError(f"Ausweis ist {', '.join(AUSWEIS)}.")
+    if ausweis != "fest" and not (aktiva_code and passiva_code):
+        raise ValidationFailedError("Saldenabhaengiger Ausweis braucht Aktiva- und Passiva-Code.")
     return db.execute(text(
         "INSERT INTO domain_erp.konto_berichtszuordnungen (tenant_id, konto, aktiva_code, passiva_code, guv_code, "
-        "wechselkonto, gueltig_von, quelle) VALUES (:t, :k, :a, :p, :g, :w, :von, :q) RETURNING id"),
-        {"t": tenant_id, "k": konto.strip(), "a": aktiva_code, "p": passiva_code, "g": guv_code, "w": wechselkonto,
+        "ausweis, gueltig_von, quelle) VALUES (:t, :k, :a, :p, :g, :w, :von, :q) RETURNING id"),
+        {"t": tenant_id, "k": konto.strip(), "a": aktiva_code, "p": passiva_code, "g": guv_code, "w": ausweis,
          "von": gueltig_von, "q": quelle}).scalar_one()
 
 
 def zuordnungen(db: Session, tenant_id: str, freigabe: Optional[str] = None) -> list[dict[str, Any]]:
     return [dict(r) for r in db.execute(text(
-        "SELECT id, konto, aktiva_code, passiva_code, guv_code, wechselkonto, gueltig_von, gueltig_bis, quelle, "
+        "SELECT id, konto, aktiva_code, passiva_code, guv_code, ausweis, gueltig_von, gueltig_bis, quelle, "
         "vorlage_id, freigabe, freigegeben_von, freigegeben_am, freigabe_grund FROM domain_erp.konto_berichtszuordnungen "
         "WHERE tenant_id = :t AND (CAST(:f AS text) IS NULL OR freigabe = :f) ORDER BY konto, gueltig_von"),
         {"t": tenant_id, "f": freigabe}).mappings().fetchmany(20000)]
@@ -435,7 +440,7 @@ def freigeben(db: Session, tenant_id: str, zuordnung_ids: list[str], wer: str, g
 def aktuell(db: Session, tenant_id: str, konto: str, am: date) -> Optional[dict[str, Any]]:
     """Die am Stichtag gueltige **freigegebene** Berichtszuordnung eines Kontos - nur sie wirkt in Berichten."""
     zeile = db.execute(text(
-        "SELECT konto, aktiva_code, passiva_code, guv_code, wechselkonto, gueltig_von, quelle "
+        "SELECT konto, aktiva_code, passiva_code, guv_code, ausweis, gueltig_von, quelle "
         "FROM domain_erp.konto_berichtszuordnungen WHERE tenant_id = :t AND konto = :k AND freigabe = 'freigegeben' "
         "AND gueltig_von <= :am AND (gueltig_bis IS NULL OR gueltig_bis >= :am) ORDER BY gueltig_von DESC LIMIT 1"),
         {"t": tenant_id, "k": konto, "am": am}).mappings().first()

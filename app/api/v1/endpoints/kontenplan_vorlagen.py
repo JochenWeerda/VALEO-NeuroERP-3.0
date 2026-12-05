@@ -40,7 +40,7 @@ class _Eigene(BaseModel):
     guv_code: Optional[str] = Field(None, max_length=12)
     gueltig_von: date
     quelle: str = Field("kanzlei", pattern="^(kanzlei|manuell)$")
-    wechselkonto: bool = False
+    ausweis: str = Field("fest", pattern="^(fest|wechsel|personenkonten)$")
 
 
 class _Freigabe(BaseModel):
@@ -92,7 +92,7 @@ def eigene_zuordnung(daten: _Eigene, tenant_id: str = Depends(get_tenant_id),
     kennung = kv.zuordnung_erfassen(db, tenant_id, daten.konto, aktiva_code=daten.aktiva_code,
                                     passiva_code=daten.passiva_code, guv_code=daten.guv_code,
                                     gueltig_von=daten.gueltig_von, quelle=daten.quelle,
-                                    wechselkonto=daten.wechselkonto)
+                                    ausweis=daten.ausweis)
     db.commit()
     return {"id": kennung}
 

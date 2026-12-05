@@ -172,10 +172,10 @@ def test_branchenvorlage_testmandant_uebernahme_und_protokoll(sitzung):
     assert kv.uebernahmen(db, echt_t) == []
 
     entwurf = {z["konto"]: z for z in kv.zuordnungen(db, test_t, "entwurf")}
-    assert entwurf["0120"]["wechselkonto"] is True and entwurf["4712"]["wechselkonto"] is False
+    assert entwurf["0120"]["ausweis"] == "wechsel" and entwurf["4712"]["ausweis"] == "fest"
     assert kv.aktuell(db, test_t, "0120", stichtag) is None  # Entwurf wirkt nicht
     assert kv.freigeben(db, test_t, [z["id"] for z in entwurf.values()], "test", "fachlich geprueft") == 2
-    assert kv.aktuell(db, test_t, "0120", stichtag)["wechselkonto"] is True
+    assert kv.aktuell(db, test_t, "0120", stichtag)["ausweis"] == "wechsel"
     with pytest.raises(ValidationFailedError):
         kv.freigeben(db, test_t, [entwurf["0120"]["id"]], "test", "nochmal")
 
@@ -207,7 +207,9 @@ def test_kontoart_und_eingabefehler(sitzung):
         lambda: kv.zuordnung_erfassen(db, test_t, "1", aktiva_code="1", passiva_code=None, guv_code=None,
                                       gueltig_von=date(2026, 1, 1), quelle="raten"),
         lambda: kv.zuordnung_erfassen(db, test_t, "1", aktiva_code="1", passiva_code=None, guv_code=None,
-                                      gueltig_von=date(2026, 1, 1), wechselkonto=True),
+                                      gueltig_von=date(2026, 1, 1), ausweis="wechsel"),
+        lambda: kv.zuordnung_erfassen(db, test_t, "1", aktiva_code="1", passiva_code="2", guv_code=None,
+                                      gueltig_von=date(2026, 1, 1), ausweis="netto"),
         lambda: kv.freigeben(db, test_t, ["x"], "test", " "),
         lambda: kv.freigeben(db, test_t, [], "test", "Grund genug"),
         lambda: kv.vorlage_freigeben(db, vid, "test", " "),
@@ -248,7 +250,7 @@ def test_wege(sitzung):
     assert ergebnis["zuordnungen"] == ["0120"]
     assert ep.uebernahmen(tenant_id=test_t, db=db)["items"][0]["gewaehlt"] == 1
     eigene = ep.eigene_zuordnung(ep._Eigene(konto="0999", aktiva_code="12302", passiva_code="23201",
-                                            wechselkonto=True, gueltig_von=date(2026, 1, 1)),
+                                            ausweis="personenkonten", gueltig_von=date(2026, 1, 1)),
                                  tenant_id=test_t, db=db)["id"]
     ids = [z["id"] for z in ep.berichtszuordnungen(freigabe="entwurf", tenant_id=test_t, db=db)["items"]]
     assert eigene in ids

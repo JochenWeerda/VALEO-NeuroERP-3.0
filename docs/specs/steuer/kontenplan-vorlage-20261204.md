@@ -29,7 +29,7 @@ last_reviewed: 2026-12-04
 |---|---|---|
 | `kontenrahmen_vorlagen` | ohne (Referenzdaten) | Schluessel, Name, Version, Kontenrahmen, Quelle, Stand, Pruefsumme, Status (entwurf/freigegeben/gesperrt) |
 | `kontenrahmen_vorlage_konten` | ohne | Konto (Text), Bezeichnung, Aktiva-/Passiva-/GuV-Code getrennt, Quellzeile, Pruefstatus |
-| `konto_berichtszuordnungen` | ja, RLS | gewaehlte Zuordnung je Sachkonto, Gueltigkeit, Quelle (vorlage/kanzlei/manuell), `wechselkonto`, Freigabe |
+| `konto_berichtszuordnungen` | ja, RLS | gewaehlte Zuordnung je Sachkonto, Gueltigkeit, Quelle (vorlage/kanzlei/manuell), Ausweisverfahren `ausweis` (fest/wechsel/personenkonten), Freigabe |
 | `kontenplan_uebernahmen` | ja, RLS; Trigger lehnt Aendern und Loeschen ab | Protokoll: gewaehlt, angelegte Konten, Zuordnungen, Uebersprungenes mit Grund, wer, wann |
 
 Testmandant: `domain_shared.tenants.settings.testmandant = true`. Eine Vorlage im Status `entwurf` geht nur in
@@ -54,7 +54,7 @@ Testmandanten, eine freigegebene in jeden Mandanten.
 - Kontonummern bleiben Text; als Zahl gespeicherte Nummern werden auf die Kontolaenge (Standard 4) aufgefuellt.
 - Die Aktiva-Spalte des L3-Exports enthaelt Aktiva- (1xxxx) und GuV-Codes (3xxxx); getrennt nach der ersten Ziffer.
   Andere Werte sind **Konflikt** und werden nicht umgedeutet oder uebernommen.
-- Aktiva- und Passiva-Code: Pruefstatus `offen`, bei Uebernahme Kennzeichen `wechselkonto`.
+- Aktiva- und Passiva-Code: Pruefstatus `offen`, bei Uebernahme Ausweis `wechsel` als Vorschlag; Sammelkonten (Debitoren/Kreditoren) vor der Freigabe auf `personenkonten` stellen (Saldierungsverbot § 246 Abs. 2 HGB).
 - Doppelte Kontonummer: beide Fundstellen sind Konflikt. Ohne Berichtscode: Konto wird nicht angelegt.
 - Berichtscodes sind weder DATEV-BU noch UStVA-Kennzahl, ELSTER-Feld oder E-Bilanz-Element.
 
