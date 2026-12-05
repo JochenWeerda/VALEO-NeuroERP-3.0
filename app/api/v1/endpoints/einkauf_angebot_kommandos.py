@@ -43,7 +43,7 @@ async def _uebergang(aktion: str, entity_id: str, body: dict[str, Any], db: Sess
     return await statusaktion(
         db, action_key=aktion, entity_type="angebot", entity_id=entity_id, tenant_id=tenant_id, body=body,
         status_sql=_STATUS, erlaubt=erlaubt, ausfuehren=ausfuehren, event_type=f"einkauf.angebot.{ziel.lower()}",
-        begruendung_pflicht=grund)
+        begruendung_pflicht=grund and body.get("_mode", "execute") == "execute")
 
 
 @router.post("/einkauf/angebote/{entity_id}/actions/pruefen", response_model=MaskActionResult,

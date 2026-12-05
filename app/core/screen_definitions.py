@@ -2096,6 +2096,7 @@ def build_einkauf_angebot_screen_definition() -> dict[str, Any]:
     ]
     _edit_fields = [
         {**f, "readOnly": False} for f in (_kopf_fields[1:] + _angebot_fields + _kondition_fields)
+        if f["key"] != "status"
     ]
     return {
         "schemaVersion": 1, "id": "einkauf/angebot", "domain": "einkauf", "mode": "detail",
@@ -2129,16 +2130,18 @@ def build_einkauf_angebot_screen_definition() -> dict[str, Any]:
         "actions": [
             {"key": "bearbeiten", "label": "Bearbeiten", "kind": "secondary", "dangerLevel": "safe",
              "permission": "einkauf.angebot.update", "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}",
-             "method": "PUT", "inputPrefill": "entity", "inputFields": _edit_fields},
+             "method": "PUT", "responseAdapter": "resource.v1", "forbiddenForAgents": True,
+             "inputPrefill": "entity", "inputFields": _edit_fields},
             {"key": "pruefen", "label": "Pruefen", "kind": "secondary", "dangerLevel": "safe",
-             "permission": "einkauf.angebot.update",
-             "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/review", "method": "POST"},
-            {"key": "genehmigen", "label": "Genehmigen", "kind": "primary", "dangerLevel": "safe",
-             "permission": "einkauf.angebot.update",
-             "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/approve", "method": "POST"},
-            {"key": "ablehnen", "label": "Ablehnen", "kind": "secondary", "dangerLevel": "critical",
-             "permission": "einkauf.angebot.update", "requiresConfirmation": True,
-             "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/reject", "method": "POST"},
+             "permission": "einkauf.angebot.review", "requiresConfirmation": True,
+             "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/pruefen", "method": "POST"},
+            {"key": "genehmigen", "label": "Genehmigen", "kind": "primary", "dangerLevel": "moderate",
+             "permission": "einkauf.angebot.approve", "requiresConfirmation": True,
+             "humanApprovalRequired": True, "forbiddenForAgents": True,
+             "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/genehmigen", "method": "POST"},
+            {"key": "ablehnen", "label": "Ablehnen", "kind": "secondary", "dangerLevel": "high",
+             "permission": "einkauf.angebot.reject", "requiresConfirmation": True, "auditReasonRequired": True,
+             "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/ablehnen", "method": "POST"},
             # Fachaktion bestellen = Maske/MCP/CLI/REST gleicher Weg (MCP-MASK-WRITES-NEXT + UIX-053)
             {"key": "bestellen", "label": "In Bestellung", "kind": "secondary", "dangerLevel": "moderate",
              "permission": "einkauf.angebot.order", "requiresConfirmation": True,
@@ -2226,7 +2229,7 @@ def build_einkauf_anlieferavis_screen_definition() -> dict[str, Any]:
         {"key": "chargenNummer", "label": "Charge-Nr.", "type": "text"},
         {"key": "verpackung", "label": "Verpackung", "type": "text"},
     ]
-    _edit_fields = _kopf_fields + _fahrzeug_fields + _belege_fields + [
+    _edit_fields = [field for field in _kopf_fields if field["key"] != "status"] + _fahrzeug_fields + _belege_fields + [
         {"key": "positionen", "label": "Avis-Positionen", "type": "table", "required": True,
          "rowFields": _position_row, "tableEditing": {"allowAdd": True, "allowDelete": True}},
     ]
@@ -2256,16 +2259,17 @@ def build_einkauf_anlieferavis_screen_definition() -> dict[str, Any]:
             {"key": "bearbeiten", "label": "Bearbeiten", "kind": "secondary", "dangerLevel": "safe",
              "permission": "einkauf.anlieferavis.update",
              "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}", "method": "PUT",
+             "responseAdapter": "resource.v1", "forbiddenForAgents": True,
              "inputPrefill": "entity", "inputFields": _edit_fields},
             {"key": "senden", "label": "Avis senden", "kind": "primary", "dangerLevel": "safe",
-             "permission": "einkauf.anlieferavis.update",
-             "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/send", "method": "POST"},
+             "permission": "einkauf.avis.senden", "requiresConfirmation": True,
+             "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/senden", "method": "POST"},
             {"key": "bestaetigen", "label": "Bestaetigen", "kind": "secondary", "dangerLevel": "safe",
-             "permission": "einkauf.anlieferavis.update",
-             "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/confirm", "method": "POST"},
-            {"key": "stornieren", "label": "Stornieren", "kind": "secondary", "dangerLevel": "critical",
-             "permission": "einkauf.anlieferavis.update", "requiresConfirmation": True,
-             "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/cancel", "method": "POST"},
+             "permission": "einkauf.avis.bestaetigen", "requiresConfirmation": True,
+             "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/bestaetigen", "method": "POST"},
+            {"key": "stornieren", "label": "Stornieren", "kind": "secondary", "dangerLevel": "high",
+             "permission": "einkauf.avis.stornieren", "requiresConfirmation": True, "auditReasonRequired": True,
+             "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/stornieren", "method": "POST"},
             {"key": "wareneingang", "label": "Wareneingang buchen", "kind": "secondary", "dangerLevel": "moderate",
              "permission": "lager.wareneingang.create", "requiresConfirmation": True,
              "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/wareneingang", "method": "POST",

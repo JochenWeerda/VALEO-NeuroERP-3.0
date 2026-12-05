@@ -43,6 +43,16 @@ describe('explicit human resource adapter', () => {
   expect(() => resourceActionResult(contact, req, caller, { id: 'contact-1' })).toThrow()
   expect(() => resourceActionResult(contact, req, caller, { data: { id: 'contact-2' } })).toThrow()
  })
+ it.each([
+  ['einkauf/angebot', '/api/v1/einkauf/angebote/{entity_id}'],
+  ['einkauf/anlieferavis', '/api/v1/einkauf/anlieferavis/{entity_id}'],
+ ])('requires the edited purchasing entity in %s', (screenId, commandEndpoint) => {
+  const edit = { ...action, commandEndpoint }
+  const caller = { ...opts, screenId, entityId: 'purchase-1' }
+  expect(() => checkResourceAction(edit, req, caller)).not.toThrow()
+  expect(resourceActionResult(edit, req, caller, { id: 'purchase-1' }).resourceId).toBe('purchase-1')
+  expect(() => resourceActionResult(edit, req, caller, { id: 'purchase-2' })).toThrow()
+ })
  it('requires a new identity for duplicate and rejects a different endpoint', () => {
   const duplicate = { ...action, method: 'POST' as const, commandEndpoint: action.commandEndpoint + '/duplicate' }
   expect(() => checkResourceAction(duplicate, req, opts)).not.toThrow()

@@ -7,6 +7,8 @@ from urllib.parse import quote
 UNFALL_ROUTE = 'POST /api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige'
 
 ROUTES = {
+    'einkauf/angebot': {'PUT /api/v1/einkauf/angebote/{entity_id}'},
+    'einkauf/anlieferavis': {'PUT /api/v1/einkauf/anlieferavis/{entity_id}'},
     'fuhrpark/fahrzeug-stamm': {UNFALL_ROUTE, 'POST /api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten'},
     'stammdaten/individuelle-artikelnummer': {'PATCH /api/v1/artikel/individuelle-nummern/{entity_id}'},
     'crm/kontakt': {'PUT /api/v1/crm/contacts/{entity_id}'},
