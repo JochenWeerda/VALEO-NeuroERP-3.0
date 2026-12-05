@@ -1,0 +1,5 @@
+import { NativeListPage } from '@/components/mask-builder/NativeListPage'
+
+export default function UmlagerungPage(): JSX.Element {
+  return <NativeListPage screenId="lager/umlagerung" testId="screen-lager/umlagerung" />
+}

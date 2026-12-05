@@ -8,13 +8,15 @@ function eingaben(actionKey: string, row: Record<string, unknown>): Record<strin
   if (actionKey === 'transfer') {
     const warehouseId = window.prompt('Ziellager:', String(row.warehouse_id ?? ''))?.trim()
     if (!warehouseId) return null
-    const location = window.prompt('Lagerort:', String(row.lagerort ?? ''))?.trim() || null
-    return { warehouse_id: warehouseId, location }
+    const location = window.prompt('Lagerort:', String(row.lagerort ?? ''))
+    if (location === null) return null
+    return { warehouse_id: warehouseId, location: location.trim() || null }
   }
   if (actionKey === 'complete') {
     const remaining = window.prompt('Restmenge nach Auslagerung:', '0')?.trim()
-    if (remaining == null || remaining === '' || Number.isNaN(Number(remaining))) return null
-    return { remaining_quantity: Number(remaining) }
+    const quantity = Number(remaining)
+    if (remaining == null || remaining === '' || !Number.isFinite(quantity) || quantity < 0) return null
+    return { remaining_quantity: quantity }
   }
   return {}
 }

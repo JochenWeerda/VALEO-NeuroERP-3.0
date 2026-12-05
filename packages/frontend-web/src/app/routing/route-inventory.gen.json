@@ -4316,9 +4316,9 @@
       "source": "auto"
     },
     {
-      "module": "@/pages/lager/lagerbewegungen",
+      "module": "@/pages/lager/umlagerung",
       "path": "lager/umlagerung",
-      "source": "navigation"
+      "source": "alias"
     },
     {
       "module": "@/pages/auth/Login",

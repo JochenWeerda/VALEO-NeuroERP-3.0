@@ -4,14 +4,14 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-04
+last_reviewed: 2026-12-05
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (828 Masken).
+> Generiert aus `app/core/screen_definitions.py` (829 Masken).
 
 ## Übersicht
 
@@ -653,6 +653,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `lager/silo-uebersicht-liste` | Silo-Uebersicht | lager | niedrig | — | `GET /api/v1/masks/lager/silo-uebersicht-liste/agent-contract` |
 | `lager/stock-movement` | Lagerbewegung | lager | hoch | `inventory-to-settlement` | `GET /api/v1/masks/lager/stock-movement/agent-contract` |
 | `lager/terminal` | Terminal | lager | niedrig | — | `GET /api/v1/masks/lager/terminal/agent-contract` |
+| `lager/umlagerung` | Umlagerungen | lager | niedrig | — | `GET /api/v1/masks/lager/umlagerung/agent-contract` |
 | `logistik/frachtbrief` | Frachtbriefe | logistics | niedrig | — | `GET /api/v1/masks/logistik/frachtbrief/agent-contract` |
 | `logistik/frachtbriefe` | Frachtbriefe | logistics | niedrig | — | `GET /api/v1/masks/logistik/frachtbriefe/agent-contract` |
 | `logistik/frachttabellen` | Frachttabellen | logistics | niedrig | — | `GET /api/v1/masks/logistik/frachttabellen/agent-contract` |
@@ -21371,6 +21372,43 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `lager/umlagerung` — Umlagerungen
+
+**Zweck:** Umlagerungen mit Quelllager, Ziellager und Positionen anlegen und buchen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/lager/umlagerung/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/lager/umlagerung/agent-contract` |
+| Readiness | `GET /api/v1/masks/lager/umlagerung/readiness` |
+| Rollout-Route | `/mask-rollout/lager__umlagerung/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/warehouses/transfers/`
+
+**MCP-Tools (Domäne):**
+
+- `lager.bestand.get` — scope `lager:read`, Risiko niedrig
+- `lager.inventur.status` — scope `lager:read`, Risiko niedrig
+- `lager.inventur.propose_opening` — scope `lager:write`, Risiko hoch
+- `lager.stock_movement.stornieren` — scope `lager:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Umlagerungen sind noch offen?
+- Zeige die Umlagerung {entity_id}.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `anlegen` | Umlagerung anlegen | safe | nein | `/api/v1/warehouses/transfers/` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---

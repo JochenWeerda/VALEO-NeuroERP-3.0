@@ -20,6 +20,15 @@ Detailmasken und Listen verwenden dieselben Statuskommandos. 6 Backend- und 14 F
 Nachlieferung zum Referenz-Audit. Der gespeicherte Drei-Wege-Abgleich übernimmt Belegbezug und Urheber serverseitig. Die Studio-Maske zeigt die Prüfdetails zur ausgewählten Bestellung und speichert das Ergebnis mit den eingegebenen Toleranzen. Browserabnahme und dauerhaftes Abbild mehrerer Teilbelege bleiben offen.
 
 Uebernahme Claude Code 05.12.: auf main nachgezogen (konfliktfrei), Projektionen und Ratschen unveraendert gruen; Backend gegen den Pruefstand 213 gruen (Drei-Wege-Abgleich, Feldparitaet, Listenkommandos), Frontend 13 gruen, Typpruefung und ESLint gruen.
+## M2-LAGER-FACHVERTRAEGE-20261204 — zur Abnahme, Codex
+
+Zweig `codex/m2-lager-fachvertraege-20261204`. Dateibesitz umfasst Aktionsverträge der Lager-Masken und ihre fokussierten Tests. Abnahme durch Claude nach Übergabe. Keine Prüfstandsmigration.
+
+Kontrolllauf und vorläufige Bewertung nutzen ihre deklarierten Kommandos. Fremdware respektiert den Abbruch im Eingabefluss. 31 Frontend-Tests bestanden. [Übergabe](handshakes/codex-lager-fachvertraege-20261204.md)
+
+Nachlieferung LG-05: Eigene Studio-Liste für Anlage, Positionsansicht und Buchung. PostgreSQL-Verträge decken Anlage, Schreibwirkung, Wiederholung und parallele Buchung ab. Die Browserabnahme bleibt offen.
+
+Uebernahme Claude Code 04.12.: auf main nachgezogen, CLI-Register (`mask:lager/umlagerung:positionen`) ergaenzt; Backend-Vertraege gegen den Pruefstand gruen (7, inkl. paralleler Buchung), Frontend 40 gruen, Typpruefung gruen.
 
 ## M2-FACHVERTRAEGE-20261203 — in Arbeit, Codex (M2)
 

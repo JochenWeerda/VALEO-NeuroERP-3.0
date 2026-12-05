@@ -6555,7 +6555,7 @@
       "version": "1.0.0"
     },
     "lager/inventur-nebenlaeufe": {
-      "definition_hash": "cf7330109e64e90315b73ddb3e1703d5016875e8eac9401a55dfcbda2a2c5cc8",
+      "definition_hash": "f7498f76a441a908ff5ad9d9cbbb78204de847d3fb7c4affcdaab79ad6a329b9",
       "gates_passed": [
         "A",
         "C",
@@ -6709,6 +6709,17 @@
     },
     "lager/terminal": {
       "definition_hash": "afbca46478ae35781f45f174cd9b2dbb7f29fd7e332691ebf3c0f3bcb1a0a83b",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "lager/umlagerung": {
+      "definition_hash": "4c905f36e8d867d2649fa899b21d19568ff818714c0702ffb83ab98f187dccbc",
       "gates_passed": [
         "A",
         "B",

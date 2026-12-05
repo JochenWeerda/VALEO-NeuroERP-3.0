@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 998,
-    "screens_with_actions": 478,
+    "actions": 1002,
+    "screens_with_actions": 479,
     "domains": 52
   },
   "actions": [
@@ -18854,6 +18854,117 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/umlagerung:anlegen",
+      "label": "Umlagerung anlegen",
+      "description": "Umlagerung anlegen (lager/umlagerung)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/umlagerung",
+      "intent_phrases": [
+        "Umlagerung anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "lager/umlagerung",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/warehouses/transfers/",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "lager.umlagerung.anlegen",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/umlagerung:buchen",
+      "label": "Umlagerung buchen",
+      "description": "Umlagerung buchen (lager/umlagerung)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/umlagerung",
+      "intent_phrases": [
+        "Umlagerung buchen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/umlagerung",
+        "actionKey": "buchen",
+        "commandEndpoint": "/api/v1/warehouses/transfers/{entity_id}/post",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "lager.umlagerung.buchen",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:lager/umlagerung:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (lager/umlagerung)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/umlagerung",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "lager/umlagerung",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/umlagerung:positionen",
+      "label": "Positionen anzeigen",
+      "description": "Positionen anzeigen (lager/umlagerung)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/umlagerung",
+      "intent_phrases": [
+        "Positionen anzeigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/umlagerung",
+        "actionKey": "positionen",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": null,
+        "method": "GET",
+        "readView": {
+          "endpoint": "/api/v1/warehouses/transfers/{entity_id}/lines",
+          "columns": [
+            {
+              "key": "article_id",
+              "label": "Artikel-ID"
+            },
+            {
+              "key": "quantity",
+              "label": "Menge in Lagereinheit",
+              "renderKind": "quantity"
+            },
+            {
+              "key": "batch_number",
+              "label": "Charge"
+            }
+          ]
+        },
         "dangerLevel": "safe"
       }
     },

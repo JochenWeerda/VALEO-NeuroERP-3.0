@@ -2990,6 +2990,56 @@ def build_kontrakte_kontraktklassen_liste() -> dict[str, Any]:
     )
 
 
+def build_lager_umlagerung() -> dict[str, Any]:
+    endpoint = "/api/v1/warehouses/transfers/"
+    lager = {"endpoint": "/api/v1/inventory/warehouses/", "valueKey": "id", "labelKey": "name"}
+    return _liste(
+        screen_id="lager/umlagerung", domain="lager", title="Umlagerungen", subtitle="Entwürfe und gebuchte Umlagerungen",
+        endpoint=endpoint, row_route=None, bundle="lager", table_profile="inventory",
+        columns=[
+            {"key": "transfer_number", "label": "Umlagerungsnummer", "priority": "primary"},
+            {"key": "status", "label": "Status", "renderKind": "status", "priority": "primary"},
+            {"key": "from_warehouse_id", "label": "Quelllager", "priority": "secondary"},
+            {"key": "to_warehouse_id", "label": "Ziellager", "priority": "secondary"},
+            {"key": "notes", "label": "Notiz", "priority": "tertiary"},
+        ],
+        actions=[{
+            "key": "anlegen", "label": "Umlagerung anlegen", "kind": "primary", "dangerLevel": "safe",
+            "permission": "lager.umlagerung.anlegen", "commandEndpoint": endpoint, "method": "POST",
+            "forbiddenForAgents": True,
+            "inputFields": [
+                {"key": "transfer_number", "label": "Umlagerungsnummer", "type": "text", "required": True},
+                {"key": "from_warehouse_id", "label": "Quelllager", "type": "select", "required": True, "optionsSource": lager},
+                {"key": "to_warehouse_id", "label": "Ziellager", "type": "select", "required": True, "optionsSource": lager},
+                {"key": "notes", "label": "Notiz", "type": "textarea"},
+                {"key": "lines", "label": "Positionen", "type": "table", "required": True,
+                 "tableEditing": {"allowAdd": True, "allowDelete": True}, "rowFields": [
+                    {"key": "article_id", "label": "Artikel", "type": "lookup", "required": True,
+                     "lookupEndpoint": "/api/v1/articles/lookup"},
+                    {"key": "quantity", "label": "Menge in Lagereinheit", "type": "number", "required": True},
+                    {"key": "batch_number", "label": "Charge", "type": "text"},
+                 ]},
+            ],
+        }, _EXPORT],
+        row_actions=[{
+            "key": "positionen", "label": "Positionen anzeigen", "dangerLevel": "safe", "localEffect": "view",
+            "readView": {"endpoint": endpoint + "{entity_id}/lines", "columns": [
+                {"key": "article_id", "label": "Artikel-ID"},
+                {"key": "quantity", "label": "Menge in Lagereinheit", "renderKind": "quantity"},
+                {"key": "batch_number", "label": "Charge"},
+            ]},
+        }, {
+            "key": "buchen", "label": "Umlagerung buchen", "dangerLevel": "moderate",
+            "permission": "lager.umlagerung.buchen", "commandEndpoint": endpoint + "{entity_id}/post",
+            "method": "POST", "requiresConfirmation": True, "forbiddenForAgents": True,
+            "visibleWhen": {"field": "status", "values": ["draft"]},
+        }],
+        purpose="Umlagerungen mit Quelllager, Ziellager und Positionen anlegen und buchen.",
+        prompts=["Welche Umlagerungen sind noch offen?", "Zeige die Umlagerung {entity_id}."],
+        no_workflow="Der Transfer führt den Status am Beleg.",
+    )
+
+
 def build_lager_lagerbewegungen_liste() -> dict[str, Any]:
     return _liste(
         screen_id="lager/lagerbewegungen-liste", domain="lager", title="Lagerbewegungen", subtitle="Zugaenge, Abgaenge und Umbuchungen",
@@ -4528,6 +4578,7 @@ LISTEN_SCREEN_BUILDERS = {
     "kontrakte/kontraktklassen-liste": build_kontrakte_kontraktklassen_liste,
     "lager/inventur-liste": build_lager_inventur_liste,
     "lager/lagerbewegungen-liste": build_lager_lagerbewegungen_liste,
+    "lager/umlagerung": build_lager_umlagerung,
     "lager/partiestamm-liste": build_lager_partiestamm_liste,
     "lager/silo-uebersicht-liste": build_lager_silo_uebersicht_liste,
     "personal/zeiterfassung-liste": build_personal_zeiterfassung_liste,

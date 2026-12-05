@@ -31,6 +31,8 @@ const FAELLE: Array<[string, () => JSX.Element, string, string, Record<string, u
   ['Stapelzeile wiederholen', RechnungstapelPage, 'retry', '/api/v1/billing-batches/lines/b-1/actions/retry', {}],
   ['Fremdware abschliessen', FremdwarePage, 'complete', '/api/v1/foreign-goods/b-1/actions/complete', { remaining_quantity: 0 }],
   ['Inventur-Nebenlauf freigeben', InventurNebenlaeufePage, 'approve', '/api/v1/inventory/auxiliary/batches/b-1/actions/approve', {}],
+  ['Inventur-Kontrolllauf', InventurNebenlaeufePage, 'create_control', '/api/v1/inventory/auxiliary/actions/create_control', { inventory_count_id: 'Pruefung im Test' }],
+  ['Inventur vorläufig bewerten', InventurNebenlaeufePage, 'create_valuation', '/api/v1/inventory/auxiliary/actions/create_valuation', { inventory_count_id: 'Pruefung im Test' }],
   ['Produktion starten', ProduktionsleitstandPage, 'start', '/api/v1/production-control/operations/b-1/actions/start', {}],
   ['MDE wiederholen', MdeInboxPage, 'retry_event', '/api/v1/mobile/sync-queue/b-1/actions/retry_event', {}],
   ['Tankeingang pruefen', TankAdapterInboxPage, 'validate', '/api/v1/tank-adapter/intake/b-1/actions/validate', {}],

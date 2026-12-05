@@ -1,12 +1,12 @@
 schema_version: '1.0'
 slice_id: MCP-MASK-WRITE-PARITY-20261008
-generated_on: '2026-12-04'
+generated_on: '2026-12-05'
 sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 998
-    screens_with_actions: 478
+    actions: 1002
+    screens_with_actions: 479
     domains: 52
 mcp_write_tools:
 - crm.contact.log
@@ -93,10 +93,10 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 502
-  mask_mutations_considered: 443
+  mask_actions_considered: 504
+  mask_mutations_considered: 445
   by_coverage:
-    blocked_human_only: 192
+    blocked_human_only: 194
     blocked_unreleased: 206
     local_ui: 59
     mapped: 38
@@ -4614,6 +4614,28 @@ mappings:
   mcp_tool_id: lager.stock_movement.stornieren
   coverage: mapped
   notes: MCP-MASK-WRITES-NEXT-20261008; Gegenbuchung via storno_korrektur.
+- mask_action_id: mask:lager/umlagerung:anlegen
+  mask: lager/umlagerung
+  domain: lager
+  action_key: anlegen
+  label: Umlagerung anlegen
+  command_endpoint: /api/v1/warehouses/transfers/
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:lager/umlagerung:buchen
+  mask: lager/umlagerung
+  domain: lager
+  action_key: buchen
+  label: Umlagerung buchen
+  command_endpoint: /api/v1/warehouses/transfers/{entity_id}/post
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:logistik/frachttabellen:anlegen
   mask: logistik/frachttabellen
   domain: logistics
@@ -5298,5 +5320,5 @@ mappings:
 next_medium_candidates: []
 classification_complete: true
 classification_notes: 'FUHRPARK-TENANT-CE-20261009: Fuhrpark 5× mapped (tenant_id+CE+MCP Isolation); blocked_missing_tenant
-  0. Rest: open_high 4; open_medium 0; blocked_human_only 192; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
+  0. Rest: open_high 4; open_medium 0; blocked_human_only 194; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
   blocked_adr_076.'
