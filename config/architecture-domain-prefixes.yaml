@@ -142,6 +142,8 @@ domains:
       - kontenplan_vorlage
       - berichtsschemata
       - berichtsengine
+      - agrar_kontierung
+      - agrar_rollenkatalog
       - financial_reports
       - forderungsgruppen
       - gelangensbestaetigung

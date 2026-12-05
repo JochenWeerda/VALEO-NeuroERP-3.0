@@ -31,7 +31,7 @@ def freigeben(db: Session, tenant_id: str, regel: AgrarRegel, akteur: str) -> st
     try:
         with db.begin_nested():
             regel_id = db.execute(text("""
-                INSERT INTO domain_erp.agrar_kontierungsregeln
+                INSERT INTO domain_erp.kontierungsregeln_agrar
                     (tenant_id, katalogversion, artikelgruppe, belegart, rolle, sparte, konto_id,
                      gueltig_von, gueltig_bis, freigabegrund, freigegeben_von)
                 SELECT :t, :katalogversion, :artikelgruppe, :belegart, :rolle, :sparte, id,
@@ -52,7 +52,7 @@ def freigeben(db: Session, tenant_id: str, regel: AgrarRegel, akteur: str) -> st
 def aufloesen(db: Session, tenant_id: str, artikelgruppe: str, belegart: str, rolle: str, am: date) -> dict:
     treffer = db.execute(text("""
         SELECT r.id AS regel_id, r.katalogversion, r.sparte, r.rolle, r.konto_id, k.account_number AS konto
-        FROM domain_erp.agrar_kontierungsregeln r
+        FROM domain_erp.kontierungsregeln_agrar r
         JOIN domain_erp.chart_of_accounts k ON (k.id, k.tenant_id) = (r.konto_id, r.tenant_id)
         WHERE r.tenant_id = :t AND r.artikelgruppe = :gruppe AND r.belegart = :beleg AND r.rolle = :rolle
           AND :am BETWEEN r.gueltig_von AND r.gueltig_bis AND k.is_active AND NOT k.posting_blocked
@@ -67,7 +67,7 @@ def aufloesen(db: Session, tenant_id: str, artikelgruppe: str, belegart: str, ro
 
 def profil_aktiv(db: Session, tenant_id: str, belegart: str, am: date) -> bool:
     return bool(db.execute(text("""
-        SELECT 1 FROM domain_erp.agrar_kontierungsregeln
+        SELECT 1 FROM domain_erp.kontierungsregeln_agrar
         WHERE tenant_id = :t AND belegart = :beleg AND gueltig_von <= :am LIMIT 1
     """), {"t": tenant_id, "beleg": belegart, "am": am}).scalar())
 
@@ -86,7 +86,8 @@ def lagerabgang(db: Session, tenant_id: str, artikel_id: str, am: date) -> tuple
 
 def belegzeilen(db: Session, tenant_id: str, beleg_id: str, am: date, belegart: str) -> list[dict] | None:
     """Kontiert einen DocFlow-Beleg positionsweise, sobald der Mandant diese Belegart eingerichtet hat."""
-    if not profil_aktiv(db, tenant_id, belegart, am):
+    basis = {"sales_credit_memo": "sales_invoice", "purchase_credit_memo": "purchase_invoice"}.get(belegart, belegart)
+    if not profil_aktiv(db, tenant_id, belegart, am) and (basis == belegart or not profil_aktiv(db, tenant_id, basis, am)):
         return None
     positionen = db.execute(text("""
         SELECT i.line_number, i.line_total_net, i.tax_code,
@@ -99,25 +100,27 @@ def belegzeilen(db: Session, tenant_id: str, beleg_id: str, am: date, belegart: 
     if not positionen:
         raise ValidationFailedError("AGRAR-Kontierung benötigt Belegpositionen.")
     zeilen = []
-    verkauf = belegart == "sales_invoice"
+    verkaufsrolle = {"sales_invoice": "umsatz", "sales_credit_memo": "erloesschmaelerung"}.get(belegart)
+    im_haben = belegart in ("sales_invoice", "purchase_credit_memo")
     for pos in positionen:
         if pos["line_total_net"] == 0:
             continue
-        rolle = "umsatz" if verkauf else _einkaufsrolle(db, tenant_id, pos["gruppe"], am)
+        rolle = verkaufsrolle or _einkaufsrolle(db, tenant_id, pos["gruppe"], belegart, am)
         regel = aufloesen(db, tenant_id, pos["gruppe"], belegart, rolle, am)
-        betrag = pos["line_total_net"] if verkauf else -pos["line_total_net"]
+        betrag = pos["line_total_net"] if im_haben else -pos["line_total_net"]
         zeilen.append({"account_id": regel["konto_id"], "agrar_regel_id": regel["regel_id"],
                        "debit_amount": max(-betrag, 0), "credit_amount": max(betrag, 0),
                        "tax_code": pos["tax_code"], "description": f"{rolle} Position {pos['line_number']}"})
     return zeilen
 
-def _einkaufsrolle(db: Session, tenant_id: str, gruppe: str, am: date) -> str:
+
+def _einkaufsrolle(db: Session, tenant_id: str, gruppe: str, belegart: str, am: date) -> str:
     rollen = db.execute(text("""
-        SELECT rolle FROM domain_erp.agrar_kontierungsregeln
-        WHERE tenant_id = :t AND artikelgruppe = :g AND belegart = 'purchase_invoice'
+        SELECT rolle FROM domain_erp.kontierungsregeln_agrar
+        WHERE tenant_id = :t AND artikelgruppe = :g AND belegart = :beleg
           AND rolle IN ('wareneinsatz', 'bestand', 'direkte_kosten')
           AND :am BETWEEN gueltig_von AND gueltig_bis LIMIT 2
-    """), {"t": tenant_id, "g": gruppe, "am": am}).scalars().all()
+    """), {"t": tenant_id, "g": gruppe, "beleg": belegart, "am": am}).scalars().all()
     if len(rollen) != 1:
         raise ValidationFailedError("Einkaufsposition braucht eine eindeutige Kontierungsrolle.")
     return rollen[0]

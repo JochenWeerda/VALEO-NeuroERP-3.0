@@ -128,17 +128,12 @@ def kontensalden(db: Session, tenant_id: str, von: str, bis: str, *, agrar_spart
     zerlege_periode(bis)
     if von > bis:
         raise ValueError(f"Periode von {von} liegt nach bis {bis}")
-    spartenfilter = ""
-    parameter = {"t": tenant_id, "von": von, "bis": bis}
     if agrar_sparte is not None:
         from app.finance.agrar_rollenkatalog import SPARTEN_V1
         from app.core.exceptions import ValidationFailedError
 
         if agrar_sparte not in {s.code for s in SPARTEN_V1}:
             raise ValidationFailedError("Unbekannte AGRAR-Sparte.")
-        spartenfilter = ("AND EXISTS (SELECT 1 FROM domain_erp.agrar_kontierungsregeln ar "
-                        "WHERE ar.tenant_id = :t AND ar.id = jel.agrar_regel_id AND ar.sparte = :sparte) ")
-        parameter["sparte"] = agrar_sparte
     zeilen = db.execute(text(
         "SELECT coa.account_number, COALESCE(coa.account_name, ''), LOWER(COALESCE(coa.account_type, '')), "
         "LOWER(COALESCE(coa.category, '')), "
@@ -147,9 +142,11 @@ def kontensalden(db: Session, tenant_id: str, von: str, bis: str, *, agrar_spart
         "JOIN domain_erp.journal_entries je ON je.id = jel.journal_entry_id AND je.tenant_id = :t "
         "JOIN domain_erp.chart_of_accounts coa ON coa.id = jel.account_id AND coa.tenant_id = :t "
         "WHERE je.status IN ('posted', 'reversed') AND je.period BETWEEN :von AND :bis "
-        + spartenfilter + "GROUP BY coa.account_number, coa.account_name, coa.account_type, coa.category "
+        "AND (CAST(:sparte AS text) IS NULL OR EXISTS (SELECT 1 FROM domain_erp.kontierungsregeln_agrar ar "
+        "WHERE ar.tenant_id = :t AND ar.id = jel.agrar_regel_id AND ar.sparte = :sparte)) "
+        "GROUP BY coa.account_number, coa.account_name, coa.account_type, coa.category "
         "ORDER BY coa.account_number"),
-        parameter).fetchall()
+        {"t": tenant_id, "von": von, "bis": bis, "sparte": agrar_sparte}).fetchall()
     return [Kontosaldo(nummer=str(nr), name=str(name), art=str(art), kategorie=str(kat),
                        soll=Decimal(str(soll)).quantize(CENT), haben=Decimal(str(haben)).quantize(CENT))
             for nr, name, art, kat, soll, haben in zeilen]
