@@ -43,6 +43,10 @@ def upgrade() -> None:
             USING (tenant_id = public.rls_current_tenant());
         CREATE POLICY tenant_isolation_insert ON domain_erp.kontierungsregeln_agrar FOR INSERT
             WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_update ON domain_erp.kontierungsregeln_agrar FOR UPDATE
+            USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_delete ON domain_erp.kontierungsregeln_agrar FOR DELETE
+            USING (tenant_id = public.rls_current_tenant());
         ALTER TABLE domain_erp.journal_entry_lines ADD COLUMN agrar_regel_id varchar(36),
             ADD CONSTRAINT fk_journal_agrar_regel FOREIGN KEY (tenant_id, account_id, agrar_regel_id)
                 REFERENCES domain_erp.kontierungsregeln_agrar(tenant_id, konto_id, id),
