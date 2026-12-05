@@ -192,7 +192,12 @@ def bilanzausweis(db: Session, tenant_id: str, periode: str) -> Bilanzausweis:
 
 
 def nutzt_berichtszuordnungen(db: Session, tenant_id: str) -> bool:
-    """Der Mandant hat mindestens eine freigegebene Berichtszuordnung - dann gilt der Ausweis fuer den Abschluss."""
+    """Der Mandant hat mindestens eine freigegebene Berichtszuordnung - dann gilt der Ausweis fuer den Abschluss.
+
+    Ohne die Tabelle (Schema vor ``kontenplan_vorlage_20261204``, isolierte Testschemata) gibt es keine Zuordnung.
+    """
+    if not db.execute(text("SELECT to_regclass('domain_erp.konto_berichtszuordnungen')")).scalar():
+        return False
     return bool(db.execute(text("SELECT 1 FROM domain_erp.konto_berichtszuordnungen WHERE tenant_id = :t "
                                 "AND freigabe = 'freigegeben' LIMIT 1"), {"t": tenant_id}).scalar())
 

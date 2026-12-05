@@ -76,6 +76,7 @@ WEGE = {
     ],
     "financial_reports": [
         ("GET", "/financial-reports/balance-sheet", "read"),
+        ("GET", "/financial-reports/balance-sheet/ausweis", "read"),
         ("GET", "/financial-reports/profit-loss", "read"),
         ("GET", "/financial-reports/bwa", "read"),
         ("GET", "/financial-reports/drilldown", "read"),

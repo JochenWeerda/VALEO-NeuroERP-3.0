@@ -164,3 +164,18 @@ def test_leseweg(sitzung):
     assert ergebnis["summe_aktiva"] == "1350.00" and ergebnis["abschlussfaehig"] is True
     with pytest.raises(HTTPException):
         ep.get_balance_sheet_ausweis(period="2026-13", tenant_id=t, db=db)
+
+
+def test_ohne_tabelle_keine_sperre():
+    from app.finance.bilanzausweis import abschluss_blocker, nutzt_berichtszuordnungen
+
+    class Ergebnis:
+        def scalar(self):
+            return None
+
+    class OhneTabelle:
+        def execute(self, *_a, **_k):
+            return Ergebnis()
+
+    assert nutzt_berichtszuordnungen(OhneTabelle(), "t") is False
+    assert abschluss_blocker(OhneTabelle(), "t", "2026-12") == []
