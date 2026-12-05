@@ -182457,6 +182457,12 @@
             ],
             "title": "Aktiva Code"
           },
+          "ausweis": {
+            "default": "fest",
+            "pattern": "^(fest|wechsel|personenkonten)$",
+            "title": "Ausweis",
+            "type": "string"
+          },
           "gueltig_von": {
             "format": "date",
             "title": "Gueltig Von",
@@ -182497,11 +182503,6 @@
             "pattern": "^(kanzlei|manuell)$",
             "title": "Quelle",
             "type": "string"
-          },
-          "wechselkonto": {
-            "default": false,
-            "title": "Wechselkonto",
-            "type": "boolean"
           }
         },
         "required": [

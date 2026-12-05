@@ -22510,9 +22510,9 @@
               "type": "character varying"
             },
             {
-              "name": "wechselkonto",
+              "name": "ausweis",
               "nullable": false,
-              "type": "boolean"
+              "type": "character varying"
             },
             {
               "name": "gueltig_von",
