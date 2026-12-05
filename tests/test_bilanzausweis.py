@@ -166,7 +166,8 @@ def test_leseweg(sitzung):
         ep.get_balance_sheet_ausweis(period="2026-13", tenant_id=t, db=db)
 
 
-def test_ohne_tabelle_keine_sperre():
+def test_fehlende_tabelle_blockiert_abschluss():
+    from app.core.exceptions import ValidationFailedError
     from app.finance.bilanzausweis import abschluss_blocker, nutzt_berichtszuordnungen
 
     class Ergebnis:
@@ -177,5 +178,7 @@ def test_ohne_tabelle_keine_sperre():
         def execute(self, *_a, **_k):
             return Ergebnis()
 
-    assert nutzt_berichtszuordnungen(OhneTabelle(), "t") is False
-    assert abschluss_blocker(OhneTabelle(), "t", "2026-12") == []
+    with pytest.raises(ValidationFailedError, match="Berichtszuordnungen fehlt"):
+        nutzt_berichtszuordnungen(OhneTabelle(), "t")
+    with pytest.raises(ValidationFailedError, match="Berichtszuordnungen fehlt"):
+        abschluss_blocker(OhneTabelle(), "t", "2026-12")
