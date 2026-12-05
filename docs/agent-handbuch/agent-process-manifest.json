@@ -21538,6 +21538,48 @@
       ]
     },
     {
+      "mask_id": "lager/umlagerung",
+      "title": "Umlagerungen",
+      "domain": "lager",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/lager__umlagerung/:entityId",
+      "agent_contract_url": "/api/v1/masks/lager/umlagerung/agent-contract",
+      "screen_definition_url": "/api/v1/masks/lager/umlagerung/screen-definition",
+      "readiness_url": "/api/v1/masks/lager/umlagerung/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "anlegen",
+          "label": "Umlagerung anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "lager.umlagerung.anlegen",
+          "commandEndpoint": "/api/v1/warehouses/transfers/",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "lager.bestand.get",
+        "lager.inventur.status",
+        "lager.inventur.propose_opening",
+        "lager.stock_movement.stornieren"
+      ]
+    },
+    {
       "mask_id": "silo/silo",
       "title": "Silo",
       "domain": "lager",

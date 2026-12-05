@@ -1417,6 +1417,10 @@
       "path": "lager/lagerbewegungen"
     },
     {
+      "module": "@/pages/lager/umlagerung",
+      "path": "lager/umlagerung"
+    },
+    {
       "module": "@/pages/lager/partiestamm",
       "path": "lager/partiestamm"
     },
