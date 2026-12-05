@@ -211,3 +211,30 @@ def test_lesefehler_ist_503_keine_null(monkeypatch):
         with pytest.raises(HTTPException) as fehler:
             weg()
         assert fehler.value.status_code == 503
+
+def test_bebuchte_konten_aus_steuerschluesseln_brauchen_freigegebene_kennzahlen(sitzung):
+    from sqlalchemy import text
+    from app.finance.steuerfindung import voranmeldung
+
+    db, t, konten = sitzung
+    _zuordnung(db, t, "DE_DOMESTIC_STANDARD", "verkauf", erloes_konto="8400",
+               steuer_konto="1776", kz_bemessung="81")
+    db.execute(text("""
+        INSERT INTO domain_erp.tax_keys
+            (id, tenant_id, code, bezeichnung, steuersatz, credit_account, revenue_account, gueltig_von, gueltig_bis)
+        VALUES (:id, :t, '2', 'Synthetischer Altschlüssel', 7, '1771', '8300',
+                DATE '2026-03-15', DATE '2026-03-31')
+    """), {"id": str(uuid.uuid4()), "t": t})
+    for monat in ("2026-03", "2026-04"):
+        _buchung(db, t, konten, monat, [("1400", "107", "0"), ("8300", "0", "100"), ("1771", "0", "7")])
+
+    maerz = voranmeldung.berechne(db, t, "2026-03")
+    assert len(maerz.klaerungen) == 2
+    assert all(any(f" {konto} " in k for k in maerz.klaerungen) for konto in ("1771", "8300"))
+    assert not voranmeldung.berechne(db, t, "2026-04").klaerungen
+
+    _zuordnung(db, t, "DE_DOMESTIC_REDUCED", "verkauf", erloes_konto="8300",
+               steuer_konto="1771", kz_bemessung="86")
+    geklaert = voranmeldung.berechne(db, t, "2026-03")
+    assert not geklaert.klaerungen
+    assert geklaert.zahllast == D("7.00")

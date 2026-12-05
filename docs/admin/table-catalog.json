@@ -23954,6 +23954,7 @@
             "app/api/v1/endpoints/tax_keys.py",
             "app/core/screen_definitions_capture.py",
             "app/finance/steuerfindung/beleg.py",
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zuordnungen.py",
             "app/finance/steuerschluessel.py",
             "app/finance/ustva.py",

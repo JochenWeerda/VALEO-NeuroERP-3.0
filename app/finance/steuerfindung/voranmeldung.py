@@ -19,6 +19,7 @@ Regeln:
 from __future__ import annotations
 
 from dataclasses import dataclass
+from calendar import monthrange
 from datetime import date
 from decimal import ROUND_DOWN, Decimal
 from typing import Any, Optional
@@ -125,6 +126,17 @@ def ziele(zeile: dict[str, Any]) -> list[tuple[str, _Ziel]]:
     return [(str(k).strip(), z) for k, z in paare if k and str(k).strip() and z]
 
 
+def _steuerkonten_aus_schluesseln(db: Session, tenant_id: str, beginn: date, ende: date) -> set[str]:
+    """Erwartete Steuer- und Erlöskonten aus den im Monat gültigen Steuerschlüsseln."""
+    zeilen = db.execute(text("""
+        SELECT credit_account, debit_account, revenue_account
+        FROM domain_erp.tax_keys
+        WHERE tenant_id = :t AND gueltig_von <= :ende
+          AND (gueltig_bis IS NULL OR gueltig_bis >= :beginn)
+    """), {"t": tenant_id, "beginn": beginn, "ende": ende})
+    return {str(konto).strip() for zeile in zeilen for konto in zeile if konto and str(konto).strip()}
+
+
 def berechne(db: Session, tenant_id: str, zeitraum: str) -> Voranmeldung:
     """Voranmeldung des Zeitraums (``YYYY-MM`` oder ``YYYY-Qn``) nach den freigegebenen Zuordnungen."""
     ps = perioden(zeitraum)
@@ -145,6 +157,14 @@ def berechne(db: Session, tenant_id: str, zeitraum: str) -> Voranmeldung:
             if z["richtung"] == "verkauf" and kategorie(z["kategorie"]).art == Art.STEUERPFLICHTIG and z.get("kz_bemessung"):
                 plausibel.setdefault(z["kz_bemessung"], []).append((z["kategorie"], am))
         salden = kontensalden(db, tenant_id, [periode])
+        if zuordnungen:
+            monatsende = am.replace(day=monthrange(am.year, am.month)[1])
+            erwartet = _steuerkonten_aus_schluesseln(db, tenant_id, am, monatsende)
+            for konto in sorted(erwartet.intersection(salden).difference(je_konto)):
+                if salden[konto] != (NULL, NULL):
+                    klaerungen.append(
+                        f"{periode}: Bebuchtes Steuer- oder Erlöskonto {konto} hat keine freigegebene Kennzahl."
+                    )
         for konto, zielmenge in sorted(je_konto.items()):
             soll, haben = salden.get(konto, (NULL, NULL))
             if (soll, haben) == (NULL, NULL):
