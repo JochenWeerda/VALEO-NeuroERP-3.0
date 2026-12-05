@@ -307071,6 +307071,59 @@
         ]
       }
     },
+    "/api/v1/finance/financial-reports/balance-sheet/ausweis": {
+      "get": {
+        "description": "Positionen je Berichtscode mit Anteilen je Konto und Personenkonto (Drilldown), Klaerungen und\nAbschlussfaehigkeit (``app.finance.bilanzausweis``). Die Buchungen bleiben unveraendert.",
+        "operationId": "get_balance_sheet_ausweis_api_v1_finance_financial_reports_balance_sheet_ausweis_get",
+        "parameters": [
+          {
+            "description": "Buchungsperiode (YYYY-MM)",
+            "in": "query",
+            "name": "period",
+            "required": true,
+            "schema": {
+              "description": "Buchungsperiode (YYYY-MM)",
+              "title": "Period",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bilanzausweis nach freigegebenen Berichtszuordnungen (fest, Wechselkonto, brutto je Personenkonto)",
+        "tags": [
+          "finance",
+          "reports",
+          "finance",
+          "reports"
+        ]
+      }
+    },
     "/api/v1/finance/financial-reports/beleg-drilldown/{journal_entry_id}": {
       "get": {
         "description": "Vollständiger Drilldown eines JournalEntry: Header + Zeilen + Quelldokument-Link.\n\nGibt source/document_type zurück, damit das Frontend direkt zum Quelldokument\n(Settlement, SalesInvoice, ProdAuftrag, …) verlinken kann.",

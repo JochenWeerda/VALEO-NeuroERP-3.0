@@ -1546,6 +1546,7 @@
     "app/domains/finance/domain/entities/__init__.py",
     "app/domains/finance/domain/entities/account.py",
     "app/domains/shared/domain_events.py",
+    "app/finance/bilanzausweis.py",
     "app/finance/export_sepa.py",
     "app/finance/jahresabschluss.py",
     "app/finance/personenkonto.py",

@@ -20888,6 +20888,7 @@
             "app/api/v1/endpoints/subsidiary_ledger_reconciliation.py",
             "app/core/connectors/workflow.py",
             "app/core/screen_definitions_capture.py",
+            "app/finance/bilanzausweis.py",
             "app/finance/jahresabschluss.py",
             "app/finance/kontenplan_vorlage.py",
             "app/finance/personenkonto.py",
@@ -22369,6 +22370,7 @@
             "app/api/v1/endpoints/subsidiary_ledger_reconciliation.py",
             "app/api/v1/schemas/finance.py",
             "app/core/connectors/workflow.py",
+            "app/finance/bilanzausweis.py",
             "app/finance/gobd.py",
             "app/finance/jahresabschluss.py",
             "app/finance/personenkonto.py",
@@ -22514,6 +22516,7 @@
             "app/api/v1/endpoints/finance_actions.py",
             "app/api/v1/endpoints/financial_reports.py",
             "app/api/v1/endpoints/subsidiary_ledger_reconciliation.py",
+            "app/finance/bilanzausweis.py",
             "app/finance/jahresabschluss.py",
             "app/finance/personenkonto.py",
             "app/finance/router.py",
@@ -22856,6 +22859,7 @@
             "id"
           ],
           "read_by": [
+            "app/finance/bilanzausweis.py",
             "app/finance/kontenplan_vorlage.py"
           ],
           "written_by": [
