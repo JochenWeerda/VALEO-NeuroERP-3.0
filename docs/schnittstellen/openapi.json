@@ -116488,6 +116488,94 @@
         "title": "OpenItemsOut",
         "type": "object"
       },
+      "OpenOrderPosition": {
+        "properties": {
+          "allocated_quantity": {
+            "title": "Allocated Quantity",
+            "type": "number"
+          },
+          "article_number": {
+            "title": "Article Number",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "line_number": {
+            "title": "Line Number",
+            "type": "integer"
+          },
+          "open_quantity": {
+            "title": "Open Quantity",
+            "type": "number"
+          },
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          },
+          "order_number": {
+            "title": "Order Number",
+            "type": "string"
+          },
+          "ordered_quantity": {
+            "title": "Ordered Quantity",
+            "type": "number"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "id",
+          "order_id",
+          "order_number",
+          "line_number",
+          "article_number",
+          "description",
+          "unit",
+          "ordered_quantity",
+          "allocated_quantity",
+          "open_quantity"
+        ],
+        "title": "OpenOrderPosition",
+        "type": "object"
+      },
+      "OpenOrderPositionsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OpenOrderPosition"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "OpenOrderPositionsOut",
+        "type": "object"
+      },
       "OperationIn": {
         "properties": {
           "article_name": {
@@ -396604,6 +396692,70 @@
           }
         ],
         "summary": "O2C-Kette je Auftrag (Angebot→Auftrag→Lieferschein→Rechnung)",
+        "tags": [
+          "sales",
+          "o2c",
+          "sales",
+          "o2c"
+        ]
+      }
+    },
+    "/api/v1/sales/o2c/open-positions": {
+      "get": {
+        "operationId": "list_open_positions_api_v1_sales_o2c_open_positions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Skip",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenOrderPositionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Offene Liefermengen freigegebener Auftragspositionen",
         "tags": [
           "sales",
           "o2c",

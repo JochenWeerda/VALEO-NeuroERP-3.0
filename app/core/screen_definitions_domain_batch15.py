@@ -2736,21 +2736,33 @@ def build_verkauf_kunden_stamm_enhanced_screen_definition() -> dict[str, Any]:
 
 
 def build_verkauf_unerledigte_auftrags_positionen_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
+    columns = [
+        {"key": key, "label": label, "width": width, "sortable": True, "filterable": True}
+        for key, label, width in (
+            ("order_number", "Auftrag", 145),
+            ("line_number", "Pos.", 70),
+            ("article_number", "Artikel-Nr.", 130),
+            ("description", "Bezeichnung", 240),
+            ("ordered_quantity", "Bestellt", 100),
+            ("allocated_quantity", "Im Lieferschein", 125),
+            ("open_quantity", "Offen", 100),
+            ("unit", "Einheit", 90),
+        )
+    ]
     return build_stamm_list_screen(
         screen_id="verkauf/unerledigte-auftrags-positionen",
         domain="verkauf",
-        title="Unerledigte auftrags positionen",
-        subtitle="verkauf",
-        endpoint="/api/v1/verkauf/kunden",
-        row_route=None,
+        title="Offene Auftragspositionen",
+        subtitle="Restmengen freigegebener Aufträge. Lieferscheinentwürfe zählen zur zugeordneten Menge.",
+        endpoint="/api/v1/sales/o2c/open-positions",
+        row_route="/sales/order-editor/{order_id}",
         columns=columns,
         actions=[stamm_list_export_action()],
         row_actions=[],
-        purpose="Unerledigte auftrags positionen im verkauf-Bereich finden und auswerten.",
-        prompts=["Zeige Unerledigte auftrags positionen.", _FILTER_LIST_PROMPT],
+        purpose="Noch nicht in Lieferscheine übernommene Auftragsmengen sehen und den Auftrag öffnen.",
+        prompts=["Zeige offene Auftragspositionen.", _FILTER_LIST_PROMPT],
         bundle="verkauf",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Belegaktionen werden im verlinkten Auftrag ausgeführt.",
     )
 
 

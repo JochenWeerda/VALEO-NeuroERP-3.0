@@ -53,7 +53,7 @@ def _nummer(k, kennung: str) -> str:
                            {"id": kennung}).scalar()
 
 
-def _auftrag(k) -> tuple[str, str]:
+def _auftrag(k, *, freigeben: bool = True) -> tuple[str, str]:
     """Freigegebener Auftrag; die Belegnummer vergibt die Freigabe."""
     from app.api.v1.schemas.docflow_schemas import DocflowCreateRequest, DocflowLineInput
 
@@ -61,15 +61,17 @@ def _auftrag(k) -> tuple[str, str]:
     kennung = svc.create_document(DocflowCreateRequest.model_validate({
         "doc_type": "sales_order", "doc_number": f"ENTWURF-{uuid.uuid4().hex[:6]}", "customer_id": "kunde-o2c",
         "items": [DocflowLineInput(article_number="WEI-1", quantity=10, unit="dt", unit_price=20).model_dump()]}))
-    svc.release(kennung, f"rel-{uuid.uuid4().hex}", None, None)
+    if freigeben:
+        svc.release(kennung, f"rel-{uuid.uuid4().hex}", None, None)
     return kennung, _nummer(k, kennung)
 
 
-def _wandle(k, quelle: str, ziel: str) -> str:
+def _wandle(k, quelle: str, ziel: str, *, mengen: dict[str, float] | None = None) -> str:
     from app.api.v1.schemas.docflow_schemas import DocflowConvertRequest
 
-    ergebnis = _svc(k).convert(quelle, DocflowConvertRequest(target_doc_type=ziel,
-                                                             idempotency_key=f"conv-{uuid.uuid4().hex}"))
+    ergebnis = _svc(k).convert(quelle, DocflowConvertRequest(
+        target_doc_type=ziel, idempotency_key=f"conv-{uuid.uuid4().hex}", quantities_by_source_item_id=mengen or {},
+    ))
     return str(ergebnis["target_doc_id"])
 
 
@@ -146,3 +148,37 @@ def test_positionsabgleich_und_abrechnungsstand_folgen_der_teilumwandlung(k):
     rechnung = _wandle(k, teil, "sales_invoice")
     assert kredit._billing(auftrag)[0]["rechnung"] == _nummer(k, rechnung)
     assert kredit._billing(auftrag)[0]["billing_status"] == "berechnet"
+
+
+def test_offene_auftragspositionen_folgen_docflow_teilmengen_und_storno(k):
+    from app.api.v1.endpoints.o2c_chain import OpenOrderPositionsOut, list_open_positions
+    from app.api.v1.schemas.docflow_schemas import DocflowReverseRequest
+
+    def positionen(*, skip=0, limit=100, mandant=k["t"]):
+        ergebnis = list_open_positions(skip=skip, limit=limit, db=k["db"], tenant_id=mandant)
+        return OpenOrderPositionsOut.model_validate(ergebnis).items
+
+    _auftrag(k, freigeben=False)
+    auftrag, nummer = _auftrag(k)
+    zeile, = positionen()
+    assert (zeile.order_id, zeile.order_number, zeile.article_number, zeile.unit) == (auftrag, nummer, "WEI-1", "dt")
+    assert (zeile.ordered_quantity, zeile.allocated_quantity, zeile.open_quantity) == (10, 0, 10)
+    assert positionen(mandant="fremd") == []
+
+    zweiter, _ = _auftrag(k)
+    seite_eins = positionen(limit=1)
+    seite_zwei = positionen(skip=1, limit=1)
+    assert {seite_eins[0].order_id, seite_zwei[0].order_id} == {auftrag, zweiter}
+    assert positionen(skip=2, limit=1) == []
+
+    teil = _wandle(k, auftrag, "sales_delivery", mengen={zeile.id: 4})
+    nach_teil = next(z for z in positionen() if z.id == zeile.id)
+    assert (nach_teil.ordered_quantity, nach_teil.allocated_quantity, nach_teil.open_quantity) == (10, 4, 6)
+
+    _wandle(k, auftrag, "sales_delivery", mengen={zeile.id: 6})
+    assert {z.order_id for z in positionen()} == {zweiter}
+    _svc(k).reverse_document(
+        teil, DocflowReverseRequest(idempotency_key=f"rev-{uuid.uuid4().hex}", reason="Falsch erfasst"),
+    )
+    nach_storno = next(z for z in positionen() if z.id == zeile.id)
+    assert (nach_storno.allocated_quantity, nach_storno.open_quantity) == (6, 4)

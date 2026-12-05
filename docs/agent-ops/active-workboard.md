@@ -13,9 +13,9 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 ## M2-VERKAUF-FACHVERTRAEGE-20261204 — zur Abnahme, Codex
 
-Zweig `codex/m2-verkauf-fachvertraege-20261204`. Dateibesitz umfasst den Aktionsvertrag für Dauerauftragsstammdaten. Belegauslösung, Steuer und Fibu bleiben außerhalb des Slices.
+Zweig `codex/m2-verkauf-fachvertraege-20261204`. Dateibesitz umfasst den Aktionsvertrag für Dauerauftragsstammdaten sowie die O2C-Leseprojektion und Maskenanbindung für offene Auftragspositionen.
 
-Daueraufträge zeigen die fachliche Nummer und werden mit Bestätigung und Begründung deaktiviert. [Übergabe](handshakes/codex-verkauf-fachvertraege-20261204.md)
+Daueraufträge zeigen die fachliche Nummer und werden mit Bestätigung und Begründung deaktiviert. Die Liste offener Auftragspositionen zeigt Lieferrestmengen aus DocFlow und öffnet den Auftrag. [Übergabe](handshakes/codex-verkauf-fachvertraege-20261204.md)
 
 ## M2-FACHVERTRAEGE-20261203 — in Arbeit, Codex (M2)
 
