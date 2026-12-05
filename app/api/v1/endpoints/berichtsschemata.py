@@ -89,7 +89,10 @@ async def selektoren(schema_id: str, datei: UploadFile = File(...),
              summary="Schema fachlich freigeben (nur berechenbar, mit Begruendung)", dependencies=[Depends(finance_admin)])
 def freigabe(schema_id: str, daten: _Freigabe, request: Request, tenant_id: str = Depends(get_tenant_id),
              db: Session = Depends(get_db)) -> dict[str, Any]:
-    be.freigeben(db, tenant_id, schema_id, akteur_aus_request(request) or "unbekannt", daten.grund)
+    akteur = akteur_aus_request(request)
+    if not akteur:
+        raise ValidationFailedError("Die Freigabe erfordert einen geprüften Bearbeiter.")
+    be.freigeben(db, tenant_id, schema_id, akteur, daten.grund)
     db.commit()
     return {"freigegeben": schema_id}
 
@@ -115,3 +118,10 @@ def lauf(schema_id: str, daten: _Lauf, request: Request, tenant_id: str = Depend
             dependencies=[Depends(finance_read)])
 def laeufe(schema_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> dict[str, Any]:
     return {"items": [_json(lauf_) for lauf_ in be.laeufe(db, tenant_id, schema_id)]}
+
+
+@router.get("/{schema_id}/laeufe/{lauf_id}", response_model=TypedObjectOut, summary="Gespeichertes Berichtsergebnis",
+            dependencies=[Depends(finance_read)])
+def lauf_lesen(schema_id: str, lauf_id: str, tenant_id: str = Depends(get_tenant_id),
+              db: Session = Depends(get_db)) -> dict[str, Any]:
+    return be.lauf_lesen(db, tenant_id, schema_id, lauf_id)
