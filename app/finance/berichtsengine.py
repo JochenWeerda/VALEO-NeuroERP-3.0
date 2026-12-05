@@ -214,10 +214,12 @@ def pruefe(zeilen: list[dict[str, Any]], selektoren: list[Selektor]) -> list[str
 
 
 def _schema(db: Session, tenant_id: str, schema_id: str, *, sperren: bool = False) -> dict[str, Any]:
-    sperre = " FOR UPDATE" if sperren else ""
+    if sperren:
+        db.execute(text("SELECT id FROM domain_erp.berichtsschemata WHERE tenant_id = :t AND id = :s FOR UPDATE"),
+                   {"t": tenant_id, "s": schema_id})
     zeile = db.execute(text("SELECT id, schluessel, typ, version, name, status, gueltig_von, gueltig_bis, quelle, "
                             "freigegeben_von, freigegeben_am FROM domain_erp.berichtsschemata "
-                            "WHERE tenant_id = :t AND id = :s" + sperre), {"t": tenant_id, "s": schema_id}).mappings().first()
+                            "WHERE tenant_id = :t AND id = :s"), {"t": tenant_id, "s": schema_id}).mappings().first()
     if zeile is None:
         raise EntityNotFoundError("Berichtsschema", schema_id)
     return dict(zeile)
