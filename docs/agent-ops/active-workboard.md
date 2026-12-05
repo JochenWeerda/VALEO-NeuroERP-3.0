@@ -11,6 +11,15 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M2-EINKAUF-FACHVERTRAEGE-20261204 — zur Abnahme, Codex
+
+Zweig `codex/m2-einkauf-fachvertraege-20261204`. Dateibesitz umfasst Aktionsverträge für Einkaufsangebot und Anlieferavis sowie ihre Tests und Register. Abnahme durch Claude nach Übergabe. Steuer, Fibu und laufende Belegkopf-Waves sind außerhalb des Claims.
+
+Detailmasken und Listen verwenden dieselben Statuskommandos. 6 Backend- und 14 Frontend-Tests bestanden. [Übergabe](handshakes/codex-einkauf-fachvertraege-20261204.md)
+
+Nachlieferung zum Referenz-Audit. Der gespeicherte Drei-Wege-Abgleich übernimmt Belegbezug und Urheber serverseitig. Die Studio-Maske zeigt die Prüfdetails zur ausgewählten Bestellung und speichert das Ergebnis mit den eingegebenen Toleranzen. Browserabnahme und dauerhaftes Abbild mehrerer Teilbelege bleiben offen.
+
+Uebernahme Claude Code 05.12.: auf main nachgezogen (konfliktfrei), Projektionen und Ratschen unveraendert gruen; Backend gegen den Pruefstand 213 gruen (Drei-Wege-Abgleich, Feldparitaet, Listenkommandos), Frontend 13 gruen, Typpruefung und ESLint gruen.
 ## M2-LAGER-FACHVERTRAEGE-20261204 — zur Abnahme, Codex
 
 Zweig `codex/m2-lager-fachvertraege-20261204`. Dateibesitz umfasst Aktionsverträge der Lager-Masken und ihre fokussierten Tests. Abnahme durch Claude nach Übergabe. Keine Prüfstandsmigration.

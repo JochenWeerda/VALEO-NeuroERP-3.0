@@ -9,6 +9,8 @@ import type { ActionRequest, ActionResult, ActionRuntimeOptions } from './Action
 const UNFALL_ENDPOINT = '/api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige'
 
 const RESOURCE_ROUTES: Record<string, string[]> = {
+  'einkauf/angebot': ['PUT /api/v1/einkauf/angebote/{entity_id}'],
+  'einkauf/anlieferavis': ['PUT /api/v1/einkauf/anlieferavis/{entity_id}'],
   'fuhrpark/fahrzeug-stamm': [`POST ${UNFALL_ENDPOINT}`, 'POST /api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten'],
   'stammdaten/individuelle-artikelnummer': ['PATCH /api/v1/artikel/individuelle-nummern/{entity_id}'],
   'crm/kontakt': ['PUT /api/v1/crm/contacts/{entity_id}'],

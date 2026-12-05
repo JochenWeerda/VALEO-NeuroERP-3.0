@@ -1498,6 +1498,27 @@
           "admin"
         ]
       ],
+      "einkauf.angebot.review": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "einkauf.angebot.approve": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "einkauf.angebot.reject": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ],
       "einkauf.angebot.order": [
         [
           "EINKAUF_ADMIN",
@@ -1545,6 +1566,27 @@
     },
     "einkauf/anlieferavis": {
       "einkauf.anlieferavis.update": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "einkauf.avis.senden": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "einkauf.avis.bestaetigen": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "einkauf.avis.stornieren": [
         [
           "EINKAUF_ADMIN",
           "EINKAUF_BEARBEITEN",
@@ -1644,6 +1686,15 @@
         ]
       ],
       "einkauf.lieferant.create": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "einkauf/wareneingangsabgleich": {
+      "einkauf.drei_wege_abgleich.schreiben": [
         [
           "EINKAUF_ADMIN",
           "EINKAUF_BEARBEITEN",
