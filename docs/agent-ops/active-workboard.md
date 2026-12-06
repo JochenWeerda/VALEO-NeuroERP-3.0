@@ -1663,6 +1663,9 @@ Fachgrundlage: [§ 18a UStG](https://www.gesetze-im-internet.de/ustg_1980/__18a.
 
 Bestätigungen, Belegberichtigungen und Meldestände werden angefügt. Der Meldestand speichert die Positionsversionen sowie die Beträge und den Vergleich zum letzten Stand des ursprünglichen Meldezeitraums. Eine unrichtige USt-IdNr. erscheint im Vergleich als Entfernung der alten Zeile und Zugang der neuen Zeile. Die Vollständigkeitsprüfung aller offenen Ausgangsfälle und eine Übermittlung an das BZSt sind offen.
 
+## FINANZ-D3C-FOLGE-ZM-DREIECK-20261206 — zur Abnahme, Claude Code
+
+Fachliche Entscheidung 06.12. dokumentiert (`docs/specs/steuer/zusammenfassende-meldung-d3c.md`): ZM-Meldemonat beim Dreiecksgeschaeft = Ausfuehrungsmonat (bleibt), Vorausrechnung bei EU-Lieferung = Klaerung, Regressionstests Monats-/Jahreswechsel und spaete Rechnung. Abgleich zeigt Luecken (Kz 42, Rechnungshinweise § 14a Abs. 7, Entgeltaenderung) -> Folgewave D3e.
 ## FINANZ-WAVE-D5-ROHERTRAG-20261206 — zur Abnahme, Claude Code
 
 Rohertragsrechnung nach ueblicher Definition (Nutzerentscheidung 06.12.): `app/finance/rohertrag.py` ueber ein Rohertragsprofil (Berichtsschema Typ intern: VK, EK, BEST, optional WE), Stichtagsbestaende im Geschaeftsjahr, laufende Bestandsfuehrung mit Inventurdifferenz statt Doppelzaehlung, Sparte nur bei laufender Bestandsfuehrung. Vorlage `rohertrag-agrar` (Entwurf), Weg `GET /finance/berichtsschemata/{id}/rohertrag`. Tests `tests/test_rohertrag.py` (Beispiel aus dem Auftrag: 1.000.000 / 850.000 / 200.000 / 250.000 -> Rohertrag 200.000, 20,0 %).
