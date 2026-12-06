@@ -13,6 +13,8 @@ Sie ersetzt nicht die fachliche Dokumentation, sondern legt die verbindliche Sta
    - [`config/architecture-index.yaml`](config/architecture-index.yaml) + betroffenes Domain Pack unter `docs/architecture/domains/`
    - [Architecture Agent Protocol](docs/architecture/agents/architecture-protocol.md)
    - [Architecture OS Rollout-Prompt](docs/architecture/agents/architecture-os-rollout-prompt.md) — Copy-Paste-Prompt für Agent-Sessions
+   - Vor dem ersten Push: [Architecture Impact Preflight](docs/architecture/quality-gates/architecture-impact-preflight.md)
+     (`python scripts/architecture_impact_preflight.py --base origin/main`); Anti-Loop im Abschnitt unten
 3. [Process Kernel Status](c:/Users/Jochen/VALEO-NeuroERP-3.0/docs/architecture/process-kernel/STATUS.md)
 4. [Agent Ops README](c:/Users/Jochen/VALEO-NeuroERP-3.0/docs/agent-ops/README.md)
 5. [Active Workboard](c:/Users/Jochen/VALEO-NeuroERP-3.0/docs/agent-ops/active-workboard.md)
@@ -34,6 +36,40 @@ Sie ersetzt nicht die fachliche Dokumentation, sondern legt die verbindliche Sta
 - Keine blinden Reverts fremder Aenderungen.
 - Bei paralleler Arbeit immer einen klaren Dateibesitz oder Themenbesitz definieren.
 - Nach jeder relevanten Aenderung Tests, Doku und Workboard aktualisieren.
+
+## Architecture Impact Preflight und Generator-Anti-Loop
+
+Vor dem **ersten Push** struktureller oder domänenübergreifender Änderungen
+(API, Services, Migrationen, Tabellenverbrauch, Masken, Finance-Buchung, Baselines):
+
+1. Diff gegen die Merge-Basis prüfen:
+   `python scripts/architecture_impact_preflight.py --base origin/main`
+2. Alle gelisteten **DB-freien** Generatoren/`--check` im **selben** Lieferstand
+   nachziehen bzw. grün haben (`--check-dbfree`).
+3. DB-pflichtige Gates (Tabellenkatalog-Schema, RLS-Inventar frisches Schema)
+   nicht als lokal grün vortäuschen — Prüfstand/`vor_push`/CI nutzen.
+4. Erst danach `python scripts/vor_push.py` (wenn Prüfstand verfügbar) bzw. Push
+   mit bewusster CI-Abnahme der DB-Gates.
+
+`vor_push` druckt denselben Impact vor dem Prüfstand-Zwang, auch wenn
+`TEST_DATABASE_URL` fehlt. Selektive Register sind standardmäßig aus.
+`VOR_PUSH_SELECTIVE_REGISTERS=1` prüft nur die gemappten Register, wenn der Diff
+vollständig abgedeckt ist. `unmapped_structural` oder ein Map-Fehler prüft alle Register.
+
+### Anti-Loop (Generator-Drift)
+
+- Kein zweiter Push derselben Drift-Klasse (OpenAPI, Inventare, Architecture Index,
+  RLS-Matrix, Tabellenkatalog/Lineage, Business-Time-Baseline), ohne vorherigen
+  lokalen bzw. `--check-dbfree`-Nachweis.
+- CI ist kein Editor für Generator-Artefakte.
+- Neue CI-Rotursache der Klasse Generator-Drift → Eintrag in
+  `config/architecture-impact-map.yaml` (und bei Bedarf `vor_push.REGISTER`),
+  nicht nur eine Checkliste in einem Handoff.
+- Impact Notes bleiben Pflicht für strukturelle Architecture-OS-Änderungen;
+  sie ersetzen den Preflight nicht.
+
+Map und CLI: `docs/architecture/quality-gates/architecture-impact-preflight.md`.
+Architecture OS After: `docs/architecture/agents/architecture-protocol.md`.
 
 ## Entwicklungsphase und Altlasten (User-Vorgabe, alle Agenten)
 

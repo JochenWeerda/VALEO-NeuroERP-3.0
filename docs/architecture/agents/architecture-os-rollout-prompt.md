@@ -114,6 +114,7 @@ Bei jeder strukturellen Änderung Impact Note aus docs/architecture/agents/impac
 - [ ] Ein Domain Pack (z. B. docs/architecture/domains/crm/) als Muster gelesen
 - [ ] Impact Note Template geöffnet und Format verstanden
 - [ ] Active Workboard — ARCH-OS-Slices und offene Arbeit geprüft
+- [ ] Architecture Impact Preflight vor dem Push: `python scripts/architecture_impact_preflight.py --base origin/main` ([architecture-impact-preflight.md](../quality-gates/architecture-impact-preflight.md))
 
 ## Referenzen
 
