@@ -1041,6 +1041,12 @@
             "description": "Currency code",
             "title": "Currency"
           },
+          "datev_automatikkonto": {
+            "default": false,
+            "description": "DATEV-Automatikkonto (Kanzlei)",
+            "title": "Datev Automatikkonto",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -1261,6 +1267,12 @@
             "description": "Currency code",
             "title": "Currency"
           },
+          "datev_automatikkonto": {
+            "default": false,
+            "description": "DATEV-Automatikkonto (Kanzlei)",
+            "title": "Datev Automatikkonto",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -1378,6 +1390,18 @@
               }
             ],
             "title": "Currency"
+          },
+          "datev_automatikkonto": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "DATEV-Automatikkonto: DATEV rechnet die Steuer selbst, Export ohne BU-Schluessel",
+            "title": "Datev Automatikkonto"
           },
           "posting_blocked": {
             "anyOf": [
@@ -9747,6 +9771,74 @@
         "title": "AgrarP0Out",
         "type": "object"
       },
+      "AgrarRegel": {
+        "additionalProperties": false,
+        "properties": {
+          "artikelgruppe": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Artikelgruppe",
+            "type": "string"
+          },
+          "belegart": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Belegart",
+            "type": "string"
+          },
+          "freigabegrund": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Freigabegrund",
+            "type": "string"
+          },
+          "gueltig_bis": {
+            "format": "date",
+            "title": "Gueltig Bis",
+            "type": "string"
+          },
+          "gueltig_von": {
+            "format": "date",
+            "title": "Gueltig Von",
+            "type": "string"
+          },
+          "katalogversion": {
+            "default": 1,
+            "title": "Katalogversion",
+            "type": "integer"
+          },
+          "konto_id": {
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Konto Id",
+            "type": "string"
+          },
+          "rolle": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Rolle",
+            "type": "string"
+          },
+          "sparte": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Sparte",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artikelgruppe",
+          "belegart",
+          "rolle",
+          "sparte",
+          "konto_id",
+          "gueltig_von",
+          "gueltig_bis",
+          "freigabegrund"
+        ],
+        "title": "AgrarRegel",
+        "type": "object"
+      },
       "AgrarSettlementOut": {
         "additionalProperties": true,
         "properties": {},
@@ -9824,6 +9916,19 @@
       },
       "AktionIn": {
         "properties": {
+          "auszahlungstag": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Im Beschluss bestimmter Auszahlungstag (§ 44 Abs. 2 EStG)",
+            "title": "Auszahlungstag"
+          },
           "datum": {
             "anyOf": [
               {
@@ -13313,6 +13418,12 @@
             "description": "Unit type (weight, volume, etc.)",
             "title": "Einheit Typ"
           },
+          "forstwirtschaftlich": {
+            "default": false,
+            "description": "Forstwirtschaftliches Erzeugnis",
+            "title": "Forstwirtschaftlich",
+            "type": "boolean"
+          },
           "gebinde_einheit": {
             "anyOf": [
               {
@@ -13864,6 +13975,12 @@
             "description": "Last update timestamp",
             "title": "Updated At"
           },
+          "urerzeugnis": {
+            "default": false,
+            "description": "Land-/forstwirtschaftliches Urerzeugnis (§ 24 moeglich)",
+            "title": "Urerzeugnis",
+            "type": "boolean"
+          },
           "verwendungszweck": {
             "anyOf": [
               {
@@ -14247,6 +14364,12 @@
             ],
             "description": "Unit type (weight, volume, etc.)",
             "title": "Einheit Typ"
+          },
+          "forstwirtschaftlich": {
+            "default": false,
+            "description": "Forstwirtschaftliches Erzeugnis",
+            "title": "Forstwirtschaftlich",
+            "type": "boolean"
           },
           "gebinde_einheit": {
             "anyOf": [
@@ -14830,6 +14953,12 @@
             "title": "Unit",
             "type": "string"
           },
+          "urerzeugnis": {
+            "default": false,
+            "description": "Land-/forstwirtschaftliches Urerzeugnis (§ 24 moeglich)",
+            "title": "Urerzeugnis",
+            "type": "boolean"
+          },
           "verwendungszweck": {
             "anyOf": [
               {
@@ -14978,6 +15107,25 @@
           "count"
         ],
         "title": "ArticleGroupOut",
+        "type": "object"
+      },
+      "ArticleLookupItem": {
+        "description": "Auswahleintrag der Artikelsuche (aktive Artikel mit Lagereinheit).",
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ],
+        "title": "ArticleLookupItem",
         "type": "object"
       },
       "ArticleRowOut": {
@@ -15501,6 +15649,18 @@
             ],
             "description": "Unit type (weight, volume, etc.)",
             "title": "Einheit Typ"
+          },
+          "forstwirtschaftlich": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Forstwirtschaftliches Erzeugnis",
+            "title": "Forstwirtschaftlich"
           },
           "gebinde_einheit": {
             "anyOf": [
@@ -16055,6 +16215,18 @@
             ],
             "description": "Unit of measure",
             "title": "Unit"
+          },
+          "urerzeugnis": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Land-/forstwirtschaftliches Urerzeugnis (§ 24 moeglich)",
+            "title": "Urerzeugnis"
           },
           "warengruppe": {
             "anyOf": [
@@ -22405,6 +22577,17 @@
             ],
             "title": "Kontrakt"
           },
+          "lagerplatz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lagerplatz"
+          },
           "menge": {
             "title": "Menge",
             "type": "string"
@@ -23144,6 +23327,17 @@
             ],
             "title": "Contact Id"
           },
+          "contact_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Name"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -23191,6 +23385,18 @@
               }
             ],
             "title": "Tierbestand"
+          },
+          "vvvo_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Registriernummer nach ViehVerkV (Rueckverfolgung, QS)",
+            "title": "Vvvo Nr"
           }
         },
         "required": [
@@ -23263,6 +23469,18 @@
               }
             ],
             "title": "Tierbestand"
+          },
+          "vvvo_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Registriernummer nach ViehVerkV (Rueckverfolgung, QS)",
+            "title": "Vvvo Nr"
           }
         },
         "required": [
@@ -23338,6 +23556,17 @@
               }
             ],
             "title": "Tierbestand"
+          },
+          "vvvo_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vvvo Nr"
           }
         },
         "title": "BetriebsProfilUpdate",
@@ -26309,6 +26538,34 @@
         "title": "Body_portal_import_api_v1_portal_feldbuch_import_post",
         "type": "object"
       },
+      "Body_probelauf_api_v1_finance_kontenplan_vorlagen_probelauf_post": {
+        "properties": {
+          "datei": {
+            "contentMediaType": "application/octet-stream",
+            "title": "Datei",
+            "type": "string"
+          },
+          "kontolaenge": {
+            "anyOf": [
+              {
+                "maximum": 10.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 4,
+            "title": "Kontolaenge"
+          }
+        },
+        "required": [
+          "datei"
+        ],
+        "title": "Body_probelauf_api_v1_finance_kontenplan_vorlagen_probelauf_post",
+        "type": "object"
+      },
       "Body_reject_override_api_v1_positions_overrides__override_id__reject_post": {
         "properties": {
           "payload": {
@@ -26352,6 +26609,26 @@
           "file"
         ],
         "title": "Body_restore_from_backup_api_mcp_policy_backups_restore_post",
+        "type": "object"
+      },
+      "Body_selektoren_api_v1_finance_berichtsschemata__schema_id__selektoren_post": {
+        "properties": {
+          "datei": {
+            "contentMediaType": "application/octet-stream",
+            "title": "Datei",
+            "type": "string"
+          },
+          "herkunft": {
+            "default": "l3",
+            "pattern": "^(l3|kanzlei|manuell|entwurf)$",
+            "title": "Herkunft",
+            "type": "string"
+          }
+        },
+        "required": [
+          "datei"
+        ],
+        "title": "Body_selektoren_api_v1_finance_berichtsschemata__schema_id__selektoren_post",
         "type": "object"
       },
       "Body_upload_article_file_api_v1_articles_file_upload_post": {
@@ -27092,8 +27369,19 @@
             ],
             "title": "Address"
           },
+          "art": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "readOnly": true,
+            "title": "Art"
+          },
           "branch_number": {
-            "description": "Branch number (0 = main branch)",
             "minimum": 0.0,
             "title": "Branch Number",
             "type": "integer"
@@ -27118,6 +27406,18 @@
             "title": "Name",
             "type": "string"
           },
+          "ort": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "readOnly": true,
+            "title": "Ort"
+          },
           "tenant_id": {
             "title": "Tenant Id",
             "type": "string"
@@ -27140,6 +27440,8 @@
           "tenant_id",
           "created_at",
           "updated_at",
+          "art",
+          "ort",
           "version"
         ],
         "title": "Branch",
@@ -27160,7 +27462,8 @@
             "title": "Address"
           },
           "branch_number": {
-            "description": "Branch number (0 = main branch)",
+            "description": "Niederlassung 0-19 (0 = Hauptgeschaeftsstelle)",
+            "maximum": 19.0,
             "minimum": 0.0,
             "title": "Branch Number",
             "type": "integer"
@@ -27175,6 +27478,18 @@
             "minLength": 1,
             "title": "Name",
             "type": "string"
+          },
+          "ort": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ort"
           }
         },
         "required": [
@@ -35158,6 +35473,34 @@
         "title": "CompensateRequest",
         "type": "object"
       },
+      "CompleteIn": {
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          },
+          "remaining_quantity": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "0",
+            "title": "Remaining Quantity"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "CompleteIn",
+        "type": "object"
+      },
       "ComplianceDsgvoOut": {
         "additionalProperties": true,
         "description": "Response schema for compliance dsgvo endpoints.",
@@ -36897,13 +37240,46 @@
             "title": "Createdat",
             "type": "string"
           },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
           "email": {
             "title": "Email",
             "type": "string"
           },
+          "first_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Name"
+          },
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "last_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Name"
           },
           "name": {
             "title": "Name",
@@ -44036,6 +44412,19 @@
             "description": "Price group (standard, premium, wholesale, retail)",
             "title": "Price Group"
           },
+          "suchbegriff": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Suchbegriff des Geschaeftspartners; leer = Vorschlag aus Name und Rechtsform (app/core/suchbegriff.py)",
+            "title": "Suchbegriff"
+          },
           "tax_category": {
             "anyOf": [
               {
@@ -47008,6 +47397,39 @@
             ],
             "title": "Steuernummer"
           },
+          "steuerstatus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerstatus"
+          },
+          "steuerstatus_ab": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerstatus Ab"
+          },
+          "steuerstatus_pruefung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerstatus Pruefung"
+          },
           "tax_category": {
             "anyOf": [
               {
@@ -48977,6 +49399,34 @@
           }
         },
         "title": "DatevExportStatusOut",
+        "type": "object"
+      },
+      "DatevJournalexport": {
+        "additionalProperties": false,
+        "properties": {
+          "abrufschluessel": {
+            "maxLength": 100,
+            "minLength": 8,
+            "title": "Abrufschluessel",
+            "type": "string"
+          },
+          "periode_bis": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Periode Bis",
+            "type": "string"
+          },
+          "periode_von": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Periode Von",
+            "type": "string"
+          }
+        },
+        "required": [
+          "periode_von",
+          "periode_bis",
+          "abrufschluessel"
+        ],
+        "title": "DatevJournalexport",
         "type": "object"
       },
       "DauerauftragCreate": {
@@ -52419,23 +52869,6 @@
         "title": "DiscountItemUpdate",
         "type": "object"
       },
-      "DismissIn": {
-        "properties": {
-          "resolvedBy": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Resolvedby"
-          }
-        },
-        "title": "DismissIn",
-        "type": "object"
-      },
       "DispatchMedium": {
         "properties": {
           "created_at": {
@@ -53886,11 +54319,17 @@
             "title": "Created By"
           },
           "currency": {
-            "default": "EUR",
-            "maxLength": 3,
-            "minLength": 3,
-            "title": "Currency",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 3,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
           },
           "customer_id": {
             "anyOf": [
@@ -54031,6 +54470,14 @@
       },
       "DocflowHeaderOut": {
         "properties": {
+          "bausteine": {
+            "additionalProperties": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Bausteine",
+            "type": "object"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -54263,6 +54710,17 @@
             ],
             "title": "Charge"
           },
+          "contract_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract Ref"
+          },
           "description": {
             "anyOf": [
               {
@@ -54293,6 +54751,17 @@
             "title": "Id",
             "type": "string"
           },
+          "lagerplatz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lagerplatz"
+          },
           "line_number": {
             "title": "Line Number",
             "type": "integer"
@@ -54317,6 +54786,17 @@
           "quantity": {
             "title": "Quantity",
             "type": "number"
+          },
+          "rc_tatbestand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rc Tatbestand"
           },
           "source_line_id": {
             "anyOf": [
@@ -54449,6 +54929,18 @@
             ],
             "title": "Expense Account"
           },
+          "lagerplatz": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lagerplatz"
+          },
           "price_unit_quantity": {
             "default": 1,
             "exclusiveMinimum": 0.0,
@@ -54460,6 +54952,18 @@
             "minimum": 0.0,
             "title": "Quantity",
             "type": "number"
+          },
+          "rc_tatbestand": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rc Tatbestand"
           },
           "tax_code": {
             "anyOf": [
@@ -65769,6 +66273,224 @@
         "title": "FaelligOut",
         "type": "object"
       },
+      "FahrerOut": {
+        "additionalProperties": true,
+        "description": "Fahrer mit deklarierten Feldern (Feldvertrag der Masken transporte/fahrer und transporte/fahrer-detail).\n\nZeitpunkte bleiben Zeichenketten: der Weg liefert sie bereits als ISO-Text. Weitere Spalten laufen wie bisher\nunveraendert durch (extra=\"allow\").",
+        "properties": {
+          "adr_bescheinigung": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adr Bescheinigung"
+          },
+          "adr_gueltig_bis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adr Gueltig Bis"
+          },
+          "aktuelles_fahrzeug_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aktuelles Fahrzeug Id"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "fahrzeug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fahrzeug"
+          },
+          "fuehrerschein": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuehrerschein"
+          },
+          "fuehrerschein_gueltig_bis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fuehrerschein Gueltig Bis"
+          },
+          "geburtsdatum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geburtsdatum"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kilometer_heute": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kilometer Heute"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "personalnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personalnummer"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "telefon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefon"
+          },
+          "touren_heute": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Touren Heute"
+          },
+          "touren_woche": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Touren Woche"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "verfuegbar_ab": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verfuegbar Ab"
+          },
+          "vorname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorname"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "FahrerOut",
+        "type": "object"
+      },
       "FahrerPatch": {
         "properties": {
           "aktuelles_fahrzeug_id": {
@@ -73052,17 +73774,6 @@
             "title": "Art",
             "type": "string"
           },
-          "bediener": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bediener"
-          },
           "betreff": {
             "title": "Betreff",
             "type": "string"
@@ -78682,17 +79393,6 @@
       },
       "GobdExportIn": {
         "properties": {
-          "bediener": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bediener"
-          },
           "doc": {
             "title": "Doc",
             "type": "string"
@@ -86139,6 +86839,48 @@
         "title": "IndivArtikelNrOut",
         "type": "object"
       },
+      "IndivArtikelNrUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "gueltig_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Bis"
+          },
+          "gueltig_von": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Von"
+          },
+          "indiv_bezeichnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indiv Bezeichnung"
+          }
+        },
+        "title": "IndivArtikelNrUpdate",
+        "type": "object"
+      },
       "IndividualpreisCreate": {
         "properties": {
           "artikel_nr": {
@@ -88961,6 +89703,152 @@
         "title": "InvoiceOut",
         "type": "object"
       },
+      "InvoicePositionValueOut": {
+        "properties": {
+          "abweichung": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abweichung"
+          },
+          "abweichung_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abweichung Pct"
+          },
+          "bestellposition": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestellposition"
+          },
+          "bestellt_wert": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestellt Wert"
+          },
+          "bezug": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezug"
+          },
+          "differenz": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Differenz"
+          },
+          "drei_wege_abgeglichen": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drei Wege Abgeglichen"
+          },
+          "fakturiert": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fakturiert"
+          },
+          "fakturiert_netto": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fakturiert Netto"
+          },
+          "geliefert_wert": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geliefert Wert"
+          },
+          "rechnung": {
+            "title": "Rechnung",
+            "type": "string"
+          },
+          "rechnungsposition": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rechnungsposition"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "abgeglichen | wertabweichung | ohne_bezug | rechnung_ohne_bezug",
+            "title": "Status"
+          }
+        },
+        "required": [
+          "rechnung"
+        ],
+        "title": "InvoicePositionValueOut",
+        "type": "object"
+      },
       "InvoiceXmlCreate": {
         "properties": {
           "content_hash_sha256": {
@@ -90116,6 +91004,103 @@
         "title": "JournalEntryUpdate",
         "type": "object"
       },
+      "Journalzeile": {
+        "properties": {
+          "beleg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beleg"
+          },
+          "belegart": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Belegart"
+          },
+          "buchungsdatum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buchungsdatum"
+          },
+          "buchungsnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buchungsnummer"
+          },
+          "buchungstext": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buchungstext"
+          },
+          "haben": {
+            "title": "Haben",
+            "type": "string"
+          },
+          "kennzahlen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kennzahlen",
+            "type": "array"
+          },
+          "konto": {
+            "title": "Konto",
+            "type": "string"
+          },
+          "periode": {
+            "title": "Periode",
+            "type": "string"
+          },
+          "soll": {
+            "title": "Soll",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "periode",
+          "konto",
+          "soll",
+          "haben",
+          "kennzahlen",
+          "status"
+        ],
+        "title": "Journalzeile",
+        "type": "object"
+      },
       "JsonPayload": {
         "properties": {
           "data": {
@@ -90469,6 +91454,73 @@
           "periode"
         ],
         "title": "KennzahlSubmitRequest",
+        "type": "object"
+      },
+      "Kennzahlzeile": {
+        "properties": {
+          "bemessungsgrundlage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemessungsgrundlage"
+          },
+          "bemessungsgrundlage_volle_euro": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemessungsgrundlage Volle Euro"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "kategorien": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kategorien",
+            "type": "array"
+          },
+          "kennzahl": {
+            "title": "Kennzahl",
+            "type": "string"
+          },
+          "konten": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Konten",
+            "type": "array"
+          },
+          "steuer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuer"
+          }
+        },
+        "required": [
+          "kennzahl",
+          "bezeichnung",
+          "konten",
+          "kategorien"
+        ],
+        "title": "Kennzahlzeile",
         "type": "object"
       },
       "Kettenglied": {
@@ -101678,6 +102730,18 @@
             ],
             "title": "Strasse"
           },
+          "suchbegriff": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suchbegriff"
+          },
           "telefon": {
             "anyOf": [
               {
@@ -101945,6 +103009,18 @@
               }
             ],
             "title": "Strasse"
+          },
+          "suchbegriff": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suchbegriff"
           },
           "telefon": {
             "anyOf": [
@@ -107313,6 +108389,85 @@
         "title": "MatchPositionOut",
         "type": "object"
       },
+      "MatchRecordOut": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ThreeWayMatchOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vollstaendiges Match-Ergebnis zur Nachvollziehbarkeit"
+          },
+          "discrepancy_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Discrepancy Reason"
+          },
+          "drei_wege_abgeglichen": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drei Wege Abgeglichen"
+          },
+          "match_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Match Id"
+          },
+          "match_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "MATCH_OK | MISMATCH | PENDING | CANCELLED",
+            "title": "Match Status"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "tolerance_check": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToleranceCheckOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "summary"
+        ],
+        "title": "MatchRecordOut",
+        "type": "object"
+      },
       "MatchRequest": {
         "properties": {
           "gr_id": {
@@ -107546,6 +108701,101 @@
         "title": "MatchResultRowOut",
         "type": "object"
       },
+      "MatchReviewRow": {
+        "properties": {
+          "abweichung_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abweichung Pct"
+          },
+          "art": {
+            "title": "Art",
+            "type": "string"
+          },
+          "bestellt": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestellt"
+          },
+          "bezug": {
+            "title": "Bezug",
+            "type": "string"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "geliefert": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geliefert"
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hinweis"
+          },
+          "netto": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Netto"
+          },
+          "offen": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offen"
+          }
+        },
+        "required": [
+          "art",
+          "bezug"
+        ],
+        "title": "MatchReviewRow",
+        "type": "object"
+      },
       "MatchSuggestion": {
         "description": "Match suggestion for a bank statement line",
         "properties": {
@@ -107697,6 +108947,26 @@
           }
         },
         "title": "MatchSummaryOut",
+        "type": "object"
+      },
+      "MatchToleranceIn": {
+        "properties": {
+          "price_tolerance_pct": {
+            "default": 1.0,
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Price Tolerance Pct",
+            "type": "number"
+          },
+          "qty_tolerance_pct": {
+            "default": 2.0,
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Qty Tolerance Pct",
+            "type": "number"
+          }
+        },
+        "title": "MatchToleranceIn",
         "type": "object"
       },
       "MatchingRule": {
@@ -116108,6 +117378,94 @@
         "title": "OpenItemsOut",
         "type": "object"
       },
+      "OpenOrderPosition": {
+        "properties": {
+          "allocated_quantity": {
+            "title": "Allocated Quantity",
+            "type": "number"
+          },
+          "article_number": {
+            "title": "Article Number",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "line_number": {
+            "title": "Line Number",
+            "type": "integer"
+          },
+          "open_quantity": {
+            "title": "Open Quantity",
+            "type": "number"
+          },
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          },
+          "order_number": {
+            "title": "Order Number",
+            "type": "string"
+          },
+          "ordered_quantity": {
+            "title": "Ordered Quantity",
+            "type": "number"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "id",
+          "order_id",
+          "order_number",
+          "line_number",
+          "article_number",
+          "description",
+          "unit",
+          "ordered_quantity",
+          "allocated_quantity",
+          "open_quantity"
+        ],
+        "title": "OpenOrderPosition",
+        "type": "object"
+      },
+      "OpenOrderPositionsOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OpenOrderPosition"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "OpenOrderPositionsOut",
+        "type": "object"
+      },
       "OperationIn": {
         "properties": {
           "article_name": {
@@ -117128,6 +118486,10 @@
             ],
             "title": "Hat Wareneingang"
           },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
           "netto_summe": {
             "anyOf": [
               {
@@ -117163,6 +118525,9 @@
             "title": "Status"
           }
         },
+        "required": [
+          "id"
+        ],
         "title": "OrderPickerItemOut",
         "type": "object"
       },
@@ -121857,6 +123222,17 @@
       "Partner": {
         "additionalProperties": false,
         "properties": {
+          "kennung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kennung"
+          },
           "name": {
             "anyOf": [
               {
@@ -136925,6 +138301,27 @@
           "decided_at"
         ],
         "title": "QualityReleaseDecision",
+        "type": "object"
+      },
+      "Quellenfreigabe": {
+        "properties": {
+          "ab_monat": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Ab Monat",
+            "type": "string"
+          },
+          "begruendung": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Begruendung",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ab_monat",
+          "begruendung"
+        ],
+        "title": "Quellenfreigabe",
         "type": "object"
       },
       "QueryCatalogItemOut": {
@@ -165039,6 +166436,13 @@
             "title": "Positionen",
             "type": "array"
           },
+          "positionswerte": {
+            "items": {
+              "$ref": "#/components/schemas/InvoicePositionValueOut"
+            },
+            "title": "Positionswerte",
+            "type": "array"
+          },
           "rechnungen": {
             "items": {
               "$ref": "#/components/schemas/InvoiceOut"
@@ -166744,6 +168148,14 @@
             "title": "From Warehouse Id",
             "type": "string"
           },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/TransferLineCreate"
+            },
+            "maxItems": 100,
+            "title": "Lines",
+            "type": "array"
+          },
           "notes": {
             "anyOf": [
               {
@@ -166770,6 +168182,40 @@
           "to_warehouse_id"
         ],
         "title": "TransferCreate",
+        "type": "object"
+      },
+      "TransferHeadIn": {
+        "properties": {
+          "from_warehouse_id": {
+            "title": "From Warehouse Id",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "to_warehouse_id": {
+            "title": "To Warehouse Id",
+            "type": "string"
+          },
+          "transfer_number": {
+            "title": "Transfer Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "transfer_number",
+          "from_warehouse_id",
+          "to_warehouse_id"
+        ],
+        "title": "TransferHeadIn",
         "type": "object"
       },
       "TransferIn": {
@@ -166824,8 +168270,16 @@
             "title": "Batch Number"
           },
           "quantity": {
-            "title": "Quantity",
-            "type": "number"
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
           }
         },
         "required": [
@@ -166916,6 +168370,70 @@
           "to_warehouse_id"
         ],
         "title": "TransferOut",
+        "type": "object"
+      },
+      "TransferPostOut": {
+        "properties": {
+          "from_warehouse_id": {
+            "title": "From Warehouse Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "movements_created": {
+            "title": "Movements Created",
+            "type": "integer"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "replayed": {
+            "default": false,
+            "title": "Replayed",
+            "type": "boolean"
+          },
+          "status": {
+            "default": "draft",
+            "title": "Status",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          },
+          "to_warehouse_id": {
+            "title": "To Warehouse Id",
+            "type": "string"
+          },
+          "transfer_id": {
+            "title": "Transfer Id",
+            "type": "string"
+          },
+          "transfer_number": {
+            "title": "Transfer Number",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "transfer_number",
+          "from_warehouse_id",
+          "to_warehouse_id",
+          "transfer_id",
+          "movements_created"
+        ],
+        "title": "TransferPostOut",
         "type": "object"
       },
       "TranslationCreate": {
@@ -168381,17 +169899,6 @@
             "default": "pdf",
             "title": "Artifacttype"
           },
-          "bediener": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bediener"
-          },
           "content": {
             "title": "Content",
             "type": "string"
@@ -168823,7 +170330,6 @@
         "type": "object"
       },
       "VATReturnResponse": {
-        "description": "Response schema for VAT return",
         "properties": {
           "approval_can_submit": {
             "default": false,
@@ -168883,6 +170389,11 @@
               }
             ],
             "title": "Approved By"
+          },
+          "berechnungsquelle": {
+            "default": "steuerschluessel",
+            "title": "Berechnungsquelle",
+            "type": "string"
           },
           "calculated_at": {
             "anyOf": [
@@ -172409,6 +173920,99 @@
           "raw_text"
         ],
         "title": "VoiceResolveOut",
+        "type": "object"
+      },
+      "Voranmeldung": {
+        "properties": {
+          "freigegebene_zuordnungen": {
+            "title": "Freigegebene Zuordnungen",
+            "type": "integer"
+          },
+          "gebuchte_buchungen": {
+            "title": "Gebuchte Buchungen",
+            "type": "integer"
+          },
+          "hinweise": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hinweise",
+            "type": "array"
+          },
+          "klaerungen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Klaerungen",
+            "type": "array"
+          },
+          "offene_entwuerfe": {
+            "title": "Offene Entwuerfe",
+            "type": "integer"
+          },
+          "perioden": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Perioden",
+            "type": "array"
+          },
+          "perioden_ohne_freigabe": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Perioden Ohne Freigabe",
+            "type": "array"
+          },
+          "quelle": {
+            "default": "steuerzuordnungen",
+            "title": "Quelle",
+            "type": "string"
+          },
+          "umsatz_netto": {
+            "title": "Umsatz Netto",
+            "type": "string"
+          },
+          "umsatzsteuer": {
+            "title": "Umsatzsteuer",
+            "type": "string"
+          },
+          "vorsteuer": {
+            "title": "Vorsteuer",
+            "type": "string"
+          },
+          "zahllast": {
+            "title": "Zahllast",
+            "type": "string"
+          },
+          "zeilen": {
+            "items": {
+              "$ref": "#/components/schemas/Kennzahlzeile"
+            },
+            "title": "Zeilen",
+            "type": "array"
+          },
+          "zeitraum": {
+            "title": "Zeitraum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zeitraum",
+          "perioden",
+          "zeilen",
+          "umsatz_netto",
+          "umsatzsteuer",
+          "vorsteuer",
+          "zahllast",
+          "klaerungen",
+          "hinweise",
+          "freigegebene_zuordnungen",
+          "gebuchte_buchungen",
+          "offene_entwuerfe",
+          "perioden_ohne_freigabe"
+        ],
+        "title": "Voranmeldung",
         "type": "object"
       },
       "VordruckCreate": {
@@ -181047,6 +182651,30 @@
         "title": "_ArbeitskontextBody",
         "type": "object"
       },
+      "_Auswahl": {
+        "properties": {
+          "gueltig_von": {
+            "format": "date",
+            "title": "Gueltig Von",
+            "type": "string"
+          },
+          "konten": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20000,
+            "minItems": 1,
+            "title": "Konten",
+            "type": "array"
+          }
+        },
+        "required": [
+          "konten",
+          "gueltig_von"
+        ],
+        "title": "_Auswahl",
+        "type": "object"
+      },
       "_CertificationItem": {
         "properties": {
           "value": {
@@ -181060,6 +182688,220 @@
           "value"
         ],
         "title": "_CertificationItem",
+        "type": "object"
+      },
+      "_Eigene": {
+        "properties": {
+          "aktiva_code": {
+            "anyOf": [
+              {
+                "maxLength": 12,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aktiva Code"
+          },
+          "ausweis": {
+            "default": "fest",
+            "pattern": "^(fest|wechsel|personenkonten)$",
+            "title": "Ausweis",
+            "type": "string"
+          },
+          "gueltig_von": {
+            "format": "date",
+            "title": "Gueltig Von",
+            "type": "string"
+          },
+          "guv_code": {
+            "anyOf": [
+              {
+                "maxLength": 12,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guv Code"
+          },
+          "konto": {
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Konto",
+            "type": "string"
+          },
+          "passiva_code": {
+            "anyOf": [
+              {
+                "maxLength": 12,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passiva Code"
+          },
+          "quelle": {
+            "default": "kanzlei",
+            "pattern": "^(kanzlei|manuell)$",
+            "title": "Quelle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "konto",
+          "gueltig_von"
+        ],
+        "title": "_Eigene",
+        "type": "object"
+      },
+      "_Entwurf": {
+        "properties": {
+          "aufwand_konto": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aufwand Konto"
+          },
+          "datev_bu": {
+            "anyOf": [
+              {
+                "maxLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datev Bu"
+          },
+          "erloes_konto": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erloes Konto"
+          },
+          "kz_bemessung": {
+            "anyOf": [
+              {
+                "maxLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kz Bemessung"
+          },
+          "kz_steuer": {
+            "anyOf": [
+              {
+                "maxLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kz Steuer"
+          },
+          "kz_vorsteuer": {
+            "anyOf": [
+              {
+                "maxLength": 4,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kz Vorsteuer"
+          },
+          "steuer_konto": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuer Konto"
+          },
+          "steuerschluessel": {
+            "anyOf": [
+              {
+                "maxLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerschluessel"
+          },
+          "vorsteuer_konto": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorsteuer Konto"
+          }
+        },
+        "title": "_Entwurf",
+        "type": "object"
+      },
+      "_Erfassung": {
+        "properties": {
+          "erhalten_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erhalten Am"
+          },
+          "referenz": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "z. B. MRN mit Ausgangsvermerk",
+            "title": "Referenz"
+          }
+        },
+        "title": "_Erfassung",
         "type": "object"
       },
       "_FanOptions": {
@@ -181365,6 +183207,109 @@
           "menge"
         ],
         "title": "_LagerBody",
+        "type": "object"
+      },
+      "_Lauf": {
+        "properties": {
+          "bis": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Bis",
+            "type": "string"
+          },
+          "sparte": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sparte"
+          },
+          "von": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Von",
+            "type": "string"
+          }
+        },
+        "required": [
+          "von",
+          "bis"
+        ],
+        "title": "_Lauf",
+        "type": "object"
+      },
+      "_NeueAbladestelle": {
+        "properties": {
+          "city": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "City",
+            "type": "string"
+          },
+          "country": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Country"
+          },
+          "house_number": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "House Number"
+          },
+          "name_1": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Name 1",
+            "type": "string"
+          },
+          "name_2": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name 2"
+          },
+          "postal_code": {
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Postal Code",
+            "type": "string"
+          },
+          "street": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Street",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name_1",
+          "street",
+          "postal_code",
+          "city"
+        ],
+        "title": "_NeueAbladestelle",
         "type": "object"
       },
       "_OfflineSyncBody": {
@@ -182047,6 +183992,51 @@
         "title": "_ShakerBoxIn",
         "type": "object"
       },
+      "_Standardwaehrung": {
+        "properties": {
+          "waehrung": {
+            "maxLength": 3,
+            "minLength": 3,
+            "title": "Waehrung",
+            "type": "string"
+          }
+        },
+        "required": [
+          "waehrung"
+        ],
+        "title": "_Standardwaehrung",
+        "type": "object"
+      },
+      "_Vorsteuerkorrektur": {
+        "properties": {
+          "gegenkonto": {
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Gegenkonto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gegenkonto"
+        ],
+        "title": "_Vorsteuerkorrektur",
+        "type": "object"
+      },
+      "_Widerspruch": {
+        "properties": {
+          "grund": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "_Widerspruch",
+        "type": "object"
+      },
       "app__api__v1__endpoints__admin_pos__DsfinvkExportOut": {
         "properties": {
           "checksum_sha256": {
@@ -182412,6 +184402,21 @@
           "confidence"
         ],
         "title": "MatchResult",
+        "type": "object"
+      },
+      "app__api__v1__endpoints__berichtsschemata___Freigabe": {
+        "properties": {
+          "grund": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "_Freigabe",
         "type": "object"
       },
       "app__api__v1__endpoints__billing_batch__BatchIn": {
@@ -183517,21 +185522,11 @@
         "type": "object"
       },
       "app__api__v1__endpoints__crm_capture_inbox__AssignIn": {
+        "description": "Bearbeiter kommt aus dem geprueften Token, nie aus dem Rumpf (02.12.2026).",
         "properties": {
           "kundenNr": {
             "title": "Kundennr",
             "type": "string"
-          },
-          "resolvedBy": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Resolvedby"
           }
         },
         "required": [
@@ -183778,17 +185773,6 @@
       },
       "app__api__v1__endpoints__docflow_artifact__FreigabeIn": {
         "properties": {
-          "bediener": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bediener"
-          },
           "zielStatus": {
             "title": "Zielstatus",
             "type": "string"
@@ -183798,23 +185782,6 @@
           "zielStatus"
         ],
         "title": "FreigabeIn",
-        "type": "object"
-      },
-      "app__api__v1__endpoints__docflow_followup__CompleteIn": {
-        "properties": {
-          "bediener": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bediener"
-          }
-        },
-        "title": "CompleteIn",
         "type": "object"
       },
       "app__api__v1__endpoints__docflow_return__TransitionIn": {
@@ -184153,34 +186120,6 @@
           "action_label"
         ],
         "title": "TransitionRequest",
-        "type": "object"
-      },
-      "app__api__v1__endpoints__foreign_goods_worklist__CompleteIn": {
-        "properties": {
-          "reason": {
-            "maxLength": 500,
-            "minLength": 5,
-            "title": "Reason",
-            "type": "string"
-          },
-          "remaining_quantity": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "default": "0",
-            "title": "Remaining Quantity"
-          }
-        },
-        "required": [
-          "reason"
-        ],
-        "title": "CompleteIn",
         "type": "object"
       },
       "app__api__v1__endpoints__futter_stamm__RezeptIn": {
@@ -184633,6 +186572,31 @@
           }
         },
         "title": "StornoIn",
+        "type": "object"
+      },
+      "app__api__v1__endpoints__kontenplan_vorlagen___Freigabe": {
+        "properties": {
+          "grund": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Grund",
+            "type": "string"
+          },
+          "zuordnungen": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20000,
+            "minItems": 1,
+            "title": "Zuordnungen",
+            "type": "array"
+          }
+        },
+        "required": [
+          "zuordnungen",
+          "grund"
+        ],
+        "title": "_Freigabe",
         "type": "object"
       },
       "app__api__v1__endpoints__leads__Lead": {
@@ -186102,6 +188066,21 @@
           "harvest_acceptance_id"
         ],
         "title": "PreviewIn",
+        "type": "object"
+      },
+      "app__api__v1__endpoints__steuerzuordnungen___Freigabe": {
+        "properties": {
+          "grund": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "_Freigabe",
         "type": "object"
       },
       "app__api__v1__endpoints__subsidiary_ledger_reconciliation__ReconciliationResult": {
@@ -187579,6 +189558,39 @@
               }
             ],
             "title": "Steuernummer"
+          },
+          "steuerstatus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerstatus"
+          },
+          "steuerstatus_ab": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerstatus Ab"
+          },
+          "steuerstatus_pruefung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerstatus Pruefung"
           },
           "tax_category": {
             "anyOf": [
@@ -230309,6 +232321,126 @@
         ]
       }
     },
+    "/api/v1/agrar/self-billing/{invoice_id}/vorsteuerkorrektur": {
+      "post": {
+        "operationId": "vorsteuerkorrektur_api_v1_agrar_self_billing__invoice_id__vorsteuerkorrektur_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Vorsteuerkorrektur"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelfBillingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Vorsteuerkorrektur nach Widerspruch buchen (Zeitraum des Widerspruchs)",
+        "tags": [
+          "agrar",
+          "self-billing",
+          "invoices",
+          "e-invoice"
+        ]
+      }
+    },
+    "/api/v1/agrar/self-billing/{invoice_id}/widerspruch": {
+      "post": {
+        "operationId": "widerspruch_api_v1_agrar_self_billing__invoice_id__widerspruch_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Widerspruch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelfBillingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Widerspruch des Lieferanten gegen die Gutschrift erfassen",
+        "tags": [
+          "agrar",
+          "self-billing",
+          "invoices",
+          "e-invoice"
+        ]
+      }
+    },
     "/api/v1/agrar/settlements/": {
       "get": {
         "operationId": "list_settlements_api_v1_agrar_settlements__get",
@@ -236834,6 +238966,72 @@
         ]
       }
     },
+    "/api/v1/articles/lookup": {
+      "get": {
+        "operationId": "lookup_articles_api_v1_articles_lookup_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 2,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ArticleLookupItem"
+                  },
+                  "title": "Response Lookup Articles Api V1 Articles Lookup Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Aktive Artikel für Auswahl suchen",
+        "tags": [
+          "inventory",
+          "articles"
+        ]
+      }
+    },
     "/api/v1/articles/recipe-import": {
       "post": {
         "description": "POST Rezeptur Import",
@@ -238820,6 +241018,61 @@
           }
         ],
         "summary": "Individuelle Artikelnummer lesen",
+        "tags": [
+          "Artikelstamm - Individuelle Artikelnummern"
+        ]
+      },
+      "patch": {
+        "operationId": "update_individuelle_nummer_api_v1_artikel_individuelle_nummern__indiv_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "indiv_id",
+            "required": true,
+            "schema": {
+              "title": "Indiv Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IndivArtikelNrUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndivArtikelNrOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bezeichnung und Gültigkeit einer individuellen Artikelnummer pflegen",
         "tags": [
           "Artikelstamm - Individuelle Artikelnummern"
         ]
@@ -242554,6 +244807,352 @@
         ]
       }
     },
+    "/api/v1/belege/{belegart}/abladestellen": {
+      "get": {
+        "operationId": "beleg_abladestellen_api_v1_belege__belegart__abladestellen_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "belegart",
+            "required": true,
+            "schema": {
+              "title": "Belegart",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "partner",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Partner"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 120,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "artikel",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artikel"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Abladestellen (Anschriften) des Belegpartners, zuletzt benutzte zuerst",
+        "tags": [
+          "belege"
+        ]
+      },
+      "post": {
+        "description": "Stammdaten, nicht nur Beleg: die Anschrift steht danach in der Kundenakte und in jeder weiteren Auswahl.",
+        "operationId": "beleg_abladestelle_anlegen_api_v1_belege__belegart__abladestellen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "belegart",
+            "required": true,
+            "schema": {
+              "title": "Belegart",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "partner",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Partner",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_NeueAbladestelle"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Neue Abladestelle als Lieferanschrift am Geschaeftspartner anlegen",
+        "tags": [
+          "belege"
+        ]
+      }
+    },
+    "/api/v1/belege/{belegart}/artikel-auswahl": {
+      "get": {
+        "operationId": "beleg_artikel_auswahl_api_v1_belege__belegart__artikel_auswahl_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "belegart",
+            "required": true,
+            "schema": {
+              "title": "Belegart",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 120,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Artikelauswahl fuer Belegpositionen (Suchbegriff, Nummer, Name)",
+        "tags": [
+          "belege"
+        ]
+      }
+    },
+    "/api/v1/belege/{belegart}/artikel-vorbelegung": {
+      "get": {
+        "description": "Alles ist Vorschlag; der Server prueft beim Speichern wie bisher. Preise nur mit Preisrecht.\n\n``waehrung`` = Belegwaehrung: der Preisvorschlag wird mit dem EZB-Tageskurs dorthin umgerechnet.",
+        "operationId": "beleg_artikel_vorbelegung_api_v1_belege__belegart__artikel_vorbelegung_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "belegart",
+            "required": true,
+            "schema": {
+              "title": "Belegart",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "artikel",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Artikel",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "partner",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Partner"
+            }
+          },
+          {
+            "in": "query",
+            "name": "menge",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 0,
+              "title": "Menge",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "waehrung",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 3,
+                  "minLength": 3,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Waehrung"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Vorschlaege fuer eine Belegposition: Stammdaten, Chargen (FEFO), Lagerplatz, Preise",
+        "tags": [
+          "belege"
+        ]
+      }
+    },
     "/api/v1/belege/{belegart}/kennzahlen": {
       "get": {
         "description": "Offene Belege, Volumen und Partner einer Belegart aus DocFlow (BELEG-052).\n\nErsetzt die alte Bestellstatistik, deren Schluessel nie zu den Cockpit-Kacheln passten. Offen: freigegeben oder\nbestaetigt. Volumen: Brutto aller ausgestellten, nicht stornierten Belege - nur mit Preisrecht, sonst ``None``.",
@@ -242597,6 +245196,94 @@
           }
         ],
         "summary": "Kennzahlen einer Belegart fuer Cockpits",
+        "tags": [
+          "belege"
+        ]
+      }
+    },
+    "/api/v1/belege/{belegart}/kopfauswahl/{baustein}/{feld}": {
+      "get": {
+        "operationId": "beleg_kopfauswahl_api_v1_belege__belegart__kopfauswahl__baustein___feld__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "belegart",
+            "required": true,
+            "schema": {
+              "title": "Belegart",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "baustein",
+            "required": true,
+            "schema": {
+              "title": "Baustein",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "feld",
+            "required": true,
+            "schema": {
+              "title": "Feld",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 120,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Auswahlwerte eines Kopffelds aus dem Stamm (Zahlungsbedingung, Niederlassung, Kostenstelle, Lager)",
         "tags": [
           "belege"
         ]
@@ -242667,6 +245354,119 @@
           }
         ],
         "summary": "Mandantengebundene Partnerauswahl fuer Belegentwuerfe",
+        "tags": [
+          "belege"
+        ]
+      }
+    },
+    "/api/v1/belege/{belegart}/positionsauswahl/{feld}": {
+      "get": {
+        "operationId": "beleg_positionsauswahl_api_v1_belege__belegart__positionsauswahl__feld__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "belegart",
+            "required": true,
+            "schema": {
+              "title": "Belegart",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "feld",
+            "required": true,
+            "schema": {
+              "title": "Feld",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "maxLength": 120,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "artikel",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artikel"
+            }
+          },
+          {
+            "in": "query",
+            "name": "partner",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Partner"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Auswahlwerte eines Positionsfelds (Charge, Einheit, Steuerschluessel, Kontrakt, Lager)",
         "tags": [
           "belege"
         ]
@@ -242915,6 +245715,62 @@
           }
         ],
         "summary": "Belegkopf fuer die Belegmaske",
+        "tags": [
+          "belege"
+        ]
+      }
+    },
+    "/api/v1/belege/{belegart}/{beleg_id}/steuerpruefung": {
+      "get": {
+        "operationId": "beleg_steuerpruefung_api_v1_belege__belegart___beleg_id__steuerpruefung_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "belegart",
+            "required": true,
+            "schema": {
+              "title": "Belegart",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "beleg_id",
+            "required": true,
+            "schema": {
+              "title": "Beleg Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Steuerfindung je Position mit Abgleich gegen den gewaehlten Steuerschluessel",
         "tags": [
           "belege"
         ]
@@ -265858,6 +268714,122 @@
         ]
       }
     },
+    "/api/v1/crm/customers/{entity_id}/actions/steuern": {
+      "post": {
+        "operationId": "kunde_steuern_api_v1_crm_customers__entity_id__actions_steuern_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Steuerangaben des Kunden pflegen",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/crm/customers/{entity_id}/actions/steuerstatus": {
+      "post": {
+        "operationId": "kunde_steuerstatus_api_v1_crm_customers__entity_id__actions_steuerstatus_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Steuerstatus des Kunden erfassen (mit Gueltigkeit)",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
     "/api/v1/crm/dashboard": {
       "get": {
         "operationId": "crm_dashboard_api_v1_crm_dashboard_get",
@@ -267688,16 +270660,6 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DismissIn"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "200": {
             "content": {
@@ -275555,12 +278517,7 @@
           }
         ],
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
+          "204": {
             "description": "Successful Response"
           },
           "422": {
@@ -275579,7 +278536,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Deaktivieren",
+        "summary": "Dauerauftrag deaktivieren",
         "tags": [
           "Warenwirtschaft - Daueraufträge"
         ]
@@ -275637,6 +278594,73 @@
           }
         ],
         "summary": "Starten dauerauftrag",
+        "tags": [
+          "Warenwirtschaft - Daueraufträge"
+        ]
+      }
+    },
+    "/api/v1/dauerauftraege/{entity_id}/actions/deaktivieren": {
+      "post": {
+        "operationId": "dauerauftrag_deaktivieren_api_v1_dauerauftraege__entity_id__actions_deaktivieren_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "title": "X-Tenant-Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dauerauftrag mit Begründung deaktivieren",
         "tags": [
           "Warenwirtschaft - Daueraufträge"
         ]
@@ -277121,6 +280145,72 @@
         ]
       }
     },
+    "/api/v1/docflow/evidence/artifacts/{entity_id}/actions/{action_key}": {
+      "post": {
+        "description": "Derselbe Fachweg wie ``/freigabe``; der Zielstatus folgt aus der Aktion, nicht aus dem Rumpf.",
+        "operationId": "run_artifact_action_api_v1_docflow_evidence_artifacts__entity_id__actions__action_key__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "action_key",
+            "required": true,
+            "schema": {
+              "enum": [
+                "freigeben",
+                "archivieren"
+              ],
+              "title": "Action Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Artefakt freigeben oder archivieren (Maskenaktion, Bearbeiter aus dem Token)",
+        "tags": [
+          "docflow",
+          "dms",
+          "gobd",
+          "docflow",
+          "dms",
+          "gobd"
+        ]
+      }
+    },
     "/api/v1/docflow/evidence/detail": {
       "get": {
         "operationId": "evidence_api_v1_docflow_evidence_detail_get",
@@ -277347,16 +280437,6 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/app__api__v1__endpoints__docflow_followup__CompleteIn"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "200": {
             "content": {
@@ -297940,6 +301020,572 @@
         ]
       }
     },
+    "/api/v1/finance/berichtsschemata": {
+      "get": {
+        "operationId": "liste_api_v1_finance_berichtsschemata_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Berichtsschemata des Mandanten",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      }
+    },
+    "/api/v1/finance/berichtsschemata/vorlage/{vorlage}": {
+      "post": {
+        "operationId": "aus_vorlage_api_v1_finance_berichtsschemata_vorlage__vorlage__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vorlage",
+            "required": true,
+            "schema": {
+              "title": "Vorlage",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gueltig_von",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gueltig Von"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Schema-Entwurf aus einer Vorlage anlegen",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      }
+    },
+    "/api/v1/finance/berichtsschemata/{schema_id}": {
+      "get": {
+        "operationId": "lesen_api_v1_finance_berichtsschemata__schema_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schema_id",
+            "required": true,
+            "schema": {
+              "title": "Schema Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Schema mit Zeilen, Selektoren und Pruefung",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      }
+    },
+    "/api/v1/finance/berichtsschemata/{schema_id}/auswertung": {
+      "get": {
+        "operationId": "auswertung_api_v1_finance_berichtsschemata__schema_id__auswertung_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schema_id",
+            "required": true,
+            "schema": {
+              "title": "Schema Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "von",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "title": "Von",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "bis",
+            "required": true,
+            "schema": {
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+              "title": "Bis",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sparte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sparte"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Auswertung mit Drilldown, Klaerungen und Abstimmung (ohne Speichern)",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      }
+    },
+    "/api/v1/finance/berichtsschemata/{schema_id}/freigeben": {
+      "post": {
+        "operationId": "freigabe_api_v1_finance_berichtsschemata__schema_id__freigeben_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schema_id",
+            "required": true,
+            "schema": {
+              "title": "Schema Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__v1__endpoints__berichtsschemata___Freigabe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Schema fachlich freigeben (nur berechenbar, mit Begruendung)",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      }
+    },
+    "/api/v1/finance/berichtsschemata/{schema_id}/laeufe": {
+      "get": {
+        "operationId": "laeufe_api_v1_finance_berichtsschemata__schema_id__laeufe_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schema_id",
+            "required": true,
+            "schema": {
+              "title": "Schema Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gespeicherte Berichtslaeufe",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      },
+      "post": {
+        "operationId": "lauf_api_v1_finance_berichtsschemata__schema_id__laeufe_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schema_id",
+            "required": true,
+            "schema": {
+              "title": "Schema Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Lauf"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Berichtslauf speichern (unveraenderlich)",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      }
+    },
+    "/api/v1/finance/berichtsschemata/{schema_id}/laeufe/{lauf_id}": {
+      "get": {
+        "operationId": "lauf_lesen_api_v1_finance_berichtsschemata__schema_id__laeufe__lauf_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schema_id",
+            "required": true,
+            "schema": {
+              "title": "Schema Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "lauf_id",
+            "required": true,
+            "schema": {
+              "title": "Lauf Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gespeichertes Berichtsergebnis",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      }
+    },
+    "/api/v1/finance/berichtsschemata/{schema_id}/neue-version": {
+      "post": {
+        "operationId": "neue_version_api_v1_finance_berichtsschemata__schema_id__neue_version_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schema_id",
+            "required": true,
+            "schema": {
+              "title": "Schema Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "gueltig_von",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gueltig Von"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Neue Version als Entwurf",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      }
+    },
+    "/api/v1/finance/berichtsschemata/{schema_id}/selektoren": {
+      "post": {
+        "operationId": "selektoren_api_v1_finance_berichtsschemata__schema_id__selektoren_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schema_id",
+            "required": true,
+            "schema": {
+              "title": "Schema Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_selektoren_api_v1_finance_berichtsschemata__schema_id__selektoren_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kontenzuordnung aus CSV in einen Entwurf (z. B. L3-BWA-Zuordnungen)",
+        "tags": [
+          "finance",
+          "berichte"
+        ]
+      }
+    },
     "/api/v1/finance/booking-templates": {
       "get": {
         "description": "List all booking templates.",
@@ -301682,7 +305328,56 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "INT-DATEV-001: Journal-Einträge als DATEV-CSV mit KOST1/KOST2",
+        "summary": "Vorschau des DATEV-Journalstapels mit KOST1/KOST2",
+        "tags": [
+          "finance",
+          "fibu",
+          "datev",
+          "finance",
+          "fibu",
+          "datev"
+        ]
+      },
+      "post": {
+        "operationId": "datev_journal_festschreiben_api_v1_finance_datev_journal_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatevJournalexport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "DATEV-Journalstapel festschreiben",
         "tags": [
           "finance",
           "fibu",
@@ -303873,6 +307568,59 @@
         ]
       }
     },
+    "/api/v1/finance/financial-reports/balance-sheet/ausweis": {
+      "get": {
+        "description": "Positionen je Berichtscode mit Anteilen je Konto und Personenkonto (Drilldown), Klaerungen und\nAbschlussfaehigkeit (``app.finance.bilanzausweis``). Die Buchungen bleiben unveraendert.",
+        "operationId": "get_balance_sheet_ausweis_api_v1_finance_financial_reports_balance_sheet_ausweis_get",
+        "parameters": [
+          {
+            "description": "Buchungsperiode (YYYY-MM)",
+            "in": "query",
+            "name": "period",
+            "required": true,
+            "schema": {
+              "description": "Buchungsperiode (YYYY-MM)",
+              "title": "Period",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bilanzausweis nach freigegebenen Berichtszuordnungen (fest, Wechselkonto, brutto je Personenkonto)",
+        "tags": [
+          "finance",
+          "reports",
+          "finance",
+          "reports"
+        ]
+      }
+    },
     "/api/v1/finance/financial-reports/beleg-drilldown/{journal_entry_id}": {
       "get": {
         "description": "Vollständiger Drilldown eines JournalEntry: Header + Zeilen + Quelldokument-Link.\n\nGibt source/document_type zurück, damit das Frontend direkt zum Quelldokument\n(Settlement, SalesInvoice, ProdAuftrag, …) verlinken kann.",
@@ -305649,6 +309397,528 @@
           "actions",
           "finance",
           "actions"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen": {
+      "get": {
+        "operationId": "liste_api_v1_finance_kontenplan_vorlagen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Branchenvorlagen (alle Versionen)",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/agrar/kontierung": {
+      "get": {
+        "operationId": "agrar_belegkonto_api_v1_finance_kontenplan_vorlagen_agrar_kontierung_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "artikelgruppe",
+            "required": true,
+            "schema": {
+              "title": "Artikelgruppe",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "belegart",
+            "required": true,
+            "schema": {
+              "title": "Belegart",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "rolle",
+            "required": true,
+            "schema": {
+              "title": "Rolle",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "am",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Am",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gültige AGRAR-Kontierung zum Beleg",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/agrar/regeln": {
+      "post": {
+        "operationId": "agrar_freigabe_api_v1_finance_kontenplan_vorlagen_agrar_regeln_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgrarRegel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "AGRAR-Kontierungsregel freigeben",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/agrar/rollenkatalog/v1": {
+      "get": {
+        "operationId": "agrar_rollenkatalog_api_v1_finance_kontenplan_vorlagen_agrar_rollenkatalog_v1_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "AGRAR-Rollen und Spartendimensionen",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/probelauf": {
+      "post": {
+        "operationId": "probelauf_api_v1_finance_kontenplan_vorlagen_probelauf_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_probelauf_api_v1_finance_kontenplan_vorlagen_probelauf_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Probelauf: Datei pruefen, nichts schreiben",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/uebernahmen": {
+      "get": {
+        "operationId": "uebernahmen_api_v1_finance_kontenplan_vorlagen_uebernahmen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Protokoll der Uebernahmen in den Mandanten",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/zuordnungen": {
+      "get": {
+        "operationId": "berichtszuordnungen_api_v1_finance_kontenplan_vorlagen_zuordnungen_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "freigabe",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(entwurf|freigegeben|gesperrt)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Freigabe"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Berichtszuordnungen der Sachkonten",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      },
+      "post": {
+        "operationId": "eigene_zuordnung_api_v1_finance_kontenplan_vorlagen_zuordnungen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Eigene"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Eigene Zuordnung (Kanzlei/manuell) als Entwurf",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/zuordnungen/freigeben": {
+      "post": {
+        "operationId": "freigabe_api_v1_finance_kontenplan_vorlagen_zuordnungen_freigeben_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__v1__endpoints__kontenplan_vorlagen___Freigabe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Berichtszuordnungen fachlich freigeben (mit Begruendung)",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/{vorlage_id}/uebernehmen": {
+      "post": {
+        "operationId": "uebernehmen_api_v1_finance_kontenplan_vorlagen__vorlage_id__uebernehmen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vorlage_id",
+            "required": true,
+            "schema": {
+              "title": "Vorlage Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Auswahl"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gewaehlte Konten uebernehmen (fehlende anlegen, bestehende nie aendern, Protokoll)",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/{vorlage_id}/vergleich": {
+      "get": {
+        "operationId": "vergleich_api_v1_finance_kontenplan_vorlagen__vorlage_id__vergleich_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vorlage_id",
+            "required": true,
+            "schema": {
+              "title": "Vorlage Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "am",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Am"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Je Konto: Vorschlag neben bestehender Zuordnung",
+        "tags": [
+          "finance",
+          "kontenplan"
         ]
       }
     },
@@ -309257,6 +313527,261 @@
         ]
       }
     },
+    "/api/v1/finance/steuernachweise": {
+      "get": {
+        "operationId": "offene_nachweise_api_v1_finance_steuernachweise_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Offene Nachweise, ueberfaellige zuerst",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
+    "/api/v1/finance/steuernachweise/{nachweis_id}/erfassen": {
+      "post": {
+        "operationId": "nachweis_erfassen_api_v1_finance_steuernachweise__nachweis_id__erfassen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nachweis_id",
+            "required": true,
+            "schema": {
+              "title": "Nachweis Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Erfassung"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Nachweis liegt vor",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
+    "/api/v1/finance/steuerzuordnungen": {
+      "get": {
+        "operationId": "zuordnungen_api_v1_finance_steuerzuordnungen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zuordnungen mit fehlenden Pflichtfeldern",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
+    "/api/v1/finance/steuerzuordnungen/vorlage": {
+      "post": {
+        "operationId": "vorlage_api_v1_finance_steuerzuordnungen_vorlage_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "SKR03-Vorlage als Entwurf anlegen",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
+    "/api/v1/finance/steuerzuordnungen/{zuordnung_id}": {
+      "put": {
+        "operationId": "entwurf_pflegen_api_v1_finance_steuerzuordnungen__zuordnung_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "zuordnung_id",
+            "required": true,
+            "schema": {
+              "title": "Zuordnung Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Entwurf"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Entwurf pflegen (Konten, Kennzahlen, BU)",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
+    "/api/v1/finance/steuerzuordnungen/{zuordnung_id}/freigeben": {
+      "post": {
+        "operationId": "freigabe_api_v1_finance_steuerzuordnungen__zuordnung_id__freigeben_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "zuordnung_id",
+            "required": true,
+            "schema": {
+              "title": "Zuordnung Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__v1__endpoints__steuerzuordnungen___Freigabe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zuordnung fachlich freigeben (nur vollstaendig, mit Begruendung)",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
     "/api/v1/finance/subsidiary-ledger-reconciliation/ap": {
       "get": {
         "description": "Reconcile Accounts Payable (Kreditoren) with General Ledger.",
@@ -310110,6 +314635,83 @@
         ]
       }
     },
+    "/api/v1/finance/ust-id/pruefungen": {
+      "get": {
+        "operationId": "pruefungen_api_v1_finance_ust_id_pruefungen_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ust_id",
+            "required": true,
+            "schema": {
+              "maxLength": 20,
+              "minLength": 4,
+              "title": "Ust Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pruefprotokoll einer USt-IdNr.",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
+    "/api/v1/finance/ust-id/pruefungen/wiederholen": {
+      "post": {
+        "operationId": "wiederholen_api_v1_finance_ust_id_pruefungen_wiederholen_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Faellige USt-IdNr.-Pruefungen wiederholen (Ausfall am Folgetag, gueltig nach 90 Tagen)",
+        "tags": [
+          "finance",
+          "steuer"
+        ]
+      }
+    },
     "/api/v1/finance/vat-return": {
       "get": {
         "description": "Anmeldungen des Mandanten, neueste zuerst (Vorgabe 120 = zehn Jahre Monatsmeldungen). Lesefehler: 503.",
@@ -310295,6 +314897,121 @@
         ]
       }
     },
+    "/api/v1/finance/vat-return/quellenfreigabe": {
+      "post": {
+        "operationId": "quelle_freigeben_api_v1_finance_vat_return_quellenfreigabe_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Quellenfreigabe"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "UStVA-Berechnung nach Steuerzuordnungen freigeben",
+        "tags": [
+          "finance",
+          "tax",
+          "vat",
+          "finance",
+          "tax",
+          "vat"
+        ]
+      }
+    },
+    "/api/v1/finance/vat-return/steuerjournal": {
+      "get": {
+        "description": "Jede gebuchte Zeile auf einem Konto der freigegebenen Zuordnungen, mit Kennzahl und Beleg.",
+        "operationId": "steuerjournal_api_v1_finance_vat_return_steuerjournal_get",
+        "parameters": [
+          {
+            "description": "Zeitraum im Format YYYY-MM oder YYYY-QN",
+            "in": "query",
+            "name": "zeitraum",
+            "required": true,
+            "schema": {
+              "description": "Zeitraum im Format YYYY-MM oder YYYY-QN",
+              "title": "Zeitraum",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 5000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Journalzeile"
+                  },
+                  "title": "Response Steuerjournal Api V1 Finance Vat Return Steuerjournal Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Steuerjournal: Buchungen hinter der Voranmeldung",
+        "tags": [
+          "finance",
+          "tax",
+          "vat",
+          "finance",
+          "tax",
+          "vat"
+        ]
+      }
+    },
     "/api/v1/finance/vat-return/vorberechnung": {
       "get": {
         "description": "Vorberechnung der UStVA aus dem Hauptbuch, ohne eine Anmeldung anzulegen. Ein Lesefehler ist 503, keine Null.",
@@ -310340,6 +315057,61 @@
           }
         ],
         "summary": "Ustva vorberechnung",
+        "tags": [
+          "finance",
+          "tax",
+          "vat",
+          "finance",
+          "tax",
+          "vat"
+        ]
+      }
+    },
+    "/api/v1/finance/vat-return/vorberechnung-zuordnungen": {
+      "get": {
+        "description": "Kennzahlen je freigegebener Zuordnung, Reverse Charge und ig. Erwerb doppelt (Steuer und Vorsteuer getrennt).\n\nLegt keine Anmeldung an. Ohne freigegebene Zuordnung kommen keine Zahlen, sondern ein Hinweis (Wave D3).",
+        "operationId": "vorberechnung_nach_zuordnungen_api_v1_finance_vat_return_vorberechnung_zuordnungen_get",
+        "parameters": [
+          {
+            "description": "Zeitraum im Format YYYY-MM oder YYYY-QN",
+            "in": "query",
+            "name": "zeitraum",
+            "required": true,
+            "schema": {
+              "description": "Zeitraum im Format YYYY-MM oder YYYY-QN",
+              "title": "Zeitraum",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Voranmeldung"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "UStVA-Vorberechnung nach freigegebenen Steuerzuordnungen",
         "tags": [
           "finance",
           "tax",
@@ -310621,6 +315393,213 @@
           "finance",
           "tax",
           "vat"
+        ]
+      }
+    },
+    "/api/v1/finance/waehrung/kurs": {
+      "get": {
+        "operationId": "kurs_lesen_api_v1_finance_waehrung_kurs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "waehrung",
+            "required": true,
+            "schema": {
+              "maxLength": 3,
+              "minLength": 3,
+              "title": "Waehrung",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stichtag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stichtag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "art",
+            "required": false,
+            "schema": {
+              "default": "UST_MONAT",
+              "pattern": "^(UST_MONAT|EZB_REFERENZ)$",
+              "title": "Art",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kurs fuer Waehrung und Stichtag",
+        "tags": [
+          "finance",
+          "currency"
+        ]
+      }
+    },
+    "/api/v1/finance/waehrung/kurse/abrufen": {
+      "post": {
+        "operationId": "kurse_abrufen_api_v1_finance_waehrung_kurse_abrufen_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "jahr",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 2010,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Jahr"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Amtliche Kurse laden (BMF-Monat, EZB-Tag)",
+        "tags": [
+          "finance",
+          "currency"
+        ]
+      }
+    },
+    "/api/v1/finance/waehrung/standard": {
+      "get": {
+        "operationId": "standard_lesen_api_v1_finance_waehrung_standard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Standardwaehrung des Mandanten",
+        "tags": [
+          "finance",
+          "currency"
+        ]
+      },
+      "put": {
+        "operationId": "standard_setzen_api_v1_finance_waehrung_standard_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Standardwaehrung"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Standardwaehrung des Mandanten setzen",
+        "tags": [
+          "finance",
+          "currency"
         ]
       }
     },
@@ -311253,7 +316232,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__api__v1__endpoints__foreign_goods_worklist__CompleteIn"
+                "$ref": "#/components/schemas/CompleteIn"
               }
             }
           },
@@ -324515,6 +329494,72 @@
           }
         ],
         "summary": "Article images anreichern",
+        "tags": [
+          "inventory",
+          "articles"
+        ]
+      }
+    },
+    "/api/v1/inventory/articles/lookup": {
+      "get": {
+        "operationId": "lookup_articles_api_v1_inventory_articles_lookup_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 2,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ArticleLookupItem"
+                  },
+                  "title": "Response Lookup Articles Api V1 Inventory Articles Lookup Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Aktive Artikel für Auswahl suchen",
         "tags": [
           "inventory",
           "articles"
@@ -385543,6 +390588,17 @@
               "title": "Limit",
               "type": "integer"
             }
+          },
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Skip",
+              "type": "integer"
+            }
           }
         ],
         "responses": {
@@ -385573,6 +390629,120 @@
           }
         ],
         "summary": "Bestellungen mit Match-Übersicht (Picker)",
+        "tags": [
+          "procurement",
+          "einkauf",
+          "procurement",
+          "einkauf"
+        ]
+      }
+    },
+    "/api/v1/procurement/match/orders/{entity_id}/record": {
+      "post": {
+        "operationId": "record_order_match_api_v1_procurement_match_orders__entity_id__record_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchToleranceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchRecordOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Abgleich der ausgewählten Bestellung speichern",
+        "tags": [
+          "procurement",
+          "einkauf",
+          "procurement",
+          "einkauf"
+        ]
+      }
+    },
+    "/api/v1/procurement/match/orders/{entity_id}/review": {
+      "get": {
+        "operationId": "review_order_match_api_v1_procurement_match_orders__entity_id__review_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MatchReviewRow"
+                  },
+                  "title": "Response Review Order Match Api V1 Procurement Match Orders  Entity Id  Review Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Prüfdetails zur Bestellung",
         "tags": [
           "procurement",
           "einkauf",
@@ -394813,6 +399983,70 @@
           }
         ],
         "summary": "O2C-Kette je Auftrag (Angebot→Auftrag→Lieferschein→Rechnung)",
+        "tags": [
+          "sales",
+          "o2c",
+          "sales",
+          "o2c"
+        ]
+      }
+    },
+    "/api/v1/sales/o2c/open-positions": {
+      "get": {
+        "operationId": "list_open_positions_api_v1_sales_o2c_open_positions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "skip",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Skip",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenOrderPositionsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Offene Liefermengen freigegebener Auftragspositionen",
         "tags": [
           "sales",
           "o2c",
@@ -407447,7 +412681,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/TransporteOut"
+                    "$ref": "#/components/schemas/FahrerOut"
                   },
                   "title": "Response List Fahrer Api V1 Transporte Fahrer Get",
                   "type": "array"
@@ -407585,7 +412819,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TransporteOut"
+                  "$ref": "#/components/schemas/FahrerOut"
                 }
               }
             },
@@ -413547,7 +418781,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TransferCreate"
+                "$ref": "#/components/schemas/TransferHeadIn"
               }
             }
           },
@@ -413834,7 +419068,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TransferOut"
+                  "$ref": "#/components/schemas/TransferPostOut"
                 }
               }
             },
@@ -413856,7 +419090,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Transfer erstellen",
+        "summary": "Transfer buchen",
         "tags": [
           "inventory",
           "warehouses",

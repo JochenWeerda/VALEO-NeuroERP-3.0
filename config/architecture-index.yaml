@@ -1,7 +1,7 @@
-# Architecture Index — generiert 2026-11-30
+# Architecture Index — generiert 2026-12-06
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-11-30T20:38:17Z'
+generated_at: '2026-12-06T02:49:45Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -552,6 +552,7 @@ domains:
     - docs/adr/adr-088-vorschau-ohne-wirkung.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
     - docs/adr/adr-harvest-deduction-resolver.md
+    - docs/adr/adr-steuerfindung-20261203.md
     - docs/adr/adr-studio-semantic-contracts.md
     status: active
   crm:
@@ -942,6 +943,7 @@ domains:
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
     - docs/adr/adr-crm-activity-canonical-20261029.md
     - docs/adr/adr-customer-master-profile-20261117.md
+    - docs/adr/adr-steuerfindung-20261203.md
     status: pilot
   dms-compliance:
     owner: domain/dms-compliance
@@ -1056,10 +1058,15 @@ domains:
     - atlas_customs_service
     - audit_hardening
     - auftrag_lesewege
+    - beleg_abladestellen
     - beleg_anlage
+    - beleg_artikel
     - beleg_druck
     - beleg_erechnung
+    - beleg_kopfauswahl
     - beleg_liste
+    - beleg_positionsauswahl
+    - beleg_umrechnung
     - compliance_pcn_lifecycle_service
     - compliance_service
     - compliance_sperre_audit_service
@@ -1146,6 +1153,7 @@ domains:
     - docs/adr/adr-058-document-return-on-docflow.md
     - docs/adr/adr-065-role-scoped-mail-workspace.md
     - docs/adr/adr-070-l3-deep-mask-parity.md
+    - docs/adr/adr-steuerfindung-20261203.md
     status: active
   finance:
     owner: domain/finance
@@ -1430,6 +1438,7 @@ domains:
     - sepa_xml_generator
     - tse_fiskaly_service
     - vies_service
+    - waehrungskurse
     backend_endpoints:
     - accounting_periods
     - accounts
@@ -1443,6 +1452,7 @@ domains:
     - bank_reconciliation
     - bank_statement_import
     - banken
+    - berichtsschemata
     - betriebsstaetten
     - billing_batch
     - booking_templates
@@ -1485,6 +1495,7 @@ domains:
     - inventur_piv
     - journal_entries
     - kasse_tagesabschluss
+    - kontenplan_vorlagen
     - kostenrechnung
     - kundenbanken
     - l3_report_catalog
@@ -1507,10 +1518,14 @@ domains:
     - query_center
     - report_print
     - reporting_api
+    - steuernachweise
+    - steuerzuordnungen
     - stmd_duplikat
     - subsidiary_ledger_reconciliation
     - tax_keys
+    - ust_id_pruefung
     - vat_return_export
+    - waehrung
     - zahlungsbedingungen
     - zinsabrechnung
     - zu_abschlaggruppen
@@ -1533,7 +1548,9 @@ domains:
     - docs/adr/adr-079-ebilanz-xbrl-drafts.md
     - docs/adr/adr-086-risk-based-autonomous-erp.md
     - docs/adr/adr-087-genossenschaftliche-ergebnisverwendung.md
+    - docs/adr/adr-089-organe-und-beschluesse.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
+    - docs/adr/adr-steuerfindung-20261203.md
     status: active
   hr:
     owner: domain/hr
@@ -2076,6 +2093,7 @@ domains:
     - fast_track
     - gap_pipeline_service
     - genossenschaft_service
+    - governance_beschluss_service
     - guardrails
     - integration_bootstrap
     - interaction_state_manager
@@ -2434,10 +2452,10 @@ domains:
 mapping_stats:
   frontend_routes_total: 1156
   frontend_routes_mapped: 1156
-  backend_services_total: 370
-  backend_services_mapped: 370
-  backend_endpoints_total: 482
-  backend_endpoints_mapped: 482
+  backend_services_total: 377
+  backend_services_mapped: 377
+  backend_endpoints_total: 488
+  backend_endpoints_mapped: 488
 unmapped:
   frontend_routes: []
   backend_services: []

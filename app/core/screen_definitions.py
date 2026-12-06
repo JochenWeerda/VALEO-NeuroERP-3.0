@@ -77,6 +77,18 @@ def _human_input_flow(endpoint: str) -> dict[str, Any]:
             "forbiddenForAgents": True}
 
 
+def _steuerstatus_optionen() -> list[dict[str, str]]:
+    from app.finance.steuerfindung.partnerstatus import STATUS
+
+    return [{"value": k, "label": label} for k, label in STATUS]
+
+
+def _steuerart_optionen() -> list[dict[str, str]]:
+    from app.core.steuerarten import STEUERARTEN
+
+    return [{"value": k, "label": label} for k, label in STEUERARTEN]
+
+
 def build_crm_customer_360_screen_definition() -> dict[str, Any]:
     """Canonical ScreenDefinition for crm/customer-360 (Wave 29)."""
 
@@ -276,7 +288,14 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
                 "fields": [
                     {"key": "ust_id", "label": "USt-IdNr.", "type": "text"},
                     {"key": "steuernummer", "label": "Steuernummer", "type": "text"},
-                    {"key": "steuerart", "label": "Steuerart", "type": "text"},
+                    # Auswahl (app/core/steuerarten.py); gepflegt ueber die Aktion "Steuerangaben".
+                    {"key": "steuerart", "label": "Ansässigkeit", "type": "select", "readOnly": True,
+                     "options": _steuerart_optionen()},
+                    # Status mit Gueltigkeit (Aktion "Steuerstatus"): Regel, § 24, Kleinunternehmer.
+                    {"key": "steuerstatus", "label": "Steuerstatus", "type": "text", "readOnly": True},
+                    {"key": "steuerstatus_ab", "label": "Steuerstatus gültig ab", "type": "date", "readOnly": True},
+                    {"key": "steuerstatus_pruefung", "label": "Steuerstatus geprüft", "type": "text",
+                     "readOnly": True},
                 ],
             },
             {
@@ -518,6 +537,43 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
                       {'key': 'telefon', 'label': 'Telefon', 'type': 'text'},
                       {'key': 'email', 'label': 'E-Mail', 'type': 'email'},
                       {'key': 'branche', 'label': 'Branche', 'type': 'text'}]},
+     {'key': 'steuern',
+      'label': 'Steuerangaben',
+      'kind': 'secondary',
+      'dangerLevel': 'moderate',
+      'permission': 'crm.customer.update',
+      'zone': 'header',
+      'requiresConfirmation': True,
+      'forbiddenForAgents': True,
+      'commandEndpoint': '/api/v1/crm/customers/{entity_id}/actions/steuern',
+      'method': 'POST',
+      'inputPrefill': 'entity',
+      'inputFields': [{'key': 'steuerart', 'label': 'Steuerart', 'type': 'select', 'required': True,
+                       'options': _steuerart_optionen(),
+                       'helpText': 'Bestimmt die Steuerschluessel in den Belegen dieses Partners.'},
+                      {'key': 'ust_id', 'label': 'USt-IdNr.', 'type': 'text',
+                       'helpText': 'Pflicht fuer EU-Unternehmer.'},
+                      {'key': 'steuernummer', 'label': 'Steuernummer', 'type': 'text'}]},
+     {'key': 'steuerstatus',
+      'label': 'Steuerstatus',
+      'kind': 'secondary',
+      'dangerLevel': 'moderate',
+      'permission': 'crm.customer.update',
+      'zone': 'header',
+      'requiresConfirmation': True,
+      'forbiddenForAgents': True,
+      'commandEndpoint': '/api/v1/crm/customers/{entity_id}/actions/steuerstatus',
+      'method': 'POST',
+      'inputFields': [{'key': 'status', 'label': 'Steuerstatus', 'type': 'select', 'required': True,
+                       'options': _steuerstatus_optionen()},
+                      {'key': 'gueltig_ab', 'label': 'Gültig ab', 'type': 'date', 'required': True,
+                       'helpText': 'Der bisherige Status endet am Vortag; nichts wird überschrieben.'},
+                      {'key': 'quelle', 'label': 'Bestätigungsquelle', 'type': 'text',
+                       'helpText': 'z. B. Bescheinigung des Finanzamts, Erklärung des Landwirts'},
+                      {'key': 'bestaetigt_am', 'label': 'Bestätigt am', 'type': 'date'},
+                      {'key': 'nachweis', 'label': 'Nachweis (Dokument)', 'type': 'text'},
+                      {'key': 'umsatzgrenze_24_bestaetigt', 'label': 'Vorjahresumsatz bis 600.000 EUR bestätigt (§ 24)',
+                       'type': 'boolean'}]},
      {'key': 'create_activity',
       'requiresIdempotencyKey': True,
       'forbiddenForAgents': True,
@@ -543,6 +599,8 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
      'defaults': {'country': 'DE'},
      'fields': [{'key': 'customer_number', 'label': 'Kunden-Nr.', 'type': 'text', 'required': True},
                 {'key': 'company_name', 'label': 'Firma', 'type': 'text', 'required': True},
+                {'key': 'suchbegriff', 'label': 'Suchbegriff', 'type': 'text',
+                 'helpText': 'leer = Vorschlag aus Name und Rechtsform; bei gleichen Namen eindeutig machen'},
                 {'key': 'contact_person', 'label': 'Ansprechpartner', 'type': 'text'},
                 {'key': 'address', 'label': 'Strasse', 'type': 'text'},
                 {'key': 'postal_code', 'label': 'PLZ', 'type': 'text'},
@@ -856,6 +914,8 @@ def build_supplier_screen_definition() -> dict[str, Any]:
      'defaults': {'land': 'Deutschland'},
      'fields': [{'key': 'lieferantennummer', 'label': 'Lieferanten-Nr.', 'type': 'text', 'required': True},
                 {'key': 'firmenname', 'label': 'Firma', 'type': 'text', 'required': True},
+                {'key': 'suchbegriff', 'label': 'Suchbegriff', 'type': 'text',
+                 'helpText': 'leer = Vorschlag aus Name und Rechtsform; bei gleichen Namen eindeutig machen'},
                 {'key': 'ansprechpartner', 'label': 'Ansprechpartner', 'type': 'text'},
                 {'key': 'strasse', 'label': 'Strasse', 'type': 'text'},
                 {'key': 'plz', 'label': 'PLZ', 'type': 'text'},
@@ -2036,6 +2096,7 @@ def build_einkauf_angebot_screen_definition() -> dict[str, Any]:
     ]
     _edit_fields = [
         {**f, "readOnly": False} for f in (_kopf_fields[1:] + _angebot_fields + _kondition_fields)
+        if f["key"] != "status"
     ]
     return {
         "schemaVersion": 1, "id": "einkauf/angebot", "domain": "einkauf", "mode": "detail",
@@ -2069,16 +2130,18 @@ def build_einkauf_angebot_screen_definition() -> dict[str, Any]:
         "actions": [
             {"key": "bearbeiten", "label": "Bearbeiten", "kind": "secondary", "dangerLevel": "safe",
              "permission": "einkauf.angebot.update", "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}",
-             "method": "PUT", "inputPrefill": "entity", "inputFields": _edit_fields},
+             "method": "PUT", "responseAdapter": "resource.v1", "forbiddenForAgents": True,
+             "inputPrefill": "entity", "inputFields": _edit_fields},
             {"key": "pruefen", "label": "Pruefen", "kind": "secondary", "dangerLevel": "safe",
-             "permission": "einkauf.angebot.update",
-             "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/review", "method": "POST"},
-            {"key": "genehmigen", "label": "Genehmigen", "kind": "primary", "dangerLevel": "safe",
-             "permission": "einkauf.angebot.update",
-             "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/approve", "method": "POST"},
-            {"key": "ablehnen", "label": "Ablehnen", "kind": "secondary", "dangerLevel": "critical",
-             "permission": "einkauf.angebot.update", "requiresConfirmation": True,
-             "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/reject", "method": "POST"},
+             "permission": "einkauf.angebot.review", "requiresConfirmation": True,
+             "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/pruefen", "method": "POST"},
+            {"key": "genehmigen", "label": "Genehmigen", "kind": "primary", "dangerLevel": "moderate",
+             "permission": "einkauf.angebot.approve", "requiresConfirmation": True,
+             "humanApprovalRequired": True, "forbiddenForAgents": True,
+             "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/genehmigen", "method": "POST"},
+            {"key": "ablehnen", "label": "Ablehnen", "kind": "secondary", "dangerLevel": "high",
+             "permission": "einkauf.angebot.reject", "requiresConfirmation": True, "auditReasonRequired": True,
+             "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/ablehnen", "method": "POST"},
             # Fachaktion bestellen = Maske/MCP/CLI/REST gleicher Weg (MCP-MASK-WRITES-NEXT + UIX-053)
             {"key": "bestellen", "label": "In Bestellung", "kind": "secondary", "dangerLevel": "moderate",
              "permission": "einkauf.angebot.order", "requiresConfirmation": True,
@@ -2166,7 +2229,7 @@ def build_einkauf_anlieferavis_screen_definition() -> dict[str, Any]:
         {"key": "chargenNummer", "label": "Charge-Nr.", "type": "text"},
         {"key": "verpackung", "label": "Verpackung", "type": "text"},
     ]
-    _edit_fields = _kopf_fields + _fahrzeug_fields + _belege_fields + [
+    _edit_fields = [field for field in _kopf_fields if field["key"] != "status"] + _fahrzeug_fields + _belege_fields + [
         {"key": "positionen", "label": "Avis-Positionen", "type": "table", "required": True,
          "rowFields": _position_row, "tableEditing": {"allowAdd": True, "allowDelete": True}},
     ]
@@ -2196,16 +2259,17 @@ def build_einkauf_anlieferavis_screen_definition() -> dict[str, Any]:
             {"key": "bearbeiten", "label": "Bearbeiten", "kind": "secondary", "dangerLevel": "safe",
              "permission": "einkauf.anlieferavis.update",
              "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}", "method": "PUT",
+             "responseAdapter": "resource.v1", "forbiddenForAgents": True,
              "inputPrefill": "entity", "inputFields": _edit_fields},
             {"key": "senden", "label": "Avis senden", "kind": "primary", "dangerLevel": "safe",
-             "permission": "einkauf.anlieferavis.update",
-             "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/send", "method": "POST"},
+             "permission": "einkauf.avis.senden", "requiresConfirmation": True,
+             "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/senden", "method": "POST"},
             {"key": "bestaetigen", "label": "Bestaetigen", "kind": "secondary", "dangerLevel": "safe",
-             "permission": "einkauf.anlieferavis.update",
-             "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/confirm", "method": "POST"},
-            {"key": "stornieren", "label": "Stornieren", "kind": "secondary", "dangerLevel": "critical",
-             "permission": "einkauf.anlieferavis.update", "requiresConfirmation": True,
-             "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/cancel", "method": "POST"},
+             "permission": "einkauf.avis.bestaetigen", "requiresConfirmation": True,
+             "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/bestaetigen", "method": "POST"},
+            {"key": "stornieren", "label": "Stornieren", "kind": "secondary", "dangerLevel": "high",
+             "permission": "einkauf.avis.stornieren", "requiresConfirmation": True, "auditReasonRequired": True,
+             "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/stornieren", "method": "POST"},
             {"key": "wareneingang", "label": "Wareneingang buchen", "kind": "secondary", "dangerLevel": "moderate",
              "permission": "lager.wareneingang.create", "requiresConfirmation": True,
              "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/wareneingang", "method": "POST",
@@ -2508,6 +2572,19 @@ def build_futtermittel_einzelfuttermittel_screen_definition() -> dict[str, Any]:
             ),
         ],
         edit_permission="futtermittel.einzelfm.update",
+        # Gefuehrte Revision (FeedingFeedDetail): erwartete Revision und Begruendung sind Pflicht des Fachwegs.
+        edit_action_overrides={
+            "commandEndpoint": "/api/v1/agrar/rations-optimization/feed-catalog/feeds/{entity_id}", "method": "PATCH",
+            "inputFields": [
+                {"key": "name", "label": "Bezeichnung", "type": "text", "required": True},
+                {"key": "art", "label": "Kategorie", "type": "text"},
+                {"key": "feed_kind", "label": "Futterart", "type": "text"},
+                {"key": "approval_status", "label": "Freigabestatus", "type": "text"},
+                {"key": "trockensubstanz", "label": "Trockensubstanz %", "type": "number"},
+                {"key": "expected_revision", "label": "Gelesene Revision", "type": "number", "required": True},
+                {"key": "reason", "label": "Aenderungsgrund", "type": "textarea", "required": True},
+            ],
+        },
         no_workflow_reason="Futtermittel-Stammdaten sind Referenzdaten ohne Prozess-Lebenszyklus.",
         business_purpose="Einzelfuttermittel-Stamm: Naehrstoffgehalte und Preise fuer Rationsoptimierung.",
         example_prompts=[
@@ -3874,7 +3951,7 @@ def build_agrar_feeding_actuals_screen_definition() -> dict[str, Any]:
             ],
         }],
         "actions": [
-            {"key": "export_csv", "label": "CSV exportieren", "kind": "primary", "dangerLevel": "safe", "permission": "futtermittel.rations.read"},
+            {"key": "export_csv", "localEffect": "download", "label": "CSV exportieren", "kind": "primary", "dangerLevel": "safe", "permission": "futtermittel.rations.read"},
             {"key": "create_measure", "label": "Massnahme aus Abweichung", **_human_input_flow("/api/v1/agrar/rations-optimization/feeding/actuals/measures"), "kind": "secondary", "dangerLevel": "confirm", "permission": "futtermittel.rations.update"},
             {"key": "configure_threshold", "label": "Schwellen konfigurieren", **_human_input_flow("/api/v1/agrar/rations-optimization/feeding/actuals/deviation-policies"), "kind": "secondary", "dangerLevel": "confirm", "permission": "futtermittel.rations.update"},
             {"key": "open_mobile", "label": "Ist-Fuetterung erfassen", "localEffect": "navigation", "kind": "secondary", "dangerLevel": "safe", "permission": "futtermittel.rations.update"},
@@ -4014,7 +4091,7 @@ def build_lager_leitstand_screen_definition() -> dict[str, Any]:
         },
         "actions": [
             {
-                "key": "refresh",
+                "key": "refresh", "localEffect": "refresh",
                 "label": "Aktualisieren",
                 "kind": "secondary",
                 "permission": "lager.silo.read",
@@ -4151,10 +4228,10 @@ def build_document_return_screen_definition() -> dict[str, Any]:
                 {"key": "file_name", "label": "Vorschau / Datei", "width": 190},
             ],
             "rowActions": [
-                {"key": "mark_sent", "label": "Versendet", "visibleWhen": {"field": "shipping_status", "values": ["not_sent", "failed"]}},
-                {"key": "mark_received", "label": "Eingegangen", "visibleWhen": {"field": "return_status", "values": ["expected", "rejected"]}},
-                {"key": "verify_return", "label": "Pruefen", "visibleWhen": {"field": "return_status", "values": ["received"]}},
-                {"key": "preview_evidence", "label": "Vorschau"},
+                {"key": "mark_sent", "commandEndpoint": "/api/v1/document-returns/{entity_id}/actions/mark_sent", "method": "POST", "auditReasonRequired": True, "label": "Versendet", "visibleWhen": {"field": "shipping_status", "values": ["not_sent", "failed"]}},
+                {"key": "mark_received", "commandEndpoint": "/api/v1/document-returns/{entity_id}/actions/mark_received", "method": "POST", "auditReasonRequired": True, "label": "Eingegangen", "visibleWhen": {"field": "return_status", "values": ["expected", "rejected"]}},
+                {"key": "verify_return", "commandEndpoint": "/api/v1/document-returns/{entity_id}/actions/verify_return", "method": "POST", "auditReasonRequired": True, "label": "Pruefen", "visibleWhen": {"field": "return_status", "values": ["received"]}},
+                {"key": "preview_evidence", "localEffect": "view", "dangerLevel": "safe", "label": "Vorschau"},
                 {"key": "open_source", "label": "Ursprungsbeleg", "localEffect": "navigation"},
             ]}],
         "noWorkflowReason": "Statuswechsel werden im append-only Ruecklauf-Audit gefuehrt.",
@@ -4210,7 +4287,7 @@ def build_mde_inbox_screen_definition() -> dict[str, Any]:
                 ],
                 "rowActions": [
                     {
-                        "key": "retry_event",
+                        "key": "retry_event", "commandEndpoint": "/api/v1/mobile/sync-queue/{entity_id}/actions/retry_event", "method": "POST", "auditReasonRequired": True,
                         "label": "Wiederholen",
                         "dangerLevel": "moderate",
                         "permission": "mobile.sync.retry",
@@ -4313,10 +4390,10 @@ def build_production_control_screen_definition() -> dict[str, Any]:
                 {"key": "notes", "label": "Hinweis", "width": 220},
             ],
             "rowActions": [
-                {"key": "release", "label": "Freigeben", "visibleWhen": {"field": "status", "values": ["queued", "rework"]}},
-                {"key": "start", "label": "Starten", "visibleWhen": {"field": "status", "values": ["released", "paused", "rework"]}},
-                {"key": "complete", "label": "Fertig", "visibleWhen": {"field": "status", "values": ["running", "rework"]}},
-                {"key": "mark_rework", "label": "Nachbearbeitung", "dangerLevel": "moderate", "permission": "production.control.rework", "visibleWhen": {"field": "status", "values": ["running", "paused", "completed"]}},
+                {"key": "release", "commandEndpoint": "/api/v1/production-control/operations/{entity_id}/actions/release", "method": "POST", "auditReasonRequired": True, "label": "Freigeben", "visibleWhen": {"field": "status", "values": ["queued", "rework"]}},
+                {"key": "start", "commandEndpoint": "/api/v1/production-control/operations/{entity_id}/actions/start", "method": "POST", "auditReasonRequired": True, "label": "Starten", "visibleWhen": {"field": "status", "values": ["released", "paused", "rework"]}},
+                {"key": "complete", "commandEndpoint": "/api/v1/production-control/operations/{entity_id}/actions/complete", "method": "POST", "auditReasonRequired": True, "label": "Fertig", "visibleWhen": {"field": "status", "values": ["running", "rework"]}},
+                {"key": "mark_rework", "commandEndpoint": "/api/v1/production-control/operations/{entity_id}/actions/mark_rework", "method": "POST", "auditReasonRequired": True, "label": "Nachbearbeitung", "dangerLevel": "moderate", "permission": "production.control.rework", "visibleWhen": {"field": "status", "values": ["running", "paused", "completed"]}},
                 {"key": "open_source", "label": "Ursprung", "localEffect": "navigation"},
                 {"key": "print", "label": "Drucken", "dangerLevel": "safe", "localEffect": "navigation"},
             ],
@@ -4368,9 +4445,9 @@ def build_inventory_auxiliary_screen_definition() -> dict[str, Any]:
                 {"key": "source_hash", "label": "SHA-256", "width": 230},
             ],
             "rowActions": [
-                {"key": "review", "label": "Pruefen", "visibleWhen": {"field": "status", "values": ["generated"]}},
-                {"key": "approve", "label": "Freigeben", "visibleWhen": {"field": "status", "values": ["reviewed"]}},
-                {"key": "apply", "label": "Uebernehmen", "dangerLevel": "moderate", "permission": "inventory.aux.apply", "visibleWhen": {"field": "status", "values": ["approved"]}},
+                {"key": "review", "commandEndpoint": "/api/v1/inventory/auxiliary/batches/{entity_id}/actions/review", "method": "POST", "auditReasonRequired": True, "label": "Pruefen", "visibleWhen": {"field": "status", "values": ["generated"]}},
+                {"key": "approve", "commandEndpoint": "/api/v1/inventory/auxiliary/batches/{entity_id}/actions/approve", "method": "POST", "auditReasonRequired": True, "label": "Freigeben", "visibleWhen": {"field": "status", "values": ["reviewed"]}},
+                {"key": "apply", "commandEndpoint": "/api/v1/inventory/auxiliary/batches/{entity_id}/actions/apply", "method": "POST", "auditReasonRequired": True, "label": "Uebernehmen", "dangerLevel": "moderate", "permission": "inventory.aux.apply", "visibleWhen": {"field": "status", "values": ["approved"]}},
                 {"key": "open_source", "label": "Inventur", "localEffect": "navigation"}, {"key": "print", "label": "Drucken", "dangerLevel": "safe", "localEffect": "print"},
             ]}],
         "actions": [
@@ -4396,6 +4473,10 @@ def build_inventory_auxiliary_screen_definition() -> dict[str, Any]:
       'dangerLevel': 'low',
       'commandEndpoint': '/api/v1/inventory/auxiliary/actions/create_count_sheet',
       'method': 'POST',
+      'inputFields': [
+          {'key': 'inventory_count_id', 'label': 'Inventur-ID', 'type': 'text', 'required': True},
+          {'key': 'expected_revision', 'label': 'Inventurstand', 'type': 'text', 'required': True},
+      ],
       'auditReasonRequired': True},
      {'key': 'create_control',
       'label': 'Kontrolllauf',
@@ -4404,6 +4485,7 @@ def build_inventory_auxiliary_screen_definition() -> dict[str, Any]:
       'dangerLevel': 'low',
       'commandEndpoint': '/api/v1/inventory/auxiliary/actions/create_control',
       'method': 'POST',
+      'inputFields': [{'key': 'inventory_count_id', 'label': 'Inventur-ID', 'type': 'text', 'required': True}],
       'auditReasonRequired': True},
      {'key': 'create_valuation',
       'label': 'Vorlaeufig bewerten',
@@ -4412,6 +4494,7 @@ def build_inventory_auxiliary_screen_definition() -> dict[str, Any]:
       'dangerLevel': 'low',
       'commandEndpoint': '/api/v1/inventory/auxiliary/actions/create_valuation',
       'method': 'POST',
+      'inputFields': [{'key': 'inventory_count_id', 'label': 'Inventur-ID', 'type': 'text', 'required': True}],
       'auditReasonRequired': True},
      {'key': 'create_opening',
       'label': 'Bestandsvortrag',
@@ -4459,9 +4542,9 @@ def build_billing_batch_screen_definition() -> dict[str, Any]:
                 {"key": "checker", "label": "Freigeber", "filterable": True, "width": 115},
                 {"key": "status", "label": "Status", "renderKind": "status", "sortable": True, "filterable": True, "width": 110}],
              "rowActions": [
-                {"key": "validate", "label": "Pruefen", "visibleWhen": {"field": "status", "values": ["draft"]}},
-                {"key": "release", "label": "Freigeben", "visibleWhen": {"field": "status", "values": ["validated"]}},
-                {"key": "execute", "label": "Ausfuehren", "dangerLevel": "moderate", "permission": "finance.billing_batch.execute", "visibleWhen": {"field": "status", "values": ["released"]}}]},
+                {"key": "validate", "commandEndpoint": "/api/v1/billing-batches/{entity_id}/actions/validate", "method": "POST", "auditReasonRequired": True, "label": "Pruefen", "visibleWhen": {"field": "status", "values": ["draft"]}},
+                {"key": "release", "commandEndpoint": "/api/v1/billing-batches/{entity_id}/actions/release", "method": "POST", "auditReasonRequired": True, "label": "Freigeben", "visibleWhen": {"field": "status", "values": ["validated"]}},
+                {"key": "execute", "commandEndpoint": "/api/v1/billing-batches/{entity_id}/actions/execute", "method": "POST", "auditReasonRequired": True, "label": "Ausfuehren", "dangerLevel": "moderate", "permission": "finance.billing_batch.execute", "visibleWhen": {"field": "status", "values": ["released"]}}]},
             {"key": "errors", "label": "Fehlerzeilen", "dataSourceKey": "errors", "serverPagination": False,
              "pageSize": 100, "virtualized": True, "rowHeight": 44,
              "columns": [
@@ -4470,7 +4553,7 @@ def build_billing_batch_screen_definition() -> dict[str, Any]:
                 {"key": "amount", "label": "Betrag", "numeric": True, "width": 110},
                 {"key": "validation_error", "label": "Fehler", "filterable": True, "width": 360},
                 {"key": "retry_count", "label": "Versuche", "numeric": True, "width": 85}],
-             "rowActions": [{"key": "retry", "label": "Wiederholen", "dangerLevel": "moderate", "permission": "finance.billing_batch.retry"},
+             "rowActions": [{"key": "retry", "commandEndpoint": "/api/v1/billing-batches/lines/{entity_id}/actions/retry", "method": "POST", "auditReasonRequired": True, "label": "Wiederholen", "dangerLevel": "moderate", "permission": "finance.billing_batch.retry"},
                             {"key": "open_source", "label": "Quellbeleg", "localEffect": "navigation"}, {"key": "open_evidence", "label": "Nachweis", "localEffect": "navigation"}]},
         ],
         "workflow": {"processKey": "billing-batch", "status": "four-eyes", "nextActionKey": "validate", "auditRequired": True},
@@ -4497,10 +4580,10 @@ def build_mail_workspace_screen_definition() -> dict[str, Any]:
         "tables": [
             {"key": "messages", "label": "Rollenpostfach", "dataSourceKey": "messages", "serverPagination": True, "pageSize": 50, "virtualized": True, "rowHeight": 44,
              "columns": [{"key": "received_at", "label": "Eingang", "renderKind": "datetime", "sortable": True, "width": 145}, {"key": "role_key", "label": "Postfach", "sortable": True, "filterable": True, "width": 105}, {"key": "direction", "label": "Richtung", "filterable": True, "width": 90}, {"key": "from_address", "label": "Von", "filterable": True, "width": 190}, {"key": "subject", "label": "Betreff", "filterable": True, "width": 300}, {"key": "contact_id", "label": "Kontakt", "filterable": True, "width": 120}, {"key": "document_ref", "label": "Beleg", "filterable": True, "width": 130}, {"key": "attachment_count", "label": "Anlagen", "numeric": True, "width": 75}, {"key": "assigned_to", "label": "Bearbeiter", "filterable": True, "width": 115}, {"key": "status", "label": "Status", "renderKind": "status", "sortable": True, "filterable": True, "width": 100}],
-             "rowActions": [{"key": "assign", "label": "Zuordnen"}, {"key": "queue", "label": "Senden", "dangerLevel": "moderate", "permission": "crm.mail.send", "visibleWhen": {"field": "status", "values": ["draft", "error"]}}, {"key": "open_document", "label": "Beleg"}]},
+             "rowActions": [{"key": "assign", "permission": "crm.mail.write", "commandEndpoint": "/api/v1/mail-workspace/{entity_id}/assign", "method": "POST", "inputFields": [{"key": "contact_id", "label": "Kontakt-ID", "type": "text"}, {"key": "document_ref", "label": "Belegreferenz", "type": "text"}, {"key": "document_route", "label": "Belegroute", "type": "text"}, {"key": "reason", "label": "Grund", "type": "textarea", "required": True}], "label": "Zuordnen"}, {"key": "queue", "commandEndpoint": "/api/v1/mail-workspace/{entity_id}/actions/queue", "method": "POST", "auditReasonRequired": True, "label": "Senden", "dangerLevel": "moderate", "permission": "crm.mail.send", "visibleWhen": {"field": "status", "values": ["draft", "error"]}}, {"key": "open_document", "dangerLevel": "safe", "localEffect": "navigation", "navigationRoute": "{document_route}", "label": "Beleg"}]},
             {"key": "attachments", "label": "Anlagen", "dataSourceKey": "attachments", "serverPagination": False, "pageSize": 200, "virtualized": True, "rowHeight": 44,
              "columns": [{"key": "filename", "label": "Datei", "filterable": True, "width": 240}, {"key": "subject", "label": "Mail", "width": 260}, {"key": "mime_type", "label": "Typ", "width": 150}, {"key": "size_bytes", "label": "Bytes", "numeric": True, "width": 90}, {"key": "sha256", "label": "SHA-256", "width": 240}, {"key": "transfer_status", "label": "Uebernahme", "renderKind": "status", "width": 110}],
-             "rowActions": [{"key": "transfer", "label": "In DMS uebernehmen", "visibleWhen": {"field": "transfer_status", "values": ["available"]}}]},
+             "rowActions": [{"key": "transfer", "permission": "crm.mail.write", "commandEndpoint": "/api/v1/mail-workspace/attachments/{entity_id}/actions/transfer", "method": "POST", "auditReasonRequired": True, "label": "In DMS uebernehmen", "visibleWhen": {"field": "transfer_status", "values": ["available"]}}]},
         ],
         "actions": [{"key": "draft", "label": "Neue Mail", "kind": "primary", "permission": "crm.mail.write", "dangerLevel": "low"}],
         "workflow": {"processKey": "mail-workspace", "status": "role-inbox", "nextActionKey": "assign", "auditRequired": True},
@@ -4561,8 +4644,8 @@ def build_foreign_goods_screen_definition() -> dict[str, Any]:
                 {"key": "status", "label": "Status", "renderKind": "status", "sortable": True, "filterable": True, "width": 120},
             ],
             "rowActions": [
-                {"key": "transfer", "label": "Umbuchen", "visibleWhen": {"field": "status", "values": ["eingelagert", "teilausgelagert"]}},
-                {"key": "complete", "label": "Auslagern / erledigen", "dangerLevel": "moderate", "permission": "inventory.foreign_goods.complete", "visibleWhen": {"field": "status", "values": ["eingelagert", "teilausgelagert"]}},
+                {"key": "transfer", "commandEndpoint": "/api/v1/foreign-goods/{entity_id}/actions/transfer", "method": "POST", "auditReasonRequired": True, "inputFields": [{"key": "warehouse_id", "label": "Ziellager", "type": "text", "required": True}, {"key": "location", "label": "Lagerort", "type": "text"}], "label": "Umbuchen", "visibleWhen": {"field": "status", "values": ["eingelagert", "teilausgelagert"]}},
+                {"key": "complete", "commandEndpoint": "/api/v1/foreign-goods/{entity_id}/actions/complete", "method": "POST", "auditReasonRequired": True, "inputFields": [{"key": "remaining_quantity", "label": "Restmenge nach Auslagerung", "type": "number", "required": True}], "label": "Auslagern / erledigen", "dangerLevel": "moderate", "permission": "inventory.foreign_goods.complete", "visibleWhen": {"field": "status", "values": ["eingelagert", "teilausgelagert"]}},
                 {"key": "open_source", "label": "Ursprung", "localEffect": "navigation"},
                 {"key": "print", "label": "Drucken", "dangerLevel": "safe", "localEffect": "print"},
             ],
@@ -4612,7 +4695,7 @@ _SCREEN_DEFINITIONS: dict[str, Any] = {
         "summary": [{"key": "total", "label": "Batches", "tone": "info"}, {"key": "execution_enabled", "label": "Produktivbuchung", "tone": "warning"}],
         "tables": [{"key": "batches", "label": "Adapter-Monitor", "dataSourceKey": "batches", "serverPagination": True, "pageSize": 50, "virtualized": True, "rowHeight": 44,
             "columns": [{"key": "profile_key", "label": "Profil", "filterable": True, "width": 140}, {"key": "external_id", "label": "Externe ID", "width": 170}, {"key": "mapping_version", "label": "Mapping", "width": 100}, {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "width": 120}, {"key": "record_count", "label": "Quelle", "renderKind": "number", "width": 90}, {"key": "staged_count", "label": "Staging", "renderKind": "number", "width": 90}, {"key": "mismatch_count", "label": "Abweichung", "renderKind": "number", "width": 100}, {"key": "error_message", "label": "Fehler", "width": 260}, {"key": "created_at", "label": "Eingang", "renderKind": "datetime", "width": 170}],
-            "rowActions": [{"key": "stage", "label": "Dry-run Staging", "visibleWhen": {"field": "status", "in": ["received", "quarantine"]}}, {"key": "reconcile", "label": "Abstimmen", "visibleWhen": {"field": "status", "in": ["staged", "quarantine"]}}, {"key": "approve", "label": "Fuer Pilot freigeben", "visibleWhen": {"field": "status", "equals": "reconciled"}}]}],
+            "rowActions": [{"key": "stage", "commandEndpoint": "/api/v1/legacy-interface-adapters/batches/{entity_id}/actions/stage", "method": "POST", "auditReasonRequired": True, "label": "Dry-run Staging", "visibleWhen": {"field": "status", "in": ["received", "quarantine"]}}, {"key": "reconcile", "commandEndpoint": "/api/v1/legacy-interface-adapters/batches/{entity_id}/actions/reconcile", "method": "POST", "auditReasonRequired": True, "label": "Abstimmen", "visibleWhen": {"field": "status", "in": ["staged", "quarantine"]}}, {"key": "approve", "commandEndpoint": "/api/v1/legacy-interface-adapters/batches/{entity_id}/actions/approve", "method": "POST", "auditReasonRequired": True, "label": "Fuer Pilot freigeben", "visibleWhen": {"field": "status", "equals": "reconciled"}}]}],
         "workflow": {"processKey": "legacy-interface-adapter", "status": "externally-gated", "nextActionKey": "stage", "auditRequired": True},
         "layout": {"floorplan": "worklist", "density": "expertDense", "contextRail": "audit", "tableProfile": "audit"},
         "performance": {"initialPayloadBudgetKb": 45, "requiresLazyTabs": False, "requiresVirtualTables": True, "lookupMinChars": 2, "bundleGroup": "integration"},
@@ -4626,7 +4709,7 @@ _SCREEN_DEFINITIONS: dict[str, Any] = {
         "summary": [{"key": "total", "label": "Meine Dokumente", "tone": "info"}],
         "tables": [{"key": "documents", "label": "Zuletzt geoeffnet", "dataSourceKey": "documents", "serverPagination": True, "pageSize": 50, "virtualized": True, "rowHeight": 44,
             "columns": [{"key": "document_type", "label": "Dokumenttyp", "filterable": True, "width": 180}, {"key": "document_number", "label": "Nummer", "filterable": True, "width": 150}, {"key": "partner_name", "label": "Partner", "filterable": True, "width": 220}, {"key": "title", "label": "Bezeichnung", "width": 260}, {"key": "opened_at", "label": "Zuletzt geoeffnet", "renderKind": "datetime", "sortable": True, "width": 170}],
-            "rowActions": [{"key": "open", "label": "Oeffnen", "dangerLevel": "safe", "localEffect": "navigation"}, {"key": "remove", "label": "Aus Liste entfernen"}]}],
+            "rowActions": [{"key": "open", "label": "Oeffnen", "dangerLevel": "safe", "localEffect": "navigation"}, {"key": "remove", "commandEndpoint": "/api/v1/recent-documents/{entity_id}", "method": "DELETE", "dangerLevel": "safe", "label": "Aus Liste entfernen"}]}],
         "workflow": {"processKey": "personal-recent-documents", "status": "personal", "nextActionKey": "open", "auditRequired": False},
         "layout": {"floorplan": "worklist", "density": "expertDense", "contextRail": "none", "tableProfile": "audit"},
         "performance": {"initialPayloadBudgetKb": 35, "requiresLazyTabs": False, "requiresVirtualTables": True, "lookupMinChars": 2, "bundleGroup": "workspace"},
@@ -4640,7 +4723,7 @@ _SCREEN_DEFINITIONS: dict[str, Any] = {
         "summary": [{"key": "count", "label": "Freigegebene Berichte", "tone": "info"}],
         "tables": [{"key": "reports", "label": "Berichtskatalog", "dataSourceKey": "reports", "serverPagination": False, "pageSize": 50, "virtualized": True, "rowHeight": 44,
             "columns": [{"key": "category", "label": "Bereich", "sortable": True, "filterable": True, "width": 120}, {"key": "title", "label": "Bericht", "sortable": True, "filterable": True, "width": 250}, {"key": "legacy_menu", "label": "L3-Menuepfad", "filterable": True, "width": 300}, {"key": "description", "label": "Zweck", "width": 330}, {"key": "dimension", "label": "Dimension", "filterable": True, "width": 160}, {"key": "parameters", "label": "Parameter", "width": 300}, {"key": "sums", "label": "Summen", "width": 240}, {"key": "export_formats", "label": "Export", "width": 90}, {"key": "drilldown", "label": "Beleg-Drilldown", "renderKind": "boolean", "width": 120}],
-            "rowActions": [{"key": "run", "label": "Auswerten"}, {"key": "export", "label": "CSV exportieren"}, {"key": "drilldown", "label": "Belege"}]}],
+            "rowActions": [{"key": "run", "localEffect": "view", "dangerLevel": "safe", "label": "Auswerten"}, {"key": "export", "localEffect": "download", "dangerLevel": "safe", "label": "CSV exportieren"}, {"key": "drilldown", "localEffect": "view", "dangerLevel": "safe", "label": "Belege"}]}],
         "workflow": {"processKey": "l3-report-catalog", "status": "governed", "nextActionKey": "run", "auditRequired": True},
         "layout": {"floorplan": "worklist", "density": "expertDense", "contextRail": "audit", "tableProfile": "financial"},
         "performance": {"initialPayloadBudgetKb": 40, "requiresLazyTabs": False, "requiresVirtualTables": True, "lookupMinChars": 2, "bundleGroup": "reporting"},
@@ -4667,7 +4750,7 @@ _SCREEN_DEFINITIONS: dict[str, Any] = {
         "dataSources": [{"key": "trail", "endpoint": "/api/v1/audit/trail", "pageSize": 100, "staleTimeMs": 15_000}],
         "tables": [{"key": "trail", "label": "Aenderungen", "dataSourceKey": "trail", "serverPagination": False, "pageSize": 100, "virtualized": True, "rowHeight": 44,
             "columns": [{"key": "timestamp", "label": "Zeitstempel", "renderKind": "datetime", "sortable": True, "width": 170}, {"key": "user_email", "label": "Benutzer", "filterable": True, "width": 190}, {"key": "action", "label": "Aktion", "filterable": True, "width": 150}, {"key": "entity_type", "label": "Bereich/Objekt", "filterable": True, "width": 170}, {"key": "entity_id", "label": "Objekt-ID", "filterable": True, "width": 190}, {"key": "changes", "label": "Feld-Aenderungen", "width": 360}, {"key": "correlation_id", "label": "Korrelation", "width": 190}, {"key": "hash", "label": "Hash", "width": 250}],
-            "rowActions": [{"key": "validate_chain", "label": "Hash-Kette pruefen"}]}],
+            "rowActions": [{"key": "validate_chain", "localEffect": "view", "dangerLevel": "safe", "label": "Hash-Kette pruefen"}]}],
         "workflow": {"processKey": "cross-domain-change-history", "status": "append-only", "nextActionKey": "validate_chain", "auditRequired": True},
         "layout": {"floorplan": "worklist", "density": "expertDense", "contextRail": "audit", "tableProfile": "audit"},
         "performance": {"initialPayloadBudgetKb": 50, "requiresLazyTabs": False, "requiresVirtualTables": True, "lookupMinChars": 2, "bundleGroup": "audit"},
@@ -4752,7 +4835,7 @@ _SCREEN_DEFINITIONS: dict[str, Any] = {
                 {"key": "status", "label": "Freigabe", "renderKind": "status", "filterable": True, "width": 120},
                 {"key": "freigabeDatum", "label": "Freigegeben am", "renderKind": "datetime", "width": 165},
             ],
-            "rowActions": [{"key": "edit_metadata", "label": "Kennzeichen pflegen"}, {"key": "open_source", "label": "Charge oeffnen", "localEffect": "navigation"}],
+            "rowActions": [{"key": "edit_metadata", "commandEndpoint": "/api/v1/chargen/{entity_id}", "method": "PATCH", "dangerLevel": "safe", "inputFields": [{"key": "lieferanten_charge", "label": "Lieferanten-Charge", "type": "text"}, {"key": "anerkennungs_nr", "label": "Anerkennungs-Nr.", "type": "text"}], "label": "Kennzeichen pflegen"}, {"key": "open_source", "label": "Charge oeffnen", "localEffect": "navigation"}],
             "bulkActions": [{"key": "bulk_release", "label": "Auswahl freigeben", "dangerLevel": "moderate"}],
         }],
         "workflow": {"processKey": "charge-operator", "status": "quality-gated", "nextActionKey": "bulk_release", "auditRequired": True},
@@ -4790,7 +4873,7 @@ _SCREEN_DEFINITIONS: dict[str, Any] = {
                 {"key": "actor", "label": "Benutzer", "filterable": True, "width": 150},
                 {"key": "reason", "label": "Grund", "width": 220},
             ],
-            "rowActions": [{"key": "export", "label": "CSV"}, {"key": "correct", "label": "Korrektur", "visibleWhen": {"field": "status", "values": ["calculated"]}}],
+            "rowActions": [{"key": "export", "localEffect": "download", "dangerLevel": "safe", "label": "CSV"}, {"key": "correct", "commandEndpoint": "/api/v1/l3-report-catalog/bonus-runs/{entity_id}/corrections", "method": "POST", "dangerLevel": "moderate", "inputFields": [{"key": "amount", "label": "Korrekturbetrag (negativ fuer Abzug)", "type": "number", "required": True}, {"key": "reason", "label": "Korrekturgrund", "type": "textarea", "required": True}], "label": "Korrektur", "visibleWhen": {"field": "status", "values": ["calculated"]}}],
         }],
         "actions": [{
             "key": "calculate",
@@ -4827,7 +4910,7 @@ _SCREEN_DEFINITIONS: dict[str, Any] = {
         "summary": [{"key": "received", "label": "Neu", "tone": "warning"}, {"key": "validated", "label": "Validiert", "tone": "info"}, {"key": "error", "label": "Fehlerkorb", "tone": "danger"}, {"key": "processed", "label": "Uebernommen", "tone": "success"}, {"key": "delivery_handover", "label": "Lieferschein-Handover", "tone": "neutral"}],
         "tables": [{"key": "intake", "label": "Tankanlagen-Datensaetze", "dataSourceKey": "intake", "serverPagination": True, "pageSize": 50, "virtualized": True, "rowHeight": 44,
             "columns": [{"key": "received_at", "label": "Eingang", "renderKind": "datetime", "sortable": True, "width": 145}, {"key": "adapter_key", "label": "Adapter", "sortable": True, "filterable": True, "width": 120}, {"key": "external_id", "label": "Externe ID", "filterable": True, "width": 160}, {"key": "payload_hash", "label": "SHA-256", "width": 240}, {"key": "status", "label": "Status", "renderKind": "status", "sortable": True, "filterable": True, "width": 105}, {"key": "validation_errors", "label": "Fehler", "width": 300}, {"key": "rule_result", "label": "Regelentscheidung", "width": 220}, {"key": "zapfung_id", "label": "Zapfung", "width": 135}, {"key": "delivery_handover_id", "label": "LS-Handover", "width": 145}, {"key": "retry_count", "label": "Versuche", "numeric": True, "width": 80}],
-            "rowActions": [{"key": "validate", "label": "Pruefen", "visibleWhen": {"field": "status", "values": ["received"]}}, {"key": "process", "label": "Uebernehmen", "dangerLevel": "moderate", "permission": "tank.adapter.process", "visibleWhen": {"field": "status", "values": ["validated"]}}, {"key": "retry", "label": "Wiederholen", "visibleWhen": {"field": "status", "values": ["error"]}}, {"key": "open_source", "label": "Einzelnachweis"}]}],
+            "rowActions": [{"key": "validate", "commandEndpoint": "/api/v1/tank-adapter/intake/{entity_id}/actions/validate", "method": "POST", "auditReasonRequired": True, "label": "Pruefen", "visibleWhen": {"field": "status", "values": ["received"]}}, {"key": "process", "commandEndpoint": "/api/v1/tank-adapter/intake/{entity_id}/actions/process", "method": "POST", "auditReasonRequired": True, "label": "Uebernehmen", "dangerLevel": "moderate", "permission": "tank.adapter.process", "visibleWhen": {"field": "status", "values": ["validated"]}}, {"key": "retry", "commandEndpoint": "/api/v1/tank-adapter/intake/{entity_id}/actions/retry", "method": "POST", "auditReasonRequired": True, "label": "Wiederholen", "visibleWhen": {"field": "status", "values": ["error"]}}, {"key": "open_source", "localEffect": "navigation", "navigationRoute": "/tankstelle/adapter-inbox?focus={entity_id}", "label": "Einzelnachweis"}]}],
         "workflow": {"processKey": "tank-adapter-intake", "status": "error-inbox", "nextActionKey": "validate", "auditRequired": True},
         "layout": {"floorplan": "worklist", "density": "expertDense", "contextRail": "audit", "tableProfile": "inventory"},
         "performance": {"initialPayloadBudgetKb": 48, "requiresLazyTabs": False, "requiresVirtualTables": True, "lookupMinChars": 2, "bundleGroup": "agrar"},
@@ -4852,9 +4935,9 @@ _SCREEN_DEFINITIONS: dict[str, Any] = {
                 {"key": "filter_spec", "label": "Filter", "width": 260},
                 {"key": "aggregations", "label": "Summen", "width": 180},
                 {"key": "updated_at", "label": "Geaendert", "renderKind": "datetime", "sortable": True, "width": 150}],
-            "rowActions": [{"key": "preview", "label": "Vorschau"}, {"key": "print", "label": "Drucken", "dangerLevel": "safe", "localEffect": "print"}, {"key": "export", "label": "Signiert exportieren"}]}],
+            "rowActions": [{"key": "preview", "localEffect": "view", "dangerLevel": "safe", "label": "Vorschau"}, {"key": "print", "label": "Drucken", "dangerLevel": "safe", "localEffect": "print"}, {"key": "export", "localEffect": "download", "dangerLevel": "safe", "label": "Signiert exportieren"}]}],
         "actions": [
-            {"key": "create", "label": "Neue Abfrage", "kind": "primary", "permission": "reporting.query.write", "dangerLevel": "low"},
+            {"key": "create", "commandEndpoint": "/api/v1/query-center", "method": "POST", "label": "Neue Abfrage", "kind": "primary", "permission": "reporting.query.write", "dangerLevel": "low"},
             {
                 "key": "import",
                 "label": "Signiert importieren",
@@ -5567,6 +5650,7 @@ _SCREEN_LIST_ROUTE: dict[str, str] = {
     "agrar/harvest-controls": "/admin/screen-studio?harvestControls=1",
     **KONTROLLE_ROUTEN,
     "admin/identity-budgets": "/admin/identity-budgets",
+    "einstellungen/system": "/einstellungen",
     "admin/token-consumption": "/admin/token-consumption",
     "schnittstelle/legacy-adapter-monitor": "/schnittstelle/legacy-adapter-monitor",
     "workspace/letzte-dokumente": "/workspace/letzte-dokumente",

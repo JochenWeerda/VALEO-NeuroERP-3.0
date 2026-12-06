@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-05
 version: 3.0.0
 description: Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Beschreibungen sind aus den Modul-Docstrings extrahiert.
 ---
@@ -86,6 +86,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `belege` | Lesender Belegweg: jeder Beleg in der Form des Belegvertrags (BELEG-011). |
 | `benchmark_api` | — |
 | `benchmark_cockpit` | — |
+| `berichtsschemata` | Berichts-Engine: Schemata anlegen, pruefen, Zuordnungen importieren, freigeben, auswerten, Laeufe (Wave D4c). |
 | `betriebsstaetten` | Betriebsstätten/Filialen — Filialsystem-Stammdaten. |
 | `billing_batch` | Billing batch orchestration API. |
 | `blockchain_runtime` | — |
@@ -283,6 +284,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `kasse_tagesabschluss` | Kasse – Tagesabschluss: Aktueller Tag + Buchung |
 | `ki_usability` | KI-Usability API. |
 | `knowledge_api` | Knowledge Core API — Wave 69 |
+| `kontenplan_vorlagen` | Branchenvorlage Kontenrahmen: Probelauf, Vergleich, Uebernahme je Mandant, Zuordnung, Freigabe (Wave D4a). |
 | `kontrakt_hedging` | Kontrakt-Hedging und MATIF-Preisbindung. |
 | `kontrakt_klassen` | Kontrakt-Klassen und Kontraktvarianten (Agrar-Spezialsoftware Feature). |
 | `kontrakt_mengenzeitraum` | Kontraktmengenzeitraum — Ratierliche Lieferpläne für Rohwarenkontrakte. |
@@ -439,6 +441,8 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `silo_target_cell` | WM-SILO-RULE-ENGINE-001 — Zielzellen-Vorschlag API. |
 | `sla_escalation_api` | SLA-Eskalation API — Wave 12 |
 | `stammdaten_bearbeiten` | Bearbeiten nativer Objektmasken als Fachaktion fuer Maske, CLI und MCP (STAMMDATEN-BEARBEITEN-20261019). |
+| `steuernachweise` | Steuerliche Nachweise (Gelangens-/Ausfuhrnachweis): offene Liste, Erfassung (Steuer-Wave C2). |
+| `steuerzuordnungen` | Zuordnung Steuerkategorie -> Konten, UStVA, DATEV-BU: lesen, Entwurf pflegen, fachlich freigeben (Wave D1). |
 | `stmd_duplikat` | STMD-DUP-001: Cross-Domain-Dublettenprüfung für Stammdaten. |
 | `strecke` | Strecke – Streckengeschaefte CRUD |
 | `strecke_speditionen` | Strecke – Speditionen / Frachttarife nach PLZ |
@@ -463,6 +467,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `training` | Training, qualification and onboarding CRUD endpoints. |
 | `transporte` | Transporte — Fahrerverwaltung, vollständiges CRUD (mandantengefiltert, M4-LO-P0). |
 | `users` | User API endpoints |
+| `ust_id_pruefung` | USt-IdNr.-Pruefungen: Protokoll lesen, faellige Wiederholungen ausfuehren (Steuer-Wave B, Vorgabe Abschnitt 6). |
 | `ux_overlays` | User-scoped ScreenDefinition overlays (UIX-071). |
 | `ux_telemetry` | UX-Telemetrie — Omnibox-Intent-Signale (UIX-060). |
 | `vat_return_export` | VAT Return Export API |
@@ -477,6 +482,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `waage` | — |
 | `waage_mobile` | WGE-MOB-001: Mobile-Sync für Waagenbelege. |
 | `waagen_vorlagen` | Waagenvorlagen / Wiederholfall-Anlieferungen (Agrar-Spezialsoftware Feature). |
+| `waehrung` | Standardwaehrung des Mandanten und amtliche Kurse (Nutzervorgabe 03.12.2026, app/services/waehrungskurse.py). |
 | `warehouse_transfers` | Warehouse transfer & stock correction endpoints (l3c-lager) |
 | `warehouse_wms` | — |
 | `warehouses` | Warehouse management endpoints |

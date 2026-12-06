@@ -6,7 +6,14 @@ import type { ActionRequest, ActionResult, ActionRuntimeOptions } from './Action
 
 /** Execute-only compatibility for fixed human REST handlers, never an agent command. */
 
+const UNFALL_ENDPOINT = '/api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige'
+
 const RESOURCE_ROUTES: Record<string, string[]> = {
+  'einkauf/angebot': ['PUT /api/v1/einkauf/angebote/{entity_id}'],
+  'einkauf/anlieferavis': ['PUT /api/v1/einkauf/anlieferavis/{entity_id}'],
+  'fuhrpark/fahrzeug-stamm': [`POST ${UNFALL_ENDPOINT}`, 'POST /api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten'],
+  'stammdaten/individuelle-artikelnummer': ['PATCH /api/v1/artikel/individuelle-nummern/{entity_id}'],
+  'crm/kontakt': ['PUT /api/v1/crm/contacts/{entity_id}'],
 
   'agrar/saatgut/sorte': ['PUT /api/v1/agrar/varieties/{entity_id}'],
 
@@ -19,6 +26,21 @@ const RESOURCE_ROUTES: Record<string, string[]> = {
   'crm/gdpr-request': ['verify','reject','export','delete'].map(key => `POST /api/v1/gdpr/requests/{entity_id}/${key}`),
 
   'crm/segment': ['PUT /api/v1/crm/segments/{entity_id}', 'DELETE /api/v1/crm/segments/{entity_id}', 'POST /api/v1/crm/segments/{entity_id}/calculate', 'POST /api/v1/crm/segments/{entity_id}/members', 'POST /api/v1/crm/segments/{entity_id}/members/remove'],
+
+  // Bearbeiten der Stamm-ObjectPages (gleich app/core/stamm_bearbeiten_vertraege.BEARBEITEN_WEGE, 02.12.2026).
+  'agrar/duenger': ['PATCH /api/v1/agrar/duenger/{entity_id}'],
+  'agrar/psm': ['PUT /api/v1/agrar/psm/{entity_id}'],
+  'agrar/saatgut': ['PATCH /api/v1/agrar/saatgut/{entity_id}'],
+  'crm/betriebsprofil': ['PUT /api/v1/crm/betriebsprofile/{entity_id}'],
+  'artikel/zoll-intrastat': ['PUT /api/v1/intrastat/meldungen/{entity_id}'],
+  'fibu/anlage': ['PATCH /api/v1/finance/asset-accounting/assets/{entity_id}'],
+  'finance/bank-account': ['PUT /api/v1/finance/bank-accounts/{entity_id}'],
+  'futtermittel/einzelfuttermittel/stamm/new': ['PUT /api/v1/futter/einzelfuttermittel/{entity_id}'],
+  'futtermittel/mischfuttermittel/stamm/new': ['PUT /api/v1/futter/mischfuttermittel/{entity_id}'],
+  'lager/article-stock': ['PUT /api/v1/articles/{entity_id}'],
+  'personal/mitarbeiter': ['PUT /api/v1/personal/mitarbeiter/{entity_id}'],
+  'personal/mitarbeiter/neu': ['PUT /api/v1/personal/mitarbeiter/{entity_id}'],
+  'service/anfrage': ['PUT /api/v1/service/anfragen/{entity_id}'],
 
 }
 
@@ -41,13 +63,16 @@ export function resourceActionResult(action: ScreenActionDefinition, req: Action
   }
   if (deletion) throw new Error('Die Löschung wurde nicht eindeutig bestätigt.')
 
-  const resource = body && typeof body === 'object' ? body as Record<string, unknown> : undefined
+  const envelope = body && typeof body === 'object' ? body as Record<string, unknown> : undefined
+  const item = action.method === 'PUT' && action.commandEndpoint === '/api/v1/crm/contacts/{entity_id}' ? envelope?.data : envelope
+  const resource = item && typeof item === 'object' ? item as Record<string, unknown> : undefined
 
   const id = resource?.id
 
-  const createsChild = action.method === 'POST' && (action.commandEndpoint?.endsWith('/duplicate') || action.commandEndpoint === '/api/v1/crm/campaigns/{entity_id}/recipients')
+  const unfall = action.method === 'POST' && action.commandEndpoint === UNFALL_ENDPOINT
+  const createsChild = unfall || action.method === 'POST' && (action.commandEndpoint?.endsWith('/duplicate') || action.commandEndpoint === '/api/v1/crm/campaigns/{entity_id}/recipients')
 
-  if (typeof id !== 'string' || !id.trim() || ['.', '..'].includes(id) || id.length > 128 || /[\s/\\?#]/.test(id)
+  if ((unfall && resource?.fahrzeug_id !== opts.entityId) || typeof id !== 'string' || !id.trim() || ['.', '..'].includes(id) || id.length > 128 || /[\s/\\?#]/.test(id)
 
     || (createsChild ? id === opts.entityId : id !== opts.entityId)
 

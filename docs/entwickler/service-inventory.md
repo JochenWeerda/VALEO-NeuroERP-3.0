@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, qa]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-05
 version: 3.0.0
 description: Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Beschreibungen sind aus den Modul-Docstrings extrahiert.
 ---
@@ -51,10 +51,15 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `audit_hardening` | Audit Hardening Service — NC-D1/D2 |
 | `auftrag_lesewege` | SQL-Bausteine fuer Leser des Verkaufsauftrags in DocFlow (BELEG-052 S4). |
 | `bedarfsdeckung_service` | Bedarfsdeckungs-Cockpit (Durchdringungs-CRM) — „Die Lücke ist das Vertriebsobjekt". |
+| `beleg_abladestellen` | Lieferadresse und Abladestelle im Beleg (Nutzervorgabe 02.12.2026). |
 | `beleg_anlage` | Belege aus Fachwegen anlegen: immer in DocFlow (BELEG-052 Stufe 3, Nutzerentscheidung 08.11.2026). |
+| `beleg_artikel` | Artikel in der Belegposition: schnelle Auswahl und Vorbelegung (Nutzervorgabe 02.12.2026). |
 | `beleg_druck` | Belegdruck: ein PDF je DocFlow-Beleg aus dem Belegvertrag (BELEG-052 Stufe 2b, 09.11.2026). |
 | `beleg_erechnung` | E-Rechnung (XRechnung 3.0, UBL 2.1) aus dem DocFlow-Beleg (BELEG-052 Phase 2, 10.11.2026). |
+| `beleg_kopfauswahl` | Kopffelder des Belegs als Auswahl aus den Stammdaten (Nutzervorgabe 03.12.2026). |
 | `beleg_liste` | Belegliste aus DocFlow: eine Quelle fuer Maske (Familie ``beleg-liste``), CLI, MCP (``beleg_suchen``) und REST. |
+| `beleg_positionsauswahl` | Felder der Belegposition als Auswahl (Nutzervorgabe 03.12.2026). |
+| `beleg_umrechnung` | Belege in fremder Waehrung: steuerliche Umrechnung bei der Freigabe festhalten (Nutzervorgabe 03.12.2026). |
 | `bestandsbewertung` | Bestandsbewertung zum gleitenden Durchschnittspreis (Nutzerentscheid 24.11.2026, HGB § 240 Abs. 4 / § 256). |
 | `bestandsbuchung_schluessel` | Buchungsschluessel: eine Bestandsbewegung je fachlichem Vorgang (Schnitt 2b-2, 24.11.2026). |
 | `bestell_kommunikation_service` | Kommunikation zu einer Bestellung (Reiter "Kommunikation") - nur noch lesend. |
@@ -192,6 +197,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `genossenschaft_service` | Mitgliederregister einer eG — eine Wahrheit uber den Anteilsbestand. |
 | `genossenschaft_spiegel_service` | Ruecklagen- und Mitgliederkapitalspiegel einer eG je Geschaeftsjahr (M3, ADR-087, Schnitt 9). |
 | `geo_pipeline` | Geo-Pipeline – Betriebsadressen → Koordinaten für den Außendienst-Viewer. |
+| `governance_beschluss_service` | Beschlussverwaltung des Governance-Kerns: Organe, Mandate, Sitzungen, Beschluesse und ihre Wirksamkeit (ADR-089). |
 | `guardrails` | Guardrails Service — NC-C3 |
 | `gutschrift_docflow` | Verkaufsgutschrift in DocFlow (BELEG-052, 09.11.2026: DocFlow einziger Belegspeicher). |
 | `harvest_acceptance_service` | Service layer for Harvest Acceptance (Ernte-Annahme) CRUD operations. |
@@ -374,6 +380,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `vies_service` | VIES Service |
 | `voice_adapter` | Voice Adapter Layer — NC-003 |
 | `waage_import_service` | Tenant-bound ASCII import into the canonical weighing-ticket aggregate. |
+| `waehrungskurse` | Amtliche Waehrungskurse fuer Belege in fremder Waehrung (Nutzervorgabe 03.12.2026). |
 | `warehouse_service` | — |
 | `wareneingang_avis_service` | Wareneingang aus dem Anlieferavis — DocFlow-Bestellung beliefert, Ware im Lager (BELEG-052 Phase 3b). |
 | `webfleet_connect` | Aktuelle Fahrzeugpositionen über WEBFLEET.connect. |

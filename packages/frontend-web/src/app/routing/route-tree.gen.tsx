@@ -6133,8 +6133,8 @@ const appRoute0860 = createRoute({
 const appRoute0861 = createRoute({
   getParentRoute: () => appLayoutRoute,
   path: "lager/umlagerung",
-  component: () => renderPage("@/pages/lager/lagerbewegungen"),
-  staticData: {"breadcrumb":"Umlagerung","module":"@/pages/lager/lagerbewegungen","legacyPath":"/lager/umlagerung"},
+  component: () => renderPage("@/pages/lager/umlagerung"),
+  staticData: {"breadcrumb":"Umlagerung","module":"@/pages/lager/umlagerung","legacyPath":"/lager/umlagerung"},
 })
 
 const appRoute0862 = createRoute({
@@ -13699,9 +13699,9 @@ export const generatedRouteInventory = [
     "source": "auto"
   },
   {
-    "module": "@/pages/lager/lagerbewegungen",
+    "module": "@/pages/lager/umlagerung",
     "path": "lager/umlagerung",
-    "source": "navigation"
+    "source": "alias"
   },
   {
     "module": "@/pages/auth/Login",

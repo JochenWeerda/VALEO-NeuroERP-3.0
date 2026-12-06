@@ -590,21 +590,25 @@ class DocflowService:
     ) -> tuple[Decimal, Decimal, Decimal]:
         total_net = total_tax = total_gross = Decimal("0")
         saetze: dict[str, Decimal] = {}
+        kopf = self.fetch_header(header_id) if items else None
         for idx, line in enumerate(items, start=1):
+            line = self._schluessel_aus_zuordnung(kopf, line)
             qty = _qty(Decimal(str(line.quantity)))
             price = Decimal(str(line.unit_price))
             discount = Decimal(str(line.discount_percent))
             price_unit_quantity = Decimal(str(getattr(line, "price_unit_quantity", None) or 1))
             tax_code, tax_rate = self._steuer_der_position(idx, line, saetze, richtung, am=am)
             line_net, line_tax, line_gross = _line_amounts(qty, price, discount, tax_rate, price_unit_quantity)
-            total_net += line_net; total_tax += line_tax; total_gross += line_gross
+            total_net += line_net
+            total_tax += line_tax
+            total_gross += line_gross
             self.db.execute(
                 text("""
                     INSERT INTO domain_docflow.document_items
                     (id, tenant_id, header_id, line_number, source_line_id, article_number, description, quantity, unit,
-                     unit_price, price_unit_quantity, discount_percent, tax_code, tax_rate, line_total_net, line_total_tax, line_total_gross, batch_id, charge, expense_account, contract_ref, created_at, updated_at)
+                     unit_price, price_unit_quantity, discount_percent, tax_code, tax_rate, line_total_net, line_total_tax, line_total_gross, batch_id, charge, expense_account, contract_ref, metadata, created_at, updated_at)
                     VALUES (:id, :tenant_id, :header_id, :line_number, NULL, :article_number, :description, :quantity, :unit,
-                     :unit_price, :price_unit_quantity, :discount_percent, :tax_code, :tax_rate, :line_total_net, :line_total_tax, :line_total_gross, :batch_id, :charge, :expense_account, :contract_ref, NOW(), NOW())
+                     :unit_price, :price_unit_quantity, :discount_percent, :tax_code, :tax_rate, :line_total_net, :line_total_tax, :line_total_gross, :batch_id, :charge, :expense_account, :contract_ref, CAST(:metadata AS jsonb), NOW(), NOW())
                 """),
                 {
                     "id": str(uuid4()), "tenant_id": self.tenant_id, "header_id": header_id,
@@ -615,9 +619,61 @@ class DocflowService:
                     "charge": getattr(line, "charge", None),
                     "expense_account": (getattr(line, "expense_account", None) or "").strip() or None,
                     "contract_ref": self._kontrakt_der_position(idx, getattr(line, "contract_ref", None)),
+                    "metadata": self._positionsmerkmale(idx, line),
                 },
             )
         return total_net, total_tax, total_gross
+
+    def _schluessel_aus_zuordnung(self, kopf: Optional[dict[str, Any]], line: Any) -> Any:
+        """Position ohne Steuerschluessel: den der freigegebenen Steuerzuordnung uebernehmen (Wave D2). Ein gewaehlter
+        Schluessel bleibt - Abweichungen meldet die Steuerpruefung."""
+        if kopf is None or (getattr(line, "tax_code", None) or "").strip() or getattr(line, "tax_rate", None) is not None:
+            return line
+        from app.finance.steuerfindung.beleg import schluesselvorschlag
+
+        code = schluesselvorschlag(self.db, self.tenant_id, kopf, str(getattr(line, "article_number", "") or ""))
+        if not code or not hasattr(line, "model_copy"):
+            return line
+        return line.model_copy(update={"tax_code": code})
+
+    def _positionsmerkmale(self, idx: int, line: Any) -> Optional[str]:
+        """Merkmale ohne eigene Spalte (``metadata``): der Lagerplatz, geprueft gegen die Lager des Mandanten."""
+        from app.services.beleg_positionsauswahl import lagerplatz_pruefen
+
+        from app.finance.steuerfindung.kategorien import RC_TATBESTAENDE
+
+        lagerplatz = lagerplatz_pruefen(self.db, self.tenant_id, idx, getattr(line, "lagerplatz", None))
+        tatbestand = (getattr(line, "rc_tatbestand", None) or "").strip() or None
+        if tatbestand and tatbestand not in {k for k, _l in RC_TATBESTAENDE}:
+            raise ValidationFailedError(f"Position {idx}: § 13b-Tatbestand {tatbestand} ist nicht zulaessig.")
+        merkmale = {k: v for k, v in (("lagerplatz", lagerplatz), ("rc_tatbestand", tatbestand)) if v}
+        return json.dumps(merkmale) if merkmale else None
+
+    def _steuerentscheidung_festhalten(self, doc_id: str, header: dict[str, Any], akteur: Optional[str] = None) -> None:
+        """Steuerfindung je Position bei der Freigabe festhalten (Steuer-Wave C1): Entscheidung an der Position,
+        Abweichungen zum gewaehlten Schluessel ins Belegprotokoll. Sperrt nicht (Verhaeltnismaessigkeit)."""
+        from app.finance.steuerfindung.beleg import steuerpruefung
+
+        pruefung = steuerpruefung(self.db, self.tenant_id, header, self.fetch_items(doc_id))
+        for p in pruefung:
+            self.db.execute(text(
+                "UPDATE domain_docflow.document_items SET metadata = coalesce(metadata, '{}'::jsonb) || "
+                "jsonb_build_object('steuerentscheidung', CAST(:e AS jsonb)) "
+                "WHERE tenant_id = :t AND header_id = :h AND line_number = :n"),
+                {"e": json.dumps(p), "t": self.tenant_id, "h": doc_id, "n": p["pos"]})
+        abweichungen = [p for p in pruefung if p["abweichung"]]
+        if abweichungen:
+            self._protokolliere("steuerpruefung", doc_id, {"abweichungen": abweichungen})
+        # Ausstehender Nachweis (Gelangens-/Ausfuhrnachweis) mit Frist und Verantwortlichem - nur Verkaufsseite,
+        # auch fuer den Lieferschein ohne Preise.
+        from app.core.belegvertrag import BELEGARTEN
+        from app.finance.steuerfindung.beleg import nachweisbedarf
+        from app.finance.steuerfindung.nachweise import anlegen
+
+        variante = BELEGARTEN.get(str(header.get("doc_type")))
+        art = nachweisbedarf(self.db, self.tenant_id, header) if variante and variante.richtung == "verkauf" else None
+        if art:
+            anlegen(self.db, self.tenant_id, header, art, akteur)
 
     def _kontrakt_der_position(self, idx: int, nummer: Optional[str]) -> Optional[str]:
         """Ein Kontraktbezug muss ein offener Kontrakt des Mandanten sein - sonst Pruefgrund, nicht stilles Verwerfen."""
@@ -706,13 +762,23 @@ class DocflowService:
             raise ValidationFailedError("Nur Dokumente im Status Entwurf (draft) können freigegeben werden")
         now = datetime.now(timezone.utc)
         self._kommando("release")
+        # Fremde Waehrung: steuerlichen Kurs und Euro-Betraege festhalten (§ 16 Abs. 6 UStG, beleg_umrechnung); fehlt
+        # der BMF-Monatskurs noch, ist die Umrechnung vorlaeufig - die Freigabe wird nicht gesperrt.
+        from app.services.beleg_umrechnung import umrechnung
+
+        umgerechnet = umrechnung(self.db, self.tenant_id, header)
         new_number = self.allocate_doc_number(str(header.get("doc_type") or ""), now)
         self.db.execute(
-            text("UPDATE domain_docflow.document_headers SET doc_number=:doc_number, status='open', updated_at=NOW(), version=version+1, updated_by=:updated_by WHERE id=:id AND tenant_id=:tenant_id"),
-            {"id": doc_id, "tenant_id": self.tenant_id, "doc_number": new_number, "updated_by": self._wer(released_by)},
+            text("UPDATE domain_docflow.document_headers SET doc_number=:doc_number, status='open', updated_at=NOW(), version=version+1, updated_by=:updated_by, "
+                 "bausteine = CASE WHEN CAST(:umrechnung AS jsonb) IS NULL THEN bausteine "
+                 "ELSE coalesce(bausteine, '{}'::jsonb) || jsonb_build_object('umrechnung', CAST(:umrechnung AS jsonb)) END "
+                 "WHERE id=:id AND tenant_id=:tenant_id"),
+            {"id": doc_id, "tenant_id": self.tenant_id, "doc_number": new_number, "updated_by": self._wer(released_by),
+             "umrechnung": json.dumps(umgerechnet) if umgerechnet else None},
         )
         if str(header.get("doc_type")) == "sales_delivery":
             self._kontrakt_abrufe_buchen({**header, "doc_number": new_number}, self._wer(released_by))
+        self._steuerentscheidung_festhalten(doc_id, {**header, "doc_number": new_number}, self._wer(released_by))
         response = {"command": "release", "source_doc_id": doc_id, "target_doc_id": None, "status": "ok",
                     "payload": {"doc_number": new_number, "doc_type": str(header.get("doc_type") or "")}}
         self.store_idempotent_response("release", doc_id, idempotency_key, response, {})
@@ -995,7 +1061,9 @@ class DocflowService:
                 Decimal(str(src.get("discount_percent") or 0)), Decimal(str(src.get("tax_rate") or 0)),
                 Decimal(str(src.get("price_unit_quantity") or 1)),
             )
-            total_net += line_net; total_tax += line_tax; total_gross += line_gross
+            total_net += line_net
+            total_tax += line_tax
+            total_gross += line_gross
         if payload.dry_run:
             self.db.rollback()  # Trockenlauf: nichts geschrieben, Sperre frei
             return {"command": "convert", "source_doc_id": doc_id, "target_doc_id": None, "status": "dry_run",
@@ -1011,9 +1079,11 @@ class DocflowService:
             text("""
                 INSERT INTO domain_docflow.document_headers
                 (id, tenant_id, doc_type, doc_number, status, source_system, source_ref, customer_id, supplier_id,
-                 currency, total_net, total_tax, total_gross, document_date, version, created_by, updated_by, created_at, updated_at)
+                 currency, total_net, total_tax, total_gross, document_date, version, created_by, updated_by, created_at, updated_at,
+                 bausteine)
                 VALUES (:id, :tenant_id, :doc_type, :doc_number, 'open', 'docflow.convert', :source_ref, :customer_id, :supplier_id,
-                 :currency, :total_net, :total_tax, :total_gross, :document_date, 1, :created_by, :updated_by, NOW(), NOW())
+                 :currency, :total_net, :total_tax, :total_gross, :document_date, 1, :created_by, :updated_by, NOW(), NOW(),
+                 CAST(:bausteine AS jsonb))
             """),
             {
                 "id": target_id, "tenant_id": self.tenant_id, "doc_type": payload.target_doc_type,
@@ -1022,6 +1092,7 @@ class DocflowService:
                 "currency": source.get("currency") or "EUR",
                 "total_net": _money(total_net), "total_tax": _money(total_tax), "total_gross": _money(total_gross),
                 "document_date": now, "created_by": self._wer(payload.created_by), "updated_by": self._wer(payload.created_by),
+                "bausteine": json.dumps(_geerbte_bausteine(source.get("bausteine"), payload.target_doc_type), default=str),
             },
         )
         self.db.execute(
@@ -1059,7 +1130,11 @@ class DocflowService:
                     "batch_id": src.get("batch_id"), "charge": src.get("charge"), "contract_ref": src.get("contract_ref"),
                     "tax_rate": tax_rate, "line_total_net": line_net,
                     "line_total_tax": line_tax,
-                    "line_total_gross": line_gross, "metadata": json.dumps({"converted_from": str(src["id"])}),
+                    "line_total_gross": line_gross,
+                    # Der Lagerplatz geht mit, wie Charge und Kontrakt.
+                    "metadata": json.dumps({"converted_from": str(src["id"]),
+                                            **({"lagerplatz": (src.get("metadata") or {}).get("lagerplatz")}
+                                               if (src.get("metadata") or {}).get("lagerplatz") else {})}),
                 },
             )
             self.db.execute(
@@ -1169,6 +1244,7 @@ class DocflowService:
                 gross_amount=Decimal(str(header.get("total_gross") or 0)),
                 posted_by=self._wer(payload.posted_by),
                 steuergruppen=gruppen,
+                docflow_beleg_id=doc_id,
             )
         doc_type = str(header.get("doc_type") or "")
         nummer = str(header["doc_number"])
@@ -1179,7 +1255,7 @@ class DocflowService:
                 finance_result = {"journal_entry_id": buche_verkaufsgutschrift(
                     self.db, self.tenant_id, nummer=nummer, datum=header.get("document_date"), gruppen=gruppen,
                     rechnungsnummer=self._bezugsnummer(doc_id, "invoice_to_credit_memo"), posted_by=wer,
-                    kunden_id=header.get("customer_id"))}
+                    kunden_id=header.get("customer_id"), docflow_beleg_id=doc_id)}
             elif doc_type in {"purchase_invoice", "purchase_credit_memo"}:
                 if not str(header.get("supplier_id") or ""):
                     raise ValidationFailedError("Ein Einkaufsbeleg wird nur mit Lieferant gebucht.")
@@ -1194,7 +1270,7 @@ class DocflowService:
                     journal_id = buche_einkaufsgutschrift(
                         self.db, self.tenant_id, nummer=nummer, datum=header.get("document_date"), gruppen=gruppen,
                         rechnungsnummer=self._bezugsnummer(doc_id, "purchase_invoice_to_credit_memo"),
-                        posted_by=wer, beleg=beleg)
+                        posted_by=wer, beleg=beleg, docflow_beleg_id=doc_id)
                 finance_result = {"journal_entry_id": journal_id}
         except Steuerklaerung as klaerung:
             raise ConflictError(f"Beleg {nummer} nicht gebucht, bitte prüfen: {klaerung}") from klaerung
@@ -1311,3 +1387,12 @@ class DocflowService:
         self.best_effort_audit("docflow_reverse", "docflow_document", doc_id, response)
         self.db.commit()
         return response
+
+
+def _geerbte_bausteine(quelle: Any, zielart: str) -> dict[str, Any]:
+    """Kopfbausteine, die der Folgebeleg vom Vorgaenger erbt: nur die der Zielbelegart (Belegvertrag), nie
+    Systembausteine wie ``umrechnung`` - z. B. traegt die Rechnung die Warenbewegung des Lieferscheins weiter."""
+    from app.core.belegvertrag import KOPFBAUSTEINE
+
+    erlaubt = set(KOPFBAUSTEINE.get(zielart, ()))
+    return {name: inhalt for name, inhalt in (quelle or {}).items() if name in erlaubt and isinstance(inhalt, dict)}

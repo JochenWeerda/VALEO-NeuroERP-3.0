@@ -805,6 +805,9 @@ class Article(Base):
     mehrwertsteuer_prozent = Column(DECIMAL(5, 2), nullable=True)
     steuerschluessel_verkauf = Column(String(2), nullable=True)
     steuerschluessel_einkauf = Column(String(2), nullable=True)
+    # Steuerfindung (Vorgabe 03.12.2026): § 24 UStG nur fuer land-/forstwirtschaftliche Urerzeugnisse.
+    urerzeugnis = Column(Boolean, nullable=False, default=False, server_default="false")
+    forstwirtschaftlich = Column(Boolean, nullable=False, default=False, server_default="false")
     warengruppe = Column(String(80), nullable=True)
     # Dangerous goods
     gefahrgutklasse = Column(String(40), nullable=True)
@@ -1194,6 +1197,8 @@ class Account(Base):
     # Gesperrt: bleibt im Kontenplan sichtbar, nimmt aber keine neue Buchungszeile an
     # (Trigger an journal_entry_lines, Migration konto_sperre_20261012).
     posting_blocked = Column(Boolean, nullable=False, default=False, server_default="false")
+    # DATEV rechnet auf diesem Konto die Steuer selbst: Export brutto ohne BU-Schluessel (Kanzlei entscheidet)
+    datev_automatikkonto = Column(Boolean, nullable=False, default=False, server_default="false")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     deleted_at = Column(DateTime(timezone=True), nullable=True)

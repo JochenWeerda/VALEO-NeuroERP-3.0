@@ -37,15 +37,24 @@ STUFE = {
 }
 
 
+#: Codes, die wie Fachrollen aussehen, aber keine Anmelderollen sind. Je Eintrag der Grund; die Liste waechst nur
+#: mit Begruendung. Teilnehmerklassen der Beschlussordnung (app/governance/beschlussordnung.py, ADR-089) ordnen
+#: Personen in Organen und Funktionen ein - sie vergibt kein Anmeldedienst und sie oeffnen keinen Weg.
+KEINE_FACHROLLEN = {
+    "RESOLUTION_ADMIN": "Beschlussordnung: Geschaeftsrolle der Beschlussverwaltung (BUSINESS_ROLE), stimmt nicht ab",
+    "SYSTEM_ADMIN": "Beschlussordnung: technische Rolle (TECHNICAL_ROLE), ohne Stimmrecht",
+}
+
+
 def rollen_im_code() -> dict[str, list[str]]:
-    """Rolle -> Dateien unter app/, die sie nennen."""
+    """Rolle -> Dateien unter app/, die sie nennen (ohne KEINE_FACHROLLEN)."""
     gefunden: dict[str, set[str]] = {}
     for datei in sorted((REPO / "app").rglob("*.py")):
         try:
             text = datei.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        for rolle in set(ROLLE.findall(text)):
+        for rolle in set(ROLLE.findall(text)) - KEINE_FACHROLLEN.keys():
             gefunden.setdefault(rolle, set()).add(datei.relative_to(REPO).as_posix())
     return {rolle: sorted(dateien) for rolle, dateien in sorted(gefunden.items())}
 

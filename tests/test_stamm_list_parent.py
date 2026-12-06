@@ -63,6 +63,20 @@ def test_pilot_listen_children_share_stamm_list_shell(screen_id: str) -> None:
     assert any(action.get("key") == "export" for action in screen["actions"])
 
 
+def test_offene_auftragspositionen_binden_docflow_felder_und_auftragsroute() -> None:
+    from app.api.v1.endpoints.o2c_chain import OpenOrderPosition, router
+    from app.core.screen_definitions_domain_batch15 import (
+        build_verkauf_unerledigte_auftrags_positionen_screen_definition,
+    )
+
+    screen = build_verkauf_unerledigte_auftrags_positionen_screen_definition()
+    endpoint = next(route.path for route in router.routes if route.name == "list_open_positions")
+    assert screen["dataSources"][0]["endpoint"] == f"/api/v1{endpoint}"
+    table = screen["tables"][0]
+    assert {column["key"] for column in table["columns"]} == OpenOrderPosition.model_fields.keys() - {"id", "order_id"}
+    assert table["rowRouteTemplate"] == "/sales/order-editor/{order_id}"
+
+
 def test_build_stamm_list_screen_validates_row_route_template() -> None:
     with pytest.raises(ValueError, match="Platzhalter"):
         build_stamm_list_screen(

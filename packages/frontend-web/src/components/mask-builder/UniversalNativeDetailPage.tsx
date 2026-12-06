@@ -1,3 +1,4 @@
+import { printTable } from '@/lib/export-utils'
 import { prefillDeclaredInputs } from './runtime/resource-response-adapter'
 import { readDownload, saveReadDownload } from './runtime/read-download'
 /**
@@ -49,6 +50,7 @@ import { useScreenDefinition } from '@/lib/api/masks'
 import { useToast } from '@/hooks/use-toast'
 import type { ActionResult } from '@/components/mask-builder/runtime/useActionRuntime'
 import { ActionInputDialog } from '@/components/mask-builder/renderers/ActionInputDialog'
+import { BezugsKontext } from '@/components/mask-builder/runtime/BezugsKontext'
 import { docflowEditInput, isDocflowEdit } from './runtime/docflow-edit-input'
 import { docflowConvertInput, docflowConversionOptionsUrl, isDocflowConvert } from './runtime/docflow-convert-input'
 
@@ -100,6 +102,12 @@ function renderProposedChange(change: unknown, index: number): string {
 }
 
 const MODERATE_OR_ABOVE = new Set(['moderate', 'high', 'critical'])
+
+/** Partner des offenen Datensatzes (Belegkopf ``partner_id``) fuer die Vorbelegung in Eingabedialogen. */
+function bezugsPartner(entity: unknown): string | undefined {
+  const wert = (entity as Record<string, unknown> | null | undefined)?.partner_id
+  return typeof wert === 'string' && wert ? wert : undefined
+}
 
 export function UniversalNativeDetailPage(props: UniversalNativeDetailPageProps): JSX.Element {
   if (props.entityId === 'new' || props.entityId === 'neu') {
@@ -259,6 +267,19 @@ function NativeExistingDetailPage({
       return
     }
     const actionDef = schemaQuery.data?.actions?.find((a) => a.key === actionKey)
+    if (screenId === 'fuhrpark/fahrzeug-stamm' && actionDef?.localEffect === 'print' && !actionDef.commandEndpoint) {
+      const { id, kennzeichen, marke, typ, status, kilometerstand } = runtime.entityData
+      if (!entityId || id !== entityId || typeof kennzeichen !== 'string' || !kennzeichen.trim()) {
+        setActionError('Zum Drucken muss eine gespeicherte Fahrzeugakte geöffnet sein.')
+        return
+      }
+      printTable([{ kennzeichen, marke, typ, status, kilometerstand }], 'Fahrzeugakte', [
+        { key: 'kennzeichen', label: 'Kennzeichen' }, { key: 'marke', label: 'Marke' },
+        { key: 'typ', label: 'Typ' }, { key: 'status', label: 'Status' },
+        { key: 'kilometerstand', label: 'Kilometerstand' },
+      ])
+      return
+    }
     // Lese-Download der Objektseite ohne Kommando: kein Pending-Zustand. Mit Kommando (Belegdruck mit Druckvermerk)
     // laeuft der normale Aktionsweg und der Download folgt dem Erfolg.
     if (actionDef?.download && !actionDef.commandEndpoint && !actionDef.inputFields?.length) {
@@ -541,6 +562,7 @@ function NativeExistingDetailPage({
       {stage === 'input' && pendingAction && (() => {
         const actionDef = schemaQuery.data?.actions?.find((a) => a.key === pendingAction.actionKey)
         return actionDef ? (
+          <BezugsKontext.Provider value={{ partner: bezugsPartner(runtime.entityData) }}>
           <ActionInputDialog
             action={actionDef}
             initialValues={pendingAction.payload}
@@ -550,6 +572,7 @@ function NativeExistingDetailPage({
             onCancel={resetDialogs}
             onSubmit={(werte) => { void advanceFromInput({ ...pendingAction, payload: { ...pendingAction.payload, ...werte } }) }}
           />
+          </BezugsKontext.Provider>
         ) : null
       })()}
 

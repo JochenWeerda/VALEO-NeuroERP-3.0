@@ -48,7 +48,13 @@ def db():
     richte_skr03_ein(sitzung, mandant)
     sitzung.execute(sa.text("INSERT INTO domain_crm.customers (id, tenant_id, customer_number, company_name) "
                             "VALUES (:id, :t, 'K-KB', 'Hof Baustein')"), {"id": kunde, "t": mandant})
-    sitzung.flush()
+    # Zahlungsbedingung ist Auswahl aus dem Stamm (beleg_kopfauswahl, 03.12.2026).
+    sitzung.execute(sa.text("INSERT INTO domain_shared.zahlungsbedingungen (id, tenant_id, zabd_nr, bezeichnung, "
+                            "skonto1_tage, skonto1_prozent, netto_tage, aktiv) "
+                            "VALUES (:id, :t, 'ZB14', '14 Tage 2 %', 14, 2, 30, true)"),
+                    {"id": str(uuid.uuid4()), "t": mandant})
+    # Festschreiben in die aeussere Transaktion: ein abgelehnter Beleg rollt die Sitzung zurueck, der Mandant bleibt.
+    sitzung.commit()
     try:
         yield {"db": sitzung, "mandant": mandant, "kunde": kunde}
     finally:
@@ -78,12 +84,17 @@ def _kopf(w, beleg: str) -> dict:
 
 def test_auftrag_traegt_lieferung_zahlung_texte_aus_der_flachen_maskenform(db):
     beleg = _auftrag(db, **{"lieferung__liefertermin": "2026-12-01", "lieferung__lieferadresse": "Hof 3, Leer",
-                            "zahlung__zahlungsbedingung": "14 Tage 2 %", "zahlung__skonto_prozent": 2,
+                            "zahlung__zahlungsbedingung": "ZB14", "zahlung__skonto_prozent": 2,
                             "texte__betreff": "Weizen Ernte 2026", "texte__notiz": ""})
     kopf = _kopf(db, beleg)
+    zahlung = kopf["bausteine"].pop("zahlung")
     assert kopf["bausteine"] == {"lieferung": {"liefertermin": "2026-12-01", "lieferadresse": "Hof 3, Leer"},
-                                 "zahlung": {"zahlungsbedingung": "14 Tage 2 %", "skonto_prozent": 2},
-                                 "texte": {"betreff": "Weizen Ernte 2026"}}  # leeres Feld faellt weg
+                                 "texte": {"betreff": "Weizen Ernte 2026"},  # leeres Feld faellt weg
+                                 "organisation": {"niederlassung": "0"}}  # ohne Angabe: Hauptgeschaeftsstelle
+    # Erfasstes Skonto bleibt; Zahlungstext und Faelligkeit (Belegdatum + 30 Tage) kommen aus dem Stamm.
+    assert {k: zahlung[k] for k in ("zahlungsbedingung", "skonto_prozent", "zahlungstext")} == {
+        "zahlungsbedingung": "ZB14", "skonto_prozent": 2, "zahlungstext": "14 Tage 2 % Skonto, 30 Tage netto"}
+    assert zahlung["faellig_am"]
     assert kopf["flach"]["lieferung__liefertermin"] == "2026-12-01"
 
 
@@ -96,7 +107,8 @@ def test_aendern_ersetzt_je_baustein_und_leer_entfernt(db):
     svc.update_document(beleg, DocflowUpdateRequest.model_validate({
         "expected_version": 1, "idempotency_key": f"k-{uuid.uuid4().hex}",
         "texte__betreff": "Neu", "lieferung__liefertermin": ""}))
-    assert _kopf(db, beleg)["bausteine"] == {"texte": {"betreff": "Neu"}}  # Lieferung geleert, Texte ersetzt
+    # Lieferung geleert, Texte ersetzt, Organisation (nicht geaendert) bleibt.
+    assert _kopf(db, beleg)["bausteine"] == {"texte": {"betreff": "Neu"}, "organisation": {"niederlassung": "0"}}
 
 
 def test_fremder_baustein_und_unbekanntes_feld_werden_abgelehnt(db):
@@ -106,6 +118,10 @@ def test_fremder_baustein_und_unbekanntes_feld_werden_abgelehnt(db):
         _auftrag(db, bausteine={"kontrakt": {"nummer": "K-1"}})
     with pytest.raises(ValidationFailedError, match="kennt"):
         _auftrag(db, **{"lieferung__rampe": "3"})
+    with pytest.raises(ValidationFailedError, match=r"nicht \(aktiv\) angelegt"):
+        _auftrag(db, **{"zahlung__zahlungsbedingung": "14 Tage 2 %"})  # Freitext statt Stammsatz
+    with pytest.raises(ValidationFailedError, match="kein zulaessiger Wert"):
+        _auftrag(db, **{"lieferung__incoterm": "frei Haus"})
 
 
 def test_die_belegmaske_pflegt_die_bausteine_ihrer_belegart():

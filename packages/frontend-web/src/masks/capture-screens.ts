@@ -433,7 +433,10 @@ export const streckeDispositionScreen = {
           "key": "loeschen",
           "label": "Löschen",
           "dangerLevel": "moderate",
-          "permission": "logistics.strecke.delete"
+          "permission": "logistics.strecke.delete",
+          "commandEndpoint": "/api/v1/tours/{entity_id}",
+          "method": "DELETE",
+          "requiresConfirmation": true
         }
       ]
     }
@@ -445,7 +448,22 @@ export const streckeDispositionScreen = {
       "kind": "primary",
       "dangerLevel": "safe",
       "permission": "logistics.strecke.schreiben",
-      "zone": "header"
+      "zone": "header",
+      "commandEndpoint": "/api/v1/tours",
+      "method": "POST",
+      "inputFields": [
+        {
+          "key": "date",
+          "label": "Datum",
+          "type": "date",
+          "required": true
+        },
+        {
+          "key": "notes",
+          "label": "Notiz",
+          "type": "text"
+        }
+      ]
     }
   ],
   "noWorkflowReason": "Die Disposition plant Touren. Eine Belegkette haengt nicht an dieser Liste.",
@@ -1358,11 +1376,10 @@ export const tourenplanungScreen = {
     {
       "key": "aufloesen",
       "label": "Auflösen",
-      "command": "tour.resolveDeliveryNote",
       "kind": "secondary",
       "dangerLevel": "safe",
       "zone": "footer",
-      "stubReason": "Liest den Lieferschein und setzt das Ziel."
+      "localEffect": "view"
     },
     {
       "key": "anlegen",
@@ -1420,10 +1437,9 @@ export const tourenplanungScreen = {
         {
           "key": "hinweise",
           "label": "Hinweise",
-          "command": "tour.showHints",
           "dangerLevel": "safe",
           "permission": "logistics.tour.read",
-          "stubReason": "Zeigt die Hinweise zur Tour in der Maske."
+          "localEffect": "view"
         },
         {
           "key": "storno",
@@ -1564,16 +1580,6 @@ export const transporteFahrerScreen = {
       "stubReason": "Oeffnet das bestehende Fahrerformular."
     },
     {
-      "key": "verfuegbar",
-      "label": "Verfügbaren Fahrer öffnen",
-      "command": "driver.openAvailable",
-      "enabledWhen": "driver.hasAvailable",
-      "kind": "secondary",
-      "dangerLevel": "safe",
-      "zone": "footer",
-      "stubReason": "Oeffnet den ersten verfuegbaren Fahrer."
-    },
-    {
       "key": "touren",
       "label": "Tourenplanung",
       "navigationRoute": "/logistik/tourenplanung",
@@ -1594,11 +1600,10 @@ export const transporteFahrerScreen = {
     {
       "key": "export",
       "label": "Export",
-      "command": "driver.export",
       "kind": "secondary",
       "dangerLevel": "safe",
       "zone": "footer",
-      "stubReason": "Exportiert die sichtbare Fahrerliste."
+      "localEffect": "download"
     }
   ],
   "tables": [
@@ -1611,6 +1616,21 @@ export const transporteFahrerScreen = {
       "virtualized": true,
       "rowHeight": 44,
       "rowRouteTemplate": "/transporte/fahrer/{id}",
+      "rowActions": [
+        {
+          "key": "verfuegbar",
+          "label": "Verfügbaren Fahrer öffnen",
+          "dangerLevel": "safe",
+          "localEffect": "navigation",
+          "navigationRoute": "/transporte/fahrer/{id}",
+          "visibleWhen": {
+            "field": "status",
+            "values": [
+              "verfuegbar"
+            ]
+          }
+        }
+      ],
       "columns": [
         {
           "key": "name",
@@ -1648,6 +1668,40 @@ export const transporteFahrerScreen = {
     }
   ],
   "noWorkflowReason": "Der Status haengt am Fahrer. Touren heute wird aus den Touren gezaehlt.",
+  "listExperience": {
+    "searchFields": [
+      "name",
+      "fahrzeug",
+      "status"
+    ],
+    "aggregates": [],
+    "export": {
+      "filenamePrefix": "Fahrer_",
+      "delimiter": ";",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Name"
+        },
+        {
+          "key": "status",
+          "label": "Status"
+        },
+        {
+          "key": "fahrzeug",
+          "label": "Fahrzeug"
+        },
+        {
+          "key": "fuehrerschein",
+          "label": "Führerschein"
+        },
+        {
+          "key": "touren_heute",
+          "label": "Touren heute"
+        }
+      ]
+    }
+  },
   "layout": {
     "floorplan": "worklist",
     "density": "expertDense",
@@ -1760,10 +1814,41 @@ export const tourFrachtArbeitsraumScreen = {
       "kind": "primary",
       "dangerLevel": "safe",
       "zone": "footer",
-      "command": "fracht.calculateProbe",
       "permission": "logistics:read",
       "forbiddenForAgents": true,
-      "stubReason": "Berechnet die Frachtprobe aus den Feldern des Arbeitsraums."
+      "localEffect": "view",
+      "inputFields": [
+        {
+          "key": "carrier_id",
+          "label": "Spediteur",
+          "type": "select",
+          "required": true
+        },
+        {
+          "key": "distance_km",
+          "label": "Entfernung (km)",
+          "type": "number",
+          "required": true
+        },
+        {
+          "key": "weight_kg",
+          "label": "Gewicht (kg)",
+          "type": "number",
+          "required": true
+        },
+        {
+          "key": "postal_code_from",
+          "label": "Abgangs-PLZ",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "postal_code_to",
+          "label": "Ziel-PLZ",
+          "type": "text",
+          "required": true
+        }
+      ]
     }
   ],
   "tables": [
@@ -1856,7 +1941,17 @@ export const tourFrachtArbeitsraumScreen = {
             "values": [
               true
             ]
-          }
+          },
+          "commandEndpoint": "/api/v1/logistik/freight-tariffs/{entity_id}/cancel",
+          "method": "POST",
+          "requiresConfirmation": true,
+          "inputFields": [
+            {
+              "key": "grund",
+              "label": "Grund",
+              "type": "text"
+            }
+          ]
         }
       ],
       "columns": [
@@ -2027,7 +2122,12 @@ export const frachttabellenScreen = {
       "command": "fracht.addPosition",
       "permission": "logistics:write",
       "forbiddenForAgents": true,
-      "stubReason": "Erfasst eine Staffelposition in der Maske; gespeichert wird mit der Tabelle."
+      "inputFlow": {
+        "kind": "humanForm",
+        "projectPermission": true,
+        "submitEndpoint": "/api/v1/logistik/frachttabellen/{entity_id}/positionen",
+        "method": "POST"
+      }
     }
   ],
   "tables": [
@@ -2186,7 +2286,14 @@ export const versandprofileScreen = {
       "kind": "primary",
       "dangerLevel": "safe",
       "zone": "header",
-      "stubReason": "Legt das Versandprofil an."
+      "permission": "logistics.versandprofil.write",
+      "inputFlow": {
+        "kind": "humanForm",
+        "projectPermission": true,
+        "submitEndpoint": "/api/v1/logistik/versand/profile",
+        "method": "POST"
+      },
+      "forbiddenForAgents": true
     },
     {
       "key": "avis",
@@ -2195,7 +2302,14 @@ export const versandprofileScreen = {
       "kind": "secondary",
       "dangerLevel": "safe",
       "zone": "footer",
-      "stubReason": "Legt ein Lieferavis an."
+      "permission": "logistics.versandprofil.write",
+      "inputFlow": {
+        "kind": "humanForm",
+        "projectPermission": true,
+        "submitEndpoint": "/api/v1/logistik/versand/avise",
+        "method": "POST"
+      },
+      "forbiddenForAgents": true
     }
   ],
   "tabs": [
@@ -3030,29 +3144,64 @@ export const fuhrparkFahrzeugStammScreen = {
     {
       "key": "drucker",
       "label": "Drucker einrichten",
-      "command": "fuhrpark.setupDrucker",
       "kind": "secondary",
       "dangerLevel": "safe",
       "zone": "footer",
-      "stubReason": "Hinterlegt den Drucker an der Fahrzeugakte."
+      "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten",
+      "method": "POST",
+      "permission": "fuhrpark.drucker.write",
+      "responseAdapter": "resource.v1",
+      "forbiddenForAgents": true,
+      "inputPrefill": "entity",
+      "inputFields": [
+        {
+          "key": "drucker_name",
+          "label": "Druckername",
+          "type": "text",
+          "required": true
+        }
+      ]
     },
     {
       "key": "drucken",
       "label": "Drucken",
-      "command": "fuhrpark.printAkte",
       "kind": "secondary",
       "dangerLevel": "safe",
       "zone": "footer",
-      "stubReason": "Druckt die Fahrzeugakte."
+      "localEffect": "print"
     },
     {
       "key": "unfall",
       "label": "Unfall-Anzeige",
-      "command": "fuhrpark.reportUnfall",
       "kind": "secondary",
       "dangerLevel": "moderate",
       "zone": "footer",
-      "stubReason": "Erfasst eine Unfallanzeige zum Fahrzeug."
+      "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige",
+      "method": "POST",
+      "permission": "fuhrpark.unfall.create",
+      "responseAdapter": "resource.v1",
+      "forbiddenForAgents": true,
+      "requiresConfirmation": true,
+      "inputFields": [
+        {
+          "key": "datum",
+          "label": "Unfallzeit",
+          "type": "datetime",
+          "required": true
+        },
+        {
+          "key": "ort",
+          "label": "Unfallort",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "beschreibung",
+          "label": "Beschreibung",
+          "type": "textarea",
+          "required": true
+        }
+      ]
     },
     {
       "key": "loeschen",
@@ -4216,7 +4365,14 @@ export const personalBewerbungEinwilligungScreen = {
       "kind": "primary",
       "dangerLevel": "safe",
       "zone": "header",
-      "stubReason": "Erteilt die Einwilligung gegen die gewaehlte Fassung."
+      "permission": "personal.bewerbung.write",
+      "inputFlow": {
+        "kind": "humanForm",
+        "projectPermission": true,
+        "submitEndpoint": "/api/v1/personal/applications/{entity_id}/einwilligung",
+        "method": "POST"
+      },
+      "forbiddenForAgents": true
     },
     {
       "key": "widerrufen",
@@ -4226,7 +4382,14 @@ export const personalBewerbungEinwilligungScreen = {
       "dangerLevel": "moderate",
       "zone": "header",
       "requiresConfirmation": true,
-      "stubReason": "Widerruft die Einwilligung sofort, ohne Grund."
+      "permission": "personal.bewerbung.write",
+      "inputFlow": {
+        "kind": "humanForm",
+        "projectPermission": true,
+        "submitEndpoint": "/api/v1/personal/applications/{entity_id}/einwilligung",
+        "method": "DELETE"
+      },
+      "forbiddenForAgents": true
     },
     {
       "key": "zurueck",
@@ -4805,7 +4968,14 @@ export const adminPostfaecherScreen = {
       "kind": "secondary",
       "dangerLevel": "safe",
       "zone": "header",
-      "stubReason": "Fuehrt zur Anmeldung bei Google bzw. Microsoft fuer das geladene Postfach."
+      "permission": "admin.postfach.write",
+      "inputFlow": {
+        "kind": "humanForm",
+        "projectPermission": true,
+        "submitEndpoint": "/api/v1/admin/postfaecher/{entity_id}/anmeldung/start",
+        "method": "POST"
+      },
+      "forbiddenForAgents": true
     },
     {
       "key": "neu",

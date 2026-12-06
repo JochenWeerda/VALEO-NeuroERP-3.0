@@ -2,7 +2,9 @@
 CRM Pydantic Schemas
 """
 
-from pydantic import BaseModel, EmailStr, Field, ConfigDict
+import re
+
+from pydantic import BaseModel, EmailStr, Field, ConfigDict, field_validator
 from typing import Optional
 from datetime import datetime
 from enum import Enum
@@ -115,8 +117,25 @@ class Lead(LeadBase):
 
 # --- BetriebsProfil Schemas ---
 
+#: Registriernummer nach Viehverkehrsverordnung: 12 Ziffern (Land, Kreis, Gemeinde, Betrieb), wahlweise mit 276 davor.
+_VVVO = re.compile(r"^(276)?[0-9]{12}$")
+
+
+def _vvvo_normalisiert(wert: Optional[str]) -> Optional[str]:
+    """Leerzeichen, Punkte und Bindestriche entfernen; leer = keine Angabe. Falsches Format ist ein Fehler."""
+    if wert is None:
+        return None
+    kompakt = re.sub(r"[\s.\-/]", "", str(wert))
+    if not kompakt:
+        return None
+    if not _VVVO.fullmatch(kompakt):
+        raise ValueError("VVVO-Nr. muss 12 Ziffern haben (wahlweise mit 276 davor)")
+    return kompakt
+
+
 class BetriebsProfilBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
+    vvvo_nr: Optional[str] = Field(None, description="Registriernummer nach ViehVerkV (Rueckverfolgung, QS)")
     betriebsform: Optional[str] = None
     flaeche_ha: Optional[float] = None
     tierbestand: Optional[int] = None
@@ -125,16 +144,19 @@ class BetriebsProfilBase(BaseModel):
 
 
 class BetriebsProfilCreate(BetriebsProfilBase):
-    pass
+    _vvvo = field_validator("vvvo_nr")(classmethod(lambda cls, v: _vvvo_normalisiert(v)))
 
 
 class BetriebsProfilUpdate(BaseModel):
     name: Optional[str] = None
+    vvvo_nr: Optional[str] = None
     betriebsform: Optional[str] = None
     flaeche_ha: Optional[float] = None
     tierbestand: Optional[int] = None
     contact_id: Optional[str] = None
     notes: Optional[str] = None
+
+    _vvvo = field_validator("vvvo_nr")(classmethod(lambda cls, v: _vvvo_normalisiert(v)))
 
 
 class BetriebsProfil(BetriebsProfilBase):
@@ -142,6 +164,7 @@ class BetriebsProfil(BetriebsProfilBase):
 
     id: str
     created_at: datetime
+    contact_name: Optional[str] = None
 
 
 # --- Opportunity Schemas ---

@@ -52,7 +52,10 @@ def test_actual_partner_lookup_and_validation_are_tenant_bound(context, partners
     payload = DocflowCreateRequest(doc_type=kind, doc_number='SYNTHETIC', **{field: identifier})
     with Session(engine) as db:
         result = search_partners(db, context.tenant, kind, 'SYNTHETIC', 25)
-        assert result == [{'value': identifier, 'label': identifier + ' - SYNTHETIC ' + ('Customer' if kind == 'sales_offer' else 'Supplier')}]
+        name = 'SYNTHETIC ' + ('Customer' if kind == 'sales_offer' else 'Supplier')
+        # Treffer "Suchbegriff · Nr · Name" (Nutzervorgabe 02.12.2026); ohne Geschaeftspartner kein Suchbegriff.
+        assert result == [{'value': identifier, 'suchbegriff': None, 'nummer': identifier, 'name': name,
+                           'label': identifier + ' · ' + name}]
         validate_partner(db, context.tenant, payload)
         assert search_partners(db, str(uuid4()), kind, 'SYNTHETIC', 25) == []
         with pytest.raises(ValidationFailedError):

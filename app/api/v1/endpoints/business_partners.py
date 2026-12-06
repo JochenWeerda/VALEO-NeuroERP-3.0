@@ -1129,7 +1129,7 @@ def _to_out(row: BusinessPartner) -> BusinessPartnerEnvelope:
 def _apply_payload(row: BusinessPartner, payload: BusinessPartnerPayload) -> None:
     ci = payload.core_identity
     row.partner_number = ci.partner_number
-    row.matchcode = ci.matchcode
+    row.matchcode = BusinessPartnerService.suchbegriff_aus_payload(payload)  # gesetzt bleibt, leer = Vorschlag
     row.name_1 = ci.name_1
     row.name_2 = ci.name_2
     row.legal_form = ci.legal_form

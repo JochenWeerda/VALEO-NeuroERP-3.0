@@ -22,7 +22,9 @@ from app.api.v1.schemas.procurement_match_schemas import (
     FollowUpListOut,
     FollowUpOut,
     MatchOut,
+    MatchRecordOut,
     MatchResultListOut,
+    MatchReviewRow,
     OrderPickerListOut,
     RechnungspruefungOut,
     ThreeWayMatchOut,
@@ -53,10 +55,11 @@ class ErsCreditIn(BaseModel):
 @router.get("/match/orders", response_model=OrderPickerListOut, summary="Bestellungen mit Match-Übersicht (Picker)")
 def list_orders(
     limit: int = Query(50, ge=1, le=500),
+    skip: int = Query(0, ge=0),
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
-    return {"items": ProcurementMatchService(db, tenant_id).list_orders(limit=limit)}
+    return {"items": ProcurementMatchService(db, tenant_id).list_orders(limit=limit, skip=skip)}
 
 
 @router.get("/match", response_model=MatchOut, summary="3-Wege-Match je Bestellung (Bestellung ↔ Wareneingang)")
@@ -75,6 +78,43 @@ def match_three_way(
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
     return ProcurementMatchService(db, tenant_id).match_three_way(bestellung)
+
+
+@router.get("/match/orders/{entity_id}/review", response_model=list[MatchReviewRow], summary="Prüfdetails zur Bestellung")
+def review_order_match(
+    entity_id: str,
+    db: Session = Depends(get_db),
+    tenant_id: str = Depends(get_tenant_id),
+) -> list[MatchReviewRow]:
+    result = ProcurementMatchService(db, tenant_id).match_three_way(entity_id)
+    if not result["found"]:
+        raise HTTPException(404, "Bestellung nicht gefunden.")
+    value = result["three_way"]
+    rows = [
+        MatchReviewRow(art="Bestellung", bezug=result["bestellnummer"], netto=value["bestellt_wert"]),
+        MatchReviewRow(art="Gelieferter Wert", bezug=result["bestellnummer"], netto=value["geliefert_wert"]),
+        MatchReviewRow(art="Fakturierter Wert", bezug=result["bestellnummer"], netto=value["fakturiert_netto"],
+                       abweichung_pct=value["abweichung_pct"]),
+    ]
+    rows.extend(MatchReviewRow(
+        art="Bestellposition", bezug=str(item.get("artikel_nr") or item["pos_nr"]),
+        hinweis=item.get("bezeichnung"), bestellt=item["bestellt"], geliefert=item["geliefert"],
+        offen=item["offen"], einheit=item.get("einheit"), abweichung_pct=item["abweichung_pct"],
+    ) for item in result["positionen"])
+    rows.extend(MatchReviewRow(art="Wareneingang", bezug=item["gr_number"], hinweis=item.get("lieferschein"))
+                for item in result["wareneingaenge"])
+    rows.extend(MatchReviewRow(art="Eingangsrechnung", bezug=item["rechnungsnummer"], netto=item["gesamt_netto"],
+                               hinweis=item.get("zugeordneter_lieferschein") or item.get("quelle"))
+                for item in result["rechnungen"])
+    rows.extend(MatchReviewRow(
+        art="Rechnungsposition", bezug=f"{row['rechnung']} / {row.get('rechnungsposition') or '—'}",
+        netto=row.get("fakturiert"), abweichung_pct=row.get("abweichung_pct"),
+        hinweis=(f"Bestellposition {row['bestellposition']}, erwarteter Nettowert {row['bezug']}"
+                 if row.get("bezug") is not None else "Positionswert nicht prüfbar"),
+    ) for row in result["positionswerte"])
+    rows.extend(MatchReviewRow(art="Abweichung", bezug=item.get("schwere") or "Hinweis", hinweis=item.get("text"))
+                for item in result["ausnahmen"])
+    return rows
 
 
 @router.get("/match/follow-up", response_model=FollowUpListOut, summary="Folgeaktionen je Bestellung (append-only)")
@@ -131,13 +171,16 @@ def list_ers_credits(
     }
 
 
-class AutoMatchIn(BaseModel):
+class MatchToleranceIn(BaseModel):
+    qty_tolerance_pct: float = Field(default=2.0, ge=0, le=50)
+    price_tolerance_pct: float = Field(default=1.0, ge=0, le=50)
+
+
+class AutoMatchIn(MatchToleranceIn):
     bestellnummer: str = Field(..., min_length=1)
     po_id: Optional[str] = None
     gr_id: Optional[str] = None
     ap_invoice_id: Optional[str] = None
-    qty_tolerance_pct: float = Field(default=2.0, ge=0, le=50)
-    price_tolerance_pct: float = Field(default=1.0, ge=0, le=50)
     matched_by: Optional[str] = None
 
 
@@ -159,12 +202,16 @@ def _max_abs_position_delta_pct(positionen: list[dict[str, Any]]) -> Decimal:
 @router.post("/match/auto", response_model=AutoMatchOut, summary="PROC-3WM-001: 3-Wege-Match ausführen und Ergebnis persistieren", status_code=201, dependencies=SCHREIBEN["EINKAUF"])
 def auto_match_and_persist(
     body: AutoMatchIn,
+    request: Request,
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
     """Führt den 3-Wege-Match aus und speichert das Ergebnis in procurement_match_results."""
     from sqlalchemy import text
 
+    actor = gepruefter_akteur_aus_request(request)
+    if body.matched_by is not None and body.matched_by != actor:
+        raise HTTPException(422, "Der angegebene Bearbeiter entspricht nicht der Anmeldung.")
     service = ProcurementMatchService(db, tenant_id)
     result = service.match_three_way(body.bestellnummer)
     if not result.get("found", False):
@@ -174,8 +221,21 @@ def auto_match_and_persist(
     positionen = result.get("positionen") or []
     invoices = result.get("rechnungen") or []
     goods_receipts = result.get("wareneingaenge") or []
+    po_id = result["bestellung_id"]
+    # Der Abgleich umfasst die gesamte Bestellung. Die vorhandenen Einzel-ID-Spalten
+    # dürfen bei mehreren Belegen nicht stellvertretend auf einen davon zeigen.
+    receipt_ids = {row["id"] for row in goods_receipts}
+    invoice_ids = {row["id"] for row in invoices}
+    gr_id = next(iter(receipt_ids)) if len(receipt_ids) == 1 else None
+    invoice_id = next(iter(invoice_ids)) if len(invoice_ids) == 1 else None
+    for supplied, resolved in ((body.po_id, po_id), (body.gr_id, gr_id), (body.ap_invoice_id, invoice_id)):
+        if supplied is not None and supplied != resolved:
+            raise HTTPException(422, "Die angegebene Beleg-ID entspricht nicht eindeutig der geprüften Belegkette.")
     qty_delta_pct = _max_abs_position_delta_pct(positionen)
-    value_delta_pct = _decimal_from(three_way.get("abweichung_pct")).copy_abs()
+    positionswerte = result.get("positionswerte") or []
+    value_delta_pct = max(
+        _decimal_from(three_way.get("abweichung_pct")).copy_abs(), _max_abs_position_delta_pct(positionswerte),
+    )
     qty_tolerance_pct = _decimal_from(body.qty_tolerance_pct)
     price_tolerance_pct = _decimal_from(body.price_tolerance_pct)
 
@@ -184,6 +244,8 @@ def auto_match_and_persist(
         missing_context.append("Wareneingang")
     if not invoices:
         missing_context.append("Eingangsrechnung")
+    if any(row["status"] == "nicht_pruefbar" for row in positionswerte):
+        missing_context.append("Vergleichbarer Rechnungspositionswert")
 
     qty_ok = qty_delta_pct <= qty_tolerance_pct
     value_ok = value_delta_pct <= price_tolerance_pct
@@ -209,7 +271,7 @@ def auto_match_and_persist(
     try:
         from app.core.uuid7 import uuid7
         match_id = str(uuid7())
-        db.execute(
+        match_id = db.execute(
             text("""
                 INSERT INTO domain_procurement.procurement_match_results
                     (id, tenant_id, po_id, gr_id, ap_invoice_id, match_status,
@@ -219,11 +281,11 @@ def auto_match_and_persist(
                 VALUES (:id, :tid, :po_id, :gr_id, :ap_id, :status,
                         :qty_po, :qty_gr, :qty_ap, :price_po, :price_ap,
                         :qty_tol, :price_tol, :discr, :by, NOW())
-                ON CONFLICT DO NOTHING
+                RETURNING id
             """),
             {
                 "id": match_id, "tid": tenant_id,
-                "po_id": body.po_id, "gr_id": body.gr_id, "ap_id": body.ap_invoice_id,
+                "po_id": po_id, "gr_id": gr_id, "ap_id": invoice_id,
                 "status": match_status,
                 "qty_po": _sum_position_value(positionen, "bestellt"),
                 "qty_gr": _sum_position_value(positionen, "geliefert"),
@@ -232,13 +294,13 @@ def auto_match_and_persist(
                 "price_ap": three_way.get("fakturiert_netto"),
                 "qty_tol": body.qty_tolerance_pct,
                 "price_tol": body.price_tolerance_pct,
-                "discr": discrepancy, "by": body.matched_by,
+                "discr": discrepancy, "by": actor,
             },
-        )
+        ).scalar_one()
         db.commit()
     except Exception as exc:
         db.rollback()
-        raise HTTPException(503, f"Match-Ergebnis konnte nicht gespeichert werden: {exc}") from exc
+        raise HTTPException(503, "Match-Ergebnis konnte nicht gespeichert werden.") from exc
 
     return {
         "match_id": match_id,
@@ -256,6 +318,22 @@ def auto_match_and_persist(
         },
         "detail": result,
     }
+
+
+@router.post("/match/orders/{entity_id}/record", response_model=MatchRecordOut, status_code=201,
+             summary="Abgleich der ausgewählten Bestellung speichern", dependencies=SCHREIBEN["EINKAUF"])
+def record_order_match(
+    entity_id: str,
+    body: MatchToleranceIn,
+    request: Request,
+    db: Session = Depends(get_db),
+    tenant_id: str = Depends(get_tenant_id),
+) -> MatchRecordOut:
+    result = auto_match_and_persist(AutoMatchIn(
+        bestellnummer=entity_id, po_id=entity_id, **body.model_dump(),
+    ), request, db, tenant_id)
+    labels = {"MATCH_OK": "Abgeglichen", "MISMATCH": "Abweichung festgestellt", "PENDING": "Belege fehlen"}
+    return MatchRecordOut(**result, summary=labels[result["match_status"]])
 
 
 @router.get("/match/results", response_model=MatchResultListOut, summary="Gespeicherte Match-Ergebnisse abrufen")

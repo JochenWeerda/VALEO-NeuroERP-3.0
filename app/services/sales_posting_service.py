@@ -10,6 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.business_time import business_today
+from app.finance.agrar_kontierung import belegzeilen
 from app.finance.personenkonto import debitorkonto_fuer_kunde
 from app.core.exceptions import ValidationFailedError
 from app.core.uuid7 import uuid7
@@ -178,6 +179,7 @@ class SalesPostingService:
         posted_by: str | None = None,
         due_date: date | str | None = None,
         steuergruppen: list[Any] | None = None,
+        docflow_beleg_id: str | None = None,
     ) -> dict[str, str]:
         """Create or reuse the posted AR journal entry and debtor open item.
 
@@ -229,13 +231,18 @@ class SalesPostingService:
                 },
             ]
             if steuergruppen is not None:
+                agrar = (belegzeilen(self.db, self.tenant_id, docflow_beleg_id, entry_date, "sales_invoice")
+                         if docflow_beleg_id else None)
+                if agrar is not None:
+                    lines.extend(agrar)
                 for gruppe in steuergruppen:
-                    lines.append({
-                        "account_id": self._fin.account_id_for_number(gruppe.erloeskonto),
-                        "debit_amount": 0,
-                        "credit_amount": float(gruppe.netto),
-                        "description": f"Umsatzerloes Steuerschluessel {gruppe.tax_code}",
-                    })
+                    if agrar is None:
+                        lines.append({
+                            "account_id": self._fin.account_id_for_number(gruppe.erloeskonto),
+                            "debit_amount": 0,
+                            "credit_amount": float(gruppe.netto),
+                            "description": f"Umsatzerloes Steuerschluessel {gruppe.tax_code}",
+                        })
                     if gruppe.steuer > Decimal("0.00"):
                         lines.append({
                             "account_id": self._fin.account_id_for_number(gruppe.steuerkonto),

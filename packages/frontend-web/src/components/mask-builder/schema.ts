@@ -97,6 +97,9 @@ export interface ScreenDataSource {
   pageSize?: number
   searchParam?: string
   minSearchChars?: number
+  /** Stammanlage fuer eine Auswahlquelle (z. B. ``/crm/kunden/neu``); kehrt nach dem Speichern zurueck. */
+  createRoute?: string
+  createLabel?: string
 }
 
 export interface TextFileContentContract {
@@ -125,6 +128,16 @@ export interface ScreenFieldDefinition {
   options?: Array<{ value: string | number; label: string }>
   dataSourceKey?: string
   minSearchChars?: number
+  /** Suchauswahl in einer Tabellenzeile (``type: 'lookup'``): Suchweg der Zeile. */
+  lookupEndpoint?: string
+  /** Vorbelegung der Zeile nach der Wahl (z. B. Artikel -> Bezeichnung, Einheit, Preis, Charge). */
+  fillEndpoint?: string
+  /** Begrenzte Auswahl (z. B. Anschriften eines Partners): Vorschlaege schon beim Fokussieren, ohne Eingabe. */
+  suggestOnFocus?: boolean
+  /** Schnellanlage am Suchfeld (z. B. neue Abladestelle): POST-Weg, Knopftext und Eingabefelder. */
+  createEndpoint?: string
+  createLabel?: string
+  createFields?: ScreenFieldDefinition[]
   /** Structured table input; adds no persistence or business command. */
   rowFields?: ScreenFieldDefinition[]
   tableEditing?: { allowAdd?: boolean; allowDelete?: boolean; maxRows?: number }
@@ -205,7 +218,7 @@ export interface ScreenTableDefinition {
     humanApprovalRequired?: boolean
     forbiddenForAgents?: boolean
     /** Formular der Seite mit Sendeweg; nie automatisch abgeschickt (wie bei Kopfaktionen). */
-    inputFlow?: { kind: 'humanForm'; submitEndpoint: string; method: 'POST' | 'PUT' | 'PATCH' | 'DELETE' }
+    inputFlow?: { kind: 'humanForm'; submitEndpoint: string; method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'; projectPermission?: boolean }
     localEffect?: ScreenActionDefinition['localEffect']
     readView?: ScreenActionDefinition['readView']
     /** Fluechtige Projektion einer einzelnen Zeile; keine Serveraenderung. */
@@ -307,7 +320,7 @@ export interface ScreenActionDefinition {
   /** Eingaben, die die Aktion braucht — deklarativ, vom Mask-Builder gezeichnet. */
   inputFields?: ScreenActionInputField[]
   /** Opens an existing human input flow; submitEndpoint is documentation, never auto-dispatched. */
-  inputFlow?: { kind: 'humanForm'; submitEndpoint: string; method: 'POST' | 'PUT' | 'PATCH' | 'DELETE' }
+  inputFlow?: { kind: 'humanForm'; submitEndpoint: string; method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'; projectPermission?: boolean }
   stubReason?: string
   /**
    * Wirkt nur in der Maske (kein Fachbefehl, keine Serveraenderung): Eingabe leeren, woandershin fuehren,

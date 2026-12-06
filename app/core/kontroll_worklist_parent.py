@@ -412,7 +412,9 @@ def build_queue_kontroll_screen(
                 table_key=queue_key,
                 label=title,
                 columns=columns,
-                row_actions=row_actions or [{"key": "open_source", "label": "Oeffnen"}],
+                # Oeffnen laeuft ueber rowRouteTemplate ({source_route}), nur wenn die Zeile ein Ziel hat; eine
+                # Ersatzaktion "open_source" ohne Ziel war ein toter Knopf (02.12.2026).
+                row_actions=row_actions or [],
                 data_source_key=queue_key,
                 page_size=page_size,
             ),

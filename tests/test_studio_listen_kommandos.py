@@ -243,6 +243,8 @@ def test_angebot_pruefen_und_genehmigen_der_reihe_nach(engine, client):
 
 def test_angebot_ablehnen_braucht_grund_und_trifft_kein_bestelltes(engine, client):
     offen = angebot(engine, "GEPRUEFT")
+    assert angebot_aktion(client, offen, "ablehnen", {"_mode": "dryRun"})["success"] is True
+    assert angebot_status(engine, offen) == "GEPRUEFT"
     assert angebot_aktion(client, offen, "ablehnen", {})["success"] is False
     assert angebot_aktion(client, offen, "ablehnen", {"_auditReason": "Preis ueber Marktniveau"})["success"] is True
     assert angebot_status(engine, offen) == "ABGELEHNT"
@@ -295,6 +297,8 @@ def test_avis_statusgrenzen(engine, client):
     assert aktion(kennung, "senden", {}) is True
     assert aktion(kennung, "bestaetigen", {}) is True
     assert aktion(kennung, "senden", {}) is False
+    assert aktion(kennung, "stornieren", {"_mode": "dryRun"}) is True
+    assert zeile(engine, "SELECT status FROM einkauf_anlieferavis WHERE id = :id", id=kennung)["status"] == "BESTAETIGT"
     assert aktion(kennung, "stornieren", {}) is False
     assert aktion(kennung, "stornieren", {"_auditReason": "Lieferung abgesagt"}) is True
     erhalten = avis(engine, "ERHALTEN")

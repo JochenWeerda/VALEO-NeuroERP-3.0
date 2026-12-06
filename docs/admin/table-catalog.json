@@ -8268,7 +8268,8 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/gelangensbestaetigung.py"
+            "app/api/v1/endpoints/gelangensbestaetigung.py",
+            "app/finance/steuerfindung/nachweise.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/gelangensbestaetigung.py"
@@ -8566,6 +8567,83 @@
           ],
           "written_by": [
             "app/api/v1/endpoints/sanctions_compliance.py"
+          ]
+        },
+        "steuernachweise": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "header_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "beleg_nr",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "frist",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "verantwortlich",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "referenz",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "erhalten_am",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "eskaliert_am",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "dms-compliance",
+          "ownership_reason": "Custodian domain_compliance / Domain dms-compliance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/steuerfindung/nachweise.py"
+          ],
+          "written_by": [
+            "app/finance/steuerfindung/nachweise.py"
           ]
         },
         "whistleblower_reports": {
@@ -9834,7 +9912,8 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/crm_360_reads.py",
-            "app/infrastructure/models/__init__.py"
+            "app/infrastructure/models/__init__.py",
+            "app/services/beleg_abladestellen.py"
           ]
         },
         "business_partner_billing_configs": {
@@ -9963,6 +10042,26 @@
               "name": "tenant_id",
               "nullable": false,
               "type": "character varying"
+            },
+            {
+              "name": "gutschrift_vereinbart_am",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "gutschrift_gueltig_ab",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "gutschrift_gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "gutschrift_nachweis",
+              "nullable": true,
+              "type": "text"
             }
           ],
           "foreign_keys": [
@@ -12155,6 +12254,11 @@
               "name": "updated_by",
               "nullable": true,
               "type": "character varying"
+            },
+            {
+              "name": "suchschluessel",
+              "nullable": true,
+              "type": "text"
             }
           ],
           "foreign_keys": [
@@ -12178,8 +12282,10 @@
             "app/api/v1/endpoints/crm_segments.py",
             "app/api/v1/endpoints/finance_stammdaten.py",
             "app/core/public_kunden_mandant.py",
+            "app/core/steuerarten.py",
             "app/crm/router.py",
             "app/finance/personenkonto.py",
+            "app/finance/steuerfindung/beleg.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/einkauf_models.py",
             "app/infrastructure/models/l3c_models.py",
@@ -12190,6 +12296,8 @@
             "app/services/customer_reference.py",
             "app/services/customer_service.py",
             "app/services/docflow_belegadapter.py",
+            "app/services/docflow_create_command.py",
+            "app/services/docflow_creation_context.py",
             "app/services/finance_dunning_service.py",
             "app/services/genossenschaft_rueckverguetung_service.py",
             "app/services/kunden_merge.py",
@@ -12205,6 +12313,7 @@
             "crm/zielgruppen"
           ],
           "written_by": [
+            "app/api/v1/endpoints/stammdaten_bearbeiten.py",
             "app/services/business_partner_service.py"
           ]
         },
@@ -13702,6 +13811,7 @@
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/agrar_models.py",
             "app/infrastructure/models/l3c_models.py",
+            "app/services/beleg_abladestellen.py",
             "app/services/beleg_liste.py",
             "app/services/business_partner_service.py",
             "app/services/crm_activity_service.py",
@@ -14734,6 +14844,31 @@
               "name": "updated_by",
               "nullable": true,
               "type": "character varying"
+            },
+            {
+              "name": "bestaetigt_am",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "bestaetigungsquelle",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "nachweis",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "pruefstatus",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "umsatzgrenze_24_bestaetigt",
+              "nullable": false,
+              "type": "boolean"
             }
           ],
           "foreign_keys": [
@@ -14757,7 +14892,94 @@
             "id"
           ],
           "read_by": [
+            "app/finance/steuerfindung/partnerstatus.py",
             "app/infrastructure/models/l3c_models.py"
+          ],
+          "written_by": [
+            "app/finance/steuerfindung/partnerstatus.py"
+          ]
+        },
+        "ust_id_pruefungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "partner_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "geprueft_ust_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "anfragende_ust_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "geprueft_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "provider",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "transaktionsreferenz",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "qualifiziert",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "fehler",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "beleg_referenz",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "naechste_pruefung",
+              "nullable": true,
+              "type": "date"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "crm",
+          "ownership_reason": "Custodian domain_crm / Domain crm.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/api/v1/endpoints/ust_id_pruefung.py",
+            "app/finance/steuerfindung/ust_id_pruefung.py"
+          ],
+          "written_by": [
+            "app/finance/steuerfindung/ust_id_pruefung.py"
           ]
         }
       }
@@ -15281,12 +15503,14 @@
             "app/services/docflow_belegadapter.py",
             "app/services/docflow_evidence_service.py",
             "app/services/docflow_return_service.py",
+            "app/services/governance_beschluss_service.py",
             "app/services/settlement_document_archive_service.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/gobd_archiv.py",
             "app/core/gobd_artifact.py",
             "app/services/docflow_artifact_service.py",
+            "app/services/governance_beschluss_service.py",
             "app/services/settlement_document_archive_service.py"
           ]
         },
@@ -15483,6 +15707,7 @@
           "read_by": [
             "app/api/v1/endpoints/einkauf_kpis.py",
             "app/api/v1/endpoints/logistics_tours.py",
+            "app/finance/steuerfindung/nachweise.py",
             "app/services/agent_pruefagenten.py",
             "app/services/docflow_belegadapter.py",
             "app/services/docflow_freigabe.py",
@@ -15665,10 +15890,15 @@
             "app/api/v1/endpoints/sustainability.py",
             "app/core/dms_ocr_contracts.py",
             "app/core/gobd_artifact.py",
+            "app/finance/agrar_kontierung.py",
+            "app/finance/steuerfindung/nachweise.py",
             "app/services/agent_pruefagenten.py",
             "app/services/auftrag_lesewege.py",
+            "app/services/beleg_abladestellen.py",
+            "app/services/beleg_artikel.py",
             "app/services/beleg_erechnung.py",
             "app/services/beleg_liste.py",
+            "app/services/beleg_umrechnung.py",
             "app/services/bestell_kommunikation_service.py",
             "app/services/customer_reference.py",
             "app/services/docflow_artifact_service.py",
@@ -15682,6 +15912,7 @@
             "app/services/einkauf_compat_service.py",
             "app/services/finance_freigabe.py",
             "app/services/gebinde_aufloesung.py",
+            "app/services/governance_beschluss_service.py",
             "app/services/gutschrift_docflow.py",
             "app/services/ist_aggregation_service.py",
             "app/services/kontrollkorb.py",
@@ -15706,10 +15937,12 @@
           ],
           "written_by": [
             "app/core/gobd_artifact.py",
+            "app/services/beleg_umrechnung.py",
             "app/services/docflow_create_command.py",
             "app/services/docflow_gobd_service.py",
             "app/services/docflow_service.py",
             "app/services/docflow_update_command.py",
+            "app/services/governance_beschluss_service.py",
             "app/services/loeschlauf.py",
             "app/services/mcp_execution_service.py",
             "app/services/settlement_document_archive_service.py",
@@ -15930,6 +16163,9 @@
             "app/api/v1/endpoints/sales_reports.py",
             "app/api/v1/endpoints/sustainability.py",
             "app/core/dms_ocr_contracts.py",
+            "app/finance/agrar_kontierung.py",
+            "app/services/beleg_abladestellen.py",
+            "app/services/beleg_artikel.py",
             "app/services/docflow_freigabe.py",
             "app/services/docflow_service.py",
             "app/services/docflow_update_command.py",
@@ -15938,6 +16174,7 @@
             "app/services/loeschlauf.py",
             "app/services/logistics_disposition_service.py",
             "app/services/mcp_execution_service.py",
+            "app/services/o2c_chain_service.py",
             "app/services/procurement_match_service.py",
             "app/services/procurement_service.py",
             "app/services/sales_match_service.py",
@@ -16049,6 +16286,7 @@
             "app/services/document_control_projection.py",
             "app/services/loeschlauf.py",
             "app/services/mcp_execution_service.py",
+            "app/services/o2c_chain_service.py",
             "app/services/procurement_match_service.py",
             "app/services/sales_match_service.py"
           ],
@@ -18906,6 +19144,7 @@
             "app/api/v1/endpoints/stammdaten_bearbeiten.py",
             "app/finance/personenkonto.py",
             "app/infrastructure/models/einkauf_models.py",
+            "app/services/beleg_abladestellen.py",
             "app/services/beleg_liste.py",
             "app/services/customer_reference.py",
             "app/services/docflow_belegadapter.py",
@@ -20039,6 +20278,305 @@
             "app/api/v1/endpoints/payment_matching.py"
           ]
         },
+        "berichtslaeufe": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schema_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schema_version",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bis",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "ergebnis",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "ausgefuehrt_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "schema_id",
+              "references": "domain_erp.berichtsschemata.id"
+            },
+            {
+              "column": "schema_version",
+              "references": "domain_erp.berichtsschemata.version"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_erp.berichtsschemata.tenant_id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/berichtsengine.py"
+          ],
+          "written_by": [
+            "app/finance/berichtsengine.py"
+          ]
+        },
+        "berichtsschemata": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schluessel",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "typ",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "version",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "name",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gueltig_von",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "freigegeben_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "freigegeben_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "freigabe_grund",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/berichtsengine.py"
+          ],
+          "written_by": [
+            "app/finance/berichtsengine.py"
+          ]
+        },
+        "berichtszeilen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schema_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "zeile",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "reihenfolge",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "formel",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "vorzeichen",
+              "nullable": false,
+              "type": "smallint"
+            },
+            {
+              "name": "bezug_zeile",
+              "nullable": true,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "schema_id",
+              "references": "domain_erp.berichtsschemata.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_erp.berichtsschemata.tenant_id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/berichtsengine.py"
+          ],
+          "written_by": [
+            "app/finance/berichtsengine.py"
+          ]
+        },
+        "berichtszeilen_selektoren": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "zeile_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "konto_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "konto_bis",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bedingung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "herkunft",
+              "nullable": false,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "tenant_id",
+              "references": "domain_erp.berichtszeilen.tenant_id"
+            },
+            {
+              "column": "zeile_id",
+              "references": "domain_erp.berichtszeilen.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/berichtsengine.py"
+          ],
+          "written_by": [
+            "app/finance/berichtsengine.py"
+          ]
+        },
         "booking_templates": {
           "columns": [
             {
@@ -20339,6 +20877,11 @@
               "name": "posting_blocked",
               "nullable": false,
               "type": "boolean"
+            },
+            {
+              "name": "datev_automatikkonto",
+              "nullable": false,
+              "type": "boolean"
             }
           ],
           "foreign_keys": [
@@ -20365,9 +20908,14 @@
             "app/api/v1/endpoints/subsidiary_ledger_reconciliation.py",
             "app/core/connectors/workflow.py",
             "app/core/screen_definitions_capture.py",
+            "app/finance/agrar_kontierung.py",
+            "app/finance/bilanzausweis.py",
             "app/finance/jahresabschluss.py",
+            "app/finance/kontenplan_vorlage.py",
             "app/finance/personenkonto.py",
             "app/finance/router.py",
+            "app/finance/steuerfindung/gutschrift.py",
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerschluessel.py",
             "app/finance/ustva.py",
             "app/infrastructure/models/__init__.py",
@@ -20383,6 +20931,7 @@
             "app/services/genossenschaft_spiegel_service.py"
           ],
           "written_by": [
+            "app/finance/kontenplan_vorlage.py",
             "app/finance/steuerschluessel.py"
           ]
         },
@@ -20745,6 +21294,118 @@
           ],
           "written_by": [
             "app/api/v1/endpoints/creditors.py"
+          ]
+        },
+        "datev_journalexport_belege": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "beleg_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "export_id",
+              "nullable": false,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "beleg_id",
+              "references": "domain_erp.journal_entries.id"
+            },
+            {
+              "column": "export_id",
+              "references": "domain_erp.datev_journalexporte.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_erp.datev_journalexporte.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_erp.journal_entries.tenant_id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id",
+            "beleg_id"
+          ],
+          "read_by": [
+            "app/services/finance_datev_service.py"
+          ],
+          "written_by": [
+            "app/services/finance_datev_service.py"
+          ]
+        },
+        "datev_journalexporte": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "abrufschluessel",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bis",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "snapshot",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "bearbeiter",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erstellt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.tenants.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/finance_datev_service.py"
+          ],
+          "written_by": [
+            "app/services/finance_datev_service.py"
           ]
         },
         "debitors": {
@@ -21385,11 +22046,14 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/exchange_rates.py",
-            "app/api/v1/endpoints/finance_stammdaten_kommandos.py"
+            "app/api/v1/endpoints/finance_stammdaten_kommandos.py",
+            "app/api/v1/endpoints/waehrung.py",
+            "app/services/waehrungskurse.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/exchange_rates.py",
-            "app/api/v1/endpoints/finance_stammdaten_kommandos.py"
+            "app/api/v1/endpoints/finance_stammdaten_kommandos.py",
+            "app/services/waehrungskurse.py"
           ]
         },
         "fibu_connector_profiles": {
@@ -21840,10 +22504,13 @@
             "app/api/v1/endpoints/subsidiary_ledger_reconciliation.py",
             "app/api/v1/schemas/finance.py",
             "app/core/connectors/workflow.py",
+            "app/finance/bilanzausweis.py",
             "app/finance/gobd.py",
             "app/finance/jahresabschluss.py",
             "app/finance/personenkonto.py",
             "app/finance/router.py",
+            "app/finance/steuerfindung/gutschrift.py",
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/ustva.py",
             "app/infrastructure/models/journal.py",
             "app/services/ap_invoice_approval_service.py",
@@ -21959,6 +22626,11 @@
               "name": "partner_konto",
               "nullable": true,
               "type": "character varying"
+            },
+            {
+              "name": "agrar_regel_id",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
@@ -21967,8 +22639,20 @@
               "references": "domain_erp.chart_of_accounts.id"
             },
             {
+              "column": "account_id",
+              "references": "domain_erp.kontierungsregeln_agrar.konto_id"
+            },
+            {
+              "column": "agrar_regel_id",
+              "references": "domain_erp.kontierungsregeln_agrar.id"
+            },
+            {
               "column": "journal_entry_id",
               "references": "domain_erp.journal_entries.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_erp.kontierungsregeln_agrar.tenant_id"
             }
           ],
           "owner_domain": "finance",
@@ -21984,9 +22668,12 @@
             "app/api/v1/endpoints/finance_actions.py",
             "app/api/v1/endpoints/financial_reports.py",
             "app/api/v1/endpoints/subsidiary_ledger_reconciliation.py",
+            "app/finance/bilanzausweis.py",
             "app/finance/jahresabschluss.py",
             "app/finance/personenkonto.py",
             "app/finance/router.py",
+            "app/finance/steuerfindung/gutschrift.py",
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/ustva.py",
             "app/infrastructure/models/journal.py",
             "app/services/finance_closing_service.py",
@@ -21996,6 +22683,436 @@
             "app/services/genossenschaft_nebenbuch_service.py",
             "app/services/genossenschaft_rueckverguetung_service.py",
             "app/services/genossenschaft_spiegel_service.py"
+          ]
+        },
+        "kontenplan_uebernahmen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "vorlage_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gueltig_von",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gewaehlt",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "konten_angelegt",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "zuordnungen",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "uebersprungen",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "ausgefuehrt_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "vorlage_id",
+              "references": "domain_erp.kontenrahmen_vorlagen.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/kontenplan_vorlage.py"
+          ],
+          "written_by": [
+            "app/finance/kontenplan_vorlage.py"
+          ]
+        },
+        "kontenrahmen_vorlage_konten": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "vorlage_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "konto",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "aktiva_code",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "passiva_code",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "guv_code",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle_zeile",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "pruefstatus",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "hinweis",
+              "nullable": true,
+              "type": "text"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "vorlage_id",
+              "references": "domain_erp.kontenrahmen_vorlagen.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/kontenplan_vorlage.py"
+          ],
+          "written_by": [
+            "app/finance/kontenplan_vorlage.py"
+          ]
+        },
+        "kontenrahmen_vorlagen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schluessel",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "name",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "version",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "kontenrahmen",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "quelle_stand",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "pruefsumme",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "zeilen",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "freigegeben_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "freigegeben_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "freigabe_grund",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/kontenplan_vorlage.py"
+          ],
+          "written_by": [
+            "app/finance/kontenplan_vorlage.py"
+          ]
+        },
+        "kontierungsregeln_agrar": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "katalogversion",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "artikelgruppe",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "belegart",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "rolle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "sparte",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "konto_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gueltig_von",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "freigegeben_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "freigabegrund",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "freigegeben_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "konto_id",
+              "references": "domain_erp.chart_of_accounts.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_erp.chart_of_accounts.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.tenants.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/agrar_kontierung.py",
+            "app/finance/jahresabschluss.py"
+          ],
+          "written_by": [
+            "app/finance/agrar_kontierung.py"
+          ]
+        },
+        "konto_berichtszuordnungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "konto",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "aktiva_code",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "passiva_code",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "guv_code",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "ausweis",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gueltig_von",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "vorlage_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "freigabe",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "freigegeben_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "freigegeben_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "freigabe_grund",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "vorlage_id",
+              "references": "domain_erp.kontenrahmen_vorlagen.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/bilanzausweis.py",
+            "app/finance/kontenplan_vorlage.py"
+          ],
+          "written_by": [
+            "app/finance/kontenplan_vorlage.py"
           ]
         },
         "lohn_import_runs": {
@@ -23033,6 +24150,213 @@
             "app/api/v1/endpoints/admin_pos.py"
           ]
         },
+        "steuersaetze": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "satzart",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "land",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "satz",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "gueltig_von",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "rechtsgrundlage",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "freigabe",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/steuerfindung/kategorien.py",
+            "app/finance/steuerfindung/saetze.py"
+          ],
+          "written_by": [
+            "app/finance/steuerfindung/saetze.py"
+          ]
+        },
+        "steuerzuordnungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "kontenrahmen",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "kategorie",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "richtung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gueltig_von",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "erloes_konto",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "aufwand_konto",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "steuer_konto",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "vorsteuer_konto",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "kz_bemessung",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "kz_steuer",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "kz_vorsteuer",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "datev_bu",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "steuerschluessel",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "hinweis",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "freigabe",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "freigegeben_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "freigegeben_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "freigabe_grund",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "created_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/steuerfindung/voranmeldung.py",
+            "app/finance/steuerfindung/zuordnungen.py",
+            "app/services/finance_datev_service.py"
+          ],
+          "written_by": [
+            "app/finance/steuerfindung/zuordnungen.py"
+          ]
+        },
         "tax_keys": {
           "columns": [
             {
@@ -23162,11 +24486,16 @@
             "app/api/v1/endpoints/preis_kalkulation_bridge.py",
             "app/api/v1/endpoints/tax_keys.py",
             "app/core/screen_definitions_capture.py",
+            "app/finance/steuerfindung/beleg.py",
+            "app/finance/steuerfindung/gutschrift.py",
+            "app/finance/steuerfindung/voranmeldung.py",
+            "app/finance/steuerfindung/zuordnungen.py",
             "app/finance/steuerschluessel.py",
-            "app/finance/tax_resolver.py",
             "app/finance/ustva.py",
             "app/services/beleg_erechnung.py",
+            "app/services/beleg_positionsauswahl.py",
             "app/services/docflow_service.py",
+            "app/services/finance_datev_service.py",
             "app/services/finance_freigabe.py",
             "app/services/fiscalization/service.py",
             "app/services/genossenschaft_rueckverguetung_service.py",
@@ -23175,7 +24504,55 @@
           ],
           "written_by": [
             "app/api/v1/endpoints/tax_keys.py",
+            "app/finance/steuerfindung/zuordnungen.py",
             "app/finance/steuerschluessel.py"
+          ]
+        },
+        "ustva_quellenfreigaben": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "ab_monat",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bearbeiter",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "begruendung",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "freigegeben_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.tenants.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id"
+          ],
+          "read_by": [
+            "app/api/v1/endpoints/vat_return_export.py"
+          ],
+          "written_by": [
+            "app/api/v1/endpoints/vat_return_export.py"
           ]
         },
         "vat_returns": {
@@ -23304,6 +24681,11 @@
               "name": "elster_transferticket",
               "nullable": true,
               "type": "character varying"
+            },
+            {
+              "name": "berechnungsquelle",
+              "nullable": false,
+              "type": "text"
             }
           ],
           "foreign_keys": [],
@@ -24548,6 +25930,7 @@
           "read_by": [
             "app/api/v1/endpoints/budget_planning.py",
             "app/api/v1/endpoints/kostenrechnung.py",
+            "app/services/beleg_kopfauswahl.py",
             "app/services/personal_organisation_service.py"
           ],
           "written_by": [
@@ -24980,6 +26363,31 @@
               "name": "tax_context",
               "nullable": true,
               "type": "jsonb"
+            },
+            {
+              "name": "widerspruch_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "widerspruch_grund",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "widerspruch_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "vorsteuer_korrektur",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "vorsteuer_korrektur_journal_id",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
@@ -24999,11 +26407,13 @@
             "id"
           ],
           "read_by": [
+            "app/finance/steuerfindung/gutschrift.py",
             "app/infrastructure/models/l3c_models.py",
             "app/services/self_billing_buchung.py",
             "app/services/self_billing_docflow.py"
           ],
           "written_by": [
+            "app/finance/steuerfindung/gutschrift.py",
             "app/services/self_billing_buchung.py",
             "app/services/self_billing_docflow.py"
           ]
@@ -30495,6 +31905,21 @@
               "name": "steuerschluessel_einkauf",
               "nullable": true,
               "type": "character varying"
+            },
+            {
+              "name": "suchschluessel",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "urerzeugnis",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "forstwirtschaftlich",
+              "nullable": false,
+              "type": "boolean"
             }
           ],
           "foreign_keys": [
@@ -30535,12 +31960,16 @@
             "app/api/v1/endpoints/stammdaten_bearbeiten.py",
             "app/api/v1/endpoints/stmd_duplikat.py",
             "app/api/v1/endpoints/supplier_portal.py",
+            "app/finance/agrar_kontierung.py",
+            "app/finance/steuerfindung/beleg.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/einkauf_models.py",
             "app/infrastructure/models/futtermittel_models.py",
             "app/infrastructure/models/l3c_models.py",
             "app/seeds/inventory_seed.py",
             "app/services/agri_flush_booking.py",
+            "app/services/beleg_artikel.py",
+            "app/services/beleg_positionsauswahl.py",
             "app/services/bestandsbewertung.py",
             "app/services/customer_reference.py",
             "app/services/docflow_lagerzugang.py",
@@ -32944,6 +34373,7 @@
             "app/api/v1/endpoints/inventory_operations.py",
             "app/api/v1/endpoints/mask_actions.py",
             "app/api/v1/endpoints/pos_retoure.py",
+            "app/api/v1/endpoints/warehouse_transfers.py",
             "app/domains/inventory/api/storage_fees.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/l3c_models.py",
@@ -36350,11 +37780,16 @@
           "read_by": [
             "app/api/v1/endpoints/inventory_operations.py",
             "app/api/v1/endpoints/pos_retoure.py",
+            "app/api/v1/endpoints/warehouse_transfers.py",
+            "app/api/v1/schemas/docflow_schemas.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/einkauf_models.py",
             "app/infrastructure/models/l3c_models.py",
             "app/infrastructure/models/wms_models.py",
             "app/seeds/inventory_seed.py",
+            "app/services/beleg_artikel.py",
+            "app/services/beleg_kopfauswahl.py",
+            "app/services/beleg_positionsauswahl.py",
             "app/services/customer_reference.py",
             "app/services/docflow_lagerzugang.py",
             "app/services/feed_inventory_link_service.py",
@@ -38889,6 +40324,7 @@
             "app/api/v1/schemas/docflow_schemas.py",
             "app/documents/inbox_service.py",
             "app/domains/operations/models.py",
+            "app/services/beleg_positionsauswahl.py",
             "app/services/calendar_projection_service.py",
             "app/services/contract_engagement_service.py",
             "app/services/contract_fixing_service.py",
@@ -41156,6 +42592,11 @@
             {
               "name": "tenant_id",
               "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "drucker_name",
+              "nullable": true,
               "type": "character varying"
             }
           ],
@@ -50014,6 +51455,7 @@
           "read_by": [
             "app/api/v1/endpoints/artikel_mengeneinheiten.py",
             "app/services/beleg_erechnung.py",
+            "app/services/beleg_positionsauswahl.py",
             "app/services/gebinde_aufloesung.py",
             "app/services/mengeneinheiten_grund.py",
             "app/services/spiegel_uebernahme.py"
@@ -50838,13 +52280,15 @@
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/einkauf_models.py",
             "app/infrastructure/models/l3c_models.py",
+            "app/services/beleg_kopfauswahl.py",
             "app/services/customer_reference.py"
           ],
           "screens": [
             "admin/branches/detail"
           ],
           "written_by": [
-            "app/api/v1/endpoints/branches.py"
+            "app/api/v1/endpoints/branches.py",
+            "app/services/beleg_kopfauswahl.py"
           ]
         },
         "calendar_ics_tokens": {
@@ -54621,6 +56065,625 @@
           "read_by": [
             "app/services/genossenschaft_rueckverguetung_service.py",
             "app/services/genossenschaft_service.py"
+          ]
+        },
+        "governance_abstimmungen": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "beschluss_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "organ",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "gremium_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "sitzung_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "mitglieder",
+              "nullable": true,
+              "type": "integer"
+            },
+            {
+              "name": "mitwirkende_mandate",
+              "nullable": true,
+              "type": "ARRAY"
+            },
+            {
+              "name": "mitwirkende",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "ja",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "nein",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "enthaltung",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "ungueltig",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "beschlussfaehig",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "angenommen",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "grund",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "beschluss_id",
+              "references": "domain_shared.governance_beschluesse.id"
+            },
+            {
+              "column": "gremium_id",
+              "references": "domain_shared.governance_gremien.id"
+            },
+            {
+              "column": "sitzung_id",
+              "references": "domain_shared.governance_sitzungen.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.governance_beschluesse.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.governance_gremien.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.governance_sitzungen.tenant_id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id",
+            "beschluss_id",
+            "organ"
+          ]
+        },
+        "governance_beschluesse": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gegenstand",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "geschaeftsjahr",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "satzungsprofil_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "verfahren",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "beschluss_datum",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "inhalt",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "inhalt_hash",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "prozess_referenz",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "abschluss_hash",
+              "nullable": true,
+              "type": "character"
+            },
+            {
+              "name": "ersetzt_beschluss",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "ersetzungsart",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "ergebnis",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "bedingungen",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "wirksam_ab",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "bestaetigt_von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "bestaetigt_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "ausgefuehrt_von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "ausgefuehrt_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "ausfuehrung",
+              "nullable": true,
+              "type": "jsonb"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "ersetzt_beschluss",
+              "references": "domain_shared.governance_beschluesse.id"
+            },
+            {
+              "column": "satzungsprofil_id",
+              "references": "domain_shared.geno_satzungsprofile.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.governance_beschluesse.tenant_id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ]
+        },
+        "governance_beschluss_ereignisse": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "beschluss_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "nach",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "akteur",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "bemerkung",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "zeitpunkt",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "beschluss_id",
+              "references": "domain_shared.governance_beschluesse.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.governance_beschluesse.tenant_id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ]
+        },
+        "governance_gremien": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "organ",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "gueltig_ab",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ]
+        },
+        "governance_mandate": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gremium_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "person_name",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "partner_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "mitglieds_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "identitaet",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "funktion",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "wahlbezirk",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "stimmrecht",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "amtsbeginn",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "amtsende",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "bestellungsnachweis",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "gremium_id",
+              "references": "domain_shared.governance_gremien.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.governance_gremien.tenant_id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ]
+        },
+        "governance_nachweise": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "geschaeftsjahr",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "abschluss_hash",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "rolle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "aussteller",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "artifact_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "sha256",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ]
+        },
+        "governance_sitzungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "datum",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gremien",
+              "nullable": false,
+              "type": "ARRAY"
+            },
+            {
+              "name": "veranlasst_von_mandat",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "widerspruch",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "protokoll_nummer",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "protokoll_artifact_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "protokoll_sha256",
+              "nullable": true,
+              "type": "character"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.governance_mandate.tenant_id"
+            },
+            {
+              "column": "veranlasst_von_mandat",
+              "references": "domain_shared.governance_mandate.id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
           ]
         },
         "grundfutter_analysen": {
@@ -60532,6 +62595,8 @@
             "app/domains/inventory/api/charge_lineage.py",
             "app/domains/inventory/api/stock_movements.py",
             "app/finance/gobd.py",
+            "app/finance/kontenplan_vorlage.py",
+            "app/finance/steuerfindung/ust_id_pruefung.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/agrar_models.py",
             "app/infrastructure/models/journal.py",
@@ -60543,6 +62608,7 @@
             "app/seeds/inventory_seed.py",
             "app/services/admin_core_service.py",
             "app/services/beleg_erechnung.py",
+            "app/services/beleg_kopfauswahl.py",
             "app/services/connector_config.py",
             "app/services/finance_read_model_service.py",
             "app/services/llm_gateway.py",
@@ -60552,11 +62618,13 @@
             "app/services/studio_entity_simulation.py",
             "app/services/studio_migration.py",
             "app/services/studio_process_simulation.py",
+            "app/services/waehrungskurse.py",
             "app/workers/mail_poll_worker.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/admin_monitoring.py",
             "app/api/v1/endpoints/admin_suite.py",
+            "app/api/v1/endpoints/waehrung.py",
             "app/core/workflow_template_marketplace.py",
             "app/seeds/inventory_seed.py",
             "app/services/admin_core_service.py",
@@ -61663,7 +63731,8 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/finance_stammdaten_kommandos.py",
-            "app/api/v1/endpoints/zahlungsbedingungen.py"
+            "app/api/v1/endpoints/zahlungsbedingungen.py",
+            "app/services/beleg_kopfauswahl.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/finance_stammdaten_kommandos.py",

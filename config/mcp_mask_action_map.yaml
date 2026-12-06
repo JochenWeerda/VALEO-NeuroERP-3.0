@@ -1,13 +1,13 @@
 schema_version: '1.0'
 slice_id: MCP-MASK-WRITE-PARITY-20261008
-generated_on: '2026-12-01'
+generated_on: '2026-12-05'
 sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 926
-    screens_with_actions: 442
-    domains: 50
+    actions: 1003
+    screens_with_actions: 480
+    domains: 52
 mcp_write_tools:
 - crm.contact.log
 - crm.activity.create
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 426
-  mask_mutations_considered: 367
+  mask_actions_considered: 505
+  mask_mutations_considered: 446
   by_coverage:
-    blocked_human_only: 159
-    blocked_unreleased: 163
+    blocked_human_only: 195
+    blocked_unreleased: 206
     local_ui: 59
     mapped: 38
     mapped_generic: 1
@@ -303,6 +303,17 @@ mappings:
   label: Umbenennen
   command_endpoint: /api/v1/admin/branches/{entity_id}/actions/bearbeiten
   command: admin.branch.rename.v1
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:admin/branches:anlegen
+  mask: admin/branches
+  domain: admin
+  action_key: anlegen
+  label: Niederlassung anlegen
+  command_endpoint: /api/v1/admin/branches
+  command: admin.branch.create.v1
   mcp_tool_id: null
   coverage: blocked_human_only
   notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
@@ -684,6 +695,17 @@ mappings:
   coverage: local_ui
   mcp_tool_id: null
   notes: Reine Oberflaechenwirkung (localEffect/navigationRoute) ohne Serverwirkung.
+- mask_action_id: mask:agrar/duenger:edit
+  mask: agrar/duenger
+  domain: agrar
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/agrar/duenger/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:agrar/ernte-annahme-erfassung:anlegen
   mask: agrar/ernte-annahme-erfassung
   domain: agrar
@@ -991,6 +1013,17 @@ mappings:
   coverage: local_ui
   mcp_tool_id: null
   notes: Reine Oberflaechenwirkung (localEffect/navigationRoute) ohne Serverwirkung.
+- mask_action_id: mask:agrar/psm:edit
+  mask: agrar/psm
+  domain: agrar
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/agrar/psm/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:agrar/ration:activate
   mask: agrar/ration
   domain: agrar
@@ -1077,6 +1110,17 @@ mappings:
   action_key: edit
   label: Bearbeiten
   command_endpoint: /api/v1/agrar/varieties/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:agrar/saatgut:edit
+  mask: agrar/saatgut
+  domain: agrar
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/agrar/saatgut/{entity_id}
   command: null
   mcp_tool_id: null
   coverage: blocked_human_only
@@ -1419,6 +1463,27 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:artikel/zoll-intrastat:edit
+  mask: artikel/zoll-intrastat
+  domain: lager
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/intrastat/meldungen/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:auswertungen/abfrage-center:create
+  mask: auswertungen/abfrage-center
+  domain: reporting
+  action_key: create
+  label: Neue Abfrage
+  command_endpoint: /api/v1/query-center
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:auswertungen/abfrage-center:import
   mask: auswertungen/abfrage-center
   domain: reporting
@@ -1521,6 +1586,16 @@ mappings:
   mcp_tool_id: reporting.bonus.calculate
   coverage: mapped
   notes: MCP-MASK-CE-BATCH2-20261009; CE /api/v1/l3-report-catalog/bonus-runs/actions/calculate; L3ReportCatalogService.
+- mask_action_id: mask:auswertungen/bonus-berechnung:correct
+  mask: auswertungen/bonus-berechnung
+  domain: reporting
+  action_key: correct
+  label: Korrektur
+  command_endpoint: /api/v1/l3-report-catalog/bonus-runs/{entity_id}/corrections
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:auswertungen/lieferschein-kontrolle:assign_me
   mask: auswertungen/lieferschein-kontrolle
   domain: finance
@@ -1786,6 +1861,37 @@ mappings:
   coverage: local_ui
   mcp_tool_id: null
   notes: Reine Oberflaechenwirkung (localEffect/navigationRoute) ohne Serverwirkung.
+- mask_action_id: mask:crm/bestell-inbox:bestaetigen
+  mask: crm/bestell-inbox
+  domain: crm
+  action_key: bestaetigen
+  label: Bestaetigen
+  command_endpoint: /api/v1/crm/bestell-inbox/{entity_id}/bestaetigen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/bestell-inbox:verwerfen
+  mask: crm/bestell-inbox
+  domain: crm
+  action_key: verwerfen
+  label: Verwerfen
+  command_endpoint: /api/v1/crm/bestell-inbox/{entity_id}/verwerfen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/betriebsprofil:edit
+  mask: crm/betriebsprofil
+  domain: crm
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/crm/betriebsprofile/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:crm/betriebsprofile-liste:neu
   mask: crm/betriebsprofile-liste
   domain: crm
@@ -2050,6 +2156,28 @@ mappings:
   coverage: blocked_human_only
   notes: Maske behaelt die Aktion Menschen vor (menschliche_genehmigung); CLI und Maske nutzen denselben
     Endpunkt.
+- mask_action_id: mask:crm/customer-360:steuern
+  mask: crm/customer-360
+  domain: crm
+  action_key: steuern
+  label: Steuerangaben
+  command_endpoint: /api/v1/crm/customers/{entity_id}/actions/steuern
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:crm/customer-360:steuerstatus
+  mask: crm/customer-360
+  domain: crm
+  action_key: steuerstatus
+  label: Steuerstatus
+  command_endpoint: /api/v1/crm/customers/{entity_id}/actions/steuerstatus
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:crm/dsgvo-anfragen-liste:ablehnen
   mask: crm/dsgvo-anfragen-liste
   domain: crm
@@ -2156,6 +2284,37 @@ mappings:
   coverage: local_ui
   mcp_tool_id: null
   notes: Reine Oberflaechenwirkung (localEffect/navigationRoute) ohne Serverwirkung.
+- mask_action_id: mask:crm/klaerfall-inbox:assign
+  mask: crm/klaerfall-inbox
+  domain: crm
+  action_key: assign
+  label: Zuordnen
+  command_endpoint: /api/v1/crm/kim/capture-inbox/{entity_id}/assign
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/klaerfall-inbox:dismiss
+  mask: crm/klaerfall-inbox
+  domain: crm
+  action_key: dismiss
+  label: Verwerfen
+  command_endpoint: /api/v1/crm/kim/capture-inbox/{entity_id}/dismiss
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/kontakt:edit
+  mask: crm/kontakt
+  domain: crm
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/crm/contacts/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:crm/kontakte-liste:neu
   mask: crm/kontakte-liste
   domain: crm
@@ -2278,6 +2437,28 @@ mappings:
   coverage: blocked_human_only
   notes: Maske behaelt die Aktion Menschen vor (menschliche_genehmigung); CLI und Maske nutzen denselben
     Endpunkt.
+- mask_action_id: mask:crm/kunden-cockpit:steuern
+  mask: crm/kunden-cockpit
+  domain: crm
+  action_key: steuern
+  label: Steuerangaben
+  command_endpoint: /api/v1/crm/customers/{entity_id}/actions/steuern
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:crm/kunden-cockpit:steuerstatus
+  mask: crm/kunden-cockpit
+  domain: crm
+  action_key: steuerstatus
+  label: Steuerstatus
+  command_endpoint: /api/v1/crm/customers/{entity_id}/actions/steuerstatus
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:crm/kunden-liste:neu
   mask: crm/kunden-liste
   domain: crm
@@ -2328,6 +2509,36 @@ mappings:
   coverage: local_ui
   mcp_tool_id: null
   notes: Reine Oberflaechenwirkung (localEffect/navigationRoute) ohne Serverwirkung.
+- mask_action_id: mask:crm/mail-arbeitsplatz:assign
+  mask: crm/mail-arbeitsplatz
+  domain: crm
+  action_key: assign
+  label: Zuordnen
+  command_endpoint: /api/v1/mail-workspace/{entity_id}/assign
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/mail-arbeitsplatz:queue
+  mask: crm/mail-arbeitsplatz
+  domain: crm
+  action_key: queue
+  label: Senden
+  command_endpoint: /api/v1/mail-workspace/{entity_id}/actions/queue
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/mail-arbeitsplatz:transfer
+  mask: crm/mail-arbeitsplatz
+  domain: crm
+  action_key: transfer
+  label: In DMS uebernehmen
+  command_endpoint: /api/v1/mail-workspace/attachments/{entity_id}/actions/transfer
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:crm/opportunities-liste:gewonnen
   mask: crm/opportunities-liste
   domain: crm
@@ -2538,6 +2749,76 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:docflow/artefakt-freigabe:archivieren
+  mask: docflow/artefakt-freigabe
+  domain: dms-compliance
+  action_key: archivieren
+  label: Archivieren
+  command_endpoint: /api/v1/docflow/evidence/artifacts/{entity_id}/actions/archivieren
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:docflow/artefakt-freigabe:freigeben
+  mask: docflow/artefakt-freigabe
+  domain: dms-compliance
+  action_key: freigeben
+  label: Freigeben
+  command_endpoint: /api/v1/docflow/evidence/artifacts/{entity_id}/actions/freigeben
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:docflow/dokumenten-ruecklauf:mark_received
+  mask: docflow/dokumenten-ruecklauf
+  domain: dms-compliance
+  action_key: mark_received
+  label: Eingegangen
+  command_endpoint: /api/v1/document-returns/{entity_id}/actions/mark_received
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:docflow/dokumenten-ruecklauf:mark_sent
+  mask: docflow/dokumenten-ruecklauf
+  domain: dms-compliance
+  action_key: mark_sent
+  label: Versendet
+  command_endpoint: /api/v1/document-returns/{entity_id}/actions/mark_sent
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:docflow/dokumenten-ruecklauf:verify_return
+  mask: docflow/dokumenten-ruecklauf
+  domain: dms-compliance
+  action_key: verify_return
+  label: Pruefen
+  command_endpoint: /api/v1/document-returns/{entity_id}/actions/verify_return
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:docflow/gobd-export:export_gobd
+  mask: docflow/gobd-export
+  domain: dms-compliance
+  action_key: export_gobd
+  label: GoBD-Paket
+  command_endpoint: /api/v1/docflow/evidence/gobd-export
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:docflow/wiedervorlagen:complete
+  mask: docflow/wiedervorlagen
+  domain: dms-compliance
+  action_key: complete
+  label: Erledigen
+  command_endpoint: /api/v1/docflow/evidence/followups/{entity_id}/complete
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:einkauf/anfrage:bearbeiten
   mask: einkauf/anfrage
   domain: einkauf
@@ -2595,7 +2876,7 @@ mappings:
   domain: einkauf
   action_key: ablehnen
   label: Ablehnen
-  command_endpoint: /api/v1/einkauf/angebote/{entity_id}/reject
+  command_endpoint: /api/v1/einkauf/angebote/{entity_id}/actions/ablehnen
   command: null
   mcp_tool_id: null
   coverage: blocked_human_only
@@ -2609,8 +2890,9 @@ mappings:
   command_endpoint: /api/v1/einkauf/angebote/{entity_id}
   command: null
   mcp_tool_id: null
-  coverage: blocked_unreleased
-  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:einkauf/angebot:bestellen
   mask: einkauf/angebot
   domain: einkauf
@@ -2626,17 +2908,18 @@ mappings:
   domain: einkauf
   action_key: genehmigen
   label: Genehmigen
-  command_endpoint: /api/v1/einkauf/angebote/{entity_id}/approve
+  command_endpoint: /api/v1/einkauf/angebote/{entity_id}/actions/genehmigen
   command: null
   mcp_tool_id: null
-  coverage: blocked_unreleased
-  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:einkauf/angebot:pruefen
   mask: einkauf/angebot
   domain: einkauf
   action_key: pruefen
   label: Pruefen
-  command_endpoint: /api/v1/einkauf/angebote/{entity_id}/review
+  command_endpoint: /api/v1/einkauf/angebote/{entity_id}/actions/pruefen
   command: null
   mcp_tool_id: null
   coverage: blocked_unreleased
@@ -2740,14 +3023,15 @@ mappings:
   command_endpoint: /api/v1/einkauf/anlieferavis/{entity_id}
   command: null
   mcp_tool_id: null
-  coverage: blocked_unreleased
-  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:einkauf/anlieferavis:bestaetigen
   mask: einkauf/anlieferavis
   domain: einkauf
   action_key: bestaetigen
   label: Bestaetigen
-  command_endpoint: /api/v1/einkauf/anlieferavis/{entity_id}/confirm
+  command_endpoint: /api/v1/einkauf/anlieferavis/{entity_id}/actions/bestaetigen
   command: null
   mcp_tool_id: null
   coverage: blocked_unreleased
@@ -2757,7 +3041,7 @@ mappings:
   domain: einkauf
   action_key: senden
   label: Avis senden
-  command_endpoint: /api/v1/einkauf/anlieferavis/{entity_id}/send
+  command_endpoint: /api/v1/einkauf/anlieferavis/{entity_id}/actions/senden
   command: null
   mcp_tool_id: null
   coverage: blocked_unreleased
@@ -2767,7 +3051,7 @@ mappings:
   domain: einkauf
   action_key: stornieren
   label: Stornieren
-  command_endpoint: /api/v1/einkauf/anlieferavis/{entity_id}/cancel
+  command_endpoint: /api/v1/einkauf/anlieferavis/{entity_id}/actions/stornieren
   command: null
   mcp_tool_id: null
   coverage: blocked_human_only
@@ -2886,6 +3170,17 @@ mappings:
   coverage: blocked_human_only
   notes: Maske behaelt die Aktion Menschen vor (menschliche_genehmigung); CLI und Maske nutzen denselben
     Endpunkt.
+- mask_action_id: mask:einkauf/wareneingangsabgleich:abgleich_speichern
+  mask: einkauf/wareneingangsabgleich
+  domain: einkauf
+  action_key: abgleich_speichern
+  label: Abgleich speichern
+  command_endpoint: /api/v1/procurement/match/orders/{entity_id}/record
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:einkauf/warengruppen:bearbeiten
   mask: einkauf/warengruppen
   domain: einkauf
@@ -2946,12 +3241,44 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einstellungen/system:kurse_abrufen
+  mask: einstellungen/system
+  domain: admin
+  action_key: kurse_abrufen
+  label: Amtliche Kurse abrufen
+  command_endpoint: /api/v1/finance/waehrung/kurse/abrufen
+  command: admin.kurseAbrufen
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einstellungen/system:standardwaehrung
+  mask: einstellungen/system
+  domain: admin
+  action_key: standardwaehrung
+  label: Standardwährung festlegen
+  command_endpoint: /api/v1/finance/waehrung/standard
+  command: admin.standardwaehrungSetzen
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:fibu/abschluss-checklist-detail:saldenvortrag
   mask: fibu/abschluss-checklist-detail
   domain: fibu
   action_key: saldenvortrag
   label: Saldenvortrag buchen
   command_endpoint: /api/v1/finance/closing/saldenvortrag
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:fibu/anlage:edit
+  mask: fibu/anlage
+  domain: finance
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/finance/asset-accounting/assets/{entity_id}
   command: null
   mcp_tool_id: null
   coverage: blocked_human_only
@@ -2977,6 +3304,17 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_human_only
   notes: Eingabefluss der Maske (humanForm); Menschen per Maske oder CLI, fuer Agenten gesperrt.
+- mask_action_id: mask:finance/bank-account:edit
+  mask: finance/bank-account
+  domain: finance
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/finance/bank-accounts/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:finance/bankkonto:bearbeiten
   mask: finance/bankkonto
   domain: finance
@@ -3093,6 +3431,56 @@ mappings:
   coverage: open_high
   notes: Zahlauf-Freigabe HIGH; nahe Journal/Kasse — ADR-076-Umfeld; forbiddenForAgents.
   mcp_tool_id: null
+- mask_action_id: mask:finance/pruefkorb:pruefen
+  mask: finance/pruefkorb
+  domain: finance
+  action_key: pruefen
+  label: Bewerten
+  command_endpoint: /api/v1/kontrolle/befunde/{entity_id}/actions/pruefen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:finance/rechnungstapel:execute
+  mask: finance/rechnungstapel
+  domain: finance
+  action_key: execute
+  label: Ausfuehren
+  command_endpoint: /api/v1/billing-batches/{entity_id}/actions/execute
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:finance/rechnungstapel:release
+  mask: finance/rechnungstapel
+  domain: finance
+  action_key: release
+  label: Freigeben
+  command_endpoint: /api/v1/billing-batches/{entity_id}/actions/release
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:finance/rechnungstapel:retry
+  mask: finance/rechnungstapel
+  domain: finance
+  action_key: retry
+  label: Wiederholen
+  command_endpoint: /api/v1/billing-batches/lines/{entity_id}/actions/retry
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:finance/rechnungstapel:validate
+  mask: finance/rechnungstapel
+  domain: finance
+  action_key: validate
+  label: Pruefen
+  command_endpoint: /api/v1/billing-batches/{entity_id}/actions/validate
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:finance/steuerschluessel:neu
   mask: finance/steuerschluessel
   domain: finance
@@ -3187,6 +3575,17 @@ mappings:
   mcp_tool_id: logistik.ausgehendes_dokument.speichern
   coverage: mapped
   notes: FUHRPARK-TENANT-CE-20261009; CE /api/v1/fuhrpark/ausgehende-dokumente/actions/speichern; Token-Mandant.
+- mask_action_id: mask:fuhrpark/fahrzeug-stamm:drucker
+  mask: fuhrpark/fahrzeug-stamm
+  domain: logistics
+  action_key: drucker
+  label: Drucker einrichten
+  command_endpoint: /api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:fuhrpark/fahrzeug-stamm:loeschen
   mask: fuhrpark/fahrzeug-stamm
   domain: logistics
@@ -3208,6 +3607,17 @@ mappings:
   mcp_tool_id: logistik.fahrzeug.speichern
   coverage: mapped
   notes: FUHRPARK-TENANT-CE-20261009; CE /api/v1/fuhrpark/fahrzeuge/actions/speichern; Token-Mandant.
+- mask_action_id: mask:fuhrpark/fahrzeug-stamm:unfall
+  mask: fuhrpark/fahrzeug-stamm
+  domain: logistics
+  action_key: unfall
+  label: Unfall-Anzeige
+  command_endpoint: /api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:fuhrpark/fahrzeug-vertiefung:bussgeld_anlegen
   mask: fuhrpark/fahrzeug-vertiefung
   domain: logistik
@@ -3414,6 +3824,47 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:futtermittel/einzelfuttermittel/stamm/new:edit
+  mask: futtermittel/einzelfuttermittel/stamm/new
+  domain: futtermittel
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/futter/einzelfuttermittel/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:futtermittel/einzelfuttermittel:edit
+  mask: futtermittel/einzelfuttermittel
+  domain: futtermittel
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/agrar/rations-optimization/feed-catalog/feeds/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:futtermittel/fuetterungsdokumentation-mobil:record_actual
+  mask: futtermittel/fuetterungsdokumentation-mobil
+  domain: futtermittel
+  action_key: record_actual
+  label: Fütterung erfassen
+  command_endpoint: /api/v1/agrar/rations-optimization/feeding/actuals
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
+- mask_action_id: mask:futtermittel/fuetterungsdokumentation-mobil:replay_pending
+  mask: futtermittel/fuetterungsdokumentation-mobil
+  domain: futtermittel
+  action_key: replay_pending
+  label: Ausstehende Meldungen senden
+  command_endpoint: /api/v1/agrar/rations-optimization/feeding/actuals
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
 - mask_action_id: mask:futtermittel/mischfuttermittel-liste:deaktivieren
   mask: futtermittel/mischfuttermittel-liste
   domain: futtermittel
@@ -3434,6 +3885,17 @@ mappings:
   coverage: local_ui
   mcp_tool_id: null
   notes: Reine Oberflaechenwirkung (localEffect/navigationRoute) ohne Serverwirkung.
+- mask_action_id: mask:futtermittel/mischfuttermittel/stamm/new:edit
+  mask: futtermittel/mischfuttermittel/stamm/new
+  domain: futtermittel
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/futter/mischfuttermittel/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:futtermittel/mischfuttermittel:bearbeiten
   mask: futtermittel/mischfuttermittel
   domain: futtermittel
@@ -3444,6 +3906,46 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:futtermittel/rationseditor:evaluate
+  mask: futtermittel/rationseditor
+  domain: futtermittel
+  action_key: evaluate
+  label: Ration bewerten
+  command_endpoint: /api/v1/agrar/rations-optimization/feeding/ration-drafts/evaluate
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
+- mask_action_id: mask:futtermittel/rationseditor:save_ration
+  mask: futtermittel/rationseditor
+  domain: futtermittel
+  action_key: save_ration
+  label: Ration speichern
+  command_endpoint: /api/v1/agrar/rations-optimization/lifecycle/rations/{entity_id}/versions
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
+- mask_action_id: mask:futtermittel/rationsoptimierung:optimize
+  mask: futtermittel/rationsoptimierung
+  domain: futtermittel
+  action_key: optimize
+  label: Ration optimieren
+  command_endpoint: /api/v1/agrar/rations-optimization/optimize/from-profile
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
+- mask_action_id: mask:futtermittel/rationsoptimierung:submit
+  mask: futtermittel/rationsoptimierung
+  domain: futtermittel
+  action_key: submit
+  label: Ration einreichen
+  command_endpoint: /api/v1/agrar/rations-optimization/lifecycle/rations
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
 - mask_action_id: mask:genossenschaft/ergebnisverwendung-liste:anlegen
   mask: genossenschaft/ergebnisverwendung-liste
   domain: finance
@@ -3914,6 +4416,77 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_human_only
   notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
+- mask_action_id: mask:lager/article-stock:edit
+  mask: lager/article-stock
+  domain: lager
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/articles/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:lager/foreign-goods-queue:complete
+  mask: lager/foreign-goods-queue
+  domain: inventory
+  action_key: complete
+  label: Abschliessen
+  command_endpoint: /api/v1/foreign-goods/{entity_id}/actions/complete
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:lager/foreign-goods-queue:transfer
+  mask: lager/foreign-goods-queue
+  domain: inventory
+  action_key: transfer
+  label: Umlagern
+  command_endpoint: /api/v1/foreign-goods/{entity_id}/actions/transfer
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:lager/fremdware:complete
+  mask: lager/fremdware
+  domain: inventory
+  action_key: complete
+  label: Auslagern / erledigen
+  command_endpoint: /api/v1/foreign-goods/{entity_id}/actions/complete
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:lager/fremdware:transfer
+  mask: lager/fremdware
+  domain: inventory
+  action_key: transfer
+  label: Umbuchen
+  command_endpoint: /api/v1/foreign-goods/{entity_id}/actions/transfer
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:lager/inventur-nebenlaeufe:apply
+  mask: lager/inventur-nebenlaeufe
+  domain: inventory
+  action_key: apply
+  label: Uebernehmen
+  command_endpoint: /api/v1/inventory/auxiliary/batches/{entity_id}/actions/apply
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:lager/inventur-nebenlaeufe:approve
+  mask: lager/inventur-nebenlaeufe
+  domain: inventory
+  action_key: approve
+  label: Freigeben
+  command_endpoint: /api/v1/inventory/auxiliary/batches/{entity_id}/actions/approve
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:lager/inventur-nebenlaeufe:create_control
   mask: lager/inventur-nebenlaeufe
   domain: inventory
@@ -3951,6 +4524,16 @@ mappings:
   action_key: create_valuation
   label: Vorlaeufig bewerten
   command_endpoint: /api/v1/inventory/auxiliary/actions/create_valuation
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:lager/inventur-nebenlaeufe:review
+  mask: lager/inventur-nebenlaeufe
+  domain: inventory
+  action_key: review
+  label: Pruefen
+  command_endpoint: /api/v1/inventory/auxiliary/batches/{entity_id}/actions/review
   command: null
   mcp_tool_id: null
   coverage: blocked_unreleased
@@ -4031,6 +4614,28 @@ mappings:
   mcp_tool_id: lager.stock_movement.stornieren
   coverage: mapped
   notes: MCP-MASK-WRITES-NEXT-20261008; Gegenbuchung via storno_korrektur.
+- mask_action_id: mask:lager/umlagerung:anlegen
+  mask: lager/umlagerung
+  domain: lager
+  action_key: anlegen
+  label: Umlagerung anlegen
+  command_endpoint: /api/v1/warehouses/transfers/
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:lager/umlagerung:buchen
+  mask: lager/umlagerung
+  domain: lager
+  action_key: buchen
+  label: Umlagerung buchen
+  command_endpoint: /api/v1/warehouses/transfers/{entity_id}/post
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:logistik/frachttabellen:anlegen
   mask: logistik/frachttabellen
   domain: logistics
@@ -4052,6 +4657,16 @@ mappings:
   coverage: blocked_human_only
   notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
     Endpunkt.
+- mask_action_id: mask:logistik/tour-fracht-arbeitsraum:storno
+  mask: logistik/tour-fracht-arbeitsraum
+  domain: logistics
+  action_key: storno
+  label: Stornieren
+  command_endpoint: /api/v1/logistik/freight-tariffs/{entity_id}/cancel
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:logistik/tourenplanung:anlegen
   mask: logistik/tourenplanung
   domain: logistics
@@ -4168,6 +4783,28 @@ mappings:
   coverage: local_ui
   mcp_tool_id: null
   notes: Reine Oberflaechenwirkung (localEffect/navigationRoute) ohne Serverwirkung.
+- mask_action_id: mask:personal/mitarbeiter/neu:edit
+  mask: personal/mitarbeiter/neu
+  domain: personal
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/personal/mitarbeiter/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:personal/mitarbeiter:edit
+  mask: personal/mitarbeiter
+  domain: personal
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/personal/mitarbeiter/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:personal/onboarding:loeschen
   mask: personal/onboarding
   domain: hr
@@ -4286,6 +4923,56 @@ mappings:
   mcp_tool_id: planung.calendar.reproject
   coverage: mapped
   notes: MCP-MASK-WRITES-REMAINING-20261008; CalendarProjectionService.reproject.
+- mask_action_id: mask:produktion/chargen-bearbeiten:edit_metadata
+  mask: produktion/chargen-bearbeiten
+  domain: inventory
+  action_key: edit_metadata
+  label: Kennzeichen pflegen
+  command_endpoint: /api/v1/chargen/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:produktion/produktionsleitstand:complete
+  mask: produktion/produktionsleitstand
+  domain: agrar
+  action_key: complete
+  label: Fertig
+  command_endpoint: /api/v1/production-control/operations/{entity_id}/actions/complete
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:produktion/produktionsleitstand:mark_rework
+  mask: produktion/produktionsleitstand
+  domain: agrar
+  action_key: mark_rework
+  label: Nachbearbeitung
+  command_endpoint: /api/v1/production-control/operations/{entity_id}/actions/mark_rework
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:produktion/produktionsleitstand:release
+  mask: produktion/produktionsleitstand
+  domain: agrar
+  action_key: release
+  label: Freigeben
+  command_endpoint: /api/v1/production-control/operations/{entity_id}/actions/release
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:produktion/produktionsleitstand:start
+  mask: produktion/produktionsleitstand
+  domain: agrar
+  action_key: start
+  label: Starten
+  command_endpoint: /api/v1/production-control/operations/{entity_id}/actions/start
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:produktion/produktionsleitstand:sync
   mask: produktion/produktionsleitstand
   domain: agrar
@@ -4346,6 +5033,36 @@ mappings:
   coverage: local_ui
   mcp_tool_id: null
   notes: Reine Oberflaechenwirkung (localEffect/navigationRoute) ohne Serverwirkung.
+- mask_action_id: mask:schnittstelle/legacy-adapter-monitor:approve
+  mask: schnittstelle/legacy-adapter-monitor
+  domain: integration
+  action_key: approve
+  label: Fuer Pilot freigeben
+  command_endpoint: /api/v1/legacy-interface-adapters/batches/{entity_id}/actions/approve
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:schnittstelle/legacy-adapter-monitor:reconcile
+  mask: schnittstelle/legacy-adapter-monitor
+  domain: integration
+  action_key: reconcile
+  label: Abstimmen
+  command_endpoint: /api/v1/legacy-interface-adapters/batches/{entity_id}/actions/reconcile
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:schnittstelle/legacy-adapter-monitor:stage
+  mask: schnittstelle/legacy-adapter-monitor
+  domain: integration
+  action_key: stage
+  label: Dry-run Staging
+  command_endpoint: /api/v1/legacy-interface-adapters/batches/{entity_id}/actions/stage
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:schnittstelle/mde-inbox:process_pending
   mask: schnittstelle/mde-inbox
   domain: platform
@@ -4356,6 +5073,27 @@ mappings:
   mcp_tool_id: mobile.sync.process_pending
   coverage: mapped
   notes: MCP-MASK-WRITES-REMAINING-20261008; MobileSyncService.process_pending.
+- mask_action_id: mask:schnittstelle/mde-inbox:retry_event
+  mask: schnittstelle/mde-inbox
+  domain: platform
+  action_key: retry_event
+  label: Wiederholen
+  command_endpoint: /api/v1/mobile/sync-queue/{entity_id}/actions/retry_event
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:service/anfrage:edit
+  mask: service/anfrage
+  domain: service
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/service/anfragen/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:service/anfragen-liste:neu
   mask: service/anfragen-liste
   domain: service
@@ -4376,12 +5114,73 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:stammdaten/individuelle-artikelnummer:edit
+  mask: stammdaten/individuelle-artikelnummer
+  domain: lager
+  action_key: edit
+  label: Bearbeiten
+  command_endpoint: /api/v1/artikel/individuelle-nummern/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:stammdaten/mengeneinheit:edit
   mask: stammdaten/mengeneinheit
   domain: lager
   action_key: edit
   label: Bearbeiten
   command_endpoint: /api/v1/artikel/mengeneinheiten/stamm/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:strecke/disposition:loeschen
+  mask: strecke/disposition
+  domain: logistics
+  action_key: loeschen
+  label: Löschen
+  command_endpoint: /api/v1/tours/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:strecke/disposition:neu
+  mask: strecke/disposition
+  domain: logistics
+  action_key: neu
+  label: Neue Strecke
+  command_endpoint: /api/v1/tours
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:tankstelle/adapter-inbox:process
+  mask: tankstelle/adapter-inbox
+  domain: agrar
+  action_key: process
+  label: Uebernehmen
+  command_endpoint: /api/v1/tank-adapter/intake/{entity_id}/actions/process
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:tankstelle/adapter-inbox:retry
+  mask: tankstelle/adapter-inbox
+  domain: agrar
+  action_key: retry
+  label: Wiederholen
+  command_endpoint: /api/v1/tank-adapter/intake/{entity_id}/actions/retry
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:tankstelle/adapter-inbox:validate
+  mask: tankstelle/adapter-inbox
+  domain: agrar
+  action_key: validate
+  label: Pruefen
+  command_endpoint: /api/v1/tank-adapter/intake/{entity_id}/actions/validate
   command: null
   mcp_tool_id: null
   coverage: blocked_unreleased
@@ -4398,6 +5197,17 @@ mappings:
   notes: Oeffnet /transporte/fahrer/neu; legt keinen Fahrer an. Der separate Speichervorgang braucht seinen
     Fachvertrag.
   mcp_tool_id: null
+- mask_action_id: mask:verkauf/dauerauftraege:deaktivieren
+  mask: verkauf/dauerauftraege
+  domain: verkauf
+  action_key: deaktivieren
+  label: Deaktivieren
+  command_endpoint: /api/v1/dauerauftraege/{entity_id}/actions/deaktivieren
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:verkauf/gutschrift-buchungsvorschlaege:vorschlag_ablehnen
   mask: verkauf/gutschrift-buchungsvorschlaege
   domain: sales
@@ -4508,8 +5318,18 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_human_only
   notes: Eingabefluss der Maske (humanForm); Menschen per Maske oder CLI, fuer Agenten gesperrt.
+- mask_action_id: mask:workspace/letzte-dokumente:remove
+  mask: workspace/letzte-dokumente
+  domain: workspace
+  action_key: remove
+  label: Aus Liste entfernen
+  command_endpoint: /api/v1/recent-documents/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 next_medium_candidates: []
 classification_complete: true
 classification_notes: 'FUHRPARK-TENANT-CE-20261009: Fuhrpark 5× mapped (tenant_id+CE+MCP Isolation); blocked_missing_tenant
-  0. Rest: open_high 4; open_medium 0; blocked_human_only 159; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
+  0. Rest: open_high 4; open_medium 0; blocked_human_only 195; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
   blocked_adr_076.'

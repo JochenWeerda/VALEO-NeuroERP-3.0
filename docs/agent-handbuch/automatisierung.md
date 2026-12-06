@@ -4,7 +4,7 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-05
 version: 3.0.0
 description: MCP-Tools, Domain-Events und Automatisierungsregeln für Agenten.
 ---
@@ -128,6 +128,8 @@ Namenskonvention: `tenant.{tenantId}.<domäne>.<aggregat>.<aktion>`
 | Event-ID | Kanal | Quelle |
 |---|---|---|
 | `crm.customer.master_profile.updated` | outbox | `app/api/v1/endpoints/customer_master_profile.py` |
+| `crm.customer.tax_status_recorded` | outbox | `app/api/v1/endpoints/stammdaten_bearbeiten.py` |
+| `crm.customer.tax_updated` | outbox | `app/api/v1/endpoints/stammdaten_bearbeiten.py` |
 | `crm.customer.updated` | outbox | `app/api/v1/endpoints/stammdaten_bearbeiten.py` |
 | `crm.lead.qualified` | outbox | `app/api/v1/endpoints/leads.py` |
 | `crm.lead.updated` | outbox | `app/api/v1/endpoints/stammdaten_bearbeiten.py` |
@@ -245,7 +247,7 @@ Namenskonvention: `tenant.{tenantId}.<domäne>.<aggregat>.<aktion>`
 | `finance.tax_key.saved` | outbox | `app/api/v1/endpoints/tax_keys.py` |
 | `finance.wechselkurs.aktiviert` | outbox | `app/api/v1/endpoints/finance_stammdaten_kommandos.py` |
 | `finance.zahlungsbedingung.deaktiviert` | outbox | `app/api/v1/endpoints/finance_stammdaten_kommandos.py` |
-| … | | 36 weitere |
+| … | | 37 weitere |
 
 ### System
 

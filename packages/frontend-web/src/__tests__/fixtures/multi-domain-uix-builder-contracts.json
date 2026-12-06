@@ -4601,12 +4601,7 @@
             "width": 130
           }
         ],
-        "rowActions": [
-          {
-            "key": "open",
-            "label": "Oeffnen"
-          }
-        ],
+        "rowActions": [],
         "rowRouteTemplate": "{source_route}"
       }
     ],
@@ -12386,16 +12381,6 @@
         "stubReason": "Oeffnet das bestehende Fahrerformular."
       },
       {
-        "key": "verfuegbar",
-        "label": "Verfügbaren Fahrer öffnen",
-        "command": "driver.openAvailable",
-        "enabledWhen": "driver.hasAvailable",
-        "kind": "secondary",
-        "dangerLevel": "safe",
-        "zone": "footer",
-        "stubReason": "Oeffnet den ersten verfuegbaren Fahrer."
-      },
-      {
         "key": "touren",
         "label": "Tourenplanung",
         "navigationRoute": "/logistik/tourenplanung",
@@ -12416,11 +12401,10 @@
       {
         "key": "export",
         "label": "Export",
-        "command": "driver.export",
         "kind": "secondary",
         "dangerLevel": "safe",
         "zone": "footer",
-        "stubReason": "Exportiert die sichtbare Fahrerliste."
+        "localEffect": "download"
       }
     ],
     "tables": [
@@ -12433,6 +12417,21 @@
         "virtualized": true,
         "rowHeight": 44,
         "rowRouteTemplate": "/transporte/fahrer/{id}",
+        "rowActions": [
+          {
+            "key": "verfuegbar",
+            "label": "Verfügbaren Fahrer öffnen",
+            "dangerLevel": "safe",
+            "localEffect": "navigation",
+            "navigationRoute": "/transporte/fahrer/{id}",
+            "visibleWhen": {
+              "field": "status",
+              "values": [
+                "verfuegbar"
+              ]
+            }
+          }
+        ],
         "columns": [
           {
             "key": "name",
@@ -12470,6 +12469,40 @@
       }
     ],
     "noWorkflowReason": "Der Status haengt am Fahrer. Touren heute wird aus den Touren gezaehlt.",
+    "listExperience": {
+      "searchFields": [
+        "name",
+        "fahrzeug",
+        "status"
+      ],
+      "aggregates": [],
+      "export": {
+        "filenamePrefix": "Fahrer_",
+        "delimiter": ";",
+        "columns": [
+          {
+            "key": "name",
+            "label": "Name"
+          },
+          {
+            "key": "status",
+            "label": "Status"
+          },
+          {
+            "key": "fahrzeug",
+            "label": "Fahrzeug"
+          },
+          {
+            "key": "fuehrerschein",
+            "label": "Führerschein"
+          },
+          {
+            "key": "touren_heute",
+            "label": "Touren heute"
+          }
+        ]
+      }
+    },
     "agentContract": {
       "businessPurpose": "Fahrer nach Name und Status suchen. Touren heute ist die Zahl der heutigen Touren.",
       "examplePrompts": [

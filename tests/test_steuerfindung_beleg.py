@@ -1,0 +1,366 @@
+"""Steuerfindung am Beleg (Steuer-Wave C1): Entscheidung je Position, Abgleich, Festhalten bei Freigabe."""
+from __future__ import annotations
+
+import importlib.util
+import json
+import os
+import uuid
+from pathlib import Path
+
+import pytest
+
+WURZEL = Path(__file__).resolve().parents[1]
+
+
+def _migration(conn, name):
+    from alembic.migration import MigrationContext
+    from alembic.operations import Operations
+
+    spec = importlib.util.spec_from_file_location("m", WURZEL / f"alembic/versions/{name}.py")
+    modul = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modul)
+    with Operations.context(MigrationContext.configure(conn)):
+        modul.upgrade()
+
+
+@pytest.fixture()
+def stand():
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.orm import Session
+
+    from testgrenze import pruefstand_erlaubt
+
+    url = os.environ.get("TEST_DATABASE_URL") or os.environ.get("DATABASE_URL", "")
+    if not url or not pruefstand_erlaubt(url):
+        pytest.skip("Nur gegen den Pruefstand")
+    with create_engine(url).connect() as conn:
+        tx = conn.begin()
+        try:
+            if not conn.execute(text("SELECT 1 FROM information_schema.columns WHERE table_schema = 'domain_inventory' "
+                                     "AND table_name = 'articles' AND column_name = 'urerzeugnis'")).scalar():
+                conn.execute(text("SET LOCAL lock_timeout = '5s'"))
+                _migration(conn, "steuerfall_merkmale_20261203")
+            if not conn.execute(text("SELECT to_regclass('domain_compliance.steuernachweise')")).scalar():
+                _migration(conn, "steuernachweise_20261203")
+            if not conn.execute(text("SELECT to_regclass('domain_erp.steuerzuordnungen')")).scalar():
+                _migration(conn, "steuerzuordnungen_20261204")
+            t = f"sf-{uuid.uuid4().hex[:8]}"
+            conn.execute(text("INSERT INTO domain_shared.tenants (id, name, is_active) VALUES (:t, :t, true)"), {"t": t})
+            s = Session(bind=conn, join_transaction_mode="create_savepoint")
+            from app.finance.steuerschluessel import richte_skr03_ein
+
+            richte_skr03_ein(s, t)
+            for nr, key_vk, key_ek, ur in (("DU-1", "3", "9", False), ("FU-1", "2", "8", False),
+                                            ("GE-1", "2", "8", True)):
+                s.execute(text("INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, "
+                               "steuerschluessel_verkauf, steuerschluessel_einkauf, urerzeugnis, lagerorte, is_active) "
+                               "VALUES (:id, :t, :nr, :nr, 'dt', :vk, :ek, :ur, '[]', true)"),
+                          {"id": f"{t}-{nr}", "t": t, "nr": nr, "vk": key_vk, "ek": key_ek, "ur": ur})
+            for bp, land, art in (("bp-de", "DE", "inland"), ("bp-nl", "NL", "eu_unternehmer")):
+                s.execute(text("INSERT INTO domain_crm.business_partners (partner_id, tenant_id, partner_number, name_1, "
+                               "status, country, vat_id, tax_type, created_at, updated_at) VALUES (:bp, :t, :bp, :bp, "
+                               "'active', :land, :vat, :art, now(), now())"),
+                          {"bp": f"{t}-{bp}", "t": t, "land": land, "art": art,
+                           "vat": "NL123456789B01" if land == "NL" else None})
+                s.execute(text("INSERT INTO domain_crm.customers (id, tenant_id, customer_number, company_name, "
+                               "business_partner_id, is_active, created_at, updated_at) VALUES (:id, :t, :id, :id, :bp, "
+                               "true, now(), now())"), {"id": f"{t}-kd-{land}", "t": t, "bp": f"{t}-{bp}"})
+            s.execute(text("INSERT INTO domain_einkauf.lieferanten (id, tenant_id, lieferantennummer, firmenname, "
+                           "partner_id) VALUES (gen_random_uuid(), :t, 'L-1', 'Landwirt', :bp)"), {"t": t, "bp": f"{t}-bp-de"})
+            from app.finance.steuerfindung.partnerstatus import status_erfassen
+            from datetime import date
+
+            status_erfassen(s, t, f"{t}-bp-de", status="ustg24_flat_rate", gueltig_ab=date(2025, 1, 1),
+                            quelle="Erklaerung", bestaetigt_am=date(2025, 1, 2), umsatzgrenze_24_bestaetigt=True)
+            s.commit()
+            lieferant = s.execute(text("SELECT id::text FROM domain_einkauf.lieferanten WHERE tenant_id = :t"),
+                                  {"t": t}).scalar()
+            yield s, t, lieferant
+        finally:
+            tx.rollback()
+
+
+def _beleg(stand, art, partner, positionen, **mehr):
+    from app.api.v1.schemas.docflow_schemas import DocflowCreateRequest
+    from app.services.docflow_service import DocflowService
+
+    db, t, _l = stand
+    feld = "supplier_id" if art.startswith("purchase") else "customer_id"
+    neu = DocflowService(db, t, "verkauf-1").create_document(DocflowCreateRequest.model_validate({
+        "doc_type": art, "doc_number": f"B-{uuid.uuid4().hex[:6]}", feld: partner,
+        "document_date": "2026-12-03T10:00:00", "items": positionen, **mehr}))
+    return neu["id"] if isinstance(neu, dict) else neu
+
+
+def _pruefung(stand, beleg):
+    from app.finance.steuerfindung.beleg import steuerpruefung
+    from app.services.docflow_service import DocflowService
+
+    db, t, _l = stand
+    svc = DocflowService(db, t, "lesen")
+    return steuerpruefung(db, t, svc.fetch_header(beleg), svc.fetch_items(beleg))
+
+
+def test_stimmiger_inlandsfall_ohne_hinweis(stand):
+    _db, t, _l = stand
+    beleg = _beleg(stand, "sales_invoice", f"{t}-kd-DE", [
+        {"article_number": "DU-1", "quantity": 10, "unit_price": 100, "tax_code": "3"},
+        {"article_number": "FU-1", "quantity": 10, "unit_price": 100, "tax_code": "2"}])
+    pruefung = _pruefung(stand, beleg)
+    assert [(p["kategorie"], p["abweichung"]) for p in pruefung] == [
+        ("DE_DOMESTIC_STANDARD", False), ("DE_DOMESTIC_REDUCED", False)]  # Duenger 19 %, Futter 7 % - keine Hinweise
+
+
+def test_falscher_satz_wird_gemeldet_nicht_gesperrt(stand):
+    _db, t, _l = stand
+    beleg = _beleg(stand, "sales_invoice", f"{t}-kd-DE", [
+        {"article_number": "FU-1", "quantity": 10, "unit_price": 100, "tax_code": "3"}])
+    (p,) = _pruefung(stand, beleg)
+    assert p["abweichung"] and p["hinweise"][0].startswith("Steuersatz 19 % - Steuerfindung ergibt 7 %")
+
+
+def test_getreide_vom_pauschalierer_ergibt_7_8(stand):
+    _db, _t, lieferant = stand
+    beleg = _beleg(stand, "purchase_invoice", lieferant, [
+        {"article_number": "GE-1", "quantity": 10, "unit_price": 100, "tax_code": "8"}])
+    (p,) = _pruefung(stand, beleg)
+    assert (p["kategorie"], p["satz"]) == ("DE_AGRICULTURE_FLAT_RATE", "7.80") and p["abweichung"]
+
+
+def test_eu_lieferung_meldet_steuerfreiheit_und_halte_bei_freigabe_fest(stand):
+    from sqlalchemy import text
+
+    from app.services.docflow_service import DocflowService
+
+    db, t, _l = stand
+    db.execute(text("INSERT INTO domain_crm.ust_id_pruefungen (tenant_id, geprueft_ust_id, provider, status) "
+                    "VALUES (:t, 'NL123456789B01', 'VIES', 'VALID')"), {"t": t})
+    beleg = _beleg(stand, "sales_invoice", f"{t}-kd-NL", [
+        {"article_number": "DU-1", "quantity": 10, "unit_price": 100, "tax_code": "3"}],
+        **{"warenbewegung__bestimmungsland": "NL"})
+    (p,) = _pruefung(stand, beleg)
+    assert p["kategorie"] == "EU_INTRA_COMMUNITY_SUPPLY" and p["wiedervorlage"] == "gelangensnachweis"
+    assert "Kontenmapping" in p["hinweise"][0]
+    DocflowService(db, t, "verkauf-1").release(beleg, f"r-{uuid.uuid4().hex}", None, "verkauf-1")
+    meta = db.execute(text("SELECT metadata FROM domain_docflow.document_items WHERE header_id = :h"),
+                      {"h": beleg}).scalar()
+    assert meta["steuerentscheidung"]["kategorie"] == "EU_INTRA_COMMUNITY_SUPPLY"
+    protokoll = db.execute(text("SELECT payload FROM domain_docflow.document_command_log WHERE header_id = :h "
+                                "AND command = 'steuerpruefung'"), {"h": beleg}).scalar()
+    assert json.dumps(protokoll).count("EU_INTRA_COMMUNITY_SUPPLY") == 1
+
+
+def test_belegkopf_zeigt_die_hinweise(stand):
+    from app.api.v1.endpoints.belege import _steuerhinweise
+
+    db, t, _l = stand
+    beleg = _beleg(stand, "sales_invoice", f"{t}-kd-DE", [
+        {"article_number": "FU-1", "quantity": 10, "unit_price": 100, "tax_code": "3"}])
+    assert _steuerhinweise(db, t, beleg).startswith("Pos. 1: Steuersatz 19 %")
+    stimmig = _beleg(stand, "sales_invoice", f"{t}-kd-DE", [
+        {"article_number": "FU-1", "quantity": 10, "unit_price": 100, "tax_code": "2"}])
+    assert _steuerhinweise(db, t, stimmig) is None
+
+
+def test_folgebeleg_erbt_die_warenbewegung(stand):
+    from app.api.v1.schemas.docflow_schemas import DocflowConvertRequest
+    from app.services.docflow_service import DocflowService, _geerbte_bausteine
+
+    db, t, _l = stand
+    assert _geerbte_bausteine({"warenbewegung": {"bestimmungsland": "NL"}, "lieferung": {"versandart": "spedition"},
+                               "umrechnung": {"status": "vorlaeufig"}}, "sales_invoice") == {
+        "warenbewegung": {"bestimmungsland": "NL"}}  # Rechnung fuehrt keine Lieferung, nie Systembausteine
+    svc = DocflowService(db, t, "verkauf-1")
+    ls = _beleg(stand, "sales_delivery", f"{t}-kd-NL", [
+        {"article_number": "DU-1", "quantity": 10, "unit_price": 100, "tax_code": "3"}],
+        **{"warenbewegung__bestimmungsland": "NL"})
+    svc.release(ls, f"r-{uuid.uuid4().hex}", None, "verkauf-1")
+    neu = svc.convert(ls, DocflowConvertRequest(target_doc_type="sales_invoice", idempotency_key=f"k-{uuid.uuid4().hex}"))
+    rechnung = neu.get("target_doc_id") or neu.get("payload", {}).get("target_doc_id")
+    assert (svc.fetch_header(rechnung)["bausteine"] or {}).get("warenbewegung") == {"bestimmungsland": "NL"}
+
+
+
+def test_freitextposition_im_inland_erzeugt_keinen_hinweis(stand):
+    _db, t, _l = stand
+    beleg = _beleg(stand, "sales_invoice", f"{t}-kd-DE", [
+        {"article_number": "FREITEXT", "quantity": 1, "unit_price": 100, "tax_code": "3"}])
+    assert _pruefung(stand, beleg) == []
+
+
+def test_eu_lieferung_legt_gelangensnachweis_an_register_bestaetigt_ihn(stand):
+    from sqlalchemy import text
+
+    from app.finance.steuerfindung.nachweise import offene, status
+    from app.services.docflow_service import DocflowService
+
+    db, t, _l = stand
+    db.execute(text("INSERT INTO domain_crm.ust_id_pruefungen (tenant_id, geprueft_ust_id, provider, status) "
+                    "VALUES (:t, 'NL123456789B01', 'VIES', 'VALID')"), {"t": t})
+    svc = DocflowService(db, t, "verkauf-1")
+    ls = _beleg(stand, "sales_delivery", f"{t}-kd-NL", [
+        {"article_number": "DU-1", "quantity": 10, "unit_price": 100, "tax_code": "3"}],
+        **{"warenbewegung__bestimmungsland": "NL"})
+    svc.release(ls, f"r-{uuid.uuid4().hex}", None, "verkauf-1")
+    (offen,) = offene(db, t)
+    assert (offen["art"], offen["verantwortlich"], offen["ueberfaellig"]) == ("gelangensnachweis", "verkauf-1", False)
+    assert status(db, t, ls, "gelangensnachweis") == "ausstehend"
+    nummer = svc.fetch_header(ls)["doc_number"]
+    db.execute(text(
+        "INSERT INTO domain_compliance.gelangensbestaetigung (id, tenant_id, lieferschein_nr, kunde_nr, "
+        "bestimmungsland_code, warenwert_eur, versanddatum, empfaenger_name, status, token, erinnerung_am, erhalten_am, "
+        "created_at) VALUES (gen_random_uuid()::text, :t, :nr, 'K', 'NL', 1000, current_date, 'BV', 'ERHALTEN', "
+        ":tok, current_date, now(), now())"), {"t": t, "nr": nummer, "tok": uuid.uuid4().hex})
+    assert status(db, t, ls, "gelangensnachweis") == "liegt_vor" and offene(db, t) == []  # Register zaehlt
+
+
+@pytest.mark.needs_live_db
+def test_ausfuhr_nachweis_mit_mrn_und_ueberfaellig(stand):
+    from sqlalchemy import text
+
+    from app.finance.steuerfindung.nachweise import erfassen, offene, status
+    from app.services.docflow_service import DocflowService
+
+    db, t, _l = stand
+    svc = DocflowService(db, t, "verkauf-1")
+    rg = _beleg(stand, "sales_invoice", f"{t}-kd-DE", [
+        {"article_number": "DU-1", "quantity": 10, "unit_price": 100, "tax_code": "3"}],
+        **{"warenbewegung__bestimmungsland": "CH"})
+    svc.release(rg, f"r-{uuid.uuid4().hex}", None, "verkauf-1")
+    (offen,) = offene(db, t)
+    assert offen["art"] == "ausfuhrnachweis"
+    db.execute(text("UPDATE domain_compliance.steuernachweise SET frist = current_date - 40 WHERE id = :id"),
+               {"id": offen["id"]})
+    assert status(db, t, rg, "ausfuhrnachweis") == "fehlt" and offene(db, t)[0]["eskalation"] is True
+    (p,) = _pruefung(stand, rg)
+    assert any("Ausfuhrnachweis (Ausgangsvermerk/MRN) fehlt" in h for h in p["hinweise"])
+    from app.core.exceptions import ValidationFailedError
+
+    with pytest.raises(ValidationFailedError, match="Belegreferenz"):
+        erfassen(db, t, offen["id"], None)
+    assert status(db, t, rg, "ausfuhrnachweis") == "fehlt"
+    erfassen(db, t, offen["id"], " 26DE123456789012A1 ")
+    with pytest.raises(ValidationFailedError, match="Belegreferenz"):
+        erfassen(db, t, offen["id"], " ")
+    assert status(db, t, rg, "ausfuhrnachweis") == "liegt_vor"
+    ref = db.execute(text("SELECT referenz FROM domain_compliance.steuernachweise WHERE tenant_id = :t AND id = :id"),
+                     {"t": t, "id": offen["id"]}).scalar_one()
+    assert ref == "26DE123456789012A1"
+
+
+def test_rechnung_aus_lieferschein_nutzt_dessen_nachweis(stand):
+    from sqlalchemy import text
+
+    from app.api.v1.schemas.docflow_schemas import DocflowConvertRequest
+    from app.finance.steuerfindung.nachweise import erfassen, offene, status
+    from app.services.docflow_service import DocflowService
+
+    db, t, _l = stand
+    svc = DocflowService(db, t, "verkauf-1")
+    ls = _beleg(stand, "sales_delivery", f"{t}-kd-DE", [
+        {"article_number": "DU-1", "quantity": 10, "unit_price": 100, "tax_code": "3"}],
+        **{"warenbewegung__bestimmungsland": "CH"})
+    svc.release(ls, f"r-{uuid.uuid4().hex}", None, "verkauf-1")
+    erfassen(db, t, offene(db, t)[0]["id"], "MRN-1")
+    neu = svc.convert(ls, DocflowConvertRequest(target_doc_type="sales_invoice", idempotency_key=f"k-{uuid.uuid4().hex}"))
+    rechnung = neu.get("target_doc_id") or neu.get("payload", {}).get("target_doc_id")
+    assert status(db, t, rechnung, "ausfuhrnachweis") == "liegt_vor"
+    assert db.execute(text("SELECT count(*) FROM domain_compliance.steuernachweise WHERE tenant_id = :t"),
+                      {"t": t}).scalar() == 1
+
+
+def test_nachweis_endpunkte(monkeypatch):
+    from app.api.v1.endpoints import steuernachweise
+    from app.finance.steuerfindung import nachweise
+
+    class Sitzung:
+        committed = False
+
+        def commit(self):
+            Sitzung.committed = True
+
+    monkeypatch.setattr(nachweise, "offene", lambda db, t: [{"id": "n1"}])
+    monkeypatch.setattr(nachweise, "erfassen", lambda db, t, nid, ref, am: {"id": nid, "status": "liegt_vor", "ref": ref})
+    assert steuernachweise.offene_nachweise(tenant_id="t", db=None) == {"items": [{"id": "n1"}]}
+    antwort = steuernachweise.nachweis_erfassen("n1", steuernachweise._Erfassung(referenz="MRN"), tenant_id="t",
+                                                db=Sitzung())
+    assert antwort["ref"] == "MRN" and Sitzung.committed
+
+
+@pytest.mark.parametrize("payload", [{}, {"referenz": None}, {"referenz": ""}, {"referenz": " \t "}])
+def test_nachweis_api_verlangt_nichtleere_referenz(payload):
+    from unittest.mock import Mock
+
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from app.api.v1.endpoints import steuernachweise
+    from app.core.exceptions import register_domain_exception_handlers
+
+    db = Mock()
+    api = FastAPI()
+    register_domain_exception_handlers(api)
+    api.include_router(steuernachweise.router)
+    api.dependency_overrides[steuernachweise.get_db] = lambda: db
+    api.dependency_overrides[steuernachweise.get_tenant_id] = lambda: "t"
+    api.dependency_overrides[steuernachweise.finance_write] = lambda: None
+    with TestClient(api) as client:
+        response = client.post("/steuernachweise/n1/erfassen", json=payload)
+    assert response.status_code == 422
+    assert "Belegreferenz" in response.json()["detail"]
+    db.execute.assert_not_called()
+    db.commit.assert_not_called()
+
+
+@pytest.mark.parametrize("referenz", [None, "", " \t ", "X" * 65])
+def test_nachweis_ohne_gueltige_referenz_schreibt_nicht(referenz):
+    from unittest.mock import Mock
+
+    from app.core.exceptions import ValidationFailedError
+    from app.finance.steuerfindung.nachweise import erfassen
+
+    db = Mock()
+    with pytest.raises(ValidationFailedError, match="Belegreferenz"):
+        erfassen(db, "t", "n1", referenz)
+    db.execute.assert_not_called()
+
+
+@pytest.mark.needs_live_db
+def test_reverse_charge_auswahl_allein_reicht_am_beleg_nicht(stand):
+    from app.core.exceptions import ValidationFailedError
+
+    _db, _t, lieferant = stand
+    mit = _beleg(stand, "purchase_invoice", lieferant, [
+        {"article_number": "DU-1", "quantity": 1, "unit_price": 100, "tax_code": "9", "rc_tatbestand": "13b_abs2_nr4"},
+        {"article_number": "DU-1", "quantity": 1, "unit_price": 100, "tax_code": "9"}])
+    rc, normal = _pruefung(stand, mit)
+    assert rc["kategorie"] == "TAX_REVIEW_REQUIRED" and rc["abweichung"]
+    assert normal["kategorie"] == "DE_DOMESTIC_STANDARD"  # ohne Tatbestand kein Reverse Charge
+    with pytest.raises(ValidationFailedError, match="Tatbestand"):
+        _beleg(stand, "purchase_invoice", lieferant, [
+            {"article_number": "DU-1", "quantity": 1, "unit_price": 100, "tax_code": "9", "rc_tatbestand": "getreide"}])
+
+
+@pytest.mark.needs_live_db
+def test_freitext_mit_reverse_charge_auswahl_bleibt_nicht_ungeprueft(stand):
+    _db, _t, lieferant = stand
+    beleg = _beleg(stand, "purchase_invoice", lieferant, [
+        {"article_number": "FREITEXT", "quantity": 1, "unit_price": 100, "tax_code": "9",
+         "rc_tatbestand": "13b_abs2_nr4"}])
+    (position,) = _pruefung(stand, beleg)
+    assert position["kategorie"] == "TAX_REVIEW_REQUIRED" and position["abweichung"]
+
+
+def test_einfuhr_mit_zollbeleg(stand):
+    _db, _t, lieferant = stand
+    ohne = _beleg(stand, "purchase_invoice", lieferant, [
+        {"article_number": "DU-1", "quantity": 1, "unit_price": 100, "tax_code": "9"}],
+        **{"warenbewegung__abgangsland": "UA"})
+    (p,) = _pruefung(stand, ohne)
+    assert p["kategorie"] == "THIRD_COUNTRY_IMPORT" and any("Zollbeleg erfassen" in h for h in p["hinweise"])
+    mit = _beleg(stand, "purchase_invoice", lieferant, [
+        {"article_number": "DU-1", "quantity": 1, "unit_price": 100, "tax_code": "9"}],
+        **{"warenbewegung__abgangsland": "UA", "einfuhr__zoll_mrn": "26DE123456789012A1", "einfuhr__eust_betrag": 19,
+           "einfuhr__eust_abziehbar": True})
+    (p,) = _pruefung(stand, mit)
+    assert not any("Zollbeleg erfassen" in h for h in p["hinweise"])

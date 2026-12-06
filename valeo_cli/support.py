@@ -46,7 +46,7 @@ def _entitaet_einsetzen(endpoint: str, entity_id: str | None, screen_id: str) ->
     if len(rest) == 1 and next(iter(rest)) in ZEILEN_KENNUNGEN:
         pfad = pfad.replace(next(iter(rest)), wert)
     return pfad
-_DOCFLOW = re.compile(r"^/api/v1/docflow(?:/|$)")
+_DOCFLOW = re.compile(r"^/api/v1/docflow(?:/(?!evidence/)|$)")  # Belegspeicher; Nachweisraum (/docflow/evidence) ist kein DocFlow-Beleg
 _IDENTITY_BUDGET = re.compile(r"^/api/v1/identity/budgets/actions/(root|allocate)$")
 _ROW_COMMANDS = {
     "/api/v1/training/onboarding/runs/{entity_id}/actions/loeschen": "expected_revision",

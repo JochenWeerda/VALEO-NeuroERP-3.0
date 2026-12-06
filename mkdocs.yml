@@ -467,11 +467,13 @@ nav:
           - "ADR-086: Risk-based Autonomous ERP - Agent Trust & Autonomy Engine": adr/adr-086-risk-based-autonomous-erp.md
           - "ADR-087: Genossenschaftliche Ergebnisverwendung - Satzung als Daten, ein Hauptbuch": adr/adr-087-genossenschaftliche-ergebnisverwendung.md
           - "ADR-088: Vorschau ohne Wirkung - zentrale Schranke und nur lesende Transaktionen": adr/adr-088-vorschau-ohne-wirkung.md
+          - "ADR-089: Organe und Beschlüsse - Governance-Kern statt Fachrecht als Organbeschluss": adr/adr-089-organe-und-beschluesse.md
           - ADR-CRM-001 – CRM as Independent AI-First Bounded Context: adr/ADR-CRM-001.md
           - "ADR: Geschäftspartnerstamm führt Debitoren und Kreditoren": adr/adr-business-partner-debitoren-kreditoren-20261101.md
           - Kanonischer CRM-Aktivitaetsspeicher und gemeinsamer Command-Vertrag: adr/adr-crm-activity-canonical-20261029.md
           - Kundenkopf als Studio-Projektion: adr/adr-customer-master-profile-20261117.md
           - Explizite Ernte-Abrechnungsregeln statt impliziter Freigrenze: adr/adr-harvest-deduction-resolver.md
+          - Steuerfindung als eigene Kerndomaene: adr/adr-steuerfindung-20261203.md
           - "ADR Studio: Fachvertraege und kontingentierte Modellinterpretation": adr/adr-studio-semantic-contracts.md
           - Waagenstamm und Wiegescheinimport: adr/adr-waage-tenant-import-20261030.md
           - UIX-034 - CRM 360 Native Parity Matrix: adr/uix-034-crm360-native-parity-matrix.md
