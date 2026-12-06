@@ -63,23 +63,28 @@ Meilenstein: M0 / Architecture OS Qualitaet (Generator-Drift-Praevention).
 **Abnahme:** zehn Pflichtklassen inkl. PR-232-Refs R1b/R2b/R3b/R4a/R5; Schema-Validierung; Fixtures gruen ohne DB; Quality-Gate-Doku.
 **Blocked_by:** — (P1). **Gibt frei:** ARCH-IMPACT-PREFLIGHT-CLI.
 
-## ARCH-IMPACT-PREFLIGHT-CLI — zur Abnahme, Cursor Cloud Agent
+## ARCH-IMPACT-PREFLIGHT-CLI — abgeschlossen (PR #239 gemergt 29.11.), Cursor Cloud Agent
 
 Meilenstein: M0 / Architecture OS Qualitaet.
-**Owner:** Cursor Cloud Agent (bc-1a18d8b2). **Stand:** zur Abnahme 2026-11-29 (Europe/Berlin). Status `abgeschlossen` erst nach Merge; kein Self-Merge.
+**Owner:** Cursor Cloud Agent (bc-1a18d8b2). **Stand:** abgeschlossen 2026-11-29 (Europe/Berlin) — PR #239 gemergt (`5ce64bf64`, Head `9ba56119`). Kein eigener Closeout-PR.
 **Ziel:** CLI `--print/--json/--check-dbfree`. Diff gegen die Merge-Basis lesen, Impact drucken oder als JSON ausgeben, nur DB-freie Checks der getroffenen Klassen ausfuehren.
 **Dateibesitz (exklusiv):** `scripts/architecture_impact_preflight.py`, `tests/test_architecture_impact_preflight.py`, CLI-Abschnitt in `docs/architecture/quality-gates/architecture-impact-preflight.md`, `docs/agent-ops/slices/ARCH-IMPACT-PREFLIGHT-CLI.yaml`, Workboard-Zeile.
 **Reuse:** `vor_push._geaenderte_dateien` und `_base_gueltig`, `architecture_impact_map.match_paths`. Generatoren nur als Subprocess bei `--check-dbfree`.
 **Nicht anfassen:** `vor_push.py`-Wire (P3), Generator-Umbau, `AGENTS.md`-Anti-Loop, Evidence-Vertrag, CLOUD-AGENT-PG-DISPATCH, Closeout von CLOUD-AGENT-PG-SOP.
 **Abnahme:** leerer Diff Exit 0; Fixture-Diff gleiche Klassen wie die Map; `--check-dbfree` rot → Exit 1; `migration-schema` mit `requires_db` ohne `generate_table_catalog`; `vor_push.REGISTER` beim CLI-Import unveraendert. Tests: `tests/test_architecture_impact_preflight.py` 26 passed, ohne Postgres.
-**Handoff:** CLI liegt unter `scripts/architecture_impact_preflight.py`. DB-Pflichten werden gelistet und nicht ausgefuehrt. Timeout je Check 600s; kein automatisches `check_all`. Naechster Slice bleibt `ARCH-IMPACT-PREFLIGHT-WIRE` (offen, blocked_by CLI bis Merge).
-**Blocked_by:** ARCH-IMPACT-PREFLIGHT-MAP — erfuellt, PR #234 ist auf main. **Gibt frei:** ARCH-IMPACT-PREFLIGHT-WIRE nach Abnahme.
+**Handoff:** CLI liegt unter `scripts/architecture_impact_preflight.py`. DB-Pflichten werden gelistet und nicht ausgefuehrt. Timeout je Check 600s; kein automatisches `check_all`.
+**Blocked_by:** ARCH-IMPACT-PREFLIGHT-MAP — erfuellt, PR #234 ist auf main. **Gibt frei:** ARCH-IMPACT-PREFLIGHT-WIRE.
 
-## ARCH-IMPACT-PREFLIGHT-WIRE — offen (blocked_by CLI)
+## ARCH-IMPACT-PREFLIGHT-WIRE — zur Abnahme, Cursor Cloud Agent
 
 Meilenstein: M0 / Architecture OS Qualitaet.
-**Owner:** — (Status `offen`, nicht reserviert). **Stand:** offen 2026-11-27.
-**Ziel:** vor_push ruft Preflight (Print vor DB-Zwang); Fail-safe; AGENTS-Anti-Loop-Absatz; Protocol After. **Dateibesitz:** `vor_push.py`, `test_vor_push.py`, `AGENTS.md` (Absatz), Protocol/Rollout/Drift-Checks-Querverweise, Slice-YAML. **Nicht:** externes Hook-Home, Auftrag C, Selective default-on ohne Lead-OK. **Blocked_by:** ARCH-IMPACT-PREFLIGHT-CLI.
+**Owner:** Cursor Cloud Agent (bc-e746f00c). **Stand:** zur Abnahme 2026-11-29 (Europe/Berlin). Status `abgeschlossen` erst nach Merge; kein Self-Merge.
+**Ziel:** `vor_push` druckt den Impact-Preflight vor dem Pruefstand-Zwang; Fail-safe auf alle Register; selektive Register nur mit `VOR_PUSH_SELECTIVE_REGISTERS=1` (Standard aus); AGENTS-Anti-Loop-Absatz; Protocol After.
+**Abnahme:** `tests/test_vor_push.py` 45 passed, `tests/test_architecture_impact_preflight.py` 26 passed, `tests/test_architecture_impact_map.py` 25 passed, ohne Postgres. Smoke ohne `TEST_DATABASE_URL`: Impact-Druck, danach SystemExit wegen fehlendem Pruefstand (Exit 1).
+**Handoff:** `drucke_impact_preflight` sitzt nach dem Konfliktmarker-Check und vor `_pruefstand_umgebung`. Selektive Register bleiben aus, bis `VOR_PUSH_SELECTIVE_REGISTERS` exakt `1` ist. `unmapped_structural`, unbekannte Register-IDs und Map-Fehler pruefen alle `REGISTER`. Die CLI-Datei ist unveraendert; der Import ist lazy. AGENTS-Anti-Loop liegt in diesem Slice.
+**Dateibesitz:** `scripts/vor_push.py`, `tests/test_vor_push.py`, `AGENTS.md` (Absatz), `docs/architecture/agents/architecture-protocol.md`, `docs/architecture/agents/architecture-os-rollout-prompt.md`, `docs/architecture/quality-gates/architecture-drift-checks.md`, Wire-Abschnitt in `docs/architecture/quality-gates/architecture-impact-preflight.md`, `docs/agent-ops/slices/ARCH-IMPACT-PREFLIGHT-WIRE.yaml`, Workboard-Zeile.
+**Nicht:** Generator-Umbau, Evidence-Vertrag, CLOUD-AGENT-PG-DISPATCH, CLI-Neufassung, externes Hook-Home, Auftrag C, Selective default-on. MAP-Eintrag bleibt unveraendert.
+**Blocked_by:** ARCH-IMPACT-PREFLIGHT-CLI — erfuellt, PR #239 ist auf main.
 
 ## CLOUD-AGENT-PG-SOP — abgeschlossen (PR #233 gemergt 29.11.), Cursor Cloud (bc-e6058277)
 
