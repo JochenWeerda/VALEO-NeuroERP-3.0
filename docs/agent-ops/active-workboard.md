@@ -1634,3 +1634,7 @@ Die Festschreibung erfolgt über `POST /finance/datev-journal` mit einem Abrufsc
 ## D3c – Belegnachweis für die Zusammenfassende Meldung
 
 Die Freigabe einer als innergemeinschaftliche Lieferung beurteilten Verkaufsrechnung hält die normalisierte USt-IdNr., den Prüfstatus, das für die Steuerentscheidung verwendete Datum und die Meldeart je Position fest. Eine spätere Änderung des Geschäftspartners ändert den Belegnachweis nicht. Die Steuerhinweise und das Abweichungsprotokoll enthalten die USt-IdNr. aus diesem Nachweis nicht. Die Auswertung gebuchter Belege, weitere Meldearten und Berichtigungen folgen separat.
+
+Die ZM-Vorschau gruppiert durch die Finanzleitung bestätigte, gebuchte Positionen nach ausländischer USt-IdNr. und Meldeart. Für die Monatszuordnung werden ein ausdrücklich bestätigtes Ausführungsdatum und das Rechnungsdatum verwendet. Die Vorschau umfasst nur bestätigte Positionen. Vollständigkeitsprüfung, endgültige Meldesnapshots und Berichtigungen bleiben offen.
+
+Fachgrundlage: [§ 18a UStG](https://www.gesetze-im-internet.de/ustg_1980/__18a.html).

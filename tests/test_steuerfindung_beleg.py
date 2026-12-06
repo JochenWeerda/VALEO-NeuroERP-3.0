@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 import uuid
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -149,8 +150,9 @@ def test_eu_lieferung_meldet_steuerfreiheit_und_halte_bei_freigabe_fest(stand):
     nachweis = meta["steuerentscheidung"]["zm_nachweis"]
     assert (nachweis["ust_id"], nachweis["pruefstatus"], nachweis["meldeart"]) == (
         "NL123456789B01", "VALID", "lieferung")
-    db.execute(text("UPDATE domain_crm.business_partners SET vat_id = 'NL999999999B01' "
-                    "WHERE tenant_id = :t AND partner_id = :p"), {"t": t, "p": f"{t}-kd-NL"})
+    geaendert = db.execute(text("UPDATE domain_crm.business_partners SET vat_id = 'NL999999999B01' "
+                    "WHERE tenant_id = :t AND partner_id = :p"), {"t": t, "p": f"{t}-bp-nl"})
+    assert geaendert.rowcount == 1
     assert db.execute(text("SELECT metadata FROM domain_docflow.document_items WHERE header_id = :h"),
                       {"h": beleg}).scalar()["steuerentscheidung"]["zm_nachweis"] == nachweis
     protokoll = db.execute(text("SELECT payload FROM domain_docflow.document_command_log WHERE header_id = :h "
@@ -373,3 +375,62 @@ def test_einfuhr_mit_zollbeleg(stand):
            "einfuhr__eust_abziehbar": True})
     (p,) = _pruefung(stand, mit)
     assert not any("Zollbeleg erfassen" in h for h in p["hinweise"])
+
+def test_zm_bestaetigt_nur_gebuchte_eigene_position_und_gruppiert(stand):
+    from datetime import date
+    from types import SimpleNamespace
+    from sqlalchemy import text
+
+    from app.api.v1.endpoints import zusammenfassende_meldung as api
+    from app.core.exceptions import ConflictError, EntityNotFoundError
+    from app.finance.steuerfindung import zusammenfassende_meldung as zm
+
+    db, t, _ = stand
+    doc_id = _beleg(stand, "sales_invoice", f"{t}-kd-NL", [
+        {"article_number": "DU-1", "quantity": 10, "unit_price": 100, "tax_code": "3"},
+    ])
+    item = db.execute(text("SELECT id FROM domain_docflow.document_items WHERE tenant_id=:t AND header_id=:h"),
+                      {"t": t, "h": doc_id}).scalar_one()
+    daten = zm.ZmBestaetigung(position_id=item, meldeart="lieferung", ausgefuehrt_am=date(2026, 1, 15),
+                             ust_id="nl 123456789B01", begruendung="Synthetische Prüfung")
+    with pytest.raises(EntityNotFoundError):
+        zm.bestaetigen(db, t, daten, "test")
+    journal = str(uuid.uuid4())
+    db.execute(text("""
+        INSERT INTO domain_erp.journal_entries
+            (id, tenant_id, entry_number, entry_date, posting_date, status, period)
+        VALUES (:j,:t,'ZM-TEST',DATE '2026-03-01',DATE '2026-03-01','posted','2026-03')
+    """), {"j": journal, "t": t})
+    db.execute(text("""
+        INSERT INTO domain_docflow.document_postings
+            (id, tenant_id, header_id, posting_type, journal_entry_id, amount, currency)
+        VALUES (:id,:t,:h,'post',:j,1000,'EUR')
+    """), {"id": str(uuid.uuid4()), "t": t, "h": doc_id, "j": journal})
+    db.execute(text("UPDATE domain_docflow.document_headers SET status='posted', document_date=DATE '2026-03-01' "
+                    "WHERE tenant_id=:t AND id=:h"), {"t": t, "h": doc_id})
+    with pytest.raises(EntityNotFoundError):
+        zm.bestaetigen(db, "fremder-testmandant", daten, "test")
+
+    from app.core.exceptions import ValidationFailedError
+
+    with pytest.raises(ValidationFailedError, match="Umsatzsteuer"):
+        zm.bestaetigen(db, t, daten, "test")
+    db.execute(text("UPDATE domain_docflow.document_items SET line_total_tax=0, line_total_gross=line_total_net "
+                    "WHERE tenant_id=:t AND id=:i"), {"t": t, "i": item})
+    request = SimpleNamespace(state=SimpleNamespace(token_claims={"sub": "buchhaltung-test"}))
+    assert api.bestaetigen(daten, request, t, db).meldemonat == "2026-02"
+    with pytest.raises(ConflictError):
+        zm.bestaetigen(db, t, daten, "test")
+    assert api.vorschau("2026-03", t, db).zeilen == []
+    zeile, = api.vorschau("2026-Q1", t, db).zeilen
+    assert (zeile.ust_id, zeile.meldeart, zeile.bemessungsgrundlage, zeile.positionen) == (
+        "NL123456789B01", "lieferung", Decimal("1000.00"), 1)
+    assert api.vorschau("2026-Q1", "fremder-testmandant", db).zeilen == []
+
+
+@pytest.mark.parametrize("art,monat", [("lieferung", "2027-01"), ("leistung", "2026-12"), ("dreieck", "2026-12")])
+def test_zm_monatszuordnung_am_jahreswechsel(art, monat):
+    from datetime import date
+    from app.finance.steuerfindung.zusammenfassende_meldung import meldemonat
+
+    assert meldemonat(art, date(2026, 12, 10), date(2027, 2, 1)) == monat

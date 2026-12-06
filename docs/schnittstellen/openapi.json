@@ -181355,6 +181355,124 @@
         "title": "ZinsgruppeOut",
         "type": "object"
       },
+      "ZmBestaetigt": {
+        "properties": {
+          "meldemonat": {
+            "title": "Meldemonat",
+            "type": "string"
+          },
+          "position_id": {
+            "title": "Position Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position_id",
+          "meldemonat"
+        ],
+        "title": "ZmBestaetigt",
+        "type": "object"
+      },
+      "ZmBestaetigung": {
+        "additionalProperties": false,
+        "properties": {
+          "ausgefuehrt_am": {
+            "format": "date",
+            "title": "Ausgefuehrt Am",
+            "type": "string"
+          },
+          "begruendung": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Begruendung",
+            "type": "string"
+          },
+          "meldeart": {
+            "enum": [
+              "lieferung",
+              "leistung",
+              "dreieck"
+            ],
+            "title": "Meldeart",
+            "type": "string"
+          },
+          "position_id": {
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Position Id",
+            "type": "string"
+          },
+          "ust_id": {
+            "maxLength": 24,
+            "minLength": 3,
+            "title": "Ust Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position_id",
+          "ausgefuehrt_am",
+          "meldeart",
+          "ust_id",
+          "begruendung"
+        ],
+        "title": "ZmBestaetigung",
+        "type": "object"
+      },
+      "ZmVorschau": {
+        "properties": {
+          "zeilen": {
+            "items": {
+              "$ref": "#/components/schemas/ZmZeile"
+            },
+            "title": "Zeilen",
+            "type": "array"
+          },
+          "zeitraum": {
+            "title": "Zeitraum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zeitraum",
+          "zeilen"
+        ],
+        "title": "ZmVorschau",
+        "type": "object"
+      },
+      "ZmZeile": {
+        "properties": {
+          "bemessungsgrundlage": {
+            "title": "Bemessungsgrundlage",
+            "type": "string"
+          },
+          "meldeart": {
+            "enum": [
+              "lieferung",
+              "leistung",
+              "dreieck"
+            ],
+            "title": "Meldeart",
+            "type": "string"
+          },
+          "positionen": {
+            "title": "Positionen",
+            "type": "integer"
+          },
+          "ust_id": {
+            "title": "Ust Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ust_id",
+          "meldeart",
+          "bemessungsgrundlage",
+          "positionen"
+        ],
+        "title": "ZmZeile",
+        "type": "object"
+      },
       "ZollausfuhrAnmeldungCreate": {
         "properties": {
           "anmelder_eori": {
@@ -315475,6 +315593,101 @@
           "finance",
           "fibu",
           "op"
+        ]
+      }
+    },
+    "/api/v1/finance/zusammenfassende-meldung/belegnachweise": {
+      "post": {
+        "operationId": "bestaetigen_api_v1_finance_zusammenfassende_meldung_belegnachweise_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZmBestaetigung"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZmBestaetigt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gebuchte Position für die ZM bestätigen",
+        "tags": [
+          "finance",
+          "tax"
+        ]
+      }
+    },
+    "/api/v1/finance/zusammenfassende-meldung/vorschau": {
+      "get": {
+        "operationId": "vorschau_api_v1_finance_zusammenfassende_meldung_vorschau_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "zeitraum",
+            "required": true,
+            "schema": {
+              "title": "Zeitraum",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZmVorschau"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bestätigte ZM-Beträge je USt-IdNr. und Meldeart",
+        "tags": [
+          "finance",
+          "tax"
         ]
       }
     },

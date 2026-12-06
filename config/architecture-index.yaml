@@ -1,7 +1,7 @@
-# Architecture Index — generiert 2026-12-05
+# Architecture Index — generiert 2026-12-06
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-05T13:38:46Z'
+generated_at: '2026-12-06T06:36:48Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1529,6 +1529,7 @@ domains:
     - zahlungsbedingungen
     - zinsabrechnung
     - zu_abschlaggruppen
+    - zusammenfassende_meldung
     decisions:
     - docs/adr/ADR-CRM-001.md
     - docs/adr/adr-001-fibu-domain-reuse-vs-rewrite.md
@@ -2454,8 +2455,8 @@ mapping_stats:
   frontend_routes_mapped: 1156
   backend_services_total: 377
   backend_services_mapped: 377
-  backend_endpoints_total: 488
-  backend_endpoints_mapped: 488
+  backend_endpoints_total: 489
+  backend_endpoints_mapped: 489
 unmapped:
   frontend_routes: []
   backend_services: []

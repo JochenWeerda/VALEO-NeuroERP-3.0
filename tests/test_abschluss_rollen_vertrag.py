@@ -92,6 +92,10 @@ WEGE = {
         ("GET", "/subsidiary-ledger-reconciliation/{ledger_type}/export", "read"),
         ("GET", "/subsidiary-ledger-reconciliation/summary", "read"),
     ],
+    "zusammenfassende_meldung": [
+        ("POST", "/finance/zusammenfassende-meldung/belegnachweise", "admin"),
+        ("GET", "/finance/zusammenfassende-meldung/vorschau", "read"),
+    ],
     "vat_return_export": [
         ("GET", "/vat-return/vorberechnung", "read"),
         ("GET", "/vat-return/vorberechnung-zuordnungen", "read"),
