@@ -1653,6 +1653,15 @@ Vorsteuerkorrektur nach Widerspruch gegen eine Gutschrift (§ 14 Abs. 2 Satz 3 U
 ## M2 Einkauf – vollständiger Nachweis gespeicherter Abgleiche
 
 Jeder neue Drei-Wege-Abgleich speichert alle vom Server ermittelten Wareneingangs- und Rechnungs-IDs mit dem Ergebnis. Der Abruf gespeicherter Ergebnisse gibt diesen Stand zurück, auch wenn später weitere Teilbelege hinzukommen. Alte Zeilen haben einen unbekannten vollständigen Belegbestand. Eindeutige Alt-Einzelbezüge bleiben abrufbar.
+## D3c – Belegnachweis für die Zusammenfassende Meldung
+
+Die Freigabe einer als innergemeinschaftliche Lieferung beurteilten Verkaufsrechnung hält die normalisierte USt-IdNr., den Prüfstatus, das für die Steuerentscheidung verwendete Datum und die Meldeart je Position fest. Eine spätere Änderung des Geschäftspartners ändert den Belegnachweis nicht. Die Steuerhinweise und das Abweichungsprotokoll enthalten die USt-IdNr. aus diesem Nachweis nicht. Die Auswertung gebuchter Belege, weitere Meldearten und Berichtigungen folgen separat.
+
+Die ZM-Vorschau gruppiert durch die Finanzleitung bestätigte, gebuchte Positionen nach ausländischer USt-IdNr. und Meldeart. Für die Monatszuordnung werden ein ausdrücklich bestätigtes Ausführungsdatum und das Rechnungsdatum verwendet. Die Vorschau umfasst nur bestätigte Positionen. Vollständigkeitsprüfung, endgültige Meldesnapshots und Berichtigungen bleiben offen.
+
+Fachgrundlage: [§ 18a UStG](https://www.gesetze-im-internet.de/ustg_1980/__18a.html).
+
+Bestätigungen, Belegberichtigungen und Meldestände werden angefügt. Der Meldestand speichert die Positionsversionen sowie die Beträge und den Vergleich zum letzten Stand des ursprünglichen Meldezeitraums. Eine unrichtige USt-IdNr. erscheint im Vergleich als Entfernung der alten Zeile und Zugang der neuen Zeile. Die Vollständigkeitsprüfung aller offenen Ausgangsfälle und eine Übermittlung an das BZSt sind offen.
 
 ## FINANZ-WAVE-D5-ROHERTRAG-20261206 — zur Abnahme, Claude Code
 

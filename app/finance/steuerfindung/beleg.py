@@ -60,11 +60,12 @@ def _artikel(db: Session, tenant_id: str, nummern: list[str], einkauf: bool) -> 
 
 
 def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
-                   positionen: list[dict[str, Any]]) -> list[dict[str, Any]]:
+                   positionen: list[dict[str, Any]], *, meldedaten_festhalten: bool = False
+                   ) -> list[dict[str, Any]]:
     """Steuerentscheidung je Position mit Abgleich gegen den gewaehlten Satz."""
     from app.core.belegvertrag import BELEGARTEN
     from app.finance.steuerfindung.partnerstatus import status_am
-    from app.finance.steuerfindung.ust_id_pruefung import auslaendisch_eu, letzter_status
+    from app.finance.steuerfindung.ust_id_pruefung import auslaendisch_eu, letzter_status, normalisieren
 
     variante = BELEGARTEN.get(str(header.get("doc_type")))
     if variante is None or not variante.mit_preisen:
@@ -117,7 +118,16 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
 
             entscheidung = replace(entscheidung, hinweise=tuple(h for h in entscheidung.hinweise
                                                                  if not h.startswith("Zollbeleg erfassen")))
-        ergebnis.append(_abgleich(pos, entscheidung, (stand.hinweise if stand else ()), zuordnung))
+        pruefergebnis = _abgleich(pos, entscheidung, (stand.hinweise if stand else ()), zuordnung)
+        if (meldedaten_festhalten and header.get("doc_type") == "sales_invoice"
+                and entscheidung.kategorie == "EU_INTRA_COMMUNITY_SUPPLY" and not entscheidung.pruefung_noetig):
+            pruefergebnis["zm_nachweis"] = {
+                "ust_id": normalisieren(vat_id),
+                "pruefstatus": ust_status,
+                "steuerpruefdatum": datum.isoformat(),
+                "meldeart": "lieferung",
+            }
+        ergebnis.append(pruefergebnis)
     return ergebnis
 
 
