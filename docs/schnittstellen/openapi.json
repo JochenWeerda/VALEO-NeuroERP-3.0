@@ -20786,6 +20786,10 @@
             ],
             "title": "Errors"
           },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
           "line_number": {
             "title": "Line Number",
             "type": "integer"
@@ -20824,6 +20828,7 @@
           }
         },
         "required": [
+          "id",
           "line_number",
           "booking_date",
           "value_date",
