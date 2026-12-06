@@ -184340,6 +184340,21 @@
         "title": "_Standardwaehrung",
         "type": "object"
       },
+      "_Vorsteuerkorrektur": {
+        "properties": {
+          "gegenkonto": {
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Gegenkonto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gegenkonto"
+        ],
+        "title": "_Vorsteuerkorrektur",
+        "type": "object"
+      },
       "_Widerspruch": {
         "properties": {
           "grund": {
@@ -232631,6 +232646,66 @@
           }
         ],
         "summary": "Invoice storno",
+        "tags": [
+          "agrar",
+          "self-billing",
+          "invoices",
+          "e-invoice"
+        ]
+      }
+    },
+    "/api/v1/agrar/self-billing/{invoice_id}/vorsteuerkorrektur": {
+      "post": {
+        "operationId": "vorsteuerkorrektur_api_v1_agrar_self_billing__invoice_id__vorsteuerkorrektur_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "invoice_id",
+            "required": true,
+            "schema": {
+              "title": "Invoice Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/_Vorsteuerkorrektur"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SelfBillingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Vorsteuerkorrektur nach Widerspruch buchen (Zeitraum des Widerspruchs)",
         "tags": [
           "agrar",
           "self-billing",
