@@ -138,6 +138,7 @@ domains:
       - ust_id_pruefung
       - steuernachweise
       - steuerzuordnungen
+      - zusammenfassende_meldung
       - kontenplan_vorlagen
       - kontenplan_vorlage
       - berichtsschemata
