@@ -384,6 +384,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `mandantenantrag_20261126` | Mandantenantrag - Selbstanlage mit Freigabe durch eine Person (M8, 26.11.2026). |
 | `mask_action_audit_20260921` | Persist the audit contract already used by native mask commands. |
 | `mask_frontend_bridges_20260917` | Tabellen fuer Masken-Bruecken, die bisher ins Leere zeigten. |
+| `match_belegnachweis_20261206` | Vollständiger Belegnachweis gespeicherter Drei-Wege-Abgleiche. |
 | `mcp_tool_executions_20260921` | Transactional replay journal for authenticated ERP tool calls. |
 | `mde_inbox_hardening_20260821` | Harden the existing mobile sync queue for the MDE operator inbox. |
 | `meldewesen_lifecycle_20260623` | DOM-MEL-004 — Meldewesen Lifecycle Tabellen (Intrastat/ELSTER/ATLAS) |

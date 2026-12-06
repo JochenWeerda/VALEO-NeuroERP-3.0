@@ -48336,6 +48336,16 @@
               "name": "created_at",
               "nullable": false,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "wareneingang_ids",
+              "nullable": true,
+              "type": "ARRAY"
+            },
+            {
+              "name": "eingangsrechnung_ids",
+              "nullable": true,
+              "type": "ARRAY"
             }
           ],
           "foreign_keys": [],
