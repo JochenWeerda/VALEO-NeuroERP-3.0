@@ -35,6 +35,8 @@ PREISFELDER: tuple[str, ...] = (
 # Fachliche Sonderteile: Bausteine, die eine Variante einhaengt. Sie gehoeren nicht zum Grundgeruest.
 BAUSTEINE: dict[str, str] = {
     "lieferung": "Liefer- und Ladetermine, Versandart, Incoterms, Lieferadresse, Selbstabholung, Fahrzeug",
+    "warenbewegung": "Abgangs- und Bestimmungsland der Ware (Steuerfindung)",
+    "einfuhr": "Zollanmeldung (MRN) und Einfuhrumsatzsteuer",
     "zahlung": "Zahlungsbedingung, Faelligkeit, Skonto, Fremdwaehrung",
     "texte": "Betreff, Kopf- und Fusstext, Notizen",
     "kontakt": "Ansprechpartner beim Partner",
@@ -56,40 +58,104 @@ BAUSTEIN_FELDER: dict[str, tuple[tuple[str, str, str], ...]] = {
               ("fusstext", "Fusstext", "textarea"), ("notiz", "Interne Notiz", "textarea")),
     "kontakt": (("ansprechpartner", "Ansprechpartner", "text"), ("telefon", "Telefon", "text"),
                 ("email", "E-Mail", "text")),
-    "lieferung": (("liefertermin", "Liefertermin", "date"), ("versandart", "Versandart", "text"),
-                  ("lieferadresse", "Lieferadresse", "textarea"), ("incoterm", "Incoterm", "text"),
-                  ("selbstabholung", "Selbstabholung", "boolean")),
-    "zahlung": (("zahlungsbedingung", "Zahlungsbedingung", "text"), ("faellig_am", "Faellig am", "date"),
-                ("skonto_prozent", "Skonto %", "number"), ("skonto_tage", "Skonto-Tage", "number")),
+    # Abladestelle = Anschrift des Geschaeftspartners (Auswahl); den Adresstext schreibt der Server beim Speichern
+    # (app/services/beleg_abladestellen.py). Freitext bleibt fuer Abweichungen, z. B. Direktlieferung.
+    # Versandart und Incoterm sind feste Listen (BAUSTEIN_AUSWAHL), keine Freitexte.
+    "lieferung": (("liefertermin", "Liefertermin", "date"), ("versandart", "Versandart", "select"),
+                  ("abladestelle", "Abladestelle", "lookup"), ("lieferadresse", "Lieferadresse", "textarea"),
+                  ("incoterm", "Incoterm", "select"), ("selbstabholung", "Selbstabholung", "boolean")),
+    # Warenbewegung fuer die Steuerfindung (leer = Inland); die Anschrift allein entscheidet nie (Vorgabe 03.12.2026).
+    "warenbewegung": (("abgangsland", "Abgangsland", "select"), ("bestimmungsland", "Bestimmungsland", "select")),
+    # Einfuhr aus dem Drittland: Einfuhrumsatzsteuer kommt ueber den Zoll, getrennt von Erwerbsteuer und Rechnung
+    # (Vorgabe 03.12.2026 Abschnitt 7; UStVA Kz 62 fuer die abziehbare EUSt).
+    "einfuhr": (("zoll_mrn", "Zollanmeldung (MRN)", "text"), ("zollanmeldung_am", "Zollanmeldung am", "date"),
+                ("eust_betrag", "Einfuhrumsatzsteuer (EUR)", "number"), ("eust_abziehbar", "EUSt abziehbar", "boolean")),
+    # Zahlungsbedingung aus dem Stamm; Skonto, Faelligkeit und Zahlungstext fuellt der Server daraus
+    # (app/services/beleg_kopfauswahl.py) - der Zahlungstext ist nie Eingabe.
+    "zahlung": (("zahlungsbedingung", "Zahlungsbedingung", "lookup"), ("faellig_am", "Faellig am", "date"),
+                ("skonto_prozent", "Skonto %", "number"), ("skonto_tage", "Skonto-Tage", "number"),
+                ("zahlungstext", "Zahlungstext", "textarea")),
     "referenzen": (("eigene_referenz", "Eigene Referenz", "text"), ("fremde_referenz", "Fremde Referenz", "text")),
     # Ziellager des Wareneingangs (Kennung oder Lagercode): die Freigabe bucht den Zugang dorthin.
-    "lager": (("lager", "Lager", "text"),),
+    "lager": (("lager", "Lager", "lookup"),),
     # Wer bearbeitet, traegt das System aus der Anmeldung ein - kein Eingabefeld fuer den eigenen Namen.
-    "organisation": (("niederlassung", "Niederlassung (Nummer)", "text"), ("kostenstelle", "Kostenstelle", "text"),
+    # Niederlassung und Kostenstelle sind Auswahl aus dem Stamm (beleg_kopfauswahl).
+    "organisation": (("niederlassung", "Niederlassung", "lookup"), ("kostenstelle", "Kostenstelle", "lookup"),
                      ("kommission", "Kommission", "text")),
     # Direktlieferung = Bestellfall plus Kundenanschrift im Baustein Lieferung; Innovation = Probebestellung eines
     # neuen Artikels, die Nachschau (GET /einkauf/innovationen) bewertet den Abverkauf ab der ersten Lieferung.
     "bestellfall": (("bestellfall", "Bestellfall", "select"), ("hinweis", "Hinweis zum Bestellfall", "text")),
 }
 
+#: Laender der Warenbewegung (ISO 3166): Inland, EU, haeufige Drittlaender.
+LAENDER: tuple[tuple[str, str], ...] = (
+    ("DE", "Deutschland"), ("AT", "Oesterreich"), ("BE", "Belgien"), ("BG", "Bulgarien"), ("CY", "Zypern"),
+    ("CZ", "Tschechien"), ("DK", "Daenemark"), ("EE", "Estland"), ("ES", "Spanien"), ("FI", "Finnland"),
+    ("FR", "Frankreich"), ("GR", "Griechenland"), ("HR", "Kroatien"), ("HU", "Ungarn"), ("IE", "Irland"),
+    ("IT", "Italien"), ("LT", "Litauen"), ("LU", "Luxemburg"), ("LV", "Lettland"), ("MT", "Malta"),
+    ("NL", "Niederlande"), ("PL", "Polen"), ("PT", "Portugal"), ("RO", "Rumaenien"), ("SE", "Schweden"),
+    ("SI", "Slowenien"), ("SK", "Slowakei"), ("CH", "Schweiz"), ("GB", "Vereinigtes Koenigreich"),
+    ("NO", "Norwegen"), ("UA", "Ukraine"), ("RS", "Serbien"), ("TR", "Tuerkei"), ("US", "Vereinigte Staaten"),
+    ("CN", "China"),
+)
+
 # Auswahlwerte der Bausteinfelder vom Typ select: (Wert, Anzeige).
 BAUSTEIN_AUSWAHL: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
     ("bestellfall", "bestellfall"): (("bestand_abgleich", "Lagerbestand auffuellen"),
                                      ("direktlieferung", "Direktlieferung an den Kunden"),
                                      ("innovation", "Probebestellung neuer Artikel")),
+    ("lieferung", "versandart"): (("eigener_lkw", "Eigener LKW"), ("spedition", "Spedition"),
+                                  ("paketdienst", "Paketdienst"), ("abholung", "Abholung durch den Kunden"),
+                                  ("direkt", "Direktlieferung durch den Lieferanten")),
+    ("warenbewegung", "abgangsland"): LAENDER,
+    ("warenbewegung", "bestimmungsland"): LAENDER,
+    # Incoterms 2020 (ICC).
+    ("lieferung", "incoterm"): tuple((k, f"{k} - {t}") for k, t in (
+        ("EXW", "Ab Werk"), ("FCA", "Frei Frachtfuehrer"), ("CPT", "Frachtfrei"), ("CIP", "Frachtfrei versichert"),
+        ("DAP", "Geliefert benannter Ort"), ("DPU", "Geliefert benannter Ort entladen"),
+        ("DDP", "Geliefert verzollt"), ("FAS", "Frei Laengsseite Schiff"), ("FOB", "Frei an Bord"),
+        ("CFR", "Kosten und Fracht"), ("CIF", "Kosten, Versicherung und Fracht"))),
 }
+
+#: Systembaustein ``umrechnung`` (fremde Waehrung, bei der Freigabe geschrieben: app/services/beleg_umrechnung.py);
+#: nie Eingabe, in der Maske nur lesbar.
+UMRECHNUNG_FELDER: tuple[tuple[str, str, str], ...] = (
+    ("angabe", "Umrechnungskurs", "text"), ("netto_eur", "Netto in EUR", "currency"),
+    ("steuer_eur", "Steuer in EUR", "currency"), ("brutto_eur", "Brutto in EUR", "currency"))
+
+#: Belegwaehrungen (ISO 4217): Auswahl in der Maske, beim Speichern geprueft (docflow_schemas).
+WAEHRUNGEN: tuple[tuple[str, str], ...] = (
+    ("EUR", "Euro"), ("USD", "US-Dollar"), ("GBP", "Britisches Pfund"), ("CHF", "Schweizer Franken"),
+    ("DKK", "Daenische Krone"), ("PLN", "Polnischer Zloty"), ("CZK", "Tschechische Krone"),
+    ("SEK", "Schwedische Krone"), ("NOK", "Norwegische Krone"), ("HUF", "Forint"),
+)
+
+
+def pruefe_waehrung(wert: str | None) -> str | None:
+    """Gross geschrieben und aus WAEHRUNGEN - sonst ValueError (Pruefgrund statt stiller Uebernahme)."""
+    if wert is None:
+        return None
+    code = wert.strip().upper()
+    if code not in {c for c, _n in WAEHRUNGEN}:
+        raise ValueError(f"Waehrung {wert} ist nicht zugelassen ({', '.join(c for c, _n in WAEHRUNGEN)}).")
+    return code
+
+
+#: Felder, die das System fuellt - in der Maske nur lesbar.
+BAUSTEIN_SYSTEMFELDER: frozenset[tuple[str, str]] = frozenset({("zahlung", "zahlungstext")})
 
 # Kopfbausteine je Belegart (Reihenfolge = Reihenfolge in der Maske).
 KOPFBAUSTEINE: dict[str, tuple[str, ...]] = {
-    "sales_offer": ("organisation", "texte", "kontakt", "lieferung", "zahlung", "referenzen"),
-    "sales_order": ("organisation", "texte", "kontakt", "lieferung", "zahlung", "referenzen"),
-    "sales_delivery": ("organisation", "texte", "kontakt", "lieferung", "referenzen"),
-    "sales_invoice": ("organisation", "texte", "zahlung", "referenzen"),
-    "sales_credit_memo": ("organisation", "texte", "referenzen"),
-    "purchase_order": ("organisation", "bestellfall", "texte", "kontakt", "lieferung", "zahlung", "referenzen"),
-    "goods_receipt": ("organisation", "lager", "texte", "lieferung", "referenzen"),
-    "purchase_invoice": ("organisation", "texte", "zahlung", "referenzen"),
-    "purchase_credit_memo": ("organisation", "texte", "referenzen"),
+    "sales_offer": ("organisation", "texte", "kontakt", "lieferung", "warenbewegung", "zahlung", "referenzen"),
+    "sales_order": ("organisation", "texte", "kontakt", "lieferung", "warenbewegung", "zahlung", "referenzen"),
+    "sales_delivery": ("organisation", "texte", "kontakt", "lieferung", "warenbewegung", "referenzen"),
+    "sales_invoice": ("organisation", "texte", "warenbewegung", "zahlung", "referenzen"),
+    "sales_credit_memo": ("organisation", "texte", "warenbewegung", "referenzen"),
+    "purchase_order": ("organisation", "bestellfall", "texte", "kontakt", "lieferung", "warenbewegung", "zahlung",
+                       "referenzen"),
+    "goods_receipt": ("organisation", "lager", "texte", "lieferung", "warenbewegung", "einfuhr", "referenzen"),
+    "purchase_invoice": ("organisation", "texte", "warenbewegung", "einfuhr", "zahlung", "referenzen"),
+    "purchase_credit_memo": ("organisation", "texte", "warenbewegung", "referenzen"),
 }
 
 TRENNER = "__"
@@ -146,6 +212,8 @@ class Partner(_Teil):
     rolle: Literal["kunde", "lieferant"]
     nummer: str | None = None
     name: str | None = None
+    # Kennung im Beleg (customer_id/supplier_id): Bezug fuer Vorbelegung und letzte Preise in der Maske.
+    kennung: str | None = None
 
 
 class Belegposition(_Teil):
@@ -156,6 +224,7 @@ class Belegposition(_Teil):
     einheit: str | None = None
     charge: str | None = None
     kontrakt: str | None = None
+    lagerplatz: str | None = None
     # In Folgebelege uebernommene und noch offene Menge (nur Belegarten mit Folgebeleg).
     menge_uebernommen: Decimal | None = None
     menge_offen: Decimal | None = None

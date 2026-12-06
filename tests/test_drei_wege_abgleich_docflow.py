@@ -122,3 +122,105 @@ def test_stornierter_wareneingang_und_fremder_mandant(e):
     fremd = ProcurementMatchService(e["db"], "anderer-mandant")
     assert fremd.match(nummer) == {"found": False, "detail": "Bestellung nicht auflösbar."}
     assert fremd.list_orders() == []
+
+
+def test_auto_match_speichert_gepruefte_belege_und_token_urheber(e):
+    from fastapi import HTTPException, Request
+
+    from app.api.v1.endpoints.procurement_match import AutoMatchIn, auto_match_and_persist
+
+    db, tenant = e["db"], e["t"]
+    order, number, item = _bestellung(e)
+    receipt = _wandle(e, order, "goods_receipt", {item: 6})
+    invoice = _wandle(e, receipt, "purchase_invoice")
+    request = Request({"type": "http", "state": {"token_claims": {"sub": "einkauf-token"}}})
+    persisted = sa.text("SELECT po_id, gr_id, ap_invoice_id, matched_by FROM "
+                        "domain_procurement.procurement_match_results WHERE id = :id AND tenant_id = :tenant")
+
+    for fields in ({"po_id": str(uuid.uuid4())}, {"gr_id": str(uuid.uuid4())},
+                   {"ap_invoice_id": str(uuid.uuid4())}, {"matched_by": "fremder-akteur"}):
+        with pytest.raises(HTTPException) as error:
+            auto_match_and_persist(AutoMatchIn(bestellnummer=number, **fields), request, db, tenant)
+        assert error.value.status_code == 422
+    assert db.execute(sa.text("SELECT count(*) FROM domain_procurement.procurement_match_results "
+                              "WHERE tenant_id = :tenant"), {"tenant": tenant}).scalar_one() == 0
+
+    result = auto_match_and_persist(AutoMatchIn(bestellnummer=number), request, db, tenant)
+    row = db.execute(persisted, {"id": result["match_id"], "tenant": tenant}).one()
+    assert tuple(row) == (str(order), receipt, invoice, "einkauf-token")
+
+    second = _wandle(e, order, "goods_receipt", {item: 4})
+    with pytest.raises(HTTPException) as ambiguous:
+        auto_match_and_persist(AutoMatchIn(bestellnummer=number, gr_id=second), request, db, tenant)
+    assert ambiguous.value.status_code == 422
+    result = auto_match_and_persist(AutoMatchIn(bestellnummer=number), request, db, tenant)
+    assert tuple(db.execute(persisted, {"id": result["match_id"], "tenant": tenant}).one()) == (
+        str(order), None, invoice, "einkauf-token",
+    )
+
+
+def test_abgleichsmaske_liest_und_speichert_die_ausgewaehlte_bestellung(e):
+    from fastapi import HTTPException, Request
+
+    from app.api.v1.endpoints.procurement_match import MatchToleranceIn, list_orders, record_order_match, review_order_match
+    from app.core.screen_definitions_domain_batch15 import build_einkauf_wareneingangsabgleich_screen_definition
+
+    db, tenant = e["db"], e["t"]
+    order, number, item = _bestellung(e)
+    receipt = _wandle(e, order, "goods_receipt", {item: 6})
+    invoice = _wandle(e, receipt, "purchase_invoice")
+    (row,) = list_orders(50, 0, db, tenant)["items"]
+    assert (row["id"], row["bestellnummer"]) == (str(order), number)
+    assert list_orders(50, 1, db, tenant)["items"] == []
+
+    definition = build_einkauf_wareneingangsabgleich_screen_definition()
+    view, save = definition["tables"][0]["rowActions"]
+    assert view["readView"]["endpoint"] == "/api/v1/procurement/match/orders/{entity_id}/review"
+    assert save["commandEndpoint"] == "/api/v1/procurement/match/orders/{entity_id}/record"
+    review = review_order_match(row["id"], db, tenant)
+    (position,) = [entry for entry in review if entry.art == "Bestellposition"]
+    assert (position.bestellt, position.geliefert, position.offen, position.einheit) == (10, 6, 4, "dt")
+    assert next(entry for entry in review if entry.art == "Eingangsrechnung").bezug == _nummer(e, invoice)
+    with pytest.raises(HTTPException) as foreign:
+        review_order_match(row["id"], db, "fremder-mandant")
+    assert foreign.value.status_code == 404
+
+    request = Request({"type": "http", "state": {"token_claims": {"sub": "einkauf-token"}}})
+    saved = record_order_match(row["id"], MatchToleranceIn(qty_tolerance_pct=5), request, db, tenant)
+    assert saved.match_status == "MISMATCH"
+    assert saved.tolerance_check.qty_tolerance_pct == 5
+    assert db.execute(sa.text("SELECT po_id FROM domain_procurement.procurement_match_results WHERE id = :id"),
+                      {"id": saved.match_id}).scalar_one() == row["id"]
+
+
+def test_gegenlaeufige_positionspreise_sind_trotz_gleicher_summe_eine_abweichung(e):
+    from fastapi import Request
+
+    from app.api.v1.endpoints.procurement_match import MatchToleranceIn, record_order_match, review_order_match
+    from app.api.v1.schemas.docflow_schemas import DocflowCreateRequest, DocflowLineInput
+    from app.services.procurement_match_service import ProcurementMatchService
+
+    db, tenant = e["db"], e["t"]
+    svc = _svc(e)
+    order = svc.create_document(DocflowCreateRequest.model_validate({
+        "doc_type": "purchase_order", "doc_number": f"ENTWURF-{uuid.uuid4().hex[:6]}", "supplier_id": "L-1",
+        "items": [DocflowLineInput(article_number=number, quantity=10, unit="dt", unit_price=30).model_dump()
+                  for number in ("DUE-1", "DUE-2")],
+    }))
+    svc.release(order, f"rel-{uuid.uuid4().hex}", None, None)
+    receipt = _wandle(e, order, "goods_receipt")
+    invoice = _wandle(e, receipt, "purchase_invoice")
+    items = db.execute(sa.text("SELECT id FROM domain_docflow.document_items WHERE header_id = :invoice "
+                               "ORDER BY line_number"), {"invoice": invoice}).scalars().all()
+    for item, value in zip(items, (330, 270), strict=True):
+        db.execute(sa.text("UPDATE domain_docflow.document_items SET line_total_net = :value WHERE id = :id"),
+                   {"value": value, "id": item})
+    result = ProcurementMatchService(db, tenant).match_three_way(str(order))
+    assert result["three_way"]["abweichung_pct"] == 0
+    assert sorted(row["abweichung_pct"] for row in result["positionswerte"]) == [-10, 10]
+    assert result["summary"]["drei_wege_abgeglichen"] is False
+    assert len([row for row in review_order_match(str(order), db, tenant) if row.art == "Rechnungsposition"]) == 2
+    request = Request({"type": "http", "state": {"token_claims": {"sub": "einkauf-token"}}})
+    saved = record_order_match(str(order), MatchToleranceIn(), request, db, tenant)
+    assert saved.match_status == "MISMATCH"
+    assert saved.tolerance_check.value_delta_pct == 10

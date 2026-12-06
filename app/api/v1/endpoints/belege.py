@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Any, Optional
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.auth.beleg_roles import darf, verlange
@@ -62,6 +62,156 @@ def beleg_partner_auswahl(
     verlange(nutzer, 'bearbeiten', belegart)
     from app.services.docflow_creation_context import search_partners
     return {'items': search_partners(db, tenant_id, belegart, q.strip(), limit)}
+
+
+@router.get("/{belegart}/artikel-auswahl", response_model=TypedObjectOut,
+            summary="Artikelauswahl fuer Belegpositionen (Suchbegriff, Nummer, Name)")
+def beleg_artikel_auswahl(
+    belegart: str, q: str = Query('', max_length=120), limit: int = Query(25, ge=1, le=50),
+    tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+) -> dict[str, Any]:
+    if belegart not in BELEGARTEN:
+        raise HTTPException(404, 'Belegvariante nicht gefunden')
+    verlange(nutzer, 'bearbeiten', belegart)
+    from app.services.beleg_artikel import suche_artikel
+    return {'items': suche_artikel(db, tenant_id, q, limit)}
+
+
+@router.get("/{belegart}/artikel-vorbelegung", response_model=TypedObjectOut,
+            summary="Vorschlaege fuer eine Belegposition: Stammdaten, Chargen (FEFO), Lagerplatz, Preise")
+async def beleg_artikel_vorbelegung(
+    belegart: str, artikel: str = Query(..., min_length=1, max_length=80),
+    partner: Optional[str] = Query(None, max_length=64), menge: float = Query(1, ge=0),
+    waehrung: Optional[str] = Query(None, min_length=3, max_length=3),
+    tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+) -> dict[str, Any]:
+    """Alles ist Vorschlag; der Server prueft beim Speichern wie bisher. Preise nur mit Preisrecht.
+
+    ``waehrung`` = Belegwaehrung: der Preisvorschlag wird mit dem EZB-Tageskurs dorthin umgerechnet."""
+    if belegart not in BELEGARTEN:
+        raise HTTPException(404, 'Belegvariante nicht gefunden')
+    verlange(nutzer, 'bearbeiten', belegart)
+    from app.services.beleg_artikel import vorbelegung
+    daten = vorbelegung(db, tenant_id, belegart, artikel.strip(), partner)
+    if daten is None:
+        raise HTTPException(404, 'Artikel im Mandanten nicht gefunden')
+    if not (daten.pop('mit_preisen') and darf(nutzer, 'preise', belegart)):
+        for feld in ('stammpreis', 'letzter_preis_erhalten', 'letzter_preis_angeboten'):
+            daten[feld] = None
+        return {**daten, 'preis': None}
+    preis = await _preisvorschlag(db, tenant_id, belegart, daten, partner, menge)
+    return {**daten, 'preis': _in_belegwaehrung(db, tenant_id, preis, waehrung)}
+
+
+def _in_belegwaehrung(db: Session, tenant_id: str, preis: dict[str, Any], waehrung: Optional[str]) -> dict[str, Any]:
+    """Preisvorschlag in die Belegwaehrung (EZB-Tageskurs); ohne Kurs kein Preis, aber der Grund."""
+    from decimal import Decimal
+
+    from app.core.business_time import business_today
+    from app.services.waehrungskurse import umrechnen
+
+    von = preis.pop('waehrung', 'EUR') or 'EUR'
+    if preis.get('unit_price') is None or not waehrung or waehrung.upper() == von.upper():
+        return preis
+    ergebnis = umrechnen(db, tenant_id, Decimal(str(preis['unit_price'])), von, waehrung, business_today())
+    if ergebnis is None:
+        return {**preis, 'unit_price': None,
+                'fehler': f'Kein Tageskurs fuer {von}/{waehrung.upper()} - bitte die amtlichen Kurse abrufen.'}
+    return {**preis, 'unit_price': float(ergebnis[0]), 'umrechnung': ergebnis[1]}
+
+
+async def _preisvorschlag(db: Session, tenant_id: str, belegart: str, daten: dict[str, Any],
+                          partner: Optional[str], menge: float) -> dict[str, Any]:
+    """Verkauf: die Preiskaskade (eine Quelle, ``pricing.calculate_price``). Einkauf: letzter Einkaufspreis beim
+    Lieferanten, sonst der Einkaufspreis des Stamms."""
+    from decimal import Decimal
+
+    if BELEGARTEN[belegart].richtung == 'einkauf':
+        letzter = daten.get('letzter_preis_erhalten')
+        if letzter:
+            return {'unit_price': letzter['preis'], 'discount_percent': letzter['rabatt_prozent'], 'quelle': 'letzter_einkauf',
+                    'waehrung': letzter.get('waehrung') or 'EUR'}
+        return {'unit_price': daten['stammpreis'], 'discount_percent': 0, 'quelle': 'stamm'}
+    from app.api.v1.endpoints.pricing import calculate_price
+    try:
+        ergebnis = await calculate_price(article_id=daten['artikel_id'], customer_id=partner,
+                                         quantity=Decimal(str(menge or 1)), contract_id=None, user_role=None,
+                                         tenant_id=tenant_id, db=db)
+    except HTTPException as exc:
+        # Wer einen Preis nicht vollstaendig ermitteln kann, nennt keinen (Preiskaskade); der Bearbeiter sieht warum.
+        return {'unit_price': None, 'discount_percent': None, 'quelle': None, 'fehler': str(exc.detail)}
+    return {'unit_price': float(ergebnis.list_price), 'discount_percent': float(ergebnis.discount),
+            'quelle': ergebnis.source}
+
+
+@router.get("/{belegart}/abladestellen", response_model=TypedObjectOut,
+            summary="Abladestellen (Anschriften) des Belegpartners, zuletzt benutzte zuerst")
+def beleg_abladestellen(
+    belegart: str, partner: Optional[str] = Query(None, max_length=64), q: str = Query('', max_length=120),
+    artikel: Optional[str] = Query(None, max_length=80), limit: int = Query(25, ge=1, le=50),
+    tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+) -> dict[str, Any]:
+    if belegart not in BELEGARTEN:
+        raise HTTPException(404, 'Belegvariante nicht gefunden')
+    verlange(nutzer, 'bearbeiten', belegart)
+    from app.services.beleg_abladestellen import abladestellen
+    return {'items': abladestellen(db, tenant_id, belegart, partner, q, artikel, limit)}
+
+
+@router.get("/{belegart}/kopfauswahl/{baustein}/{feld}", response_model=TypedObjectOut,
+            summary="Auswahlwerte eines Kopffelds aus dem Stamm (Zahlungsbedingung, Niederlassung, Kostenstelle, Lager)")
+def beleg_kopfauswahl(
+    belegart: str, baustein: str, feld: str, q: str = Query('', max_length=120), limit: int = Query(25, ge=1, le=50),
+    tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db), nutzer: Any = Depends(get_current_user),
+) -> dict[str, Any]:
+    from app.services.beleg_kopfauswahl import kopfauswahl, quelle
+    if belegart not in BELEGARTEN or quelle(baustein, feld) is None:
+        raise HTTPException(404, 'Auswahl nicht gefunden')
+    verlange(nutzer, 'bearbeiten', belegart)
+    return {'items': kopfauswahl(db, tenant_id, baustein, feld, q, limit)}
+
+
+@router.get("/{belegart}/positionsauswahl/{feld}", response_model=TypedObjectOut,
+            summary="Auswahlwerte eines Positionsfelds (Charge, Einheit, Steuerschluessel, Kontrakt, Lager)")
+def beleg_positionsauswahl(
+    belegart: str, feld: str, q: str = Query('', max_length=120), artikel: Optional[str] = Query(None, max_length=80),
+    partner: Optional[str] = Query(None, max_length=64), limit: int = Query(25, ge=1, le=50),
+    tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db), nutzer: Any = Depends(get_current_user),
+) -> dict[str, Any]:
+    from app.services.beleg_positionsauswahl import FELDER, positionsauswahl
+    if belegart not in BELEGARTEN or feld not in FELDER:
+        raise HTTPException(404, 'Auswahl nicht gefunden')
+    verlange(nutzer, 'bearbeiten', belegart)
+    return {'items': positionsauswahl(db, tenant_id, belegart, feld, q, artikel, partner, limit)}
+
+
+class _NeueAbladestelle(BaseModel):
+    name_1: str = Field(..., min_length=1, max_length=255)
+    name_2: Optional[str] = Field(None, max_length=255)
+    street: str = Field(..., min_length=1, max_length=255)
+    house_number: Optional[str] = Field(None, max_length=20)
+    postal_code: str = Field(..., min_length=1, max_length=20)
+    city: str = Field(..., min_length=1, max_length=255)
+    country: Optional[str] = Field(None, max_length=60)
+
+
+@router.post("/{belegart}/abladestellen", response_model=TypedObjectOut, status_code=201,
+             summary="Neue Abladestelle als Lieferanschrift am Geschaeftspartner anlegen",
+             dependencies=SCHREIBEN["CRM"])
+def beleg_abladestelle_anlegen(
+    belegart: str, daten: _NeueAbladestelle, partner: str = Query(..., min_length=1, max_length=64),
+    tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+) -> dict[str, Any]:
+    """Stammdaten, nicht nur Beleg: die Anschrift steht danach in der Kundenakte und in jeder weiteren Auswahl."""
+    if belegart not in BELEGARTEN:
+        raise HTTPException(404, 'Belegvariante nicht gefunden')
+    verlange(nutzer, 'bearbeiten', belegart)
+    from app.services.beleg_abladestellen import abladestelle_anlegen
+    return abladestelle_anlegen(db, tenant_id, belegart, partner, daten.model_dump(exclude_none=True))
 
 
 @router.get("/{belegart}/kennzahlen", response_model=TypedObjectOut, summary="Kennzahlen einer Belegart fuer Cockpits")
@@ -130,6 +280,7 @@ def beleg_kopf(
         "belegdatum": beleg.belegdatum.isoformat(), "version": beleg.version,
         "partner_nummer": beleg.partner.nummer if beleg.partner else None,
         "partner_name": beleg.partner.name if beleg.partner else None,
+        "partner_id": beleg.partner.kennung if beleg.partner else None,
         "preise_sichtbar": beleg.preise_sichtbar,
         "buchungsstand": beleg.buchung.stand, "buchungsgrund": beleg.buchung.grund,
         "aktionen": [a.model_dump(mode="json") for a in beleg.aktionen],
@@ -146,6 +297,10 @@ def beleg_kopf(
     # Jedes Feld der Bausteine der Belegart steht im Kopf (leer = None): der Feldvertrag der Maske haelt.
     kopf.update({f"{name}{TRENNER}{feld}": None for name in KOPFBAUSTEINE.get(belegart, ())
                  for feld, _label, _typ in BAUSTEIN_FELDER[name]})
+    if BELEGARTEN[belegart].mit_preisen:
+        from app.core.belegvertrag import UMRECHNUNG_FELDER
+
+        kopf.update({f"umrechnung__{feld}": None for feld, _label, _typ in UMRECHNUNG_FELDER})
     kopf.update(kopfbausteine_flach(beleg.bausteine))
     # Je Aktion ein Feld, an dem der Knopf der Maske haengt (``enabledWhen``). Was der Beleg nicht anbietet, fehlt.
     for aktion in beleg.aktionen:
@@ -153,7 +308,31 @@ def beleg_kopf(
     if beleg.summen is not None:
         kopf.update(waehrung=beleg.waehrung, netto=str(beleg.summen.netto), steuer=str(beleg.summen.steuer),
                     brutto=str(beleg.summen.brutto))
+    if BELEGARTEN[belegart].mit_preisen:
+        kopf["steuerhinweise"] = _steuerhinweise(db, tenant_id, beleg.beleg_id)
     return kopf
+
+
+def _steuerpruefung(db: Session, tenant_id: str, beleg_id: str) -> list[dict[str, Any]]:
+    from app.finance.steuerfindung.beleg import steuerpruefung
+    from app.services.docflow_service import DocflowService
+
+    svc = DocflowService(db, tenant_id, "lesen")
+    return steuerpruefung(db, tenant_id, svc.fetch_header(beleg_id) or {}, svc.fetch_items(beleg_id))
+
+
+def _steuerhinweise(db: Session, tenant_id: str, beleg_id: str) -> Optional[str]:
+    from app.finance.steuerfindung.beleg import hinweistext
+
+    return hinweistext(_steuerpruefung(db, tenant_id, beleg_id))
+
+
+@router.get("/{belegart}/{beleg_id}/steuerpruefung", response_model=TypedObjectOut,
+            summary="Steuerfindung je Position mit Abgleich gegen den gewaehlten Steuerschluessel")
+def beleg_steuerpruefung(belegart: str, beleg_id: str, tenant_id: str = Depends(get_tenant_id),
+                         db: Session = Depends(get_db), nutzer: Any = Depends(get_current_user)) -> dict[str, Any]:
+    _lies(belegart, beleg_id, tenant_id, db, nutzer)  # Recht und Mandant wie beim Lesen des Belegs
+    return {"items": _steuerpruefung(db, tenant_id, beleg_id)}
 
 
 @router.get("/{belegart}/{beleg_id}/tabs/{reiter}", response_model=TypedObjectOut, summary="Reiter der Belegmaske")

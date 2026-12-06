@@ -86,11 +86,19 @@ def beleg_pdf(beleg: Beleg) -> bytes:
                   for g in beleg.summen.steuergruppen]
         summen = [["Netto", _betrag(beleg.summen.netto, beleg.waehrung)], *summen,
                   ["Brutto", _betrag(beleg.summen.brutto, beleg.waehrung)]]
+        umrechnung = beleg.bausteine.get("umrechnung") or {}
+        if umrechnung.get("steuer_eur"):
+            # Fremde Waehrung: Steuer in Euro, Kurs und Quelle (§ 16 Abs. 6 UStG) - fester Stand der Freigabe.
+            summen += [["Steuer in EUR", _betrag(umrechnung["steuer_eur"], "EUR")],
+                       ["Brutto in EUR", _betrag(umrechnung.get("brutto_eur"), "EUR")]]
         block = Table(summen, hAlign="RIGHT")
         block.setStyle(TableStyle([("ALIGN", (1, 0), (1, -1), "RIGHT"),
                                    ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
                                    ("LINEABOVE", (0, -1), (-1, -1), 0.6, colors.black)]))
         teile.append(block)
+        if umrechnung.get("angabe"):
+            teile.append(Spacer(1, 3 * mm))
+            teile.append(Paragraph(f"Umrechnung: {umrechnung['angabe']}", stile["Normal"]))
     dokument.build(teile)
     return puffer.getvalue()
 

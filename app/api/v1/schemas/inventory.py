@@ -31,6 +31,9 @@ class ArticleBase(BaseSchema):
         None, max_length=2, description="Steuerschlüssel für Verkaufsbelege (tax_keys.code des Mandanten)")
     steuerschluessel_einkauf: Optional[str] = Field(
         None, max_length=2, description="Steuerschlüssel für Eingangsbelege (tax_keys.code des Mandanten)")
+    # Steuerfindung: § 24 UStG nur fuer Urerzeugnisse; forstwirtschaftlich = 5,5 % statt 7,8 %.
+    urerzeugnis: bool = Field(default=False, description="Land-/forstwirtschaftliches Urerzeugnis (§ 24 moeglich)")
+    forstwirtschaftlich: bool = Field(default=False, description="Forstwirtschaftliches Erzeugnis")
     warengruppe: Optional[str] = Field(None, max_length=80, description="Product group")
     # Dangerous goods
     gefahrgutklasse: Optional[str] = Field(None, max_length=40, description="Dangerous goods class")
@@ -134,6 +137,8 @@ class ArticleUpdate(BaseSchema):
         None, max_length=2, description="Steuerschlüssel für Verkaufsbelege (tax_keys.code des Mandanten)")
     steuerschluessel_einkauf: Optional[str] = Field(
         None, max_length=2, description="Steuerschlüssel für Eingangsbelege (tax_keys.code des Mandanten)")
+    urerzeugnis: Optional[bool] = Field(None, description="Land-/forstwirtschaftliches Urerzeugnis (§ 24 moeglich)")
+    forstwirtschaftlich: Optional[bool] = Field(None, description="Forstwirtschaftliches Erzeugnis")
     warengruppe: Optional[str] = Field(None, max_length=80, description="Product group")
     # Dangerous goods
     gefahrgutklasse: Optional[str] = Field(None, max_length=40, description="Dangerous goods class")

@@ -84,6 +84,7 @@ def lies_beleg(svc: DocflowService, doc_id: str, darf: Optional[Darf] = None,
                 einheit=i.get("unit"),
                 charge=i.get("charge"),
                 kontrakt=i.get("contract_ref"),
+                lagerplatz=(i.get("metadata") or {}).get("lagerplatz") if isinstance(i.get("metadata"), dict) else None,
                 menge_uebernommen=(_d(i.get("quantity")) - offen[str(i["id"])]) if variante.folgebelege else None,
                 menge_offen=offen[str(i["id"])] if variante.folgebelege else None,
                 einzelpreis=_d(i.get("unit_price")),
@@ -146,8 +147,9 @@ def _partner(svc: DocflowService, variante: Belegvariante, wert: Any) -> Optiona
     except (OperationalError, ProgrammingError):
         zeile = None
     if not zeile:
-        return Partner(rolle=variante.partnerrolle, nummer=kennung)
-    return Partner(rolle=variante.partnerrolle, nummer=str(zeile[0] or kennung), name=(zeile[1] or None))
+        return Partner(rolle=variante.partnerrolle, nummer=kennung, kennung=kennung)
+    return Partner(rolle=variante.partnerrolle, nummer=str(zeile[0] or kennung), name=(zeile[1] or None),
+                   kennung=kennung)
 
 
 def _dokumente(svc: DocflowService, doc_id: str) -> list[Belegdokument]:

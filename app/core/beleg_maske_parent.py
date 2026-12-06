@@ -42,7 +42,7 @@ from __future__ import annotations
 from typing import Any
 
 from app.core.belegkommandos import BELEGKOMMANDOS, Belegkommando
-from app.core.belegvertrag import BELEGARTEN, Belegvariante
+from app.core.belegvertrag import BELEGARTEN, WAEHRUNGEN, Belegvariante
 
 
 # ── Konstanten ──────────────────────────────────────────────────────────────
@@ -94,6 +94,7 @@ def beleg_positionsspalten(variante: Belegvariante) -> list[dict[str, Any]]:
         _spalte("einheit", "Einheit", width=70),
         _spalte("charge", "Charge", width=120),
         _spalte("kontrakt", "Kontrakt", width=120),
+        _spalte("lagerplatz", "Lager", width=100),
     ]
     if variante.folgebelege:
         spalten.append(_spalte("menge_offen", "Offen", numeric=True, renderKind="number"))
@@ -134,6 +135,12 @@ def beleg_kopffelder(variante: Belegvariante) -> list[dict[str, Any]]:
             feld("steuer", "Vorsteuer" if variante.richtung == "einkauf" else "Umsatzsteuer", "currency"),
             feld("brutto", "Brutto", "currency"),
         ]
+        # Fremde Waehrung: bei der Freigabe festgehaltene Umrechnung in Euro (app/services/beleg_umrechnung.py).
+        from app.core.belegvertrag import UMRECHNUNG_FELDER
+
+        felder += [feld(f"umrechnung__{key}", label, typ) for key, label, typ in UMRECHNUNG_FELDER]
+        # Steuerfindung je Position (app/finance/steuerfindung/beleg.py): nur Abweichungen und Pruefbedarf.
+        felder.append(feld("steuerhinweise", "Hinweise der Steuerfindung", "textarea"))
     if variante.bucht:
         felder += [
             feld("buchungsstand", "Buchung"),
@@ -147,7 +154,8 @@ def beleg_kopffelder(variante: Belegvariante) -> list[dict[str, Any]]:
 
 def beleg_kopfbaustein_felder(variante: Belegvariante) -> list[dict[str, Any]]:
     """Felder der Kopfbausteine der Belegart (BELEG-052): was die alten Belegseiten pflegten, pflegt die Variante."""
-    from app.core.belegvertrag import BAUSTEIN_AUSWAHL, BAUSTEIN_FELDER, BAUSTEINE, KOPFBAUSTEINE, TRENNER
+    from app.core.belegvertrag import (BAUSTEIN_AUSWAHL, BAUSTEIN_FELDER, BAUSTEIN_SYSTEMFELDER, BAUSTEINE,
+                                       KOPFBAUSTEINE, TRENNER)
 
     felder: list[dict[str, Any]] = []
     for name in KOPFBAUSTEINE.get(variante.belegart, ()):
@@ -156,8 +164,37 @@ def beleg_kopfbaustein_felder(variante: Belegvariante) -> list[dict[str, Any]]:
                        "helpText": f"{name.capitalize()}: {BAUSTEINE[name]}"}
             if (name, feld_key) in BAUSTEIN_AUSWAHL:
                 eingabe["options"] = [{"value": w, "label": a} for w, a in BAUSTEIN_AUSWAHL[(name, feld_key)]]
+            if (name, feld_key) in BAUSTEIN_SYSTEMFELDER:
+                eingabe["readOnly"] = True
+            if typ == "lookup" and (name, feld_key) != ("lieferung", "abladestelle"):
+                # Auswahl aus dem Stamm (app/services/beleg_kopfauswahl.py); ohne Eingabe zeigt das Feld beim
+                # Anklicken die ersten Eintraege.
+                eingabe.update({"lookupEndpoint": f"/api/v1/belege/{variante.belegart}/kopfauswahl/{name}/{feld_key}",
+                                "minSearchChars": 1, "suggestOnFocus": True})
+            if (name, feld_key) == ("lieferung", "abladestelle"):
+                # Anschriften des Partners, zuletzt benutzte zuerst; Schnellanlage legt eine Lieferanschrift an.
+                pfad = f"/api/v1/belege/{variante.belegart}/abladestellen?partner={{partner}}"
+                eingabe.update({"lookupEndpoint": pfad, "minSearchChars": 1, "suggestOnFocus": True, "createEndpoint": pfad,
+                                "createLabel": "Neue Abladestelle",
+                                "createFields": [{"key": k, "label": lbl, "type": "text", **({"required": True} if req else {})}
+                                                 for k, lbl, req in (("name_1", "Name", True), ("street", "Strasse", True),
+                                                                     ("house_number", "Hausnummer", False),
+                                                                     ("postal_code", "PLZ", True), ("city", "Ort", True),
+                                                                     ("country", "Land", False))]})
             felder.append(eingabe)
     return felder
+
+
+def _rc_tatbestaende() -> tuple[tuple[str, str], ...]:
+    from app.finance.steuerfindung.kategorien import RC_TATBESTAENDE
+
+    return RC_TATBESTAENDE
+
+
+def _positionsauswahl(variante: Belegvariante, key: str, label: str, feld: str, bezug: str = "") -> dict[str, Any]:
+    """Positionsfeld als Auswahl; Vorschlaege beim Anklicken, Platzhalter im Weg fuellt die Zeile."""
+    return {"key": key, "label": label, "type": "lookup", "minSearchChars": 1, "suggestOnFocus": True,
+            "lookupEndpoint": f"/api/v1/belege/{variante.belegart}/positionsauswahl/{feld}{bezug}"}
 
 
 # ── Tabellen-Helper (Kette, Dokumente, Historie) ───────────────────────────
@@ -294,18 +331,28 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
     Stornieren, Freigabe-Anfragen und -Entscheidungen.
     """
     zeilenfelder = [
-        {"key": "article_number", "label": "Artikel-Nr.", "type": "text", "required": True},
+        # Auswahl statt Freitext (Nutzervorgabe 02.12.2026): Suche nach Suchbegriff/Nummer/Name; die Wahl fuellt
+        # Bezeichnung, Einheit, Steuerschluessel, Charge (FEFO) und Preis vor und zeigt den letzten Preis des Partners.
+        {"key": "article_number", "label": "Artikel", "type": "lookup", "required": True, "minSearchChars": 2,
+         "lookupEndpoint": f"/api/v1/belege/{variante.belegart}/artikel-auswahl",
+         "fillEndpoint": f"/api/v1/belege/{variante.belegart}/artikel-vorbelegung"},
         {"key": "description", "label": "Bezeichnung", "type": "text"},
         {"key": "quantity", "label": "Menge", "type": "number", "required": True},
-        {"key": "unit", "label": "Einheit", "type": "text"},
-        {"key": "charge", "label": "Charge", "type": "text"},
-        {"key": "contract_ref", "label": "Kontrakt", "type": "text"},
+        # Auswahl statt Freitext (Nutzervorgabe 03.12.2026, app/services/beleg_positionsauswahl.py): {article_number}
+        # und {partner} setzt die Zeile ein - Chargen des Artikels, Kontrakte des Partners.
+        _positionsauswahl(variante, "unit", "Einheit", "einheit", "?artikel={article_number}"),
+        _positionsauswahl(variante, "charge", "Charge", "charge", "?artikel={article_number}"),
+        _positionsauswahl(variante, "lagerplatz", "Lager", "lagerplatz"),
+        _positionsauswahl(variante, "contract_ref", "Kontrakt", "kontrakt", "?partner={partner}"),
     ]
     if variante.mit_preisen:
         zeilenfelder += [
             {"key": "unit_price", "label": "Einzelpreis", "type": "currency", "required": True},
             {"key": "discount_percent", "label": "Rabatt %", "type": "number"},
-            {"key": "tax_code", "label": "Steuerschluessel", "type": "text"},
+            _positionsauswahl(variante, "tax_code", "Steuerschluessel", "steuerschluessel"),
+            # § 13b nur mit ausdruecklichem Tatbestand (Steuerfindung), nie aus dem Partner abgeleitet.
+            {"key": "rc_tatbestand", "label": "§ 13b-Tatbestand", "type": "select",
+             "options": [{"value": k, "label": label} for k, label in _rc_tatbestaende()]},
             {"key": "tax_rate", "label": "Steuersatz %", "type": "number"},
         ]
         if variante.richtung == "einkauf":
@@ -318,7 +365,8 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
             BELEGKOMMANDOS["docflow.update"],
             inputFields=[
                 {"key": "document_date", "label": "Belegdatum", "type": "date", "required": True},
-                {"key": "currency", "label": "Waehrung", "type": "text", "required": True},
+                {"key": "currency", "label": "Waehrung", "type": "select", "required": True,
+                 "options": [{"value": c, "label": f"{c} - {n}"} for c, n in WAEHRUNGEN]},
                 {"key": "source_ref", "label": "Externe Referenz", "type": "text"},
                 *beleg_kopfbaustein_felder(variante),
                 {
@@ -685,9 +733,18 @@ def build_beleg_maske_parent(
             "endpoint": "/api/v1/docflow/",
             "permission": "belege.bearbeiten",
             "detailRoute": f"/belege/{belegart}/{{entity_id}}",
-            "defaults": {"currency": "EUR", "items": []},
+            # Waehrung ohne Vorgabe: der Server nimmt die des Partners, sonst die Standardwaehrung des Mandanten.
+            "defaults": {"items": []},
+            # Suche nach Suchbegriff/Nummer/Name; "Neu anlegen" springt in die Stammanlage und kehrt mit dem neuen
+            # Partner zurueck (Nutzervorgabe 02.12.2026). Die Zielmaske prueft ihr Anlagerecht selbst.
             "dataSources": [
-                {"key": "partner", "endpoint": f"/api/v1/belege/{belegart}/partner-auswahl"}
+                {
+                    "key": "partner",
+                    "endpoint": f"/api/v1/belege/{belegart}/partner-auswahl",
+                    "createRoute": "/einkauf/lieferanten/neu" if variante.partnerrolle == "lieferant" else "/crm/kunden/neu",
+                    "createLabel": "Neuen Lieferanten anlegen" if variante.partnerrolle == "lieferant"
+                    else "Neuen Kunden anlegen",
+                }
             ],
             "fields": [
                 {

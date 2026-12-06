@@ -216,6 +216,30 @@ describe('native document creation uses the same real renderer and form state', 
     expect(mocks.post.mock.calls[1][1]).toEqual(mocks.post.mock.calls[0][1])
     expect(mocks.post.mock.calls[0][1]).toMatchObject({ customer_id: 'synthetic-customer', doc_type: 'sales_offer', status: 'draft' })
   })
+  it('springt mit gemerktem Entwurf in die Kundenanlage und kehrt mit dem neuen Kunden zurueck', async () => {
+    const creation = mocks.definition!.creation!
+    mocks.definition = { ...mocks.definition!, creation: { ...creation, dataSources: [{ ...creation.dataSources![0],
+      createRoute: '/crm/kunden/neu', createLabel: 'Neuen Kunden anlegen' }] } }
+    window.sessionStorage.clear()
+    const erster = mount('/belege/sales_offer/neu')
+    fireEvent.change(screen.getByLabelText('Entwurfsbezeichnung'), { target: { value: 'ENTWURF 7' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Neuen Kunden anlegen' }))
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith(
+      '/crm/kunden/neu?zurueck=%2Fbelege%2Fsales_offer%2Fneu&zurueckFeld=customer_id'))
+    expect(screen.queryByText('Ungespeicherte Änderungen')).not.toBeInTheDocument()
+    erster.unmount()
+
+    mocks.post.mockImplementation(async (_endpoint, payload) => ({
+      data: { id: 'new-document', doc_type: 'sales_offer', status: 'draft', version: 1, screen_context: payload.screen_context },
+    }))
+    mount('/belege/sales_offer/neu?uebernahme=customer_id&uebernahmeId=cu-9&uebernahmeLabel=M%C3%BCller+KG')
+    expect(screen.getByLabelText('Entwurfsbezeichnung')).toHaveValue('ENTWURF 7')
+    expect(screen.getByLabelText('Kunde')).toHaveValue('Müller KG')
+    expect(window.sessionStorage.length).toBe(0)
+    fireEvent.click(screen.getByTestId('form-submit-btn'))
+    await waitFor(() => expect(mocks.post).toHaveBeenCalled())
+    expect(mocks.post.mock.calls[0][1]).toMatchObject({ customer_id: 'cu-9', doc_number: 'ENTWURF 7' })
+  })
   it('rejects a response for another document variant instead of navigating', async () => {
     mocks.post.mockResolvedValue({ data: { id: 'foreign', doc_type: 'purchase_invoice', status: 'draft', version: 1 } })
     await fill()
@@ -245,6 +269,21 @@ describe('native creation contract', () => {
     expect(mocks.post).toHaveBeenCalledExactlyOnceWith('/api/v1/crm/leads', {
       company_name: 'Test GmbH', source: 'unknown', status: 'NEW', priority: 'medium',
     })
+  })
+  it('kehrt nach der Anlage mit dem neuen Datensatz in den aufrufenden Beleg zurueck', async () => {
+    mocks.post.mockResolvedValue({ data: { id: 'lead/42' } })
+    mount('/crm/lead/neu?zurueck=%2Fbelege%2Fsales_offer%2Fneu&zurueckFeld=customer_id')
+    fireEvent.change(screen.getByLabelText('Unternehmen'), { target: { value: 'Test GmbH' } })
+    fireEvent.click(screen.getByTestId('form-submit-btn'))
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith(
+      '/belege/sales_offer/neu?uebernahme=customer_id&uebernahmeId=lead%2F42&uebernahmeLabel=Test+GmbH'))
+  })
+  it('folgt keinem externen Ruecksprungziel', async () => {
+    mocks.post.mockResolvedValue({ data: { id: 'lead/42' } })
+    mount('/crm/lead/neu?zurueck=https%3A%2F%2Fboese.example&zurueckFeld=customer_id')
+    fireEvent.change(screen.getByLabelText('Unternehmen'), { target: { value: 'Test GmbH' } })
+    fireEvent.click(screen.getByTestId('form-submit-btn'))
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/crm/lead/lead%2F42'))
   })
   it('reports save failures and does not navigate', async () => {
     mocks.post.mockRejectedValue(new Error('Speichern fehlgeschlagen'))

@@ -9,12 +9,16 @@ export default function AenderungshistoriePage(): JSX.Element {
 
   async function handleAction(actionKey: string): Promise<void> {
     if (actionKey !== 'validate_chain') return
-    const result = await apiClient.get<{ valid: boolean; checked: number }>('/api/v1/audit/trail/validate')
-    toast({
-      title: result.valid ? 'Audit-Kette gueltig' : 'Audit-Kette fehlerhaft',
-      description: `${result.checked} Eintraege geprueft.`,
-      variant: result.valid ? 'default' : 'destructive',
-    })
+    try {
+      const { data } = await apiClient.get<{ valid: boolean; checked: number }>('/api/v1/audit/trail/validate')
+      toast({
+        title: data.valid ? 'Audit-Kette gueltig' : 'Audit-Kette fehlerhaft',
+        description: `${data.checked} Eintraege geprueft.`,
+        variant: data.valid ? 'default' : 'destructive',
+      })
+    } catch (error) {
+      toast({ title: 'Pruefung fehlgeschlagen', description: error instanceof Error ? error.message : 'Unbekannter Fehler', variant: 'destructive' })
+    }
   }
 
   return (

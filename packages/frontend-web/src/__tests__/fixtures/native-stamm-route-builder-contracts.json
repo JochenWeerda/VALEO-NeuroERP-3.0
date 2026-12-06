@@ -714,7 +714,40 @@
         "label": "Bearbeiten",
         "kind": "primary",
         "dangerLevel": "safe",
-        "permission": "agrar.saatgut.update"
+        "permission": "agrar.saatgut.update",
+        "commandEndpoint": "/api/v1/agrar/saatgut/{entity_id}",
+        "method": "PATCH",
+        "forbiddenForAgents": true,
+        "responseAdapter": "resource.v1",
+        "inputPrefill": "entity",
+        "inputFields": [
+          {
+            "key": "name",
+            "label": "Bezeichnung",
+            "type": "text",
+            "required": true
+          },
+          {
+            "key": "sorte",
+            "label": "Sorte",
+            "type": "text"
+          },
+          {
+            "key": "art",
+            "label": "Kulturart",
+            "type": "text"
+          },
+          {
+            "key": "zulassungsnummer",
+            "label": "Zulassungs-Nr.",
+            "type": "text"
+          },
+          {
+            "key": "tkm",
+            "label": "TKG (g)",
+            "type": "number"
+          }
+        ]
       }
     ],
     "agentContract": {

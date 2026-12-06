@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import { LookupField } from './LookupField'
+import { BezugsSuchfeld } from './BezugsSuchfeld'
 import type { RenderFieldPlan, RenderPerformancePlan } from '../render-plan/types'
 import { useLookupBindingContext } from '../runtime/LookupBindingContext'
 import { useFormStateContext } from '../runtime/FormStateContext'
@@ -60,15 +61,23 @@ const FastFieldItem = memo(function FastFieldItem({
   }
 
   if (field.componentKind === 'lookup') {
-    const lookupEndpoint = lookupBindings[field.key]?.lookupEndpoint
+    const binding = lookupBindings[field.key]
+    if (!binding && field.lookupEndpoint) {
+      // Eigener Suchweg ohne Bindung der Seite (z. B. Abladestelle des Belegpartners).
+      return <div data-meridian-field={field.key}>
+        <BezugsSuchfeld field={toScreenField(field)} value={value} onChange={isEditable ? handleChange : undefined} />
+      </div>
+    }
     return (
       <div data-meridian-field={field.key}>
         <LookupField
           field={field}
           value={value}
-          lookupEndpoint={lookupEndpoint}
+          lookupEndpoint={binding?.lookupEndpoint}
           performance={performance}
           onSelect={isEditable ? (next) => handleChange(next) : undefined}
+          create={isEditable ? binding?.create : undefined}
+          selectedLabel={binding?.selectedLabel}
         />
         {fieldErrors.map((err) => (
           <p

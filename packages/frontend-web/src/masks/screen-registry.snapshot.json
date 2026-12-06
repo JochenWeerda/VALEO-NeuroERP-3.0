@@ -93,10 +93,17 @@
     {
      "command": "admin.postfachAnmelden",
      "dangerLevel": "safe",
+     "forbiddenForAgents": true,
+     "inputFlow": {
+      "kind": "humanForm",
+      "method": "POST",
+      "projectPermission": true,
+      "submitEndpoint": "/api/v1/admin/postfaecher/{entity_id}/anmeldung/start"
+     },
      "key": "anmelden",
      "kind": "secondary",
      "label": "Beim Anbieter anmelden",
-     "stubReason": "Fuehrt zur Anmeldung bei Google bzw. Microsoft fuer das geladene Postfach.",
+     "permission": "admin.postfach.write",
      "zone": "header"
     },
     {
@@ -949,30 +956,65 @@
      "zone": "footer"
     },
     {
-     "command": "fuhrpark.setupDrucker",
+     "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten",
      "dangerLevel": "safe",
+     "forbiddenForAgents": true,
+     "inputFields": [
+      {
+       "key": "drucker_name",
+       "label": "Druckername",
+       "required": true,
+       "type": "text"
+      }
+     ],
+     "inputPrefill": "entity",
      "key": "drucker",
      "kind": "secondary",
      "label": "Drucker einrichten",
-     "stubReason": "Hinterlegt den Drucker an der Fahrzeugakte.",
+     "method": "POST",
+     "permission": "fuhrpark.drucker.write",
+     "responseAdapter": "resource.v1",
      "zone": "footer"
     },
     {
-     "command": "fuhrpark.printAkte",
      "dangerLevel": "safe",
      "key": "drucken",
      "kind": "secondary",
      "label": "Drucken",
-     "stubReason": "Druckt die Fahrzeugakte.",
+     "localEffect": "print",
      "zone": "footer"
     },
     {
-     "command": "fuhrpark.reportUnfall",
+     "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige",
      "dangerLevel": "moderate",
+     "forbiddenForAgents": true,
+     "inputFields": [
+      {
+       "key": "datum",
+       "label": "Unfallzeit",
+       "required": true,
+       "type": "datetime"
+      },
+      {
+       "key": "ort",
+       "label": "Unfallort",
+       "required": true,
+       "type": "text"
+      },
+      {
+       "key": "beschreibung",
+       "label": "Beschreibung",
+       "required": true,
+       "type": "textarea"
+      }
+     ],
      "key": "unfall",
      "kind": "secondary",
      "label": "Unfall-Anzeige",
-     "stubReason": "Erfasst eine Unfallanzeige zum Fahrzeug.",
+     "method": "POST",
+     "permission": "fuhrpark.unfall.create",
+     "requiresConfirmation": true,
+     "responseAdapter": "resource.v1",
      "zone": "footer"
     },
     {
@@ -2037,11 +2079,16 @@
      "command": "fracht.addPosition",
      "dangerLevel": "safe",
      "forbiddenForAgents": true,
+     "inputFlow": {
+      "kind": "humanForm",
+      "method": "POST",
+      "projectPermission": true,
+      "submitEndpoint": "/api/v1/logistik/frachttabellen/{entity_id}/positionen"
+     },
      "key": "position",
      "kind": "secondary",
      "label": "Position anlegen",
      "permission": "logistics:write",
-     "stubReason": "Erfasst eine Staffelposition in der Maske; gespeichert wird mit der Tabelle.",
      "zone": "footer"
     }
    ],
@@ -2261,14 +2308,45 @@
      "zone": "header"
     },
     {
-     "command": "fracht.calculateProbe",
      "dangerLevel": "safe",
      "forbiddenForAgents": true,
+     "inputFields": [
+      {
+       "key": "carrier_id",
+       "label": "Spediteur",
+       "required": true,
+       "type": "select"
+      },
+      {
+       "key": "distance_km",
+       "label": "Entfernung (km)",
+       "required": true,
+       "type": "number"
+      },
+      {
+       "key": "weight_kg",
+       "label": "Gewicht (kg)",
+       "required": true,
+       "type": "number"
+      },
+      {
+       "key": "postal_code_from",
+       "label": "Abgangs-PLZ",
+       "required": true,
+       "type": "text"
+      },
+      {
+       "key": "postal_code_to",
+       "label": "Ziel-PLZ",
+       "required": true,
+       "type": "text"
+      }
+     ],
      "key": "probe",
      "kind": "primary",
      "label": "Probe berechnen",
+     "localEffect": "view",
      "permission": "logistics:read",
-     "stubReason": "Berechnet die Frachtprobe aus den Feldern des Arbeitsraums.",
      "zone": "footer"
     }
    ],
@@ -2442,10 +2520,20 @@
      "pageSize": 20,
      "rowActions": [
       {
+       "commandEndpoint": "/api/v1/logistik/freight-tariffs/{entity_id}/cancel",
        "dangerLevel": "moderate",
+       "inputFields": [
+        {
+         "key": "grund",
+         "label": "Grund",
+         "type": "text"
+        }
+       ],
        "key": "storno",
        "label": "Stornieren",
+       "method": "POST",
        "permission": "logistics.fracht.storno",
+       "requiresConfirmation": true,
        "visibleWhen": {
         "field": "stornierbar",
         "values": [
@@ -2476,12 +2564,11 @@
      "zone": "header"
     },
     {
-     "command": "tour.resolveDeliveryNote",
      "dangerLevel": "safe",
      "key": "aufloesen",
      "kind": "secondary",
      "label": "Auflösen",
-     "stubReason": "Liest den Lieferschein und setzt das Ziel.",
+     "localEffect": "view",
      "zone": "footer"
     },
     {
@@ -2688,12 +2775,11 @@
        "permission": "logistics.tour.loading"
       },
       {
-       "command": "tour.showHints",
        "dangerLevel": "safe",
        "key": "hinweise",
        "label": "Hinweise",
-       "permission": "logistics.tour.read",
-       "stubReason": "Zeigt die Hinweise zur Tour in der Maske."
+       "localEffect": "view",
+       "permission": "logistics.tour.read"
       },
       {
        "command": "tour.cancel",
@@ -2854,19 +2940,33 @@
     {
      "command": "versand.saveProfile",
      "dangerLevel": "safe",
+     "forbiddenForAgents": true,
+     "inputFlow": {
+      "kind": "humanForm",
+      "method": "POST",
+      "projectPermission": true,
+      "submitEndpoint": "/api/v1/logistik/versand/profile"
+     },
      "key": "profil",
      "kind": "primary",
      "label": "Profil speichern",
-     "stubReason": "Legt das Versandprofil an.",
+     "permission": "logistics.versandprofil.write",
      "zone": "header"
     },
     {
      "command": "versand.saveAvis",
      "dangerLevel": "safe",
+     "forbiddenForAgents": true,
+     "inputFlow": {
+      "kind": "humanForm",
+      "method": "POST",
+      "projectPermission": true,
+      "submitEndpoint": "/api/v1/logistik/versand/avise"
+     },
      "key": "avis",
      "kind": "secondary",
      "label": "Avis speichern",
-     "stubReason": "Legt ein Lieferavis an.",
+     "permission": "logistics.versandprofil.write",
      "zone": "footer"
     }
    ],
@@ -3151,20 +3251,34 @@
     {
      "command": "personal.erteileEinwilligung",
      "dangerLevel": "safe",
+     "forbiddenForAgents": true,
+     "inputFlow": {
+      "kind": "humanForm",
+      "method": "POST",
+      "projectPermission": true,
+      "submitEndpoint": "/api/v1/personal/applications/{entity_id}/einwilligung"
+     },
      "key": "erteilen",
      "kind": "primary",
      "label": "Einwilligung erteilen",
-     "stubReason": "Erteilt die Einwilligung gegen die gewaehlte Fassung.",
+     "permission": "personal.bewerbung.write",
      "zone": "header"
     },
     {
      "command": "personal.widerrufeEinwilligung",
      "dangerLevel": "moderate",
+     "forbiddenForAgents": true,
+     "inputFlow": {
+      "kind": "humanForm",
+      "method": "DELETE",
+      "projectPermission": true,
+      "submitEndpoint": "/api/v1/personal/applications/{entity_id}/einwilligung"
+     },
      "key": "widerrufen",
      "kind": "secondary",
      "label": "Einwilligung widerrufen",
+     "permission": "personal.bewerbung.write",
      "requiresConfirmation": true,
-     "stubReason": "Widerruft die Einwilligung sofort, ohne Grund.",
      "zone": "header"
     },
     {
@@ -4246,10 +4360,25 @@
   "strecke/disposition": {
    "actions": [
     {
+     "commandEndpoint": "/api/v1/tours",
      "dangerLevel": "safe",
+     "inputFields": [
+      {
+       "key": "date",
+       "label": "Datum",
+       "required": true,
+       "type": "date"
+      },
+      {
+       "key": "notes",
+       "label": "Notiz",
+       "type": "text"
+      }
+     ],
      "key": "neu",
      "kind": "primary",
      "label": "Neue Strecke",
+     "method": "POST",
      "permission": "logistics.strecke.schreiben",
      "zone": "header"
     }
@@ -4329,10 +4458,13 @@
      "pageSize": 100,
      "rowActions": [
       {
+       "commandEndpoint": "/api/v1/tours/{entity_id}",
        "dangerLevel": "moderate",
        "key": "loeschen",
        "label": "Löschen",
-       "permission": "logistics.strecke.delete"
+       "method": "DELETE",
+       "permission": "logistics.strecke.delete",
+       "requiresConfirmation": true
       }
      ],
      "rowHeight": 36,
@@ -4860,16 +4992,6 @@
      "zone": "header"
     },
     {
-     "command": "driver.openAvailable",
-     "dangerLevel": "safe",
-     "enabledWhen": "driver.hasAvailable",
-     "key": "verfuegbar",
-     "kind": "secondary",
-     "label": "Verfügbaren Fahrer öffnen",
-     "stubReason": "Oeffnet den ersten verfuegbaren Fahrer.",
-     "zone": "footer"
-    },
-    {
      "dangerLevel": "safe",
      "key": "touren",
      "kind": "secondary",
@@ -4888,12 +5010,11 @@
      "zone": "footer"
     },
     {
-     "command": "driver.export",
      "dangerLevel": "safe",
      "key": "export",
      "kind": "secondary",
      "label": "Export",
-     "stubReason": "Exportiert die sichtbare Fahrerliste.",
+     "localEffect": "download",
      "zone": "footer"
     }
    ],
@@ -4925,6 +5046,40 @@
     "preferredMode": "desktopDense",
     "tableProfile": "standard",
     "touchTargetPx": 44
+   },
+   "listExperience": {
+    "aggregates": [],
+    "export": {
+     "columns": [
+      {
+       "key": "name",
+       "label": "Name"
+      },
+      {
+       "key": "status",
+       "label": "Status"
+      },
+      {
+       "key": "fahrzeug",
+       "label": "Fahrzeug"
+      },
+      {
+       "key": "fuehrerschein",
+       "label": "Führerschein"
+      },
+      {
+       "key": "touren_heute",
+       "label": "Touren heute"
+      }
+     ],
+     "delimiter": ";",
+     "filenamePrefix": "Fahrer_"
+    },
+    "searchFields": [
+     "name",
+     "fahrzeug",
+     "status"
+    ]
    },
    "mode": "list",
    "noWorkflowReason": "Der Status haengt am Fahrer. Touren heute wird aus den Touren gezaehlt.",
@@ -4999,6 +5154,21 @@
      "key": "list",
      "label": "Fahrer",
      "pageSize": 200,
+     "rowActions": [
+      {
+       "dangerLevel": "safe",
+       "key": "verfuegbar",
+       "label": "Verfügbaren Fahrer öffnen",
+       "localEffect": "navigation",
+       "navigationRoute": "/transporte/fahrer/{id}",
+       "visibleWhen": {
+        "field": "status",
+        "values": [
+         "verfuegbar"
+        ]
+       }
+      }
+     ],
      "rowHeight": 44,
      "rowRouteTemplate": "/transporte/fahrer/{id}",
      "serverPagination": false,

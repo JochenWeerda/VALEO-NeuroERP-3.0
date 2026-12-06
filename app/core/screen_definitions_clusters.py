@@ -9,10 +9,12 @@ from typing import Any
 
 from app.core.screen_definitions_cluster_eigene_wege import CLUSTER_EIGENE_WEGE_SCREEN_BUILDERS
 from app.core.screen_definitions_cluster_fibu import CLUSTER_FIBU_SCREEN_BUILDERS
+from app.core.screen_definitions_cluster_genossenschaft import CLUSTER_GENOSSENSCHAFT_SCREEN_BUILDERS
 from app.core.screen_definitions_cluster_futter import CLUSTER_FUTTER_SCREEN_BUILDERS
 from app.core.screen_definitions_cluster_lager import CLUSTER_LAGER_SCREEN_BUILDERS
 from app.core.screen_definitions_cluster_portal import CLUSTER_PORTAL_SCREEN_BUILDERS
 from app.core.screen_definitions_cluster_restseiten import CLUSTER_RESTSEITEN_SCREEN_BUILDERS
+from app.core.screen_definitions_einstellungen import EINSTELLUNGEN_SCREEN_BUILDERS
 from app.core.screen_definitions_families import FAMILY_SCREEN_BUILDERS
 
 CLUSTER_SCREEN_BUILDERS: dict[str, Any] = {
@@ -22,6 +24,8 @@ CLUSTER_SCREEN_BUILDERS: dict[str, Any] = {
     **CLUSTER_EIGENE_WEGE_SCREEN_BUILDERS,
     **CLUSTER_PORTAL_SCREEN_BUILDERS,
     **CLUSTER_RESTSEITEN_SCREEN_BUILDERS,
+    **CLUSTER_GENOSSENSCHAFT_SCREEN_BUILDERS,
+    **EINSTELLUNGEN_SCREEN_BUILDERS,
     # Maskenfamilien (Varianten statt Einzelmasken, 08.11.2026)
     **FAMILY_SCREEN_BUILDERS,
 }

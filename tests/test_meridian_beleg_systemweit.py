@@ -143,6 +143,8 @@ _IDENTITAET = {
     "annahme/labor": "charge",  # Batch 8 (03.11.2026), vorher Platzhalter
     "qualitaet/labor-detail": "charge",
     "fuhrpark/fahrzeug-stamm": "kennzeichen",
+    "verkauf/dauerauftraege": "da_nr",
+    "transporte/fahrer-detail": "name",
     "agrar/duenger": "artikelnummer",
     "artikel/stamm": "article_number",
     "agrar/feeding-business": "name",
@@ -171,6 +173,8 @@ _IDENTITAET = {
     "finance/kreditor": "kreditoren_nr",
     "finance/payment-run": "run_number",
     "futtermittel/analyse": "probe_nr",
+    # Ein Ergebnisverwendungslauf je Geschaeftsjahr (ADR-087); das Jahr ist seine Kennung.
+    "genossenschaft/ergebnisverwendung": "geschaeftsjahr",
     "futtermittel/einzelfuttermittel": "artikel_nummer",
     "futtermittel/mischfuttermittel": "produkt_code",
     "lager/article-stock": "article_number",

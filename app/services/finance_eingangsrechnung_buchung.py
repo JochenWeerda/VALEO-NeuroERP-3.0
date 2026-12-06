@@ -20,6 +20,7 @@ from typing import Any, Optional
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.finance.agrar_kontierung import belegzeilen
 from app.finance.personenkonto import kreditorkonto_fuer_lieferant
 from app.finance.steuerschluessel import (
     KREDITORENKONTO,
@@ -91,12 +92,16 @@ def buche_eingangsrechnung(
 
     fin = FinanceTransactionService(db, tenant_id, commit_on_success=False)
     zeilen: list[dict[str, Any]] = []
+    agrar = belegzeilen(db, tenant_id, invoice_id, tag, quelle) if quelle == "purchase_invoice" else None
+    if agrar is not None:
+        zeilen.extend(agrar)
     for gruppe in gruppen:
-        zeilen.append({
-            "account_id": fin.account_id_for_number(gruppe.aufwandskonto),
-            "debit_amount": float(gruppe.netto), "credit_amount": 0,
-            "description": f"Aufwand Steuerschluessel {gruppe.tax_code}",
-        })
+        if agrar is None:
+            zeilen.append({
+                "account_id": fin.account_id_for_number(gruppe.aufwandskonto),
+                "debit_amount": float(gruppe.netto), "credit_amount": 0,
+                "description": f"Aufwand Steuerschluessel {gruppe.tax_code}",
+            })
         if gruppe.steuer > Decimal("0"):
             zeilen.append({
                 "account_id": fin.account_id_for_number(gruppe.vorsteuerkonto),

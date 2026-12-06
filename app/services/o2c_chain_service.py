@@ -31,6 +31,33 @@ class O2CChainService:
             raise ValueError("Mandant fehlt")
         self.tenant_id = tenant_id
 
+    def list_open_positions(self, *, skip: int, limit: int) -> list[dict[str, Any]]:
+        """Freigegebene Auftragspositionen mit noch umwandelbarer Liefermenge."""
+        rows = self.db.execute(
+            text("""
+                SELECT i.id, h.id AS order_id, h.doc_number AS order_number,
+                       i.line_number, i.article_number, i.description, i.unit,
+                       i.quantity AS ordered_quantity, delivery.quantity AS allocated_quantity,
+                       i.quantity - delivery.quantity AS open_quantity
+                FROM domain_docflow.document_headers h
+                JOIN domain_docflow.document_items i ON i.header_id = h.id AND i.tenant_id = h.tenant_id
+                CROSS JOIN LATERAL (
+                    SELECT COALESCE(SUM(l.quantity_linked), 0) AS quantity
+                    FROM domain_docflow.document_links l
+                    JOIN domain_docflow.document_headers d ON d.id = l.to_header_id AND d.tenant_id = l.tenant_id
+                    WHERE l.tenant_id = h.tenant_id AND l.from_header_id = h.id AND l.from_item_id = i.id
+                      AND l.relation_type = 'order_to_delivery' AND d.doc_type = 'sales_delivery'
+                      AND d.deleted_at IS NULL AND d.status NOT IN ('cancelled', 'reversed')
+                ) delivery
+                WHERE h.tenant_id = :tenant AND h.doc_type = 'sales_order'
+                  AND h.status = 'open' AND h.deleted_at IS NULL AND i.quantity > delivery.quantity
+                ORDER BY h.document_date DESC, h.id, i.line_number, i.id
+                LIMIT :limit OFFSET :skip
+                """),
+            {"tenant": self.tenant_id, "limit": limit, "skip": skip},
+        ).mappings()
+        return [dict(row) for row in rows]
+
     def _order(self, ref: str) -> Optional[dict]:
         r = self.db.execute(
             text(

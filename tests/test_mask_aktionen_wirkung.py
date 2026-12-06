@@ -271,7 +271,7 @@ class TestZahlungslauf:
     def test_trockenlauf_prueft_und_schreibt_nichts(self, client, engine):
         lauf = zahlungslauf(engine, HAUS_A)
         gut = client.post(ZAHLUNGSLAUF.format(lauf), json={"_mode": "dryRun"}, headers=kopf(HAUS_A)).json()
-        assert gut["success"] is True
+        assert gut["success"] is True, gut
         fehlt = client.post(
             ZAHLUNGSLAUF.format(str(uuid.uuid4())), json={"_mode": "dryRun"}, headers=kopf(HAUS_A)
         ).json()
@@ -436,12 +436,14 @@ class TestStatisch:
 
         from app.core.screen_definitions import SCREEN_DEFINITION_BUILDERS, get_screen_definition
         from app.main import app
+        from main import app as produktion
 
         # Ein Routen-Parameter passt auf jedes Segment: `/actions/{action_key}`
-        # bedient `/actions/approve`.
+        # bedient `/actions/approve`. Montiert ist, was app.main oder die Produktions-App main:app bedient
+        # (main:app haengt zusaetzlich z. B. app/crm/router.py ein).
         muster = [
             re.compile("^" + re.sub(r"\\{[^}]+\\}", "[^/]+", re.escape(r.path)) + "$")
-            for r in app.routes
+            for r in [*app.routes, *produktion.routes]
             if hasattr(r, "path") and getattr(r, "methods", None)
         ]
         fehlend = []

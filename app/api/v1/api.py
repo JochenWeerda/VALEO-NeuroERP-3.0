@@ -58,6 +58,12 @@ from app.api.v1.endpoints import (
     financial_reports,
     bulk_journal_import,
     exchange_rates,
+    waehrung,
+    ust_id_pruefung,
+    steuernachweise,
+    steuerzuordnungen,
+    kontenplan_vorlagen,
+    berichtsschemata,
     booking_templates,
     dunning,
     ap_approval_workflow,
@@ -742,6 +748,16 @@ api_router.include_router(
     prefix="/finance",
     tags=["finance", "currency"]
 )
+# Standardwaehrung und amtliche Kurse (BMF-Umsatzsteuer-Umrechnungskurse, EZB-Referenzkurse).
+api_router.include_router(waehrung.router, prefix="/finance")
+# USt-IdNr.-Pruefprotokoll und Wiederholungen (VIES, Steuer-Wave B).
+api_router.include_router(ust_id_pruefung.router, prefix="/finance")
+# Gelangens- und Ausfuhrnachweise je Beleg (Steuer-Wave C2).
+api_router.include_router(steuernachweise.router, prefix="/finance")
+# Zuordnung Steuerkategorie -> Konten/UStVA/DATEV mit Freigabe (Steuer-Wave D1).
+api_router.include_router(steuerzuordnungen.router, prefix="/finance")
+api_router.include_router(kontenplan_vorlagen.router, prefix="/finance")
+api_router.include_router(berichtsschemata.router, prefix="/finance")
 
 api_router.include_router(
     booking_templates.router,
@@ -2144,6 +2160,16 @@ api_router.include_router(sanctions_compliance.router)
 # Genossenschaft — Mitglieder- und Anteilsverwaltung
 from app.api.v1.endpoints import genossenschaft  # noqa: E402
 api_router.include_router(genossenschaft.router)
+from app.api.v1.endpoints import genossenschaft_satzung  # noqa: E402
+api_router.include_router(genossenschaft_satzung.router)
+from app.api.v1.endpoints import genossenschaft_ergebnisverwendung  # noqa: E402
+api_router.include_router(genossenschaft_ergebnisverwendung.router)
+from app.api.v1.endpoints import genossenschaft_nebenbuch  # noqa: E402
+api_router.include_router(genossenschaft_nebenbuch.router)
+from app.api.v1.endpoints import genossenschaft_masken_kommandos  # noqa: E402  # Laufschritte als Maskenaktionen
+api_router.include_router(genossenschaft_masken_kommandos.router)
+from app.api.v1.endpoints import genossenschaft_spiegel  # noqa: E402
+api_router.include_router(genossenschaft_spiegel.router)
 
 # Gelangensbestätigung §17a UStDV
 from app.api.v1.endpoints import gelangensbestaetigung  # noqa: E402

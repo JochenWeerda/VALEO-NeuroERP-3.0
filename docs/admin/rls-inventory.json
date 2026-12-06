@@ -1,21 +1,21 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 780,
+  "tables": 810,
   "by_class": {
-   "A": 714,
+   "A": 742,
    "B": 22,
    "C": 8,
-   "D": 36
+   "D": 38
   },
-  "rls_enabled": 682,
+  "rls_enabled": 710,
   "tenant_types": {
    "character varying": 335,
    "character varying(100)": 9,
    "character varying(120)": 63,
    "character varying(128)": 1,
    "character varying(255)": 1,
-   "character varying(36)": 81,
+   "character varying(36)": 109,
    "character varying(50)": 1,
    "character varying(64)": 103,
    "character varying(80)": 24,
@@ -958,6 +958,14 @@
    "policies": 0
   },
   {
+   "table": "domain_compliance.steuernachweise",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
    "table": "domain_compliance.whistleblower_reports",
    "class": "A",
    "tenant_type": "character varying(64)",
@@ -1417,6 +1425,14 @@
    "table": "domain_crm.supplier_tax_profiles",
    "class": "A",
    "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_crm.ust_id_pruefungen",
+   "class": "A",
+   "tenant_type": "character varying(36)",
    "rls": true,
    "force_rls": false,
    "policies": 4
@@ -1886,6 +1902,38 @@
    "policies": 4
   },
   {
+   "table": "domain_erp.berichtslaeufe",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_erp.berichtsschemata",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_erp.berichtszeilen",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_erp.berichtszeilen_selektoren",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
    "table": "domain_erp.booking_templates",
    "class": "A",
    "tenant_type": "character varying(64)",
@@ -1953,6 +2001,22 @@
    "table": "domain_erp.creditors",
    "class": "A",
    "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_erp.datev_journalexport_belege",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_erp.datev_journalexporte",
+   "class": "A",
+   "tenant_type": "character varying(36)",
    "rls": true,
    "force_rls": false,
    "policies": 4
@@ -2070,6 +2134,46 @@
    "policies": 4
   },
   {
+   "table": "domain_erp.kontenplan_uebernahmen",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_erp.kontenrahmen_vorlage_konten",
+   "class": "D",
+   "tenant_type": null,
+   "rls": false,
+   "force_rls": false,
+   "policies": 0
+  },
+  {
+   "table": "domain_erp.kontenrahmen_vorlagen",
+   "class": "D",
+   "tenant_type": null,
+   "rls": false,
+   "force_rls": false,
+   "policies": 0
+  },
+  {
+   "table": "domain_erp.kontierungsregeln_agrar",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_erp.konto_berichtszuordnungen",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
    "table": "domain_erp.lohn_import_runs",
    "class": "A",
    "tenant_type": "character varying(36)",
@@ -2166,9 +2270,33 @@
    "policies": 4
   },
   {
+   "table": "domain_erp.steuersaetze",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_erp.steuerzuordnungen",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
    "table": "domain_erp.tax_keys",
    "class": "A",
    "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_erp.ustva_quellenfreigaben",
+   "class": "A",
+   "tenant_type": "character varying(36)",
    "rls": true,
    "force_rls": false,
    "policies": 4
@@ -4970,6 +5098,62 @@
    "policies": 4
   },
   {
+   "table": "domain_shared.geno_ergebnisverwendung_protokoll",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.geno_ergebnisverwendungen",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.geno_guthabenbewegungen",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.geno_kontenrollen",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.geno_mitgliederabrechnungen",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.geno_satzungsprofile",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.geno_steuerprofile",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
    "table": "domain_shared.genossenschaft_anteilsbewegungen",
    "class": "A",
    "tenant_type": "character varying(36)",
@@ -4979,6 +5163,62 @@
   },
   {
    "table": "domain_shared.genossenschaft_mitglieder",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.governance_abstimmungen",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.governance_beschluesse",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.governance_beschluss_ereignisse",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.governance_gremien",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.governance_mandate",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.governance_nachweise",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.governance_sitzungen",
    "class": "A",
    "tenant_type": "character varying(36)",
    "rls": true,

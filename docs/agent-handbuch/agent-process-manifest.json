@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29",
+  "generatedAt": "2026-12-05",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -1458,19 +1458,7 @@
       "screen_definition_url": "/api/v1/masks/admin/backup-restore/screen-definition",
       "readiness_url": "/api/v1/masks/admin/backup-restore/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "admin.backup-restore.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -1524,19 +1512,7 @@
       "screen_definition_url": "/api/v1/masks/admin/berechtigungen-matrix/screen-definition",
       "readiness_url": "/api/v1/masks/admin/berechtigungen-matrix/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "admin.berechtigungen-matrix.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -1549,8 +1525,20 @@
       "agent_contract_url": "/api/v1/masks/admin/branches/agent-contract",
       "screen_definition_url": "/api/v1/masks/admin/branches/screen-definition",
       "readiness_url": "/api/v1/masks/admin/branches/readiness",
-      "risk_summary": "low",
-      "actions": [],
+      "risk_summary": "medium",
+      "actions": [
+        {
+          "key": "anlegen",
+          "label": "Niederlassung anlegen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "admin:all",
+          "commandEndpoint": "/api/v1/admin/branches",
+          "method": "POST",
+          "stubReason": null
+        }
+      ],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -2136,19 +2124,7 @@
       "screen_definition_url": "/api/v1/masks/admin/system-einstellungen/screen-definition",
       "readiness_url": "/api/v1/masks/admin/system-einstellungen/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "admin.system-einstellungen.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -2162,19 +2138,7 @@
       "screen_definition_url": "/api/v1/masks/admin/tankstelle-evb/screen-definition",
       "readiness_url": "/api/v1/masks/admin/tankstelle-evb/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "admin.tankstelle-evb.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -2363,19 +2327,7 @@
       "screen_definition_url": "/api/v1/masks/admin/workflow-editor/screen-definition",
       "readiness_url": "/api/v1/masks/admin/workflow-editor/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "admin.workflow-editor.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -2389,16 +2341,52 @@
       "screen_definition_url": "/api/v1/masks/admin/zeitachsen-editor/screen-definition",
       "readiness_url": "/api/v1/masks/admin/zeitachsen-editor/readiness",
       "risk_summary": "low",
+      "actions": [],
+      "sensitive_fields": [],
+      "mcp_tool_ids": []
+    },
+    {
+      "mask_id": "einstellungen/system",
+      "title": "Systemeinstellungen",
+      "domain": "admin",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/einstellungen__system/:entityId",
+      "agent_contract_url": "/api/v1/masks/einstellungen/system/agent-contract",
+      "screen_definition_url": "/api/v1/masks/einstellungen/system/screen-definition",
+      "readiness_url": "/api/v1/masks/einstellungen/system/readiness",
+      "risk_summary": "medium",
       "actions": [
         {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
+          "key": "refresh",
+          "label": "Aktualisieren",
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
-          "permission": "admin.zeitachsen-editor.update",
+          "permission": "finance.read",
           "commandEndpoint": null,
           "method": null,
+          "stubReason": null
+        },
+        {
+          "key": "standardwaehrung",
+          "label": "Standardwährung festlegen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.waehrung.write",
+          "commandEndpoint": "/api/v1/finance/waehrung/standard",
+          "method": "PUT",
+          "stubReason": null
+        },
+        {
+          "key": "kurse_abrufen",
+          "label": "Amtliche Kurse abrufen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "finance.waehrung.write",
+          "commandEndpoint": "/api/v1/finance/waehrung/kurse/abrufen",
+          "method": "POST",
           "stubReason": null
         }
       ],
@@ -2415,19 +2403,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/annahme-abrechnung/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/annahme-abrechnung/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.annahme-abrechnung.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -2592,8 +2568,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "agrar.duenger.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/agrar/duenger/{entity_id}",
+          "method": "PATCH",
           "stubReason": null
         }
       ],
@@ -2687,19 +2663,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/ernte-annahme-abrechnung/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/ernte-annahme-abrechnung/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.ernte-annahme-abrechnung.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -3673,19 +3637,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/kontrakt-detail/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/kontrakt-detail/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.kontrakt.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -3906,19 +3858,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/lieferschein-erstellen/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/lieferschein-erstellen/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.lieferschein-erstellen.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -3974,19 +3914,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/maschinen/formular/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/maschinen/formular/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.maschinen.formular.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -4198,19 +4126,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/partie-historie/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/partie-historie/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.partie-historie.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -4288,19 +4204,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/pflanzenschutz-rechner/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/pflanzenschutz-rechner/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.pflanzenschutz-rechner.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -4408,8 +4312,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "agrar.psm.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/agrar/psm/{entity_id}",
+          "method": "PUT",
           "stubReason": null
         }
       ],
@@ -4864,19 +4768,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/rechnungen-erstellen/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/rechnungen-erstellen/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.rechnungen-erstellen.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -4928,8 +4820,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "agrar.saatgut.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/agrar/saatgut/{entity_id}",
+          "method": "PATCH",
           "stubReason": null
         }
       ],
@@ -5067,19 +4959,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/saatgut/abrechnung/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/saatgut/abrechnung/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.saatgut.abrechnung.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -5101,19 +4981,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/saatgut/formular/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/saatgut/formular/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.saatgut.formular.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -5157,19 +5025,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/saatgut/royalties/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/saatgut/royalties/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.saatgut.royalties.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -5428,19 +5284,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/schlaege/bodenprobe/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/schlaege/bodenprobe/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.schlaege.bodenprobe.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -5462,19 +5306,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/schlaege/duengung/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/schlaege/duengung/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.schlaege.duengung.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -5496,19 +5328,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/schlaege/ernte/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/schlaege/ernte/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.schlaege.ernte.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -5530,19 +5350,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/schlaege/formular/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/schlaege/formular/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.schlaege.formular.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -5564,19 +5372,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/schlaege/pflanzenschutz/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/schlaege/pflanzenschutz/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.schlaege.pflanzenschutz.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -5598,19 +5394,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/schlaege/saat/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/schlaege/saat/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.schlaege.saat.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -5654,19 +5438,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/self-billing/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/self-billing/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.self-billing.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -5798,19 +5570,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/sorten-vermehrung/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/sorten-vermehrung/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.sorten-vermehrung.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -6056,19 +5816,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/wiegeschein-detail/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/wiegeschein-detail/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.wiegeschein-detail.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -6271,19 +6019,7 @@
       "screen_definition_url": "/api/v1/masks/annahme/erfassung/screen-definition",
       "readiness_url": "/api/v1/masks/annahme/erfassung/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "annahme.erfassung.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -6305,19 +6041,7 @@
       "screen_definition_url": "/api/v1/masks/annahme/labor/screen-definition",
       "readiness_url": "/api/v1/masks/annahme/labor/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "annahme.labor.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -6404,19 +6128,7 @@
       "screen_definition_url": "/api/v1/masks/annahme/muster/screen-definition",
       "readiness_url": "/api/v1/masks/annahme/muster/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "annahme.muster.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -6585,19 +6297,7 @@
       "screen_definition_url": "/api/v1/masks/annahme/rohwaren-annahme/screen-definition",
       "readiness_url": "/api/v1/masks/annahme/rohwaren-annahme/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "annahme.rohwaren-annahme.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -6619,19 +6319,7 @@
       "screen_definition_url": "/api/v1/masks/annahme/silo-zuweisung/screen-definition",
       "readiness_url": "/api/v1/masks/annahme/silo-zuweisung/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "annahme.silo-zuweisung.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -6653,19 +6341,7 @@
       "screen_definition_url": "/api/v1/masks/annahme/trocknung/screen-definition",
       "readiness_url": "/api/v1/masks/annahme/trocknung/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "annahme.trocknung.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -6687,19 +6363,7 @@
       "screen_definition_url": "/api/v1/masks/annahme/voranmeldung/screen-definition",
       "readiness_url": "/api/v1/masks/annahme/voranmeldung/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "annahme.voranmeldung.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -6721,19 +6385,7 @@
       "screen_definition_url": "/api/v1/masks/annahme/waage-1/screen-definition",
       "readiness_url": "/api/v1/masks/annahme/waage-1/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "annahme.waage-1.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -6755,19 +6407,7 @@
       "screen_definition_url": "/api/v1/masks/annahme/waage-2/screen-definition",
       "readiness_url": "/api/v1/masks/annahme/waage-2/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "annahme.waage-2.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -6897,19 +6537,7 @@
       "screen_definition_url": "/api/v1/masks/annahme/wartezeit/screen-definition",
       "readiness_url": "/api/v1/masks/annahme/wartezeit/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "annahme.wartezeit.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -6931,19 +6559,7 @@
       "screen_definition_url": "/api/v1/masks/annahme/wiegeschein/screen-definition",
       "readiness_url": "/api/v1/masks/annahme/wiegeschein/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "annahme.wiegeschein.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -10807,8 +10423,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "crm.betriebsprofil.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/crm/betriebsprofile/{entity_id}",
+          "method": "PUT",
           "stubReason": null
         }
       ],
@@ -11350,6 +10966,28 @@
           "requiresConfirmation": false,
           "permission": "crm.customer.update",
           "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/bearbeiten",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "steuern",
+          "label": "Steuerangaben",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "crm.customer.update",
+          "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/steuern",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "steuerstatus",
+          "label": "Steuerstatus",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "crm.customer.update",
+          "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/steuerstatus",
           "method": "POST",
           "stubReason": null
         },
@@ -12040,8 +11678,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "crm.contact.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/crm/contacts/{entity_id}",
+          "method": "PUT",
           "stubReason": null
         }
       ],
@@ -12157,6 +11795,28 @@
           "requiresConfirmation": false,
           "permission": "crm.customer.update",
           "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/bearbeiten",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "steuern",
+          "label": "Steuerangaben",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "crm.customer.update",
+          "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/steuern",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "steuerstatus",
+          "label": "Steuerstatus",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "crm.customer.update",
+          "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/steuerstatus",
           "method": "POST",
           "stubReason": null
         },
@@ -12459,19 +12119,7 @@
       "screen_definition_url": "/api/v1/masks/crm/lieferant/screen-definition",
       "readiness_url": "/api/v1/masks/crm/lieferant/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "crm.supplier.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "crm.customer.search",
@@ -12871,19 +12519,7 @@
       "screen_definition_url": "/api/v1/masks/crm/vertreter/screen-definition",
       "readiness_url": "/api/v1/masks/crm/vertreter/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "crm.vertreter.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "crm.customer.search",
@@ -14530,7 +14166,7 @@
       "agent_contract_url": "/api/v1/masks/einkauf/angebot/agent-contract",
       "screen_definition_url": "/api/v1/masks/einkauf/angebot/screen-definition",
       "readiness_url": "/api/v1/masks/einkauf/angebot/readiness",
-      "risk_summary": "medium",
+      "risk_summary": "high",
       "actions": [
         {
           "key": "bearbeiten",
@@ -14548,31 +14184,31 @@
           "label": "Pruefen",
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "einkauf.angebot.update",
-          "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/review",
+          "requiresConfirmation": true,
+          "permission": "einkauf.angebot.review",
+          "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/pruefen",
           "method": "POST",
           "stubReason": null
         },
         {
           "key": "genehmigen",
           "label": "Genehmigen",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "einkauf.angebot.update",
-          "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/approve",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": true,
+          "requiresConfirmation": true,
+          "permission": "einkauf.angebot.approve",
+          "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/genehmigen",
           "method": "POST",
           "stubReason": null
         },
         {
           "key": "ablehnen",
           "label": "Ablehnen",
-          "dangerLevel": "critical",
+          "dangerLevel": "high",
           "humanApprovalRequired": true,
           "requiresConfirmation": true,
-          "permission": "einkauf.angebot.update",
-          "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/reject",
+          "permission": "einkauf.angebot.reject",
+          "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/ablehnen",
           "method": "POST",
           "stubReason": null
         },
@@ -14713,7 +14349,7 @@
       "agent_contract_url": "/api/v1/masks/einkauf/anlieferavis/agent-contract",
       "screen_definition_url": "/api/v1/masks/einkauf/anlieferavis/screen-definition",
       "readiness_url": "/api/v1/masks/einkauf/anlieferavis/readiness",
-      "risk_summary": "medium",
+      "risk_summary": "high",
       "actions": [
         {
           "key": "bearbeiten",
@@ -14731,9 +14367,9 @@
           "label": "Avis senden",
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "einkauf.anlieferavis.update",
-          "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/send",
+          "requiresConfirmation": true,
+          "permission": "einkauf.avis.senden",
+          "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/senden",
           "method": "POST",
           "stubReason": null
         },
@@ -14742,20 +14378,20 @@
           "label": "Bestaetigen",
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "einkauf.anlieferavis.update",
-          "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/confirm",
+          "requiresConfirmation": true,
+          "permission": "einkauf.avis.bestaetigen",
+          "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/bestaetigen",
           "method": "POST",
           "stubReason": null
         },
         {
           "key": "stornieren",
           "label": "Stornieren",
-          "dangerLevel": "critical",
+          "dangerLevel": "high",
           "humanApprovalRequired": true,
           "requiresConfirmation": true,
-          "permission": "einkauf.anlieferavis.update",
-          "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/cancel",
+          "permission": "einkauf.avis.stornieren",
+          "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/stornieren",
           "method": "POST",
           "stubReason": null
         },
@@ -15676,17 +15312,6 @@
       "risk_summary": "high",
       "actions": [
         {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "fibu.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        },
-        {
           "key": "saldenvortrag",
           "label": "Saldenvortrag buchen",
           "dangerLevel": "high",
@@ -15867,19 +15492,7 @@
       "screen_definition_url": "/api/v1/masks/fibu/geschaeftsjahre/screen-definition",
       "readiness_url": "/api/v1/masks/fibu/geschaeftsjahre/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "fibu.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -15997,19 +15610,7 @@
       "screen_definition_url": "/api/v1/masks/fibu/op-skonto-auszifferung/screen-definition",
       "readiness_url": "/api/v1/masks/fibu/op-skonto-auszifferung/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "fibu.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -16127,19 +15728,7 @@
       "screen_definition_url": "/api/v1/masks/fibu/stammdaten/screen-definition",
       "readiness_url": "/api/v1/masks/fibu/stammdaten/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "fibu.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [
         "bank_iban"
       ],
@@ -16155,19 +15744,7 @@
       "screen_definition_url": "/api/v1/masks/fibu/zahlungsmeldungen/screen-definition",
       "readiness_url": "/api/v1/masks/fibu/zahlungsmeldungen/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "fibu.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -16550,19 +16127,7 @@
       "screen_definition_url": "/api/v1/masks/fibu/abschluss-checklist/screen-definition",
       "readiness_url": "/api/v1/masks/fibu/abschluss-checklist/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "finance.closing.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "finance.ap_invoice.propose",
@@ -16618,8 +16183,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "finance.asset.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/finance/asset-accounting/assets/{entity_id}",
+          "method": "PATCH",
           "stubReason": null
         }
       ],
@@ -17261,8 +16826,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "finance.bank_account.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/finance/bank-accounts/{entity_id}",
+          "method": "PUT",
           "stubReason": null
         }
       ],
@@ -17285,19 +16850,7 @@
       "screen_definition_url": "/api/v1/masks/finance/bank-stamm/screen-definition",
       "readiness_url": "/api/v1/masks/finance/bank-stamm/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "finance.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "finance.ap_invoice.propose",
@@ -18188,6 +17741,364 @@
       ]
     },
     {
+      "mask_id": "genossenschaft/ergebnisverwendung",
+      "title": "Ergebnisverwendung",
+      "domain": "finance",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/genossenschaft__ergebnisverwendung/:entityId",
+      "agent_contract_url": "/api/v1/masks/genossenschaft/ergebnisverwendung/agent-contract",
+      "screen_definition_url": "/api/v1/masks/genossenschaft/ergebnisverwendung/screen-definition",
+      "readiness_url": "/api/v1/masks/genossenschaft/ergebnisverwendung/readiness",
+      "risk_summary": "high",
+      "actions": [
+        {
+          "key": "berechnen",
+          "label": "Berechnen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.berechnen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/berechnen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "pruefen",
+          "label": "Fachlich prüfen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.pruefen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/pruefen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "rueckverguetung_beschliessen",
+          "label": "Rückvergütung beschließen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.rueckverguetung_beschliessen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_beschliessen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "rueckverguetung_buchen",
+          "label": "Rückvergütung buchen",
+          "dangerLevel": "high",
+          "humanApprovalRequired": true,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.rueckverguetung_buchen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_buchen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "rueckverguetung_nachweisen",
+          "label": "Rückvergütungsbuchung nachweisen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.rueckverguetung_nachweisen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_nachweisen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "aufstellen",
+          "label": "Abschluss aufstellen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.aufstellen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/aufstellen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "aufsichtsrat_pruefen",
+          "label": "Prüfung durch den Aufsichtsrat",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.aufsichtsrat_pruefen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/aufsichtsrat_pruefen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "vorschlagen",
+          "label": "Vorschlag an die Generalversammlung",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.vorschlagen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/vorschlagen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "feststellen",
+          "label": "Abschluss feststellen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.feststellen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/feststellen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "beschliessen",
+          "label": "Verwendung beschließen",
+          "dangerLevel": "high",
+          "humanApprovalRequired": true,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.beschliessen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/beschliessen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "verlustdeckung_beschliessen",
+          "label": "Verlustdeckung beschließen",
+          "dangerLevel": "high",
+          "humanApprovalRequired": true,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.verlustdeckung_beschliessen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/verlustdeckung_beschliessen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "buchen",
+          "label": "Verwendung buchen",
+          "dangerLevel": "high",
+          "humanApprovalRequired": true,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.buchen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/buchen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "mitglieder_abrechnen",
+          "label": "Mitglieder abrechnen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.mitglieder_abrechnen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/mitglieder_abrechnen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "auszahlen",
+          "label": "Auszahlen",
+          "dangerLevel": "critical",
+          "humanApprovalRequired": true,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.auszahlen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/auszahlen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "archivieren",
+          "label": "Archivieren",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.archivieren",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/archivieren",
+          "method": "POST",
+          "stubReason": null
+        }
+      ],
+      "sensitive_fields": [
+        "abrechnungen"
+      ],
+      "mcp_tool_ids": [
+        "finance.ap_invoice.propose",
+        "fibu.open_items.list",
+        "fibu.dunning.status"
+      ]
+    },
+    {
+      "mask_id": "genossenschaft/ergebnisverwendung-liste",
+      "title": "Ergebnisverwendung",
+      "domain": "finance",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/genossenschaft__ergebnisverwendung-liste/:entityId",
+      "agent_contract_url": "/api/v1/masks/genossenschaft/ergebnisverwendung-liste/agent-contract",
+      "screen_definition_url": "/api/v1/masks/genossenschaft/ergebnisverwendung-liste/screen-definition",
+      "readiness_url": "/api/v1/masks/genossenschaft/ergebnisverwendung-liste/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "anlegen",
+          "label": "Lauf anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "finance.genossenschaft.anlegen",
+          "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/actions/anlegen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "finance.ap_invoice.propose",
+        "fibu.open_items.list",
+        "fibu.dunning.status"
+      ]
+    },
+    {
+      "mask_id": "genossenschaft/kontenrollen",
+      "title": "Kontenrollen",
+      "domain": "finance",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/genossenschaft__kontenrollen/:entityId",
+      "agent_contract_url": "/api/v1/masks/genossenschaft/kontenrollen/agent-contract",
+      "screen_definition_url": "/api/v1/masks/genossenschaft/kontenrollen/screen-definition",
+      "readiness_url": "/api/v1/masks/genossenschaft/kontenrollen/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "finance.ap_invoice.propose",
+        "fibu.open_items.list",
+        "fibu.dunning.status"
+      ]
+    },
+    {
+      "mask_id": "genossenschaft/nebenbuch",
+      "title": "Mitglieder-Nebenbuch",
+      "domain": "finance",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/genossenschaft__nebenbuch/:entityId",
+      "agent_contract_url": "/api/v1/masks/genossenschaft/nebenbuch/agent-contract",
+      "screen_definition_url": "/api/v1/masks/genossenschaft/nebenbuch/screen-definition",
+      "readiness_url": "/api/v1/masks/genossenschaft/nebenbuch/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "finance.ap_invoice.propose",
+        "fibu.open_items.list",
+        "fibu.dunning.status"
+      ]
+    },
+    {
+      "mask_id": "genossenschaft/nebenbuch-abstimmung",
+      "title": "Abstimmung Nebenbuch",
+      "domain": "finance",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/genossenschaft__nebenbuch-abstimmung/:entityId",
+      "agent_contract_url": "/api/v1/masks/genossenschaft/nebenbuch-abstimmung/agent-contract",
+      "screen_definition_url": "/api/v1/masks/genossenschaft/nebenbuch-abstimmung/screen-definition",
+      "readiness_url": "/api/v1/masks/genossenschaft/nebenbuch-abstimmung/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "finance.ap_invoice.propose",
+        "fibu.open_items.list",
+        "fibu.dunning.status"
+      ]
+    },
+    {
+      "mask_id": "genossenschaft/satzungsprofile",
+      "title": "Satzungsprofile",
+      "domain": "finance",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/genossenschaft__satzungsprofile/:entityId",
+      "agent_contract_url": "/api/v1/masks/genossenschaft/satzungsprofile/agent-contract",
+      "screen_definition_url": "/api/v1/masks/genossenschaft/satzungsprofile/screen-definition",
+      "readiness_url": "/api/v1/masks/genossenschaft/satzungsprofile/readiness",
+      "risk_summary": "medium",
+      "actions": [
+        {
+          "key": "referenzprofil_uebernehmen",
+          "label": "Referenzprofil übernehmen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.genossenschaft.satzung",
+          "commandEndpoint": "/api/v1/genossenschaft/satzungsprofile",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "finance.ap_invoice.propose",
+        "fibu.open_items.list",
+        "fibu.dunning.status"
+      ]
+    },
+    {
       "mask_id": "mahnwesen/mahnlauf",
       "title": "Mahnlauf",
       "domain": "finance",
@@ -18492,19 +18403,7 @@
       "screen_definition_url": "/api/v1/masks/futter/einzel/screen-definition",
       "readiness_url": "/api/v1/masks/futter/einzel/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "futtermittel.einzelfuttermittel.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -18555,19 +18454,7 @@
       "screen_definition_url": "/api/v1/masks/futter/misch/screen-definition",
       "readiness_url": "/api/v1/masks/futter/misch/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "futtermittel.mischfuttermittel.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -18718,8 +18605,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "futtermittel.einzelfm.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/agrar/rations-optimization/feed-catalog/feeds/{entity_id}",
+          "method": "PATCH",
           "stubReason": null
         }
       ],
@@ -18783,8 +18670,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "futtermittel.write",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/futter/einzelfuttermittel/{entity_id}",
+          "method": "PUT",
           "stubReason": null
         }
       ],
@@ -18809,8 +18696,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "futtermittel.rations.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/agrar/rations-optimization/feeding/actuals",
+          "method": "POST",
           "stubReason": null
         },
         {
@@ -18820,8 +18707,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "futtermittel.rations.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/agrar/rations-optimization/feeding/actuals",
+          "method": "POST",
           "stubReason": null
         }
       ],
@@ -19007,8 +18894,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "futtermittel.write",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/futter/mischfuttermittel/{entity_id}",
+          "method": "PUT",
           "stubReason": null
         }
       ],
@@ -19096,8 +18983,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "futtermittel.rations.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/agrar/rations-optimization/feeding/ration-drafts/evaluate",
+          "method": "POST",
           "stubReason": null
         },
         {
@@ -19107,8 +18994,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "futtermittel.rations.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/agrar/rations-optimization/lifecycle/rations/{entity_id}/versions",
+          "method": "POST",
           "stubReason": null
         }
       ],
@@ -19138,8 +19025,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "futtermittel.rations.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/agrar/rations-optimization/optimize/from-profile",
+          "method": "POST",
           "stubReason": null
         },
         {
@@ -19160,8 +19047,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "futtermittel.rations.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/agrar/rations-optimization/lifecycle/rations",
+          "method": "POST",
           "stubReason": null
         }
       ],
@@ -19292,19 +19179,7 @@
       "screen_definition_url": "/api/v1/masks/aktien/dividenden/screen-definition",
       "readiness_url": "/api/v1/masks/aktien/dividenden/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "aktien.dividenden.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -19318,19 +19193,7 @@
       "screen_definition_url": "/api/v1/masks/aktien/hauptversammlung/screen-definition",
       "readiness_url": "/api/v1/masks/aktien/hauptversammlung/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "aktien.hauptversammlung.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -19344,19 +19207,7 @@
       "screen_definition_url": "/api/v1/masks/aktien/mitglieder/screen-definition",
       "readiness_url": "/api/v1/masks/aktien/mitglieder/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "aktien.mitglieder.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -19370,19 +19221,7 @@
       "screen_definition_url": "/api/v1/masks/aktien/stimmrechte/screen-definition",
       "readiness_url": "/api/v1/masks/aktien/stimmrechte/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "aktien.stimmrechte.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -19396,19 +19235,7 @@
       "screen_definition_url": "/api/v1/masks/aktien/zeichnungen/screen-definition",
       "readiness_url": "/api/v1/masks/aktien/zeichnungen/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "aktien.zeichnungen.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -19455,10 +19282,10 @@
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
-          "permission": null,
+          "permission": "personal.bewerbung.write",
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Erteilt die Einwilligung gegen die gewaehlte Fassung."
+          "stubReason": null
         },
         {
           "key": "widerrufen",
@@ -19466,10 +19293,10 @@
           "dangerLevel": "moderate",
           "humanApprovalRequired": false,
           "requiresConfirmation": true,
-          "permission": null,
+          "permission": "personal.bewerbung.write",
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Widerruft die Einwilligung sofort, ohne Grund."
+          "stubReason": null
         },
         {
           "key": "zurueck",
@@ -20727,19 +20554,7 @@
       "screen_definition_url": "/api/v1/masks/artikel/stuecklisten/screen-definition",
       "readiness_url": "/api/v1/masks/artikel/stuecklisten/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "artikel.stuecklisten.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "lager.bestand.get",
@@ -20789,19 +20604,7 @@
       "screen_definition_url": "/api/v1/masks/artikel/umrechnungen/screen-definition",
       "readiness_url": "/api/v1/masks/artikel/umrechnungen/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "artikel.umrechnungen.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "lager.bestand.get",
@@ -20820,19 +20623,7 @@
       "screen_definition_url": "/api/v1/masks/artikel/verpackungen/screen-definition",
       "readiness_url": "/api/v1/masks/artikel/verpackungen/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "artikel.verpackungen.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "lager.bestand.get",
@@ -20859,8 +20650,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "artikel.zoll-intrastat.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/intrastat/meldungen/{entity_id}",
+          "method": "PUT",
           "stubReason": null
         }
       ],
@@ -21027,8 +20818,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "lager.artikel.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/articles/{entity_id}",
+          "method": "PUT",
           "stubReason": null
         }
       ],
@@ -21177,19 +20968,7 @@
       "screen_definition_url": "/api/v1/masks/lager/charge/screen-definition",
       "readiness_url": "/api/v1/masks/lager/charge/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "lager.charge.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "lager.bestand.get",
@@ -21456,19 +21235,7 @@
       "screen_definition_url": "/api/v1/masks/lager/massebilanz/screen-definition",
       "readiness_url": "/api/v1/masks/lager/massebilanz/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "lager.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "lager.bestand.get",
@@ -21635,19 +21402,7 @@
       "screen_definition_url": "/api/v1/masks/lager/permanente-inventur/screen-definition",
       "readiness_url": "/api/v1/masks/lager/permanente-inventur/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "lager.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "lager.bestand.get",
@@ -21783,6 +21538,48 @@
       ]
     },
     {
+      "mask_id": "lager/umlagerung",
+      "title": "Umlagerungen",
+      "domain": "lager",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/lager__umlagerung/:entityId",
+      "agent_contract_url": "/api/v1/masks/lager/umlagerung/agent-contract",
+      "screen_definition_url": "/api/v1/masks/lager/umlagerung/screen-definition",
+      "readiness_url": "/api/v1/masks/lager/umlagerung/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "anlegen",
+          "label": "Umlagerung anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "lager.umlagerung.anlegen",
+          "commandEndpoint": "/api/v1/warehouses/transfers/",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "lager.bestand.get",
+        "lager.inventur.status",
+        "lager.inventur.propose_opening",
+        "lager.stock_movement.stornieren"
+      ]
+    },
+    {
       "mask_id": "silo/silo",
       "title": "Silo",
       "domain": "lager",
@@ -21792,19 +21589,7 @@
       "screen_definition_url": "/api/v1/masks/silo/silo/screen-definition",
       "readiness_url": "/api/v1/masks/silo/silo/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "silo.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "lager.bestand.get",
@@ -21826,14 +21611,14 @@
       "actions": [
         {
           "key": "edit",
-          "label": "Bearbeiten nicht verfügbar",
+          "label": "Bearbeiten",
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "stammdaten.individuelle_artikelnummer.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": "Der bestehende API-Vertrag bietet für individuelle Artikelnummern keine Aktualisierung an."
+          "commandEndpoint": "/api/v1/artikel/individuelle-nummern/{entity_id}",
+          "method": "PATCH",
+          "stubReason": null
         }
       ],
       "sensitive_fields": [],
@@ -22293,10 +22078,10 @@
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
-          "permission": null,
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": "Hinterlegt den Drucker an der Fahrzeugakte."
+          "permission": "fuhrpark.drucker.write",
+          "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten",
+          "method": "POST",
+          "stubReason": null
         },
         {
           "key": "drucken",
@@ -22307,18 +22092,18 @@
           "permission": null,
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Druckt die Fahrzeugakte."
+          "stubReason": null
         },
         {
           "key": "unfall",
           "label": "Unfall-Anzeige",
           "dangerLevel": "moderate",
           "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": null,
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": "Erfasst eine Unfallanzeige zum Fahrzeug."
+          "requiresConfirmation": true,
+          "permission": "fuhrpark.unfall.create",
+          "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige",
+          "method": "POST",
+          "stubReason": null
         },
         {
           "key": "loeschen",
@@ -22588,7 +22373,7 @@
           "permission": "logistics:write",
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Erfasst eine Staffelposition in der Maske; gespeichert wird mit der Tabelle."
+          "stubReason": null
         }
       ],
       "sensitive_fields": [],
@@ -22655,7 +22440,7 @@
           "permission": "logistics:read",
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Berechnet die Frachtprobe aus den Feldern des Arbeitsraums."
+          "stubReason": null
         }
       ],
       "sensitive_fields": [],
@@ -22700,7 +22485,7 @@
           "permission": null,
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Liest den Lieferschein und setzt das Ziel."
+          "stubReason": null
         },
         {
           "key": "anlegen",
@@ -22776,10 +22561,10 @@
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
-          "permission": null,
+          "permission": "logistics.versandprofil.write",
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Legt das Versandprofil an."
+          "stubReason": null
         },
         {
           "key": "avis",
@@ -22787,10 +22572,10 @@
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
-          "permission": null,
+          "permission": "logistics.versandprofil.write",
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Legt ein Lieferavis an."
+          "stubReason": null
         }
       ],
       "sensitive_fields": [],
@@ -22822,8 +22607,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "logistics.strecke.schreiben",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/tours",
+          "method": "POST",
           "stubReason": null
         }
       ],
@@ -22949,17 +22734,6 @@
           "stubReason": "Oeffnet das bestehende Fahrerformular."
         },
         {
-          "key": "verfuegbar",
-          "label": "Verfügbaren Fahrer öffnen",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": null,
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": "Oeffnet den ersten verfuegbaren Fahrer."
-        },
-        {
           "key": "touren",
           "label": "Tourenplanung",
           "dangerLevel": "safe",
@@ -22990,9 +22764,31 @@
           "permission": null,
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Exportiert die sichtbare Fahrerliste."
+          "stubReason": null
         }
       ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "logistik.frachttabelle.anlegen",
+        "logistik.tour.anlegen",
+        "logistik.fahrzeug.speichern",
+        "logistik.fahrzeug.loeschen",
+        "logistik.terminart.speichern",
+        "logistik.rechnung.speichern",
+        "logistik.ausgehendes_dokument.speichern"
+      ]
+    },
+    {
+      "mask_id": "transporte/fahrer-detail",
+      "title": "Fahrer",
+      "domain": "logistics",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/transporte__fahrer-detail/:entityId",
+      "agent_contract_url": "/api/v1/masks/transporte/fahrer-detail/agent-contract",
+      "screen_definition_url": "/api/v1/masks/transporte/fahrer-detail/screen-definition",
+      "readiness_url": "/api/v1/masks/transporte/fahrer-detail/readiness",
+      "risk_summary": "low",
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "logistik.frachttabelle.anlegen",
@@ -23635,8 +23431,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "personal.mitarbeiter.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/personal/mitarbeiter/{entity_id}",
+          "method": "PUT",
           "stubReason": null
         }
       ],
@@ -23698,8 +23494,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "personal.write",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/personal/mitarbeiter/{entity_id}",
+          "method": "PUT",
           "stubReason": null
         }
       ],
@@ -23742,19 +23538,7 @@
       "screen_definition_url": "/api/v1/masks/personal/schulung-neu/screen-definition",
       "readiness_url": "/api/v1/masks/personal/schulung-neu/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "personal.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -23979,10 +23763,10 @@
           "dangerLevel": "safe",
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
-          "permission": null,
+          "permission": "admin.postfach.write",
           "commandEndpoint": null,
           "method": null,
-          "stubReason": "Fuehrt zur Anmeldung bei Google bzw. Microsoft fuer das geladene Postfach."
+          "stubReason": null
         },
         {
           "key": "neu",
@@ -25205,19 +24989,7 @@
       "screen_definition_url": "/api/v1/masks/preise/individualpreise/screen-definition",
       "readiness_url": "/api/v1/masks/preise/individualpreise/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "preise.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -25257,19 +25029,7 @@
       "screen_definition_url": "/api/v1/masks/preise/rabattgruppen/screen-definition",
       "readiness_url": "/api/v1/masks/preise/rabattgruppen/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "preise.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -25283,19 +25043,7 @@
       "screen_definition_url": "/api/v1/masks/preise/zu-abschlaggruppen/screen-definition",
       "readiness_url": "/api/v1/masks/preise/zu-abschlaggruppen/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "preise.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -25337,19 +25085,7 @@
       "screen_definition_url": "/api/v1/masks/produktion/rezepturgruppe/screen-definition",
       "readiness_url": "/api/v1/masks/produktion/rezepturgruppe/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "produktion.rezepturgruppe.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "produktion.control.sync"
@@ -25365,19 +25101,7 @@
       "screen_definition_url": "/api/v1/masks/produktion/rezepturgruppen/screen-definition",
       "readiness_url": "/api/v1/masks/produktion/rezepturgruppen/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "produktion.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "produktion.control.sync"
@@ -25393,19 +25117,7 @@
       "screen_definition_url": "/api/v1/masks/rezepte/rezept/screen-definition",
       "readiness_url": "/api/v1/masks/rezepte/rezept/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "futtermittel.rezept.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "produktion.control.sync"
@@ -25587,19 +25299,7 @@
       "screen_definition_url": "/api/v1/masks/qualitaet/labor-detail/screen-definition",
       "readiness_url": "/api/v1/masks/qualitaet/labor-detail/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "qualitaet.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "qualitaet.reklamation.abschliessen"
@@ -25806,19 +25506,7 @@
       "screen_definition_url": "/api/v1/masks/analysis/what-if-simulator/screen-definition",
       "readiness_url": "/api/v1/masks/analysis/what-if-simulator/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "analysis.what-if-simulator.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "reporting.bonus.calculate",
@@ -25843,8 +25531,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "reporting.query.write",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/query-center",
+          "method": "POST",
           "stubReason": null
         },
         {
@@ -25878,19 +25566,7 @@
       "screen_definition_url": "/api/v1/masks/auswertungen/abfrage-generator/screen-definition",
       "readiness_url": "/api/v1/masks/auswertungen/abfrage-generator/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "auswertungen.abfrage-generator.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "reporting.bonus.calculate",
@@ -25907,19 +25583,7 @@
       "screen_definition_url": "/api/v1/masks/auswertungen/agrarmarkt-bericht/screen-definition",
       "readiness_url": "/api/v1/masks/auswertungen/agrarmarkt-bericht/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "auswertungen.agrarmarkt-bericht.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "reporting.bonus.calculate",
@@ -25970,19 +25634,7 @@
       "screen_definition_url": "/api/v1/masks/auswertungen/deckungsbeitraege/screen-definition",
       "readiness_url": "/api/v1/masks/auswertungen/deckungsbeitraege/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "auswertungen.deckungsbeitraege.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "reporting.bonus.calculate",
@@ -25999,19 +25651,7 @@
       "screen_definition_url": "/api/v1/masks/auswertungen/erntebilanz/screen-definition",
       "readiness_url": "/api/v1/masks/auswertungen/erntebilanz/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "auswertungen.erntebilanz.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "reporting.bonus.calculate",
@@ -26028,19 +25668,7 @@
       "screen_definition_url": "/api/v1/masks/auswertungen/kundenumsatz/screen-definition",
       "readiness_url": "/api/v1/masks/auswertungen/kundenumsatz/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "auswertungen.kundenumsatz.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "reporting.bonus.calculate",
@@ -26078,19 +25706,7 @@
       "screen_definition_url": "/api/v1/masks/auswertungen/lagerumschlag/screen-definition",
       "readiness_url": "/api/v1/masks/auswertungen/lagerumschlag/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "auswertungen.lagerumschlag.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "reporting.bonus.calculate",
@@ -26107,19 +25723,7 @@
       "screen_definition_url": "/api/v1/masks/auswertungen/lieferantenbewertung/screen-definition",
       "readiness_url": "/api/v1/masks/auswertungen/lieferantenbewertung/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "auswertungen.lieferantenbewertung.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "reporting.bonus.calculate",
@@ -26136,19 +25740,7 @@
       "screen_definition_url": "/api/v1/masks/auswertungen/rohertrag/screen-definition",
       "readiness_url": "/api/v1/masks/auswertungen/rohertrag/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "bearbeiten",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "auswertungen.rohertrag.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "reporting.bonus.calculate",
@@ -27270,8 +26862,8 @@
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
           "permission": "service.anfrage.update",
-          "commandEndpoint": null,
-          "method": null,
+          "commandEndpoint": "/api/v1/service/anfragen/{entity_id}",
+          "method": "PUT",
           "stubReason": null
         }
       ],
@@ -27288,19 +26880,7 @@
       "screen_definition_url": "/api/v1/masks/service/anfrage-detail/screen-definition",
       "readiness_url": "/api/v1/masks/service/anfrage-detail/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "service.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -27314,19 +26894,7 @@
       "screen_definition_url": "/api/v1/masks/service/anfrage/neu/screen-definition",
       "readiness_url": "/api/v1/masks/service/anfrage/neu/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "service.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -27429,19 +26997,7 @@
       "screen_definition_url": "/api/v1/masks/stammdaten/artikel-stoffstrom/screen-definition",
       "readiness_url": "/api/v1/masks/stammdaten/artikel-stoffstrom/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "stammdaten.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -27455,19 +27011,7 @@
       "screen_definition_url": "/api/v1/masks/stammdaten/artikelbestandteile/screen-definition",
       "readiness_url": "/api/v1/masks/stammdaten/artikelbestandteile/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "stammdaten.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -27481,19 +27025,7 @@
       "screen_definition_url": "/api/v1/masks/stammdaten/artikelverpackung/screen-definition",
       "readiness_url": "/api/v1/masks/stammdaten/artikelverpackung/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "stammdaten.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -27507,19 +27039,7 @@
       "screen_definition_url": "/api/v1/masks/stammdaten/betriebsstaetten/screen-definition",
       "readiness_url": "/api/v1/masks/stammdaten/betriebsstaetten/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "stammdaten.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -27533,19 +27053,7 @@
       "screen_definition_url": "/api/v1/masks/stammdaten/hausbanken/screen-definition",
       "readiness_url": "/api/v1/masks/stammdaten/hausbanken/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "stammdaten.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -27559,19 +27067,7 @@
       "screen_definition_url": "/api/v1/masks/stammdaten/individuelle-artikelnummern/screen-definition",
       "readiness_url": "/api/v1/masks/stammdaten/individuelle-artikelnummern/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "stammdaten.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -27585,19 +27081,7 @@
       "screen_definition_url": "/api/v1/masks/stammdaten/mengeneinheiten/screen-definition",
       "readiness_url": "/api/v1/masks/stammdaten/mengeneinheiten/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "stammdaten.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -27773,19 +27257,7 @@
       "screen_definition_url": "/api/v1/masks/verkauf/auftraege/neu/screen-definition",
       "readiness_url": "/api/v1/masks/verkauf/auftraege/neu/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "verkauf.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -27817,24 +27289,24 @@
     },
     {
       "mask_id": "verkauf/dauerauftraege",
-      "title": "Neuen Dauerauftrag anlegen",
+      "title": "Dauerauftrag",
       "domain": "verkauf",
       "process_keys": [],
       "rollout_route": "/mask-rollout/verkauf__dauerauftraege/:entityId",
       "agent_contract_url": "/api/v1/masks/verkauf/dauerauftraege/agent-contract",
       "screen_definition_url": "/api/v1/masks/verkauf/dauerauftraege/screen-definition",
       "readiness_url": "/api/v1/masks/verkauf/dauerauftraege/readiness",
-      "risk_summary": "low",
+      "risk_summary": "medium",
       "actions": [
         {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
+          "key": "deaktivieren",
+          "label": "Deaktivieren",
+          "dangerLevel": "moderate",
           "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "verkauf.write",
-          "commandEndpoint": null,
-          "method": null,
+          "requiresConfirmation": true,
+          "permission": "verkauf.dauerauftrag.deactivate",
+          "commandEndpoint": "/api/v1/dauerauftraege/{entity_id}/actions/deaktivieren",
+          "method": "POST",
           "stubReason": null
         }
       ],
@@ -27877,19 +27349,7 @@
       "screen_definition_url": "/api/v1/masks/verkauf/kunde/screen-definition",
       "readiness_url": "/api/v1/masks/verkauf/kunde/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "crm.customer.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -27903,19 +27363,7 @@
       "screen_definition_url": "/api/v1/masks/verkauf/kunde-neu/screen-definition",
       "readiness_url": "/api/v1/masks/verkauf/kunde-neu/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "verkauf.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -27929,19 +27377,7 @@
       "screen_definition_url": "/api/v1/masks/verkauf/kunden-stamm/screen-definition",
       "readiness_url": "/api/v1/masks/verkauf/kunden-stamm/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "verkauf.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -27955,25 +27391,13 @@
       "screen_definition_url": "/api/v1/masks/verkauf/kunden-stamm-enhanced/screen-definition",
       "readiness_url": "/api/v1/masks/verkauf/kunden-stamm-enhanced/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "verkauf.write",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
     {
       "mask_id": "verkauf/unerledigte-auftrags-positionen",
-      "title": "Unerledigte auftrags positionen",
+      "title": "Offene Auftragspositionen",
       "domain": "verkauf",
       "process_keys": [],
       "rollout_route": "/mask-rollout/verkauf__unerledigte-auftrags-positionen/:entityId",
@@ -28137,19 +27561,7 @@
       "screen_definition_url": "/api/v1/masks/waage/wiegeschein/screen-definition",
       "readiness_url": "/api/v1/masks/waage/wiegeschein/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "waage.ticket.update",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -29280,5 +28692,5 @@
       "endpoint": "POST /api/v1/mcp/tools/call"
     }
   ],
-  "event_count": 143
+  "event_count": 147
 }

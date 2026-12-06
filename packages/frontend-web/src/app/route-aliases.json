@@ -1417,6 +1417,10 @@
       "path": "lager/lagerbewegungen"
     },
     {
+      "module": "@/pages/lager/umlagerung",
+      "path": "lager/umlagerung"
+    },
+    {
       "module": "@/pages/lager/partiestamm",
       "path": "lager/partiestamm"
     },
@@ -1871,6 +1875,30 @@
     {
       "module": "@/pages/genossenschaft/mitglieder",
       "path": "genossenschaft"
+    },
+    {
+      "module": "@/pages/genossenschaft/ergebnisverwendung-native",
+      "path": "genossenschaft/ergebnisverwendung/:id"
+    },
+    {
+      "module": "@/pages/genossenschaft/ergebnisverwendung",
+      "path": "genossenschaft/ergebnisverwendung"
+    },
+    {
+      "module": "@/pages/genossenschaft/nebenbuch",
+      "path": "genossenschaft/nebenbuch"
+    },
+    {
+      "module": "@/pages/genossenschaft/nebenbuch-abstimmung",
+      "path": "genossenschaft/nebenbuch-abstimmung"
+    },
+    {
+      "module": "@/pages/genossenschaft/satzungsprofile",
+      "path": "genossenschaft/satzungsprofile"
+    },
+    {
+      "module": "@/pages/genossenschaft/kontenrollen",
+      "path": "genossenschaft/kontenrollen"
     },
     {
       "module": "@/pages/tankstelle/zapfungen",

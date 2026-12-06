@@ -33,7 +33,8 @@ from app.core.explainability import ExplainabilityView
 from app.core.policy_decisions import PolicyOverrideResolution
 from app.core.tenant import get_tenant_id
 from app.core.uuid7 import uuid7
-from app.finance.ustva import UStVAStand, berechne
+from app.finance.steuerfindung import voranmeldung
+from app.finance.ustva import UStVAStand, berechne, perioden
 
 from ....core.database import get_db
 
@@ -44,13 +45,14 @@ router = APIRouter(prefix="/vat-return", tags=["finance", "tax", "vat"])
 #: Spalten einer Anmeldung, in dieser Reihenfolge gelesen — Zuordnung ueber den Namen, nie ueber die Position.
 _SPALTEN = (
     "id, period, return_type, taxpayer_name, tax_id, vat_id, total_sales_net, total_input_tax, total_output_tax, "
-    "vat_payable, positions, status, calculated_at, calculated_by, validated_at, validated_by, approved_at, "
+    "vat_payable, positions, berechnungsquelle, status, calculated_at, calculated_by, validated_at, validated_by, approved_at, "
     "approved_by, submitted_at, submitted_by, elster_transferticket, notes, created_at, updated_at"
 )
 TOLERANZ = Decimal("0.01")
 
 
 class VATReturnResponse(BaseModel):
+    berechnungsquelle: str = "steuerschluessel"
     """Response schema for VAT return"""
     id: str
     period: str
@@ -119,8 +121,31 @@ def _nicht_verfuegbar(db: Session, exc: Exception) -> HTTPException:
     return HTTPException(status_code=503, detail="UStVA ist vorübergehend nicht verfügbar.")
 
 
-def _stand(db: Session, tenant_id: str, zeitraum: str) -> UStVAStand:
+def _quelle(db: Session, tenant_id: str, zeitraum: str) -> str:
     try:
+        monate = perioden(zeitraum)
+        ab = db.execute(text("""
+            SELECT ab_monat FROM domain_erp.ustva_quellenfreigaben WHERE tenant_id = :t
+        """), {"t": tenant_id}).scalar()
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+    if ab and monate[0] < ab <= monate[-1]:
+        raise HTTPException(status_code=422, detail="Der Zeitraum liegt auf beiden Seiten der UStVA-Umstellung.")
+    return "steuerzuordnungen" if ab and monate[0] >= ab else "steuerschluessel"
+
+
+def _stand(db: Session, tenant_id: str, zeitraum: str, quelle: str = "steuerschluessel"
+           ) -> UStVAStand | voranmeldung.Voranmeldung:
+    try:
+        if quelle == "steuerzuordnungen":
+            stand = voranmeldung.berechne(db, tenant_id, zeitraum)
+            stand.klaerungen.extend(
+                f"{periode}: Für den Buchungsmonat fehlen freigegebene Steuerzuordnungen."
+                for periode in stand.perioden_ohne_freigabe
+            )
+            return stand
         return berechne(db, tenant_id, zeitraum)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -128,7 +153,9 @@ def _stand(db: Session, tenant_id: str, zeitraum: str) -> UStVAStand:
         raise _nicht_verfuegbar(db, exc) from exc
 
 
-def _positionen(stand: UStVAStand) -> list[dict[str, Any]]:
+def _positionen(stand: UStVAStand | voranmeldung.Voranmeldung) -> list[dict[str, Any]]:
+    if isinstance(stand, voranmeldung.Voranmeldung):
+        return [k.model_dump(mode="json") for k in stand.zeilen]
     return [k.model_dump(mode="json") for k in stand.kennzahlen]
 
 
@@ -143,6 +170,7 @@ def _build_vat_return_response(row: Any, *, positions_data: Optional[list[dict[s
     return VATReturnResponse(
         id=str(r["id"]),
         period=str(r["period"]),
+        berechnungsquelle=r.get("berechnungsquelle", "steuerschluessel"),
         return_type=str(r["return_type"]),
         taxpayer_name=r.get("taxpayer_name"),
         tax_id=r.get("tax_id"),
@@ -202,7 +230,7 @@ def _lies(db: Session, return_id: str, tenant_id: str, *, sperren: bool = False)
     return dict(row)
 
 
-def _abweichungen(gespeichert: dict[str, Any], stand: UStVAStand) -> list[dict[str, Any]]:
+def _abweichungen(gespeichert: dict[str, Any], stand: UStVAStand | voranmeldung.Voranmeldung) -> list[dict[str, Any]]:
     """Was zwischen gespeicherter Anmeldung und aktuellem Hauptbuch abweicht — Summen und Kennzahlen."""
     differences = []
     for feld, neu in (
@@ -234,7 +262,7 @@ async def vorberechnung_ustva(
     db: Session = Depends(get_db),
 ):
     """Vorberechnung der UStVA aus dem Hauptbuch, ohne eine Anmeldung anzulegen. Ein Lesefehler ist 503, keine Null."""
-    stand = _stand(db, tenant_id, zeitraum)
+    stand = _stand(db, tenant_id, zeitraum, _quelle(db, tenant_id, zeitraum))
     return VATReturnVorberechnung(
         zeitraum=zeitraum,
         umsatz_netto=float(stand.umsatz_netto),
@@ -247,6 +275,72 @@ async def vorberechnung_ustva(
     )
 
 
+@router.get("/vorberechnung-zuordnungen", response_model=voranmeldung.Voranmeldung,
+            summary="UStVA-Vorberechnung nach freigegebenen Steuerzuordnungen", dependencies=[Depends(finance_read)])
+def vorberechnung_nach_zuordnungen(
+    zeitraum: str = Query(..., description="Zeitraum im Format YYYY-MM oder YYYY-QN"),
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+) -> voranmeldung.Voranmeldung:
+    """Kennzahlen je freigegebener Zuordnung, Reverse Charge und ig. Erwerb doppelt (Steuer und Vorsteuer getrennt).
+
+    Legt keine Anmeldung an. Ohne freigegebene Zuordnung kommen keine Zahlen, sondern ein Hinweis (Wave D3).
+    """
+    try:
+        return voranmeldung.berechne(db, tenant_id, zeitraum)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+
+
+@router.get("/steuerjournal", response_model=list[voranmeldung.Journalzeile],
+            summary="Steuerjournal: Buchungen hinter der Voranmeldung", dependencies=[Depends(finance_read)])
+def steuerjournal(
+    zeitraum: str = Query(..., description="Zeitraum im Format YYYY-MM oder YYYY-QN"),
+    limit: int = Query(500, ge=1, le=5000),
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+) -> list[voranmeldung.Journalzeile]:
+    """Jede gebuchte Zeile auf einem Konto der freigegebenen Zuordnungen, mit Kennzahl und Beleg."""
+    try:
+        return voranmeldung.steuerjournal(db, tenant_id, zeitraum, limit)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+
+
+class Quellenfreigabe(BaseModel):
+    ab_monat: str = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
+    begruendung: str = Field(min_length=5, max_length=500)
+
+
+@router.post("/quellenfreigabe", status_code=204, dependencies=[Depends(finance_admin)],
+             summary="UStVA-Berechnung nach Steuerzuordnungen freigeben")
+def quelle_freigeben(daten: Quellenfreigabe, http_request: Request, tenant_id: str = Depends(get_tenant_id),
+                    db: Session = Depends(get_db)) -> Response:
+    akteur = gepruefter_akteur_aus_request(http_request)
+    grund = daten.begruendung.strip()
+    if len(grund) < 5:
+        raise HTTPException(status_code=422, detail="Die Umstellung erfordert eine Begründung.")
+    stand = _stand(db, tenant_id, daten.ab_monat, "steuerzuordnungen")
+    if stand.klaerungen or stand.offene_entwuerfe:
+        raise HTTPException(status_code=422, detail="Die Berechnung hat offene Klärungen oder Buchungsentwürfe.")
+    try:
+        neu = db.execute(text("""
+            INSERT INTO domain_erp.ustva_quellenfreigaben (tenant_id, ab_monat, bearbeiter, begruendung)
+            VALUES (:t, :monat, :wer, :grund) ON CONFLICT (tenant_id) DO NOTHING RETURNING tenant_id
+        """), {"t": tenant_id, "monat": daten.ab_monat, "wer": akteur, "grund": grund}).scalar()
+        if neu is None:
+            db.rollback()
+            raise HTTPException(status_code=409, detail="Für den Mandanten besteht bereits eine Quellenfreigabe.")
+        db.commit()
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+    return Response(status_code=204)
+
+
 @router.post("/calculate", response_model=VATReturnResponse, summary="Vat return berechnen", dependencies=[Depends(finance_write)])
 async def calculate_vat_return(
     request: VATReturnCalculationRequest,
@@ -257,7 +351,8 @@ async def calculate_vat_return(
     """Anmeldung aus dem Hauptbuch anlegen. Mit offenen Klaerungen wird nichts angelegt (422)."""
     effective_tenant_id = _resolve_vat_request_tenant(request.tenant_id, tenant_id)
     akteur = gepruefter_akteur_aus_request(http_request)
-    stand = _stand(db, effective_tenant_id, request.period)
+    quelle = _quelle(db, effective_tenant_id, request.period)
+    stand = _stand(db, effective_tenant_id, request.period, quelle)
     if stand.klaerungen:
         raise HTTPException(status_code=422, detail={"message": "Die Voranmeldung ist nicht eindeutig.",
                                                      "klaerungen": stand.klaerungen})
@@ -270,11 +365,11 @@ async def calculate_vat_return(
                 INSERT INTO domain_erp.vat_returns
                 (id, tenant_id, period, return_type, taxpayer_name, tax_id, vat_id,
                  total_sales_net, total_input_tax, total_output_tax, vat_payable,
-                 positions, status, calculated_at, calculated_by, created_at, updated_at)
+                 positions, berechnungsquelle, status, calculated_at, calculated_by, created_at, updated_at)
                 VALUES
                 (:id, :tenant_id, :period, :return_type, :taxpayer_name, NULL, NULL,
                  :total_sales_net, :total_input_tax, :total_output_tax, :vat_payable,
-                 CAST(:positions AS jsonb), 'calculated', NOW(), :akteur, NOW(), NOW())
+                 CAST(:positions AS jsonb), :quelle, 'calculated', NOW(), :akteur, NOW(), NOW())
                 RETURNING {_SPALTEN}
             """),  # nosec B608  # reviewed-safe: Spaltenliste ist ein Code-Literal, Werte sind gebunden
             {
@@ -288,6 +383,7 @@ async def calculate_vat_return(
                 "total_output_tax": stand.umsatzsteuer,
                 "vat_payable": stand.zahllast,
                 "positions": json.dumps(_positionen(stand)),
+                "quelle": quelle,
                 "akteur": akteur,
             },
         ).mappings().one()
@@ -356,7 +452,7 @@ async def validate_vat_return(
     gespeichert = _lies(db, return_id, tenant_id, sperren=True)
     if gespeichert["status"] not in ("calculated", "validated"):
         raise HTTPException(status_code=409, detail=f"Anmeldung ist bereits {gespeichert['status']}.")
-    stand = _stand(db, tenant_id, gespeichert["period"])
+    stand = _stand(db, tenant_id, gespeichert["period"], gespeichert.get("berechnungsquelle", "steuerschluessel"))
     differences = _abweichungen(gespeichert, stand)
     hindernisse = list(stand.klaerungen)
     if stand.offene_entwuerfe:
@@ -420,7 +516,7 @@ async def approve_vat_return(
     gespeichert = _lies(db, return_id, tenant_id, sperren=True)
     if gespeichert["status"] != "validated":
         raise HTTPException(status_code=409, detail="Nur eine geprüfte Anmeldung kann freigegeben werden.")
-    stand = _stand(db, tenant_id, gespeichert["period"])
+    stand = _stand(db, tenant_id, gespeichert["period"], gespeichert.get("berechnungsquelle", "steuerschluessel"))
     if _abweichungen(gespeichert, stand) or stand.klaerungen or stand.offene_entwuerfe:
         db.rollback()
         raise HTTPException(status_code=409, detail="Das Hauptbuch hat sich seit der Prüfung geändert; bitte neu berechnen.")

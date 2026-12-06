@@ -135,11 +135,13 @@ async def setup_fahrzeug_printer(
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
-    repo = FahrzeugRepository(db)
-    fahrzeug = repo.get_by_id(tenant_id, fahrzeug_id)
+    name = payload.drucker_name.strip()
+    if len(name) < 2:
+        raise HTTPException(422, "Bitte einen gültigen Druckernamen angeben.")
+    fahrzeug = FahrzeugRepository(db).update(tenant_id, fahrzeug_id, {"drucker_name": name})
     if not fahrzeug:
         raise HTTPException(status_code=404, detail=f"Fahrzeug {fahrzeug_id} not found")
-    return {"ok": True, "fahrzeug_id": fahrzeug_id, "drucker_name": payload.drucker_name}
+    return {"ok": True, "id": fahrzeug_id, "fahrzeug_id": fahrzeug_id, "drucker_name": name}
 
 
 @router.post("/fahrzeuge/{fahrzeug_id}/drucken", response_model=FuhrparkOut, summary="Fahrzeugakte drucken", dependencies=SCHREIBEN["LOGISTIK"])
@@ -159,15 +161,18 @@ async def print_fahrzeugakte(
 async def create_unfall_anzeige(
     fahrzeug_id: str,
     payload: UnfallAnzeigePayload,
+    request: Request,
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
-    repo = FahrzeugRepository(db)
-    fahrzeug = repo.get_by_id(tenant_id, fahrzeug_id)
-    if not fahrzeug:
-        raise HTTPException(status_code=404, detail=f"Fahrzeug {fahrzeug_id} not found")
+    schaden = await create_schaden(
+        fahrzeug_id,
+        SchadenPayload(datum=payload.datum, ort=payload.ort, beschreibung=payload.beschreibung),
+        request, db, tenant_id,
+    )
     return {
         "ok": True,
+        "id": schaden["id"],
         "fahrzeug_id": fahrzeug_id,
         "datum": payload.datum.isoformat(),
         "ort": payload.ort,

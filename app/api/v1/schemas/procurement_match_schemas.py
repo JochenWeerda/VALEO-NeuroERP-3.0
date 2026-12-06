@@ -176,6 +176,7 @@ class ErsCreditOut(BaseSchema):
 class OrderPickerItemOut(BaseSchema):
     """Bestellung in der Auswahlliste des Match-Pickers."""
 
+    id: str
     bestellnummer: Optional[str] = None
     datum: Optional[str] = Field(default=None, description="Bestelldatum (ISO)")
     status: Optional[str] = None
@@ -214,6 +215,12 @@ class MatchOut(BaseSchema):
     summary: Optional[MatchSummaryOut] = None
 
 
+class InvoicePositionValueOut(ThreeWayValueOut):
+    rechnung: str
+    rechnungsposition: int | None = None
+    bestellposition: int | None = None
+
+
 class ThreeWayMatchOut(MatchOut):
     """``GET /procurement/match/three-way`` und ``.../match/ers/preview``.
 
@@ -221,6 +228,7 @@ class ThreeWayMatchOut(MatchOut):
     """
 
     rechnungen: list[InvoiceOut] = Field(default_factory=list)
+    positionswerte: list[InvoicePositionValueOut] = Field(default_factory=list)
     three_way: Optional[ThreeWayValueOut] = None
     ausnahmen: list[MatchHinweisOut] = Field(default_factory=list)
     follow_ups: list[FollowUpOut] = Field(default_factory=list)
@@ -268,6 +276,22 @@ class AutoMatchOut(BaseSchema):
     detail: Optional[ThreeWayMatchOut] = Field(
         default=None, description="Vollstaendiges Match-Ergebnis zur Nachvollziehbarkeit"
     )
+
+
+class MatchReviewRow(BaseSchema):
+    art: str
+    bezug: str
+    hinweis: str | None = None
+    bestellt: float | None = None
+    geliefert: float | None = None
+    offen: float | None = None
+    einheit: str | None = None
+    netto: float | None = None
+    abweichung_pct: float | None = None
+
+
+class MatchRecordOut(AutoMatchOut):
+    summary: str
 
 
 class MatchResultRowOut(BaseSchema):

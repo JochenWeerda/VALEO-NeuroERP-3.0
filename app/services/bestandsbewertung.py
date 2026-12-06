@@ -20,6 +20,8 @@ from datetime import date
 from decimal import Decimal
 from typing import Optional
 
+from app.finance.agrar_kontierung import lagerabgang
+from app.core.exceptions import ValidationFailedError
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -142,6 +144,20 @@ def entwerfe_bestandsbuchung(db: Session, tenant_id: str, referenz: str, beschre
             raise BuchungNichtMoeglich(f"Artikel {artikel_id}: kein gleitender Durchschnitt (kein bepreister Zugang).")
         if wert == 0:
             continue
+        if menge < 0:
+            try:
+                agrar = lagerabgang(db, tenant_id, artikel_id, datum)
+            except ValidationFailedError as fehler:
+                raise BuchungNichtMoeglich(str(fehler)) from fehler
+            if agrar is not None:
+                aufwand, bestand = agrar
+                zeilen.extend((
+                    {"account_id": aufwand["konto_id"], "agrar_regel_id": aufwand["regel_id"],
+                     "debit_amount": wert, "credit_amount": NULL, "description": beschreibung[:150]},
+                    {"account_id": bestand["konto_id"], "agrar_regel_id": bestand["regel_id"],
+                     "debit_amount": NULL, "credit_amount": wert, "description": beschreibung[:150]},
+                ))
+                continue
         konten = _lagerkonten(db, tenant_id, artikel_id)
         gegen = (konten or {}).get("gegenkonto_zugang" if menge > 0 else "gegenkonto_abgang")
         if not konten or not gegen:

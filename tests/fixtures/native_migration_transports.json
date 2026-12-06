@@ -105,6 +105,12 @@
             "required": true
           },
           {
+            "key": "suchbegriff",
+            "label": "Suchbegriff",
+            "type": "text",
+            "helpText": "leer = Vorschlag aus Name und Rechtsform; bei gleichen Namen eindeutig machen"
+          },
+          {
             "key": "contact_person",
             "label": "Ansprechpartner",
             "type": "text"
@@ -321,6 +327,12 @@
             "label": "Firma",
             "type": "text",
             "required": true
+          },
+          {
+            "key": "suchbegriff",
+            "label": "Suchbegriff",
+            "type": "text",
+            "helpText": "leer = Vorschlag aus Name und Rechtsform; bei gleichen Namen eindeutig machen"
           },
           {
             "key": "ansprechpartner",

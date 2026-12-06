@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 901,
-    "screens_with_actions": 436,
-    "domains": 50
+    "actions": 1003,
+    "screens_with_actions": 480,
+    "domains": 52
   },
   "actions": [
     {
@@ -663,6 +663,30 @@
       }
     },
     {
+      "id": "mask:admin/branches:anlegen",
+      "label": "Niederlassung anlegen",
+      "description": "Niederlassung anlegen (admin/branches)",
+      "category": "mask-action",
+      "domain": "admin",
+      "mask": "admin/branches",
+      "intent_phrases": [
+        "Niederlassung anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "admin/branches",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/admin/branches",
+        "navigationRoute": null,
+        "command": "admin.branch.create.v1",
+        "method": "POST",
+        "permission": "admin:all",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:admin/branches:open",
       "label": "Details öffnen",
       "description": "Details öffnen (admin/branches)",
@@ -1096,7 +1120,9 @@
       "intent_phrases": [
         "Beim Anbieter anmelden"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "admin/postfaecher",
         "actionKey": "anmelden",
@@ -1104,6 +1130,8 @@
         "navigationRoute": null,
         "command": "admin.postfachAnmelden",
         "method": null,
+        "permission": "admin.postfach.write",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -2101,6 +2129,31 @@
         "navigationRoute": "/agrar/duenger-stamm",
         "command": null,
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:agrar/duenger:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (agrar/duenger)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/duenger",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "agrar/duenger",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/agrar/duenger/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "agrar.duenger.update",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -3285,6 +3338,31 @@
       }
     },
     {
+      "id": "mask:agrar/psm:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (agrar/psm)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/psm",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "agrar/psm",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/agrar/psm/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "agrar.psm.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:agrar/ration:activate",
       "label": "Jetzt aktivieren",
       "description": "Jetzt aktivieren (agrar/ration)",
@@ -3590,6 +3668,31 @@
         "command": null,
         "method": "PUT",
         "permission": "agrar.sorte.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:agrar/saatgut:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (agrar/saatgut)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/saatgut",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "agrar/saatgut",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/agrar/saatgut/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "agrar.saatgut.update",
         "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
@@ -4708,6 +4811,53 @@
       }
     },
     {
+      "id": "mask:artikel/zoll-intrastat:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (artikel/zoll-intrastat)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "artikel/zoll-intrastat",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "artikel/zoll-intrastat",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/intrastat/meldungen/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "artikel.zoll-intrastat.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:auswertungen/abfrage-center:create",
+      "label": "Neue Abfrage",
+      "description": "Neue Abfrage (auswertungen/abfrage-center)",
+      "category": "mask-action",
+      "domain": "reporting",
+      "mask": "auswertungen/abfrage-center",
+      "intent_phrases": [
+        "Neue Abfrage"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "auswertungen/abfrage-center",
+        "actionKey": "create",
+        "commandEndpoint": "/api/v1/query-center",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "reporting.query.write",
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:auswertungen/abfrage-center:import",
       "label": "Signiert importieren",
       "description": "Signiert importieren (auswertungen/abfrage-center)",
@@ -4950,6 +5100,29 @@
         "permission": "reporting.bonus.write",
         "requiresConfirmation": true,
         "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:auswertungen/bonus-berechnung:correct",
+      "label": "Korrektur",
+      "description": "Korrektur (auswertungen/bonus-berechnung)",
+      "category": "mask-action",
+      "domain": "reporting",
+      "mask": "auswertungen/bonus-berechnung",
+      "intent_phrases": [
+        "Korrektur"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "auswertungen/bonus-berechnung",
+        "actionKey": "correct",
+        "commandEndpoint": "/api/v1/l3-report-catalog/bonus-runs/{entity_id}/corrections",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
         "dangerLevel": "moderate"
       }
     },
@@ -7368,6 +7541,79 @@
       }
     },
     {
+      "id": "mask:crm/bestell-inbox:bestaetigen",
+      "label": "Bestaetigen",
+      "description": "Bestaetigen (crm/bestell-inbox)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/bestell-inbox",
+      "intent_phrases": [
+        "Bestaetigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/bestell-inbox",
+        "actionKey": "bestaetigen",
+        "commandEndpoint": "/api/v1/crm/bestell-inbox/{entity_id}/bestaetigen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.bestell_inbox.write"
+      }
+    },
+    {
+      "id": "mask:crm/bestell-inbox:verwerfen",
+      "label": "Verwerfen",
+      "description": "Verwerfen (crm/bestell-inbox)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/bestell-inbox",
+      "intent_phrases": [
+        "Verwerfen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/bestell-inbox",
+        "actionKey": "verwerfen",
+        "commandEndpoint": "/api/v1/crm/bestell-inbox/{entity_id}/verwerfen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.bestell_inbox.write",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/betriebsprofil:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (crm/betriebsprofil)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/betriebsprofil",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/betriebsprofil",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/crm/betriebsprofile/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "crm.betriebsprofil.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:crm/betriebsprofile-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (crm/betriebsprofile-liste)",
@@ -8109,6 +8355,58 @@
       }
     },
     {
+      "id": "mask:crm/customer-360:steuern",
+      "label": "Steuerangaben",
+      "description": "Steuerangaben (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Steuerangaben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "steuern",
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/steuern",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/customer-360:steuerstatus",
+      "label": "Steuerstatus",
+      "description": "Steuerstatus (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Steuerstatus"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "steuerstatus",
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/steuerstatus",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:crm/dsgvo-anfragen-liste:ablehnen",
       "label": "Ablehnen",
       "description": "Ablehnen (crm/dsgvo-anfragen-liste)",
@@ -8527,6 +8825,54 @@
       }
     },
     {
+      "id": "mask:crm/klaerfall-inbox:assign",
+      "label": "Zuordnen",
+      "description": "Zuordnen (crm/klaerfall-inbox)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/klaerfall-inbox",
+      "intent_phrases": [
+        "Zuordnen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/klaerfall-inbox",
+        "actionKey": "assign",
+        "commandEndpoint": "/api/v1/crm/kim/capture-inbox/{entity_id}/assign",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.capture_inbox.write"
+      }
+    },
+    {
+      "id": "mask:crm/klaerfall-inbox:dismiss",
+      "label": "Verwerfen",
+      "description": "Verwerfen (crm/klaerfall-inbox)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/klaerfall-inbox",
+      "intent_phrases": [
+        "Verwerfen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/klaerfall-inbox",
+        "actionKey": "dismiss",
+        "commandEndpoint": "/api/v1/crm/kim/capture-inbox/{entity_id}/dismiss",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.capture_inbox.write",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:crm/kontakt-management-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (crm/kontakt-management-liste)",
@@ -8544,6 +8890,31 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:crm/kontakt:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (crm/kontakt)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kontakt",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kontakt",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/crm/contacts/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "crm.contact.update",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -8870,6 +9241,58 @@
       }
     },
     {
+      "id": "mask:crm/kunden-cockpit:steuern",
+      "label": "Steuerangaben",
+      "description": "Steuerangaben (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Steuerangaben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "steuern",
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/steuern",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:steuerstatus",
+      "label": "Steuerstatus",
+      "description": "Steuerstatus (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Steuerstatus"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "steuerstatus",
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/steuerstatus",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:crm/kunden-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (crm/kunden-liste)",
@@ -9044,6 +9467,29 @@
       }
     },
     {
+      "id": "mask:crm/mail-arbeitsplatz:assign",
+      "label": "Zuordnen",
+      "description": "Zuordnen (crm/mail-arbeitsplatz)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/mail-arbeitsplatz",
+      "intent_phrases": [
+        "Zuordnen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/mail-arbeitsplatz",
+        "actionKey": "assign",
+        "commandEndpoint": "/api/v1/mail-workspace/{entity_id}/assign",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.mail.write"
+      }
+    },
+    {
       "id": "mask:crm/mail-arbeitsplatz:draft",
       "label": "Neue Mail",
       "description": "Neue Mail (crm/mail-arbeitsplatz)",
@@ -9064,6 +9510,78 @@
         "permission": "crm.mail.write",
         "forbiddenForAgents": true,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:crm/mail-arbeitsplatz:open_document",
+      "label": "Beleg",
+      "description": "Beleg (crm/mail-arbeitsplatz)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/mail-arbeitsplatz",
+      "intent_phrases": [
+        "Beleg"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/mail-arbeitsplatz",
+        "actionKey": "open_document",
+        "commandEndpoint": null,
+        "navigationRoute": "{document_route}",
+        "command": null,
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:crm/mail-arbeitsplatz:queue",
+      "label": "Senden",
+      "description": "Senden (crm/mail-arbeitsplatz)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/mail-arbeitsplatz",
+      "intent_phrases": [
+        "Senden"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/mail-arbeitsplatz",
+        "actionKey": "queue",
+        "commandEndpoint": "/api/v1/mail-workspace/{entity_id}/actions/queue",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.mail.send",
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/mail-arbeitsplatz:transfer",
+      "label": "In DMS uebernehmen",
+      "description": "In DMS uebernehmen (crm/mail-arbeitsplatz)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/mail-arbeitsplatz",
+      "intent_phrases": [
+        "In DMS uebernehmen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/mail-arbeitsplatz",
+        "actionKey": "transfer",
+        "commandEndpoint": "/api/v1/mail-workspace/attachments/{entity_id}/actions/transfer",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.mail.write",
+        "auditReasonRequired": true
       }
     },
     {
@@ -9842,6 +10360,189 @@
       }
     },
     {
+      "id": "mask:docflow/artefakt-freigabe:archivieren",
+      "label": "Archivieren",
+      "description": "Archivieren (docflow/artefakt-freigabe)",
+      "category": "mask-action",
+      "domain": "dms-compliance",
+      "mask": "docflow/artefakt-freigabe",
+      "intent_phrases": [
+        "Archivieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "docflow/artefakt-freigabe",
+        "actionKey": "archivieren",
+        "commandEndpoint": "/api/v1/docflow/evidence/artifacts/{entity_id}/actions/archivieren",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "docflow.artifact.write"
+      }
+    },
+    {
+      "id": "mask:docflow/artefakt-freigabe:freigeben",
+      "label": "Freigeben",
+      "description": "Freigeben (docflow/artefakt-freigabe)",
+      "category": "mask-action",
+      "domain": "dms-compliance",
+      "mask": "docflow/artefakt-freigabe",
+      "intent_phrases": [
+        "Freigeben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "docflow/artefakt-freigabe",
+        "actionKey": "freigeben",
+        "commandEndpoint": "/api/v1/docflow/evidence/artifacts/{entity_id}/actions/freigeben",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "docflow.artifact.write"
+      }
+    },
+    {
+      "id": "mask:docflow/dokumenten-ruecklauf:mark_received",
+      "label": "Eingegangen",
+      "description": "Eingegangen (docflow/dokumenten-ruecklauf)",
+      "category": "mask-action",
+      "domain": "dms-compliance",
+      "mask": "docflow/dokumenten-ruecklauf",
+      "intent_phrases": [
+        "Eingegangen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "docflow/dokumenten-ruecklauf",
+        "actionKey": "mark_received",
+        "commandEndpoint": "/api/v1/document-returns/{entity_id}/actions/mark_received",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:docflow/dokumenten-ruecklauf:mark_sent",
+      "label": "Versendet",
+      "description": "Versendet (docflow/dokumenten-ruecklauf)",
+      "category": "mask-action",
+      "domain": "dms-compliance",
+      "mask": "docflow/dokumenten-ruecklauf",
+      "intent_phrases": [
+        "Versendet"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "docflow/dokumenten-ruecklauf",
+        "actionKey": "mark_sent",
+        "commandEndpoint": "/api/v1/document-returns/{entity_id}/actions/mark_sent",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:docflow/dokumenten-ruecklauf:verify_return",
+      "label": "Pruefen",
+      "description": "Pruefen (docflow/dokumenten-ruecklauf)",
+      "category": "mask-action",
+      "domain": "dms-compliance",
+      "mask": "docflow/dokumenten-ruecklauf",
+      "intent_phrases": [
+        "Pruefen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "docflow/dokumenten-ruecklauf",
+        "actionKey": "verify_return",
+        "commandEndpoint": "/api/v1/document-returns/{entity_id}/actions/verify_return",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:docflow/gobd-export:export_gobd",
+      "label": "GoBD-Paket",
+      "description": "GoBD-Paket (docflow/gobd-export)",
+      "category": "mask-action",
+      "domain": "dms-compliance",
+      "mask": "docflow/gobd-export",
+      "intent_phrases": [
+        "GoBD-Paket"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "docflow/gobd-export",
+        "actionKey": "export_gobd",
+        "commandEndpoint": "/api/v1/docflow/evidence/gobd-export",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "docflow.gobd.export"
+      }
+    },
+    {
+      "id": "mask:docflow/nachweisraum:open_detail",
+      "label": "Nachweis oeffnen",
+      "description": "Nachweis oeffnen (docflow/nachweisraum)",
+      "category": "mask-action",
+      "domain": "dms-compliance",
+      "mask": "docflow/nachweisraum",
+      "intent_phrases": [
+        "Nachweis oeffnen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "docflow/nachweisraum",
+        "actionKey": "open_detail",
+        "commandEndpoint": null,
+        "navigationRoute": "/docflow/nachweisraum/{doc_number}",
+        "command": null,
+        "method": null
+      }
+    },
+    {
+      "id": "mask:docflow/wiedervorlagen:complete",
+      "label": "Erledigen",
+      "description": "Erledigen (docflow/wiedervorlagen)",
+      "category": "mask-action",
+      "domain": "dms-compliance",
+      "mask": "docflow/wiedervorlagen",
+      "intent_phrases": [
+        "Erledigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "docflow/wiedervorlagen",
+        "actionKey": "complete",
+        "commandEndpoint": "/api/v1/docflow/evidence/followups/{entity_id}/complete",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "docflow.followup.write"
+      }
+    },
+    {
       "id": "mask:dokumente/ablage-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (dokumente/ablage-liste)",
@@ -10044,14 +10745,15 @@
       "source": {
         "screenId": "einkauf/angebot",
         "actionKey": "ablehnen",
-        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/reject",
+        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/ablehnen",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.angebot.update",
+        "permission": "einkauf.angebot.reject",
         "humanApprovalRequired": true,
         "requiresConfirmation": true,
-        "dangerLevel": "critical"
+        "auditReasonRequired": true,
+        "dangerLevel": "high"
       }
     },
     {
@@ -10075,6 +10777,7 @@
         "command": null,
         "method": "PUT",
         "permission": "einkauf.angebot.update",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -10119,12 +10822,15 @@
       "source": {
         "screenId": "einkauf/angebot",
         "actionKey": "genehmigen",
-        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/approve",
+        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/genehmigen",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.angebot.update",
-        "dangerLevel": "safe"
+        "permission": "einkauf.angebot.approve",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -10143,11 +10849,12 @@
       "source": {
         "screenId": "einkauf/angebot",
         "actionKey": "pruefen",
-        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/review",
+        "commandEndpoint": "/api/v1/einkauf/angebote/{entity_id}/actions/pruefen",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.angebot.update",
+        "permission": "einkauf.angebot.review",
+        "requiresConfirmation": true,
         "dangerLevel": "safe"
       }
     },
@@ -10460,6 +11167,7 @@
         "command": null,
         "method": "PUT",
         "permission": "einkauf.anlieferavis.update",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -10479,11 +11187,12 @@
       "source": {
         "screenId": "einkauf/anlieferavis",
         "actionKey": "bestaetigen",
-        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/confirm",
+        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/bestaetigen",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.anlieferavis.update",
+        "permission": "einkauf.avis.bestaetigen",
+        "requiresConfirmation": true,
         "dangerLevel": "safe"
       }
     },
@@ -10503,11 +11212,12 @@
       "source": {
         "screenId": "einkauf/anlieferavis",
         "actionKey": "senden",
-        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/send",
+        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/senden",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.anlieferavis.update",
+        "permission": "einkauf.avis.senden",
+        "requiresConfirmation": true,
         "dangerLevel": "safe"
       }
     },
@@ -10527,14 +11237,15 @@
       "source": {
         "screenId": "einkauf/anlieferavis",
         "actionKey": "stornieren",
-        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/cancel",
+        "commandEndpoint": "/api/v1/einkauf/anlieferavis/{entity_id}/actions/stornieren",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
-        "permission": "einkauf.anlieferavis.update",
+        "permission": "einkauf.avis.stornieren",
         "humanApprovalRequired": true,
         "requiresConfirmation": true,
-        "dangerLevel": "critical"
+        "auditReasonRequired": true,
+        "dangerLevel": "high"
       }
     },
     {
@@ -10992,6 +11703,32 @@
       }
     },
     {
+      "id": "mask:einkauf/wareneingangsabgleich:abgleich_speichern",
+      "label": "Abgleich speichern",
+      "description": "Abgleich speichern (einkauf/wareneingangsabgleich)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/wareneingangsabgleich",
+      "intent_phrases": [
+        "Abgleich speichern"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/wareneingangsabgleich",
+        "actionKey": "abgleich_speichern",
+        "commandEndpoint": "/api/v1/procurement/match/orders/{entity_id}/record",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "einkauf.drei_wege_abgleich.schreiben",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:einkauf/wareneingangsabgleich:export",
       "label": "CSV-Export",
       "description": "CSV-Export (einkauf/wareneingangsabgleich)",
@@ -11009,6 +11746,75 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/wareneingangsabgleich:pruefdetails",
+      "label": "Prüfdetails anzeigen",
+      "description": "Prüfdetails anzeigen (einkauf/wareneingangsabgleich)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/wareneingangsabgleich",
+      "intent_phrases": [
+        "Prüfdetails anzeigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/wareneingangsabgleich",
+        "actionKey": "pruefdetails",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": null,
+        "method": "GET",
+        "readView": {
+          "endpoint": "/api/v1/procurement/match/orders/{entity_id}/review",
+          "columns": [
+            {
+              "key": "art",
+              "label": "Belegstufe"
+            },
+            {
+              "key": "bezug",
+              "label": "Bezug"
+            },
+            {
+              "key": "bestellt",
+              "label": "Bestellt",
+              "renderKind": "number"
+            },
+            {
+              "key": "geliefert",
+              "label": "Geliefert",
+              "renderKind": "number"
+            },
+            {
+              "key": "offen",
+              "label": "Offen",
+              "renderKind": "number"
+            },
+            {
+              "key": "einheit",
+              "label": "Einheit"
+            },
+            {
+              "key": "netto",
+              "label": "Nettowert",
+              "renderKind": "number"
+            },
+            {
+              "key": "abweichung_pct",
+              "label": "Abweichung (%)",
+              "renderKind": "number"
+            },
+            {
+              "key": "hinweis",
+              "label": "Hinweis"
+            }
+          ]
+        },
         "dangerLevel": "safe"
       }
     },
@@ -11199,6 +12005,52 @@
       }
     },
     {
+      "id": "mask:einstellungen/system:kurse_abrufen",
+      "label": "Amtliche Kurse abrufen",
+      "description": "Amtliche Kurse abrufen (einstellungen/system)",
+      "category": "mask-action",
+      "domain": "admin",
+      "mask": "einstellungen/system",
+      "intent_phrases": [
+        "Amtliche Kurse abrufen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einstellungen/system",
+        "actionKey": "kurse_abrufen",
+        "commandEndpoint": "/api/v1/finance/waehrung/kurse/abrufen",
+        "navigationRoute": null,
+        "command": "admin.kurseAbrufen",
+        "method": "POST",
+        "permission": "finance.waehrung.write",
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:einstellungen/system:standardwaehrung",
+      "label": "Standardwährung festlegen",
+      "description": "Standardwährung festlegen (einstellungen/system)",
+      "category": "mask-action",
+      "domain": "admin",
+      "mask": "einstellungen/system",
+      "intent_phrases": [
+        "Standardwährung festlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einstellungen/system",
+        "actionKey": "standardwaehrung",
+        "commandEndpoint": "/api/v1/finance/waehrung/standard",
+        "navigationRoute": null,
+        "command": "admin.standardwaehrungSetzen",
+        "method": "PUT",
+        "permission": "finance.waehrung.write",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:etiketten/druck-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (etiketten/druck-liste)",
@@ -11326,6 +12178,31 @@
         "humanApprovalRequired": true,
         "requiresConfirmation": true,
         "dangerLevel": "high"
+      }
+    },
+    {
+      "id": "mask:fibu/anlage:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (fibu/anlage)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "fibu/anlage",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "fibu/anlage",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/finance/asset-accounting/assets/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "finance.asset.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
       }
     },
     {
@@ -12052,6 +12929,31 @@
       }
     },
     {
+      "id": "mask:finance/bank-account:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (finance/bank-account)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "finance/bank-account",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "finance/bank-account",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/finance/bank-accounts/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "finance.bank_account.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:finance/bankkonto:bearbeiten",
       "label": "Bearbeiten",
       "description": "Bearbeiten (finance/bankkonto)",
@@ -12606,6 +13508,125 @@
       }
     },
     {
+      "id": "mask:finance/pruefkorb:pruefen",
+      "label": "Bewerten",
+      "description": "Bewerten (finance/pruefkorb)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "finance/pruefkorb",
+      "intent_phrases": [
+        "Bewerten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "finance/pruefkorb",
+        "actionKey": "pruefen",
+        "commandEndpoint": "/api/v1/kontrolle/befunde/{entity_id}/actions/pruefen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.kontrolle.pruefen"
+      }
+    },
+    {
+      "id": "mask:finance/rechnungstapel:execute",
+      "label": "Ausfuehren",
+      "description": "Ausfuehren (finance/rechnungstapel)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "finance/rechnungstapel",
+      "intent_phrases": [
+        "Ausfuehren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "finance/rechnungstapel",
+        "actionKey": "execute",
+        "commandEndpoint": "/api/v1/billing-batches/{entity_id}/actions/execute",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.billing_batch.execute",
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:finance/rechnungstapel:release",
+      "label": "Freigeben",
+      "description": "Freigeben (finance/rechnungstapel)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "finance/rechnungstapel",
+      "intent_phrases": [
+        "Freigeben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "finance/rechnungstapel",
+        "actionKey": "release",
+        "commandEndpoint": "/api/v1/billing-batches/{entity_id}/actions/release",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:finance/rechnungstapel:retry",
+      "label": "Wiederholen",
+      "description": "Wiederholen (finance/rechnungstapel)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "finance/rechnungstapel",
+      "intent_phrases": [
+        "Wiederholen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "finance/rechnungstapel",
+        "actionKey": "retry",
+        "commandEndpoint": "/api/v1/billing-batches/lines/{entity_id}/actions/retry",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.billing_batch.retry",
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:finance/rechnungstapel:validate",
+      "label": "Pruefen",
+      "description": "Pruefen (finance/rechnungstapel)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "finance/rechnungstapel",
+      "intent_phrases": [
+        "Pruefen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "finance/rechnungstapel",
+        "actionKey": "validate",
+        "commandEndpoint": "/api/v1/billing-batches/{entity_id}/actions/validate",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
       "id": "mask:finance/skonto-optimizer-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (finance/skonto-optimizer-liste)",
@@ -12986,27 +14007,6 @@
       }
     },
     {
-      "id": "mask:fuhrpark/fahrzeug-stamm:drucken",
-      "label": "Drucken",
-      "description": "Drucken (fuhrpark/fahrzeug-stamm)",
-      "category": "mask-action",
-      "domain": "logistics",
-      "mask": "fuhrpark/fahrzeug-stamm",
-      "intent_phrases": [
-        "Drucken"
-      ],
-      "required_data": [],
-      "source": {
-        "screenId": "fuhrpark/fahrzeug-stamm",
-        "actionKey": "drucken",
-        "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "fuhrpark.printAkte",
-        "method": null,
-        "dangerLevel": "safe"
-      }
-    },
-    {
       "id": "mask:fuhrpark/fahrzeug-stamm:drucker",
       "label": "Drucker einrichten",
       "description": "Drucker einrichten (fuhrpark/fahrzeug-stamm)",
@@ -13016,14 +14016,18 @@
       "intent_phrases": [
         "Drucker einrichten"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "fuhrpark/fahrzeug-stamm",
         "actionKey": "drucker",
-        "commandEndpoint": null,
+        "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten",
         "navigationRoute": null,
-        "command": "fuhrpark.setupDrucker",
-        "method": null,
+        "command": null,
+        "method": "POST",
+        "permission": "fuhrpark.drucker.write",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -13106,14 +14110,19 @@
       "intent_phrases": [
         "Unfall-Anzeige"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "fuhrpark/fahrzeug-stamm",
         "actionKey": "unfall",
-        "commandEndpoint": null,
+        "commandEndpoint": "/api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige",
         "navigationRoute": null,
-        "command": "fuhrpark.reportUnfall",
-        "method": null,
+        "command": null,
+        "method": "POST",
+        "permission": "fuhrpark.unfall.create",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
         "dangerLevel": "moderate"
       }
     },
@@ -13707,6 +14716,101 @@
       }
     },
     {
+      "id": "mask:futtermittel/einzelfuttermittel/stamm/new:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (futtermittel/einzelfuttermittel/stamm/new)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/einzelfuttermittel/stamm/new",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "futtermittel/einzelfuttermittel/stamm/new",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/futter/einzelfuttermittel/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "futtermittel.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:futtermittel/einzelfuttermittel:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (futtermittel/einzelfuttermittel)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/einzelfuttermittel",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "futtermittel/einzelfuttermittel",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/agrar/rations-optimization/feed-catalog/feeds/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "futtermittel.einzelfm.update",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:futtermittel/fuetterungsdokumentation-mobil:record_actual",
+      "label": "Fütterung erfassen",
+      "description": "Fütterung erfassen (futtermittel/fuetterungsdokumentation-mobil)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/fuetterungsdokumentation-mobil",
+      "intent_phrases": [
+        "Fütterung erfassen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "futtermittel/fuetterungsdokumentation-mobil",
+        "actionKey": "record_actual",
+        "commandEndpoint": "/api/v1/agrar/rations-optimization/feeding/actuals",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "futtermittel.rations.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:futtermittel/fuetterungsdokumentation-mobil:replay_pending",
+      "label": "Ausstehende Meldungen senden",
+      "description": "Ausstehende Meldungen senden (futtermittel/fuetterungsdokumentation-mobil)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/fuetterungsdokumentation-mobil",
+      "intent_phrases": [
+        "Ausstehende Meldungen senden"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "futtermittel/fuetterungsdokumentation-mobil",
+        "actionKey": "replay_pending",
+        "commandEndpoint": "/api/v1/agrar/rations-optimization/feeding/actuals",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "futtermittel.rations.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:futtermittel/futtermittel-bestellung:export",
       "label": "CSV-Export",
       "description": "CSV-Export (futtermittel/futtermittel-bestellung)",
@@ -13838,6 +14942,31 @@
       }
     },
     {
+      "id": "mask:futtermittel/mischfuttermittel/stamm/new:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (futtermittel/mischfuttermittel/stamm/new)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/mischfuttermittel/stamm/new",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "futtermittel/mischfuttermittel/stamm/new",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/futter/mischfuttermittel/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "futtermittel.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:futtermittel/mischfuttermittel:bearbeiten",
       "label": "Bearbeiten",
       "description": "Bearbeiten (futtermittel/mischfuttermittel)",
@@ -13904,6 +15033,100 @@
       }
     },
     {
+      "id": "mask:futtermittel/rationseditor:evaluate",
+      "label": "Ration bewerten",
+      "description": "Ration bewerten (futtermittel/rationseditor)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/rationseditor",
+      "intent_phrases": [
+        "Ration bewerten"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "futtermittel/rationseditor",
+        "actionKey": "evaluate",
+        "commandEndpoint": "/api/v1/agrar/rations-optimization/feeding/ration-drafts/evaluate",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "futtermittel.rations.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:futtermittel/rationseditor:save_ration",
+      "label": "Ration speichern",
+      "description": "Ration speichern (futtermittel/rationseditor)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/rationseditor",
+      "intent_phrases": [
+        "Ration speichern"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "futtermittel/rationseditor",
+        "actionKey": "save_ration",
+        "commandEndpoint": "/api/v1/agrar/rations-optimization/lifecycle/rations/{entity_id}/versions",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "futtermittel.rations.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:futtermittel/rationsoptimierung:optimize",
+      "label": "Ration optimieren",
+      "description": "Ration optimieren (futtermittel/rationsoptimierung)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/rationsoptimierung",
+      "intent_phrases": [
+        "Ration optimieren"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "futtermittel/rationsoptimierung",
+        "actionKey": "optimize",
+        "commandEndpoint": "/api/v1/agrar/rations-optimization/optimize/from-profile",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "futtermittel.rations.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:futtermittel/rationsoptimierung:submit",
+      "label": "Ration einreichen",
+      "description": "Ration einreichen (futtermittel/rationsoptimierung)",
+      "category": "mask-action",
+      "domain": "futtermittel",
+      "mask": "futtermittel/rationsoptimierung",
+      "intent_phrases": [
+        "Ration einreichen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "futtermittel/rationsoptimierung",
+        "actionKey": "submit",
+        "commandEndpoint": "/api/v1/agrar/rations-optimization/lifecycle/rations",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "futtermittel.rations.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:futtermittel/rationsvergleich:export",
       "label": "CSV-Export",
       "description": "CSV-Export (futtermittel/rationsvergleich)",
@@ -13946,6 +15169,517 @@
       }
     },
     {
+      "id": "mask:genossenschaft/ergebnisverwendung-liste:anlegen",
+      "label": "Lauf anlegen",
+      "description": "Lauf anlegen (genossenschaft/ergebnisverwendung-liste)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung-liste",
+      "intent_phrases": [
+        "Lauf anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung-liste",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/actions/anlegen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.anlegen",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": false,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung-liste:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (genossenschaft/ergebnisverwendung-liste)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung-liste",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung-liste",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:archivieren",
+      "label": "Archivieren",
+      "description": "Archivieren (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Archivieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "archivieren",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/archivieren",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.archivieren",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:aufsichtsrat_pruefen",
+      "label": "Prüfung durch den Aufsichtsrat",
+      "description": "Prüfung durch den Aufsichtsrat (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Prüfung durch den Aufsichtsrat"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "aufsichtsrat_pruefen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/aufsichtsrat_pruefen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.aufsichtsrat_pruefen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:aufstellen",
+      "label": "Abschluss aufstellen",
+      "description": "Abschluss aufstellen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Abschluss aufstellen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "aufstellen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/aufstellen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.aufstellen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:auszahlen",
+      "label": "Auszahlen",
+      "description": "Auszahlen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Auszahlen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "auszahlen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/auszahlen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.auszahlen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": true,
+        "requiresConfirmation": true,
+        "auditReasonRequired": true,
+        "dangerLevel": "critical"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:berechnen",
+      "label": "Berechnen",
+      "description": "Berechnen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Berechnen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "berechnen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/berechnen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.berechnen",
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:beschliessen",
+      "label": "Verwendung beschließen",
+      "description": "Verwendung beschließen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Verwendung beschließen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "beschliessen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/beschliessen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.beschliessen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": true,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "high"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:buchen",
+      "label": "Verwendung buchen",
+      "description": "Verwendung buchen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Verwendung buchen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "buchen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/buchen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.buchen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": true,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "high"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:feststellen",
+      "label": "Abschluss feststellen",
+      "description": "Abschluss feststellen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Abschluss feststellen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "feststellen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/feststellen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.feststellen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:mitglieder_abrechnen",
+      "label": "Mitglieder abrechnen",
+      "description": "Mitglieder abrechnen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Mitglieder abrechnen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "mitglieder_abrechnen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/mitglieder_abrechnen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.mitglieder_abrechnen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:pruefen",
+      "label": "Fachlich prüfen",
+      "description": "Fachlich prüfen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Fachlich prüfen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "pruefen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/pruefen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.pruefen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:rueckverguetung_beschliessen",
+      "label": "Rückvergütung beschließen",
+      "description": "Rückvergütung beschließen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Rückvergütung beschließen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "rueckverguetung_beschliessen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_beschliessen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.rueckverguetung_beschliessen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:rueckverguetung_buchen",
+      "label": "Rückvergütung buchen",
+      "description": "Rückvergütung buchen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Rückvergütung buchen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "rueckverguetung_buchen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_buchen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.rueckverguetung_buchen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": true,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "high"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:rueckverguetung_nachweisen",
+      "label": "Rückvergütungsbuchung nachweisen",
+      "description": "Rückvergütungsbuchung nachweisen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Rückvergütungsbuchung nachweisen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "rueckverguetung_nachweisen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/rueckverguetung_nachweisen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.rueckverguetung_nachweisen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:verlustdeckung_beschliessen",
+      "label": "Verlustdeckung beschließen",
+      "description": "Verlustdeckung beschließen (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Verlustdeckung beschließen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "verlustdeckung_beschliessen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/verlustdeckung_beschliessen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.verlustdeckung_beschliessen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": true,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "high"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/ergebnisverwendung:vorschlagen",
+      "label": "Vorschlag an die Generalversammlung",
+      "description": "Vorschlag an die Generalversammlung (genossenschaft/ergebnisverwendung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/ergebnisverwendung",
+      "intent_phrases": [
+        "Vorschlag an die Generalversammlung"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/ergebnisverwendung",
+        "actionKey": "vorschlagen",
+        "commandEndpoint": "/api/v1/genossenschaft/ergebnisverwendung/{entity_id}/actions/vorschlagen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.vorschlagen",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": true,
+        "auditReasonRequired": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/kontenrollen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (genossenschaft/kontenrollen)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/kontenrollen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "genossenschaft/kontenrollen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/kontenrollen:zuordnen",
+      "label": "Konto zuordnen",
+      "description": "Konto zuordnen (genossenschaft/kontenrollen)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/kontenrollen",
+      "intent_phrases": [
+        "Konto zuordnen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/kontenrollen",
+        "actionKey": "zuordnen",
+        "commandEndpoint": "/api/v1/genossenschaft/kontenrollen/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "finance.genossenschaft.kontenrolle",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:genossenschaft/mitglieder-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (genossenschaft/mitglieder-liste)",
@@ -13985,6 +15719,119 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/nebenbuch-abstimmung:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (genossenschaft/nebenbuch-abstimmung)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/nebenbuch-abstimmung",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "genossenschaft/nebenbuch-abstimmung",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/nebenbuch:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (genossenschaft/nebenbuch)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/nebenbuch",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "genossenschaft/nebenbuch",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/nebenbuch:steuerprofil",
+      "label": "Steuerprofil ab Datum",
+      "description": "Steuerprofil ab Datum (genossenschaft/nebenbuch)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/nebenbuch",
+      "intent_phrases": [
+        "Steuerprofil ab Datum"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "genossenschaft/nebenbuch",
+        "actionKey": "steuerprofil",
+        "commandEndpoint": "/api/v1/genossenschaft/nebenbuch/steuerprofile/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.steuerprofil",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": false,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/satzungsprofile:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (genossenschaft/satzungsprofile)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/satzungsprofile",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "genossenschaft/satzungsprofile",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:genossenschaft/satzungsprofile:referenzprofil_uebernehmen",
+      "label": "Referenzprofil übernehmen",
+      "description": "Referenzprofil übernehmen (genossenschaft/satzungsprofile)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "genossenschaft/satzungsprofile",
+      "intent_phrases": [
+        "Referenzprofil übernehmen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "genossenschaft/satzungsprofile",
+        "actionKey": "referenzprofil_uebernehmen",
+        "commandEndpoint": "/api/v1/genossenschaft/satzungsprofile",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.genossenschaft.satzung",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -16245,6 +18092,31 @@
       }
     },
     {
+      "id": "mask:lager/article-stock:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (lager/article-stock)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/article-stock",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/article-stock",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/articles/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "lager.artikel.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:lager/auslagerung:export",
       "label": "CSV-Export",
       "description": "CSV-Export (lager/auslagerung)",
@@ -16350,6 +18222,102 @@
       }
     },
     {
+      "id": "mask:lager/foreign-goods-queue:complete",
+      "label": "Abschliessen",
+      "description": "Abschliessen (lager/foreign-goods-queue)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "lager/foreign-goods-queue",
+      "intent_phrases": [
+        "Abschliessen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/foreign-goods-queue",
+        "actionKey": "complete",
+        "commandEndpoint": "/api/v1/foreign-goods/{entity_id}/actions/complete",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "inventory.foreign_goods.write",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:lager/foreign-goods-queue:transfer",
+      "label": "Umlagern",
+      "description": "Umlagern (lager/foreign-goods-queue)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "lager/foreign-goods-queue",
+      "intent_phrases": [
+        "Umlagern"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/foreign-goods-queue",
+        "actionKey": "transfer",
+        "commandEndpoint": "/api/v1/foreign-goods/{entity_id}/actions/transfer",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "inventory.foreign_goods.write",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:lager/fremdware:complete",
+      "label": "Auslagern / erledigen",
+      "description": "Auslagern / erledigen (lager/fremdware)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "lager/fremdware",
+      "intent_phrases": [
+        "Auslagern / erledigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/fremdware",
+        "actionKey": "complete",
+        "commandEndpoint": "/api/v1/foreign-goods/{entity_id}/actions/complete",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "inventory.foreign_goods.complete",
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:lager/fremdware:transfer",
+      "label": "Umbuchen",
+      "description": "Umbuchen (lager/fremdware)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "lager/fremdware",
+      "intent_phrases": [
+        "Umbuchen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/fremdware",
+        "actionKey": "transfer",
+        "commandEndpoint": "/api/v1/foreign-goods/{entity_id}/actions/transfer",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
       "id": "mask:lager/gs1-scanner:export",
       "label": "CSV-Export",
       "description": "CSV-Export (lager/gs1-scanner)",
@@ -16389,6 +18357,54 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/inventur-nebenlaeufe:apply",
+      "label": "Uebernehmen",
+      "description": "Uebernehmen (lager/inventur-nebenlaeufe)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "lager/inventur-nebenlaeufe",
+      "intent_phrases": [
+        "Uebernehmen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/inventur-nebenlaeufe",
+        "actionKey": "apply",
+        "commandEndpoint": "/api/v1/inventory/auxiliary/batches/{entity_id}/actions/apply",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "inventory.aux.apply",
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:lager/inventur-nebenlaeufe:approve",
+      "label": "Freigeben",
+      "description": "Freigeben (lager/inventur-nebenlaeufe)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "lager/inventur-nebenlaeufe",
+      "intent_phrases": [
+        "Freigeben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/inventur-nebenlaeufe",
+        "actionKey": "approve",
+        "commandEndpoint": "/api/v1/inventory/auxiliary/batches/{entity_id}/actions/approve",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
       }
     },
     {
@@ -16483,6 +18499,29 @@
         "permission": "inventory.aux.write",
         "auditReasonRequired": true,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/inventur-nebenlaeufe:review",
+      "label": "Pruefen",
+      "description": "Pruefen (lager/inventur-nebenlaeufe)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "lager/inventur-nebenlaeufe",
+      "intent_phrases": [
+        "Pruefen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/inventur-nebenlaeufe",
+        "actionKey": "review",
+        "commandEndpoint": "/api/v1/inventory/auxiliary/batches/{entity_id}/actions/review",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
       }
     },
     {
@@ -16819,6 +18858,117 @@
       }
     },
     {
+      "id": "mask:lager/umlagerung:anlegen",
+      "label": "Umlagerung anlegen",
+      "description": "Umlagerung anlegen (lager/umlagerung)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/umlagerung",
+      "intent_phrases": [
+        "Umlagerung anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "lager/umlagerung",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/warehouses/transfers/",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "lager.umlagerung.anlegen",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/umlagerung:buchen",
+      "label": "Umlagerung buchen",
+      "description": "Umlagerung buchen (lager/umlagerung)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/umlagerung",
+      "intent_phrases": [
+        "Umlagerung buchen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/umlagerung",
+        "actionKey": "buchen",
+        "commandEndpoint": "/api/v1/warehouses/transfers/{entity_id}/post",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "lager.umlagerung.buchen",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:lager/umlagerung:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (lager/umlagerung)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/umlagerung",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "lager/umlagerung",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/umlagerung:positionen",
+      "label": "Positionen anzeigen",
+      "description": "Positionen anzeigen (lager/umlagerung)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/umlagerung",
+      "intent_phrases": [
+        "Positionen anzeigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/umlagerung",
+        "actionKey": "positionen",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": null,
+        "method": "GET",
+        "readView": {
+          "endpoint": "/api/v1/warehouses/transfers/{entity_id}/lines",
+          "columns": [
+            {
+              "key": "article_id",
+              "label": "Artikel-ID"
+            },
+            {
+              "key": "quantity",
+              "label": "Menge in Lagereinheit",
+              "renderKind": "quantity"
+            },
+            {
+              "key": "batch_number",
+              "label": "Charge"
+            }
+          ]
+        },
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:logistik/frachtbrief:verladung",
       "label": "Zur Verladung",
       "description": "Zur Verladung (logistik/frachtbrief)",
@@ -16920,7 +19070,9 @@
       "intent_phrases": [
         "Position anlegen"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "logistik/frachttabellen",
         "actionKey": "position",
@@ -16956,26 +19108,28 @@
       }
     },
     {
-      "id": "mask:logistik/tour-fracht-arbeitsraum:probe",
-      "label": "Probe berechnen",
-      "description": "Probe berechnen (logistik/tour-fracht-arbeitsraum)",
+      "id": "mask:logistik/tour-fracht-arbeitsraum:storno",
+      "label": "Stornieren",
+      "description": "Stornieren (logistik/tour-fracht-arbeitsraum)",
       "category": "mask-action",
       "domain": "logistics",
       "mask": "logistik/tour-fracht-arbeitsraum",
       "intent_phrases": [
-        "Probe berechnen"
+        "Stornieren"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "logistik/tour-fracht-arbeitsraum",
-        "actionKey": "probe",
-        "commandEndpoint": null,
+        "actionKey": "storno",
+        "commandEndpoint": "/api/v1/logistik/freight-tariffs/{entity_id}/cancel",
         "navigationRoute": null,
-        "command": "fracht.calculateProbe",
-        "method": null,
-        "permission": "logistics:read",
-        "forbiddenForAgents": true,
-        "dangerLevel": "safe"
+        "command": null,
+        "method": "POST",
+        "permission": "logistics.fracht.storno",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -17045,51 +19199,6 @@
       }
     },
     {
-      "id": "mask:logistik/tourenplanung:aufloesen",
-      "label": "Auflösen",
-      "description": "Auflösen (logistik/tourenplanung)",
-      "category": "mask-action",
-      "domain": "logistics",
-      "mask": "logistik/tourenplanung",
-      "intent_phrases": [
-        "Auflösen"
-      ],
-      "required_data": [],
-      "source": {
-        "screenId": "logistik/tourenplanung",
-        "actionKey": "aufloesen",
-        "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "tour.resolveDeliveryNote",
-        "method": null,
-        "dangerLevel": "safe"
-      }
-    },
-    {
-      "id": "mask:logistik/tourenplanung:hinweise",
-      "label": "Hinweise",
-      "description": "Hinweise (logistik/tourenplanung)",
-      "category": "mask-action",
-      "domain": "logistics",
-      "mask": "logistik/tourenplanung",
-      "intent_phrases": [
-        "Hinweise"
-      ],
-      "required_data": [
-        "entity_id"
-      ],
-      "source": {
-        "screenId": "logistik/tourenplanung",
-        "actionKey": "hinweise",
-        "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "tour.showHints",
-        "method": null,
-        "permission": "logistics.tour.read",
-        "dangerLevel": "safe"
-      }
-    },
-    {
       "id": "mask:logistik/tourenplanung:storno",
       "label": "Stornieren",
       "description": "Stornieren (logistik/tourenplanung)",
@@ -17154,6 +19263,8 @@
         "navigationRoute": null,
         "command": "versand.saveAvis",
         "method": null,
+        "permission": "logistics.versandprofil.write",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -17202,6 +19313,8 @@
         "navigationRoute": null,
         "command": "versand.saveProfile",
         "method": null,
+        "permission": "logistics.versandprofil.write",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -17372,7 +19485,9 @@
       "intent_phrases": [
         "Einwilligung erteilen"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "personal/bewerbung-einwilligung",
         "actionKey": "erteilen",
@@ -17380,6 +19495,8 @@
         "navigationRoute": null,
         "command": "personal.erteileEinwilligung",
         "method": null,
+        "permission": "personal.bewerbung.write",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -17393,7 +19510,9 @@
       "intent_phrases": [
         "Einwilligung widerrufen"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "personal/bewerbung-einwilligung",
         "actionKey": "widerrufen",
@@ -17401,6 +19520,8 @@
         "navigationRoute": null,
         "command": "personal.widerrufeEinwilligung",
         "method": null,
+        "permission": "personal.bewerbung.write",
+        "forbiddenForAgents": true,
         "requiresConfirmation": true,
         "dangerLevel": "moderate"
       }
@@ -17643,6 +19764,56 @@
         "navigationRoute": "/personal/mitarbeiter/neu",
         "command": null,
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:personal/mitarbeiter/neu:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (personal/mitarbeiter/neu)",
+      "category": "mask-action",
+      "domain": "personal",
+      "mask": "personal/mitarbeiter/neu",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "personal/mitarbeiter/neu",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/personal/mitarbeiter/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "personal.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:personal/mitarbeiter:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (personal/mitarbeiter)",
+      "category": "mask-action",
+      "domain": "personal",
+      "mask": "personal/mitarbeiter",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "personal/mitarbeiter",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/personal/mitarbeiter/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "personal.mitarbeiter.update",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -18507,6 +20678,29 @@
       }
     },
     {
+      "id": "mask:produktion/chargen-bearbeiten:edit_metadata",
+      "label": "Kennzeichen pflegen",
+      "description": "Kennzeichen pflegen (produktion/chargen-bearbeiten)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "produktion/chargen-bearbeiten",
+      "intent_phrases": [
+        "Kennzeichen pflegen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/chargen-bearbeiten",
+        "actionKey": "edit_metadata",
+        "commandEndpoint": "/api/v1/chargen/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:produktion/mischfutter-produktion:export",
       "label": "CSV-Export",
       "description": "CSV-Export (produktion/mischfutter-produktion)",
@@ -18546,6 +20740,100 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:produktion/produktionsleitstand:complete",
+      "label": "Fertig",
+      "description": "Fertig (produktion/produktionsleitstand)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "produktion/produktionsleitstand",
+      "intent_phrases": [
+        "Fertig"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/produktionsleitstand",
+        "actionKey": "complete",
+        "commandEndpoint": "/api/v1/production-control/operations/{entity_id}/actions/complete",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:produktion/produktionsleitstand:mark_rework",
+      "label": "Nachbearbeitung",
+      "description": "Nachbearbeitung (produktion/produktionsleitstand)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "produktion/produktionsleitstand",
+      "intent_phrases": [
+        "Nachbearbeitung"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/produktionsleitstand",
+        "actionKey": "mark_rework",
+        "commandEndpoint": "/api/v1/production-control/operations/{entity_id}/actions/mark_rework",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "production.control.rework",
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:produktion/produktionsleitstand:release",
+      "label": "Freigeben",
+      "description": "Freigeben (produktion/produktionsleitstand)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "produktion/produktionsleitstand",
+      "intent_phrases": [
+        "Freigeben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/produktionsleitstand",
+        "actionKey": "release",
+        "commandEndpoint": "/api/v1/production-control/operations/{entity_id}/actions/release",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:produktion/produktionsleitstand:start",
+      "label": "Starten",
+      "description": "Starten (produktion/produktionsleitstand)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "produktion/produktionsleitstand",
+      "intent_phrases": [
+        "Starten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "produktion/produktionsleitstand",
+        "actionKey": "start",
+        "commandEndpoint": "/api/v1/production-control/operations/{entity_id}/actions/start",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
       }
     },
     {
@@ -19000,6 +21288,75 @@
       }
     },
     {
+      "id": "mask:schnittstelle/legacy-adapter-monitor:approve",
+      "label": "Fuer Pilot freigeben",
+      "description": "Fuer Pilot freigeben (schnittstelle/legacy-adapter-monitor)",
+      "category": "mask-action",
+      "domain": "integration",
+      "mask": "schnittstelle/legacy-adapter-monitor",
+      "intent_phrases": [
+        "Fuer Pilot freigeben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "schnittstelle/legacy-adapter-monitor",
+        "actionKey": "approve",
+        "commandEndpoint": "/api/v1/legacy-interface-adapters/batches/{entity_id}/actions/approve",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:schnittstelle/legacy-adapter-monitor:reconcile",
+      "label": "Abstimmen",
+      "description": "Abstimmen (schnittstelle/legacy-adapter-monitor)",
+      "category": "mask-action",
+      "domain": "integration",
+      "mask": "schnittstelle/legacy-adapter-monitor",
+      "intent_phrases": [
+        "Abstimmen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "schnittstelle/legacy-adapter-monitor",
+        "actionKey": "reconcile",
+        "commandEndpoint": "/api/v1/legacy-interface-adapters/batches/{entity_id}/actions/reconcile",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:schnittstelle/legacy-adapter-monitor:stage",
+      "label": "Dry-run Staging",
+      "description": "Dry-run Staging (schnittstelle/legacy-adapter-monitor)",
+      "category": "mask-action",
+      "domain": "integration",
+      "mask": "schnittstelle/legacy-adapter-monitor",
+      "intent_phrases": [
+        "Dry-run Staging"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "schnittstelle/legacy-adapter-monitor",
+        "actionKey": "stage",
+        "commandEndpoint": "/api/v1/legacy-interface-adapters/batches/{entity_id}/actions/stage",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
       "id": "mask:schnittstelle/mde-inbox:process_pending",
       "label": "Ausstehende verarbeiten",
       "description": "Ausstehende verarbeiten (schnittstelle/mde-inbox)",
@@ -19024,6 +21381,31 @@
       }
     },
     {
+      "id": "mask:schnittstelle/mde-inbox:retry_event",
+      "label": "Wiederholen",
+      "description": "Wiederholen (schnittstelle/mde-inbox)",
+      "category": "mask-action",
+      "domain": "platform",
+      "mask": "schnittstelle/mde-inbox",
+      "intent_phrases": [
+        "Wiederholen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "schnittstelle/mde-inbox",
+        "actionKey": "retry_event",
+        "commandEndpoint": "/api/v1/mobile/sync-queue/{entity_id}/actions/retry_event",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "mobile.sync.retry",
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:service/abschluss:export",
       "label": "CSV-Export",
       "description": "CSV-Export (service/abschluss)",
@@ -19041,6 +21423,31 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:service/anfrage:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (service/anfrage)",
+      "category": "mask-action",
+      "domain": "service",
+      "mask": "service/anfrage",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "service/anfrage",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/service/anfragen/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "service.anfrage.update",
+        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -19153,6 +21560,31 @@
       }
     },
     {
+      "id": "mask:stammdaten/individuelle-artikelnummer:edit",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (stammdaten/individuelle-artikelnummer)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "stammdaten/individuelle-artikelnummer",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "stammdaten/individuelle-artikelnummer",
+        "actionKey": "edit",
+        "commandEndpoint": "/api/v1/artikel/individuelle-nummern/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "stammdaten.individuelle_artikelnummer.update",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:stammdaten/mengeneinheit:edit",
       "label": "Bearbeiten",
       "description": "Bearbeiten (stammdaten/mengeneinheit)",
@@ -19173,6 +21605,53 @@
         "command": null,
         "method": "PUT",
         "permission": "stammdaten.mengeneinheit.update",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:strecke/disposition:loeschen",
+      "label": "Löschen",
+      "description": "Löschen (strecke/disposition)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "strecke/disposition",
+      "intent_phrases": [
+        "Löschen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "strecke/disposition",
+        "actionKey": "loeschen",
+        "commandEndpoint": "/api/v1/tours/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "DELETE",
+        "permission": "logistics.strecke.delete",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:strecke/disposition:neu",
+      "label": "Neue Strecke",
+      "description": "Neue Strecke (strecke/disposition)",
+      "category": "mask-action",
+      "domain": "logistics",
+      "mask": "strecke/disposition",
+      "intent_phrases": [
+        "Neue Strecke"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "strecke/disposition",
+        "actionKey": "neu",
+        "commandEndpoint": "/api/v1/tours",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "logistics.strecke.schreiben",
         "dangerLevel": "safe"
       }
     },
@@ -19216,6 +21695,99 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:tankstelle/adapter-inbox:open_source",
+      "label": "Einzelnachweis",
+      "description": "Einzelnachweis (tankstelle/adapter-inbox)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "tankstelle/adapter-inbox",
+      "intent_phrases": [
+        "Einzelnachweis"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "tankstelle/adapter-inbox",
+        "actionKey": "open_source",
+        "commandEndpoint": null,
+        "navigationRoute": "/tankstelle/adapter-inbox?focus={entity_id}",
+        "command": null,
+        "method": null
+      }
+    },
+    {
+      "id": "mask:tankstelle/adapter-inbox:process",
+      "label": "Uebernehmen",
+      "description": "Uebernehmen (tankstelle/adapter-inbox)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "tankstelle/adapter-inbox",
+      "intent_phrases": [
+        "Uebernehmen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "tankstelle/adapter-inbox",
+        "actionKey": "process",
+        "commandEndpoint": "/api/v1/tank-adapter/intake/{entity_id}/actions/process",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "tank.adapter.process",
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:tankstelle/adapter-inbox:retry",
+      "label": "Wiederholen",
+      "description": "Wiederholen (tankstelle/adapter-inbox)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "tankstelle/adapter-inbox",
+      "intent_phrases": [
+        "Wiederholen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "tankstelle/adapter-inbox",
+        "actionKey": "retry",
+        "commandEndpoint": "/api/v1/tank-adapter/intake/{entity_id}/actions/retry",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
+      }
+    },
+    {
+      "id": "mask:tankstelle/adapter-inbox:validate",
+      "label": "Pruefen",
+      "description": "Pruefen (tankstelle/adapter-inbox)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "tankstelle/adapter-inbox",
+      "intent_phrases": [
+        "Pruefen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "tankstelle/adapter-inbox",
+        "actionKey": "validate",
+        "commandEndpoint": "/api/v1/tank-adapter/intake/{entity_id}/actions/validate",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "auditReasonRequired": true
       }
     },
     {
@@ -19324,27 +21896,6 @@
       }
     },
     {
-      "id": "mask:transporte/fahrer:export",
-      "label": "Export",
-      "description": "Export (transporte/fahrer)",
-      "category": "mask-action",
-      "domain": "logistics",
-      "mask": "transporte/fahrer",
-      "intent_phrases": [
-        "Export"
-      ],
-      "required_data": [],
-      "source": {
-        "screenId": "transporte/fahrer",
-        "actionKey": "export",
-        "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "driver.export",
-        "method": null,
-        "dangerLevel": "safe"
-      }
-    },
-    {
       "id": "mask:transporte/fahrer:neu",
       "label": "Neuer Fahrer",
       "description": "Neuer Fahrer (transporte/fahrer)",
@@ -19396,13 +21947,15 @@
       "intent_phrases": [
         "Verfügbaren Fahrer öffnen"
       ],
-      "required_data": [],
+      "required_data": [
+        "entity_id"
+      ],
       "source": {
         "screenId": "transporte/fahrer",
         "actionKey": "verfuegbar",
         "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "driver.openAvailable",
+        "navigationRoute": "/transporte/fahrer/{id}",
+        "command": null,
         "method": null,
         "dangerLevel": "safe"
       }
@@ -19426,6 +21979,33 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:verkauf/dauerauftraege:deaktivieren",
+      "label": "Deaktivieren",
+      "description": "Deaktivieren (verkauf/dauerauftraege)",
+      "category": "mask-action",
+      "domain": "verkauf",
+      "mask": "verkauf/dauerauftraege",
+      "intent_phrases": [
+        "Deaktivieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "verkauf/dauerauftraege",
+        "actionKey": "deaktivieren",
+        "commandEndpoint": "/api/v1/dauerauftraege/{entity_id}/actions/deaktivieren",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "verkauf.dauerauftrag.deactivate",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -20267,6 +22847,29 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:workspace/letzte-dokumente:remove",
+      "label": "Aus Liste entfernen",
+      "description": "Aus Liste entfernen (workspace/letzte-dokumente)",
+      "category": "mask-action",
+      "domain": "workspace",
+      "mask": "workspace/letzte-dokumente",
+      "intent_phrases": [
+        "Aus Liste entfernen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "workspace/letzte-dokumente",
+        "actionKey": "remove",
+        "commandEndpoint": "/api/v1/recent-documents/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "DELETE",
         "dangerLevel": "safe"
       }
     },

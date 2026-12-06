@@ -110,6 +110,7 @@ domains:
       - vies_
       - ist_aggregation_
       - query_center
+      - waehrungskurse
     endpoint_prefixes:
       - finance
       - finanz
@@ -133,6 +134,16 @@ domains:
       - ebilanz_
       - erloeskennziffern
       - exchange_rates
+      - waehrung
+      - ust_id_pruefung
+      - steuernachweise
+      - steuerzuordnungen
+      - kontenplan_vorlagen
+      - kontenplan_vorlage
+      - berichtsschemata
+      - berichtsengine
+      - agrar_kontierung
+      - agrar_rollenkatalog
       - financial_reports
       - forderungsgruppen
       - gelangensbestaetigung
@@ -385,6 +396,11 @@ domains:
       - beleg_liste
       - beleg_druck
       - beleg_anlage
+      - beleg_artikel
+      - beleg_abladestellen
+      - beleg_kopfauswahl
+      - beleg_positionsauswahl
+      - beleg_umrechnung
       - auftrag_lesewege
       - beleg_erechnung
       - gutschrift_docflow
@@ -633,6 +649,13 @@ exact_service_stems:
   eudr_register_service: dms-compliance
   frachtbrief_service: logistics
   genossenschaft_service: platform
+  governance_beschluss_service: platform
+  genossenschaft_satzung_service: finance
+  genossenschaft_ergebnisverwendung_service: finance
+  genossenschaft_nebenbuch_service: finance
+  genossenschaft_spiegel_service: finance
+  genossenschaft_rueckverguetung_service: finance
+  genossenschaft_mitgliederabrechnung_service: finance
   preisfindung_service: finance
   webfleet_connect: logistics
   wiegung_service: inventory

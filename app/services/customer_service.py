@@ -5,10 +5,9 @@ from __future__ import annotations
 import json
 import logging
 from datetime import datetime
-from math import ceil
 
 from app.core.address import Address, parse_address
-from typing import Any, Optional, Union
+from typing import Any, Optional
 from uuid import UUID
 
 import httpx
@@ -285,6 +284,18 @@ class CustomerService:
         self._attach_credit_exception(customer_dict)
         return customer_dict
 
+    def _steuerstatus(self, partner_id: str) -> dict[str, Any]:
+        """Steuerstatus des Geschaeftspartners heute (Statushistorie mit Gueltigkeit)."""
+        from app.core.business_time import business_today
+        from app.finance.steuerfindung.partnerstatus import STATUS, status_am
+
+        stand = status_am(self.db, str(self.tenant_id), partner_id, business_today())
+        namen = {"regel": "regular", "pauschal_24": "ustg24_flat_rate", "klein": "small_business",
+                 "unbekannt": "unknown"}
+        return {"steuerstatus": dict(STATUS)[namen[stand.status]],
+                "steuerstatus_ab": stand.gueltig_von.isoformat() if stand.gueltig_von else None,
+                "steuerstatus_pruefung": stand.pruefstatus}
+
     def _attach_partner_mask_fields(self, customer_dict: dict[str, Any]) -> None:
         """Legacy-Register Steuern, Bank, System, Qualitaet, Marketing, Genossenschaft, Ausgabe, Schnittstellen."""
         partner_id = customer_dict.get("business_partner_id")
@@ -316,11 +327,14 @@ class CustomerService:
         if not row:
             return
         shares = row["mandatory_shares"]
+        from app.core.steuerarten import steuerart
+
         customer_dict.update(
             {
                 "ust_id": row["vat_id"] or customer_dict.get("tax_id"),
                 "steuernummer": row["tax_number"],
-                "steuerart": row["tax_type"],
+                "steuerart": steuerart(row["tax_type"]),
+                **self._steuerstatus(str(partner_id)),
                 "iban": row["iban"],
                 "bic": row["bic"],
                 "bankname": row["bank_name"],
@@ -981,6 +995,7 @@ class CustomerService:
             phone=customer_data.phone,
             partner_id=getattr(customer_data, "business_partner_id", None) or None,
             rollenfelder=rollenfelder,
+            suchbegriff=(getattr(customer_data, "suchbegriff", None) or "").strip() or None,
         )
         customer_data = customer_data.model_copy(update={"business_partner_id": partner})
         payload = _map_create_payload(customer_data)

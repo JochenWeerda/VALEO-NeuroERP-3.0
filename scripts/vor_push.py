@@ -53,6 +53,10 @@ REGISTER: list[tuple[str, list[str], str]] = [
      ["bash", "scripts/check_all_doc_generators.sh", "--check"],
      "python scripts/generate_openapi.py; python scripts/generate_code_inventories.py; "
      "bash scripts/check_all_doc_generators.sh  (das Sammelskript schreibt OpenAPI und Inventare nicht)"),
+    # 29.11.2026: response_model=dict[str, Any] machte "Backend (pytest + Postgres)" rot (test_welle14), vor_push
+    # waehlte den Test nicht aus, weil er die neue Datei nicht nennt.
+    ("Schwache Response-Modelle", ["python", "scripts/check_weak_response_models.py"],
+     "TypedObjectOut bzw. ein eigenes Schema statt dict/list/Any (app/api/v1/schemas/base.py)"),
     ("Tabellenkatalog (Lineage)", ["python", "scripts/tabellenkatalog_lineage.py", "--check"],
      "python scripts/tabellenkatalog_lineage.py"),
     ("RLS-Inventar (frisches Schema)", ["python", "scripts/rls_inventory.py", "--check"], "python scripts/rls_inventory.py"),
@@ -65,6 +69,8 @@ REGISTER: list[tuple[str, list[str], str]] = [
     ("Aktionskatalog der KI-Bedienung", ["python", "scripts/generate_screen_action_catalog.py", "--check"],
      "python scripts/generate_screen_action_catalog.py"),
     ("Masken-Studio-Ratsche", ["python", "scripts/mask_studio_inventory.py", "--check"], "python scripts/mask_studio_inventory.py"),
+    ("Listen-Routen der Omnibox", ["python", "scripts/generate_screen_list_routes.py", "--check"],
+     "python scripts/generate_screen_list_routes.py"),
     ("Domaenenabnahme (M4)", ["python", "scripts/domaenen_abnahme.py", "--check"], "python scripts/domaenen_abnahme.py"),
     ("Maskenfamilien-Versionen", ["python", "scripts/generate_mask_family_versions.py", "--check"],
      "python scripts/generate_mask_family_versions.py"),
@@ -83,6 +89,12 @@ _REGISTER_FILTER: list[str] | None = None
 IMMER = ["tests/test_mask_endpoint_inventory.py", "tests/test_rls_inventory_contract.py",
          # Woertliche Kopien der ScreenDefinitions im Frontend (23.11.2026: #172 erst in CI rot).
          "tests/test_multi_domain_uix_fixture_contract.py"]
+
+#: Aenderungen an Masken (ScreenDefinitions, Routen, Navigation) ...
+MASKEN_PFADE = ("app/core/screen_definitions", "packages/frontend-web/src/app/navigation/",
+                "packages/frontend-web/src/pages/")
+#: ... ziehen die Tests nach, die alle Masken durchgehen.
+MASKEN_VERTRAG = r"SCREEN_DEFINITION_BUILDERS|_beleg_definitions|list_screen_definitions|omnibox-catalog"
 
 #: Skip-Gruende, die heissen: die Datenbank fehlte - das ist ein Fehler, kein Skip.
 STILLER_SKIP = re.compile(
@@ -414,6 +426,11 @@ def betroffene_tests(base: str) -> list[str]:
         if unklar:
             # Nicht auf Vermutungen verlassen, wenn dynamisches DDL nicht aufloesbar ist.
             raise RuntimeError("Migration enthaelt nicht statisch auswertbares DDL; nach koordinierter Pruefstandsvorbereitung mit --volle-tests erneut pruefen.")
+    if any(p.startswith(MASKEN_PFADE) for p in vorhanden | entfernt):
+        # Neue oder geaenderte Masken pruefen die systemweiten Maskenvertraege mit (30.11.2026: #253 erst in CI rot -
+        # Kopf mit Journal-IDs, Freigabe bei "high", Listen-Route, Identitaet; ein Grep auf Namen fand sie nicht).
+        for treffer in _git("grep", "-l", "-E", MASKEN_VERTRAG, "--", "tests/*.py").split():
+            tests.add(treffer)
     tests.update(p for p in IMMER if (REPO / p).exists())
     tests.update(str(p.relative_to(REPO)).replace("\\", "/") for p in (REPO / "tests").glob("*ratsche*.py"))
     return sorted(t for t in tests if (REPO / t).exists() and "/fixtures/" not in t)

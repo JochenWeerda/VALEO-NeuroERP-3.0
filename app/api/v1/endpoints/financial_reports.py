@@ -1,31 +1,35 @@
 """
 Financial Reports API
 FIBU-REP-01: Standardreports (Bilanz/GuV/BWA) Backend-Integration
+
+Alle Zahlen kommen aus ``app.finance.jahresabschluss`` (Buchungsperiode, Kontoart). Ein Lesefehler ist 503, nie ein
+leerer Bericht.
 """
 
-from app.auth.finance_roles import finance_read
-from typing import List, Optional, Dict, Any, Tuple
 import io
 import logging
 import re
 from calendar import monthrange
-from decimal import Decimal
 from datetime import date, datetime
+from decimal import Decimal
+from typing import Any, List, Optional, Tuple
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
-from sqlalchemy.orm import Session
-from sqlalchemy import text
-from sqlalchemy.exc import OperationalError, ProgrammingError
 from pydantic import BaseModel
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app.api.v1.schemas.base import TypedObjectOut
+from app.api.v1.schemas.financial_reports_schemas import FinancialReportsOut
+from app.auth.finance_roles import finance_read
+from app.core.tenant import get_tenant_id  # Mandant aus dem Token (bis 27.10.2026 ?tenant_id=system)
+from app.finance.jahresabschluss import NULL, GuV, Kontosaldo, bilanz, guv, jahresbeginn
 
 from ....core.database import get_db
 
 logger = logging.getLogger(__name__)
-
-from app.api.v1.schemas.base import BaseSchema, TypedObjectOut
-from app.api.v1.schemas.financial_reports_schemas import FinancialReportsOut
-from app.core.tenant import get_tenant_id  # Mandant aus dem Token (bis 27.10.2026 ?tenant_id=system)
 
 
 router = APIRouter(prefix="/financial-reports", tags=["finance", "reports"])
@@ -49,41 +53,6 @@ def _period_end_date(period: str) -> date:
     return date(year, month, monthrange(year, month)[1])
 
 
-def _empty_balance_sheet(period: str, as_of_date: date) -> "BalanceSheet":
-    return BalanceSheet(
-        period=period,
-        as_of_date=as_of_date,
-        assets=[],
-        liabilities=[],
-        equity=[],
-        total_assets=Decimal("0.00"),
-        total_liabilities=Decimal("0.00"),
-        total_equity=Decimal("0.00"),
-        is_balanced=True,
-    )
-
-
-def _empty_profit_loss(period: str) -> "ProfitLoss":
-    return ProfitLoss(
-        period=period,
-        revenue=[],
-        expenses=[],
-        total_revenue=Decimal("0.00"),
-        total_expenses=Decimal("0.00"),
-        net_income=Decimal("0.00"),
-    )
-
-
-def _empty_bwa(period: str) -> "BWA":
-    return BWA(
-        period=period,
-        items=[],
-        total_revenue=Decimal("0.00"),
-        total_costs=Decimal("0.00"),
-        net_result=Decimal("0.00"),
-    )
-
-
 class BalanceSheetItem(BaseModel):
     """Balance sheet item"""
     account_number: str
@@ -104,6 +73,8 @@ class BalanceSheet(BaseModel):
     total_assets: Decimal
     total_liabilities: Decimal
     total_equity: Decimal
+    #: Saldo der Erfolgskonten seit Jahresbeginn, im Eigenkapital enthalten, bis der Saldenvortrag ihn bucht.
+    current_year_result: Decimal = Decimal("0.00")
     is_balanced: bool
 
 
@@ -146,352 +117,150 @@ class BWA(BaseModel):
     net_result: Decimal
 
 
-@router.get("/balance-sheet", response_model=BalanceSheet, summary="Balance sheet abrufen", dependencies=[Depends(finance_read)])
+def _nicht_verfuegbar(db: Session, bericht: str, exc: Exception) -> HTTPException:
+    """Ein Bericht, der nicht gelesen werden kann, ist nicht verfuegbar - nie leer (bis 29.11.2026 kam ein leerer)."""
+    db.rollback()
+    logger.error("%s: Datenbankfehler: %s", bericht, exc)
+    return HTTPException(status_code=503, detail=f"{bericht} ist vorübergehend nicht verfügbar.")
+
+
+def _bilanzposten(konto: Kontosaldo, vorzeichen: int) -> BalanceSheetItem:
+    return BalanceSheetItem(account_number=konto.nummer, account_name=konto.name, account_type=konto.art.upper(),
+                            balance=konto.saldo * vorzeichen)
+
+
+def _guv_posten(konto: Kontosaldo, vorzeichen: int) -> ProfitLossItem:
+    return ProfitLossItem(account_number=konto.nummer, account_name=konto.name, account_type=konto.art.upper(),
+                          amount=konto.saldo * vorzeichen)
+
+
+def _lies_guv(db: Session, tenant_id: str, von: str, bis: str) -> GuV:
+    try:
+        return guv(db, tenant_id, von, bis)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, "GuV", exc) from exc
+
+
+def _profit_loss(stand: GuV, period: str) -> ProfitLoss:
+    return ProfitLoss(period=period,
+                      revenue=[_guv_posten(k, -1) for k in stand.erloese],
+                      expenses=[_guv_posten(k, 1) for k in stand.aufwendungen],
+                      total_revenue=stand.summe_erloese, total_expenses=stand.summe_aufwendungen,
+                      net_income=stand.ergebnis)
+
+
+@router.get("/balance-sheet", response_model=BalanceSheet, summary="Bilanz zum Periodenende",
+            dependencies=[Depends(finance_read)])
 async def get_balance_sheet(
-    period: str = Query(..., description="Accounting period (YYYY-MM)"),
-    as_of_date: Optional[date] = Query(None, description="As of date (defaults to end of period)"),
+    period: str = Query(..., description="Buchungsperiode (YYYY-MM)"),
+    as_of_date: Optional[date] = Query(None, description="Stichtag (Vorgabe: Ende der Periode)"),
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db)
 ):
-    """
-    Get balance sheet for a period.
-    """
+    """Bilanz zum Ende der Periode: Bestandskonten seit Beginn des Geschaeftsjahres (Eroeffnungsbuchung eingeschlossen)
+    und das laufende Jahresergebnis im Eigenkapital (``app.finance.jahresabschluss``)."""
+    _parse_period_yyyy_mm(period)
     if not as_of_date:
         as_of_date = _period_end_date(period)
-    else:
-        _parse_period_yyyy_mm(period)
-
     try:
-        # Get all accounts with balances
-        accounts_query = text("""
-            SELECT 
-                coa.account_number,
-                coa.account_name,
-                coa.account_type,
-                coa.parent_account_id,
-                COALESCE(SUM(CASE WHEN jel.debit > 0 THEN jel.debit ELSE 0 END), 0) as total_debit,
-                COALESCE(SUM(CASE WHEN jel.credit > 0 THEN jel.credit ELSE 0 END), 0) as total_credit
-            FROM domain_erp.chart_of_accounts coa
-            LEFT JOIN domain_erp.journal_entry_lines jel ON coa.id = jel.account_id
-            LEFT JOIN domain_erp.journal_entries je ON jel.journal_entry_id = je.id
-            WHERE coa.tenant_id = :tenant_id
-            AND (je.tenant_id = :tenant_id OR je.tenant_id IS NULL)
-            AND je.status IN ('posted', 'reversed')
-            AND (TO_CHAR(je.entry_date, 'YYYY-MM') <= :period OR je.entry_date IS NULL)
-            GROUP BY coa.id, coa.account_number, coa.account_name, coa.account_type, coa.parent_account_id
-            ORDER BY coa.account_number
-        """)
-        
-        rows = db.execute(accounts_query, {
-            "tenant_id": tenant_id,
-            "period": period
-        }).fetchall()
-        
-        assets = []
-        liabilities = []
-        equity = []
-        
-        for row in rows:
-            account_number = str(row[0])
-            account_name = str(row[1])
-            account_type = str(row[2])
-            parent_account = str(row[3]) if row[3] else None
-            total_debit = Decimal(str(row[4])) if row[4] else Decimal("0.00")
-            total_credit = Decimal(str(row[5])) if row[5] else Decimal("0.00")
-            
-            # Calculate balance based on account type
-            if account_type == 'ASSET':
-                balance = total_debit - total_credit
-            elif account_type in ['LIABILITY', 'EQUITY']:
-                balance = total_credit - total_debit
-            else:
-                balance = Decimal("0.00")
-            
-            # Skip zero balances
-            if abs(balance) < Decimal("0.01"):
-                continue
-            
-            item = BalanceSheetItem(
-                account_number=account_number,
-                account_name=account_name,
-                account_type=account_type,
-                balance=balance,
-                parent_account=parent_account,
-                level=0
-            )
-            
-            if account_type == 'ASSET':
-                assets.append(item)
-            elif account_type == 'LIABILITY':
-                liabilities.append(item)
-            elif account_type == 'EQUITY':
-                equity.append(item)
-        
-        total_assets = sum((item.balance for item in assets), Decimal("0.00"))
-        total_liabilities = sum((item.balance for item in liabilities), Decimal("0.00"))
-        total_equity = sum((item.balance for item in equity), Decimal("0.00"))
-        is_balanced = abs(total_assets - (total_liabilities + total_equity)) < Decimal("0.01")
-        
-        return BalanceSheet(
-            period=period,
-            as_of_date=as_of_date,
-            assets=assets,
-            liabilities=liabilities,
-            equity=equity,
-            total_assets=total_assets,
-            total_liabilities=total_liabilities,
-            total_equity=total_equity,
-            is_balanced=is_balanced
-        )
-        
-    except HTTPException:
-        raise
-    except (OperationalError, ProgrammingError) as e:
-        db.rollback()
-        logger.warning("Balance sheet fallback to empty due to DB availability issue: %s", e)
-        return _empty_balance_sheet(period, as_of_date)
-    except Exception as e:
-        logger.exception("Unexpected balance sheet error, returning empty report: %s", e)
-        return _empty_balance_sheet(period, as_of_date)
+        stand = bilanz(db, tenant_id, period)
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, "Bilanz", exc) from exc
+    eigenkapital = [_bilanzposten(k, -1) for k in stand.eigenkapital]
+    if stand.jahresergebnis != NULL:
+        eigenkapital.append(BalanceSheetItem(account_number="", account_name="Jahresergebnis (laufendes Jahr)",
+                                             account_type="EQUITY", balance=stand.jahresergebnis))
+    return BalanceSheet(
+        period=period,
+        as_of_date=as_of_date,
+        assets=[_bilanzposten(k, 1) for k in stand.aktiva],
+        liabilities=[_bilanzposten(k, -1) for k in stand.fremdkapital],
+        equity=eigenkapital,
+        total_assets=stand.summe_aktiva,
+        total_liabilities=stand.summe_fremdkapital,
+        total_equity=stand.summe_eigenkapital,
+        current_year_result=stand.jahresergebnis,
+        is_balanced=stand.ausgeglichen,
+    )
 
 
-@router.get("/profit-loss", response_model=ProfitLoss, summary="Profit loss abrufen", dependencies=[Depends(finance_read)])
-async def get_profit_loss(
-    period: str = Query(..., description="Accounting period (YYYY-MM)"),
+@router.get("/balance-sheet/ausweis", response_model=TypedObjectOut,
+            summary="Bilanzausweis nach freigegebenen Berichtszuordnungen (fest, Wechselkonto, brutto je Personenkonto)",
+            dependencies=[Depends(finance_read)])
+def get_balance_sheet_ausweis(
+    period: str = Query(..., description="Buchungsperiode (YYYY-MM)"),
     tenant_id: str = Depends(get_tenant_id),
-    db: Session = Depends(get_db)
-):
-    """
-    Get profit & loss statement for a period.
-    """
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Positionen je Berichtscode mit Anteilen je Konto und Personenkonto (Drilldown), Klaerungen und
+    Abschlussfaehigkeit (``app.finance.bilanzausweis``). Die Buchungen bleiben unveraendert."""
+    from app.finance.bilanzausweis import bilanzausweis
+
     _parse_period_yyyy_mm(period)
     try:
-        # Get revenue accounts (typically 4xxx, 5xxx, 6xxx, 7xxx, 8xxx)
-        revenue_query = text("""
-            SELECT 
-                coa.account_number,
-                coa.account_name,
-                'REVENUE' as account_type,
-                COALESCE(SUM(CASE WHEN jel.credit > 0 THEN jel.credit ELSE 0 END), 0) as total_credit,
-                COALESCE(SUM(CASE WHEN jel.debit > 0 THEN jel.debit ELSE 0 END), 0) as total_debit
-            FROM domain_erp.chart_of_accounts coa
-            LEFT JOIN domain_erp.journal_entry_lines jel ON coa.id = jel.account_id
-            LEFT JOIN domain_erp.journal_entries je ON jel.journal_entry_id = je.id
-            WHERE coa.tenant_id = :tenant_id
-            AND coa.account_number LIKE '4%'
-            AND (je.tenant_id = :tenant_id OR je.tenant_id IS NULL)
-            AND je.status IN ('posted', 'reversed')
-            AND TO_CHAR(je.entry_date, 'YYYY-MM') = :period
-            GROUP BY coa.id, coa.account_number, coa.account_name
-            HAVING ABS(COALESCE(SUM(CASE WHEN jel.credit > 0 THEN jel.credit ELSE 0 END), 0) - 
-                       COALESCE(SUM(CASE WHEN jel.debit > 0 THEN jel.debit ELSE 0 END), 0)) >= 0.01
-            ORDER BY coa.account_number
-        """)
-        
-        revenue_rows = db.execute(revenue_query, {
-            "tenant_id": tenant_id,
-            "period": period
-        }).fetchall()
-        
-        revenue = []
-        for row in revenue_rows:
-            total_credit = Decimal(str(row[3])) if row[3] else Decimal("0.00")
-            total_debit = Decimal(str(row[4])) if row[4] else Decimal("0.00")
-            amount = total_credit - total_debit  # Revenue is credit - debit
-            
-            if abs(amount) >= Decimal("0.01"):
-                revenue.append(ProfitLossItem(
-                    account_number=str(row[0]),
-                    account_name=str(row[1]),
-                    account_type='REVENUE',
-                    amount=amount,
-                    level=0
-                ))
-        
-        # Get expense accounts (typically 5xxx, 6xxx, 7xxx, 8xxx)
-        expense_query = text("""
-            SELECT 
-                coa.account_number,
-                coa.account_name,
-                'EXPENSE' as account_type,
-                COALESCE(SUM(CASE WHEN jel.debit > 0 THEN jel.debit ELSE 0 END), 0) as total_debit,
-                COALESCE(SUM(CASE WHEN jel.credit > 0 THEN jel.credit ELSE 0 END), 0) as total_credit
-            FROM domain_erp.chart_of_accounts coa
-            LEFT JOIN domain_erp.journal_entry_lines jel ON coa.id = jel.account_id
-            LEFT JOIN domain_erp.journal_entries je ON jel.journal_entry_id = je.id
-            WHERE coa.tenant_id = :tenant_id
-            AND (coa.account_number LIKE '5%' OR coa.account_number LIKE '6%' OR 
-                 coa.account_number LIKE '7%' OR coa.account_number LIKE '8%')
-            AND (je.tenant_id = :tenant_id OR je.tenant_id IS NULL)
-            AND je.status IN ('posted', 'reversed')
-            AND TO_CHAR(je.entry_date, 'YYYY-MM') = :period
-            GROUP BY coa.id, coa.account_number, coa.account_name
-            HAVING ABS(COALESCE(SUM(CASE WHEN jel.debit > 0 THEN jel.debit ELSE 0 END), 0) - 
-                       COALESCE(SUM(CASE WHEN jel.credit > 0 THEN jel.credit ELSE 0 END), 0)) >= 0.01
-            ORDER BY coa.account_number
-        """)
-        
-        expense_rows = db.execute(expense_query, {
-            "tenant_id": tenant_id,
-            "period": period
-        }).fetchall()
-        
-        expenses = []
-        for row in expense_rows:
-            total_debit = Decimal(str(row[3])) if row[3] else Decimal("0.00")
-            total_credit = Decimal(str(row[4])) if row[4] else Decimal("0.00")
-            amount = total_debit - total_credit  # Expenses are debit - credit
-            
-            if abs(amount) >= Decimal("0.01"):
-                expenses.append(ProfitLossItem(
-                    account_number=str(row[0]),
-                    account_name=str(row[1]),
-                    account_type='EXPENSE',
-                    amount=amount,
-                    level=0
-                ))
-        
-        total_revenue = sum((item.amount for item in revenue), Decimal("0.00"))
-        total_expenses = sum((item.amount for item in expenses), Decimal("0.00"))
-        net_income = total_revenue - total_expenses
-        
-        return ProfitLoss(
-            period=period,
-            revenue=revenue,
-            expenses=expenses,
-            total_revenue=total_revenue,
-            total_expenses=total_expenses,
-            net_income=net_income
-        )
-        
-    except HTTPException:
-        raise
-    except (OperationalError, ProgrammingError) as e:
-        db.rollback()
-        logger.warning("Profit/Loss fallback to empty due to DB availability issue: %s", e)
-        return _empty_profit_loss(period)
-    except Exception as e:
-        logger.exception("Unexpected profit/loss error, returning empty report: %s", e)
-        return _empty_profit_loss(period)
+        return bilanzausweis(db, tenant_id, period).als_dict()
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, "Bilanzausweis", exc) from exc
 
 
-@router.get("/bwa", response_model=BWA, summary="Bwa abrufen", dependencies=[Depends(finance_read)])
-async def get_bwa(
-    period: str = Query(..., description="Accounting period (YYYY-MM)"),
+@router.get("/profit-loss", response_model=ProfitLoss, summary="Gewinn- und Verlustrechnung",
+            dependencies=[Depends(finance_read)])
+async def get_profit_loss(
+    period: str = Query(..., description="Buchungsperiode (YYYY-MM), bis einschliesslich"),
+    from_period: Optional[str] = Query(None, description="Ab Periode (YYYY-MM); Vorgabe: dieselbe Periode"),
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db)
 ):
+    """GuV der Perioden ``from_period`` bis ``period``; Erloese und Aufwand nach der Kontoart."""
+    _parse_period_yyyy_mm(period)
+    von = from_period or period
+    _parse_period_yyyy_mm(von)
+    return _profit_loss(_lies_guv(db, tenant_id, von, period), period)
+
+
+def _anteil(betrag: Decimal, umsatz: Decimal) -> Decimal:
+    return (betrag / umsatz * 100).quantize(Decimal("0.01")) if umsatz > 0 else Decimal("0.00")
+
+
+@router.get("/bwa", response_model=BWA, summary="Betriebswirtschaftliche Auswertung",
+            dependencies=[Depends(finance_read)])
+async def get_bwa(
+    period: str = Query(..., description="Buchungsperiode (YYYY-MM)"),
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db)
+):
+    """BWA: Periode, Vorperiode und aufgelaufenes Geschaeftsjahr (erste Periode des Geschaeftsjahres bis Periode).
+
+    Materialaufwand sind die Konten der Kategorie Wareneinsatz; alles andere ist sonstiger Aufwand. Eine eigene
+    Personalzeile gibt es nicht, weil der Kontenplan Personalaufwand nicht kennzeichnet - die Kontonummer sagt es
+    je Kontenrahmen anders (bis 29.11.2026 galt "beginnt mit 6").
     """
-    Get BWA (Betriebswirtschaftliche Auswertung) for a period.
-    """
-    year_int, month_int = _parse_period_yyyy_mm(period)
+    jahr, monat = _parse_period_yyyy_mm(period)
+    vorperiode = f"{jahr - 1}-12" if monat == 1 else f"{jahr}-{monat - 1:02d}"
+    aktuell = _lies_guv(db, tenant_id, period, period)
+    vorher = _lies_guv(db, tenant_id, vorperiode, vorperiode)
     try:
-        
-        # Get current period data
-        current_period_data = await get_profit_loss(period, tenant_id, db)
-        
-        # Get previous period
-        if month_int == 1:
-            prev_period = f"{year_int - 1}-12"
-        else:
-            prev_period = f"{year_int}-{month_int - 1:02d}"
-        
-        previous_period_data = await get_profit_loss(prev_period, tenant_id, db)
-        
-        # Get year-to-date data
-        ytd_period = f"{year_int}-12"
-        ytd_data = await get_profit_loss(ytd_period, tenant_id, db)
-        
-        items = []
-        
-        # Revenue positions
-        items.append(BWAItem(
-            position="1",
-            description="UmsatzerlÃ¶se",
-            current_period=current_period_data.total_revenue,
-            previous_period=previous_period_data.total_revenue,
-            year_to_date=ytd_data.total_revenue,
-            percentage=Decimal("100.00")
-        ))
-        
-        # Material costs
-        material_expenses = sum(item.amount for item in current_period_data.expenses 
-                               if item.account_number.startswith('5'))
-        items.append(BWAItem(
-            position="2",
-            description="Materialaufwand",
-            current_period=material_expenses,
-            previous_period=sum(item.amount for item in previous_period_data.expenses 
-                               if item.account_number.startswith('5')),
-            year_to_date=sum(item.amount for item in ytd_data.expenses 
-                           if item.account_number.startswith('5')),
-            percentage=(material_expenses / current_period_data.total_revenue * 100) 
-                       if current_period_data.total_revenue > 0 else Decimal("0.00")
-        ))
-        
-        # Personnel costs
-        personnel_expenses = sum(item.amount for item in current_period_data.expenses 
-                               if item.account_number.startswith('6'))
-        items.append(BWAItem(
-            position="3",
-            description="Personalaufwand",
-            current_period=personnel_expenses,
-            previous_period=sum(item.amount for item in previous_period_data.expenses 
-                               if item.account_number.startswith('6')),
-            year_to_date=sum(item.amount for item in ytd_data.expenses 
-                           if item.account_number.startswith('6')),
-            percentage=(personnel_expenses / current_period_data.total_revenue * 100) 
-                       if current_period_data.total_revenue > 0 else Decimal("0.00")
-        ))
-        
-        # Other expenses
-        other_expenses = sum(item.amount for item in current_period_data.expenses 
-                           if not item.account_number.startswith('5') and 
-                              not item.account_number.startswith('6'))
-        items.append(BWAItem(
-            position="4",
-            description="Sonstige Aufwendungen",
-            current_period=other_expenses,
-            previous_period=sum(item.amount for item in previous_period_data.expenses 
-                               if not item.account_number.startswith('5') and 
-                                  not item.account_number.startswith('6')),
-            year_to_date=sum(item.amount for item in ytd_data.expenses 
-                           if not item.account_number.startswith('5') and 
-                              not item.account_number.startswith('6')),
-            percentage=(other_expenses / current_period_data.total_revenue * 100) 
-                       if current_period_data.total_revenue > 0 else Decimal("0.00")
-        ))
-        
-        total_costs = material_expenses + personnel_expenses + other_expenses
-        net_result = current_period_data.total_revenue - total_costs
-        
-        items.append(BWAItem(
-            position="5",
-            description="JahresÃ¼berschuss/-fehlbetrag",
-            current_period=net_result,
-            previous_period=previous_period_data.net_income,
-            year_to_date=ytd_data.net_income,
-            percentage=(net_result / current_period_data.total_revenue * 100) 
-                       if current_period_data.total_revenue > 0 else Decimal("0.00")
-        ))
-        
-        return BWA(
-            period=period,
-            items=items,
-            total_revenue=current_period_data.total_revenue,
-            total_costs=total_costs,
-            net_result=net_result
-        )
-        
-    except HTTPException:
-        raise
-    except (OperationalError, ProgrammingError) as e:
-        db.rollback()
-        logger.warning("BWA fallback to empty due to DB availability issue: %s", e)
-        return _empty_bwa(period)
-    except Exception as e:
-        logger.exception("Unexpected BWA error, returning empty report: %s", e)
-        return _empty_bwa(period)
+        ab = jahresbeginn(db, tenant_id, period)
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, "BWA", exc) from exc
+    jahr_bisher = _lies_guv(db, tenant_id, ab, period)
+    umsatz = aktuell.summe_erloese
+
+    def zeile(position: str, text_: str, wert) -> BWAItem:
+        return BWAItem(position=position, description=text_, current_period=wert(aktuell),
+                       previous_period=wert(vorher), year_to_date=wert(jahr_bisher),
+                       percentage=_anteil(wert(aktuell), umsatz))
+
+    items = [
+        zeile("1", "Umsatzerlöse", lambda g: g.summe_erloese),
+        zeile("2", "Materialaufwand", lambda g: g.materialaufwand),
+        zeile("3", "Sonstiger Aufwand", lambda g: g.summe_aufwendungen - g.materialaufwand),
+        zeile("4", "Ergebnis", lambda g: g.ergebnis),
+    ]
+    return BWA(period=period, items=items, total_revenue=umsatz, total_costs=aktuell.summe_aufwendungen,
+               net_result=aktuell.ergebnis)
 
 
 @router.get("/drilldown", response_model=list[FinancialReportsOut], summary="Report drilldown abrufen", dependencies=[Depends(finance_read)])
@@ -503,13 +272,13 @@ async def get_report_drilldown(
     db: Session = Depends(get_db),
 ):
     """
-    FIBU-REP-02: Drilldown â€” list journal entry lines for an account in a period.
+    FIBU-REP-02: Drilldown - list journal entry lines for an account in a period.
     """
     _parse_period_yyyy_mm(period)
     try:
         rows = db.execute(
             text("""
-                SELECT jel.id, jel.journal_entry_id, jel.account_id, jel.debit, jel.credit,
+                SELECT jel.id, jel.journal_entry_id, jel.account_id, jel.debit_amount, jel.credit_amount,
                        jel.description, jel.reference, je.entry_number, je.entry_date,
                        je.description AS entry_description
                 FROM domain_erp.journal_entry_lines jel
@@ -517,7 +286,7 @@ async def get_report_drilldown(
                 JOIN domain_erp.chart_of_accounts coa ON coa.id = jel.account_id
                 WHERE coa.tenant_id = :tenant_id AND coa.account_number = :account
                   AND je.tenant_id = :tenant_id AND je.status IN ('posted', 'reversed')
-                  AND TO_CHAR(je.entry_date, 'YYYY-MM') = :period
+                  AND je.period = :period
                 ORDER BY je.entry_date DESC, je.entry_number
                 LIMIT :lim
             """),
@@ -542,9 +311,8 @@ async def get_report_drilldown(
             }
             for r in rows
         ]
-    except (OperationalError, ProgrammingError) as e:
-        logger.warning("Drilldown query failed: %s", e)
-        return []
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, "Drilldown", exc) from exc
 
 
 def _report_to_rows(report_type: str, data: Any) -> List[List[str]]:
@@ -560,17 +328,17 @@ def _report_to_rows(report_type: str, data: Any) -> List[List[str]]:
             rows.append([item.account_number, item.account_name, str(item.balance)])
         for item in getattr(data, "equity", []):
             rows.append([item.account_number, item.account_name, str(item.balance)])
-        rows.append(["Summe Passiva", "", str(data.total_liabilities)])
+        rows.append(["Summe Passiva", "", str(data.total_liabilities + data.total_equity)])
     elif hasattr(data, "revenue") and hasattr(data, "expenses"):
-        rows.append(["ErlÃ¶se", "", ""])
+        rows.append(["Erlöse", "", ""])
         for item in data.revenue:
             rows.append([item.account_number, item.account_name, str(item.amount)])
-        rows.append(["Summe ErlÃ¶se", "", str(data.total_revenue)])
+        rows.append(["Summe Erlöse", "", str(data.total_revenue)])
         rows.append(["Aufwendungen", "", ""])
         for item in data.expenses:
             rows.append([item.account_number, item.account_name, str(item.amount)])
         rows.append(["Summe Aufwendungen", "", str(data.total_expenses)])
-        rows.append(["JahresÃ¼berschuss/-fehlbetrag", "", str(data.net_income)])
+        rows.append(["Jahresüberschuss/-fehlbetrag", "", str(data.net_income)])
     elif hasattr(data, "items"):
         rows.append(["Position", "Beschreibung", "Aktuelle Periode", "Vorperiode", "Jahr", "%"])
         for item in data.items:
@@ -601,11 +369,11 @@ async def export_report(
     _parse_period_yyyy_mm(period)
     try:
         if report_type == "balance-sheet":
-            data = await get_balance_sheet(period, None, tenant_id, db)
+            data = await get_balance_sheet(period=period, as_of_date=None, tenant_id=tenant_id, db=db)
         elif report_type == "profit-loss":
-            data = await get_profit_loss(period, tenant_id, db)
+            data = await get_profit_loss(period=period, from_period=None, tenant_id=tenant_id, db=db)
         elif report_type == "bwa":
-            data = await get_bwa(period, tenant_id, db)
+            data = await get_bwa(period=period, tenant_id=tenant_id, db=db)
         else:
             raise HTTPException(status_code=400, detail=f"Unknown report type: {report_type}")
 
@@ -689,7 +457,7 @@ async def export_report(
 async def get_periodenvergleich(
     periode_aktuell: str = Query(..., description="Aktuelle Periode YYYY-MM"),
     periode_vergleich: str = Query(..., description="Vergleichsperiode YYYY-MM (Vormonat/Vorjahr)"),
-    konto_klasse: str = Query(None, description="Kontoklasse-Präfix (z.B. '4' für Erlöse)"),
+    konto_klasse: str = Query(None, description="Kontonummern-Präfix (z. B. '8' für Erlöse in SKR03)"),
     tenant_id: str = Depends(get_tenant_id),
     limit: int = Query(200, ge=1, le=1000),
     db: Session = Depends(get_db),
@@ -718,27 +486,27 @@ async def get_periodenvergleich(
                     coa.account_number,
                     coa.account_name,
                     coa.account_type,
-                    TO_CHAR(je.entry_date, 'YYYY-MM') AS periode,
-                    SUM(jel.debit)  AS total_debit,
-                    SUM(jel.credit) AS total_credit,
-                    SUM(jel.debit - jel.credit) AS saldo
+                    je.period AS periode,
+                    SUM(jel.debit_amount)  AS total_debit,
+                    SUM(jel.credit_amount) AS total_credit,
+                    SUM(jel.debit_amount - jel.credit_amount) AS saldo
                 FROM domain_erp.chart_of_accounts coa
                 JOIN domain_erp.journal_entry_lines jel ON jel.account_id = coa.id
                 JOIN domain_erp.journal_entries je       ON je.id = jel.journal_entry_id
                 WHERE coa.tenant_id = :tenant_id
                   AND je.tenant_id  = :tenant_id
                   AND je.status IN ('posted', 'reversed')
-                  AND TO_CHAR(je.entry_date, 'YYYY-MM') IN (:p_akt, :p_vgl)
+                  AND je.period IN (:p_akt, :p_vgl)
                   {where_kl}
-                GROUP BY coa.account_number, coa.account_name, coa.account_type,
-                         TO_CHAR(je.entry_date, 'YYYY-MM')
+                GROUP BY coa.account_number, coa.account_name, coa.account_type, je.period
             )
             SELECT
                 account_number,
                 account_name,
                 account_type,
-                MAX(CASE WHEN periode = :p_akt THEN saldo ELSE 0 END) AS saldo_aktuell,
-                MAX(CASE WHEN periode = :p_vgl THEN saldo ELSE 0 END) AS saldo_vergleich
+                -- SUM, nicht MAX: bis 29.11.2026 machte MAX(..., 0) aus jedem Haben-Saldo (Erloese) eine Null.
+                SUM(CASE WHEN periode = :p_akt THEN saldo ELSE 0 END) AS saldo_aktuell,
+                SUM(CASE WHEN periode = :p_vgl THEN saldo ELSE 0 END) AS saldo_vergleich
             FROM saldi
             GROUP BY account_number, account_name, account_type
             ORDER BY account_number
@@ -767,10 +535,8 @@ async def get_periodenvergleich(
             "zeilen": result,
             "count": len(result),
         }
-    except (OperationalError, ProgrammingError) as exc:
-        logger.warning("Periodenvergleich query failed: %s", exc)
-        return {"periode_aktuell": periode_aktuell, "periode_vergleich": periode_vergleich,
-                "zeilen": [], "count": 0}
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, "Periodenvergleich", exc) from exc
 
 
 @router.get(
@@ -799,7 +565,7 @@ async def get_beleg_drilldown(
 
         lines_rows = db.execute(text("""
             SELECT jel.id, coa.account_number, coa.account_name,
-                   jel.debit, jel.credit, jel.description, jel.reference
+                   jel.debit_amount, jel.credit_amount, jel.description, jel.reference
               FROM domain_erp.journal_entry_lines jel
               LEFT JOIN domain_erp.chart_of_accounts coa ON coa.id = jel.account_id
              WHERE jel.journal_entry_id = :id
@@ -833,7 +599,8 @@ async def get_beleg_drilldown(
         }
     except HTTPException:
         raise
-    except (OperationalError, ProgrammingError) as exc:
+    except SQLAlchemyError as exc:
+        db.rollback()
         logger.warning("Beleg-Drilldown failed: %s", exc)
         raise HTTPException(status_code=503, detail="DB-Fehler beim Beleg-Drilldown") from exc
 

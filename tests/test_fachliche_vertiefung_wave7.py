@@ -10,6 +10,35 @@ from decimal import Decimal
 # ── Daueraufträge ─────────────────────────────────────────────────────────────
 
 class TestDauerauftraege:
+    def test_deaktivieren_aendert_nur_den_aktiven_auftrag_des_mandanten(self):
+        from fastapi import HTTPException
+        from sqlalchemy import create_engine, text
+        from sqlalchemy.orm import Session
+
+        from app.api.v1.endpoints.dauerauftraege import deaktivieren
+        from app.core.screen_definitions_domain_batch15 import build_verkauf_dauerauftraege_screen_definition
+
+        definition = build_verkauf_dauerauftraege_screen_definition()
+        assert definition["identityField"] == "da_nr"
+        (action,) = definition["actions"]
+        assert action["commandEndpoint"] == "/api/v1/dauerauftraege/{entity_id}/actions/deaktivieren"
+        assert action["auditReasonRequired"] and action["requiresConfirmation"]
+
+        engine = create_engine("sqlite://")
+        with Session(engine) as db:
+            db.execute(text("ATTACH DATABASE ':memory:' AS domain_shared"))
+            db.execute(text("CREATE TABLE domain_shared.dauerauftraege "
+                            "(id TEXT PRIMARY KEY, tenant_id TEXT, da_nr TEXT, aktiv BOOLEAN)"))
+            db.execute(text("INSERT INTO domain_shared.dauerauftraege VALUES "
+                            "('eins', 'a', 'DA-1', TRUE), ('zwei', 'b', 'DA-1', TRUE)"))
+            db.commit()
+            assert deaktivieren("DA-1", db, "a").status_code == 204
+            with pytest.raises(HTTPException) as absent:
+                deaktivieren("DA-1", db, "a")
+            assert absent.value.status_code == 404
+            assert db.execute(text("SELECT aktiv FROM domain_shared.dauerauftraege ORDER BY id")).scalars().all() == [0, 1]
+        engine.dispose()
+
     def test_naechster_termin_monatlich(self):
         from app.api.v1.endpoints.dauerauftraege import _naechster_termin
         start = date(2024, 1, 31)

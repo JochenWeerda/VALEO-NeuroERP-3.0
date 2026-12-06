@@ -170,6 +170,7 @@ classes:
       - "python scripts/generate_document_screen_versions.py"
       - "python scripts/generate_studio_screen_versions.py"
       - "python scripts/mask_studio_inventory.py"
+      - "python scripts/generate_screen_list_routes.py"
     checks_dbfree:
       - "python scripts/generate_cli_mask_commands.py --check"
       - "python scripts/generate_screen_action_catalog.py --check"
@@ -177,10 +178,12 @@ classes:
       - "python scripts/generate_mask_family_versions.py --check"
       - "python scripts/generate_document_screen_versions.py --check"
       - "python scripts/generate_studio_screen_versions.py --check"
+      - "python scripts/generate_screen_list_routes.py --check"
     register_ids:
       - "CLI-Register der Maskenaktionen"
       - "Aktionskatalog der KI-Bedienung"
       - "Masken-Studio-Ratsche"
+      - "Listen-Routen der Omnibox"
       - "Maskenfamilien-Versionen"
       - "Belegmasken-Versionen"
       - "Studio-Screen-Katalog"

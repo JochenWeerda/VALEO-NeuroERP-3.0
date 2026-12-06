@@ -11,6 +11,7 @@ from decimal import Decimal
 from typing import Optional
 
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.services.finance_period_service import FinancePeriodService, PeriodError
@@ -70,8 +71,8 @@ class FinanceClosingService:
                 text("""
                     SELECT
                         COUNT(DISTINCT je.id) AS entry_count,
-                        COALESCE(SUM(CASE WHEN jl.debit  > 0 THEN jl.debit  ELSE 0 END), 0) AS total_debit,
-                        COALESCE(SUM(CASE WHEN jl.credit > 0 THEN jl.credit ELSE 0 END), 0) AS total_credit
+                        COALESCE(SUM(jl.debit_amount), 0) AS total_debit,
+                        COALESCE(SUM(jl.credit_amount), 0) AS total_credit
                     FROM domain_erp.journal_entries je
                     JOIN domain_erp.journal_entry_lines jl ON jl.journal_entry_id = je.id
                     WHERE je.tenant_id = :tid
@@ -80,16 +81,11 @@ class FinanceClosingService:
                 """),
                 {"tid": self.tenant_id, "period": period},
             ).first()
-        except Exception:
-            return ClosingCalculateResult(
-                period=period,
-                closing_type=closing_type,
-                entry_count=0,
-                total_debit=0.0,
-                total_credit=0.0,
-                balance=0.0,
-                status="unavailable",
-            )
+        except SQLAlchemyError:
+            # Bis 29.11.2026 kam hier ein Ergebnis "unavailable" mit null Buchungen zurueck, ohne Rollback; ``run``
+            # sperrte die Periode danach trotzdem und meldete "0 Buchungen". Ohne gelesene Salden kein Abschluss.
+            self.db.rollback()
+            raise
         if row is None:
             raise ClosingError(f"Keine Buchungsdaten für Periode {period} gefunden.")
 
@@ -104,11 +100,11 @@ class FinanceClosingService:
                     jl.account_id,
                     COALESCE(coa.account_number, jl.account_id) AS konto,
                     COALESCE(coa.account_name,   jl.account_id) AS bezeichnung,
-                    COALESCE(SUM(jl.debit),  0) AS soll,
-                    COALESCE(SUM(jl.credit), 0) AS haben
+                    COALESCE(SUM(jl.debit_amount), 0) AS soll,
+                    COALESCE(SUM(jl.credit_amount), 0) AS haben
                 FROM domain_erp.journal_entries je
                 JOIN domain_erp.journal_entry_lines jl ON jl.journal_entry_id = je.id
-                LEFT JOIN domain_erp.chart_of_accounts coa ON coa.id = jl.account_id
+                LEFT JOIN domain_erp.chart_of_accounts coa ON coa.id = jl.account_id AND coa.tenant_id = je.tenant_id
                 WHERE je.tenant_id = :tid
                   AND je.period    = :period
                   AND je.status    IN ('posted', 'reversed')

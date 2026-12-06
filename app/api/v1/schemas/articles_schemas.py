@@ -74,3 +74,10 @@ class ArtikelDokumentZeile(BaseSchema):
 
 class ArtikelDokumenteOut(BaseSchema):
     items: list[ArtikelDokumentZeile]
+
+
+class ArticleLookupItem(BaseSchema):
+    """Auswahleintrag der Artikelsuche (aktive Artikel mit Lagereinheit)."""
+
+    value: str
+    label: str

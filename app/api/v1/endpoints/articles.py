@@ -26,8 +26,8 @@ from app.services.articles_service import (
     to_article_schema as _to_article_schema,
 )
 
-from app.api.v1.schemas.base import BaseSchema
 from app.api.v1.schemas.articles_schemas import (
+    ArticleLookupItem,
     ArticlesOut,
     ArtikelDokumenteOut,
     ArtikelLieferantenOut,
@@ -94,22 +94,36 @@ async def search_articles(
     tenant_id: str = Depends(get_tenant_id),
 ):
     """Lightweight search endpoint used by the POS to power autocomplete."""
+    return [_to_article_schema(item) for item in _article_search_query(db, tenant_id, q).limit(limit).all()]
+
+
+def _article_search_query(db: Session, tenant_id: str, term: str):
     query = (
         db.query(ArticleModel)
         .filter(ArticleModel.is_active == True)  # noqa: E712
         .filter(ArticleModel.tenant_id == tenant_id)
     )
 
-    query, rank = _fulltext_filter(query, q)
+    query, rank = _fulltext_filter(query, term)
 
     if rank is not None:
         query = query.order_by(rank.desc())
     else:
         query = query.order_by(ArticleModel.name.asc())
 
-    query = query.limit(limit)
+    return query
 
-    return [_to_article_schema(item) for item in query.all()]
+
+@router.get("/lookup", response_model=list[ArticleLookupItem], summary="Aktive Artikel für Auswahl suchen")
+def lookup_articles(
+    q: str = Query(..., min_length=2, max_length=120),
+    limit: int = Query(25, ge=1, le=50),
+    db: Session = Depends(get_db),
+    tenant_id: str = Depends(get_tenant_id),
+) -> list[ArticleLookupItem]:
+    treffer = _article_search_query(db, tenant_id, q).filter(
+        ArticleModel.deleted_at.is_(None), ArticleModel.unit.is_not(None), ArticleModel.unit != "").limit(limit)
+    return [ArticleLookupItem(value=str(a.id), label=f"{a.article_number} · {a.name} ({a.unit})") for a in treffer.all()]
 
 
 @router.get("/{article_id}", response_model=Article, summary="Article abrufen")

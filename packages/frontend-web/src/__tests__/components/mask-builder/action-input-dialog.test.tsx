@@ -38,6 +38,25 @@ beforeEach(() => {
 })
 
 describe('ActionInputDialog', () => {
+  it('übergibt die gewählte Artikel-ID und Menge einer Umlagerungsposition', async () => {
+    const onSubmit = vi.fn()
+    mocks.get.mockResolvedValue({ data: [{ value: 'artikel-7', label: 'ART-07 · Weizen (kg)' }] })
+    const action: ScreenActionDefinition = { key: 'anlegen', label: 'Umlagerung anlegen', inputFields: [{
+      key: 'lines', label: 'Positionen', type: 'table', required: true,
+      tableEditing: { allowAdd: true }, rowFields: [
+        { key: 'article_id', label: 'Artikel', type: 'lookup', required: true, lookupEndpoint: '/api/v1/articles/lookup' },
+        { key: 'quantity', label: 'Menge', type: 'number', required: true },
+      ],
+    }] }
+    render(mitAbfragen(<ActionInputDialog action={action} open onCancel={vi.fn()} onSubmit={onSubmit} />))
+    fireEvent.click(screen.getByRole('button', { name: 'Zeile hinzufügen' }))
+    fireEvent.change(screen.getByRole('combobox', { name: /Artikel/ }), { target: { value: 'Weizen' } })
+    fireEvent.click(await screen.findByRole('option', { name: 'ART-07 · Weizen (kg)' }))
+    fireEvent.change(screen.getByRole('spinbutton', { name: /Menge/ }), { target: { value: '12' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Weiter' }))
+    expect(onSubmit).toHaveBeenCalledWith({ lines: [{ article_id: 'artikel-7', quantity: 12 }] })
+  })
+
   it('zeichnet die Felder der Aktion aus der Screen Definition', async () => {
     render(mitAbfragen(<ActionInputDialog action={WARENEINGANG} open onCancel={vi.fn()} onSubmit={vi.fn()} />))
     expect(screen.getByRole('dialog', { name: 'Wareneingang buchen' })).toBeInTheDocument()
