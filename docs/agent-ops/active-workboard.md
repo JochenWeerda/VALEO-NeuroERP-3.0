@@ -1607,3 +1607,11 @@ Berichts-Engine nach Vorgabe D4c (Migration `berichtsschemata_20261205`: Schemat
 
 ## D4b/D4c – Review der Abschluss- und Berichtsfreigaben (Codex)
 Fehlende Bilanzzuordnungstabelle blockiert den Abschluss. Berichte und Unterobjekte binden ihre Fremdschlüssel an den Mandanten. Import und Freigabe sperren denselben Schemakopf. Gespeicherte Läufe setzen ein freigegebenes, im gesamten Zeitraum gültiges Schema voraus und sind mit ihrem gespeicherten Ergebnis abrufbar.
+
+## STEUER-WAVE-C-REVIEW-20261205 — zur Abnahme, Codex
+
+Follow-up zu PR #279/#280: Manuelle Nachweiserfassung validiert die Referenz vor dem Schreiben.
+Die §-13b-Auswahl ohne fachliche Voraussetzungen ergibt Pruefbedarf, auch in Freitextpositionen.
+Regressionsfaelle in `tests/test_steuerfindung.py` und `tests/test_steuerfindung_beleg.py`; PostgreSQL-Nachweis
+ueber PR-CI, wenn der gemeinsame Pruefstand nicht erreichbar ist. Keine Aenderung historischer Belege.
+Die doppelte Wiedervorlage bei Folgebelegen und der Einfuhr-Hinweis sind getrennte Folgepunkte.

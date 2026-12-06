@@ -58,6 +58,9 @@ class Steuerfall:
     vorsteuerabzug: Vorsteuerabzug = "voll"
     #: Ausdruecklicher § 13b-Tatbestand (nie aus dem Partner abgeleitet), z. B. "13b_abs2_nr1".
     rc_tatbestand: Optional[str] = None
+    #: Gesondert ermittelte Voraussetzungen des § 13b Abs. 1/5; keine Ableitung aus Warenbewegung oder Auswahl.
+    leistungsort_3a_abs2_land: Optional[str] = None
+    leistungsempfaenger_qualifiziert: Optional[bool] = None
 
 
 @dataclass(frozen=True)
@@ -81,7 +84,9 @@ SatzLeser = Callable[[str, date], Optional[Decimal]]
 
 
 def _parameter(fall: Steuerfall) -> dict[str, Any]:
-    return {k: (v.isoformat() if isinstance(v, date) else v) for k, v in fall.__dict__.items()}
+    pruefmerkmale = {"leistungsort_3a_abs2_land", "leistungsempfaenger_qualifiziert"}
+    return {k: (v.isoformat() if isinstance(v, date) else v) for k, v in fall.__dict__.items()
+            if v is not None or k not in pruefmerkmale}
 
 
 def _pruefen(fall: Steuerfall, grund: str, *hinweise: str) -> Steuerentscheidung:
@@ -119,13 +124,17 @@ def bestimme(fall: Steuerfall, saetze: SatzLeser) -> Steuerentscheidung:
 
 
 def _reverse_charge(fall: Steuerfall, saetze: SatzLeser) -> Steuerentscheidung:
-    """§ 13b nur mit ausdruecklichem Tatbestand; der Empfaenger schuldet die Steuer."""
-    hinweis = "Rechnungshinweis: Steuerschuldnerschaft des Leistungsempfaengers."
-    if fall.richtung == "verkauf":
-        return Steuerentscheidung("DE_REVERSE_CHARGE", Decimal("0"), kategorie("DE_REVERSE_CHARGE").rechtsgrundlage,
-                                  "empfaenger", None, f"Ausgangsumsatz nach {fall.rc_tatbestand}.", (hinweis,),
-                                  parameter=_parameter(fall))
-    key = "EU_REVERSE_CHARGE_SERVICES" if fall.rc_tatbestand.startswith("13b_abs1") else "DE_REVERSE_CHARGE"
+    """Ein Auswahlwert allein bestaetigt keinen § 13b-Tatbestand."""
+    if fall.rc_tatbestand != "13b_abs1" or fall.richtung != "einkauf":
+        return _pruefen(fall, "§ 13b: Voraussetzungen des gewaehlten Tatbestands einzeln pruefen.")
+    partner_land = fall.partner_land.upper()
+    if (fall.leistungsart != "dienstleistung" or partner_land not in EU or partner_land == "DE"
+            or fall.partner_unternehmer is not True
+            or (fall.leistungsort_3a_abs2_land or "").upper() != "DE"
+            or fall.leistungsempfaenger_qualifiziert is not True):
+        return _pruefen(fall, "§ 13b Abs. 1: Art und Ort der Leistung sowie die Voraussetzungen auf Lieferanten- "
+                              "und Empfaengerseite pruefen.")
+    key = "EU_REVERSE_CHARGE_SERVICES"
     satzart = {"regel": "regel", "ermaessigt": "ermaessigt"}.get(fall.warenklasse)
     satz = saetze(satzart, fall.leistungsdatum) if satzart else None
     if satz is None:
