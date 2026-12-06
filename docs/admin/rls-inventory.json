@@ -1,21 +1,21 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 803,
+  "tables": 805,
   "by_class": {
-   "A": 735,
+   "A": 737,
    "B": 22,
    "C": 8,
    "D": 38
   },
-  "rls_enabled": 703,
+  "rls_enabled": 705,
   "tenant_types": {
    "character varying": 335,
    "character varying(100)": 9,
    "character varying(120)": 63,
    "character varying(128)": 1,
    "character varying(255)": 1,
-   "character varying(36)": 102,
+   "character varying(36)": 104,
    "character varying(50)": 1,
    "character varying(64)": 103,
    "character varying(80)": 24,
@@ -1969,6 +1969,22 @@
    "table": "domain_erp.creditors",
    "class": "A",
    "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_erp.datev_journalexport_belege",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_erp.datev_journalexporte",
+   "class": "A",
+   "tenant_type": "character varying(36)",
    "rls": true,
    "force_rls": false,
    "policies": 4

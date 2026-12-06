@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 725 Tabellen, 9498 Spalten.**
+**31 Schemas, 727 Tabellen, 9509 Spalten.**
 
 ## Schemas
 
@@ -33,7 +33,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_docflow` | `dms-compliance` | 28 | 360 |
 | `domain_docs` | `platform` | 2 | 25 |
 | `domain_einkauf` | `procurement` | 19 | 291 |
-| `domain_erp` | `finance` | 53 | 693 |
+| `domain_erp` | `finance` | 55 | 704 |
 | `domain_finance` | `finance` | 22 | 250 |
 | `domain_futtermittel` | `agrar` | 8 | 83 |
 | `domain_hr` | `hr` | 30 | 361 |
@@ -292,6 +292,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_erp.collaterals` | `app/api/v1/endpoints/finance_actions.py` | — | — |
 | `domain_erp.connector_configs` | `app/api/v1/endpoints/asset_ledger_connector.py`, `app/api/v1/endpoints/quadriga_connector.py` | `app/api/v1/endpoints/asset_ledger_connector.py`, `app/api/v1/endpoints/quadriga_connector.py` | — |
 | `domain_erp.creditors` | `app/api/v1/endpoints/creditors.py`, `app/api/v1/endpoints/export_service.py`, `app/api/v1/schemas/finance.py` | `app/api/v1/endpoints/creditors.py` | — |
+| `domain_erp.datev_journalexport_belege` | `app/services/finance_datev_service.py` | `app/services/finance_datev_service.py` | — |
+| `domain_erp.datev_journalexporte` | `app/services/finance_datev_service.py` | `app/services/finance_datev_service.py` | — |
 | `domain_erp.debitors` | `app/api/v1/endpoints/debtors.py`, `app/api/v1/endpoints/export_service.py`, `app/api/v1/endpoints/finance_stammdaten.py` | `app/api/v1/endpoints/debtors.py` | — |
 | `domain_erp.debtors` | — | `app/services/finance_dunning_service.py` | — |
 | `domain_erp.delivery_notes` | `app/api/v1/endpoints/admin_pos.py` | — | — |
@@ -322,7 +324,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_erp.schaden_meldungen` | `app/services/schaden_service.py` | — | — |
 | `domain_erp.serial_numbers` | `app/api/v1/endpoints/admin_pos.py` | — | — |
 | `domain_erp.steuersaetze` | `app/finance/steuerfindung/kategorien.py`, `app/finance/steuerfindung/saetze.py` | `app/finance/steuerfindung/saetze.py` | — |
-| `domain_erp.steuerzuordnungen` | `app/finance/steuerfindung/voranmeldung.py`, `app/finance/steuerfindung/zuordnungen.py` | `app/finance/steuerfindung/zuordnungen.py` | — |
+| `domain_erp.steuerzuordnungen` | `app/finance/steuerfindung/voranmeldung.py`, `app/finance/steuerfindung/zuordnungen.py`, `app/services/finance_datev_service.py` | `app/finance/steuerfindung/zuordnungen.py` | — |
 | `domain_erp.tax_keys` | `app/api/v1/endpoints/preis_kalkulation_bridge.py`, `app/api/v1/endpoints/tax_keys.py`, `app/core/screen_definitions_capture.py`, `app/finance/steuerfindung/beleg.py`, `app/finance/steuerfindung/voranmeldung.py`, `app/finance/steuerfindung/zuordnungen.py`, `app/finance/steuerschluessel.py`, `app/finance/ustva.py`, `app/services/beleg_erechnung.py`, `app/services/beleg_positionsauswahl.py`, `app/services/docflow_service.py`, `app/services/finance_datev_service.py`, `app/services/finance_freigabe.py`, `app/services/fiscalization/service.py`, `app/services/genossenschaft_rueckverguetung_service.py`, `app/services/lagergeld_rechnung.py`, `app/services/pos_accounting_service.py` | `app/api/v1/endpoints/tax_keys.py`, `app/finance/steuerfindung/zuordnungen.py`, `app/finance/steuerschluessel.py` | — |
 | `domain_erp.ustva_quellenfreigaben` | `app/api/v1/endpoints/vat_return_export.py` | `app/api/v1/endpoints/vat_return_export.py` | — |
 | `domain_erp.vat_returns` | `app/api/v1/endpoints/compliance.py`, `app/api/v1/endpoints/vat_return_export.py`, `app/services/closing_checklist_validation.py` | `app/api/v1/endpoints/vat_return_export.py` | — |
@@ -1044,6 +1046,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `collaterals` | `finance` | native | `id` | id, tenant_id, collateral_type, description, value, currency, created_at, updated_at |
 | `connector_configs` | `finance` | native | `id` | id, tenant_id, connector_code, name, config_json, is_active, created_at, updated_at |
 | `creditors` | `finance` | native | `id` | id, tenant_id, creditor_number, name, address, payment_terms, current_balance, is_active, created_at, updated_at |
+| `datev_journalexport_belege` | `finance` | native | `tenant_id`, `beleg_id` | tenant_id, beleg_id, export_id |
+| `datev_journalexporte` | `finance` | native | `id` | id, tenant_id, abrufschluessel, von, bis, snapshot, bearbeiter, erstellt_am |
 | `debitors` | `finance` | native | `id` | id, tenant_id, customer_id, debitor_number, name, address, payment_terms, credit_limit, current_balance, is_active, created_at, updated_at |
 | `debtors` | `finance` | native | `id` | id, tenant_id, name, blocked, created_at, updated_at |
 | `delivery_notes` | `finance` | native | `id` | id, tenant_id, source, created_at |

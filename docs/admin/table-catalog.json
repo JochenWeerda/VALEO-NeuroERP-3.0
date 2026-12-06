@@ -20991,6 +20991,118 @@
             "app/api/v1/endpoints/creditors.py"
           ]
         },
+        "datev_journalexport_belege": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "beleg_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "export_id",
+              "nullable": false,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "beleg_id",
+              "references": "domain_erp.journal_entries.id"
+            },
+            {
+              "column": "export_id",
+              "references": "domain_erp.datev_journalexporte.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_erp.datev_journalexporte.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_erp.journal_entries.tenant_id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id",
+            "beleg_id"
+          ],
+          "read_by": [
+            "app/services/finance_datev_service.py"
+          ],
+          "written_by": [
+            "app/services/finance_datev_service.py"
+          ]
+        },
+        "datev_journalexporte": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "abrufschluessel",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bis",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "snapshot",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "bearbeiter",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erstellt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.tenants.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/finance_datev_service.py"
+          ],
+          "written_by": [
+            "app/services/finance_datev_service.py"
+          ]
+        },
         "debitors": {
           "columns": [
             {
@@ -23818,7 +23930,8 @@
           ],
           "read_by": [
             "app/finance/steuerfindung/voranmeldung.py",
-            "app/finance/steuerfindung/zuordnungen.py"
+            "app/finance/steuerfindung/zuordnungen.py",
+            "app/services/finance_datev_service.py"
           ],
           "written_by": [
             "app/finance/steuerfindung/zuordnungen.py"

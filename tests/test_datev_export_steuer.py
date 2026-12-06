@@ -116,7 +116,8 @@ def test_freigegebener_bu_je_belegdatum_und_automatikkonto(db, monkeypatch):
                 'freigegeben', '8400', '1776', '3', '123')
     """), {"t": t})
     assert _saetze(db, t)[0][4] == "3"
-    db.execute(text("UPDATE domain_erp.steuerzuordnungen SET gueltig_von = DATE '2026-03-15' WHERE tenant_id = :t"),
+    db.execute(text("UPDATE domain_erp.steuerzuordnungen SET gueltig_von = DATE '2026-03-15' "
+                    "WHERE tenant_id = :t AND gueltig_von = DATE '2026-03-16' AND datev_bu = '123'"),
                {"t": t})
     assert _saetze(db, t) == [["119,00", "S", "1400", "8400", "123"]]
     db.execute(text("UPDATE domain_erp.chart_of_accounts SET datev_automatikkonto = true "
