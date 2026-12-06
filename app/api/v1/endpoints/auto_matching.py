@@ -803,13 +803,27 @@ async def get_matching_statistics(
         
         # Get auto-matched vs manual
         auto_query = text("""
-            SELECT COUNT(*) FROM domain_erp.bank_matches
-            WHERE tenant_id = :tenant_id AND auto_matched = true
+            SELECT COUNT(*) FROM domain_erp.bank_statement_lines AS line
+            WHERE line.tenant_id = :tenant_id AND line.status = 'MATCHED'
+              AND (
+                EXISTS (
+                    SELECT 1 FROM domain_erp.bank_matches AS match
+                    WHERE match.tenant_id = line.tenant_id AND match.statement_line_id = line.id
+                      AND match.op_id = line.matched_op_id AND match.auto_matched
+                )
+                OR EXISTS (
+                    SELECT 1 FROM domain_shared.audit_logs AS audit
+                    WHERE audit.tenant_id = line.tenant_id AND audit.entity_id = line.id
+                      AND audit.entity_type = 'bank_statement_line' AND audit.action = 'match_bank_payment'
+                      AND audit.changes ->> 'op_id' = line.matched_op_id
+                      AND audit.changes ->> 'automatic' = 'true'
+                )
+              )
         """)
         
         auto_params = {"tenant_id": tenant_id}
         if statement_id:
-            auto_query = text(str(auto_query) + " AND statement_line_id IN (SELECT id FROM domain_erp.bank_statement_lines WHERE statement_id = :statement_id)")  # nosec B608  # reviewed-safe: angehaengte SQL-Fragmente sind Code-Literale, Werte sind gebunden
+            auto_query = text(str(auto_query) + " AND line.statement_id = :statement_id")  # nosec B608  # reviewed-safe: SQL-Literal und gebundener Parameter
             auto_params["statement_id"] = statement_id
         
         auto_matched = int(db.execute(auto_query, auto_params).scalar() or 0)

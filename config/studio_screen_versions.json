@@ -5468,7 +5468,7 @@
       "version": "1.0.0"
     },
     "finance/bank-abgleich": {
-      "definition_hash": "068300d3b839600fc3b8cde5d220e77fd48ebb400a713a15e0cb80b0b1c7bfab",
+      "definition_hash": "3d84a4dcefcdd53dd394e6d52f964735fee743265cd9e98b7c9d9e480edc6017",
       "gates_passed": [
         "A",
         "B",

@@ -135,6 +135,20 @@
         }
       },
       {
+        "key": "match",
+        "label": "Zahlung zuordnen",
+        "kind": "secondary",
+        "dangerLevel": "safe",
+        "forbiddenForAgents": true,
+        "permission": "studio.finance-workbench.match",
+        "inputFlow": {
+          "kind": "humanForm",
+          "submitEndpoint": "/api/v1/finance/payments/match/{payment_id}",
+          "method": "POST"
+        },
+        "surfaceOnly": true
+      },
+      {
         "key": "export",
         "label": "Umsatzzeilen exportieren",
         "kind": "secondary",

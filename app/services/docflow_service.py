@@ -654,14 +654,16 @@ class DocflowService:
         Abweichungen zum gewaehlten Schluessel ins Belegprotokoll. Sperrt nicht (Verhaeltnismaessigkeit)."""
         from app.finance.steuerfindung.beleg import steuerpruefung
 
-        pruefung = steuerpruefung(self.db, self.tenant_id, header, self.fetch_items(doc_id))
+        pruefung = steuerpruefung(
+            self.db, self.tenant_id, header, self.fetch_items(doc_id), meldedaten_festhalten=True,
+        )
         for p in pruefung:
             self.db.execute(text(
                 "UPDATE domain_docflow.document_items SET metadata = coalesce(metadata, '{}'::jsonb) || "
                 "jsonb_build_object('steuerentscheidung', CAST(:e AS jsonb)) "
                 "WHERE tenant_id = :t AND header_id = :h AND line_number = :n"),
                 {"e": json.dumps(p), "t": self.tenant_id, "h": doc_id, "n": p["pos"]})
-        abweichungen = [p for p in pruefung if p["abweichung"]]
+        abweichungen = [{k: v for k, v in p.items() if k != "zm_nachweis"} for p in pruefung if p["abweichung"]]
         if abweichungen:
             self._protokolliere("steuerpruefung", doc_id, {"abweichungen": abweichungen})
         # Ausstehender Nachweis (Gelangens-/Ausfuhrnachweis) mit Frist und Verantwortlichem - nur Verkaufsseite,
