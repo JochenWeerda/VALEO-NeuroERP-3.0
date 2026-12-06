@@ -142,6 +142,7 @@ domains:
       - kontenplan_vorlage
       - berichtsschemata
       - berichtsengine
+      - rohertrag
       - agrar_kontierung
       - agrar_rollenkatalog
       - financial_reports

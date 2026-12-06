@@ -48,6 +48,17 @@ Duenger, Pflanzenschutz, Saatgut, Betriebsmittel, Dienstleistungen, Logistik) ko
 fuer spaeter bereitgestellte L3-BWA-Zuordnungen), `POST /{id}/freigeben` (Finance-Admin), `GET /{id}/auswertung`,
 `POST/GET /{id}/laeufe`. Der Abruf unter `GET /{id}/laeufe/{lauf_id}` liefert den gespeicherten Stand. Entwürfe können als Vorschau berechnet werden. Speichern setzt eine Freigabe und einen vollständig in der Gültigkeit liegenden Zeitraum voraus.
 
+## Rohertragsrechnung (Wave D5)
+
+Nutzerentscheidung 06.12.2026: uebliche Definition - Wareneinsatz = Einkauf + Anfangsbestand - Endbestand,
+Rohertrag = Umsatz - Wareneinsatz, Quote = Rohertrag / Umsatz. `app/finance/rohertrag.py` rechnet ueber ein
+**Rohertragsprofil** (Berichtsschema Typ `intern`, Zeilen `VK`, `EK`, `BEST`, optional `WE`), Vorlage
+`ROHERTRAG_ENTWURF` (SKR03-Bereiche, Entwurf; Bestandsveraenderungen 3960-3969 bewusst nicht im Einkauf).
+Anfangs-/Endbestand als Stichtagswerte im Geschaeftsjahr (Saldenvortrag). Mit `WE` (laufende Bestandsfuehrung) zaehlt
+der gebuchte Wareneinsatz; die Abweichung zur Formel ist Inventurdifferenz (Klaerung) - keine doppelte
+Beruecksichtigung. Je Sparte nur mit laufender Bestandsfuehrung (sonst Klaerung). Weg
+`GET /finance/berichtsschemata/{id}/rohertrag?von&bis&sparte`, Vorlage `POST /vorlage/rohertrag-agrar`.
+
 ## Offen
 
 Sparten-Dimensionen und Rollenkatalog (D4d), Ueberschrift-/Hierarchie-Darstellung im Frontend (Studio-Maske),
