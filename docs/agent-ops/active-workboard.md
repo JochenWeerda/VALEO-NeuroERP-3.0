@@ -29,6 +29,11 @@ Kontrolllauf und vorläufige Bewertung nutzen ihre deklarierten Kommandos. Fremd
 Nachlieferung LG-05: Eigene Studio-Liste für Anlage, Positionsansicht und Buchung. PostgreSQL-Verträge decken Anlage, Schreibwirkung, Wiederholung und parallele Buchung ab. Die Browserabnahme bleibt offen.
 
 Uebernahme Claude Code 04.12.: auf main nachgezogen, CLI-Register (`mask:lager/umlagerung:positionen`) ergaenzt; Backend-Vertraege gegen den Pruefstand gruen (7, inkl. paralleler Buchung), Frontend 40 gruen, Typpruefung gruen.
+## M2-VERKAUF-FACHVERTRAEGE-20261204 — zur Abnahme, Codex
+
+Zweig `codex/m2-verkauf-fachvertraege-20261204`. Dateibesitz umfasst den Aktionsvertrag für Dauerauftragsstammdaten sowie die O2C-Leseprojektion und Maskenanbindung für offene Auftragspositionen.
+
+Daueraufträge zeigen die fachliche Nummer und werden mit Bestätigung und Begründung deaktiviert. Die Liste offener Auftragspositionen zeigt Lieferrestmengen aus DocFlow und öffnet den Auftrag. [Übergabe](handshakes/codex-verkauf-fachvertraege-20261204.md)
 
 ## M2-FACHVERTRAEGE-20261203 — in Arbeit, Codex (M2)
 
@@ -1631,6 +1636,9 @@ Der DATEV-Journalexport übernimmt freigegebene BU-Zuordnungen zum Belegdatum, s
 
 Die Festschreibung erfolgt über `POST /finance/datev-journal` mit einem Abrufschlüssel. Derselbe Schlüssel liefert den gespeicherten Stapel. Neue Stapel übernehmen nur noch nicht festgeschriebene Journalbelege. Der bisherige GET-Weg ist eine lesende Vorschau. Die Stapel speichern die ausgegebene CSV und den Bearbeiter. Die fachliche Abnahme der produktiven BU-Zuordnungen bleibt offen.
 
+## STEUER-WAVE-D3D-VORSTEUERKORREKTUR-20261206 — zur Abnahme, Claude Code
+
+Vorsteuerkorrektur nach Widerspruch gegen eine Gutschrift (§ 14 Abs. 2 Satz 3 UStG): `vorsteuer_korrigieren` in `app/finance/steuerfindung/gutschrift.py` bucht im Voranmeldungszeitraum des Widerspruchs (ex nunc, BFH XI R 41/20; Abschn. 14.3 Abs. 4 UStAE; BFH XI R 25/11) genau die von der Gutschriftbuchung abgezogene Vorsteuer zurueck (Vorsteuerkonto Haben, fachlich gewaehltes Gegenkonto Soll - Pflichtangabe, nicht geraten); Gutschrift und ihre Buchung unveraendert; `vorsteuer_korrektur` -> erledigt, Bezug in `vorsteuer_korrektur_journal_id` (Migration `gutschrift_vorsteuerkorrektur_20261206`). Weg `POST /self-billing/{id}/vorsteuerkorrektur` (Finance). Die UStVA (beide Wege) liest die Korrektur ueber die Kontensalden. Tests `tests/test_gutschrift_vorsteuerkorrektur.py`.
 ## M2 Einkauf – vollständiger Nachweis gespeicherter Abgleiche
 
 Jeder neue Drei-Wege-Abgleich speichert alle vom Server ermittelten Wareneingangs- und Rechnungs-IDs mit dem Ergebnis. Der Abruf gespeicherter Ergebnisse gibt diesen Stand zurück, auch wenn später weitere Teilbelege hinzukommen. Alte Zeilen haben einen unbekannten vollständigen Belegbestand. Eindeutige Alt-Einzelbezüge bleiben abrufbar.

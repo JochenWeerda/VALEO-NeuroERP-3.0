@@ -19,7 +19,7 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
@@ -30,6 +30,8 @@ from app.core.uuid7 import uuid7
 
 from app.api.v1.schemas.base import BaseSchema
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
+from app.services.mask_action_runtime_service import MaskActionResult
+from app.services.mask_commands import statusaktion
 
 
 router = APIRouter(prefix="/dauerauftraege", tags=["Warenwirtschaft - Daueraufträge"])
@@ -314,16 +316,39 @@ def list_ausfuehrungen(
     return [AusfuehrungOut(**dict(r._mapping)) for r in rows]
 
 
-@router.patch("/{da_nr}/deaktivieren", summary="Deaktivieren",
-    response_model=None, dependencies=SCHREIBEN["VERKAUF"])
-def deaktivieren(
-    da_nr: str,
-    db=Depends(get_db),
-    tenant_id: str = Depends(get_tenant_id),
-):
-    db.execute(text("""
+def _aktiven_dauerauftrag_deaktivieren(db, tenant_id: str, da_nr: str) -> None:
+    affected = db.execute(text("""
         UPDATE domain_shared.dauerauftraege SET aktiv = false
-        WHERE tenant_id = :tid AND da_nr = :nr
-    """), {"tid": tenant_id, "nr": da_nr})
+        WHERE tenant_id = :tid AND da_nr = :nr AND aktiv = true
+        RETURNING id
+    """), {"tid": tenant_id, "nr": da_nr}).scalar_one_or_none()
+    if affected is None:
+        raise HTTPException(404, "Aktiver Dauerauftrag nicht gefunden.")
+
+
+@router.patch("/{da_nr}/deaktivieren", summary="Dauerauftrag deaktivieren",
+    status_code=204, response_model=None, dependencies=SCHREIBEN["VERKAUF"])
+def deaktivieren(da_nr: str, db=Depends(get_db), tenant_id: str = Depends(get_tenant_id)):
+    _aktiven_dauerauftrag_deaktivieren(db, tenant_id, da_nr)
     db.commit()
     return Response(status_code=204)
+
+
+@router.post("/{entity_id}/actions/deaktivieren", response_model=MaskActionResult,
+             summary="Dauerauftrag mit Begründung deaktivieren", dependencies=SCHREIBEN["VERKAUF"])
+async def dauerauftrag_deaktivieren(
+    entity_id: str, body: dict = Body(default_factory=dict),
+    db=Depends(get_db), tenant_id: str = Depends(get_tenant_id),
+) -> MaskActionResult:
+    def ausfuehren(session, _payload):
+        _aktiven_dauerauftrag_deaktivieren(session, tenant_id, entity_id)
+        return "Dauerauftrag deaktiviert."
+
+    return await statusaktion(
+        db, action_key="deaktivieren", entity_type="dauerauftrag", entity_id=entity_id,
+        tenant_id=tenant_id, body=body,
+        status_sql="SELECT CASE WHEN aktiv THEN 'AKTIV' ELSE 'INAKTIV' END AS status "
+                   "FROM domain_shared.dauerauftraege WHERE da_nr = :id AND tenant_id = :tid",
+        erlaubt={"AKTIV"}, ausfuehren=ausfuehren, event_type="verkauf.dauerauftrag.deaktiviert",
+        begruendung_pflicht=body.get("_mode", "execute") == "execute",
+    )

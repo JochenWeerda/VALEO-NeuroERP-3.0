@@ -16174,6 +16174,7 @@
             "app/services/loeschlauf.py",
             "app/services/logistics_disposition_service.py",
             "app/services/mcp_execution_service.py",
+            "app/services/o2c_chain_service.py",
             "app/services/procurement_match_service.py",
             "app/services/procurement_service.py",
             "app/services/sales_match_service.py",
@@ -16285,6 +16286,7 @@
             "app/services/document_control_projection.py",
             "app/services/loeschlauf.py",
             "app/services/mcp_execution_service.py",
+            "app/services/o2c_chain_service.py",
             "app/services/procurement_match_service.py",
             "app/services/sales_match_service.py"
           ],
@@ -20912,6 +20914,7 @@
             "app/finance/kontenplan_vorlage.py",
             "app/finance/personenkonto.py",
             "app/finance/router.py",
+            "app/finance/steuerfindung/gutschrift.py",
             "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerschluessel.py",
             "app/finance/ustva.py",
@@ -22506,6 +22509,7 @@
             "app/finance/jahresabschluss.py",
             "app/finance/personenkonto.py",
             "app/finance/router.py",
+            "app/finance/steuerfindung/gutschrift.py",
             "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/ustva.py",
             "app/infrastructure/models/journal.py",
@@ -22668,6 +22672,7 @@
             "app/finance/jahresabschluss.py",
             "app/finance/personenkonto.py",
             "app/finance/router.py",
+            "app/finance/steuerfindung/gutschrift.py",
             "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/ustva.py",
             "app/infrastructure/models/journal.py",
@@ -24482,6 +24487,7 @@
             "app/api/v1/endpoints/tax_keys.py",
             "app/core/screen_definitions_capture.py",
             "app/finance/steuerfindung/beleg.py",
+            "app/finance/steuerfindung/gutschrift.py",
             "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zuordnungen.py",
             "app/finance/steuerschluessel.py",
@@ -26376,6 +26382,11 @@
             {
               "name": "vorsteuer_korrektur",
               "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "vorsteuer_korrektur_journal_id",
+              "nullable": true,
               "type": "character varying"
             }
           ],

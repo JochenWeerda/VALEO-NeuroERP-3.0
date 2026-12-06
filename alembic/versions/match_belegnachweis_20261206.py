@@ -2,7 +2,7 @@
 from alembic import op
 
 revision = "match_belegnachweis_20261206"
-down_revision = "datev_journalexport_20261206"
+down_revision = "gutschrift_vorsteuerkorrektur_20261206"
 branch_labels = None
 depends_on = None
 

@@ -8233,7 +8233,7 @@
       "version": "1.0.0"
     },
     "verkauf/dauerauftraege": {
-      "definition_hash": "a66f10bae455a88c61b209421120af4c426df0577bd8fee124216807d4eaf511",
+      "definition_hash": "ccffb0d1c1584eb61f73b86206ecf4bedc2427d80b267054dcba1373266ccad2",
       "gates_passed": [
         "A",
         "B",
@@ -8310,7 +8310,7 @@
       "version": "1.0.0"
     },
     "verkauf/unerledigte-auftrags-positionen": {
-      "definition_hash": "ecd340a72223da1d9879dee41c6a365555c035146c714a05a10f8471cf1cdaff",
+      "definition_hash": "2c59bdcdf44ab9b6ddb499d9c2a768f28267adf0eeb55a2ec5281b1e7508861e",
       "gates_passed": [
         "A",
         "B",
