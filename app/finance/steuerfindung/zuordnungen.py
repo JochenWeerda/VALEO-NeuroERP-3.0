@@ -54,12 +54,24 @@ VORLAGE_SKR03: tuple[tuple[str, str, dict[str, str], Optional[str]], ...] = (
      "Kz 84/85 fuer § 13b Abs. 2 Nr. 1, 2 und 4-12; Grunderwerb (Nr. 3) Kz 73/74."),
     ("THIRD_COUNTRY_IMPORT", "einkauf", {"kz_vorsteuer": "62"}, "Abziehbare Einfuhrumsatzsteuer."),
     ("DE_SMALL_BUSINESS", "einkauf", {}, "Ohne Vorsteuer."),
+    # Dreiecksgeschaeft (§ 25b UStG, Vorgabe 06.12.2026): Kennzahlen laut Vorgabe, Konten legt die Kanzlei fest.
+    ("EU_TRIANGULAR_INTERMEDIARY_SALE", "verkauf", {"kz_bemessung": "42"},
+     "Lieferung des ersten Abnehmers: Kz 42; Anzahlungen nicht gesondert melden. Erloeskonto von der Kanzlei."),
+    ("EU_TRIANGULAR_INTERMEDIARY_PURCHASE", "einkauf", {},
+     "Erwerb gilt als besteuert (§ 25b Abs. 3): keine Erwerbsteuer, keine Vorsteuer. Aufwandskonto von der Kanzlei."),
+    ("EU_TRIANGULAR_FINAL_CUSTOMER", "einkauf", {"kz_steuer": "69", "kz_vorsteuer": "66"},
+     "Letzter Abnehmer: Steuer nach § 25b Abs. 2 in Kz 69 (ohne Bemessungsgrundlage), Vorsteuer Kz 66 nur bei "
+     "Berechtigung. Konten von der Kanzlei."),
 )
 
 
 def pflichtfelder(kat: str, richtung: str) -> tuple[str, ...]:
     """Was vor der Freigabe gefuellt sein muss - je Art der Kategorie und Richtung."""
     art = kategorie(kat).art
+    if kat == "EU_TRIANGULAR_FINAL_CUSTOMER":  # Kz 69 traegt nur die Steuer, keine Bemessungsgrundlage
+        return ("aufwand_konto", "steuer_konto", "vorsteuer_konto", "kz_steuer", "kz_vorsteuer", "datev_bu")
+    if kat == "EU_TRIANGULAR_INTERMEDIARY_PURCHASE":  # kein Erwerb, keine Vorsteuer (§ 25b Abs. 3)
+        return ("aufwand_konto",)
     if richtung == "verkauf":
         if art == Art.STEUERPFLICHTIG:
             return ("erloes_konto", "steuer_konto", "kz_bemessung", "datev_bu")

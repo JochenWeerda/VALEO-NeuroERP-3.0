@@ -1666,3 +1666,6 @@ Bestätigungen, Belegberichtigungen und Meldestände werden angefügt. Der Melde
 ## FINANZ-D3C-FOLGE-ZM-DREIECK-20261206 — zur Abnahme, Claude Code
 
 Fachliche Entscheidung 06.12. dokumentiert (`docs/specs/steuer/zusammenfassende-meldung-d3c.md`): ZM-Meldemonat beim Dreiecksgeschaeft = Ausfuehrungsmonat (bleibt), Vorausrechnung bei EU-Lieferung = Klaerung, Regressionstests Monats-/Jahreswechsel und spaete Rechnung. Abgleich zeigt Luecken (Kz 42, Rechnungshinweise § 14a Abs. 7, Entgeltaenderung) -> Folgewave D3e.
+## STEUER-D3E-DREIECKSGESCHAEFT-20261206 — zur Abnahme, Claude Code
+
+§ 25b UStG als rollenbezogener Steuerfall der zentralen Steuerfindung (Vorgabe 06.12.): Belegbaustein `dreiecksgeschaeft` (Rolle, verwendete USt-IdNrn., Transport, Gegenbeleg), Pruefung in `app/finance/steuerfindung/dreieck.py` (fehlend/verletzt = Klaerung), Kategorien INTERMEDIARY_SALE/PURCHASE und FINAL_CUSTOMER, Zuordnungsentwuerfe Kz 42/69/66, Rechnungssperre ohne Pflichtangaben § 14a Abs. 7, ZM-Meldeart aus der Entscheidung. Spec `docs/specs/steuer/dreiecksgeschaeft-d3e.md`. Offen: Entgeltaenderungen, Anzahlungen, EN 16931.

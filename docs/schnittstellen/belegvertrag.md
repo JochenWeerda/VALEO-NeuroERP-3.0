@@ -40,6 +40,7 @@ Fachliche Sonderteile, die eine Variante einhängt; sie gehören nicht zum Grund
 | `lieferung` | Liefer- und Ladetermine, Versandart, Incoterms, Lieferadresse, Selbstabholung, Fahrzeug |
 | `warenbewegung` | Abgangs- und Bestimmungsland der Ware (Steuerfindung) |
 | `einfuhr` | Zollanmeldung (MRN) und Einfuhrumsatzsteuer |
+| `dreiecksgeschaeft` | Innergemeinschaftliches Dreiecksgeschaeft (§ 25b UStG): Rolle, USt-IdNrn., Transport, Gegenbeleg |
 | `zahlung` | Zahlungsbedingung, Faelligkeit, Skonto, Fremdwaehrung |
 | `texte` | Betreff, Kopf- und Fusstext, Notizen |
 | `kontakt` | Ansprechpartner beim Partner |
