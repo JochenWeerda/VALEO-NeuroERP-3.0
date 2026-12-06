@@ -103,7 +103,8 @@
     "app/api/v1/endpoints/portal_feldbuch.py",
     "app/core/screen_definitions.py",
     "app/core/screen_definitions_listen.py",
-    "app/domains/agrar/api/duenger.py"
+    "app/domains/agrar/api/duenger.py",
+    "app/finance/berichtsengine.py"
    ],
    "worker": [],
    "identitaet": {

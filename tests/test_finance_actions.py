@@ -120,6 +120,8 @@ class FakeDb:
         if "pg_advisory_xact_lock" in sql:
             return _FakeResult()
         if "to_regclass('domain_erp.konto_berichtszuordnungen')" in sql:
+            return _FakeResult(scalar="domain_erp.konto_berichtszuordnungen")
+        if "SELECT 1 FROM domain_erp.konto_berichtszuordnungen" in sql:
             return _FakeResult(scalar=None)  # ohne Berichtszuordnungen: Abschluss wie bisher (Wave D4b)
 
         if "FROM domain_erp.journal_entries WHERE tenant_id = :tenant_id AND entry_number = :entry_number" in sql:
