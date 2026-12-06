@@ -61,6 +61,9 @@ class Steuerfall:
     #: Gesondert ermittelte Voraussetzungen des § 13b Abs. 1/5; keine Ableitung aus Warenbewegung oder Auswahl.
     leistungsort_3a_abs2_land: Optional[str] = None
     leistungsempfaenger_qualifiziert: Optional[bool] = None
+    #: Baustein ``dreiecksgeschaeft`` (§ 25b) und der Baustein des verknuepften Gegenbelegs (None = nicht gefunden).
+    dreieck: Optional[dict[str, Any]] = None
+    dreieck_gegenbeleg: Optional[dict[str, Any]] = None
 
 
 @dataclass(frozen=True)
@@ -116,11 +119,56 @@ def _inland(fall: Steuerfall, saetze: SatzLeser, begruendung: str, hinweise: Ite
 
 def bestimme(fall: Steuerfall, saetze: SatzLeser) -> Steuerentscheidung:
     """Steuerentscheidung fuer eine Position."""
+    if fall.dreieck:
+        return _dreieck(fall, saetze)
     if fall.rc_tatbestand:
         return _reverse_charge(fall, saetze)
     if fall.richtung == "verkauf":
         return _verkauf(fall, saetze)
     return _einkauf(fall, saetze)
+
+
+def _dreieck(fall: Steuerfall, saetze: SatzLeser) -> Steuerentscheidung:
+    """§ 25b UStG je Rolle - fehlende oder verletzte Voraussetzungen ergeben eine Klaerung, nie eine Umdeutung."""
+    from dataclasses import replace
+
+    from app.finance.steuerfindung import dreieck as d
+
+    angaben = fall.dreieck or {}
+    rolle, ziel = angaben.get("rolle"), fall.bestimmungsland.upper()
+    if rolle == "erster_lieferer" and fall.richtung == "verkauf":
+        # Die bewegte erste Lieferung ist eine regulaere innergemeinschaftliche Lieferung.
+        return _verkauf(replace(fall, dreieck=None), saetze)
+    if (rolle, fall.richtung) not in (("erster_abnehmer", "verkauf"), ("erster_abnehmer", "einkauf"),
+                                      ("letzter_abnehmer", "einkauf")):
+        return _pruefen(fall, f"Dreiecksgeschaeft: Rolle {rolle or 'fehlt'} passt nicht zur Richtung {fall.richtung}.")
+    fehlend, verletzt = d.voraussetzungen(angaben, fall.abgangsland, ziel, EU, fall.dreieck_gegenbeleg)
+    if verletzt:
+        return _pruefen(fall, "§ 25b UStG nicht anwendbar - Reihengeschaeft einzeln beurteilen: " + "; ".join(verletzt),
+                        *(f"Ausserdem fehlt: {f}" for f in fehlend))
+    if fehlend:
+        return _pruefen(fall, "Dreiecksgeschaeft: Sachverhalt unvollstaendig - " + ", ".join(fehlend) + ".")
+    if rolle == "erster_abnehmer" and fall.richtung == "verkauf":
+        return _mit_satz(fall, "EU_TRIANGULAR_INTERMEDIARY_SALE", saetze,
+                         f"Lieferung des ersten Abnehmers im Dreiecksgeschaeft nach {ziel}; Steuer schuldet der letzte "
+                         "Abnehmer.", schuldner="empfaenger",
+                         hinweise=(f"Rechnungspflicht § 14a Abs. 7 UStG: '{d.HINWEIS_DREIECK}', "
+                                   f"'{d.HINWEIS_STEUERSCHULDNER}', USt-IdNrn. erster und letzter Abnehmer; "
+                                   "kein Steuerausweis.", "Zusammenfassende Meldung: Dreiecksgeschaeft."))
+    if fall.richtung == "einkauf" and rolle == "erster_abnehmer":
+        return _mit_satz(fall, "EU_TRIANGULAR_INTERMEDIARY_PURCHASE", saetze,
+                         "Einkauf des ersten Abnehmers: der innergemeinschaftliche Erwerb gilt als besteuert - keine "
+                         "Erwerbsteuer.", schuldner=None)
+    if ziel != "DE":
+        return _pruefen(fall, f"Dreiecksgeschaeft als letzter Abnehmer mit Bestimmungsland {ziel}: nicht im Inland.")
+    satzart = {"regel": "regel", "ermaessigt": "ermaessigt"}.get(fall.warenklasse)
+    satz = saetze(satzart, fall.leistungsdatum) if satzart else None
+    if satz is None:
+        return _pruefen(fall, "Dreiecksgeschaeft (letzter Abnehmer): Steuersatz des Liefergegenstands nicht bestimmbar.")
+    return Steuerentscheidung("EU_TRIANGULAR_FINAL_CUSTOMER", satz, kategorie("EU_TRIANGULAR_FINAL_CUSTOMER").rechtsgrundlage,
+                              "empfaenger", fall.vorsteuerabzug,
+                              "Letzter Abnehmer im Dreiecksgeschaeft: Steuer schuldet der Empfaenger (§ 25b Abs. 2).",
+                              parameter=_parameter(fall))
 
 
 def _reverse_charge(fall: Steuerfall, saetze: SatzLeser) -> Steuerentscheidung:

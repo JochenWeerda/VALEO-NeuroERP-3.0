@@ -75,6 +75,8 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
     lieferung = bausteine.get("lieferung") or {}
     bewegung = bausteine.get("warenbewegung") or {}
     einfuhr = bausteine.get("einfuhr") or {}
+    dreieck = bausteine.get("dreiecksgeschaeft") or None
+    gegenbeleg = _dreieck_gegenbeleg(db, tenant_id, dreieck, einkauf) if dreieck else None
     datum = _tag(lieferung.get("liefertermin")) or _tag(header.get("document_date")) or business_today()
     partner = _partner(db, tenant_id, header) or {}
     stand = status_am(db, tenant_id, partner["partner_id"], datum) if partner.get("partner_id") else None
@@ -109,7 +111,7 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
             partner_unternehmer=_UNTERNEHMER.get(str(partner.get("tax_type") or "")),
             abgangsland=str(bewegung.get("abgangsland") or "DE"), bestimmungsland=str(bewegung.get("bestimmungsland") or "DE"),
             ust_id_status=ust_status, nachweis=nachweis,
-            rc_tatbestand=rc_tatbestand)
+            rc_tatbestand=rc_tatbestand, dreieck=dreieck, dreieck_gegenbeleg=gegenbeleg)
         entscheidung = bestimme(fall, saetze)
         zuordnung = _zuordnung(db, tenant_id, entscheidung.kategorie, fall.richtung, datum)
         if entscheidung.kategorie == "THIRD_COUNTRY_IMPORT" and einfuhr.get("zoll_mrn"):
@@ -120,15 +122,34 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
                                                                  if not h.startswith("Zollbeleg erfassen")))
         pruefergebnis = _abgleich(pos, entscheidung, (stand.hinweise if stand else ()), zuordnung)
         if (meldedaten_festhalten and header.get("doc_type") == "sales_invoice"
-                and entscheidung.kategorie == "EU_INTRA_COMMUNITY_SUPPLY" and not entscheidung.pruefung_noetig):
+                and entscheidung.kategorie in _ZM_MELDEART and not entscheidung.pruefung_noetig):
+            # ZM-Meldeart folgt aus der Steuerentscheidung, nie aus einer freien Auswahl (Vorgabe 06.12.2026).
+            dreieck_id = (dreieck or {}).get("ust_id_letzter_abnehmer")
             pruefergebnis["zm_nachweis"] = {
-                "ust_id": normalisieren(vat_id),
+                "ust_id": normalisieren(dreieck_id if entscheidung.kategorie.startswith("EU_TRIANGULAR") else vat_id),
                 "pruefstatus": ust_status,
                 "steuerpruefdatum": datum.isoformat(),
-                "meldeart": "lieferung",
+                "meldeart": _ZM_MELDEART[entscheidung.kategorie],
             }
         ergebnis.append(pruefergebnis)
     return ergebnis
+
+
+_ZM_MELDEART = {"EU_INTRA_COMMUNITY_SUPPLY": "lieferung", "EU_TRIANGULAR_INTERMEDIARY_SALE": "dreieck"}
+
+
+def _dreieck_gegenbeleg(db: Session, tenant_id: str, dreieck: dict[str, Any],
+                        einkauf: bool) -> Optional[dict[str, Any]]:
+    """Baustein ``dreiecksgeschaeft`` des verknuepften Gegenbelegs (Verkauf <-> Einkauf), None = nicht gefunden."""
+    nummer = str(dreieck.get("gegenbeleg") or "").strip()
+    if not nummer:
+        return None
+    arten = ["sales_order", "sales_invoice"] if einkauf else ["purchase_order", "purchase_invoice"]
+    zeile = db.execute(text(
+        "SELECT coalesce(bausteine -> 'dreiecksgeschaeft', '{}'::jsonb) FROM domain_docflow.document_headers "
+        "WHERE tenant_id = :t AND doc_number = :nr AND doc_type = ANY(:arten) AND deleted_at IS NULL "
+        "ORDER BY updated_at DESC NULLS LAST LIMIT 1"), {"t": tenant_id, "nr": nummer, "arten": arten}).first()
+    return dict(zeile[0]) if zeile else None  # {} = Gegenbeleg ohne Dreiecksangaben
 
 
 def _zuordnung(db: Session, tenant_id: str, kat: str, richtung: str, am: date) -> Optional[dict[str, Any]]:

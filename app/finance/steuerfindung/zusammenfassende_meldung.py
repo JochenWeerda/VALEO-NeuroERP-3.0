@@ -78,8 +78,14 @@ def bestaetigen(db: Session, tenant_id: str, daten: ZmBestaetigung, bearbeiter: 
     _sperre(db, tenant_id)
     entscheidung = position["steuerentscheidung"] or {}
     nachweis = entscheidung.get("zm_nachweis") or {}
-    if daten.meldeart == "lieferung" and nachweis:
-        if nachweis.get("ust_id") != ust_id or entscheidung.get("abweichung"):
+    # Die Meldeart Dreiecksgeschaeft folgt aus der Steuerentscheidung (§ 25b geprueft), nie aus der Auswahl allein.
+    if (daten.meldeart == "dreieck" or entscheidung.get("kategorie") == "EU_TRIANGULAR_INTERMEDIARY_SALE") and (
+            nachweis.get("meldeart") != "dreieck" or daten.meldeart != "dreieck"):
+        raise ValidationFailedError("Dreiecksgeschaeft nur mit Steuerentscheidung nach § 25b UStG und Meldeart "
+                                    "'dreieck' - Belegangaben zum Dreiecksgeschaeft pruefen.")
+    if daten.meldeart in ("lieferung", "dreieck") and nachweis:
+        if (nachweis.get("ust_id") != ust_id or nachweis.get("meldeart", "lieferung") != daten.meldeart
+                or entscheidung.get("abweichung")):
             raise ValidationFailedError("Die EU-Lieferung weicht vom gespeicherten Steuerbelegnachweis ab.")
     monat = meldemonat(daten.meldeart, daten.ausgefuehrt_am, position["rechnungsdatum"])
     neu = db.execute(text("""

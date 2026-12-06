@@ -45,6 +45,13 @@ _K = (
     Kategorie("EU_INTRA_COMMUNITY_TRANSFER", Art.STEUERFREI, None, "§ 3 Abs. 1a, § 6a Abs. 2 UStG"),
     Kategorie("EU_REVERSE_CHARGE_SERVICES", Art.REVERSE_CHARGE, None, "§ 13b Abs. 1 UStG"),
     Kategorie("DE_REVERSE_CHARGE", Art.REVERSE_CHARGE, None, "§ 13b Abs. 2 UStG"),
+    # Dreiecksgeschaeft (§ 25b UStG, Vorgabe 06.12.2026): rollenbezogen; der erste Lieferer bleibt regulaere ig.
+    # Lieferung (EU_INTRA_COMMUNITY_SUPPLY). Nur ueber geprueften Baustein ``dreiecksgeschaeft`` (dreieck.py).
+    Kategorie("EU_TRIANGULAR_INTERMEDIARY_SALE", Art.NICHT_STEUERBAR, None,
+              "§ 25b Abs. 2, § 3 Abs. 7 Satz 2 Nr. 2 UStG (Lieferort im Bestimmungsland)"),
+    Kategorie("EU_TRIANGULAR_INTERMEDIARY_PURCHASE", Art.NICHT_STEUERBAR, None,
+              "§ 25b Abs. 3 UStG (Erwerb gilt als besteuert)"),
+    Kategorie("EU_TRIANGULAR_FINAL_CUSTOMER", Art.REVERSE_CHARGE, None, "§ 25b Abs. 2, § 13a Abs. 1 Nr. 5 UStG"),
     Kategorie("THIRD_COUNTRY_EXPORT", Art.STEUERFREI, None, "§ 4 Nr. 1a, § 6 UStG"),
     Kategorie("THIRD_COUNTRY_IMPORT", Art.EINFUHR, None, "§ 1 Abs. 1 Nr. 4 UStG"),
     Kategorie("NON_TAXABLE_IN_GERMANY", Art.NICHT_STEUERBAR, None, "§ 3 Abs. 6-8, § 3a UStG (Leistungsort)"),
