@@ -96,3 +96,54 @@ def test_automatikkonto_der_kanzlei_brutto_ohne_bu_schluessel(db, monkeypatch):
     assert sorted(_saetze(db, t)) == sorted([["119,00", "S", "1400", "8400", ""],
                                              ["107,00", "S", "1400", "8300", "2"],
                                              ["50,00", "S", "8400", "8300", "40"]])
+
+def test_freigegebener_bu_je_belegdatum_und_automatikkonto(db, monkeypatch):
+    t = f"dvs-{uuid.uuid4().hex[:6]}"
+    db.execute(text("INSERT INTO domain_shared.tenants (id, name, is_active) VALUES (:id, :id, true)"), {"id": t})
+    monkeypatch.setattr(db, "commit", db.flush)
+    richte_skr03_ein(db, t)
+    db.execute(text("""
+        INSERT INTO domain_erp.chart_of_accounts
+            (id, tenant_id, account_number, account_name, account_type, category, is_active)
+        VALUES (:id, :t, '1400', 'Synthetische Forderungen', 'asset', 'current_assets', true)
+    """), {"id": f"{t}-1400", "t": t})
+    _buche(db, t, [("1400", "119", "0"), ("8400", "0", "100"), ("1776", "0", "19")])
+    db.execute(text("""
+        INSERT INTO domain_erp.steuerzuordnungen
+            (tenant_id, kontenrahmen, kategorie, richtung, gueltig_von, quelle, freigabe,
+             erloes_konto, steuer_konto, steuerschluessel, datev_bu)
+        VALUES (:t, 'SKR03', 'DE_DOMESTIC_STANDARD', 'verkauf', DATE '2026-03-16', 'manuell',
+                'freigegeben', '8400', '1776', '3', '123')
+    """), {"t": t})
+    assert _saetze(db, t)[0][4] == "3"
+    db.execute(text("UPDATE domain_erp.steuerzuordnungen SET gueltig_von = DATE '2026-03-15' "
+                    "WHERE tenant_id = :t AND gueltig_von = DATE '2026-03-16' AND datev_bu = '123'"),
+               {"t": t})
+    assert _saetze(db, t) == [["119,00", "S", "1400", "8400", "123"]]
+    db.execute(text("UPDATE domain_erp.chart_of_accounts SET datev_automatikkonto = true "
+                    "WHERE tenant_id = :t AND account_number = '8400'"), {"t": t})
+    assert _saetze(db, t) == [["119,00", "S", "1400", "8400", ""]]
+
+def test_festgeschriebener_stapel_ist_wiederholbar_und_belege_sind_eindeutig(db, monkeypatch):
+    from app.core.exceptions import ConflictError
+
+    t = f"dvs-{uuid.uuid4().hex[:6]}"
+    db.execute(text("INSERT INTO domain_shared.tenants (id, name, is_active) VALUES (:id, :id, true)"), {"id": t})
+    monkeypatch.setattr(db, "commit", db.flush)
+    richte_skr03_ein(db, t)
+    _buche(db, t, [("3400", "100", "0"), ("1576", "19", "0"), ("1600", "0", "119")])
+    dienst = FinanceDatevService(db, t)
+    original = dienst.journalexport_festschreiben("2026-03", "2026-03", "export-original", "test-buchhaltung")
+    assert original["belege"] == original["zeilen"] == 1
+    assert "119,00" in original["csv"]
+    assert dienst.journalexport_festschreiben("2026-03", "2026-03", "export-original", "test-anders") == original
+    with pytest.raises(ConflictError, match="keine noch nicht exportierten"):
+        dienst.journalexport_festschreiben("2026-02", "2026-03", "export-zweite", "test-buchhaltung")
+    with pytest.raises(ConflictError, match="anderen Exportzeitraum"):
+        dienst.journalexport_festschreiben("2026-02", "2026-03", "export-original", "test-buchhaltung")
+    assert db.execute(text("SELECT bearbeiter FROM domain_erp.datev_journalexporte WHERE tenant_id = :t"),
+                      {"t": t}).scalar_one() == "test-buchhaltung"
+    _buche(db, t, [("3400", "200", "0"), ("1576", "38", "0"), ("1600", "0", "238")])
+    nachtrag = dienst.journalexport_festschreiben("2026-03", "2026-03", "export-nachtrag", "test-buchhaltung")
+    assert nachtrag["belege"] == 1 and "238,00" in nachtrag["csv"] and "119,00" not in nachtrag["csv"]
+    assert dienst.journalexport_festschreiben("2026-03", "2026-03", "export-original", "test-buchhaltung") == original

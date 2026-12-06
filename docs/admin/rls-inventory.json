@@ -1,21 +1,21 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 807,
+  "tables": 810,
   "by_class": {
-   "A": 739,
+   "A": 742,
    "B": 22,
    "C": 8,
    "D": 38
   },
-  "rls_enabled": 707,
+  "rls_enabled": 710,
   "tenant_types": {
    "character varying": 335,
    "character varying(100)": 9,
    "character varying(120)": 63,
    "character varying(128)": 1,
    "character varying(255)": 1,
-   "character varying(36)": 106,
+   "character varying(36)": 109,
    "character varying(50)": 1,
    "character varying(64)": 103,
    "character varying(80)": 24,
@@ -2006,6 +2006,22 @@
    "policies": 4
   },
   {
+   "table": "domain_erp.datev_journalexport_belege",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_erp.datev_journalexporte",
+   "class": "A",
+   "tenant_type": "character varying(36)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
    "table": "domain_erp.debitors",
    "class": "A",
    "tenant_type": "character varying",
@@ -2273,6 +2289,14 @@
    "table": "domain_erp.tax_keys",
    "class": "A",
    "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_erp.ustva_quellenfreigaben",
+   "class": "A",
+   "tenant_type": "character varying(36)",
    "rls": true,
    "force_rls": false,
    "policies": 4
