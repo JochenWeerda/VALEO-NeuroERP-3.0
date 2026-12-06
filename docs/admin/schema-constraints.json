@@ -6093,6 +6093,10 @@
     [
      "uq_document_items_id_tenant",
      "CREATE UNIQUE INDEX uq_document_items_id_tenant ON domain_docflow.document_items USING btree (id, tenant_id)"
+    ],
+    [
+     "uq_zm_docflow_item_mandant",
+     "CREATE UNIQUE INDEX uq_zm_docflow_item_mandant ON domain_docflow.document_items USING btree (tenant_id, id)"
     ]
    ]
   },
@@ -9149,6 +9153,148 @@
     [
      "versicherungen_pkey",
      "CREATE UNIQUE INDEX versicherungen_pkey ON domain_erp.versicherungen USING btree (id)"
+    ]
+   ]
+  },
+  "domain_erp.zm_belegberichtigungen": {
+   "regeln": [
+    [
+     "check",
+     "zm_belegberichtigungen_bearbeiter_check",
+     "CHECK ((TRIM(BOTH FROM bearbeiter) <> ''::text))"
+    ],
+    [
+     "check",
+     "zm_belegberichtigungen_begruendung_check",
+     "CHECK ((length(TRIM(BOTH FROM begruendung)) >= 5))"
+    ],
+    [
+     "check",
+     "zm_belegberichtigungen_meldeart_check",
+     "CHECK ((meldeart = ANY (ARRAY['lieferung'::text, 'leistung'::text, 'dreieck'::text])))"
+    ],
+    [
+     "check",
+     "zm_belegberichtigungen_version_check",
+     "CHECK ((version > 0))"
+    ],
+    [
+     "fremdschluessel",
+     "zm_belegberichtigungen_tenant_id_position_id_fkey",
+     "FOREIGN KEY (tenant_id, position_id) REFERENCES domain_erp.zm_belegnachweise(tenant_id, position_id)"
+    ],
+    [
+     "primaerschluessel",
+     "zm_belegberichtigungen_pkey",
+     "PRIMARY KEY (tenant_id, position_id, version)"
+    ]
+   ],
+   "indizes": [
+    [
+     "zm_belegberichtigungen_pkey",
+     "CREATE UNIQUE INDEX zm_belegberichtigungen_pkey ON domain_erp.zm_belegberichtigungen USING btree (tenant_id, position_id, version)"
+    ]
+   ]
+  },
+  "domain_erp.zm_belegnachweise": {
+   "regeln": [
+    [
+     "check",
+     "zm_belegnachweise_bearbeiter_check",
+     "CHECK ((TRIM(BOTH FROM bearbeiter) <> ''::text))"
+    ],
+    [
+     "check",
+     "zm_belegnachweise_begruendung_check",
+     "CHECK ((length(TRIM(BOTH FROM begruendung)) >= 5))"
+    ],
+    [
+     "check",
+     "zm_belegnachweise_meldeart_check",
+     "CHECK ((meldeart = ANY (ARRAY['lieferung'::text, 'leistung'::text, 'dreieck'::text])))"
+    ],
+    [
+     "fremdschluessel",
+     "zm_belegnachweise_tenant_id_position_id_fkey",
+     "FOREIGN KEY (tenant_id, position_id) REFERENCES domain_docflow.document_items(tenant_id, id)"
+    ],
+    [
+     "primaerschluessel",
+     "zm_belegnachweise_pkey",
+     "PRIMARY KEY (tenant_id, position_id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_zm_nachweis_monat",
+     "CREATE INDEX ix_zm_nachweis_monat ON domain_erp.zm_belegnachweise USING btree (tenant_id, meldemonat)"
+    ],
+    [
+     "zm_belegnachweise_pkey",
+     "CREATE UNIQUE INDEX zm_belegnachweise_pkey ON domain_erp.zm_belegnachweise USING btree (tenant_id, position_id)"
+    ]
+   ]
+  },
+  "domain_erp.zm_meldestaende": {
+   "regeln": [
+    [
+     "check",
+     "zm_meldestaende_bearbeiter_check",
+     "CHECK ((TRIM(BOTH FROM bearbeiter) <> ''::text))"
+    ],
+    [
+     "check",
+     "zm_meldestaende_begruendung_check",
+     "CHECK ((length(TRIM(BOTH FROM begruendung)) >= 5))"
+    ],
+    [
+     "check",
+     "zm_meldestaende_check",
+     "CHECK (((version = 1) = (vorversion_id IS NULL)))"
+    ],
+    [
+     "check",
+     "zm_meldestaende_version_check",
+     "CHECK ((version > 0))"
+    ],
+    [
+     "eindeutig",
+     "zm_meldestaende_tenant_id_zeitraum_id_key",
+     "UNIQUE (tenant_id, zeitraum, id)"
+    ],
+    [
+     "eindeutig",
+     "zm_meldestaende_tenant_id_zeitraum_version_key",
+     "UNIQUE (tenant_id, zeitraum, version)"
+    ],
+    [
+     "fremdschluessel",
+     "zm_meldestaende_tenant_id_fkey",
+     "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
+    ],
+    [
+     "fremdschluessel",
+     "zm_meldestaende_tenant_id_zeitraum_vorversion_id_fkey",
+     "FOREIGN KEY (tenant_id, zeitraum, vorversion_id) REFERENCES domain_erp.zm_meldestaende(tenant_id, zeitraum, id)"
+    ],
+    [
+     "primaerschluessel",
+     "zm_meldestaende_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "zm_meldestaende_pkey",
+     "CREATE UNIQUE INDEX zm_meldestaende_pkey ON domain_erp.zm_meldestaende USING btree (id)"
+    ],
+    [
+     "zm_meldestaende_tenant_id_zeitraum_id_key",
+     "CREATE UNIQUE INDEX zm_meldestaende_tenant_id_zeitraum_id_key ON domain_erp.zm_meldestaende USING btree (tenant_id, zeitraum, id)"
+    ],
+    [
+     "zm_meldestaende_tenant_id_zeitraum_version_key",
+     "CREATE UNIQUE INDEX zm_meldestaende_tenant_id_zeitraum_version_key ON domain_erp.zm_meldestaende USING btree (tenant_id, zeitraum, version)"
     ]
    ]
   },
