@@ -91,7 +91,12 @@ def test_regel_unterschiede():
 
 
 def test_schnappschuss_ist_aktuell_auf_dem_pruefstand():
-    """Wie table-catalog: der committete Schnappschuss entspricht dem rein migrierten Schema."""
+    """Keine Regel des Schnappschusses fehlt oder weicht ab.
+
+    Zusaetzliche Regeln ("neu") zaehlen hier nicht: die Test-Datenbank der CI traegt auch Tabellen aus dem
+    Test-Setup (``create_all``). Den strengen Abgleich gegen das rein migrierte Schema macht der CI-Schritt
+    ``generate_schema_constraints.py --check`` nach ``init_db.py --nur-migrationen``.
+    """
     import os
 
     import pytest
@@ -101,4 +106,5 @@ def test_schnappschuss_ist_aktuell_auf_dem_pruefstand():
     url = os.environ.get("TEST_DATABASE_URL") or ""
     if not url or not pruefstand_erlaubt(url):
         pytest.skip("Nur gegen den Pruefstand")
-    assert sc.unterschiede(sc.json.loads(sc.ZIEL.read_text(encoding="utf-8")), sc.lesen(url)) == []
+    befunde = sc.unterschiede(sc.json.loads(sc.ZIEL.read_text(encoding="utf-8")), sc.lesen(url))
+    assert [z for z in befunde if not z.startswith("neu ")] == []
