@@ -27289,15 +27289,27 @@
     },
     {
       "mask_id": "verkauf/dauerauftraege",
-      "title": "Neuen Dauerauftrag anlegen",
+      "title": "Dauerauftrag",
       "domain": "verkauf",
       "process_keys": [],
       "rollout_route": "/mask-rollout/verkauf__dauerauftraege/:entityId",
       "agent_contract_url": "/api/v1/masks/verkauf/dauerauftraege/agent-contract",
       "screen_definition_url": "/api/v1/masks/verkauf/dauerauftraege/screen-definition",
       "readiness_url": "/api/v1/masks/verkauf/dauerauftraege/readiness",
-      "risk_summary": "low",
-      "actions": [],
+      "risk_summary": "medium",
+      "actions": [
+        {
+          "key": "deaktivieren",
+          "label": "Deaktivieren",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "verkauf.dauerauftrag.deactivate",
+          "commandEndpoint": "/api/v1/dauerauftraege/{entity_id}/actions/deaktivieren",
+          "method": "POST",
+          "stubReason": null
+        }
+      ],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },
@@ -27385,7 +27397,7 @@
     },
     {
       "mask_id": "verkauf/unerledigte-auftrags-positionen",
-      "title": "Unerledigte auftrags positionen",
+      "title": "Offene Auftragspositionen",
       "domain": "verkauf",
       "process_keys": [],
       "rollout_route": "/mask-rollout/verkauf__unerledigte-auftrags-positionen/:entityId",
@@ -28680,5 +28692,5 @@
       "endpoint": "POST /api/v1/mcp/tools/call"
     }
   ],
-  "event_count": 146
+  "event_count": 147
 }
