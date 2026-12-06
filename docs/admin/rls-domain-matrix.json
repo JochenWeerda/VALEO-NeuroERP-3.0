@@ -103,7 +103,8 @@
     "app/api/v1/endpoints/portal_feldbuch.py",
     "app/core/screen_definitions.py",
     "app/core/screen_definitions_listen.py",
-    "app/domains/agrar/api/duenger.py"
+    "app/domains/agrar/api/duenger.py",
+    "app/finance/berichtsengine.py"
    ],
    "worker": [],
    "identitaet": {
@@ -248,6 +249,7 @@
     "app/api/v1/endpoints/vermehrungsvertrag.py",
     "app/api/v1/schemas/agrar.py",
     "app/core/agrar_units.py",
+    "app/finance/agrar_rollenkatalog.py",
     "app/infrastructure/models/__init__.py",
     "app/infrastructure/models/agrar_models.py",
     "app/seeds/inventory_seed.py",
@@ -1545,6 +1547,7 @@
     "app/domains/finance/domain/entities/__init__.py",
     "app/domains/finance/domain/entities/account.py",
     "app/domains/shared/domain_events.py",
+    "app/finance/agrar_kontierung.py",
     "app/finance/bilanzausweis.py",
     "app/finance/export_sepa.py",
     "app/finance/jahresabschluss.py",

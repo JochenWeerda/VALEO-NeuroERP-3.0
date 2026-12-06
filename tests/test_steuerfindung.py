@@ -4,6 +4,7 @@ Jeder Fall nennt Eingabe, erwartete Kategorie, Satz und Rechtsgrundlage. Buchung
 """
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 
@@ -135,11 +136,35 @@ def test_15_eu_erwerb_mit_eingeschraenktem_vorsteuerabzug():
 
 def test_16_eu_dienstleistung_reverse_charge():
     e = bestimme(fall(richtung="einkauf", leistungsart="dienstleistung", warenklasse="regel", partner_land="AT",
-                      partner_unternehmer=True, rc_tatbestand="13b_abs1"), saetze)
+                      partner_unternehmer=True, rc_tatbestand="13b_abs1", leistungsort_3a_abs2_land="DE",
+                      leistungsempfaenger_qualifiziert=True), saetze)
     assert (e.kategorie, e.satz, e.steuerschuldner) == ("EU_REVERSE_CHARGE_SERVICES", Decimal("19"), "empfaenger")
     # Ohne ausdruecklichen Tatbestand keine Reverse-Charge-Annahme.
     assert bestimme(fall(richtung="einkauf", leistungsart="dienstleistung", warenklasse="regel", partner_land="AT"),
                     saetze).pruefung_noetig
+
+
+@pytest.mark.parametrize("abweichung", [
+    {"leistungsart": "ware"},
+    {"richtung": "verkauf"},
+    {"partner_land": "DE"},
+    {"partner_land": "CH"},
+    {"partner_unternehmer": None},
+    {"leistungsort_3a_abs2_land": None},
+    {"leistungsort_3a_abs2_land": "AT"},
+    {"leistungsempfaenger_qualifiziert": None},
+    {"leistungsempfaenger_qualifiziert": False},
+    {"rc_tatbestand": "13b_abs2_nr4"},
+    {"rc_tatbestand": "13b_abs2_nr11"},
+    {"rc_tatbestand": "13b_abs1_unbekannt"},
+])
+def test_reverse_charge_auswahl_ohne_passende_voraussetzungen_bleibt_pruefbedarf(abweichung):
+    nachgewiesen = fall(richtung="einkauf", leistungsart="dienstleistung", warenklasse="regel", partner_land="AT",
+                       partner_unternehmer=True, rc_tatbestand="13b_abs1", leistungsort_3a_abs2_land="DE",
+                       leistungsempfaenger_qualifiziert=True)
+    e = bestimme(replace(nachgewiesen, **abweichung), saetze)
+    assert e.kategorie == "TAX_REVIEW_REQUIRED"
+    assert e.satz is None and e.steuerschuldner is None
 
 
 def test_17_inlaendischer_getreidehandel_ohne_reverse_charge():
