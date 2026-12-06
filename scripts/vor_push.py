@@ -107,6 +107,8 @@ def _bash() -> str:
     if os.name != "nt":
         return "bash"
     ausfuehrung = Path(_git("--exec-path").strip())  # ...\Git\mingw64\libexec\git-core
+    if len(ausfuehrung.parents) < 3:  # git nicht gefunden oder unerwartete Ausgabe: auf "bash" zurueckfallen
+        return "bash"
     for kandidat in (ausfuehrung.parents[2] / "bin" / "bash.exe", ausfuehrung.parents[2] / "usr" / "bin" / "bash.exe"):
         if kandidat.exists():
             return str(kandidat)
@@ -469,12 +471,12 @@ def pruefe_tests(dateien: list[str]) -> list[str]:
 
 
 def stelle_pruefstand_zurueck() -> None:
-    if RUECKWEG is None:
-        return
-    _kopf("Pruefstand zurueck auf die Basis")
-    if not _laufe([sys.executable, "-m", "alembic", "downgrade", RUECKWEG], f"Downgrade auf {RUECKWEG}"):
-        print("  Rueckweg gescheitert: der naechste Lauf auf main baut valeo_probe neu auf "
-              "(oder sofort: python scripts/pruefstand_db.py in einem Baum auf main).")
+    """Read-only-Pruefstand (M0-PROBE-SAFETY): vor_push spielt nichts mehr ein, also gibt es keinen Rueckweg.
+
+    Bleibt als wirkungslose Funktion fuer Merges mit aelteren Zweigen; der alte Rumpf rief das entfernte ``_laufe``
+    auf (Lint F821, unerreichbar, weil ``RUECKWEG`` nie gesetzt wird).
+    """
+    return None
 
 
 #: Eine Pruefkette zur Zeit: alle teilen valeo_probe und spielen Branch-Migrationen voruebergehend ein. Dieselbe

@@ -339,7 +339,8 @@ def test_fail_safe_unmapped(monkeypatch, capsys):
     laeufe = []
 
     def fake_run(befehl, **_kwargs):
-        laeufe.append(befehl)
+        if befehl[:1] != ["git"]:  # _bash fragt unter Windows git --exec-path - kein Register
+            laeufe.append(befehl)
         return subprocess.CompletedProcess(befehl, 0, "", "")
 
     monkeypatch.setattr(vor_push.subprocess, "run", fake_run)
@@ -403,7 +404,8 @@ def test_selective_flag_nur_gemappte_register(monkeypatch, capsys):
     laeufe = []
 
     def fake_run(befehl, **_kwargs):
-        laeufe.append(list(befehl))
+        if list(befehl)[:1] != ["git"]:  # _bash fragt unter Windows git --exec-path - kein Register
+            laeufe.append(list(befehl))
         return subprocess.CompletedProcess(befehl, 0, "", "")
 
     monkeypatch.setattr(vor_push.subprocess, "run", fake_run)
