@@ -90,6 +90,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `agrar_drying_rules_audit_contract_dms_20260217` | add audit fields, contract/customer links, DMS ref to drying rule sets |
 | `agrar_ernte_planung_20260520` | agrar_ernte_planung — domain_agrar.ernte_planung table for harvest overview |
 | `agrar_harvest_acceptances_sammel_20260911` | Add domain_agrar.harvest_acceptances columns used by Sammelabrechnung. |
+| `agrar_kontierung_20261205` | Freigegebene mandantenspezifische AGRAR-Kontierungsregeln, Wave D4d. |
 | `agrar_maschinen_wetter_20260301` | Agrar Maschinenpark — Tabelle agrar_maschinen in domain_agrar |
 | `agrar_partie_settlement_20260623` | DOM-AGRAR-004: agrar_partien, agrar_partie_links, agrar_trocknung_abrechnungen, agrar_selbstabrechnung_status_log |
 | `agrar_sammelabrechnungen_20260911` | Create domain_agrar.sammelabrechnungen for Rohware-Sammelabrechnung. |

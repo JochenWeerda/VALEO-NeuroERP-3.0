@@ -15,12 +15,14 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.schemas.base import TypedObjectOut
 from app.auth.finance_roles import finance_admin, finance_read, finance_write
-from app.core.akteur import akteur_aus_request
+from app.core.akteur import akteur_aus_request, gepruefter_akteur
 from app.core.business_time import business_today
 from app.core.database import get_db
 from app.core.exceptions import ValidationFailedError
 from app.core.tenant import get_tenant_id
+from app.finance import agrar_kontierung
 from app.finance import kontenplan_vorlage as kv
+from app.finance.agrar_rollenkatalog import katalog_v1
 
 router = APIRouter(prefix="/kontenplan-vorlagen", tags=["finance", "kontenplan"])
 
@@ -70,6 +72,27 @@ async def probelauf(datei: UploadFile = File(...), kontolaenge: Optional[int] = 
             dependencies=[Depends(finance_read)])
 def liste(db: Session = Depends(get_db)) -> dict[str, Any]:
     return {"items": [_json(v) for v in kv.vorlagen(db)]}
+
+
+@router.get("/agrar/rollenkatalog/v1", response_model=TypedObjectOut, summary="AGRAR-Rollen und Spartendimensionen",
+            dependencies=[Depends(finance_read)])
+def agrar_rollenkatalog() -> dict[str, Any]:
+    return katalog_v1()
+
+
+@router.post("/agrar/regeln", response_model=TypedObjectOut, summary="AGRAR-Kontierungsregel freigeben")
+def agrar_freigabe(regel: agrar_kontierung.AgrarRegel, user: dict = Depends(finance_admin),
+                  tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> dict[str, Any]:
+    regel_id = agrar_kontierung.freigeben(db, tenant_id, regel, gepruefter_akteur(user))
+    db.commit()
+    return {"id": regel_id}
+
+
+@router.get("/agrar/kontierung", response_model=TypedObjectOut, summary="Gültige AGRAR-Kontierung zum Beleg",
+            dependencies=[Depends(finance_read)])
+def agrar_belegkonto(artikelgruppe: str, belegart: str, rolle: str, am: date,
+                     tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> dict[str, Any]:
+    return agrar_kontierung.aufloesen(db, tenant_id, artikelgruppe, belegart, rolle, am)
 
 
 @router.get("/uebernahmen", response_model=TypedObjectOut, summary="Protokoll der Uebernahmen in den Mandanten",
