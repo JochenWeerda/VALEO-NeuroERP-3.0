@@ -312,6 +312,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `governance_ddl_log_roles_20261026` | Prepare governance.ddl_events for separated database roles. |
 | `grundfutteranalysen_20260419` | Grundfutter-Laboranalysen: LUFA/VDLUFA-Prüfberichts-Schema (GfE-2023) |
 | `gutschrift_ust_20261012` | Gutschrift: Umsatzsteuer je Position, Netto/Steuer/Brutto getrennt, Erloeskonto je Steuerschluessel. |
+| `gutschrift_vorsteuerkorrektur_20261206` | Vorsteuerkorrektur nach Widerspruch gegen eine Gutschrift: Verweis auf die Korrekturbuchung (Steuer-Wave D3d). |
 | `harvest_rule_store_20261015` | Append-only harvest rule, measurement, calculation and approval journal. |
 | `hr_applications_table_20260702` | hr: applications-Tabelle für Bewerbungs-Pipeline |
 | `hr_employee_files_20261019` | Canonical tenant-bound personal file metadata; no pilot persistence. |
