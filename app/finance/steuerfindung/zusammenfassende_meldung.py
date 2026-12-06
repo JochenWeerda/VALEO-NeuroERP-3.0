@@ -37,9 +37,25 @@ class ZmZeile(BaseModel):
 
 
 def meldemonat(meldeart: Meldeart, ausgefuehrt: date, rechnung: date) -> str:
-    """§ 18a Abs. 8 UStG, Monatszuordnung zu einem bereits ausgeführten Umsatz."""
+    """§ 18a Abs. 8 UStG, Monatszuordnung zu einem bereits ausgeführten Umsatz.
+
+    Fachliche Entscheidung 06.12.2026 (docs/specs/steuer/zusammenfassende-meldung-d3c.md):
+
+    * ``dreieck`` - erster Abnehmer im innergemeinschaftlichen Dreiecksgeschäft: **Ausführungsmonat**, das
+      Rechnungsdatum ist unbeachtlich (§ 18a Abs. 8 Satz 2 i. V. m. Abs. 7 Satz 1 Nr. 4, § 25b Abs. 2 UStG;
+      UStAE 18a.3). Nie auf den Rechnungsmonat umstellen.
+    * ``leistung`` - sonstige Leistung (§ 18a Abs. 7 Satz 1 Nr. 3): Ausführungsmonat.
+    * ``lieferung`` - innergemeinschaftliche Warenlieferung: Rechnungsmonat, spätestens der auf die Ausführung
+      folgende Monat. Eine Rechnung vor dem Ausführungsmonat ist eine Klärung, kein stiller Rückfall.
+
+    Ein fehlendes Ausführungsdatum gibt es hier nicht: ``ausgefuehrt_am`` ist Pflicht, das Rechnungsdatum ersetzt
+    es nie.
+    """
     if meldeart != "lieferung":
         return ausgefuehrt.isoformat()[:7]
+    if (rechnung.year, rechnung.month) < (ausgefuehrt.year, ausgefuehrt.month):
+        raise ValidationFailedError("Rechnung vor dem Ausführungsmonat der EU-Lieferung: Meldezeitraum fachlich "
+                                    "klären (Voraus- oder Anzahlungsrechnung), keine automatische Zuordnung.")
     monat_rechnung = (rechnung.year, rechnung.month)
     folgemonat = (ausgefuehrt.year + (ausgefuehrt.month == 12), ausgefuehrt.month % 12 + 1)
     jahr, monat = min(monat_rechnung, folgemonat)
