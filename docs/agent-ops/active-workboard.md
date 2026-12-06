@@ -1609,3 +1609,7 @@ Die Vorberechnung meldet bebuchte Steuer- und Erlöskonten aus den im Buchungsmo
 Die UStVA-Quellenfreigabe gilt je Mandant ab einem Buchungsmonat und protokolliert Bearbeiter, Begründung und Zeitpunkt. Anmeldungen speichern ihre Berechnungsquelle. Prüfung und Freigabe lesen die gespeicherte Quelle. Ein Quartal über die Umstellungsgrenze und Buchungsmonate ohne freigegebene Zuordnung werden im neuen Weg zur Klärung vorgelegt. Der XML-Download verwendet den gespeicherten Stand.
 
 Für den DATEV-Teil fehlen weiter die Anbindung freigegebener BU-Zuordnungen und der Schutz vor doppelten Exporten. Die UStVA-Umstellung benötigt die fachliche Freigabe des Mandanten.
+
+Der DATEV-Journalexport übernimmt freigegebene BU-Zuordnungen zum Belegdatum, sofern der gebuchte Steuerschlüssel zum Steuer- und Basiskonto passt. Die Behandlung von Automatikkonten bleibt am Kontenstamm verankert. Widersprüchliche Freigaben blockieren den Export.
+
+Die Festschreibung erfolgt über `POST /finance/datev-journal` mit einem Abrufschlüssel. Derselbe Schlüssel liefert den gespeicherten Stapel. Neue Stapel übernehmen nur noch nicht festgeschriebene Journalbelege. Der bisherige GET-Weg ist eine lesende Vorschau. Die Stapel speichern die ausgegebene CSV und den Bearbeiter. Die fachliche Abnahme der produktiven BU-Zuordnungen bleibt offen.

@@ -13,11 +13,17 @@ from __future__ import annotations
 
 import csv
 import io
+import json
+from dataclasses import replace
+from datetime import date
 from decimal import Decimal
 from typing import Optional
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
+
+from app.core.exceptions import ConflictError, ValidationFailedError
+from app.core.uuid7 import uuid7
 
 
 DATEV_HEADER = ["Umsatz", "Soll/Haben", "Konto", "Gegenkonto", "Belegdatum",
@@ -118,6 +124,44 @@ class FinanceDatevService:
                                     basiskonto=str(basis) if basis else None))
         return konten
 
+    def _bu_freigaben(self, am: date) -> dict[tuple[str, str, str | None], set[str]]:
+        """Übernimmt Kanzlei-BU für eindeutige Steuer-/Basiskontopaare zum Belegdatum."""
+        freigaben = self.db.execute(text("""
+            SELECT DISTINCT ON (kontenrahmen, kategorie, richtung)
+                   richtung, steuer_konto, vorsteuer_konto, erloes_konto, aufwand_konto,
+                   steuerschluessel, datev_bu
+            FROM domain_erp.steuerzuordnungen
+            WHERE tenant_id = :t AND freigabe = 'freigegeben' AND gueltig_von <= :am
+              AND (gueltig_bis IS NULL OR gueltig_bis >= :am)
+            ORDER BY kontenrahmen, kategorie, richtung, gueltig_von DESC, id
+        """), {"t": self.tenant_id, "am": am}).mappings()
+        freigegeben: dict[tuple[str, str, str | None], set[str]] = {}
+        for z in freigaben:
+            if not z["datev_bu"]:
+                continue
+            steuer, basis = ((z["steuer_konto"], z["erloes_konto"]) if z["richtung"] == "verkauf"
+                             else (z["vorsteuer_konto"], z["aufwand_konto"]))
+            if steuer and basis:
+                freigegeben.setdefault((steuer, basis, z["steuerschluessel"]), set()).add(z["datev_bu"])
+
+        return freigegeben
+
+    @staticmethod
+    def _freigegebene_bu(steuerkonten: dict, freigegeben: dict, belegkonten: set[str]) -> dict:
+        ergebnis = {}
+        for steuer, kandidaten in steuerkonten.items():
+            ergebnis[steuer] = []
+            for kandidat in kandidaten:
+                if steuer not in belegkonten or kandidat.basiskonto not in belegkonten:
+                    ergebnis[steuer].append(kandidat)
+                    continue
+                schluessel = (steuer, kandidat.basiskonto)
+                bu = freigegeben.get((*schluessel, kandidat.code), set()) | freigegeben.get((*schluessel, None), set())
+                if len(bu) > 1:
+                    raise ValueError(f"Widersprüchliche freigegebene DATEV-BU für {steuer}/{kandidat.basiskonto}.")
+                ergebnis[steuer].append(replace(kandidat, freigegebener_bu=next(iter(bu), None)))
+        return ergebnis
+
     def _automatikkonten(self) -> frozenset[str]:
         """Konten, auf denen DATEV die Steuer selbst rechnet - Kennzeichen der Kanzlei am Sachkonto."""
         return frozenset(str(nr) for nr in self.db.execute(text(
@@ -125,6 +169,9 @@ class FinanceDatevService:
             "WHERE tenant_id = :tid AND datev_automatikkonto"), {"tid": self.tenant_id}).scalars())
 
     def export_journal(self, periode_von: str, periode_bis: str) -> dict:
+        return self._journalstapel(periode_von, periode_bis)[0]
+
+    def _journalstapel(self, periode_von: str, periode_bis: str, *, nur_neue: bool = False) -> tuple[dict, list[str]]:
         """Gebuchte Belege der Perioden ``periode_von`` bis ``periode_bis`` (YYYY-MM) als DATEV-Buchungsstapel.
 
         Je Beleg Saetze aus Kontonummer und Gegenkonto (``app.finance.datev_buchungssaetze``): Ein mehrzeiliger Beleg
@@ -164,17 +211,31 @@ class FinanceDatevService:
         for r in rows:
             belege.setdefault(str(r["beleg"]), []).append(r)
 
+        if nur_neue and belege:
+            exportiert = self.db.execute(text("""
+                SELECT beleg_id FROM domain_erp.datev_journalexport_belege
+                WHERE tenant_id = :t AND beleg_id = ANY(:belege)
+            """), {"t": self.tenant_id, "belege": list(belege)}).scalars()
+            for beleg_id in exportiert:
+                belege.pop(beleg_id)
+
         datev_rows: list[list] = []
         total = Decimal("0")
+        freigaben_je_tag = {}
         for zeilen in belege.values():
             kopf = zeilen[0]
+            tag = date.fromisoformat(str(kopf["entry_date"])[:10])
+            belegkonten = {str(z["account_number"]) for z in zeilen}
+            if tag not in freigaben_je_tag:
+                freigaben_je_tag[tag] = self._bu_freigaben(tag)
+            buchungssteuer = self._freigegebene_bu(steuerkonten, freigaben_je_tag[tag], belegkonten)
             try:
                 saetze = buchungssaetze([
                     Belegzeile(konto=str(z["account_number"]), soll=Decimal(str(z["debit_amount"] or 0)),
                                haben=Decimal(str(z["credit_amount"] or 0)),
                                kostenstelle=z["cost_center"] or None,
                                text=z["description"] or None)
-                    for z in zeilen], steuerkonten, automatikkonten)
+                    for z in zeilen], buchungssteuer, automatikkonten)
             except BelegNichtAusgeglichen as exc:
                 raise ValueError(f"Beleg {kopf['entry_number']} ist nicht ausgeglichen: {exc}") from exc
             except SteuerNichtKonsistent as exc:
@@ -211,4 +272,37 @@ class FinanceDatevService:
             "belege": len(belege),
             "summe_debit": float(total),
             "csv": buf.getvalue(),
-        }
+        }, list(belege)
+
+    def journalexport_festschreiben(self, von: str, bis: str, schluessel: str, bearbeiter: str) -> dict:
+        """Erzeugt einen belegbezogen einmaligen Stapel. Derselbe Schlüssel liefert das Original."""
+        if von > bis:
+            raise ValidationFailedError("Die Startperiode liegt nach der Endperiode.")
+        parameter = {"t": self.tenant_id, "schluessel": schluessel, "von": von, "bis": bis}
+        self.db.execute(text("SELECT pg_advisory_xact_lock(hashtext('datev_journalexport'), hashtext(:t))"), parameter)
+        vorhanden = self.db.execute(text("""
+            SELECT id, von, bis, snapshot FROM domain_erp.datev_journalexporte
+            WHERE tenant_id = :t AND abrufschluessel = :schluessel
+        """), parameter).mappings().one_or_none()
+        if vorhanden:
+            if (vorhanden["von"], vorhanden["bis"]) != (von, bis):
+                raise ConflictError("Der Abrufschlüssel gehört zu einem anderen Exportzeitraum.")
+            return {**vorhanden["snapshot"], "export_id": vorhanden["id"]}
+
+        try:
+            snapshot, belege = self._journalstapel(von, bis, nur_neue=True)
+        except ValueError as exc:
+            raise ValidationFailedError(str(exc)) from exc
+        if not belege:
+            raise ConflictError("Im Zeitraum sind keine noch nicht exportierten gebuchten Belege vorhanden.")
+        export_id = uuid7()
+        self.db.execute(text("""
+            INSERT INTO domain_erp.datev_journalexporte
+                (id, tenant_id, abrufschluessel, von, bis, snapshot, bearbeiter)
+            VALUES (:id, :t, :schluessel, :von, :bis, CAST(:snapshot AS jsonb), :wer)
+        """), {**parameter, "id": export_id, "snapshot": json.dumps(snapshot), "wer": bearbeiter})
+        self.db.execute(text("""
+            INSERT INTO domain_erp.datev_journalexport_belege (tenant_id, beleg_id, export_id)
+            SELECT :t, beleg, :export FROM unnest(CAST(:belege AS text[])) AS beleg
+        """), {"t": self.tenant_id, "belege": belege, "export": export_id})
+        return {**snapshot, "export_id": export_id}

@@ -109,6 +109,7 @@ WEGE = {
     "finance_datev": [
         ("GET", "/finance/datev-export", "read"),
         ("GET", "/finance/datev-journal", "read"),
+        ("POST", "/finance/datev-journal", "write"),
     ],
     "kostenrechnung": [
         ("GET", "/kostenrechnung/kostenstellen", "read"),

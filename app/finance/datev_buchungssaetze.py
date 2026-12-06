@@ -43,10 +43,10 @@ class Belegzeile:
 @dataclass(frozen=True)
 class Steuerkonto:
     """Ein Steuerkonto und der Schluessel, zu dem es gehoert (``tax_keys``): Code = BU-Schluessel."""
-
     code: str
     satz: Decimal
     basiskonto: str | None = None  # Erloes- bzw. Aufwandskonto des Schluessels
+    freigegebener_bu: str | None = None
 
 
 @dataclass(frozen=True)
@@ -148,7 +148,8 @@ def _fasse_steuer_zusammen(seite: list[_Posten], konten_des_belegs: set[str]) ->
         schluessel, kandidat = treffer[0]
         for p, anteil in zip(kandidat, _verteile(posten.betrag, [p.betrag for p in kandidat]), strict=True):
             p.betrag += anteil
-            p.bu, p.satz, p.steuer = schluessel.code, schluessel.satz, anteil
+            bu = schluessel.freigegebener_bu if p.zeile.konto == schluessel.basiskonto else None
+            p.bu, p.satz, p.steuer = bu or schluessel.code, schluessel.satz, anteil
     return grundlagen
 
 

@@ -49308,6 +49308,34 @@
         "title": "DatevExportStatusOut",
         "type": "object"
       },
+      "DatevJournalexport": {
+        "additionalProperties": false,
+        "properties": {
+          "abrufschluessel": {
+            "maxLength": 100,
+            "minLength": 8,
+            "title": "Abrufschluessel",
+            "type": "string"
+          },
+          "periode_bis": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Periode Bis",
+            "type": "string"
+          },
+          "periode_von": {
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "title": "Periode Von",
+            "type": "string"
+          }
+        },
+        "required": [
+          "periode_von",
+          "periode_bis",
+          "abrufschluessel"
+        ],
+        "title": "DatevJournalexport",
+        "type": "object"
+      },
       "DauerauftragCreate": {
         "properties": {
           "bezeichnung": {
@@ -304370,7 +304398,56 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "INT-DATEV-001: Journal-Einträge als DATEV-CSV mit KOST1/KOST2",
+        "summary": "Vorschau des DATEV-Journalstapels mit KOST1/KOST2",
+        "tags": [
+          "finance",
+          "fibu",
+          "datev",
+          "finance",
+          "fibu",
+          "datev"
+        ]
+      },
+      "post": {
+        "operationId": "datev_journal_festschreiben_api_v1_finance_datev_journal_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DatevJournalexport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "DATEV-Journalstapel festschreiben",
         "tags": [
           "finance",
           "fibu",
