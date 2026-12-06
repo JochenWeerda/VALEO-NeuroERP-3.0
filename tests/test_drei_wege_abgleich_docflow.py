@@ -134,7 +134,7 @@ def test_auto_match_speichert_gepruefte_belege_und_token_urheber(e):
     receipt = _wandle(e, order, "goods_receipt", {item: 6})
     invoice = _wandle(e, receipt, "purchase_invoice")
     request = Request({"type": "http", "state": {"token_claims": {"sub": "einkauf-token"}}})
-    persisted = sa.text("SELECT po_id, gr_id, ap_invoice_id, matched_by FROM "
+    persisted = sa.text("SELECT po_id, gr_id, ap_invoice_id, matched_by, wareneingang_ids, eingangsrechnung_ids FROM "
                         "domain_procurement.procurement_match_results WHERE id = :id AND tenant_id = :tenant")
 
     for fields in ({"po_id": str(uuid.uuid4())}, {"gr_id": str(uuid.uuid4())},
@@ -147,16 +147,21 @@ def test_auto_match_speichert_gepruefte_belege_und_token_urheber(e):
 
     result = auto_match_and_persist(AutoMatchIn(bestellnummer=number), request, db, tenant)
     row = db.execute(persisted, {"id": result["match_id"], "tenant": tenant}).one()
-    assert tuple(row) == (str(order), receipt, invoice, "einkauf-token")
+    assert tuple(row) == (str(order), receipt, invoice, "einkauf-token", [receipt], [invoice])
+    erstabgleich = result["match_id"]
 
     second = _wandle(e, order, "goods_receipt", {item: 4})
+    second_invoice = _wandle(e, second, "purchase_invoice")
     with pytest.raises(HTTPException) as ambiguous:
         auto_match_and_persist(AutoMatchIn(bestellnummer=number, gr_id=second), request, db, tenant)
     assert ambiguous.value.status_code == 422
     result = auto_match_and_persist(AutoMatchIn(bestellnummer=number), request, db, tenant)
     assert tuple(db.execute(persisted, {"id": result["match_id"], "tenant": tenant}).one()) == (
-        str(order), None, invoice, "einkauf-token",
+        str(order), None, None, "einkauf-token", sorted([receipt, second]), sorted([invoice, second_invoice]),
     )
+    assert result["wareneingang_ids"] == sorted([receipt, second])
+    assert result["eingangsrechnung_ids"] == sorted([invoice, second_invoice])
+    assert tuple(db.execute(persisted, {"id": erstabgleich, "tenant": tenant}).one()) == tuple(row)
 
 
 def test_abgleichsmaske_liest_und_speichert_die_ausgewaehlte_bestellung(e):

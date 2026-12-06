@@ -19054,6 +19054,13 @@
             ],
             "title": "Drei Wege Abgeglichen"
           },
+          "eingangsrechnung_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Eingangsrechnung Ids",
+            "type": "array"
+          },
           "match_id": {
             "anyOf": [
               {
@@ -19086,6 +19093,13 @@
                 "type": "null"
               }
             ]
+          },
+          "wareneingang_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Wareneingang Ids",
+            "type": "array"
           }
         },
         "title": "AutoMatchOut",
@@ -108303,6 +108317,13 @@
             ],
             "title": "Drei Wege Abgeglichen"
           },
+          "eingangsrechnung_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Eingangsrechnung Ids",
+            "type": "array"
+          },
           "match_id": {
             "anyOf": [
               {
@@ -108339,6 +108360,13 @@
                 "type": "null"
               }
             ]
+          },
+          "wareneingang_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Wareneingang Ids",
+            "type": "array"
           }
         },
         "required": [
@@ -108422,6 +108450,20 @@
               }
             ],
             "title": "Discrepancy Reason"
+          },
+          "eingangsrechnung_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eingangsrechnung Ids"
           },
           "gr_id": {
             "anyOf": [
@@ -108575,6 +108617,20 @@
               }
             ],
             "title": "Tenant Id"
+          },
+          "wareneingang_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wareneingang Ids"
           }
         },
         "title": "MatchResultRowOut",

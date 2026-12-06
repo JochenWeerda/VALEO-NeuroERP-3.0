@@ -267,6 +267,8 @@ class AutoMatchOut(BaseSchema):
     """``POST /procurement/match/auto`` (PROC-3WM-001)."""
 
     match_id: Optional[str] = None
+    wareneingang_ids: list[str] = Field(default_factory=list)
+    eingangsrechnung_ids: list[str] = Field(default_factory=list)
     match_status: Optional[str] = Field(
         default=None, description="MATCH_OK | MISMATCH | PENDING | CANCELLED"
     )
@@ -302,6 +304,8 @@ class MatchResultRowOut(BaseSchema):
     po_id: Optional[str] = None
     gr_id: Optional[str] = None
     ap_invoice_id: Optional[str] = None
+    wareneingang_ids: Optional[list[str]] = None
+    eingangsrechnung_ids: Optional[list[str]] = None
     match_status: Optional[str] = None
     qty_po: Optional[float] = None
     qty_gr: Optional[float] = None
