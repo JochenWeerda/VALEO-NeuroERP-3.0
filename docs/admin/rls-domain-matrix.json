@@ -1553,6 +1553,7 @@
     "app/finance/jahresabschluss.py",
     "app/finance/personenkonto.py",
     "app/finance/router.py",
+    "app/finance/steuerfindung/gutschrift.py",
     "app/finance/steuerfindung/voranmeldung.py",
     "app/finance/ustva.py",
     "app/infrastructure/models/__init__.py",

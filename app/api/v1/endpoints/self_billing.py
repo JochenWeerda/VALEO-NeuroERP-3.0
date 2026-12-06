@@ -32,6 +32,7 @@ from modules.agrar.repositories.self_billing_repo import SelfBillingRepositoryIm
 from app.api.v1.schemas.self_billing_schemas import SelfBillingOut
 from app.core.akteur import akteur_aus_request
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
+from app.auth.finance_roles import finance_write
 
 
 router = APIRouter()
@@ -418,6 +419,22 @@ def widerspruch(invoice_id: str, daten: _Widerspruch, request: Request, tenant_i
     from app.finance.steuerfindung.gutschrift import widerspruch_erfassen
 
     ergebnis = widerspruch_erfassen(db, tenant_id, invoice_id, daten.grund, _get_user_id_from_request(request))
+    db.commit()
+    return ergebnis
+
+
+class _Vorsteuerkorrektur(BaseModel):
+    gegenkonto: str = Field(..., min_length=1, max_length=20)
+
+
+@router.post("/{invoice_id}/vorsteuerkorrektur", response_model=SelfBillingOut,
+             summary="Vorsteuerkorrektur nach Widerspruch buchen (Zeitraum des Widerspruchs)",
+             dependencies=[Depends(finance_write)])
+def vorsteuerkorrektur(invoice_id: str, daten: _Vorsteuerkorrektur, request: Request,
+                       tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
+    from app.finance.steuerfindung.gutschrift import vorsteuer_korrigieren
+
+    ergebnis = vorsteuer_korrigieren(db, tenant_id, invoice_id, daten.gegenkonto, _get_user_id_from_request(request))
     db.commit()
     return ergebnis
 
