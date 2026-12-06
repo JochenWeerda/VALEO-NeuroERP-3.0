@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 732 Tabellen, 9564 Spalten.**
+**31 Schemas, 732 Tabellen, 9566 Spalten.**
 
 ## Schemas
 
@@ -49,7 +49,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_portal` | `crm` | 9 | 150 |
 | `domain_pos` | `finance` | 4 | 41 |
 | `domain_pricing` | `finance` | 5 | 49 |
-| `domain_procurement` | `procurement` | 5 | 50 |
+| `domain_procurement` | `procurement` | 5 | 52 |
 | `domain_reporting` | `finance` | 6 | 80 |
 | `domain_sales` | `crm` | 6 | 56 |
 | `domain_shared` | `platform` | 181 | 2192 |
@@ -1440,7 +1440,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `proc_purchase_orders` | `procurement` | native | `id` | id, tenant_id, status |
 | `proc_rechnungspruefungen` | `procurement` | native | `id` | id, bestellung_id, tenant_id, rechnungs_nr, bestell_wert_eur, we_menge, rechnungs_betrag_eur, abweichung_pct, status, freigabe_operator, freigabe_grund, created_at |
 | `proc_wareneingaenge` | `procurement` | native | `id` | id, bestellung_id, tenant_id, menge_erhalten, einheit, lager_id, qs_status, gebucht_am, operator, created_at |
-| `procurement_match_results` | `procurement` | native | `id` | id, tenant_id, po_id, gr_id, ap_invoice_id, match_status, qty_po, qty_gr, qty_ap, price_po, price_ap, qty_tolerance_pct, price_tolerance_pct, discrepancy_reason, matched_by, matched_at, created_at |
+| `procurement_match_results` | `procurement` | native | `id` | id, tenant_id, po_id, gr_id, ap_invoice_id, match_status, qty_po, qty_gr, qty_ap, price_po, price_ap, qty_tolerance_pct, price_tolerance_pct, discrepancy_reason, matched_by, matched_at, created_at, wareneingang_ids, eingangsrechnung_ids |
 
 ## `domain_reporting`
 

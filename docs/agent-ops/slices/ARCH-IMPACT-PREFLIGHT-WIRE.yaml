@@ -1,0 +1,70 @@
+slice_id: ARCH-IMPACT-PREFLIGHT-WIRE
+title: Architecture Impact Preflight — vor_push-Wire (P3)
+owner: Cursor Cloud Agent (bc-e746f00c)
+status: zur_abnahme
+created_at: "2026-11-29"
+started_at: "2026-11-29"
+milestone: M0
+coordination: >-
+  P1 MAP (PR #234) und P2 CLI (PR #239, Merge 5ce64bf64, Head 9ba56119) sind auf main.
+  Nur P3 WIRE. CLI-Workboard auf abgeschlossen im Claim, kein eigener Closeout.
+  MAP-Eintrag unveraendert. Kein Evidence-Vertrag, kein CLOUD-AGENT-PG-DISPATCH,
+  kein Self-Merge.
+goal: >-
+  vor_push druckt den Impact-Preflight vor dem Pruefstand-Zwang. Fail-safe bleibt
+  die volle Registerliste. Selektive Register nur mit VOR_PUSH_SELECTIVE_REGISTERS=1.
+file_ownership:
+  - scripts/vor_push.py
+  - tests/test_vor_push.py
+  - tests/test_architecture_impact_preflight.py
+  - AGENTS.md
+  - docs/architecture/agents/architecture-protocol.md
+  - docs/architecture/agents/architecture-os-rollout-prompt.md
+  - docs/architecture/quality-gates/architecture-drift-checks.md
+  - docs/architecture/quality-gates/architecture-impact-preflight.md
+  - docs/agent-ops/slices/ARCH-IMPACT-PREFLIGHT-WIRE.yaml
+  - docs/agent-ops/active-workboard.md
+non_scope:
+  - Generator-Umbau (generate_*.py, rls_*.py, check_all_doc_generators.sh)
+  - Neufassung von scripts/architecture_impact_preflight.py
+  - Evidence-Vertrag
+  - CLOUD-AGENT-PG-DISPATCH
+  - Pruefstand-Provisionierung (Auftrag C)
+  - externes Hook-Home
+  - Self-Merge
+acceptance:
+  - Bestehende tests/test_vor_push.py bleiben gruen
+  - Preflight wird vor der Register-Schleife und vor _pruefstand_umgebung aufgerufen
+  - Ohne TEST_DATABASE_URL erscheint die Impact-Liste, danach SystemExit wie bisher
+  - unmapped_structural oder Map-Fehler prueft alle REGISTER
+  - VOR_PUSH_SELECTIVE_REGISTERS standardmaessig aus; mit exakt 1 nur gemappte Register-IDs
+  - AGENTS-Anti-Loop-Absatz, Protocol-After, Rollout-Checkliste, Drift-Querverweis
+tests:
+  - "python3 -m pytest tests/test_vor_push.py tests/test_architecture_impact_preflight.py tests/test_architecture_impact_map.py --noconftest -p no:cacheprovider --no-cov -o addopts= -q"
+risks:
+  - Selektive Register filtern zu aggressiv — Standard aus, Fail-safe bei unmapped und Map-Fehler
+  - Preflight vor der Datenbank aendert den Exit nicht; fehlende TEST_DATABASE_URL bleibt SystemExit nach dem Druck
+  - Lazy-Import der CLI, kein Top-Level-Import, damit der Zirkularimport ausbleibt
+ai_harness:
+  fachlicher_vertrag: >-
+    Vor dem Push zeigt vor_push die Pflichtgeneratoren der getroffenen Klassen,
+    auch wenn der Pruefstand fehlt. DB-Pflichten werden nicht als gruen ausgegeben.
+  architektur_vertrag: >-
+    Orchestrierung only. Diff-Semantik und Register-IDs bleiben vor_push.
+    Die CLI wird nicht neu geschrieben. Generatoren bleiben Owner ihrer Artefakte.
+  daten_vertrag: >-
+    Keine neue Datenbank, keine Secrets in der Preflight-Ausgabe.
+    Selektive Register lesen nur die Umgebungsvariable VOR_PUSH_SELECTIVE_REGISTERS.
+  test_vertrag: >-
+    Unit-Tests ohne Postgres. Register-Laeufe in den neuen Tests sind gemockt.
+    Bestehende vor_push-Vertraege bleiben gruen.
+  security_vertrag: >-
+    Keine Credential- oder URL-Ausgabe. Der Preflight startet keine DB-Generatoren.
+  betriebs_vertrag: >-
+    vor_push bleibt der eine Einstieg fuer die Push-Freigabe. Preflight ist additiv.
+    Exit-Codes unveraendert. Selektive Register standardmaessig aus.
+  dokumentations_vertrag: >-
+    AGENTS-Anti-Loop, Protocol After, eine Rollout-Checklisten-Zeile,
+    Drift-Checks-Querverweis, Gate-Doku Wire-Abschnitt, Slice-YAML und Workboard.
+external_gates:
+  - not_applicable

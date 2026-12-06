@@ -13,6 +13,14 @@ Regel: Neue Fehlerursache aus CI -> Pruefung hier ergaenzen, nicht in eine Liste
 
 Der gemeinsame Pruefstand wird nur lesend auf Bereitschaft geprueft. Wartung erfolgt separat und koordiniert
 gemaess docs/quality-assurance/test-database-resource-policy-20261001.md.
+
+Vor dem Pruefstand druckt der Lauf den Architecture Impact Preflight (dieselbe Aussage wie
+``python scripts/architecture_impact_preflight.py --print``). Fehlt TEST_DATABASE_URL, erscheint
+der Impact trotzdem; der Abbruch wegen fehlendem Pruefstand bleibt danach unveraendert.
+
+VOR_PUSH_SELECTIVE_REGISTERS=1 prueft nur die gemappten Register, wenn der Diff vollstaendig
+abgedeckt ist. Standard ist aus (alle Register). ``unmapped_structural``, unbekannte Register-IDs
+oder ein Map-Fehler: immer alle Register. Exit-Codes von vor_push aendert der Preflight nicht.
 """
 from __future__ import annotations
 
@@ -73,6 +81,10 @@ REGISTER: list[tuple[str, list[str], str]] = [
     ("Docs-Governance", ["node", "scripts/docs-governance-check.cjs"], "siehe Ausgabe"),
 ]
 
+#: ``None`` = alle REGISTER. Liste = nur diese Namen, in REGISTER-Reihenfolge.
+#: Setzt ``main`` aus ``drucke_impact_preflight``. Standard bleibt ``None``.
+_REGISTER_FILTER: list[str] | None = None
+
 #: Tests, die bei jeder Aenderung mitlaufen: Register, die ein Grep auf Namen nicht findet.
 IMMER = ["tests/test_mask_endpoint_inventory.py", "tests/test_rls_inventory_contract.py",
          # Woertliche Kopien der ScreenDefinitions im Frontend (23.11.2026: #172 erst in CI rot).
@@ -95,6 +107,8 @@ def _bash() -> str:
     if os.name != "nt":
         return "bash"
     ausfuehrung = Path(_git("--exec-path").strip())  # ...\Git\mingw64\libexec\git-core
+    if len(ausfuehrung.parents) < 3:  # git nicht gefunden oder unerwartete Ausgabe: auf "bash" zurueckfallen
+        return "bash"
     for kandidat in (ausfuehrung.parents[2] / "bin" / "bash.exe", ausfuehrung.parents[2] / "usr" / "bin" / "bash.exe"):
         if kandidat.exists():
             return str(kandidat)
@@ -206,10 +220,97 @@ def konfliktdateien(base: str) -> list[str]:
 
 # ── Register ──────────────────────────────────────────────────────────────────
 
+def _selektive_register() -> bool:
+    """Nur das explizite Opt-in. Jeder andere Wert, auch leer, bleibt aus."""
+    return os.environ.get("VOR_PUSH_SELECTIVE_REGISTERS", "").strip() == "1"
+
+
+def _register_auswahl(register_ids: list[str], unmapped: bool) -> list[str] | None:
+    """``None`` heisst alle Register. Eine Liste ist die REGISTER-Reihenfolge der Map-IDs."""
+    if unmapped or not _selektive_register():
+        return None
+    bekannt = [name for name, _, _ in REGISTER]
+    if any(rid not in bekannt for rid in register_ids):
+        return None
+    gewuenscht = set(register_ids)
+    return [name for name in bekannt if name in gewuenscht]
+
+
+def _melde_auswahl(auswahl: list[str] | None, unmapped: bool) -> None:
+    if not _selektive_register():
+        print("  Selektive Register: aus (Standard). Alle Register.", flush=True)
+        return
+    if unmapped:
+        print("  Selektive Register: unmapped_structural. Fail-safe, alle Register.", flush=True)
+        return
+    if auswahl is None:
+        print("  Selektive Register: Map-Register nicht in REGISTER. Fail-safe, alle Register.", flush=True)
+        return
+    if not auswahl:
+        print("  Selektive Register: an. Union leer, kein Register.", flush=True)
+        return
+    print("  Selektive Register: an. Nur: " + "; ".join(auswahl), flush=True)
+
+
+def drucke_impact_preflight(base: str) -> list[str] | None:
+    """Impact drucken, bevor der Pruefstand verlangt wird.
+
+    Rueckgabe ``None``: alle REGISTER (Standard, Fail-safe oder Map-Fehler).
+    Rueckgabe Liste: nur diese Register, wenn ``VOR_PUSH_SELECTIVE_REGISTERS=1``
+    und der Diff vollstaendig gemappt ist. Wirft nicht. Die CLI-Datei bleibt
+    unveraendert; der Import ist lazy, damit ``vor_push`` und die CLI sich
+    nicht beim Laden ziehen.
+    """
+    hier = str(HIER)
+    if hier not in sys.path:
+        sys.path.insert(0, hier)
+    try:
+        import architecture_impact_preflight as preflight
+        from architecture_impact_map import ImpactMapError, load_map, match_paths
+    except Exception as exc:  # noqa: BLE001 — fehlende CLI darf den Push-Lauf nicht verschlucken
+        print(f"Impact-Preflight nicht ladbar ({type(exc).__name__}). Fail-safe: alle Register.", flush=True)
+        return None
+    try:
+        impact_map = load_map()
+        vorhanden_roh, entfernt_roh = _geaenderte_dateien(base)
+        vorhanden = sorted(preflight._normalize(pfad) for pfad in vorhanden_roh)
+        entfernt = sorted(preflight._normalize(pfad) for pfad in entfernt_roh)
+        gesehen: set[str] = set()
+        pfade: list[str] = []
+        for pfad in [*vorhanden, *entfernt]:
+            if pfad not in gesehen:
+                gesehen.add(pfad)
+                pfade.append(pfad)
+        bericht = match_paths(pfade, impact_map)
+    except ImpactMapError as exc:
+        print(f"FEHLER Impact-Map: {exc}", flush=True)
+        print("  Fail-safe: alle Register.", flush=True)
+        return None
+    except Exception as exc:  # noqa: BLE001 — Preflight bleibt additiv; der Pruefstand entscheidet danach
+        print(f"Impact-Preflight fehlgeschlagen ({type(exc).__name__}). Fail-safe: alle Register.", flush=True)
+        return None
+    try:
+        nutzlast = preflight.build_payload(base, vorhanden, entfernt, bericht, None)
+        sys.stdout.write(preflight.render_print(nutzlast))
+        sys.stdout.flush()
+    except Exception as exc:  # noqa: BLE001 — die Klassenliste darf bei einem Ausgabe-Fehler nicht fehlen
+        print("Klassen: " + ", ".join(bericht.class_ids), flush=True)
+        print(f"Impact-Ausgabe fehlgeschlagen ({type(exc).__name__}). Fail-safe: alle Register.", flush=True)
+        return None
+    auswahl = _register_auswahl(list(bericht.register_ids), bool(bericht.unmapped_structural))
+    _melde_auswahl(auswahl, bool(bericht.unmapped_structural))
+    return auswahl
+
+
 def pruefe_register(base: str) -> list[str]:
     _kopf("Register und Verzeichnisse")
+    eintraege = REGISTER
+    if _REGISTER_FILTER is not None:
+        erlaubt = set(_REGISTER_FILTER)
+        eintraege = [eintrag for eintrag in REGISTER if eintrag[0] in erlaubt]
+        print(f"  Selektiv: {len(eintraege)} von {len(REGISTER)} Registern.", flush=True)
     rot = []
-    for name, befehl, abhilfe in REGISTER:
+    for name, befehl, abhilfe in eintraege:
         befehl = [teil.replace("{base}", base) for teil in befehl]
         if befehl[0] == "bash":
             befehl[0] = _bash()
@@ -370,12 +471,12 @@ def pruefe_tests(dateien: list[str]) -> list[str]:
 
 
 def stelle_pruefstand_zurueck() -> None:
-    if RUECKWEG is None:
-        return
-    _kopf("Pruefstand zurueck auf die Basis")
-    if not _laufe([sys.executable, "-m", "alembic", "downgrade", RUECKWEG], f"Downgrade auf {RUECKWEG}"):
-        print("  Rueckweg gescheitert: der naechste Lauf auf main baut valeo_probe neu auf "
-              "(oder sofort: python scripts/pruefstand_db.py in einem Baum auf main).")
+    """Read-only-Pruefstand (M0-PROBE-SAFETY): vor_push spielt nichts mehr ein, also gibt es keinen Rueckweg.
+
+    Bleibt als wirkungslose Funktion fuer Merges mit aelteren Zweigen; der alte Rumpf rief das entfernte ``_laufe``
+    auf (Lint F821, unerreichbar, weil ``RUECKWEG`` nie gesetzt wird).
+    """
+    return None
 
 
 #: Eine Pruefkette zur Zeit: alle teilen valeo_probe und spielen Branch-Migrationen voruebergehend ein. Dieselbe
@@ -434,6 +535,7 @@ class _Sperre:
 
 
 def main() -> int:
+    global _REGISTER_FILTER
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--base", default="origin/main")
     testmodus = parser.add_mutually_exclusive_group()
@@ -444,6 +546,7 @@ def main() -> int:
         if hasattr(strom, "reconfigure"):
             strom.reconfigure(errors="replace")
 
+    _REGISTER_FILTER = None
     if not _base_gueltig(args.base):
         print("Ungueltiger Vergleichsstand; Pruefung abgebrochen.")
         return 1
@@ -451,6 +554,9 @@ def main() -> int:
     if konflikte:
         print("Konfliktmarker in geaenderten Dateien: " + ", ".join(konflikte))
         return 1
+    # Print vor dem Pruefstand: Cloud ohne TEST_DATABASE_URL sieht den Impact,
+    # der Abbruch wegen fehlender URL bleibt der bisherige SystemExit.
+    _REGISTER_FILTER = drucke_impact_preflight(args.base)
     url = _pruefstand_umgebung()
     with _Sperre():
         try:

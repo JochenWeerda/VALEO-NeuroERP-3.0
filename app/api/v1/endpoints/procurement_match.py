@@ -224,10 +224,10 @@ def auto_match_and_persist(
     po_id = result["bestellung_id"]
     # Der Abgleich umfasst die gesamte Bestellung. Die vorhandenen Einzel-ID-Spalten
     # dürfen bei mehreren Belegen nicht stellvertretend auf einen davon zeigen.
-    receipt_ids = {row["id"] for row in goods_receipts}
-    invoice_ids = {row["id"] for row in invoices}
-    gr_id = next(iter(receipt_ids)) if len(receipt_ids) == 1 else None
-    invoice_id = next(iter(invoice_ids)) if len(invoice_ids) == 1 else None
+    receipt_ids = sorted({str(row["id"]) for row in goods_receipts})
+    invoice_ids = sorted({str(row["id"]) for row in invoices})
+    gr_id = receipt_ids[0] if len(receipt_ids) == 1 else None
+    invoice_id = invoice_ids[0] if len(invoice_ids) == 1 else None
     for supplied, resolved in ((body.po_id, po_id), (body.gr_id, gr_id), (body.ap_invoice_id, invoice_id)):
         if supplied is not None and supplied != resolved:
             raise HTTPException(422, "Die angegebene Beleg-ID entspricht nicht eindeutig der geprüften Belegkette.")
@@ -274,11 +274,11 @@ def auto_match_and_persist(
         match_id = db.execute(
             text("""
                 INSERT INTO domain_procurement.procurement_match_results
-                    (id, tenant_id, po_id, gr_id, ap_invoice_id, match_status,
+                    (id, tenant_id, po_id, gr_id, ap_invoice_id, wareneingang_ids, eingangsrechnung_ids, match_status,
                      qty_po, qty_gr, qty_ap, price_po, price_ap,
                      qty_tolerance_pct, price_tolerance_pct,
                      discrepancy_reason, matched_by, matched_at)
-                VALUES (:id, :tid, :po_id, :gr_id, :ap_id, :status,
+                VALUES (:id, :tid, :po_id, :gr_id, :ap_id, :receipt_ids, :invoice_ids, :status,
                         :qty_po, :qty_gr, :qty_ap, :price_po, :price_ap,
                         :qty_tol, :price_tol, :discr, :by, NOW())
                 RETURNING id
@@ -286,6 +286,7 @@ def auto_match_and_persist(
             {
                 "id": match_id, "tid": tenant_id,
                 "po_id": po_id, "gr_id": gr_id, "ap_id": invoice_id,
+                "receipt_ids": receipt_ids, "invoice_ids": invoice_ids,
                 "status": match_status,
                 "qty_po": _sum_position_value(positionen, "bestellt"),
                 "qty_gr": _sum_position_value(positionen, "geliefert"),
@@ -304,6 +305,8 @@ def auto_match_and_persist(
 
     return {
         "match_id": match_id,
+        "wareneingang_ids": receipt_ids,
+        "eingangsrechnung_ids": invoice_ids,
         "match_status": match_status,
         "drei_wege_abgeglichen": match_status == "MATCH_OK",
         "discrepancy_reason": discrepancy,
