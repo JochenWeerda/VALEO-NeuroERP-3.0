@@ -223,6 +223,7 @@ def test_eu_lieferung_legt_gelangensnachweis_an_register_bestaetigt_ihn(stand):
     assert status(db, t, ls, "gelangensnachweis") == "liegt_vor" and offene(db, t) == []  # Register zaehlt
 
 
+@pytest.mark.needs_live_db
 def test_ausfuhr_nachweis_mit_mrn_und_ueberfaellig(stand):
     from sqlalchemy import text
 
@@ -242,8 +243,18 @@ def test_ausfuhr_nachweis_mit_mrn_und_ueberfaellig(stand):
     assert status(db, t, rg, "ausfuhrnachweis") == "fehlt" and offene(db, t)[0]["eskalation"] is True
     (p,) = _pruefung(stand, rg)
     assert any("Ausfuhrnachweis (Ausgangsvermerk/MRN) fehlt" in h for h in p["hinweise"])
-    erfassen(db, t, offen["id"], "26DE123456789012A1")
+    from app.core.exceptions import ValidationFailedError
+
+    with pytest.raises(ValidationFailedError, match="Belegreferenz"):
+        erfassen(db, t, offen["id"], None)
+    assert status(db, t, rg, "ausfuhrnachweis") == "fehlt"
+    erfassen(db, t, offen["id"], " 26DE123456789012A1 ")
+    with pytest.raises(ValidationFailedError, match="Belegreferenz"):
+        erfassen(db, t, offen["id"], " ")
     assert status(db, t, rg, "ausfuhrnachweis") == "liegt_vor"
+    ref = db.execute(text("SELECT referenz FROM domain_compliance.steuernachweise WHERE tenant_id = :t AND id = :id"),
+                     {"t": t, "id": offen["id"]}).scalar_one()
+    assert ref == "26DE123456789012A1"
 
 
 def test_rechnung_aus_lieferschein_nutzt_dessen_nachweis(stand):
@@ -285,7 +296,46 @@ def test_nachweis_endpunkte(monkeypatch):
     assert antwort["ref"] == "MRN" and Sitzung.committed
 
 
-def test_reverse_charge_nur_mit_tatbestand_an_der_position(stand):
+@pytest.mark.parametrize("payload", [{}, {"referenz": None}, {"referenz": ""}, {"referenz": " \t "}])
+def test_nachweis_api_verlangt_nichtleere_referenz(payload):
+    from unittest.mock import Mock
+
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from app.api.v1.endpoints import steuernachweise
+    from app.core.exceptions import register_domain_exception_handlers
+
+    db = Mock()
+    api = FastAPI()
+    register_domain_exception_handlers(api)
+    api.include_router(steuernachweise.router)
+    api.dependency_overrides[steuernachweise.get_db] = lambda: db
+    api.dependency_overrides[steuernachweise.get_tenant_id] = lambda: "t"
+    api.dependency_overrides[steuernachweise.finance_write] = lambda: None
+    with TestClient(api) as client:
+        response = client.post("/steuernachweise/n1/erfassen", json=payload)
+    assert response.status_code == 422
+    assert "Belegreferenz" in response.json()["detail"]
+    db.execute.assert_not_called()
+    db.commit.assert_not_called()
+
+
+@pytest.mark.parametrize("referenz", [None, "", " \t ", "X" * 65])
+def test_nachweis_ohne_gueltige_referenz_schreibt_nicht(referenz):
+    from unittest.mock import Mock
+
+    from app.core.exceptions import ValidationFailedError
+    from app.finance.steuerfindung.nachweise import erfassen
+
+    db = Mock()
+    with pytest.raises(ValidationFailedError, match="Belegreferenz"):
+        erfassen(db, "t", "n1", referenz)
+    db.execute.assert_not_called()
+
+
+@pytest.mark.needs_live_db
+def test_reverse_charge_auswahl_allein_reicht_am_beleg_nicht(stand):
     from app.core.exceptions import ValidationFailedError
 
     _db, _t, lieferant = stand
@@ -293,11 +343,21 @@ def test_reverse_charge_nur_mit_tatbestand_an_der_position(stand):
         {"article_number": "DU-1", "quantity": 1, "unit_price": 100, "tax_code": "9", "rc_tatbestand": "13b_abs2_nr4"},
         {"article_number": "DU-1", "quantity": 1, "unit_price": 100, "tax_code": "9"}])
     rc, normal = _pruefung(stand, mit)
-    assert rc["kategorie"] == "DE_REVERSE_CHARGE" and rc["rechtsgrundlage"] == "§ 13b Abs. 2 UStG"
+    assert rc["kategorie"] == "TAX_REVIEW_REQUIRED" and rc["abweichung"]
     assert normal["kategorie"] == "DE_DOMESTIC_STANDARD"  # ohne Tatbestand kein Reverse Charge
     with pytest.raises(ValidationFailedError, match="Tatbestand"):
         _beleg(stand, "purchase_invoice", lieferant, [
             {"article_number": "DU-1", "quantity": 1, "unit_price": 100, "tax_code": "9", "rc_tatbestand": "getreide"}])
+
+
+@pytest.mark.needs_live_db
+def test_freitext_mit_reverse_charge_auswahl_bleibt_nicht_ungeprueft(stand):
+    _db, _t, lieferant = stand
+    beleg = _beleg(stand, "purchase_invoice", lieferant, [
+        {"article_number": "FREITEXT", "quantity": 1, "unit_price": 100, "tax_code": "9",
+         "rc_tatbestand": "13b_abs2_nr4"}])
+    (position,) = _pruefung(stand, beleg)
+    assert position["kategorie"] == "TAX_REVIEW_REQUIRED" and position["abweichung"]
 
 
 def test_einfuhr_mit_zollbeleg(stand):

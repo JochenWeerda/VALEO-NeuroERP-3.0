@@ -44,3 +44,9 @@ Uebernommen aus PR #285 (ChatGPT, Entwurf). Abgleich mit dem Repository:
 - **Offen D4b:** Restlaufzeiten der Verbindlichkeiten, Waehrung je Ausweis, nicht ueberlappende freigegebene
   Gueltigkeiten als Datenbankregel, Tests mit Nicht-Owner-RLS-Rolle.
 - **D4c/D4d:** folgen als eigene Schritte.
+
+## AGRAR-Kontierung V1
+
+Der globale Katalog trennt Spartendimension und Kontierungsrolle. Eine Finanzleitung kann je Mandant, Artikelgruppe, Belegart und Rolle eine datierte Zuordnung zu einem bebuchbaren Mandantenkonto freigeben. PostgreSQL schließt überlappende Zeiträume aus. Freigabedatum, Bearbeiter und Begründung bleiben erhalten. Für Änderungen wird ein neuer Zeitraum angelegt. Das Genossenschaftsprofil enthält Vorschläge für die fachliche Prüfung.
+
+Die erste gültige Zuordnung aktiviert den AGRAR-Weg für die jeweilige Belegart ab ihrem Beginn. Bei abgelaufenen oder unvollständigen Regeln blockiert die Buchung. DocFlow-Verkaufsrechnungen verwenden die Rolle Umsatz. Einkaufsrechnungen erfordern genau eine passende Einkaufsrolle. Bewertete Lagerabgänge erfordern Bestand und Wareneinsatz derselben Sparte. Die bestehenden Dienste ermitteln weiterhin Steuerbeträge, Personenkonten, Bestandswerte und offene Posten. Eine Journalzeile verweist auf die unveränderliche Regel, die ihre Sparte und ihr Konto belegt. Verkaufsgutschriften verwenden Erlösschmälerung, Einkaufsgutschriften die ausdrücklich freigegebene Einkaufsrolle. Ein Storno übernimmt die Referenz. Auf gebuchten Zeilen sperrt die Datenbank spätere Änderungen des Regelbezugs. Die BWA kann nach einer Sparte ausgewertet werden.

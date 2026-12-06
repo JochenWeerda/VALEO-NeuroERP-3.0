@@ -94,8 +94,10 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
     inland = str(bewegung.get("abgangsland") or "DE").upper() == "DE" and         str(bewegung.get("bestimmungsland") or "DE").upper() == "DE"
     for pos in positionen:
         art = artikel.get(str(pos.get("article_number") or "")) or {}
-        if not art and inland:
-            # Freitextposition ohne Artikelstamm im Inland: nicht beurteilbar, kein Hinweis (Verhaeltnismaessigkeit).
+        merkmale = pos.get("metadata")
+        rc_tatbestand = merkmale.get("rc_tatbestand") if isinstance(merkmale, dict) else None
+        if not art and inland and not rc_tatbestand:
+            # Freitext ohne ausdruecklichen Steuerpruefanlass bleibt im Inland hinweisfrei.
             continue
         satz_artikel = Decimal(str(art["steuersatz"])) if art.get("steuersatz") is not None else None
         fall = Steuerfall(
@@ -107,8 +109,7 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
             partner_unternehmer=_UNTERNEHMER.get(str(partner.get("tax_type") or "")),
             abgangsland=str(bewegung.get("abgangsland") or "DE"), bestimmungsland=str(bewegung.get("bestimmungsland") or "DE"),
             ust_id_status=ust_status, nachweis=nachweis,
-            rc_tatbestand=(pos.get("metadata") or {}).get("rc_tatbestand") if isinstance(pos.get("metadata"), dict)
-            else None)
+            rc_tatbestand=rc_tatbestand)
         entscheidung = bestimme(fall, saetze)
         zuordnung = _zuordnung(db, tenant_id, entscheidung.kategorie, fall.richtung, datum)
         if entscheidung.kategorie == "THIRD_COUNTRY_IMPORT" and einfuhr.get("zoll_mrn"):
