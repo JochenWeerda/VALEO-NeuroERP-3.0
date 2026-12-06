@@ -493,3 +493,90 @@ def test_zm_quartal_fasst_die_monate_zusammen():
     from app.finance.steuerfindung.zusammenfassende_meldung import _monate
 
     assert _monate("2026-Q4") == ["2026-10", "2026-11", "2026-12"]
+def test_dreieck_belegkette_rechnungsfreigabe_und_zm(stand):
+    """§ 25b (Vorgabe 06.12.2026): Gegenbeleg, Rechnungssperre ohne Pflichtangaben, ZM-Meldeart aus der Entscheidung."""
+    from types import SimpleNamespace
+
+    from sqlalchemy import text
+
+    from app.api.v1.endpoints import zusammenfassende_meldung as api
+    from app.core.exceptions import ValidationFailedError
+    from app.finance.steuerfindung import zusammenfassende_meldung as zm
+    from app.finance.steuerfindung.dreieck import HINWEIS_DREIECK, HINWEIS_STEUERSCHULDNER
+    from app.services.docflow_service import DocflowService
+
+    db, t, lieferant = stand
+    a, b, c = "NL123456789B01", "DE123456789", "DK12345678"
+    bewegung = {"warenbewegung__abgangsland": "NL", "warenbewegung__bestimmungsland": "DK"}
+    dreieck = {"rolle": "erster_abnehmer", "ust_id_erster_lieferer": a, "ust_id_erster_abnehmer": b,
+               "ust_id_letzter_abnehmer": c, "transport_durch": "erster_lieferer", "unmittelbarer_warenfluss": "ja",
+               "ansaessig_im_bestimmungsland": "nein"}
+    flach = {f"dreiecksgeschaeft__{k}": v for k, v in dreieck.items()}
+    ek = _beleg(stand, "purchase_invoice", lieferant, [{"article_number": "DU-1", "quantity": 10, "unit_price": 90}],
+                **bewegung, **flach, dreiecksgeschaeft__gegenbeleg="VK-folgt")
+    ek_nr = db.execute(text("SELECT doc_number FROM domain_docflow.document_headers WHERE id = :h"), {"h": ek}).scalar()
+    position = [{"article_number": "DU-1", "quantity": 10, "unit_price": 100}]
+
+    ohne_gegenbeleg = _beleg(stand, "sales_invoice", f"{t}-kd-NL", position, **bewegung, **flach,
+                             dreiecksgeschaeft__gegenbeleg="GIBT-ES-NICHT")
+    (p,) = _pruefung(stand, ohne_gegenbeleg)
+    assert p["kategorie"] == "TAX_REVIEW_REQUIRED" and "nicht gefunden" in p["begruendung"]
+
+    vk = _beleg(stand, "sales_invoice", f"{t}-kd-NL", position, **bewegung, **flach, dreiecksgeschaeft__gegenbeleg=ek_nr,
+                texte__fusstext=f"{HINWEIS_DREIECK}. USt-IdNr. {b} / {c}")
+    (p,) = _pruefung(stand, vk)
+    assert p["kategorie"] == "EU_TRIANGULAR_INTERMEDIARY_SALE" and not p["abweichung"]
+    svc = DocflowService(db, t, "verkauf-1")
+    with pytest.raises(ValidationFailedError, match="Steuerschuldnerschaft"):
+        with db.begin_nested():
+            svc.release(vk, f"r-{uuid.uuid4().hex}", None, "verkauf-1")
+    db.execute(text("UPDATE domain_docflow.document_headers SET bausteine = jsonb_set(bausteine, '{texte,fusstext}', "
+                    "to_jsonb(CAST(:f AS text))) WHERE id = :h"),
+               {"h": vk, "f": f"{HINWEIS_DREIECK}. {HINWEIS_STEUERSCHULDNER}. USt-IdNr. {b} / {c}"})
+    svc.release(vk, f"r-{uuid.uuid4().hex}", None, "verkauf-1")
+    item, meta = db.execute(text("SELECT id, metadata FROM domain_docflow.document_items WHERE header_id = :h"),
+                            {"h": vk}).one()
+    assert meta["steuerentscheidung"]["zm_nachweis"]["meldeart"] == "dreieck"
+    assert meta["steuerentscheidung"]["zm_nachweis"]["ust_id"] == c
+
+    journal = str(uuid.uuid4())
+    db.execute(text("INSERT INTO domain_erp.journal_entries (id, tenant_id, entry_number, entry_date, posting_date, "
+                    "status, period) VALUES (:j,:t,'ZM-DR',DATE '2026-12-04',DATE '2026-12-04','posted','2026-12')"),
+               {"j": journal, "t": t})
+    db.execute(text("INSERT INTO domain_docflow.document_postings (id, tenant_id, header_id, posting_type, "
+                    "journal_entry_id, amount, currency) VALUES (:id,:t,:h,'post',:j,1000,'EUR')"),
+               {"id": str(uuid.uuid4()), "t": t, "h": vk, "j": journal})
+    db.execute(text("UPDATE domain_docflow.document_headers SET status='posted', document_date=DATE '2026-12-04' "
+                    "WHERE id=:h"), {"h": vk})
+    als_lieferung = zm.ZmBestaetigung(position_id=item, meldeart="lieferung", ausgefuehrt_am=date(2026, 11, 28),
+                                      ust_id=c, begruendung="Synthetische Pruefung")
+    with pytest.raises(ValidationFailedError, match="§ 25b"):
+        zm.bestaetigen(db, t, als_lieferung, "test")
+    request = SimpleNamespace(state=SimpleNamespace(token_claims={"sub": "buchhaltung-test"}))
+    dr = als_lieferung.model_copy(update={"meldeart": "dreieck"})
+    assert api.bestaetigen(dr, request, t, db).meldemonat == "2026-11"  # Ausfuehrung Nov., Rechnung Dez.
+    zeilen = api.vorschau("2026-11", t, db).zeilen
+    assert [(z.ust_id, z.meldeart, z.bemessungsgrundlage) for z in zeilen] == [(c, "dreieck", Decimal("1000.00"))]
+
+
+def test_zm_dreieck_ohne_steuerentscheidung_abgelehnt(stand):
+    from sqlalchemy import text
+
+    from app.core.exceptions import ValidationFailedError
+    from app.finance.steuerfindung import zusammenfassende_meldung as zm
+
+    db, t, _l = stand
+    doc_id = _beleg(stand, "sales_invoice", f"{t}-kd-NL", [{"article_number": "DU-1", "quantity": 1, "unit_price": 50}])
+    item = db.execute(text("SELECT id FROM domain_docflow.document_items WHERE header_id=:h"), {"h": doc_id}).scalar()
+    journal = str(uuid.uuid4())
+    db.execute(text("INSERT INTO domain_erp.journal_entries (id, tenant_id, entry_number, entry_date, posting_date, "
+                    "status, period) VALUES (:j,:t,'ZM-X',DATE '2026-12-04',DATE '2026-12-04','posted','2026-12')"),
+               {"j": journal, "t": t})
+    db.execute(text("INSERT INTO domain_docflow.document_postings (id, tenant_id, header_id, posting_type, "
+                    "journal_entry_id, amount, currency) VALUES (:id,:t,:h,'post',:j,50,'EUR')"),
+               {"id": str(uuid.uuid4()), "t": t, "h": doc_id, "j": journal})
+    db.execute(text("UPDATE domain_docflow.document_headers SET status='posted' WHERE id=:h"), {"h": doc_id})
+    db.execute(text("UPDATE domain_docflow.document_items SET line_total_tax=0 WHERE id=:i"), {"i": item})
+    with pytest.raises(ValidationFailedError, match="§ 25b"):
+        zm.bestaetigen(db, t, zm.ZmBestaetigung(position_id=item, meldeart="dreieck", ausgefuehrt_am=date(2026, 12, 1),
+                                                ust_id="DK12345678", begruendung="nur ausgewaehlt"), "test")
