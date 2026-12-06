@@ -94,6 +94,15 @@ def build_ustva_elster_xml(
         kz = str(p.get("kennzahl") or "")
         if not kz.isdigit():
             raise ValueError(f"Position ohne gültige Kennzahl: {p!r}")
+        # Zuordnungs-Snapshots speichern Steuerkennzahlen bereits getrennt.
+        if "kategorien" in p:
+            grundlage = p.get("bemessungsgrundlage")
+            steuer = p.get("steuer")
+            if grundlage is not None:
+                ET.SubElement(ustva, f"Kz{kz}").text = _euro(grundlage)
+            elif steuer is not None:
+                ET.SubElement(ustva, f"Kz{kz}").text = _cent(steuer)
+            continue
         if p.get("seite") == "vorsteuer":
             ET.SubElement(ustva, f"Kz{kz}").text = _cent(p.get("steuer"))
             continue

@@ -952,7 +952,11 @@ def test_vat_return_approve_takes_the_approver_from_the_token(monkeypatch):
     zeilen = [_vat_return_row("validated"),
               _vat_return_row("approved", approved_by="tax@example.com", approved_at=datetime(2026, 3, 11, 11, 0, 0))]
     monkeypatch.setattr(vat_return_export, "_lies", lambda db, rid, tid, sperren=False: zeilen.pop(0))
-    monkeypatch.setattr(vat_return_export, "_stand", lambda db, tid, zeitraum: SimpleNamespace(klaerungen=[], offene_entwuerfe=0))
+    def stand(db, tid, zeitraum, quelle):
+        assert quelle == "steuerschluessel"
+        return SimpleNamespace(klaerungen=[], offene_entwuerfe=0)
+
+    monkeypatch.setattr(vat_return_export, "_stand", stand)
     monkeypatch.setattr(vat_return_export, "_abweichungen", lambda gespeichert, stand: [])
     db = _VatDb()
     response = asyncio.run(vat_return_export.approve_vat_return(
