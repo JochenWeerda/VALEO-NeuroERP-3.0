@@ -1647,3 +1647,7 @@ Vorsteuerkorrektur nach Widerspruch gegen eine Gutschrift (§ 14 Abs. 2 Satz 3 U
 ## M2 Einkauf – vollständiger Nachweis gespeicherter Abgleiche
 
 Jeder neue Drei-Wege-Abgleich speichert alle vom Server ermittelten Wareneingangs- und Rechnungs-IDs mit dem Ergebnis. Der Abruf gespeicherter Ergebnisse gibt diesen Stand zurück, auch wenn später weitere Teilbelege hinzukommen. Alte Zeilen haben einen unbekannten vollständigen Belegbestand. Eindeutige Alt-Einzelbezüge bleiben abrufbar.
+
+## MIGRATIONS-DRIFT-GATE-20261206 — zur Abnahme, Claude Code
+
+Migrations- und Schema-Drift-Gate (Nutzerauftrag 06.12.): `check_migration_safety.py` (destruktive Schritte nur begruendet, gemergte Migrationen unveraenderlich), `check_migration_roundtrip.py` (neue Migrationen zurueck/hoch auf frischer DB), `generate_schema_constraints.py` (Regel-Schnappschuss `docs/admin/schema-constraints.json`, CI-Check auf dem rein migrierten Stand, Drift-Bericht gegen gewachsene DB). CI-Schritte in quality-gate.yml, Register in vor_push und Impact-Map. Fibu-Integrationstest `tests/test_fibu_integration.py`; dabei behoben: Steuerjournal zeigte bei normal gebuchten Belegen keinen Beleg (`reference` statt `document_number`). Dev-DB migriert (Sicherung, Dublettenpruefung, Drift-Reparatur), Branchenvorlage in `testmandant-agrar` uebernommen. Beschreibung `docs/quality-assurance/migrations-drift-gate.md`.

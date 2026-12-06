@@ -72,15 +72,19 @@ classes:
       - "python scripts/generate_code_inventories.py"
       - "python scripts/generate_table_catalog.py"
       - "python scripts/rls_inventory.py"
+      - "python scripts/generate_schema_constraints.py"
     checks_dbfree:
       - "python scripts/generate_code_inventories.py --check"
     register_ids:
       - "Doc-Generatoren (OpenAPI, C4, Architektur-Index, MCP, Aktionsmatrix)"
       - "RLS-Inventar (frisches Schema)"
+      - "Migrations-Gate (destruktive Schritte)"
+      - "Schema-Regeln (frisches Schema)"
       - "Pflichtstruktur der Domaenen"
       - "Tabellenzuordnung der Domaenen"
     hints:
       - "generate_table_catalog.py braucht migrierte DB (Pruefstand/CI)"
+      - "generate_schema_constraints.py braucht den Pruefstand mit den Branch-Migrationen"
       - "Tabellenkatalog (Lineage) nur wenn Lineage mitkommt"
     requires_db: true
     pr232_refs:
