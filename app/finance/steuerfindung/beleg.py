@@ -123,7 +123,7 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
             pruefergebnis["zm_nachweis"] = {
                 "ust_id": normalisieren(vat_id),
                 "pruefstatus": ust_status,
-                "leistungsdatum": datum.isoformat(),
+                "steuerpruefdatum": datum.isoformat(),
                 "meldeart": "lieferung",
             }
         ergebnis.append(pruefergebnis)
