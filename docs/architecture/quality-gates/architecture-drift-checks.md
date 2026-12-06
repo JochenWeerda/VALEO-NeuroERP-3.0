@@ -45,3 +45,7 @@ Prefix-Regel ergänzen: Eintrag in `architecture-domain-prefixes.yaml` → `pyth
 1. Generator lokal ohne `--check` ausführen
 2. Diff committen
 3. Impact Note aktualisieren
+
+## Impact-Preflight
+
+Pfad-zu-Register-Zuordnung und der `vor_push`-Druck vor dem Prüfstand: [architecture-impact-preflight.md](architecture-impact-preflight.md). Selektive Register sind standardmäßig aus (`VOR_PUSH_SELECTIVE_REGISTERS=1` schaltet sie ein). `unmapped_structural` oder ein Map-Fehler prüft alle Register. Eine neue CI-Rotursache der Klasse Generator-Drift wird in `config/architecture-impact-map.yaml` eingetragen, nicht nur in einem Handoff.

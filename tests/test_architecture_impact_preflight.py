@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import subprocess
 import sys
@@ -54,11 +55,16 @@ def _ok_run(argv, **kwargs):
 
 
 def test_cli_import_leaves_vor_push_register_unchanged():
-    """Import der CLI darf vor_push.REGISTER nicht veraendern (kein Wire)."""
+    """Import der CLI darf REGISTER nicht veraendern. Der Wire bleibt ein Lazy-Import."""
     assert _REGISTER_BEFORE_CLI == _REGISTER_AFTER_CLI
     assert len(_vor_push.REGISTER) == len(_REGISTER_BEFORE_CLI)
     assert tuple(_vor_push.REGISTER) == _REGISTER_BEFORE_CLI
-    assert "architecture_impact_preflight" not in Path(_vor_push.__file__).read_text(encoding="utf-8")
+    quelle = Path(_vor_push.__file__).read_text(encoding="utf-8")
+    for knoten in ast.parse(quelle).body:
+        if isinstance(knoten, ast.Import):
+            assert all(alias.name != "architecture_impact_preflight" for alias in knoten.names)
+        if isinstance(knoten, ast.ImportFrom):
+            assert knoten.module != "architecture_impact_preflight"
 
 
 @pytest.mark.parametrize("fixture_name", FIXTURE_NAMES)

@@ -4,7 +4,7 @@ type: explanation
 audience: [agent, architect, entwickler]
 owner: architecture
 status: aktiv
-last_reviewed: 2026-06-27
+last_reviewed: 2026-11-29
 version: 1.0.0
 description: Verbindlicher Before/During/After-Ablauf für strukturelle Änderungen (Architecture OS).
 ---
@@ -37,14 +37,20 @@ Gilt für **strukturelle** Änderungen: neue Services, Container, Domänen-Grenz
 
 ## After (Abschluss)
 
-1. Generatoren ausführen:
+1. Impact-Preflight vor dem ersten Push, auch wenn der Prüfstand fehlt:
+   ```bash
+   python scripts/architecture_impact_preflight.py --base origin/main
+   python scripts/architecture_impact_preflight.py --base origin/main --check-dbfree
+   ```
+   `vor_push` druckt denselben Impact vor dem Prüfstand-Zwang. Selektive Register nur mit `VOR_PUSH_SELECTIVE_REGISTERS=1` (Standard aus). `unmapped_structural` oder ein Map-Fehler prüft alle Register. DB-pflichtige Gates bleiben Prüfstand, `vor_push` und CI. Vertrag: [architecture-impact-preflight.md](../quality-gates/architecture-impact-preflight.md).
+2. Generatoren ausführen:
    ```bash
    pnpm arch:render
    python scripts/generate_architecture_index.py
    ```
-2. `pnpm arch:validate` — muss grün sein
-3. [Impact Note](impact-note-template.md) ausfüllen (Handoff / PR)
-4. Workboard + Open-Gaps bei Liefer-Gaps aktualisieren
+3. `pnpm arch:validate` — muss grün sein
+4. [Impact Note](impact-note-template.md) ausfüllen (Handoff / PR)
+5. Workboard + Open-Gaps bei Liefer-Gaps aktualisieren
 
 ## Entscheidungsstufen
 
