@@ -791,14 +791,14 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `verkauf/auftraege/neu` | Order editor | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/auftraege/neu/agent-contract` |
 | `verkauf/betriebs-auftraege` | Betriebs auftraege | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/betriebs-auftraege/agent-contract` |
 | `verkauf/betriebsauftrag` | Betriebsauftrag drucken | sales | niedrig | — | `GET /api/v1/masks/verkauf/betriebsauftrag/agent-contract` |
-| `verkauf/dauerauftraege` | Neuen Dauerauftrag anlegen | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/dauerauftraege/agent-contract` |
+| `verkauf/dauerauftraege` | Dauerauftrag | verkauf | mittel | — | `GET /api/v1/masks/verkauf/dauerauftraege/agent-contract` |
 | `verkauf/gutschrift-buchungsvorschlaege` | Gutschrift-Buchungsvorschläge | sales | niedrig | — | `GET /api/v1/masks/verkauf/gutschrift-buchungsvorschlaege/agent-contract` |
 | `verkauf/kommissions-auftraege` | Kommissions auftraege | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/kommissions-auftraege/agent-contract` |
 | `verkauf/kunde` | Kunde | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/kunde/agent-contract` |
 | `verkauf/kunde-neu` | Kunde neu | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/kunde-neu/agent-contract` |
 | `verkauf/kunden-stamm` | Vorlage übernommen | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/kunden-stamm/agent-contract` |
 | `verkauf/kunden-stamm-enhanced` | Kunden stamm enhanced | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/kunden-stamm-enhanced/agent-contract` |
-| `verkauf/unerledigte-auftrags-positionen` | Unerledigte auftrags positionen | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/unerledigte-auftrags-positionen/agent-contract` |
+| `verkauf/unerledigte-auftrags-positionen` | Offene Auftragspositionen | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/unerledigte-auftrags-positionen/agent-contract` |
 | `verladung/liste` | Verladungen | logistik | niedrig | — | `GET /api/v1/masks/verladung/liste/agent-contract` |
 | `verladung/lkw-beladung` | Lkw beladung | verladung | niedrig | — | `GET /api/v1/masks/verladung/lkw-beladung/agent-contract` |
 | `versand/versand-avis` | Versand-Avis | logistics | niedrig | — | `GET /api/v1/masks/versand/versand-avis/agent-contract` |
@@ -27409,9 +27409,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `verkauf/dauerauftraege` — Neuen Dauerauftrag anlegen
+### `verkauf/dauerauftraege` — Dauerauftrag
 
-**Zweck:** Neuen Dauerauftrag anlegen als Stammblatt pflegen.
+**Zweck:** Daueraufträge erfassen, prüfen und mit Begründung deaktivieren.
 
 | | |
 |---|---|
@@ -27427,8 +27427,13 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Oeffne Neuen Dauerauftrag anlegen.
-- Bearbeite Stammdaten.
+- Wann ist der nächste Termin für Dauerauftrag {entity_id}?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `deaktivieren` | Deaktivieren | moderate | nein | `/api/v1/dauerauftraege/{entity_id}/actions/deaktivieren` |
 
 ---
 
@@ -27552,9 +27557,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `verkauf/unerledigte-auftrags-positionen` — Unerledigte auftrags positionen
+### `verkauf/unerledigte-auftrags-positionen` — Offene Auftragspositionen
 
-**Zweck:** Unerledigte auftrags positionen im verkauf-Bereich finden und auswerten.
+**Zweck:** Noch nicht in Lieferscheine übernommene Auftragsmengen sehen und den Auftrag öffnen.
 
 | | |
 |---|---|
@@ -27566,11 +27571,11 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/verkauf/kunden`
+- `list` → `/api/v1/sales/o2c/open-positions`
 
 **Beispiel-Prompts:**
 
-- Zeige Unerledigte auftrags positionen.
+- Zeige offene Auftragspositionen.
 - Filtere die Liste.
 
 **Actions:**

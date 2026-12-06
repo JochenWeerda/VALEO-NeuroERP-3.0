@@ -3093,6 +3093,13 @@
       ]
     },
     "verkauf/dauerauftraege": {
+      "verkauf.dauerauftrag.deactivate": [
+        [
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
       "verkauf.dauerauftrag.create": [
         [
           "SALES_ADMIN",

@@ -2603,12 +2603,30 @@ def build_verkauf_dauerauftraege_screen_definition() -> dict[str, Any]:
     return build_stamm_object_page(
         screen_id="verkauf/dauerauftraege",
         domain="verkauf",
-        title="Neuen Dauerauftrag anlegen",
-        subtitle="verkauf",
-        identity_field="id",
+        title="Dauerauftrag",
+        subtitle="Verkauf",
+        identity_field="da_nr",
         data_sources=[stamm_entity_source("/api/v1/dauerauftraege/{entity_id}")],
-        tabs=[stamm_kopf_tab([{"key": "id", "label": "Id", "type": "text"}, {"key": "name", "label": "Name", "type": "text"}, {"key": "status", "label": "Status", "type": "text"}, {"key": "updated_at", "label": "Updated At", "type": "text"}])],
+        tabs=[stamm_kopf_tab([
+            {"key": "da_nr", "label": "Dauerauftragsnummer", "type": "text", "readOnly": True},
+            {"key": "kunden_nr", "label": "Kundennummer", "type": "text", "readOnly": True},
+            {"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "readOnly": True},
+            {"key": "aktiv", "label": "Aktiv", "type": "boolean", "readOnly": True},
+            {"key": "da_anfang", "label": "Anfang", "type": "date", "readOnly": True},
+            {"key": "da_naechster", "label": "Nächster Termin", "type": "date", "readOnly": True},
+            {"key": "da_ende", "label": "Ende", "type": "date", "readOnly": True},
+            {"key": "perioden_typ", "label": "Turnus", "type": "text", "readOnly": True},
+            {"key": "perioden_wert", "label": "Periodenwert", "type": "number", "readOnly": True},
+        ])],
         edit_permission="verkauf.write",
+        edit_action_key="deaktivieren",
+        extra_actions=[{
+            "key": "deaktivieren", "label": "Deaktivieren", "kind": "primary",
+            "permission": "verkauf.dauerauftrag.deactivate", "dangerLevel": "moderate",
+            "commandEndpoint": "/api/v1/dauerauftraege/{entity_id}/actions/deaktivieren", "method": "POST",
+            "requiresConfirmation": True, "auditReasonRequired": True, "forbiddenForAgents": True,
+            "visibleWhen": {"field": "aktiv", "values": [True]},
+        }],
         creation={
             "endpoint": "/api/v1/dauerauftraege",
             "permission": "verkauf.dauerauftrag.create",
@@ -2642,9 +2660,9 @@ def build_verkauf_dauerauftraege_screen_definition() -> dict[str, Any]:
                  "tableEditing": {"allowAdd": True, "allowDelete": True}},
             ],
         },
-        no_workflow_reason="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
-        business_purpose="Neuen Dauerauftrag anlegen als Stammblatt pflegen.",
-        example_prompts=["Oeffne Neuen Dauerauftrag anlegen.", "Bearbeite Stammdaten."],
+        no_workflow_reason="Der Dauerauftrag hat einen aktiven oder deaktivierten Stammsatz.",
+        business_purpose="Daueraufträge erfassen, prüfen und mit Begründung deaktivieren.",
+        example_prompts=["Wann ist der nächste Termin für Dauerauftrag {entity_id}?"],
         test_id="verkauf-dauerauftraege",
     )
 
@@ -2744,21 +2762,33 @@ def build_verkauf_kunden_stamm_enhanced_screen_definition() -> dict[str, Any]:
 
 
 def build_verkauf_unerledigte_auftrags_positionen_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
+    columns = [
+        {"key": key, "label": label, "width": width, "sortable": True, "filterable": True}
+        for key, label, width in (
+            ("order_number", "Auftrag", 145),
+            ("line_number", "Pos.", 70),
+            ("article_number", "Artikel-Nr.", 130),
+            ("description", "Bezeichnung", 240),
+            ("ordered_quantity", "Bestellt", 100),
+            ("allocated_quantity", "Im Lieferschein", 125),
+            ("open_quantity", "Offen", 100),
+            ("unit", "Einheit", 90),
+        )
+    ]
     return build_stamm_list_screen(
         screen_id="verkauf/unerledigte-auftrags-positionen",
         domain="verkauf",
-        title="Unerledigte auftrags positionen",
-        subtitle="verkauf",
-        endpoint="/api/v1/verkauf/kunden",
-        row_route=None,
+        title="Offene Auftragspositionen",
+        subtitle="Restmengen freigegebener Aufträge. Lieferscheinentwürfe zählen zur zugeordneten Menge.",
+        endpoint="/api/v1/sales/o2c/open-positions",
+        row_route="/sales/order-editor/{order_id}",
         columns=columns,
         actions=[stamm_list_export_action()],
         row_actions=[],
-        purpose="Unerledigte auftrags positionen im verkauf-Bereich finden und auswerten.",
-        prompts=["Zeige Unerledigte auftrags positionen.", _FILTER_LIST_PROMPT],
+        purpose="Noch nicht in Lieferscheine übernommene Auftragsmengen sehen und den Auftrag öffnen.",
+        prompts=["Zeige offene Auftragspositionen.", _FILTER_LIST_PROMPT],
         bundle="verkauf",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Belegaktionen werden im verlinkten Auftrag ausgeführt.",
     )
 
 

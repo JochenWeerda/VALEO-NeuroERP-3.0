@@ -127,7 +127,6 @@
     "stammdaten/mengeneinheit": "einheit_kuerzel",
     "stammdaten/mengeneinheiten": "id",
     "verkauf/auftraege/neu": "id",
-    "verkauf/dauerauftraege": "id",
     "verkauf/kunde": "customer_number",
     "verkauf/kunde-neu": "id",
     "verkauf/kunden-stamm": "id",

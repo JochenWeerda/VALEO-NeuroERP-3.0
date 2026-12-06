@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1002,
-    "screens_with_actions": 479,
+    "actions": 1003,
+    "screens_with_actions": 480,
     "domains": 52
   },
   "actions": [
@@ -21979,6 +21979,33 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:verkauf/dauerauftraege:deaktivieren",
+      "label": "Deaktivieren",
+      "description": "Deaktivieren (verkauf/dauerauftraege)",
+      "category": "mask-action",
+      "domain": "verkauf",
+      "mask": "verkauf/dauerauftraege",
+      "intent_phrases": [
+        "Deaktivieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "verkauf/dauerauftraege",
+        "actionKey": "deaktivieren",
+        "commandEndpoint": "/api/v1/dauerauftraege/{entity_id}/actions/deaktivieren",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "verkauf.dauerauftrag.deactivate",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
       }
     },
     {
