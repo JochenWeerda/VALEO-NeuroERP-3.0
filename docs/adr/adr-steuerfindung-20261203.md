@@ -136,6 +136,19 @@ Vorgabe verlangt einen zentralen, deterministischen Dienst mit versionierten Kat
 - Beleg: Eine Position ohne gewaehlten Schluessel bekommt beim Speichern den der freigegebenen Zuordnung; ein bewusst
   gewaehlter Schluessel bleibt, die Abweichung erscheint als Hinweis. Entwuerfe wirken nie.
 
+## Nachtrag zu Wave C2/C3 (Reviews #279 und #280)
+
+- Manuelles Erfassen eines Nachweises erfordert eine nichtleere Belegreferenz (maximal 64 Zeichen nach
+  Entfernen aeusserer Leerzeichen). Leere Erfassungen werden mit HTTP 422 abgewiesen, ohne Status oder
+  eine vorhandene Referenz zu aendern. Das bestaetigte Gelangensregister ist weiterhin ein eigener Nachweisweg.
+- Die Auswahl eines §-13b-Tatbestands ist ein Pruefanlass, kein Nachweis. In der Engine ist nur der
+  modellierte Eingangsfall nach Abs. 1 mit gesondert ermittelten Voraussetzungen entscheidbar:
+  sonstige Leistung eines Unternehmers im EU-Ausland, inlaendischer Leistungsort nach § 3a Abs. 2
+  und qualifizierter Empfaenger. Der Belegadapter liefert diese Merkmale derzeit nicht aus einer
+  verlaesslichen Quelle und meldet daher Pruefbedarf, auch bei Freitext mit ausgewaehltem Tatbestand.
+  Abs.-2-Sonderfaelle und Ausgangsleistungen bleiben bis zur Modellierung ihrer Voraussetzungen
+  in der Einzelpruefung. Der vorhandene Freigabeworkflow und historische Belege bleiben unveraendert.
+
 ## Konsequenzen
 
 Wave B bindet Partnerstatus, § 24 und VIES an; C die Warenbewegung und Nachweise; D Konten/UStVA/DATEV; E Snapshot

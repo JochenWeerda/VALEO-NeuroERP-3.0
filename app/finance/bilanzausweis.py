@@ -25,6 +25,7 @@ from typing import Any, Optional
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.exceptions import ValidationFailedError
 from app.finance.jahresabschluss import BESTAND, CENT, ERFOLG, NULL, jahresbeginn, kontensalden, zerlege_periode
 
 AKTIVA, PASSIVA = "aktiva", "passiva"
@@ -194,10 +195,10 @@ def bilanzausweis(db: Session, tenant_id: str, periode: str) -> Bilanzausweis:
 def nutzt_berichtszuordnungen(db: Session, tenant_id: str) -> bool:
     """Der Mandant hat mindestens eine freigegebene Berichtszuordnung - dann gilt der Ausweis fuer den Abschluss.
 
-    Ohne die Tabelle (Schema vor ``kontenplan_vorlage_20261204``, isolierte Testschemata) gibt es keine Zuordnung.
+    Eine fehlende Tabelle verhindert die Prüfung der Freigaben.
     """
     if not db.execute(text("SELECT to_regclass('domain_erp.konto_berichtszuordnungen')")).scalar():
-        return False
+        raise ValidationFailedError("Bilanzausweis nicht prüfbar: Tabelle für Berichtszuordnungen fehlt.")
     return bool(db.execute(text("SELECT 1 FROM domain_erp.konto_berichtszuordnungen WHERE tenant_id = :t "
                                 "AND freigabe = 'freigegeben' LIMIT 1"), {"t": tenant_id}).scalar())
 
