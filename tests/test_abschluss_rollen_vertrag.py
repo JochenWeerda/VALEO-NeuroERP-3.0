@@ -95,6 +95,9 @@ WEGE = {
     "zusammenfassende_meldung": [
         ("POST", "/finance/zusammenfassende-meldung/belegnachweise", "admin"),
         ("GET", "/finance/zusammenfassende-meldung/vorschau", "read"),
+        ("POST", "/finance/zusammenfassende-meldung/belegnachweise/{position_id}/berichtigungen", "admin"),
+        ("POST", "/finance/zusammenfassende-meldung/meldestaende", "admin"),
+        ("GET", "/finance/zusammenfassende-meldung/meldestaende/{meldestand_id}", "read"),
     ],
     "vat_return_export": [
         ("GET", "/vat-return/vorberechnung", "read"),

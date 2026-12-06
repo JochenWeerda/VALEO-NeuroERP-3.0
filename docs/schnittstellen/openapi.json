@@ -181355,6 +181355,115 @@
         "title": "ZinsgruppeOut",
         "type": "object"
       },
+      "ZmAenderung": {
+        "properties": {
+          "bisher": {
+            "title": "Bisher",
+            "type": "string"
+          },
+          "meldeart": {
+            "enum": [
+              "lieferung",
+              "leistung",
+              "dreieck"
+            ],
+            "title": "Meldeart",
+            "type": "string"
+          },
+          "neu": {
+            "title": "Neu",
+            "type": "string"
+          },
+          "ust_id": {
+            "title": "Ust Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ust_id",
+          "meldeart",
+          "bisher",
+          "neu"
+        ],
+        "title": "ZmAenderung",
+        "type": "object"
+      },
+      "ZmBelegberichtigt": {
+        "properties": {
+          "position_id": {
+            "title": "Position Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "position_id",
+          "version"
+        ],
+        "title": "ZmBelegberichtigt",
+        "type": "object"
+      },
+      "ZmBelegberichtigung": {
+        "additionalProperties": false,
+        "properties": {
+          "begruendung": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Begruendung",
+            "type": "string"
+          },
+          "bemessungsgrundlage": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Bemessungsgrundlage"
+          },
+          "meldeart": {
+            "enum": [
+              "lieferung",
+              "leistung",
+              "dreieck"
+            ],
+            "title": "Meldeart",
+            "type": "string"
+          },
+          "meldemonat": {
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "title": "Meldemonat",
+            "type": "string"
+          },
+          "nachweisreferenz": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Nachweisreferenz",
+            "type": "string"
+          },
+          "ust_id": {
+            "maxLength": 24,
+            "minLength": 3,
+            "title": "Ust Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ust_id",
+          "meldeart",
+          "meldemonat",
+          "bemessungsgrundlage",
+          "nachweisreferenz",
+          "begruendung"
+        ],
+        "title": "ZmBelegberichtigung",
+        "type": "object"
+      },
       "ZmBestaetigt": {
         "properties": {
           "meldemonat": {
@@ -181417,6 +181526,117 @@
           "begruendung"
         ],
         "title": "ZmBestaetigung",
+        "type": "object"
+      },
+      "ZmMeldestand": {
+        "properties": {
+          "aenderungen": {
+            "items": {
+              "$ref": "#/components/schemas/ZmAenderung"
+            },
+            "title": "Aenderungen",
+            "type": "array"
+          },
+          "bearbeiter": {
+            "title": "Bearbeiter",
+            "type": "string"
+          },
+          "begruendung": {
+            "title": "Begruendung",
+            "type": "string"
+          },
+          "bestaetigte_positionen": {
+            "items": {
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "type": "object"
+            },
+            "title": "Bestaetigte Positionen",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "vorversion_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorversion Id"
+          },
+          "zeilen": {
+            "items": {
+              "$ref": "#/components/schemas/ZmZeile"
+            },
+            "title": "Zeilen",
+            "type": "array"
+          },
+          "zeitraum": {
+            "title": "Zeitraum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "zeitraum",
+          "version",
+          "vorversion_id",
+          "bearbeiter",
+          "begruendung",
+          "bestaetigte_positionen",
+          "zeilen",
+          "aenderungen"
+        ],
+        "title": "ZmMeldestand",
+        "type": "object"
+      },
+      "ZmMeldestandIn": {
+        "additionalProperties": false,
+        "properties": {
+          "begruendung": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Begruendung",
+            "type": "string"
+          },
+          "vorversion_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorversion Id"
+          },
+          "zeitraum": {
+            "title": "Zeitraum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zeitraum",
+          "begruendung"
+        ],
+        "title": "ZmMeldestandIn",
         "type": "object"
       },
       "ZmVorschau": {
@@ -315637,6 +315857,159 @@
           }
         ],
         "summary": "Gebuchte Position für die ZM bestätigen",
+        "tags": [
+          "finance",
+          "tax"
+        ]
+      }
+    },
+    "/api/v1/finance/zusammenfassende-meldung/belegnachweise/{position_id}/berichtigungen": {
+      "post": {
+        "operationId": "beleg_berichtigen_api_v1_finance_zusammenfassende_meldung_belegnachweise__position_id__berichtigungen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "position_id",
+            "required": true,
+            "schema": {
+              "title": "Position Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZmBelegberichtigung"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZmBelegberichtigt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Berichtigung einer bestätigten ZM-Position speichern",
+        "tags": [
+          "finance",
+          "tax"
+        ]
+      }
+    },
+    "/api/v1/finance/zusammenfassende-meldung/meldestaende": {
+      "post": {
+        "operationId": "meldestand_festhalten_api_v1_finance_zusammenfassende_meldung_meldestaende_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZmMeldestandIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZmMeldestand"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Geprüften ZM-Meldestand festhalten",
+        "tags": [
+          "finance",
+          "tax"
+        ]
+      }
+    },
+    "/api/v1/finance/zusammenfassende-meldung/meldestaende/{meldestand_id}": {
+      "get": {
+        "operationId": "meldestand_lesen_api_v1_finance_zusammenfassende_meldung_meldestaende__meldestand_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meldestand_id",
+            "required": true,
+            "schema": {
+              "title": "Meldestand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZmMeldestand"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gespeicherten ZM-Meldestand lesen",
         "tags": [
           "finance",
           "tax"

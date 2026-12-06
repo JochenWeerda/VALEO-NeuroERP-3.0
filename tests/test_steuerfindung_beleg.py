@@ -426,6 +426,27 @@ def test_zm_bestaetigt_nur_gebuchte_eigene_position_und_gruppiert(stand):
     assert (zeile.ust_id, zeile.meldeart, zeile.bemessungsgrundlage, zeile.positionen) == (
         "NL123456789B01", "lieferung", Decimal("1000.00"), 1)
     assert api.vorschau("2026-Q1", "fremder-testmandant", db).zeilen == []
+    erst = api.meldestand_festhalten(
+        zm.ZmMeldestandIn(zeitraum="2026-Q1", begruendung="Synthetische Freigabe"), request, t, db)
+    assert erst.version == 1 and erst.zeilen[0].bemessungsgrundlage == Decimal("1000.00")
+    with pytest.raises(ConflictError):
+        api.meldestand_festhalten(
+            zm.ZmMeldestandIn(zeitraum="2026-02", begruendung="Überlappende Auswahl"), request, t, db)
+    korrektur = zm.ZmBelegberichtigung(
+        ust_id="NL999999999B01", meldeart="lieferung", meldemonat="2026-02",
+        bemessungsgrundlage=Decimal("950.00"), nachweisreferenz="Test-Korrektur-1",
+        begruendung="Geprüfte Ersatzangaben")
+    assert api.beleg_berichtigen(item, korrektur, request, t, db).version == 1
+    folge = api.meldestand_festhalten(zm.ZmMeldestandIn(
+        zeitraum="2026-Q1", vorversion_id=erst.id, begruendung="Berichtigung zum ursprünglichen Quartal"), request, t, db)
+    assert folge.version == 2 and folge.vorversion_id == erst.id
+    assert {z.ust_id: (z.bisher, z.neu) for z in folge.aenderungen} == {
+        "NL123456789B01": (Decimal("1000.00"), Decimal(0)),
+        "NL999999999B01": (Decimal(0), Decimal("950.00")),
+    }
+    assert api.meldestand_lesen(erst.id, t, db) == erst
+    with pytest.raises(EntityNotFoundError):
+        api.meldestand_lesen(erst.id, "fremder-testmandant", db)
 
 
 @pytest.mark.parametrize("art,monat", [("lieferung", "2027-01"), ("leistung", "2026-12"), ("dreieck", "2026-12")])

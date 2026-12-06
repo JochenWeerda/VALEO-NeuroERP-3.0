@@ -36,3 +36,32 @@ def bestaetigen(daten: zm.ZmBestaetigung, request: Request,
 def vorschau(zeitraum: str = Query(...), tenant_id: str = Depends(get_tenant_id),
              db: Session = Depends(get_db)) -> ZmVorschau:
     return ZmVorschau(zeitraum=zeitraum, zeilen=zm.vorschau(db, tenant_id, zeitraum))
+
+class ZmBelegberichtigt(BaseModel):
+    position_id: str
+    version: int
+
+
+@router.post("/belegnachweise/{position_id}/berichtigungen", status_code=201, response_model=ZmBelegberichtigt,
+             dependencies=[Depends(finance_admin)], summary="Berichtigung einer bestätigten ZM-Position speichern")
+def beleg_berichtigen(position_id: str, daten: zm.ZmBelegberichtigung, request: Request,
+                       tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> ZmBelegberichtigt:
+    version = zm.beleg_berichtigen(db, tenant_id, position_id, daten, gepruefter_akteur_aus_request(request))
+    db.commit()
+    return ZmBelegberichtigt(position_id=position_id, version=version)
+
+
+@router.post("/meldestaende", status_code=201, response_model=zm.ZmMeldestand,
+             dependencies=[Depends(finance_admin)], summary="Geprüften ZM-Meldestand festhalten")
+def meldestand_festhalten(daten: zm.ZmMeldestandIn, request: Request,
+                         tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> zm.ZmMeldestand:
+    ergebnis = zm.meldestand_festhalten(db, tenant_id, daten, gepruefter_akteur_aus_request(request))
+    db.commit()
+    return ergebnis
+
+
+@router.get("/meldestaende/{meldestand_id}", response_model=zm.ZmMeldestand, dependencies=[Depends(finance_read)],
+            summary="Gespeicherten ZM-Meldestand lesen")
+def meldestand_lesen(meldestand_id: str, tenant_id: str = Depends(get_tenant_id),
+                     db: Session = Depends(get_db)) -> zm.ZmMeldestand:
+    return zm.meldestand_lesen(db, tenant_id, meldestand_id)
