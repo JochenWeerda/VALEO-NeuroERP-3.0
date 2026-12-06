@@ -15891,6 +15891,7 @@
             "app/core/dms_ocr_contracts.py",
             "app/core/gobd_artifact.py",
             "app/finance/agrar_kontierung.py",
+            "app/finance/steuerfindung/beleg.py",
             "app/finance/steuerfindung/nachweise.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/services/agent_pruefagenten.py",

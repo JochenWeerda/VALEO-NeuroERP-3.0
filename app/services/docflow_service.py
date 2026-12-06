@@ -663,6 +663,9 @@ class DocflowService:
                 "jsonb_build_object('steuerentscheidung', CAST(:e AS jsonb)) "
                 "WHERE tenant_id = :t AND header_id = :h AND line_number = :n"),
                 {"e": json.dumps(p), "t": self.tenant_id, "h": doc_id, "n": p["pos"]})
+        from app.finance.steuerfindung.dreieck import rechnung_freigabefaehig
+
+        rechnung_freigabefaehig(header, pruefung)
         abweichungen = [{k: v for k, v in p.items() if k != "zm_nachweis"} for p in pruefung if p["abweichung"]]
         if abweichungen:
             self._protokolliere("steuerpruefung", doc_id, {"abweichungen": abweichungen})

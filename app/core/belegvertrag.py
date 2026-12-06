@@ -37,6 +37,7 @@ BAUSTEINE: dict[str, str] = {
     "lieferung": "Liefer- und Ladetermine, Versandart, Incoterms, Lieferadresse, Selbstabholung, Fahrzeug",
     "warenbewegung": "Abgangs- und Bestimmungsland der Ware (Steuerfindung)",
     "einfuhr": "Zollanmeldung (MRN) und Einfuhrumsatzsteuer",
+    "dreiecksgeschaeft": "Innergemeinschaftliches Dreiecksgeschaeft (§ 25b UStG): Rolle, USt-IdNrn., Transport, Gegenbeleg",
     "zahlung": "Zahlungsbedingung, Faelligkeit, Skonto, Fremdwaehrung",
     "texte": "Betreff, Kopf- und Fusstext, Notizen",
     "kontakt": "Ansprechpartner beim Partner",
@@ -66,6 +67,16 @@ BAUSTEIN_FELDER: dict[str, tuple[tuple[str, str, str], ...]] = {
                   ("incoterm", "Incoterm", "select"), ("selbstabholung", "Selbstabholung", "boolean")),
     # Warenbewegung fuer die Steuerfindung (leer = Inland); die Anschrift allein entscheidet nie (Vorgabe 03.12.2026).
     "warenbewegung": (("abgangsland", "Abgangsland", "select"), ("bestimmungsland", "Bestimmungsland", "select")),
+    # Dreiecksgeschaeft (§ 25b UStG, Vorgabe 06.12.2026): Rolle, tatsaechlich verwendete USt-IdNrn., Transport und
+    # Gegenbeleg; Ja/Nein als Auswahl, damit "nicht beantwortet" nie als "erfuellt" gilt (app/finance/steuerfindung/dreieck.py).
+    "dreiecksgeschaeft": (("rolle", "Rolle im Dreiecksgeschaeft", "select"),
+                          ("ust_id_erster_lieferer", "USt-IdNr. erster Lieferer", "text"),
+                          ("ust_id_erster_abnehmer", "USt-IdNr. erster Abnehmer (verwendet)", "text"),
+                          ("ust_id_letzter_abnehmer", "USt-IdNr. letzter Abnehmer", "text"),
+                          ("transport_durch", "Befoerderung/Versendung durch", "select"),
+                          ("unmittelbarer_warenfluss", "Unmittelbarer Warenfluss zum letzten Abnehmer", "select"),
+                          ("ansaessig_im_bestimmungsland", "Erster Abnehmer im Bestimmungsland ansaessig", "select"),
+                          ("gegenbeleg", "Verknuepfter Einkauf/Verkauf (Belegnummer)", "text")),
     # Einfuhr aus dem Drittland: Einfuhrumsatzsteuer kommt ueber den Zoll, getrennt von Erwerbsteuer und Rechnung
     # (Vorgabe 03.12.2026 Abschnitt 7; UStVA Kz 62 fuer die abziehbare EUSt).
     "einfuhr": (("zoll_mrn", "Zollanmeldung (MRN)", "text"), ("zollanmeldung_am", "Zollanmeldung am", "date"),
@@ -107,6 +118,15 @@ BAUSTEIN_AUSWAHL: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
     ("lieferung", "versandart"): (("eigener_lkw", "Eigener LKW"), ("spedition", "Spedition"),
                                   ("paketdienst", "Paketdienst"), ("abholung", "Abholung durch den Kunden"),
                                   ("direkt", "Direktlieferung durch den Lieferanten")),
+    ("dreiecksgeschaeft", "rolle"): (("erster_abnehmer", "Erster Abnehmer (mittlerer Unternehmer)"),
+                                     ("letzter_abnehmer", "Letzter Abnehmer"), ("erster_lieferer", "Erster Lieferer")),
+    ("dreiecksgeschaeft", "transport_durch"): (
+        ("erster_lieferer", "Erster Lieferer"),
+        ("erster_abnehmer_als_abnehmer", "Erster Abnehmer als Abnehmer"),
+        ("erster_abnehmer_als_lieferer", "Erster Abnehmer als Lieferer"),
+        ("letzter_abnehmer", "Letzter Abnehmer (Abholung)")),
+    ("dreiecksgeschaeft", "unmittelbarer_warenfluss"): (("ja", "Ja"), ("nein", "Nein")),
+    ("dreiecksgeschaeft", "ansaessig_im_bestimmungsland"): (("ja", "Ja"), ("nein", "Nein")),
     ("warenbewegung", "abgangsland"): LAENDER,
     ("warenbewegung", "bestimmungsland"): LAENDER,
     # Incoterms 2020 (ICC).
@@ -147,14 +167,14 @@ BAUSTEIN_SYSTEMFELDER: frozenset[tuple[str, str]] = frozenset({("zahlung", "zahl
 # Kopfbausteine je Belegart (Reihenfolge = Reihenfolge in der Maske).
 KOPFBAUSTEINE: dict[str, tuple[str, ...]] = {
     "sales_offer": ("organisation", "texte", "kontakt", "lieferung", "warenbewegung", "zahlung", "referenzen"),
-    "sales_order": ("organisation", "texte", "kontakt", "lieferung", "warenbewegung", "zahlung", "referenzen"),
+    "sales_order": ("organisation", "texte", "kontakt", "lieferung", "warenbewegung", "dreiecksgeschaeft", "zahlung", "referenzen"),
     "sales_delivery": ("organisation", "texte", "kontakt", "lieferung", "warenbewegung", "referenzen"),
-    "sales_invoice": ("organisation", "texte", "warenbewegung", "zahlung", "referenzen"),
+    "sales_invoice": ("organisation", "texte", "warenbewegung", "dreiecksgeschaeft", "zahlung", "referenzen"),
     "sales_credit_memo": ("organisation", "texte", "warenbewegung", "referenzen"),
-    "purchase_order": ("organisation", "bestellfall", "texte", "kontakt", "lieferung", "warenbewegung", "zahlung",
+    "purchase_order": ("organisation", "bestellfall", "texte", "kontakt", "lieferung", "warenbewegung", "dreiecksgeschaeft", "zahlung",
                        "referenzen"),
     "goods_receipt": ("organisation", "lager", "texte", "lieferung", "warenbewegung", "einfuhr", "referenzen"),
-    "purchase_invoice": ("organisation", "texte", "warenbewegung", "einfuhr", "zahlung", "referenzen"),
+    "purchase_invoice": ("organisation", "texte", "warenbewegung", "dreiecksgeschaeft", "einfuhr", "zahlung", "referenzen"),
     "purchase_credit_memo": ("organisation", "texte", "warenbewegung", "referenzen"),
 }
 
