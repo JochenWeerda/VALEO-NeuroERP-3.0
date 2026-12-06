@@ -82,7 +82,9 @@ jobs:
         run: bash scripts/ci/e2e_keycloak.sh
 
       - name: Migrate test database
-        run: python scripts/init_db.py
+        run: |
+          python scripts/init_db.py
+          python scripts/sichtpruefung_mandant_einrichten.py --tenant 00000000-0000-0000-0000-000000000001 --name "E2E Testmandant" --apply
 
       - name: Start backend
         run: |

@@ -3076,6 +3076,7 @@
     "app/infrastructure/models/__init__.py"
    ],
    "leser": [
+    "app/api/v1/endpoints/auto_matching.py",
     "app/api/v1/endpoints/compliance_dsgvo.py",
     "app/api/v1/endpoints/export_service.py",
     "app/api/v1/endpoints/gobd_archiv.py",
@@ -3104,7 +3105,7 @@
     "app/workers/cleanup_worker.py"
    ],
    "identitaet": {
-    "token": 9
+    "token": 10
    },
    "standardmandant_stellen": [],
    "null_stellen": [],

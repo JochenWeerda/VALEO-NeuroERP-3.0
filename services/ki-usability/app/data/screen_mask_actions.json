@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1003,
+    "actions": 1004,
     "screens_with_actions": 480,
     "domains": 52
   },
@@ -12901,6 +12901,29 @@
         "command": null,
         "method": null,
         "permission": "studio.finance-workbench.import",
+        "forbiddenForAgents": true,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:finance/bank-abgleich:match",
+      "label": "Zahlung zuordnen",
+      "description": "Zahlung zuordnen (finance/bank-abgleich)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "finance/bank-abgleich",
+      "intent_phrases": [
+        "Zahlung zuordnen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "finance/bank-abgleich",
+        "actionKey": "match",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": null,
+        "method": null,
+        "permission": "studio.finance-workbench.match",
         "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
