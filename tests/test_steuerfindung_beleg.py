@@ -141,13 +141,22 @@ def test_eu_lieferung_meldet_steuerfreiheit_und_halte_bei_freigabe_fest(stand):
     (p,) = _pruefung(stand, beleg)
     assert p["kategorie"] == "EU_INTRA_COMMUNITY_SUPPLY" and p["wiedervorlage"] == "gelangensnachweis"
     assert "Kontenmapping" in p["hinweise"][0]
+    assert "zm_nachweis" not in p
     DocflowService(db, t, "verkauf-1").release(beleg, f"r-{uuid.uuid4().hex}", None, "verkauf-1")
     meta = db.execute(text("SELECT metadata FROM domain_docflow.document_items WHERE header_id = :h"),
                       {"h": beleg}).scalar()
     assert meta["steuerentscheidung"]["kategorie"] == "EU_INTRA_COMMUNITY_SUPPLY"
+    nachweis = meta["steuerentscheidung"]["zm_nachweis"]
+    assert (nachweis["ust_id"], nachweis["pruefstatus"], nachweis["meldeart"]) == (
+        "NL123456789B01", "VALID", "lieferung")
+    db.execute(text("UPDATE domain_crm.business_partners SET vat_id = 'NL999999999B01' "
+                    "WHERE tenant_id = :t AND partner_id = :p"), {"t": t, "p": f"{t}-kd-NL"})
+    assert db.execute(text("SELECT metadata FROM domain_docflow.document_items WHERE header_id = :h"),
+                      {"h": beleg}).scalar()["steuerentscheidung"]["zm_nachweis"] == nachweis
     protokoll = db.execute(text("SELECT payload FROM domain_docflow.document_command_log WHERE header_id = :h "
                                 "AND command = 'steuerpruefung'"), {"h": beleg}).scalar()
     assert json.dumps(protokoll).count("EU_INTRA_COMMUNITY_SUPPLY") == 1
+    assert "NL123456789B01" not in json.dumps(protokoll)
 
 
 def test_belegkopf_zeigt_die_hinweise(stand):
