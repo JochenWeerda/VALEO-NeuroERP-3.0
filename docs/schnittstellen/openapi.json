@@ -9771,6 +9771,74 @@
         "title": "AgrarP0Out",
         "type": "object"
       },
+      "AgrarRegel": {
+        "additionalProperties": false,
+        "properties": {
+          "artikelgruppe": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Artikelgruppe",
+            "type": "string"
+          },
+          "belegart": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Belegart",
+            "type": "string"
+          },
+          "freigabegrund": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Freigabegrund",
+            "type": "string"
+          },
+          "gueltig_bis": {
+            "format": "date",
+            "title": "Gueltig Bis",
+            "type": "string"
+          },
+          "gueltig_von": {
+            "format": "date",
+            "title": "Gueltig Von",
+            "type": "string"
+          },
+          "katalogversion": {
+            "default": 1,
+            "title": "Katalogversion",
+            "type": "integer"
+          },
+          "konto_id": {
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Konto Id",
+            "type": "string"
+          },
+          "rolle": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Rolle",
+            "type": "string"
+          },
+          "sparte": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Sparte",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artikelgruppe",
+          "belegart",
+          "rolle",
+          "sparte",
+          "konto_id",
+          "gueltig_von",
+          "gueltig_bis",
+          "freigabegrund"
+        ],
+        "title": "AgrarRegel",
+        "type": "object"
+      },
       "AgrarSettlementOut": {
         "additionalProperties": true,
         "properties": {},
@@ -182989,6 +183057,17 @@
             "title": "Bis",
             "type": "string"
           },
+          "sparte": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sparte"
+          },
           "von": {
             "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
             "title": "Von",
@@ -300817,6 +300896,22 @@
               "title": "Bis",
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "sparte",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sparte"
+            }
           }
         ],
         "responses": {
@@ -308981,6 +309076,156 @@
           }
         ],
         "summary": "Branchenvorlagen (alle Versionen)",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/agrar/kontierung": {
+      "get": {
+        "operationId": "agrar_belegkonto_api_v1_finance_kontenplan_vorlagen_agrar_kontierung_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "artikelgruppe",
+            "required": true,
+            "schema": {
+              "title": "Artikelgruppe",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "belegart",
+            "required": true,
+            "schema": {
+              "title": "Belegart",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "rolle",
+            "required": true,
+            "schema": {
+              "title": "Rolle",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "am",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Am",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gültige AGRAR-Kontierung zum Beleg",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/agrar/regeln": {
+      "post": {
+        "operationId": "agrar_freigabe_api_v1_finance_kontenplan_vorlagen_agrar_regeln_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AgrarRegel"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "AGRAR-Kontierungsregel freigeben",
+        "tags": [
+          "finance",
+          "kontenplan"
+        ]
+      }
+    },
+    "/api/v1/finance/kontenplan-vorlagen/agrar/rollenkatalog/v1": {
+      "get": {
+        "operationId": "agrar_rollenkatalog_api_v1_finance_kontenplan_vorlagen_agrar_rollenkatalog_v1_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TypedObjectOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "AGRAR-Rollen und Spartendimensionen",
         "tags": [
           "finance",
           "kontenplan"
