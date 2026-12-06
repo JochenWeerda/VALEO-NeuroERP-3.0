@@ -2,7 +2,7 @@
 from alembic import op
 
 revision = "ustva_quelle_20261206"
-down_revision = "kontenplan_vorlage_20261204"
+down_revision = "agrar_kontierung_20261205"
 branch_labels = None
 depends_on = None
 

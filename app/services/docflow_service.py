@@ -1244,6 +1244,7 @@ class DocflowService:
                 gross_amount=Decimal(str(header.get("total_gross") or 0)),
                 posted_by=self._wer(payload.posted_by),
                 steuergruppen=gruppen,
+                docflow_beleg_id=doc_id,
             )
         doc_type = str(header.get("doc_type") or "")
         nummer = str(header["doc_number"])
@@ -1254,7 +1255,7 @@ class DocflowService:
                 finance_result = {"journal_entry_id": buche_verkaufsgutschrift(
                     self.db, self.tenant_id, nummer=nummer, datum=header.get("document_date"), gruppen=gruppen,
                     rechnungsnummer=self._bezugsnummer(doc_id, "invoice_to_credit_memo"), posted_by=wer,
-                    kunden_id=header.get("customer_id"))}
+                    kunden_id=header.get("customer_id"), docflow_beleg_id=doc_id)}
             elif doc_type in {"purchase_invoice", "purchase_credit_memo"}:
                 if not str(header.get("supplier_id") or ""):
                     raise ValidationFailedError("Ein Einkaufsbeleg wird nur mit Lieferant gebucht.")
@@ -1269,7 +1270,7 @@ class DocflowService:
                     journal_id = buche_einkaufsgutschrift(
                         self.db, self.tenant_id, nummer=nummer, datum=header.get("document_date"), gruppen=gruppen,
                         rechnungsnummer=self._bezugsnummer(doc_id, "purchase_invoice_to_credit_memo"),
-                        posted_by=wer, beleg=beleg)
+                        posted_by=wer, beleg=beleg, docflow_beleg_id=doc_id)
                 finance_result = {"journal_entry_id": journal_id}
         except Steuerklaerung as klaerung:
             raise ConflictError(f"Beleg {nummer} nicht gebucht, bitte prüfen: {klaerung}") from klaerung

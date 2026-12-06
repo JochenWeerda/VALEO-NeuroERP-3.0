@@ -22,6 +22,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import ValidationFailedError
+from app.finance.agrar_kontierung import belegzeilen
 from app.finance.personenkonto import debitorkonto_fuer_kunde, kreditorkonto_fuer_lieferant
 from app.finance.steuerschluessel import Steuergruppe, Steuerklaerung, Vorsteuergruppe
 from app.services.finance_eingangsrechnung_buchung import kreditorenkonto
@@ -58,6 +59,7 @@ def _mindere_op(db: Session, tenant_id: str, konto_typ: str, rechnungsnummer: Op
 def buche_verkaufsgutschrift(
     db: Session, tenant_id: str, *, nummer: str, datum: Any, gruppen: list[Steuergruppe],
     rechnungsnummer: Optional[str], posted_by: Optional[str], kunden_id: Optional[str] = None,
+    docflow_beleg_id: Optional[str] = None,
 ) -> str:
     """Erloes netto und Umsatzsteuer je Steuerschluessel im Soll, Forderungen brutto im Haben."""
     brutto = sum((g.netto + g.steuer for g in gruppen), Decimal("0"))
@@ -65,9 +67,13 @@ def buche_verkaufsgutschrift(
         raise Steuerklaerung("Der Gutschriftbetrag ist nicht positiv.")
     fin = FinanceTransactionService(db, tenant_id, commit_on_success=False)
     zeilen: list[dict[str, Any]] = []
+    agrar = belegzeilen(db, tenant_id, docflow_beleg_id, _tag(datum), "sales_credit_memo") if docflow_beleg_id else None
+    if agrar is not None:
+        zeilen.extend(agrar)
     for g in gruppen:
-        zeilen.append({"account_id": fin.account_id_for_number(g.erloeskonto), "debit_amount": float(g.netto),
-                       "credit_amount": 0, "description": f"Erloesminderung Steuerschluessel {g.tax_code}"})
+        if agrar is None:
+            zeilen.append({"account_id": fin.account_id_for_number(g.erloeskonto), "debit_amount": float(g.netto),
+                           "credit_amount": 0, "description": f"Erloesminderung Steuerschluessel {g.tax_code}"})
         if g.steuer > Decimal("0"):
             zeilen.append({"account_id": fin.account_id_for_number(g.steuerkonto), "debit_amount": float(g.steuer),
                            "credit_amount": 0,
@@ -88,6 +94,7 @@ def buche_verkaufsgutschrift(
 def buche_einkaufsgutschrift(
     db: Session, tenant_id: str, *, nummer: str, datum: Any, gruppen: list[Vorsteuergruppe],
     rechnungsnummer: Optional[str], posted_by: Optional[str], beleg: Optional[dict[str, Any]] = None,
+    docflow_beleg_id: Optional[str] = None,
 ) -> str:
     """Kreditor brutto im Soll, Aufwand netto und Vorsteuer je Steuerschluessel im Haben."""
     brutto = sum((g.netto + g.steuer for g in gruppen), Decimal("0"))
@@ -99,9 +106,13 @@ def buche_einkaufsgutschrift(
         "debit_amount": float(brutto), "credit_amount": 0, "description": f"Verbindlichkeitsminderung {nummer}",
         "partner_konto": kreditorkonto_fuer_lieferant(  # Personenkonto (M3)
             db, tenant_id, (beleg or {}).get("supplierId") or (beleg or {}).get("customerId"))}]
+    agrar = belegzeilen(db, tenant_id, docflow_beleg_id, _tag(datum), "purchase_credit_memo") if docflow_beleg_id else None
+    if agrar is not None:
+        zeilen.extend(agrar)
     for g in gruppen:
-        zeilen.append({"account_id": fin.account_id_for_number(g.aufwandskonto), "debit_amount": 0,
-                       "credit_amount": float(g.netto), "description": f"Aufwandsminderung Steuerschluessel {g.tax_code}"})
+        if agrar is None:
+            zeilen.append({"account_id": fin.account_id_for_number(g.aufwandskonto), "debit_amount": 0,
+                           "credit_amount": float(g.netto), "description": f"Aufwandsminderung Steuerschluessel {g.tax_code}"})
         if g.steuer > Decimal("0"):
             zeilen.append({"account_id": fin.account_id_for_number(g.vorsteuerkonto), "debit_amount": 0,
                            "credit_amount": float(g.steuer),
