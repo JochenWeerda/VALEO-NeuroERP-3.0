@@ -1662,3 +1662,7 @@ Die ZM-Vorschau gruppiert durch die Finanzleitung bestätigte, gebuchte Position
 Fachgrundlage: [§ 18a UStG](https://www.gesetze-im-internet.de/ustg_1980/__18a.html).
 
 Bestätigungen, Belegberichtigungen und Meldestände werden angefügt. Der Meldestand speichert die Positionsversionen sowie die Beträge und den Vergleich zum letzten Stand des ursprünglichen Meldezeitraums. Eine unrichtige USt-IdNr. erscheint im Vergleich als Entfernung der alten Zeile und Zugang der neuen Zeile. Die Vollständigkeitsprüfung aller offenen Ausgangsfälle und eine Übermittlung an das BZSt sind offen.
+
+## FINANZ-D3C-FOLGE-ZM-DREIECK-20261206 — zur Abnahme, Claude Code
+
+Fachliche Entscheidung 06.12. dokumentiert (`docs/specs/steuer/zusammenfassende-meldung-d3c.md`): ZM-Meldemonat beim Dreiecksgeschaeft = Ausfuehrungsmonat (bleibt), Vorausrechnung bei EU-Lieferung = Klaerung, Regressionstests Monats-/Jahreswechsel und spaete Rechnung. Abgleich zeigt Luecken (Kz 42, Rechnungshinweise § 14a Abs. 7, Entgeltaenderung) -> Folgewave D3e.

@@ -8,6 +8,8 @@ import uuid
 from decimal import Decimal
 from pathlib import Path
 
+from datetime import date
+
 import pytest
 
 WURZEL = Path(__file__).resolve().parents[1]
@@ -455,3 +457,39 @@ def test_zm_monatszuordnung_am_jahreswechsel(art, monat):
     from app.finance.steuerfindung.zusammenfassende_meldung import meldemonat
 
     assert meldemonat(art, date(2026, 12, 10), date(2027, 2, 1)) == monat
+
+
+# Fachliche Entscheidung 06.12.2026 zu D3c: Regressionstests Monats-/Jahreswechsel und verspaetete Rechnung.
+@pytest.mark.parametrize("art,ausgefuehrt,rechnung,monat", [
+    ("dreieck", date(2026, 11, 28), date(2026, 12, 4), "2026-11"),
+    ("dreieck", date(2026, 12, 29), date(2027, 1, 4), "2026-12"),
+    ("dreieck", date(2026, 11, 28), date(2027, 1, 15), "2026-11"),
+    ("lieferung", date(2026, 11, 28), date(2026, 12, 4), "2026-12"),
+    ("lieferung", date(2026, 11, 28), date(2027, 1, 15), "2026-12"),  # spaetestens Folgemonat
+    ("lieferung", date(2026, 11, 28), date(2026, 11, 30), "2026-11"),
+    ("leistung", date(2026, 11, 28), date(2027, 1, 15), "2026-11"),
+])
+def test_zm_meldemonat_dreieck_strikt_vom_ausfuehrungsmonat(art, ausgefuehrt, rechnung, monat):
+    from app.finance.steuerfindung.zusammenfassende_meldung import meldemonat
+
+    assert meldemonat(art, ausgefuehrt, rechnung) == monat
+
+
+def test_zm_ohne_ausfuehrungsdatum_und_vorausrechnung_sind_klaerungen():
+    from pydantic import ValidationError
+
+    from app.core.exceptions import ValidationFailedError
+    from app.finance.steuerfindung.zusammenfassende_meldung import ZmBestaetigung, meldemonat
+
+    with pytest.raises(ValidationError):  # kein Rueckfall auf das Rechnungsdatum
+        ZmBestaetigung(position_id="p1", meldeart="dreieck", ust_id="DK12345678", begruendung="Dreieck geprueft")
+    with pytest.raises(ValidationFailedError, match="klären"):
+        meldemonat("lieferung", date(2026, 12, 2), date(2026, 11, 20))
+    # Beim Dreiecksgeschaeft zaehlt nur die Ausfuehrung - auch bei frueher Rechnung.
+    assert meldemonat("dreieck", date(2026, 12, 2), date(2026, 11, 20)) == "2026-12"
+
+
+def test_zm_quartal_fasst_die_monate_zusammen():
+    from app.finance.steuerfindung.zusammenfassende_meldung import _monate
+
+    assert _monate("2026-Q4") == ["2026-10", "2026-11", "2026-12"]
