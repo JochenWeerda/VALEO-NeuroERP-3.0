@@ -438,7 +438,7 @@ def test_zm_bestaetigt_nur_gebuchte_eigene_position_und_gruppiert(stand):
     korrektur = zm.ZmBelegberichtigung(
         ust_id="NL999999999B01", meldeart="lieferung", meldemonat="2026-02",
         bemessungsgrundlage=Decimal("950.00"), nachweisreferenz="Test-Korrektur-1",
-        begruendung="Geprüfte Ersatzangaben")
+        begruendung="Geprüfte Ersatzangaben", erkannt_am=date(2026, 4, 2))
     assert api.beleg_berichtigen(item, korrektur, request, t, db).version == 1
     folge = api.meldestand_festhalten(zm.ZmMeldestandIn(
         zeitraum="2026-Q1", vorversion_id=erst.id, begruendung="Berichtigung zum ursprünglichen Quartal"), request, t, db)
@@ -674,9 +674,110 @@ def test_zm_entgeltaenderung_im_zeitraum_der_aenderung_und_berichtigung_im_urspr
     berichtigt = zm.beleg_berichtigen(db, t, pos, zm.ZmBelegberichtigung(
         ust_id="NL123456789B01", meldeart="lieferung", meldemonat="2026-11", bemessungsgrundlage=D("1100.00"),
         nachweisreferenz="Rechnungskorrektur-1", begruendung="Menge falsch erfasst", erkannt_am=date(2027, 1, 31)),
-        "test", heute=date(2027, 3, 1))
-    assert (berichtigt.version, berichtigt.frist_bis, berichtigt.frist_versaeumt) == (1, date(2027, 2, 28), True)
+        "test", heute=date(2027, 3, 2))
+    # 28.02.2027 ist ein Sonntag: Fristende nach § 108 Abs. 3 AO am Montag, 01.03.2027.
+    assert (berichtigt.version, berichtigt.frist_bis, berichtigt.frist_versaeumt) == (1, date(2027, 3, 1), True)
     q4_neu = api.meldestand_festhalten(zm.ZmMeldestandIn(zeitraum="2026-Q4", vorversion_id=q4.id,
                                                          begruendung="Berichtigung Q4"), request, t, db)
     assert [(a.bisher, a.neu) for a in q4_neu.aenderungen] == [(D("1000.00"), D("1100.00"))]
     assert [z.bemessungsgrundlage for z in api.vorschau("2027-02", t, db).zeilen] == [D("-50.00")]
+
+
+def test_zm_randfaelle_nachberechnung_aenderungszeitpunkt_und_berichtigte_ust_id(stand):
+    """Review 07.12.2026: positive Entgeltänderung, Änderungszeitpunkt != Belegdatum, Berichtigung wirkt auf
+    bereits erfasste Entgeltänderungen, Erkennungsdatum Pflicht."""
+    from types import SimpleNamespace
+
+    from pydantic import ValidationError
+
+    from app.api.v1.endpoints import zusammenfassende_meldung as api
+    from app.core.exceptions import ConflictError, ValidationFailedError
+    from app.finance.steuerfindung import zusammenfassende_meldung as zm
+
+    db, t, _ = stand
+    request = SimpleNamespace(state=SimpleNamespace(token_claims={"sub": "buchhaltung-test"}))
+    rechnung = _beleg(stand, "sales_invoice", f"{t}-kd-NL",
+                      [{"article_number": "DU-1", "quantity": 10, "unit_price": 100, "tax_code": "3"}])
+    pos, = _gebucht(db, t, rechnung, date(2026, 6, 30))
+    api.bestaetigen(zm.ZmBestaetigung(position_id=pos, meldeart="lieferung", ausgefuehrt_am=date(2026, 6, 20),
+                                      ust_id="NL123456789B01", begruendung="Synthetische Lieferung"), request, t, db)
+
+    # Nachberechnung (Preisaufschlag) als positive Differenz im Monat der Änderung; ohne Bezug keine Zuordnung.
+    nach = _beleg(stand, "sales_invoice", f"{t}-kd-NL",
+                  [{"article_number": "DU-1", "quantity": 1, "unit_price": 30, "tax_code": "3"}])
+    nach_pos, = _gebucht(db, t, nach, date(2026, 9, 15))
+    with pytest.raises(ValidationFailedError, match="bezug_position_id"):
+        zm.entgeltaenderung_erfassen(db, t, zm.ZmEntgeltaenderungIn(beleg_position_id=nach_pos,
+                                                                    begruendung="Preisaufschlag"), "test")
+    plus = api.entgeltaenderung_erfassen(zm.ZmEntgeltaenderungIn(
+        beleg_position_id=nach_pos, bezug_position_id=pos, begruendung="Preisaufschlag Qualität"), request, t, db)
+    assert (plus.meldemonat, plus.differenz) == ("2026-09", D("30.00"))
+    with pytest.raises(ConflictError, match="Nachberechnung"):  # nie zugleich als Lieferung
+        zm.bestaetigen(db, t, zm.ZmBestaetigung(position_id=nach_pos, meldeart="lieferung",
+                                                ausgefuehrt_am=date(2026, 9, 1), ust_id="NL123456789B01",
+                                                begruendung="doppelt"), "test")
+
+    # Skonto: Zahlung im Oktober, Gutschrift erst im November - gemeldet wird der Oktober.
+    skonto = _gutschrift(stand, rechnung, pos, 20, date(2026, 11, 3))
+    minus = zm.entgeltaenderung_erfassen(db, t, zm.ZmEntgeltaenderungIn(
+        gutschrift_position_id=skonto, geaendert_am=date(2026, 10, 28), begruendung="Skonto bei Zahlung"), "test")
+    assert (minus.meldemonat, minus.geaendert_am, minus.differenz) == ("2026-10", date(2026, 10, 28), D("-20.00"))
+    spaeter = _gutschrift(stand, rechnung, pos, 5, date(2026, 11, 3))
+    with pytest.raises(ValidationFailedError, match="Zukunft"):
+        zm.entgeltaenderung_erfassen(db, t, zm.ZmEntgeltaenderungIn(
+            beleg_position_id=spaeter, geaendert_am=date(2026, 12, 1), begruendung="Skonto erwartet"), "test",
+            heute=date(2026, 11, 20))
+    with pytest.raises(ValidationFailedError, match="vor dem ursprünglichen"):
+        zm.entgeltaenderung_erfassen(db, t, zm.ZmEntgeltaenderungIn(
+            beleg_position_id=spaeter, geaendert_am=date(2026, 5, 1), begruendung="zu frueh"), "test")
+
+    # Ohne Erkennungsdatum keine Berichtigung - ausser mit begründeter Ausnahme.
+    with pytest.raises(ValidationError, match="erkannt_am"):
+        zm.ZmBelegberichtigung(ust_id="NL123456789B01", meldeart="lieferung", meldemonat="2026-06",
+                               bemessungsgrundlage=D("1000"), nachweisreferenz="X", begruendung="ohne Datum")
+    zm.ZmBelegberichtigung(ust_id="NL123456789B01", meldeart="lieferung", meldemonat="2026-06",
+                           bemessungsgrundlage=D("1000"), nachweisreferenz="X", begruendung="Altfall",
+                           frist_ausnahme="Fehler aus Altdatenübernahme, Zeitpunkt nicht feststellbar")
+
+    # Berichtigung der USt-IdNr.: die Entgeltänderungen folgen; Folgezeiträume werden benannt.
+    sept = api.meldestand_festhalten(zm.ZmMeldestandIn(zeitraum="2026-09", begruendung="September"), request, t, db)
+    berichtigt = zm.beleg_berichtigen(db, t, pos, zm.ZmBelegberichtigung(
+        ust_id="NL999999999B01", meldeart="lieferung", meldemonat="2026-06", bemessungsgrundlage=D("1000.00"),
+        nachweisreferenz="Kundenangabe-2", begruendung="Falsche USt-IdNr. gemeldet", erkannt_am=date(2026, 11, 2)),
+        "test")
+    assert berichtigt.folgezeitraeume == ["2026-09", "2026-10"]
+    assert [(z.ust_id, z.bemessungsgrundlage) for z in api.vorschau("2026-09", t, db).zeilen] == [
+        ("NL999999999B01", D("30.00"))]
+    assert api.meldestand_lesen(sept.id, t, db).zeilen[0].ust_id == "NL123456789B01"  # Historie unverändert
+    folge = api.meldestand_festhalten(zm.ZmMeldestandIn(zeitraum="2026-09", vorversion_id=sept.id,
+                                                        begruendung="Berichtigung Folgezeitraum"), request, t, db)
+    assert {(a.ust_id, a.bisher, a.neu) for a in folge.aenderungen} == {
+        ("NL123456789B01", D("30.00"), D(0)), ("NL999999999B01", D(0), D("30.00"))}
+    zm.entgeltaenderung_erfassen(db, t, zm.ZmEntgeltaenderungIn(  # Saldo der Änderungen jetzt -40
+        beleg_position_id=_gutschrift(stand, rechnung, pos, 50, date(2026, 11, 5)), begruendung="Bonus"), "test")
+    with pytest.raises(ValidationFailedError, match="unter den bereits gemeldeten"):
+        zm.beleg_berichtigen(db, t, pos, zm.ZmBelegberichtigung(
+            ust_id="NL999999999B01", meldeart="lieferung", meldemonat="2026-06", bemessungsgrundlage=D("10.00"),
+            nachweisreferenz="X-3", begruendung="zu niedrig", erkannt_am=date(2026, 11, 2)), "test")
+
+
+@pytest.mark.parametrize("erkannt,ende", [
+    (date(2027, 1, 31), date(2027, 3, 1)),   # 28.02. Sonntag -> Montag
+    (date(2026, 11, 3), date(2026, 12, 3)),  # Donnerstag, Werktag
+    (date(2026, 11, 25), date(2026, 12, 28)),  # 25.12./26.12. Feiertage, 27.12. Sonntag
+    (date(2027, 4, 1), date(2027, 5, 3)),    # 01.05. Feiertag und Samstag, 02.05. Sonntag
+    (date(2027, 4, 27), date(2027, 5, 28)),  # 27.05.2027 Fronleichnam in NW (Sitz BZSt)
+])
+def test_fristende_nach_108_ao(erkannt, ende):
+    from app.core.fristen import BZST_LAND, monatsfrist_ende
+
+    assert monatsfrist_ende(erkannt, BZST_LAND) == ende
+
+
+def test_feiertage_bund_und_land():
+    from app.core.fristen import feiertage, ostersonntag
+
+    assert ostersonntag(2027) == date(2027, 3, 28) and ostersonntag(2026) == date(2026, 4, 5)
+    assert date(2027, 5, 27) in feiertage(2027, "NW") and date(2027, 5, 27) not in feiertage(2027, "NI")
+    assert date(2026, 10, 31) in feiertage(2026, "NI") and date(2026, 10, 31) not in feiertage(2026)
+    assert date(2026, 11, 18) in feiertage(2026, "SN")  # Buss- und Bettag

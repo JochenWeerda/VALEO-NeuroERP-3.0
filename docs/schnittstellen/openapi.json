@@ -181539,6 +181539,13 @@
       },
       "ZmBelegberichtigt": {
         "properties": {
+          "folgezeitraeume": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Folgezeitraeume",
+            "type": "array"
+          },
           "frist_bis": {
             "anyOf": [
               {
@@ -181604,6 +181611,19 @@
               }
             ],
             "title": "Erkannt Am"
+          },
+          "frist_ausnahme": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 15,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frist Ausnahme"
           },
           "meldeart": {
             "enum": [
@@ -181709,12 +181729,17 @@
       },
       "ZmEntgeltaenderung": {
         "properties": {
+          "beleg_position_id": {
+            "title": "Beleg Position Id",
+            "type": "string"
+          },
           "differenz": {
             "title": "Differenz",
             "type": "string"
           },
-          "gutschrift_position_id": {
-            "title": "Gutschrift Position Id",
+          "geaendert_am": {
+            "format": "date",
+            "title": "Geaendert Am",
             "type": "string"
           },
           "meldeart": {
@@ -181740,10 +181765,11 @@
           }
         },
         "required": [
-          "gutschrift_position_id",
+          "beleg_position_id",
           "position_id",
           "ust_id",
           "meldeart",
+          "geaendert_am",
           "meldemonat",
           "differenz"
         ],
@@ -181752,7 +181778,7 @@
       },
       "ZmEntgeltaenderungIn": {
         "additionalProperties": false,
-        "description": "Nachträgliche Änderung der Bemessungsgrundlage (§ 17 UStG) über eine gebuchte Gutschriftposition.",
+        "description": "Nachträgliche Änderung der Bemessungsgrundlage (§ 17 UStG) über einen gebuchten Beleg.\n\n* Minderung: Gutschriftposition (``sales_credit_memo``), Bezug über die Belegverknüpfung zur Rechnung.\n* Erhöhung (Nachberechnung, Preisaufschlag): Position einer gebuchten Verkaufsrechnung mit ausdrücklichem\n  Bezug ``bezug_position_id`` auf die ursprünglich gemeldete Position.",
         "properties": {
           "begruendung": {
             "maxLength": 500,
@@ -181760,15 +181786,40 @@
             "title": "Begruendung",
             "type": "string"
           },
-          "gutschrift_position_id": {
+          "beleg_position_id": {
             "maxLength": 36,
             "minLength": 1,
-            "title": "Gutschrift Position Id",
+            "title": "Beleg Position Id",
             "type": "string"
+          },
+          "bezug_position_id": {
+            "anyOf": [
+              {
+                "maxLength": 36,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezug Position Id"
+          },
+          "geaendert_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geaendert Am"
           }
         },
         "required": [
-          "gutschrift_position_id",
+          "beleg_position_id",
           "begruendung"
         ],
         "title": "ZmEntgeltaenderungIn",

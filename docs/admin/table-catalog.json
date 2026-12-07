@@ -24858,6 +24858,11 @@
               "name": "erkannt_am",
               "nullable": true,
               "type": "date"
+            },
+            {
+              "name": "frist_ausnahme",
+              "nullable": true,
+              "type": "text"
             }
           ],
           "foreign_keys": [
@@ -25018,6 +25023,11 @@
               "name": "erfasst_am",
               "nullable": false,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "belegdatum",
+              "nullable": true,
+              "type": "date"
             }
           ],
           "foreign_keys": [
