@@ -677,7 +677,7 @@ async def execute_zahlungslauf(
         row = db.execute(
             text("SELECT id, status FROM einkauf_zahlungslaeufe WHERE id = :id AND tenant_id = :tenant_id"),
             {"id": lauf_id, "tenant_id": tenant_id}
-        ).fetchone()
+        ).mappings().first()  # Spaltenzugriff per Name braucht mappings() (SQLAlchemy 2.0)
         if not row:
             raise HTTPException(status_code=404, detail="Zahlungslauf nicht gefunden")
 
@@ -687,7 +687,7 @@ async def execute_zahlungslauf(
         positionen = db.execute(
             text("SELECT * FROM einkauf_zahlungslauf_positionen WHERE zahlungslauf_id = :id"),
             {"id": lauf_id}
-        ).fetchall()
+        ).mappings().all()
 
         for pos in positionen:
             if pos["rechnung_id"]:
