@@ -39,6 +39,7 @@ BAUSTEINE: dict[str, str] = {
     "einfuhr": "Zollanmeldung (MRN) und Einfuhrumsatzsteuer",
     "dreiecksgeschaeft": "Innergemeinschaftliches Dreiecksgeschaeft (§ 25b UStG): Rolle, USt-IdNrn., Transport, Gegenbeleg",
     "zahlung": "Zahlungsbedingung, Faelligkeit, Skonto, Fremdwaehrung",
+    "abrechnung": "Anzahlungs- oder Schlussrechnung mit den verrechneten Anzahlungsrechnungen",
     "texte": "Betreff, Kopf- und Fusstext, Notizen",
     "kontakt": "Ansprechpartner beim Partner",
     "organisation": "Niederlassung, Kostenstelle, Kommission, Bearbeiter",
@@ -87,6 +88,10 @@ BAUSTEIN_FELDER: dict[str, tuple[tuple[str, str, str], ...]] = {
                 ("skonto_prozent", "Skonto %", "number"), ("skonto_tage", "Skonto-Tage", "number"),
                 ("zahlungstext", "Zahlungstext", "textarea")),
     "referenzen": (("eigene_referenz", "Eigene Referenz", "text"), ("fremde_referenz", "Fremde Referenz", "text")),
+    # Anzahlung und Schlussrechnung (§ 13 Abs. 1 Nr. 1 a Satz 4, § 14 Abs. 5 UStG): steuerfreie EU-Lieferungen und
+    # Dreiecksgeschaefte erscheinen erst mit der Ausfuehrung in Kz 41/42 und ZM (app/finance/steuerfindung/anzahlung.py).
+    "abrechnung": (("rechnungsart", "Rechnungsart", "select"),
+                   ("anzahlungsrechnungen", "Verrechnete Anzahlungsrechnungen", "text")),
     # Ziellager des Wareneingangs (Kennung oder Lagercode): die Freigabe bucht den Zugang dorthin.
     "lager": (("lager", "Lager", "lookup"),),
     # Wer bearbeitet, traegt das System aus der Anmeldung ein - kein Eingabefeld fuer den eigenen Namen.
@@ -125,6 +130,8 @@ BAUSTEIN_AUSWAHL: dict[tuple[str, str], tuple[tuple[str, str], ...]] = {
         ("erster_abnehmer_als_abnehmer", "Erster Abnehmer als Abnehmer"),
         ("erster_abnehmer_als_lieferer", "Erster Abnehmer als Lieferer"),
         ("letzter_abnehmer", "Letzter Abnehmer (Abholung)")),
+    ("abrechnung", "rechnungsart"): (("anzahlungsrechnung", "Anzahlungsrechnung"),
+                                     ("schlussrechnung", "Schlussrechnung")),
     ("dreiecksgeschaeft", "unmittelbarer_warenfluss"): (("ja", "Ja"), ("nein", "Nein")),
     ("dreiecksgeschaeft", "ansaessig_im_bestimmungsland"): (("ja", "Ja"), ("nein", "Nein")),
     ("warenbewegung", "abgangsland"): LAENDER,
@@ -169,7 +176,8 @@ KOPFBAUSTEINE: dict[str, tuple[str, ...]] = {
     "sales_offer": ("organisation", "texte", "kontakt", "lieferung", "warenbewegung", "zahlung", "referenzen"),
     "sales_order": ("organisation", "texte", "kontakt", "lieferung", "warenbewegung", "dreiecksgeschaeft", "zahlung", "referenzen"),
     "sales_delivery": ("organisation", "texte", "kontakt", "lieferung", "warenbewegung", "referenzen"),
-    "sales_invoice": ("organisation", "texte", "warenbewegung", "dreiecksgeschaeft", "zahlung", "referenzen"),
+    "sales_invoice": ("organisation", "texte", "warenbewegung", "dreiecksgeschaeft", "abrechnung", "zahlung",
+                      "referenzen"),
     "sales_credit_memo": ("organisation", "texte", "warenbewegung", "referenzen"),
     "purchase_order": ("organisation", "bestellfall", "texte", "kontakt", "lieferung", "warenbewegung", "dreiecksgeschaeft", "zahlung",
                        "referenzen"),

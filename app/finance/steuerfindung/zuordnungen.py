@@ -22,7 +22,7 @@ from app.core.exceptions import EntityNotFoundError, ValidationFailedError
 from app.finance.steuerfindung.kategorien import Art, kategorie
 
 FELDER = ("erloes_konto", "aufwand_konto", "steuer_konto", "vorsteuer_konto", "kz_bemessung", "kz_steuer",
-          "kz_vorsteuer", "datev_bu", "steuerschluessel")
+          "kz_vorsteuer", "datev_bu", "steuerschluessel", "anzahlung_steuerschluessel")
 
 _HINWEIS_1572 = "1572/1772 sind im SKR03 2026 nicht ausdruecklich nur 7-%-Konten - von der Kanzlei bestaetigen lassen."
 
