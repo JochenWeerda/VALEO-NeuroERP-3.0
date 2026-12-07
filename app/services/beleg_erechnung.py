@@ -124,8 +124,18 @@ def xrechnung_eingabe(db: Session, tenant_id: str, beleg: Beleg) -> dict[str, An
         # Fremde Waehrung: Steuer zusaetzlich in Euro (BT-6/BT-111) mit dem bei der Freigabe festgehaltenen Kurs.
         **_steuer_in_euro(beleg.bausteine.get("umrechnung") or {}),
     }
+    from app.finance.steuerfindung.anzahlung import verrechnung
     from app.services.erechnung_steuer import pruefe_dreieck
 
+    # Schlussrechnung: verrechnete Anzahlungen als BT-113, Restbetrag als BT-115, Bezug BT-25/26 (gleiche Quelle wie
+    # die Buchung - anzahlung.verrechnung).
+    anzahlungen = verrechnung(db, tenant_id, {"doc_type": beleg.belegart, "bausteine": beleg.bausteine,
+                                              "customer_id": str(kennung), "id": beleg.beleg_id,
+                                              "total_gross": daten["total_gross"]})
+    if anzahlungen:
+        daten["prepaid_amount"] = float(sum(a["betrag"] for a in anzahlungen))
+        daten["preceding_invoices"] = [{"id": a["nummer"], "date": a["datum"].isoformat() if a["datum"] else ""}
+                                       for a in anzahlungen]
     pruefe_dreieck(daten, beleg.bausteine.get("dreiecksgeschaeft") or {})
     return daten
 

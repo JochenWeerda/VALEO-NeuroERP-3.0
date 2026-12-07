@@ -122,3 +122,18 @@ def test_offizieller_kosit_validator_nimmt_alle_referenzrechnungen_an():
         ergebnis = v.validieren(v.beispiele(Path(ordner)))
     abgelehnt = {name: meldungen for name, (ok, meldungen) in ergebnis.items() if not ok}
     assert len(ergebnis) == 2 * len(BEISPIELE) and not abgelehnt, abgelehnt
+
+
+def test_schlussrechnung_bt113_bt115_bt25_in_ubl_und_cii():
+    daten = BEISPIELE["schlussrechnung-k"]
+    ubl = ET.fromstring(build_xrechnung_xml(daten))
+    summen = ubl.find("cac:LegalMonetaryTotal", UBL)
+    assert summen.find("cbc:TaxInclusiveAmount", UBL).text == "1000.00"
+    assert (summen.find("cbc:PrepaidAmount", UBL).text, summen.find("cbc:PayableAmount", UBL).text) == (
+        "300.00", "700.00")
+    assert ubl.find("cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID", UBL).text == "AZ-T-1"
+    cii = ET.fromstring(build_zugferd_cii_xml(daten))
+    summe = cii.find(".//ram:SpecifiedTradeSettlementHeaderMonetarySummation", CII)
+    assert (summe.find("ram:TotalPrepaidAmount", CII).text, summe.find("ram:DuePayableAmount", CII).text) == (
+        "300.00", "700.00")
+    assert cii.find(".//ram:InvoiceReferencedDocument/ram:IssuerAssignedID", CII).text == "AZ-T-1"

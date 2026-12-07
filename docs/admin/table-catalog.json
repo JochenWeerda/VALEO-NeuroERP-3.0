@@ -16167,6 +16167,7 @@
             "app/api/v1/endpoints/sustainability.py",
             "app/core/dms_ocr_contracts.py",
             "app/finance/agrar_kontierung.py",
+            "app/finance/steuerfindung/anzahlung.py",
             "app/finance/steuerfindung/beleg.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/services/beleg_abladestellen.py",

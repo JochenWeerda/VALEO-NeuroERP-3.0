@@ -95,6 +95,8 @@ class EInvoiceInput(TypedDict, total=False):
     delivery_postal_code: str  # BT-78
     #: Steuerkategorie -> {"code": BT-121 (VATEX), "reason": BT-120}
     tax_exemptions: dict[str, dict[str, str]]
+    prepaid_amount: float  # BT-113 bereits gezahlte/verrechnete Anzahlungen
+    preceding_invoices: list[dict[str, str]]  # BG-3: BT-25 Nummer, BT-26 Datum (Anzahlungsrechnungen)
 
 
 _xrechnung_generator: Optional[Callable[[EInvoiceInput], str]] = None
@@ -228,6 +230,7 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
     total_gross = data.get("total_gross", float(total_net) + float(total_vat))
 
     tax_subtotals = _aggregate_tax_subtotals(lines)
+    prepaid = Decimal(str(data.get("prepaid_amount") or 0)).quantize(Decimal("0.01"))  # BT-113
 
     parts: list[str] = []
     parts.append('<?xml version="1.0" encoding="UTF-8"?>')
@@ -254,6 +257,11 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
     if steuerwaehrung:  # BT-6: Steuerbetrag zusaetzlich in Euro (fremde Rechnungswaehrung)
         parts.append(f"<cbc:TaxCurrencyCode>{steuerwaehrung[0]}</cbc:TaxCurrencyCode>")
     parts.append(f"<cbc:BuyerReference>{buyer_reference}</cbc:BuyerReference>")
+    for vorher in data.get("preceding_invoices") or []:  # BG-3 (BT-25/26)
+        parts.append("<cac:BillingReference><cac:InvoiceDocumentReference>"
+                     f"<cbc:ID>{_esc(vorher['id'])}</cbc:ID>"
+                     + (f"<cbc:IssueDate>{_esc(vorher['date'])}</cbc:IssueDate>" if vorher.get("date") else "")
+                     + "</cac:InvoiceDocumentReference></cac:BillingReference>")
 
     parts.append("<cac:AccountingSupplierParty><cac:Party>")
     if supplier.get("endpoint"):  # BT-34
@@ -373,7 +381,8 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
         f'<cbc:LineExtensionAmount currencyID="{currency}">{_money(total_net)}</cbc:LineExtensionAmount>'
         f'<cbc:TaxExclusiveAmount currencyID="{currency}">{_money(total_net)}</cbc:TaxExclusiveAmount>'
         f'<cbc:TaxInclusiveAmount currencyID="{currency}">{_money(total_gross)}</cbc:TaxInclusiveAmount>'
-        f'<cbc:PayableAmount currencyID="{currency}">{_money(total_gross)}</cbc:PayableAmount>'
+        + (f'<cbc:PrepaidAmount currencyID="{currency}">{_money(prepaid)}</cbc:PrepaidAmount>' if prepaid else "")
+        + f'<cbc:PayableAmount currencyID="{currency}">{_money(Decimal(str(total_gross)) - prepaid)}</cbc:PayableAmount>'
         "</cac:LegalMonetaryTotal>"
     )
 
@@ -459,6 +468,7 @@ def build_zugferd_cii_xml(data: EInvoiceInput) -> str:
     total_gross = data.get("total_gross", float(total_net) + float(total_vat))
 
     tax_subtotals = _aggregate_tax_subtotals(lines)
+    prepaid = Decimal(str(data.get("prepaid_amount") or 0)).quantize(Decimal("0.01"))  # BT-113
 
     parts: list[str] = []
     parts.append('<?xml version="1.0" encoding="UTF-8"?>')
@@ -604,8 +614,11 @@ def build_zugferd_cii_xml(data: EInvoiceInput) -> str:
         + (f'<ram:TaxTotalAmount currencyID="{steuerwaehrung[0]}">{_money(steuerwaehrung[1])}</ram:TaxTotalAmount>'
            if steuerwaehrung else "")
         + f"<ram:GrandTotalAmount>{_money(total_gross)}</ram:GrandTotalAmount>"
-        f"<ram:DuePayableAmount>{_money(total_gross)}</ram:DuePayableAmount>"
+        + (f"<ram:TotalPrepaidAmount>{_money(prepaid)}</ram:TotalPrepaidAmount>" if prepaid else "")
+        + f"<ram:DuePayableAmount>{_money(Decimal(str(total_gross)) - prepaid)}</ram:DuePayableAmount>"
         "</ram:SpecifiedTradeSettlementHeaderMonetarySummation>"
+        + "".join(f"<ram:InvoiceReferencedDocument><ram:IssuerAssignedID>{_esc(v['id'])}</ram:IssuerAssignedID>"
+                  "</ram:InvoiceReferencedDocument>" for v in data.get("preceding_invoices") or [])  # BT-25
     )
     parts.append("</ram:ApplicableHeaderTradeSettlement>")
     parts.append("</rsm:SupplyChainTradeTransaction>")

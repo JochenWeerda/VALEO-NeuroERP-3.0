@@ -956,3 +956,72 @@ def test_anzahlung_kz41_und_zm_erst_mit_der_ausfuehrung(stand):
         "der Ausfuehrung melden (Anzahlungskonto verwenden)."]
     va = voranmeldung.berechne(db, t, "2026-10")
     assert any(anz_nr in k for k in va.klaerungen)
+
+
+def test_anzahlungsverrechnung_bei_der_schlussrechnung_ohne_doppelbuchung(stand):
+    """Auftrag 07.12.2026 Punkt 3: Anzahlungskonto an Forderung in der Buchung der Schlussrechnung, offener Posten =
+    Restforderung, jede Anzahlung nur einmal verrechenbar; Erloes in voller Hoehe (Kz 41) nur aus der Schlussrechnung."""
+    from sqlalchemy import text
+
+    from app.core.exceptions import ConflictError, ValidationFailedError
+    from app.finance.steuerfindung.anzahlung import verrechnung
+    from app.finance.steuerschluessel import Steuergruppe
+    from app.services.docflow_service import DocflowService
+    from app.services.sales_posting_service import SalesPostingService
+
+    db, t, _l = stand
+    for code, erloes in (("Z0", "8125"), ("Z1", "1719")):
+        db.execute(text("INSERT INTO domain_erp.tax_keys (id, tenant_id, code, bezeichnung, steuersatz, gueltig_von, "
+                        "revenue_account, intracom, active, country) VALUES (gen_random_uuid(), :t, :c, :c, 0, "
+                        "DATE '2026-01-01', :k, true, true, 'DE')"), {"t": t, "c": code, "k": erloes})
+    konten = {}
+    for nr, art in (("1400", "asset"), ("8125", "revenue"), ("1719", "liability")):
+        konten[nr] = str(uuid.uuid4())
+        db.execute(text("INSERT INTO domain_erp.chart_of_accounts (id, tenant_id, account_number, account_name, "
+                        "account_type, category, is_active, posting_blocked) VALUES (:id, :t, :nr, :nr, :a, 'test', "
+                        "true, false)"), {"id": konten[nr], "t": t, "nr": nr, "a": art})
+    kunde = f"{t}-kd-NL"
+    anz = _beleg(stand, "sales_invoice", kunde, [{"article_number": "DU-1", "quantity": 1, "unit_price": 300,
+                                                  "tax_code": "Z1"}], abrechnung__rechnungsart="anzahlungsrechnung")
+    _gebucht(db, t, anz, date(2026, 10, 15))
+    db.execute(text("UPDATE domain_docflow.document_headers SET total_tax = 0, total_gross = total_net WHERE id = :h"),
+               {"h": anz})
+    anz_nr = db.execute(text("SELECT doc_number FROM domain_docflow.document_headers WHERE id = :h"), {"h": anz}).scalar()
+    schluss = _beleg(stand, "sales_invoice", kunde, [{"article_number": "DU-1", "quantity": 10, "unit_price": 100,
+                                                      "tax_code": "Z0"}],
+                     abrechnung__rechnungsart="schlussrechnung", abrechnung__anzahlungsrechnungen=anz_nr)
+    db.execute(text("UPDATE domain_docflow.document_items SET line_total_tax = 0, line_total_gross = line_total_net "
+                    "WHERE header_id = :h"), {"h": schluss})
+    db.execute(text("UPDATE domain_docflow.document_headers SET total_tax = 0, total_gross = total_net WHERE id = :h"),
+               {"h": schluss})
+    kopf = DocflowService(db, t, "lesen").fetch_header(schluss)
+    (posten,) = verrechnung(db, t, kopf)
+    assert (posten["nummer"], posten["konto"], posten["betrag"]) == (anz_nr, "1719", D("300.00"))
+
+    nummer = str(kopf["doc_number"])
+    ergebnis = SalesPostingService(db, t, commit=False).post_ausgangsrechnung_with_op(
+        invoice_number=nummer, invoice_date=date(2026, 11, 30), customer_id=kunde, net_amount=D("1000"),
+        tax_amount=D("0"), gross_amount=D("1000"), steuergruppen=[Steuergruppe(
+            tax_code="Z0", satz=D("0"), netto=D("1000"), steuer=D("0"), erloeskonto="8125")], verrechnung=[posten])
+    salden = dict(db.execute(text("""
+        SELECT coa.account_number, SUM(l.debit_amount - l.credit_amount) FROM domain_erp.journal_entry_lines l
+        JOIN domain_erp.chart_of_accounts coa ON coa.id = l.account_id WHERE l.journal_entry_id = :j
+        GROUP BY coa.account_number"""), {"j": ergebnis["journal_entry_id"]}).all())
+    assert {k: D(str(v)) for k, v in salden.items()} == {"1400": D("700.00"), "8125": D("-1000.00"),
+                                                         "1719": D("300.00")}
+    assert db.execute(text("SELECT betrag FROM domain_erp.offene_posten WHERE id = :id"),
+                      {"id": ergebnis["open_item_id"]}).scalar() == D("700.00")
+
+    # Keine Doppelbuchung: dieselbe Anzahlung in einer zweiten gebuchten Schlussrechnung ist ein Konflikt.
+    db.execute(text("UPDATE domain_docflow.document_headers SET status = 'posted' WHERE id = :h"), {"h": schluss})
+    zweite = _beleg(stand, "sales_invoice", kunde, [{"article_number": "DU-1", "quantity": 1, "unit_price": 500,
+                                                     "tax_code": "Z0"}],
+                    abrechnung__rechnungsart="schlussrechnung", abrechnung__anzahlungsrechnungen=anz_nr)
+    with pytest.raises(ConflictError, match="schon mit Schlussrechnung"):
+        verrechnung(db, t, DocflowService(db, t, "lesen").fetch_header(zweite))
+    # Steuerpflichtige Anzahlung: Klaerung statt Verrechnung.
+    db.execute(text("UPDATE domain_docflow.document_headers SET total_tax = 57, status = 'posted' WHERE id = :h"),
+               {"h": anz})
+    db.execute(text("UPDATE domain_docflow.document_headers SET status = 'open' WHERE id = :h"), {"h": schluss})
+    with pytest.raises(ValidationFailedError, match="Umsatzsteuer"):
+        verrechnung(db, t, DocflowService(db, t, "lesen").fetch_header(zweite))
