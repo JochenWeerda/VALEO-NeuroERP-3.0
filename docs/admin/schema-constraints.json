@@ -8300,6 +8300,55 @@
     ]
    ]
   },
+  "domain_erp.fristen_kalender": {
+   "regeln": [
+    [
+     "check",
+     "fristen_kalender_begruendung_check",
+     "CHECK ((length(TRIM(BOTH FROM begruendung)) >= 15))"
+    ],
+    [
+     "check",
+     "fristen_kalender_freigegeben_von_check",
+     "CHECK ((TRIM(BOTH FROM freigegeben_von) <> ''::text))"
+    ],
+    [
+     "check",
+     "fristen_kalender_frist_art_check",
+     "CHECK ((frist_art = 'zm_berichtigung'::text))"
+    ],
+    [
+     "check",
+     "fristen_kalender_land_check",
+     "CHECK (((land IS NULL) OR ((land)::text = ANY ((ARRAY['BW'::character varying, 'BY'::character varying, 'BE'::character varying, 'BB'::character varying, 'HB'::character varying, 'HH'::character varying, 'HE'::character varying, 'MV'::character varying, 'NI'::character varying, 'NW'::character varying, 'RP'::character varying, 'SL'::character varying, 'SN'::character varying, 'ST'::character varying, 'SH'::character varying, 'TH'::character varying])::text[]))))"
+    ],
+    [
+     "check",
+     "fristen_kalender_wiedervorlage_tage_check",
+     "CHECK (((wiedervorlage_tage >= 0) AND (wiedervorlage_tage <= 28)))"
+    ],
+    [
+     "fremdschluessel",
+     "fristen_kalender_tenant_id_fkey",
+     "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
+    ],
+    [
+     "primaerschluessel",
+     "fristen_kalender_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "fristen_kalender_pkey",
+     "CREATE UNIQUE INDEX fristen_kalender_pkey ON domain_erp.fristen_kalender USING btree (id)"
+    ],
+    [
+     "ix_fristen_kalender_gueltig",
+     "CREATE INDEX ix_fristen_kalender_gueltig ON domain_erp.fristen_kalender USING btree (tenant_id, frist_art, gueltig_ab)"
+    ]
+   ]
+  },
   "domain_erp.gift_cards": {
    "regeln": [
     [

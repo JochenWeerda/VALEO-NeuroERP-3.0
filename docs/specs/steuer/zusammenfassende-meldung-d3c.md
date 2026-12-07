@@ -104,5 +104,22 @@ Rechnung). Weg: `POST /finance/zusammenfassende-meldung/entgeltaenderungen`. Tes
 | Berichtigungsfrist | `erkannt_am` Pflicht fuer neue Berichtigungen, sonst begruendete `frist_ausnahme`; Fristende nach § 108 Abs. 3 AO (`app/core/fristen.py`: Wochenende, bundeseinheitliche und landesrechtliche Feiertage am Sitz des BZSt, NW). Altsaetze unveraendert |
 | Berichtigung nach Entgeltaenderung | Entgeltaenderungen folgen in der Vorschau der zuletzt berichtigten USt-IdNr./Meldeart ihrer Ursprungsposition; die Berichtigung nennt die betroffenen `folgezeitraeume`, dort ist ein neuer Meldestand faellig. Gespeicherte Meldestaende bleiben unveraendert. Eine Berichtigung unter den Saldo der Minderungen wird abgelehnt |
 
-Annahme zur Feiertagsregel: Massgeblich ist der Sitz der Behoerde, bei der die Berichtigung abzugeben ist (BZSt,
-Bonn). Fachlich bestaetigen lassen.
+Die anfaengliche Annahme "Feiertage am Sitz des BZSt (NW)" ist durch die Entscheidung unten ersetzt.
+
+## Fristen und Uebermittlung (Entscheidung 07.12.2026 nach Wettbewerbsvergleich)
+
+Vergleich mit Lexware (Steuerkalender ohne Landesfeiertage), ADDISON und DATEV (regionale Feiertage konfigurierbar):
+
+| Regel | Umsetzung |
+|---|---|
+| Standardfrist | Monatsfrist § 108 AO, Wochenenden und **bundeseinheitliche** Feiertage (konservativ: nie zu spaet) |
+| Regionale Feiertage | nur mit fachlich freigegebener Behoerdenzuordnung `domain_erp.fristen_kalender` (Land, gueltig ab, Begruendung, Freigebende), unveraenderlich, juengere Freigabe ersetzt aeltere |
+| Kein Behoerdensitz im Code | keine Annahme Bonn/Saarlouis; ohne Freigabe bundesweit |
+| Wiedervorlage | standardmaessig 7 Tage vor Fristende, je Freigabe einstellbar (0-28) |
+| Historisierung | jede Berichtigung speichert `frist_bis` und `fristregel` (Land, Regelversion, Kalenderfreigabe) |
+| Nullsummen | intern vollstaendig erhalten (Vorschau, Meldestand) |
+| Erst-/Berichtigungsmeldung | Meldestand Version 1 = Erstmeldung, jede Folgeversion = Berichtigung |
+| Export (`GET .../meldestaende/{id}/export`) | Erstmeldung ohne Nullbetraege; Berichtigung mit allen Zeilen, falsch gemeldete USt-IdNr./Meldeart der Vorversion mit 0, die zutreffende mit dem Gesamtbetrag (ELSTER-Hilfe ZM) |
+
+Offen: Abgleich der Exportregeln mit der jeweils geltenden BZSt-Schnittstellenbeschreibung vor dem produktiven
+Versand; ein XML-/ELSTER-Format erzeugt VALEO noch nicht.
