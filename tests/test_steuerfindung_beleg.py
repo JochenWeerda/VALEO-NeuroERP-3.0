@@ -872,3 +872,87 @@ def test_ust_id_nachweis_zum_stichtag(stand):
     abgelaufen = nachweis_am(db, t, "dk 1234 5678", date(2026, 6, 1))
     assert abgelaufen["status"] == "ABGELAUFEN" and abgelaufen["geprueft_am"].startswith("2026-01-10")
     assert nachweis_am(db, t, "DK99999999", date(2026, 6, 1)) == {"ust_id": "DK99999999", "status": "NOT_CHECKED"}
+
+
+def test_anzahlung_kz41_und_zm_erst_mit_der_ausfuehrung(stand):
+    """Fall 19 (Vorgabe 07.12.2026): Anzahlung ohne Kz 41/42 und ZM ueber den freigegebenen Anzahlungsschluessel (das
+    System schlaegt ihn vor), Schlussrechnung mit Gesamtentgelt (synthetische Konten)."""
+    from sqlalchemy import text
+
+    from app.core.exceptions import ValidationFailedError
+    from app.finance.steuerfindung import voranmeldung
+    from app.finance.steuerfindung import zusammenfassende_meldung as zm
+    from app.finance.steuerfindung.anzahlung import ustva_klaerungen
+
+    db, t, _l = stand
+    db.execute(text("INSERT INTO domain_crm.ust_id_pruefungen (tenant_id, geprueft_ust_id, provider, status) "
+                    "VALUES (:t, 'NL123456789B01', 'VIES', 'VALID')"), {"t": t})
+    for code, erloes in (("Z0", "8125"), ("Z1", "1719")):
+        db.execute(text("INSERT INTO domain_erp.tax_keys (id, tenant_id, code, bezeichnung, steuersatz, gueltig_von, "
+                        "revenue_account, intracom, active, country) VALUES (gen_random_uuid(), :t, :c, :c, 0, "
+                        "DATE '2026-01-01', :k, true, true, 'DE')"), {"t": t, "c": code, "k": erloes})
+    zuordnung = {"tenant_id": t, "kontenrahmen": "SKR03", "kategorie": "EU_INTRA_COMMUNITY_SUPPLY",
+                 "richtung": "verkauf", "gueltig_von": date(2026, 1, 2), "quelle": "test", "freigabe": "freigegeben",
+                 "erloes_konto": "8125", "kz_bemessung": "41", "steuerschluessel": "Z0"}
+    db.execute(text(f"INSERT INTO domain_erp.steuerzuordnungen ({', '.join(zuordnung)}) "
+                    f"VALUES ({', '.join(':' + k for k in zuordnung)})"), zuordnung)
+    bewegung = {"warenbewegung__abgangsland": "DE", "warenbewegung__bestimmungsland": "NL"}
+
+    def rechnung(positionen, **mehr):
+        return _beleg(stand, "sales_invoice", f"{t}-kd-NL", positionen, **bewegung, **mehr)
+
+    anz = rechnung([{"article_number": "DU-1", "quantity": 1, "unit_price": 300, "tax_code": "Z1"}],
+                   abrechnung__rechnungsart="anzahlungsrechnung")
+    (p,) = _pruefung(stand, anz)
+    assert p["kategorie"] == "EU_INTRA_COMMUNITY_SUPPLY" and p["anzahlung"] is True
+    assert any("Anzahlungsschluessel in der Zuordnung noch nicht freigegeben" in h for h in p["hinweise"])
+    db.execute(text("UPDATE domain_erp.steuerzuordnungen SET anzahlung_steuerschluessel = 'Z1' WHERE tenant_id = :t"),
+               {"t": t})
+    (p,) = _pruefung(stand, anz)
+    assert (p["anzahlung"], p["abweichung"], p["steuerschluessel"]) == (True, False, "Z1"), p["hinweise"]
+    assert "zm_nachweis" not in p and any("Anzahlungskonto 1719" in h for h in p["hinweise"])
+    falsch = rechnung([{"article_number": "DU-1", "quantity": 1, "unit_price": 300, "tax_code": "Z0"}],
+                      abrechnung__rechnungsart="anzahlungsrechnung")
+    (p,) = _pruefung(stand, falsch)
+    assert p["abweichung"] and any("statt des freigegebenen Anzahlungsschluessels Z1" in h for h in p["hinweise"])
+
+    anz_nr = db.execute(text("SELECT doc_number FROM domain_docflow.document_headers WHERE id = :h"), {"h": anz}).scalar()
+    schluss = rechnung([{"article_number": "DU-1", "quantity": 10, "unit_price": 100, "tax_code": "Z0"}],
+                       abrechnung__rechnungsart="schlussrechnung", abrechnung__anzahlungsrechnungen=anz_nr)
+    (voll,) = _pruefung(stand, schluss)
+    assert not voll.get("anzahlung") and not voll["abweichung"], voll["hinweise"]
+    assert any("Gesamtentgelt 1000.00 in Kz 41/42 und ZM; verrechnete Anzahlungen 300.00, Restforderung 700.00" in h
+               for h in voll["hinweise"])
+    zu_viel = rechnung([{"article_number": "DU-1", "quantity": 2, "unit_price": 100, "tax_code": "Z0"}],
+                       abrechnung__rechnungsart="schlussrechnung", abrechnung__anzahlungsrechnungen=f"{anz_nr}, X-9")
+    (p,) = _pruefung(stand, zu_viel)
+    assert p["abweichung"] and any("nicht gefunden" in h and "X-9" in h and "uebersteigen" in h for h in p["hinweise"])
+
+    # ZM: Anzahlungszeilen nie; das Gesamtentgelt der Schlussrechnung ja.
+    anz_pos, = _gebucht(db, t, anz, date(2026, 10, 15))
+    db.execute(text("UPDATE domain_docflow.document_items SET metadata = jsonb_build_object('steuerentscheidung', "
+                    "jsonb_build_object('kategorie', 'EU_INTRA_COMMUNITY_SUPPLY', 'anzahlung', true)) WHERE id = :i"),
+               {"i": anz_pos})
+    with pytest.raises(ValidationFailedError, match="Anzahlungszeilen"):
+        zm.bestaetigen(db, t, zm.ZmBestaetigung(position_id=anz_pos, meldeart="lieferung",
+                                                ausgefuehrt_am=date(2026, 10, 15), ust_id="NL123456789B01",
+                                                begruendung="Anzahlung"), "test")
+
+    # UStVA: eine Anzahlungsrechnung auf dem Kz-41-Erloeskonto ist eine Klaerung.
+    konten = {}
+    for nr, art in (("1400", "asset"), ("8125", "revenue")):
+        konten[nr] = str(uuid.uuid4())
+        db.execute(text("INSERT INTO domain_erp.chart_of_accounts (id, tenant_id, account_number, account_name, "
+                        "account_type, category, is_active, posting_blocked) VALUES (:id, :t, :nr, :nr, :a, 'test', "
+                        "true, false)"), {"id": konten[nr], "t": t, "nr": nr, "a": art})
+    je = db.execute(text("SELECT journal_entry_id FROM domain_docflow.document_postings WHERE header_id = :h"),
+                    {"h": anz}).scalar()
+    for i, (konto, soll, haben) in enumerate((("1400", 300, 0), ("8125", 0, 300)), 1):
+        db.execute(text("INSERT INTO domain_erp.journal_entry_lines (id, journal_entry_id, account_id, line_number, "
+                        "tenant_id, debit_amount, credit_amount) VALUES (:id, :je, :k, :n, :t, :s, :h)"),
+                   {"id": str(uuid.uuid4()), "je": je, "k": konten[konto], "n": i, "t": t, "s": soll, "h": haben})
+    assert ustva_klaerungen(db, t, ["2026-10"], {"8125"}) == [
+        f"2026-10: Anzahlungsrechnung {anz_nr} ist auf Erloeskonto 8125 (Kz 41/42) gebucht - Anzahlungen erst mit "
+        "der Ausfuehrung melden (Anzahlungskonto verwenden)."]
+    va = voranmeldung.berechne(db, t, "2026-10")
+    assert any(anz_nr in k for k in va.klaerungen)

@@ -42,6 +42,7 @@ Fachliche Sonderteile, die eine Variante einhängt; sie gehören nicht zum Grund
 | `einfuhr` | Zollanmeldung (MRN) und Einfuhrumsatzsteuer |
 | `dreiecksgeschaeft` | Innergemeinschaftliches Dreiecksgeschaeft (§ 25b UStG): Rolle, USt-IdNrn., Transport, Gegenbeleg |
 | `zahlung` | Zahlungsbedingung, Faelligkeit, Skonto, Fremdwaehrung |
+| `abrechnung` | Anzahlungs- oder Schlussrechnung mit den verrechneten Anzahlungsrechnungen |
 | `texte` | Betreff, Kopf- und Fusstext, Notizen |
 | `kontakt` | Ansprechpartner beim Partner |
 | `organisation` | Niederlassung, Kostenstelle, Kommission, Bearbeiter |

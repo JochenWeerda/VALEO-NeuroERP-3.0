@@ -183455,6 +183455,18 @@
       },
       "_Entwurf": {
         "properties": {
+          "anzahlung_steuerschluessel": {
+            "anyOf": [
+              {
+                "maxLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anzahlung Steuerschluessel"
+          },
           "aufwand_konto": {
             "anyOf": [
               {

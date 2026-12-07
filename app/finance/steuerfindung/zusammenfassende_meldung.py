@@ -99,6 +99,10 @@ def bestaetigen(db: Session, tenant_id: str, daten: ZmBestaetigung, bearbeiter: 
         raise ConflictError("Diese Position ist bereits als Entgeltänderung (Nachberechnung) gemeldet.")
     entscheidung = position["steuerentscheidung"] or {}
     nachweis = entscheidung.get("zm_nachweis") or {}
+    if entscheidung.get("anzahlung"):
+        # Gemeldet wird das Gesamtentgelt der Schlussrechnung im Zeitraum der Ausführung (Fall 19).
+        raise ValidationFailedError("Anzahlungszeilen gehören nicht in die ZM - gemeldet wird das gesamte Entgelt "
+                                    "mit der Schlussrechnung im Zeitraum der Ausführung.")
     # Die Meldeart Dreiecksgeschaeft folgt aus der Steuerentscheidung (§ 25b geprueft), nie aus der Auswahl allein.
     if (daten.meldeart == "dreieck" or entscheidung.get("kategorie") == "EU_TRIANGULAR_INTERMEDIARY_SALE") and (
             nachweis.get("meldeart") != "dreieck" or daten.meldeart != "dreieck"):

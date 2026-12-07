@@ -15891,6 +15891,7 @@
             "app/core/dms_ocr_contracts.py",
             "app/core/gobd_artifact.py",
             "app/finance/agrar_kontierung.py",
+            "app/finance/steuerfindung/anzahlung.py",
             "app/finance/steuerfindung/beleg.py",
             "app/finance/steuerfindung/nachweise.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
@@ -16375,6 +16376,7 @@
             "id"
           ],
           "read_by": [
+            "app/finance/steuerfindung/anzahlung.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/services/docflow_belegadapter.py",
             "app/services/docflow_evidence_service.py",
@@ -20922,6 +20924,7 @@
             "app/finance/personenkonto.py",
             "app/finance/rohertrag.py",
             "app/finance/router.py",
+            "app/finance/steuerfindung/anzahlung.py",
             "app/finance/steuerfindung/gutschrift.py",
             "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerschluessel.py",
@@ -22590,6 +22593,7 @@
             "app/finance/personenkonto.py",
             "app/finance/rohertrag.py",
             "app/finance/router.py",
+            "app/finance/steuerfindung/anzahlung.py",
             "app/finance/steuerfindung/gutschrift.py",
             "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
@@ -22755,6 +22759,7 @@
             "app/finance/personenkonto.py",
             "app/finance/rohertrag.py",
             "app/finance/router.py",
+            "app/finance/steuerfindung/anzahlung.py",
             "app/finance/steuerfindung/gutschrift.py",
             "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/ustva.py",
@@ -24422,6 +24427,11 @@
               "name": "created_at",
               "nullable": false,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "anzahlung_steuerschluessel",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [],
@@ -24569,6 +24579,7 @@
             "app/api/v1/endpoints/preis_kalkulation_bridge.py",
             "app/api/v1/endpoints/tax_keys.py",
             "app/core/screen_definitions_capture.py",
+            "app/finance/steuerfindung/anzahlung.py",
             "app/finance/steuerfindung/beleg.py",
             "app/finance/steuerfindung/gutschrift.py",
             "app/finance/steuerfindung/voranmeldung.py",
