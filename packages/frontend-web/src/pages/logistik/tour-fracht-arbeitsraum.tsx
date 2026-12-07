@@ -99,7 +99,7 @@ export default function TourFrachtArbeitsraumPage(): JSX.Element {
   const activeTariffs = useMemo(() => tariffRows.filter((row) => isTariffActive(row)), [tariffRows])
   const carriers = useMemo(() => [...new Set(activeTariffs.flatMap(row =>
     typeof row.carrier_id === 'string' && row.carrier_id.trim() ? [row.carrier_id] : [],
-  ))].sort(), [activeTariffs])
+  ))].sort((a, b) => a.localeCompare(b, 'de')), [activeTariffs])
   const probeAction = useMemo(() => {
     const action = tourFrachtArbeitsraumScreen.actions?.find(item => item.key === 'probe')
     if (!action) return undefined
