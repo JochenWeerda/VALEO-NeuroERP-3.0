@@ -35,6 +35,15 @@ from testgrenze import ersetze_mandant
 from app.core.tenant import get_tenant_id
 from app.core.database import get_db  # noqa: E402
 
+@pytest.fixture(autouse=True)
+def _ohne_stammpruefung(monkeypatch):
+    """Diese Vertraege pruefen Mandant, Rollen und Vier Augen am Zahlungslauf; die Empfaenger-IBAN gegen den
+    Partnerstamm (Z1) prueft tests/test_partner_bankverbindungen.py."""
+    from app.finance import bankverbindungen as bv
+
+    monkeypatch.setattr(bv, "pruefe_zahlungsempfaenger", lambda *a, **k: None)
+
+
 PREFIX = "/api/v1/finance/payment-runs"
 
 # ── 1. Rollen vor der Datenbank ─────────────────────────────────────────────

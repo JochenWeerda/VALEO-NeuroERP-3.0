@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-07
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-07T18:37:25Z'
+generated_at: '2026-12-07T20:15:36Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1507,6 +1507,7 @@ domains:
     - meldewesen_lifecycle_actions
     - op_skonto_auszifferung
     - open_items
+    - partner_bankverbindungen
     - payment_matching
     - payment_runs
     - periodische_buchungen
@@ -2458,8 +2459,8 @@ mapping_stats:
   frontend_routes_mapped: 1156
   backend_services_total: 380
   backend_services_mapped: 380
-  backend_endpoints_total: 489
-  backend_endpoints_mapped: 489
+  backend_endpoints_total: 490
+  backend_endpoints_mapped: 490
 unmapped:
   frontend_routes: []
   backend_services: []

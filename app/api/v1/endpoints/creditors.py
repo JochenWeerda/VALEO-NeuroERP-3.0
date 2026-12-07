@@ -45,19 +45,12 @@ def _validate_vat_id_format(vat_id: Optional[str]) -> None:
 
 
 def _validate_iban(iban: Optional[str]) -> None:
-    if not iban or not (raw := iban.replace(" ", "").replace("-", "").strip().upper()):
-        return
-    if len(raw) < 15 or len(raw) > 34:
-        raise HTTPException(status_code=400, detail="IBAN: ungültige Länge (15–34 Zeichen).")
-    if not (len(raw) >= 4 and raw[:2].isalpha() and raw[2:4].isdigit() and all(c.isalnum() for c in raw[4:])):
-        raise HTTPException(status_code=400, detail="IBAN: Format LL00… (2 Buchstaben, 2 Ziffern, alphanumerisch).")
-    rearranged = raw[4:] + raw[:4]
-    numeric = "".join(str(ord(c) - 55) if c.isalpha() else c for c in rearranged)
-    remainder = 0
-    for ch in numeric:
-        remainder = (remainder * 10 + int(ch)) % 97
-    if remainder != 1:
-        raise HTTPException(status_code=400, detail="IBAN: Prüfziffer ungültig (Mod-97).")
+    """Raises HTTPException 400 if iban is non-empty and invalid (mod-97) - Pruefung in app/core/iban.py."""
+    from app.core.iban import fehler
+
+    meldung = fehler(iban)
+    if meldung:
+        raise HTTPException(status_code=400, detail=meldung)
 
 
 def _parse_address_jsonb(address_jsonb) -> dict:

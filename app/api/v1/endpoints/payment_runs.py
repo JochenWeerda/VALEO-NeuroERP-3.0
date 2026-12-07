@@ -296,6 +296,11 @@ async def create_payment_run(
     """
     try:
         run_id = uuid7()
+        # Z1 (07.12.2026): nur an freigegebene, gueltige Bankverbindungen des Kreditors - die IBAN im Antrag allein
+        # reicht nie (Schutz gegen untergeschobene Empfaengerkonten).
+        from app.finance.bankverbindungen import pruefe_zahlungsempfaenger
+
+        pruefe_zahlungsempfaenger(db, tenant_id, payment_run.payments, payment_run.execution_date)
 
         total_amount = sum(payment.amount for payment in payment_run.payments)
 
@@ -394,6 +399,9 @@ async def create_payment_run(
 
         return _build_payment_run_response(row, payments=payments)
 
+    except DomainError as abgelehnt:  # z. B. IBAN nicht freigegeben - fachlich, kein 500
+        db.rollback()
+        raise HTTPException(status_code=422, detail=str(abgelehnt)) from abgelehnt
     except Exception as e:
         db.rollback()
         logger.error(f"Error creating payment run: {e}")
@@ -730,6 +738,10 @@ async def execute_payment_run(
 
         if any(Decimal(str(p.get("discount_amount") or 0)) > 0 for p in payment_run.payments):
             raise HTTPException(status_code=409, detail=SKONTO_KLAERUNG)
+        # Z1: auch beim Ausfuehren - zwischenzeitlich gesperrte oder abgelaufene Verbindungen zahlen nicht.
+        from app.finance.bankverbindungen import pruefe_zahlungsempfaenger
+
+        pruefe_zahlungsempfaenger(db, tenant_id, payment_run.payments, payment_run.execution_date)
         bank_sachkonto(db, tenant_id, iban=payment_run.initiator_iban)  # eigenes Bankkonto, sonst Klaerung
         buche_zahlungslauf(db, tenant_id, laufnummer=payment_run.run_number, posten=payment_run.payments,
                            tag=payment_run.execution_date, bediener=str(user.get("sub") or "") or "zahlungslauf")

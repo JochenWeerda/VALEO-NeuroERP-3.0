@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 737 Tabellen, 9625 Spalten.**
+**31 Schemas, 738 Tabellen, 9642 Spalten.**
 
 ## Schemas
 
@@ -28,7 +28,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_compliance` | `dms-compliance` | 16 | 200 |
 | `domain_contracts` | `agrar` | 3 | 30 |
 | `domain_controlling` | `finance` | 9 | 88 |
-| `domain_crm` | `crm` | 47 | 842 |
+| `domain_crm` | `crm` | 48 | 859 |
 | `domain_dev_mock` | `platform` | 1 | 7 |
 | `domain_docflow` | `dms-compliance` | 28 | 360 |
 | `domain_docs` | `platform` | 2 | 25 |
@@ -201,7 +201,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_crm.business_partner_price_agreements` | `app/api/v1/endpoints/crm_360_reads.py`, `app/infrastructure/models/__init__.py`, `app/services/business_partner_service.py`, `app/services/spiegel_preise.py` | `app/services/spiegel_preise.py` | — |
 | `domain_crm.business_partner_pricing_rules` | `app/infrastructure/models/__init__.py` | — | — |
 | `domain_crm.business_partner_profiles` | `app/infrastructure/models/__init__.py` | — | — |
-| `domain_crm.business_partners` | `app/api/v1/endpoints/ap_invoices.py`, `app/api/v1/endpoints/beleg_versand.py`, `app/api/v1/endpoints/crm_360.py`, `app/api/v1/endpoints/crm_360_sql.py`, `app/api/v1/endpoints/crm_partner_klaerfaelle.py`, `app/api/v1/endpoints/crm_segments.py`, `app/api/v1/endpoints/finance_stammdaten.py`, `app/core/public_kunden_mandant.py`, `app/core/steuerarten.py`, `app/crm/router.py`, `app/finance/personenkonto.py`, `app/finance/steuerfindung/beleg.py`, `app/infrastructure/models/__init__.py`, `app/infrastructure/models/einkauf_models.py`, `app/infrastructure/models/l3c_models.py`, `app/services/agrar_settlement_service.py`, `app/services/beleg_liste.py`, `app/services/business_partner_service.py`, `app/services/crm_segment_service.py`, `app/services/customer_reference.py`, `app/services/customer_service.py`, `app/services/docflow_belegadapter.py`, `app/services/docflow_create_command.py`, `app/services/docflow_creation_context.py`, `app/services/finance_dunning_service.py`, `app/services/genossenschaft_rueckverguetung_service.py`, `app/services/kunden_merge.py`, `app/services/mcp_execution_service.py`, `app/services/rfq_service.py`, `app/services/spiegel_op_abgleich.py`, `app/services/spiegel_uebernahme.py`, `app/services/whatsapp_intake_service.py` | `app/api/v1/endpoints/stammdaten_bearbeiten.py`, `app/services/business_partner_service.py` | `crm/betreuungsgebiet`, `crm/segment`, `crm/zielgruppen` |
+| `domain_crm.business_partners` | `app/api/v1/endpoints/ap_invoices.py`, `app/api/v1/endpoints/beleg_versand.py`, `app/api/v1/endpoints/crm_360.py`, `app/api/v1/endpoints/crm_360_sql.py`, `app/api/v1/endpoints/crm_partner_klaerfaelle.py`, `app/api/v1/endpoints/crm_segments.py`, `app/api/v1/endpoints/finance_stammdaten.py`, `app/core/public_kunden_mandant.py`, `app/core/steuerarten.py`, `app/crm/router.py`, `app/finance/bankverbindungen.py`, `app/finance/personenkonto.py`, `app/finance/steuerfindung/beleg.py`, `app/infrastructure/models/__init__.py`, `app/infrastructure/models/einkauf_models.py`, `app/infrastructure/models/l3c_models.py`, `app/services/agrar_settlement_service.py`, `app/services/beleg_liste.py`, `app/services/business_partner_service.py`, `app/services/crm_segment_service.py`, `app/services/customer_reference.py`, `app/services/customer_service.py`, `app/services/docflow_belegadapter.py`, `app/services/docflow_create_command.py`, `app/services/docflow_creation_context.py`, `app/services/finance_dunning_service.py`, `app/services/genossenschaft_rueckverguetung_service.py`, `app/services/kunden_merge.py`, `app/services/mcp_execution_service.py`, `app/services/rfq_service.py`, `app/services/spiegel_op_abgleich.py`, `app/services/spiegel_uebernahme.py`, `app/services/whatsapp_intake_service.py` | `app/api/v1/endpoints/stammdaten_bearbeiten.py`, `app/services/business_partner_service.py` | `crm/betreuungsgebiet`, `crm/segment`, `crm/zielgruppen` |
 | `domain_crm.contacts` | `app/api/v1/endpoints/compliance_dsgvo.py`, `app/infrastructure/models/__init__.py`, `app/services/gdpr_request_processor.py` | `app/api/v1/endpoints/compliance_dsgvo.py` | — |
 | `domain_crm.credit_limits` | `app/api/v1/endpoints/credit_management.py`, `app/api/v1/endpoints/crm_360.py`, `app/services/customer_service.py` | `app/api/v1/endpoints/credit_management.py` | — |
 | `domain_crm.credit_overrides` | — | `app/api/v1/endpoints/credit_management.py` | — |
@@ -222,6 +222,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_crm.mail_workspace_audit` | — | `app/services/mail_workspace_service.py` | — |
 | `domain_crm.mail_workspace_messages` | `app/api/v1/endpoints/mail_workspace.py`, `app/services/mail_workspace_service.py` | `app/services/mail_workspace_service.py` | — |
 | `domain_crm.opportunity` | `app/services/crm_opportunity_reference.py` | — | — |
+| `domain_crm.partner_bankverbindungen` | `app/finance/bankverbindungen.py` | `app/finance/bankverbindungen.py` | — |
 | `domain_crm.partner_klaerfaelle` | `app/api/v1/endpoints/crm_partner_klaerfaelle.py` | `app/api/v1/endpoints/crm_partner_klaerfaelle.py` | — |
 | `domain_crm.sales_offers` | `app/api/v1/endpoints/mask_frontend_bridges.py`, `app/api/v1/endpoints/sales_reports.py`, `app/services/sales_offer_import.py` | — | — |
 | `domain_crm.supplier_tax_profiles` | `app/finance/steuerfindung/partnerstatus.py`, `app/infrastructure/models/l3c_models.py` | `app/finance/steuerfindung/partnerstatus.py` | — |
@@ -268,7 +269,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_einkauf.kontrakt_positionen` | `app/api/v1/endpoints/price_calculation.py`, `app/infrastructure/models/einkauf_models.py` | — | — |
 | `domain_einkauf.kontrakte` | `app/api/v1/endpoints/price_calculation.py`, `app/infrastructure/models/einkauf_models.py`, `app/services/customer_reference.py` | — | — |
 | `domain_einkauf.lager_kontenzuordnung` | `app/api/v1/endpoints/inventory_operations.py`, `app/infrastructure/models/einkauf_models.py`, `app/services/bestandsbewertung.py` | — | — |
-| `domain_einkauf.lieferanten` | `app/api/v1/endpoints/beleg_versand.py`, `app/api/v1/endpoints/compat.py`, `app/api/v1/endpoints/crm_partner_klaerfaelle.py`, `app/api/v1/endpoints/crm_partner_suche.py`, `app/api/v1/endpoints/stammdaten_bearbeiten.py`, `app/finance/personenkonto.py`, `app/infrastructure/models/einkauf_models.py`, `app/services/beleg_abladestellen.py`, `app/services/beleg_liste.py`, `app/services/customer_reference.py`, `app/services/docflow_belegadapter.py`, `app/services/docflow_creation_context.py`, `app/services/document_control_projection.py`, `app/services/einkauf_compat_service.py`, `app/services/mask_rollout_summary_service.py`, `app/services/mcp_execution_service.py`, `app/services/rfq_service.py`, `app/services/spiegel_uebernahme.py` | `app/api/v1/endpoints/stammdaten_bearbeiten.py`, `app/services/spiegel_uebernahme.py` | — |
+| `domain_einkauf.lieferanten` | `app/api/v1/endpoints/beleg_versand.py`, `app/api/v1/endpoints/compat.py`, `app/api/v1/endpoints/crm_partner_klaerfaelle.py`, `app/api/v1/endpoints/crm_partner_suche.py`, `app/api/v1/endpoints/stammdaten_bearbeiten.py`, `app/finance/bankverbindungen.py`, `app/finance/personenkonto.py`, `app/infrastructure/models/einkauf_models.py`, `app/services/beleg_abladestellen.py`, `app/services/beleg_liste.py`, `app/services/customer_reference.py`, `app/services/docflow_belegadapter.py`, `app/services/docflow_creation_context.py`, `app/services/document_control_projection.py`, `app/services/einkauf_compat_service.py`, `app/services/mask_rollout_summary_service.py`, `app/services/mcp_execution_service.py`, `app/services/rfq_service.py`, `app/services/spiegel_uebernahme.py` | `app/api/v1/endpoints/stammdaten_bearbeiten.py`, `app/services/spiegel_uebernahme.py` | — |
 | `domain_einkauf.paletten_konto_buchungen` | `app/infrastructure/models/einkauf_models.py` | — | — |
 | `domain_einkauf.pfand_konto_buchungen` | `app/infrastructure/models/einkauf_models.py` | — | — |
 | `domain_einkauf.procurement_ers_credits` | `app/services/procurement_match_service.py` | `app/services/procurement_match_service.py` | — |
@@ -957,6 +958,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `mail_workspace_audit` | `crm` | native | `id` | id, tenant_id, message_id, action, actor, reason, payload_hash, created_at |
 | `mail_workspace_messages` | `crm` | native | `id` | id, tenant_id, role_key, message_id, direction, status, from_address, to_addresses, subject, body_text, contact_id, document_type, document_ref, document_route, assigned_to, provider_ref, error_message, received_at, sent_at, created_at, updated_at |
 | `opportunity` | `crm` | native | `id` | id, tenant_id, stage, status, cancel_reason_id, created_at, updated_at |
+| `partner_bankverbindungen` | `crm` | native | `id` | id, tenant_id, partner_id, iban, bic, kontoinhaber, waehrung, bevorzugt, gueltig_von, gueltig_bis, status, quelle, erfasst_von, erfasst_am, freigegeben_von, freigegeben_am, gesperrt_grund |
 | `partner_klaerfaelle` | `crm` | native | `id` | id, tenant_id, quelle, satz_id, grund, kandidaten, erstellt_am, erledigt_am |
 | `partner_konto_protokoll` | `crm` | native | `id` | id, tenant_id, art, spalte, partner_id, nummer, vergeben_am |
 | `partner_rueckfuellung_protokoll` | `crm` | native | `quelle`, `satz_id` | quelle, satz_id, tenant_id, partner_id, partner_neu, zugeordnet_am |

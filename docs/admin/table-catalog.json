@@ -12284,6 +12284,7 @@
             "app/core/public_kunden_mandant.py",
             "app/core/steuerarten.py",
             "app/crm/router.py",
+            "app/finance/bankverbindungen.py",
             "app/finance/personenkonto.py",
             "app/finance/steuerfindung/beleg.py",
             "app/infrastructure/models/__init__.py",
@@ -14397,6 +14398,121 @@
           ],
           "read_by": [
             "app/services/crm_opportunity_reference.py"
+          ]
+        },
+        "partner_bankverbindungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "partner_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "iban",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bic",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "kontoinhaber",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "waehrung",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "bevorzugt",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "gueltig_von",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "freigegeben_von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "freigegeben_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "gesperrt_grund",
+              "nullable": true,
+              "type": "text"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "partner_id",
+              "references": "domain_crm.business_partners.partner_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_crm.business_partners.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.tenants.id"
+            }
+          ],
+          "owner_domain": "crm",
+          "ownership_reason": "Custodian domain_crm / Domain crm.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/bankverbindungen.py"
+          ],
+          "written_by": [
+            "app/finance/bankverbindungen.py"
           ]
         },
         "partner_klaerfaelle": {
@@ -19152,6 +19268,7 @@
             "app/api/v1/endpoints/crm_partner_klaerfaelle.py",
             "app/api/v1/endpoints/crm_partner_suche.py",
             "app/api/v1/endpoints/stammdaten_bearbeiten.py",
+            "app/finance/bankverbindungen.py",
             "app/finance/personenkonto.py",
             "app/infrastructure/models/einkauf_models.py",
             "app/services/beleg_abladestellen.py",

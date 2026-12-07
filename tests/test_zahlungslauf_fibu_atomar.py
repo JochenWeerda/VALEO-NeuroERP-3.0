@@ -48,6 +48,15 @@ def lauf():
                             "currency, balance, is_active, gl_account_id) VALUES (:id, :t, '1', 'Testbank', "
                             "'DE89370400440532013000', 'COBADEFFXXX', 'EUR', 0, true, :gl)"),
                        {"id": str(uuid.uuid4()), "t": t, "gl": konten["1200"]})
+            # Echte, mit Vier Augen freigegebene Empfaenger-Bankverbindung (Z1) - kein Stub.
+            db.execute(text("INSERT INTO domain_crm.business_partners (partner_id, tenant_id, partner_number, name_1, "
+                            "status, country, created_at, updated_at) VALUES ('L1', :t, 'L1', 'Testlieferant', "
+                            "'active', 'DE', now(), now())"), ids)
+            from app.finance import bankverbindungen as bv
+
+            verbindung = bv.erfassen(db, t, bv.BankverbindungIn(partner_id="L1", iban="DE27100777770209299700",
+                                                               gueltig_von=date(2026, 1, 1)), "erfasser")
+            bv.freigeben(db, t, verbindung.id, "zweite-person")
             db.execute(text("INSERT INTO domain_erp.payment_runs (id, tenant_id, run_number, execution_date, "
                             "initiator_name, initiator_iban, initiator_bic, total_amount, payment_count, status) VALUES "
                             "(:run, :t, :run, DATE '2026-11-20', 'Test', 'DE89370400440532013000', 'COBADEFFXXX', 500, "
