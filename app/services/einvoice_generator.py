@@ -210,7 +210,7 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
     currency = _esc(data.get("currency", "EUR"))
     buyer_reference = _esc(data.get("buyer_reference", invoice_number))
     payment_due = data.get("payment_due_date") or invoice_date
-    payment_terms = _esc(data.get("payment_terms_text", "Zahlbar gemäß Vereinbarung"))
+    payment_terms = _esc(data.get("payment_terms_text") or "Zahlbar gemäß Vereinbarung")  # nie leer (R008)
 
     supplier = data.get("supplier") or {}
     customer = data.get("customer") or {}
@@ -260,9 +260,12 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
         parts.append(f'<cbc:EndpointID schemeID="EM">{_esc(supplier["endpoint"])}</cbc:EndpointID>')
     parts.append(f"<cac:PartyName><cbc:Name>{_esc(supplier.get('name', ''))}</cbc:Name></cac:PartyName>")
     parts.append("<cac:PostalAddress>")
-    parts.append(f"<cbc:StreetName>{_esc(supplier.get('street', ''))}</cbc:StreetName>")
-    parts.append(f"<cbc:CityName>{_esc(supplier.get('city', ''))}</cbc:CityName>")
-    parts.append(f"<cbc:PostalZone>{_esc(supplier.get('postal_code', ''))}</cbc:PostalZone>")
+    if supplier.get("street"):  # leere Elemente sind unzulaessig (PEPPOL-EN16931-R008)
+        parts.append(f"<cbc:StreetName>{_esc(supplier['street'])}</cbc:StreetName>")
+    if supplier.get("city"):  # leere Elemente sind unzulaessig (PEPPOL-EN16931-R008)
+        parts.append(f"<cbc:CityName>{_esc(supplier['city'])}</cbc:CityName>")
+    if supplier.get("postal_code"):  # leere Elemente sind unzulaessig (PEPPOL-EN16931-R008)
+        parts.append(f"<cbc:PostalZone>{_esc(supplier['postal_code'])}</cbc:PostalZone>")
     parts.append(
         f"<cac:Country><cbc:IdentificationCode>"
         f"{_esc(supplier.get('country_code', 'DE'))}"
@@ -295,9 +298,12 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
         parts.append(f'<cbc:EndpointID schemeID="EM">{_esc(customer["endpoint"])}</cbc:EndpointID>')
     parts.append(f"<cac:PartyName><cbc:Name>{_esc(customer.get('name', ''))}</cbc:Name></cac:PartyName>")
     parts.append("<cac:PostalAddress>")
-    parts.append(f"<cbc:StreetName>{_esc(customer.get('street', ''))}</cbc:StreetName>")
-    parts.append(f"<cbc:CityName>{_esc(customer.get('city', ''))}</cbc:CityName>")
-    parts.append(f"<cbc:PostalZone>{_esc(customer.get('postal_code', ''))}</cbc:PostalZone>")
+    if customer.get("street"):  # leere Elemente sind unzulaessig (PEPPOL-EN16931-R008)
+        parts.append(f"<cbc:StreetName>{_esc(customer['street'])}</cbc:StreetName>")
+    if customer.get("city"):  # leere Elemente sind unzulaessig (PEPPOL-EN16931-R008)
+        parts.append(f"<cbc:CityName>{_esc(customer['city'])}</cbc:CityName>")
+    if customer.get("postal_code"):  # leere Elemente sind unzulaessig (PEPPOL-EN16931-R008)
+        parts.append(f"<cbc:PostalZone>{_esc(customer['postal_code'])}</cbc:PostalZone>")
     parts.append(
         f"<cac:Country><cbc:IdentificationCode>"
         f"{_esc(customer.get('country_code', 'DE'))}"
@@ -522,10 +528,10 @@ def build_zugferd_cii_xml(data: EInvoiceInput) -> str:
         f"<ram:Name>{_esc(supplier.get('name', ''))}</ram:Name>"
         + _cii_kontakt(supplier)
         + "<ram:PostalTradeAddress>"
-        f"<ram:PostcodeCode>{_esc(supplier.get('postal_code', ''))}</ram:PostcodeCode>"
-        f"<ram:LineOne>{_esc(supplier.get('street', ''))}</ram:LineOne>"
-        f"<ram:CityName>{_esc(supplier.get('city', ''))}</ram:CityName>"
-        f"<ram:CountryID>{_esc(supplier.get('country_code', 'DE'))}</ram:CountryID>"
+        + (f"<ram:PostcodeCode>{_esc(supplier['postal_code'])}</ram:PostcodeCode>" if supplier.get('postal_code') else "")
+        + (f"<ram:LineOne>{_esc(supplier['street'])}</ram:LineOne>" if supplier.get('street') else "")
+        + (f"<ram:CityName>{_esc(supplier['city'])}</ram:CityName>" if supplier.get('city') else "")
+        + f"<ram:CountryID>{_esc(supplier.get('country_code', 'DE'))}</ram:CountryID>"
         "</ram:PostalTradeAddress>"
         + _cii_adresse(supplier)
         + (
@@ -538,10 +544,10 @@ def build_zugferd_cii_xml(data: EInvoiceInput) -> str:
         "<ram:BuyerTradeParty>"
         f"<ram:Name>{_esc(customer.get('name', ''))}</ram:Name>"
         "<ram:PostalTradeAddress>"
-        f"<ram:PostcodeCode>{_esc(customer.get('postal_code', ''))}</ram:PostcodeCode>"
-        f"<ram:LineOne>{_esc(customer.get('street', ''))}</ram:LineOne>"
-        f"<ram:CityName>{_esc(customer.get('city', ''))}</ram:CityName>"
-        f"<ram:CountryID>{_esc(customer.get('country_code', 'DE'))}</ram:CountryID>"
+        + (f"<ram:PostcodeCode>{_esc(customer['postal_code'])}</ram:PostcodeCode>" if customer.get('postal_code') else "")
+        + (f"<ram:LineOne>{_esc(customer['street'])}</ram:LineOne>" if customer.get('street') else "")
+        + (f"<ram:CityName>{_esc(customer['city'])}</ram:CityName>" if customer.get('city') else "")
+        + f"<ram:CountryID>{_esc(customer.get('country_code', 'DE'))}</ram:CountryID>"
         "</ram:PostalTradeAddress>"
         + _cii_adresse(customer)
         + (

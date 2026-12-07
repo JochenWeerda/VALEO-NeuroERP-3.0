@@ -49,4 +49,14 @@ eingebettete TrueType-Schriften (Vera aus reportlab, auch als Startschrift), sRG
 ueber Pillow), `factur-x.xml` per `generate_from_binary` (Profil EN 16931, XSD-Pruefung), Pflichthinweise (BT-22,
 BT-120) auch im lesbaren Teil. Mustang: PDF/A, XML und Gesamtergebnis "valid" fuer alle Referenzrechnungen.
 
+## Referenzvalidator im Betrieb
+
+`beleg_erechnung.erzeuge_und_archiviere` prueft jede XRechnung vor dem Archivieren mit dem KoSIT-Validator
+(`app/services/einvoice_validierung.py`). Abgelehnt = keine E-Rechnung (Meldungen an der Maskenaktion). Der
+Pruefbericht (Validator- und Konfigurationsversion, Szenario, Dokument-Hash) liegt als eigenes Artefakt neben dem
+Original im GoBD-Archiv (`Pruefbericht_XRechnung_<Nr>.xml`). Ohne Validator (kein Java/Netz) wird ein Vermerk
+"nicht geprueft" mit Regelversion und Hash archiviert; mit `EINVOICE_VALIDIERUNG_PFLICHT=1` (Produktion) entsteht dann
+keine E-Rechnung. Vorab angefordert statt abgelehnt: Ort/PLZ des Kunden (BR-DE-8/9); leere Elemente werden nie
+erzeugt (PEPPOL-EN16931-R008).
+
 Offen: Kategorien O, Z, E fuer weitere Steuerfaelle nach fachlicher Klaerung.
