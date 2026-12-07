@@ -17,7 +17,7 @@ set_xrechnung_generator() registriert werden für volle Schematron-Konformität.
 from __future__ import annotations
 
 import logging
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Callable, Optional
 from xml.sax.saxutils import escape as xml_escape
@@ -32,7 +32,7 @@ CBC_NS = "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2"
 
 XRECHNUNG_CUSTOMIZATION_ID = (
     "urn:cen.eu:en16931:2017"
-    "#compliant#urn:xoev-de:kosit:standard:xrechnung_3.0"
+    "#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0"
 )
 XRECHNUNG_PROFILE_ID = "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"
 
@@ -55,6 +55,10 @@ class PartyAddress(TypedDict, total=False):
     country_code: str
     vat_id: str
     email: str
+    endpoint: str  # BT-34/BT-49 elektronische Adresse (schemeID EM)
+    contact_name: str  # BT-41
+    phone: str  # BT-42
+    iban: str  # BT-84 (nur Verkaeufer)
 
 
 class InvoiceLineDict(TypedDict, total=False):
@@ -83,6 +87,14 @@ class EInvoiceInput(TypedDict, total=False):
     payment_terms_text: str
     payment_due_date: str
     buyer_reference: str
+    notes: list[str]  # BT-22
+    delivery_date: str  # BT-72
+    delivery_country: str  # BT-80
+    delivery_street: str  # BT-75
+    delivery_city: str  # BT-77
+    delivery_postal_code: str  # BT-78
+    #: Steuerkategorie -> {"code": BT-121 (VATEX), "reason": BT-120}
+    tax_exemptions: dict[str, dict[str, str]]
 
 
 _xrechnung_generator: Optional[Callable[[EInvoiceInput], str]] = None
@@ -131,6 +143,11 @@ def _esc(value: Any) -> str:
     if value is None:
         return ""
     return xml_escape(str(value))
+
+
+def _zahlungsart(supplier: PartyAddress) -> str:
+    """BT-81: 58 = SEPA-Ueberweisung mit IBAN, sonst 1 (nicht festgelegt)."""
+    return "58" if supplier.get("iban") else "1"
 
 
 def _aggregate_tax_subtotals(lines: list[InvoiceLineDict]) -> list[dict]:
@@ -230,6 +247,8 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
         parts.append(f"<cbc:Note>{_esc(note)}</cbc:Note>")
     if data.get("exchange_rate_note"):  # BT-22: Kurs und Quelle der Umrechnung
         parts.append(f"<cbc:Note>Umrechnung: {_esc(data['exchange_rate_note'])}</cbc:Note>")
+    for hinweis in data.get("notes") or []:  # BT-22: z. B. Dreiecksgeschaeft nach § 25b UStG
+        parts.append(f"<cbc:Note>{_esc(hinweis)}</cbc:Note>")
     parts.append(f"<cbc:DocumentCurrencyCode>{currency}</cbc:DocumentCurrencyCode>")
     steuerwaehrung = _steuerwaehrung(data, currency)
     if steuerwaehrung:  # BT-6: Steuerbetrag zusaetzlich in Euro (fremde Rechnungswaehrung)
@@ -237,6 +256,8 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
     parts.append(f"<cbc:BuyerReference>{buyer_reference}</cbc:BuyerReference>")
 
     parts.append("<cac:AccountingSupplierParty><cac:Party>")
+    if supplier.get("endpoint"):  # BT-34
+        parts.append(f'<cbc:EndpointID schemeID="EM">{_esc(supplier["endpoint"])}</cbc:EndpointID>')
     parts.append(f"<cac:PartyName><cbc:Name>{_esc(supplier.get('name', ''))}</cbc:Name></cac:PartyName>")
     parts.append("<cac:PostalAddress>")
     parts.append(f"<cbc:StreetName>{_esc(supplier.get('street', ''))}</cbc:StreetName>")
@@ -259,15 +280,19 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
         f"<cac:PartyLegalEntity><cbc:RegistrationName>{_esc(supplier.get('name', ''))}"
         "</cbc:RegistrationName></cac:PartyLegalEntity>"
     )
-    if supplier.get("email"):
+    if supplier.get("email") or supplier.get("contact_name") or supplier.get("phone"):  # BG-6
         parts.append(
             "<cac:Contact>"
-            f"<cbc:ElectronicMail>{_esc(supplier['email'])}</cbc:ElectronicMail>"
-            "</cac:Contact>"
+            + (f"<cbc:Name>{_esc(supplier['contact_name'])}</cbc:Name>" if supplier.get("contact_name") else "")
+            + (f"<cbc:Telephone>{_esc(supplier['phone'])}</cbc:Telephone>" if supplier.get("phone") else "")
+            + (f"<cbc:ElectronicMail>{_esc(supplier['email'])}</cbc:ElectronicMail>" if supplier.get("email") else "")
+            + "</cac:Contact>"
         )
     parts.append("</cac:Party></cac:AccountingSupplierParty>")
 
     parts.append("<cac:AccountingCustomerParty><cac:Party>")
+    if customer.get("endpoint"):  # BT-49
+        parts.append(f'<cbc:EndpointID schemeID="EM">{_esc(customer["endpoint"])}</cbc:EndpointID>')
     parts.append(f"<cac:PartyName><cbc:Name>{_esc(customer.get('name', ''))}</cbc:Name></cac:PartyName>")
     parts.append("<cac:PostalAddress>")
     parts.append(f"<cbc:StreetName>{_esc(customer.get('street', ''))}</cbc:StreetName>")
@@ -292,9 +317,31 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
     )
     parts.append("</cac:Party></cac:AccountingCustomerParty>")
 
+    if data.get("delivery_date") or data.get("delivery_country"):  # BG-13: BT-72, BT-80
+        parts.append(
+            "<cac:Delivery>"
+            + (f"<cbc:ActualDeliveryDate>{_esc(data['delivery_date'])}</cbc:ActualDeliveryDate>"
+               if data.get("delivery_date") else "")
+            + ("<cac:DeliveryLocation><cac:Address>"
+               + (f"<cbc:StreetName>{_esc(data['delivery_street'])}</cbc:StreetName>" if data.get("delivery_street")
+                  else "")
+               + (f"<cbc:CityName>{_esc(data['delivery_city'])}</cbc:CityName>" if data.get("delivery_city") else "")
+               + (f"<cbc:PostalZone>{_esc(data['delivery_postal_code'])}</cbc:PostalZone>"
+                  if data.get("delivery_postal_code") else "")
+               + f"<cac:Country><cbc:IdentificationCode>{_esc(data['delivery_country'])}</cbc:IdentificationCode>"
+               "</cac:Country></cac:Address></cac:DeliveryLocation>" if data.get("delivery_country") else "")
+            + "</cac:Delivery>"
+        )
+    parts.append(  # BG-16 Zahlungsanweisungen (BR-DE-1)
+        f"<cac:PaymentMeans><cbc:PaymentMeansCode>{_zahlungsart(supplier)}</cbc:PaymentMeansCode>"
+        + (f"<cac:PayeeFinancialAccount><cbc:ID>{_esc(supplier['iban'])}</cbc:ID></cac:PayeeFinancialAccount>"
+           if supplier.get("iban") else "")
+        + "</cac:PaymentMeans>"
+    )
     parts.append(
         f'<cac:PaymentTerms><cbc:Note>{payment_terms}</cbc:Note></cac:PaymentTerms>'
     )
+    befreiung = data.get("tax_exemptions") or {}
 
     parts.append(
         f'<cac:TaxTotal>'
@@ -308,7 +355,11 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
             "<cac:TaxCategory>"
             f'<cbc:ID>{_esc(sub["category"])}</cbc:ID>'
             f'<cbc:Percent>{_money(sub["rate"])}</cbc:Percent>'
-            "<cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>"
+            + (f'<cbc:TaxExemptionReasonCode>{_esc(befreiung[sub["category"]]["code"])}</cbc:TaxExemptionReasonCode>'
+               if befreiung.get(sub["category"], {}).get("code") else "")
+            + (f'<cbc:TaxExemptionReason>{_esc(befreiung[sub["category"]]["reason"])}</cbc:TaxExemptionReason>'
+               if befreiung.get(sub["category"], {}).get("reason") else "")
+            + "<cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>"
             "</cac:TaxCategory>"
             "</cac:TaxSubtotal>"
         )
@@ -341,8 +392,9 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
             f"<cbc:ID>{line_id}</cbc:ID>"
             f'<cbc:InvoicedQuantity unitCode="{unit}">{qty}</cbc:InvoicedQuantity>'
             f'<cbc:LineExtensionAmount currencyID="{currency}">{net}</cbc:LineExtensionAmount>'
-            f"<cac:Item><cbc:Name>{article}</cbc:Name>"
-            f"<cbc:Description>{description}</cbc:Description>"
+            # UBL-Reihenfolge: Description (BT-154) vor Name (BT-153).
+            f"<cac:Item><cbc:Description>{description}</cbc:Description>"
+            f"<cbc:Name>{article}</cbc:Name>"
             "<cac:ClassifiedTaxCategory>"
             f"<cbc:ID>{category}</cbc:ID>"
             f"<cbc:Percent>{_money(rate)}</cbc:Percent>"
@@ -357,6 +409,27 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
 
     parts.append("</Invoice>")
     return "".join(parts)
+
+
+def _cii_kontakt(partei: PartyAddress) -> str:
+    """BG-6 DefinedTradeContact: BT-41 Name, BT-42 Telefon, BT-43 E-Mail."""
+    if not (partei.get("contact_name") or partei.get("phone") or partei.get("email")):
+        return ""
+    return ("<ram:DefinedTradeContact>"
+            + (f"<ram:PersonName>{_esc(partei['contact_name'])}</ram:PersonName>" if partei.get("contact_name") else "")
+            + (f"<ram:TelephoneUniversalCommunication><ram:CompleteNumber>{_esc(partei['phone'])}</ram:CompleteNumber>"
+               "</ram:TelephoneUniversalCommunication>" if partei.get("phone") else "")
+            + (f"<ram:EmailURIUniversalCommunication><ram:URIID>{_esc(partei['email'])}</ram:URIID>"
+               "</ram:EmailURIUniversalCommunication>" if partei.get("email") else "")
+            + "</ram:DefinedTradeContact>")
+
+
+def _cii_adresse(partei: PartyAddress) -> str:
+    """BT-34/BT-49 elektronische Adresse."""
+    if not partei.get("endpoint"):
+        return ""
+    return (f'<ram:URIUniversalCommunication><ram:URIID schemeID="EM">{_esc(partei["endpoint"])}</ram:URIID>'
+            "</ram:URIUniversalCommunication>")
 
 
 def build_zugferd_cii_xml(data: EInvoiceInput) -> str:
@@ -409,7 +482,9 @@ def build_zugferd_cii_xml(data: EInvoiceInput) -> str:
         "<ram:IssueDateTime>"
         f'<udt:DateTimeString format="102">{issue_date_compact}</udt:DateTimeString>'
         "</ram:IssueDateTime>"
-        "</rsm:ExchangedDocument>"
+        + "".join(f"<ram:IncludedNote><ram:Content>{_esc(h)}</ram:Content></ram:IncludedNote>"
+                  for h in data.get("notes") or [])  # BT-22
+        + "</rsm:ExchangedDocument>"
     )
 
     parts.append("<rsm:SupplyChainTradeTransaction>")
@@ -445,12 +520,14 @@ def build_zugferd_cii_xml(data: EInvoiceInput) -> str:
         "<ram:ApplicableHeaderTradeAgreement>"
         "<ram:SellerTradeParty>"
         f"<ram:Name>{_esc(supplier.get('name', ''))}</ram:Name>"
-        "<ram:PostalTradeAddress>"
+        + _cii_kontakt(supplier)
+        + "<ram:PostalTradeAddress>"
         f"<ram:PostcodeCode>{_esc(supplier.get('postal_code', ''))}</ram:PostcodeCode>"
         f"<ram:LineOne>{_esc(supplier.get('street', ''))}</ram:LineOne>"
         f"<ram:CityName>{_esc(supplier.get('city', ''))}</ram:CityName>"
         f"<ram:CountryID>{_esc(supplier.get('country_code', 'DE'))}</ram:CountryID>"
         "</ram:PostalTradeAddress>"
+        + _cii_adresse(supplier)
         + (
             "<ram:SpecifiedTaxRegistration>"
             f'<ram:ID schemeID="VA">{_esc(supplier.get("vat_id", ""))}</ram:ID>'
@@ -466,6 +543,7 @@ def build_zugferd_cii_xml(data: EInvoiceInput) -> str:
         f"<ram:CityName>{_esc(customer.get('city', ''))}</ram:CityName>"
         f"<ram:CountryID>{_esc(customer.get('country_code', 'DE'))}</ram:CountryID>"
         "</ram:PostalTradeAddress>"
+        + _cii_adresse(customer)
         + (
             "<ram:SpecifiedTaxRegistration>"
             f'<ram:ID schemeID="VA">{_esc(customer.get("vat_id", ""))}</ram:ID>'
@@ -476,20 +554,46 @@ def build_zugferd_cii_xml(data: EInvoiceInput) -> str:
         "</ram:ApplicableHeaderTradeAgreement>"
     )
 
-    parts.append("<ram:ApplicableHeaderTradeDelivery/>")
+    if data.get("delivery_date") or data.get("delivery_country"):  # BT-80, BT-72
+        parts.append(
+            "<ram:ApplicableHeaderTradeDelivery>"
+            + ("<ram:ShipToTradeParty><ram:PostalTradeAddress>"
+               + (f"<ram:PostcodeCode>{_esc(data['delivery_postal_code'])}</ram:PostcodeCode>"
+                  if data.get("delivery_postal_code") else "")
+               + (f"<ram:LineOne>{_esc(data['delivery_street'])}</ram:LineOne>" if data.get("delivery_street") else "")
+               + (f"<ram:CityName>{_esc(data['delivery_city'])}</ram:CityName>" if data.get("delivery_city") else "")
+               + f"<ram:CountryID>{_esc(data['delivery_country'])}</ram:CountryID>"
+               "</ram:PostalTradeAddress></ram:ShipToTradeParty>" if data.get("delivery_country") else "")
+            + (f'<ram:ActualDeliverySupplyChainEvent><ram:OccurrenceDateTime><udt:DateTimeString format="102">'
+               f'{_esc(str(data["delivery_date"]).replace("-", ""))}</udt:DateTimeString></ram:OccurrenceDateTime>'
+               "</ram:ActualDeliverySupplyChainEvent>" if data.get("delivery_date") else "")
+            + "</ram:ApplicableHeaderTradeDelivery>"
+        )
+    else:
+        parts.append("<ram:ApplicableHeaderTradeDelivery/>")
     parts.append("<ram:ApplicableHeaderTradeSettlement>")
     steuerwaehrung = _steuerwaehrung(data, currency)
     if steuerwaehrung:  # BT-6 steht im CII-Schema vor der Rechnungswaehrung
         parts.append(f"<ram:TaxCurrencyCode>{steuerwaehrung[0]}</ram:TaxCurrencyCode>")
     parts.append(f"<ram:InvoiceCurrencyCode>{currency}</ram:InvoiceCurrencyCode>")
+    parts.append(  # BG-16 Zahlungsanweisungen
+        f"<ram:SpecifiedTradeSettlementPaymentMeans><ram:TypeCode>{_zahlungsart(supplier)}</ram:TypeCode>"
+        + (f"<ram:PayeePartyCreditorFinancialAccount><ram:IBANID>{_esc(supplier['iban'])}</ram:IBANID>"
+           "</ram:PayeePartyCreditorFinancialAccount>" if supplier.get("iban") else "")
+        + "</ram:SpecifiedTradeSettlementPaymentMeans>"
+    )
+    befreiung = data.get("tax_exemptions") or {}
     for sub in tax_subtotals:
+        grund = befreiung.get(sub["category"]) or {}
         parts.append(
             "<ram:ApplicableTradeTax>"
             f"<ram:CalculatedAmount>{_money(sub['tax_amount'])}</ram:CalculatedAmount>"
             "<ram:TypeCode>VAT</ram:TypeCode>"
-            f"<ram:BasisAmount>{_money(sub['taxable_amount'])}</ram:BasisAmount>"
+            + (f"<ram:ExemptionReason>{_esc(grund['reason'])}</ram:ExemptionReason>" if grund.get("reason") else "")
+            + f"<ram:BasisAmount>{_money(sub['taxable_amount'])}</ram:BasisAmount>"
             f"<ram:CategoryCode>{_esc(sub['category'])}</ram:CategoryCode>"
-            f"<ram:RateApplicablePercent>{_money(sub['rate'])}</ram:RateApplicablePercent>"
+            + (f"<ram:ExemptionReasonCode>{_esc(grund['code'])}</ram:ExemptionReasonCode>" if grund.get("code") else "")
+            + f"<ram:RateApplicablePercent>{_money(sub['rate'])}</ram:RateApplicablePercent>"
             "</ram:ApplicableTradeTax>"
         )
     parts.append(

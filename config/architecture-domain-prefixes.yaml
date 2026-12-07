@@ -105,6 +105,7 @@ domains:
       - pos_
       - eric_submission_
       - einvoice_
+      - erechnung_
       - fints_
       - tse_fiskaly_
       - vies_

@@ -16170,6 +16170,7 @@
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/services/beleg_abladestellen.py",
             "app/services/beleg_artikel.py",
+            "app/services/beleg_erechnung.py",
             "app/services/docflow_freigabe.py",
             "app/services/docflow_service.py",
             "app/services/docflow_update_command.py",
