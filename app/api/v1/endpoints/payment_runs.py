@@ -723,16 +723,16 @@ async def execute_payment_run(
                 inv["status"] = "BEZAHLT"
                 repo.save_document("ap_invoice", inv_nr, inv, commit=False)
 
-        # Zahlung in der Fibu (07.12.2026): Verbindlichkeit an Bank, Bankkonto ueber die Auftraggeber-IBAN. Skonto aendert
-        # die Vorsteuer (§ 17 UStG) und bleibt bis zur Freigabe der Skontokonten eine Klaerung.
+        # Zahlungsauftrag in der Fibu (07.12.2026): Verbindlichkeit an Geldtransit - die Bank hat noch nicht gezahlt; erst
+        # die bestaetigte Bankbewegung bucht Geldtransit an Bank. Das Auftraggeberkonto muss ein eigenes Bankkonto mit
+        # Sachkonto sein. Skonto aendert die Vorsteuer (§ 17 UStG) und bleibt bis zur Freigabe der Skontokonten Klaerung.
         from app.finance.zahlungsbuchung import SKONTO_KLAERUNG, bank_sachkonto, buche_zahlungslauf
 
         if any(Decimal(str(p.get("discount_amount") or 0)) > 0 for p in payment_run.payments):
             raise HTTPException(status_code=409, detail=SKONTO_KLAERUNG)
+        bank_sachkonto(db, tenant_id, iban=payment_run.initiator_iban)  # eigenes Bankkonto, sonst Klaerung
         buche_zahlungslauf(db, tenant_id, laufnummer=payment_run.run_number, posten=payment_run.payments,
-                           tag=payment_run.execution_date,
-                           bankkonto=bank_sachkonto(db, tenant_id, iban=payment_run.initiator_iban),
-                           bediener=str(user.get("sub") or "") or "zahlungslauf")
+                           tag=payment_run.execution_date, bediener=str(user.get("sub") or "") or "zahlungslauf")
 
         # Build the response inside the transaction: a failed read must not follow a commit.
         response = await get_payment_run(run_id, tenant_id, db)

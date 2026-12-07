@@ -149,8 +149,8 @@ def state(db, ids):
 def test_full_settlement_commits_once_and_repetition_cannot_debit(execution_case, zahlungsbuchung):
     db, _, ids = execution_case
     assert execute(execution_case).status_code == 200
-    (gebucht,) = zahlungsbuchung  # genau eine Fibu-Buchung, mit der Bank aus der Auftraggeber-IBAN
-    assert gebucht["bankkonto"] == "1200" and [p["amount"] for p in gebucht["posten"]] == [Decimal("500")]
+    (gebucht,) = zahlungsbuchung  # genau eine Fibu-Buchung (Zahlungsauftrag an Geldtransit)
+    assert [p["amount"] for p in gebucht["posten"]] == [Decimal("500")]
     assert db.commits == 1
     assert state(db, ids) == ("executed", Decimal("0"), "BEZAHLT")
     assert db.execute(text("SELECT status FROM domain_docflow.approvals WHERE id=:approval"), ids).scalar_one() == "consumed"
