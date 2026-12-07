@@ -769,8 +769,15 @@ class BankBestaetigung(BaseModel):
     line_id: str = Field(..., min_length=1, max_length=36, description="Kontoauszugszeile der Bankbelastung")
 
 
+class BankBestaetigt(BaseModel):
+    run_id: str
+    line_id: str
+    journal_entry_id: str
+    status: str
+
+
 @router.post("/{run_id}/bank-confirm", summary="Zahlungslauf mit der Bankbelastung bestaetigen (Geldtransit an Bank)",
-             response_model=dict, dependencies=[Depends(finance_admin)])
+             response_model=BankBestaetigt, dependencies=[Depends(finance_admin)])
 async def bank_confirm_payment_run(
     run_id: str,
     body: BankBestaetigung,
@@ -784,7 +791,7 @@ async def bank_confirm_payment_run(
     try:
         ergebnis = zahlungslauf_bestaetigen(db, tenant_id, run_id, body.line_id, str(user.get("sub") or "bankabgleich"))
         db.commit()
-        return ergebnis
+        return BankBestaetigt(**ergebnis)
     except DomainError as abgelehnt:
         db.rollback()
         status = 404 if abgelehnt.__class__.__name__ == "EntityNotFoundError" else (

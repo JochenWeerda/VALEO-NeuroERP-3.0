@@ -20390,6 +20390,34 @@
         "title": "BankAccountsOut",
         "type": "object"
       },
+      "BankBestaetigt": {
+        "properties": {
+          "journal_entry_id": {
+            "title": "Journal Entry Id",
+            "type": "string"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "line_id",
+          "journal_entry_id",
+          "status"
+        ],
+        "title": "BankBestaetigt",
+        "type": "object"
+      },
       "BankBestaetigung": {
         "properties": {
           "line_id": {
@@ -312446,9 +312474,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Bank Confirm Payment Run Api V1 Finance Payment Runs  Run Id  Bank Confirm Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/BankBestaetigt"
                 }
               }
             },
