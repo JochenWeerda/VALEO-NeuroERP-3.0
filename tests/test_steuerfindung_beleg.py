@@ -793,12 +793,63 @@ def test_zm_randfaelle_nachberechnung_aenderungszeitpunkt_und_berichtigte_ust_id
     (date(2026, 11, 3), date(2026, 12, 3)),  # Donnerstag, Werktag
     (date(2026, 11, 25), date(2026, 12, 28)),  # 25.12./26.12. Feiertage, 27.12. Sonntag
     (date(2027, 4, 1), date(2027, 5, 3)),    # 01.05. Feiertag und Samstag, 02.05. Sonntag
-    (date(2027, 4, 27), date(2027, 5, 28)),  # 27.05.2027 Fronleichnam in NW (Sitz BZSt)
+    (date(2027, 4, 27), date(2027, 5, 27)),  # Fronleichnam ist kein bundesweiter Feiertag (Standard konservativ)
 ])
 def test_fristende_nach_108_ao(erkannt, ende):
-    from app.core.fristen import BZST_LAND, monatsfrist_ende
+    from app.core.fristen import monatsfrist_ende
 
-    assert monatsfrist_ende(erkannt, BZST_LAND) == ende
+    assert monatsfrist_ende(erkannt) == ende
+    # Regionale Feiertage nur ausdruecklich (mit freigegebener Kalenderzuordnung).
+    assert monatsfrist_ende(date(2027, 4, 27), "NW") == date(2027, 5, 28)
+
+
+def test_zm_fristregel_standard_bundesweit_regional_nur_mit_freigabe_und_export(stand):
+    """Entscheidung 07.12.2026: konservativer Fristenstandard, historisierte Kalenderfreigabe, Nullsummen intern
+    erhalten, Erstmeldung/Berichtigung im Export unterschieden (falsche USt-IdNr. mit 0 berichtigt)."""
+    from types import SimpleNamespace
+
+    from sqlalchemy import text
+
+    from app.api.v1.endpoints import zusammenfassende_meldung as api
+    from app.finance.steuerfindung import zusammenfassende_meldung as zm
+
+    db, t, _ = stand
+    request = SimpleNamespace(state=SimpleNamespace(token_claims={"sub": "buchhaltung-test"}))
+    rechnung = _beleg(stand, "sales_invoice", f"{t}-kd-NL",
+                      [{"article_number": "DU-1", "quantity": 10, "unit_price": 100, "tax_code": "3"}])
+    pos, = _gebucht(db, t, rechnung, date(2026, 4, 30))
+    api.bestaetigen(zm.ZmBestaetigung(position_id=pos, meldeart="lieferung", ausgefuehrt_am=date(2026, 4, 20),
+                                      ust_id="NL123456789B01", begruendung="Synthetische Lieferung"), request, t, db)
+    erst = api.meldestand_festhalten(zm.ZmMeldestandIn(zeitraum="2026-04", begruendung="April"), request, t, db)
+    export = api.meldestand_export(erst.id, t, db)
+    assert export.meldungsart == "erstmeldung" and [(z.ust_id, z.bemessungsgrundlage) for z in export.zeilen] == [
+        ("NL123456789B01", D("1000.00"))]
+
+    def berichtigung(erkannt):
+        return zm.ZmBelegberichtigung(ust_id="NL999999999B01", meldeart="lieferung", meldemonat="2026-04",
+                                      bemessungsgrundlage=D("1000.00"), nachweisreferenz="Kunde-1",
+                                      begruendung="Falsche USt-IdNr.", erkannt_am=erkannt)
+
+    ohne = api.beleg_berichtigen(pos, berichtigung(date(2027, 4, 27)), request, t, db)
+    assert (ohne.frist_bis, ohne.wiedervorlage_am, ohne.fristregel["land"]) == (
+        date(2027, 5, 27), date(2027, 5, 20), None)
+    api.kalender_freigeben(zm.ZmKalenderfreigabeIn(land="NW", wiedervorlage_tage=10, gueltig_ab=date(2027, 1, 1),
+                                                   begruendung="Zuständigkeit durch Kanzlei bestätigt"), request, t, db)
+    mit = api.beleg_berichtigen(pos, berichtigung(date(2027, 4, 27)), request, t, db)
+    assert (mit.frist_bis, mit.wiedervorlage_am, mit.fristregel["land"]) == (date(2027, 5, 28), date(2027, 5, 18), "NW")
+    vorher = api.beleg_berichtigen(pos, berichtigung(date(2026, 12, 1)), request, t, db)
+    assert vorher.fristregel["land"] is None  # Freigabe gilt erst ab gueltig_ab
+    gespeichert = db.execute(text("SELECT frist_bis, fristregel FROM domain_erp.zm_belegberichtigungen "
+                                  "WHERE tenant_id = :t AND position_id = :p AND version = 2"),
+                             {"t": t, "p": pos}).one()
+    assert gespeichert[0] == date(2027, 5, 28) and gespeichert[1]["regelversion"]
+
+    folge = api.meldestand_festhalten(zm.ZmMeldestandIn(zeitraum="2026-04", vorversion_id=erst.id,
+                                                        begruendung="Berichtigung USt-IdNr."), request, t, db)
+    export = api.meldestand_export(folge.id, t, db)
+    assert export.meldungsart == "berichtigung"
+    assert [(z.ust_id, z.bemessungsgrundlage) for z in export.zeilen] == [
+        ("NL123456789B01", D(0)), ("NL999999999B01", D("1000.00"))]
 
 
 def test_feiertage_bund_und_land():

@@ -22326,6 +22326,78 @@
             "app/core/connectors/workflow.py"
           ]
         },
+        "fristen_kalender": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "frist_art",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "land",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "wiedervorlage_tage",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "gueltig_ab",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "regelversion",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "begruendung",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "freigegeben_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "freigegeben_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.tenants.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/core/fristen.py"
+          ],
+          "written_by": [
+            "app/finance/steuerfindung/zusammenfassende_meldung.py"
+          ]
+        },
         "gift_cards": {
           "columns": [
             {
@@ -24864,6 +24936,16 @@
               "name": "frist_ausnahme",
               "nullable": true,
               "type": "text"
+            },
+            {
+              "name": "frist_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "fristregel",
+              "nullable": true,
+              "type": "jsonb"
             }
           ],
           "foreign_keys": [
