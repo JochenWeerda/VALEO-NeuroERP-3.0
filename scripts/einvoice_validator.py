@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""E-Rechnungen mit dem offiziellen KoSIT-Validator pruefen (XRechnung UBL/CII, EN 16931 CII fuer ZUGFeRD).
+"""E-Rechnungen mit Referenzvalidatoren pruefen: KoSIT (XRechnung UBL/CII, EN 16931 CII), Mustang (ZUGFeRD-PDF).
 
 Versionen und Pruefsummen sind festgeschrieben; Download nur von den GitHub-Releases der KoSIT (itplr-kosit), Ablage
 im Cache (Standard: ``~/.cache/valeo-einvoice-validator``, nie im Repository). Java 11+ erforderlich.
@@ -8,6 +8,7 @@ Aufrufe:
     python scripts/einvoice_validator.py --bereitstellen            # laden und pruefen (Pruefsumme)
     python scripts/einvoice_validator.py datei1.xml datei2.xml      # validieren, Exit 1 bei Ablehnung
     python scripts/einvoice_validator.py --beispiele                # synthetische Referenzrechnungen erzeugen+pruefen
+                                                                    # (XML mit KoSIT, ZUGFeRD-PDF mit Mustang/veraPDF)
 
 Aktualisieren: neue Versionen aus den Releases eintragen und die SHA-256 neu setzen (beides bewusst, nie automatisch).
 """
@@ -28,6 +29,9 @@ WURZEL = Path(__file__).resolve().parents[1]
 
 VALIDATOR = ("https://github.com/itplr-kosit/validator/releases/download/v1.6.3/validator-1.6.3-standalone.jar",
              "799e64befca97d4080e03608c80b85dd5a5ecc5f4ae4f35d1116ec2855b9a7c9")
+#: Mustangproject (ZUGFeRD/Factur-X, PDF/A-3 ueber das eingebaute veraPDF).
+MUSTANG = ("https://github.com/ZUGFeRD/mustangproject/releases/download/core-2.26.0/Mustang-CLI-2.26.0.jar",
+           "42d7868cb68264874a7b8cab4c3587b03b23ccc7cd72373da917f66758bb9736")
 KONFIGURATION = ("https://github.com/itplr-kosit/validator-configuration-xrechnung/releases/download/v2026-08-31/"
                  "xrechnung-3.0.2-validator-configuration-2026-08-31.zip",
                  "2530cd107c414511c5d0462ec10f886910395abfca820db82e83d70bf01221a8")
@@ -61,8 +65,29 @@ def bereitstellen() -> tuple[Path, Path]:
     return jar, konf
 
 
+def mustang_pruefen(dateien: list[Path]) -> dict[str, tuple[bool, list[str]]]:
+    """ZUGFeRD-PDF -> (gueltig, Meldungen): PDF/A-3, eingebettetes XML und Gesamtergebnis muessen 'valid' sein."""
+    jar = _laden(*MUSTANG, cache())
+    ergebnis = {}
+    for datei in dateien:
+        lauf = subprocess.run(["java", "-jar", str(jar), "--action", "validate", "--source", str(datei), "--no-notices"],
+                              capture_output=True, text=True, check=False, input="")
+        bericht = lauf.stdout
+        stati = re.findall(r'<summary status="(\w+)"', bericht)
+        meldungen = [re.sub(r"\s+", " ", m).strip()[:300] for m in re.findall(r"<error[^>]*>([^<]*)", bericht)]
+        meldungen += sorted({m for m in re.findall(r"status=failed, message=([^,]*)", bericht)})[:10]
+        ergebnis[datei.name] = (bool(stati) and all(s == "valid" for s in stati), meldungen or (
+            [] if stati else ["kein Mustang-Bericht: " + (lauf.stderr or "")[:300]]))
+    return ergebnis
+
+
 def validieren(dateien: list[Path]) -> dict[str, tuple[bool, list[str]]]:
     """Datei -> (angenommen, Meldungen der Stufen error/warning)."""
+    pdfs = [d for d in dateien if d.suffix.lower() == ".pdf"]
+    dateien = [d for d in dateien if d.suffix.lower() != ".pdf"]
+    ergebnis_pdf = mustang_pruefen(pdfs) if pdfs else {}
+    if not dateien:
+        return ergebnis_pdf
     jar, konf = bereitstellen()
     with tempfile.TemporaryDirectory() as aus:
         lauf = subprocess.run(["java", "-jar", str(jar), "-s", str(konf / "scenarios.xml"), "-r", str(konf), "-o", aus,
@@ -81,7 +106,7 @@ def validieren(dateien: list[Path]) -> dict[str, tuple[bool, list[str]]]:
             elif "noScenarioMatched" in inhalt:
                 meldungen.insert(0, "kein Szenario passt (CustomizationID/Guideline)")
             ergebnis[datei.name] = (angenommen, meldungen)
-        return ergebnis
+        return {**ergebnis, **ergebnis_pdf}
 
 
 def beispiele(ziel: Path) -> list[Path]:
@@ -89,7 +114,7 @@ def beispiele(ziel: Path) -> list[Path]:
     import importlib.util
 
     sys.path.insert(0, str(WURZEL))
-    from app.services.einvoice_generator import build_xrechnung_xml, build_zugferd_cii_xml
+    from app.services.einvoice_generator import build_xrechnung_xml, build_zugferd_cii_xml, build_zugferd_pdf
 
     spec = importlib.util.spec_from_file_location("einvoice_beispiele", WURZEL / "tests" / "einvoice_beispiele.py")
     modul = importlib.util.module_from_spec(spec)
@@ -102,6 +127,9 @@ def beispiele(ziel: Path) -> list[Path]:
             datei = ziel / f"{name}-{art}.xml"
             datei.write_text(bauen(daten), encoding="utf-8")
             dateien.append(datei)
+        pdf = ziel / f"{name}-zugferd.pdf"
+        pdf.write_bytes(build_zugferd_pdf(daten))
+        dateien.append(pdf)
     return dateien
 
 
@@ -113,6 +141,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.bereitstellen and not args.dateien and not args.beispiele:
         jar, konf = bereitstellen()
+        _laden(*MUSTANG, cache())
         print(f"Validator bereit: {jar.name}, {konf}")
         return 0
     with tempfile.TemporaryDirectory() as tmp:

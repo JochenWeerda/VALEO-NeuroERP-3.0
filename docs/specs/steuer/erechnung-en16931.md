@@ -41,5 +41,12 @@ Beim ersten Lauf fielen alte Fehler auf und sind behoben: falsche CustomizationI
 `urn:xeinkauf.de:kosit:xrechnung_3.0` - keine XRechnung wurde als solche erkannt), Reihenfolge Description/Name,
 fehlende elektronische Adressen (BT-34/49), Zahlungsanweisung (BG-16) und Verkaeuferkontakt (BT-41/42).
 
-Offen: ZUGFeRD-PDF/A-3 (Einbettung) gegen einen PDF/A-Validator; Kategorien O, Z, E fuer weitere Steuerfaelle nach
-fachlicher Klaerung.
+## ZUGFeRD-PDF (PDF/A-3) mit Mustangproject
+
+Der erste Mustang-Lauf (2.26.0, mit veraPDF) zeigte: die PDF-Erzeugung scheiterte mit factur-x 3 vollstaendig (geaenderte
+API), und das PDF waere nicht PDF/A-3-konform gewesen (Schriften nicht eingebettet, kein OutputIntent). Jetzt:
+eingebettete TrueType-Schriften (Vera aus reportlab, auch als Startschrift), sRGB-OutputIntent (Profil aus littlecms
+ueber Pillow), `factur-x.xml` per `generate_from_binary` (Profil EN 16931, XSD-Pruefung), Pflichthinweise (BT-22,
+BT-120) auch im lesbaren Teil. Mustang: PDF/A, XML und Gesamtergebnis "valid" fuer alle Referenzrechnungen.
+
+Offen: Kategorien O, Z, E fuer weitere Steuerfaelle nach fachlicher Klaerung.

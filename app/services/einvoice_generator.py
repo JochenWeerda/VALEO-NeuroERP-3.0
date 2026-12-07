@@ -617,15 +617,11 @@ def build_zugferd_pdf(data: EInvoiceInput, *, base_pdf: Optional[bytes] = None) 
     """
     Generiert ZUGFeRD PDF/A-3 mit eingebettetem CII-XML (Profil EN 16931).
 
-    Args:
-        data: EInvoiceInput
-        base_pdf: Optionales bereits erzeugtes PDF (sonst wird ein minimales generiert)
-
-    Returns:
-        PDF/A-3-Bytes mit eingebettetem `factur-x.xml`
+    Geprueft mit Mustangproject (inkl. veraPDF, 07.12.2026): eingebettete Schriften, OutputIntent (sRGB), XMP mit
+    PDF/A-3- und Factur-X-Kennung, ``factur-x.xml`` als zugeordnete Datei.
 
     Raises:
-        RuntimeError: wenn die factur-x Library nicht verfügbar ist
+        RuntimeError: wenn factur-x/reportlab fehlen oder die Erzeugung scheitert
     """
     cii_xml = build_zugferd_cii_xml(data)
 
@@ -633,32 +629,78 @@ def build_zugferd_pdf(data: EInvoiceInput, *, base_pdf: Optional[bytes] = None) 
         base_pdf = _build_minimal_pdf(data)
 
     try:
-        from io import BytesIO
-
-        from facturx import generate_facturx_from_file  # type: ignore[import-not-found]
+        from facturx import generate_from_binary  # type: ignore[import-not-found]
     except Exception as e:  # noqa: BLE001
         raise RuntimeError(
             "factur-x Library nicht verfügbar — bitte 'pip install factur-x' installieren"
         ) from e
 
-    out_buf = BytesIO()
     try:
-        generate_facturx_from_file(
-            BytesIO(base_pdf),
-            cii_xml.encode("utf-8"),
-            facturx_level="en16931",
-            output_pdf_file=out_buf,
-        )
+        pdf = generate_from_binary(base_pdf, cii_xml.encode("utf-8"), flavor="factur-x", level="en16931",
+                                   check_xsd=True)
     except Exception as e:  # noqa: BLE001 — Library-/API-Fehler → klarer RuntimeError
         raise RuntimeError(f"ZUGFeRD-PDF-Erzeugung fehlgeschlagen: {e}") from e
-    return out_buf.getvalue()
+    return _mit_output_intent(pdf)
+
+
+def _srgb_profil() -> bytes:
+    """sRGB-ICC-Profil (littlecms ueber Pillow) - kein mitgeliefertes Binaerprofil noetig."""
+    from PIL import ImageCms
+
+    return ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+
+
+def _mit_output_intent(pdf: bytes) -> bytes:
+    """PDF/A verlangt einen OutputIntent, sobald geraetabhaengige Farben (DeviceRGB) vorkommen (ISO 19005-3, 6.2.4.3)."""
+    from io import BytesIO
+
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, NameObject, NumberObject, \
+        TextStringObject
+
+    writer = PdfWriter(clone_from=PdfReader(BytesIO(pdf)))
+    profil = DecodedStreamObject()
+    profil.set_data(_srgb_profil())
+    profil.update({NameObject("/N"): NumberObject(3)})
+    intent = DictionaryObject({
+        NameObject("/Type"): NameObject("/OutputIntent"), NameObject("/S"): NameObject("/GTS_PDFA1"),
+        NameObject("/OutputConditionIdentifier"): TextStringObject("sRGB"),
+        NameObject("/Info"): TextStringObject("sRGB IEC61966-2.1"),
+        NameObject("/DestOutputProfile"): writer._add_object(profil),
+    })
+    writer._root_object[NameObject("/OutputIntents")] = ArrayObject([writer._add_object(intent)])
+    aus = BytesIO()
+    writer.write(aus)
+    return aus.getvalue()
+
+
+def _schriften() -> tuple[str, str]:
+    """Eingebettete TrueType-Schriften (PDF/A verlangt eingebettete Schriftprogramme): Vera aus reportlab."""
+    import os
+
+    import reportlab
+    from reportlab.lib.fonts import addMapping
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+
+    if "Vera" not in pdfmetrics.getRegisteredFontNames():
+        ordner = os.path.join(os.path.dirname(reportlab.__file__), "fonts")
+        for name, datei in (("Vera", "Vera.ttf"), ("VeraBd", "VeraBd.ttf"), ("VeraIt", "VeraIt.ttf"),
+                            ("VeraBI", "VeraBI.ttf")):
+            pdfmetrics.registerFont(TTFont(name, os.path.join(ordner, datei)))
+        addMapping("Vera", 0, 0, "Vera")
+        addMapping("Vera", 1, 0, "VeraBd")
+        addMapping("Vera", 0, 1, "VeraIt")
+        addMapping("Vera", 1, 1, "VeraBI")
+    return "Vera", "VeraBd"
 
 
 def _build_minimal_pdf(data: EInvoiceInput) -> bytes:
-    """Erzeugt ein einfaches Begleit-PDF für ZUGFeRD-Hybrid (lesbarer Teil)."""
+    """Lesbarer Teil der ZUGFeRD-Hybridrechnung - mit den Pflichthinweisen (z. B. § 25b UStG, Befreiungsgruende)."""
     try:
         from io import BytesIO
 
+        from reportlab.lib import colors  # type: ignore[import-not-found]
         from reportlab.lib.pagesizes import A4  # type: ignore[import-not-found]
         from reportlab.lib.styles import getSampleStyleSheet  # type: ignore[import-not-found]
         from reportlab.platypus import (  # type: ignore[import-not-found]
@@ -668,30 +710,36 @@ def _build_minimal_pdf(data: EInvoiceInput) -> bytes:
             Table,
             TableStyle,
         )
-        from reportlab.lib import colors  # type: ignore[import-not-found]
     except Exception as e:  # noqa: BLE001
         raise RuntimeError(
             "reportlab Library nicht verfügbar — bitte 'pip install reportlab' installieren"
         ) from e
 
+    normal, fett = _schriften()
     styles = getSampleStyleSheet()
+    for stil in styles.byName.values():
+        stil.fontName = fett if getattr(stil, "fontName", "").endswith("Bold") else normal
     buf = BytesIO()
     story: list = []
-    story.append(Paragraph(f"<b>Rechnung {data.get('invoice_number', '')}</b>", styles["Title"]))
+    story.append(Paragraph(f"<b>Rechnung {_esc(data.get('invoice_number', ''))}</b>", styles["Title"]))
     story.append(Spacer(1, 12))
-    story.append(Paragraph(f"Datum: {data.get('invoice_date', '')}", styles["Normal"]))
-    story.append(Paragraph(f"Währung: {data.get('currency', 'EUR')}", styles["Normal"]))
+    story.append(Paragraph(f"Datum: {_esc(data.get('invoice_date', ''))}", styles["Normal"]))
+    story.append(Paragraph(f"Währung: {_esc(data.get('currency', 'EUR'))}", styles["Normal"]))
     story.append(Spacer(1, 12))
 
     supplier = data.get("supplier") or {}
     customer = data.get("customer") or {}
-    story.append(Paragraph(f"<b>Lieferant:</b> {supplier.get('name', '')}", styles["Normal"]))
-    story.append(Paragraph(f"{supplier.get('street', '')}, {supplier.get('postal_code', '')} {supplier.get('city', '')}", styles["Normal"]))
+    story.append(Paragraph(f"<b>Lieferant:</b> {_esc(supplier.get('name', ''))}", styles["Normal"]))
+    story.append(Paragraph(f"{_esc(supplier.get('street', ''))}, {_esc(supplier.get('postal_code', ''))} "
+                           f"{_esc(supplier.get('city', ''))}", styles["Normal"]))
     if supplier.get("vat_id"):
-        story.append(Paragraph(f"USt-ID: {supplier['vat_id']}", styles["Normal"]))
+        story.append(Paragraph(f"USt-IdNr.: {_esc(supplier['vat_id'])}", styles["Normal"]))
     story.append(Spacer(1, 12))
-    story.append(Paragraph(f"<b>Kunde:</b> {customer.get('name', '')}", styles["Normal"]))
-    story.append(Paragraph(f"{customer.get('street', '')}, {customer.get('postal_code', '')} {customer.get('city', '')}", styles["Normal"]))
+    story.append(Paragraph(f"<b>Kunde:</b> {_esc(customer.get('name', ''))}", styles["Normal"]))
+    story.append(Paragraph(f"{_esc(customer.get('street', ''))}, {_esc(customer.get('postal_code', ''))} "
+                           f"{_esc(customer.get('city', ''))}", styles["Normal"]))
+    if customer.get("vat_id"):
+        story.append(Paragraph(f"USt-IdNr.: {_esc(customer['vat_id'])}", styles["Normal"]))
     story.append(Spacer(1, 18))
 
     rows = [["Pos", "Artikel", "Menge", "Einzelpreis", "Netto"]]
@@ -705,6 +753,8 @@ def _build_minimal_pdf(data: EInvoiceInput) -> bytes:
         ])
     tbl = Table(rows, repeatRows=1)
     tbl.setStyle(TableStyle([
+        ("FONTNAME", (0, 0), (-1, -1), normal),
+        ("FONTNAME", (0, 0), (-1, 0), fett),
         ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
         ("GRID", (0, 0), (-1, -1), 0.25, colors.grey),
         ("ALIGN", (2, 0), (-1, -1), "RIGHT"),
@@ -715,11 +765,19 @@ def _build_minimal_pdf(data: EInvoiceInput) -> bytes:
     total_net = data.get("total_net", 0)
     total_vat = data.get("total_vat", 0)
     total_gross = data.get("total_gross", 0)
-    story.append(Paragraph(f"<b>Netto:</b> {_money(total_net)} {data.get('currency', 'EUR')}", styles["Normal"]))
-    story.append(Paragraph(f"<b>USt:</b> {_money(total_vat)} {data.get('currency', 'EUR')}", styles["Normal"]))
-    story.append(Paragraph(f"<b>Brutto:</b> {_money(total_gross)} {data.get('currency', 'EUR')}", styles["Normal"]))
+    story.append(Paragraph(f"<b>Netto:</b> {_money(total_net)} {_esc(data.get('currency', 'EUR'))}", styles["Normal"]))
+    story.append(Paragraph(f"<b>USt:</b> {_money(total_vat)} {_esc(data.get('currency', 'EUR'))}", styles["Normal"]))
+    story.append(Paragraph(f"<b>Brutto:</b> {_money(total_gross)} {_esc(data.get('currency', 'EUR'))}",
+                           styles["Normal"]))
+    # Pflichthinweise im lesbaren Teil wie im XML (BT-22, BT-120) - § 14a Abs. 7 UStG verlangt sie auf der Rechnung.
+    hinweise = [*(data.get("notes") or []),
+                *(g.get("reason") for g in (data.get("tax_exemptions") or {}).values() if g.get("reason"))]
+    if hinweise:
+        story.append(Spacer(1, 12))
+        story.extend(Paragraph(_esc(h), styles["Normal"]) for h in hinweise)
 
-    SimpleDocTemplate(buf, pagesize=A4).build(story)
+    # Startschrift der Seite ebenfalls eingebettet - sonst haengt eine nicht eingebettete Helvetica in den Ressourcen.
+    SimpleDocTemplate(buf, pagesize=A4, initialFontName=normal).build(story)
     return buf.getvalue()
 
 
