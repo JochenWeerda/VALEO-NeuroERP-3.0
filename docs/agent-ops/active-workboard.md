@@ -1680,3 +1680,4 @@ Migrations- und Schema-Drift-Gate (Nutzerauftrag 06.12.): `check_migration_safet
 - 2026-12-07 Claude: ZM-Randfaelle nach Review (Nachberechnung positiv, Aenderungszeitpunkt, § 108 AO, Berichtigung nach Entgeltaenderung) - Branch claude/zm-randfaelle-20261207.
 - 2026-12-07 Claude: D3e-Randfaelle nach zweitem Review (Einheiten, kumulierte Teilverkaeufe, VIES-Nachweis zum Stichtag, Positivliste Rechnungsstatus) - Branch claude/d3e-randfaelle-20261207.
 - 2026-12-07 Claude: Fristen konservativ (bundesweit, regional nur mit Freigabe, Wiedervorlage), ZM-Nullsummen und Export Erst-/Berichtigungsmeldung - Branch claude/fristen-zm-export-20261207.
+- 2026-12-07 Claude: Anzahlungen und Kz 41/42 (Fall 19) - Anzahlungsrechnung/Schlussrechnung, freigegebener Anzahlungsschluessel als Vorschlag - Branch claude/anzahlungen-kz42-20261207.

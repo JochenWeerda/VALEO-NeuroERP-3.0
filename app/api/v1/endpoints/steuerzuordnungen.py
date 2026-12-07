@@ -26,6 +26,9 @@ class _Entwurf(BaseModel):
     kz_vorsteuer: Optional[str] = Field(None, max_length=4)
     datev_bu: Optional[str] = Field(None, max_length=4)
     steuerschluessel: Optional[str] = Field(None, max_length=2)
+    #: Schluessel fuer Anzahlungs- und Abzugszeilen steuerfreier EU-Lieferungen/Dreiecksgeschaefte; sein Erloeskonto
+    #: darf keine Kz 41/42 bedienen (app/finance/steuerfindung/anzahlung.py).
+    anzahlung_steuerschluessel: Optional[str] = Field(None, max_length=2)
 
 
 class _Freigabe(BaseModel):

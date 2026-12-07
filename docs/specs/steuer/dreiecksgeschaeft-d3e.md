@@ -112,8 +112,7 @@ Offen: Chargen-/Lieferidentitaet (soweit fachlich erforderlich) - heute ueber Ar
 
 ## Offen (eigene Folge-PRs)
 
-- **Anzahlungsrechnung vor Lieferung** (Fall 19): Die ZM-Zuordnung meldet bei EU-Lieferungen eine Klaerung (#299);
-  die Anzahlungsbehandlung in Kz 42 ist noch nicht modelliert.
+- ~~Anzahlungsrechnung vor Lieferung (Fall 19)~~ - umgesetzt, siehe `docs/specs/steuer/anzahlungen-kz42.md`.
 - **E-Rechnung (EN 16931)**: Abbildung des Dreiecksgeschaefts in XRechnung/ZUGFeRD (Kategorie, Befreiungsgrund) mit
   Validierungstests - fachlich geklaert 07.12.2026 (BT-118/151 `AE`, BT-121 `VATEX-EU-AE`, BT-120/BT-22 Hinweise,
   BT-31/BT-48 tatsaechlich verwendete USt-IdNrn.); intern bleibt § 25b von § 13b getrennt. Umsetzung folgt.

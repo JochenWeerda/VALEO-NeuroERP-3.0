@@ -149,6 +149,7 @@ def berechne(db: Session, tenant_id: str, zeitraum: str) -> Voranmeldung:
     freigegeben_gesamt: set[tuple[str, str]] = set()
     perioden_ohne_freigabe: list[str] = []
     plausibel: dict[str, list[tuple[str, date]]] = {}
+    kz_41_42: set[str] = set()
 
     for periode in ps:
         am = _monatserster(periode)
@@ -163,6 +164,8 @@ def berechne(db: Session, tenant_id: str, zeitraum: str) -> Voranmeldung:
                 je_konto.setdefault(konto, set()).add(ziel)
                 if z["richtung"] == "verkauf" and ziel.feld == "bemessung":
                     erloeskonten.add(konto)
+                    if ziel.kennzahl in ("41", "42"):
+                        kz_41_42.add(konto)
             if z["richtung"] == "verkauf" and kategorie(z["kategorie"]).art == Art.STEUERPFLICHTIG and z.get("kz_bemessung"):
                 plausibel.setdefault(z["kz_bemessung"], []).append((z["kategorie"], am))
         salden = kontensalden(db, tenant_id, [periode])
@@ -193,6 +196,9 @@ def berechne(db: Session, tenant_id: str, zeitraum: str) -> Voranmeldung:
             eintrag["konten"].add(konto)
             eintrag["kategorien"] |= {z.kategorie for z in zielmenge}
 
+    from app.finance.steuerfindung.anzahlung import ustva_klaerungen
+
+    klaerungen += ustva_klaerungen(db, tenant_id, ps, kz_41_42)
     if not freigegeben_gesamt:
         hinweise.append("Keine freigegebene Steuerzuordnung im Zeitraum - die Voranmeldung nach Steuerzuordnungen ist "
                         "nicht aktiv. Massgeblich bleibt die Vorberechnung nach Steuerschluesseln.")
