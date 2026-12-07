@@ -152,7 +152,7 @@ def ustva_klaerungen(db: Session, tenant_id: str, perioden: list[str], kz_konten
         JOIN domain_erp.journal_entries je ON je.tenant_id = p.tenant_id AND je.id = p.journal_entry_id
         JOIN domain_erp.journal_entry_lines jel ON jel.journal_entry_id = je.id
         JOIN domain_erp.chart_of_accounts coa ON coa.id = jel.account_id AND coa.tenant_id = je.tenant_id
-        WHERE p.tenant_id = :t AND p.posting_type = 'post' AND je.status = 'posted' AND je.period = ANY(:ps)
+        WHERE p.tenant_id = :t AND p.posting_type = 'post' AND je.status IN ('posted', 'reversed') AND je.period = ANY(:ps)
           AND coa.account_number = ANY(:konten)
           AND h.bausteine -> 'abrechnung' ->> 'rechnungsart' = 'anzahlungsrechnung'
         ORDER BY 1, 2
