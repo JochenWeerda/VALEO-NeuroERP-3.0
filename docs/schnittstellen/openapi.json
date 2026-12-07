@@ -20390,6 +20390,22 @@
         "title": "BankAccountsOut",
         "type": "object"
       },
+      "BankBestaetigung": {
+        "properties": {
+          "line_id": {
+            "description": "Kontoauszugszeile der Bankbelastung",
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Line Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id"
+        ],
+        "title": "BankBestaetigung",
+        "type": "object"
+      },
       "BankCamtImportOut": {
         "description": "``POST /dev/external-mocks/bank/camt-import``",
         "properties": {
@@ -300396,7 +300412,7 @@
     },
     "/api/v1/finance/auto-matching/match/{line_id}/apply": {
       "post": {
-        "description": "Manually apply a match suggestion.",
+        "description": "Manually apply a match suggestion - ueber den einen Abgleichsweg (``payment_matching``): OP-Ausgleich, Buchung\nBank an Forderung bzw. Verbindlichkeit an Bank und Protokoll in einer Transaktion (Z3, 07.12.2026). Bis dahin\nmarkierte dieser Weg nur die Zeile; OP und Fibu blieben unveraendert.",
         "operationId": "apply_match_api_v1_finance_auto_matching_match__line_id__apply_post",
         "parameters": [
           {
@@ -312390,6 +312406,71 @@
           }
         ],
         "summary": "Payment run genehmigen",
+        "tags": [
+          "finance",
+          "ap",
+          "sepa",
+          "finance",
+          "ap",
+          "sepa"
+        ]
+      }
+    },
+    "/api/v1/finance/payment-runs/{run_id}/bank-confirm": {
+      "post": {
+        "description": "Z3 (07.12.2026): erst die bestaetigte Bankbewegung bucht Geldtransit an Bank.",
+        "operationId": "bank_confirm_payment_run_api_v1_finance_payment_runs__run_id__bank_confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "run_id",
+            "required": true,
+            "schema": {
+              "title": "Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankBestaetigung"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Bank Confirm Payment Run Api V1 Finance Payment Runs  Run Id  Bank Confirm Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zahlungslauf mit der Bankbelastung bestaetigen (Geldtransit an Bank)",
         "tags": [
           "finance",
           "ap",

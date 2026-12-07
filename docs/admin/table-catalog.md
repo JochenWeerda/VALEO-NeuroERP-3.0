@@ -281,9 +281,9 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_erp.ap_approval_rules` | `app/api/v1/endpoints/ap_approval_workflow.py` | `app/api/v1/endpoints/ap_approval_workflow.py` | — |
 | `domain_erp.ap_approvals` | `app/api/v1/endpoints/system_metrics.py`, `app/services/ap_invoice_approval_service.py` | `app/services/ap_invoice_approval_service.py` | — |
 | `domain_erp.bank_accounts` | `app/api/v1/endpoints/bank_accounts.py`, `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/liquidity_planning.py`, `app/api/v1/endpoints/subsidiary_ledger_reconciliation.py`, `app/finance/zahlungsbuchung.py` | `app/api/v1/endpoints/bank_accounts.py` | — |
-| `domain_erp.bank_matches` | `app/api/v1/endpoints/auto_matching.py` | `app/api/v1/endpoints/auto_matching.py` | — |
-| `domain_erp.bank_statement_lines` | `app/api/v1/endpoints/auto_matching.py`, `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py` | `app/api/v1/endpoints/auto_matching.py`, `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py` | — |
-| `domain_erp.bank_statements` | `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py` | `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py` | — |
+| `domain_erp.bank_matches` | `app/api/v1/endpoints/auto_matching.py` | `app/api/v1/endpoints/auto_matching.py`, `app/finance/zahlungsbuchung.py` | — |
+| `domain_erp.bank_statement_lines` | `app/api/v1/endpoints/auto_matching.py`, `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py`, `app/finance/zahlungsbuchung.py` | `app/api/v1/endpoints/auto_matching.py`, `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py`, `app/finance/zahlungsbuchung.py` | — |
+| `domain_erp.bank_statements` | `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py`, `app/finance/zahlungsbuchung.py` | `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py` | — |
 | `domain_erp.berichtslaeufe` | `app/finance/berichtsengine.py` | `app/finance/berichtsengine.py` | — |
 | `domain_erp.berichtsschemata` | `app/finance/berichtsengine.py` | `app/finance/berichtsengine.py` | — |
 | `domain_erp.berichtszeilen` | `app/finance/berichtsengine.py` | `app/finance/berichtsengine.py` | — |
@@ -325,7 +325,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_erp.open_items` | `app/api/v1/endpoints/crm_360.py`, `app/api/v1/endpoints/finance_actions.py`, `app/services/calendar_projection_service.py` | — | — |
 | `domain_erp.payment_returns` | — | `app/api/v1/endpoints/payment_runs.py` | — |
 | `domain_erp.payment_run_items` | `app/api/v1/endpoints/payment_runs.py`, `app/services/finance_freigabe.py`, `app/services/mask_rollout_summary_service.py` | `app/api/v1/endpoints/payment_runs.py` | — |
-| `domain_erp.payment_runs` | `app/api/v1/endpoints/payment_runs.py`, `app/services/finance_freigabe.py`, `app/services/mask_rollout_summary_service.py`, `app/services/payment_run_freigabe.py` | `app/api/v1/endpoints/payment_runs.py` | — |
+| `domain_erp.payment_runs` | `app/api/v1/endpoints/payment_runs.py`, `app/finance/zahlungsbuchung.py`, `app/services/finance_freigabe.py`, `app/services/mask_rollout_summary_service.py`, `app/services/payment_run_freigabe.py` | `app/api/v1/endpoints/payment_runs.py`, `app/finance/zahlungsbuchung.py` | — |
 | `domain_erp.pos_transaction_lines` | `app/api/v1/endpoints/admin_pos.py` | — | — |
 | `domain_erp.pos_transactions` | `app/api/v1/endpoints/admin_pos.py` | — | — |
 | `domain_erp.schaden_meldungen` | `app/services/schaden_service.py` | — | — |

@@ -48,6 +48,18 @@ class ImportSession(Session):
         return super().rollback()
 
 
+@pytest.fixture(autouse=True)
+def buchung(monkeypatch):
+    """Diese Tests pruefen Abgleichsintegritaet und Parallelitaet mit committeten Daten; die Hauptbuchbuchung des Abgleichs
+    (unveraenderliche Journale) prueft tests/test_bankabgleich_bucht.py in einer zurueckgerollten Transaktion (Z3)."""
+    from app.api.v1.endpoints import payment_matching
+
+    aufrufe: list[tuple] = []
+    monkeypatch.setattr(payment_matching, "_buche_bankbewegung",
+                        lambda db, t, line, op, richtung, betrag: aufrufe.append((richtung, betrag)) or "journal-stub")
+    return aufrufe
+
+
 @pytest.fixture
 def import_case():
     raw = os.getenv("TEST_DATABASE_URL") or os.getenv("DATABASE_URL")

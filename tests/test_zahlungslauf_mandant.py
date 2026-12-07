@@ -55,6 +55,7 @@ CASES = [
     ("GET", "/lauf", "read"),
     ("POST", "/lauf/approve", "admin"),
     ("POST", "/lauf/execute", "admin"),
+    ("POST", "/lauf/bank-confirm", "admin"),
     ("GET", "/lauf/sepa-xml", "read"),
     ("POST", "/lauf/return-payment", "write"),
 ]

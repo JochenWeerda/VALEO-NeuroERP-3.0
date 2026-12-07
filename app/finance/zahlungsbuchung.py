@@ -57,6 +57,16 @@ def bank_sachkonto(db: Session, tenant_id: str, *, bank_account_id: Optional[str
     return str(zeilen[0])
 
 
+def _kreditorenkonto(db: Session, tenant_id: str) -> str:
+    from app.finance.steuerschluessel import Steuerklaerung
+    from app.services.finance_eingangsrechnung_buchung import kreditorenkonto
+
+    try:
+        return kreditorenkonto(db, tenant_id, {})
+    except Steuerklaerung as klaerung:  # Kontenrahmen fehlt - fachliche Klaerung, kein 500
+        raise ValidationFailedError(str(klaerung)) from klaerung
+
+
 def _fin(db: Session, tenant_id: str):
     from app.services.finance_transaction_service import FinanceTransactionService
 
@@ -98,10 +108,9 @@ def buche_zahlungslauf(db: Session, tenant_id: str, *, laufnummer: str, posten: 
                        bediener: str) -> str:
     """Zahlungsauftrag: je Posten Verbindlichkeit an Geldtransit; ``posten``: amount, invoice_number, creditor_id."""
     from app.finance.personenkonto import kreditorkonto_fuer_lieferant
-    from app.services.finance_eingangsrechnung_buchung import kreditorenkonto
 
     fin = _fin(db, tenant_id)
-    sammelkonto = kreditorenkonto(db, tenant_id, {})
+    sammelkonto = _kreditorenkonto(db, tenant_id)
     zeilen, summe = [], Decimal(0)
     for p in posten:
         betrag = Decimal(str(p["amount"])).quantize(CENT)
@@ -134,3 +143,73 @@ def buche_bankbestaetigung(db: Session, tenant_id: str, *, laufnummer: str, betr
         reference=laufnummer, source="bankbestaetigung", document_type="ZAHLUNG", period=tag.isoformat()[:7])
     fin.post(str(eintrag.id), bediener)
     return str(eintrag.id)
+
+
+def buche_zahlungsausgang(db: Session, tenant_id: str, *, rechnungsnr: str, lieferant_id: Optional[str], betrag: Decimal,
+                          tag: date, bankkonto: str, bediener: str) -> str:
+    """Direkte Bankzahlung an einen Kreditor (ohne Zahlungslauf): Verbindlichkeit an Bank."""
+    from app.finance.personenkonto import kreditorkonto_fuer_lieferant
+
+    betrag = Decimal(str(betrag)).quantize(CENT)
+    fin = _fin(db, tenant_id)
+    eintrag = fin.create(
+        entry_number=f"ZA-{rechnungsnr}"[:20], description=f"Zahlungsausgang {rechnungsnr}", entry_date=tag,
+        lines=[
+            {"account_id": fin.account_id_for_number(_kreditorenkonto(db, tenant_id)), "debit_amount": float(betrag),
+             "credit_amount": 0, "description": f"Ausgleich {rechnungsnr}",
+             "partner_konto": kreditorkonto_fuer_lieferant(db, tenant_id, lieferant_id)},
+            {"account_id": fin.account_id_for_number(bankkonto), "debit_amount": 0, "credit_amount": float(betrag),
+             "description": f"Zahlungsausgang {rechnungsnr}"},
+        ],
+        reference=rechnungsnr, source="zahlungsausgang", document_type="ZAHLUNG", period=tag.isoformat()[:7])
+    fin.post(str(eintrag.id), bediener)
+    return str(eintrag.id)
+
+
+def bankkonto_des_auszugs(db: Session, tenant_id: str, statement_id: str) -> str:
+    """Sachkonto zum Kontoauszug: ueber sein Bankkonto, sonst ueber die IBAN des Auszugs - nie geraten."""
+    auszug = db.execute(text("SELECT bank_account_id, account_iban FROM domain_erp.bank_statements "
+                             "WHERE tenant_id = :t AND id = :id"), {"t": tenant_id, "id": statement_id}).mappings().first()
+    if not auszug:
+        raise ValidationFailedError("Kontoauszug nicht gefunden.")
+    if auszug["bank_account_id"]:
+        return bank_sachkonto(db, tenant_id, bank_account_id=str(auszug["bank_account_id"]))
+    return bank_sachkonto(db, tenant_id, iban=auszug["account_iban"])
+
+
+def zahlungslauf_bestaetigen(db: Session, tenant_id: str, run_id: str, line_id: str, bediener: str) -> dict[str, Any]:
+    """Kontoauszugszeile als Bankbelastung eines ausgefuehrten Zahlungslaufs bestaetigen: Geldtransit an Bank.
+
+    Genau einmal je Lauf und je Zeile; Betrag und Richtung muessen passen (Belastung = Laufsumme). Eine abgelehnte
+    Ueberweisung erscheint nie als Belastung - der Lauf bleibt dann unbestaetigt, Geldtransit offen (Klaerung).
+    """
+    from app.core.exceptions import ConflictError, EntityNotFoundError
+
+    lauf = db.execute(text("SELECT id, run_number, total_amount, status FROM domain_erp.payment_runs "
+                           "WHERE tenant_id = :t AND id = :id FOR UPDATE"), {"t": tenant_id, "id": run_id}).mappings().first()
+    if not lauf:
+        raise EntityNotFoundError("Zahlungslauf", run_id)
+    if lauf["status"] != "executed":
+        raise ConflictError(f"Zahlungslauf ist {lauf['status']} - bestaetigt wird nur ein ausgefuehrter Lauf.")
+    zeile = db.execute(text("SELECT id, statement_id, amount, booking_date, status, matched_op_id "
+                            "FROM domain_erp.bank_statement_lines WHERE tenant_id = :t AND id = :id FOR UPDATE"),
+                       {"t": tenant_id, "id": line_id}).mappings().first()
+    if not zeile:
+        raise EntityNotFoundError("Kontoauszugszeile", line_id)
+    if zeile["status"] not in (None, "UNMATCHED") or zeile["matched_op_id"]:
+        raise ConflictError("Kontoauszugszeile ist schon zugeordnet.")
+    betrag = Decimal(str(zeile["amount"]))
+    if betrag >= 0 or -betrag != Decimal(str(lauf["total_amount"])).quantize(CENT):
+        raise ValidationFailedError(f"Bankbelastung {betrag} passt nicht zur Laufsumme {lauf['total_amount']}.")
+    journal = buche_bankbestaetigung(db, tenant_id, laufnummer=lauf["run_number"], betrag=-betrag,
+                                     tag=zeile["booking_date"], bankkonto=bankkonto_des_auszugs(
+                                         db, tenant_id, str(zeile["statement_id"])), bediener=bediener)
+    db.execute(text("UPDATE domain_erp.bank_statement_lines SET status = 'MATCHED', updated_at = now() "
+                    "WHERE tenant_id = :t AND id = :id"), {"t": tenant_id, "id": line_id})
+    db.execute(text("INSERT INTO domain_erp.bank_matches (id, tenant_id, statement_line_id, op_id, confidence, "
+                    "match_type, auto_matched, matched_at, matched_by, status) VALUES (gen_random_uuid()::text, :t, "
+                    ":line, NULL, 1, 'PAYMENT_RUN', false, now(), :wer, 'confirmed')"),
+               {"t": tenant_id, "line": line_id, "wer": bediener})
+    db.execute(text("UPDATE domain_erp.payment_runs SET status = 'confirmed', updated_at = now() "
+                    "WHERE tenant_id = :t AND id = :id"), {"t": tenant_id, "id": run_id})
+    return {"run_id": run_id, "line_id": line_id, "journal_entry_id": journal, "status": "confirmed"}

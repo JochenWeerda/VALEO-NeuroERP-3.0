@@ -5,7 +5,7 @@ FIBU-BNK-03: Automatisches Matching
 
 from app.auth.finance_roles import finance_admin, finance_read, finance_write
 from typing import List, Optional, Dict, Any
-from fastapi import Response, APIRouter, Depends, HTTPException, Query
+from fastapi import Response, APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from decimal import Decimal
@@ -714,60 +714,35 @@ async def apply_match(
     line_id: str,
     op_id: str = Query(..., description="Open item ID to match"),
     tenant_id: str = Depends(get_tenant_id),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    request: Request = None,
 ):
     """
-    Manually apply a match suggestion.
+    Manually apply a match suggestion - ueber den einen Abgleichsweg (``payment_matching``): OP-Ausgleich, Buchung
+    Bank an Forderung bzw. Verbindlichkeit an Bank und Protokoll in einer Transaktion (Z3, 07.12.2026). Bis dahin
+    markierte dieser Weg nur die Zeile; OP und Fibu blieben unveraendert.
     """
+    from app.api.v1.endpoints.payment_matching import _apply_bank_line_match, _lock_matching_tenant
+
     try:
-        # Update statement line
-        update_line_query = text("""
-            UPDATE domain_erp.bank_statement_lines
-            SET status = 'MATCHED', matched_op_id = :op_id, matched_at = NOW(), updated_at = NOW()
-            WHERE id = :line_id AND tenant_id = :tenant_id
-        """)
-        
-        result = db.execute(update_line_query, {
-            "line_id": line_id,
-            "op_id": op_id,
-            "tenant_id": tenant_id
-        })
-        
-        if result.rowcount == 0:
+        _lock_matching_tenant(db, tenant_id)
+        line = db.execute(text("""
+            SELECT bsl.id, bsl.amount, bsl.currency, bsl.status, bsl.matched_op_id
+            FROM domain_erp.bank_statement_lines bsl
+            WHERE bsl.id = :line_id AND bsl.tenant_id = :tenant_id FOR UPDATE
+        """), {"line_id": line_id, "tenant_id": tenant_id}).mappings().first()
+        if line is None:
             raise HTTPException(status_code=404, detail="Statement line not found")
-        
-        # Create match record
-        match_id = uuid7()
-        match_insert = text("""
-            INSERT INTO domain_erp.bank_matches
-            (id, tenant_id, statement_line_id, op_id, confidence, match_type, auto_matched, matched_at)
-            VALUES (:id, :tenant_id, :line_id, :op_id, :confidence, :match_type, :auto_matched, NOW())
-        """)
-        
-        db.execute(match_insert, {
-            "id": match_id,
-            "tenant_id": tenant_id,
-            "line_id": line_id,
-            "op_id": op_id,
-            "confidence": 1.0,  # Manual match = 100% confidence
-            "match_type": "MANUAL",
-            "auto_matched": False
-        })
-        
+        ergebnis = _apply_bank_line_match(db, tenant_id, dict(line), op_id, request=request)
         db.commit()
-        
-        return {
-            "status": "ok",
-            "message": "Match applied",
-            "match_id": match_id
-        }
-        
+        return {"status": "ok", "message": "Match applied", "match": ergebnis.model_dump(mode="json")}
     except HTTPException:
+        db.rollback()
         raise
     except Exception as e:
         db.rollback()
         logger.error(f"Error applying match: {e}")
-        raise HTTPException(status_code=500, detail=f"Failed to apply match: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to apply match") from e
 
 
 @router.get("/statistics", response_model=MatchingStatistics, summary="Matching statistics abrufen", dependencies=[Depends(finance_read)])

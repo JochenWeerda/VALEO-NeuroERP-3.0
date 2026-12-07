@@ -363,10 +363,30 @@ def _lock_matching_tenant(db: Session, tenant_id: str) -> None:
                {"key": f"bank-matching:{tenant_id}"})
 
 
+def _buche_bankbewegung(db: Session, tenant_id: str, line: dict, op: dict, direction: str, amount: Decimal) -> str:
+    from app.core.business_time import business_today
+    from app.core.exceptions import DomainError
+    from app.finance import zahlungsbuchung as zb
+
+    zeile = db.execute(text("SELECT statement_id, booking_date FROM domain_erp.bank_statement_lines "
+                            "WHERE id=:id AND tenant_id=:tenant"), {"id": line['id'], "tenant": tenant_id}).mappings().one()
+    tag = zeile['booking_date'] or business_today()
+    try:
+        bank = zb.bankkonto_des_auszugs(db, tenant_id, str(zeile['statement_id']))
+        nummer = op['rechnungsnr'] or str(op['id'])
+        if direction == 'debitoren':
+            return zb.buche_zahlungseingang(db, tenant_id, rechnungsnr=nummer, kunde_id=op.get('kunde_id'), betrag=amount,
+                                            tag=tag, bankkonto=bank, bediener="bankabgleich")
+        return zb.buche_zahlungsausgang(db, tenant_id, rechnungsnr=nummer, lieferant_id=op.get('lieferant_id'),
+                                        betrag=amount, tag=tag, bankkonto=bank, bediener="bankabgleich")
+    except DomainError as abgelehnt:  # Bankkonto unklar, Periode gesperrt, Konto fehlt
+        raise HTTPException(status_code=422, detail=str(abgelehnt)) from abgelehnt
+
+
 def _apply_bank_line_match(db: Session, tenant_id: str, line: dict, op_id: str,
                            request: Request | None = None, *, automatic: bool = False) -> MatchResult:
     op = db.execute(text("""
-        SELECT id,rechnungsnr,konto_typ,offen,waehrung,op_status
+        SELECT id,rechnungsnr,konto_typ,offen,waehrung,op_status,kunde_id,lieferant_id
         FROM domain_erp.offene_posten
         WHERE id=:op_id AND tenant_id=:tenant FOR UPDATE
     """), {"op_id": op_id, "tenant": tenant_id}).mappings().first()
@@ -429,6 +449,9 @@ def _apply_bank_line_match(db: Session, tenant_id: str, line: dict, op_id: str,
     """), {"op_id": op_id, "line_id": line['id'], "tenant": tenant_id}).first()
     if assigned is None:
         raise HTTPException(status_code=409, detail="Payment changed during matching")
+    # Z3 (07.12.2026): die bestaetigte Bankbewegung wird in derselben Transaktion gebucht - Bank an Forderung bzw.
+    # Verbindlichkeit an Bank, Bankkonto aus dem Kontoauszug. Ohne Buchung keine Auszifferung.
+    _buche_bankbewegung(db, tenant_id, line, op, direction, amount)
     # Financial evidence is mandatory and shares the settlement transaction.
     # Identity comes from verified claims attached by the security dependency,
     # never from an unverified X-User-ID header.
