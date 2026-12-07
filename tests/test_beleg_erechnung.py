@@ -39,8 +39,9 @@ def w(require_db):
     from app.finance.steuerschluessel import richte_skr03_ein
 
     richte_skr03_ein(s, t)
-    s.execute(sa.text("INSERT INTO domain_crm.customers (id, tenant_id, customer_number, company_name, email) "
-                      "VALUES (:id, :t, 'K-ER', 'Muehle Sued GmbH', 'einkauf@example.org')"), {"id": kunde, "t": t})
+    s.execute(sa.text("INSERT INTO domain_crm.customers (id, tenant_id, customer_number, company_name, email, "
+                      "postal_code, city, country) VALUES (:id, :t, 'K-ER', 'Muehle Sued GmbH', "
+                      "'einkauf@example.org', '80000', 'Teststadt Sued', 'DE')"), {"id": kunde, "t": t})
     s.flush()
     try:
         yield {"db": s, "t": t, "kunde": kunde}
@@ -93,6 +94,12 @@ def test_gebuchte_rechnung_wird_xrechnung_im_archiv(w):
         "SELECT count(*) FROM domain_docflow.document_artifacts WHERE header_id = :h AND artifact_type = 'xml'"),
         {"h": beleg}).scalar()
     assert anzahl == 1
+    # Neben dem Original: der Pruefbericht des Referenzvalidators (bzw. der Vermerk "nicht geprueft").
+    bericht = w["db"].execute(sa.text(
+        "SELECT file_name, convert_from(content_bytes, 'UTF8') FROM domain_docflow.document_artifacts "
+        "WHERE header_id = :h AND artifact_type = 'other'"), {"h": beleg}).one()
+    assert bericht[0].startswith("Pruefbericht_XRechnung_")
+    assert "KoSIT" in bericht[1] or 'status="nicht_geprueft"' in bericht[1]
 
 
 def test_ungebuchte_rechnung_und_unbekannte_einheit_werden_abgelehnt(w):
