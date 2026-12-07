@@ -71,6 +71,7 @@ from app.api.v1.endpoints import (
     auto_matching,
     vat_return_export,
     zusammenfassende_meldung,
+    partner_bankverbindungen,
     closing_checklists,
     accruals_provisions,
     chart_of_accounts,
@@ -796,6 +797,7 @@ api_router.include_router(
     tags=["finance", "tax", "vat"]
 )
 api_router.include_router(zusammenfassende_meldung.router)
+api_router.include_router(partner_bankverbindungen.router)
 
 api_router.include_router(
     closing_checklists.router,

@@ -65,6 +65,10 @@ def zahlungsbuchung(monkeypatch):
     aufrufe: list[dict] = []
     monkeypatch.setattr(zb, "bank_sachkonto", lambda *a, **k: "1200")
     monkeypatch.setattr(zb, "buche_zahlungslauf", lambda *a, **k: aufrufe.append(k) or "journal-stub")
+    # Empfaenger-IBAN gegen den Partnerstamm prueft tests/test_partner_bankverbindungen.py (Z1).
+    from app.finance import bankverbindungen as bv
+
+    monkeypatch.setattr(bv, "pruefe_zahlungsempfaenger", lambda *a, **k: None)
     return aufrufe
 
 

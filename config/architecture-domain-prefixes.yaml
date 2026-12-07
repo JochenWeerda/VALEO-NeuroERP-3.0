@@ -141,6 +141,7 @@ domains:
       - steuernachweise
       - steuerzuordnungen
       - zusammenfassende_meldung
+      - partner_bankverbindungen
       - kontenplan_vorlagen
       - kontenplan_vorlage
       - berichtsschemata

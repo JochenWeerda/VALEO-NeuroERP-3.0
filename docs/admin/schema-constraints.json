@@ -5432,6 +5432,73 @@
     ]
    ]
   },
+  "domain_crm.partner_bankverbindungen": {
+   "regeln": [
+    [
+     "check",
+     "partner_bankverbindungen_check",
+     "CHECK (((gueltig_bis IS NULL) OR (gueltig_bis >= gueltig_von)))"
+    ],
+    [
+     "check",
+     "partner_bankverbindungen_check1",
+     "CHECK (((status <> 'freigegeben'::text) OR ((freigegeben_von IS NOT NULL) AND (freigegeben_von <> erfasst_von))))"
+    ],
+    [
+     "check",
+     "partner_bankverbindungen_erfasst_von_check",
+     "CHECK ((TRIM(BOTH FROM erfasst_von) <> ''::text))"
+    ],
+    [
+     "check",
+     "partner_bankverbindungen_iban_check",
+     "CHECK (((iban)::text ~ '^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$'::text))"
+    ],
+    [
+     "check",
+     "partner_bankverbindungen_status_check",
+     "CHECK ((status = ANY (ARRAY['entwurf'::text, 'freigegeben'::text, 'gesperrt'::text])))"
+    ],
+    [
+     "eindeutig",
+     "partner_bankverbindungen_tenant_id_partner_id_iban_gueltig__key",
+     "UNIQUE (tenant_id, partner_id, iban, gueltig_von)"
+    ],
+    [
+     "fremdschluessel",
+     "partner_bankverbindungen_partner_id_tenant_id_fkey",
+     "FOREIGN KEY (partner_id, tenant_id) REFERENCES domain_crm.business_partners(partner_id, tenant_id)"
+    ],
+    [
+     "fremdschluessel",
+     "partner_bankverbindungen_tenant_id_fkey",
+     "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
+    ],
+    [
+     "primaerschluessel",
+     "partner_bankverbindungen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_partner_bank_iban",
+     "CREATE INDEX ix_partner_bank_iban ON domain_crm.partner_bankverbindungen USING btree (tenant_id, iban)"
+    ],
+    [
+     "ix_partner_bank_partner",
+     "CREATE INDEX ix_partner_bank_partner ON domain_crm.partner_bankverbindungen USING btree (tenant_id, partner_id)"
+    ],
+    [
+     "partner_bankverbindungen_pkey",
+     "CREATE UNIQUE INDEX partner_bankverbindungen_pkey ON domain_crm.partner_bankverbindungen USING btree (id)"
+    ],
+    [
+     "partner_bankverbindungen_tenant_id_partner_id_iban_gueltig__key",
+     "CREATE UNIQUE INDEX partner_bankverbindungen_tenant_id_partner_id_iban_gueltig__key ON domain_crm.partner_bankverbindungen USING btree (tenant_id, partner_id, iban, gueltig_von)"
+    ]
+   ]
+  },
   "domain_crm.partner_klaerfaelle": {
    "regeln": [
     [

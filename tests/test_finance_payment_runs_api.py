@@ -285,6 +285,15 @@ def _build_client(db: FakeDb) -> TestClient:
     return TestClient(app, headers={"X-Tenant-ID": "system"})
 
 
+
+@pytest.fixture(autouse=True)
+def _ohne_stammpruefung(monkeypatch):
+    """Diese Tests laufen gegen eine Datenbank-Attrappe; die Empfaenger-IBAN gegen den Partnerstamm (Z1) prueft
+    tests/test_partner_bankverbindungen.py auf dem Pruefstand."""
+    from app.finance import bankverbindungen as bv
+
+    monkeypatch.setattr(bv, "pruefe_zahlungsempfaenger", lambda *a, **k: None)
+
 def test_list_and_plan_payment_runs():
     client = _build_client(FakeDb())
 

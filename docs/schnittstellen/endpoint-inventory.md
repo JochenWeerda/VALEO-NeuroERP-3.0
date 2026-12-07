@@ -349,6 +349,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `operator_agent` | OPERATOR-AGENT-001 — API fuer den ERP-Operator-Agent (Proposal + LOW-Risiko-Execute). |
 | `opportunities` | CRM Sales Opportunities API endpoints proxied through crm-sales. |
 | `partiestamm` | Partiestamm [PAR] & Partiegruppen [PGR] — Lot-/Charge-Verwaltung. |
+| `partner_bankverbindungen` | Partner-Bankverbindungen (Z1, 07.12.2026): erfassen, mit Vier Augen freigeben, sperren - die eine Quelle fuer |
 | `payment_matching` | Payment Matching API |
 | `payment_runs` | Payment Runs / SEPA API |
 | `periodische_buchungen` | Periodische Buchungen [WZA] — Wiederkehrende FIBU-Buchungen. |
