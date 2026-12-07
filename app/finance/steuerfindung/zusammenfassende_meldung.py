@@ -280,16 +280,6 @@ def beleg_berichtigen(db: Session, tenant_id: str, position_id: str,
                         frist_versaeumt=bool(frist and (heute or business_today()) > frist), folgezeitraeume=folge)
 
 
-_GEBUCHT = """
-    AND h.status = 'posted' AND h.deleted_at IS NULL
-    AND EXISTS (
-        SELECT 1 FROM domain_docflow.document_postings p
-        JOIN domain_erp.journal_entries j ON j.tenant_id = p.tenant_id AND j.id = p.journal_entry_id
-        WHERE p.tenant_id = h.tenant_id AND p.header_id = h.id AND p.posting_type = 'post' AND j.status = 'posted'
-    )
-"""
-
-
 def entgeltaenderung_erfassen(db: Session, tenant_id: str, daten: ZmEntgeltaenderungIn,
                               bearbeiter: str, heute: date | None = None) -> ZmEntgeltaenderung:
     """Nachträgliche Entgeltänderung (UStAE 18a.4): im Meldezeitraum der Änderung, als Differenzbetrag.
@@ -309,7 +299,14 @@ def entgeltaenderung_erfassen(db: Session, tenant_id: str, daten: ZmEntgeltaende
         LEFT JOIN domain_docflow.document_links l
                ON l.tenant_id = i.tenant_id AND l.to_item_id = i.id AND l.relation_type = 'invoice_to_credit_memo'
         WHERE i.tenant_id = :t AND i.id = :position AND h.doc_type IN ('sales_credit_memo', 'sales_invoice')
-    """ + _GEBUCHT), {"t": tenant_id, "position": daten.beleg_position_id}).mappings().one_or_none()
+          AND h.status = 'posted' AND h.deleted_at IS NULL
+          AND EXISTS (
+              SELECT 1 FROM domain_docflow.document_postings p
+              JOIN domain_erp.journal_entries j ON j.tenant_id = p.tenant_id AND j.id = p.journal_entry_id
+              WHERE p.tenant_id = h.tenant_id AND p.header_id = h.id
+                AND p.posting_type = 'post' AND j.status = 'posted'
+          )
+    """), {"t": tenant_id, "position": daten.beleg_position_id}).mappings().one_or_none()
     if not beleg:
         raise EntityNotFoundError("Gebuchte Gutschrift- oder Rechnungsposition", daten.beleg_position_id)
     gutschrift = beleg["doc_type"] == "sales_credit_memo"
