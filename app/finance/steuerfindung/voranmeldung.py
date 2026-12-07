@@ -261,7 +261,7 @@ def steuerjournal(db: Session, tenant_id: str, zeitraum: str, limit: int = 500) 
         return []
     zeilen = db.execute(text(
         """
-        SELECT je.posting_date AS datum, je.period AS periode, je.entry_number AS nummer, je.document_number AS beleg,
+        SELECT je.posting_date AS datum, je.period AS periode, je.entry_number AS nummer, COALESCE(je.document_number, je.reference) AS beleg,
                je.document_type AS belegart, COALESCE(jel.description, je.description) AS text,
                coa.account_number AS konto, jel.debit_amount AS soll, jel.credit_amount AS haben, je.status AS status
         FROM domain_erp.journal_entry_lines jel

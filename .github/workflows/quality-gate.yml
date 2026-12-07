@@ -312,6 +312,37 @@ jobs:
           # Schemavertrag gegen den rein migrierten Stand, bevor create_all ORM-Tabellen ohne Migration ergaenzt.
           python scripts/init_db.py --nur-migrationen
           pytest -q -p no:cacheprovider --no-cov tests/test_rls_inventory_contract.py::test_tabellen_entsprechen_dem_frischen_schema
+
+      # Migrations- und Schema-Drift-Gate (06.12.2026) auf dem rein migrierten Stand: destruktive Schritte nur mit
+      # Begruendung, gemergte Migrationen unveraenderlich, neue Migrationen zurueck- und wieder einspielbar, Regeln
+      # (PK, UNIQUE, FK, CHECK, Indizes) gleich dem committeten Schnappschuss.
+      - name: Migrations-Gate (destruktive Schritte, Roundtrip)
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+          python scripts/check_migration_safety.py --base FETCH_HEAD --zweipunkt
+          python scripts/check_migration_roundtrip.py --base FETCH_HEAD --zweipunkt
+
+      - name: Schema-Drift-Gate (Regeln des migrierten Schemas)
+        id: schema_constraints
+        run: python scripts/generate_schema_constraints.py --check
+
+      - name: Harvest schema constraint evidence
+        id: schema_constraints_harvest
+        if: failure() && steps.schema_constraints.outcome == 'failure'
+        run: python scripts/generate_schema_constraints.py
+
+      - name: Upload schema constraint evidence
+        if: failure() && steps.schema_constraints_harvest.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fresh-schema-constraints
+          path: docs/admin/schema-constraints.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: ORM tables, seeds and roles
+        run: |
           python scripts/init_db.py
           python -m app.seeds.inventory_seed
           # Getrennte Rollen (valeo_app, valeo_system, ...) wie im Betrieb.

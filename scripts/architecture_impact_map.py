@@ -25,6 +25,8 @@ KNOWN_REGISTER_IDS: frozenset[str] = frozenset(
         "Schwache Response-Modelle",
         "Tabellenkatalog (Lineage)",
         "RLS-Inventar (frisches Schema)",
+        "Migrations-Gate (destruktive Schritte)",
+        "Schema-Regeln (frisches Schema)",
         "RLS-Domaenenmatrix",
         "Pflichtstruktur der Domaenen",
         "Tabellenzuordnung der Domaenen",
