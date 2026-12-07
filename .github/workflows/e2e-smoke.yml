@@ -71,7 +71,7 @@ jobs:
           pip install -r requirements.txt
       
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '20'
       
@@ -82,7 +82,7 @@ jobs:
 
       # `actions/setup-node`'s pnpm caching requires `pnpm` to already be on PATH.
       - name: Setup Node.js (pnpm cache)
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '20'
           cache: 'pnpm'
