@@ -19,8 +19,12 @@ from app.core.database import get_db
 from app.core.exceptions import EntityNotFoundError, ValidationFailedError
 from app.core.tenant import get_tenant_id
 from app.finance import berichtsengine as be
+from app.finance import rohertrag as rh
 
 router = APIRouter(prefix="/berichtsschemata", tags=["finance", "berichte"])
+
+#: Vorlagen der Engine und das Rohertragsprofil (D5) - beide fachliche Entwuerfe, vor Freigabe pruefen.
+VORLAGEN = {**be.VORLAGEN, "rohertrag-agrar": rh.ROHERTRAG_ENTWURF}
 
 _PERIODE = r"^\d{4}-(0[1-9]|1[0-2])$"
 MAX_BYTES = 2 * 1024 * 1024
@@ -50,9 +54,9 @@ def liste(tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)
              dependencies=[Depends(finance_write)])
 def aus_vorlage(vorlage: str, gueltig_von: Optional[date] = Query(None), tenant_id: str = Depends(get_tenant_id),
                 db: Session = Depends(get_db)) -> dict[str, Any]:
-    if vorlage not in be.VORLAGEN:
+    if vorlage not in VORLAGEN:
         raise EntityNotFoundError("Berichtsvorlage", vorlage)
-    schema_id = be.schema_anlegen(db, tenant_id, be.VORLAGEN[vorlage], gueltig_von or business_today())
+    schema_id = be.schema_anlegen(db, tenant_id, VORLAGEN[vorlage], gueltig_von or business_today())
     db.commit()
     return {"id": schema_id}
 
@@ -113,6 +117,15 @@ def lauf(schema_id: str, daten: _Lauf, request: Request, tenant_id: str = Depend
     ergebnis = be.lauf_speichern(db, tenant_id, schema_id, daten.von, daten.bis, akteur_aus_request(request), daten.sparte)
     db.commit()
     return ergebnis
+
+
+@router.get("/{schema_id}/rohertrag", response_model=TypedObjectOut,
+            summary="Rohertrag nach Rohertragsprofil (Wareneinsatz = Einkauf + AB - EB), optional je Sparte",
+            dependencies=[Depends(finance_read)])
+def rohertrag(schema_id: str, von: str = Query(..., pattern=_PERIODE), bis: str = Query(..., pattern=_PERIODE),
+              sparte: Optional[str] = Query(None, max_length=40), tenant_id: str = Depends(get_tenant_id),
+              db: Session = Depends(get_db)) -> dict[str, Any]:
+    return rh.berechne(db, tenant_id, schema_id, von, bis, sparte)
 
 
 @router.get("/{schema_id}/laeufe", response_model=TypedObjectOut, summary="Gespeicherte Berichtslaeufe",
