@@ -1,0 +1,101 @@
+"""Zahlungen in der Fibu (Entscheidung 07.12.2026): Zahlungseingang bucht Bank an Forderung, der Zahlungslauf
+Verbindlichkeit an Bank; Skonto bleibt Klaerung. Synthetische Konten, alles in einer zurueckgerollten Transaktion."""
+from __future__ import annotations
+
+import os
+import uuid
+from datetime import date
+from decimal import Decimal
+
+import pytest
+
+D = Decimal
+
+
+@pytest.fixture()
+def fibu():
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.orm import Session
+
+    from testgrenze import pruefstand_erlaubt
+
+    url = os.environ.get("TEST_DATABASE_URL") or os.environ.get("DATABASE_URL", "")
+    if not url or not pruefstand_erlaubt(url):
+        pytest.skip("Nur gegen den Pruefstand")
+    with create_engine(url).connect() as conn:
+        tx = conn.begin()
+        try:
+            t = f"zf-{uuid.uuid4().hex[:8]}"
+            conn.execute(text("INSERT INTO domain_shared.tenants (id, name, is_active) VALUES (:t, :t, true)"), {"t": t})
+            db = Session(bind=conn, join_transaction_mode="create_savepoint")
+            from app.finance.steuerschluessel import KONTENRAHMEN_SCHLUESSEL
+
+            db.execute(text("INSERT INTO domain_shared.system_properties (id, tenant_id, property_key, property_value) "
+                            "VALUES (:id, :t, :k, 'SKR03')"),
+                       {"id": str(uuid.uuid4()), "t": t, "k": KONTENRAHMEN_SCHLUESSEL})
+            konten = {}
+            for nr, art in (("1200", "asset"), ("1400", "asset"), ("1600", "liability")):
+                konten[nr] = str(uuid.uuid4())
+                db.execute(text("INSERT INTO domain_erp.chart_of_accounts (id, tenant_id, account_number, account_name, "
+                                "account_type, category, is_active, posting_blocked) VALUES (:id, :t, :nr, :nr, :a, "
+                                "'test', true, false)"), {"id": konten[nr], "t": t, "nr": nr, "a": art})
+            db.execute(text("INSERT INTO domain_erp.bank_accounts (id, tenant_id, account_number, bank_name, iban, bic, "
+                            "currency, balance, is_active, gl_account_id) VALUES (:id, :t, '1', 'Testbank', "
+                            "'DE89370400440532013000', 'COBADEFFXXX', 'EUR', 0, true, :gl)"),
+                       {"id": str(uuid.uuid4()), "t": t, "gl": konten["1200"]})
+            db.execute(text("INSERT INTO domain_erp.offene_posten (id, tenant_id, rechnungsnr, konto_typ, kunde_id, "
+                            "betrag, offen, op_status) VALUES (:id, :t, 'AR-T-1', 'debitoren', 'kd-1', 1000, 1000, "
+                            "'offen')"), {"id": str(uuid.uuid4()), "t": t})
+            db.commit()  # nur der Sicherungspunkt; der Dienst rollt bei Fehlern seinen eigenen Versuch zurueck
+            yield db, t
+        finally:
+            tx.rollback()
+
+
+def _salden(db, journal_id):
+    from sqlalchemy import text
+
+    return {k: D(str(v)) for k, v in db.execute(text(
+        "SELECT coa.account_number, SUM(l.debit_amount - l.credit_amount) FROM domain_erp.journal_entry_lines l "
+        "JOIN domain_erp.chart_of_accounts coa ON coa.id = l.account_id WHERE l.journal_entry_id = :j "
+        "GROUP BY coa.account_number"), {"j": journal_id}).all()}
+
+
+def test_zahlungseingang_bucht_bank_an_forderung_und_ziffert_aus(fibu):
+    from sqlalchemy import text
+
+    from app.services.finance_clearing_service import ClearingError, FinanceClearingService
+
+    db, t = fibu
+    svc = FinanceClearingService(db, t)
+    with pytest.raises(ClearingError, match="Skonto"):
+        svc.record_payment("AR-T-1", 980.0, skonto_betrag=20.0, zahlungsdatum=date(2026, 12, 5))
+    ergebnis = svc.record_payment("AR-T-1", 600.0, zahlungsdatum=date(2026, 12, 5), bediener="test")
+    assert _salden(db, ergebnis["journal_entry_id"]) == {"1200": D("600.00"), "1400": D("-600.00")}
+    assert ergebnis["neu_offen"] == pytest.approx(400.0)
+    status = db.execute(text("SELECT status, period FROM domain_erp.journal_entries WHERE id = :j"),
+                        {"j": ergebnis["journal_entry_id"]}).one()
+    assert tuple(status) == ("posted", "2026-12")
+
+
+def test_zahlungseingang_ohne_eindeutiges_bankkonto_bucht_nichts(fibu):
+    from sqlalchemy import text
+
+    from app.services.finance_clearing_service import ClearingError, FinanceClearingService
+
+    db, t = fibu
+    db.execute(text("UPDATE domain_erp.bank_accounts SET is_active = false WHERE tenant_id = :t"), {"t": t})
+    with pytest.raises(ClearingError, match="Bankkonto"):
+        FinanceClearingService(db, t).record_payment("AR-T-1", 100.0, zahlungsdatum=date(2026, 12, 5))
+    assert db.execute(text("SELECT offen FROM domain_erp.offene_posten WHERE tenant_id = :t"), {"t": t}).scalar() == 1000
+
+
+def test_zahlungslauf_bucht_verbindlichkeit_an_bank(fibu):
+    from app.finance.zahlungsbuchung import bank_sachkonto, buche_zahlungslauf
+
+    db, t = fibu
+    bank = bank_sachkonto(db, t, iban="DE89 3704 0044 0532 0130 00")
+    journal = buche_zahlungslauf(db, t, laufnummer="ZL-T-1", tag=date(2026, 12, 6), bankkonto=bank, bediener="test",
+                                 posten=[{"amount": D("300"), "invoice_number": "ER-1", "creditor_id": "L1"},
+                                         {"amount": D("200"), "invoice_number": "ER-2", "creditor_id": "L2"}])
+    assert _salden(db, journal) == {"1600": D("500.00"), "1200": D("-500.00")}

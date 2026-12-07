@@ -1684,3 +1684,4 @@ Migrations- und Schema-Drift-Gate (Nutzerauftrag 06.12.): `check_migration_safet
 - 2026-12-07 Claude: Sonar-Gate main (Zuverlaessigkeit D): 11 Altbefunde behoben - async_sessionmaker in 7 CRM-Diensten, Row-Zugriff Zahlungslauf, Sortierung Tour-Fracht - Branch claude/sonar-main-zuverlaessigkeit-20261207.
 - 2026-12-07 Claude: Anzahlungen und Kz 41/42 (Fall 19) - Anzahlungsrechnung/Schlussrechnung, freigegebener Anzahlungsschluessel als Vorschlag - Branch claude/anzahlungen-kz42-20261207.
 - 2026-12-07 Claude: Alte Einkaufs-Zahlungslaufwege entfernt (Entscheidung 07.12.), /payment-runs mit ISO-20022-Schemapruefung des pain.001 - Branch claude/zahlungslauf-altwege-20261207.
+- 2026-12-07 Claude: Zahlungen in der Fibu (Zahlungseingang Bank an Forderung, Zahlungslauf Verbindlichkeit an Bank, Skonto als Klaerung) - Branch claude/zahlungen-fibu-20261207.

@@ -123598,6 +123598,17 @@
       },
       "PaymentIn": {
         "properties": {
+          "bankkontoId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bankkontoid"
+          },
           "bediener": {
             "anyOf": [
               {

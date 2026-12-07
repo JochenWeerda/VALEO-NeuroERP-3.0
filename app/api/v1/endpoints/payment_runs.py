@@ -11,7 +11,7 @@ from decimal import Decimal
 from datetime import date, datetime
 from pydantic import BaseModel, Field
 import logging
-from app.core.exceptions import ValidationFailedError
+from app.core.exceptions import DomainError, ValidationFailedError
 from app.core.uuid7 import uuid7
 
 from ....core.database import get_db
@@ -723,6 +723,17 @@ async def execute_payment_run(
                 inv["status"] = "BEZAHLT"
                 repo.save_document("ap_invoice", inv_nr, inv, commit=False)
 
+        # Zahlung in der Fibu (07.12.2026): Verbindlichkeit an Bank, Bankkonto ueber die Auftraggeber-IBAN. Skonto aendert
+        # die Vorsteuer (§ 17 UStG) und bleibt bis zur Freigabe der Skontokonten eine Klaerung.
+        from app.finance.zahlungsbuchung import SKONTO_KLAERUNG, bank_sachkonto, buche_zahlungslauf
+
+        if any(Decimal(str(p.get("discount_amount") or 0)) > 0 for p in payment_run.payments):
+            raise HTTPException(status_code=409, detail=SKONTO_KLAERUNG)
+        buche_zahlungslauf(db, tenant_id, laufnummer=payment_run.run_number, posten=payment_run.payments,
+                           tag=payment_run.execution_date,
+                           bankkonto=bank_sachkonto(db, tenant_id, iban=payment_run.initiator_iban),
+                           bediener=str(user.get("sub") or "") or "zahlungslauf")
+
         # Build the response inside the transaction: a failed read must not follow a commit.
         response = await get_payment_run(run_id, tenant_id, db)
         db.commit()
@@ -733,7 +744,7 @@ async def execute_payment_run(
         if exc.status_code >= 500:
             raise HTTPException(status_code=500, detail="Failed to execute payment run") from exc
         raise
-    except ValidationFailedError as abgelehnt:  # z. B. SEPA-Datei nicht schemakonform - fachlich, kein 500
+    except DomainError as abgelehnt:  # SEPA nicht schemakonform, Bankkonto unklar, Periode gesperrt - fachlich, kein 500
         db.rollback()
         raise HTTPException(status_code=422, detail=str(abgelehnt)) from abgelehnt
     except Exception as e:

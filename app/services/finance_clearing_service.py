@@ -54,7 +54,7 @@ class FinanceClearingService:
 
     def _op(self, rechnungsnr: str) -> Optional[dict]:
         r = self.db.execute(
-            text("SELECT id, rechnungsnr, konto_typ, kunde_name, "
+            text("SELECT id, rechnungsnr, konto_typ, kunde_id, kunde_name, "
                  "COALESCE(offen, open_amount, betrag) AS offen, COALESCE(op_status,'offen') AS op_status "
                  "FROM domain_erp.offene_posten WHERE tenant_id = :t AND rechnungsnr = :r LIMIT 1"),
             {"t": self.tenant_id, "r": rechnungsnr},
@@ -63,10 +63,22 @@ class FinanceClearingService:
 
     def record_payment(self, rechnungsnr: str, betrag: float, skonto_betrag: float = 0.0,
                        zahlungsdatum: Optional[date] = None, zahlungsart: str = "ueberweisung",
-                       bediener: str = "KIM") -> dict[str, Any]:
+                       bediener: str = "KIM", bank_account_id: Optional[str] = None) -> dict[str, Any]:
+        """Zahlungseingang: OP ausziffern **und** in der Fibu buchen (Bank an Forderung, ``app/finance/zahlungsbuchung``).
+
+        Skonto ist bis zur Freigabe der Skontokonten durch die Kanzlei eine Klaerung (Entscheidung 07.12.2026).
+        """
+        from app.core.business_time import business_today
+        from app.core.exceptions import DomainError
+        from app.finance.zahlungsbuchung import SKONTO_KLAERUNG, bank_sachkonto, buche_zahlungseingang
+
         op = self._op(rechnungsnr)
         if not op:
             raise ClearingError(f"Offener Posten nicht gefunden: {rechnungsnr}")
+        if op.get("konto_typ") not in (None, "debitoren"):
+            raise ClearingError("Zahlungseingang nur fuer Debitorenposten - Kreditoren werden im Zahlungslauf bezahlt.")
+        if skonto_betrag and float(skonto_betrag) > 0:
+            raise ClearingError(SKONTO_KLAERUNG)
         offen = Decimal(str(op["offen"] or 0))
         if offen <= 0:
             raise ClearingError("Posten ist bereits ausgeziffert.")
@@ -80,7 +92,15 @@ class FinanceClearingService:
         z = Decimal(str(betrag))
         sk = Decimal(str(skonto_betrag or 0))
         skonto_pct = (sk / offen * 100).quantize(Decimal("0.01")) if offen > 0 and sk > 0 else Decimal("0")
-        today = zahlungsdatum or date.today()
+        today = zahlungsdatum or business_today()
+        try:
+            bankkonto = bank_sachkonto(self.db, self.tenant_id, bank_account_id=bank_account_id)
+            journal_id = buche_zahlungseingang(self.db, self.tenant_id, rechnungsnr=rechnungsnr,
+                                               kunde_id=op.get("kunde_id"), betrag=z, tag=today, bankkonto=bankkonto,
+                                               bediener=bediener)
+        except DomainError as abgelehnt:  # Bankkonto unklar, Periode gesperrt, Konto fehlt - nichts wird ausgeziffert
+            self.db.rollback()
+            raise ClearingError(str(abgelehnt)) from abgelehnt
         aid = str(uuid.uuid4())
         self.db.execute(
             text("INSERT INTO domain_shared.op_auszifferungen "
@@ -110,6 +130,7 @@ class FinanceClearingService:
             "neu_offen": res["neu_offen"],
             "voll_ausgeziffert": res["voll_ausgeziffert"],
             "op_status": new_status,
+            "journal_entry_id": journal_id,
         }
 
     def clearings(self, rechnungsnr: str) -> list[dict]:

@@ -227,9 +227,6 @@
     "app/services/feeding_feed_catalog_service.py": {
       "date.today": 2
     },
-    "app/services/finance_clearing_service.py": {
-      "date.today": 1
-    },
     "app/services/finance_dunning_service.py": {
       "date.today": 2
     },
