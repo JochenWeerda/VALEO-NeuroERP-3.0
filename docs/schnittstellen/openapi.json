@@ -20906,6 +20906,105 @@
         "title": "Banking",
         "type": "object"
       },
+      "Bankverbindung": {
+        "properties": {
+          "bevorzugt": {
+            "title": "Bevorzugt",
+            "type": "boolean"
+          },
+          "bic": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bic"
+          },
+          "erfasst_von": {
+            "title": "Erfasst Von",
+            "type": "string"
+          },
+          "freigegeben_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freigegeben Von"
+          },
+          "gueltig_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Bis"
+          },
+          "gueltig_von": {
+            "format": "date",
+            "title": "Gueltig Von",
+            "type": "string"
+          },
+          "iban": {
+            "title": "Iban",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kontoinhaber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kontoinhaber"
+          },
+          "partner_id": {
+            "title": "Partner Id",
+            "type": "string"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "waehrung": {
+            "title": "Waehrung",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "partner_id",
+          "iban",
+          "waehrung",
+          "bevorzugt",
+          "gueltig_von",
+          "status",
+          "quelle",
+          "erfasst_von"
+        ],
+        "title": "Bankverbindung",
+        "type": "object"
+      },
       "BankverbindungCreate": {
         "properties": {
           "bank_name": {
@@ -20992,6 +21091,76 @@
           "iban"
         ],
         "title": "BankverbindungCreate",
+        "type": "object"
+      },
+      "BankverbindungIn": {
+        "additionalProperties": false,
+        "properties": {
+          "bevorzugt": {
+            "default": false,
+            "title": "Bevorzugt",
+            "type": "boolean"
+          },
+          "bic": {
+            "anyOf": [
+              {
+                "maxLength": 11,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bic"
+          },
+          "gueltig_von": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Von"
+          },
+          "iban": {
+            "maxLength": 42,
+            "minLength": 15,
+            "title": "Iban",
+            "type": "string"
+          },
+          "kontoinhaber": {
+            "anyOf": [
+              {
+                "maxLength": 140,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kontoinhaber"
+          },
+          "partner_id": {
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Partner Id",
+            "type": "string"
+          },
+          "waehrung": {
+            "default": "EUR",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Waehrung",
+            "type": "string"
+          }
+        },
+        "required": [
+          "partner_id",
+          "iban"
+        ],
+        "title": "BankverbindungIn",
         "type": "object"
       },
       "BankverbindungOut": {
@@ -123598,6 +123767,17 @@
       },
       "PaymentIn": {
         "properties": {
+          "bankkontoId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bankkontoid"
+          },
           "bediener": {
             "anyOf": [
               {
@@ -158022,6 +158202,21 @@
           "grund"
         ],
         "title": "SperreStornoIn",
+        "type": "object"
+      },
+      "Sperrgrund": {
+        "properties": {
+          "grund": {
+            "maxLength": 300,
+            "minLength": 5,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "Sperrgrund",
         "type": "object"
       },
       "SplitPaymentIn": {
@@ -293337,303 +293532,6 @@
         ]
       }
     },
-    "/api/v1/einkauf/zahlungslaeufe": {
-      "get": {
-        "description": "Holt Zahlungsläufe",
-        "operationId": "get_zahlungslaeufe_api_v1_einkauf_zahlungslaeufe_get",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "status",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Status"
-            }
-          },
-          {
-            "in": "query",
-            "name": "from_date",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "From Date"
-            }
-          },
-          {
-            "in": "query",
-            "name": "to_date",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "To Date"
-            }
-          },
-          {
-            "in": "query",
-            "name": "skip",
-            "required": false,
-            "schema": {
-              "default": 0,
-              "title": "Skip",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 100,
-              "title": "Limit",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Zahlungslaeufe Api V1 Einkauf Zahlungslaeufe Get",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Zahlungslaeufe",
-        "tags": [
-          "Einkauf",
-          "Einkauf"
-        ]
-      },
-      "post": {
-        "description": "Erstellt neuen Zahlungslauf aus offenen Rechnungen\n- Sammelt alle offenen Rechnungen für gewählte Lieferanten\n- Generiert SEPA-XML",
-        "operationId": "create_zahlungslauf_api_v1_einkauf_zahlungslaeufe_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "additionalProperties": true,
-                "title": "Data",
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Create Zahlungslauf",
-        "tags": [
-          "Einkauf",
-          "Einkauf"
-        ]
-      }
-    },
-    "/api/v1/einkauf/zahlungslaeufe/{lauf_id}": {
-      "get": {
-        "description": "Holt einzelnen Zahlungslauf mit Positionen",
-        "operationId": "get_zahlungslauf_api_v1_einkauf_zahlungslaeufe__lauf_id__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "lauf_id",
-            "required": true,
-            "schema": {
-              "title": "Lauf Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Zahlungslauf",
-        "tags": [
-          "Einkauf",
-          "Einkauf"
-        ]
-      }
-    },
-    "/api/v1/einkauf/zahlungslaeufe/{lauf_id}/execute": {
-      "post": {
-        "description": "Führt Zahlungslauf aus — Status auf AUSGEFUEHRT, Rechnungen auf BEZAHLT",
-        "operationId": "execute_zahlungslauf_api_v1_einkauf_zahlungslaeufe__lauf_id__execute_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "lauf_id",
-            "required": true,
-            "schema": {
-              "title": "Lauf Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Execute Zahlungslauf",
-        "tags": [
-          "Einkauf",
-          "Einkauf"
-        ]
-      }
-    },
-    "/api/v1/einkauf/zahlungslaeufe/{lauf_id}/sepa": {
-      "get": {
-        "description": "Holt SEPA-XML für Zahlungslauf (Download)",
-        "operationId": "get_sepa_xml_api_v1_einkauf_zahlungslaeufe__lauf_id__sepa_get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "lauf_id",
-            "required": true,
-            "schema": {
-              "title": "Lauf Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Sepa Xml",
-        "tags": [
-          "Einkauf",
-          "Einkauf"
-        ]
-      }
-    },
     "/api/v1/erechnung/import": {
       "post": {
         "operationId": "import_erechnung_api_v1_erechnung_import_post",
@@ -311945,6 +311843,211 @@
           "open-items",
           "finance",
           "open-items"
+        ]
+      }
+    },
+    "/api/v1/finance/partner-bankverbindungen": {
+      "get": {
+        "operationId": "liste_api_v1_finance_partner_bankverbindungen_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "partner_id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "minLength": 1,
+              "title": "Partner Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Bankverbindung"
+                  },
+                  "title": "Response Liste Api V1 Finance Partner Bankverbindungen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bankverbindungen eines Geschaeftspartners",
+        "tags": [
+          "finance",
+          "zahlungsverkehr"
+        ]
+      },
+      "post": {
+        "operationId": "erfassen_api_v1_finance_partner_bankverbindungen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BankverbindungIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bankverbindung"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bankverbindung erfassen (Entwurf, Freigabe durch eine zweite Person noetig)",
+        "tags": [
+          "finance",
+          "zahlungsverkehr"
+        ]
+      }
+    },
+    "/api/v1/finance/partner-bankverbindungen/{verbindung_id}/freigeben": {
+      "post": {
+        "operationId": "freigeben_api_v1_finance_partner_bankverbindungen__verbindung_id__freigeben_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "verbindung_id",
+            "required": true,
+            "schema": {
+              "title": "Verbindung Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bankverbindung"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bankverbindung freigeben (Vier Augen)",
+        "tags": [
+          "finance",
+          "zahlungsverkehr"
+        ]
+      }
+    },
+    "/api/v1/finance/partner-bankverbindungen/{verbindung_id}/sperren": {
+      "post": {
+        "operationId": "sperren_api_v1_finance_partner_bankverbindungen__verbindung_id__sperren_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "verbindung_id",
+            "required": true,
+            "schema": {
+              "title": "Verbindung Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Sperrgrund"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bankverbindung"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bankverbindung sperren",
+        "tags": [
+          "finance",
+          "zahlungsverkehr"
         ]
       }
     },

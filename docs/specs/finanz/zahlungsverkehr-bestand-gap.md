@@ -56,9 +56,9 @@ Das ist die Kernluecke: OP-Saldo und Personenkonto-Saldo laufen auseinander.
 | # | Luecke | Risiko | Schwere |
 |---|---|---|---|
 | G1 | Mehrere OP-Schreiber ohne Hauptbuchbuchung | Personenkonten/Bank falsch, GoBD | hoch |
-| G2 | Zahlungslauf: die Empfaenger-IBAN kommt aus dem **Anlage-Request** (`PaymentItem.iban` -> `payment_run_items.iban`) und wird nicht gegen freigegebene Stammdaten geprueft; die Vier-Augen-Freigabe sieht den Inhalt, vergleicht ihn aber mit nichts | Zahlungsumleitung (Betrug) | **hoch** |
-| G3 | Keine kanonische Partner-Bankverbindung, keine Gueltigkeit, kein Vier-Augen-Wechsel, keine erneute Freigabe bei IBAN-Aenderung | Betrug, Fehlzahlung | hoch |
-| G4 | Zahlungsstatus vermischt (Auftrag = bezahlt) | Doppel-/Fehlbuchung bei Ablehnung | hoch - **in #312 behoben** (Geldtransit) |
+| G2 | Zahlungslauf: die Empfaenger-IBAN kommt aus dem **Anlage-Request** (`PaymentItem.iban` -> `payment_run_items.iban`) und wird nicht gegen freigegebene Stammdaten geprueft; die Vier-Augen-Freigabe sieht den Inhalt, vergleicht ihn aber mit nichts | Zahlungsumleitung (Betrug) | hoch - **mit Z1 behoben (#315)** |
+| G3 | Keine kanonische Partner-Bankverbindung, keine Gueltigkeit, kein Vier-Augen-Wechsel, keine erneute Freigabe bei IBAN-Aenderung | Betrug, Fehlzahlung | hoch - **mit Z1 behoben (#315)** |
+| G4 | Zahlungsstatus vermischt (Auftrag = bezahlt) | Doppel-/Fehlbuchung bei Ablehnung | hoch - **mit #312 behoben** (Geldtransit) |
 | G5 | Bankabstimmung bucht nicht; Bestaetigung des Zahlungsauftrags (Geldtransit an Bank) nicht angebunden | Geldtransit bleibt offen | mittel |
 | G6 | Skonto ohne Steuerkorrektur (§ 17), ohne Positionsbezug, ohne ZM-Entgeltaenderung; mehrere Rechenwege, `float` | falsche UStVA/ZM | hoch - bis zur Loesung **Klaerung** (#312) |
 | G7 | Zahlungsbedingungen ohne gemeinsamen Rechenkern (Monatsende, 15. Folgemonat, Saison, Ernte, Raten, Kontrakt) und ohne Historisierung | falsche Faelligkeit/Skontofrist | mittel |
@@ -110,7 +110,9 @@ doppelter Kontoauszugsimport, doppelte Ausfuehrung, Teilzahlung, Sammelzahlung, 
 abgelaufene Skontofrist, geaenderte Bankverbindung, abgelehnte Ueberweisung, Ruecklastschrift, Periodensperre,
 Mandantentrennung, Zahlung mit ZM-Entgeltaenderung.
 
-## 6. Empfehlung zur Reihenfolge
+## 6. Stand und Reihenfolge
+
+Erledigt: Z1 (#315), Zahlungsstatus/Geldtransit und Zahlungsbuchung (#312), ISO-20022-Pruefung pain.001 (#310).
 
 Z1 (Betrugsrisiko G2/G3) zuerst, dann Z3 (Bankabstimmung schliesst den Geldtransit), danach Z2, Z4/Z5 (mit
 Kanzleifreigabe der Skontokonten), Z6-Z8.

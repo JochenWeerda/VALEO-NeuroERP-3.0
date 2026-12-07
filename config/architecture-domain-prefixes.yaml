@@ -109,6 +109,7 @@ domains:
       - fints_
       - tse_fiskaly_
       - vies_
+      - iso20022_
       - ist_aggregation_
       - query_center
       - waehrungskurse
@@ -140,6 +141,7 @@ domains:
       - steuernachweise
       - steuerzuordnungen
       - zusammenfassende_meldung
+      - partner_bankverbindungen
       - kontenplan_vorlagen
       - kontenplan_vorlage
       - berichtsschemata
