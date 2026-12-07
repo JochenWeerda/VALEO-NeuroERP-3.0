@@ -136,6 +136,7 @@ def test_zugferd_pdf_hat_eingebettete_schriften_output_intent_und_xml():
     assert "factur-x.xml" in (pdf.attachments or {})
     text_ = pdf.pages[0].extract_text()
     assert HINWEIS_DREIECK in text_ and GRUND_AE in text_  # Pflichthinweise auch im lesbaren Teil
+
     def beschreibung(schrift):
         if "/DescendantFonts" in schrift:
             schrift = schrift["/DescendantFonts"][0].get_object()
@@ -143,3 +144,18 @@ def test_zugferd_pdf_hat_eingebettete_schriften_output_intent_und_xml():
 
     schriften = [f.get_object() for f in pdf.pages[0]["/Resources"]["/Font"].values()]
     assert schriften and all("/FontFile2" in beschreibung(f) for f in schriften)  # eingebettet (PDF/A 6.2.11.4)
+
+
+def test_schlussrechnung_bt113_bt115_bt25_in_ubl_und_cii():
+    daten = BEISPIELE["schlussrechnung-k"]
+    ubl = ET.fromstring(build_xrechnung_xml(daten))
+    summen = ubl.find("cac:LegalMonetaryTotal", UBL)
+    assert summen.find("cbc:TaxInclusiveAmount", UBL).text == "1000.00"
+    assert (summen.find("cbc:PrepaidAmount", UBL).text, summen.find("cbc:PayableAmount", UBL).text) == (
+        "300.00", "700.00")
+    assert ubl.find("cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID", UBL).text == "AZ-T-1"
+    cii = ET.fromstring(build_zugferd_cii_xml(daten))
+    summe = cii.find(".//ram:SpecifiedTradeSettlementHeaderMonetarySummation", CII)
+    assert (summe.find("ram:TotalPrepaidAmount", CII).text, summe.find("ram:DuePayableAmount", CII).text) == (
+        "300.00", "700.00")
+    assert cii.find(".//ram:InvoiceReferencedDocument/ram:IssuerAssignedID", CII).text == "AZ-T-1"

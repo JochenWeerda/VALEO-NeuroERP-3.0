@@ -44,6 +44,12 @@ def rechnung(kategorie: str, kunde_: dict[str, Any], satz: float = 0.0, baustein
     return daten
 
 
+def schlussrechnung() -> dict[str, Any]:
+    daten = rechnung("EU_INTRA_COMMUNITY_SUPPLY", kunde("NL", "NL123456789B01"), nummer="RE-T-2",
+                     bausteine={"warenbewegung": {"abgangsland": "DE", "bestimmungsland": "NL"}})
+    return {**daten, "prepaid_amount": 300.0, "preceding_invoices": [{"id": "AZ-T-1", "date": "2026-10-15"}]}
+
+
 BEISPIELE: dict[str, dict[str, Any]] = {
     "inland-s": rechnung("DE_DOMESTIC_STANDARD", kunde("DE", "DE987654321"), satz=19.0),
     "eu-lieferung-k": rechnung("EU_INTRA_COMMUNITY_SUPPLY", kunde("NL", "NL123456789B01"),
@@ -53,4 +59,5 @@ BEISPIELE: dict[str, dict[str, Any]] = {
     "dreieck-ae": rechnung("EU_TRIANGULAR_INTERMEDIARY_SALE", kunde("DK", "DK99999999"),
                            bausteine={"warenbewegung": {"abgangsland": "NL", "bestimmungsland": "DK"},
                                       "dreiecksgeschaeft": DREIECK}),
+    "schlussrechnung-k": schlussrechnung(),
 }
