@@ -137,7 +137,9 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
                 "meldeart": _ZM_MELDEART[entscheidung.kategorie],
             }
         ergebnis.append(pruefergebnis)
-    return ergebnis
+    from app.finance.steuerfindung import anzahlung
+
+    return anzahlung.pruefe(db, tenant_id, header, positionen, ergebnis, datum)
 
 
 _ZM_MELDEART = {"EU_INTRA_COMMUNITY_SUPPLY": "lieferung", "EU_TRIANGULAR_INTERMEDIARY_SALE": "dreieck"}

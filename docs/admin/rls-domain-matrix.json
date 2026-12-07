@@ -1554,6 +1554,7 @@
     "app/finance/personenkonto.py",
     "app/finance/rohertrag.py",
     "app/finance/router.py",
+    "app/finance/steuerfindung/anzahlung.py",
     "app/finance/steuerfindung/gutschrift.py",
     "app/finance/steuerfindung/voranmeldung.py",
     "app/finance/ustva.py",
