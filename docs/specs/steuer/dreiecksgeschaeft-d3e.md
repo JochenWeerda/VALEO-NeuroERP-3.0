@@ -98,6 +98,18 @@ Tests: `tests/test_steuerfindung_dreieck.py` (Negativfaelle je Befund) und die B
 `tests/test_steuerfindung_beleg.py` (Einkauf vorlaeufig und gesperrt -> Ausgangsrechnung freigegeben -> Einkauf
 endgueltig; fremder Rueckverweis).
 
+## Randfaelle nach dem zweiten Review vom 07.12.2026
+
+| Punkt | Umsetzung |
+|---|---|
+| Mengeneinheiten | Mengen je Artikel in kanonischer Einheit aus `app/core/agrar_units` (Masse kg, Volumen l; Zaehleinheiten nur bei gleicher Einheit vergleichbar); nicht umrechenbare Einheiten -> Klaerung |
+| Teilverkaeufe | kumuliert: alle Belege derselben Art, die auf denselben Einkauf verweisen, zusammen nie ueber der Einkaufsmenge (keine Doppelzuordnung, keine Ueberfakturierung) |
+| Positionen ohne Artikel | nie still ignoriert: Klaerung "Artikelidentitaet" |
+| VIES-Nachweis | `ust_id_pruefung.nachweis_am`: Pruefung bis zur Entscheidung, faellige Wiederholung zum Umsatzstichtag = `ABGELAUFEN` (Klaerung); Pruef-ID, Zeitpunkt, Status und Transaktionsreferenz werden mit der Steuerentscheidung je Position festgehalten (`ust_id_nachweise`) |
+| Endgueltiger Einkauf | Positivliste der Rechnungsstatus (`open`, `posted`, `completed`); zusaetzlich die bei Freigabe festgehaltene Steuerentscheidung jeder Position der Ausgangsrechnung = Dreiecksgeschaeft erster Abnehmer, ohne Abweichung, Steuerbetrag 0 |
+
+Offen: Chargen-/Lieferidentitaet (soweit fachlich erforderlich) - heute ueber Artikel und Menge.
+
 ## Offen (eigene Folge-PRs)
 
 - **Anzahlungsrechnung vor Lieferung** (Fall 19): Die ZM-Zuordnung meldet bei EU-Lieferungen eine Klaerung (#299);

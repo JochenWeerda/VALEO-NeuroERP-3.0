@@ -562,6 +562,9 @@ def test_dreieck_belegkette_rechnungsfreigabe_und_zm(stand):
     item, meta = db.execute(text("SELECT id, metadata FROM domain_docflow.document_items WHERE header_id = :h"),
                             {"h": vk}).one()
     assert meta["steuerentscheidung"]["zm_nachweis"]["meldeart"] == "dreieck"
+    # Die tragenden USt-IdNr.-Pruefungen sind mit der Entscheidung festgehalten (Pruef-ID, Zeitpunkt, Status).
+    nachweise = {n["ust_id"]: n for n in meta["steuerentscheidung"]["ust_id_nachweise"]}
+    assert set(nachweise) == {a, c} and all(n["status"] == "VALID" and n["pruefung_id"] for n in nachweise.values())
     assert meta["steuerentscheidung"]["zm_nachweis"]["ust_id"] == c
 
     journal = str(uuid.uuid4())
@@ -704,3 +707,18 @@ def test_zm_entgeltaenderung_im_zeitraum_der_aenderung_und_berichtigung_im_urspr
                                                          begruendung="Berichtigung Q4"), request, t, db)
     assert [(a.bisher, a.neu) for a in q4_neu.aenderungen] == [(D("1000.00"), D("1100.00"))]
     assert [z.bemessungsgrundlage for z in api.vorschau("2027-02", t, db).zeilen] == [D("-50.00")]
+
+
+def test_ust_id_nachweis_zum_stichtag(stand):
+    from sqlalchemy import text
+
+    from app.finance.steuerfindung.ust_id_pruefung import nachweis_am
+
+    db, t, _ = stand
+    db.execute(text("INSERT INTO domain_crm.ust_id_pruefungen (tenant_id, geprueft_ust_id, provider, status, "
+                    "geprueft_am, naechste_pruefung) VALUES (:t, 'DK12345678', 'VIES', 'VALID', "
+                    "TIMESTAMPTZ '2026-01-10 10:00+00', DATE '2026-04-10')"), {"t": t})
+    assert nachweis_am(db, t, "DK12345678", date(2026, 3, 1))["status"] == "VALID"
+    abgelaufen = nachweis_am(db, t, "dk 1234 5678", date(2026, 6, 1))
+    assert abgelaufen["status"] == "ABGELAUFEN" and abgelaufen["geprueft_am"].startswith("2026-01-10")
+    assert nachweis_am(db, t, "DK99999999", date(2026, 6, 1)) == {"ust_id": "DK99999999", "status": "NOT_CHECKED"}

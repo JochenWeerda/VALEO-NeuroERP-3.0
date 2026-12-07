@@ -15,7 +15,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import date, timedelta
 from typing import Any, Awaitable, Callable, Optional
 
 from sqlalchemy import text
@@ -113,6 +113,26 @@ def letzter_status(db: Session, tenant_id: str, ust_id: str) -> str:
         "SELECT status FROM domain_crm.ust_id_pruefungen WHERE tenant_id = :t AND geprueft_ust_id = :nr "
         "ORDER BY geprueft_am DESC LIMIT 1"), {"t": tenant_id, "nr": normalisieren(ust_id)}).scalar()
     return wert or "NOT_CHECKED"
+
+
+def nachweis_am(db: Session, tenant_id: str, ust_id: str, stichtag: date) -> dict[str, Any]:
+    """Pruefnachweis, auf den sich eine Steuerentscheidung stuetzt (Review 07.12.2026: nie nur "der neueste").
+
+    Massgeblich ist die juengste Pruefung bis zum Entscheidungszeitpunkt. War deren Wiederholung zum Stichtag des
+    Umsatzes bereits faellig (``naechste_pruefung`` < Stichtag), traegt sie den Umsatz nicht: Status ``ABGELAUFEN``.
+    Ergebnis wird mit der Entscheidung festgehalten (Pruef-ID, Zeitpunkt, Status, Transaktionsreferenz).
+    """
+    zeile = db.execute(text(
+        "SELECT id, status, geprueft_am, naechste_pruefung, transaktionsreferenz FROM domain_crm.ust_id_pruefungen "
+        "WHERE tenant_id = :t AND geprueft_ust_id = :nr ORDER BY geprueft_am DESC LIMIT 1"),
+        {"t": tenant_id, "nr": normalisieren(ust_id)}).mappings().first()
+    if not zeile:
+        return {"ust_id": normalisieren(ust_id), "status": "NOT_CHECKED"}
+    status = zeile["status"]
+    if status == "VALID" and zeile["naechste_pruefung"] and zeile["naechste_pruefung"] < stichtag:
+        status = "ABGELAUFEN"
+    return {"ust_id": normalisieren(ust_id), "status": status, "pruefung_id": zeile["id"],
+            "geprueft_am": zeile["geprueft_am"].isoformat(), "transaktionsreferenz": zeile["transaktionsreferenz"]}
 
 
 def faellige_wiederholungen(db: Session, tenant_id: str) -> list[tuple[str, Optional[str]]]:

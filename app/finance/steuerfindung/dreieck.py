@@ -142,15 +142,46 @@ def gegenbeleg_abweichungen(ids: Mapping[str, str], abgang: str, ziel: str,
     if (beleg.get("abgangsland"), beleg.get("bestimmungsland")) != (abgang, ziel):
         verletzt.append(f"verknuepfter Beleg hat eine andere Warenbewegung ({beleg.get('abgangsland')} -> "
                         f"{beleg.get('bestimmungsland')})")
-    eigene, gegen = beleg.get("eigene_artikel") or {}, beleg.get("artikel") or {}
-    fremd = sorted(set(eigene) - set(gegen))
+    eigen, gegen = _mengenblock(beleg.get("eigene_artikel")), _mengenblock(beleg.get("artikel"))
+    weitere = _mengenblock(beleg.get("weitere_artikel"))
+    if eigen["ohne_artikel"] or gegen["ohne_artikel"]:
+        fehlend.append("Artikelidentitaet (Positionen ohne Artikelnummer im Einkauf/Verkauf)")
+    gemischt = sorted(set(eigen["unvergleichbar"]) | set(gegen["unvergleichbar"]))
+    if gemischt:
+        fehlend.append("einheitliche Mengeneinheit je Artikel: " + ", ".join(gemischt))
+    fremd = sorted(set(eigen["mengen"]) - set(gegen["mengen"]))
     if fremd:
         verletzt.append("Liefergegenstaende nicht im verknuepften Beleg: " + ", ".join(fremd))
-    zu_viel = sorted(a for a in set(eigene) & set(gegen) if Decimal(str(eigene[a])) > Decimal(str(gegen[a])))
-    if zu_viel and str(beleg.get("doc_type", "")).startswith("purchase"):
-        # Teillieferungen sind zulaessig - mehr verkaufen als eingekauft nicht.
-        verletzt.append("Verkaufsmenge uebersteigt die Einkaufsmenge: " + ", ".join(zu_viel))
+    andere_einheit = sorted(a for a in set(eigen["mengen"]) & set(gegen["mengen"])
+                            if eigen["einheiten"].get(a) != gegen["einheiten"].get(a))
+    if andere_einheit:
+        fehlend.append("umrechenbare Mengeneinheiten zwischen Einkauf und Verkauf: " + ", ".join(andere_einheit))
+    if str(beleg.get("doc_type", "")).startswith("purchase"):
+        # Teilverkaeufe sind zulaessig - kumuliert (alle Verkaufsbelege derselben Art auf denselben Einkauf) nie
+        # mehr als eingekauft: keine Doppelzuordnung, keine Ueberfakturierung.
+        zu_viel = sorted(
+            a for a in set(eigen["mengen"]) & set(gegen["mengen"]) if a not in andere_einheit
+            and Decimal(eigen["mengen"][a]) + (Decimal(weitere["mengen"][a]) if weitere["einheiten"].get(a)
+                                               == eigen["einheiten"].get(a) and a in weitere["mengen"] else 0)
+            > Decimal(gegen["mengen"][a]))
+        if zu_viel:
+            verletzt.append("Verkaufsmenge (kumuliert ueber alle Teilverkaeufe) uebersteigt die Einkaufsmenge: "
+                            + ", ".join(zu_viel))
     return fehlend, verletzt
+
+
+def _mengenblock(wert: Any) -> dict[str, Any]:
+    """Mengenangaben eines Belegs (``beleg._mengen``); aeltere flache Form {Artikel: Menge} ohne Einheit."""
+    if isinstance(wert, Mapping) and "mengen" in wert:
+        return {"mengen": dict(wert["mengen"]), "einheiten": dict(wert.get("einheiten") or {}),
+                "ohne_artikel": int(wert.get("ohne_artikel") or 0), "unvergleichbar": list(wert.get("unvergleichbar")
+                                                                                         or [])}
+    mengen = dict(wert or {})
+    return {"mengen": mengen, "einheiten": {a: "" for a in mengen}, "ohne_artikel": 0, "unvergleichbar": []}
+
+
+#: Status, in denen eine Ausgangsrechnung endgueltig ausgestellt ist (Positivliste; Review 07.12.2026).
+RECHNUNG_AUSGESTELLT = frozenset({"open", "posted", "completed"})
 
 
 def einkauf_endgueltig(gegenbeleg: Optional[Mapping[str, Any]]) -> Optional[str]:
@@ -160,11 +191,17 @@ def einkauf_endgueltig(gegenbeleg: Optional[Mapping[str, Any]]) -> Optional[str]
     Heilung). Ergebnis: None = endgueltig, sonst der Grund, warum die Einordnung des Einkaufs vorlaeufig bleibt.
     """
     beleg = (gegenbeleg or {}).get("_beleg") or {}
-    if beleg.get("doc_type") != "sales_invoice" or beleg.get("status") in (None, "draft", "cancelled", "reversed"):
+    if beleg.get("doc_type") != "sales_invoice" or beleg.get("status") not in RECHNUNG_AUSGESTELLT:
         return "die Ausgangsrechnung an den letzten Abnehmer ist noch nicht freigegeben"
     fehlt = rechnungsangaben_fehlen(beleg.get("texte") or {}, gegenbeleg or {})
     if fehlt:
         return "der Ausgangsrechnung fehlen Pflichtangaben nach § 14a Abs. 7 UStG: " + ", ".join(fehlt)
+    entscheidungen = beleg.get("entscheidungen") or []
+    if not entscheidungen or any(k != "EU_TRIANGULAR_INTERMEDIARY_SALE" for k in entscheidungen):
+        return ("die bei Freigabe festgehaltene Steuerentscheidung der Ausgangsrechnung ist nicht durchgehend "
+                "'Dreiecksgeschaeft erster Abnehmer'")
+    if beleg.get("abweichungen") or Decimal(str(beleg.get("steuer") or 0)) != 0:
+        return "die Ausgangsrechnung weist Steuer aus oder weicht von der Steuerentscheidung ab"
     return None
 
 

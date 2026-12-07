@@ -49,6 +49,7 @@ def ausgangsrechnung(**mehr) -> dict:
 
     texte = {"fusstext": f"{HINWEIS_DREIECK}. {HINWEIS_STEUERSCHULDNER}. {B} {C}"}
     return gegenbeleg(**{"doc_type": "sales_invoice", "doc_number": "VK-1", "eigene_nummer": "EK-1", "texte": texte,
+                         "entscheidungen": ["EU_TRIANGULAR_INTERMEDIARY_SALE"], "abweichungen": 0, "steuer": "0",
                          **mehr})
 
 
@@ -252,7 +253,7 @@ def test_vies_pruefung_fuer_alle_auslaendischen_beteiligten():
     (gegenbeleg({"ust_id_letzter_abnehmer": "DK87654321"}), "anderen letzter abnehmer"),
     (gegenbeleg(bestimmungsland="SE"), "andere Warenbewegung"),
     (gegenbeleg(artikel={"W-2": "10"}), "Liefergegenstaende nicht im verknuepften Beleg: W-1"),
-    (gegenbeleg(eigene_artikel={"W-1": "12"}), "Verkaufsmenge uebersteigt"),
+    (gegenbeleg(eigene_artikel={"W-1": "12"}), "uebersteigt die Einkaufsmenge"),
     ({**angaben(), "ust_id_erster_abnehmer": B}, "Belegdaten des verknuepften"),
 ])
 def test_gegenbeleg_muss_dieselbe_kette_und_ware_betreffen(gegen, grund):
@@ -285,3 +286,53 @@ def test_klaerung_sperrt_nur_rechnungen_im_dreiecksgeschaeft():
     # Ohne Dreiecksbaustein bleibt es beim Grundsatz "Hinweis statt Sperre"; Bestellungen sperren nie.
     rechnung_freigabefaehig({"doc_type": "purchase_invoice", "bausteine": {}}, offen)
     rechnung_freigabefaehig({"doc_type": "purchase_order", "bausteine": {"dreiecksgeschaeft": angaben()}}, offen)
+
+
+# --- Randfaelle nach dem zweiten Review vom 07.12.2026 --------------------------------------------------------------
+
+def _m(mengen, einheit="kg", ohne=0):
+    return {"mengen": mengen, "einheiten": {a: einheit for a in mengen}, "ohne_artikel": ohne, "unvergleichbar": []}
+
+
+def test_mengen_in_kanonischer_einheit():
+    from app.finance.steuerfindung.beleg import _mengen
+
+    m = _mengen([{"article_number": "W-1", "quantity": 10, "unit": "dt"},
+                 {"article_number": "W-1", "quantity": 1, "unit": "t"},
+                 {"article_number": "S-1", "quantity": 3, "unit": "Stk"},
+                 {"article_number": "", "quantity": 2, "unit": "kg"}])
+    assert m["mengen"]["W-1"] == "2000" and m["einheiten"]["W-1"] == "kg" and m["ohne_artikel"] == 1
+    assert _mengen([{"article_number": "W-1", "quantity": 1, "unit": "t"},
+                    {"article_number": "W-1", "quantity": 1, "unit": "Stk"}])["unvergleichbar"] == ["W-1"]
+
+
+@pytest.mark.parametrize("gegen,ergebnis", [
+    (gegenbeleg(artikel=_m({"W-1": "1000"}), eigene_artikel=_m({"W-1": "1000"})), "EU_TRIANGULAR_INTERMEDIARY_SALE"),
+    (gegenbeleg(artikel=_m({"W-1": "1000"}), eigene_artikel=_m({"W-1": "1000"}, "stk")), "umrechenbare Mengeneinheiten"),
+    (gegenbeleg(artikel=_m({"W-1": "1000"}), eigene_artikel=_m({"W-1": "1000"}, ohne=1)), "Artikelidentitaet"),
+    (gegenbeleg(artikel=_m({"W-1": "1000"}), eigene_artikel=_m({"W-1": "400"}), weitere_artikel=_m({"W-1": "700"})),
+     "kumuliert"),
+    (gegenbeleg(artikel=_m({"W-1": "1000"}), eigene_artikel=_m({"W-1": "400"}), weitere_artikel=_m({"W-1": "600"})),
+     "EU_TRIANGULAR_INTERMEDIARY_SALE"),
+])
+def test_mengenabgleich_einheiten_artikelidentitaet_und_teilverkaeufe(gegen, ergebnis):
+    e = bestimme(fall(gegen=gegen), saetze)
+    assert e.kategorie == ergebnis if ergebnis.startswith("EU_") else (
+        e.kategorie == "TAX_REVIEW_REQUIRED" and ergebnis in e.begruendung), e.begruendung
+
+
+@pytest.mark.parametrize("mehr,grund", [
+    ({"status": "confirmed"}, "noch nicht freigegeben"),           # nur ausdruecklich zugelassene Status
+    ({"entscheidungen": ["TAX_REVIEW_REQUIRED"]}, "festgehaltene Steuerentscheidung"),
+    ({"entscheidungen": []}, "festgehaltene Steuerentscheidung"),
+    ({"steuer": "190.00"}, "weist Steuer aus"),
+    ({"abweichungen": 1}, "weist Steuer aus"),
+])
+def test_einkauf_endgueltig_nur_mit_historisierter_entscheidung_ohne_steuerausweis(mehr, grund):
+    e = bestimme(fall(richtung="einkauf", partner_land="NL", gegen=ausgangsrechnung(**mehr)), saetze)
+    assert e.kategorie == "TAX_REVIEW_REQUIRED" and "vorlaeufig" in e.begruendung and grund in e.begruendung
+
+
+def test_abgelaufene_ust_id_pruefung_traegt_nicht():
+    e = bestimme(fall(dreieck_ust_status={A: "VALID", C: "ABGELAUFEN"}), saetze)
+    assert e.kategorie == "TAX_REVIEW_REQUIRED" and "ABGELAUFEN" in e.begruendung
