@@ -11,6 +11,7 @@ from decimal import Decimal
 from datetime import date, datetime
 from pydantic import BaseModel, Field
 import logging
+from app.core.exceptions import ValidationFailedError
 from app.core.uuid7 import uuid7
 
 from ....core.database import get_db
@@ -641,11 +642,15 @@ async def execute_payment_run(
             PaymentItem(**payment) for payment in payment_run.payments
         ]
 
-        _sepa_xml = generator.generate_credit_transfer(  # noqa: F841
+        sepa_xml = generator.generate_credit_transfer(
             payments=payment_items,
             message_id=payment_run.run_number,
             execution_date=payment_run.execution_date
         )
+        # Referenzvalidator: nur eine schemakonforme pain.001 wird ausgefuehrt (ISO 20022).
+        from app.services.iso20022_validierung import pruefe_pain001
+
+        pruefe_pain001(sepa_xml)
 
         # Save SEPA file
         sepa_file_id = f"SEPA-{run_id}"
@@ -728,6 +733,9 @@ async def execute_payment_run(
         if exc.status_code >= 500:
             raise HTTPException(status_code=500, detail="Failed to execute payment run") from exc
         raise
+    except ValidationFailedError as abgelehnt:  # z. B. SEPA-Datei nicht schemakonform - fachlich, kein 500
+        db.rollback()
+        raise HTTPException(status_code=422, detail=str(abgelehnt)) from abgelehnt
     except Exception as e:
         db.rollback()
         logger.error(f"Error executing payment run: {e}")
@@ -767,6 +775,9 @@ async def get_sepa_xml(
             message_id=payment_run.run_number,
             execution_date=payment_run.execution_date
         )
+        from app.services.iso20022_validierung import pruefe_pain001
+
+        pruefe_pain001(sepa_xml)  # nie eine nicht schemakonforme Datei ausliefern
 
         return Response(
             content=sepa_xml,
@@ -778,6 +789,8 @@ async def get_sepa_xml(
 
     except HTTPException:
         raise
+    except ValidationFailedError as abgelehnt:
+        raise HTTPException(status_code=422, detail=str(abgelehnt)) from abgelehnt
     except Exception as e:
         logger.error(f"Error generating SEPA XML: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to generate SEPA XML: {str(e)}")
