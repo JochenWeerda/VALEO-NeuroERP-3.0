@@ -1685,3 +1685,4 @@ Migrations- und Schema-Drift-Gate (Nutzerauftrag 06.12.): `check_migration_safet
 - 2026-12-07 Claude: Anzahlungen und Kz 41/42 (Fall 19) - Anzahlungsrechnung/Schlussrechnung, freigegebener Anzahlungsschluessel als Vorschlag - Branch claude/anzahlungen-kz42-20261207.
 - 2026-12-07 Claude: ZUGFeRD-PDF/A-3 repariert (factur-x 3, eingebettete Schriften, OutputIntent) und Mustang/veraPDF im Quality Gate - Branch claude/zugferd-pdfa-mustang-20261207.
 - 2026-12-07 Claude: Anzahlungsverrechnung bei der Schlussrechnung (Buchung + OP) und BT-113/BT-115/BT-25 in der E-Rechnung - Branch claude/anzahlung-verrechnung-20261207.
+- 2026-12-07 Claude: Bestands- und Gap-Analyse Zahlungsverkehr (docs/specs/finanz/zahlungsverkehr-bestand-gap.md) - Branch claude/zahlungsverkehr-gap-20261207.
