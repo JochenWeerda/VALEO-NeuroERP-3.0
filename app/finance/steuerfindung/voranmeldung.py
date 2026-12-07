@@ -104,7 +104,8 @@ def _freigegeben(db: Session, tenant_id: str, am: date) -> list[dict[str, Any]]:
     """Die am Stichtag gueltigen freigegebenen Zuordnungen - je Kategorie und Richtung die juengste."""
     return [dict(r) for r in db.execute(text(
         "SELECT DISTINCT ON (kategorie, richtung) kategorie, richtung, erloes_konto, aufwand_konto, steuer_konto, "
-        "vorsteuer_konto, kz_bemessung, kz_steuer, kz_vorsteuer FROM domain_erp.steuerzuordnungen "
+        "vorsteuer_konto, kz_bemessung, kz_steuer, kz_vorsteuer, anzahlung_steuerschluessel "
+        "FROM domain_erp.steuerzuordnungen "
         "WHERE tenant_id = :t AND freigabe = 'freigegeben' AND gueltig_von <= :am "
         "AND (gueltig_bis IS NULL OR gueltig_bis >= :am) ORDER BY kategorie, richtung, gueltig_von DESC"),
         {"t": tenant_id, "am": am}).mappings().fetchmany(500)]
@@ -126,6 +127,18 @@ def ziele(zeile: dict[str, Any]) -> list[tuple[str, _Ziel]]:
                           _Ziel(kz_s or kz_b, "steuer", 1, kat) if (kz_s or kz_b) else None))
         paare.append((zeile.get("vorsteuer_konto"), _Ziel(kz_v, "steuer", -1, kat) if kz_v else None))
     return [(str(k).strip(), z) for k, z in paare if k and str(k).strip() and z]
+
+
+def _anzahlungskonten(db: Session, tenant_id: str, zuordnungen: list[dict[str, Any]], am: date) -> set[str]:
+    """Erloeskonten der freigegebenen Anzahlungsschluessel - bewusst ohne Kennzahl (Fall 19, Kz 41/42 erst mit der
+    Ausfuehrung); sie sind keine Klaerung "Konto ohne Kennzahl"."""
+    codes = sorted({str(z["anzahlung_steuerschluessel"]) for z in zuordnungen if z.get("anzahlung_steuerschluessel")})
+    if not codes:
+        return set()
+    return {str(k).strip() for (k,) in db.execute(text(
+        "SELECT revenue_account FROM domain_erp.tax_keys WHERE tenant_id = :t AND code = ANY(:c) "
+        "AND gueltig_von <= :am AND (gueltig_bis IS NULL OR gueltig_bis >= :am)"),
+        {"t": tenant_id, "c": codes, "am": am}).all() if k}
 
 
 def _steuerkonten_aus_schluesseln(db: Session, tenant_id: str, beginn: date, ende: date) -> set[str]:
@@ -171,7 +184,8 @@ def berechne(db: Session, tenant_id: str, zeitraum: str) -> Voranmeldung:
         salden = kontensalden(db, tenant_id, [periode])
         if zuordnungen:
             monatsende = am.replace(day=monthrange(am.year, am.month)[1])
-            erwartet = _steuerkonten_aus_schluesseln(db, tenant_id, am, monatsende)
+            erwartet = (_steuerkonten_aus_schluesseln(db, tenant_id, am, monatsende)
+                        - _anzahlungskonten(db, tenant_id, zuordnungen, am))
             for konto in sorted(erwartet.intersection(salden).difference(je_konto)):
                 if salden[konto] != (NULL, NULL):
                     klaerungen.append(

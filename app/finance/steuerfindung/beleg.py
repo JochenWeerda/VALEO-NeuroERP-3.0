@@ -216,6 +216,8 @@ def _dreieck_gegenbeleg(db: Session, tenant_id: str, dreieck: dict[str, Any], ei
         "JOIN domain_docflow.document_headers h ON (h.tenant_id, h.id) = (i.tenant_id, i.header_id) "
         "WHERE h.tenant_id = :t AND h.doc_type = :art AND h.deleted_at IS NULL "
         "AND h.status NOT IN ('cancelled', 'reversed') AND h.id::text <> :eigen "
+        # Anzahlungsrechnungen liefern keine Ware - sie zaehlen nicht zu den Teilverkaeufen (E2E-Befund 07.12.2026).
+        "AND coalesce(h.bausteine -> 'abrechnung' ->> 'rechnungsart', '') <> 'anzahlungsrechnung' "
         "AND h.bausteine -> 'dreiecksgeschaeft' ->> 'gegenbeleg' = :nr"),
         {"t": tenant_id, "art": eigene_art, "eigen": str(header.get("id") or ""), "nr": nummer}).mappings().all()
     rueck = str((bausteine.get("dreiecksgeschaeft") or {}).get("gegenbeleg") or "").strip()
