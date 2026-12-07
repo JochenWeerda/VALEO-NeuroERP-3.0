@@ -30,13 +30,17 @@ def w(require_db):
     aussen = verbindung.begin()
     s = Session(bind=verbindung, join_transaction_mode="create_savepoint")
     t, kunde = f"er-{uuid.uuid4().hex[:8]}", str(uuid.uuid4())
-    s.execute(sa.text("INSERT INTO domain_shared.tenants (id, name, is_active) VALUES (:t, 'Landhandel Nord eG', true)"),
-              {"t": t})
+    # Pflichtangaben des Verkaeufers fuer die XRechnung (BR-DE-2/5/6/7, BT-34) - synthetisch.
+    s.execute(sa.text("INSERT INTO domain_shared.tenants (id, name, is_active, settings) VALUES (:t, 'Landhandel Nord eG', "
+                      "true, CAST(:s AS jsonb))"),
+              {"t": t, "s": '{"ust_id": "DE123456789", "anschrift": {"strasse": "Testweg 1", "plz": "26000", '
+                            '"ort": "Teststadt"}, "rechnungskontakt": {"name": "Buchhaltung", "telefon": "+49 4941 1", '
+                            '"email": "rechnung@example.org"}, "bank": {"iban": "DE02120300000000202051"}}'})
     from app.finance.steuerschluessel import richte_skr03_ein
 
     richte_skr03_ein(s, t)
-    s.execute(sa.text("INSERT INTO domain_crm.customers (id, tenant_id, customer_number, company_name) "
-                      "VALUES (:id, :t, 'K-ER', 'Muehle Sued GmbH')"), {"id": kunde, "t": t})
+    s.execute(sa.text("INSERT INTO domain_crm.customers (id, tenant_id, customer_number, company_name, email) "
+                      "VALUES (:id, :t, 'K-ER', 'Muehle Sued GmbH', 'einkauf@example.org')"), {"id": kunde, "t": t})
     s.flush()
     try:
         yield {"db": s, "t": t, "kunde": kunde}
@@ -102,3 +106,19 @@ def test_ohne_archiv_kein_download(w):
     with pytest.raises(HTTPException) as fehlt:
         _lese(w, _rechnung(w))
     assert fehlt.value.status_code == 404
+
+
+def test_fehlende_stammangaben_werden_angefordert_statt_ungueltig_erzeugt(w):
+    w["db"].execute(sa.text("UPDATE domain_shared.tenants SET settings = settings - 'rechnungskontakt' WHERE id = :t"),
+                    {"t": w["t"]})
+    ergebnis = _erzeuge(w, _rechnung(w))
+    assert ergebnis.success is False and "Rechnungskontakt (Telefon)" in str(ergebnis.validationErrors)
+
+
+def test_offene_steuerklaerung_ergibt_keine_e_rechnung(w):
+    beleg = _rechnung(w)
+    w["db"].execute(sa.text("UPDATE domain_docflow.document_items SET metadata = jsonb_build_object("
+                            "'steuerentscheidung', jsonb_build_object('kategorie', 'TAX_REVIEW_REQUIRED', "
+                            "'begruendung', 'Dreiecksgeschaeft unvollstaendig')) WHERE header_id = :h"), {"h": beleg})
+    ergebnis = _erzeuge(w, beleg)
+    assert ergebnis.success is False and "Klaerung offen" in str(ergebnis.validationErrors)
