@@ -78,11 +78,32 @@ und `tests/test_steuerfindung_beleg.py` (Belegkette mit Gegenbeleg, Rechnungsspe
 
 Siehe `docs/specs/steuer/zusammenfassende-meldung-d3c.md`, Abschnitt "Entgeltaenderung und Berichtigung".
 
+## Haertung nach dem Code-Review vom 07.12.2026
+
+Vorab geprueft, was vorgelagert schon abgefangen wird: Der Belegvertrag (`pruefe_kopfbausteine`) laesst fuer die
+Auswahlfelder nur die Werte der Auswahlliste zu, die Gegenbelegsuche lief schon nur im eigenen Mandanten und in der
+gegenlaeufigen Belegart. Direkte Schreibwege (Import, SQL) umgehen den Belegvertrag - deshalb prueft die
+Steuerfindung selbst noch einmal, ohne zweite Engine:
+
+| Befund | Umsetzung |
+|---|---|
+| Auswahlfelder nur gegen `nein`/`ja` geprueft | genau `ja`/`nein`; jeder andere Wert ist "nicht beantwortet" -> Klaerung |
+| Gegenbeleg nur ueber die USt-IdNr. des ersten Abnehmers abgeglichen | eindeutige Nummer, kein Selbstverweis, kein Rueckverweis auf einen anderen Beleg, gleiche Rolle, alle drei USt-IdNrn., gleiche Warenbewegung, gleiche Artikel; Teilmengen zulaessig, Verkaufsmenge nie ueber der Einkaufsmenge |
+| Erster Lieferer ohne Pruefung der bewegten Lieferung | nur bei Transport durch den ersten Lieferer oder den ersten Abnehmer als Abnehmer regulaere ig. Lieferung; sonst ruhende Lieferung -> Klaerung |
+| Einkauf des ersten Abnehmers ohne Bezug zur Ausgangsrechnung | § 25b Abs. 3 erst endgueltig, wenn die verknuepfte Ausgangsrechnung freigegeben ist und die Angaben nach § 14a Abs. 7 traegt; vorher Klaerung ("vorlaeufig") |
+| USt-IdNr. nur ueber das Laenderpraefix | zusaetzlich der VIES-Status (`ust_id_pruefung.letzter_status`) jeder auslaendischen Nummer der Beteiligten: ungueltig -> nicht anwendbar, ungeprueft/Ausfall -> Klaerung |
+| Klaerung ohne Folgen fuer die Buchung | Rechnungen (Verkauf und Einkauf) **mit Dreiecksbaustein** sind mit offener Klaerung nicht freigabefaehig; ohne Baustein bleibt es beim Grundsatz "Hinweis statt Sperre" |
+
+Tests: `tests/test_steuerfindung_dreieck.py` (Negativfaelle je Befund) und die Belegkette in
+`tests/test_steuerfindung_beleg.py` (Einkauf vorlaeufig und gesperrt -> Ausgangsrechnung freigegeben -> Einkauf
+endgueltig; fremder Rueckverweis).
+
 ## Offen (eigene Folge-PRs)
 
 - **Anzahlungsrechnung vor Lieferung** (Fall 19): Die ZM-Zuordnung meldet bei EU-Lieferungen eine Klaerung (#299);
   die Anzahlungsbehandlung in Kz 42 ist noch nicht modelliert.
 - **E-Rechnung (EN 16931)**: Abbildung des Dreiecksgeschaefts in XRechnung/ZUGFeRD (Kategorie, Befreiungsgrund) mit
-  Validierungstests - fachlich zu klaeren, bevor ein Code gesetzt wird.
+  Validierungstests - fachlich geklaert 07.12.2026 (BT-118/151 `AE`, BT-121 `VATEX-EU-AE`, BT-120/BT-22 Hinweise,
+  BT-31/BT-48 tatsaechlich verwendete USt-IdNrn.); intern bleibt § 25b von § 13b getrennt. Umsetzung folgt.
 - **Laengere Lieferketten und erfasste letzte Abnehmer** (UStAE 25b.1): heute Klaerung, keine Automatik.
 - Aufzeichnungspflichten § 25b Abs. 6 ueber die gespeicherte Steuerentscheidung je Position; ein eigener Bericht fehlt.
