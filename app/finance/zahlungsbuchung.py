@@ -167,14 +167,12 @@ def buche_zahlungsausgang(db: Session, tenant_id: str, *, rechnungsnr: str, lief
 
 
 def bankkonto_des_auszugs(db: Session, tenant_id: str, statement_id: str) -> str:
-    """Sachkonto zum Kontoauszug: ueber sein Bankkonto, sonst ueber die IBAN des Auszugs - nie geraten."""
-    auszug = db.execute(text("SELECT bank_account_id, account_iban FROM domain_erp.bank_statements "
-                             "WHERE tenant_id = :t AND id = :id"), {"t": tenant_id, "id": statement_id}).mappings().first()
-    if not auszug:
+    """Sachkonto zum Kontoauszug ueber sein Bankkonto (``bank_statements.bank_account_id`` ist Pflicht) - nie geraten."""
+    konto = db.execute(text("SELECT bank_account_id FROM domain_erp.bank_statements WHERE tenant_id = :t AND id = :id"),
+                       {"t": tenant_id, "id": statement_id}).scalar()
+    if not konto:
         raise ValidationFailedError("Kontoauszug nicht gefunden.")
-    if auszug["bank_account_id"]:
-        return bank_sachkonto(db, tenant_id, bank_account_id=str(auszug["bank_account_id"]))
-    return bank_sachkonto(db, tenant_id, iban=auszug["account_iban"])
+    return bank_sachkonto(db, tenant_id, bank_account_id=str(konto))
 
 
 def zahlungslauf_bestaetigen(db: Session, tenant_id: str, run_id: str, line_id: str, bediener: str) -> dict[str, Any]:

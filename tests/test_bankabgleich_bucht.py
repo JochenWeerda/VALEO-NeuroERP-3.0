@@ -139,3 +139,90 @@ def test_zahlungslauf_wird_mit_der_bankbelastung_bestaetigt_genau_einmal(bank):
     assert db.execute(text("SELECT status FROM domain_erp.payment_runs WHERE id = :id"), {"id": lauf}).scalar() == "confirmed"
     with pytest.raises(ConflictError):
         zahlungslauf_bestaetigen(db, t, lauf, _zeile(db, t, auszug, -200, 5), "test")
+
+
+def _lauf(db, t, summe=200, status="executed"):
+    from sqlalchemy import text
+
+    lauf = str(uuid.uuid4())
+    db.execute(text("INSERT INTO domain_erp.payment_runs (id, tenant_id, run_number, execution_date, initiator_name, "
+                    "initiator_iban, initiator_bic, total_amount, payment_count, status) VALUES (:id, :t, :nr, "
+                    "DATE '2026-12-08', 'Test', 'DE02120300000000202051', 'BYLADEM1001', :s, 1, :st)"),
+               {"id": lauf, "t": t, "nr": f"ZL-{lauf[:6]}", "s": summe, "st": status})
+    return lauf
+
+
+def test_endpunkt_bankbestaetigung_und_fehlercodes(bank):
+    import asyncio
+
+    from app.api.v1.endpoints.payment_runs import BankBestaetigung, bank_confirm_payment_run
+    from app.finance.zahlungsbuchung import buche_zahlungslauf
+
+    db, t, auszug = bank
+    nutzer = {"sub": "pruefer", "roles": ["FINANCE_ADMIN"]}
+    lauf = _lauf(db, t)
+    buche_zahlungslauf(db, t, laufnummer="ZL-E-1", tag=date(2026, 12, 8), bediener="test",
+                       posten=[{"amount": D("200"), "invoice_number": "ER-B-1", "creditor_id": "L1"}])
+    zeile = _zeile(db, t, auszug, -200, 7)
+    entwurf_lauf = _lauf(db, t, status="approved")
+    db.commit()  # Sicherungspunkt: der Endpunkt rollt bei Fehlern nur seinen eigenen Versuch zurueck
+
+    def bestaetigen(run, line):
+        return asyncio.run(bank_confirm_payment_run(run, BankBestaetigung(line_id=line), tenant_id=t, db=db, user=nutzer))
+
+    with pytest.raises(HTTPException) as fehlt:
+        bestaetigen(str(uuid.uuid4()), zeile)
+    assert fehlt.value.status_code == 404
+    with pytest.raises(HTTPException) as entwurf:
+        bestaetigen(entwurf_lauf, zeile)
+    assert entwurf.value.status_code == 409
+    ergebnis = bestaetigen(lauf, zeile)
+    assert (ergebnis.status, ergebnis.run_id) == ("confirmed", lauf)
+    with pytest.raises(HTTPException) as doppelt:
+        bestaetigen(lauf, zeile)
+    assert doppelt.value.status_code == 409
+
+
+def test_klaerungen_der_bestaetigung(bank):
+    from sqlalchemy import text
+
+    from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
+    from app.finance import zahlungsbuchung as zb
+
+    db, t, auszug = bank
+    lauf = _lauf(db, t)
+    with pytest.raises(EntityNotFoundError):
+        zb.zahlungslauf_bestaetigen(db, t, lauf, str(uuid.uuid4()), "test")
+    vergeben = _zeile(db, t, auszug, -200, 8)
+    db.execute(text("UPDATE domain_erp.bank_statement_lines SET status = 'MATCHED' WHERE id = :id"), {"id": vergeben})
+    with pytest.raises(ConflictError, match="schon zugeordnet"):
+        zb.zahlungslauf_bestaetigen(db, t, lauf, vergeben, "test")
+    with pytest.raises(ValidationFailedError, match="Kontoauszug nicht gefunden"):
+        zb.bankkonto_des_auszugs(db, t, str(uuid.uuid4()))
+    assert zb.bankkonto_des_auszugs(db, t, auszug) == "1200"
+    db.execute(text("DELETE FROM domain_shared.system_properties WHERE tenant_id = :t"), {"t": t})
+    with pytest.raises(ValidationFailedError, match="Kreditorenkonto"):
+        zb.buche_zahlungsausgang(db, t, rechnungsnr="ER-X", lieferant_id=None, betrag=D("1"), tag=date(2026, 12, 10),
+                                 bankkonto="1200", bediener="test")
+
+
+def test_zweiter_abgleichsweg_delegiert_und_bucht(bank):
+    import asyncio
+    from types import SimpleNamespace
+
+    from sqlalchemy import text
+
+    from app.api.v1.endpoints.auto_matching import apply_match
+
+    db, t, auszug = bank
+    zeile = _zeile(db, t, auszug, 500, 9)
+    db.commit()
+    anfrage = SimpleNamespace(state=SimpleNamespace(token_claims={"sub": "abgleicher"}))
+    ergebnis = asyncio.run(apply_match(zeile, op_id=f"{t}-AR-B-1", tenant_id=t, db=db, request=anfrage))
+    assert ergebnis["status"] == "ok" and ergebnis["match"]["match_type"] == "FULL"
+    assert D(str(db.execute(text("SELECT offen FROM domain_erp.offene_posten WHERE id = :id"),
+                            {"id": f"{t}-AR-B-1"}).scalar())) == D("0")
+    assert _salden(db, t) == {"1200": D("500.00"), "1400": D("-500.00")}
+    with pytest.raises(HTTPException) as fehlt:
+        asyncio.run(apply_match(str(uuid.uuid4()), op_id=f"{t}-AR-B-1", tenant_id=t, db=db, request=anfrage))
+    assert fehlt.value.status_code == 404
