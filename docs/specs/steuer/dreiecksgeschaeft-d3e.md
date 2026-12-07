@@ -74,6 +74,26 @@ Abholung, gleiche Laender, unterschiedliche USt-IdNrn., Ansaessigkeit, fehlende 
 Sachverhalt, letzter Abnehmer mit und ohne Vorsteuerabzug, keine doppelte Erwerbsbesteuerung, UStVA Kz 42/69/66)
 und `tests/test_steuerfindung_beleg.py` (Belegkette mit Gegenbeleg, Rechnungssperre, ZM aus der Entscheidung).
 
+## Haertung nach dem Code-Review vom 07.12.2026
+
+Vorab geprueft, was vorgelagert schon abgefangen wird: Der Belegvertrag (`pruefe_kopfbausteine`) laesst fuer die
+Auswahlfelder nur die Werte der Auswahlliste zu, die Gegenbelegsuche lief schon nur im eigenen Mandanten und in der
+gegenlaeufigen Belegart. Direkte Schreibwege (Import, SQL) umgehen den Belegvertrag - deshalb prueft die
+Steuerfindung selbst noch einmal, ohne zweite Engine:
+
+| Befund | Umsetzung |
+|---|---|
+| Auswahlfelder nur gegen `nein`/`ja` geprueft | genau `ja`/`nein`; jeder andere Wert ist "nicht beantwortet" -> Klaerung |
+| Gegenbeleg nur ueber die USt-IdNr. des ersten Abnehmers abgeglichen | eindeutige Nummer, kein Selbstverweis, kein Rueckverweis auf einen anderen Beleg, gleiche Rolle, alle drei USt-IdNrn., gleiche Warenbewegung, gleiche Artikel; Teilmengen zulaessig, Verkaufsmenge nie ueber der Einkaufsmenge |
+| Erster Lieferer ohne Pruefung der bewegten Lieferung | nur bei Transport durch den ersten Lieferer oder den ersten Abnehmer als Abnehmer regulaere ig. Lieferung; sonst ruhende Lieferung -> Klaerung |
+| Einkauf des ersten Abnehmers ohne Bezug zur Ausgangsrechnung | § 25b Abs. 3 erst endgueltig, wenn die verknuepfte Ausgangsrechnung freigegeben ist und die Angaben nach § 14a Abs. 7 traegt; vorher Klaerung ("vorlaeufig") |
+| USt-IdNr. nur ueber das Laenderpraefix | zusaetzlich der VIES-Status (`ust_id_pruefung.letzter_status`) jeder auslaendischen Nummer der Beteiligten: ungueltig -> nicht anwendbar, ungeprueft/Ausfall -> Klaerung |
+| Klaerung ohne Folgen fuer die Buchung | Rechnungen (Verkauf und Einkauf) **mit Dreiecksbaustein** sind mit offener Klaerung nicht freigabefaehig; ohne Baustein bleibt es beim Grundsatz "Hinweis statt Sperre" |
+
+Tests: `tests/test_steuerfindung_dreieck.py` (Negativfaelle je Befund) und die Belegkette in
+`tests/test_steuerfindung_beleg.py` (Einkauf vorlaeufig und gesperrt -> Ausgangsrechnung freigegeben -> Einkauf
+endgueltig; fremder Rueckverweis).
+
 ## Offen (eigene Folge-PRs)
 
 - **Entgeltaenderungen** (UStAE 18a.4): nachtraegliche Rabatte/Boni/Aufschlaege im Meldezeitraum der Aenderung,

@@ -27,10 +27,36 @@ def angaben(**mehr) -> dict:
             "ansaessig_im_bestimmungsland": "nein", "gegenbeleg": "EK-1", **mehr}
 
 
+class AlleGueltig(dict):
+    """VIES hat jede auslaendische Nummer bestaetigt (synthetisch)."""
+
+    def get(self, key, default=None):
+        return "VALID"
+
+
+def beleg(**mehr) -> dict:
+    return {"anzahl": 1, "doc_type": "purchase_invoice", "status": "open", "doc_number": "EK-1",
+            "eigene_nummer": "VK-1", "rueckverweis_fremd": False, "abgangsland": "NL", "bestimmungsland": "DK",
+            "artikel": {"W-1": "10"}, "eigene_artikel": {"W-1": "10"}, "texte": {}, **mehr}
+
+
+def gegenbeleg(angaben_mehr=None, **beleg_mehr) -> dict:
+    return {**angaben(gegenbeleg="VK-1", **(angaben_mehr or {})), "_beleg": beleg(**beleg_mehr)}
+
+
+def ausgangsrechnung(**mehr) -> dict:
+    from app.finance.steuerfindung.dreieck import HINWEIS_DREIECK, HINWEIS_STEUERSCHULDNER
+
+    texte = {"fusstext": f"{HINWEIS_DREIECK}. {HINWEIS_STEUERSCHULDNER}. {B} {C}"}
+    return gegenbeleg(**{"doc_type": "sales_invoice", "doc_number": "VK-1", "eigene_nummer": "EK-1", "texte": texte,
+                         **mehr})
+
+
 def fall(richtung="verkauf", gegen=None, **mehr) -> Steuerfall:
     werte = {"richtung": richtung, "leistungsdatum": TAG, "abgangsland": "NL", "bestimmungsland": "DK",
              "warenklasse": "regel", "partner_land": "DK", "partner_unternehmer": True, "ust_id_status": "VALID",
-             "dreieck": angaben(), "dreieck_gegenbeleg": {"ust_id_erster_abnehmer": B} if gegen is None else gegen}
+             "dreieck": angaben(), "dreieck_gegenbeleg": gegenbeleg() if gegen is None else gegen,
+             "dreieck_ust_status": AlleGueltig()}
     werte.update(mehr)
     return Steuerfall(**werte)
 
@@ -78,7 +104,7 @@ def test_10_unvollstaendiger_sachverhalt_ist_klaerung():
 
 
 def test_18_einkauf_des_ersten_abnehmers_ohne_erwerbsteuer():
-    e = bestimme(fall(richtung="einkauf", partner_land="NL", gegen={"ust_id_erster_abnehmer": B}), saetze)
+    e = bestimme(fall(richtung="einkauf", partner_land="NL", gegen=ausgangsrechnung()), saetze)
     assert e.kategorie == "EU_TRIANGULAR_INTERMEDIARY_PURCHASE" and e.satz == Decimal("0")
     assert e.steuerschuldner is None and "§ 25b Abs. 3" in e.rechtsgrundlage
     # Ohne Baustein waere es ein regulaerer ig. Erwerb mit deutscher Erwerbsteuer.
@@ -103,6 +129,11 @@ def test_erster_lieferer_bleibt_regulaere_ig_lieferung_und_rolle_passt_zur_richt
     erster = angaben(rolle="erster_lieferer", ust_id_erster_lieferer="DE123456789", ust_id_erster_abnehmer="ATU12345678")
     e = bestimme(fall(abgangsland="DE", dreieck=erster), saetze)
     assert e.kategorie == "EU_INTRA_COMMUNITY_SUPPLY"
+    # Review 07.12.: die eigene Lieferung ist nur bei passendem Transportveranlasser die bewegte.
+    for transport, grund in ((None, "Transportveranlasser fehlt"), ("letzter_abnehmer", "nicht die bewegte"),
+                             ("erster_abnehmer_als_lieferer", "nicht die bewegte")):
+        ruhend = bestimme(fall(abgangsland="DE", dreieck={**erster, "transport_durch": transport}), saetze)
+        assert ruhend.kategorie == "TAX_REVIEW_REQUIRED" and grund in ruhend.begruendung
     assert bestimme(fall(dreieck=angaben(rolle="letzter_abnehmer")), saetze).kategorie == "TAX_REVIEW_REQUIRED"
 
 
@@ -188,3 +219,69 @@ def test_20_ustva_kz42_kz69_kz66_ueber_freigegebene_zuordnungen():
             assert va.zahllast == Decimal("0.00")  # Steuer nach § 25b Abs. 2 und Vorsteuer heben sich auf
         finally:
             tx.rollback()
+
+
+# --- Haertung nach dem Code-Review vom 07.12.2026 -------------------------------------------------------------------
+
+@pytest.mark.parametrize("feld,wert", [("unmittelbarer_warenfluss", "unbekannt"),
+                                       ("ansaessig_im_bestimmungsland", "vielleicht"),
+                                       ("unmittelbarer_warenfluss", True), ("ansaessig_im_bestimmungsland", "Nein")])
+def test_auswahlfelder_nur_mit_genau_ja_oder_nein(feld, wert):
+    e = bestimme(fall(dreieck=angaben(**{feld: wert})), saetze)
+    assert e.kategorie == "TAX_REVIEW_REQUIRED" and "unvollstaendig" in e.begruendung and "unzulaessig" in e.begruendung
+
+
+def test_vies_pruefung_fuer_alle_auslaendischen_beteiligten():
+    ungueltig = bestimme(fall(dreieck_ust_status={A: "VALID", C: "INVALID"}), saetze)
+    assert ungueltig.kategorie == "TAX_REVIEW_REQUIRED" and "nicht anwendbar" in ungueltig.begruendung
+    assert C in ungueltig.begruendung
+    for status in ({A: "VALID"}, {A: "SERVICE_UNAVAILABLE", C: "VALID"}, None):
+        offen = bestimme(fall(dreieck_ust_status=status), saetze)
+        assert offen.kategorie == "TAX_REVIEW_REQUIRED" and "bestaetigte USt-IdNr.-Pruefung" in offen.begruendung
+    # Die eigene deutsche Nummer prueft VIES nicht (wie bei jeder EU-Lieferung).
+    assert bestimme(fall(dreieck_ust_status={A: "VALID", C: "QUALIFIED_MATCH"}), saetze).kategorie == \
+        "EU_TRIANGULAR_INTERMEDIARY_SALE"
+
+
+@pytest.mark.parametrize("gegen,grund", [
+    (gegenbeleg(anzahl=2), "mehrfach vergeben"),
+    (gegenbeleg(doc_number="VK-1"), "verweist auf den Beleg selbst"),
+    (gegenbeleg(rueckverweis_fremd=True), "auf einen anderen Einkauf/Verkauf"),
+    (gegenbeleg({"rolle": "letzter_abnehmer"}), "andere Rolle"),
+    (gegenbeleg({"ust_id_erster_lieferer": "BE0123456789"}), "anderen erster lieferer"),
+    (gegenbeleg({"ust_id_letzter_abnehmer": "DK87654321"}), "anderen letzter abnehmer"),
+    (gegenbeleg(bestimmungsland="SE"), "andere Warenbewegung"),
+    (gegenbeleg(artikel={"W-2": "10"}), "Liefergegenstaende nicht im verknuepften Beleg: W-1"),
+    (gegenbeleg(eigene_artikel={"W-1": "12"}), "Verkaufsmenge uebersteigt"),
+    ({**angaben(), "ust_id_erster_abnehmer": B}, "Belegdaten des verknuepften"),
+])
+def test_gegenbeleg_muss_dieselbe_kette_und_ware_betreffen(gegen, grund):
+    e = bestimme(fall(gegen=gegen), saetze)
+    assert e.kategorie == "TAX_REVIEW_REQUIRED" and grund in e.begruendung
+
+
+def test_teillieferung_aus_dem_einkauf_ist_zulaessig():
+    teil = gegenbeleg(eigene_artikel={"W-1": "4"})
+    assert bestimme(fall(gegen=teil), saetze).kategorie == "EU_TRIANGULAR_INTERMEDIARY_SALE"
+
+
+@pytest.mark.parametrize("gegen,grund", [
+    (gegenbeleg(doc_type="sales_order", doc_number="AU-1", eigene_nummer="EK-1"), "noch nicht freigegeben"),
+    (ausgangsrechnung(status="draft"), "noch nicht freigegeben"),
+    (ausgangsrechnung(texte={"fusstext": "ohne Angaben"}), "Pflichtangaben nach § 14a Abs. 7"),
+])
+def test_einkauf_des_ersten_abnehmers_bleibt_vorlaeufig_ohne_ordnungsgemaesse_ausgangsrechnung(gegen, grund):
+    e = bestimme(fall(richtung="einkauf", partner_land="NL", gegen=gegen), saetze)
+    assert e.kategorie == "TAX_REVIEW_REQUIRED" and "vorlaeufig" in e.begruendung and grund in e.begruendung
+
+
+def test_klaerung_sperrt_nur_rechnungen_im_dreiecksgeschaeft():
+    from app.finance.steuerfindung.dreieck import rechnung_freigabefaehig
+
+    offen = [{"pos": 1, "kategorie": "TAX_REVIEW_REQUIRED", "abweichung": False, "begruendung": "vorlaeufig"}]
+    for art in ("purchase_invoice", "sales_invoice"):
+        with pytest.raises(ValidationFailedError, match="braucht steuerliche Klaerung"):
+            rechnung_freigabefaehig({"doc_type": art, "bausteine": {"dreiecksgeschaeft": angaben()}}, offen)
+    # Ohne Dreiecksbaustein bleibt es beim Grundsatz "Hinweis statt Sperre"; Bestellungen sperren nie.
+    rechnung_freigabefaehig({"doc_type": "purchase_invoice", "bausteine": {}}, offen)
+    rechnung_freigabefaehig({"doc_type": "purchase_order", "bausteine": {"dreiecksgeschaeft": angaben()}}, offen)

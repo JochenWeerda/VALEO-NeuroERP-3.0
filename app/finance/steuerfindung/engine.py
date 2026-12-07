@@ -64,6 +64,8 @@ class Steuerfall:
     #: Baustein ``dreiecksgeschaeft`` (§ 25b) und der Baustein des verknuepften Gegenbelegs (None = nicht gefunden).
     dreieck: Optional[dict[str, Any]] = None
     dreieck_gegenbeleg: Optional[dict[str, Any]] = None
+    #: VIES-Status je auslaendischer USt-IdNr. der Dreiecksbeteiligten (fehlt = nicht geprueft).
+    dreieck_ust_status: Optional[dict[str, str]] = None
 
 
 @dataclass(frozen=True)
@@ -137,12 +139,20 @@ def _dreieck(fall: Steuerfall, saetze: SatzLeser) -> Steuerentscheidung:
     angaben = fall.dreieck or {}
     rolle, ziel = angaben.get("rolle"), fall.bestimmungsland.upper()
     if rolle == "erster_lieferer" and fall.richtung == "verkauf":
-        # Die bewegte erste Lieferung ist eine regulaere innergemeinschaftliche Lieferung.
+        # Nur wenn die erste Lieferung die bewegte ist (§ 3 Abs. 6a UStG), ist sie eine regulaere ig. Lieferung.
+        transport = angaben.get("transport_durch")
+        if not transport:
+            return _pruefen(fall, "Dreiecksgeschaeft (erster Lieferer): Transportveranlasser fehlt - Zuordnung der "
+                                  "bewegten Lieferung offen.")
+        if transport not in ("erster_lieferer", "erster_abnehmer_als_abnehmer"):
+            return _pruefen(fall, "Dreiecksgeschaeft (erster Lieferer): die eigene Lieferung ist nicht die bewegte - "
+                                  "ruhende Lieferung im Abgangsland, Reihengeschaeft einzeln beurteilen.")
         return _verkauf(replace(fall, dreieck=None), saetze)
     if (rolle, fall.richtung) not in (("erster_abnehmer", "verkauf"), ("erster_abnehmer", "einkauf"),
                                       ("letzter_abnehmer", "einkauf")):
         return _pruefen(fall, f"Dreiecksgeschaeft: Rolle {rolle or 'fehlt'} passt nicht zur Richtung {fall.richtung}.")
-    fehlend, verletzt = d.voraussetzungen(angaben, fall.abgangsland, ziel, EU, fall.dreieck_gegenbeleg)
+    fehlend, verletzt = d.voraussetzungen(angaben, fall.abgangsland, ziel, EU, fall.dreieck_gegenbeleg,
+                                          fall.dreieck_ust_status)
     if verletzt:
         return _pruefen(fall, "§ 25b UStG nicht anwendbar - Reihengeschaeft einzeln beurteilen: " + "; ".join(verletzt),
                         *(f"Ausserdem fehlt: {f}" for f in fehlend))
@@ -156,6 +166,11 @@ def _dreieck(fall: Steuerfall, saetze: SatzLeser) -> Steuerentscheidung:
                                    f"'{d.HINWEIS_STEUERSCHULDNER}', USt-IdNrn. erster und letzter Abnehmer; "
                                    "kein Steuerausweis.", "Zusammenfassende Meldung: Dreiecksgeschaeft."))
     if fall.richtung == "einkauf" and rolle == "erster_abnehmer":
+        vorlaeufig = d.einkauf_endgueltig(fall.dreieck_gegenbeleg)
+        if vorlaeufig:
+            # Entwurf und endgueltige Qualifikation getrennt: ohne wirksame Steuerverlagerung kein § 25b Abs. 3.
+            return _pruefen(fall, "Einkauf des ersten Abnehmers nur vorlaeufig als Dreiecksgeschaeft: " + vorlaeufig
+                            + ". Ohne wirksame Steuerverlagerung entsteht Erwerbsteuer (§ 3d UStG).")
         return _mit_satz(fall, "EU_TRIANGULAR_INTERMEDIARY_PURCHASE", saetze,
                          "Einkauf des ersten Abnehmers: der innergemeinschaftliche Erwerb gilt als besteuert - keine "
                          "Erwerbsteuer.", schuldner=None)

@@ -76,7 +76,7 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
     bewegung = bausteine.get("warenbewegung") or {}
     einfuhr = bausteine.get("einfuhr") or {}
     dreieck = bausteine.get("dreiecksgeschaeft") or None
-    gegenbeleg = _dreieck_gegenbeleg(db, tenant_id, dreieck, einkauf) if dreieck else None
+    gegenbeleg = _dreieck_gegenbeleg(db, tenant_id, dreieck, einkauf, header, positionen) if dreieck else None
     datum = _tag(lieferung.get("liefertermin")) or _tag(header.get("document_date")) or business_today()
     partner = _partner(db, tenant_id, header) or {}
     stand = status_am(db, tenant_id, partner["partner_id"], datum) if partner.get("partner_id") else None
@@ -111,7 +111,8 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
             partner_unternehmer=_UNTERNEHMER.get(str(partner.get("tax_type") or "")),
             abgangsland=str(bewegung.get("abgangsland") or "DE"), bestimmungsland=str(bewegung.get("bestimmungsland") or "DE"),
             ust_id_status=ust_status, nachweis=nachweis,
-            rc_tatbestand=rc_tatbestand, dreieck=dreieck, dreieck_gegenbeleg=gegenbeleg)
+            rc_tatbestand=rc_tatbestand, dreieck=dreieck, dreieck_gegenbeleg=gegenbeleg,
+            dreieck_ust_status=_dreieck_ust_status(db, tenant_id, dreieck) if dreieck else None)
         entscheidung = bestimme(fall, saetze)
         zuordnung = _zuordnung(db, tenant_id, entscheidung.kategorie, fall.richtung, datum)
         if entscheidung.kategorie == "THIRD_COUNTRY_IMPORT" and einfuhr.get("zoll_mrn"):
@@ -138,18 +139,62 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
 _ZM_MELDEART = {"EU_INTRA_COMMUNITY_SUPPLY": "lieferung", "EU_TRIANGULAR_INTERMEDIARY_SALE": "dreieck"}
 
 
-def _dreieck_gegenbeleg(db: Session, tenant_id: str, dreieck: dict[str, Any],
-                        einkauf: bool) -> Optional[dict[str, Any]]:
-    """Baustein ``dreiecksgeschaeft`` des verknuepften Gegenbelegs (Verkauf <-> Einkauf), None = nicht gefunden."""
+def _dreieck_ust_status(db: Session, tenant_id: str, dreieck: dict[str, Any]) -> dict[str, str]:
+    """VIES-Status je auslaendischer USt-IdNr. der Beteiligten - dieselbe Pruefung wie bei jeder EU-Lieferung."""
+    from app.finance.steuerfindung.ust_id_pruefung import auslaendisch_eu, letzter_status, normalisieren
+
+    nummern = {normalisieren(str(dreieck.get(f"ust_id_{k}") or ""))
+               for k in ("erster_lieferer", "erster_abnehmer", "letzter_abnehmer")}
+    return {n: letzter_status(db, tenant_id, n) for n in nummern if n and auslaendisch_eu(n)}
+
+
+def _mengen(positionen: list[dict[str, Any]]) -> dict[str, str]:
+    mengen: dict[str, Decimal] = {}
+    for p in positionen:
+        nr = str(p.get("article_number") or "").strip()
+        if nr:
+            mengen[nr] = mengen.get(nr, Decimal(0)) + Decimal(str(p.get("quantity") or 0))
+    return {k: str(v) for k, v in mengen.items()}
+
+
+def _dreieck_gegenbeleg(db: Session, tenant_id: str, dreieck: dict[str, Any], einkauf: bool,
+                        header: dict[str, Any], positionen: list[dict[str, Any]]) -> Optional[dict[str, Any]]:
+    """Baustein ``dreiecksgeschaeft`` des verknuepften Gegenbelegs (Verkauf <-> Einkauf), None = nicht gefunden.
+
+    Unter ``_beleg`` liegen die Daten fuer den Abgleich der Belegkette (``dreieck.gegenbeleg_abweichungen``):
+    Belegart, Status, Warenbewegung, Artikelmengen, Rechnungstexte und der Rueckverweis. Gesucht wird nur im
+    eigenen Mandanten und nur in der gegenlaeufigen Belegart.
+    """
     nummer = str(dreieck.get("gegenbeleg") or "").strip()
     if not nummer:
         return None
     arten = ["sales_order", "sales_invoice"] if einkauf else ["purchase_order", "purchase_invoice"]
-    zeile = db.execute(text(
-        "SELECT coalesce(bausteine -> 'dreiecksgeschaeft', '{}'::jsonb) FROM domain_docflow.document_headers "
+    zeilen = db.execute(text(
+        "SELECT id, doc_type, status, bausteine FROM domain_docflow.document_headers "
         "WHERE tenant_id = :t AND doc_number = :nr AND doc_type = ANY(:arten) AND deleted_at IS NULL "
-        "ORDER BY updated_at DESC NULLS LAST LIMIT 1"), {"t": tenant_id, "nr": nummer, "arten": arten}).first()
-    return dict(zeile[0]) if zeile else None  # {} = Gegenbeleg ohne Dreiecksangaben
+        "ORDER BY updated_at DESC NULLS LAST"), {"t": tenant_id, "nr": nummer, "arten": arten}).mappings().all()
+    if not zeilen:
+        return None
+    gegen = zeilen[0]
+    bausteine = gegen["bausteine"] or {}
+    artikel = db.execute(text(
+        "SELECT article_number, quantity FROM domain_docflow.document_items WHERE tenant_id = :t AND header_id = :h"),
+        {"t": tenant_id, "h": gegen["id"]}).mappings().all()
+    rueck = str((bausteine.get("dreiecksgeschaeft") or {}).get("gegenbeleg") or "").strip()
+    eigene_nummer = str(header.get("doc_number") or "").strip()
+    eigene_arten = ["purchase_order", "purchase_invoice"] if einkauf else ["sales_order", "sales_invoice"]
+    rueck_fremd = bool(rueck) and rueck != eigene_nummer and db.execute(text(
+        "SELECT 1 FROM domain_docflow.document_headers WHERE tenant_id = :t AND doc_number = :nr "
+        "AND doc_type = ANY(:arten) AND deleted_at IS NULL LIMIT 1"),
+        {"t": tenant_id, "nr": rueck, "arten": eigene_arten}).first() is not None
+    bewegung = bausteine.get("warenbewegung") or {}
+    return {**dict(bausteine.get("dreiecksgeschaeft") or {}), "_beleg": {
+        "anzahl": len(zeilen), "doc_type": gegen["doc_type"], "status": gegen["status"], "doc_number": nummer,
+        "eigene_nummer": eigene_nummer, "rueckverweis_fremd": rueck_fremd,
+        "abgangsland": str(bewegung.get("abgangsland") or "DE").upper(),
+        "bestimmungsland": str(bewegung.get("bestimmungsland") or "DE").upper(),
+        "artikel": _mengen([dict(a) for a in artikel]), "eigene_artikel": _mengen(positionen),
+        "texte": bausteine.get("texte") or {}}}
 
 
 def _zuordnung(db: Session, tenant_id: str, kat: str, richtung: str, am: date) -> Optional[dict[str, Any]]:

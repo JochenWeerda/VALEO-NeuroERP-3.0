@@ -507,6 +507,9 @@ def test_dreieck_belegkette_rechnungsfreigabe_und_zm(stand):
 
     db, t, lieferant = stand
     a, b, c = "NL123456789B01", "DE123456789", "DK12345678"
+    for nummer in (a, c):  # VIES-Bestaetigung der auslaendischen Beteiligten (synthetisch)
+        db.execute(text("INSERT INTO domain_crm.ust_id_pruefungen (tenant_id, geprueft_ust_id, provider, status) "
+                        "VALUES (:t, :nr, 'VIES', 'VALID')"), {"t": t, "nr": nummer})
     bewegung = {"warenbewegung__abgangsland": "NL", "warenbewegung__bestimmungsland": "DK"}
     dreieck = {"rolle": "erster_abnehmer", "ust_id_erster_lieferer": a, "ust_id_erster_abnehmer": b,
                "ust_id_letzter_abnehmer": c, "transport_durch": "erster_lieferer", "unmittelbarer_warenfluss": "ja",
@@ -533,7 +536,28 @@ def test_dreieck_belegkette_rechnungsfreigabe_und_zm(stand):
     db.execute(text("UPDATE domain_docflow.document_headers SET bausteine = jsonb_set(bausteine, '{texte,fusstext}', "
                     "to_jsonb(CAST(:f AS text))) WHERE id = :h"),
                {"h": vk, "f": f"{HINWEIS_DREIECK}. {HINWEIS_STEUERSCHULDNER}. USt-IdNr. {b} / {c}"})
+    # Einkauf des ersten Abnehmers: vor der freigegebenen Ausgangsrechnung nur vorlaeufig - Freigabe gesperrt.
+    db.execute(text("UPDATE domain_docflow.document_headers SET bausteine = jsonb_set(bausteine, "
+                    "'{dreiecksgeschaeft,gegenbeleg}', to_jsonb(CAST(:nr AS text))) WHERE id = :h"),
+               {"h": ek, "nr": db.execute(text("SELECT doc_number FROM domain_docflow.document_headers WHERE id = :h"),
+                                          {"h": vk}).scalar()})
+    (p,) = _pruefung(stand, ek)
+    assert p["kategorie"] == "TAX_REVIEW_REQUIRED" and "vorlaeufig" in p["begruendung"]
+    with pytest.raises(ValidationFailedError, match="braucht steuerliche Klaerung"):
+        with db.begin_nested():
+            DocflowService(db, t, "einkauf-1").release(ek, f"r-{uuid.uuid4().hex}", None, "einkauf-1")
     svc.release(vk, f"r-{uuid.uuid4().hex}", None, "verkauf-1")
+    db.execute(text("UPDATE domain_docflow.document_headers SET bausteine = jsonb_set(bausteine, "
+                    "'{dreiecksgeschaeft,gegenbeleg}', to_jsonb(CAST(:nr AS text))) WHERE id = :h"),
+               {"h": ek, "nr": db.execute(text("SELECT doc_number FROM domain_docflow.document_headers WHERE id = :h"),
+                                          {"h": vk}).scalar()})
+    (p,) = _pruefung(stand, ek)
+    assert p["kategorie"] == "EU_TRIANGULAR_INTERMEDIARY_PURCHASE", p["begruendung"]
+    # Ein zweiter Verkauf ueber dieselbe Ware mit fremdem Rueckverweis ist keine Kette mehr.
+    fremd = _beleg(stand, "sales_invoice", f"{t}-kd-NL", position, **bewegung, **flach,
+                   dreiecksgeschaeft__gegenbeleg=ek_nr)
+    (p,) = _pruefung(stand, fremd)
+    assert p["kategorie"] == "TAX_REVIEW_REQUIRED" and "anderen Einkauf/Verkauf" in p["begruendung"]
     item, meta = db.execute(text("SELECT id, metadata FROM domain_docflow.document_items WHERE header_id = :h"),
                             {"h": vk}).one()
     assert meta["steuerentscheidung"]["zm_nachweis"]["meldeart"] == "dreieck"
