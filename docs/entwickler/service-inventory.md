@@ -135,6 +135,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `ebilanz_xbrl_service` | Real simple-fact XBRL drafts; neither tax-rule validation nor ELSTER submission. |
 | `einkauf_compat_service` | Service layer for compat einkauf domain routes. |
 | `einvoice_generator` | E-Rechnung XRechnung/ZUGFeRD Generator (EN 16931). |
+| `erechnung_steuer` | EN-16931-Steuerangaben der E-Rechnung aus der festgehaltenen Steuerentscheidung (Vorgabe 07.12.2026). |
 | `esg_footprint_service` | ESG-CO2e-Fussabdruck je Charge (UIX-082) — auditierbarer Berechnungskern. |
 | `etikettendruck_service` | Drucker und Druckauftraege — ein Auftrag, der gespeichert ist. |
 | `eudr_register_service` | EUDR-Register — die gemeinsame Mitte der drei Wege. |

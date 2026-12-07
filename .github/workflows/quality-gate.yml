@@ -307,6 +307,17 @@ jobs:
       - name: Check core contamination guardrail
         run: python scripts/check_no_core_contamination.py
 
+      # E-Rechnung (07.12.2026): synthetische Referenzrechnungen je Steuerfall (S, K, G, AE-Dreieck) in UBL und CII
+      # gegen den offiziellen KoSIT-Validator (XRechnung 3.0.2, EN 16931 CII). Versionen/Pruefsummen im Skript.
+      - name: Cache KoSIT-Validator
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/valeo-einvoice-validator
+          key: kosit-validator-1.6.3-xrechnung-3.0.2-2026-08-31
+
+      - name: E-Rechnung gegen den offiziellen KoSIT-Validator
+        run: python scripts/einvoice_validator.py --beispiele
+
       - name: Migrate DB schema (Alembic)
         run: |
           # Schemavertrag gegen den rein migrierten Stand, bevor create_all ORM-Tabellen ohne Migration ergaenzt.
