@@ -127,6 +127,32 @@ class ZmBelegberichtigung(BaseModel):
     bemessungsgrundlage: Decimal = Field(max_digits=18, decimal_places=2)
     nachweisreferenz: str = Field(min_length=1, max_length=120)
     begruendung: str = Field(min_length=5, max_length=500)
+    #: Wann der Fehler erkannt wurde - Frist für die Berichtigung: ein Monat (§ 18a Abs. 10 UStG).
+    erkannt_am: date | None = None
+
+
+class ZmBerichtigt(BaseModel):
+    version: int
+    frist_bis: date | None
+    frist_versaeumt: bool
+
+
+class ZmEntgeltaenderungIn(BaseModel):
+    """Nachträgliche Änderung der Bemessungsgrundlage (§ 17 UStG) über eine gebuchte Gutschriftposition."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    gutschrift_position_id: str = Field(min_length=1, max_length=36)
+    begruendung: str = Field(min_length=5, max_length=500)
+
+
+class ZmEntgeltaenderung(BaseModel):
+    gutschrift_position_id: str
+    position_id: str
+    ust_id: str
+    meldeart: Meldeart
+    meldemonat: str
+    differenz: Decimal
 
 
 class ZmMeldestandIn(BaseModel):
@@ -167,29 +193,116 @@ def _sperre(db: Session, tenant_id: str) -> None:
     db.execute(text("SELECT pg_advisory_xact_lock(hashtext('zm_meldestand'), hashtext(:t))"), {"t": tenant_id})
 
 
+def _monat_spaeter(tag: date) -> date:
+    jahr, monat = tag.year + (tag.month == 12), tag.month % 12 + 1
+    letzter = (date(jahr + (monat == 12), monat % 12 + 1, 1) - date.resolution).day
+    return date(jahr, monat, min(tag.day, letzter))
+
+
 def beleg_berichtigen(db: Session, tenant_id: str, position_id: str,
-                       daten: ZmBelegberichtigung, bearbeiter: str) -> int:
+                       daten: ZmBelegberichtigung, bearbeiter: str, heute: date | None = None) -> ZmBerichtigt:
+    """Berichtigung (§ 18a Abs. 10 UStG, UStAE 18a.5): ursprünglich falsche oder fehlende Angaben.
+
+    Gehört in den **ursprünglichen** Meldezeitraum und ersetzt nichts: jede Berichtigung ist eine neue Version.
+    Eine spätere Minderung des Entgelts (Bonus, Rabatt, Skonto) ist keine Berichtigung - dafür
+    ``entgeltaenderung_erfassen``.
+    """
     ust_id = _ust_id(daten.ust_id)
     _sperre(db, tenant_id)
     if db.execute(text("""
         SELECT 1 FROM domain_erp.zm_belegnachweise WHERE tenant_id=:t AND position_id=:id
     """), {"t": tenant_id, "id": position_id}).scalar_one_or_none() is None:
         raise EntityNotFoundError("ZM-Belegnachweis", position_id)
-    return db.execute(text("""
+    version = db.execute(text("""
         INSERT INTO domain_erp.zm_belegberichtigungen
             (tenant_id, position_id, version, ust_id, meldeart, meldemonat,
-             bemessungsgrundlage, nachweisreferenz, begruendung, bearbeiter)
+             bemessungsgrundlage, nachweisreferenz, begruendung, bearbeiter, erkannt_am)
         SELECT :t, :id, COALESCE(MAX(version), 0) + 1, :ust_id, :meldeart, :meldemonat,
-               :bemessungsgrundlage, :nachweisreferenz, :begruendung, :wer
+               :bemessungsgrundlage, :nachweisreferenz, :begruendung, :wer, :erkannt_am
         FROM domain_erp.zm_belegberichtigungen WHERE tenant_id=:t AND position_id=:id
         RETURNING version
     """), {**daten.model_dump(), "t": tenant_id, "id": position_id, "ust_id": ust_id,
            "wer": bearbeiter}).scalar_one()
+    frist = _monat_spaeter(daten.erkannt_am) if daten.erkannt_am else None
+    return ZmBerichtigt(version=version, frist_bis=frist,
+                        frist_versaeumt=bool(frist and (heute or date.today()) > frist))
+
+
+def entgeltaenderung_erfassen(db: Session, tenant_id: str, daten: ZmEntgeltaenderungIn,
+                              bearbeiter: str) -> ZmEntgeltaenderung:
+    """Nachträgliche Entgeltänderung (UStAE 18a.4): im Meldezeitraum der Änderung, als Differenzbetrag.
+
+    Quelle ist eine gebuchte Gutschriftposition, die aus einer bereits für die ZM bestätigten Rechnungsposition
+    entstanden ist. USt-IdNr. und Meldeart folgen der ursprünglichen Meldung (in der zuletzt berichtigten Fassung),
+    der ursprüngliche Zeitraum bleibt unberührt. Die Summe einer Zeile darf dadurch negativ werden.
+    """
+    gutschrift = db.execute(text("""
+        SELECT h.document_date::date AS datum, h.currency, i.line_total_net, i.line_total_tax, l.from_item_id
+        FROM domain_docflow.document_items i
+        JOIN domain_docflow.document_headers h ON (h.tenant_id, h.id) = (i.tenant_id, i.header_id)
+        LEFT JOIN domain_docflow.document_links l
+               ON l.tenant_id = i.tenant_id AND l.to_item_id = i.id AND l.relation_type = 'invoice_to_credit_memo'
+        WHERE i.tenant_id = :t AND i.id = :position AND h.doc_type = 'sales_credit_memo'
+          AND h.status = 'posted' AND h.deleted_at IS NULL
+          AND EXISTS (
+              SELECT 1 FROM domain_docflow.document_postings p
+              JOIN domain_erp.journal_entries j ON j.tenant_id = p.tenant_id AND j.id = p.journal_entry_id
+              WHERE p.tenant_id = h.tenant_id AND p.header_id = h.id
+                AND p.posting_type = 'post' AND j.status = 'posted'
+          ) FOR UPDATE OF h
+    """), {"t": tenant_id, "position": daten.gutschrift_position_id}).mappings().one_or_none()
+    if not gutschrift:
+        raise EntityNotFoundError("Gebuchte Gutschriftposition", daten.gutschrift_position_id)
+    if not gutschrift["from_item_id"]:
+        raise ValidationFailedError("Die Gutschrift ist mit keiner Rechnungsposition verknüpft - ohne Bezug auf die "
+                                    "ursprüngliche Lieferung keine Entgeltänderung in der ZM.")
+    if gutschrift["currency"] != "EUR" or not gutschrift["line_total_net"] or not gutschrift["datum"]:
+        raise ValidationFailedError("Entgeltänderung erfordert ein Gutschriftdatum und einen EUR-Nettobetrag.")
+    if gutschrift["line_total_tax"] != 0:
+        raise ValidationFailedError("Die Gutschrift enthält deutsche Umsatzsteuer und benötigt Klärung.")
+    _sperre(db, tenant_id)
+    ursprung = db.execute(text("""
+        SELECT COALESCE(b.ust_id, n.ust_id) AS ust_id, COALESCE(b.meldeart, n.meldeart) AS meldeart,
+               COALESCE(b.bemessungsgrundlage, n.bemessungsgrundlage) AS bemessungsgrundlage,
+               COALESCE(b.meldemonat, n.meldemonat) AS meldemonat,
+               (SELECT COALESCE(SUM(differenz), 0) FROM domain_erp.zm_entgeltaenderungen e
+                WHERE e.tenant_id = n.tenant_id AND e.position_id = n.position_id) AS bisher_geaendert
+        FROM domain_erp.zm_belegnachweise n
+        LEFT JOIN LATERAL (
+            SELECT ust_id, meldeart, meldemonat, bemessungsgrundlage FROM domain_erp.zm_belegberichtigungen
+            WHERE tenant_id = n.tenant_id AND position_id = n.position_id ORDER BY version DESC LIMIT 1
+        ) b ON true
+        WHERE n.tenant_id = :t AND n.position_id = :position
+    """), {"t": tenant_id, "position": gutschrift["from_item_id"]}).mappings().one_or_none()
+    if ursprung is None:
+        raise ValidationFailedError("Die ursprüngliche Rechnungsposition ist nicht für die ZM bestätigt - erst die "
+                                    "Lieferung bestätigen, dann die Entgeltänderung.")
+    differenz = -abs(Decimal(gutschrift["line_total_net"]))
+    if ursprung["bemessungsgrundlage"] + ursprung["bisher_geaendert"] + differenz < 0:
+        raise ValidationFailedError("Die Minderungen übersteigen das gemeldete Entgelt - Sachverhalt klären "
+                                    "(Rückgängigmachung oder Berichtigung statt Entgeltänderung).")
+    monat = gutschrift["datum"].isoformat()[:7]
+    if monat < ursprung["meldemonat"]:
+        raise ValidationFailedError("Die Gutschrift liegt vor dem ursprünglichen Meldezeitraum - Berichtigung prüfen.")
+    neu = db.execute(text("""
+        INSERT INTO domain_erp.zm_entgeltaenderungen
+            (tenant_id, aenderung_position_id, position_id, ust_id, meldeart, geaendert_am, meldemonat,
+             differenz, begruendung, bearbeiter)
+        VALUES (:t, :gp, :position, :ust_id, :art, :datum, :monat, :differenz, :grund, :wer)
+        ON CONFLICT (tenant_id, aenderung_position_id) DO NOTHING RETURNING meldemonat
+    """), {"t": tenant_id, "gp": daten.gutschrift_position_id, "position": gutschrift["from_item_id"],
+           "ust_id": ursprung["ust_id"], "art": ursprung["meldeart"], "datum": gutschrift["datum"], "monat": monat,
+           "differenz": differenz, "grund": daten.begruendung, "wer": bearbeiter}).scalar_one_or_none()
+    if neu is None:
+        raise ConflictError("Diese Gutschriftposition ist bereits als Entgeltänderung erfasst.")
+    return ZmEntgeltaenderung(gutschrift_position_id=daten.gutschrift_position_id,
+                              position_id=gutschrift["from_item_id"], ust_id=ursprung["ust_id"],
+                              meldeart=ursprung["meldeart"], meldemonat=monat, differenz=differenz)
 
 
 def _meldedaten(db: Session, tenant_id: str, monate: list[str]) -> tuple[list[dict[str, str | int]], list[ZmZeile]]:
     positionen = db.execute(text("""
-        SELECT n.position_id, COALESCE(b.version, 0) AS version,
+        SELECT n.position_id, COALESCE(b.version, 0) AS version, 'beleg' AS art,
                COALESCE(b.ust_id, n.ust_id) AS ust_id, COALESCE(b.meldeart, n.meldeart) AS meldeart,
                COALESCE(b.bemessungsgrundlage, n.bemessungsgrundlage) AS bemessungsgrundlage
         FROM domain_erp.zm_belegnachweise n
@@ -199,12 +312,18 @@ def _meldedaten(db: Session, tenant_id: str, monate: list[str]) -> tuple[list[di
             WHERE tenant_id = n.tenant_id AND position_id = n.position_id ORDER BY version DESC LIMIT 1
         ) b ON true
         WHERE n.tenant_id = :t AND COALESCE(b.meldemonat, n.meldemonat) = ANY(:monate)
-        ORDER BY n.position_id
+        UNION ALL
+        -- Entgeltänderungen im Zeitraum der Änderung, als Differenz (UStAE 18a.4), nie im Ursprungszeitraum.
+        SELECT e.aenderung_position_id, 0, 'entgeltaenderung', e.ust_id, e.meldeart, e.differenz
+        FROM domain_erp.zm_entgeltaenderungen e
+        WHERE e.tenant_id = :t AND e.meldemonat = ANY(:monate)
+        ORDER BY 1
     """), {"t": tenant_id, "monate": monate}).mappings()
     nachweise: list[dict[str, str | int]] = []
     summen: dict[tuple[str, Meldeart], tuple[Decimal, int]] = {}
     for position in positionen:
-        nachweise.append({"position_id": position["position_id"], "version": position["version"]})
+        nachweise.append({"position_id": position["position_id"], "version": position["version"],
+                          **({"art": "entgeltaenderung"} if position["art"] == "entgeltaenderung" else {})})
         key = (position["ust_id"], position["meldeart"])
         summe, anzahl = summen.get(key, (Decimal(0), 0))
         summen[key] = (summe + position["bemessungsgrundlage"], anzahl + 1)

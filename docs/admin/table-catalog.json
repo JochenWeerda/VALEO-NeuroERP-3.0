@@ -16280,6 +16280,7 @@
           "read_by": [
             "app/api/v1/endpoints/articles.py",
             "app/api/v1/endpoints/einkauf_kpis.py",
+            "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/services/auftrag_lesewege.py",
             "app/services/docflow_belegadapter.py",
             "app/services/docflow_evidence_service.py",
