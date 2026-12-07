@@ -7,7 +7,10 @@ Bank" entstand nie; Bank- und Personenkonten der Fibu kannten die Zahlung nicht.
 Jetzt:
 
 * **Zahlungseingang:** Bank an Forderung (Sammelkonto der Ausgangsrechnung, Personenkonto des Debitors).
-* **Zahlungslauf:** je Posten Verbindlichkeit (Sammelkonto des Kontenrahmens, Personenkonto des Kreditors) an Bank.
+* **Zahlungslauf:** Ausfuehren heisst "Zahlungsauftrag erteilt" (SEPA-Datei), nicht "Bank hat gezahlt" - je Posten
+  Verbindlichkeit (Sammelkonto, Personenkonto des Kreditors) an **Geldtransit**. Erst die bestaetigte Bankbewegung
+  (Kontoauszug) bucht Geldtransit an Bank (``buche_bankbestaetigung``). So bleibt der Bankbestand richtig, und eine
+  abgelehnte Ueberweisung gleicht nichts faelschlich aus (Vorgabe 07.12.2026: Zahlungsstatus trennen).
 * **Bankkonto:** das Sachkonto des Bankkontos (``bank_accounts.gl_account_id``) - im Zahlungslauf ueber die
   Auftraggeber-IBAN, beim Zahlungseingang das angegebene oder das einzige aktive Bankkonto mit Sachkonto.
 * **Skonto** aendert die Bemessungsgrundlage (§ 17 UStG: Umsatzsteuer/Vorsteuer, Kz 41/42/81, ZM-Entgeltaenderung). Es
@@ -82,9 +85,18 @@ def buche_zahlungseingang(db: Session, tenant_id: str, *, rechnungsnr: str, kund
     return str(eintrag.id)
 
 
+def geldtransitkonto(db: Session, tenant_id: str) -> str:
+    from app.finance.steuerschluessel import GELDTRANSITKONTO, kontenrahmen
+
+    rahmen = kontenrahmen(db, tenant_id)
+    if rahmen not in GELDTRANSITKONTO:
+        raise ValidationFailedError("Kein Geldtransitkonto: der Kontenrahmen des Mandanten ist nicht festgelegt.")
+    return GELDTRANSITKONTO[rahmen]
+
+
 def buche_zahlungslauf(db: Session, tenant_id: str, *, laufnummer: str, posten: list[dict[str, Any]], tag: date,
-                       bankkonto: str, bediener: str) -> str:
-    """Je Posten Verbindlichkeit an Bank (Summe); ``posten``: amount, invoice_number, creditor_id."""
+                       bediener: str) -> str:
+    """Zahlungsauftrag: je Posten Verbindlichkeit an Geldtransit; ``posten``: amount, invoice_number, creditor_id."""
     from app.finance.personenkonto import kreditorkonto_fuer_lieferant
     from app.services.finance_eingangsrechnung_buchung import kreditorenkonto
 
@@ -97,10 +109,28 @@ def buche_zahlungslauf(db: Session, tenant_id: str, *, laufnummer: str, posten: 
         zeilen.append({"account_id": fin.account_id_for_number(sammelkonto), "debit_amount": float(betrag),
                        "credit_amount": 0, "description": f"Zahlung {p.get('invoice_number') or laufnummer}",
                        "partner_konto": kreditorkonto_fuer_lieferant(db, tenant_id, p.get("creditor_id"))})
-    zeilen.append({"account_id": fin.account_id_for_number(bankkonto), "debit_amount": 0, "credit_amount": float(summe),
-                   "description": f"Zahlungslauf {laufnummer}"})
+    zeilen.append({"account_id": fin.account_id_for_number(geldtransitkonto(db, tenant_id)), "debit_amount": 0,
+                   "credit_amount": float(summe), "description": f"Zahlungsauftrag {laufnummer} (Geldtransit)"})
     eintrag = fin.create(
         entry_number=f"ZL-{laufnummer}"[:20], description=f"Zahlungslauf {laufnummer}", entry_date=tag, lines=zeilen,
         reference=laufnummer, source="zahlungslauf", document_type="ZAHLUNG", period=tag.isoformat()[:7])
+    fin.post(str(eintrag.id), bediener)
+    return str(eintrag.id)
+
+
+def buche_bankbestaetigung(db: Session, tenant_id: str, *, laufnummer: str, betrag: Decimal, tag: date, bankkonto: str,
+                           bediener: str) -> str:
+    """Bestaetigte Bankbewegung eines Zahlungsauftrags (Kontoauszug): Geldtransit an Bank."""
+    betrag = Decimal(str(betrag)).quantize(CENT)
+    fin = _fin(db, tenant_id)
+    eintrag = fin.create(
+        entry_number=f"ZB-{laufnummer}"[:20], description=f"Bankbelastung Zahlungslauf {laufnummer}", entry_date=tag,
+        lines=[
+            {"account_id": fin.account_id_for_number(geldtransitkonto(db, tenant_id)), "debit_amount": float(betrag),
+             "credit_amount": 0, "description": f"Zahlungslauf {laufnummer} bestaetigt"},
+            {"account_id": fin.account_id_for_number(bankkonto), "debit_amount": 0, "credit_amount": float(betrag),
+             "description": f"Bankbelastung {laufnummer}"},
+        ],
+        reference=laufnummer, source="bankbestaetigung", document_type="ZAHLUNG", period=tag.isoformat()[:7])
     fin.post(str(eintrag.id), bediener)
     return str(eintrag.id)

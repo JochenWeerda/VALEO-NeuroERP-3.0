@@ -34,7 +34,7 @@ def fibu():
                             "VALUES (:id, :t, :k, 'SKR03')"),
                        {"id": str(uuid.uuid4()), "t": t, "k": KONTENRAHMEN_SCHLUESSEL})
             konten = {}
-            for nr, art in (("1200", "asset"), ("1400", "asset"), ("1600", "liability")):
+            for nr, art in (("1200", "asset"), ("1400", "asset"), ("1600", "liability"), ("1360", "asset")):
                 konten[nr] = str(uuid.uuid4())
                 db.execute(text("INSERT INTO domain_erp.chart_of_accounts (id, tenant_id, account_number, account_name, "
                                 "account_type, category, is_active, posting_blocked) VALUES (:id, :t, :nr, :nr, :a, "
@@ -90,12 +90,17 @@ def test_zahlungseingang_ohne_eindeutiges_bankkonto_bucht_nichts(fibu):
     assert db.execute(text("SELECT offen FROM domain_erp.offene_posten WHERE tenant_id = :t"), {"t": t}).scalar() == 1000
 
 
-def test_zahlungslauf_bucht_verbindlichkeit_an_bank(fibu):
-    from app.finance.zahlungsbuchung import bank_sachkonto, buche_zahlungslauf
+def test_zahlungslauf_bucht_auftrag_an_geldtransit_bank_erst_mit_bestaetigung(fibu):
+    """Zahlungsauftrag (SEPA) ist keine Bankzahlung: Verbindlichkeit an Geldtransit; erst die bestaetigte Bankbewegung
+    bucht Geldtransit an Bank (Vorgabe 07.12.2026)."""
+    from app.finance.zahlungsbuchung import bank_sachkonto, buche_bankbestaetigung, buche_zahlungslauf
 
     db, t = fibu
-    bank = bank_sachkonto(db, t, iban="DE89 3704 0044 0532 0130 00")
-    journal = buche_zahlungslauf(db, t, laufnummer="ZL-T-1", tag=date(2026, 12, 6), bankkonto=bank, bediener="test",
+    auftrag = buche_zahlungslauf(db, t, laufnummer="ZL-T-1", tag=date(2026, 12, 6), bediener="test",
                                  posten=[{"amount": D("300"), "invoice_number": "ER-1", "creditor_id": "L1"},
                                          {"amount": D("200"), "invoice_number": "ER-2", "creditor_id": "L2"}])
-    assert _salden(db, journal) == {"1600": D("500.00"), "1200": D("-500.00")}
+    assert _salden(db, auftrag) == {"1600": D("500.00"), "1360": D("-500.00")}  # Bank unberuehrt
+    bank = bank_sachkonto(db, t, iban="DE89 3704 0044 0532 0130 00")
+    bestaetigt = buche_bankbestaetigung(db, t, laufnummer="ZL-T-1", betrag=D("500"), tag=date(2026, 12, 8),
+                                        bankkonto=bank, bediener="test")
+    assert _salden(db, bestaetigt) == {"1360": D("500.00"), "1200": D("-500.00")}
