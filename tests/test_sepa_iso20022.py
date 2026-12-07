@@ -39,3 +39,14 @@ def test_nicht_schemakonforme_datei_wird_abgelehnt():
     assert pain001_fehler(kaputt)
     with pytest.raises(ValidationFailedError, match="nicht schemakonform"):
         pruefe_pain001(kaputt)
+
+
+def test_lange_laufnummer_wird_auf_35_zeichen_gekuerzt():
+    """Gefunden vom Schema-Validator: Laufnummern bis 50 Zeichen ergaben eine MsgId > 35 Zeichen (Bank lehnt ab)."""
+    lang = "run-" + "a" * 46
+    xml = SEPAXMLGenerator("Test", "DE89370400440532013000", "COBADEFFXXX").generate_credit_transfer(
+        [PaymentItem(creditor_id="T", creditor_name="Test", iban="DE27100777770209299700", amount=Decimal("5"),
+                     purpose="Test", end_to_end_id="E2E-" + "b" * 40)], message_id=lang, execution_date=date(2026, 12, 10))
+    assert pain001_fehler(xml) == []
+    assert SEPAXMLGenerator._kennung(lang) == SEPAXMLGenerator._kennung(lang) and len(SEPAXMLGenerator._kennung(lang)) == 35
+    assert SEPAXMLGenerator._kennung(lang) != SEPAXMLGenerator._kennung(lang + "x")
