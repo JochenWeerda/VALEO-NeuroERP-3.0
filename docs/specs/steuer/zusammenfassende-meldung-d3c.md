@@ -43,7 +43,7 @@ Weitere Rechtsgrundlagen: § 18b UStG (UStVA im Ausfuehrungszeitraum), § 14a Ab
 | Kein Steuerausweis | erfuellt (Position mit deutscher Steuer wird abgelehnt) |
 | UStVA Kz 42, Steuerjournal | **fehlt** - die Steuerfindung kennt keine Dreieckskategorie |
 | Rechnungshinweise § 14a Abs. 7 | **fehlt** |
-| Berichtigung vs. Entgeltaenderung | **nur Berichtigung** (Version je Position, urspruenglicher Zeitraum); nachtraegliche Entgeltaenderungen (UStAE 18a.4, Meldezeitraum der Aenderung, negative Summen) fehlen |
+| Berichtigung vs. Entgeltaenderung | getrennt (07.12.2026): Berichtigung als Version im urspruenglichen Zeitraum mit Monatsfrist ab Erkennen; Entgeltaenderung aus gebuchter Gutschrift im Zeitraum der Aenderung, negativ zulaessig |
 
 ## Folgewave D3e: Dreiecksgeschaeft in der zentralen Steuerfindung
 
@@ -72,3 +72,25 @@ Berichtigung des urspruenglichen Zeitraums, Frist ein Monat ab Erkennen.
 
 Kennzahlen und Kategorien werden ueber `steuerzuordnungen` als Entwurf gefuehrt und fachlich freigegeben - keine
 produktive Aktivierung ohne Freigabe.
+
+## Entgeltaenderung und Berichtigung (umgesetzt 07.12.2026)
+
+Zwei getrennte Ereignisarten, zwei getrennte, unveraenderliche Tabellen:
+
+| | A. Entgeltaenderung (§ 17 UStG, UStAE 18a.4) | B. Berichtigung (§ 18a Abs. 10 UStG, UStAE 18a.5) |
+|---|---|---|
+| Anlass | Bonus, Rabatt, Skonto, Preisnachlass nach der Lieferung | urspruenglich falsche oder fehlende Angaben |
+| Quelle | gebuchte Gutschriftposition (`sales_credit_memo`), verknuepft mit der bestaetigten Rechnungsposition | Bearbeiter mit Nachweisreferenz |
+| Meldezeitraum | Monat des Gutschriftdatums (Zeitraum der Aenderung) | urspruenglicher Meldezeitraum |
+| Betrag | Differenz, negativ; Zeilensumme darf negativ werden | ersetzende Gesamtangabe der Position (Version) |
+| USt-IdNr./Meldeart | aus der urspruenglichen Meldung (zuletzt berichtigte Fassung) | neu angegeben |
+| Speicher | `domain_erp.zm_entgeltaenderungen` (eine Zeile je Gutschriftposition) | `domain_erp.zm_belegberichtigungen` (Version je Position, `erkannt_am`) |
+| Frist | - | ein Monat ab `erkannt_am`; Ergebnis meldet `frist_bis` und `frist_versaeumt` |
+
+Klaerungen statt stiller Zuordnung: Gutschrift ohne Rechnungsbezug, Rechnungsposition nicht fuer die ZM bestaetigt,
+Gutschrift mit deutscher Steuer, Minderungen ueber das gemeldete Entgelt hinaus (Rueckgaengigmachung oder Berichtigung
+pruefen), Gutschriftdatum vor dem urspruenglichen Meldezeitraum. Saldierung je USt-IdNr. und Meldeart geschieht in der
+Vorschau und im Meldestand; der Meldestand des urspruenglichen Zeitraums bleibt durch eine Entgeltaenderung
+unveraendert. Die UStVA erfasst die Minderung ueber die Buchung der Gutschrift im Steuerjournal (keine zweite
+Rechnung). Weg: `POST /finance/zusammenfassende-meldung/entgeltaenderungen`. Test:
+`test_zm_entgeltaenderung_im_zeitraum_der_aenderung_und_berichtigung_im_ursprung`.

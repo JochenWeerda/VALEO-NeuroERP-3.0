@@ -9235,6 +9235,59 @@
     ]
    ]
   },
+  "domain_erp.zm_entgeltaenderungen": {
+   "regeln": [
+    [
+     "check",
+     "zm_entgeltaenderungen_bearbeiter_check",
+     "CHECK ((TRIM(BOTH FROM bearbeiter) <> ''::text))"
+    ],
+    [
+     "check",
+     "zm_entgeltaenderungen_begruendung_check",
+     "CHECK ((length(TRIM(BOTH FROM begruendung)) >= 5))"
+    ],
+    [
+     "check",
+     "zm_entgeltaenderungen_differenz_check",
+     "CHECK ((differenz <> (0)::numeric))"
+    ],
+    [
+     "check",
+     "zm_entgeltaenderungen_meldeart_check",
+     "CHECK ((meldeart = ANY (ARRAY['lieferung'::text, 'leistung'::text, 'dreieck'::text])))"
+    ],
+    [
+     "fremdschluessel",
+     "zm_entgeltaenderungen_tenant_id_aenderung_position_id_fkey",
+     "FOREIGN KEY (tenant_id, aenderung_position_id) REFERENCES domain_docflow.document_items(tenant_id, id)"
+    ],
+    [
+     "fremdschluessel",
+     "zm_entgeltaenderungen_tenant_id_position_id_fkey",
+     "FOREIGN KEY (tenant_id, position_id) REFERENCES domain_erp.zm_belegnachweise(tenant_id, position_id)"
+    ],
+    [
+     "primaerschluessel",
+     "zm_entgeltaenderungen_pkey",
+     "PRIMARY KEY (tenant_id, aenderung_position_id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_zm_entgeltaenderung_monat",
+     "CREATE INDEX ix_zm_entgeltaenderung_monat ON domain_erp.zm_entgeltaenderungen USING btree (tenant_id, meldemonat)"
+    ],
+    [
+     "ix_zm_entgeltaenderung_position",
+     "CREATE INDEX ix_zm_entgeltaenderung_position ON domain_erp.zm_entgeltaenderungen USING btree (tenant_id, position_id)"
+    ],
+    [
+     "zm_entgeltaenderungen_pkey",
+     "CREATE UNIQUE INDEX zm_entgeltaenderungen_pkey ON domain_erp.zm_entgeltaenderungen USING btree (tenant_id, aenderung_position_id)"
+    ]
+   ]
+  },
   "domain_erp.zm_meldestaende": {
    "regeln": [
     [

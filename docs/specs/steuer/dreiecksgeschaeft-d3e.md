@@ -74,10 +74,12 @@ Abholung, gleiche Laender, unterschiedliche USt-IdNrn., Ansaessigkeit, fehlende 
 Sachverhalt, letzter Abnehmer mit und ohne Vorsteuerabzug, keine doppelte Erwerbsbesteuerung, UStVA Kz 42/69/66)
 und `tests/test_steuerfindung_beleg.py` (Belegkette mit Gegenbeleg, Rechnungssperre, ZM aus der Entscheidung).
 
+## Entgeltaenderungen (umgesetzt 07.12.2026, Faelle 13-15)
+
+Siehe `docs/specs/steuer/zusammenfassende-meldung-d3c.md`, Abschnitt "Entgeltaenderung und Berichtigung".
+
 ## Offen (eigene Folge-PRs)
 
-- **Entgeltaenderungen** (UStAE 18a.4): nachtraegliche Rabatte/Boni/Aufschlaege im Meldezeitraum der Aenderung,
-  negative Summen, getrennt von der Berichtigung urspruenglicher Fehler (18a.5, Frist ein Monat) - Faelle 13-15.
 - **Anzahlungsrechnung vor Lieferung** (Fall 19): Die ZM-Zuordnung meldet bei EU-Lieferungen eine Klaerung (#299);
   die Anzahlungsbehandlung in Kz 42 ist noch nicht modelliert.
 - **E-Rechnung (EN 16931)**: Abbildung des Dreiecksgeschaefts in XRechnung/ZUGFeRD (Kategorie, Befreiungsgrund) mit

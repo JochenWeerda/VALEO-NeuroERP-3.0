@@ -37,18 +37,28 @@ def vorschau(zeitraum: str = Query(...), tenant_id: str = Depends(get_tenant_id)
              db: Session = Depends(get_db)) -> ZmVorschau:
     return ZmVorschau(zeitraum=zeitraum, zeilen=zm.vorschau(db, tenant_id, zeitraum))
 
-class ZmBelegberichtigt(BaseModel):
+class ZmBelegberichtigt(zm.ZmBerichtigt):
     position_id: str
-    version: int
 
 
 @router.post("/belegnachweise/{position_id}/berichtigungen", status_code=201, response_model=ZmBelegberichtigt,
              dependencies=[Depends(finance_admin)], summary="Berichtigung einer bestätigten ZM-Position speichern")
 def beleg_berichtigen(position_id: str, daten: zm.ZmBelegberichtigung, request: Request,
                        tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> ZmBelegberichtigt:
-    version = zm.beleg_berichtigen(db, tenant_id, position_id, daten, gepruefter_akteur_aus_request(request))
+    ergebnis = zm.beleg_berichtigen(db, tenant_id, position_id, daten, gepruefter_akteur_aus_request(request))
     db.commit()
-    return ZmBelegberichtigt(position_id=position_id, version=version)
+    return ZmBelegberichtigt(position_id=position_id, **ergebnis.model_dump())
+
+
+@router.post("/entgeltaenderungen", status_code=201, response_model=zm.ZmEntgeltaenderung,
+             dependencies=[Depends(finance_admin)],
+             summary="Nachträgliche Entgeltänderung (Gutschrift) im Zeitraum der Änderung erfassen")
+def entgeltaenderung_erfassen(daten: zm.ZmEntgeltaenderungIn, request: Request,
+                              tenant_id: str = Depends(get_tenant_id),
+                              db: Session = Depends(get_db)) -> zm.ZmEntgeltaenderung:
+    ergebnis = zm.entgeltaenderung_erfassen(db, tenant_id, daten, gepruefter_akteur_aus_request(request))
+    db.commit()
+    return ergebnis
 
 
 @router.post("/meldestaende", status_code=201, response_model=zm.ZmMeldestand,

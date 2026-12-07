@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, architect, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-05
+last_reviewed: 2026-12-07
 version: 1.0.0
 description: Generierter Katalog der domain_*-Tabellen aus information_schema.
 ---
@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 735 Tabellen, 9598 Spalten.**
+**31 Schemas, 736 Tabellen, 9610 Spalten.**
 
 ## Schemas
 
@@ -33,7 +33,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_docflow` | `dms-compliance` | 28 | 360 |
 | `domain_docs` | `platform` | 2 | 25 |
 | `domain_einkauf` | `procurement` | 19 | 291 |
-| `domain_erp` | `finance` | 63 | 790 |
+| `domain_erp` | `finance` | 64 | 802 |
 | `domain_finance` | `finance` | 22 | 251 |
 | `domain_futtermittel` | `agrar` | 8 | 83 |
 | `domain_hr` | `hr` | 30 | 361 |
@@ -238,7 +238,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_docflow.document_headers` | `app/api/v1/endpoints/admin_pos.py`, `app/api/v1/endpoints/articles.py`, `app/api/v1/endpoints/belege.py`, `app/api/v1/endpoints/branches.py`, `app/api/v1/endpoints/compat.py`, `app/api/v1/endpoints/credit_management.py`, `app/api/v1/endpoints/crm_360.py`, `app/api/v1/endpoints/crm_360_reads.py`, `app/api/v1/endpoints/crm_kim.py`, `app/api/v1/endpoints/einkauf_ab_erfassung.py`, `app/api/v1/endpoints/einkauf_kpis.py`, `app/api/v1/endpoints/gobd_archiv.py`, `app/api/v1/endpoints/logistics_tours.py`, `app/api/v1/endpoints/pick_lists.py`, `app/api/v1/endpoints/purchase_invoice_verification.py`, `app/api/v1/endpoints/sales_reports.py`, `app/api/v1/endpoints/sustainability.py`, `app/core/dms_ocr_contracts.py`, `app/core/gobd_artifact.py`, `app/finance/agrar_kontierung.py`, `app/finance/steuerfindung/beleg.py`, `app/finance/steuerfindung/nachweise.py`, `app/finance/steuerfindung/zusammenfassende_meldung.py`, `app/services/agent_pruefagenten.py`, `app/services/auftrag_lesewege.py`, `app/services/beleg_abladestellen.py`, `app/services/beleg_artikel.py`, `app/services/beleg_erechnung.py`, `app/services/beleg_liste.py`, `app/services/beleg_umrechnung.py`, `app/services/bestell_kommunikation_service.py`, `app/services/customer_reference.py`, `app/services/docflow_artifact_service.py`, `app/services/docflow_belegadapter.py`, `app/services/docflow_evidence_service.py`, `app/services/docflow_followup_service.py`, `app/services/docflow_freigabe.py`, `app/services/docflow_return_service.py`, `app/services/docflow_service.py`, `app/services/document_control_projection.py`, `app/services/einkauf_compat_service.py`, `app/services/finance_freigabe.py`, `app/services/gebinde_aufloesung.py`, `app/services/governance_beschluss_service.py`, `app/services/gutschrift_docflow.py`, `app/services/ist_aggregation_service.py`, `app/services/kontrollkorb.py`, `app/services/loeschpruefung.py`, `app/services/logistics_disposition_service.py`, `app/services/mask_rollout_summary_service.py`, `app/services/mcp_execution_service.py`, `app/services/o2c_chain_service.py`, `app/services/procurement_match_service.py`, `app/services/procurement_service.py`, `app/services/sales_credit_service.py`, `app/services/sales_match_service.py`, `app/services/sales_offer_import.py`, `app/services/self_billing_docflow.py`, `app/services/settlement_document_archive_service.py`, `app/services/spiegel_beleg_abgleich.py`, `app/services/warehouse_service.py`, `app/services/wareneingang_avis_service.py` | `app/core/gobd_artifact.py`, `app/services/beleg_umrechnung.py`, `app/services/docflow_create_command.py`, `app/services/docflow_gobd_service.py`, `app/services/docflow_service.py`, `app/services/docflow_update_command.py`, `app/services/governance_beschluss_service.py`, `app/services/loeschlauf.py`, `app/services/mcp_execution_service.py`, `app/services/settlement_document_archive_service.py`, `app/services/wareneingang_avis_service.py` | `admin/branches/detail` |
 | `domain_docflow.document_item_gebinde_abbilder` | `app/services/gebinde_aufloesung.py` | `app/services/gebinde_aufloesung.py` | — |
 | `domain_docflow.document_items` | `app/api/v1/endpoints/articles.py`, `app/api/v1/endpoints/compat.py`, `app/api/v1/endpoints/einkauf_ab_erfassung.py`, `app/api/v1/endpoints/einkauf_kpis.py`, `app/api/v1/endpoints/gobd_archiv.py`, `app/api/v1/endpoints/sales_reports.py`, `app/api/v1/endpoints/sustainability.py`, `app/core/dms_ocr_contracts.py`, `app/finance/agrar_kontierung.py`, `app/finance/steuerfindung/zusammenfassende_meldung.py`, `app/services/beleg_abladestellen.py`, `app/services/beleg_artikel.py`, `app/services/docflow_freigabe.py`, `app/services/docflow_service.py`, `app/services/docflow_update_command.py`, `app/services/gebinde_aufloesung.py`, `app/services/ist_aggregation_service.py`, `app/services/loeschlauf.py`, `app/services/logistics_disposition_service.py`, `app/services/mcp_execution_service.py`, `app/services/o2c_chain_service.py`, `app/services/procurement_match_service.py`, `app/services/procurement_service.py`, `app/services/sales_match_service.py`, `app/services/warehouse_service.py` | `app/services/docflow_service.py`, `app/services/docflow_update_command.py`, `app/services/gebinde_aufloesung.py` | — |
-| `domain_docflow.document_links` | `app/api/v1/endpoints/articles.py`, `app/api/v1/endpoints/einkauf_kpis.py`, `app/services/auftrag_lesewege.py`, `app/services/docflow_belegadapter.py`, `app/services/docflow_evidence_service.py`, `app/services/docflow_freigabe.py`, `app/services/docflow_service.py`, `app/services/docflow_update_command.py`, `app/services/document_control_projection.py`, `app/services/loeschlauf.py`, `app/services/mcp_execution_service.py`, `app/services/o2c_chain_service.py`, `app/services/procurement_match_service.py`, `app/services/sales_match_service.py` | `app/services/docflow_service.py` | — |
+| `domain_docflow.document_links` | `app/api/v1/endpoints/articles.py`, `app/api/v1/endpoints/einkauf_kpis.py`, `app/finance/steuerfindung/zusammenfassende_meldung.py`, `app/services/auftrag_lesewege.py`, `app/services/docflow_belegadapter.py`, `app/services/docflow_evidence_service.py`, `app/services/docflow_freigabe.py`, `app/services/docflow_service.py`, `app/services/docflow_update_command.py`, `app/services/document_control_projection.py`, `app/services/loeschlauf.py`, `app/services/mcp_execution_service.py`, `app/services/o2c_chain_service.py`, `app/services/procurement_match_service.py`, `app/services/sales_match_service.py` | `app/services/docflow_service.py` | — |
 | `domain_docflow.document_postings` | `app/finance/steuerfindung/zusammenfassende_meldung.py`, `app/services/docflow_belegadapter.py`, `app/services/docflow_evidence_service.py`, `app/services/docflow_service.py`, `app/services/loeschlauf.py` | `app/services/docflow_service.py` | — |
 | `domain_docflow.document_return_audit` | `app/services/docflow_return_service.py` | `app/services/docflow_return_service.py` | — |
 | `domain_docflow.document_return_cases` | `app/api/v1/endpoints/docflow_return.py`, `app/services/docflow_return_service.py` | `app/services/docflow_return_service.py` | — |
@@ -336,6 +336,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_erp.versicherungen` | `app/services/schaden_service.py` | — | — |
 | `domain_erp.zm_belegberichtigungen` | `app/finance/steuerfindung/zusammenfassende_meldung.py` | `app/finance/steuerfindung/zusammenfassende_meldung.py` | — |
 | `domain_erp.zm_belegnachweise` | `app/finance/steuerfindung/zusammenfassende_meldung.py` | `app/finance/steuerfindung/zusammenfassende_meldung.py` | — |
+| `domain_erp.zm_entgeltaenderungen` | `app/finance/steuerfindung/zusammenfassende_meldung.py` | `app/finance/steuerfindung/zusammenfassende_meldung.py` | — |
 | `domain_erp.zm_meldestaende` | `app/finance/steuerfindung/zusammenfassende_meldung.py` | `app/finance/steuerfindung/zusammenfassende_meldung.py` | — |
 | `domain_finance.asset_depreciation_runs` | `app/api/v1/endpoints/asset_accounting.py` | — | — |
 | `domain_finance.aufbewahrungsfristen` | `app/finance/gobd.py`, `app/finance/models.py` | `app/finance/gobd.py` | — |
@@ -1097,8 +1098,9 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `ustva_quellenfreigaben` | `finance` | native | `tenant_id` | tenant_id, ab_monat, bearbeiter, begruendung, freigegeben_am |
 | `vat_returns` | `finance` | native | `id` | id, tenant_id, period, return_type, taxpayer_name, tax_id, vat_id, total_sales_net, total_input_tax, total_output_tax, vat_payable, positions, status, calculated_at, validated_at, submitted_at, notes, created_at, updated_at, calculated_by, validated_by, approved_by, approved_at, submitted_by, elster_transferticket, berechnungsquelle |
 | `versicherungen` | `finance` | native | `id` | id, tenant_id, bezeichnung, vertragsnummer, typ, versicherer, gueltig_von, gueltig_bis, meldefrist_tage, ansprechpartner, kontakt, aktiv, created_at, updated_at |
-| `zm_belegberichtigungen` | `finance` | native | `tenant_id`, `position_id`, `version` | tenant_id, position_id, version, ust_id, meldeart, meldemonat, bemessungsgrundlage, nachweisreferenz, begruendung, bearbeiter, erfasst_am |
+| `zm_belegberichtigungen` | `finance` | native | `tenant_id`, `position_id`, `version` | tenant_id, position_id, version, ust_id, meldeart, meldemonat, bemessungsgrundlage, nachweisreferenz, begruendung, bearbeiter, erfasst_am, erkannt_am |
 | `zm_belegnachweise` | `finance` | native | `tenant_id`, `position_id` | tenant_id, position_id, ust_id, meldeart, ausgefuehrt_am, meldemonat, bemessungsgrundlage, bearbeiter, begruendung, erfasst_am |
+| `zm_entgeltaenderungen` | `finance` | native | `tenant_id`, `aenderung_position_id` | tenant_id, aenderung_position_id, position_id, ust_id, meldeart, geaendert_am, meldemonat, differenz, begruendung, bearbeiter, erfasst_am |
 | `zm_meldestaende` | `finance` | native | `id` | id, tenant_id, zeitraum, version, vorversion_id, bestaetigte_positionen, zeilen, aenderungen, begruendung, bearbeiter, erfasst_am |
 
 ## `domain_finance`

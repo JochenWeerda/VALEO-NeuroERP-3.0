@@ -13,6 +13,7 @@ from datetime import date
 import pytest
 
 WURZEL = Path(__file__).resolve().parents[1]
+D = Decimal
 
 
 def _migration(conn, name):
@@ -580,3 +581,102 @@ def test_zm_dreieck_ohne_steuerentscheidung_abgelehnt(stand):
     with pytest.raises(ValidationFailedError, match="§ 25b"):
         zm.bestaetigen(db, t, zm.ZmBestaetigung(position_id=item, meldeart="dreieck", ausgefuehrt_am=date(2026, 12, 1),
                                                 ust_id="DK12345678", begruendung="nur ausgewaehlt"), "test")
+
+
+def _gebucht(db, t, beleg, datum, steuerfrei=True):
+    from sqlalchemy import text
+
+    journal = str(uuid.uuid4())
+    db.execute(text("INSERT INTO domain_erp.journal_entries (id, tenant_id, entry_number, entry_date, posting_date, "
+                    "status, period) VALUES (:j, :t, :nr, :d, :d, 'posted', :p)"),
+               {"j": journal, "t": t, "nr": f"ZM-{journal[:8]}", "d": datum, "p": datum.isoformat()[:7]})
+    db.execute(text("INSERT INTO domain_docflow.document_postings (id, tenant_id, header_id, posting_type, "
+                    "journal_entry_id, amount, currency) VALUES (:id, :t, :h, 'post', :j, 0, 'EUR')"),
+               {"id": str(uuid.uuid4()), "t": t, "h": beleg, "j": journal})
+    db.execute(text("UPDATE domain_docflow.document_headers SET status = 'posted', document_date = :d "
+                    "WHERE tenant_id = :t AND id = :h"), {"t": t, "h": beleg, "d": datum})
+    if steuerfrei:
+        db.execute(text("UPDATE domain_docflow.document_items SET line_total_tax = 0, "
+                        "line_total_gross = line_total_net WHERE tenant_id = :t AND header_id = :h"),
+                   {"t": t, "h": beleg})
+    return db.execute(text("SELECT id FROM domain_docflow.document_items WHERE tenant_id = :t AND header_id = :h "
+                           "ORDER BY line_number"), {"t": t, "h": beleg}).scalars().all()
+
+
+def _gutschrift(stand, rechnung, rechnung_pos, betrag, datum, verknuepft=True):
+    from sqlalchemy import text
+
+    db, t, _ = stand
+    beleg = _beleg(stand, "sales_credit_memo", f"{t}-kd-NL",
+                   [{"article_number": "DU-1", "quantity": 1, "unit_price": betrag, "tax_code": "3"}])
+    pos, = _gebucht(db, t, beleg, datum)
+    if verknuepft:
+        db.execute(text("INSERT INTO domain_docflow.document_links (id, tenant_id, from_header_id, to_header_id, "
+                        "relation_type, from_item_id, to_item_id, quantity_linked, created_at) VALUES "
+                        "(:id, :t, :f, :z, 'invoice_to_credit_memo', :fi, :zi, 1, now())"),
+                   {"id": str(uuid.uuid4()), "t": t, "f": rechnung, "z": beleg, "fi": rechnung_pos, "zi": pos})
+    return pos
+
+
+def test_zm_entgeltaenderung_im_zeitraum_der_aenderung_und_berichtigung_im_ursprung(stand):
+    """Fälle 13-15 (Vorgabe 06.12.): Bonus im Folgejahr, ursprünglich falsche Bemessungsgrundlage, negative Summe."""
+    from types import SimpleNamespace
+
+    from app.api.v1.endpoints import zusammenfassende_meldung as api
+    from app.core.exceptions import ConflictError, ValidationFailedError
+    from app.finance.steuerfindung import zusammenfassende_meldung as zm
+
+    db, t, _ = stand
+    request = SimpleNamespace(state=SimpleNamespace(token_claims={"sub": "buchhaltung-test"}))
+    rechnung = _beleg(stand, "sales_invoice", f"{t}-kd-NL",
+                      [{"article_number": "DU-1", "quantity": 10, "unit_price": 100, "tax_code": "3"}])
+    pos, = _gebucht(db, t, rechnung, date(2026, 11, 30))
+    assert api.bestaetigen(zm.ZmBestaetigung(position_id=pos, meldeart="lieferung", ausgefuehrt_am=date(2026, 11, 20),
+                                             ust_id="NL123456789B01", begruendung="Synthetische Lieferung"),
+                           request, t, db).meldemonat == "2026-11"
+    q4 = api.meldestand_festhalten(zm.ZmMeldestandIn(zeitraum="2026-Q4", begruendung="Erstmeldung Q4"), request, t, db)
+    assert [(z.ust_id, z.bemessungsgrundlage) for z in q4.zeilen] == [("NL123456789B01", D("1000.00"))]
+
+    # Fall 13: Bonus im Folgejahr - Meldung im Monat der Änderung, als Differenz; Q4 bleibt unberührt.
+    bonus = _gutschrift(stand, rechnung, pos, 50, date(2027, 2, 10))
+    aenderung = api.entgeltaenderung_erfassen(zm.ZmEntgeltaenderungIn(
+        gutschrift_position_id=bonus, begruendung="Jahresbonus 2026"), request, t, db)
+    assert (aenderung.meldemonat, aenderung.differenz, aenderung.meldeart, aenderung.ust_id) == (
+        "2027-02", D("-50.00"), "lieferung", "NL123456789B01")
+    assert [z.bemessungsgrundlage for z in api.vorschau("2026-Q4", t, db).zeilen] == [D("1000.00")]
+    with pytest.raises(ConflictError, match="bereits dem letzten Meldestand"):
+        api.meldestand_festhalten(zm.ZmMeldestandIn(zeitraum="2026-Q4", vorversion_id=q4.id,
+                                                    begruendung="Keine Änderung im Ursprung"), request, t, db)
+    with pytest.raises(ConflictError, match="bereits als Entgeltänderung"):
+        zm.entgeltaenderung_erfassen(db, t, zm.ZmEntgeltaenderungIn(gutschrift_position_id=bonus,
+                                                                    begruendung="doppelt erfasst"), "test")
+
+    # Fall 15: nur die Minderung im Zeitraum - negative Summe je USt-IdNr. und Meldeart, als Meldestand festhaltbar.
+    zeile, = api.vorschau("2027-02", t, db).zeilen
+    assert (zeile.ust_id, zeile.meldeart, zeile.bemessungsgrundlage, zeile.positionen) == (
+        "NL123456789B01", "lieferung", D("-50.00"), 1)
+    feb = api.meldestand_festhalten(zm.ZmMeldestandIn(zeitraum="2027-02", begruendung="Bonusmonat"), request, t, db)
+    assert feb.zeilen[0].bemessungsgrundlage == D("-50.00")
+    assert feb.bestaetigte_positionen == [{"position_id": bonus, "version": 0, "art": "entgeltaenderung"}]
+
+    # Keine Minderung über das gemeldete Entgelt hinaus, keine Entgeltänderung ohne Bezug zur Lieferung.
+    with pytest.raises(ValidationFailedError, match="übersteigen"):
+        zm.entgeltaenderung_erfassen(db, t, zm.ZmEntgeltaenderungIn(
+            gutschrift_position_id=_gutschrift(stand, rechnung, pos, 960, date(2027, 3, 1)),
+            begruendung="zu hohe Gutschrift"), "test")
+    with pytest.raises(ValidationFailedError, match="keiner Rechnungsposition"):
+        zm.entgeltaenderung_erfassen(db, t, zm.ZmEntgeltaenderungIn(
+            gutschrift_position_id=_gutschrift(stand, rechnung, pos, 10, date(2027, 3, 1), verknuepft=False),
+            begruendung="ohne Bezug"), "test")
+
+    # Fall 14: ursprünglich falsche Bemessungsgrundlage - Berichtigung im ursprünglichen Zeitraum, versioniert,
+    # Monatsfrist ab Erkennen.
+    berichtigt = zm.beleg_berichtigen(db, t, pos, zm.ZmBelegberichtigung(
+        ust_id="NL123456789B01", meldeart="lieferung", meldemonat="2026-11", bemessungsgrundlage=D("1100.00"),
+        nachweisreferenz="Rechnungskorrektur-1", begruendung="Menge falsch erfasst", erkannt_am=date(2027, 1, 31)),
+        "test", heute=date(2027, 3, 1))
+    assert (berichtigt.version, berichtigt.frist_bis, berichtigt.frist_versaeumt) == (1, date(2027, 2, 28), True)
+    q4_neu = api.meldestand_festhalten(zm.ZmMeldestandIn(zeitraum="2026-Q4", vorversion_id=q4.id,
+                                                         begruendung="Berichtigung Q4"), request, t, db)
+    assert [(a.bisher, a.neu) for a in q4_neu.aenderungen] == [(D("1000.00"), D("1100.00"))]
+    assert [z.bemessungsgrundlage for z in api.vorschau("2027-02", t, db).zeilen] == [D("-50.00")]
