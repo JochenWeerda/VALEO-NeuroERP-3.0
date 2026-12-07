@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.business_time import business_today
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
 from app.core.uuid7 import uuid7
 from app.finance.steuerfindung.ust_id_pruefung import auslaendisch_eu, normalisieren
@@ -225,7 +226,7 @@ def beleg_berichtigen(db: Session, tenant_id: str, position_id: str,
            "wer": bearbeiter}).scalar_one()
     frist = _monat_spaeter(daten.erkannt_am) if daten.erkannt_am else None
     return ZmBerichtigt(version=version, frist_bis=frist,
-                        frist_versaeumt=bool(frist and (heute or date.today()) > frist))
+                        frist_versaeumt=bool(frist and (heute or business_today()) > frist))
 
 
 def entgeltaenderung_erfassen(db: Session, tenant_id: str, daten: ZmEntgeltaenderungIn,
