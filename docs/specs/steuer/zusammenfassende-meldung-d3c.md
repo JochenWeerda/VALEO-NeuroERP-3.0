@@ -94,3 +94,15 @@ Vorschau und im Meldestand; der Meldestand des urspruenglichen Zeitraums bleibt 
 unveraendert. Die UStVA erfasst die Minderung ueber die Buchung der Gutschrift im Steuerjournal (keine zweite
 Rechnung). Weg: `POST /finance/zusammenfassende-meldung/entgeltaenderungen`. Test:
 `test_zm_entgeltaenderung_im_zeitraum_der_aenderung_und_berichtigung_im_ursprung`.
+
+## Randfaelle nach dem Review vom 07.12.2026
+
+| Punkt | Umsetzung |
+|---|---|
+| Nur Minderungen | Nachberechnung (Preisaufschlag) als **positive** Differenz: gebuchte Verkaufsrechnungsposition mit ausdruecklichem `bezug_position_id`; sie zaehlt nie zugleich als Lieferung (beide Richtungen gesperrt) |
+| Belegdatum = Aenderungszeitpunkt | `geaendert_am` (z. B. Skontozahlung, Bonusvereinbarung) bestimmt den Meldemonat, das Belegdatum wird daneben festgehalten (`belegdatum`). Spaeter als der Beleg nur, wenn bereits eingetreten; nie vor dem urspruenglichen Meldezeitraum |
+| Berichtigungsfrist | `erkannt_am` Pflicht fuer neue Berichtigungen, sonst begruendete `frist_ausnahme`; Fristende nach § 108 Abs. 3 AO (`app/core/fristen.py`: Wochenende, bundeseinheitliche und landesrechtliche Feiertage am Sitz des BZSt, NW). Altsaetze unveraendert |
+| Berichtigung nach Entgeltaenderung | Entgeltaenderungen folgen in der Vorschau der zuletzt berichtigten USt-IdNr./Meldeart ihrer Ursprungsposition; die Berichtigung nennt die betroffenen `folgezeitraeume`, dort ist ein neuer Meldestand faellig. Gespeicherte Meldestaende bleiben unveraendert. Eine Berichtigung unter den Saldo der Minderungen wird abgelehnt |
+
+Annahme zur Feiertagsregel: Massgeblich ist der Sitz der Behoerde, bei der die Berichtigung abzugeben ist (BZSt,
+Bonn). Fachlich bestaetigen lassen.

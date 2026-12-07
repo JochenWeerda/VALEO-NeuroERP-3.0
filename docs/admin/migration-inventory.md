@@ -557,5 +557,6 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `zm_belegnachweise_20261206` | Geprüfte Meldezeilen zur Zusammenfassenden Meldung je Belegposition. |
 | `zm_entgeltaenderungen_20261207` | ZM: nachtraegliche Entgeltaenderungen getrennt von Berichtigungen (UStAE 18a.4 / 18a.5). |
 | `zm_meldestaende_20261206` | Unveränderliche ZM-Berichtigungen und Meldestände. |
+| `zm_randfaelle_20261207` | ZM-Randfaelle nach Review 07.12.2026: Belegdatum neben dem Aenderungszeitpunkt, begruendete Fristausnahme. |
 | `zusammenfuehrung_20261005_eudr_uebermittlung_trifft_bank_gl_` | Fuehrt die beiden Koepfe zusammen: EUDR-Uebermittlung und Bank-GL-Bindung. |
 | `zusammenfuehrung_20261005_preis_journal` | Fuehrt die beiden Koepfe zusammen: Preisfindung und Journalnummer. |

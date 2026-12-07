@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 736 Tabellen, 9610 Spalten.**
+**31 Schemas, 736 Tabellen, 9612 Spalten.**
 
 ## Schemas
 
@@ -33,7 +33,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_docflow` | `dms-compliance` | 28 | 360 |
 | `domain_docs` | `platform` | 2 | 25 |
 | `domain_einkauf` | `procurement` | 19 | 291 |
-| `domain_erp` | `finance` | 64 | 802 |
+| `domain_erp` | `finance` | 64 | 804 |
 | `domain_finance` | `finance` | 22 | 251 |
 | `domain_futtermittel` | `agrar` | 8 | 83 |
 | `domain_hr` | `hr` | 30 | 361 |
@@ -1098,9 +1098,9 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `ustva_quellenfreigaben` | `finance` | native | `tenant_id` | tenant_id, ab_monat, bearbeiter, begruendung, freigegeben_am |
 | `vat_returns` | `finance` | native | `id` | id, tenant_id, period, return_type, taxpayer_name, tax_id, vat_id, total_sales_net, total_input_tax, total_output_tax, vat_payable, positions, status, calculated_at, validated_at, submitted_at, notes, created_at, updated_at, calculated_by, validated_by, approved_by, approved_at, submitted_by, elster_transferticket, berechnungsquelle |
 | `versicherungen` | `finance` | native | `id` | id, tenant_id, bezeichnung, vertragsnummer, typ, versicherer, gueltig_von, gueltig_bis, meldefrist_tage, ansprechpartner, kontakt, aktiv, created_at, updated_at |
-| `zm_belegberichtigungen` | `finance` | native | `tenant_id`, `position_id`, `version` | tenant_id, position_id, version, ust_id, meldeart, meldemonat, bemessungsgrundlage, nachweisreferenz, begruendung, bearbeiter, erfasst_am, erkannt_am |
+| `zm_belegberichtigungen` | `finance` | native | `tenant_id`, `position_id`, `version` | tenant_id, position_id, version, ust_id, meldeart, meldemonat, bemessungsgrundlage, nachweisreferenz, begruendung, bearbeiter, erfasst_am, erkannt_am, frist_ausnahme |
 | `zm_belegnachweise` | `finance` | native | `tenant_id`, `position_id` | tenant_id, position_id, ust_id, meldeart, ausgefuehrt_am, meldemonat, bemessungsgrundlage, bearbeiter, begruendung, erfasst_am |
-| `zm_entgeltaenderungen` | `finance` | native | `tenant_id`, `aenderung_position_id` | tenant_id, aenderung_position_id, position_id, ust_id, meldeart, geaendert_am, meldemonat, differenz, begruendung, bearbeiter, erfasst_am |
+| `zm_entgeltaenderungen` | `finance` | native | `tenant_id`, `aenderung_position_id` | tenant_id, aenderung_position_id, position_id, ust_id, meldeart, geaendert_am, meldemonat, differenz, begruendung, bearbeiter, erfasst_am, belegdatum |
 | `zm_meldestaende` | `finance` | native | `id` | id, tenant_id, zeitraum, version, vorversion_id, bestaetigte_positionen, zeilen, aenderungen, begruendung, bearbeiter, erfasst_am |
 
 ## `domain_finance`
