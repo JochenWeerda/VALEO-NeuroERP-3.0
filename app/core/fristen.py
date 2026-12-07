@@ -1,17 +1,21 @@
 """Fristende nach § 108 Abs. 3 AO: faellt das Ende auf Samstag, Sonntag oder einen gesetzlichen Feiertag, endet die
 Frist mit dem Ablauf des naechsten Werktags.
 
-Feiertage sind Landesrecht. Massgeblich ist der Ort der Behoerde, bei der die Handlung vorzunehmen ist; fuer die
-Zusammenfassende Meldung ist das das Bundeszentralamt fuer Steuern (Sitz Bonn, Nordrhein-Westfalen, ``BZST_LAND``).
-Ohne Landesangabe zaehlen nur die bundeseinheitlichen Feiertage.
+Entscheidung 07.12.2026 nach Wettbewerbsvergleich (Lexware, DATEV, ADDISON): **konservativer Standard** -
+Wochenenden und bundeseinheitliche Feiertage. Landesrechtliche Feiertage verlaengern eine Frist nur, wenn die
+Behoerdenzuordnung fachlich bestaetigt und als Kalenderfreigabe historisiert ist (``domain_erp.fristen_kalender``).
+Keine fest codierte Annahme zum Behoerdensitz. Interne Wiedervorlage standardmaessig sieben Tage vor Fristende.
 """
 from __future__ import annotations
 
+from dataclasses import asdict, dataclass
 from datetime import date, timedelta
 from functools import lru_cache
+from typing import Any, Optional
 
-#: Sitzland des Bundeszentralamts fuer Steuern (Empfaenger der ZM und ihrer Berichtigungen).
-BZST_LAND = "NW"
+#: Version der Fristregel; wird mit jeder berechneten Frist festgehalten.
+REGELVERSION = "108AO-2026.12"
+WIEDERVORLAGE_TAGE = 7
 
 
 def ostersonntag(jahr: int) -> date:
@@ -75,3 +79,36 @@ def monat_spaeter(tag: date) -> date:
 def monatsfrist_ende(beginn: date, land: str | None = None) -> date:
     """Ende einer Monatsfrist ab ``beginn`` nach § 108 Abs. 1 und 3 AO."""
     return werktag_oder_naechster(monat_spaeter(beginn), land)
+
+
+@dataclass(frozen=True)
+class Frist:
+    frist_bis: date
+    wiedervorlage_am: date
+    land: Optional[str]
+    regelversion: str
+    kalender_id: Optional[str]
+
+    def regel(self) -> dict[str, Any]:
+        return {k: v for k, v in asdict(self).items() if k in ("land", "regelversion", "kalender_id")}
+
+
+def kalenderfreigabe(db: Any, tenant_id: str, frist_art: str, stichtag: date) -> Optional[dict[str, Any]]:
+    """Juengste fachlich freigegebene Kalenderzuordnung, die zum Stichtag gilt (oder None = Standard)."""
+    from sqlalchemy import text
+
+    zeile = db.execute(text(
+        "SELECT id, land, wiedervorlage_tage FROM domain_erp.fristen_kalender WHERE tenant_id = :t "
+        "AND frist_art = :art AND gueltig_ab <= :tag ORDER BY gueltig_ab DESC, freigegeben_am DESC LIMIT 1"),
+        {"t": tenant_id, "art": frist_art, "tag": stichtag}).mappings().first()
+    return dict(zeile) if zeile else None
+
+
+def monatsfrist(db: Any, tenant_id: str, frist_art: str, beginn: date) -> Frist:
+    """Monatsfrist mit Kalenderregel des Mandanten: Standard bundesweit, regional nur mit Freigabe."""
+    freigabe = kalenderfreigabe(db, tenant_id, frist_art, beginn)
+    land = (freigabe or {}).get("land") or None
+    tage = (freigabe or {}).get("wiedervorlage_tage")
+    ende = monatsfrist_ende(beginn, land)
+    return Frist(ende, ende - timedelta(days=WIEDERVORLAGE_TAGE if tage is None else tage), land, REGELVERSION,
+                 (freigabe or {}).get("id"))

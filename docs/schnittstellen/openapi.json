@@ -181562,6 +181562,27 @@
             "title": "Frist Versaeumt",
             "type": "boolean"
           },
+          "fristregel": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fristregel"
+          },
           "position_id": {
             "title": "Position Id",
             "type": "string"
@@ -181569,6 +181590,18 @@
           "version": {
             "title": "Version",
             "type": "integer"
+          },
+          "wiedervorlage_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wiedervorlage Am"
           }
         },
         "required": [
@@ -181823,6 +181856,125 @@
           "begruendung"
         ],
         "title": "ZmEntgeltaenderungIn",
+        "type": "object"
+      },
+      "ZmExport": {
+        "description": "Zeilen für die Übermittlung. Nullbeträge: bei der Erstmeldung weggelassen, bei der Berichtigung gemeldet -\nursprünglich falsch gemeldete USt-IdNr./Meldeart werden mit 0 berichtigt (ELSTER-Hilfe ZM). Vor dem\nproduktiven Export gegen die geltende BZSt-Schnittstellenbeschreibung prüfen.",
+        "properties": {
+          "meldestand_id": {
+            "title": "Meldestand Id",
+            "type": "string"
+          },
+          "meldungsart": {
+            "enum": [
+              "erstmeldung",
+              "berichtigung"
+            ],
+            "title": "Meldungsart",
+            "type": "string"
+          },
+          "zeilen": {
+            "items": {
+              "$ref": "#/components/schemas/ZmExportzeile"
+            },
+            "title": "Zeilen",
+            "type": "array"
+          },
+          "zeitraum": {
+            "title": "Zeitraum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "meldestand_id",
+          "zeitraum",
+          "meldungsart",
+          "zeilen"
+        ],
+        "title": "ZmExport",
+        "type": "object"
+      },
+      "ZmExportzeile": {
+        "properties": {
+          "bemessungsgrundlage": {
+            "title": "Bemessungsgrundlage",
+            "type": "string"
+          },
+          "meldeart": {
+            "enum": [
+              "lieferung",
+              "leistung",
+              "dreieck"
+            ],
+            "title": "Meldeart",
+            "type": "string"
+          },
+          "ust_id": {
+            "title": "Ust Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ust_id",
+          "meldeart",
+          "bemessungsgrundlage"
+        ],
+        "title": "ZmExportzeile",
+        "type": "object"
+      },
+      "ZmKalenderFreigegeben": {
+        "properties": {
+          "kalender_id": {
+            "title": "Kalender Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kalender_id"
+        ],
+        "title": "ZmKalenderFreigegeben",
+        "type": "object"
+      },
+      "ZmKalenderfreigabeIn": {
+        "additionalProperties": false,
+        "description": "Fachlich bestätigte Behördenzuordnung: regionale Feiertage verlängern die Frist nur mit dieser Freigabe.",
+        "properties": {
+          "begruendung": {
+            "maxLength": 500,
+            "minLength": 15,
+            "title": "Begruendung",
+            "type": "string"
+          },
+          "gueltig_ab": {
+            "format": "date",
+            "title": "Gueltig Ab",
+            "type": "string"
+          },
+          "land": {
+            "anyOf": [
+              {
+                "pattern": "^(BW|BY|BE|BB|HB|HH|HE|MV|NI|NW|RP|SL|SN|ST|SH|TH)$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Land"
+          },
+          "wiedervorlage_tage": {
+            "default": 7,
+            "maximum": 28.0,
+            "minimum": 0.0,
+            "title": "Wiedervorlage Tage",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "gueltig_ab",
+          "begruendung"
+        ],
+        "title": "ZmKalenderfreigabeIn",
         "type": "object"
       },
       "ZmMeldestand": {
@@ -316487,6 +316639,53 @@
         ]
       }
     },
+    "/api/v1/finance/zusammenfassende-meldung/fristenkalender": {
+      "post": {
+        "operationId": "kalender_freigeben_api_v1_finance_zusammenfassende_meldung_fristenkalender_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZmKalenderfreigabeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZmKalenderFreigegeben"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Regionale Feiertagsregel für die Berichtigungsfrist fachlich freigeben (historisiert)",
+        "tags": [
+          "finance",
+          "tax"
+        ]
+      }
+    },
     "/api/v1/finance/zusammenfassende-meldung/meldestaende": {
       "post": {
         "operationId": "meldestand_festhalten_api_v1_finance_zusammenfassende_meldung_meldestaende_post",
@@ -316576,6 +316775,54 @@
           }
         ],
         "summary": "Gespeicherten ZM-Meldestand lesen",
+        "tags": [
+          "finance",
+          "tax"
+        ]
+      }
+    },
+    "/api/v1/finance/zusammenfassende-meldung/meldestaende/{meldestand_id}/export": {
+      "get": {
+        "operationId": "meldestand_export_api_v1_finance_zusammenfassende_meldung_meldestaende__meldestand_id__export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "meldestand_id",
+            "required": true,
+            "schema": {
+              "title": "Meldestand Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZmExport"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Übermittlungszeilen eines Meldestands (Erstmeldung/Berichtigung, Nullbeträge nach Meldungsart)",
         "tags": [
           "finance",
           "tax"

@@ -75,3 +75,24 @@ def meldestand_festhalten(daten: zm.ZmMeldestandIn, request: Request,
 def meldestand_lesen(meldestand_id: str, tenant_id: str = Depends(get_tenant_id),
                      db: Session = Depends(get_db)) -> zm.ZmMeldestand:
     return zm.meldestand_lesen(db, tenant_id, meldestand_id)
+
+
+@router.get("/meldestaende/{meldestand_id}/export", response_model=zm.ZmExport, dependencies=[Depends(finance_read)],
+            summary="Übermittlungszeilen eines Meldestands (Erstmeldung/Berichtigung, Nullbeträge nach Meldungsart)")
+def meldestand_export(meldestand_id: str, tenant_id: str = Depends(get_tenant_id),
+                      db: Session = Depends(get_db)) -> zm.ZmExport:
+    return zm.exportzeilen(db, tenant_id, meldestand_id)
+
+
+class ZmKalenderFreigegeben(BaseModel):
+    kalender_id: str
+
+
+@router.post("/fristenkalender", status_code=201, response_model=ZmKalenderFreigegeben,
+             dependencies=[Depends(finance_admin)],
+             summary="Regionale Feiertagsregel für die Berichtigungsfrist fachlich freigeben (historisiert)")
+def kalender_freigeben(daten: zm.ZmKalenderfreigabeIn, request: Request, tenant_id: str = Depends(get_tenant_id),
+                       db: Session = Depends(get_db)) -> ZmKalenderFreigegeben:
+    kalender_id = zm.kalender_freigeben(db, tenant_id, daten, gepruefter_akteur_aus_request(request))
+    db.commit()
+    return ZmKalenderFreigegeben(kalender_id=kalender_id)

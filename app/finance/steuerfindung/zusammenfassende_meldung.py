@@ -12,7 +12,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.business_time import business_today
-from app.core.fristen import BZST_LAND, monatsfrist_ende
+from app.core.fristen import REGELVERSION, monatsfrist
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
 from app.core.uuid7 import uuid7
 from app.finance.steuerfindung.ust_id_pruefung import auslaendisch_eu, normalisieren
@@ -149,6 +149,9 @@ class ZmBerichtigt(BaseModel):
     version: int
     frist_bis: date | None
     frist_versaeumt: bool
+    wiedervorlage_am: date | None = None
+    #: Angewandte Fristregel (Land der Feiertagsregel oder bundesweit, Regelversion, Kalenderfreigabe).
+    fristregel: dict[str, str | None] | None = None
     #: Meldemonate mit Entgeltänderungen dieser Position, deren USt-IdNr./Meldeart sich durch die Berichtigung
     #: ändert - dort ist ein neuer Meldestand (Berichtigung) fällig; gespeicherte Meldestände bleiben unverändert.
     folgezeitraeume: list[str] = Field(default_factory=list)
@@ -196,6 +199,34 @@ class ZmAenderung(BaseModel):
     meldeart: Meldeart
     bisher: Decimal
     neu: Decimal
+
+
+class ZmKalenderfreigabeIn(BaseModel):
+    """Fachlich bestätigte Behördenzuordnung: regionale Feiertage verlängern die Frist nur mit dieser Freigabe."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    land: str | None = Field(default=None, pattern=r"^(BW|BY|BE|BB|HB|HH|HE|MV|NI|NW|RP|SL|SN|ST|SH|TH)$")
+    wiedervorlage_tage: int = Field(default=7, ge=0, le=28)
+    gueltig_ab: date
+    begruendung: str = Field(min_length=15, max_length=500)
+
+
+class ZmExportzeile(BaseModel):
+    ust_id: str
+    meldeart: Meldeart
+    bemessungsgrundlage: Decimal
+
+
+class ZmExport(BaseModel):
+    """Zeilen für die Übermittlung. Nullbeträge: bei der Erstmeldung weggelassen, bei der Berichtigung gemeldet -
+    ursprünglich falsch gemeldete USt-IdNr./Meldeart werden mit 0 berichtigt (ELSTER-Hilfe ZM). Vor dem
+    produktiven Export gegen die geltende BZSt-Schnittstellenbeschreibung prüfen."""
+
+    meldestand_id: str
+    zeitraum: str
+    meldungsart: Literal["erstmeldung", "berichtigung"]
+    zeilen: list[ZmExportzeile]
 
 
 class ZmMeldestand(BaseModel):
@@ -259,25 +290,41 @@ def beleg_berichtigen(db: Session, tenant_id: str, position_id: str,
     if daten.bemessungsgrundlage + bisher["bisher_geaendert"] < 0:
         raise ValidationFailedError("Die berichtigte Bemessungsgrundlage liegt unter den bereits gemeldeten "
                                     "Entgeltminderungen - Sachverhalt klären.")
+    frist = monatsfrist(db, tenant_id, "zm_berichtigung", daten.erkannt_am) if daten.erkannt_am else None
     version = db.execute(text("""
         INSERT INTO domain_erp.zm_belegberichtigungen
-            (tenant_id, position_id, version, ust_id, meldeart, meldemonat,
-             bemessungsgrundlage, nachweisreferenz, begruendung, bearbeiter, erkannt_am, frist_ausnahme)
-        SELECT :t, :id, COALESCE(MAX(version), 0) + 1, :ust_id, :meldeart, :meldemonat,
-               :bemessungsgrundlage, :nachweisreferenz, :begruendung, :wer, :erkannt_am, :frist_ausnahme
+            (tenant_id, position_id, version, ust_id, meldeart, meldemonat, bemessungsgrundlage, nachweisreferenz,
+             begruendung, bearbeiter, erkannt_am, frist_ausnahme, frist_bis, fristregel)
+        SELECT :t, :id, COALESCE(MAX(version), 0) + 1, :ust_id, :meldeart, :meldemonat, :bemessungsgrundlage,
+               :nachweisreferenz, :begruendung, :wer, :erkannt_am, :frist_ausnahme, :frist_bis,
+               CAST(:fristregel AS jsonb)
         FROM domain_erp.zm_belegberichtigungen WHERE tenant_id=:t AND position_id=:id
         RETURNING version
-    """), {**daten.model_dump(), "t": tenant_id, "id": position_id, "ust_id": ust_id,
-           "wer": bearbeiter}).scalar_one()
+    """), {**daten.model_dump(), "t": tenant_id, "id": position_id, "ust_id": ust_id, "wer": bearbeiter,
+           "frist_bis": frist.frist_bis if frist else None,
+           "fristregel": json.dumps(frist.regel()) if frist else None}).scalar_one()
     folge: list[str] = []
     if (bisher["ust_id"], bisher["meldeart"]) != (ust_id, daten.meldeart):
         folge = list(db.execute(text("""
             SELECT DISTINCT meldemonat FROM domain_erp.zm_entgeltaenderungen
             WHERE tenant_id = :t AND position_id = :id ORDER BY meldemonat
         """), {"t": tenant_id, "id": position_id}).scalars())
-    frist = monatsfrist_ende(daten.erkannt_am, BZST_LAND) if daten.erkannt_am else None
-    return ZmBerichtigt(version=version, frist_bis=frist,
-                        frist_versaeumt=bool(frist and (heute or business_today()) > frist), folgezeitraeume=folge)
+    return ZmBerichtigt(version=version, frist_bis=frist.frist_bis if frist else None,
+                        frist_versaeumt=bool(frist and (heute or business_today()) > frist.frist_bis),
+                        wiedervorlage_am=frist.wiedervorlage_am if frist else None,
+                        fristregel=frist.regel() if frist else None, folgezeitraeume=folge)
+
+
+def kalender_freigeben(db: Session, tenant_id: str, daten: ZmKalenderfreigabeIn, bearbeiter: str) -> str:
+    """Kalenderregel für die ZM-Berichtigungsfrist freigeben (historisiert, nie geändert)."""
+    kalender_id = uuid7()
+    db.execute(text("""
+        INSERT INTO domain_erp.fristen_kalender
+            (id, tenant_id, frist_art, land, wiedervorlage_tage, gueltig_ab, regelversion, begruendung, freigegeben_von)
+        VALUES (:id, :t, 'zm_berichtigung', :land, :tage, :ab, :version, :grund, :wer)
+    """), {"id": kalender_id, "t": tenant_id, "land": daten.land, "tage": daten.wiedervorlage_tage,
+           "ab": daten.gueltig_ab, "version": REGELVERSION, "grund": daten.begruendung, "wer": bearbeiter})
+    return kalender_id
 
 
 def entgeltaenderung_erfassen(db: Session, tenant_id: str, daten: ZmEntgeltaenderungIn,
@@ -398,7 +445,8 @@ def _meldedaten(db: Session, tenant_id: str, monate: list[str]) -> tuple[list[di
         summen[key] = (summe + position["bemessungsgrundlage"], anzahl + 1)
     return nachweise, [
         ZmZeile(ust_id=ust_id, meldeart=art, bemessungsgrundlage=summe, positionen=anzahl)
-        for (ust_id, art), (summe, anzahl) in sorted(summen.items()) if summe
+        # Nullsummen bleiben intern erhalten; über das Weglassen entscheidet erst der Export (``exportzeilen``).
+        for (ust_id, art), (summe, anzahl) in sorted(summen.items())
     ]
 
 
@@ -442,8 +490,8 @@ def meldestand_festhalten(db: Session, tenant_id: str, daten: ZmMeldestandIn, be
     ]
     if bisher and not aenderungen:
         raise ConflictError("Die bestätigten Beträge entsprechen bereits dem letzten Meldestand.")
-    if not bisher and not zeilen:
-        raise ValidationFailedError("Für den Meldezeitraum liegen keine bestätigten Beträge vor.")
+    if not bisher and not any(z.bemessungsgrundlage for z in zeilen):
+        raise ValidationFailedError("Für den Meldezeitraum liegen keine meldepflichtigen Beträge vor.")
     meldestand_id = uuid7()
     db.execute(text("""
         INSERT INTO domain_erp.zm_meldestaende
@@ -457,3 +505,19 @@ def meldestand_festhalten(db: Session, tenant_id: str, daten: ZmMeldestandIn, be
            "aenderungen": json.dumps([z.model_dump(mode="json") for z in aenderungen]),
            "grund": daten.begruendung, "wer": bearbeiter})
     return meldestand_lesen(db, tenant_id, meldestand_id)
+
+
+def exportzeilen(db: Session, tenant_id: str, meldestand_id: str) -> ZmExport:
+    """Übermittlungszeilen eines Meldestands: Erstmeldung ohne Nullbeträge; Berichtigung mit allen Zeilen, und jede
+    Zeile der Vorversion, die es nicht mehr gibt (falsche USt-IdNr./Meldeart), wird mit 0 gemeldet."""
+    stand = meldestand_lesen(db, tenant_id, meldestand_id)
+    zeilen = {(z.ust_id, z.meldeart): z.bemessungsgrundlage for z in stand.zeilen}
+    if stand.version == 1:
+        aus = {k: v for k, v in zeilen.items() if v}
+    else:
+        vorher = meldestand_lesen(db, tenant_id, stand.vorversion_id or "")
+        aus = {**{(z.ust_id, z.meldeart): Decimal(0) for z in vorher.zeilen}, **zeilen}
+    return ZmExport(meldestand_id=stand.id, zeitraum=stand.zeitraum,
+                    meldungsart="erstmeldung" if stand.version == 1 else "berichtigung",
+                    zeilen=[ZmExportzeile(ust_id=k[0], meldeart=k[1], bemessungsgrundlage=v)
+                            for k, v in sorted(aus.items())])

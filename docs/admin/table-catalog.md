@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 736 Tabellen, 9612 Spalten.**
+**31 Schemas, 737 Tabellen, 9624 Spalten.**
 
 ## Schemas
 
@@ -33,7 +33,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_docflow` | `dms-compliance` | 28 | 360 |
 | `domain_docs` | `platform` | 2 | 25 |
 | `domain_einkauf` | `procurement` | 19 | 291 |
-| `domain_erp` | `finance` | 64 | 804 |
+| `domain_erp` | `finance` | 65 | 816 |
 | `domain_finance` | `finance` | 22 | 251 |
 | `domain_futtermittel` | `agrar` | 8 | 83 |
 | `domain_hr` | `hr` | 30 | 361 |
@@ -309,6 +309,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_erp.fibu_connector_profiles` | `app/api/v1/endpoints/fibu_connectors.py`, `app/core/connectors/workflow.py` | `app/api/v1/endpoints/fibu_connectors.py` | — |
 | `domain_erp.fibu_connector_run_items` | `app/api/v1/endpoints/fibu_connectors.py`, `app/core/connectors/workflow.py` | `app/core/connectors/workflow.py` | — |
 | `domain_erp.fibu_connector_runs` | `app/api/v1/endpoints/fibu_connectors.py`, `app/core/connectors/workflow.py` | `app/core/connectors/workflow.py` | — |
+| `domain_erp.fristen_kalender` | `app/core/fristen.py` | `app/finance/steuerfindung/zusammenfassende_meldung.py` | — |
 | `domain_erp.gift_cards` | `app/api/v1/endpoints/admin_pos.py`, `app/api/v1/endpoints/mask_frontend_bridges.py` | — | — |
 | `domain_erp.journal_entries` | `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/budget_planning.py`, `app/api/v1/endpoints/chart_of_accounts.py`, `app/api/v1/endpoints/finance_actions.py`, `app/api/v1/endpoints/financial_reports.py`, `app/api/v1/endpoints/gobd_archiv.py`, `app/api/v1/endpoints/health.py`, `app/api/v1/endpoints/mask_frontend_bridges.py`, `app/api/v1/endpoints/subsidiary_ledger_reconciliation.py`, `app/api/v1/schemas/finance.py`, `app/core/connectors/workflow.py`, `app/finance/bilanzausweis.py`, `app/finance/gobd.py`, `app/finance/jahresabschluss.py`, `app/finance/personenkonto.py`, `app/finance/rohertrag.py`, `app/finance/router.py`, `app/finance/steuerfindung/gutschrift.py`, `app/finance/steuerfindung/voranmeldung.py`, `app/finance/steuerfindung/zusammenfassende_meldung.py`, `app/finance/ustva.py`, `app/infrastructure/models/journal.py`, `app/services/ap_invoice_approval_service.py`, `app/services/closing_checklist_validation.py`, `app/services/finance_belegbuchung.py`, `app/services/finance_closing_service.py`, `app/services/finance_datev_service.py`, `app/services/finance_freigabe.py`, `app/services/finance_read_model_service.py`, `app/services/finance_saldenvortrag_service.py`, `app/services/finance_transaction_service.py`, `app/services/genossenschaft_ergebnisverwendung_service.py`, `app/services/genossenschaft_mitgliederabrechnung_service.py`, `app/services/genossenschaft_nebenbuch_service.py`, `app/services/genossenschaft_rueckverguetung_service.py`, `app/services/genossenschaft_spiegel_service.py`, `app/services/kontrollkorb.py`, `app/services/loeschpruefung.py`, `app/services/open_item_read_source.py`, `app/services/sales_posting_service.py`, `app/workers/monthly_report_worker.py`, `app/workers/weekly_report_worker.py` | — | — |
 | `domain_erp.journal_entry_lines` | `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/budget_planning.py`, `app/api/v1/endpoints/chart_of_accounts.py`, `app/api/v1/endpoints/finance_actions.py`, `app/api/v1/endpoints/financial_reports.py`, `app/api/v1/endpoints/subsidiary_ledger_reconciliation.py`, `app/finance/bilanzausweis.py`, `app/finance/jahresabschluss.py`, `app/finance/personenkonto.py`, `app/finance/rohertrag.py`, `app/finance/router.py`, `app/finance/steuerfindung/gutschrift.py`, `app/finance/steuerfindung/voranmeldung.py`, `app/finance/ustva.py`, `app/infrastructure/models/journal.py`, `app/services/finance_closing_service.py`, `app/services/finance_datev_service.py`, `app/services/finance_freigabe.py`, `app/services/genossenschaft_ergebnisverwendung_service.py`, `app/services/genossenschaft_nebenbuch_service.py`, `app/services/genossenschaft_rueckverguetung_service.py`, `app/services/genossenschaft_spiegel_service.py` | — | — |
@@ -1072,6 +1073,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `fibu_connector_profiles` | `finance` | native | `id` | id, tenant_id, connector_type, name, is_default, settings, mapping, version, created_at, updated_at, created_by, updated_by |
 | `fibu_connector_run_items` | `finance` | native | `id` | id, run_id, line_no, item_type, payload, validation_errors, posted_entity_id, status, tenant_id |
 | `fibu_connector_runs` | `finance` | native | `id` | id, tenant_id, connector_type, direction, profile_id, idempotency_key, status, source_artifact_storage_key, source_artifact_sha256, source_artifact_file_name, protocol_artifact_storage_key, protocol_artifact_sha256, counts, totals, error_summary, started_at, finished_at, created_at, created_by |
+| `fristen_kalender` | `finance` | native | `id` | id, tenant_id, frist_art, land, wiedervorlage_tage, gueltig_ab, regelversion, begruendung, freigegeben_von, freigegeben_am |
 | `gift_cards` | `finance` | native | `id` | id, tenant_id, created_at |
 | `journal_entries` | `finance` | native | `id` | id, tenant_id, entry_number, entry_date, posting_date, document_type, document_number, reference, description, total_debit, total_credit, status, posted_by, posted_at, created_at, updated_at, source, reversed_entry_id, hash_prev, hash_current, sequence_number, currency, period, source_user |
 | `journal_entry_lines` | `finance` | native | `id` | id, journal_entry_id, account_id, description, debit, credit, cost_center, project, line_number, created_at, tenant_id, debit_amount, credit_amount, tax_code, profit_center, reference, updated_at, partner_konto, agrar_regel_id |
@@ -1098,7 +1100,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `ustva_quellenfreigaben` | `finance` | native | `tenant_id` | tenant_id, ab_monat, bearbeiter, begruendung, freigegeben_am |
 | `vat_returns` | `finance` | native | `id` | id, tenant_id, period, return_type, taxpayer_name, tax_id, vat_id, total_sales_net, total_input_tax, total_output_tax, vat_payable, positions, status, calculated_at, validated_at, submitted_at, notes, created_at, updated_at, calculated_by, validated_by, approved_by, approved_at, submitted_by, elster_transferticket, berechnungsquelle |
 | `versicherungen` | `finance` | native | `id` | id, tenant_id, bezeichnung, vertragsnummer, typ, versicherer, gueltig_von, gueltig_bis, meldefrist_tage, ansprechpartner, kontakt, aktiv, created_at, updated_at |
-| `zm_belegberichtigungen` | `finance` | native | `tenant_id`, `position_id`, `version` | tenant_id, position_id, version, ust_id, meldeart, meldemonat, bemessungsgrundlage, nachweisreferenz, begruendung, bearbeiter, erfasst_am, erkannt_am, frist_ausnahme |
+| `zm_belegberichtigungen` | `finance` | native | `tenant_id`, `position_id`, `version` | tenant_id, position_id, version, ust_id, meldeart, meldemonat, bemessungsgrundlage, nachweisreferenz, begruendung, bearbeiter, erfasst_am, erkannt_am, frist_ausnahme, frist_bis, fristregel |
 | `zm_belegnachweise` | `finance` | native | `tenant_id`, `position_id` | tenant_id, position_id, ust_id, meldeart, ausgefuehrt_am, meldemonat, bemessungsgrundlage, bearbeiter, begruendung, erfasst_am |
 | `zm_entgeltaenderungen` | `finance` | native | `tenant_id`, `aenderung_position_id` | tenant_id, aenderung_position_id, position_id, ust_id, meldeart, geaendert_am, meldemonat, differenz, begruendung, bearbeiter, erfasst_am, belegdatum |
 | `zm_meldestaende` | `finance` | native | `id` | id, tenant_id, zeitraum, version, vorversion_id, bestaetigte_positionen, zeilen, aenderungen, begruendung, bearbeiter, erfasst_am |
