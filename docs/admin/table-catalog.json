@@ -16280,6 +16280,7 @@
           "read_by": [
             "app/api/v1/endpoints/articles.py",
             "app/api/v1/endpoints/einkauf_kpis.py",
+            "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/services/auftrag_lesewege.py",
             "app/services/docflow_belegadapter.py",
             "app/services/docflow_evidence_service.py",
@@ -24852,6 +24853,11 @@
               "name": "erfasst_am",
               "nullable": false,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "erkannt_am",
+              "nullable": true,
+              "type": "date"
             }
           ],
           "foreign_keys": [
@@ -24948,6 +24954,96 @@
           "primary_key": [
             "tenant_id",
             "position_id"
+          ],
+          "read_by": [
+            "app/finance/steuerfindung/zusammenfassende_meldung.py"
+          ],
+          "written_by": [
+            "app/finance/steuerfindung/zusammenfassende_meldung.py"
+          ]
+        },
+        "zm_entgeltaenderungen": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "aenderung_position_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "position_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "ust_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "meldeart",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "geaendert_am",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "meldemonat",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "differenz",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "begruendung",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "bearbeiter",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "aenderung_position_id",
+              "references": "domain_docflow.document_items.id"
+            },
+            {
+              "column": "position_id",
+              "references": "domain_erp.zm_belegnachweise.position_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_docflow.document_items.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_erp.zm_belegnachweise.tenant_id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id",
+            "aenderung_position_id"
           ],
           "read_by": [
             "app/finance/steuerfindung/zusammenfassende_meldung.py"

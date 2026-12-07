@@ -181539,6 +181539,22 @@
       },
       "ZmBelegberichtigt": {
         "properties": {
+          "frist_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frist Bis"
+          },
+          "frist_versaeumt": {
+            "title": "Frist Versaeumt",
+            "type": "boolean"
+          },
           "position_id": {
             "title": "Position Id",
             "type": "string"
@@ -181549,8 +181565,10 @@
           }
         },
         "required": [
-          "position_id",
-          "version"
+          "version",
+          "frist_bis",
+          "frist_versaeumt",
+          "position_id"
         ],
         "title": "ZmBelegberichtigt",
         "type": "object"
@@ -181574,6 +181592,18 @@
               }
             ],
             "title": "Bemessungsgrundlage"
+          },
+          "erkannt_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erkannt Am"
           },
           "meldeart": {
             "enum": [
@@ -181675,6 +181705,73 @@
           "begruendung"
         ],
         "title": "ZmBestaetigung",
+        "type": "object"
+      },
+      "ZmEntgeltaenderung": {
+        "properties": {
+          "differenz": {
+            "title": "Differenz",
+            "type": "string"
+          },
+          "gutschrift_position_id": {
+            "title": "Gutschrift Position Id",
+            "type": "string"
+          },
+          "meldeart": {
+            "enum": [
+              "lieferung",
+              "leistung",
+              "dreieck"
+            ],
+            "title": "Meldeart",
+            "type": "string"
+          },
+          "meldemonat": {
+            "title": "Meldemonat",
+            "type": "string"
+          },
+          "position_id": {
+            "title": "Position Id",
+            "type": "string"
+          },
+          "ust_id": {
+            "title": "Ust Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gutschrift_position_id",
+          "position_id",
+          "ust_id",
+          "meldeart",
+          "meldemonat",
+          "differenz"
+        ],
+        "title": "ZmEntgeltaenderung",
+        "type": "object"
+      },
+      "ZmEntgeltaenderungIn": {
+        "additionalProperties": false,
+        "description": "Nachträgliche Änderung der Bemessungsgrundlage (§ 17 UStG) über eine gebuchte Gutschriftposition.",
+        "properties": {
+          "begruendung": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Begruendung",
+            "type": "string"
+          },
+          "gutschrift_position_id": {
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Gutschrift Position Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gutschrift_position_id",
+          "begruendung"
+        ],
+        "title": "ZmEntgeltaenderungIn",
         "type": "object"
       },
       "ZmMeldestand": {
@@ -316286,6 +316383,53 @@
           }
         ],
         "summary": "Berichtigung einer bestätigten ZM-Position speichern",
+        "tags": [
+          "finance",
+          "tax"
+        ]
+      }
+    },
+    "/api/v1/finance/zusammenfassende-meldung/entgeltaenderungen": {
+      "post": {
+        "operationId": "entgeltaenderung_erfassen_api_v1_finance_zusammenfassende_meldung_entgeltaenderungen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZmEntgeltaenderungIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZmEntgeltaenderung"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Nachträgliche Entgeltänderung (Gutschrift) im Zeitraum der Änderung erfassen",
         "tags": [
           "finance",
           "tax"

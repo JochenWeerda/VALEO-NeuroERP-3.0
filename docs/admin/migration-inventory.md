@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-06
+last_reviewed: 2026-12-07
 version: 3.0.0
 description: Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Beschreibungen sind aus den Datei-Docstrings extrahiert.
 ---
@@ -555,6 +555,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `wms_pickposition_stand_20261110` | WMS-Pickposition fuehrt ihren Stand (BELEG-052 Phase 1). |
 | `wms_warehouse_aisles_20260612` | WMS: Lager-Gang (warehouse_aisles) + optionale Zuordnung auf warehouse_bins. |
 | `zm_belegnachweise_20261206` | Geprüfte Meldezeilen zur Zusammenfassenden Meldung je Belegposition. |
+| `zm_entgeltaenderungen_20261207` | ZM: nachtraegliche Entgeltaenderungen getrennt von Berichtigungen (UStAE 18a.4 / 18a.5). |
 | `zm_meldestaende_20261206` | Unveränderliche ZM-Berichtigungen und Meldestände. |
 | `zusammenfuehrung_20261005_eudr_uebermittlung_trifft_bank_gl_` | Fuehrt die beiden Koepfe zusammen: EUDR-Uebermittlung und Bank-GL-Bindung. |
 | `zusammenfuehrung_20261005_preis_journal` | Fuehrt die beiden Koepfe zusammen: Preisfindung und Journalnummer. |

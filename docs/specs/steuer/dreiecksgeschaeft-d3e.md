@@ -74,6 +74,10 @@ Abholung, gleiche Laender, unterschiedliche USt-IdNrn., Ansaessigkeit, fehlende 
 Sachverhalt, letzter Abnehmer mit und ohne Vorsteuerabzug, keine doppelte Erwerbsbesteuerung, UStVA Kz 42/69/66)
 und `tests/test_steuerfindung_beleg.py` (Belegkette mit Gegenbeleg, Rechnungssperre, ZM aus der Entscheidung).
 
+## Entgeltaenderungen (umgesetzt 07.12.2026, Faelle 13-15)
+
+Siehe `docs/specs/steuer/zusammenfassende-meldung-d3c.md`, Abschnitt "Entgeltaenderung und Berichtigung".
+
 ## Haertung nach dem Code-Review vom 07.12.2026
 
 Vorab geprueft, was vorgelagert schon abgefangen wird: Der Belegvertrag (`pruefe_kopfbausteine`) laesst fuer die
@@ -96,11 +100,10 @@ endgueltig; fremder Rueckverweis).
 
 ## Offen (eigene Folge-PRs)
 
-- **Entgeltaenderungen** (UStAE 18a.4): nachtraegliche Rabatte/Boni/Aufschlaege im Meldezeitraum der Aenderung,
-  negative Summen, getrennt von der Berichtigung urspruenglicher Fehler (18a.5, Frist ein Monat) - Faelle 13-15.
 - **Anzahlungsrechnung vor Lieferung** (Fall 19): Die ZM-Zuordnung meldet bei EU-Lieferungen eine Klaerung (#299);
   die Anzahlungsbehandlung in Kz 42 ist noch nicht modelliert.
 - **E-Rechnung (EN 16931)**: Abbildung des Dreiecksgeschaefts in XRechnung/ZUGFeRD (Kategorie, Befreiungsgrund) mit
-  Validierungstests - fachlich zu klaeren, bevor ein Code gesetzt wird.
+  Validierungstests - fachlich geklaert 07.12.2026 (BT-118/151 `AE`, BT-121 `VATEX-EU-AE`, BT-120/BT-22 Hinweise,
+  BT-31/BT-48 tatsaechlich verwendete USt-IdNrn.); intern bleibt § 25b von § 13b getrennt. Umsetzung folgt.
 - **Laengere Lieferketten und erfasste letzte Abnehmer** (UStAE 25b.1): heute Klaerung, keine Automatik.
 - Aufzeichnungspflichten § 25b Abs. 6 ueber die gespeicherte Steuerentscheidung je Position; ein eigener Bericht fehlt.
