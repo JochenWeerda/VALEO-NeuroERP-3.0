@@ -7,11 +7,12 @@ from datetime import date
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.business_time import business_today
+from app.core.fristen import BZST_LAND, monatsfrist_ende
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
 from app.core.uuid7 import uuid7
 from app.finance.steuerfindung.ust_id_pruefung import auslaendisch_eu, normalisieren
@@ -93,6 +94,9 @@ def bestaetigen(db: Session, tenant_id: str, daten: ZmBestaetigung, bearbeiter: 
         raise ValidationFailedError("Die Position enthält deutsche Umsatzsteuer und benötigt Klärung.")
     ust_id = _ust_id(daten.ust_id)
     _sperre(db, tenant_id)
+    if db.execute(text("SELECT 1 FROM domain_erp.zm_entgeltaenderungen WHERE tenant_id = :t "
+                       "AND aenderung_position_id = :p"), {"t": tenant_id, "p": daten.position_id}).first():
+        raise ConflictError("Diese Position ist bereits als Entgeltänderung (Nachberechnung) gemeldet.")
     entscheidung = position["steuerentscheidung"] or {}
     nachweis = entscheidung.get("zm_nachweis") or {}
     # Die Meldeart Dreiecksgeschaeft folgt aus der Steuerentscheidung (§ 25b geprueft), nie aus der Auswahl allein.
@@ -128,30 +132,53 @@ class ZmBelegberichtigung(BaseModel):
     bemessungsgrundlage: Decimal = Field(max_digits=18, decimal_places=2)
     nachweisreferenz: str = Field(min_length=1, max_length=120)
     begruendung: str = Field(min_length=5, max_length=500)
-    #: Wann der Fehler erkannt wurde - Frist für die Berichtigung: ein Monat (§ 18a Abs. 10 UStG).
+    #: Wann der Fehler erkannt wurde - Frist für die Berichtigung: ein Monat (§ 18a Abs. 10 UStG, § 108 AO).
     erkannt_am: date | None = None
+    #: Nur wenn das Erkennungsdatum nicht feststellbar ist: begründete Ausnahme statt Datum.
+    frist_ausnahme: str | None = Field(default=None, min_length=15, max_length=500)
+
+    @model_validator(mode="after")
+    def _erkannt_oder_begruendet(self) -> "ZmBelegberichtigung":
+        if self.erkannt_am is None and not self.frist_ausnahme:
+            raise ValueError("Berichtigung braucht das Datum, an dem der Fehler erkannt wurde (erkannt_am), "
+                             "oder eine begründete Ausnahme (frist_ausnahme).")
+        return self
 
 
 class ZmBerichtigt(BaseModel):
     version: int
     frist_bis: date | None
     frist_versaeumt: bool
+    #: Meldemonate mit Entgeltänderungen dieser Position, deren USt-IdNr./Meldeart sich durch die Berichtigung
+    #: ändert - dort ist ein neuer Meldestand (Berichtigung) fällig; gespeicherte Meldestände bleiben unverändert.
+    folgezeitraeume: list[str] = Field(default_factory=list)
 
 
 class ZmEntgeltaenderungIn(BaseModel):
-    """Nachträgliche Änderung der Bemessungsgrundlage (§ 17 UStG) über eine gebuchte Gutschriftposition."""
+    """Nachträgliche Änderung der Bemessungsgrundlage (§ 17 UStG) über einen gebuchten Beleg.
 
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    * Minderung: Gutschriftposition (``sales_credit_memo``), Bezug über die Belegverknüpfung zur Rechnung.
+    * Erhöhung (Nachberechnung, Preisaufschlag): Position einer gebuchten Verkaufsrechnung mit ausdrücklichem
+      Bezug ``bezug_position_id`` auf die ursprünglich gemeldete Position.
+    """
 
-    gutschrift_position_id: str = Field(min_length=1, max_length=36)
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, populate_by_name=True)
+
+    beleg_position_id: str = Field(min_length=1, max_length=36,
+                                   validation_alias=AliasChoices("beleg_position_id", "gutschrift_position_id"))
+    bezug_position_id: str | None = Field(default=None, min_length=1, max_length=36)
+    #: Zeitpunkt, zu dem sich die Bemessungsgrundlage tatsächlich geändert hat (z. B. Skontozahlung,
+    #: Bonusvereinbarung). Ohne Angabe: Belegdatum.
+    geaendert_am: date | None = None
     begruendung: str = Field(min_length=5, max_length=500)
 
 
 class ZmEntgeltaenderung(BaseModel):
-    gutschrift_position_id: str
+    beleg_position_id: str
     position_id: str
     ust_id: str
     meldeart: Meldeart
+    geaendert_am: date
     meldemonat: str
     differenz: Decimal
 
@@ -194,10 +221,23 @@ def _sperre(db: Session, tenant_id: str) -> None:
     db.execute(text("SELECT pg_advisory_xact_lock(hashtext('zm_meldestand'), hashtext(:t))"), {"t": tenant_id})
 
 
-def _monat_spaeter(tag: date) -> date:
-    jahr, monat = tag.year + (tag.month == 12), tag.month % 12 + 1
-    letzter = (date(jahr + (monat == 12), monat % 12 + 1, 1) - date.resolution).day
-    return date(jahr, monat, min(tag.day, letzter))
+_URSPRUNG = """
+    SELECT n.position_id, COALESCE(b.ust_id, n.ust_id) AS ust_id, COALESCE(b.meldeart, n.meldeart) AS meldeart,
+           COALESCE(b.bemessungsgrundlage, n.bemessungsgrundlage) AS bemessungsgrundlage,
+           COALESCE(b.meldemonat, n.meldemonat) AS meldemonat,
+           (SELECT COALESCE(SUM(differenz), 0) FROM domain_erp.zm_entgeltaenderungen e
+            WHERE e.tenant_id = n.tenant_id AND e.position_id = n.position_id) AS bisher_geaendert
+    FROM domain_erp.zm_belegnachweise n
+    LEFT JOIN LATERAL (
+        SELECT ust_id, meldeart, meldemonat, bemessungsgrundlage FROM domain_erp.zm_belegberichtigungen
+        WHERE tenant_id = n.tenant_id AND position_id = n.position_id ORDER BY version DESC LIMIT 1
+    ) b ON true
+    WHERE n.tenant_id = :t AND n.position_id = :position
+"""
+
+
+def _ursprung(db: Session, tenant_id: str, position_id: str):
+    return db.execute(text(_URSPRUNG), {"t": tenant_id, "position": position_id}).mappings().one_or_none()
 
 
 def beleg_berichtigen(db: Session, tenant_id: str, position_id: str,
@@ -205,100 +245,121 @@ def beleg_berichtigen(db: Session, tenant_id: str, position_id: str,
     """Berichtigung (§ 18a Abs. 10 UStG, UStAE 18a.5): ursprünglich falsche oder fehlende Angaben.
 
     Gehört in den **ursprünglichen** Meldezeitraum und ersetzt nichts: jede Berichtigung ist eine neue Version.
-    Eine spätere Minderung des Entgelts (Bonus, Rabatt, Skonto) ist keine Berichtigung - dafür
-    ``entgeltaenderung_erfassen``.
+    Eine spätere Änderung des Entgelts (Bonus, Rabatt, Skonto, Nachberechnung) ist keine Berichtigung - dafür
+    ``entgeltaenderung_erfassen``. Die Monatsfrist endet nach § 108 Abs. 3 AO am nächsten Werktag am Sitz des BZSt.
+
+    Ändert die Berichtigung USt-IdNr. oder Meldeart, folgen die bereits erfassten Entgeltänderungen der Position der
+    berichtigten Fassung (``_meldedaten``); ihre Meldemonate werden als ``folgezeitraeume`` gemeldet.
     """
     ust_id = _ust_id(daten.ust_id)
     _sperre(db, tenant_id)
-    if db.execute(text("""
-        SELECT 1 FROM domain_erp.zm_belegnachweise WHERE tenant_id=:t AND position_id=:id
-    """), {"t": tenant_id, "id": position_id}).scalar_one_or_none() is None:
+    bisher = _ursprung(db, tenant_id, position_id)
+    if bisher is None:
         raise EntityNotFoundError("ZM-Belegnachweis", position_id)
+    if daten.bemessungsgrundlage + bisher["bisher_geaendert"] < 0:
+        raise ValidationFailedError("Die berichtigte Bemessungsgrundlage liegt unter den bereits gemeldeten "
+                                    "Entgeltminderungen - Sachverhalt klären.")
     version = db.execute(text("""
         INSERT INTO domain_erp.zm_belegberichtigungen
             (tenant_id, position_id, version, ust_id, meldeart, meldemonat,
-             bemessungsgrundlage, nachweisreferenz, begruendung, bearbeiter, erkannt_am)
+             bemessungsgrundlage, nachweisreferenz, begruendung, bearbeiter, erkannt_am, frist_ausnahme)
         SELECT :t, :id, COALESCE(MAX(version), 0) + 1, :ust_id, :meldeart, :meldemonat,
-               :bemessungsgrundlage, :nachweisreferenz, :begruendung, :wer, :erkannt_am
+               :bemessungsgrundlage, :nachweisreferenz, :begruendung, :wer, :erkannt_am, :frist_ausnahme
         FROM domain_erp.zm_belegberichtigungen WHERE tenant_id=:t AND position_id=:id
         RETURNING version
     """), {**daten.model_dump(), "t": tenant_id, "id": position_id, "ust_id": ust_id,
            "wer": bearbeiter}).scalar_one()
-    frist = _monat_spaeter(daten.erkannt_am) if daten.erkannt_am else None
+    folge: list[str] = []
+    if (bisher["ust_id"], bisher["meldeart"]) != (ust_id, daten.meldeart):
+        folge = list(db.execute(text("""
+            SELECT DISTINCT meldemonat FROM domain_erp.zm_entgeltaenderungen
+            WHERE tenant_id = :t AND position_id = :id ORDER BY meldemonat
+        """), {"t": tenant_id, "id": position_id}).scalars())
+    frist = monatsfrist_ende(daten.erkannt_am, BZST_LAND) if daten.erkannt_am else None
     return ZmBerichtigt(version=version, frist_bis=frist,
-                        frist_versaeumt=bool(frist and (heute or business_today()) > frist))
+                        frist_versaeumt=bool(frist and (heute or business_today()) > frist), folgezeitraeume=folge)
 
 
 def entgeltaenderung_erfassen(db: Session, tenant_id: str, daten: ZmEntgeltaenderungIn,
-                              bearbeiter: str) -> ZmEntgeltaenderung:
+                              bearbeiter: str, heute: date | None = None) -> ZmEntgeltaenderung:
     """Nachträgliche Entgeltänderung (UStAE 18a.4): im Meldezeitraum der Änderung, als Differenzbetrag.
 
-    Quelle ist eine gebuchte Gutschriftposition, die aus einer bereits für die ZM bestätigten Rechnungsposition
-    entstanden ist. USt-IdNr. und Meldeart folgen der ursprünglichen Meldung (in der zuletzt berichtigten Fassung),
-    der ursprüngliche Zeitraum bleibt unberührt. Die Summe einer Zeile darf dadurch negativ werden.
+    Gutschrift = Minderung (negativ), Nachberechnung = Erhöhung (positiv). Massgeblich ist der Zeitpunkt der
+    tatsächlichen Änderung (``geaendert_am``), nicht zwingend das Belegdatum; beide werden festgehalten. USt-IdNr.
+    und Meldeart folgen der ursprünglichen Meldung (in der zuletzt berichtigten Fassung), der ursprüngliche Zeitraum
+    bleibt unberührt.
     """
-    gutschrift = db.execute(text("""
-        SELECT h.document_date::date AS datum, h.currency, i.line_total_net, i.line_total_tax, l.from_item_id
+    beleg = db.execute(text("""
+        SELECT h.doc_type, h.document_date::date AS datum, h.currency, i.line_total_net,
+               i.line_total_tax, l.from_item_id,
+               EXISTS (SELECT 1 FROM domain_erp.zm_belegnachweise z
+                       WHERE z.tenant_id = i.tenant_id AND z.position_id = i.id) AS selbst_gemeldet
         FROM domain_docflow.document_items i
         JOIN domain_docflow.document_headers h ON (h.tenant_id, h.id) = (i.tenant_id, i.header_id)
         LEFT JOIN domain_docflow.document_links l
                ON l.tenant_id = i.tenant_id AND l.to_item_id = i.id AND l.relation_type = 'invoice_to_credit_memo'
-        WHERE i.tenant_id = :t AND i.id = :position AND h.doc_type = 'sales_credit_memo'
+        WHERE i.tenant_id = :t AND i.id = :position AND h.doc_type IN ('sales_credit_memo', 'sales_invoice')
           AND h.status = 'posted' AND h.deleted_at IS NULL
           AND EXISTS (
               SELECT 1 FROM domain_docflow.document_postings p
               JOIN domain_erp.journal_entries j ON j.tenant_id = p.tenant_id AND j.id = p.journal_entry_id
               WHERE p.tenant_id = h.tenant_id AND p.header_id = h.id
                 AND p.posting_type = 'post' AND j.status = 'posted'
-          ) FOR UPDATE OF h
-    """), {"t": tenant_id, "position": daten.gutschrift_position_id}).mappings().one_or_none()
-    if not gutschrift:
-        raise EntityNotFoundError("Gebuchte Gutschriftposition", daten.gutschrift_position_id)
-    if not gutschrift["from_item_id"]:
-        raise ValidationFailedError("Die Gutschrift ist mit keiner Rechnungsposition verknüpft - ohne Bezug auf die "
-                                    "ursprüngliche Lieferung keine Entgeltänderung in der ZM.")
-    if gutschrift["currency"] != "EUR" or not gutschrift["line_total_net"] or not gutschrift["datum"]:
-        raise ValidationFailedError("Entgeltänderung erfordert ein Gutschriftdatum und einen EUR-Nettobetrag.")
-    if gutschrift["line_total_tax"] != 0:
-        raise ValidationFailedError("Die Gutschrift enthält deutsche Umsatzsteuer und benötigt Klärung.")
+          )
+    """), {"t": tenant_id, "position": daten.beleg_position_id}).mappings().one_or_none()
+    if not beleg:
+        raise EntityNotFoundError("Gebuchte Gutschrift- oder Rechnungsposition", daten.beleg_position_id)
+    gutschrift = beleg["doc_type"] == "sales_credit_memo"
+    if gutschrift:
+        bezug = beleg["from_item_id"]
+        if not bezug:
+            raise ValidationFailedError("Die Gutschrift ist mit keiner Rechnungsposition verknüpft - ohne Bezug auf "
+                                        "die ursprüngliche Lieferung keine Entgeltänderung in der ZM.")
+        if daten.bezug_position_id and daten.bezug_position_id != bezug:
+            raise ValidationFailedError("Der angegebene Bezug weicht von der Verknüpfung der Gutschrift ab.")
+    else:
+        bezug = daten.bezug_position_id
+        if not bezug:
+            raise ValidationFailedError("Nachberechnung braucht den Bezug auf die ursprünglich gemeldete Position "
+                                        "(bezug_position_id).")
+        if bezug == daten.beleg_position_id or beleg["selbst_gemeldet"]:
+            raise ValidationFailedError("Die Nachberechnung ist selbst als Lieferung gemeldet - eine Position zählt "
+                                        "entweder als Lieferung oder als Entgeltänderung.")
+    if beleg["currency"] != "EUR" or not beleg["line_total_net"] or not beleg["datum"]:
+        raise ValidationFailedError("Entgeltänderung erfordert ein Belegdatum und einen EUR-Nettobetrag.")
+    if beleg["line_total_tax"] != 0:
+        raise ValidationFailedError("Der Beleg enthält deutsche Umsatzsteuer und benötigt Klärung.")
     _sperre(db, tenant_id)
-    ursprung = db.execute(text("""
-        SELECT COALESCE(b.ust_id, n.ust_id) AS ust_id, COALESCE(b.meldeart, n.meldeart) AS meldeart,
-               COALESCE(b.bemessungsgrundlage, n.bemessungsgrundlage) AS bemessungsgrundlage,
-               COALESCE(b.meldemonat, n.meldemonat) AS meldemonat,
-               (SELECT COALESCE(SUM(differenz), 0) FROM domain_erp.zm_entgeltaenderungen e
-                WHERE e.tenant_id = n.tenant_id AND e.position_id = n.position_id) AS bisher_geaendert
-        FROM domain_erp.zm_belegnachweise n
-        LEFT JOIN LATERAL (
-            SELECT ust_id, meldeart, meldemonat, bemessungsgrundlage FROM domain_erp.zm_belegberichtigungen
-            WHERE tenant_id = n.tenant_id AND position_id = n.position_id ORDER BY version DESC LIMIT 1
-        ) b ON true
-        WHERE n.tenant_id = :t AND n.position_id = :position
-    """), {"t": tenant_id, "position": gutschrift["from_item_id"]}).mappings().one_or_none()
+    ursprung = _ursprung(db, tenant_id, bezug)
     if ursprung is None:
         raise ValidationFailedError("Die ursprüngliche Rechnungsposition ist nicht für die ZM bestätigt - erst die "
                                     "Lieferung bestätigen, dann die Entgeltänderung.")
-    differenz = -abs(Decimal(gutschrift["line_total_net"]))
+    betrag = abs(Decimal(beleg["line_total_net"]))
+    differenz = -betrag if gutschrift else betrag
     if ursprung["bemessungsgrundlage"] + ursprung["bisher_geaendert"] + differenz < 0:
         raise ValidationFailedError("Die Minderungen übersteigen das gemeldete Entgelt - Sachverhalt klären "
                                     "(Rückgängigmachung oder Berichtigung statt Entgeltänderung).")
-    monat = gutschrift["datum"].isoformat()[:7]
+    geaendert_am = daten.geaendert_am or beleg["datum"]
+    if geaendert_am > beleg["datum"] and geaendert_am > (heute or business_today()):
+        # Später als der Beleg nur, wenn die Änderung schon eingetreten ist (z. B. Skontozahlung nach der Gutschrift).
+        raise ValidationFailedError("Der Änderungszeitpunkt liegt nach dem Beleg und in der Zukunft.")
+    monat = geaendert_am.isoformat()[:7]
     if monat < ursprung["meldemonat"]:
-        raise ValidationFailedError("Die Gutschrift liegt vor dem ursprünglichen Meldezeitraum - Berichtigung prüfen.")
+        raise ValidationFailedError("Die Änderung liegt vor dem ursprünglichen Meldezeitraum - Berichtigung prüfen.")
     neu = db.execute(text("""
         INSERT INTO domain_erp.zm_entgeltaenderungen
             (tenant_id, aenderung_position_id, position_id, ust_id, meldeart, geaendert_am, meldemonat,
-             differenz, begruendung, bearbeiter)
-        VALUES (:t, :gp, :position, :ust_id, :art, :datum, :monat, :differenz, :grund, :wer)
+             differenz, begruendung, bearbeiter, belegdatum)
+        VALUES (:t, :gp, :position, :ust_id, :art, :geaendert, :monat, :differenz, :grund, :wer, :belegdatum)
         ON CONFLICT (tenant_id, aenderung_position_id) DO NOTHING RETURNING meldemonat
-    """), {"t": tenant_id, "gp": daten.gutschrift_position_id, "position": gutschrift["from_item_id"],
-           "ust_id": ursprung["ust_id"], "art": ursprung["meldeart"], "datum": gutschrift["datum"], "monat": monat,
-           "differenz": differenz, "grund": daten.begruendung, "wer": bearbeiter}).scalar_one_or_none()
+    """), {"t": tenant_id, "gp": daten.beleg_position_id, "position": bezug, "ust_id": ursprung["ust_id"],
+           "art": ursprung["meldeart"], "geaendert": geaendert_am, "monat": monat, "differenz": differenz,
+           "grund": daten.begruendung, "wer": bearbeiter, "belegdatum": beleg["datum"]}).scalar_one_or_none()
     if neu is None:
-        raise ConflictError("Diese Gutschriftposition ist bereits als Entgeltänderung erfasst.")
-    return ZmEntgeltaenderung(gutschrift_position_id=daten.gutschrift_position_id,
-                              position_id=gutschrift["from_item_id"], ust_id=ursprung["ust_id"],
-                              meldeart=ursprung["meldeart"], meldemonat=monat, differenz=differenz)
+        raise ConflictError("Diese Belegposition ist bereits als Entgeltänderung erfasst.")
+    return ZmEntgeltaenderung(beleg_position_id=daten.beleg_position_id, position_id=bezug,
+                              ust_id=ursprung["ust_id"], meldeart=ursprung["meldeart"], geaendert_am=geaendert_am,
+                              meldemonat=monat, differenz=differenz)
 
 
 def _meldedaten(db: Session, tenant_id: str, monate: list[str]) -> tuple[list[dict[str, str | int]], list[ZmZeile]]:
@@ -315,8 +376,15 @@ def _meldedaten(db: Session, tenant_id: str, monate: list[str]) -> tuple[list[di
         WHERE n.tenant_id = :t AND COALESCE(b.meldemonat, n.meldemonat) = ANY(:monate)
         UNION ALL
         -- Entgeltänderungen im Zeitraum der Änderung, als Differenz (UStAE 18a.4), nie im Ursprungszeitraum.
-        SELECT e.aenderung_position_id, 0, 'entgeltaenderung', e.ust_id, e.meldeart, e.differenz
+        -- USt-IdNr. und Meldeart aus der zuletzt berichtigten Fassung der ursprünglichen Position, damit Ursprung
+        -- und Änderung nie unter verschiedenen Nummern laufen (gespeicherte Meldestände bleiben unverändert).
+        SELECT e.aenderung_position_id, 0, 'entgeltaenderung', COALESCE(b.ust_id, e.ust_id),
+               COALESCE(b.meldeart, e.meldeart), e.differenz
         FROM domain_erp.zm_entgeltaenderungen e
+        LEFT JOIN LATERAL (
+            SELECT ust_id, meldeart FROM domain_erp.zm_belegberichtigungen
+            WHERE tenant_id = e.tenant_id AND position_id = e.position_id ORDER BY version DESC LIMIT 1
+        ) b ON true
         WHERE e.tenant_id = :t AND e.meldemonat = ANY(:monate)
         ORDER BY 1
     """), {"t": tenant_id, "monate": monate}).mappings()
