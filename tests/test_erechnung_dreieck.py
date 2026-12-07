@@ -112,7 +112,7 @@ def test_eigene_25b_pruefung_ueber_den_validator_hinaus(aendern, grund):
 
 @pytest.mark.skipif(not os.environ.get("EINVOICE_VALIDATOR_DIR"),
                     reason="offizieller KoSIT-Validator nur mit EINVOICE_VALIDATOR_DIR (scripts/einvoice_validator.py)")
-def test_offizieller_kosit_validator_nimmt_alle_referenzrechnungen_an():
+def test_referenzvalidatoren_nehmen_alle_referenzrechnungen_an():
     import tempfile
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
@@ -121,7 +121,29 @@ def test_offizieller_kosit_validator_nimmt_alle_referenzrechnungen_an():
     with tempfile.TemporaryDirectory() as ordner:
         ergebnis = v.validieren(v.beispiele(Path(ordner)))
     abgelehnt = {name: meldungen for name, (ok, meldungen) in ergebnis.items() if not ok}
-    assert len(ergebnis) == 2 * len(BEISPIELE) and not abgelehnt, abgelehnt
+    assert len(ergebnis) == 3 * len(BEISPIELE) and not abgelehnt, abgelehnt  # UBL, CII (KoSIT), PDF (Mustang)
+
+
+def test_zugferd_pdf_hat_eingebettete_schriften_output_intent_und_xml():
+    from io import BytesIO
+
+    from pypdf import PdfReader
+
+    from app.services.einvoice_generator import build_zugferd_pdf
+
+    pdf = PdfReader(BytesIO(build_zugferd_pdf(BEISPIELE["dreieck-ae"])))
+    assert "/OutputIntents" in pdf.trailer["/Root"]
+    assert "factur-x.xml" in (pdf.attachments or {})
+    text_ = pdf.pages[0].extract_text()
+    assert HINWEIS_DREIECK in text_ and GRUND_AE in text_  # Pflichthinweise auch im lesbaren Teil
+
+    def beschreibung(schrift):
+        if "/DescendantFonts" in schrift:
+            schrift = schrift["/DescendantFonts"][0].get_object()
+        return schrift["/FontDescriptor"].get_object()
+
+    schriften = [f.get_object() for f in pdf.pages[0]["/Resources"]["/Font"].values()]
+    assert schriften and all("/FontFile2" in beschreibung(f) for f in schriften)  # eingebettet (PDF/A 6.2.11.4)
 
 
 def test_schlussrechnung_bt113_bt115_bt25_in_ubl_und_cii():
