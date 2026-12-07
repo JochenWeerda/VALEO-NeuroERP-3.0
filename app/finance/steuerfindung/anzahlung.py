@@ -141,6 +141,60 @@ def _schlussrechnung(db: Session, tenant_id: str, header: dict[str, Any], positi
         ziel["abweichung"] = True
 
 
+def verrechnung(db: Session, tenant_id: str, header: dict[str, Any]) -> list[dict[str, Any]]:
+    """Buchhalterische Verrechnung der Anzahlungen mit der Schlussrechnung (Anzahlungskonto an Forderung).
+
+    Je verrechneter Anzahlungsrechnung: Nummer, Datum, Betrag und das Anzahlungskonto, auf das sie gebucht wurde (Erloes-
+    konto ihres Steuerschluessels). Klaerung statt Buchung: Anzahlungsrechnung nicht gebucht, mit Steuer (steuerpflichtige
+    Anzahlungen sind nicht Teil dieses Schritts), ohne Anzahlungskonto oder schon in einer anderen gebuchten
+    Schlussrechnung verrechnet (keine Doppelbuchung). Leer, wenn der Beleg keine Schlussrechnung ist.
+    """
+    from app.core.exceptions import ConflictError, ValidationFailedError
+
+    abrechnung = (header.get("bausteine") or {}).get("abrechnung") or {}
+    if header.get("doc_type") != "sales_invoice" or abrechnung.get("rechnungsart") != "schlussrechnung":
+        return []
+    nummern = [n.strip() for n in str(abrechnung.get("anzahlungsrechnungen") or "").replace(";", ",").split(",")
+               if n.strip()]
+    ergebnis: list[dict[str, Any]] = []
+    for nummer in nummern:
+        zeile = db.execute(text("""
+            SELECT h.id, h.document_date::date AS datum, h.status, h.total_net, h.total_tax, h.total_gross
+            FROM domain_docflow.document_headers h
+            WHERE h.tenant_id = :t AND h.doc_type = 'sales_invoice' AND h.doc_number = :nr AND h.deleted_at IS NULL
+              AND h.customer_id = :kunde AND h.bausteine -> 'abrechnung' ->> 'rechnungsart' = 'anzahlungsrechnung'
+        """), {"t": tenant_id, "nr": nummer, "kunde": str(header.get("customer_id") or "")}).mappings().first()
+        if not zeile or zeile["status"] != "posted":
+            raise ValidationFailedError(f"Anzahlungsrechnung {nummer} ist nicht gebucht oder gehoert nicht zum Kunden "
+                                        "- Schlussrechnung nicht buchbar.")
+        if Decimal(str(zeile["total_tax"] or 0)) != 0:
+            raise ValidationFailedError(f"Anzahlungsrechnung {nummer} enthaelt Umsatzsteuer - die Verrechnung "
+                                        "steuerpflichtiger Anzahlungen ist nicht Teil dieses Schritts (Klaerung).")
+        doppelt = db.execute(text("""
+            SELECT doc_number FROM domain_docflow.document_headers
+            WHERE tenant_id = :t AND doc_type = 'sales_invoice' AND status = 'posted' AND deleted_at IS NULL
+              AND id::text <> :eigen AND bausteine -> 'abrechnung' ->> 'rechnungsart' = 'schlussrechnung'
+              AND :nr = ANY(regexp_split_to_array(replace(coalesce(bausteine -> 'abrechnung' ->> 'anzahlungsrechnungen',
+                                                                   ''), ' ', ''), '[,;]'))
+            LIMIT 1
+        """), {"t": tenant_id, "eigen": str(header.get("id") or ""), "nr": nummer}).scalar()
+        if doppelt:
+            raise ConflictError(f"Anzahlungsrechnung {nummer} ist schon mit Schlussrechnung {doppelt} verrechnet.")
+        konten = {str(k).strip() for (k,) in db.execute(text("""
+            SELECT DISTINCT tk.revenue_account FROM domain_docflow.document_items i
+            JOIN domain_erp.tax_keys tk ON tk.tenant_id = i.tenant_id AND tk.code = i.tax_code
+            WHERE i.tenant_id = :t AND i.header_id = :h AND COALESCE(tk.revenue_account, '') <> ''
+        """), {"t": tenant_id, "h": zeile["id"]}).all()}
+        if len(konten) != 1:
+            raise ValidationFailedError(f"Anzahlungskonto der Anzahlungsrechnung {nummer} nicht eindeutig bestimmbar "
+                                        f"({', '.join(sorted(konten)) or 'keins'}).")
+        ergebnis.append({"nummer": nummer, "datum": zeile["datum"], "konto": konten.pop(),
+                         "betrag": Decimal(str(zeile["total_gross"] or 0)).quantize(Decimal("0.01"))})
+    if sum((v["betrag"] for v in ergebnis), Decimal(0)) > Decimal(str(header.get("total_gross") or 0)):
+        raise ValidationFailedError("Verrechnete Anzahlungen uebersteigen den Rechnungsbetrag der Schlussrechnung.")
+    return ergebnis
+
+
 def ustva_klaerungen(db: Session, tenant_id: str, perioden: list[str], kz_konten: set[str]) -> list[str]:
     """Anzahlungsrechnungen, deren Buchung ein Kz-41/42-Erloeskonto beruehrt - dort waeren sie doppelt erfasst."""
     if not kz_konten:

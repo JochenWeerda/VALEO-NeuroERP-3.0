@@ -95,6 +95,8 @@ class EInvoiceInput(TypedDict, total=False):
     delivery_postal_code: str  # BT-78
     #: Steuerkategorie -> {"code": BT-121 (VATEX), "reason": BT-120}
     tax_exemptions: dict[str, dict[str, str]]
+    prepaid_amount: float  # BT-113 bereits gezahlte/verrechnete Anzahlungen
+    preceding_invoices: list[dict[str, str]]  # BG-3: BT-25 Nummer, BT-26 Datum (Anzahlungsrechnungen)
 
 
 _xrechnung_generator: Optional[Callable[[EInvoiceInput], str]] = None
@@ -210,7 +212,7 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
     currency = _esc(data.get("currency", "EUR"))
     buyer_reference = _esc(data.get("buyer_reference", invoice_number))
     payment_due = data.get("payment_due_date") or invoice_date
-    payment_terms = _esc(data.get("payment_terms_text", "Zahlbar gemäß Vereinbarung"))
+    payment_terms = _esc(data.get("payment_terms_text") or "Zahlbar gemäß Vereinbarung")  # nie leer (R008)
 
     supplier = data.get("supplier") or {}
     customer = data.get("customer") or {}
@@ -228,6 +230,7 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
     total_gross = data.get("total_gross", float(total_net) + float(total_vat))
 
     tax_subtotals = _aggregate_tax_subtotals(lines)
+    prepaid = Decimal(str(data.get("prepaid_amount") or 0)).quantize(Decimal("0.01"))  # BT-113
 
     parts: list[str] = []
     parts.append('<?xml version="1.0" encoding="UTF-8"?>')
@@ -254,15 +257,23 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
     if steuerwaehrung:  # BT-6: Steuerbetrag zusaetzlich in Euro (fremde Rechnungswaehrung)
         parts.append(f"<cbc:TaxCurrencyCode>{steuerwaehrung[0]}</cbc:TaxCurrencyCode>")
     parts.append(f"<cbc:BuyerReference>{buyer_reference}</cbc:BuyerReference>")
+    for vorher in data.get("preceding_invoices") or []:  # BG-3 (BT-25/26)
+        parts.append("<cac:BillingReference><cac:InvoiceDocumentReference>"
+                     f"<cbc:ID>{_esc(vorher['id'])}</cbc:ID>"
+                     + (f"<cbc:IssueDate>{_esc(vorher['date'])}</cbc:IssueDate>" if vorher.get("date") else "")
+                     + "</cac:InvoiceDocumentReference></cac:BillingReference>")
 
     parts.append("<cac:AccountingSupplierParty><cac:Party>")
     if supplier.get("endpoint"):  # BT-34
         parts.append(f'<cbc:EndpointID schemeID="EM">{_esc(supplier["endpoint"])}</cbc:EndpointID>')
     parts.append(f"<cac:PartyName><cbc:Name>{_esc(supplier.get('name', ''))}</cbc:Name></cac:PartyName>")
     parts.append("<cac:PostalAddress>")
-    parts.append(f"<cbc:StreetName>{_esc(supplier.get('street', ''))}</cbc:StreetName>")
-    parts.append(f"<cbc:CityName>{_esc(supplier.get('city', ''))}</cbc:CityName>")
-    parts.append(f"<cbc:PostalZone>{_esc(supplier.get('postal_code', ''))}</cbc:PostalZone>")
+    if supplier.get("street"):  # leere Elemente sind unzulaessig (PEPPOL-EN16931-R008)
+        parts.append(f"<cbc:StreetName>{_esc(supplier['street'])}</cbc:StreetName>")
+    if supplier.get("city"):  # leere Elemente sind unzulaessig (PEPPOL-EN16931-R008)
+        parts.append(f"<cbc:CityName>{_esc(supplier['city'])}</cbc:CityName>")
+    if supplier.get("postal_code"):  # leere Elemente sind unzulaessig (PEPPOL-EN16931-R008)
+        parts.append(f"<cbc:PostalZone>{_esc(supplier['postal_code'])}</cbc:PostalZone>")
     parts.append(
         f"<cac:Country><cbc:IdentificationCode>"
         f"{_esc(supplier.get('country_code', 'DE'))}"
@@ -295,9 +306,12 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
         parts.append(f'<cbc:EndpointID schemeID="EM">{_esc(customer["endpoint"])}</cbc:EndpointID>')
     parts.append(f"<cac:PartyName><cbc:Name>{_esc(customer.get('name', ''))}</cbc:Name></cac:PartyName>")
     parts.append("<cac:PostalAddress>")
-    parts.append(f"<cbc:StreetName>{_esc(customer.get('street', ''))}</cbc:StreetName>")
-    parts.append(f"<cbc:CityName>{_esc(customer.get('city', ''))}</cbc:CityName>")
-    parts.append(f"<cbc:PostalZone>{_esc(customer.get('postal_code', ''))}</cbc:PostalZone>")
+    if customer.get("street"):  # leere Elemente sind unzulaessig (PEPPOL-EN16931-R008)
+        parts.append(f"<cbc:StreetName>{_esc(customer['street'])}</cbc:StreetName>")
+    if customer.get("city"):  # leere Elemente sind unzulaessig (PEPPOL-EN16931-R008)
+        parts.append(f"<cbc:CityName>{_esc(customer['city'])}</cbc:CityName>")
+    if customer.get("postal_code"):  # leere Elemente sind unzulaessig (PEPPOL-EN16931-R008)
+        parts.append(f"<cbc:PostalZone>{_esc(customer['postal_code'])}</cbc:PostalZone>")
     parts.append(
         f"<cac:Country><cbc:IdentificationCode>"
         f"{_esc(customer.get('country_code', 'DE'))}"
@@ -373,7 +387,8 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
         f'<cbc:LineExtensionAmount currencyID="{currency}">{_money(total_net)}</cbc:LineExtensionAmount>'
         f'<cbc:TaxExclusiveAmount currencyID="{currency}">{_money(total_net)}</cbc:TaxExclusiveAmount>'
         f'<cbc:TaxInclusiveAmount currencyID="{currency}">{_money(total_gross)}</cbc:TaxInclusiveAmount>'
-        f'<cbc:PayableAmount currencyID="{currency}">{_money(total_gross)}</cbc:PayableAmount>'
+        + (f'<cbc:PrepaidAmount currencyID="{currency}">{_money(prepaid)}</cbc:PrepaidAmount>' if prepaid else "")
+        + f'<cbc:PayableAmount currencyID="{currency}">{_money(Decimal(str(total_gross)) - prepaid)}</cbc:PayableAmount>'
         "</cac:LegalMonetaryTotal>"
     )
 
@@ -459,6 +474,7 @@ def build_zugferd_cii_xml(data: EInvoiceInput) -> str:
     total_gross = data.get("total_gross", float(total_net) + float(total_vat))
 
     tax_subtotals = _aggregate_tax_subtotals(lines)
+    prepaid = Decimal(str(data.get("prepaid_amount") or 0)).quantize(Decimal("0.01"))  # BT-113
 
     parts: list[str] = []
     parts.append('<?xml version="1.0" encoding="UTF-8"?>')
@@ -522,10 +538,10 @@ def build_zugferd_cii_xml(data: EInvoiceInput) -> str:
         f"<ram:Name>{_esc(supplier.get('name', ''))}</ram:Name>"
         + _cii_kontakt(supplier)
         + "<ram:PostalTradeAddress>"
-        f"<ram:PostcodeCode>{_esc(supplier.get('postal_code', ''))}</ram:PostcodeCode>"
-        f"<ram:LineOne>{_esc(supplier.get('street', ''))}</ram:LineOne>"
-        f"<ram:CityName>{_esc(supplier.get('city', ''))}</ram:CityName>"
-        f"<ram:CountryID>{_esc(supplier.get('country_code', 'DE'))}</ram:CountryID>"
+        + (f"<ram:PostcodeCode>{_esc(supplier['postal_code'])}</ram:PostcodeCode>" if supplier.get('postal_code') else "")
+        + (f"<ram:LineOne>{_esc(supplier['street'])}</ram:LineOne>" if supplier.get('street') else "")
+        + (f"<ram:CityName>{_esc(supplier['city'])}</ram:CityName>" if supplier.get('city') else "")
+        + f"<ram:CountryID>{_esc(supplier.get('country_code', 'DE'))}</ram:CountryID>"
         "</ram:PostalTradeAddress>"
         + _cii_adresse(supplier)
         + (
@@ -538,10 +554,10 @@ def build_zugferd_cii_xml(data: EInvoiceInput) -> str:
         "<ram:BuyerTradeParty>"
         f"<ram:Name>{_esc(customer.get('name', ''))}</ram:Name>"
         "<ram:PostalTradeAddress>"
-        f"<ram:PostcodeCode>{_esc(customer.get('postal_code', ''))}</ram:PostcodeCode>"
-        f"<ram:LineOne>{_esc(customer.get('street', ''))}</ram:LineOne>"
-        f"<ram:CityName>{_esc(customer.get('city', ''))}</ram:CityName>"
-        f"<ram:CountryID>{_esc(customer.get('country_code', 'DE'))}</ram:CountryID>"
+        + (f"<ram:PostcodeCode>{_esc(customer['postal_code'])}</ram:PostcodeCode>" if customer.get('postal_code') else "")
+        + (f"<ram:LineOne>{_esc(customer['street'])}</ram:LineOne>" if customer.get('street') else "")
+        + (f"<ram:CityName>{_esc(customer['city'])}</ram:CityName>" if customer.get('city') else "")
+        + f"<ram:CountryID>{_esc(customer.get('country_code', 'DE'))}</ram:CountryID>"
         "</ram:PostalTradeAddress>"
         + _cii_adresse(customer)
         + (
@@ -604,8 +620,11 @@ def build_zugferd_cii_xml(data: EInvoiceInput) -> str:
         + (f'<ram:TaxTotalAmount currencyID="{steuerwaehrung[0]}">{_money(steuerwaehrung[1])}</ram:TaxTotalAmount>'
            if steuerwaehrung else "")
         + f"<ram:GrandTotalAmount>{_money(total_gross)}</ram:GrandTotalAmount>"
-        f"<ram:DuePayableAmount>{_money(total_gross)}</ram:DuePayableAmount>"
+        + (f"<ram:TotalPrepaidAmount>{_money(prepaid)}</ram:TotalPrepaidAmount>" if prepaid else "")
+        + f"<ram:DuePayableAmount>{_money(Decimal(str(total_gross)) - prepaid)}</ram:DuePayableAmount>"
         "</ram:SpecifiedTradeSettlementHeaderMonetarySummation>"
+        + "".join(f"<ram:InvoiceReferencedDocument><ram:IssuerAssignedID>{_esc(v['id'])}</ram:IssuerAssignedID>"
+                  "</ram:InvoiceReferencedDocument>" for v in data.get("preceding_invoices") or [])  # BT-25
     )
     parts.append("</ram:ApplicableHeaderTradeSettlement>")
     parts.append("</rsm:SupplyChainTradeTransaction>")
@@ -617,15 +636,11 @@ def build_zugferd_pdf(data: EInvoiceInput, *, base_pdf: Optional[bytes] = None) 
     """
     Generiert ZUGFeRD PDF/A-3 mit eingebettetem CII-XML (Profil EN 16931).
 
-    Args:
-        data: EInvoiceInput
-        base_pdf: Optionales bereits erzeugtes PDF (sonst wird ein minimales generiert)
-
-    Returns:
-        PDF/A-3-Bytes mit eingebettetem `factur-x.xml`
+    Geprueft mit Mustangproject (inkl. veraPDF, 07.12.2026): eingebettete Schriften, OutputIntent (sRGB), XMP mit
+    PDF/A-3- und Factur-X-Kennung, ``factur-x.xml`` als zugeordnete Datei.
 
     Raises:
-        RuntimeError: wenn die factur-x Library nicht verfügbar ist
+        RuntimeError: wenn factur-x/reportlab fehlen oder die Erzeugung scheitert
     """
     cii_xml = build_zugferd_cii_xml(data)
 
@@ -633,32 +648,78 @@ def build_zugferd_pdf(data: EInvoiceInput, *, base_pdf: Optional[bytes] = None) 
         base_pdf = _build_minimal_pdf(data)
 
     try:
-        from io import BytesIO
-
-        from facturx import generate_facturx_from_file  # type: ignore[import-not-found]
+        from facturx import generate_from_binary  # type: ignore[import-not-found]
     except Exception as e:  # noqa: BLE001
         raise RuntimeError(
             "factur-x Library nicht verfügbar — bitte 'pip install factur-x' installieren"
         ) from e
 
-    out_buf = BytesIO()
     try:
-        generate_facturx_from_file(
-            BytesIO(base_pdf),
-            cii_xml.encode("utf-8"),
-            facturx_level="en16931",
-            output_pdf_file=out_buf,
-        )
+        pdf = generate_from_binary(base_pdf, cii_xml.encode("utf-8"), flavor="factur-x", level="en16931",
+                                   check_xsd=True)
     except Exception as e:  # noqa: BLE001 — Library-/API-Fehler → klarer RuntimeError
         raise RuntimeError(f"ZUGFeRD-PDF-Erzeugung fehlgeschlagen: {e}") from e
-    return out_buf.getvalue()
+    return _mit_output_intent(pdf)
+
+
+def _srgb_profil() -> bytes:
+    """sRGB-ICC-Profil (littlecms ueber Pillow) - kein mitgeliefertes Binaerprofil noetig."""
+    from PIL import ImageCms
+
+    return ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+
+
+def _mit_output_intent(pdf: bytes) -> bytes:
+    """PDF/A verlangt einen OutputIntent, sobald geraetabhaengige Farben (DeviceRGB) vorkommen (ISO 19005-3, 6.2.4.3)."""
+    from io import BytesIO
+
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, NameObject, NumberObject, \
+        TextStringObject
+
+    writer = PdfWriter(clone_from=PdfReader(BytesIO(pdf)))
+    profil = DecodedStreamObject()
+    profil.set_data(_srgb_profil())
+    profil.update({NameObject("/N"): NumberObject(3)})
+    intent = DictionaryObject({
+        NameObject("/Type"): NameObject("/OutputIntent"), NameObject("/S"): NameObject("/GTS_PDFA1"),
+        NameObject("/OutputConditionIdentifier"): TextStringObject("sRGB"),
+        NameObject("/Info"): TextStringObject("sRGB IEC61966-2.1"),
+        NameObject("/DestOutputProfile"): writer._add_object(profil),
+    })
+    writer._root_object[NameObject("/OutputIntents")] = ArrayObject([writer._add_object(intent)])
+    aus = BytesIO()
+    writer.write(aus)
+    return aus.getvalue()
+
+
+def _schriften() -> tuple[str, str]:
+    """Eingebettete TrueType-Schriften (PDF/A verlangt eingebettete Schriftprogramme): Vera aus reportlab."""
+    import os
+
+    import reportlab
+    from reportlab.lib.fonts import addMapping
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+
+    if "Vera" not in pdfmetrics.getRegisteredFontNames():
+        ordner = os.path.join(os.path.dirname(reportlab.__file__), "fonts")
+        for name, datei in (("Vera", "Vera.ttf"), ("VeraBd", "VeraBd.ttf"), ("VeraIt", "VeraIt.ttf"),
+                            ("VeraBI", "VeraBI.ttf")):
+            pdfmetrics.registerFont(TTFont(name, os.path.join(ordner, datei)))
+        addMapping("Vera", 0, 0, "Vera")
+        addMapping("Vera", 1, 0, "VeraBd")
+        addMapping("Vera", 0, 1, "VeraIt")
+        addMapping("Vera", 1, 1, "VeraBI")
+    return "Vera", "VeraBd"
 
 
 def _build_minimal_pdf(data: EInvoiceInput) -> bytes:
-    """Erzeugt ein einfaches Begleit-PDF für ZUGFeRD-Hybrid (lesbarer Teil)."""
+    """Lesbarer Teil der ZUGFeRD-Hybridrechnung - mit den Pflichthinweisen (z. B. § 25b UStG, Befreiungsgruende)."""
     try:
         from io import BytesIO
 
+        from reportlab.lib import colors  # type: ignore[import-not-found]
         from reportlab.lib.pagesizes import A4  # type: ignore[import-not-found]
         from reportlab.lib.styles import getSampleStyleSheet  # type: ignore[import-not-found]
         from reportlab.platypus import (  # type: ignore[import-not-found]
@@ -668,30 +729,36 @@ def _build_minimal_pdf(data: EInvoiceInput) -> bytes:
             Table,
             TableStyle,
         )
-        from reportlab.lib import colors  # type: ignore[import-not-found]
     except Exception as e:  # noqa: BLE001
         raise RuntimeError(
             "reportlab Library nicht verfügbar — bitte 'pip install reportlab' installieren"
         ) from e
 
+    normal, fett = _schriften()
     styles = getSampleStyleSheet()
+    for stil in styles.byName.values():
+        stil.fontName = fett if getattr(stil, "fontName", "").endswith("Bold") else normal
     buf = BytesIO()
     story: list = []
-    story.append(Paragraph(f"<b>Rechnung {data.get('invoice_number', '')}</b>", styles["Title"]))
+    story.append(Paragraph(f"<b>Rechnung {_esc(data.get('invoice_number', ''))}</b>", styles["Title"]))
     story.append(Spacer(1, 12))
-    story.append(Paragraph(f"Datum: {data.get('invoice_date', '')}", styles["Normal"]))
-    story.append(Paragraph(f"Währung: {data.get('currency', 'EUR')}", styles["Normal"]))
+    story.append(Paragraph(f"Datum: {_esc(data.get('invoice_date', ''))}", styles["Normal"]))
+    story.append(Paragraph(f"Währung: {_esc(data.get('currency', 'EUR'))}", styles["Normal"]))
     story.append(Spacer(1, 12))
 
     supplier = data.get("supplier") or {}
     customer = data.get("customer") or {}
-    story.append(Paragraph(f"<b>Lieferant:</b> {supplier.get('name', '')}", styles["Normal"]))
-    story.append(Paragraph(f"{supplier.get('street', '')}, {supplier.get('postal_code', '')} {supplier.get('city', '')}", styles["Normal"]))
+    story.append(Paragraph(f"<b>Lieferant:</b> {_esc(supplier.get('name', ''))}", styles["Normal"]))
+    story.append(Paragraph(f"{_esc(supplier.get('street', ''))}, {_esc(supplier.get('postal_code', ''))} "
+                           f"{_esc(supplier.get('city', ''))}", styles["Normal"]))
     if supplier.get("vat_id"):
-        story.append(Paragraph(f"USt-ID: {supplier['vat_id']}", styles["Normal"]))
+        story.append(Paragraph(f"USt-IdNr.: {_esc(supplier['vat_id'])}", styles["Normal"]))
     story.append(Spacer(1, 12))
-    story.append(Paragraph(f"<b>Kunde:</b> {customer.get('name', '')}", styles["Normal"]))
-    story.append(Paragraph(f"{customer.get('street', '')}, {customer.get('postal_code', '')} {customer.get('city', '')}", styles["Normal"]))
+    story.append(Paragraph(f"<b>Kunde:</b> {_esc(customer.get('name', ''))}", styles["Normal"]))
+    story.append(Paragraph(f"{_esc(customer.get('street', ''))}, {_esc(customer.get('postal_code', ''))} "
+                           f"{_esc(customer.get('city', ''))}", styles["Normal"]))
+    if customer.get("vat_id"):
+        story.append(Paragraph(f"USt-IdNr.: {_esc(customer['vat_id'])}", styles["Normal"]))
     story.append(Spacer(1, 18))
 
     rows = [["Pos", "Artikel", "Menge", "Einzelpreis", "Netto"]]
@@ -705,6 +772,8 @@ def _build_minimal_pdf(data: EInvoiceInput) -> bytes:
         ])
     tbl = Table(rows, repeatRows=1)
     tbl.setStyle(TableStyle([
+        ("FONTNAME", (0, 0), (-1, -1), normal),
+        ("FONTNAME", (0, 0), (-1, 0), fett),
         ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
         ("GRID", (0, 0), (-1, -1), 0.25, colors.grey),
         ("ALIGN", (2, 0), (-1, -1), "RIGHT"),
@@ -715,11 +784,19 @@ def _build_minimal_pdf(data: EInvoiceInput) -> bytes:
     total_net = data.get("total_net", 0)
     total_vat = data.get("total_vat", 0)
     total_gross = data.get("total_gross", 0)
-    story.append(Paragraph(f"<b>Netto:</b> {_money(total_net)} {data.get('currency', 'EUR')}", styles["Normal"]))
-    story.append(Paragraph(f"<b>USt:</b> {_money(total_vat)} {data.get('currency', 'EUR')}", styles["Normal"]))
-    story.append(Paragraph(f"<b>Brutto:</b> {_money(total_gross)} {data.get('currency', 'EUR')}", styles["Normal"]))
+    story.append(Paragraph(f"<b>Netto:</b> {_money(total_net)} {_esc(data.get('currency', 'EUR'))}", styles["Normal"]))
+    story.append(Paragraph(f"<b>USt:</b> {_money(total_vat)} {_esc(data.get('currency', 'EUR'))}", styles["Normal"]))
+    story.append(Paragraph(f"<b>Brutto:</b> {_money(total_gross)} {_esc(data.get('currency', 'EUR'))}",
+                           styles["Normal"]))
+    # Pflichthinweise im lesbaren Teil wie im XML (BT-22, BT-120) - § 14a Abs. 7 UStG verlangt sie auf der Rechnung.
+    hinweise = [*(data.get("notes") or []),
+                *(g.get("reason") for g in (data.get("tax_exemptions") or {}).values() if g.get("reason"))]
+    if hinweise:
+        story.append(Spacer(1, 12))
+        story.extend(Paragraph(_esc(h), styles["Normal"]) for h in hinweise)
 
-    SimpleDocTemplate(buf, pagesize=A4).build(story)
+    # Startschrift der Seite ebenfalls eingebettet - sonst haengt eine nicht eingebettete Helvetica in den Ressourcen.
+    SimpleDocTemplate(buf, pagesize=A4, initialFontName=normal).build(story)
     return buf.getvalue()
 
 

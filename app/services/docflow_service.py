@@ -1237,6 +1237,9 @@ class DocflowService:
             if not customer_id:
                 raise ValidationFailedError("Sales invoice posting requires customer_id")
             gruppen = self._steuergruppen_der_rechnung(doc_id, str(header["doc_number"]))
+            from app.finance.steuerfindung.anzahlung import verrechnung as anzahlungen_verrechnen
+
+            verrechnung = anzahlungen_verrechnen(self.db, self.tenant_id, header)
             # Kein eigener Commit: Buchung, Buchungsnachweis und Belegstatus werden gemeinsam festgeschrieben.
             finance_result = SalesPostingService(
                 self.db, self.tenant_id, commit=False
@@ -1250,6 +1253,7 @@ class DocflowService:
                 posted_by=self._wer(payload.posted_by),
                 steuergruppen=gruppen,
                 docflow_beleg_id=doc_id,
+                verrechnung=verrechnung,
             )
         doc_type = str(header.get("doc_type") or "")
         nummer = str(header["doc_number"])

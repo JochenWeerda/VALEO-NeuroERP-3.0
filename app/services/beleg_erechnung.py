@@ -97,6 +97,8 @@ def xrechnung_eingabe(db: Session, tenant_id: str, beleg: Beleg) -> dict[str, An
     fehlt = [text_ for feld, text_ in _VERKAEUFER_PFLICHT.items() if not verkaeufer.get(feld)]
     if not kunde.get("endpoint"):
         fehlt.append("elektronische Rechnungsadresse des Kunden")
+    fehlt += [f"{text_} des Kunden" for feld, text_ in (("city", "Ort"), ("postal_code", "PLZ"))  # BR-DE-8/9
+              if not kunde.get(feld)]
     if fehlt:
         raise ValidationFailedError("Fuer die E-Rechnung fehlen Stammangaben: " + ", ".join(fehlt) + ".")
     zeilen = [{
@@ -124,8 +126,18 @@ def xrechnung_eingabe(db: Session, tenant_id: str, beleg: Beleg) -> dict[str, An
         # Fremde Waehrung: Steuer zusaetzlich in Euro (BT-6/BT-111) mit dem bei der Freigabe festgehaltenen Kurs.
         **_steuer_in_euro(beleg.bausteine.get("umrechnung") or {}),
     }
+    from app.finance.steuerfindung.anzahlung import verrechnung
     from app.services.erechnung_steuer import pruefe_dreieck
 
+    # Schlussrechnung: verrechnete Anzahlungen als BT-113, Restbetrag als BT-115, Bezug BT-25/26 (gleiche Quelle wie
+    # die Buchung - anzahlung.verrechnung).
+    anzahlungen = verrechnung(db, tenant_id, {"doc_type": beleg.belegart, "bausteine": beleg.bausteine,
+                                              "customer_id": str(kennung), "id": beleg.beleg_id,
+                                              "total_gross": daten["total_gross"]})
+    if anzahlungen:
+        daten["prepaid_amount"] = float(sum(a["betrag"] for a in anzahlungen))
+        daten["preceding_invoices"] = [{"id": a["nummer"], "date": a["datum"].isoformat() if a["datum"] else ""}
+                                       for a in anzahlungen]
     pruefe_dreieck(daten, beleg.bausteine.get("dreiecksgeschaeft") or {})
     return daten
 
@@ -147,9 +159,14 @@ def archivierte_xrechnung(db: Session, tenant_id: str, beleg_id: str) -> Optiona
 
 
 def erzeuge_und_archiviere(db: Session, tenant_id: str, beleg: Beleg, akteur: Optional[str]) -> tuple[str, bool]:
-    """XRechnung bauen und archivieren. Gibt (Dateiname, neu) zurueck; gleicher Inhalt wird nicht doppelt archiviert."""
+    """XRechnung bauen, mit dem KoSIT-Validator pruefen und archivieren. Gibt (Dateiname, neu) zurueck.
+
+    Gleicher Inhalt wird nicht doppelt archiviert. Der Pruefbericht (Regelversion, Dokument-Hash, Meldungen) liegt
+    als eigenes Artefakt neben dem Original; abgelehnt = keine E-Rechnung (Qualitaetsprinzip 07.12.2026).
+    """
     from app.core.gobd_artifact import register_artifact, sha256_hex
     from app.services.einvoice_generator import build_xrechnung_xml
+    from app.services.einvoice_validierung import pflicht, pruefe_xrechnung
 
     xml = build_xrechnung_xml(xrechnung_eingabe(db, tenant_id, beleg)).encode("utf-8")
     hash_ = sha256_hex(xml)
@@ -159,7 +176,27 @@ def erzeuge_und_archiviere(db: Session, tenant_id: str, beleg: Beleg, akteur: Op
         "AND artifact_type = 'xml' AND content_hash_sha256 = :x"), {"t": tenant_id, "h": beleg.beleg_id, "x": hash_}).first()
     if schon:
         return dateiname, False
+    pruefung = pruefe_xrechnung(xml, dateiname)
+    if pruefung is None and pflicht():
+        raise ValidationFailedError("E-Rechnung nicht erzeugt: der Referenzvalidator (KoSIT) ist nicht verfuegbar.")
+    if pruefung is not None and not pruefung.angenommen:
+        raise ValidationFailedError("E-Rechnung vom KoSIT-Validator abgelehnt: " + "; ".join(pruefung.meldungen[:5]))
     register_artifact(db=db, tenant_id=tenant_id, doc_number=beleg.beleg_nr, artifact_type="xml",
                       content_hash_sha256=hash_, storage_key=f"einvoice/xrechnung/{beleg.beleg_nr}",
                       file_name=dateiname, created_by=akteur, doc_type=beleg.belegart, content=xml)
+    bericht = _pruefbericht(pruefung, hash_)
+    register_artifact(db=db, tenant_id=tenant_id, doc_number=beleg.beleg_nr, artifact_type="other",
+                      content_hash_sha256=sha256_hex(bericht), storage_key=f"einvoice/pruefbericht/{beleg.beleg_nr}",
+                      file_name=f"Pruefbericht_{dateiname}", created_by=akteur, doc_type=beleg.belegart,
+                      content=bericht)
     return dateiname, True
+
+
+def _pruefbericht(pruefung: Any, dokument_hash: str) -> bytes:
+    """KoSIT-Bericht (enthaelt Validatorversion, Szenario und Dokument-Hash) - oder ein Vermerk "nicht geprueft"."""
+    if pruefung is not None and pruefung.bericht:
+        return pruefung.bericht.encode("utf-8")
+    from app.services.einvoice_validierung import REGELVERSION
+
+    return (f'<?xml version="1.0" encoding="UTF-8"?><pruefvermerk status="nicht_geprueft" regelversion="{REGELVERSION}"'
+            f' dokument_sha256="{dokument_hash}">Referenzvalidator nicht verfuegbar</pruefvermerk>').encode("utf-8")
