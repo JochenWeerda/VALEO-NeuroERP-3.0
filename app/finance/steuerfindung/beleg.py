@@ -78,6 +78,7 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
     dreieck = bausteine.get("dreiecksgeschaeft") or None
     gegenbeleg = _dreieck_gegenbeleg(db, tenant_id, dreieck, einkauf, header, positionen) if dreieck else None
     datum = _tag(lieferung.get("liefertermin")) or _tag(header.get("document_date")) or business_today()
+    ust_nachweise = _dreieck_ust_nachweise(db, tenant_id, dreieck, datum) if dreieck else {}
     partner = _partner(db, tenant_id, header) or {}
     stand = status_am(db, tenant_id, partner["partner_id"], datum) if partner.get("partner_id") else None
     vat_id = partner.get("vat_id") or ""
@@ -112,7 +113,7 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
             abgangsland=str(bewegung.get("abgangsland") or "DE"), bestimmungsland=str(bewegung.get("bestimmungsland") or "DE"),
             ust_id_status=ust_status, nachweis=nachweis,
             rc_tatbestand=rc_tatbestand, dreieck=dreieck, dreieck_gegenbeleg=gegenbeleg,
-            dreieck_ust_status=_dreieck_ust_status(db, tenant_id, dreieck) if dreieck else None)
+            dreieck_ust_status={n: v["status"] for n, v in ust_nachweise.items()} if dreieck else None)
         entscheidung = bestimme(fall, saetze)
         zuordnung = _zuordnung(db, tenant_id, entscheidung.kategorie, fall.richtung, datum)
         if entscheidung.kategorie == "THIRD_COUNTRY_IMPORT" and einfuhr.get("zoll_mrn"):
@@ -122,6 +123,9 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
             entscheidung = replace(entscheidung, hinweise=tuple(h for h in entscheidung.hinweise
                                                                  if not h.startswith("Zollbeleg erfassen")))
         pruefergebnis = _abgleich(pos, entscheidung, (stand.hinweise if stand else ()), zuordnung)
+        if ust_nachweise:
+            # Welche USt-IdNr.-Pruefungen die Entscheidung tragen - mit der Entscheidung festgehalten.
+            pruefergebnis["ust_id_nachweise"] = list(ust_nachweise.values())
         if (meldedaten_festhalten and header.get("doc_type") == "sales_invoice"
                 and entscheidung.kategorie in _ZM_MELDEART and not entscheidung.pruefung_noetig):
             # ZM-Meldeart folgt aus der Steuerentscheidung, nie aus einer freien Auswahl (Vorgabe 06.12.2026).
@@ -139,22 +143,44 @@ def steuerpruefung(db: Session, tenant_id: str, header: dict[str, Any],
 _ZM_MELDEART = {"EU_INTRA_COMMUNITY_SUPPLY": "lieferung", "EU_TRIANGULAR_INTERMEDIARY_SALE": "dreieck"}
 
 
-def _dreieck_ust_status(db: Session, tenant_id: str, dreieck: dict[str, Any]) -> dict[str, str]:
-    """VIES-Status je auslaendischer USt-IdNr. der Beteiligten - dieselbe Pruefung wie bei jeder EU-Lieferung."""
-    from app.finance.steuerfindung.ust_id_pruefung import auslaendisch_eu, letzter_status, normalisieren
+def _dreieck_ust_nachweise(db: Session, tenant_id: str, dreieck: dict[str, Any], stichtag: date) -> dict[str, dict]:
+    """Pruefnachweis je auslaendischer USt-IdNr. der Beteiligten zum Stichtag - dieselbe Pruefinfrastruktur wie bei
+    jeder EU-Lieferung (``ust_id_pruefung``)."""
+    from app.finance.steuerfindung.ust_id_pruefung import auslaendisch_eu, nachweis_am, normalisieren
 
     nummern = {normalisieren(str(dreieck.get(f"ust_id_{k}") or ""))
                for k in ("erster_lieferer", "erster_abnehmer", "letzter_abnehmer")}
-    return {n: letzter_status(db, tenant_id, n) for n in nummern if n and auslaendisch_eu(n)}
+    return {n: nachweis_am(db, tenant_id, n, stichtag) for n in sorted(nummern) if n and auslaendisch_eu(n)}
 
 
-def _mengen(positionen: list[dict[str, Any]]) -> dict[str, str]:
+def _mengen(positionen: list[dict[str, Any]]) -> dict[str, Any]:
+    """Mengen je Artikel in kanonischer Einheit (Masse in kg, Volumen in l; ``app/core/agrar_units``).
+
+    Positionen ohne Artikelnummer und nicht umrechenbare Einheiten werden nicht verschwiegen, sondern gezaehlt -
+    der Abgleich meldet sie als Klaerung.
+    """
+    from app.core.agrar_units import MASSE_IN_KG, VOLUMEN_IN_L, globaler_faktor, normalisiere
+
     mengen: dict[str, Decimal] = {}
+    einheiten: dict[str, str] = {}
+    ohne_artikel = 0
+    unvergleichbar: set[str] = set()
     for p in positionen:
         nr = str(p.get("article_number") or "").strip()
-        if nr:
-            mengen[nr] = mengen.get(nr, Decimal(0)) + Decimal(str(p.get("quantity") or 0))
-    return {k: str(v) for k, v in mengen.items()}
+        menge = Decimal(str(p.get("quantity") or 0))
+        if not nr:
+            ohne_artikel += 1 if menge else 0
+            continue
+        einheit = normalisiere(str(p.get("unit") or ""))
+        ziel = "kg" if einheit in MASSE_IN_KG else ("l" if einheit in VOLUMEN_IN_L else einheit)
+        # Zaehl- und unbekannte Einheiten bleiben, wie sie sind (vergleichbar nur bei gleicher Einheit).
+        faktor = globaler_faktor(einheit, ziel) or Decimal(1)
+        if einheiten.get(nr, ziel) != ziel:
+            unvergleichbar.add(nr)  # derselbe Artikel in Masse und Stueck im selben Beleg
+        einheiten.setdefault(nr, ziel)
+        mengen[nr] = mengen.get(nr, Decimal(0)) + menge * faktor
+    return {"mengen": {k: str(v) for k, v in mengen.items()}, "einheiten": einheiten, "ohne_artikel": ohne_artikel,
+            "unvergleichbar": sorted(unvergleichbar)}
 
 
 def _dreieck_gegenbeleg(db: Session, tenant_id: str, dreieck: dict[str, Any], einkauf: bool,
@@ -178,8 +204,18 @@ def _dreieck_gegenbeleg(db: Session, tenant_id: str, dreieck: dict[str, Any], ei
     gegen = zeilen[0]
     bausteine = gegen["bausteine"] or {}
     artikel = db.execute(text(
-        "SELECT article_number, quantity FROM domain_docflow.document_items WHERE tenant_id = :t AND header_id = :h"),
+        "SELECT article_number, quantity, unit, line_total_tax, metadata -> 'steuerentscheidung' AS entscheidung "
+        "FROM domain_docflow.document_items WHERE tenant_id = :t AND header_id = :h"),
         {"t": tenant_id, "h": gegen["id"]}).mappings().all()
+    # Weitere Belege derselben Art, die auf denselben Gegenbeleg verweisen (Teilverkaeufe): kumuliert pruefen.
+    eigene_art = str(header.get("doc_type") or "")
+    weitere = db.execute(text(
+        "SELECT i.article_number, i.quantity, i.unit FROM domain_docflow.document_items i "
+        "JOIN domain_docflow.document_headers h ON (h.tenant_id, h.id) = (i.tenant_id, i.header_id) "
+        "WHERE h.tenant_id = :t AND h.doc_type = :art AND h.deleted_at IS NULL "
+        "AND h.status NOT IN ('cancelled', 'reversed') AND h.id::text <> :eigen "
+        "AND h.bausteine -> 'dreiecksgeschaeft' ->> 'gegenbeleg' = :nr"),
+        {"t": tenant_id, "art": eigene_art, "eigen": str(header.get("id") or ""), "nr": nummer}).mappings().all()
     rueck = str((bausteine.get("dreiecksgeschaeft") or {}).get("gegenbeleg") or "").strip()
     eigene_nummer = str(header.get("doc_number") or "").strip()
     eigene_arten = ["purchase_order", "purchase_invoice"] if einkauf else ["sales_order", "sales_invoice"]
@@ -194,7 +230,10 @@ def _dreieck_gegenbeleg(db: Session, tenant_id: str, dreieck: dict[str, Any], ei
         "abgangsland": str(bewegung.get("abgangsland") or "DE").upper(),
         "bestimmungsland": str(bewegung.get("bestimmungsland") or "DE").upper(),
         "artikel": _mengen([dict(a) for a in artikel]), "eigene_artikel": _mengen(positionen),
-        "texte": bausteine.get("texte") or {}}}
+        "weitere_artikel": _mengen([dict(a) for a in weitere]), "texte": bausteine.get("texte") or {},
+        "entscheidungen": [(a["entscheidung"] or {}).get("kategorie") for a in artikel],
+        "abweichungen": sum(1 for a in artikel if (a["entscheidung"] or {}).get("abweichung")),
+        "steuer": str(sum((Decimal(str(a["line_total_tax"] or 0)) for a in artikel), Decimal(0)))}}
 
 
 def _zuordnung(db: Session, tenant_id: str, kat: str, richtung: str, am: date) -> Optional[dict[str, Any]]:

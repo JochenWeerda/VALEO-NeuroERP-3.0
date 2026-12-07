@@ -1678,4 +1678,5 @@ Migrations- und Schema-Drift-Gate (Nutzerauftrag 06.12.): `check_migration_safet
 - 2026-12-07 Claude: ZM-Entgeltaenderungen (UStAE 18a.4) getrennt von Berichtigungen (18a.5, Monatsfrist) - Branch claude/zm-entgeltaenderung-20261207, Faelle 13-15.
 - 2026-12-07 Claude: D3e-Haertung nach Code-Review (Auswahlfelder strikt, Gegenbeleg-Kette, bewegte Lieferung, Einkauf vorlaeufig, VIES aller Beteiligten, Freigabesperre bei Klaerung) - Branch claude/d3e-haertung-20261207.
 - 2026-12-07 Claude: ZM-Randfaelle nach Review (Nachberechnung positiv, Aenderungszeitpunkt, § 108 AO, Berichtigung nach Entgeltaenderung) - Branch claude/zm-randfaelle-20261207.
+- 2026-12-07 Claude: D3e-Randfaelle nach zweitem Review (Einheiten, kumulierte Teilverkaeufe, VIES-Nachweis zum Stichtag, Positivliste Rechnungsstatus) - Branch claude/d3e-randfaelle-20261207.
 - 2026-12-07 Claude: Fristen konservativ (bundesweit, regional nur mit Freigabe, Wiedervorlage), ZM-Nullsummen und Export Erst-/Berichtigungsmeldung - Branch claude/fristen-zm-export-20261207.
