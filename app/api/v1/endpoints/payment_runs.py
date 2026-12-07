@@ -11,6 +11,7 @@ from decimal import Decimal
 from datetime import date, datetime
 from pydantic import BaseModel, Field
 import logging
+from app.core.exceptions import DomainError, ValidationFailedError
 from app.core.uuid7 import uuid7
 
 from ....core.database import get_db
@@ -641,11 +642,15 @@ async def execute_payment_run(
             PaymentItem(**payment) for payment in payment_run.payments
         ]
 
-        _sepa_xml = generator.generate_credit_transfer(  # noqa: F841
+        sepa_xml = generator.generate_credit_transfer(
             payments=payment_items,
             message_id=payment_run.run_number,
             execution_date=payment_run.execution_date
         )
+        # Referenzvalidator: nur eine schemakonforme pain.001 wird ausgefuehrt (ISO 20022).
+        from app.services.iso20022_validierung import pruefe_pain001
+
+        pruefe_pain001(sepa_xml)
 
         # Save SEPA file
         sepa_file_id = f"SEPA-{run_id}"
@@ -718,6 +723,17 @@ async def execute_payment_run(
                 inv["status"] = "BEZAHLT"
                 repo.save_document("ap_invoice", inv_nr, inv, commit=False)
 
+        # Zahlungsauftrag in der Fibu (07.12.2026): Verbindlichkeit an Geldtransit - die Bank hat noch nicht gezahlt; erst
+        # die bestaetigte Bankbewegung bucht Geldtransit an Bank. Das Auftraggeberkonto muss ein eigenes Bankkonto mit
+        # Sachkonto sein. Skonto aendert die Vorsteuer (§ 17 UStG) und bleibt bis zur Freigabe der Skontokonten Klaerung.
+        from app.finance.zahlungsbuchung import SKONTO_KLAERUNG, bank_sachkonto, buche_zahlungslauf
+
+        if any(Decimal(str(p.get("discount_amount") or 0)) > 0 for p in payment_run.payments):
+            raise HTTPException(status_code=409, detail=SKONTO_KLAERUNG)
+        bank_sachkonto(db, tenant_id, iban=payment_run.initiator_iban)  # eigenes Bankkonto, sonst Klaerung
+        buche_zahlungslauf(db, tenant_id, laufnummer=payment_run.run_number, posten=payment_run.payments,
+                           tag=payment_run.execution_date, bediener=str(user.get("sub") or "") or "zahlungslauf")
+
         # Build the response inside the transaction: a failed read must not follow a commit.
         response = await get_payment_run(run_id, tenant_id, db)
         db.commit()
@@ -728,6 +744,9 @@ async def execute_payment_run(
         if exc.status_code >= 500:
             raise HTTPException(status_code=500, detail="Failed to execute payment run") from exc
         raise
+    except DomainError as abgelehnt:  # SEPA nicht schemakonform, Bankkonto unklar, Periode gesperrt - fachlich, kein 500
+        db.rollback()
+        raise HTTPException(status_code=422, detail=str(abgelehnt)) from abgelehnt
     except Exception as e:
         db.rollback()
         logger.error(f"Error executing payment run: {e}")
@@ -767,6 +786,9 @@ async def get_sepa_xml(
             message_id=payment_run.run_number,
             execution_date=payment_run.execution_date
         )
+        from app.services.iso20022_validierung import pruefe_pain001
+
+        pruefe_pain001(sepa_xml)  # nie eine nicht schemakonforme Datei ausliefern
 
         return Response(
             content=sepa_xml,
@@ -778,6 +800,8 @@ async def get_sepa_xml(
 
     except HTTPException:
         raise
+    except ValidationFailedError as abgelehnt:
+        raise HTTPException(status_code=422, detail=str(abgelehnt)) from abgelehnt
     except Exception as e:
         logger.error(f"Error generating SEPA XML: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to generate SEPA XML: {str(e)}")

@@ -365,6 +365,11 @@ def test_nonexistent_paths_return_404():
 
 
 def test_execute_and_return_payment_cover_operator_paths(monkeypatch):
+    from app.finance import zahlungsbuchung as zb
+
+    gebucht: list[dict] = []  # die Fibu-Buchung selbst prueft tests/test_zahlungen_fibu.py
+    monkeypatch.setattr(zb, "bank_sachkonto", lambda *a, **k: "1200")
+    monkeypatch.setattr(zb, "buche_zahlungslauf", lambda *a, **k: gebucht.append(k) or "journal")
     db = FakeDb()
     # Unit-SQL-Attrappe liefert eine inhaltsgebundene erteilte Freigabe.
     # Echte Anfrage/Entscheidung und Rollback prueft test_payment_execution_atomicity.

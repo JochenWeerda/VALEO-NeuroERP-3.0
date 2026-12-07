@@ -1558,6 +1558,7 @@
     "app/finance/steuerfindung/gutschrift.py",
     "app/finance/steuerfindung/voranmeldung.py",
     "app/finance/ustva.py",
+    "app/finance/zahlungsbuchung.py",
     "app/infrastructure/models/__init__.py",
     "app/infrastructure/models/journal.py",
     "app/security/access_control.py",

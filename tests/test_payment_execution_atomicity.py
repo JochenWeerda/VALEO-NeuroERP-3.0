@@ -56,6 +56,18 @@ class ObservedSession(Session):
         return super().execute(statement, *args, **kwargs)
 
 
+@pytest.fixture(autouse=True)
+def zahlungsbuchung(monkeypatch):
+    """Diese Tests pruefen OP-/Belegsemantik und Atomaritaet mit committeten Daten; die Fibu-Buchung der Zahlung
+    (unveraenderliche Journale) prueft tests/test_zahlungen_fibu.py in einer zurueckgerollten Transaktion."""
+    from app.finance import zahlungsbuchung as zb
+
+    aufrufe: list[dict] = []
+    monkeypatch.setattr(zb, "bank_sachkonto", lambda *a, **k: "1200")
+    monkeypatch.setattr(zb, "buche_zahlungslauf", lambda *a, **k: aufrufe.append(k) or "journal-stub")
+    return aufrufe
+
+
 @pytest.fixture
 def execution_case():
     raw_url = os.getenv("TEST_DATABASE_URL") or os.getenv("DATABASE_URL")
@@ -134,9 +146,11 @@ def state(db, ids):
     )
 
 
-def test_full_settlement_commits_once_and_repetition_cannot_debit(execution_case):
+def test_full_settlement_commits_once_and_repetition_cannot_debit(execution_case, zahlungsbuchung):
     db, _, ids = execution_case
     assert execute(execution_case).status_code == 200
+    (gebucht,) = zahlungsbuchung  # genau eine Fibu-Buchung (Zahlungsauftrag an Geldtransit)
+    assert [p["amount"] for p in gebucht["posten"]] == [Decimal("500")]
     assert db.commits == 1
     assert state(db, ids) == ("executed", Decimal("0"), "BEZAHLT")
     assert db.execute(text("SELECT status FROM domain_docflow.approvals WHERE id=:approval"), ids).scalar_one() == "consumed"

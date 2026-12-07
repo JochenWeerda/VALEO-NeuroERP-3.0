@@ -35,6 +35,7 @@ class PaymentIn(BaseModel):
     zahlungsdatum: Optional[str] = None      # ISO; Default heute
     zahlungsart: Optional[str] = None
     bediener: Optional[str] = None
+    bankkontoId: Optional[str] = None  # ohne Angabe: das einzige aktive Bankkonto mit Sachkonto
 
 
 @router.post("/zahlungseingang", response_model=TypedObjectOut, summary="Zahlungseingang erfassen (OP ausziffern)", dependencies=[Depends(finance_write)])
@@ -53,6 +54,7 @@ def record_payment(
         result = FinanceClearingService(db, tenant_id).record_payment(
             rechnungsnr=body.rechnungsnr, betrag=body.betrag, skonto_betrag=body.skontoBetrag or 0.0,
             zahlungsdatum=zd, zahlungsart=body.zahlungsart or "ueberweisung", bediener=body.bediener or "KIM",
+            bank_account_id=body.bankkontoId,
         )
     except ClearingError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
