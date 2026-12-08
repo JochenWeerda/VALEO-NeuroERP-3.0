@@ -1691,3 +1691,4 @@ Migrations- und Schema-Drift-Gate (Nutzerauftrag 06.12.): `check_migration_safet
 - 2026-12-07 Claude: Z1 kanonische Partner-Bankverbindung mit Vier-Augen-Freigabe, Zahlungslauf nur an freigegebene IBAN - Branch claude/partner-bankverbindung-20261207.
 - 2026-12-07 Claude: Bestands- und Gap-Analyse Zahlungsverkehr (docs/specs/finanz/zahlungsverkehr-bestand-gap.md) - Branch claude/zahlungsverkehr-gap-20261207.
 - 2026-12-07 Claude: Z3 Bankabgleich bucht (Bank an Forderung / Verbindlichkeit an Bank, Zahlungslauf-Bestaetigung Geldtransit an Bank, zweiter Abgleichsweg delegiert) - Branch claude/bankabgleich-bucht-20261207.
+- 2026-12-08 Claude: Z2a OP-Schreiber ohne Buchung - Skonto-Auszifferung und Zahlungsmeldungen ueber den Zahlungseingangsweg, Storno mit Gegenbuchung - Branch claude/z2-op-schreiber-20261208.

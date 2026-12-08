@@ -18,7 +18,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
@@ -26,7 +26,6 @@ from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.core.uuid7 import uuid7
 
-from app.api.v1.schemas.base import BaseSchema
 from app.api.v1.schemas.fibu_zahlungsmeldungen_schemas import FibuZahlungsmeldungenOut
 
 
@@ -141,50 +140,44 @@ def meldung_verarbeiten(
     db=Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
-    """Zahlungsmeldung als verarbeitet markieren (OP wurde ausgeziffert)."""
+    """Zahlungsmeldung verarbeiten: der gemeldete Zahlungseingang wird ueber den einen Zahlungseingangsweg gebucht
+    (Bank an Forderung) und der Debitoren-OP ausgeziffert - mit dem Status in einer Transaktion (Z2, 08.12.2026).
+
+    Bis dahin wurde zuerst der Status festgeschrieben und der OP danach ohne Buchung gemindert; Fehler wurden
+    verschluckt. Skonto ist bis zur Freigabe der Skontokonten eine Klaerung.
+    """
+    from app.finance.zahlungsbuchung import SKONTO_KLAERUNG
+    from app.services.finance_clearing_service import ClearingError, FinanceClearingService
+
     row = db.execute(text("""
         SELECT * FROM domain_shared.fibu_zahlungsmeldungen
-        WHERE id = :id AND tenant_id = :tid
+        WHERE id = :id AND tenant_id = :tid FOR UPDATE
     """), {"id": meldung_id, "tid": tenant_id}).fetchone()
     if not row:
         raise HTTPException(404, "Zahlungsmeldung nicht gefunden.")
     if row.status != "eingegangen":
         raise HTTPException(409, f"Zahlungsmeldung hat Status '{row.status}', nicht 'eingegangen'.")
-
     r = dict(row._mapping)
+    if not r.get("rechnungs_nr") or not r.get("zahlungsbetrag_eur"):
+        raise HTTPException(422, "Zahlungsmeldung ohne Rechnungsnummer oder Betrag - Zuordnung klaeren.")
+    if Decimal(str(r.get("skonto_betrag_eur") or 0)) > 0:
+        raise HTTPException(422, SKONTO_KLAERUNG)
     db.execute(text("""
         UPDATE domain_shared.fibu_zahlungsmeldungen
         SET status = 'verarbeitet', verarbeitet_am = now()
-        WHERE id = :id
-    """), {"id": meldung_id})
-    db.commit()
-
-    # ZAHLMELD-OP-001: Debitoren-OP ausziffern (Belegbruch schliessen)
-    if r.get("rechnungs_nr") and r.get("zahlungsbetrag_eur"):
-        try:
-            db.execute(text("""
-                UPDATE domain_erp.offene_posten
-                SET offen = GREATEST(0, offen - :betrag),
-                    op_status = CASE
-                        WHEN offen - :betrag <= 0 THEN 'geschlossen'
-                        ELSE 'teilweise'
-                    END
-                WHERE tenant_id = :tid
-                  AND konto_typ = 'debitoren'
-                  AND rechnungsnr = :rnr
-                  AND op_status NOT IN ('geschlossen', 'ausgeziffert')
-            """), {
-                "tid": tenant_id,
-                "rnr": r["rechnungs_nr"],
-                "betrag": float(r["zahlungsbetrag_eur"]),
-            })
-            db.commit()
-        except Exception:  # noqa: BLE001 — OP-Auszifferung nicht kritisch für Zahlungsmeldungs-Verarbeitung
-            pass
+        WHERE id = :id AND tenant_id = :tid
+    """), {"id": meldung_id, "tid": tenant_id})
+    try:  # bucht, ziffert aus und schreibt alles gemeinsam fest
+        FinanceClearingService(db, tenant_id).record_payment(
+            rechnungsnr=r["rechnungs_nr"], betrag=float(r["zahlungsbetrag_eur"]), zahlungsdatum=r.get("zahlungsdatum"),
+            zahlungsart="ueberweisung", bediener=f"zahlungsmeldung {r.get('meldungs_nr') or meldung_id}")
+    except ClearingError as abgelehnt:
+        db.rollback()
+        raise HTTPException(422, str(abgelehnt)) from abgelehnt
 
     updated = db.execute(text(
-        "SELECT * FROM domain_shared.fibu_zahlungsmeldungen WHERE id = :id"
-    ), {"id": meldung_id}).fetchone()
+        "SELECT * FROM domain_shared.fibu_zahlungsmeldungen WHERE id = :id AND tenant_id = :tid"
+    ), {"id": meldung_id, "tid": tenant_id}).fetchone()
     return ZahlungsmeldungOut(**dict(updated._mapping))
 
 

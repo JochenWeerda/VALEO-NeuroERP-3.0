@@ -106,13 +106,13 @@ class FinanceClearingService:
             text("INSERT INTO domain_shared.op_auszifferungen "
                  "(id, tenant_id, op_id, rechnungsnr, zahlungsdatum, zahlungsbetrag_eur, "
                  "skonto_betrag_eur, skonto_prozent, gesamtbetrag_eur, zahlungsart, buchungstext, "
-                 "status, storniert) "
+                 "status, storniert, journal_entry_id) "
                  "VALUES (:id, :t, :op, :rnr, :zd, :zb, :sk, :skp, :ges, :za, :txt, "
-                 ":st, false)"),
+                 ":st, false, :journal)"),
             {"id": aid, "t": self.tenant_id, "op": str(op["id"]), "rnr": rechnungsnr, "zd": today,
              "zb": z, "sk": sk, "skp": skonto_pct, "ges": Decimal(str(res["ausgleich"])),
              "za": zahlungsart, "txt": f"Zahlungseingang {rechnungsnr} ({bediener})",
-             "st": "vollausgleich" if res["voll_ausgeziffert"] else "teilausgleich"},
+             "st": "vollausgleich" if res["voll_ausgeziffert"] else "teilausgleich", "journal": journal_id},
         )
         new_status = "ausgeziffert" if res["voll_ausgeziffert"] else op["op_status"]
         self.db.execute(
@@ -132,6 +132,37 @@ class FinanceClearingService:
             "op_status": new_status,
             "journal_entry_id": journal_id,
         }
+
+    def storniere(self, auszifferung_id: str, bediener: str = "KIM") -> dict[str, Any]:
+        """Auszifferung stornieren: Zahlungsbuchung gegenbuchen (falls vorhanden) und den OP wieder oeffnen.
+
+        Bis 08.12.2026 setzte der Storno nur ein Kennzeichen - der OP blieb ausgeziffert, die Fibu unveraendert.
+        """
+        from app.core.exceptions import DomainError
+        from app.services.finance_transaction_service import FinanceTransactionService
+
+        zeile = self.db.execute(text(
+            "SELECT id, op_id, gesamtbetrag_eur, storniert, journal_entry_id FROM domain_shared.op_auszifferungen "
+            "WHERE id = :id AND tenant_id = :t FOR UPDATE"), {"id": auszifferung_id, "t": self.tenant_id}).mappings().first()
+        if not zeile:
+            raise ClearingError("Auszifferung nicht gefunden.")
+        if zeile["storniert"]:
+            raise ClearingError("Bereits storniert.")
+        try:
+            if zeile["journal_entry_id"]:
+                FinanceTransactionService(self.db, self.tenant_id, commit_on_success=False).reverse(
+                    str(zeile["journal_entry_id"]), reason=f"Storno Auszifferung {auszifferung_id} ({bediener})")
+        except DomainError as abgelehnt:  # z. B. Periode gesperrt - nichts wird geaendert
+            self.db.rollback()
+            raise ClearingError(str(abgelehnt)) from abgelehnt
+        self.db.execute(text(
+            "UPDATE domain_erp.offene_posten SET offen = offen + :b, op_status = 'offen', updated_at = NOW() "
+            "WHERE id = :op AND tenant_id = :t"), {"b": zeile["gesamtbetrag_eur"], "op": zeile["op_id"], "t": self.tenant_id})
+        self.db.execute(text(
+            "UPDATE domain_shared.op_auszifferungen SET storniert = true, status = 'storniert' WHERE id = :id "
+            "AND tenant_id = :t"), {"id": auszifferung_id, "t": self.tenant_id})
+        self.db.commit()
+        return {"ok": True, "auszifferung_id": auszifferung_id, "gegenbuchung": bool(zeile["journal_entry_id"])}
 
     def clearings(self, rechnungsnr: str) -> list[dict]:
         rows = self.db.execute(

@@ -119,33 +119,22 @@ class TestSkontoAuszifferungBelegbruch:
         db.execute.side_effect = execute_side
         return db
 
-    def test_op_wird_reduziert_bei_vollausgleich(self):
+    def test_skonto_mindert_den_op_nicht_ohne_freigegebene_skontokonten(self):
+        """Seit 08.12.2026 (Z2): Skonto ist bis zur Freigabe der Skontokonten eine Klaerung - der OP wird nicht ohne
+        Buchung gemindert. Zahlung mit Buchung und Storno prueft tests/test_zahlungen_fibu.py auf dem Pruefstand."""
+        from fastapi import HTTPException
+
         from app.api.v1.endpoints.op_skonto_auszifferung import create_auszifferung
         from app.api.v1.endpoints.op_skonto_auszifferung import SkontoAuszifferungCreate
 
         payload = MagicMock(spec=SkontoAuszifferungCreate)
         payload.op_id = "OP-001"
         payload.rechnungsnr = "RG-2026-003"
-        payload.zahlungsdatum = "2026-06-13"
         payload.zahlungsbetrag_eur = Decimal("1000.00")
         payload.skonto_betrag_eur = Decimal("20.00")
-        payload.zahlungsart = "ueberweisung"
-        payload.buchungstext = "Test"
-        payload.fibu_konto = "1200"
-        payload.skonto_konto = "8736"
 
         db = self._make_db(op_ausgeziffert=True)
-        inv_doc = {"number": "RG-2026-003", "status": "GEBUCHT", "tenantId": TENANT}
-
-        with (
-            patch("app.api.v1.endpoints.op_skonto_auszifferung.get_repository", return_value=None),
-            patch("app.documents.router_helpers.get_from_store", return_value=inv_doc),
-            patch("app.api.v1.endpoints.op_skonto_auszifferung.save_to_store") as mock_save,
-        ):
+        with pytest.raises(HTTPException) as klaerung:
             create_auszifferung(payload=payload, db=db, tenant_id=TENANT)
-
-        update_calls = [str(c.args[0]) for c in db.execute.call_args_list]
-        op_updates = [s for s in update_calls if "offene_posten" in s and "UPDATE" in s]
-        assert len(op_updates) > 0, "OP wurde nicht aktualisiert"
-        saved = mock_save.call_args[0][2] if mock_save.called else {}
-        assert saved.get("status") == "BEZAHLT"
+        assert klaerung.value.status_code == 422
+        assert not [c for c in db.execute.call_args_list if "UPDATE domain_erp.offene_posten" in str(c.args[0])]
