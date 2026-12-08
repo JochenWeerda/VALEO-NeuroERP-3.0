@@ -117,6 +117,11 @@ def test_aktionen_kommen_aus_dem_verzeichnis_und_der_variante(belegart):
         erwartet.add("bestaetigen")  # Auftragsbestaetigung (Nutzerentscheidung 09.11.2026)
     if belegart == "goods_receipt":
         erwartet.add("einlagern")  # Zugang ins Lager, Wareneingang abgeschlossen (BELEG-052 Phase 3b)
+        erwartet.add("strecke_bestaetigen")  # Direktlieferung: Wareneinsatz an WE/RE statt Lagerzugang (Z2d)
+    if belegart in ("purchase_invoice", "sales_invoice"):
+        erwartet.add("quelle_uebernehmen")  # Sammelrechnung ueber mehrere Vorgaengerbelege (Z2d)
+    if belegart in ("purchase_invoice", "purchase_credit_memo"):
+        erwartet.add("positionen_korrigieren")  # Preis/Menge laut Rechnung, Bezug bleibt (Z2d)
     for fachaktion in (("post", "reverse") if variante.bucht else ("reverse",)):
         erwartet |= {f"freigabe_{verb}:{fachaktion}" for verb in ("anfordern", "erteilen", "ablehnen")}
     assert set(aktionen) == erwartet | ({"buchen"} if variante.bucht else set())
