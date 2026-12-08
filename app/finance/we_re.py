@@ -153,7 +153,13 @@ def _buchen(db: Session, tenant_id: str, lieferung_nr: str, posten: list[tuple],
                        "credit_amount": Decimal(0), "description": f"Wareneinsatz {text_}"})
         zeilen.append({"account_id": fin.account_id_for_number(we_re), "debit_amount": Decimal(0),
                        "credit_amount": betrag, "description": f"WE/RE {text_}"})
-    journal = fin.create(entry_number=f"WERE-{lieferung_nr}"[:20],
+    nummer = f"WERE-{lieferung_nr}"
+    schon = int(db.execute(text("SELECT count(*) FROM domain_erp.journal_entries WHERE tenant_id = :t "
+                                "AND (entry_number = :n OR entry_number LIKE :muster)"),
+                           {"t": tenant_id, "n": nummer, "muster": f"{nummer}-K%"}).scalar())
+    if schon:  # nachtraegliche Aufloesung einer Klaerung derselben Lieferung: eigene, fortlaufende Nummer
+        nummer = f"{nummer}-K{schon}"
+    journal = fin.create(entry_number=nummer[:50],
                          description=f"Streckenlieferung {lieferung_nr} (Wareneinsatz an WE/RE)",
                          entry_date=datum, lines=zeilen, reference=lieferung_nr, source="streckenlieferung",
                          document_type="WE_RE", period=datum.strftime("%Y-%m"))
@@ -288,7 +294,8 @@ def offene_positionen(db: Session, tenant_id: str, *, lieferant_id: Optional[str
                              LEFT JOIN domain_erp.journal_entries sj ON sj.id = v.aufgehoben_durch
                              WHERE v.tenant_id = p.tenant_id AND v.position_id = p.id AND rj.entry_date <= :tag
                                AND (NOT v.aufgehoben OR sj.entry_date > :tag)), 0) AS verrechnet_zum_tag,
-                   (SELECT min(v.erfasst_am)::date FROM domain_erp.we_re_verrechnungen v
+                   (SELECT max(rj.entry_date) FROM domain_erp.we_re_verrechnungen v
+                    JOIN domain_erp.journal_entries rj ON rj.id = v.journal_entry_id
                     WHERE v.tenant_id = p.tenant_id AND v.position_id = p.id AND v.betrag = 0 AND NOT v.aufgehoben)
                        AS erledigt_am
             FROM domain_erp.we_re_positionen p
@@ -316,33 +323,75 @@ def offene_positionen(db: Session, tenant_id: str, *, lieferant_id: Optional[str
 
 
 def abstimmung(db: Session, tenant_id: str, stichtag: Optional[date] = None) -> dict[str, Any]:
-    """Abstimmung WE/RE zum Stichtag: Nebenbuch (offene Positionen) gegen Hauptbuch (Saldo der WE/RE-Konten) und
-    Kreditoren-OP der verrechnenden Rechnungen. Weist Differenzen aus, korrigiert nichts."""
+    """Abstimmung WE/RE zum Stichtag - gesamt, **je WE/RE-Konto und je Lieferant** (gegenlaeufige Fehler heben sich
+    so nicht im Gesamtsaldo auf). Hauptbuch je Lieferant = WE/RE-Zeilen der Journale, die zu dessen Positionen gehoeren
+    (Lieferung, Klaerungsaufloesung, verrechnende Rechnung, deren Storno); WE/RE-Buchungen ohne solchen Bezug stehen
+    als ‚nicht zugeordnet'. Dazu bis zum Stichtag gebuchte Rechnungen ohne Kreditoren-OP. Weist aus, korrigiert nichts.
+    """
     from app.core.business_time import business_today
 
     tag = stichtag or business_today()
-    offen = offene_positionen(db, tenant_id, bis=tag)
-    nebenbuch = sum((z["offen"] for z in offen if z["status"] != "klaerung"), Decimal(0))
-    konten = [r[0] for r in db.execute(text(
-        "SELECT DISTINCT we_re_konto FROM domain_erp.we_re_positionen WHERE tenant_id = :t AND we_re_konto IS NOT NULL"),
-        {"t": tenant_id})]
-    hauptbuch = _dec(db.execute(text("""
-        SELECT coalesce(sum(l.credit_amount - l.debit_amount), 0)
+    offen = [z for z in offene_positionen(db, tenant_id, bis=tag) if z["status"] != "klaerung"]
+    konten = [r[0] for r in db.execute(text("""
+        SELECT we_re_konto FROM domain_erp.we_re_positionen WHERE tenant_id = :t AND we_re_konto IS NOT NULL
+        UNION
+        SELECT k.account_number FROM domain_erp.kontierungsregeln_agrar r
+        JOIN domain_erp.chart_of_accounts k ON (k.id, k.tenant_id) = (r.konto_id, r.tenant_id)
+        WHERE r.tenant_id = :t AND r.rolle = 'we_re'
+    """), {"t": tenant_id})]
+    zeilen = db.execute(text("""
+        WITH bezug AS (
+            SELECT p.journal_entry_id AS journal, p.lieferant_id FROM domain_erp.we_re_positionen p
+            WHERE p.tenant_id = :t AND p.journal_entry_id IS NOT NULL
+            UNION
+            SELECT v.journal_entry_id, p.lieferant_id FROM domain_erp.we_re_verrechnungen v
+            JOIN domain_erp.we_re_positionen p ON p.id = v.position_id WHERE v.tenant_id = :t
+            UNION
+            SELECT v.aufgehoben_durch, p.lieferant_id FROM domain_erp.we_re_verrechnungen v
+            JOIN domain_erp.we_re_positionen p ON p.id = v.position_id
+            WHERE v.tenant_id = :t AND v.aufgehoben_durch IS NOT NULL
+        )
+        SELECT k.account_number AS konto, b.lieferant_id, sum(l.credit_amount - l.debit_amount) AS saldo
         FROM domain_erp.journal_entry_lines l
         JOIN domain_erp.journal_entries j ON j.id = l.journal_entry_id
         JOIN domain_erp.chart_of_accounts k ON k.id = l.account_id
+        LEFT JOIN (SELECT DISTINCT journal, lieferant_id FROM bezug) b ON b.journal = j.id
         WHERE j.tenant_id = :t AND j.status IN ('posted', 'reversed') AND j.entry_date <= :tag
           AND k.account_number = ANY(:konten)
-    """), {"t": tenant_id, "tag": tag, "konten": konten}).scalar()) if konten else Decimal(0)
+        GROUP BY k.account_number, b.lieferant_id
+    """), {"t": tenant_id, "tag": tag, "konten": konten}).mappings().all() if konten else []
+
+    def _vergleich(neben: dict, haupt: dict) -> list[dict[str, Any]]:
+        return [{"schluessel": s, "nebenbuch": neben.get(s, Decimal(0)), "hauptbuch": haupt.get(s, Decimal(0)),
+                 "differenz": haupt.get(s, Decimal(0)) - neben.get(s, Decimal(0))}
+                for s in sorted(set(neben) | set(haupt), key=str)]
+
+    neben_konto: dict = {}
+    neben_lief: dict = {}
+    for z in offen:
+        neben_konto[z["we_re_konto"]] = neben_konto.get(z["we_re_konto"], Decimal(0)) + z["offen"]
+        neben_lief[z["lieferant_id"]] = neben_lief.get(z["lieferant_id"], Decimal(0)) + z["offen"]
+    haupt_konto: dict = {}
+    haupt_lief: dict = {}
+    for z in zeilen:
+        haupt_konto[z["konto"]] = haupt_konto.get(z["konto"], Decimal(0)) + _dec(z["saldo"])
+        schluessel = z["lieferant_id"] if z["lieferant_id"] is not None else "nicht zugeordnet"
+        haupt_lief[schluessel] = haupt_lief.get(schluessel, Decimal(0)) + _dec(z["saldo"])
+    je_konto, je_lieferant = _vergleich(neben_konto, haupt_konto), _vergleich(neben_lief, haupt_lief)
     ohne_op = [r[0] for r in db.execute(text("""
         SELECT DISTINCT v.rechnung_nr FROM domain_erp.we_re_verrechnungen v
-        WHERE v.tenant_id = :t AND NOT v.aufgehoben AND NOT EXISTS (
+        JOIN domain_erp.journal_entries rj ON rj.id = v.journal_entry_id
+        WHERE v.tenant_id = :t AND NOT v.aufgehoben AND rj.entry_date <= :tag AND NOT EXISTS (
             SELECT 1 FROM domain_erp.offene_posten o WHERE o.tenant_id = v.tenant_id AND o.rechnungsnr = v.rechnung_nr
               AND o.konto_typ = 'kreditoren')
-    """), {"t": tenant_id})]
+    """), {"t": tenant_id, "tag": tag})]
+    nebenbuch = sum(neben_konto.values(), Decimal(0))
+    hauptbuch = sum(haupt_konto.values(), Decimal(0))
+    abgestimmt = (not ohne_op and all(z["differenz"] == 0 for z in je_konto + je_lieferant))
     return {"stichtag": tag, "nebenbuch": nebenbuch, "hauptbuch": hauptbuch, "differenz": hauptbuch - nebenbuch,
-            "klaerungen": sum(1 for z in offen if z["status"] == "klaerung"), "rechnungen_ohne_kreditoren_op": ohne_op,
-            "abgestimmt": hauptbuch == nebenbuch and not ohne_op}
+            "je_konto": je_konto, "je_lieferant": je_lieferant,
+            "klaerungen": len(offene_positionen(db, tenant_id, bis=tag, status="klaerung")),
+            "rechnungen_ohne_kreditoren_op": ohne_op, "abgestimmt": abgestimmt}
 
 
 # ── Verrechnung mit der Eingangsrechnung (Z2d-2) ──────────────────────────────────────────────────────────────────
@@ -369,24 +418,30 @@ def _kandidaten(db: Session, tenant_id: str, quelle_id: Optional[str]) -> list[d
 
 
 def verrechnung_planen(db: Session, tenant_id: str, rechnung_id: str) -> list[dict[str, Any]]:
-    """Was die Rechnung aus WE/RE ausgleicht - je Rechnungsposition und Lieferposition Menge und Betrag (ohne Schreiben).
+    """Was die Rechnung aus WE/RE ausgleicht - je Rechnungsposition und Lieferposition (ohne Schreiben).
 
-    Menge in der Liefereinheit (agrar_units). Der Betrag ist der WE/RE-Wert der berechneten Menge; die letzte Menge einer
-    Position gleicht den Rest auf den Cent aus. Eine Lieferung, die schon vollstaendig berechnet ist, wird nicht erneut
-    verrechnet - eine zweite Rechnung darauf ist eine moegliche Doppelrechnung (ConflictError, Rechnung wird nicht gebucht).
+    Je Eintrag: Menge (Liefereinheit, agrar_units), ``betrag`` = WE/RE-Wert dieser Menge, ``anteil`` = Rechnungsnetto
+    dieser Menge, Konten der Lieferung. Mengen, die schon **in diesem Plan** reserviert sind, zaehlen mit (mehrere
+    Rechnungspositionen auf dieselbe Lieferung). Eine voll berechnete Lieferung ist eine moegliche Doppelrechnung,
+    eine Rechnungsmenge ueber der gelieferten Menge eine Mengenabweichung - beides ConflictError, nichts gebucht.
     """
     from app.core.agrar_units import globaler_faktor
     from app.core.exceptions import ConflictError
 
     plan: list[dict[str, Any]] = []
+    reserviert: dict[str, Decimal] = {}
+    reserviert_betrag: dict[str, Decimal] = {}
     positionen = db.execute(text(
-        "SELECT id, line_number, source_line_id, quantity, unit, tax_code FROM domain_docflow.document_items "
-        "WHERE tenant_id = :t AND header_id = :r ORDER BY line_number"), {"t": tenant_id, "r": rechnung_id}).mappings().all()
+        "SELECT id, line_number, source_line_id, quantity, unit, tax_code, line_total_net "
+        "FROM domain_docflow.document_items WHERE tenant_id = :t AND header_id = :r ORDER BY line_number"),
+        {"t": tenant_id, "r": rechnung_id}).mappings().all()
     for rp in positionen:
         kandidaten = _kandidaten(db, tenant_id, rp["source_line_id"])
         if not kandidaten:
             continue
-        offen_menge = _dec(rp["quantity"])
+        rechnungsmenge, netto = _dec(rp["quantity"]), _dec(rp["line_total_net"])
+        offen_menge, anteil_rest = rechnungsmenge, netto
+        eintraege: list[dict[str, Any]] = []
         for k in kandidaten:
             if offen_menge <= 0:
                 break
@@ -395,25 +450,43 @@ def verrechnung_planen(db: Session, tenant_id: str, rechnung_id: str) -> list[di
             if faktor is None:
                 raise ConflictError(f"Rechnungsposition {rp['line_number']}: {rp['unit']} nicht in die Liefereinheit "
                                     f"{k['einheit']} umrechenbar - Verrechnung mit WE/RE klaeren.")
-            rest = k["menge"] - _verrechnete_menge(db, tenant_id, k["id"])
+            schon = _verrechnete_menge(db, tenant_id, k["id"]) + reserviert.get(k["id"], Decimal(0))
+            rest = k["menge"] - schon
             if rest <= 0:
                 continue
             menge = min(offen_menge * faktor, rest)
             ungebucht = k["status"] in ("klaerung", "erledigt")
             if ungebucht:
-                betrag = Decimal(0)  # nie gebucht: die Rechnung erledigt die Position, nichts aus WE/RE auszugleichen
+                betrag = Decimal(0)  # nie gebucht: nichts aus WE/RE auszugleichen
             elif menge == rest:
-                betrag = _dec(k["betrag"]) - _dec(k["verrechnet"])
+                betrag = _dec(k["betrag"]) - _dec(k["verrechnet"]) - reserviert_betrag.get(k["id"], Decimal(0))
             else:
                 betrag = (menge * _dec(k["preis"])).quantize(CENT, rounding=ROUND_HALF_UP)
-            plan.append({"position_id": k["id"], "rechnung_position_id": str(rp["id"]), "line_number": rp["line_number"],
-                         "tax_code": rp["tax_code"], "menge": menge, "betrag": betrag, "we_re_konto": k["we_re_konto"],
-                         "ganz": menge == rest, "klaerung": ungebucht})
+            reserviert[k["id"]] = reserviert.get(k["id"], Decimal(0)) + menge
+            reserviert_betrag[k["id"]] = reserviert_betrag.get(k["id"], Decimal(0)) + betrag
             offen_menge -= menge / faktor
-        if offen_menge == _dec(rp["quantity"]):
+            anteil = (netto * (menge / faktor) / rechnungsmenge).quantize(CENT, rounding=ROUND_HALF_UP) \
+                if rechnungsmenge else Decimal(0)
+            eintraege.append({"position_id": k["id"], "rechnung_position_id": str(rp["id"]),
+                              "line_number": rp["line_number"], "tax_code": rp["tax_code"], "menge": menge,
+                              "betrag": betrag, "anteil": anteil, "we_re_konto": k["we_re_konto"],
+                              "einsatz_konto": k["wareneinsatz_konto"], "lieferant_id": k["lieferant_id"],
+                              "ganz": menge == rest, "klaerung": ungebucht, "positionsmenge": k["menge"],
+                              "menge_nach": schon + menge})
+            anteil_rest -= anteil
+        if not eintraege:
             raise ConflictError(f"Rechnungsposition {rp['line_number']}: die zugehoerige Streckenlieferung ist bereits "
                                 f"vollstaendig berechnet - moegliche Doppelrechnung.")
+        if offen_menge > 0:
+            raise ConflictError(f"Rechnungsposition {rp['line_number']}: {_qty_text(offen_menge)} {rp['unit'] or ''} "
+                                f"ueber der gelieferten Menge - Mengenabweichung klaeren (Menge korrigieren).")
+        eintraege[-1]["anteil"] += anteil_rest  # Rundung: die Anteile ergeben genau das Positionsnetto
+        plan.extend(eintraege)
     return plan
+
+
+def _qty_text(menge: Decimal) -> str:
+    return f"{menge.normalize():f}"
 
 
 def verrechnung_festhalten(db: Session, tenant_id: str, rechnung_id: str, rechnung_nr: str,
@@ -425,9 +498,10 @@ def verrechnung_festhalten(db: Session, tenant_id: str, rechnung_id: str, rechnu
             VALUES (:t, :p, :r, :rp, :nr, :m, :b, :j)
         """), {"t": tenant_id, "p": z["position_id"], "r": rechnung_id, "rp": z["rechnung_position_id"],
                "nr": rechnung_nr, "m": z["menge"], "b": z["betrag"], "j": journal_entry_id})
-        if z["klaerung"]:
-            db.execute(text("UPDATE domain_erp.we_re_positionen SET status = 'erledigt' WHERE tenant_id = :t "
-                            "AND id = :p"), {"t": tenant_id, "p": z["position_id"]})
+        if z["klaerung"]:  # erst erledigt, wenn die ganze Liefermenge berechnet ist - Restmengen bleiben sichtbar
+            if z["menge_nach"] >= z["positionsmenge"]:
+                db.execute(text("UPDATE domain_erp.we_re_positionen SET status = 'erledigt' WHERE tenant_id = :t "
+                                "AND id = :p AND status = 'klaerung'"), {"t": tenant_id, "p": z["position_id"]})
             continue
         db.execute(text("""
             UPDATE domain_erp.we_re_positionen

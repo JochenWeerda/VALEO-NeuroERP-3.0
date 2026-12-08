@@ -67,41 +67,38 @@ def kreditorenkonto(db: Session, tenant_id: str, invoice: dict[str, Any]) -> str
     return KREDITORENKONTO[rahmen]
 
 
-def _schluessel(zeile: dict[str, Any]) -> Any:
-    """Steuerschluessel einer Aufwandszeile: AGRAR-Zeilen tragen ihn als Buchungsangabe, Gruppenzeilen nur intern."""
-    return zeile.get("tax_code", zeile.get("_steuer"))
-
-
 def _we_re_verrechnen(fin: Any, zeilen: list[dict[str, Any]], plan: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Mindert den Aufwand je Steuerschluessel um den aus WE/RE ausgeglichenen Wert und bucht WE/RE im Soll.
+    """Verrechnet bestaetigte Streckenlieferungen positions- und kontengenau (Z2d-2, Review 08.12.2026).
 
-    Ergebnis wie in der Nutzervorgabe: WE/RE (vorlaeufiger Wert) + Differenz Aufwand an Kreditor. Liegt die Rechnung
-    unter dem WE/RE-Wert, wird die Differenz im Haben des Aufwands gebucht. Keine doppelte Aufwandserfassung.
+    Je verrechneter Menge: der Rechnungsanteil ``anteil`` verlaesst den Rechnungsaufwand, WE/RE wird um den
+    WE/RE-Wert ``betrag`` ausgeglichen, die Differenz ``anteil - betrag`` (Preis-, Qualitaetsabweichung) geht auf das
+    **Wareneinsatzkonto der Lieferung** - Soll bei Mehr-, Haben bei Minderaufwand. AGRAR-Zeilen werden je Position
+    gemindert, Gruppenzeilen (ein Aufwandskonto je Steuerschluessel) je Schluessel. Keine Nullzeilen.
     """
-    je_schluessel: dict[Any, Decimal] = {}
     for z in plan:
-        if z["betrag"] > 0:
-            je_schluessel[z["tax_code"]] = je_schluessel.get(z["tax_code"], Decimal(0)) + z["betrag"]
-    for schluessel, betrag in je_schluessel.items():
-        rest = betrag
+        if z["klaerung"]:
+            continue  # nie ueber WE/RE gebucht: der Anteil bleibt Rechnungsaufwand
+        rest = z["anteil"]
         for zeile in zeilen:
             if rest <= 0:
                 break
-            if _schluessel(zeile) != schluessel or not zeile.get("debit_amount"):
+            passt = zeile.get("_position") == z["line_number"] if "_position" in zeile else \
+                zeile.get("_steuer") == z["tax_code"]
+            if not passt or not zeile.get("debit_amount"):
                 continue
             weg = min(Decimal(str(zeile["debit_amount"])), rest)
             zeile["debit_amount"] = Decimal(str(zeile["debit_amount"])) - weg
             rest -= weg
-        if rest > 0:  # Rechnung unter dem WE/RE-Wert: Minderaufwand im Haben derselben Aufwandszeile
-            vorlage = next((z for z in zeilen if _schluessel(z) == schluessel), None)
-            if vorlage is None:
-                raise Steuerklaerung(f"WE/RE-Verrechnung: kein Aufwand zum Steuerschluessel {schluessel}.")
-            vorlage["credit_amount"] = Decimal(str(vorlage.get("credit_amount") or 0)) + rest
-            vorlage["description"] = f"Minderaufwand WE/RE Steuerschluessel {schluessel}"
-    for z in plan:
-        if z["betrag"] > 0:
-            zeilen.append({"account_id": fin.account_id_for_number(z["we_re_konto"]), "debit_amount": z["betrag"],
-                           "credit_amount": Decimal(0), "description": f"WE/RE Verrechnung Position {z['line_number']}"})
+        if rest > 0:
+            raise Steuerklaerung(f"WE/RE-Verrechnung Position {z['line_number']}: Aufwandszeile fehlt.")
+        zeilen.append({"account_id": fin.account_id_for_number(z["we_re_konto"]), "debit_amount": z["betrag"],
+                       "credit_amount": Decimal(0), "description": f"WE/RE Verrechnung Position {z['line_number']}"})
+        differenz = z["anteil"] - z["betrag"]
+        if differenz:
+            zeilen.append({"account_id": fin.account_id_for_number(z["einsatz_konto"]),
+                           "debit_amount": max(differenz, Decimal(0)), "credit_amount": max(-differenz, Decimal(0)),
+                           "description": f"{'Mehr' if differenz > 0 else 'Minder'}aufwand Strecke Position "
+                                          f"{z['line_number']}"})
     return [z for z in zeilen if z.get("debit_amount") or z.get("credit_amount")]
 
 

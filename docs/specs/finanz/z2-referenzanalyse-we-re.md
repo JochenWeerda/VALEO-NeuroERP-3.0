@@ -132,8 +132,17 @@ und darunter, Qualitätsabschlag als Preisminderung, Teilrechnung + Restrechnung
 und erneute Buchung, Rechnung vor Lieferung, mehrere Artikel/Warengruppen und Steuersätze (7 %/19 %), fremde
 Frachtrechnung, Dezember/Januar mit Stichtagsabstimmung, Klärung auflösen, widersprüchliche Bestellverknüpfung.
 
-Offen (bewusst): **parallele** Rechnungsbuchungen sind über `FOR UPDATE` auf den WE/RE-Positionen, die Docflow-Sperre je
-Quellbeleg und den eindeutigen Verrechnungsindex abgesichert, aber noch nicht mit zwei echten, committenden Verbindungen
-getestet. **Sammelrechnung über mehrere Wareneingänge** lässt Docflow heute nicht zu (Rechnung aus genau einem
-Wareneingang; aus der Bestellung nur ohne Lieferungen) – die Verrechnung ist dafür vorbereitet (FIFO über die
-Bestellposition). **Mengenabzug mit Schlussabrechnung** (Restmenge ausbuchen) folgt mit Z2c (Rechnungsprüfung).
+#### Zweiter Review (PR #321, 08.12.2026)
+
+| Prüfpunkt | Umsetzung |
+|---|---|
+| Verrechnung nur nach Steuerschlüssel | positions- und kontengenau: je verrechneter Menge verlässt der **Rechnungsanteil** den Rechnungsaufwand, WE/RE wird um den WE/RE-Wert ausgeglichen, die Differenz geht auf das **Wareneinsatzkonto der Lieferung** (AGRAR-Zeilen je Position) |
+| Mehrfachverrechnung im laufenden Plan | im Plan reservierte Mengen und Beträge zählen mit; Rechnungsmenge über der Liefermenge = Mengenabweichung (nicht gebucht) |
+| Klärung bei Teilrechnung | erst `erledigt`, wenn die ganze Liefermenge berechnet ist; Restmenge bleibt sichtbar |
+| Stichtag | Rechnungs-, Storno- und Auflösungsdatum aus den Journalen; Erledigung nach Rechnungsdatum; Kreditoren-OP-Prüfung nur für bis zum Stichtag gebuchte Rechnungen |
+| Abstimmung | zusätzlich **je WE/RE-Konto und je Lieferant**; WE/RE-Buchungen ohne Positionsbezug als „nicht zugeordnet“; alle als `we_re` kontierten Konten zählen |
+| Paralleltest | `tests/test_we_re_parallel.py`: zwei unabhängige, committende Verbindungen – genau eine Rechnung verrechnet, die zweite wartet auf die Zeilensperre und scheitert; eindeutiger Index unter gleichzeitigen Einfügungen |
+| Sammelrechnung | Docflow `POST /docflow/{id}/quellen` (`quelle_uebernehmen`): weitere Wareneingänge (bzw. Lieferscheine) in eine ungebuchte Rechnung – gleicher Partner und Währung, Restmengen, Verknüpfung je Quelle; Belegkommando R2 |
+| Journalnummer, Berechtigung | Auflösung weiterer Klärungen derselben Lieferung erhält eine fortlaufende Nummer (`WERE-<Lieferung>-K<n>`, eindeutiger Index je Mandant); der Klärungsendpunkt bucht nur mit Finanz-Schreibrecht **und** angemeldeter Person |
+
+Offen: **Mengenabzug mit Schlussabrechnung** (Restmenge ausbuchen) folgt mit Z2c (Rechnungsprüfung).

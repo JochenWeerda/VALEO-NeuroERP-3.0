@@ -107,6 +107,13 @@ class DocflowPositionKorrektur(BaseModel):
     expected_version: Optional[int] = Field(default=None, ge=1)
 
 
+class DocflowQuelleUebernehmen(BaseModel):
+    """Sammelbeleg: Positionen eines weiteren Vorgaengerbelegs uebernehmen (ohne Mengen: ganze Restmenge)."""
+    quelle_id: str = Field(..., min_length=1, max_length=64)
+    idempotency_key: str = Field(..., min_length=8, max_length=120)
+    quantities_by_source_item_id: Optional[dict[str, Annotated[float, Field(ge=0, allow_inf_nan=False)]]] = None
+
+
 class DocflowReverseRequest(BaseModel):
     idempotency_key: str = Field(..., min_length=8, max_length=120)
     reason: str = Field(..., min_length=3, max_length=300)

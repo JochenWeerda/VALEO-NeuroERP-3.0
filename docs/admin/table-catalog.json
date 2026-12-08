@@ -23226,7 +23226,8 @@
           ],
           "read_by": [
             "app/finance/agrar_kontierung.py",
-            "app/finance/jahresabschluss.py"
+            "app/finance/jahresabschluss.py",
+            "app/finance/we_re.py"
           ],
           "written_by": [
             "app/finance/agrar_kontierung.py"
@@ -25136,9 +25137,110 @@
               "name": "erfasst_am",
               "nullable": false,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "aufgeloest_von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "aufgeloest_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "frueherer_klaerungsgrund",
+              "nullable": true,
+              "type": "text"
             }
           ],
           "foreign_keys": [
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.tenants.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/we_re.py"
+          ],
+          "written_by": [
+            "app/finance/we_re.py"
+          ]
+        },
+        "we_re_verrechnungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "position_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "rechnung_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "rechnung_position_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "rechnung_nr",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "menge",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "betrag",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "journal_entry_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "aufgehoben",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "aufgehoben_durch",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "position_id",
+              "references": "domain_erp.we_re_positionen.id"
+            },
             {
               "column": "tenant_id",
               "references": "domain_shared.tenants.id"

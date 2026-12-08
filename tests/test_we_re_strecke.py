@@ -15,6 +15,7 @@ import pytest
 
 D = Decimal
 EINSATZ, WE_RE = "9300", "9310"  # synthetische Testkonten, kein Mandantenkontenplan
+EINSATZ2, WE_RE2 = "9301", "9311"  # zweite Warengruppe (Mineralfutter) mit eigenen Konten
 
 
 @pytest.fixture()
@@ -37,7 +38,7 @@ def strecke():
 
             richte_skr03_ein(db, t)  # Regel-Steuerschluessel (9 = Vorsteuer 19 %) fuer die Eingangsrechnung
             konten = {}
-            for nr, art in ((EINSATZ, "expense"), (WE_RE, "liability")):
+            for nr, art in ((EINSATZ, "expense"), (WE_RE, "liability"), (EINSATZ2, "expense"), (WE_RE2, "liability")):
                 konten[nr] = str(uuid.uuid4())
                 db.execute(text("INSERT INTO domain_erp.chart_of_accounts (id, tenant_id, account_number, account_name, "
                                 "account_type, category, is_active, posting_blocked) VALUES (:id, :t, :nr, :nr, :a, "
@@ -46,8 +47,9 @@ def strecke():
                 db.execute(text("INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, "
                                 "warengruppe, lagerorte, is_active) VALUES (:id, :t, :nr, :nr, 't', :g, '[]', true)"),
                            {"id": f"{t}-{nr}", "t": t, "nr": nr, "g": gruppe})
-            for gruppe, sparte in (("KAS", "duenger"), ("MINERAL", "futtermittel")):
-                for rolle, nr in (("wareneinsatz", EINSATZ), ("we_re", WE_RE)):
+            for gruppe, sparte, einsatz, we_re in (("KAS", "duenger", EINSATZ, WE_RE),
+                                                   ("MINERAL", "futtermittel", EINSATZ2, WE_RE2)):
+                for rolle, nr in (("wareneinsatz", einsatz), ("we_re", we_re)):
                     _regel(db, t, gruppe, sparte, rolle, konten[nr])
             lieferant = str(uuid.uuid4())
             db.execute(text("INSERT INTO domain_einkauf.lieferanten (id, tenant_id, lieferantennummer, firmenname) "
@@ -324,7 +326,8 @@ def test_preisdifferenz_der_nutzervorgabe_323_statt_320(strecke):
     eingang = _strecke_mit_rechnung(db, t, lieferant)
     salden = _salden(db, _rechnungsjournal(db, t, _rechnung(db, t, eingang, preis=323)))
     # WE/RE 8.000 + zusaetzlicher Wareneinsatz 75 an Kreditor 8.075 (+ Vorsteuer 1.534,25)
-    assert salden[WE_RE] == D("8000.00") and salden["3400"] == D("75.00") and salden["1576"] == D("1534.25")
+    assert salden[WE_RE] == D("8000.00") and salden[EINSATZ] == D("75.00") and salden["1576"] == D("1534.25")
+    assert "3400" not in salden  # Differenz auf den Wareneinsatz der Lieferung, nicht auf das Rechnungskonto
     assert db.execute(text("SELECT status, verrechnet FROM domain_erp.we_re_positionen WHERE tenant_id = :t"),
                       {"t": t}).one() == ("verrechnet", D("8000.00"))
 
@@ -333,7 +336,7 @@ def test_niedrigerer_rechnungspreis_mindert_den_aufwand(strecke):
     db, t, lieferant = strecke
     eingang = _strecke_mit_rechnung(db, t, lieferant)
     salden = _salden(db, _rechnungsjournal(db, t, _rechnung(db, t, eingang, preis=318)))
-    assert salden[WE_RE] == D("8000.00") and salden["3400"] == D("-50.00")
+    assert salden[WE_RE] == D("8000.00") and salden[EINSATZ] == D("-50.00")
 
 
 def test_teilrechnung_und_restrechnung(strecke):
@@ -600,9 +603,11 @@ def test_mehrere_artikel_warengruppen_und_steuersaetze(strecke):
         {"article_number": "DUENGER-1", "quantity": 10, "unit": "t", "unit_price": 300, "tax_code": "9"},
         {"article_number": "MINERAL-1", "quantity": 2, "unit": "t", "unit_price": 1000, "tax_code": "8"}])
     ergebnis = _bestaetigen(db, t, eingang)["payload"]
-    assert _salden(db, ergebnis["journal_entry_id"]) == {EINSATZ: D("5000.00"), WE_RE: D("-5000.00")}
+    assert _salden(db, ergebnis["journal_entry_id"]) == {EINSATZ: D("3000.00"), WE_RE: D("-3000.00"),
+                                                         EINSATZ2: D("2000.00"), WE_RE2: D("-2000.00")}
     salden = _salden(db, _rechnungsjournal(db, t, _rechnung(db, t, eingang)))
-    assert salden[WE_RE] == D("5000.00") and salden["1576"] == D("570.00") and salden["1571"] == D("140.00")
+    assert (salden[WE_RE], salden[WE_RE2]) == (D("3000.00"), D("2000.00"))
+    assert salden["1576"] == D("570.00") and salden["1571"] == D("140.00")
     assert "3400" not in salden and "3300" not in salden
     assert offene_positionen(db, t) == []
 
@@ -630,7 +635,7 @@ def test_qualitaetsabschlag_als_preisminderung(strecke):
     db, t, lieferant = strecke
     eingang = _strecke_mit_rechnung(db, t, lieferant)
     salden = _salden(db, _rechnungsjournal(db, t, _rechnung(db, t, eingang, preis=312)))  # 8 EUR/t Feuchteabzug
-    assert salden[WE_RE] == D("8000.00") and salden["3400"] == D("-200.00")
+    assert salden[WE_RE] == D("8000.00") and salden[EINSATZ] == D("-200.00")
 
 
 def test_widerspruechliche_bestellverknuepfung_wird_nicht_aufgeloest(strecke):
@@ -650,3 +655,174 @@ def test_widerspruechliche_bestellverknuepfung_wird_nicht_aufgeloest(strecke):
                {"id": str(uuid.uuid4()), "t": t, "f": fremd, "e": eingang})
     with pytest.raises(ValidationFailedError, match="mehreren Bestellungen"):
         _bestaetigen(db, t, eingang)
+
+
+# ── Review 2 (PR #321, 08.12.2026) ───────────────────────────────────────────────────────────────────────────────
+
+def _positionen(db, beleg):
+    from sqlalchemy import text
+
+    return [str(i) for i in db.execute(text("SELECT id FROM domain_docflow.document_items WHERE header_id = :h "
+                                            "ORDER BY line_number"), {"h": beleg}).scalars()]
+
+
+def test_preisabweichungen_konten_genau_bei_gleichem_steuerschluessel(strecke):
+    from app.services.docflow_service import DocflowService
+
+    db, t, lieferant = strecke
+    eingang = _lieferung(db, t, lieferant, [
+        {"article_number": "DUENGER-1", "quantity": 10, "unit": "t", "unit_price": 300, "tax_code": "9"},
+        {"article_number": "MINERAL-1", "quantity": 2, "unit": "t", "unit_price": 1000, "tax_code": "9"}])
+    _bestaetigen(db, t, eingang)
+    rechnung = _rechnung(db, t, eingang, buchen=False)
+    duenger, mineral = _positionen(db, rechnung)
+    svc = DocflowService(db, t, "einkauf")
+    svc.position_korrigieren(rechnung, duenger, unit_price=D("310"), grund="laut Rechnung")   # +100
+    svc.position_korrigieren(rechnung, mineral, unit_price=D("950"), grund="laut Rechnung")   # -100
+    _rechnung_buchen(db, t, rechnung)
+    salden = _salden(db, _rechnungsjournal(db, t, rechnung))
+    # gleicher Steuerschluessel, gegenlaeufige Abweichungen: je Wareneinsatzkonto, nicht saldiert
+    assert (salden[EINSATZ], salden[EINSATZ2]) == (D("100.00"), D("-100.00"))
+    assert (salden[WE_RE], salden[WE_RE2]) == (D("3000.00"), D("2000.00")) and "3400" not in salden
+
+
+def test_zwei_rechnungspositionen_auf_dieselbe_lieferung_reservieren_im_plan(strecke):
+    from sqlalchemy import text
+
+    from app.core.exceptions import ConflictError
+    from app.finance.we_re import verrechnung_planen
+
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant)
+    rechnung = _rechnung(db, t, eingang, buchen=False)
+    # zweite Position mit demselben Lieferbezug (z. B. per Import): der Plan darf die Lieferung nicht zweimal verrechnen
+    db.execute(text("""
+        INSERT INTO domain_docflow.document_items (id, tenant_id, header_id, line_number, source_line_id, article_number,
+            quantity, unit, unit_price, tax_code, tax_rate, line_total_net, line_total_tax, line_total_gross,
+            created_at, updated_at)
+        SELECT gen_random_uuid()::text, tenant_id, header_id, 2, source_line_id, article_number, quantity, unit,
+               unit_price, tax_code, tax_rate, line_total_net, line_total_tax, line_total_gross, now(), now()
+        FROM domain_docflow.document_items WHERE header_id = :r AND line_number = 1
+    """), {"r": rechnung})
+    with pytest.raises(ConflictError, match="bereits vollstaendig berechnet"):
+        verrechnung_planen(db, t, rechnung)
+
+
+def test_ueberberechnete_menge_ist_eine_abweichung(strecke):
+    from app.core.exceptions import ConflictError
+    from app.services.docflow_service import DocflowService
+
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant)
+    rechnung = _rechnung(db, t, eingang, buchen=False)
+    DocflowService(db, t, "einkauf").position_korrigieren(rechnung, _positionen(db, rechnung)[0], quantity=D("26"),
+                                                          grund="laut Rechnung")
+    with pytest.raises(ConflictError, match="ueber der gelieferten Menge"):
+        _rechnung_buchen(db, t, rechnung)
+
+
+def test_klaerung_bleibt_bei_teilrechnung_sichtbar(strecke):
+    from sqlalchemy import text
+
+    from app.finance.we_re import offene_positionen
+
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant, artikel="DUENGER-2")  # Klaerung (Kontierung fehlt)
+    gr_pos = _positionen(db, eingang)[0]
+    _rechnung(db, t, eingang, menge={gr_pos: 10})
+    assert [z["status"] for z in offene_positionen(db, t)] == ["klaerung"]
+    _rechnung(db, t, eingang, menge={gr_pos: 15})
+    assert offene_positionen(db, t) == []
+    assert db.execute(text("SELECT status FROM domain_erp.we_re_positionen WHERE tenant_id = :t"),
+                      {"t": t}).scalar() == "erledigt"
+
+
+def test_abstimmung_je_konto_deckt_gegenlaeufige_fehler_auf(strecke):
+    from app.finance.we_re import abstimmung
+    from app.services.finance_transaction_service import FinanceTransactionService
+
+    db, t, lieferant = strecke
+    _strecke_mit_rechnung(db, t, lieferant)
+    assert abstimmung(db, t)["abgestimmt"] is True
+    fin = FinanceTransactionService(db, t, commit_on_success=False)
+    fehler = fin.create(entry_number="FEHLBUCHUNG-1", description="Fehlbuchung", entry_date=date(2026, 11, 26),
+                        lines=[{"account_id": fin.account_id_for_number(WE_RE), "debit_amount": D("100"),
+                                "credit_amount": D(0), "description": "x"},
+                               {"account_id": fin.account_id_for_number(WE_RE2), "debit_amount": D(0),
+                                "credit_amount": D("100"), "description": "y"}],
+                        reference="FEHLBUCHUNG-1", source="manual", document_type="MANUAL", period="2026-11")
+    fin.post(str(fehler.id), "test")
+    stand = abstimmung(db, t)
+    assert stand["differenz"] == 0  # im Gesamtsaldo heben sich die Fehler auf ...
+    assert stand["abgestimmt"] is False  # ... je Konto und Lieferant nicht
+    assert {z["schluessel"]: z["differenz"] for z in stand["je_konto"]} == {WE_RE: D("-100.00"), WE_RE2: D("100.00")}
+    assert "nicht zugeordnet" in {z["schluessel"] for z in stand["je_lieferant"]}
+
+
+def test_sammelrechnung_ueber_zwei_wareneingaenge(strecke):
+    from app.core.exceptions import ConflictError, ValidationFailedError
+    from app.finance.we_re import abstimmung, offene_positionen
+    from app.services.docflow_service import DocflowService
+
+    db, t, lieferant = strecke
+    erste = _strecke_mit_rechnung(db, t, lieferant, menge=10)
+    zweite = _strecke_mit_rechnung(db, t, lieferant, menge=15)
+    rechnung = _rechnung(db, t, erste, buchen=False)
+    svc = DocflowService(db, t, "einkauf")
+    svc.quelle_uebernehmen(rechnung, zweite, None, f"q-{uuid.uuid4().hex}")
+    assert len(_positionen(db, rechnung)) == 2
+    with pytest.raises(ConflictError):  # dieselbe Quelle nicht zweimal
+        svc.quelle_uebernehmen(rechnung, zweite, None, f"q-{uuid.uuid4().hex}")
+    db.rollback()
+    fremd = str(uuid.uuid4())
+    from sqlalchemy import text
+
+    db.execute(text("INSERT INTO domain_einkauf.lieferanten (id, tenant_id, lieferantennummer, firmenname) "
+                    "VALUES (:id, :t, 'L-2', 'Andere')"), {"id": fremd, "t": t})
+    dritte = _strecke_mit_rechnung(db, t, fremd, menge=1)
+    with pytest.raises(ValidationFailedError, match="verschiedenen Partnern"):
+        svc.quelle_uebernehmen(rechnung, dritte, None, f"q-{uuid.uuid4().hex}")
+    db.rollback()
+    _rechnung_buchen(db, t, rechnung)
+    salden = _salden(db, _rechnungsjournal(db, t, rechnung))
+    assert salden[WE_RE] == D("8000.00")  # 10 t + 15 t zu 320 EUR
+    assert [z["lieferant_id"] for z in offene_positionen(db, t)] == [fremd]
+    assert abstimmung(db, t)["abgestimmt"] is True
+
+
+def test_mehrere_klaerungen_derselben_lieferung_eigene_journalnummern(strecke):
+    from sqlalchemy import text
+
+    from app.finance.we_re import klaerung_aufloesen
+
+    db, t, lieferant = strecke
+    eingang = _lieferung(db, t, lieferant, [
+        {"article_number": "DUENGER-2", "quantity": 1, "unit": "t", "unit_price": 300},
+        {"article_number": "DUENGER-2", "quantity": 2, "unit": "t", "unit_price": 300}])
+    _bestaetigen(db, t, eingang)
+    konten = dict(db.execute(text("SELECT account_number, id FROM domain_erp.chart_of_accounts WHERE tenant_id = :t "
+                                  "AND account_number IN (:a, :b)"), {"t": t, "a": EINSATZ, "b": WE_RE}).all())
+    for rolle, nr in (("wareneinsatz", EINSATZ), ("we_re", WE_RE)):
+        _regel(db, t, "OHNE-REGEL", "duenger", rolle, konten[nr])
+    ids = db.execute(text("SELECT id FROM domain_erp.we_re_positionen WHERE tenant_id = :t ORDER BY menge"),
+                     {"t": t}).scalars().all()
+    for pid in ids:
+        klaerung_aufloesen(db, t, pid, "fibu")
+    nummern = db.execute(text("SELECT entry_number FROM domain_erp.journal_entries WHERE tenant_id = :t "
+                              "AND source = 'streckenlieferung' ORDER BY entry_number"), {"t": t}).scalars().all()
+    assert len(nummern) == 2 and len(set(nummern)) == 2
+
+
+def test_klaerungsendpunkt_bucht_nur_mit_angemeldeter_person(strecke):
+    from fastapi import HTTPException
+
+    from app.api.v1.endpoints.we_re_verpflichtungen import KlaerungAufloesen, klaerung_aufloesen, we_re_abstimmung
+
+    db, t, _ = strecke
+    with pytest.raises(HTTPException) as ohne:
+        klaerung_aufloesen("egal", KlaerungAufloesen(), db=db, tenant_id=t, nutzer={"roles": ["admin"]})
+    assert ohne.value.status_code == 403
+    with pytest.raises(HTTPException) as fehlt:
+        klaerung_aufloesen("gibt-es-nicht", KlaerungAufloesen(), db=db, tenant_id=t, nutzer={"sub": "fibu"})
+    assert fehlt.value.status_code == 404
+    assert we_re_abstimmung(stichtag=None, db=db, tenant_id=t).abgestimmt is True

@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 739 Tabellen, 9668 Spalten.**
+**31 Schemas, 740 Tabellen, 9683 Spalten.**
 
 ## Schemas
 
@@ -33,7 +33,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_docflow` | `dms-compliance` | 28 | 360 |
 | `domain_docs` | `platform` | 2 | 25 |
 | `domain_einkauf` | `procurement` | 19 | 291 |
-| `domain_erp` | `finance` | 66 | 842 |
+| `domain_erp` | `finance` | 67 | 857 |
 | `domain_finance` | `finance` | 22 | 251 |
 | `domain_futtermittel` | `agrar` | 8 | 83 |
 | `domain_hr` | `hr` | 30 | 361 |
@@ -317,7 +317,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_erp.kontenplan_uebernahmen` | `app/finance/kontenplan_vorlage.py` | `app/finance/kontenplan_vorlage.py` | — |
 | `domain_erp.kontenrahmen_vorlage_konten` | `app/finance/kontenplan_vorlage.py` | `app/finance/kontenplan_vorlage.py` | — |
 | `domain_erp.kontenrahmen_vorlagen` | `app/finance/kontenplan_vorlage.py` | `app/finance/kontenplan_vorlage.py` | — |
-| `domain_erp.kontierungsregeln_agrar` | `app/finance/agrar_kontierung.py`, `app/finance/jahresabschluss.py` | `app/finance/agrar_kontierung.py` | — |
+| `domain_erp.kontierungsregeln_agrar` | `app/finance/agrar_kontierung.py`, `app/finance/jahresabschluss.py`, `app/finance/we_re.py` | `app/finance/agrar_kontierung.py` | — |
 | `domain_erp.konto_berichtszuordnungen` | `app/finance/bilanzausweis.py`, `app/finance/kontenplan_vorlage.py` | `app/finance/kontenplan_vorlage.py` | — |
 | `domain_erp.lohn_import_runs` | `app/api/v1/endpoints/lohn_connector.py` | `app/api/v1/endpoints/lohn_connector.py` | — |
 | `domain_erp.matching_rules` | `app/api/v1/endpoints/auto_matching.py` | `app/api/v1/endpoints/auto_matching.py` | — |
@@ -337,6 +337,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_erp.vat_returns` | `app/api/v1/endpoints/compliance.py`, `app/api/v1/endpoints/vat_return_export.py`, `app/services/closing_checklist_validation.py` | `app/api/v1/endpoints/vat_return_export.py` | — |
 | `domain_erp.versicherungen` | `app/services/schaden_service.py` | — | — |
 | `domain_erp.we_re_positionen` | `app/finance/we_re.py` | `app/finance/we_re.py` | — |
+| `domain_erp.we_re_verrechnungen` | `app/finance/we_re.py` | `app/finance/we_re.py` | — |
 | `domain_erp.zm_belegberichtigungen` | `app/finance/steuerfindung/zusammenfassende_meldung.py` | `app/finance/steuerfindung/zusammenfassende_meldung.py` | — |
 | `domain_erp.zm_belegnachweise` | `app/finance/steuerfindung/zusammenfassende_meldung.py` | `app/finance/steuerfindung/zusammenfassende_meldung.py` | — |
 | `domain_erp.zm_entgeltaenderungen` | `app/finance/steuerfindung/zusammenfassende_meldung.py` | `app/finance/steuerfindung/zusammenfassende_meldung.py` | — |
@@ -1103,7 +1104,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `ustva_quellenfreigaben` | `finance` | native | `tenant_id` | tenant_id, ab_monat, bearbeiter, begruendung, freigegeben_am |
 | `vat_returns` | `finance` | native | `id` | id, tenant_id, period, return_type, taxpayer_name, tax_id, vat_id, total_sales_net, total_input_tax, total_output_tax, vat_payable, positions, status, calculated_at, validated_at, submitted_at, notes, created_at, updated_at, calculated_by, validated_by, approved_by, approved_at, submitted_by, elster_transferticket, berechnungsquelle |
 | `versicherungen` | `finance` | native | `id` | id, tenant_id, bezeichnung, vertragsnummer, typ, versicherer, gueltig_von, gueltig_bis, meldefrist_tage, ansprechpartner, kontakt, aktiv, created_at, updated_at |
-| `we_re_positionen` | `finance` | native | `id` | id, tenant_id, lieferung_id, lieferung_position_id, lieferung_nr, bestellung_id, kontrakt_nr, lieferant_id, artikel_nr, liefer_datum, menge, einheit, preis, preisquelle, preisherkunft, regelversion, betrag, verrechnet, status, klaerung_grund, wareneinsatz_konto, we_re_konto, journal_entry_id, erfasst_von, erfasst_am |
+| `we_re_positionen` | `finance` | native | `id` | id, tenant_id, lieferung_id, lieferung_position_id, lieferung_nr, bestellung_id, kontrakt_nr, lieferant_id, artikel_nr, liefer_datum, menge, einheit, preis, preisquelle, preisherkunft, regelversion, betrag, verrechnet, status, klaerung_grund, wareneinsatz_konto, we_re_konto, journal_entry_id, erfasst_von, erfasst_am, aufgeloest_von, aufgeloest_am, frueherer_klaerungsgrund |
+| `we_re_verrechnungen` | `finance` | native | `id` | id, tenant_id, position_id, rechnung_id, rechnung_position_id, rechnung_nr, menge, betrag, journal_entry_id, aufgehoben, aufgehoben_durch, erfasst_am |
 | `zm_belegberichtigungen` | `finance` | native | `tenant_id`, `position_id`, `version` | tenant_id, position_id, version, ust_id, meldeart, meldemonat, bemessungsgrundlage, nachweisreferenz, begruendung, bearbeiter, erfasst_am, erkannt_am, frist_ausnahme, frist_bis, fristregel |
 | `zm_belegnachweise` | `finance` | native | `tenant_id`, `position_id` | tenant_id, position_id, ust_id, meldeart, ausgefuehrt_am, meldemonat, bemessungsgrundlage, bearbeiter, begruendung, erfasst_am |
 | `zm_entgeltaenderungen` | `finance` | native | `tenant_id`, `aenderung_position_id` | tenant_id, aenderung_position_id, position_id, ust_id, meldeart, geaendert_am, meldemonat, differenz, begruendung, bearbeiter, erfasst_am, belegdatum |

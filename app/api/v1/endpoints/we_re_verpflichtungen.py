@@ -58,8 +58,17 @@ def geliefert_nicht_berechnet(
                                                                        bis=bis, status=status)]
 
 
+class WeReVergleich(BaseModel):
+    schluessel: Optional[str] = None
+    nebenbuch: Decimal
+    hauptbuch: Decimal
+    differenz: Decimal
+
+
 class WeReAbstimmung(BaseModel):
     stichtag: date
+    je_konto: list[WeReVergleich]
+    je_lieferant: list[WeReVergleich]
     nebenbuch: Decimal
     hauptbuch: Decimal
     differenz: Decimal
@@ -104,7 +113,9 @@ def klaerung_aufloesen(
     from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
     from app.finance.we_re import klaerung_aufloesen as aufloesen
 
-    wer = str((nutzer or {}).get("sub") or (nutzer or {}).get("name") or "").strip()
+    wer = str((nutzer or {}).get("sub") or "").strip()
+    if not wer:  # gebucht wird nur mit einer Person aus der Anmeldung
+        raise HTTPException(403, "Buchung nur mit angemeldeter Person.")
     try:
         ergebnis = aufloesen(db, tenant_id, position_id, wer, payload.buchungsdatum)
     except EntityNotFoundError as fehlt:
