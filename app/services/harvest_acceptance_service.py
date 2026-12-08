@@ -1160,6 +1160,8 @@ class HarvestAcceptanceService:
                     existing_pos.amount_eur = pos_result.amount_eur
                 if pos_result.calculation_formula:
                     existing_pos.calculation_formula = pos_result.calculation_formula
+                existing_pos.kategorie = pos_result.kategorie
+                existing_pos.behandlung = pos_result.behandlung
             else:
                 new_pos = HarvestAcceptancePosition(
                     tenant_id=self.tenant_id,
@@ -1172,6 +1174,8 @@ class HarvestAcceptanceService:
                     amount_eur=pos_result.amount_eur,
                     unit=pos_result.unit,
                     calculation_formula=pos_result.calculation_formula,
+                    kategorie=pos_result.kategorie,
+                    behandlung=pos_result.behandlung,
                     is_calculable=True,
                     is_printable=True,
                 )
