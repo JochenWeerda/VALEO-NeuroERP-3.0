@@ -441,3 +441,21 @@ def test_main_reicht_filter_an_register(monkeypatch):
     assert vor_push.main() == 1
     assert gesehen["filter"] == ["Docs-Governance"]
     assert vor_push._REGISTER_FILTER == ["Docs-Governance"]
+
+
+def test_ein_haengender_testblock_ist_rot_und_benannt(monkeypatch, capsys):
+    """08.12.2026: ein Lauf hing ueber 80 Minuten ohne Ausgabe - ein haengender Block bricht ab und wird ROT."""
+    import subprocess
+
+    def haengt(*args, **kwargs):
+        assert kwargs.get("timeout") == vor_push.BLOCK_ZEITGRENZE
+        raise subprocess.TimeoutExpired(args[0], kwargs["timeout"], output=b"tests/test_a.py .")
+
+    monkeypatch.setattr(vor_push.subprocess, "run", haengt)
+    rot = vor_push.pruefe_tests(["tests/test_a.py"])
+    assert len(rot) == 1 and "HAENGT" in rot[0] and "tests/test_a.py" in rot[0]
+    assert "HAENGT" in capsys.readouterr().out
+
+
+def test_zeitgrenzen_sind_gesetzt_und_nicht_abschaltbar():
+    assert vor_push.BLOCK_ZEITGRENZE > 0 and vor_push.PRUEFUNG_ZEITGRENZE > 0

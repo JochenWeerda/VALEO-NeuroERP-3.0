@@ -67,6 +67,9 @@ BELEGKOMMANDOS: dict[str, Belegkommando] = {
                       idempotent=True),
         Belegkommando("docflow.store", "Wareneingang einlagern", "POST", "/docflow/{doc_id}/store", "R2", "bearbeiten",
                       idempotent=True),
+        # Bucht Wareneinsatz an WE/RE (Z2d) - geschaeftlich verbindlich wie das Buchen.
+        Belegkommando("docflow.strecke_bestaetigen", "Streckenlieferung bestätigen", "POST",
+                      "/docflow/{doc_id}/strecke-bestaetigen", "R3", "buchen", idempotent=True),
         # Freigabe durch eine zweite Person (APPROVAL-001). Anfragen darf, wer die Aktion selbst ausfuehren duerfte;
         # entscheiden prueft die Approval Engine (Recht ``freigeben`` bzw. ``freigeben_erhoeht``, Funktionstrennung).
         Belegkommando("docflow.approval_request", "Freigabe anfragen", "POST", "/docflow/{doc_id}/approvals", "R1",

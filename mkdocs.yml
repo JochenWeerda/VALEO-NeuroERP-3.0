@@ -472,6 +472,7 @@ nav:
           - "ADR: Geschäftspartnerstamm führt Debitoren und Kreditoren": adr/adr-business-partner-debitoren-kreditoren-20261101.md
           - Kanonischer CRM-Aktivitaetsspeicher und gemeinsamer Command-Vertrag: adr/adr-crm-activity-canonical-20261029.md
           - Kundenkopf als Studio-Projektion: adr/adr-customer-master-profile-20261117.md
+          - Entwicklungsphase ohne Produktivdaten: adr/adr-entwicklungsphase-ohne-produktivdaten-20261208.md
           - Explizite Ernte-Abrechnungsregeln statt impliziter Freigrenze: adr/adr-harvest-deduction-resolver.md
           - Steuerfindung als eigene Kerndomaene: adr/adr-steuerfindung-20261203.md
           - "ADR Studio: Fachvertraege und kontingentierte Modellinterpretation": adr/adr-studio-semantic-contracts.md

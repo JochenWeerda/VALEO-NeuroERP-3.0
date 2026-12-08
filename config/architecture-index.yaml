@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-08
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-08T05:28:14Z'
+generated_at: '2026-12-08T06:34:52Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1530,6 +1530,7 @@ domains:
     - ust_id_pruefung
     - vat_return_export
     - waehrung
+    - we_re_verpflichtungen
     - zahlungsbedingungen
     - zinsabrechnung
     - zu_abschlaggruppen
@@ -2459,8 +2460,8 @@ mapping_stats:
   frontend_routes_mapped: 1156
   backend_services_total: 380
   backend_services_mapped: 380
-  backend_endpoints_total: 490
-  backend_endpoints_mapped: 490
+  backend_endpoints_total: 491
+  backend_endpoints_mapped: 491
 unmapped:
   frontend_routes: []
   backend_services: []

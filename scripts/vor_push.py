@@ -36,6 +36,10 @@ from pathlib import Path
 REPO = Path(os.environ.get("VOR_PUSH_REPO") or Path(__file__).resolve().parents[1]).resolve()
 HIER = Path(__file__).resolve().parent
 BLOCK = 6  # Testdateien je pytest-Prozess (mehr legte Docker Desktop lahm)
+# Zeitgrenzen (08.12.2026): ein Lauf hing ueber 80 Minuten ohne Ausgabe. Wer die Grenze reisst, ist ROT und wird
+# benannt - nie uebersprungen. Ueberschreibbar fuer langsame Rechner, nicht abschaltbar.
+BLOCK_ZEITGRENZE = int(os.environ.get("VOR_PUSH_BLOCK_SEKUNDEN", "900"))
+PRUEFUNG_ZEITGRENZE = int(os.environ.get("VOR_PUSH_PRUEFUNG_SEKUNDEN", "600"))
 # Read-only-Pruefstand (M0-PROBE-SAFETY): wird nie gesetzt. Stelle_pruefstand_zurueck bleibt no-op,
 # damit Merges mit main (die die Funktion mitbringen) nicht NameError werfen.
 RUECKWEG: str | None = None
@@ -323,8 +327,14 @@ def pruefe_register(base: str) -> list[str]:
             if not (REPO / befehl[1]).exists() and (HIER / Path(befehl[1]).name).exists():
                 befehl[1] = str(HIER / Path(befehl[1]).name)  # mitgebrachte Fassung (z. B. Lineage-Pruefung)
         beginn = time.monotonic()
-        lauf = subprocess.run(befehl, cwd=REPO, capture_output=True, text=True, check=False,
-                              encoding="utf-8", errors="replace")
+        try:
+            lauf = subprocess.run(befehl, cwd=REPO, capture_output=True, text=True, check=False,
+                                  encoding="utf-8", errors="replace", timeout=PRUEFUNG_ZEITGRENZE)
+        except subprocess.TimeoutExpired:
+            print(f"  ROT   {name} (haengt: nach {PRUEFUNG_ZEITGRENZE}s abgebrochen)", flush=True)
+            print(f"        Abhilfe: {abhilfe}", flush=True)
+            rot.append(name)
+            continue
         dauer = time.monotonic() - beginn
         if lauf.returncode == 0:
             print(f"  OK    {name} ({dauer:.0f}s)", flush=True)
@@ -458,9 +468,19 @@ def pruefe_tests(dateien: list[str]) -> list[str]:
     rot: list[str] = []
     for start in range(0, len(dateien), BLOCK):
         block = dateien[start:start + BLOCK]
-        lauf = subprocess.run(
-            [sys.executable, "-m", "pytest", *block, "-q", "-o", "addopts=", "-p", "no:cacheprovider", "-rfEs"],
-            cwd=REPO, capture_output=True, text=True, check=False, encoding="utf-8", errors="replace")
+        try:
+            lauf = subprocess.run(
+                [sys.executable, "-m", "pytest", *block, "-q", "-o", "addopts=", "-p", "no:cacheprovider", "-rfEs"],
+                cwd=REPO, capture_output=True, text=True, check=False, encoding="utf-8", errors="replace",
+                timeout=BLOCK_ZEITGRENZE)
+        except subprocess.TimeoutExpired as haengt:
+            bisher = (haengt.stdout or b"")
+            bisher = bisher.decode("utf-8", "replace") if isinstance(bisher, bytes) else bisher
+            letzte = [z for z in bisher.splitlines() if z.strip()][-2:]
+            meldung = f"HAENGT nach {BLOCK_ZEITGRENZE}s, abgebrochen: {block}" + (f" - zuletzt: {letzte}" if letzte else "")
+            print(f"  [{start // BLOCK + 1}] {meldung[:400]}", flush=True)
+            rot.append(meldung)
+            continue
         zeilen = lauf.stdout.splitlines()
         fehler = [z for z in zeilen if z.startswith(("FAILED ", "ERROR "))]
         still = [z for z in zeilen if z.startswith("SKIPPED") and STILLER_SKIP.search(z)]

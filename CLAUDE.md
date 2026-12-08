@@ -130,6 +130,15 @@ packages/frontend-web/src/
 
 Documents in a document chain (e.g., Sales Order → Delivery Note → Invoice) must share the same layout structure: header area (doc number, branch, date), customer/supplier area with tabs, positions grid, position details, totals, and bottom toolbar. See `docs/MASKEN.md` for the full standard.
 
+### Entwicklungsphase ohne Produktivdaten (verbindlich, 08.12.2026)
+
+Es gibt **keine produktiven Geschäftsvorfälle und keine produktiven Buchhaltungsdaten**. Fachlich falsche Testdaten,
+redundante Tabellen, Legacy-Router und parallele Wege werden **entfernt**, nicht mit Kompatibilitätsschichten
+erhalten — über Folgemigrationen (gemergte Migrationen nie ändern), Stammdaten/Kontenpläne/Konfiguration bleiben.
+Destruktive Bereinigungen respektieren die Produktivmarke (`app/core/produktivmarke.py`); vorher prüfen, dass keine
+wirtschaftlich entstandene Verpflichtung unsichtbar wird. GoBD, Storno statt Löschen und Mandantentrennung gelten
+weiter. ADR: `docs/adr/adr-entwicklungsphase-ohne-produktivdaten-20261208.md`.
+
 ## Environment Variables
 
 Key variables (see `.env.example`):

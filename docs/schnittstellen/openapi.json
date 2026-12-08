@@ -55539,6 +55539,58 @@
         "title": "DocflowStoreRequest",
         "type": "object"
       },
+      "DocflowStreckeRequest": {
+        "description": "Streckenlieferung bestaetigen (Z2d): Lieferdatum laut Liefer-/Wiegenachweis; leer = heute.",
+        "properties": {
+          "expected_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          },
+          "idempotency_key": {
+            "maxLength": 120,
+            "minLength": 8,
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "liefer_datum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Liefer Datum"
+          },
+          "released_by": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released By"
+          }
+        },
+        "required": [
+          "idempotency_key"
+        ],
+        "title": "DocflowStreckeRequest",
+        "type": "object"
+      },
       "DocflowUpdateRequest": {
         "properties": {
           "bausteine": {
@@ -176482,6 +176534,173 @@
         "title": "WartungOut",
         "type": "object"
       },
+      "WeRePosition": {
+        "properties": {
+          "alter_tage": {
+            "title": "Alter Tage",
+            "type": "integer"
+          },
+          "artikel_nr": {
+            "title": "Artikel Nr",
+            "type": "string"
+          },
+          "bestellung_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestellung Id"
+          },
+          "betrag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betrag"
+          },
+          "einheit": {
+            "title": "Einheit",
+            "type": "string"
+          },
+          "erfasst_von": {
+            "title": "Erfasst Von",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "journal_entry_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Journal Entry Id"
+          },
+          "klaerung_grund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Klaerung Grund"
+          },
+          "kontrakt_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kontrakt Nr"
+          },
+          "liefer_datum": {
+            "format": "date",
+            "title": "Liefer Datum",
+            "type": "string"
+          },
+          "lieferant_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferant Id"
+          },
+          "lieferung_id": {
+            "title": "Lieferung Id",
+            "type": "string"
+          },
+          "lieferung_nr": {
+            "title": "Lieferung Nr",
+            "type": "string"
+          },
+          "menge": {
+            "title": "Menge",
+            "type": "string"
+          },
+          "offen": {
+            "title": "Offen",
+            "type": "string"
+          },
+          "preis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preis"
+          },
+          "preisherkunft": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preisherkunft"
+          },
+          "preisquelle": {
+            "title": "Preisquelle",
+            "type": "string"
+          },
+          "regelversion": {
+            "title": "Regelversion",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "verrechnet": {
+            "title": "Verrechnet",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "lieferung_id",
+          "lieferung_nr",
+          "artikel_nr",
+          "liefer_datum",
+          "menge",
+          "einheit",
+          "preisquelle",
+          "regelversion",
+          "verrechnet",
+          "offen",
+          "status",
+          "erfasst_von",
+          "alter_tage"
+        ],
+        "title": "WeRePosition",
+        "type": "object"
+      },
       "WebhookPayload": {
         "properties": {
           "document_id": {
@@ -283179,6 +283398,79 @@
         ]
       }
     },
+    "/api/v1/docflow/{doc_id}/strecke-bestaetigen": {
+      "post": {
+        "operationId": "strecke_bestaetigen_api_v1_docflow__doc_id__strecke_bestaetigen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "doc_id",
+            "required": true,
+            "schema": {
+              "title": "Doc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocflowStreckeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocflowCommandResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Streckenlieferung bestaetigen (Wareneinsatz an WE/RE)",
+        "tags": [
+          "docflow"
+        ]
+      }
+    },
     "/api/v1/document-control/exceptions": {
       "get": {
         "operationId": "list_exceptions_api_v1_document_control_exceptions_get",
@@ -297585,6 +297877,100 @@
         "summary": "Zinsgruppe löschen",
         "tags": [
           "FIBU - Zusatzstammdaten"
+        ]
+      }
+    },
+    "/api/v1/fibu/we-re/offen": {
+      "get": {
+        "operationId": "geliefert_nicht_berechnet_api_v1_fibu_we_re_offen_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lieferant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lieferant Id"
+            }
+          },
+          {
+            "description": "Lieferdatum bis (Stichtag, z. B. Periodenende)",
+            "in": "query",
+            "name": "bis",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Lieferdatum bis (Stichtag, z. B. Periodenende)",
+              "title": "Bis"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(gebucht|teilverrechnet|klaerung)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WeRePosition"
+                  },
+                  "title": "Response Geliefert Nicht Berechnet Api V1 Fibu We Re Offen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Geliefert, nicht berechnet",
+        "tags": [
+          "FIBU - WE/RE"
         ]
       }
     },

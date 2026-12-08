@@ -16013,6 +16013,7 @@
             "app/finance/steuerfindung/beleg.py",
             "app/finance/steuerfindung/nachweise.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
+            "app/finance/we_re.py",
             "app/services/agent_pruefagenten.py",
             "app/services/auftrag_lesewege.py",
             "app/services/beleg_abladestellen.py",
@@ -16288,6 +16289,7 @@
             "app/finance/steuerfindung/anzahlung.py",
             "app/finance/steuerfindung/beleg.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
+            "app/finance/we_re.py",
             "app/services/beleg_abladestellen.py",
             "app/services/beleg_artikel.py",
             "app/services/beleg_erechnung.py",
@@ -16403,6 +16405,7 @@
             "app/api/v1/endpoints/articles.py",
             "app/api/v1/endpoints/einkauf_kpis.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
+            "app/finance/we_re.py",
             "app/services/auftrag_lesewege.py",
             "app/services/docflow_belegadapter.py",
             "app/services/docflow_evidence_service.py",
@@ -25003,6 +25006,153 @@
             "app/services/schaden_service.py"
           ]
         },
+        "we_re_positionen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "lieferung_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "lieferung_position_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "lieferung_nr",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "bestellung_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "kontrakt_nr",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "lieferant_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "artikel_nr",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "liefer_datum",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "menge",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "einheit",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "preis",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "preisquelle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "preisherkunft",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "regelversion",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "betrag",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "verrechnet",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "klaerung_grund",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "wareneinsatz_konto",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "we_re_konto",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "journal_entry_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.tenants.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/we_re.py"
+          ],
+          "written_by": [
+            "app/finance/we_re.py"
+          ]
+        },
         "zm_belegberichtigungen": {
           "columns": [
             {
@@ -32541,6 +32691,7 @@
             "app/api/v1/endpoints/supplier_portal.py",
             "app/finance/agrar_kontierung.py",
             "app/finance/steuerfindung/beleg.py",
+            "app/finance/we_re.py",
             "app/infrastructure/models/__init__.py",
             "app/infrastructure/models/einkauf_models.py",
             "app/infrastructure/models/futtermittel_models.py",
@@ -40903,6 +41054,7 @@
             "app/api/v1/schemas/docflow_schemas.py",
             "app/documents/inbox_service.py",
             "app/domains/operations/models.py",
+            "app/finance/we_re.py",
             "app/services/beleg_positionsauswahl.py",
             "app/services/calendar_projection_service.py",
             "app/services/contract_engagement_service.py",
@@ -41142,6 +41294,7 @@
           ],
           "read_by": [
             "app/domains/operations/models.py",
+            "app/finance/we_re.py",
             "app/services/contract_engagement_service.py",
             "app/services/contract_fixing_service.py",
             "app/services/contract_fulfillment_service.py",
@@ -63117,6 +63270,7 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/compat.py",
+            "app/core/produktivmarke.py",
             "app/finance/steuerschluessel.py",
             "app/infrastructure/models/l3c_models.py",
             "app/services/finance_freigabe.py",
