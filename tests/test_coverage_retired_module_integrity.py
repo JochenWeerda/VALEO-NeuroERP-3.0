@@ -51,6 +51,27 @@ def test_committed_deleted_module_can_retire_threshold(repo):
     assert integrity.check(root, base) == []
 
 
+def test_folgemigration_ist_kein_versteckter_nachfolger(repo):
+    """08.12.2026: Modul entfernt und im selben PR eine Alembic-Migration (Tabelle loeschen) - kein Nachfolger."""
+    root, base, source = repo
+    source.unlink()
+    thresholds(root, {})
+    migration = root / 'alembic' / 'versions' / 'tabelle_entfernen.py'
+    migration.parent.mkdir(parents=True)
+    migration.write_text('revision = "x"\ndown_revision = None\n\ndef upgrade():\n    pass\n')
+    commit(root)
+    assert integrity.check(root, base) == []
+
+
+def test_neues_skript_bleibt_moeglicher_nachfolger(repo):
+    root, base, source = repo
+    source.unlink()
+    thresholds(root, {})
+    (root / 'scripts' / 'ersatz.py').write_text('def anders(wert):\n    return wert * 2\n')
+    commit(root)
+    assert any('ungeschuetzten' in fehler for fehler in integrity.check(root, base))
+
+
 def test_uncommitted_deletion_does_not_prove_retirement(repo):
     root, base, source = repo
     source.unlink()
