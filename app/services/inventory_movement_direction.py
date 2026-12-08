@@ -63,6 +63,11 @@ OUTBOUND_TYPES: tuple[str, ...] = (
     "abgang",
     "adjustment_out",
     "pick_out",
+    # Tatsaechlicher physischer Schwund (08.12.2026, Abrechnungsmodell A-D): eigene Warenbewegung - nie aus einem
+    # kaufmaennischen Mengenabzug (Kategorie B) abgeleitet.
+    "schwund_trocknung",
+    "schwund_reinigung",
+    "schwund_lager",
 )
 
 #: Bewegungstypen, die den Bestand nicht veraendern.
@@ -108,6 +113,9 @@ MOVEMENT_TYPE_NOTES: dict[str, str] = {
     "abgang": "Abgang aus den Korrekturdiensten (Storno einer Zugangsbuchung).",
     "adjustment_out": "Negative Bestandskorrektur.",
     "pick_out": "Entnahme durch Kommissionierung.",
+    "schwund_trocknung": "Physischer Trocknungsschwund (Wasserverlust gemessen) - eigene Warenbewegung.",
+    "schwund_reinigung": "Physischer Reinigungsabgang (Besatz/Bruch ausgesondert) - eigene Warenbewegung.",
+    "schwund_lager": "Physischer Lagerschwund (Inventur-/Waagedifferenz begruendet) - eigene Warenbewegung.",
     "reservation": "Reservierung; bindet Ware, bewegt sie nicht.",
     "inventory_count": (
         "Altbestand: absoluter Zaehlwert der mobilen Inventur. Kein Delta und "
