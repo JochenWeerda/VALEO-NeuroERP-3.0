@@ -156,3 +156,23 @@ Offen: **Mengenabzug mit Schlussabrechnung** (Restmenge ausbuchen) folgt mit Z2c
 
 Unverändert bleiben `strecke/disposition` und `strecke/vorlaeufige-streckengeschaefte` (lesen Touren), die
 NaWaRo-Masken und die Frachttarife.
+
+### Z2d-4 – Streckenvorgang und Rohertrag je Vorgang (Plan)
+
+**Befund:** Docflow verknüpft Verkaufsauftrag und Streckenbestellung nicht – Einkaufs- und Verkaufsseite einer Strecke
+laufen getrennt (Domänenabnahme KS-14). Ohne diese Verknüpfung gibt es keinen Rohertrag je Vorgang.
+
+**Zielbild** (Konzept ERPNext *Drop Ship*: Sales Order → Purchase Order mit `delivered_by_supplier`; Tryton
+*sale_supply_drop_shipment*: ein Streckenversand verbindet Verkauf und Einkauf – beides nur Konzept):
+
+1. Neuer Docflow-Übergang **Verkaufsauftrag → Streckenbestellung** (`sales_order → purchase_order`, Bestellfall
+   Direktlieferung, Lieferanschrift = Kunde); die Strecke ist damit ein Vorgang mit beiden Seiten.
+2. **Streckenlieferung bestätigen** meldet die Lieferung auch verkaufsseitig (Lieferschein ohne Lagerabgang, Versandart
+   direkt) – Wiegeschein und Liefernachweis einmal für beide Seiten.
+3. **Rohertrag je Vorgang** als Projektion aus Belegen und Buchungen, keine zweite Rohertragsrechnung:
+   * erwartet = Auftrag − Bestellung (Kontrakt-/Bestellpreise),
+   * vorläufig = Verkauf (Rechnung oder Auftrag) − WE/RE-Wert der bestätigten Lieferung,
+   * endgültig = Ausgangsrechnung − Eingangsrechnung (inkl. verrechneter Differenzen, Nebenkosten, Skonto/Boni aus den
+     Buchungen);
+   * Sichten je Vorgang, Artikel, Kontrakt, Kunde, Lieferant; die periodische D5-Rechnung bleibt die Gesamtsicht und
+     wird über dieselben Konten abgestimmt.
