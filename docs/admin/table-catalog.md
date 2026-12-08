@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, architect, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-08
 version: 1.0.0
 description: Generierter Katalog der domain_*-Tabellen aus information_schema.
 ---
@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 738 Tabellen, 9642 Spalten.**
+**31 Schemas, 738 Tabellen, 9643 Spalten.**
 
 ## Schemas
 
@@ -52,7 +52,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_procurement` | `procurement` | 5 | 52 |
 | `domain_reporting` | `finance` | 6 | 80 |
 | `domain_sales` | `crm` | 6 | 56 |
-| `domain_shared` | `platform` | 181 | 2192 |
+| `domain_shared` | `platform` | 181 | 2193 |
 | `domain_workflow` | `platform` | 3 | 37 |
 
 ## Geschwister-Modelle
@@ -1606,7 +1606,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `number_ranges` | `platform` | native | `id` | id, tenant_id, range_type, prefix, start_number, current_value, digit_count, reserved_prefix_digits, is_active, created_at, updated_at |
 | `nuts2_postal_codes` | `platform` | native | `id` | id, postal_code, city, country_code, nuts2_code, nuts_version, valid_from, valid_to, created_at, updated_at |
 | `oberwarengruppen` | `platform` | native | `id` | id, tenant_id, gruppe_nr, bezeichnung, haupt_id, aktiv, created_at |
-| `op_auszifferungen` | `platform` | native | `id` | id, tenant_id, op_id, rechnungsnr, zahlungsdatum, zahlungsbetrag_eur, skonto_betrag_eur, skonto_prozent, gesamtbetrag_eur, zahlungsart, buchungstext, fibu_konto, skonto_konto, status, storniert, created_at |
+| `op_auszifferungen` | `platform` | native | `id` | id, tenant_id, op_id, rechnungsnr, zahlungsdatum, zahlungsbetrag_eur, skonto_betrag_eur, skonto_prozent, gesamtbetrag_eur, zahlungsart, buchungstext, fibu_konto, skonto_konto, status, storniert, created_at, journal_entry_id |
 | `open_items` | `platform` | native | `id` | id, tenant_id, type, partner_id, partner_name, document_number, document_date, due_date, amount, paid_amount, currency, status, created_at, updated_at |
 | `partiegruppen` | `platform` | native | `id` | id, tenant_id, gruppe_nr, bezeichnung, aktiv, created_at |
 | `partiestamm` | `platform` | native | `id` | id, tenant_id, partie_nr, bezeichnung, artikel_nr, lager_nr, partie_typ, gruppe_id, erntejahr, herkunftsland, status, aktiv, created_at |

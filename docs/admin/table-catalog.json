@@ -60524,6 +60524,11 @@
               "name": "created_at",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "journal_entry_id",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [],
