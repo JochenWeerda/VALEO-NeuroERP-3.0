@@ -432,10 +432,12 @@ def verrechnung_planen(db: Session, tenant_id: str, rechnung_id: str) -> list[di
     reserviert: dict[str, Decimal] = {}
     reserviert_betrag: dict[str, Decimal] = {}
     positionen = db.execute(text(
-        "SELECT id, line_number, source_line_id, quantity, unit, tax_code, line_total_net "
+        "SELECT id, line_number, source_line_id, quantity, unit, tax_code, line_total_net, metadata "
         "FROM domain_docflow.document_items WHERE tenant_id = :t AND header_id = :r ORDER BY line_number"),
         {"t": tenant_id, "r": rechnung_id}).mappings().all()
     for rp in positionen:
+        if (rp["metadata"] or {}).get("kategorie") in ("C", "D"):
+            continue  # Korrekturpositionen bewegen keine Menge - unten der Ware zugeordnet
         kandidaten = _kandidaten(db, tenant_id, rp["source_line_id"])
         if not kandidaten:
             continue
@@ -482,7 +484,34 @@ def verrechnung_planen(db: Session, tenant_id: str, rechnung_id: str) -> list[di
                                 f"ueber der gelieferten Menge - Mengenabweichung klaeren (Menge korrigieren).")
         eintraege[-1]["anteil"] += anteil_rest  # Rundung: die Anteile ergeben genau das Positionsnetto
         plan.extend(eintraege)
-    return plan + _abzuege_bei_schlussabrechnung(db, tenant_id, rechnung_id, plan, reserviert, reserviert_betrag)
+    korrekturen = _korrekturen_der_ware(positionen, plan)
+    return plan + korrekturen + _abzuege_bei_schlussabrechnung(db, tenant_id, rechnung_id, plan, reserviert,
+                                                                reserviert_betrag)
+
+
+#: Behandlungen, die zum Wareneinsatz des Vorgangs gehoeren (Abrechnungsmodell A-D). Eine eigenstaendige
+#: Dienstleistung bleibt auf ihrer eigenen Kontierung - nie pauschal Bezugskosten, keine Doppelzaehlung.
+ZUM_WARENEINSATZ = frozenset({"anschaffungspreiskorrektur", "anschaffungsnebenkosten"})
+
+
+def _korrekturen_der_ware(positionen: list, plan: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """C-/D-Positionen zur Strecken-Warenposition: ihr Netto verlaesst den Rechnungsaufwand und geht auf das
+    Wareneinsatzkonto der Lieferung (``betrag`` 0 - WE/RE wird nicht beruehrt, die Menge bleibt). Ohne Bezug auf
+    eine verrechnete Warenposition (eigenes Lager, Klaerung) bleibt die Position auf ihrer Kontierung."""
+    erste = {}
+    for z in plan:
+        erste.setdefault(z["rechnung_position_id"], z)
+    korrekturen = []
+    for rp in positionen:
+        meta = rp["metadata"] or {}
+        ware = erste.get(str(meta.get("bezug_position") or ""))
+        if meta.get("kategorie") not in ("C", "D") or meta.get("behandlung") not in ZUM_WARENEINSATZ or not ware                 or ware["klaerung"]:
+            continue
+        korrekturen.append({**ware, "rechnung_position_id": str(rp["id"]), "line_number": rp["line_number"],
+                            "tax_code": rp["tax_code"], "menge": Decimal(0), "betrag": Decimal(0),
+                            "anteil": _dec(rp["line_total_net"]), "ganz": False, "art": "korrektur",
+                            "behandlung": meta["behandlung"]})
+    return korrekturen
 
 
 def _abzuege_bei_schlussabrechnung(db: Session, tenant_id: str, rechnung_id: str, plan: list[dict[str, Any]],
@@ -524,6 +553,8 @@ def _qty_text(menge: Decimal) -> str:
 def verrechnung_festhalten(db: Session, tenant_id: str, rechnung_id: str, rechnung_nr: str,
                            plan: list[dict[str, Any]], journal_entry_id: str) -> None:
     for z in plan:
+        if z.get("art") == "korrektur":
+            continue  # keine Menge, kein WE/RE-Wert: Journal und Positionsmetadaten belegen sie
         db.execute(text("""
             INSERT INTO domain_erp.we_re_verrechnungen
                 (tenant_id, position_id, rechnung_id, rechnung_position_id, rechnung_nr, menge, betrag, journal_entry_id,

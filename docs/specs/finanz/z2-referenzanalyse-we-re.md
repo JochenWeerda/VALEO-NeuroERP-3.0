@@ -245,5 +245,18 @@ Eingangsrechnung, (3) Mengenabzug, Preisanpassung und Nebenkosten fließen im WE
 Schritte: (1) Kategorie A–D und Regelversion je Position im bestehenden Ergebnis (`HarvestPositionResult`), (2) ein
 Docflow-Kommando „Qualitätsabrechnung übernehmen“ am Wareneingang/Gutschrift-Entwurf, das B als Menge, C als Preis bzw.
 Anpassungsposition und D als eigene Positionen schreibt (mit Nachweis-Hash des Rule-Store), (3) Rohertrag je Vorgang
-nimmt D (Fracht, Maut, Trocknung) und C als Bezugskosten des Vorgangs, (4) Tests je Kategorie inkl. „Abzug ändert keinen
+nimmt C und D **je Behandlung** (Korrektur 08.12.2026, Nutzervorgabe: nie pauschal Bezugskosten) - C
+(Anschaffungspreiskorrektur) und aktivierungsfähige Anschaffungsnebenkosten in den Wareneinsatz des Vorgangs, eine
+eigenständige Dienstleistung als eigene Kosten ohne Doppelzählung, (4) Tests je Kategorie inkl. „Abzug ändert keinen
 Lagerbestand“.
+
+**Stand 08.12.2026 (Schritt 1+2 umgesetzt):**
+- Kern `app/core/abrechnungskategorien.py`; Ernteabrechnung stempelt Kategorie/Behandlung je Position (persistiert).
+- Physischer Schwund als eigene Warenbewegung (`app/services/inventory_schwund.py`, Belegarten `schwund_*`).
+- Docflow-Kommando `qualitaetsabrechnung_uebernehmen`: B wird Menge der Warenposition; C wirkt als Preis je Einheit
+  (Docflow-Positionen sind nie negativ - ein Abschlag kann keine eigene Zeile sein; Ausgangspreis, C-Beträge,
+  Sollnetto, Rundung in den Metadaten); D als eigene Positionen mit eigenem Steuerschlüssel. Strecke: C und
+  Anschaffungsnebenkosten in den Wareneinsatz der Lieferung, Dienstleistung auf eigener Kontierung; WE/RE-Nebenbuch
+  nur mit Warenmengen. Neuberechnung vom Ausgangspreis, nur vor der Buchung.
+- Offen: Zugänge (REST/Maske/MCP), Übernahme direkt aus der Ernteannahme (Vorzeichen: Dienstleistungen an den
+  Landwirt sind eigene Leistungen mit Umsatzsteuer, nicht Einkauf), Rohertrag je Behandlung, ERS.
