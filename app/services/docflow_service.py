@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Optional
@@ -92,6 +93,18 @@ def _line_amounts(
 
     b = positionsbetraege(quantity, unit_price, discount_percent, tax_rate, price_unit_quantity)
     return b.netto, b.steuer, b.brutto
+
+
+@dataclass
+class DocflowConvertRequestIntern:
+    """Umwandlung aus einem Fachkommando heraus (ohne HTTP-Schema), gleiche Felder wie DocflowConvertRequest."""
+    target_doc_type: str
+    idempotency_key: str
+    quantities_by_source_item_id: dict[str, float]
+    created_by: Optional[str] = None
+    expected_version: Optional[int] = None
+    dry_run: bool = False
+    supplier_id: Optional[str] = None
 
 
 class DocflowService:
@@ -1142,12 +1155,53 @@ class DocflowService:
                  "updated_by=:wer WHERE id=:id AND tenant_id=:tenant_id"),
             {"id": doc_id, "tenant_id": self.tenant_id, "wer": wer},
         )
+        kundenseite = self._kundenlieferung_planen(doc_id, bestellung or {})
         response = {"command": "strecke_bestaetigen", "source_doc_id": doc_id, "target_doc_id": None, "status": "ok",
-                    "payload": {"doc_number": header.get("doc_number"), **ergebnis}}
+                    "payload": {"doc_number": header.get("doc_number"), **ergebnis,
+                                "kundenlieferung": kundenseite.get("hinweis")}}
+        if kundenseite.get("auftrag"):
+            # Kundenseite in derselben Transaktion: Lieferschein aus dem Auftrag mit den bestaetigten Mengen, ohne
+            # Lagerabgang (Versandart direkt). Die Umwandlung schreibt alles gemeinsam fest.
+            lieferung = self.convert(kundenseite["auftrag"], DocflowConvertRequestIntern(
+                target_doc_type="sales_delivery", idempotency_key=f"strecke-{doc_id}"[:120],
+                quantities_by_source_item_id=kundenseite["mengen"], created_by=wer))
+            self.db.execute(text(
+                "UPDATE domain_docflow.document_headers SET bausteine = coalesce(bausteine, '{}'::jsonb) || "
+                "jsonb_build_object('lieferung', coalesce(bausteine->'lieferung', '{}'::jsonb) || "
+                "jsonb_build_object('versandart', 'direkt')) WHERE tenant_id = :t AND id = :id"),
+                {"t": self.tenant_id, "id": lieferung["target_doc_id"]})
+            response["target_doc_id"] = lieferung["target_doc_id"]
+            response["payload"]["kundenlieferung"] = lieferung["payload"]["target_doc_number"]
         self.store_idempotent_response("strecke_bestaetigen", doc_id, idempotency_key, response, {})
-        self._protokolliere("strecke_bestaetigen", doc_id, ergebnis)
+        self._protokolliere("strecke_bestaetigen", doc_id, {**ergebnis, "kundenlieferung": response["target_doc_id"]})
         self.db.commit()
         return response
+
+    def _kundenlieferung_planen(self, lieferung_id: str, bestellung: dict[str, Any]) -> dict[str, Any]:
+        """Kundenseite der Strecke (Z2d-5): Auftrag zur Streckenbestellung und die bestaetigten Mengen je
+        Auftragsposition. Ohne Auftrag (reine Einkaufsstrecke) nichts; ist der Auftrag schon direkt berechnet, kein
+        Lieferschein (sonst doppelt fakturierbar) - nur ein Hinweis."""
+        if not bestellung.get("id"):
+            return {}
+        auftraege = self.db.execute(text(
+            "SELECT DISTINCT from_header_id FROM domain_docflow.document_links WHERE tenant_id = :t "
+            "AND to_header_id = :b AND relation_type = 'order_to_drop_ship'"),
+            {"t": self.tenant_id, "b": bestellung["id"]}).scalars().all()
+        if len(auftraege) != 1:
+            return {"hinweis": "Streckenbestellung ohne eindeutigen Auftrag - kein Kundenlieferschein."} if auftraege else {}
+        auftrag = str(auftraege[0])
+        if any(menge > 0 for menge in self.umgewandelte_mengen(auftrag, "order_to_invoice").values()):
+            return {"hinweis": "Auftrag ist bereits direkt berechnet - kein Kundenlieferschein."}
+        mengen: dict[str, Decimal] = {}
+        for zeile in self.db.execute(text("""
+            SELECT ai.id AS auftragsposition, gi.quantity
+            FROM domain_docflow.document_items gi
+            JOIN domain_docflow.document_items bi ON bi.tenant_id = gi.tenant_id AND bi.id = gi.source_line_id
+            JOIN domain_docflow.document_items ai ON ai.tenant_id = bi.tenant_id AND ai.id = bi.source_line_id
+            WHERE gi.tenant_id = :t AND gi.header_id = :l AND ai.header_id = :a
+        """), {"t": self.tenant_id, "l": lieferung_id, "a": auftrag}).mappings():
+            mengen[str(zeile["auftragsposition"])] = mengen.get(str(zeile["auftragsposition"]), Decimal(0)) +                 Decimal(str(zeile["quantity"]))
+        return {"auftrag": auftrag, "mengen": {k: float(v) for k, v in mengen.items()}} if mengen else {}
 
     def lieferung_abschliessen(self, doc_id: str, pickliste: str) -> None:
         """Lieferschein ausgeliefert: die Pickliste ist vollstaendig bestaetigt, der Bestand ausgebucht.

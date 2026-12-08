@@ -183,5 +183,7 @@ Artikelstamms als Vorschlag (sonst 0 → Bewertung der Lieferung wird Klärung),
 Verkaufskontrakt; Preis der freigegebenen Streckenbestellung über „Preis/Menge“ korrigierbar. Rohertrag je Vorgang
 (`app/finance/rohertrag_vorgang.py`, `GET /fibu/rohertrag-vorgaenge?gruppe=vorgang|artikel|kontrakt|kunde|lieferant`,
 Studio-Liste `fibu/rohertrag-vorgaenge`); Test mit dem Beispiel der Nutzervorgabe (erwartet 625, vorläufig 625,
-endgültig 550). Offen: Lieferschein verkaufsseitig aus der Streckenbestätigung (Schritt 2), Skonto/Boni (Z5),
+endgültig 550). **Z2d-5:** Die Streckenbestätigung legt in derselben Transaktion den Kundenlieferschein aus dem Auftrag an
+(bestätigte Mengen, Versandart direkt, kein Lagerabgang); ist der Auftrag schon direkt berechnet, nur ein Hinweis.
+Offen: Skonto/Boni (Z5),
 Gruppenwahl in der Liste (heute je Vorgang; andere Gruppen über die API).

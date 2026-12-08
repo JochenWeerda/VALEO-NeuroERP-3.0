@@ -986,8 +986,16 @@ def test_streckenvorgang_und_rohertrag_der_nutzervorgabe(strecke):
 
     eingang = str(svc.convert(bestellung, DocflowConvertRequest(
         target_doc_type="goods_receipt", idempotency_key=f"c-{uuid.uuid4().hex}"))["target_doc_id"])
-    _bestaetigen(db, t, eingang)                                    # Wareneinsatz 8.000 an WE/RE
-    rechnung_vk = str(svc.convert(auftrag, DocflowConvertRequest(
+    bestaetigt = _bestaetigen(db, t, eingang)                       # Wareneinsatz 8.000 an WE/RE
+    lieferschein = bestaetigt["target_doc_id"]                      # Kundenseite: Lieferschein aus dem Auftrag
+    kopf = db.execute(text("SELECT doc_type, status, bausteine FROM domain_docflow.document_headers WHERE id = :id"),
+                      {"id": lieferschein}).mappings().one()
+    assert (kopf["doc_type"], kopf["bausteine"]["lieferung"]["versandart"]) == ("sales_delivery", "direkt")
+    assert db.execute(text("SELECT sum(quantity) FROM domain_docflow.document_items WHERE header_id = :h"),
+                      {"h": lieferschein}).scalar() == D("25")
+    assert db.execute(text("SELECT count(*) FROM domain_inventory.inventory_stock_movements WHERE tenant_id = :t"),
+                      {"t": t}).scalar() == 0  # kein Lagerabgang
+    rechnung_vk = str(svc.convert(lieferschein, DocflowConvertRequest(
         target_doc_type="sales_invoice", idempotency_key=f"c-{uuid.uuid4().hex}"))["target_doc_id"])
     svc.post_document(rechnung_vk, DocflowPostRequest(idempotency_key=f"p-{uuid.uuid4().hex}", posted_by="verkauf"))
     stand = positionen(db, t)[0]
@@ -1015,3 +1023,26 @@ def test_streckenbestellung_verlangt_lieferanten(strecke):
     with pytest.raises(ValidationFailedError, match="Lieferanten"):
         svc.convert(auftrag, DocflowConvertRequest(target_doc_type="purchase_order",
                                                    idempotency_key=f"c-{uuid.uuid4().hex}", supplier_id="fremd"))
+
+
+def test_direkt_berechneter_auftrag_bekommt_keinen_zweiten_lieferschein(strecke):
+    from sqlalchemy import text
+
+    from app.api.v1.schemas.docflow_schemas import DocflowConvertRequest, DocflowCreateRequest
+    from app.services.docflow_service import DocflowService
+
+    db, t, lieferant = strecke
+    svc = DocflowService(db, t, "verkauf")
+    auftrag = svc.create_document(DocflowCreateRequest.model_validate({
+        "doc_type": "sales_order", "doc_number": f"SO-{uuid.uuid4().hex[:6]}", "customer_id": _kunde(db, t),
+        "items": [{"article_number": "DUENGER-1", "quantity": 2, "unit": "t", "unit_price": 345, "tax_code": "3"}]}))
+    svc.release(auftrag, f"r-{uuid.uuid4().hex}", None, "verkauf")
+    db.execute(text("UPDATE domain_inventory.articles SET purchase_price = 300 WHERE tenant_id = :t "
+                    "AND article_number = 'DUENGER-1'"), {"t": t})
+    bestellung = str(svc.convert(auftrag, DocflowConvertRequest(
+        target_doc_type="purchase_order", idempotency_key=f"c-{uuid.uuid4().hex}", supplier_id=lieferant))["target_doc_id"])
+    svc.convert(auftrag, DocflowConvertRequest(target_doc_type="sales_invoice", idempotency_key=f"c-{uuid.uuid4().hex}"))
+    eingang = str(svc.convert(bestellung, DocflowConvertRequest(
+        target_doc_type="goods_receipt", idempotency_key=f"c-{uuid.uuid4().hex}"))["target_doc_id"])
+    ergebnis = _bestaetigen(db, t, eingang)
+    assert ergebnis["target_doc_id"] is None and "direkt berechnet" in ergebnis["payload"]["kundenlieferung"]
