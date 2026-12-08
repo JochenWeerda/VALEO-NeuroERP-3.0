@@ -143,6 +143,9 @@ def storniere_eingangsrechnung(db: Session, tenant_id: str, *, nummer: str, grun
         raise ValidationFailedError(f"Die Buchung der Eingangsrechnung {nummer} ist bereits {satz['status']}.")
     fin = FinanceTransactionService(db, tenant_id, commit_on_success=False)
     original, storno = fin.reverse(str(satz["id"]), reason=grund)
+    from app.finance.we_re import verrechnung_aufheben  # Z2d-2: verrechnete WE/RE-Positionen wieder oeffnen
+
+    verrechnung_aufheben(db, tenant_id, str(original.id), str(storno.id))
     db.execute(
         text(
             "UPDATE domain_erp.offene_posten SET op_status = 'storniert', open_amount = 0, offen = 0, updated_at = NOW() "

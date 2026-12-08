@@ -1,6 +1,7 @@
 """Canonical DocFlow request/response models shared by every adapter."""
 from __future__ import annotations
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Annotated, Any, Optional
 from pydantic import BaseModel, Field, ConfigDict as _ConfigDict, field_validator, model_validator
 from app.api.v1.schemas.base import BaseSchema
@@ -96,6 +97,14 @@ class DocflowStoreRequest(DocflowReleaseRequest):
 class DocflowStreckeRequest(DocflowReleaseRequest):
     """Streckenlieferung bestaetigen (Z2d): Lieferdatum laut Liefer-/Wiegenachweis; leer = heute."""
     liefer_datum: Optional[date] = None
+
+
+class DocflowPositionKorrektur(BaseModel):
+    """Positionsbezogene Fachkorrektur eines Entwurfs (Preis und/oder Menge, Bezug bleibt)."""
+    unit_price: Optional[Decimal] = Field(default=None, ge=0)
+    quantity: Optional[Decimal] = Field(default=None, gt=0)
+    grund: str = Field(..., min_length=3, max_length=300)
+    expected_version: Optional[int] = Field(default=None, ge=1)
 
 
 class DocflowReverseRequest(BaseModel):

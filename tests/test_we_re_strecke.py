@@ -33,6 +33,9 @@ def strecke():
             t = f"wr-{uuid.uuid4().hex[:8]}"
             conn.execute(text("INSERT INTO domain_shared.tenants (id, name, is_active) VALUES (:t, :t, true)"), {"t": t})
             db = Session(bind=conn, join_transaction_mode="create_savepoint")
+            from app.finance.steuerschluessel import richte_skr03_ein
+
+            richte_skr03_ein(db, t)  # Regel-Steuerschluessel (9 = Vorsteuer 19 %) fuer die Eingangsrechnung
             konten = {}
             for nr, art in ((EINSATZ, "expense"), (WE_RE, "liability")):
                 konten[nr] = str(uuid.uuid4())
@@ -254,3 +257,219 @@ def test_produktivmarke_bricht_bereinigung_ab(strecke):
     verlange_keine_produktivmarke(db, ["anderer-mandant"], zweck="Test")
     with pytest.raises(ProduktivmarkeGesetzt):
         verlange_keine_produktivmarke(db, zweck="Test")
+
+
+# ── Z2d-2: Eingangsrechnung verrechnet WE/RE ───────────────────────────────────────────────────────────────────
+
+def _rechnung(db, t, quelle, preis=None, menge=None, buchen=True):
+    from sqlalchemy import text
+
+    from app.api.v1.schemas.docflow_schemas import DocflowConvertRequest, DocflowPostRequest
+    from app.services.docflow_service import DocflowService
+
+    svc = DocflowService(db, t, "einkauf")
+    rechnung = str(svc.convert(quelle, DocflowConvertRequest(
+        target_doc_type="purchase_invoice", idempotency_key=f"c-{uuid.uuid4().hex}",
+        quantities_by_source_item_id=menge or {}))["target_doc_id"])
+    if preis is not None:
+        for pos in db.execute(text("SELECT id FROM domain_docflow.document_items WHERE header_id = :h"),
+                              {"h": rechnung}).scalars():
+            svc.position_korrigieren(rechnung, str(pos), unit_price=D(str(preis)), grund="Preis laut Rechnung")
+    if buchen:
+        if db.execute(text("SELECT status FROM domain_docflow.document_headers WHERE id = :id"),
+                      {"id": rechnung}).scalar() == "draft":
+            svc.release(rechnung, f"r-{uuid.uuid4().hex}", None, "einkauf")
+        _rechnung_buchen(db, t, rechnung)
+    return rechnung
+
+
+def _rechnungsjournal(db, t, rechnung):
+    from sqlalchemy import text
+
+    nummer = db.execute(text("SELECT doc_number FROM domain_docflow.document_headers WHERE id = :id"),
+                        {"id": rechnung}).scalar()
+    return db.execute(text("SELECT id FROM domain_erp.journal_entries WHERE tenant_id = :t AND reference = :n "
+                           "AND source = 'purchase_invoice'"), {"t": t, "n": nummer}).scalar()
+
+
+def _strecke_mit_rechnung(db, t, lieferant, menge=25, preis=320, artikel="DUENGER-1"):
+    eingang = _lieferung(db, t, lieferant, [{"article_number": artikel, "quantity": menge, "unit": "t",
+                                             "unit_price": preis, "tax_code": "9"}])
+    _bestaetigen(db, t, eingang)
+    return eingang
+
+
+def test_rechnung_zum_lieferpreis_loest_we_re_vollstaendig_auf(strecke):
+    from app.finance.we_re import offene_positionen
+
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant)
+    salden = _salden(db, _rechnungsjournal(db, t, _rechnung(db, t, eingang)))
+    assert salden[WE_RE] == D("8000.00") and salden["1576"] == D("1520.00")
+    assert sum(salden.values()) == 0 and D("-9520.00") in salden.values()  # Kreditor 9.520 EUR
+    assert "3400" not in salden  # kein zusaetzlicher Aufwand
+    assert offene_positionen(db, t) == []
+
+
+def test_preisdifferenz_der_nutzervorgabe_323_statt_320(strecke):
+    from sqlalchemy import text
+
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant)
+    salden = _salden(db, _rechnungsjournal(db, t, _rechnung(db, t, eingang, preis=323)))
+    # WE/RE 8.000 + zusaetzlicher Wareneinsatz 75 an Kreditor 8.075 (+ Vorsteuer 1.534,25)
+    assert salden[WE_RE] == D("8000.00") and salden["3400"] == D("75.00") and salden["1576"] == D("1534.25")
+    assert db.execute(text("SELECT status, verrechnet FROM domain_erp.we_re_positionen WHERE tenant_id = :t"),
+                      {"t": t}).one() == ("verrechnet", D("8000.00"))
+
+
+def test_niedrigerer_rechnungspreis_mindert_den_aufwand(strecke):
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant)
+    salden = _salden(db, _rechnungsjournal(db, t, _rechnung(db, t, eingang, preis=318)))
+    assert salden[WE_RE] == D("8000.00") and salden["3400"] == D("-50.00")
+
+
+def test_teilrechnung_und_restrechnung(strecke):
+    from sqlalchemy import text
+
+    from app.finance.we_re import offene_positionen
+
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant)
+    gr_pos = db.execute(text("SELECT id FROM domain_docflow.document_items WHERE header_id = :h"),
+                        {"h": eingang}).scalar()
+    _rechnung(db, t, eingang, menge={str(gr_pos): 10})
+    zeile = offene_positionen(db, t)[0]
+    assert (zeile["status"], zeile["verrechnet"], zeile["offen"]) == ("teilverrechnet", D("3200.00"), D("4800.00"))
+    _rechnung(db, t, eingang, menge={str(gr_pos): 15})
+    assert offene_positionen(db, t) == []
+
+
+def test_doppelte_rechnung_auf_dieselbe_lieferung_wird_nicht_gebucht(strecke):
+    from sqlalchemy import text
+
+    from app.core.exceptions import ConflictError
+
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant)
+    _rechnung(db, t, eingang)
+    with pytest.raises(ConflictError, match="umgewandelt"):  # Docflow: kein zweiter Folgebeleg ohne Mengenangabe
+        _rechnung(db, t, eingang)
+    db.rollback()
+    # Auch ohne die Docflow-Sperre: eine weitere Rechnung auf dieselbe, schon berechnete Lieferung haelt die
+    # WE/RE-Pruefung auf (hier dieselben Positionsbezuege noch einmal verplant).
+    from app.finance.we_re import verrechnung_planen
+
+    erste = db.execute(text("SELECT h.id FROM domain_docflow.document_headers h WHERE h.tenant_id = :t "
+                            "AND h.doc_type = 'purchase_invoice'"), {"t": t}).scalar()
+    with pytest.raises(ConflictError, match="bereits vollstaendig berechnet"):
+        verrechnung_planen(db, t, erste)
+
+
+def test_storno_der_rechnung_oeffnet_we_re_wieder(strecke):
+    from app.finance.we_re import offene_positionen
+    from app.services.finance_belegbuchung import storniere_eingangsrechnung
+    from sqlalchemy import text
+
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant)
+    rechnung = _rechnung(db, t, eingang)
+    nummer = db.execute(text("SELECT doc_number FROM domain_docflow.document_headers WHERE id = :id"),
+                        {"id": rechnung}).scalar()
+    storniere_eingangsrechnung(db, t, nummer=nummer, grund="Test")
+    zeile = offene_positionen(db, t)[0]
+    assert (zeile["status"], zeile["offen"]) == ("gebucht", D("8000.00"))
+
+
+def test_rechnung_vor_lieferung_bucht_keinen_zweiten_wareneinsatz(strecke):
+    from sqlalchemy import text
+
+    from app.api.v1.schemas.docflow_schemas import DocflowConvertRequest, DocflowCreateRequest, DocflowPostRequest
+    from app.services.docflow_service import DocflowService
+
+    db, t, lieferant = strecke
+    svc = DocflowService(db, t, "einkauf")
+    bestellung = svc.create_document(DocflowCreateRequest.model_validate({
+        "doc_type": "purchase_order", "doc_number": f"PO-{uuid.uuid4().hex[:6]}", "supplier_id": lieferant,
+        "document_date": "2026-11-20T10:00:00", "bestellfall__bestellfall": "direktlieferung",
+        "items": [{"article_number": "DUENGER-1", "quantity": 10, "unit": "t", "unit_price": 300, "tax_code": "9"}]}))
+    svc.release(bestellung, f"r-{uuid.uuid4().hex}", None, "einkauf")
+    rechnung = str(svc.convert(bestellung, DocflowConvertRequest(
+        target_doc_type="purchase_invoice", idempotency_key=f"c-{uuid.uuid4().hex}"))["target_doc_id"])
+    svc.post_document(rechnung, DocflowPostRequest(idempotency_key=f"p-{uuid.uuid4().hex}", posted_by="einkauf"))
+    eingang = str(svc.convert(bestellung, DocflowConvertRequest(
+        target_doc_type="goods_receipt", idempotency_key=f"c-{uuid.uuid4().hex}"))["target_doc_id"])
+    if db.execute(text("SELECT status FROM domain_docflow.document_headers WHERE id = :id"),
+                  {"id": eingang}).scalar() == "draft":
+        svc.release(eingang, f"r-{uuid.uuid4().hex}", None, "einkauf")
+    ergebnis = _bestaetigen(db, t, eingang)["payload"]
+    assert (ergebnis["gebucht"], ergebnis["journal_entry_id"]) == (0, None)
+    assert db.execute(text("SELECT status FROM domain_erp.we_re_positionen WHERE tenant_id = :t"),
+                      {"t": t}).scalar() == "erledigt"
+
+
+def test_position_korrigieren_nur_vor_der_buchung_und_mit_bezug(strecke):
+    from sqlalchemy import text
+
+    from app.core.exceptions import EntityNotFoundError, ValidationFailedError
+    from app.services.docflow_service import DocflowService
+
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant)
+    rechnung = _rechnung(db, t, eingang, buchen=False)
+    svc = DocflowService(db, t, "einkauf")
+    pos = db.execute(text("SELECT id, source_line_id FROM domain_docflow.document_items WHERE header_id = :h"),
+                     {"h": rechnung}).one()
+    svc.position_korrigieren(rechnung, str(pos[0]), unit_price=D("323"), quantity=D("24"), grund="laut Rechnung")
+    neu = db.execute(text("SELECT source_line_id, line_total_net FROM domain_docflow.document_items WHERE id = :i"),
+                     {"i": pos[0]}).one()
+    assert neu == (pos[1], D("7752.00"))
+    with pytest.raises(ValidationFailedError):
+        svc.position_korrigieren(rechnung, str(pos[0]), grund="leer")
+    with pytest.raises(EntityNotFoundError):
+        svc.position_korrigieren(rechnung, "gibt-es-nicht", unit_price=D("1"), grund="x")
+    with pytest.raises(ValidationFailedError):  # Wareneingang abgeschlossen
+        svc.position_korrigieren(eingang, str(pos[1]), unit_price=D("1"), grund="kein Entwurf")
+    _rechnung_buchen(db, t, rechnung)
+    with pytest.raises(ValidationFailedError):  # gebuchte Rechnung bleibt unveraenderlich
+        svc.position_korrigieren(rechnung, str(pos[0]), unit_price=D("1"), grund="gebucht")
+
+
+CONTROLLER = {"sub": "carl", "name": "c.boekhoff", "roles": ["controller"]}
+
+
+def _rechnung_buchen(db, t, rechnung):
+    """Bucht die Eingangsrechnung; verlangt die Freigabematrix eine zweite Person (Preisabweichung, Dublette),
+    gibt der Controller frei - wie in der Rechnungspruefung."""
+    from app.api.v1.schemas.docflow_schemas import DocflowPostRequest
+    from app.core.exceptions import ConflictError
+    from app.services.docflow_freigabe import DocflowFreigabe
+    from app.services.docflow_service import DocflowService
+
+    def buchen():
+        DocflowService(db, t, "einkauf").post_document(
+            rechnung, DocflowPostRequest(idempotency_key=f"p-{uuid.uuid4().hex}", posted_by="einkauf"))
+
+    try:
+        buchen()
+    except ConflictError as gesperrt:
+        if "Freigabe erforderlich" not in str(gesperrt):
+            raise
+        db.rollback()
+        freigabe = DocflowFreigabe(db, t).beantrage(rechnung, "post", "einkauf", "Rechnungspruefung")
+        DocflowFreigabe(db, t).entscheide(rechnung, freigabe["id"], CONTROLLER, True, "geprueft")
+        buchen()
+
+
+def test_rechnung_erledigt_eine_klaerungsposition_ohne_we_re(strecke):
+    from sqlalchemy import text
+
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant, artikel="DUENGER-2")  # ohne Kontierung -> Klaerung
+    assert db.execute(text("SELECT status FROM domain_erp.we_re_positionen WHERE tenant_id = :t"),
+                      {"t": t}).scalar() == "klaerung"
+    salden = _salden(db, _rechnungsjournal(db, t, _rechnung(db, t, eingang)))
+    assert WE_RE not in salden and salden["3400"] == D("8000.00")  # nichts aus WE/RE, voller Aufwand
+    assert db.execute(text("SELECT status FROM domain_erp.we_re_positionen WHERE tenant_id = :t"),
+                      {"t": t}).scalar() == "erledigt"

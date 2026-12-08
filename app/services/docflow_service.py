@@ -866,6 +866,63 @@ class DocflowService:
             self.db.commit()
         return response
 
+    def position_korrigieren(self, doc_id: str, item_id: str, *, unit_price: Optional[Decimal] = None,
+                             quantity: Optional[Decimal] = None, expected_version: Optional[int] = None,
+                             grund: str, korrigiert_von: Optional[str] = None) -> dict[str, Any]:
+        """Positionsbezogene Fachkorrektur (Z2d-2, 08.12.2026): Preis und/oder Menge einer Position eines Entwurfs oder
+        einer freigegebenen, ungebuchten Eingangsrechnung; der Bezug zur Vorgaengerposition bleibt (Preis laut
+        Lieferantenrechnung, Mengenabweichung). Statushistorie und Belegprotokoll halten vorher/nachher fest.
+
+        Bis dahin liess sich eine aus Lieferung oder Bestellung erzeugte Position nicht aendern - die tatsaechliche
+        Rechnung war nicht erfassbar, ohne den Bezug zur Lieferung zu verlieren.
+        """
+        if unit_price is None and quantity is None:
+            raise ValidationFailedError("Preis oder Menge angeben.")
+        if (unit_price is not None and unit_price < 0) or (quantity is not None and quantity <= 0):
+            raise ValidationFailedError("Preis darf nicht negativ, Menge muss positiv sein.")
+        self._sperre(doc_id)
+        header = self.fetch_header(doc_id)
+        if not header:
+            raise EntityNotFoundError("DocflowDocument", doc_id)
+        if expected_version and int(header.get("version") or 1) != expected_version:
+            raise ConflictError("Version conflict")
+        stand, art = str(header.get("status")), str(header.get("doc_type"))
+        # Eingangsbelege werden zwischen Freigabe und Buchung geprueft (Rechnungspruefung): dort gilt der Preis der
+        # Lieferantenrechnung. Ausgangsbelege und alle gebuchten Belege bleiben unveraenderlich.
+        if not (stand == "draft" or (stand == "open" and art in {"purchase_invoice", "purchase_credit_memo"})):
+            raise ValidationFailedError("Positionen werden nur im Entwurf oder in einer ungebuchten Eingangsrechnung "
+                                        "korrigiert.")
+        pos = next((i for i in self.fetch_items(doc_id) if str(i["id"]) == str(item_id)), None)
+        if not pos:
+            raise EntityNotFoundError("DocflowItem", item_id)
+        menge = _qty(Decimal(str(quantity if quantity is not None else pos["quantity"])))
+        preis = Decimal(str(unit_price if unit_price is not None else pos["unit_price"]))
+        netto, steuer, brutto = _line_amounts(menge, preis, Decimal(str(pos.get("discount_percent") or 0)),
+                                              Decimal(str(pos.get("tax_rate") or 0)),
+                                              Decimal(str(pos.get("price_unit_quantity") or 1)))
+        wer = self._wer(korrigiert_von)
+        self._kommando("position_korrigieren", grund)
+        self.db.execute(text(
+            "UPDATE domain_docflow.document_items SET quantity = :m, unit_price = :p, line_total_net = :n, "
+            "line_total_tax = :s, line_total_gross = :b, updated_at = NOW() WHERE tenant_id = :t AND id = :id"),
+            {"m": menge, "p": preis, "n": netto, "s": steuer, "b": brutto, "t": self.tenant_id, "id": item_id})
+        self.db.execute(text("""
+            UPDATE domain_docflow.document_headers h SET
+                total_net = s.n, total_tax = s.st, total_gross = s.b, version = h.version + 1, updated_at = NOW(),
+                updated_by = :wer
+            FROM (SELECT coalesce(sum(line_total_net), 0) AS n, coalesce(sum(line_total_tax), 0) AS st,
+                         coalesce(sum(line_total_gross), 0) AS b
+                  FROM domain_docflow.document_items WHERE tenant_id = :t AND header_id = :id) s
+            WHERE h.tenant_id = :t AND h.id = :id
+        """), {"t": self.tenant_id, "id": doc_id, "wer": wer})
+        vorher = {"menge": str(pos["quantity"]), "preis": str(pos["unit_price"])}
+        self._protokolliere("position_korrigieren", doc_id, {"position": item_id, "vorher": vorher,
+                                                             "nachher": {"menge": str(menge), "preis": str(preis)},
+                                                             "grund": grund})
+        self.db.commit()
+        return {"command": "position_korrigieren", "source_doc_id": doc_id, "target_doc_id": None, "status": "ok",
+                "payload": {"position": item_id, "netto": str(netto), "steuer": str(steuer), "brutto": str(brutto)}}
+
     def strecke_bestaetigen(self, doc_id: str, liefer_datum: Optional[date], idempotency_key: str,
                             expected_version: Optional[int], bestaetigt_von: Optional[str] = None) -> dict[str, Any]:
         """Streckenlieferung bestaetigt (Z2d, 08.12.2026): Wareneingang einer **Direktlieferung** ohne eigenen Bestand.

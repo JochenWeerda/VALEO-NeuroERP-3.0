@@ -29,6 +29,7 @@ from app.api.v1.schemas.docflow_schemas import (
     DocflowReleaseRequest,
     DocflowStoreRequest,
     DocflowStreckeRequest,
+    DocflowPositionKorrektur,
     DocflowReverseRequest,
     DocflowRecordPrintRequest,
     DocflowRecordExportRequest,
@@ -427,6 +428,30 @@ async def confirm_document(
     except Exception as exc:
         db.rollback()
         raise HTTPException(status_code=500, detail=f"confirm failed: {exc}") from exc
+    return DocflowCommandResult(**result)
+
+
+@router.patch("/{doc_id}/items/{item_id}", response_model=DocflowCommandResult,
+              summary="Position korrigieren (Preis/Menge, Bezug bleibt)", dependencies=SCHREIBEN["BELEGE"])
+async def position_korrigieren(
+    doc_id: str,
+    item_id: str,
+    payload: DocflowPositionKorrektur,
+    tenant_id: str = Depends(_docflow_tenant),
+    db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+):
+    _recht(_svc(db, tenant_id), doc_id, nutzer, "bearbeiten")
+    try:
+        result = _svc(db, tenant_id, _akteur(nutzer)).position_korrigieren(
+            doc_id, item_id, unit_price=payload.unit_price, quantity=payload.quantity,
+            expected_version=payload.expected_version, grund=payload.grund)
+    except EntityNotFoundError as exc:
+        db.rollback()
+        raise HTTPException(status_code=404, detail=exc.detail)
+    except (ConflictError, ValidationFailedError) as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail=exc.detail)
     return DocflowCommandResult(**result)
 
 

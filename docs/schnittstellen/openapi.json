@@ -55248,6 +55248,64 @@
         "title": "DocflowOut",
         "type": "object"
       },
+      "DocflowPositionKorrektur": {
+        "description": "Positionsbezogene Fachkorrektur eines Entwurfs (Preis und/oder Menge, Bezug bleibt).",
+        "properties": {
+          "expected_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          },
+          "grund": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Grund",
+            "type": "string"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "DocflowPositionKorrektur",
+        "type": "object"
+      },
       "DocflowPostRequest": {
         "properties": {
           "expected_version": {
@@ -282824,6 +282882,88 @@
           }
         ],
         "summary": "Document umwandeln",
+        "tags": [
+          "docflow"
+        ]
+      }
+    },
+    "/api/v1/docflow/{doc_id}/items/{item_id}": {
+      "patch": {
+        "operationId": "position_korrigieren_api_v1_docflow__doc_id__items__item_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "doc_id",
+            "required": true,
+            "schema": {
+              "title": "Doc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocflowPositionKorrektur"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocflowCommandResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Position korrigieren (Preis/Menge, Bezug bleibt)",
         "tags": [
           "docflow"
         ]

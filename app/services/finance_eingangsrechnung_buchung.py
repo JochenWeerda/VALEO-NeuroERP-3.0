@@ -67,6 +67,44 @@ def kreditorenkonto(db: Session, tenant_id: str, invoice: dict[str, Any]) -> str
     return KREDITORENKONTO[rahmen]
 
 
+def _schluessel(zeile: dict[str, Any]) -> Any:
+    """Steuerschluessel einer Aufwandszeile: AGRAR-Zeilen tragen ihn als Buchungsangabe, Gruppenzeilen nur intern."""
+    return zeile.get("tax_code", zeile.get("_steuer"))
+
+
+def _we_re_verrechnen(fin: Any, zeilen: list[dict[str, Any]], plan: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Mindert den Aufwand je Steuerschluessel um den aus WE/RE ausgeglichenen Wert und bucht WE/RE im Soll.
+
+    Ergebnis wie in der Nutzervorgabe: WE/RE (vorlaeufiger Wert) + Differenz Aufwand an Kreditor. Liegt die Rechnung
+    unter dem WE/RE-Wert, wird die Differenz im Haben des Aufwands gebucht. Keine doppelte Aufwandserfassung.
+    """
+    je_schluessel: dict[Any, Decimal] = {}
+    for z in plan:
+        if z["betrag"] > 0:
+            je_schluessel[z["tax_code"]] = je_schluessel.get(z["tax_code"], Decimal(0)) + z["betrag"]
+    for schluessel, betrag in je_schluessel.items():
+        rest = betrag
+        for zeile in zeilen:
+            if rest <= 0:
+                break
+            if _schluessel(zeile) != schluessel or not zeile.get("debit_amount"):
+                continue
+            weg = min(Decimal(str(zeile["debit_amount"])), rest)
+            zeile["debit_amount"] = float(Decimal(str(zeile["debit_amount"])) - weg)
+            rest -= weg
+        if rest > 0:  # Rechnung unter dem WE/RE-Wert: Minderaufwand
+            vorlage = next((z for z in zeilen if _schluessel(z) == schluessel), None)
+            if vorlage is None:
+                raise Steuerklaerung(f"WE/RE-Verrechnung: kein Aufwand zum Steuerschluessel {schluessel}.")
+            zeilen.append({"account_id": vorlage["account_id"], "debit_amount": 0, "credit_amount": float(rest),
+                           **({"tax_code": vorlage["tax_code"]} if "tax_code" in vorlage else {}), "description": f"Minderaufwand WE/RE Steuerschluessel {schluessel}"})
+    for z in plan:
+        if z["betrag"] > 0:
+            zeilen.append({"account_id": fin.account_id_for_number(z["we_re_konto"]), "debit_amount": float(z["betrag"]),
+                           "credit_amount": 0, "description": f"WE/RE Verrechnung Position {z['line_number']}"})
+    return [z for z in zeilen if z.get("debit_amount") or z.get("credit_amount")]
+
+
 def buche_eingangsrechnung(
     db: Session,
     tenant_id: str,
@@ -99,7 +137,7 @@ def buche_eingangsrechnung(
         if agrar is None:
             zeilen.append({
                 "account_id": fin.account_id_for_number(gruppe.aufwandskonto),
-                "debit_amount": float(gruppe.netto), "credit_amount": 0,
+                "debit_amount": float(gruppe.netto), "credit_amount": 0, "_steuer": gruppe.tax_code,
                 "description": f"Aufwand Steuerschluessel {gruppe.tax_code}",
             })
         if gruppe.steuer > Decimal("0"):
@@ -108,6 +146,13 @@ def buche_eingangsrechnung(
                 "debit_amount": float(gruppe.steuer), "credit_amount": 0,
                 "description": f"Vorsteuer {gruppe.satz.normalize():f} % Steuerschluessel {gruppe.tax_code}",
             })
+    # Z2d-2: bestaetigte Streckenlieferungen verrechnen - WE/RE statt Aufwand; die Differenz bleibt Aufwand.
+    we_re_plan = []
+    if quelle == "purchase_invoice":
+        from app.finance.we_re import verrechnung_planen
+
+        we_re_plan = verrechnung_planen(db, tenant_id, invoice_id)
+        zeilen = _we_re_verrechnen(fin, zeilen, we_re_plan)
     zeilen.append({
         "account_id": fin.account_id_for_number(kreditorenkonto(db, tenant_id, invoice)),
         "debit_amount": 0, "credit_amount": float(brutto),
@@ -127,6 +172,10 @@ def buche_eingangsrechnung(
         period=tag.strftime("%Y-%m"),
     )
     fin.post(str(journal.id), posted_by)
+    if we_re_plan:
+        from app.finance.we_re import verrechnung_festhalten
+
+        verrechnung_festhalten(db, tenant_id, invoice_id, nummer, we_re_plan, str(journal.id))
 
     faellig = str(invoice.get("dueDate") or (datetime.combine(tag, datetime.min.time()) + timedelta(days=30)).date())[:10]
     # Bis zum 13.10.2026 nannte die Anlage die Spalte ``op_betrag``, die es nicht gibt; der Fehler wurde
