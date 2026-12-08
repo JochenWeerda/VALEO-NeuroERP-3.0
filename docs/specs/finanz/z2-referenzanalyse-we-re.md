@@ -146,3 +146,13 @@ Frachtrechnung, Dezember/Januar mit Stichtagsabstimmung, Klärung auflösen, wid
 | Journalnummer, Berechtigung | Auflösung weiterer Klärungen derselben Lieferung erhält eine fortlaufende Nummer (`WERE-<Lieferung>-K<n>`, eindeutiger Index je Mandant); der Klärungsendpunkt bucht nur mit Finanz-Schreibrecht **und** angemeldeter Person |
 
 Offen: **Mengenabzug mit Schlussabrechnung** (Restmenge ausbuchen) folgt mit Z2c (Rechnungsprüfung).
+
+### Z2d-3 – Oberfläche und Ablösung der Altstruktur (08.12.2026)
+
+| PR | Inhalt |
+|---|---|
+| Z2d-3a (#322) | Belegmaske: „Streckenlieferung bestätigen“ statt „Einlagern“ bei Direktlieferung (Einlagern gesperrt), „Wareneingang/Lieferschein übernehmen“ (Sammelrechnung), „Preis/Menge laut Rechnung“; Liste `fibu/we-re`; E2E-Test mit Kontierung und Vier-Augen-Freigabe |
+| Z2d-3b | Sondertabelle `public.streckengeschaefte`, Router `/strecke/streckengeschaefte`, Modell, Schema, Studio-Screen `strecke/streckengeschaeft`, Cockpit `disposition/strecken-disposition`, Seiten und Frontend-API entfernt; Strecke-Menü zeigt „Streckenbestellungen“ (Docflow) und „Geliefert, nicht berechnet“; Folgemigration `strecke_altstruktur_entfernen_20261208` löscht nur buchungslose Strecken-OPs (keine Buchung zur Rechnungsnummer) und bricht bei Produktivmarke ab; Ratschen-Altlast `strecke.py` gestrichen; Domänenabnahme KS-14/15/16/18 auf den neuen Weg |
+
+Unverändert bleiben `strecke/disposition` und `strecke/vorlaeufige-streckengeschaefte` (lesen Touren), die
+NaWaRo-Masken und die Frachttarife.

@@ -102,7 +102,7 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`logistik.yaml`](logistik.
 
 ## Maskenabnahme (maschinell)
 
-Bereiche im Inventar: disposition, fuhrpark, logistik, transporte, verladung, versand. Routen: 30 — screen_definition 1, studio_versioniert 29.
+Bereiche im Inventar: disposition, fuhrpark, logistik, transporte, verladung, versand. Routen: 29 — screen_definition 1, studio_versioniert 28.
 
 Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 6:
 
@@ -113,7 +113,7 @@ Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 6:
 - `verladung/liste` — Verladungen
 - `verladung/lkw-beladung` — Lkw beladung
 
-Aktionen der Domaenenmasken: 64, davon serverwirksam 27; ohne CLI 2; nicht verfuegbar 0; nicht deklariert 0.
+Aktionen der Domaenenmasken: 63, davon serverwirksam 27; ohne CLI 2; nicht verfuegbar 0; nicht deklariert 0.
 
 ## Demo- und Festwerte (Stichwortsuche in den Seitenquellen)
 

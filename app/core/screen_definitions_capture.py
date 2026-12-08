@@ -1,92 +1,13 @@
 """ScreenDefinitions fuer klassische Erfassungen.
 
-Streckengeschaeft und Versand-Avis hatten nur handgeschriebene Seiten.
+Versand-Avis hatte nur handgeschriebene Seiten. Das Streckengeschaeft ist seit Z2d (08.12.2026) die Docflow-Kette mit
+Bestellfall Direktlieferung - die alte Erfassung auf public.streckengeschaefte ist entfernt.
 Der Builder zeichnet sie, sobald die Definition in der Registry steht.
 """
 
 from __future__ import annotations
 
 from typing import Any
-
-
-def build_strecke_streckengeschaeft_screen_definition() -> dict[str, Any]:
-    """Erfassung und Bestand der Streckengeschaefte."""
-    return {
-        "schemaVersion": 1,
-        "id": "strecke/streckengeschaeft",
-        "domain": "logistics",
-        "mode": "list",
-        "title": "Streckengeschäft",
-        "subtitle": "Einkauf / Verkauf / Spedition",
-        "adapter": {"type": "native", "sourceId": "strecke/streckengeschaeft", "temporary": False},
-        "dataSources": [
-            {"key": "list", "endpoint": "/api/v1/strecke/streckengeschaefte", "pageSize": 200},
-        ],
-        "fields": [
-            {"key": "strecke_nr", "label": "Strecke-Nr.", "type": "text"},
-            {"key": "datum", "label": "Datum", "type": "date"},
-            {"key": "niederlassung", "label": "Niederlassung", "type": "text"},
-            {"key": "partie_nr", "label": "Partie-Nr.", "type": "text"},
-            {"key": "bediener", "label": "Bediener", "type": "text"},
-            {"key": "erledigt", "label": "Erledigt", "type": "boolean"},
-            {"key": "kostenstelle", "label": "Kostenstelle", "type": "text"},
-            {"key": "lagerhalle", "label": "Lagerhalle", "type": "text"},
-            {"key": "nls_nr", "label": "NLS-Nr.", "type": "text"},
-            {"key": "lieferant_nr", "label": "Lieferant-Nr.", "type": "text"},
-            {"key": "lieferant_name", "label": "Lieferant", "type": "text"},
-            {"key": "kontrakt_nr", "label": "Kontrakt-Nr.", "type": "text"},
-            {"key": "artikel", "label": "Artikel", "type": "text"},
-        ],
-        "tables": [
-            {
-                "key": "list",
-                "label": "Streckengeschäft",
-                "dataSourceKey": "list",
-                "serverPagination": False,
-                "pageSize": 200,
-                "virtualized": True,
-                "rowHeight": 36,
-                "columns": [
-                    {"key": "strecke_nr", "label": "Strecke-Nr.", "sortable": True, "filterable": True, "width": 120},
-                    {"key": "datum", "label": "Datum", "renderKind": "date", "sortable": True, "width": 110},
-                    {"key": "niederlassung", "label": "Niederlassung", "width": 160},
-                    {"key": "lieferant_name", "label": "Lieferant", "sortable": True, "width": 180},
-                    {"key": "artikel", "label": "Artikel", "width": 180},
-                    {"key": "brutto", "label": "Brutto", "numeric": True, "renderKind": "currency", "width": 120},
-                    {"key": "erledigt", "label": "Erledigt", "renderKind": "boolean", "width": 90},
-                ],
-            },
-        ],
-        "noWorkflowReason": "Die Erfassung legt ein Streckengeschaeft an; eine Belegkette haengt nicht an dieser Liste.",
-        "agentContract": {
-            "businessPurpose": "Streckengeschaeft erfassen und den Bestand nach Nummer, Lieferant und Artikel suchen.",
-            "examplePrompts": [
-                "Welche Streckengeschaefte sind noch nicht erledigt?",
-                "Zeige die Strecke mit der Partie von heute.",
-            ],
-            "sensitiveFields": [],
-            "testSelectors": {
-                "screenRoot": "[data-testid='screen-strecke/streckengeschaeft']",
-            },
-        },
-        "layout": {
-            "floorplan": "worklist",
-            "density": "expertDense",
-            "contextRail": "none",
-            "tableProfile": "standard",
-            "columnNavigation": "listDetail",
-            "preferredMode": "desktopDense",
-            "mobileMode": "mobileStack",
-            "touchTargetPx": 44,
-        },
-        "performance": {
-            "initialPayloadBudgetKb": 40,
-            "requiresLazyTabs": False,
-            "requiresVirtualTables": True,
-            "lookupMinChars": 2,
-            "bundleGroup": "logistics",
-        },
-    }
 
 
 def build_versand_avis_screen_definition() -> dict[str, Any]:
@@ -547,7 +468,8 @@ def build_strecke_menu_screen_definition() -> dict[str, Any]:
         reason="Der Einstieg hat keinen eigenen Vorgang. Jede Kachel oeffnet die bestehende Maske.",
         tiles=[
             _nav_tile("disposition", "Strecken-Disposition", "/strecke/disposition"),
-            _nav_tile("geschaeft", "Streckengeschäft", "/strecke/streckengeschaeft"),
+            _nav_tile("bestellungen", "Streckenbestellungen", "/einkauf/bestellungen"),
+            _nav_tile("we_re", "Geliefert, nicht berechnet", "/fibu/we-re"),
             _nav_tile("vorlaeufig", "Vorläufige Streckengeschäfte", "/strecke/vorlaeufige-streckengeschaefte"),
             _nav_tile("nawaro", "NaWaRo", "/strecke/nawaro-uebersicht"),
             _nav_tile("qualitaet", "Qualitätsabweichung", "/strecke/qualitaets-abweichung"),

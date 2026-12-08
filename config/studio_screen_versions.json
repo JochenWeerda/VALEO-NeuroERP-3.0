@@ -4346,17 +4346,6 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
-    "disposition/strecken-disposition": {
-      "definition_hash": "385058a6de207bdfc4f66f4b12a797f7970d03775d10f884fc3a511ce7787439",
-      "gates_passed": [
-        "A",
-        "B",
-        "C",
-        "E"
-      ],
-      "studio_draft_clean": true,
-      "version": "1.0.0"
-    },
     "disposition/touren-disposition": {
       "definition_hash": "7d3f63b1205a3e9b0f7254d1732fb7b6b4c4745ebe21e7551c923efbe11dbe98",
       "gates_passed": [
@@ -7992,7 +7981,7 @@
       "version": "1.0.0"
     },
     "strecke/menu": {
-      "definition_hash": "8bd6c07279b7053f2047f39df26915244cde65a913cf9b0c3b4021bddce70345",
+      "definition_hash": "e7ab749ebdf0baa9a3442d6473884a0abed7b0a02b477199e57abc7d3afce253",
       "gates_passed": [
         "A",
         "B",
@@ -8070,17 +8059,6 @@
     },
     "strecke/speditionen-fracht-preise": {
       "definition_hash": "373b544234fc558ce329cfc42160e7bf7e6cac99d4ad30316970ddcb22433f87",
-      "gates_passed": [
-        "A",
-        "B",
-        "C",
-        "E"
-      ],
-      "studio_draft_clean": true,
-      "version": "1.0.0"
-    },
-    "strecke/streckengeschaeft": {
-      "definition_hash": "d5bbd3a9aa7d33b54891d3d199db64246f65c199236da9a5a253b454b17e2263",
       "gates_passed": [
         "A",
         "B",

@@ -183,7 +183,6 @@ from app.api.v1.endpoints import (
     neuro_prompt_packs,
     schaeden,
     etiketten,
-    strecke,
     produktion_mischfutter,
     kasse_tagesabschluss,
     pos_payments,
@@ -1692,10 +1691,6 @@ api_router.include_router(
     strecke_speditionen.router
 )
 
-# Strecke – Streckengeschaefte CRUD
-api_router.include_router(
-    strecke.router
-)
 
 # Produktion – Mischfutter
 api_router.include_router(

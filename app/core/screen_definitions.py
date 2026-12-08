@@ -36,7 +36,6 @@ from app.core.stamm_object_page_parent import (
 )
 from app.core.screen_definitions_capture import (
     build_strecke_disposition_screen_definition,
-    build_strecke_streckengeschaeft_screen_definition,
     build_strecke_vorlaeufig_screen_definition,
     build_fuhrpark_fahrzeuge_screen_definition,
     build_fuhrpark_uebersicht_screen_definition,
@@ -5002,7 +5001,6 @@ _SCREEN_DEFINITIONS: dict[str, Any] = {
     "einkauf/supplier": build_supplier_screen_definition,
     "crm/opportunity": build_crm_opportunity_screen_definition,
     "lager/article-stock": build_lager_article_stock_screen_definition,
-    "strecke/streckengeschaeft": build_strecke_streckengeschaeft_screen_definition,
     "versand/versand-avis": build_versand_avis_screen_definition,
     "strecke/vorlaeufig": build_strecke_vorlaeufig_screen_definition,
     "strecke/disposition": build_strecke_disposition_screen_definition,
@@ -5576,7 +5574,6 @@ _AGENT_SYNONYMS: dict[str, list[str]] = {
     "qualitaet/reklamation": ["reklamation", "beanstandung", "maengelruege"],
     "beleg-liste/sales-invoice": ["rechnungen", "ausgangsrechnungen", "faktura liste", "offene rechnungen", "rechnungsuebersicht",
                                   "rechnung", "ausgangsrechnung", "faktura", "sammelrechnung"],
-    "strecke/streckengeschaeft": ["streckengeschaeft", "strecke", "drop ship"],
     "versand/versand-avis": ["versand avis", "avis drucken", "versandbenachrichtigung"],
     "strecke/vorlaeufig": ["vorlaeufige streckengeschaefte", "geplante tour", "offene strecke"],
     "strecke/disposition": ["strecken disposition", "tour anlegen", "disposition strecke"],
@@ -5722,7 +5719,6 @@ _SCREEN_LIST_ROUTE: dict[str, str] = {
     "beleg-liste/sales-offer": "/belege/sales_offer",
     "beleg-liste/sales-order": "/verkauf/auftraege",
     "beleg-liste/sales-delivery": "/sales/lieferungen",
-    "strecke/streckengeschaeft": "/strecke/streckengeschaeft",
     "versand/versand-avis": "/versand/versand-avis",
     "strecke/vorlaeufig": "/strecke/vorlaeufige-streckengeschaefte",
     "strecke/disposition": "/strecke/disposition",

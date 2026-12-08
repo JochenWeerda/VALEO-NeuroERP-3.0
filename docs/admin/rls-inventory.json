@@ -1,14 +1,14 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 818,
+  "tables": 817,
   "by_class": {
-   "A": 750,
+   "A": 749,
    "B": 22,
    "C": 8,
    "D": 38
   },
-  "rls_enabled": 718,
+  "rls_enabled": 717,
   "tenant_types": {
    "character varying": 335,
    "character varying(100)": 9,
@@ -17,7 +17,7 @@
    "character varying(255)": 1,
    "character varying(36)": 109,
    "character varying(50)": 1,
-   "character varying(64)": 111,
+   "character varying(64)": 110,
    "character varying(80)": 24,
    "text": 114,
    "uuid": 4
@@ -6634,14 +6634,6 @@
    "rls": false,
    "force_rls": false,
    "policies": 0
-  },
-  {
-   "table": "public.streckengeschaefte",
-   "class": "A",
-   "tenant_type": "character varying(64)",
-   "rls": true,
-   "force_rls": false,
-   "policies": 4
   },
   {
    "table": "public.tapi_calls",

@@ -21900,40 +21900,6 @@
       ]
     },
     {
-      "mask_id": "disposition/strecken-disposition",
-      "title": "Strecken-Disposition",
-      "domain": "logistics",
-      "process_keys": [],
-      "rollout_route": "/mask-rollout/disposition__strecken-disposition/:entityId",
-      "agent_contract_url": "/api/v1/masks/disposition/strecken-disposition/agent-contract",
-      "screen_definition_url": "/api/v1/masks/disposition/strecken-disposition/screen-definition",
-      "readiness_url": "/api/v1/masks/disposition/strecken-disposition/readiness",
-      "risk_summary": "low",
-      "actions": [
-        {
-          "key": "refresh",
-          "label": "Aktualisieren",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "logistics.read",
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": null
-        }
-      ],
-      "sensitive_fields": [],
-      "mcp_tool_ids": [
-        "logistik.frachttabelle.anlegen",
-        "logistik.tour.anlegen",
-        "logistik.fahrzeug.speichern",
-        "logistik.fahrzeug.loeschen",
-        "logistik.terminart.speichern",
-        "logistik.rechnung.speichern",
-        "logistik.ausgehendes_dokument.speichern"
-      ]
-    },
-    {
       "mask_id": "disposition/touren-disposition",
       "title": "Touren-Disposition",
       "domain": "logistics",
@@ -22695,28 +22661,6 @@
       "agent_contract_url": "/api/v1/masks/strecke/menu/agent-contract",
       "screen_definition_url": "/api/v1/masks/strecke/menu/screen-definition",
       "readiness_url": "/api/v1/masks/strecke/menu/readiness",
-      "risk_summary": "low",
-      "actions": [],
-      "sensitive_fields": [],
-      "mcp_tool_ids": [
-        "logistik.frachttabelle.anlegen",
-        "logistik.tour.anlegen",
-        "logistik.fahrzeug.speichern",
-        "logistik.fahrzeug.loeschen",
-        "logistik.terminart.speichern",
-        "logistik.rechnung.speichern",
-        "logistik.ausgehendes_dokument.speichern"
-      ]
-    },
-    {
-      "mask_id": "strecke/streckengeschaeft",
-      "title": "Streckengeschäft",
-      "domain": "logistics",
-      "process_keys": [],
-      "rollout_route": "/mask-rollout/strecke__streckengeschaeft/:entityId",
-      "agent_contract_url": "/api/v1/masks/strecke/streckengeschaeft/agent-contract",
-      "screen_definition_url": "/api/v1/masks/strecke/streckengeschaeft/screen-definition",
-      "readiness_url": "/api/v1/masks/strecke/streckengeschaeft/readiness",
       "risk_summary": "low",
       "actions": [],
       "sensitive_fields": [],

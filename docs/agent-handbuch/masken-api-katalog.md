@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (830 Masken).
+> Generiert aus `app/core/screen_definitions.py` (828 Masken).
 
 ## Übersicht
 
@@ -426,7 +426,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `disposition/lager-reichweite` | Lager-Reichweite | logistics | niedrig | — | `GET /api/v1/masks/disposition/lager-reichweite/agent-contract` |
 | `disposition/regeln` | Positionsregeln | agrar | niedrig | — | `GET /api/v1/masks/disposition/regeln/agent-contract` |
 | `disposition/saison-planung` | Saison-Planung | logistics | niedrig | — | `GET /api/v1/masks/disposition/saison-planung/agent-contract` |
-| `disposition/strecken-disposition` | Strecken-Disposition | logistics | niedrig | — | `GET /api/v1/masks/disposition/strecken-disposition/agent-contract` |
 | `disposition/touren-disposition` | Touren-Disposition | logistics | niedrig | — | `GET /api/v1/masks/disposition/touren-disposition/agent-contract` |
 | `dms/archiv-suche` | Archiv-Suche | documents | niedrig | — | `GET /api/v1/masks/dms/archiv-suche/agent-contract` |
 | `dms/beleg-erkennung` | Beleg-Erkennung | documents | niedrig | — | `GET /api/v1/masks/dms/beleg-erkennung/agent-contract` |
@@ -777,7 +776,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `strecke/nawaro-vertraege-pruefen` | NaWaRo-Vertraege pruefen | agrar | niedrig | — | `GET /api/v1/masks/strecke/nawaro-vertraege-pruefen/agent-contract` |
 | `strecke/qualitaets-abweichung` | Qualitätsabweichung | qualitaet | niedrig | — | `GET /api/v1/masks/strecke/qualitaets-abweichung/agent-contract` |
 | `strecke/speditionen-fracht-preise` | Speditionen fracht preise | strecke | niedrig | — | `GET /api/v1/masks/strecke/speditionen-fracht-preise/agent-contract` |
-| `strecke/streckengeschaeft` | Streckengeschäft | logistics | niedrig | — | `GET /api/v1/masks/strecke/streckengeschaeft/agent-contract` |
 | `strecke/vorlaeufig` | Vorläufige Streckengeschäfte | logistics | niedrig | — | `GET /api/v1/masks/strecke/vorlaeufig/agent-contract` |
 | `studio/workspace-composition-preview` | Workspace-Composition Preview | studio | niedrig | — | `GET /api/v1/masks/studio/workspace-composition-preview/agent-contract` |
 | `subventionen/dashboard` | Foerder-Dashboard | foerderung | niedrig | — | `GET /api/v1/masks/subventionen/dashboard/agent-contract` |
@@ -21779,45 +21777,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `disposition/strecken-disposition` — Strecken-Disposition
-
-**Zweck:** Strecken-Disposition als Read-Model-Cockpit.
-
-| | |
-|---|---|
-| ScreenDefinition | `GET /api/v1/masks/disposition/strecken-disposition/screen-definition` |
-| Agent-Contract | `GET /api/v1/masks/disposition/strecken-disposition/agent-contract` |
-| Readiness | `GET /api/v1/masks/disposition/strecken-disposition/readiness` |
-| Rollout-Route | `/mask-rollout/disposition__strecken-disposition/:entityId` |
-| Adapter | `native` (temporary=nein) |
-
-**Data Sources:**
-
-- `entity` → `/api/v1/strecke/streckengeschaefte`
-
-**MCP-Tools (Domäne):**
-
-- `logistik.frachttabelle.anlegen` — scope `logistics:write`, Risiko mittel
-- `logistik.tour.anlegen` — scope `logistics:write`, Risiko mittel
-- `logistik.fahrzeug.speichern` — scope `logistics:write`, Risiko mittel
-- `logistik.fahrzeug.loeschen` — scope `logistics:write`, Risiko hoch
-- `logistik.terminart.speichern` — scope `logistics:write`, Risiko mittel
-- `logistik.rechnung.speichern` — scope `logistics:write`, Risiko mittel
-- `logistik.ausgehendes_dokument.speichern` — scope `logistics:write`, Risiko mittel
-
-**Beispiel-Prompts:**
-
-- Zeige Strecken-Disposition.
-- Was ist der aktuelle Stand?
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `refresh` | Aktualisieren | safe | nein | `—` |
-
----
-
 ### `disposition/touren-disposition` — Touren-Disposition
 
 **Zweck:** Touren-Disposition als Read-Model-Cockpit.
@@ -22529,39 +22488,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Oeffne Streckengeschäft.
-
----
-
-### `strecke/streckengeschaeft` — Streckengeschäft
-
-**Zweck:** Streckengeschaeft erfassen und den Bestand nach Nummer, Lieferant und Artikel suchen.
-
-| | |
-|---|---|
-| ScreenDefinition | `GET /api/v1/masks/strecke/streckengeschaeft/screen-definition` |
-| Agent-Contract | `GET /api/v1/masks/strecke/streckengeschaeft/agent-contract` |
-| Readiness | `GET /api/v1/masks/strecke/streckengeschaeft/readiness` |
-| Rollout-Route | `/mask-rollout/strecke__streckengeschaeft/:entityId` |
-| Adapter | `native` (temporary=nein) |
-
-**Data Sources:**
-
-- `list` → `/api/v1/strecke/streckengeschaefte`
-
-**MCP-Tools (Domäne):**
-
-- `logistik.frachttabelle.anlegen` — scope `logistics:write`, Risiko mittel
-- `logistik.tour.anlegen` — scope `logistics:write`, Risiko mittel
-- `logistik.fahrzeug.speichern` — scope `logistics:write`, Risiko mittel
-- `logistik.fahrzeug.loeschen` — scope `logistics:write`, Risiko hoch
-- `logistik.terminart.speichern` — scope `logistics:write`, Risiko mittel
-- `logistik.rechnung.speichern` — scope `logistics:write`, Risiko mittel
-- `logistik.ausgehendes_dokument.speichern` — scope `logistics:write`, Risiko mittel
-
-**Beispiel-Prompts:**
-
-- Welche Streckengeschaefte sind noch nicht erledigt?
-- Zeige die Strecke mit der Partie von heute.
 
 ---
 
