@@ -37,9 +37,6 @@
     "app/api/v1/endpoints/customers.py": {
       "date.today": 2
     },
-    "app/api/v1/endpoints/dauerauftraege.py": {
-      "date.today": 4
-    },
     "app/api/v1/endpoints/direct_debits.py": {
       "date.today": 3
     },
