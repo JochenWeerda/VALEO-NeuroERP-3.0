@@ -76,4 +76,15 @@ def downgrade() -> None:
         );
         CREATE INDEX IF NOT EXISTS ix_streckengeschaefte_tenant_id ON public.streckengeschaefte(tenant_id);
         CREATE INDEX IF NOT EXISTS ix_streckengeschaefte_strecke_nr ON public.streckengeschaefte(strecke_nr);
+        -- Mandantentrennung wie rls_rollout_20261026 (sonst faellt die Tabelle beim Rueckweg aus dem RLS-Schutz).
+        ALTER TABLE public.streckengeschaefte ENABLE ROW LEVEL SECURITY;
+        CREATE POLICY tenant_isolation_select ON public.streckengeschaefte FOR SELECT
+            USING (tenant_id = public.rls_current_tenant()
+                   OR (tenant_id = 'system' AND public.rls_current_tenant() IS NOT NULL));
+        CREATE POLICY tenant_isolation_insert ON public.streckengeschaefte FOR INSERT
+            WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_update ON public.streckengeschaefte FOR UPDATE
+            USING (tenant_id = public.rls_current_tenant()) WITH CHECK (tenant_id = public.rls_current_tenant());
+        CREATE POLICY tenant_isolation_delete ON public.streckengeschaefte FOR DELETE
+            USING (tenant_id = public.rls_current_tenant());
     """)

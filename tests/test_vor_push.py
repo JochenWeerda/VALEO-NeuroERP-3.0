@@ -343,7 +343,7 @@ def test_fail_safe_unmapped(monkeypatch, capsys):
             laeufe.append(befehl)
         return subprocess.CompletedProcess(befehl, 0, "", "")
 
-    monkeypatch.setattr(vor_push.subprocess, "run", fake_run)
+    monkeypatch.setattr(vor_push, "_ausfuehren", lambda befehl, zeitgrenze: fake_run(befehl))
     assert vor_push.pruefe_register("origin/main") == []
     assert len(laeufe) == len(vor_push.REGISTER)
 
@@ -408,7 +408,7 @@ def test_selective_flag_nur_gemappte_register(monkeypatch, capsys):
             laeufe.append(list(befehl))
         return subprocess.CompletedProcess(befehl, 0, "", "")
 
-    monkeypatch.setattr(vor_push.subprocess, "run", fake_run)
+    monkeypatch.setattr(vor_push, "_ausfuehren", lambda befehl, zeitgrenze: fake_run(befehl))
     assert vor_push.pruefe_register("origin/main") == []
     assert len(laeufe) == len(auswahl)
 
@@ -447,11 +447,11 @@ def test_ein_haengender_testblock_ist_rot_und_benannt(monkeypatch, capsys):
     """08.12.2026: ein Lauf hing ueber 80 Minuten ohne Ausgabe - ein haengender Block bricht ab und wird ROT."""
     import subprocess
 
-    def haengt(*args, **kwargs):
-        assert kwargs.get("timeout") == vor_push.BLOCK_ZEITGRENZE
-        raise subprocess.TimeoutExpired(args[0], kwargs["timeout"], output=b"tests/test_a.py .")
+    def haengt(befehl, zeitgrenze):
+        assert zeitgrenze == vor_push.BLOCK_ZEITGRENZE
+        raise subprocess.TimeoutExpired(befehl, zeitgrenze, output=b"tests/test_a.py .")
 
-    monkeypatch.setattr(vor_push.subprocess, "run", haengt)
+    monkeypatch.setattr(vor_push, "_ausfuehren", haengt)
     rot = vor_push.pruefe_tests(["tests/test_a.py"])
     assert len(rot) == 1 and "HAENGT" in rot[0] and "tests/test_a.py" in rot[0]
     assert "HAENGT" in capsys.readouterr().out
@@ -459,3 +459,36 @@ def test_ein_haengender_testblock_ist_rot_und_benannt(monkeypatch, capsys):
 
 def test_zeitgrenzen_sind_gesetzt_und_nicht_abschaltbar():
     assert vor_push.BLOCK_ZEITGRENZE > 0 and vor_push.PRUEFUNG_ZEITGRENZE > 0
+
+
+def test_zeitgrenze_beendet_den_ganzen_prozessbaum(tmp_path):
+    """08.12.2026: ein Kindprozess hielt die Ausgabe offen - die Zeitgrenze griff nicht, der Lauf hing zwei Stunden.
+    Jetzt endet der Aufruf nach der Grenze, und auch der Enkelprozess ist beendet."""
+    import subprocess
+    import sys
+    import time
+
+    pid_datei = tmp_path / "enkel.pid"
+    skript = tmp_path / "haengt.py"
+    skript.write_text(
+        "import subprocess, sys, time\n"
+        "enkel = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(120)'])\n"
+        f"open(r'{pid_datei}', 'w').write(str(enkel.pid))\n"
+        "print('laeuft', flush=True)\n"
+        "time.sleep(120)\n")
+    beginn = time.monotonic()
+    with pytest.raises(subprocess.TimeoutExpired) as abbruch:
+        vor_push._ausfuehren([sys.executable, str(skript)], 4)
+    assert time.monotonic() - beginn < 60
+    assert b"laeuft" in (abbruch.value.output or b"")
+    time.sleep(1)
+    assert not vor_push._lebt(int(pid_datei.read_text()))
+
+
+def test_verlauf_schreibt_jede_zeile_sofort(tmp_path, monkeypatch):
+    import io
+
+    monkeypatch.setattr(vor_push, "VERLAUF", tmp_path / "verlauf.log")
+    verlauf = vor_push._Verlauf(io.StringIO())
+    verlauf.write("  [1] 5 passed\n")
+    assert "[1] 5 passed" in (tmp_path / "verlauf.log").read_text(encoding="utf-8")
