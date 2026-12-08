@@ -20206,7 +20206,8 @@
             "app/api/v1/endpoints/auto_matching.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/auto_matching.py"
+            "app/api/v1/endpoints/auto_matching.py",
+            "app/finance/zahlungsbuchung.py"
           ]
         },
         "bank_statement_lines": {
@@ -20313,12 +20314,14 @@
             "app/api/v1/endpoints/auto_matching.py",
             "app/api/v1/endpoints/bank_reconciliation.py",
             "app/api/v1/endpoints/bank_statement_import.py",
-            "app/api/v1/endpoints/payment_matching.py"
+            "app/api/v1/endpoints/payment_matching.py",
+            "app/finance/zahlungsbuchung.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/auto_matching.py",
             "app/api/v1/endpoints/bank_statement_import.py",
-            "app/api/v1/endpoints/payment_matching.py"
+            "app/api/v1/endpoints/payment_matching.py",
+            "app/finance/zahlungsbuchung.py"
           ]
         },
         "bank_statements": {
@@ -20399,7 +20402,8 @@
           "read_by": [
             "app/api/v1/endpoints/bank_reconciliation.py",
             "app/api/v1/endpoints/bank_statement_import.py",
-            "app/api/v1/endpoints/payment_matching.py"
+            "app/api/v1/endpoints/payment_matching.py",
+            "app/finance/zahlungsbuchung.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/bank_statement_import.py",
@@ -24058,12 +24062,14 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/payment_runs.py",
+            "app/finance/zahlungsbuchung.py",
             "app/services/finance_freigabe.py",
             "app/services/mask_rollout_summary_service.py",
             "app/services/payment_run_freigabe.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/payment_runs.py"
+            "app/api/v1/endpoints/payment_runs.py",
+            "app/finance/zahlungsbuchung.py"
           ]
         },
         "policy_rules": {

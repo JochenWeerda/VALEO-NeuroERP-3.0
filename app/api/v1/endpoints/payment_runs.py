@@ -765,6 +765,40 @@ async def execute_payment_run(
         raise HTTPException(status_code=500, detail="Failed to execute payment run")
 
 
+class BankBestaetigung(BaseModel):
+    line_id: str = Field(..., min_length=1, max_length=36, description="Kontoauszugszeile der Bankbelastung")
+
+
+class BankBestaetigt(BaseModel):
+    run_id: str
+    line_id: str
+    journal_entry_id: str
+    status: str
+
+
+@router.post("/{run_id}/bank-confirm", summary="Zahlungslauf mit der Bankbelastung bestaetigen (Geldtransit an Bank)",
+             response_model=BankBestaetigt, dependencies=[Depends(finance_admin)])
+async def bank_confirm_payment_run(
+    run_id: str,
+    body: BankBestaetigung,
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+    user: dict = Depends(finance_admin),
+):
+    """Z3 (07.12.2026): erst die bestaetigte Bankbewegung bucht Geldtransit an Bank."""
+    from app.finance.zahlungsbuchung import zahlungslauf_bestaetigen
+
+    try:
+        ergebnis = zahlungslauf_bestaetigen(db, tenant_id, run_id, body.line_id, str(user.get("sub") or "bankabgleich"))
+        db.commit()
+        return BankBestaetigt(**ergebnis)
+    except DomainError as abgelehnt:
+        db.rollback()
+        status = 404 if abgelehnt.__class__.__name__ == "EntityNotFoundError" else (
+            409 if abgelehnt.__class__.__name__ == "ConflictError" else 422)
+        raise HTTPException(status_code=status, detail=str(abgelehnt)) from abgelehnt
+
+
 @router.get("/{run_id}/sepa-xml", summary="Sepa xml abrufen",
     response_model=PaymentRunsOut, dependencies=[Depends(finance_read)]
 )
