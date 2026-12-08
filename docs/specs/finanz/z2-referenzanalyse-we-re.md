@@ -187,3 +187,30 @@ endgültig 550). **Z2d-5:** Die Streckenbestätigung legt in derselben Transakti
 (bestätigte Mengen, Versandart direkt, kein Lagerabgang); ist der Auftrag schon direkt berechnet, nur ein Hinweis.
 Offen: Skonto/Boni (Z5),
 Gruppenwahl in der Liste (heute je Vorgang; andere Gruppen über die API).
+
+## 8. Z2c – Selbstfakturierung (ERS), Rechnungsprüfung, Mengenabzug mit Schlussabrechnung (Plan)
+
+**Bestand (08.12.2026):**
+
+| Struktur | Inhalt | Nutzer | Bewertung |
+|---|---|---|---|
+| `self_billing_docflow` + `domain_finance.self_billing_invoices` | Gutschriftsverfahren mit Docflow-`purchase_invoice` als führendem Beleg; Vereinbarung (§ 14 Abs. 2 S. 2 UStG, `require_self_billing_agreement`, Gültigkeit am Liefertag) und Steuerprofil inkl. § 24 UStG; Buchung über `self_billing_buchung` → `buche_eingangsrechnung` | Erntefreigabe, `/self-billing` | **kanonisch** |
+| `/einkauf/ers` + `domain_einkauf.ers_invoices`, `ers_suppliers` | „ERS-Lauf“: eigene Rechnungstabelle, Kreditoren-OP **ohne Buchung** (Altlast der OP-Ratsche), eigene Qualifikation statt Vereinbarung | keine Maske | Parallelstruktur → entfernen |
+| `/einkauf/invoice-verification` + `domain_einkauf.invoice_verification` | eigener Drei-Wege-Abgleich, Kreditoren-OP **ohne Buchung** bei Freigabe | `einkauf_kpis` (Kennzahl) | Parallelstruktur → entfernen; Kennzahl aus Docflow/Freigabe |
+| `procurement_match_service.calculate_ers_credit` / `procurement_ers_credits` | Berechnungshilfe | prüfen | zusammenführen oder entfernen |
+| Docflow-Freigabe | Abweichung Rechnung ↔ Bestellung/Wareneingang (Preis/Menge), Dublette → Vier-Augen-Freigabe (R3) | Eingangsrechnung | **kanonische Rechnungsprüfung** |
+
+**Ziel:**
+
+1. **ERS = Gutschriftsverfahren über Docflow**: am Wareneingang (auch Streckenlieferung) die Aktion „Gutschrift erstellen“
+   → `purchase_invoice` als umsatzsteuerliche Gutschrift (Kennzeichnung „Gutschrift“, Vereinbarung zum Liefertag,
+   Steuerprofil inkl. § 24 UStG), gebucht über `buche_eingangsrechnung` mit WE/RE-Verrechnung; E-Rechnung/KoSIT wo
+   anwendbar; Widerspruch des Gutschriftempfängers = Storno und Neuabrechnung. Die kaufmännische Rechnungskorrektur
+   bleibt die Eingangsgutschrift (`purchase_credit_memo`) – strikt getrennt.
+2. **Rechnungsprüfung** = Docflow-Freigabe (Drei-Wege-Abgleich Bestellung – Wareneingang bzw. Liefernachweis –
+   Rechnung, Toleranzen, Dublette, Teil-/Sammelrechnung, Bankverbindung Z1); Altwege `/einkauf/ers` und
+   `/einkauf/invoice-verification` samt Tabellen entfernen (Folgemigration mit Produktivmarke), Kennzahlen aus Docflow.
+3. **Mengenabzug mit Schlussabrechnung**: Kennzeichen „Schlussrechnung zur Lieferung“ an der Eingangsrechnung/Gutschrift;
+   die nicht berechnete Restmenge der WE/RE-Position (Feuchte, Besatz, Gewichtsdifferenz) wird mit der Buchung
+   ausgeglichen – WE/RE an Wareneinsatz der Lieferung, Position `verrechnet`; Abzüge nachvollziehbar an der Position.
+4. Ratsche: `ers_settlement.py` und `purchase_invoice_verification.py` aus `OFFEN_Z2C` – danach ist die Altlastenliste leer.
