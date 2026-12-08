@@ -849,6 +849,11 @@ class DocflowService:
             raise ConflictError("Version conflict")
         if str(header.get("status")) != "open":
             raise ValidationFailedError("Eingelagert wird nur ein freigegebener Wareneingang.")
+        from app.finance.we_re import bestellung_der_lieferung, ist_direktlieferung
+
+        if ist_direktlieferung(bestellung_der_lieferung(self.db, self.tenant_id, doc_id)):
+            raise ValidationFailedError("Direktlieferung (Strecke) wird nicht eingelagert - kein eigener Bestand; "
+                                        "Streckenlieferung bestaetigen.")
         wer = self._wer(eingelagert_von)
         lager_id = buche_lagerzugang(self.db, self.tenant_id, header, self.fetch_items(doc_id), lager, wer)
         self._kommando("store", f"Lager {lager}")
@@ -885,6 +890,11 @@ class DocflowService:
         if cached:
             self.db.rollback()
             return {**cached, "idempotent_hit": True}
+        if not self.fetch_header(quelle_id):  # Maske: Belegnummer statt Kennung
+            kennung = self.db.execute(text("SELECT id FROM domain_docflow.document_headers WHERE tenant_id = :t "
+                                           "AND doc_number = :nr AND deleted_at IS NULL"),
+                                      {"t": self.tenant_id, "nr": quelle_id}).scalar()
+            quelle_id = str(kennung) if kennung else quelle_id
         ziel, quelle = self.fetch_header(ziel_id), self.bootstrap_doc(quelle_id)
         if not ziel or not quelle:
             raise EntityNotFoundError("DocflowDocument", ziel_id if not ziel else quelle_id)
@@ -969,7 +979,7 @@ class DocflowService:
 
     def position_korrigieren(self, doc_id: str, item_id: str, *, unit_price: Optional[Decimal] = None,
                              quantity: Optional[Decimal] = None, expected_version: Optional[int] = None,
-                             grund: str, korrigiert_von: Optional[str] = None) -> dict[str, Any]:
+                             grund: str, korrigiert_von: Optional[str] = None, commit: bool = True) -> dict[str, Any]:
         """Positionsbezogene Fachkorrektur (Z2d-2, 08.12.2026): Preis und/oder Menge einer Position eines Entwurfs oder
         einer freigegebenen, ungebuchten Eingangsrechnung; der Bezug zur Vorgaengerposition bleibt (Preis laut
         Lieferantenrechnung, Mengenabweichung). Statushistorie und Belegprotokoll halten vorher/nachher fest.
@@ -1020,9 +1030,50 @@ class DocflowService:
         self._protokolliere("position_korrigieren", doc_id, {"position": item_id, "vorher": vorher,
                                                              "nachher": {"menge": str(menge), "preis": str(preis)},
                                                              "grund": grund})
-        self.db.commit()
+        if commit:
+            self.db.commit()
         return {"command": "position_korrigieren", "source_doc_id": doc_id, "target_doc_id": None, "status": "ok",
                 "payload": {"position": item_id, "netto": str(netto), "steuer": str(steuer), "brutto": str(brutto)}}
+
+    def positionen_korrigieren(self, doc_id: str, positionen: list[dict[str, Any]], *, grund: str,
+                               expected_version: Optional[int] = None, idempotency_key: Optional[str] = None,
+                               korrigiert_von: Optional[str] = None) -> dict[str, Any]:
+        """Mehrere Positionen in einem Schritt (Maske: Preis/Menge laut Rechnung). Nur geaenderte Werte; alles oder
+        nichts in einer Transaktion; Version einmal geprueft."""
+        inhalt = {"positionen": [{k: str(v) for k, v in p.items()} for p in positionen], "grund": grund}
+        if idempotency_key:
+            cached = self.load_idempotent_response("positionen_korrigieren", doc_id, idempotency_key, inhalt)
+            if cached:
+                self.db.rollback()
+                return {**cached, "idempotent_hit": True}
+        header = self.fetch_header(doc_id)
+        if not header:
+            raise EntityNotFoundError("DocflowDocument", doc_id)
+        if expected_version and int(header.get("version") or 1) != expected_version:
+            raise ConflictError("Version conflict")
+        bisher = {str(i["id"]): i for i in self.fetch_items(doc_id)}
+        geaendert = 0
+        for p in positionen:
+            alt = bisher.get(str(p.get("item_id")))
+            if alt is None:
+                raise EntityNotFoundError("DocflowItem", str(p.get("item_id")))
+            preis = p.get("unit_price")
+            menge = p.get("quantity")
+            preis = None if preis is None or Decimal(str(preis)) == Decimal(str(alt["unit_price"])) else Decimal(str(preis))
+            menge = None if menge is None or Decimal(str(menge)) == Decimal(str(alt["quantity"])) else Decimal(str(menge))
+            if preis is None and menge is None:
+                continue
+            self.position_korrigieren(doc_id, str(alt["id"]), unit_price=preis, quantity=menge, grund=grund,
+                                      korrigiert_von=korrigiert_von, commit=False)
+            geaendert += 1
+        if not geaendert:
+            raise ValidationFailedError("Keine Position geaendert.")
+        response = {"command": "positionen_korrigieren", "source_doc_id": doc_id, "target_doc_id": None,
+                    "status": "ok", "payload": {"geaendert": geaendert}}
+        if idempotency_key:
+            self.store_idempotent_response("positionen_korrigieren", doc_id, idempotency_key, response, inhalt)
+        self.db.commit()
+        return response
 
     def strecke_bestaetigen(self, doc_id: str, liefer_datum: Optional[date], idempotency_key: str,
                             expected_version: Optional[int], bestaetigt_von: Optional[str] = None) -> dict[str, Any]:

@@ -1695,3 +1695,4 @@ Migrations- und Schema-Drift-Gate (Nutzerauftrag 06.12.): `check_migration_safet
 - 2026-12-08 Claude: Z2b OP-Anlage ohne Buchung - Dauerauftrag als Rechnungsentwurf, Strecke/WF-Trigger/Memo-Verrechnung ohne OP, Ratsche - Branch claude/z2b-op-anlage-20261208.
 - 2026-12-08 Claude: Z2d-1 WE/RE - Streckenlieferung bucht Wareneinsatz an WE/RE (Docflow Direktlieferung), Bewertungshierarchie, Liste geliefert/nicht berechnet, Produktivmarke, ADR Entwicklungsphase - Branch claude/z2d-we-re-20261208.
 - 2026-12-08 Claude: Z2d-2 Eingangsrechnung verrechnet WE/RE (WE/RE + Differenz Aufwand an Kreditor), Verrechnungstabelle, Storno, Rechnung vor Lieferung, Position korrigieren - Branch claude/z2d2-we-re-verrechnung-20261208.
+- 2026-12-08 Claude: Z2d-3a Belegmaske - Streckenlieferung bestaetigen statt einlagern, Sammelrechnung (Wareneingang uebernehmen), Preis/Menge laut Rechnung; Docflow-Adapter store/confirm - Branch claude/z2d3-strecke-docflow-20261208.

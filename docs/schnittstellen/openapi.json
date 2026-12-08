@@ -55082,6 +55082,51 @@
         "title": "DocflowItemOut",
         "type": "object"
       },
+      "DocflowKorrekturzeile": {
+        "properties": {
+          "item_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Item Id",
+            "type": "string"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price"
+          }
+        },
+        "required": [
+          "item_id"
+        ],
+        "title": "DocflowKorrekturzeile",
+        "type": "object"
+      },
       "DocflowLineInput": {
         "properties": {
           "article_number": {
@@ -55249,7 +55294,7 @@
         "type": "object"
       },
       "DocflowPositionKorrektur": {
-        "description": "Positionsbezogene Fachkorrektur eines Entwurfs (Preis und/oder Menge, Bezug bleibt).",
+        "description": "Positionsbezogene Fachkorrektur (Preis und/oder Menge, Bezug bleibt) - eine oder mehrere Positionen.",
         "properties": {
           "expected_version": {
             "anyOf": [
@@ -55269,38 +55314,31 @@
             "title": "Grund",
             "type": "string"
           },
-          "quantity": {
+          "idempotency_key": {
             "anyOf": [
               {
-                "exclusiveMinimum": 0.0,
-                "type": "number"
-              },
-              {
+                "maxLength": 120,
+                "minLength": 8,
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Quantity"
+            "title": "Idempotency Key"
           },
-          "unit_price": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Unit Price"
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/DocflowKorrekturzeile"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Positionen",
+            "type": "array"
           }
         },
         "required": [
+          "positionen",
           "grund"
         ],
         "title": "DocflowPositionKorrektur",
@@ -55360,6 +55398,18 @@
       "DocflowQuelleUebernehmen": {
         "description": "Sammelbeleg: Positionen eines weiteren Vorgaengerbelegs uebernehmen (ohne Mengen: ganze Restmenge).",
         "properties": {
+          "expected_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          },
           "idempotency_key": {
             "maxLength": 120,
             "minLength": 8,
@@ -55381,15 +55431,16 @@
             ],
             "title": "Quantities By Source Item Id"
           },
-          "quelle_id": {
+          "quelle": {
+            "description": "Kennung oder Belegnummer",
             "maxLength": 64,
             "minLength": 1,
-            "title": "Quelle Id",
+            "title": "Quelle",
             "type": "string"
           }
         },
         "required": [
-          "quelle_id",
+          "quelle",
           "idempotency_key"
         ],
         "title": "DocflowQuelleUebernehmen",
@@ -283068,9 +283119,9 @@
         ]
       }
     },
-    "/api/v1/docflow/{doc_id}/items/{item_id}": {
+    "/api/v1/docflow/{doc_id}/items": {
       "patch": {
-        "operationId": "position_korrigieren_api_v1_docflow__doc_id__items__item_id__patch",
+        "operationId": "positionen_korrigieren_api_v1_docflow__doc_id__items_patch",
         "parameters": [
           {
             "in": "path",
@@ -283078,15 +283129,6 @@
             "required": true,
             "schema": {
               "title": "Doc Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "item_id",
-            "required": true,
-            "schema": {
-              "title": "Item Id",
               "type": "string"
             }
           },
@@ -283144,7 +283186,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Position korrigieren (Preis/Menge, Bezug bleibt)",
+        "summary": "Positionen korrigieren (Preis/Menge laut Rechnung, Bezug bleibt)",
         "tags": [
           "docflow"
         ]

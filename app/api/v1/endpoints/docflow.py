@@ -444,7 +444,7 @@ async def quelle_uebernehmen(
     _recht(_svc(db, tenant_id), doc_id, nutzer, "bearbeiten")
     try:
         result = _svc(db, tenant_id, _akteur(nutzer)).quelle_uebernehmen(
-            doc_id, payload.quelle_id, payload.quantities_by_source_item_id, payload.idempotency_key)
+            doc_id, payload.quelle, payload.quantities_by_source_item_id, payload.idempotency_key)
     except EntityNotFoundError as exc:
         db.rollback()
         raise HTTPException(status_code=404, detail=exc.detail)
@@ -454,11 +454,10 @@ async def quelle_uebernehmen(
     return DocflowCommandResult(**result)
 
 
-@router.patch("/{doc_id}/items/{item_id}", response_model=DocflowCommandResult,
-              summary="Position korrigieren (Preis/Menge, Bezug bleibt)", dependencies=SCHREIBEN["BELEGE"])
-async def position_korrigieren(
+@router.patch("/{doc_id}/items", response_model=DocflowCommandResult,
+              summary="Positionen korrigieren (Preis/Menge laut Rechnung, Bezug bleibt)", dependencies=SCHREIBEN["BELEGE"])
+async def positionen_korrigieren(
     doc_id: str,
-    item_id: str,
     payload: DocflowPositionKorrektur,
     tenant_id: str = Depends(_docflow_tenant),
     db: Session = Depends(get_db),
@@ -466,9 +465,9 @@ async def position_korrigieren(
 ):
     _recht(_svc(db, tenant_id), doc_id, nutzer, "bearbeiten")
     try:
-        result = _svc(db, tenant_id, _akteur(nutzer)).position_korrigieren(
-            doc_id, item_id, unit_price=payload.unit_price, quantity=payload.quantity,
-            expected_version=payload.expected_version, grund=payload.grund)
+        result = _svc(db, tenant_id, _akteur(nutzer)).positionen_korrigieren(
+            doc_id, [z.model_dump() for z in payload.positionen], grund=payload.grund,
+            expected_version=payload.expected_version, idempotency_key=payload.idempotency_key)
     except EntityNotFoundError as exc:
         db.rollback()
         raise HTTPException(status_code=404, detail=exc.detail)

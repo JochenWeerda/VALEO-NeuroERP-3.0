@@ -7,16 +7,22 @@ const paths = {
   update: '',
   release: '/release', post: '/post', reverse: '/reverse', convert: '/convert',
   approval_request: '/approvals', approval_decide: '/approvals/{approval_id}/decision',
+  confirm: '/confirm', store: '/store',
+  // Z2d (08.12.2026): Strecke bestaetigen, Sammelrechnung, Positionen laut Rechnung
+  strecke_bestaetigen: '/strecke-bestaetigen', quelle_uebernehmen: '/quellen', position_korrigieren: '/items',
 } as const
 const fields = {
   update: ['currency', 'document_date', 'source_ref', 'items'],
   release: [], post: ['posting_date'], reverse: ['reason'], convert: ['quantities_by_source_item_id'],
   approval_request: ['reason'], approval_decide: ['note'],
+  confirm: [], store: ['lager'],
+  strecke_bestaetigen: ['liefer_datum'], quelle_uebernehmen: ['quelle'], position_korrigieren: ['positionen', 'grund'],
 } as const
+const methods: Partial<Record<keyof typeof paths, 'PUT' | 'PATCH'>> = { update: 'PUT', position_korrigieren: 'PATCH' }
 
 /** Transport adaptation, never domain logic or a grant of permission. */
 export function prepareDocflowCommand(action: ScreenActionDefinition, req: ActionRequest,
-  opts: ActionRuntimeOptions, idempotencyKey: string): { url: string; method: 'POST' | 'PUT'; body: Record<string, unknown> } {
+  opts: ActionRuntimeOptions, idempotencyKey: string): { url: string; method: 'POST' | 'PUT' | 'PATCH'; body: Record<string, unknown> } {
   const binding = action.commandBinding
   if (!binding || binding.adapter !== 'docflow.v1' || !Object.prototype.hasOwnProperty.call(paths, binding.command)) {
     throw new Error('DocFlow-Command-Adapter fehlt oder ist unbekannt.')
@@ -27,7 +33,7 @@ export function prepareDocflowCommand(action: ScreenActionDefinition, req: Actio
   const entityId = opts.entityId
   if (!entityId || req.entityId && req.entityId !== entityId) throw new Error('Belegbindung fehlt oder widerspricht dem Aufruf.')
   const expectedEndpoint = `/api/v1/docflow/{entity_id}${paths[command]}`
-  const method = command === 'update' ? 'PUT' : 'POST'
+  const method = methods[command] ?? 'POST'
   if (action.commandEndpoint !== expectedEndpoint || (action.method ?? 'POST') !== method) {
     throw new Error('DocFlow-Endpoint widerspricht dem versionierten Kommando.')
   }
@@ -74,6 +80,10 @@ export function prepareDocflowCommand(action: ScreenActionDefinition, req: Actio
         body.quantities_by_source_item_id = docflowConversionQuantities(payload.quantities_by_source_item_id)
       }
       body.dry_run = req.mode === 'dryRun'
+    }
+    if (command === 'position_korrigieren') {
+      const zeilen = Array.isArray(payload.positionen) ? payload.positionen as Record<string, unknown>[] : []
+      body.positionen = zeilen.map(zeile => ({ item_id: zeile.item_id, quantity: zeile.quantity, unit_price: zeile.unit_price }))
     }
     if (command === 'reverse') {
       const reason = req.auditReason ?? payload.reason
