@@ -2,9 +2,9 @@
  "_note": "Generiert von scripts/rls_domain_matrix.py; nicht von Hand aendern.",
  "datenstand": "2026-10-28",
  "summary": {
-  "tabellen": 63,
+  "tabellen": 62,
   "nach_klasse": {
-   "A": 36,
+   "A": 35,
    "B": 19,
    "C": 8
   },
@@ -13,7 +13,7 @@
    "position": 6,
    "referenzdaten": 15,
    "mandant_nullbar": 12,
-   "standardmandant": 8,
+   "standardmandant": 7,
    "identitaet": 2,
    "abnahme_ausstehend": 4
   },
@@ -61,9 +61,6 @@
    },
    "portal": {
     "position": 1
-   },
-   "public": {
-    "standardmandant": 1
    },
    "shared": {
     "abnahme_ausstehend": 1,
@@ -3007,30 +3004,6 @@
     "tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id)"
    ],
    "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_portal.customer_orders"
-  },
-  {
-   "table": "public.streckengeschaefte",
-   "domain": "public",
-   "class": "A",
-   "tenant_type": "character varying(64)",
-   "eltern": [],
-   "ursache": "standardmandant",
-   "gruende": [],
-   "modell": [],
-   "leser": [
-    "app/core/screen_definitions_capture.py"
-   ],
-   "schreiber": [],
-   "worker": [],
-   "identitaet": {},
-   "standardmandant_stellen": [],
-   "null_stellen": [],
-   "gemeinsam_stellen": [],
-   "daten": null,
-   "bereinigung": [
-    "Datenbefund fehlt (Tabelle nicht in der gewachsenen Datenbank)"
-   ],
-   "policy": "getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant"
   },
   {
    "table": "domain_shared.admin_api_keys",

@@ -8,7 +8,7 @@
    "C": 8,
    "D": 38
   },
-  "rls_enabled": 717,
+  "rls_enabled": 718,
   "tenant_types": {
    "character varying": 335,
    "character varying(100)": 9,
@@ -6639,9 +6639,9 @@
    "table": "public.streckengeschaefte",
    "class": "A",
    "tenant_type": "character varying(64)",
-   "rls": false,
+   "rls": true,
    "force_rls": false,
-   "policies": 0
+   "policies": 4
   },
   {
    "table": "public.tapi_calls",
