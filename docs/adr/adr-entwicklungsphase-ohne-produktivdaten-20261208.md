@@ -34,7 +34,7 @@ Buchungswege, Legacy-Router) haben fachlich falsche Testdaten erzeugt.
 6. Unverändert gelten GoBD, Unveränderbarkeit gebuchter Sätze ab Produktivstart, Storno statt Löschen,
    Audit-Trail und Mandantentrennung.
 
-## Folgen
+## Konsequenzen
 
 - Vor dem Entfernen eines Altwegs prüfen, ob damit eine **wirtschaftlich entstandene Verpflichtung oder Forderung
   unsichtbar** würde; dann zuerst den fachlich richtigen Ersatz bauen (Nutzervorgabe 08.12.2026, Strecke/WE/RE).

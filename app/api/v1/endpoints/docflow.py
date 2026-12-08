@@ -439,7 +439,7 @@ async def strecke_bestaetigen(
     db: Session = Depends(get_db),
     nutzer: Any = Depends(get_current_user),
 ):
-    _recht(_svc(db, tenant_id), doc_id, nutzer, "bearbeiten")
+    _recht(_svc(db, tenant_id), doc_id, nutzer, "buchen")
     try:
         result = _svc(db, tenant_id, _akteur(nutzer)).strecke_bestaetigen(
             doc_id, payload.liefer_datum, payload.idempotency_key, payload.expected_version, payload.released_by)

@@ -124,7 +124,7 @@ def test_risikoklassen_nach_mcp_write_freigabe_ab_r3_und_wiederholbar():
             assert kommando.idempotent, kommando.name
     assert {k.name for k in BELEGKOMMANDOS.values() if not k.schreibend} == {"beleg.lesen"}
     assert {k.name: k.risiko for k in BELEGKOMMANDOS.values() if k.freigabe_noetig} == {
-        "docflow.post": "R3", "docflow.reverse": "R4"}
+        "docflow.post": "R3", "docflow.strecke_bestaetigen": "R3", "docflow.reverse": "R4"}
 
 
 # ── Registry ──────────────────────────────────────────────────────────────────
