@@ -130,3 +130,19 @@ sie zu erraten.
 Cursor-Cloud-Sitzungen ohne lokalen Postgres nutzen nicht diesen Host-Prüfstand,
 sondern die job-lokale CI-Datenbank. Details und Verbote:
 [Cloud-Agent PostgreSQL-Prüfstand](cloud-agent-postgres-pruefstand.md).
+
+## Gemeinsamer Prüfstand für alle Branches (08.12.2026)
+
+Verbindliche Architekturentscheidung: **eine** Prüfstanddatenbank `valeo_probe` für alle Arbeitsbäume, Branches und
+Agenten – keine zusätzlichen Datenbanken, Container oder Volumes (Docker-Speicher des Entwicklungsrechners).
+
+| Befehl | Wirkung |
+|---|---|
+| `python scripts/pruefstand.py status` | Revision des Prüfstands, Kopf des Branches, geplanter Abgleich, Halter der Sperre (lesend, ohne Sperre) |
+| `python scripts/pruefstand.py sync` | unter Sperre auf den Branch-Kopf: bekannte Revision → upgrade/downgrade; fremde Revision → Dateien aus Git (alle Refs, auch gelöschte Fassungen) in ein Temp-Verzeichnis, über den gemeinsamen Vorfahren zurück, dann auf den Kopf |
+| `python scripts/pruefstand.py sync --neuaufbau` | wie oben; ist kein sicherer Rückweg möglich, Neuaufbau **nur** von `valeo_probe` (`pruefstand_db.py`, Rollen, Grunddaten) |
+| `python scripts/pruefstand.py run -- <befehl>` | Sperre halten, abgleichen, Befehl (z. B. pytest) ausführen, Sperre freigeben |
+
+Sperre: `scripts/pruefstand_sperre.py` (PID-Datei `valeo_vor_push.lock` im Temp-Verzeichnis), gemeinsam mit Push-Hook und
+`vor_push.py`; verwaiste Sperren (Prozess beendet) werden übernommen; innere Aufrufe (`VALEO_PRUEFSTAND_SPERRE=gehalten`)
+sperren nicht doppelt. Schutz: jede schreibende Aktion verlangt den Datenbanknamen `valeo_probe`.

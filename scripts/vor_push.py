@@ -523,39 +523,14 @@ def _lebt(pid: int) -> bool:
         return False
 
 
-class _Sperre:
-    """Dateisperre ueber alle Aufrufer (Hook, Sitzungen, Hand); eine verwaiste Sperre wird uebernommen."""
+def _Sperre():
+    """Gemeinsame Pruefstandsperre (``scripts/pruefstand_sperre.py``) - hier mit der Sperrdatei und Lebendpruefung
+    dieses Moduls, damit Tests sie ersetzen koennen."""
+    sys.path.insert(0, str(HIER))
+    from pruefstand_sperre import Sperre
 
-    def __enter__(self):
-        self.eigene = os.environ.get("VALEO_PRUEFSTAND_SPERRE") != "gehalten"
-        if not self.eigene:
-            return self
-        frist = time.monotonic() + SPERRE_FRIST_S
-        gemeldet = False
-        while True:
-            try:
-                fd = os.open(SPERRE, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-                os.write(fd, f"{os.getpid()} {REPO}".encode())
-                os.close(fd)
-                return self
-            except FileExistsError:
-                try:
-                    pid = int(SPERRE.read_text().split()[0])
-                except (OSError, ValueError, IndexError):
-                    pid = 0
-                if not pid or not _lebt(pid):
-                    SPERRE.unlink(missing_ok=True)
-                    continue
-                if not gemeldet:
-                    print(f"  Pruefstand belegt ({SPERRE.read_text().strip()}) - warte.", flush=True)
-                    gemeldet = True
-                if time.monotonic() > frist:
-                    raise SystemExit("Pruefstand seit 45 Minuten belegt - abgebrochen.")
-                time.sleep(15)
-
-    def __exit__(self, *_):
-        if self.eigene:
-            SPERRE.unlink(missing_ok=True)
+    return Sperre(str(REPO), datei=SPERRE, pruefe=_lebt, frist_s=SPERRE_FRIST_S,
+                  melden=lambda text: print(text, flush=True))
 
 
 def main() -> int:

@@ -186,6 +186,24 @@ braucht **beide** — Schema frisch, Daten gewachsen.
 
 Runbook: `docs/quality-assurance/pruefstand-datenbank.md`.
 
+#### Ein gemeinsamer Prüfstand für alle Branches (verbindlich, 08.12.2026)
+
+`valeo_probe` ist **die eine** Prüfstanddatenbank für alle Arbeitsbäume, Branches und Agenten (Docker-Speicher des
+Entwicklungsrechners). Keine Datenbank, kein Container, kein Volume je Branch/Worktree/Agent. Datenbankabhängige
+Prüfungen laufen **nur** unter der gemeinsamen Sperre und auf dem Schemakopf des eigenen Branches:
+
+```bash
+python scripts/pruefstand.py status                          # Revision, Branch-Kopf, Sperre (lesend)
+python scripts/pruefstand.py run -- python -m pytest tests/… -q   # sperren, abgleichen, prüfen, freigeben
+python scripts/pruefstand.py sync [--neuaufbau]              # nur abgleichen
+```
+
+`sync` bringt den Prüfstand auf den Branch-Kopf; die Migration eines **anderen** Branches holt es aus Git (auch
+gelöschte Fassungen) und migriert über den gemeinsamen Vorfahren zurück. Nur wenn das nicht geht, baut `--neuaufbau`
+ausschließlich `valeo_probe` neu auf (jede andere Datenbank wird abgelehnt). Die Sperre (`scripts/pruefstand_sperre.py`,
+PID-Datei im Temp-Verzeichnis) teilen Push-Hook, `vor_push.py` und `pruefstand.py`; eine verwaiste Sperre übernimmt der
+nächste Halter. Datenbankunabhängige Tests laufen ohne Sperre parallel.
+
 ### Vor jedem Push: `python scripts/vor_push.py` (verbindlich)
 
 Ein Lauf prueft den ausdruecklich mit `TEST_DATABASE_URL` konfigurierten gemeinsamen Pruefstand lesend.
