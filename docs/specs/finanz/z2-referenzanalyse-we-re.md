@@ -157,7 +157,7 @@ Offen: **Mengenabzug mit Schlussabrechnung** (Restmenge ausbuchen) folgt mit Z2c
 Unverändert bleiben `strecke/disposition` und `strecke/vorlaeufige-streckengeschaefte` (lesen Touren), die
 NaWaRo-Masken und die Frachttarife.
 
-### Z2d-4 – Streckenvorgang und Rohertrag je Vorgang (Plan)
+### Z2d-4 – Streckenvorgang und Rohertrag je Vorgang
 
 **Befund:** Docflow verknüpft Verkaufsauftrag und Streckenbestellung nicht – Einkaufs- und Verkaufsseite einer Strecke
 laufen getrennt (Domänenabnahme KS-14). Ohne diese Verknüpfung gibt es keinen Rohertrag je Vorgang.
@@ -176,3 +176,12 @@ laufen getrennt (Domänenabnahme KS-14). Ohne diese Verknüpfung gibt es keinen 
      Buchungen);
    * Sichten je Vorgang, Artikel, Kontrakt, Kunde, Lieferant; die periodische D5-Rechnung bleibt die Gesamtsicht und
      wird über dieselben Konten abgestimmt.
+
+**Umgesetzt (Z2d-4):** Übergang `sales_order → purchase_order` (`order_to_drop_ship`): Lieferant als Eingabe,
+Bestellfall Direktlieferung mit Hinweis auf den Auftrag, Lieferanschrift geerbt; Positionen mit Einkaufspreis des
+Artikelstamms als Vorschlag (sonst 0 → Bewertung der Lieferung wird Klärung), Vorsteuerschlüssel des Artikels, ohne
+Verkaufskontrakt; Preis der freigegebenen Streckenbestellung über „Preis/Menge“ korrigierbar. Rohertrag je Vorgang
+(`app/finance/rohertrag_vorgang.py`, `GET /fibu/rohertrag-vorgaenge?gruppe=vorgang|artikel|kontrakt|kunde|lieferant`,
+Studio-Liste `fibu/rohertrag-vorgaenge`); Test mit dem Beispiel der Nutzervorgabe (erwartet 625, vorläufig 625,
+endgültig 550). Offen: Lieferschein verkaufsseitig aus der Streckenbestätigung (Schritt 2), Skonto/Boni (Z5),
+Gruppenwahl in der Liste (heute je Vorgang; andere Gruppen über die API).

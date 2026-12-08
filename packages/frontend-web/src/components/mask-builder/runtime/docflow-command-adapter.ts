@@ -13,7 +13,7 @@ const paths = {
 } as const
 const fields = {
   update: ['currency', 'document_date', 'source_ref', 'items'],
-  release: [], post: ['posting_date'], reverse: ['reason'], convert: ['quantities_by_source_item_id'],
+  release: [], post: ['posting_date'], reverse: ['reason'], convert: ['quantities_by_source_item_id', 'supplier_id'],
   approval_request: ['reason'], approval_decide: ['note'],
   confirm: [], store: ['lager'],
   strecke_bestaetigen: ['liefer_datum'], quelle_uebernehmen: ['quelle'], position_korrigieren: ['positionen', 'grund'],
@@ -80,6 +80,8 @@ export function prepareDocflowCommand(action: ScreenActionDefinition, req: Actio
         body.quantities_by_source_item_id = docflowConversionQuantities(payload.quantities_by_source_item_id)
       }
       body.dry_run = req.mode === 'dryRun'
+      // Streckenbestellung aus dem Auftrag (Z2d-4): Lieferant der Direktlieferung.
+      if (typeof payload.supplier_id === 'string' && payload.supplier_id.trim()) body.supplier_id = payload.supplier_id.trim()
     }
     if (command === 'position_korrigieren') {
       const zeilen = Array.isArray(payload.positionen) ? payload.positionen as Record<string, unknown>[] : []

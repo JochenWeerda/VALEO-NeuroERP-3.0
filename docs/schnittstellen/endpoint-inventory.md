@@ -417,6 +417,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `report_print` | Report and print endpoints for traceability, weighing PDFs and labels. |
 | `reporting_api` | — |
 | `rfq` | Einkauf — RFQ (Request for Quotation) — Anfrageprozess |
+| `rohertrag_vorgaenge` | Rohertrag je Vorgang (Z2d-4, 08.12.2026): erwartet, vorlaeufig, endgueltig - je Vorgang, Artikel, Kontrakt, Kunde, |
 | `rohware_sammelabrechnung` | Rohware-Sammelabrechnung — gebündelte Abrechnung mehrerer Belege (Agrar-Spezialsoftware Feature). |
 | `rohware_schema` | — |
 | `rohwarengruppen` | Rohwarengruppen [RWG] — Stammdaten für Rohwarenabrechnung. |

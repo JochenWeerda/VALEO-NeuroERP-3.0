@@ -259,6 +259,7 @@
   "mask:beleg/sales-order:freigabe_erteilen:reverse",
   "mask:beleg/sales-order:freigeben",
   "mask:beleg/sales-order:stornieren",
+  "mask:beleg/sales-order:umwandeln:purchase_order",
   "mask:beleg/sales-order:umwandeln:sales_delivery",
   "mask:beleg/sales-order:umwandeln:sales_invoice",
   "mask:beleg/sales-order:versenden",
@@ -579,7 +580,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 745,
+  "kein_endpunkt": 746,
   "pfadparameter": 7
  }
 }

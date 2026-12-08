@@ -1145,6 +1145,10 @@
       "path": "fibu/we-re"
     },
     {
+      "module": "@/pages/fibu/rohertrag-vorgaenge",
+      "path": "fibu/rohertrag-vorgaenge"
+    },
+    {
       "module": "@/pages/fibu/sachkonto",
       "path": "fibu/sachkonto/:id"
     },

@@ -3271,6 +3271,11 @@
       "source": "auto"
     },
     {
+      "module": "@/pages/fibu/rohertrag-vorgaenge",
+      "path": "fibu/rohertrag-vorgaenge",
+      "source": "auto"
+    },
+    {
       "module": "@/pages/fibu/sachkonto",
       "path": "fibu/sachkonto",
       "source": "auto"

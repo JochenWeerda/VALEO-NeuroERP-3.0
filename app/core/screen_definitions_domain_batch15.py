@@ -425,6 +425,39 @@ def build_fibu_we_re_screen_definition() -> dict[str, Any]:
     return definition
 
 
+def build_fibu_rohertrag_vorgaenge_screen_definition() -> dict[str, Any]:
+    """Rohertrag je Vorgang (Z2d-4): erwartet, vorlaeufig, endgueltig je Streckenvorgang."""
+    columns = [
+        {"key": "schluessel", "label": "Vorgang", "filterable": True, "priority": "primary"},
+        {"key": "positionen", "label": "Positionen", "numeric": True},
+        {"key": "vk_auftrag", "label": "Verkauf (Auftrag)", "renderKind": "currency", "numeric": True},
+        {"key": "ek_bestellung", "label": "Einkauf (Bestellung)", "renderKind": "currency", "numeric": True},
+        {"key": "erwartet", "label": "Rohertrag erwartet", "renderKind": "currency", "numeric": True},
+        {"key": "vorlaeufig", "label": "Rohertrag vorlaeufig", "renderKind": "currency", "numeric": True},
+        {"key": "endgueltig", "label": "Rohertrag endgueltig", "renderKind": "currency", "numeric": True,
+         "priority": "primary"},
+        {"key": "offene_staende", "label": "Noch nicht endgueltig", "numeric": True},
+        {"key": "klaerungen", "label": "Klaerungen", "numeric": True},
+    ]
+    definition = build_stamm_list_screen(
+        screen_id="fibu/rohertrag-vorgaenge", domain="finance", title="Rohertrag je Vorgang",
+        subtitle="Strecke: erwartet, vorlaeufig, endgueltig", endpoint="/api/v1/fibu/rohertrag-vorgaenge",
+        row_route=None, columns=columns, actions=[stamm_list_export_action()], row_actions=[],
+        table_profile="financial",
+        purpose="Rohertrag der Streckengeschaefte je Vorgang verfolgen - vom Auftrag bis zur endgueltigen Abrechnung.",
+        prompts=["Zeige den Rohertrag je Vorgang.", "Welche Strecken sind noch nicht endgueltig abgerechnet?"],
+        bundle="finance",
+        no_workflow="Reine Auswertung aus Belegen und Buchungen; Aenderungen erfolgen in den Belegen.",
+    )
+    definition["listExperience"] = {
+        "searchFields": ["schluessel"],
+        "aggregates": [{"key": "all", "label": "Vorgaenge", "conditions": []}],
+        "export": {"filenamePrefix": "Rohertrag-Vorgaenge-", "delimiter": ";",
+                   "columns": [{"key": c["key"], "label": c["label"]} for c in columns]},
+    }
+    return definition
+
+
 def build_fibu_sachkonto_screen_definition() -> dict[str, Any]:
     columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
     return build_stamm_list_screen(
@@ -3277,6 +3310,7 @@ BATCH15_SCREEN_BUILDERS: dict[str, Any] = {
     "fibu/monatswerte": build_fibu_monatswerte_screen_definition,
     "fibu/op-skonto-auszifferung": build_fibu_op_skonto_auszifferung_screen_definition,
     "fibu/we-re": build_fibu_we_re_screen_definition,
+    "fibu/rohertrag-vorgaenge": build_fibu_rohertrag_vorgaenge_screen_definition,
     "fibu/op-verwaltung": build_fibu_op_verwaltung_screen_definition,
     "fibu/sachkonto": build_fibu_sachkonto_screen_definition,
     "fibu/sicherheiten": build_fibu_sicherheiten_screen_definition,

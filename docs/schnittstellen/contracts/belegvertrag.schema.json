@@ -1087,7 +1087,8 @@
    "bucht": false,
    "folgebelege": [
     "sales_delivery",
-    "sales_invoice"
+    "sales_invoice",
+    "purchase_order"
    ],
    "mit_preisen": true,
    "partnerrolle": "kunde",

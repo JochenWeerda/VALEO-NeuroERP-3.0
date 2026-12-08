@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (828 Masken).
+> Generiert aus `app/core/screen_definitions.py` (829 Masken).
 
 ## Übersicht
 
@@ -515,6 +515,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `fibu/op-verwaltung` | OP-Verwaltung | finance | niedrig | — | `GET /api/v1/masks/fibu/op-verwaltung/agent-contract` |
 | `fibu/periodische-buchungen` | Periodische Buchungen | fibu | niedrig | — | `GET /api/v1/masks/fibu/periodische-buchungen/agent-contract` |
 | `fibu/quadriga-connector` | Quadriga-Anbindung | fibu | niedrig | — | `GET /api/v1/masks/fibu/quadriga-connector/agent-contract` |
+| `fibu/rohertrag-vorgaenge` | Rohertrag je Vorgang | finance | niedrig | — | `GET /api/v1/masks/fibu/rohertrag-vorgaenge/agent-contract` |
 | `fibu/sachkonto` | Sachkonto | fibu | niedrig | — | `GET /api/v1/masks/fibu/sachkonto/agent-contract` |
 | `fibu/schnittstelle-fibu-liste` | FIBU-Schnittstelle | finance | niedrig | — | `GET /api/v1/masks/fibu/schnittstelle-fibu-liste/agent-contract` |
 | `fibu/sicherheiten` | Sicherheiten | fibu | niedrig | — | `GET /api/v1/masks/fibu/sicherheiten/agent-contract` |
@@ -16219,6 +16220,41 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige offene Posten.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `fibu/rohertrag-vorgaenge` — Rohertrag je Vorgang
+
+**Zweck:** Rohertrag der Streckengeschaefte je Vorgang verfolgen - vom Auftrag bis zur endgueltigen Abrechnung.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/fibu/rohertrag-vorgaenge/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/fibu/rohertrag-vorgaenge/agent-contract` |
+| Readiness | `GET /api/v1/masks/fibu/rohertrag-vorgaenge/readiness` |
+| Rollout-Route | `/mask-rollout/fibu__rohertrag-vorgaenge/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/fibu/rohertrag-vorgaenge`
+
+**MCP-Tools (Domäne):**
+
+- `finance.ap_invoice.propose` — scope `finance:write`, Risiko hoch
+- `fibu.open_items.list` — scope `finance:read`, Risiko niedrig
+- `fibu.dunning.status` — scope `finance:read`, Risiko niedrig
+
+**Beispiel-Prompts:**
+
+- Zeige den Rohertrag je Vorgang.
+- Welche Strecken sind noch nicht endgueltig abgerechnet?
 
 **Actions:**
 

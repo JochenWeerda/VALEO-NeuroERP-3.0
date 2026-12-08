@@ -5714,6 +5714,7 @@ _SCREEN_LIST_ROUTE: dict[str, str] = {
     # Die uebrigen Beleglisten ebenso (Fachrest 3B) - die Platzhalter-Route /belege/:belegart ist keine Liste.
     "beleg-liste/goods-receipt": "/belege/goods_receipt",
     "fibu/we-re": "/fibu/we-re",
+    "fibu/rohertrag-vorgaenge": "/fibu/rohertrag-vorgaenge",
     "beleg-liste/purchase-credit-memo": "/belege/purchase_credit_memo",
     "beleg-liste/sales-credit-memo": "/belege/sales_credit_memo",
     "beleg-liste/sales-offer": "/belege/sales_offer",

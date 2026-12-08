@@ -26,7 +26,9 @@ from app.services.sales_posting_service import SalesPostingService
 
 TRANSITIONS: dict[str, dict[str, str]] = {
     "sales_offer": {"sales_order": "offer_to_order"},
-    "sales_order": {"sales_delivery": "order_to_delivery", "sales_invoice": "order_to_invoice"},
+    # Strecke (Z2d-4, 08.12.2026): aus dem Auftrag die Streckenbestellung beim Lieferanten (Direktlieferung).
+    "sales_order": {"sales_delivery": "order_to_delivery", "sales_invoice": "order_to_invoice",
+                    "purchase_order": "order_to_drop_ship"},
     "sales_delivery": {"sales_invoice": "delivery_to_invoice"},
     "sales_invoice": {"sales_credit_memo": "invoice_to_credit_memo"},
     "pos_receipt": {"sales_invoice": "receipt_to_invoice", "pos_storno": "receipt_to_storno", "pos_retoure": "receipt_to_retoure"},
@@ -680,6 +682,33 @@ class DocflowService:
         if art:
             anlegen(self.db, self.tenant_id, header, art, akteur)
 
+    def _streckenpositionen(self, auswahl: list[dict[str, Any]], am: date) -> list[dict[str, Any]]:
+        """Auftragspositionen als Positionen der Streckenbestellung: Einkaufsseite statt Verkaufsseite.
+
+        Preis = Einkaufspreis des Artikelstamms als Vorschlag (sonst 0 - die Bewertung der Lieferung wird dann
+        Klaerung, nie eine Nullbewertung); Vorsteuerschluessel des Artikels; kein Verkaufskontrakt, kein Rabatt.
+        """
+        neu = []
+        saetze: dict[str, Decimal] = {}
+        for eintrag in auswahl:
+            src = dict(eintrag["item"])
+            artikel = self.db.execute(text(
+                "SELECT purchase_price, steuerschluessel_einkauf FROM domain_inventory.articles WHERE tenant_id = :t "
+                "AND article_number = :nr"), {"t": self.tenant_id, "nr": src.get("article_number")}).mappings().first()
+            code = (artikel or {}).get("steuerschluessel_einkauf") or None
+            satz = Decimal(0)
+            if code:
+                if code not in saetze:
+                    try:
+                        saetze[code] = satz_des_schluessels(self.db, self.tenant_id, str(code), "einkauf", am=am)
+                    except Steuerklaerung:
+                        saetze[code], code = Decimal(0), None
+                satz = saetze.get(code, Decimal(0)) if code else Decimal(0)
+            src.update(unit_price=Decimal(str((artikel or {}).get("purchase_price") or 0)), tax_code=code,
+                       tax_rate=satz, contract_ref=None, discount_percent=Decimal(0))
+            neu.append({**eintrag, "item": src})
+        return neu
+
     def _kontrakt_der_position(self, idx: int, nummer: Optional[str]) -> Optional[str]:
         """Ein Kontraktbezug muss ein offener Kontrakt des Mandanten sein - sonst Pruefgrund, nicht stilles Verwerfen."""
         nummer = (nummer or "").strip()
@@ -1000,7 +1029,8 @@ class DocflowService:
         stand, art = str(header.get("status")), str(header.get("doc_type"))
         # Eingangsbelege werden zwischen Freigabe und Buchung geprueft (Rechnungspruefung): dort gilt der Preis der
         # Lieferantenrechnung. Ausgangsbelege und alle gebuchten Belege bleiben unveraenderlich.
-        if not (stand == "draft" or (stand == "open" and art in {"purchase_invoice", "purchase_credit_memo"})):
+        if not (stand == "draft" or (stand == "open" and art in {"purchase_invoice", "purchase_credit_memo",
+                                                                  "purchase_order"})):
             raise ValidationFailedError("Positionen werden nur im Entwurf oder in einer ungebuchten Eingangsrechnung "
                                         "korrigiert.")
         pos = next((i for i in self.fetch_items(doc_id) if str(i["id"]) == str(item_id)), None)
@@ -1310,6 +1340,16 @@ class DocflowService:
             )
         if not selected_items:
             raise ValidationFailedError("No convertible item quantities provided")
+        strecke = relation_type == "order_to_drop_ship"
+        if strecke:
+            from app.core.business_time import business_today
+
+            selected_items = self._streckenpositionen(selected_items, am=business_today())
+            lieferant = str(getattr(payload, "supplier_id", None) or "").strip()
+            if not lieferant or not self.db.execute(text(
+                    "SELECT 1 FROM domain_einkauf.lieferanten WHERE tenant_id = :t AND id::text = :l"),
+                    {"t": self.tenant_id, "l": lieferant}).first():
+                raise ValidationFailedError("Streckenbestellung braucht einen Lieferanten des Mandanten.")
         total_net = total_tax = total_gross = Decimal("0")
         for entry in selected_items:
             src = entry["item"]
@@ -1346,11 +1386,15 @@ class DocflowService:
             {
                 "id": target_id, "tenant_id": self.tenant_id, "doc_type": payload.target_doc_type,
                 "doc_number": target_number, "source_ref": doc_id,
-                "customer_id": source.get("customer_id"), "supplier_id": source.get("supplier_id"),
+                "customer_id": None if strecke else source.get("customer_id"),
+                "supplier_id": lieferant if strecke else source.get("supplier_id"),
                 "currency": source.get("currency") or "EUR",
                 "total_net": _money(total_net), "total_tax": _money(total_tax), "total_gross": _money(total_gross),
                 "document_date": now, "created_by": self._wer(payload.created_by), "updated_by": self._wer(payload.created_by),
-                "bausteine": json.dumps(_geerbte_bausteine(source.get("bausteine"), payload.target_doc_type), default=str),
+                "bausteine": json.dumps({**_geerbte_bausteine(source.get("bausteine"), payload.target_doc_type),
+                                         **({"bestellfall": {"bestellfall": "direktlieferung",
+                                                             "hinweis": f"Strecke zu Auftrag {source.get('doc_number')}"}}
+                                            if strecke else {})}, default=str),
             },
         )
         self.db.execute(

@@ -74,6 +74,8 @@ class DocflowConvertRequest(BaseModel):
     expected_version: Optional[int] = Field(default=None, ge=1)
     created_by: Optional[str] = Field(default=None, max_length=100)
     dry_run: bool = False
+    # Streckenbestellung aus dem Auftrag (Z2d-4): der Lieferant der Direktlieferung.
+    supplier_id: Optional[str] = Field(default=None, max_length=64)
 
 
 class DocflowPostRequest(BaseModel):

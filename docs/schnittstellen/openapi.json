@@ -54502,6 +54502,18 @@
             "title": "Quantities By Source Item Id",
             "type": "object"
           },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id"
+          },
           "target_doc_type": {
             "maxLength": 40,
             "minLength": 3,
@@ -147076,6 +147088,75 @@
           "bewertet_durch"
         ],
         "title": "RisikobewertungIn",
+        "type": "object"
+      },
+      "RohertragGruppe": {
+        "properties": {
+          "aktuell": {
+            "title": "Aktuell",
+            "type": "string"
+          },
+          "ek_bestellung": {
+            "title": "Ek Bestellung",
+            "type": "string"
+          },
+          "endgueltig": {
+            "title": "Endgueltig",
+            "type": "string"
+          },
+          "erwartet": {
+            "title": "Erwartet",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "klaerungen": {
+            "title": "Klaerungen",
+            "type": "integer"
+          },
+          "offene_staende": {
+            "title": "Offene Staende",
+            "type": "integer"
+          },
+          "positionen": {
+            "title": "Positionen",
+            "type": "integer"
+          },
+          "schluessel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schluessel"
+          },
+          "vk_auftrag": {
+            "title": "Vk Auftrag",
+            "type": "string"
+          },
+          "vorlaeufig": {
+            "title": "Vorlaeufig",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "positionen",
+          "vk_auftrag",
+          "ek_bestellung",
+          "erwartet",
+          "vorlaeufig",
+          "endgueltig",
+          "aktuell",
+          "offene_staende",
+          "klaerungen"
+        ],
+        "title": "RohertragGruppe",
         "type": "object"
       },
       "RohwareAcceptanceCreate": {
@@ -297487,6 +297568,97 @@
         "summary": "Buchung sperren",
         "tags": [
           "FIBU - Periodische Buchungen"
+        ]
+      }
+    },
+    "/api/v1/fibu/rohertrag-vorgaenge": {
+      "get": {
+        "operationId": "rohertrag_vorgaenge_api_v1_fibu_rohertrag_vorgaenge_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gruppe",
+            "required": false,
+            "schema": {
+              "default": "vorgang",
+              "pattern": "^(vorgang|artikel|kontrakt|kunde|lieferant)$",
+              "title": "Gruppe",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Auftragsdatum ab",
+            "in": "query",
+            "name": "von",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Auftragsdatum ab",
+              "title": "Von"
+            }
+          },
+          {
+            "description": "Auftragsdatum bis",
+            "in": "query",
+            "name": "bis",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Auftragsdatum bis",
+              "title": "Bis"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RohertragGruppe"
+                  },
+                  "title": "Response Rohertrag Vorgaenge Api V1 Fibu Rohertrag Vorgaenge Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rohertrag je Vorgang, Artikel, Kontrakt, Kunde, Lieferant",
+        "tags": [
+          "FIBU - Rohertrag je Vorgang"
         ]
       }
     },
