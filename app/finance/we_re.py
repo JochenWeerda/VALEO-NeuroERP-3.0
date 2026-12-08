@@ -47,13 +47,16 @@ def _dec(wert: Any) -> Decimal:
 
 
 def bestellung_der_lieferung(db: Session, tenant_id: str, lieferung_id: str) -> Optional[dict[str, Any]]:
-    zeile = db.execute(text("""
-        SELECT h.id, h.doc_number, h.bausteine FROM domain_docflow.document_links l
+    zeilen = db.execute(text("""
+        SELECT DISTINCT h.id, h.doc_number, h.bausteine FROM domain_docflow.document_links l
         JOIN domain_docflow.document_headers h ON h.tenant_id = l.tenant_id AND h.id = l.from_header_id
         WHERE l.tenant_id = :t AND l.to_header_id = :id AND h.doc_type = 'purchase_order' AND h.deleted_at IS NULL
-        LIMIT 1
-    """), {"t": tenant_id, "id": lieferung_id}).mappings().first()
-    return dict(zeile) if zeile else None
+    """), {"t": tenant_id, "id": lieferung_id}).mappings().all()
+    if len(zeilen) > 1:  # widerspruechliche Verknuepfung: nie willkuerlich eine Bestellung waehlen
+        raise ValidationFailedError(
+            "Wareneingang ist mit mehreren Bestellungen verknuepft (" + ", ".join(str(z["doc_number"]) for z in zeilen)
+            + ") - Streckenbezug klaeren.")
+    return dict(zeilen[0]) if zeilen else None
 
 
 def ist_direktlieferung(bestellung: Optional[dict[str, Any]]) -> bool:
@@ -72,17 +75,16 @@ def _umrechnen(preis: Decimal, preis_einheit: str, ziel_einheit: str) -> Optiona
 
 
 def _kontraktpreis(db: Session, tenant_id: str, kontrakt_id: str, artikel_nr: Optional[str]) -> Optional[Decimal]:
-    """Preis der Kontraktzeile **dieses** Artikels (Artikelnummer oder Artikel-ID); bei einzeiligem Kontrakt dessen
-    Zeile. Kein Rueckfall auf eine fremde Zeile - sonst bewertete ein anderer Artikel die Lieferung."""
+    """Preis der Kontraktzeile **genau dieses** Artikels (Artikelnummer oder Artikel-ID). Kein Rueckfall auf eine andere
+    Zeile, auch nicht bei einzeiligem Kontrakt - sonst bewertete ein anderer Artikel die Lieferung (Review 08.12.2026).
+    Mehrdeutige Zeilen fuer denselben Artikel ergeben ebenfalls keinen Kontraktpreis."""
     zeilen = db.execute(text("""
         SELECT l.unit_price, l.article_id IN (:a, (SELECT id::text FROM domain_inventory.articles
                                                   WHERE tenant_id = :t AND article_number = :a)) AS passt
         FROM domain_ops.kon_contract_line l WHERE l.tenant_id = :t AND l.contract_id = :k
     """), {"t": tenant_id, "k": kontrakt_id, "a": artikel_nr or ""}).mappings().all()
     passend = [z for z in zeilen if z["passt"]]
-    if len(passend) == 1:
-        return passend[0]["unit_price"]
-    return zeilen[0]["unit_price"] if len(zeilen) == 1 and not passend else None
+    return passend[0]["unit_price"] if len(passend) == 1 else None
 
 
 def bewerten(db: Session, tenant_id: str, position: dict[str, Any]) -> Bewertung:
@@ -134,14 +136,82 @@ def _konten(db: Session, tenant_id: str, artikel_nr: str, am: date) -> tuple[str
     return str(einsatz["konto"]), str(we_re["konto"])
 
 
+def _buchen(db: Session, tenant_id: str, lieferung_nr: str, posten: list[tuple], datum: date, wer: str) -> str:
+    """Ein Journal ‚Wareneinsatz an WE/RE' fuer die Posten ``(Zeile, Artikel, Betrag, Einsatzkonto, WE/RE-Konto)``.
+
+    Betraege bleiben Decimal bis in den Buchungsdienst; jeder Posten ist positiv (keine Nullzeilen).
+    """
+    from app.services.finance_transaction_service import FinanceTransactionService
+
+    fin = FinanceTransactionService(db, tenant_id, commit_on_success=False)
+    zeilen: list[dict[str, Any]] = []
+    for zeile, artikel, betrag, einsatz, we_re in posten:
+        if betrag is None or betrag <= 0:
+            raise ValidationFailedError(f"Strecke {lieferung_nr} Pos. {zeile}: kein positiver Betrag.")
+        text_ = f"Strecke {lieferung_nr} Pos. {zeile} {artikel}"
+        zeilen.append({"account_id": fin.account_id_for_number(einsatz), "debit_amount": betrag,
+                       "credit_amount": Decimal(0), "description": f"Wareneinsatz {text_}"})
+        zeilen.append({"account_id": fin.account_id_for_number(we_re), "debit_amount": Decimal(0),
+                       "credit_amount": betrag, "description": f"WE/RE {text_}"})
+    journal = fin.create(entry_number=f"WERE-{lieferung_nr}"[:20],
+                         description=f"Streckenlieferung {lieferung_nr} (Wareneinsatz an WE/RE)",
+                         entry_date=datum, lines=zeilen, reference=lieferung_nr, source="streckenlieferung",
+                         document_type="WE_RE", period=datum.strftime("%Y-%m"))
+    fin.post(str(journal.id), wer)
+    return str(journal.id)
+
+
+def klaerung_aufloesen(db: Session, tenant_id: str, position_id: str, wer: str,
+                       buchungsdatum: Optional[date] = None) -> dict[str, Any]:
+    """Klaerung nach ergaenzter Kontierung oder Preisfeststellung aufloesen (Review 08.12.2026, ohne Commit).
+
+    Bewertet und kontiert die Position **neu** nach denselben Regeln wie die Bestaetigung; nur wenn jetzt beides
+    belastbar ist, wird gebucht (Datum: Lieferdatum, bei gesperrter Lieferperiode ausdruecklich ``buchungsdatum``).
+    Frueherer Grund, wer und wann bleiben an der Position. Keine stille Aenderung: bleibt es ungeklaert, wird nichts
+    geschrieben und der Grund gemeldet. Teilweise vorab berechnete Lieferungen loest nur die Rechnung, nicht dieser Weg.
+    """
+    from app.core.exceptions import ConflictError, EntityNotFoundError
+
+    p = db.execute(text("SELECT * FROM domain_erp.we_re_positionen WHERE tenant_id = :t AND id = :id FOR UPDATE"),
+                   {"t": tenant_id, "id": position_id}).mappings().first()
+    if not p:
+        raise EntityNotFoundError("WE/RE-Position", position_id)
+    if p["status"] != "klaerung":
+        raise ConflictError(f"Position ist {p['status']} - aufgeloest wird nur eine Klaerung.")
+    pos = db.execute(text("SELECT * FROM domain_docflow.document_items WHERE tenant_id = :t AND id = :id"),
+                     {"t": tenant_id, "id": p["lieferung_position_id"]}).mappings().first()
+    if not pos:
+        raise ConflictError("Die Lieferposition ist nicht mehr vorhanden - Klaerung manuell pruefen.")
+    pos = dict(pos)
+    if bereits_berechnete_menge(db, tenant_id, pos.get("source_line_id")) > 0:
+        raise ConflictError("Lieferung ist (teilweise) vor der Lieferung berechnet - die Rechnung loest die Position.")
+    bewertung = bewerten(db, tenant_id, pos)
+    betrag = bewertung.betrag(p["menge"], Decimal(1))
+    if betrag is None or betrag <= 0:
+        raise ValidationFailedError(f"Weiter keine belastbare Bewertung: {bewertung.herkunft}")
+    einsatz, we_re_konto = _konten(db, tenant_id, str(p["artikel_nr"]), p["liefer_datum"])
+    datum = buchungsdatum or p["liefer_datum"]
+    journal_id = _buchen(db, tenant_id, str(p["lieferung_nr"]),
+                         [(pos.get("line_number"), p["artikel_nr"], betrag, einsatz, we_re_konto)], datum, wer)
+    db.execute(text("""
+        UPDATE domain_erp.we_re_positionen SET status = 'gebucht', preis = :preis, preisquelle = :quelle,
+            preisherkunft = :herkunft, regelversion = :version, betrag = :betrag, wareneinsatz_konto = :einsatz,
+            we_re_konto = :we_re, journal_entry_id = :journal, frueherer_klaerungsgrund = klaerung_grund,
+            klaerung_grund = NULL, aufgeloest_von = :wer, aufgeloest_am = now()
+        WHERE tenant_id = :t AND id = :id
+    """), {"t": tenant_id, "id": position_id, "preis": bewertung.preis, "quelle": bewertung.quelle,
+           "herkunft": bewertung.herkunft, "version": REGELVERSION, "betrag": betrag, "einsatz": einsatz,
+           "we_re": we_re_konto, "journal": journal_id, "wer": wer})
+    return {"position_id": position_id, "journal_entry_id": journal_id, "betrag": betrag,
+            "preisquelle": bewertung.quelle}
+
+
 def lieferung_bestaetigen(db: Session, tenant_id: str, lieferung: dict[str, Any], positionen: list[dict[str, Any]],
                           bestellung: dict[str, Any], liefer_datum: date, wer: str) -> dict[str, Any]:
     """Bestaetigte Streckenlieferung: je Position bewerten, buchen oder als Klaerung festhalten (ohne Commit).
 
     Idempotent je Lieferposition (UNIQUE); eine schon erfasste Position wird nicht erneut gebucht.
     """
-    from app.services.finance_transaction_service import FinanceTransactionService
-
     erfasst = {r[0] for r in db.execute(text(
         "SELECT lieferung_position_id FROM domain_erp.we_re_positionen WHERE tenant_id = :t AND lieferung_id = :l"),
         {"t": tenant_id, "l": lieferung["id"]})}
@@ -172,22 +242,9 @@ def lieferung_bestaetigen(db: Session, tenant_id: str, lieferung: dict[str, Any]
         neu.append(zeile)
 
     buchbar = [z for z in neu if z["grund"] is None]
-    journal_id = None
-    if buchbar:
-        fin = FinanceTransactionService(db, tenant_id, commit_on_success=False)
-        zeilen: list[dict[str, Any]] = []
-        for z in buchbar:
-            text_ = f"Strecke {lieferung['doc_number']} Pos. {z['pos'].get('line_number')} {z['pos'].get('article_number')}"
-            zeilen.append({"account_id": fin.account_id_for_number(z["einsatz"]), "debit_amount": float(z["betrag"]),
-                           "credit_amount": 0, "description": f"Wareneinsatz {text_}"})
-            zeilen.append({"account_id": fin.account_id_for_number(z["we_re"]), "debit_amount": 0,
-                           "credit_amount": float(z["betrag"]), "description": f"WE/RE {text_}"})
-        journal = fin.create(entry_number=f"WERE-{lieferung['doc_number']}"[:20],
-                             description=f"Streckenlieferung {lieferung['doc_number']} (Wareneinsatz an WE/RE)",
-                             entry_date=liefer_datum, lines=zeilen, reference=str(lieferung["doc_number"]),
-                             source="streckenlieferung", document_type="WE_RE", period=liefer_datum.strftime("%Y-%m"))
-        fin.post(str(journal.id), wer)
-        journal_id = str(journal.id)
+    journal_id = _buchen(db, tenant_id, str(lieferung["doc_number"]),
+                         [(z["pos"].get("line_number"), z["pos"].get("article_number"), z["betrag"], z["einsatz"],
+                           z["we_re"]) for z in buchbar], liefer_datum, wer) if buchbar else None
 
     for z in neu:
         pos, b = z["pos"], z["bewertung"]
@@ -213,20 +270,79 @@ def lieferung_bestaetigen(db: Session, tenant_id: str, lieferung: dict[str, Any]
 
 def offene_positionen(db: Session, tenant_id: str, *, lieferant_id: Optional[str] = None,
                       bis: Optional[date] = None, status: Optional[str] = None) -> list[dict[str, Any]]:
-    """Liste ‚geliefert, nicht berechnet': gebuchte, teilverrechnete und ungeklaerte Positionen mit Alter."""
+    """Liste ‚geliefert, nicht berechnet' - ohne ``bis`` der aktuelle Stand, mit ``bis`` **historisch zum Stichtag**.
+
+    Zum Stichtag (Review 08.12.2026): gebucht ist, was bis zum Stichtag ins Hauptbuch ging; verrechnet ist, was eine
+    bis dahin gebuchte Rechnung ausglich und nicht bis dahin storniert war. Eine im Dezember gelieferte und im Januar
+    berechnete Position ist zum 31.12. offen. Ungebucht und nicht vor dem Stichtag erledigt = Klaerung zum Stichtag.
+    """
     from app.core.business_time import business_today
 
-    heute = business_today()
+    tag = bis or business_today()
     zeilen = db.execute(text("""
-        SELECT p.*, coalesce(p.betrag, 0) - p.verrechnet AS offen
-        FROM domain_erp.we_re_positionen p
-        WHERE p.tenant_id = :t AND p.status IN ('gebucht', 'teilverrechnet', 'klaerung')
-          AND (CAST(:lief AS text) IS NULL OR p.lieferant_id = :lief)
-          AND (CAST(:bis AS date) IS NULL OR p.liefer_datum <= :bis)
-          AND (CAST(:status AS text) IS NULL OR p.status = :status)
-        ORDER BY p.liefer_datum, p.lieferung_nr
-    """), {"t": tenant_id, "lief": lieferant_id, "bis": bis, "status": status}).mappings().all()
-    return [{**dict(z), "alter_tage": (heute - z["liefer_datum"]).days} for z in zeilen]
+        WITH stand AS (
+            SELECT p.*,
+                   (j.id IS NOT NULL AND j.entry_date <= :tag) AS gebucht_zum_tag,
+                   coalesce((SELECT sum(v.betrag) FROM domain_erp.we_re_verrechnungen v
+                             JOIN domain_erp.journal_entries rj ON rj.id = v.journal_entry_id
+                             LEFT JOIN domain_erp.journal_entries sj ON sj.id = v.aufgehoben_durch
+                             WHERE v.tenant_id = p.tenant_id AND v.position_id = p.id AND rj.entry_date <= :tag
+                               AND (NOT v.aufgehoben OR sj.entry_date > :tag)), 0) AS verrechnet_zum_tag,
+                   (SELECT min(v.erfasst_am)::date FROM domain_erp.we_re_verrechnungen v
+                    WHERE v.tenant_id = p.tenant_id AND v.position_id = p.id AND v.betrag = 0 AND NOT v.aufgehoben)
+                       AS erledigt_am
+            FROM domain_erp.we_re_positionen p
+            LEFT JOIN domain_erp.journal_entries j ON j.id = p.journal_entry_id
+            WHERE p.tenant_id = :t AND p.liefer_datum <= :tag
+              AND (CAST(:lief AS text) IS NULL OR p.lieferant_id = :lief)
+        ), mit_status AS (
+            SELECT stand.*,
+                   CASE WHEN gebucht_zum_tag AND verrechnet_zum_tag = 0 THEN 'gebucht'
+                        WHEN gebucht_zum_tag AND verrechnet_zum_tag < betrag THEN 'teilverrechnet'
+                        WHEN gebucht_zum_tag THEN 'verrechnet'
+                        WHEN status = 'erledigt' AND (erledigt_am IS NULL OR erledigt_am <= :tag) THEN 'erledigt'
+                        ELSE 'klaerung' END AS status_zum_tag
+            FROM stand
+        )
+        SELECT *, CASE WHEN gebucht_zum_tag THEN betrag - verrechnet_zum_tag END AS offen_zum_tag
+        FROM mit_status
+        WHERE status_zum_tag IN ('gebucht', 'teilverrechnet', 'klaerung')
+          AND (CAST(:status AS text) IS NULL OR status_zum_tag = :status)
+        ORDER BY liefer_datum, lieferung_nr
+    """), {"t": tenant_id, "lief": lieferant_id, "tag": tag, "status": status}).mappings().all()
+    return [{**dict(z), "status": z["status_zum_tag"], "verrechnet": z["verrechnet_zum_tag"],
+             "offen": z["offen_zum_tag"] if z["offen_zum_tag"] is not None else Decimal(0),
+             "alter_tage": (tag - z["liefer_datum"]).days} for z in zeilen]
+
+
+def abstimmung(db: Session, tenant_id: str, stichtag: Optional[date] = None) -> dict[str, Any]:
+    """Abstimmung WE/RE zum Stichtag: Nebenbuch (offene Positionen) gegen Hauptbuch (Saldo der WE/RE-Konten) und
+    Kreditoren-OP der verrechnenden Rechnungen. Weist Differenzen aus, korrigiert nichts."""
+    from app.core.business_time import business_today
+
+    tag = stichtag or business_today()
+    offen = offene_positionen(db, tenant_id, bis=tag)
+    nebenbuch = sum((z["offen"] for z in offen if z["status"] != "klaerung"), Decimal(0))
+    konten = [r[0] for r in db.execute(text(
+        "SELECT DISTINCT we_re_konto FROM domain_erp.we_re_positionen WHERE tenant_id = :t AND we_re_konto IS NOT NULL"),
+        {"t": tenant_id})]
+    hauptbuch = _dec(db.execute(text("""
+        SELECT coalesce(sum(l.credit_amount - l.debit_amount), 0)
+        FROM domain_erp.journal_entry_lines l
+        JOIN domain_erp.journal_entries j ON j.id = l.journal_entry_id
+        JOIN domain_erp.chart_of_accounts k ON k.id = l.account_id
+        WHERE j.tenant_id = :t AND j.status IN ('posted', 'reversed') AND j.entry_date <= :tag
+          AND k.account_number = ANY(:konten)
+    """), {"t": tenant_id, "tag": tag, "konten": konten}).scalar()) if konten else Decimal(0)
+    ohne_op = [r[0] for r in db.execute(text("""
+        SELECT DISTINCT v.rechnung_nr FROM domain_erp.we_re_verrechnungen v
+        WHERE v.tenant_id = :t AND NOT v.aufgehoben AND NOT EXISTS (
+            SELECT 1 FROM domain_erp.offene_posten o WHERE o.tenant_id = v.tenant_id AND o.rechnungsnr = v.rechnung_nr
+              AND o.konto_typ = 'kreditoren')
+    """), {"t": tenant_id})]
+    return {"stichtag": tag, "nebenbuch": nebenbuch, "hauptbuch": hauptbuch, "differenz": hauptbuch - nebenbuch,
+            "klaerungen": sum(1 for z in offen if z["status"] == "klaerung"), "rechnungen_ohne_kreditoren_op": ohne_op,
+            "abgestimmt": hauptbuch == nebenbuch and not ohne_op}
 
 
 # ── Verrechnung mit der Eingangsrechnung (Z2d-2) ──────────────────────────────────────────────────────────────────

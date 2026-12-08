@@ -42,16 +42,13 @@ def strecke():
                 db.execute(text("INSERT INTO domain_erp.chart_of_accounts (id, tenant_id, account_number, account_name, "
                                 "account_type, category, is_active, posting_blocked) VALUES (:id, :t, :nr, :nr, :a, "
                                 "'test', true, false)"), {"id": konten[nr], "t": t, "nr": nr, "a": art})
-            for nr, gruppe in (("DUENGER-1", "KAS"), ("DUENGER-2", "OHNE-REGEL")):
+            for nr, gruppe in (("DUENGER-1", "KAS"), ("DUENGER-2", "OHNE-REGEL"), ("MINERAL-1", "MINERAL")):
                 db.execute(text("INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, "
                                 "warengruppe, lagerorte, is_active) VALUES (:id, :t, :nr, :nr, 't', :g, '[]', true)"),
                            {"id": f"{t}-{nr}", "t": t, "nr": nr, "g": gruppe})
-            for rolle, nr in (("wareneinsatz", EINSATZ), ("we_re", WE_RE)):
-                db.execute(text("INSERT INTO domain_erp.kontierungsregeln_agrar (tenant_id, katalogversion, artikelgruppe, "
-                                "belegart, rolle, sparte, konto_id, gueltig_von, gueltig_bis, freigabegrund, "
-                                "freigegeben_von) VALUES (:t, 1, 'KAS', 'streckenlieferung', :r, 'duenger', :k, "
-                                "DATE '2026-01-01', DATE '2026-12-31', 'synthetischer Test', 'test')"),
-                           {"t": t, "r": rolle, "k": konten[nr]})
+            for gruppe, sparte in (("KAS", "duenger"), ("MINERAL", "futtermittel")):
+                for rolle, nr in (("wareneinsatz", EINSATZ), ("we_re", WE_RE)):
+                    _regel(db, t, gruppe, sparte, rolle, konten[nr])
             lieferant = str(uuid.uuid4())
             db.execute(text("INSERT INTO domain_einkauf.lieferanten (id, tenant_id, lieferantennummer, firmenname) "
                             "VALUES (:id, :t, 'L-1', 'Testlieferant')"), {"id": lieferant, "t": t})
@@ -59,6 +56,15 @@ def strecke():
             yield db, t, lieferant
         finally:
             tx.rollback()
+
+
+def _regel(db, t, gruppe, sparte, rolle, konto_id):
+    from sqlalchemy import text
+
+    db.execute(text("INSERT INTO domain_erp.kontierungsregeln_agrar (tenant_id, katalogversion, artikelgruppe, "
+                    "belegart, rolle, sparte, konto_id, gueltig_von, gueltig_bis, freigabegrund, freigegeben_von) "
+                    "VALUES (:t, 1, :g, 'streckenlieferung', :r, :s, :k, DATE '2026-01-01', DATE '2027-12-31', "
+                    "'synthetischer Test', 'test')"), {"t": t, "g": gruppe, "r": rolle, "s": sparte, "k": konto_id})
 
 
 def _lieferung(db, t, lieferant, positionen, bestellfall="direktlieferung", menge=None):
@@ -473,3 +479,174 @@ def test_rechnung_erledigt_eine_klaerungsposition_ohne_we_re(strecke):
     assert WE_RE not in salden and salden["3400"] == D("8000.00")  # nichts aus WE/RE, voller Aufwand
     assert db.execute(text("SELECT status FROM domain_erp.we_re_positionen WHERE tenant_id = :t"),
                       {"t": t}).scalar() == "erledigt"
+
+
+# ── Review 08.12.2026: Kontraktzeile, Klaerung aufloesen, Stichtag, Abstimmung, Mehrfachfaelle ────────────────────
+
+def test_einzeiliger_kontrakt_eines_anderen_artikels_ist_kein_preis(strecke):
+    from sqlalchemy import text
+
+    from app.finance.we_re import bewerten
+
+    db, t, _ = strecke
+    kid = str(uuid.uuid4())
+    db.execute(text("INSERT INTO domain_ops.kon_contract (contract_id, contract_no, contract_type, party_id, "
+                    "quantity_type, status, unit, pricing_model, total_quantity, tenant_id) VALUES (:id, 'K-ANDERS', "
+                    "'EINKAUF', 'L-1', 'FIX', 'OFFEN', 't', 'fixed', 100, :t)"), {"id": kid, "t": t})
+    db.execute(text("INSERT INTO domain_ops.kon_contract_line (line_id, contract_id, position_no, article_id, "
+                    "unit_price, tenant_id) VALUES (:id, :k, 1, 'MINERAL-1', 999, :t)"),
+               {"id": str(uuid.uuid4()), "k": kid, "t": t})
+    b = bewerten(db, t, {"article_number": "DUENGER-1", "unit": "t", "contract_ref": "K-ANDERS", "unit_price": 300})
+    assert (b.quelle, b.preis) == ("vorlaeufiger_abrechnungspreis", D("300"))
+
+
+def test_klaerung_wird_nach_ergaenzter_kontierung_nachvollziehbar_aufgeloest(strecke):
+    from sqlalchemy import text
+
+    from app.core.exceptions import ConflictError, ValidationFailedError
+    from app.finance.we_re import klaerung_aufloesen
+
+    db, t, lieferant = strecke
+    eingang = _lieferung(db, t, lieferant, [{"article_number": "DUENGER-2", "quantity": 25, "unit": "t",
+                                             "unit_price": 320}])
+    _bestaetigen(db, t, eingang)
+    pid = db.execute(text("SELECT id FROM domain_erp.we_re_positionen WHERE tenant_id = :t"), {"t": t}).scalar()
+    with pytest.raises(ValidationFailedError):  # weiter ohne Kontierung: nichts geschrieben
+        klaerung_aufloesen(db, t, pid, "fibu")
+    assert db.execute(text("SELECT status, journal_entry_id FROM domain_erp.we_re_positionen WHERE id = :id"),
+                      {"id": pid}).one() == ("klaerung", None)
+    konten = dict(db.execute(text("SELECT account_number, id FROM domain_erp.chart_of_accounts WHERE tenant_id = :t "
+                                  "AND account_number IN (:a, :b)"), {"t": t, "a": EINSATZ, "b": WE_RE}).all())
+    for rolle, nr in (("wareneinsatz", EINSATZ), ("we_re", WE_RE)):
+        _regel(db, t, "OHNE-REGEL", "duenger", rolle, konten[nr])
+    ergebnis = klaerung_aufloesen(db, t, pid, "fibu")
+    assert ergebnis["betrag"] == D("8000.00")
+    assert _salden(db, ergebnis["journal_entry_id"]) == {EINSATZ: D("8000.00"), WE_RE: D("-8000.00")}
+    zeile = db.execute(text("SELECT status, aufgeloest_von, frueherer_klaerungsgrund, klaerung_grund "
+                            "FROM domain_erp.we_re_positionen WHERE id = :id"), {"id": pid}).one()
+    assert zeile[0] == "gebucht" and zeile[1] == "fibu" and zeile[2].startswith("Kontierung fehlt") and zeile[3] is None
+    with pytest.raises(ConflictError):  # zweite Aufloesung bucht nicht doppelt
+        klaerung_aufloesen(db, t, pid, "fibu")
+
+
+def test_stichtag_dezember_lieferung_januar_rechnung(strecke):
+    from sqlalchemy import text
+
+    from app.finance.we_re import abstimmung, offene_positionen
+
+    db, t, lieferant = strecke
+    eingang = _lieferung(db, t, lieferant, [{"article_number": "DUENGER-1", "quantity": 25, "unit": "t",
+                                             "unit_price": 320, "tax_code": "9"}])
+    _bestaetigen(db, t, eingang, tag=date(2026, 12, 28))
+    rechnung = _rechnung(db, t, eingang, buchen=False)
+    db.execute(text("UPDATE domain_docflow.document_headers SET document_date = '2027-01-10' WHERE id = :id"),
+               {"id": rechnung})
+    _rechnung_buchen(db, t, rechnung)
+    dezember = offene_positionen(db, t, bis=date(2026, 12, 31))
+    assert [(z["status"], z["offen"]) for z in dezember] == [("gebucht", D("8000.00"))]
+    assert offene_positionen(db, t, bis=date(2027, 1, 31)) == []
+    for tag, erwartet in ((date(2026, 12, 31), D("8000.00")), (date(2027, 1, 31), D("0"))):
+        stand = abstimmung(db, t, tag)
+        assert (stand["nebenbuch"], stand["hauptbuch"], stand["abgestimmt"]) == (erwartet, erwartet, True), tag
+
+
+def _docflow_storno(db, t, beleg):
+    """Storno ueber Docflow (Beleg reversed, Buchung gegengebucht) - wie in der Maske; bei Bedarf mit Freigabe."""
+    from app.api.v1.schemas.docflow_schemas import DocflowReverseRequest
+    from app.core.exceptions import ConflictError
+    from app.services.docflow_freigabe import DocflowFreigabe
+    from app.services.docflow_service import DocflowService
+
+    def storno():
+        DocflowService(db, t, "einkauf").reverse_document(
+            beleg, DocflowReverseRequest(idempotency_key=f"s-{uuid.uuid4().hex}", reason="Test-Storno"))
+
+    try:
+        storno()
+    except ConflictError as gesperrt:
+        if "Freigabe erforderlich" not in str(gesperrt):
+            raise
+        db.rollback()
+        freigabe = DocflowFreigabe(db, t).beantrage(beleg, "reverse", "einkauf", "Storno")
+        DocflowFreigabe(db, t).entscheide(beleg, freigabe["id"], CONTROLLER, True, "geprueft")
+        storno()
+
+
+def test_abstimmung_bei_teilrechnung_und_storno(strecke):
+    from sqlalchemy import text
+
+    from app.finance.we_re import abstimmung
+
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant)
+    gr_pos = db.execute(text("SELECT id FROM domain_docflow.document_items WHERE header_id = :h"),
+                        {"h": eingang}).scalar()
+    rechnung = _rechnung(db, t, eingang, menge={str(gr_pos): 10})
+    stand = abstimmung(db, t)
+    assert (stand["nebenbuch"], stand["hauptbuch"], stand["abgestimmt"]) == (D("4800.00"), D("4800.00"), True)
+    _docflow_storno(db, t, rechnung)
+    stand = abstimmung(db, t)
+    assert (stand["nebenbuch"], stand["hauptbuch"], stand["abgestimmt"]) == (D("8000.00"), D("8000.00"), True)
+    _rechnung(db, t, eingang, menge={str(gr_pos): 25})  # erneute Buchung nach Storno
+    stand = abstimmung(db, t)
+    assert (stand["nebenbuch"], stand["hauptbuch"], stand["abgestimmt"]) == (D("0"), D("0"), True)
+
+
+def test_mehrere_artikel_warengruppen_und_steuersaetze(strecke):
+    from app.finance.we_re import offene_positionen
+
+    db, t, lieferant = strecke
+    eingang = _lieferung(db, t, lieferant, [
+        {"article_number": "DUENGER-1", "quantity": 10, "unit": "t", "unit_price": 300, "tax_code": "9"},
+        {"article_number": "MINERAL-1", "quantity": 2, "unit": "t", "unit_price": 1000, "tax_code": "8"}])
+    ergebnis = _bestaetigen(db, t, eingang)["payload"]
+    assert _salden(db, ergebnis["journal_entry_id"]) == {EINSATZ: D("5000.00"), WE_RE: D("-5000.00")}
+    salden = _salden(db, _rechnungsjournal(db, t, _rechnung(db, t, eingang)))
+    assert salden[WE_RE] == D("5000.00") and salden["1576"] == D("570.00") and salden["1571"] == D("140.00")
+    assert "3400" not in salden and "3300" not in salden
+    assert offene_positionen(db, t) == []
+
+
+def test_fremde_frachtrechnung_beruehrt_we_re_nicht(strecke):
+    from app.api.v1.schemas.docflow_schemas import DocflowCreateRequest
+    from app.finance.we_re import abstimmung
+    from app.services.docflow_service import DocflowService
+
+    db, t, lieferant = strecke
+    _strecke_mit_rechnung(db, t, lieferant)
+    fracht = DocflowService(db, t, "einkauf").create_document(DocflowCreateRequest.model_validate({
+        "doc_type": "purchase_invoice", "doc_number": f"FR-{uuid.uuid4().hex[:6]}", "supplier_id": lieferant,
+        "document_date": "2026-11-26T10:00:00",
+        "items": [{"article_number": "FRACHT", "quantity": 1, "unit": "Stk", "unit_price": 450, "tax_code": "9"}]}))
+    DocflowService(db, t, "einkauf").release(fracht, f"r-{uuid.uuid4().hex}", None, "einkauf")
+    _rechnung_buchen(db, t, fracht)
+    salden = _salden(db, _rechnungsjournal(db, t, fracht))
+    assert WE_RE not in salden and salden["3400"] == D("450.00")
+    stand = abstimmung(db, t)
+    assert (stand["nebenbuch"], stand["abgestimmt"]) == (D("8000.00"), True)
+
+
+def test_qualitaetsabschlag_als_preisminderung(strecke):
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant)
+    salden = _salden(db, _rechnungsjournal(db, t, _rechnung(db, t, eingang, preis=312)))  # 8 EUR/t Feuchteabzug
+    assert salden[WE_RE] == D("8000.00") and salden["3400"] == D("-200.00")
+
+
+def test_widerspruechliche_bestellverknuepfung_wird_nicht_aufgeloest(strecke):
+    from sqlalchemy import text
+
+    from app.core.exceptions import ValidationFailedError
+
+    db, t, lieferant = strecke
+    eingang = _lieferung(db, t, lieferant, [{"article_number": "DUENGER-1", "quantity": 1, "unit": "t",
+                                             "unit_price": 300}])
+    zweite = _lieferung(db, t, lieferant, [{"article_number": "DUENGER-1", "quantity": 1, "unit": "t",
+                                            "unit_price": 300}])
+    fremd = db.execute(text("SELECT from_header_id FROM domain_docflow.document_links WHERE to_header_id = :e"),
+                       {"e": zweite}).scalar()
+    db.execute(text("INSERT INTO domain_docflow.document_links (id, tenant_id, from_header_id, to_header_id, "
+                    "relation_type, created_at) VALUES (:id, :t, :f, :e, 'order_to_receipt', now())"),
+               {"id": str(uuid.uuid4()), "t": t, "f": fremd, "e": eingang})
+    with pytest.raises(ValidationFailedError, match="mehreren Bestellungen"):
+        _bestaetigen(db, t, eingang)

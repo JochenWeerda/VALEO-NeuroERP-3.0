@@ -27,6 +27,14 @@ def upgrade() -> None:
         ALTER TABLE domain_erp.we_re_positionen ADD CONSTRAINT ck_we_re_ohne_preis_nie_gebucht
             CHECK (preisquelle <> 'keine' OR status IN ('klaerung', 'erledigt'));
 
+        -- Aufloesung einer Klaerung (Review 08.12.2026): nachvollziehbar, wer wann mit welchem frueheren Grund.
+        ALTER TABLE domain_erp.we_re_positionen
+            ADD COLUMN aufgeloest_von text,
+            ADD COLUMN aufgeloest_am timestamptz,
+            ADD COLUMN frueherer_klaerungsgrund text,
+            ADD CONSTRAINT ck_we_re_aufloesung_vollstaendig
+                CHECK ((aufgeloest_am IS NULL) = (aufgeloest_von IS NULL));
+
         CREATE TABLE domain_erp.we_re_verrechnungen (
             id varchar(36) PRIMARY KEY DEFAULT gen_random_uuid()::text,
             tenant_id varchar(64) NOT NULL REFERENCES domain_shared.tenants(id),
@@ -60,6 +68,8 @@ def upgrade() -> None:
 def downgrade() -> None:
     op.execute("""
         DROP TABLE domain_erp.we_re_verrechnungen;
+        ALTER TABLE domain_erp.we_re_positionen DROP CONSTRAINT ck_we_re_aufloesung_vollstaendig,
+            DROP COLUMN aufgeloest_von, DROP COLUMN aufgeloest_am, DROP COLUMN frueherer_klaerungsgrund;
         ALTER TABLE domain_erp.we_re_positionen DROP CONSTRAINT ck_we_re_ohne_preis_nie_gebucht;
         ALTER TABLE domain_erp.we_re_positionen ADD CONSTRAINT we_re_positionen_check2
             CHECK (preisquelle <> 'keine' OR status = 'klaerung');

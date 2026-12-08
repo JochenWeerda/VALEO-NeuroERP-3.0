@@ -90,18 +90,18 @@ def _we_re_verrechnen(fin: Any, zeilen: list[dict[str, Any]], plan: list[dict[st
             if _schluessel(zeile) != schluessel or not zeile.get("debit_amount"):
                 continue
             weg = min(Decimal(str(zeile["debit_amount"])), rest)
-            zeile["debit_amount"] = float(Decimal(str(zeile["debit_amount"])) - weg)
+            zeile["debit_amount"] = Decimal(str(zeile["debit_amount"])) - weg
             rest -= weg
         if rest > 0:  # Rechnung unter dem WE/RE-Wert: Minderaufwand im Haben derselben Aufwandszeile
             vorlage = next((z for z in zeilen if _schluessel(z) == schluessel), None)
             if vorlage is None:
                 raise Steuerklaerung(f"WE/RE-Verrechnung: kein Aufwand zum Steuerschluessel {schluessel}.")
-            vorlage["credit_amount"] = float(Decimal(str(vorlage.get("credit_amount") or 0)) + rest)
+            vorlage["credit_amount"] = Decimal(str(vorlage.get("credit_amount") or 0)) + rest
             vorlage["description"] = f"Minderaufwand WE/RE Steuerschluessel {schluessel}"
     for z in plan:
         if z["betrag"] > 0:
-            zeilen.append({"account_id": fin.account_id_for_number(z["we_re_konto"]), "debit_amount": float(z["betrag"]),
-                           "credit_amount": 0, "description": f"WE/RE Verrechnung Position {z['line_number']}"})
+            zeilen.append({"account_id": fin.account_id_for_number(z["we_re_konto"]), "debit_amount": z["betrag"],
+                           "credit_amount": Decimal(0), "description": f"WE/RE Verrechnung Position {z['line_number']}"})
     return [z for z in zeilen if z.get("debit_amount") or z.get("credit_amount")]
 
 
@@ -137,13 +137,13 @@ def buche_eingangsrechnung(
         if agrar is None:
             zeilen.append({
                 "account_id": fin.account_id_for_number(gruppe.aufwandskonto),
-                "debit_amount": float(gruppe.netto), "credit_amount": 0, "_steuer": gruppe.tax_code,
+                "debit_amount": gruppe.netto, "credit_amount": Decimal(0), "_steuer": gruppe.tax_code,
                 "description": f"Aufwand Steuerschluessel {gruppe.tax_code}",
             })
         if gruppe.steuer > Decimal("0"):
             zeilen.append({
                 "account_id": fin.account_id_for_number(gruppe.vorsteuerkonto),
-                "debit_amount": float(gruppe.steuer), "credit_amount": 0,
+                "debit_amount": gruppe.steuer, "credit_amount": Decimal(0),
                 "description": f"Vorsteuer {gruppe.satz.normalize():f} % Steuerschluessel {gruppe.tax_code}",
             })
     # Z2d-2: bestaetigte Streckenlieferungen verrechnen - WE/RE statt Aufwand; die Differenz bleibt Aufwand.
@@ -155,7 +155,7 @@ def buche_eingangsrechnung(
         zeilen = _we_re_verrechnen(fin, zeilen, we_re_plan)
     zeilen.append({
         "account_id": fin.account_id_for_number(kreditorenkonto(db, tenant_id, invoice)),
-        "debit_amount": 0, "credit_amount": float(brutto),
+        "debit_amount": Decimal(0), "credit_amount": brutto,
         "description": f"Verbindlichkeit {nummer}",
         # Personenkonto des Kreditors (M3, app/finance/personenkonto.py)
         "partner_konto": kreditorkonto_fuer_lieferant(

@@ -115,3 +115,25 @@ weiter) → vorläufiger Abrechnungspreis (Lieferbeleg) → Klärung. Eine Schä
 kommt erst mit ausdrücklicher, begründeter Erfassung. Gespeichert: Preis, Quelle, Herkunft, Regelversion `WERE-2026.12`.
 Nebenkosten (Fracht, Maut, Energie) und Qualitätsabschläge folgen mit Z2d-2 über die Rechnungsdifferenz bzw. eigene
 Positionen der Lieferung; eine separate Frachtabrechnung wird nicht doppelt erfasst.
+
+### Z2d-2 und unabhängiger Code-Review (08.12.2026)
+
+| Prüfpunkt | Umsetzung |
+|---|---|
+| Einzeiliger Kontrakt eines anderen Artikels als Preisquelle | entfernt: Kontraktpreis nur aus der Zeile **genau dieses** Artikels; mehrdeutig = kein Kontraktpreis |
+| Auflösung von Klärungen | `klaerung_aufloesen` / `POST /fibu/we-re/{id}/klaerung-aufloesen`: neu bewerten und kontieren, nur dann buchen; früherer Grund, wer, wann an der Position; zweite Auflösung abgelehnt; vorab berechnete Lieferungen löst die Rechnung |
+| Historischer Stichtag | `offene_positionen(bis=…)` rechnet gebucht/verrechnet/storniert nach Journaldatum zum Stichtag – Dezember-Lieferung mit Januar-Rechnung ist zum 31.12. offen |
+| Decimal bis in den Buchungsdienst | WE/RE- und Eingangsrechnungszeilen übergeben Decimal; keine Nullzeilen (Ledger-Vertrag `validate_balanced`) |
+| Eindeutige Bestellreferenz | mehrere verknüpfte Bestellungen = Fehler statt `LIMIT 1` |
+| Abstimmung | `abstimmung` / `GET /fibu/we-re/abstimmung?stichtag=`: Nebenbuch gegen Hauptbuch der WE/RE-Konten, Rechnungen ohne Kreditoren-OP; weist aus, korrigiert nicht |
+
+Integrationstests (`tests/test_we_re_strecke.py`, Prüfstand, echte Dienste): Rechnung zum Lieferpreis, darüber (323 €/t)
+und darunter, Qualitätsabschlag als Preisminderung, Teilrechnung + Restrechnung, doppelte Rechnung, Storno über Docflow
+und erneute Buchung, Rechnung vor Lieferung, mehrere Artikel/Warengruppen und Steuersätze (7 %/19 %), fremde
+Frachtrechnung, Dezember/Januar mit Stichtagsabstimmung, Klärung auflösen, widersprüchliche Bestellverknüpfung.
+
+Offen (bewusst): **parallele** Rechnungsbuchungen sind über `FOR UPDATE` auf den WE/RE-Positionen, die Docflow-Sperre je
+Quellbeleg und den eindeutigen Verrechnungsindex abgesichert, aber noch nicht mit zwei echten, committenden Verbindungen
+getestet. **Sammelrechnung über mehrere Wareneingänge** lässt Docflow heute nicht zu (Rechnung aus genau einem
+Wareneingang; aus der Bestellung nur ohne Lieferungen) – die Verrechnung ist dafür vorbereitet (FIFO über die
+Bestellposition). **Mengenabzug mit Schlussabrechnung** (Restmenge ausbuchen) folgt mit Z2c (Rechnungsprüfung).

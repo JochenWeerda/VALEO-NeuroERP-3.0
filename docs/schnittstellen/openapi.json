@@ -91915,6 +91915,52 @@
         "title": "Kettenglied",
         "type": "object"
       },
+      "KlaerungAufgeloest": {
+        "properties": {
+          "betrag": {
+            "title": "Betrag",
+            "type": "string"
+          },
+          "journal_entry_id": {
+            "title": "Journal Entry Id",
+            "type": "string"
+          },
+          "position_id": {
+            "title": "Position Id",
+            "type": "string"
+          },
+          "preisquelle": {
+            "title": "Preisquelle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position_id",
+          "journal_entry_id",
+          "betrag",
+          "preisquelle"
+        ],
+        "title": "KlaerungAufgeloest",
+        "type": "object"
+      },
+      "KlaerungAufloesen": {
+        "properties": {
+          "buchungsdatum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buchungsdatum"
+          }
+        },
+        "title": "KlaerungAufloesen",
+        "type": "object"
+      },
       "KnowledgeGraphPathRequest": {
         "properties": {
           "source_id": {
@@ -176590,6 +176636,53 @@
         "description": "Response schema for wartung endpoints.",
         "properties": {},
         "title": "WartungOut",
+        "type": "object"
+      },
+      "WeReAbstimmung": {
+        "properties": {
+          "abgestimmt": {
+            "title": "Abgestimmt",
+            "type": "boolean"
+          },
+          "differenz": {
+            "title": "Differenz",
+            "type": "string"
+          },
+          "hauptbuch": {
+            "title": "Hauptbuch",
+            "type": "string"
+          },
+          "klaerungen": {
+            "title": "Klaerungen",
+            "type": "integer"
+          },
+          "nebenbuch": {
+            "title": "Nebenbuch",
+            "type": "string"
+          },
+          "rechnungen_ohne_kreditoren_op": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Rechnungen Ohne Kreditoren Op",
+            "type": "array"
+          },
+          "stichtag": {
+            "format": "date",
+            "title": "Stichtag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stichtag",
+          "nebenbuch",
+          "hauptbuch",
+          "differenz",
+          "klaerungen",
+          "rechnungen_ohne_kreditoren_op",
+          "abgestimmt"
+        ],
+        "title": "WeReAbstimmung",
         "type": "object"
       },
       "WeRePosition": {
@@ -298020,6 +298113,63 @@
         ]
       }
     },
+    "/api/v1/fibu/we-re/abstimmung": {
+      "get": {
+        "operationId": "we_re_abstimmung_api_v1_fibu_we_re_abstimmung_get",
+        "parameters": [
+          {
+            "description": "Stichtag (z. B. 31.12.); leer = heute",
+            "in": "query",
+            "name": "stichtag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Stichtag (z. B. 31.12.); leer = heute",
+              "title": "Stichtag"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeReAbstimmung"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Abstimmung WE/RE zum Stichtag",
+        "tags": [
+          "FIBU - WE/RE"
+        ]
+      }
+    },
     "/api/v1/fibu/we-re/offen": {
       "get": {
         "operationId": "geliefert_nicht_berechnet_api_v1_fibu_we_re_offen_get",
@@ -298109,6 +298259,63 @@
           }
         ],
         "summary": "Geliefert, nicht berechnet",
+        "tags": [
+          "FIBU - WE/RE"
+        ]
+      }
+    },
+    "/api/v1/fibu/we-re/{position_id}/klaerung-aufloesen": {
+      "post": {
+        "operationId": "klaerung_aufloesen_api_v1_fibu_we_re__position_id__klaerung_aufloesen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "position_id",
+            "required": true,
+            "schema": {
+              "title": "Position Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KlaerungAufloesen"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KlaerungAufgeloest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Klaerung nach ergaenzter Kontierung oder Preisfeststellung aufloesen",
         "tags": [
           "FIBU - WE/RE"
         ]

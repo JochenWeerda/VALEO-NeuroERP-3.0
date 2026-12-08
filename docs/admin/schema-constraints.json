@@ -9276,6 +9276,11 @@
    "regeln": [
     [
      "check",
+     "ck_we_re_aufloesung_vollstaendig",
+     "CHECK (((aufgeloest_am IS NULL) = (aufgeloest_von IS NULL)))"
+    ],
+    [
+     "check",
      "ck_we_re_ohne_preis_nie_gebucht",
      "CHECK (((preisquelle <> 'keine'::text) OR (status = ANY (ARRAY['klaerung'::text, 'erledigt'::text]))))"
     ],
