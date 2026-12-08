@@ -115,3 +115,34 @@ weiter) → vorläufiger Abrechnungspreis (Lieferbeleg) → Klärung. Eine Schä
 kommt erst mit ausdrücklicher, begründeter Erfassung. Gespeichert: Preis, Quelle, Herkunft, Regelversion `WERE-2026.12`.
 Nebenkosten (Fracht, Maut, Energie) und Qualitätsabschläge folgen mit Z2d-2 über die Rechnungsdifferenz bzw. eigene
 Positionen der Lieferung; eine separate Frachtabrechnung wird nicht doppelt erfasst.
+
+### Z2d-2 und unabhängiger Code-Review (08.12.2026)
+
+| Prüfpunkt | Umsetzung |
+|---|---|
+| Einzeiliger Kontrakt eines anderen Artikels als Preisquelle | entfernt: Kontraktpreis nur aus der Zeile **genau dieses** Artikels; mehrdeutig = kein Kontraktpreis |
+| Auflösung von Klärungen | `klaerung_aufloesen` / `POST /fibu/we-re/{id}/klaerung-aufloesen`: neu bewerten und kontieren, nur dann buchen; früherer Grund, wer, wann an der Position; zweite Auflösung abgelehnt; vorab berechnete Lieferungen löst die Rechnung |
+| Historischer Stichtag | `offene_positionen(bis=…)` rechnet gebucht/verrechnet/storniert nach Journaldatum zum Stichtag – Dezember-Lieferung mit Januar-Rechnung ist zum 31.12. offen |
+| Decimal bis in den Buchungsdienst | WE/RE- und Eingangsrechnungszeilen übergeben Decimal; keine Nullzeilen (Ledger-Vertrag `validate_balanced`) |
+| Eindeutige Bestellreferenz | mehrere verknüpfte Bestellungen = Fehler statt `LIMIT 1` |
+| Abstimmung | `abstimmung` / `GET /fibu/we-re/abstimmung?stichtag=`: Nebenbuch gegen Hauptbuch der WE/RE-Konten, Rechnungen ohne Kreditoren-OP; weist aus, korrigiert nicht |
+
+Integrationstests (`tests/test_we_re_strecke.py`, Prüfstand, echte Dienste): Rechnung zum Lieferpreis, darüber (323 €/t)
+und darunter, Qualitätsabschlag als Preisminderung, Teilrechnung + Restrechnung, doppelte Rechnung, Storno über Docflow
+und erneute Buchung, Rechnung vor Lieferung, mehrere Artikel/Warengruppen und Steuersätze (7 %/19 %), fremde
+Frachtrechnung, Dezember/Januar mit Stichtagsabstimmung, Klärung auflösen, widersprüchliche Bestellverknüpfung.
+
+#### Zweiter Review (PR #321, 08.12.2026)
+
+| Prüfpunkt | Umsetzung |
+|---|---|
+| Verrechnung nur nach Steuerschlüssel | positions- und kontengenau: je verrechneter Menge verlässt der **Rechnungsanteil** den Rechnungsaufwand, WE/RE wird um den WE/RE-Wert ausgeglichen, die Differenz geht auf das **Wareneinsatzkonto der Lieferung** (AGRAR-Zeilen je Position) |
+| Mehrfachverrechnung im laufenden Plan | im Plan reservierte Mengen und Beträge zählen mit; Rechnungsmenge über der Liefermenge = Mengenabweichung (nicht gebucht) |
+| Klärung bei Teilrechnung | erst `erledigt`, wenn die ganze Liefermenge berechnet ist; Restmenge bleibt sichtbar |
+| Stichtag | Rechnungs-, Storno- und Auflösungsdatum aus den Journalen; Erledigung nach Rechnungsdatum; Kreditoren-OP-Prüfung nur für bis zum Stichtag gebuchte Rechnungen |
+| Abstimmung | zusätzlich **je WE/RE-Konto und je Lieferant**; WE/RE-Buchungen ohne Positionsbezug als „nicht zugeordnet“; alle als `we_re` kontierten Konten zählen |
+| Paralleltest | `tests/test_we_re_parallel.py`: zwei unabhängige, committende Verbindungen – genau eine Rechnung verrechnet, die zweite wartet auf die Zeilensperre und scheitert; eindeutiger Index unter gleichzeitigen Einfügungen |
+| Sammelrechnung | Docflow `POST /docflow/{id}/quellen` (`quelle_uebernehmen`): weitere Wareneingänge (bzw. Lieferscheine) in eine ungebuchte Rechnung – gleicher Partner und Währung, Restmengen, Verknüpfung je Quelle; Belegkommando R2 |
+| Journalnummer, Berechtigung | Auflösung weiterer Klärungen derselben Lieferung erhält eine fortlaufende Nummer (`WERE-<Lieferung>-K<n>`, eindeutiger Index je Mandant); der Klärungsendpunkt bucht nur mit Finanz-Schreibrecht **und** angemeldeter Person |
+
+Offen: **Mengenabzug mit Schlussabrechnung** (Restmenge ausbuchen) folgt mit Z2c (Rechnungsprüfung).

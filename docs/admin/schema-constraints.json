@@ -9276,6 +9276,16 @@
    "regeln": [
     [
      "check",
+     "ck_we_re_aufloesung_vollstaendig",
+     "CHECK (((aufgeloest_am IS NULL) = (aufgeloest_von IS NULL)))"
+    ],
+    [
+     "check",
+     "ck_we_re_ohne_preis_nie_gebucht",
+     "CHECK (((preisquelle <> 'keine'::text) OR (status = ANY (ARRAY['klaerung'::text, 'erledigt'::text]))))"
+    ],
+    [
+     "check",
      "we_re_positionen_check",
      "CHECK (((status <> 'klaerung'::text) OR ((klaerung_grund IS NOT NULL) AND (journal_entry_id IS NULL))))"
     ],
@@ -9283,11 +9293,6 @@
      "check",
      "we_re_positionen_check1",
      "CHECK (((status <> ALL (ARRAY['gebucht'::text, 'teilverrechnet'::text, 'verrechnet'::text])) OR ((journal_entry_id IS NOT NULL) AND (betrag IS NOT NULL) AND (betrag > (0)::numeric))))"
-    ],
-    [
-     "check",
-     "we_re_positionen_check2",
-     "CHECK (((preisquelle <> 'keine'::text) OR (status = 'klaerung'::text)))"
     ],
     [
      "check",
@@ -9312,7 +9317,7 @@
     [
      "check",
      "we_re_positionen_status_check",
-     "CHECK ((status = ANY (ARRAY['gebucht'::text, 'teilverrechnet'::text, 'verrechnet'::text, 'klaerung'::text, 'storniert'::text])))"
+     "CHECK ((status = ANY (ARRAY['gebucht'::text, 'teilverrechnet'::text, 'verrechnet'::text, 'klaerung'::text, 'erledigt'::text, 'storniert'::text])))"
     ],
     [
      "eindeutig",
@@ -9346,6 +9351,54 @@
     [
      "we_re_positionen_tenant_id_lieferung_position_id_key",
      "CREATE UNIQUE INDEX we_re_positionen_tenant_id_lieferung_position_id_key ON domain_erp.we_re_positionen USING btree (tenant_id, lieferung_position_id)"
+    ]
+   ]
+  },
+  "domain_erp.we_re_verrechnungen": {
+   "regeln": [
+    [
+     "check",
+     "we_re_verrechnungen_betrag_check",
+     "CHECK ((betrag >= (0)::numeric))"
+    ],
+    [
+     "check",
+     "we_re_verrechnungen_check",
+     "CHECK (((NOT aufgehoben) OR (aufgehoben_durch IS NOT NULL)))"
+    ],
+    [
+     "check",
+     "we_re_verrechnungen_menge_check",
+     "CHECK ((menge > (0)::numeric))"
+    ],
+    [
+     "fremdschluessel",
+     "we_re_verrechnungen_position_id_fkey",
+     "FOREIGN KEY (position_id) REFERENCES domain_erp.we_re_positionen(id)"
+    ],
+    [
+     "fremdschluessel",
+     "we_re_verrechnungen_tenant_id_fkey",
+     "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
+    ],
+    [
+     "primaerschluessel",
+     "we_re_verrechnungen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_we_re_verrechnung_journal",
+     "CREATE INDEX ix_we_re_verrechnung_journal ON domain_erp.we_re_verrechnungen USING btree (tenant_id, journal_entry_id)"
+    ],
+    [
+     "ux_we_re_verrechnung_einmal",
+     "CREATE UNIQUE INDEX ux_we_re_verrechnung_einmal ON domain_erp.we_re_verrechnungen USING btree (tenant_id, position_id, rechnung_position_id) WHERE (NOT aufgehoben)"
+    ],
+    [
+     "we_re_verrechnungen_pkey",
+     "CREATE UNIQUE INDEX we_re_verrechnungen_pkey ON domain_erp.we_re_verrechnungen USING btree (id)"
     ]
    ]
   },

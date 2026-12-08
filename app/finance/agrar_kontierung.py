@@ -110,7 +110,8 @@ def belegzeilen(db: Session, tenant_id: str, beleg_id: str, am: date, belegart: 
         betrag = pos["line_total_net"] if im_haben else -pos["line_total_net"]
         zeilen.append({"account_id": regel["konto_id"], "agrar_regel_id": regel["regel_id"],
                        "debit_amount": max(-betrag, 0), "credit_amount": max(betrag, 0),
-                       "tax_code": pos["tax_code"], "description": f"{rolle} Position {pos['line_number']}"})
+                       "tax_code": pos["tax_code"], "_position": pos["line_number"],
+                       "description": f"{rolle} Position {pos['line_number']}"})
     return zeilen
 
 

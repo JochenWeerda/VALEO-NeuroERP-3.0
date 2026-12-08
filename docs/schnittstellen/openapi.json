@@ -55248,6 +55248,64 @@
         "title": "DocflowOut",
         "type": "object"
       },
+      "DocflowPositionKorrektur": {
+        "description": "Positionsbezogene Fachkorrektur eines Entwurfs (Preis und/oder Menge, Bezug bleibt).",
+        "properties": {
+          "expected_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          },
+          "grund": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Grund",
+            "type": "string"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit_price": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Price"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "DocflowPositionKorrektur",
+        "type": "object"
+      },
       "DocflowPostRequest": {
         "properties": {
           "expected_version": {
@@ -55297,6 +55355,44 @@
           "idempotency_key"
         ],
         "title": "DocflowPostRequest",
+        "type": "object"
+      },
+      "DocflowQuelleUebernehmen": {
+        "description": "Sammelbeleg: Positionen eines weiteren Vorgaengerbelegs uebernehmen (ohne Mengen: ganze Restmenge).",
+        "properties": {
+          "idempotency_key": {
+            "maxLength": 120,
+            "minLength": 8,
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "quantities_by_source_item_id": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "minimum": 0.0,
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantities By Source Item Id"
+          },
+          "quelle_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Quelle Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quelle_id",
+          "idempotency_key"
+        ],
+        "title": "DocflowQuelleUebernehmen",
         "type": "object"
       },
       "DocflowRecordExportRequest": {
@@ -91855,6 +91951,52 @@
           "beleg_nr"
         ],
         "title": "Kettenglied",
+        "type": "object"
+      },
+      "KlaerungAufgeloest": {
+        "properties": {
+          "betrag": {
+            "title": "Betrag",
+            "type": "string"
+          },
+          "journal_entry_id": {
+            "title": "Journal Entry Id",
+            "type": "string"
+          },
+          "position_id": {
+            "title": "Position Id",
+            "type": "string"
+          },
+          "preisquelle": {
+            "title": "Preisquelle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position_id",
+          "journal_entry_id",
+          "betrag",
+          "preisquelle"
+        ],
+        "title": "KlaerungAufgeloest",
+        "type": "object"
+      },
+      "KlaerungAufloesen": {
+        "properties": {
+          "buchungsdatum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buchungsdatum"
+          }
+        },
+        "title": "KlaerungAufloesen",
         "type": "object"
       },
       "KnowledgeGraphPathRequest": {
@@ -176534,6 +176676,69 @@
         "title": "WartungOut",
         "type": "object"
       },
+      "WeReAbstimmung": {
+        "properties": {
+          "abgestimmt": {
+            "title": "Abgestimmt",
+            "type": "boolean"
+          },
+          "differenz": {
+            "title": "Differenz",
+            "type": "string"
+          },
+          "hauptbuch": {
+            "title": "Hauptbuch",
+            "type": "string"
+          },
+          "je_konto": {
+            "items": {
+              "$ref": "#/components/schemas/WeReVergleich"
+            },
+            "title": "Je Konto",
+            "type": "array"
+          },
+          "je_lieferant": {
+            "items": {
+              "$ref": "#/components/schemas/WeReVergleich"
+            },
+            "title": "Je Lieferant",
+            "type": "array"
+          },
+          "klaerungen": {
+            "title": "Klaerungen",
+            "type": "integer"
+          },
+          "nebenbuch": {
+            "title": "Nebenbuch",
+            "type": "string"
+          },
+          "rechnungen_ohne_kreditoren_op": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Rechnungen Ohne Kreditoren Op",
+            "type": "array"
+          },
+          "stichtag": {
+            "format": "date",
+            "title": "Stichtag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stichtag",
+          "je_konto",
+          "je_lieferant",
+          "nebenbuch",
+          "hauptbuch",
+          "differenz",
+          "klaerungen",
+          "rechnungen_ohne_kreditoren_op",
+          "abgestimmt"
+        ],
+        "title": "WeReAbstimmung",
+        "type": "object"
+      },
       "WeRePosition": {
         "properties": {
           "alter_tage": {
@@ -176699,6 +176904,40 @@
           "alter_tage"
         ],
         "title": "WeRePosition",
+        "type": "object"
+      },
+      "WeReVergleich": {
+        "properties": {
+          "differenz": {
+            "title": "Differenz",
+            "type": "string"
+          },
+          "hauptbuch": {
+            "title": "Hauptbuch",
+            "type": "string"
+          },
+          "nebenbuch": {
+            "title": "Nebenbuch",
+            "type": "string"
+          },
+          "schluessel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schluessel"
+          }
+        },
+        "required": [
+          "nebenbuch",
+          "hauptbuch",
+          "differenz"
+        ],
+        "title": "WeReVergleich",
         "type": "object"
       },
       "WebhookPayload": {
@@ -282829,6 +283068,88 @@
         ]
       }
     },
+    "/api/v1/docflow/{doc_id}/items/{item_id}": {
+      "patch": {
+        "operationId": "position_korrigieren_api_v1_docflow__doc_id__items__item_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "doc_id",
+            "required": true,
+            "schema": {
+              "title": "Doc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocflowPositionKorrektur"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocflowCommandResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Position korrigieren (Preis/Menge, Bezug bleibt)",
+        "tags": [
+          "docflow"
+        ]
+      }
+    },
     "/api/v1/docflow/{doc_id}/pos-compliance": {
       "get": {
         "operationId": "get_pos_compliance_api_v1_docflow__doc_id__pos_compliance_get",
@@ -282960,6 +283281,79 @@
           }
         ],
         "summary": "Document erstellen",
+        "tags": [
+          "docflow"
+        ]
+      }
+    },
+    "/api/v1/docflow/{doc_id}/quellen": {
+      "post": {
+        "operationId": "quelle_uebernehmen_api_v1_docflow__doc_id__quellen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "doc_id",
+            "required": true,
+            "schema": {
+              "title": "Doc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocflowQuelleUebernehmen"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocflowCommandResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sammelbeleg: weiteren Vorgaengerbeleg uebernehmen",
         "tags": [
           "docflow"
         ]
@@ -297880,6 +298274,63 @@
         ]
       }
     },
+    "/api/v1/fibu/we-re/abstimmung": {
+      "get": {
+        "operationId": "we_re_abstimmung_api_v1_fibu_we_re_abstimmung_get",
+        "parameters": [
+          {
+            "description": "Stichtag (z. B. 31.12.); leer = heute",
+            "in": "query",
+            "name": "stichtag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Stichtag (z. B. 31.12.); leer = heute",
+              "title": "Stichtag"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeReAbstimmung"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Abstimmung WE/RE zum Stichtag",
+        "tags": [
+          "FIBU - WE/RE"
+        ]
+      }
+    },
     "/api/v1/fibu/we-re/offen": {
       "get": {
         "operationId": "geliefert_nicht_berechnet_api_v1_fibu_we_re_offen_get",
@@ -297969,6 +298420,63 @@
           }
         ],
         "summary": "Geliefert, nicht berechnet",
+        "tags": [
+          "FIBU - WE/RE"
+        ]
+      }
+    },
+    "/api/v1/fibu/we-re/{position_id}/klaerung-aufloesen": {
+      "post": {
+        "operationId": "klaerung_aufloesen_api_v1_fibu_we_re__position_id__klaerung_aufloesen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "position_id",
+            "required": true,
+            "schema": {
+              "title": "Position Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KlaerungAufloesen"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KlaerungAufgeloest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Klaerung nach ergaenzter Kontierung oder Preisfeststellung aufloesen",
         "tags": [
           "FIBU - WE/RE"
         ]
