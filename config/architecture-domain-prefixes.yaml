@@ -142,6 +142,7 @@ domains:
       - steuerzuordnungen
       - zusammenfassende_meldung
       - partner_bankverbindungen
+      - we_re_
       - kontenplan_vorlagen
       - kontenplan_vorlage
       - berichtsschemata

@@ -489,6 +489,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `warehouses` | Warehouse management endpoints |
 | `warengruppen` | Warengruppen 3-stufig — Hauptwarengruppe / Oberwarengruppe / Warengruppe. |
 | `wartung` | Wartung / Anlagenverwaltung — vollständiges CRUD. |
+| `we_re_verpflichtungen` | Liste ‚geliefert, nicht berechnet' (Z2d, 08.12.2026): WE/RE-Positionen aus bestaetigten Streckenlieferungen. |
 | `webhook_system` | Outbound Webhook Registration |
 | `webhooks` | Webhook management endpoints (l3c-webhook) |
 | `webshop_integration` | B2B webshop integration endpoints. |

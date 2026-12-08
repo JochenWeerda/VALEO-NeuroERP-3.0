@@ -549,6 +549,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `warehouse_schema_repair_20260626` | WAREHOUSE-REPAIR-001: domain_inventory.warehouses fehlende Spalten nachziehen. |
 | `warehouse_wms_structure_20260517` | WMS warehouse zones, bins, bin_stock, pick_lists and pick_list_lines |
 | `wave3_wf_trigger_log_20260618` | wave3: wf_trigger_log + bank_statements + bank_statement_lines + waagen_quittungen |
+| `we_re_20261208` | WE/RE-Verpflichtungen (Z2d, Nutzerentscheidung 08.12.2026): bestaetigte Streckenlieferung ohne Rechnung. |
 | `webhook_zustellprotokoll_20261001` | Ein Zustellversuch braucht einen Nachweis. |
 | `webshop_tabellen_20261020` | Webshop-Anbindung: Konfigurationen, Bestellungen und Synchronisationsprotokoll als Tabellen. |
 | `wf_cockpit_persist_20260625` | WF-COCKPIT-PERSIST-001: Persistente Workflow-Cockpit-Tabellen. |

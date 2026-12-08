@@ -866,6 +866,50 @@ class DocflowService:
             self.db.commit()
         return response
 
+    def strecke_bestaetigen(self, doc_id: str, liefer_datum: Optional[date], idempotency_key: str,
+                            expected_version: Optional[int], bestaetigt_von: Optional[str] = None) -> dict[str, Any]:
+        """Streckenlieferung bestaetigt (Z2d, 08.12.2026): Wareneingang einer **Direktlieferung** ohne eigenen Bestand.
+
+        Je Position bewertet und Wareneinsatz an WE/RE gebucht (``app/finance/we_re.py``); ohne belastbare Bewertung
+        oder Kontierung bleibt die Position als Klaerung sichtbar. Beleg ``completed``, Buchung und WE/RE-Positionen
+        in einer Transaktion.
+        """
+        from app.core.business_time import business_today
+        from app.finance import we_re
+
+        self._sperre(doc_id)
+        cached = self.load_idempotent_response("strecke_bestaetigen", doc_id, idempotency_key, {})
+        if cached:
+            self.db.rollback()
+            return {**cached, "idempotent_hit": True}
+        header = self.fetch_header(doc_id)
+        if not header or str(header.get("doc_type")) != "goods_receipt":
+            raise EntityNotFoundError("DocflowDocument", doc_id)
+        if expected_version and int(header.get("version") or 1) != expected_version:
+            raise ConflictError("Version conflict")
+        if str(header.get("status")) != "open":
+            raise ValidationFailedError("Bestaetigt wird nur ein freigegebener Wareneingang.")
+        bestellung = we_re.bestellung_der_lieferung(self.db, self.tenant_id, doc_id)
+        if not we_re.ist_direktlieferung(bestellung):
+            raise ValidationFailedError("Nur ein Wareneingang zu einer Bestellung mit Bestellfall Direktlieferung ist "
+                                        "eine Streckenlieferung - sonst einlagern.")
+        wer = self._wer(bestaetigt_von)
+        tag = liefer_datum or business_today()
+        ergebnis = we_re.lieferung_bestaetigen(self.db, self.tenant_id, header, self.fetch_items(doc_id),
+                                               bestellung or {}, tag, wer)
+        self._kommando("strecke_bestaetigen", f"Lieferung {tag.isoformat()}")
+        self.db.execute(
+            text("UPDATE domain_docflow.document_headers SET status='completed', updated_at=NOW(), version=version+1, "
+                 "updated_by=:wer WHERE id=:id AND tenant_id=:tenant_id"),
+            {"id": doc_id, "tenant_id": self.tenant_id, "wer": wer},
+        )
+        response = {"command": "strecke_bestaetigen", "source_doc_id": doc_id, "target_doc_id": None, "status": "ok",
+                    "payload": {"doc_number": header.get("doc_number"), **ergebnis}}
+        self.store_idempotent_response("strecke_bestaetigen", doc_id, idempotency_key, response, {})
+        self._protokolliere("strecke_bestaetigen", doc_id, ergebnis)
+        self.db.commit()
+        return response
+
     def lieferung_abschliessen(self, doc_id: str, pickliste: str) -> None:
         """Lieferschein ausgeliefert: die Pickliste ist vollstaendig bestaetigt, der Bestand ausgebucht.
 

@@ -8660,7 +8660,7 @@
     [
      "check",
      "ck_kontierung_rolle_v1",
-     "CHECK ((((rolle)::text = ANY ((ARRAY['umsatz'::character varying, 'erloesschmaelerung'::character varying, 'direkte_kosten'::character varying])::text[])) OR (((rolle)::text = ANY ((ARRAY['bestand'::character varying, 'wareneinsatz'::character varying])::text[])) AND ((sparte)::text <> ALL ((ARRAY['dienstleistungen'::character varying, 'logistik'::character varying])::text[])))))"
+     "CHECK ((((rolle)::text = ANY ((ARRAY['umsatz'::character varying, 'erloesschmaelerung'::character varying, 'direkte_kosten'::character varying])::text[])) OR (((rolle)::text = ANY ((ARRAY['bestand'::character varying, 'wareneinsatz'::character varying, 'we_re'::character varying])::text[])) AND ((sparte)::text <> ALL ((ARRAY['dienstleistungen'::character varying, 'logistik'::character varying])::text[])))))"
     ],
     [
      "check",
@@ -9269,6 +9269,83 @@
     [
      "versicherungen_pkey",
      "CREATE UNIQUE INDEX versicherungen_pkey ON domain_erp.versicherungen USING btree (id)"
+    ]
+   ]
+  },
+  "domain_erp.we_re_positionen": {
+   "regeln": [
+    [
+     "check",
+     "we_re_positionen_check",
+     "CHECK (((status <> 'klaerung'::text) OR ((klaerung_grund IS NOT NULL) AND (journal_entry_id IS NULL))))"
+    ],
+    [
+     "check",
+     "we_re_positionen_check1",
+     "CHECK (((status <> ALL (ARRAY['gebucht'::text, 'teilverrechnet'::text, 'verrechnet'::text])) OR ((journal_entry_id IS NOT NULL) AND (betrag IS NOT NULL) AND (betrag > (0)::numeric))))"
+    ],
+    [
+     "check",
+     "we_re_positionen_check2",
+     "CHECK (((preisquelle <> 'keine'::text) OR (status = 'klaerung'::text)))"
+    ],
+    [
+     "check",
+     "we_re_positionen_check3",
+     "CHECK (((verrechnet >= (0)::numeric) AND ((betrag IS NULL) OR (verrechnet <= betrag))))"
+    ],
+    [
+     "check",
+     "we_re_positionen_erfasst_von_check",
+     "CHECK ((TRIM(BOTH FROM erfasst_von) <> ''::text))"
+    ],
+    [
+     "check",
+     "we_re_positionen_menge_check",
+     "CHECK ((menge > (0)::numeric))"
+    ],
+    [
+     "check",
+     "we_re_positionen_preisquelle_check",
+     "CHECK ((preisquelle = ANY (ARRAY['kontraktpreis'::text, 'bestellpreis'::text, 'preisformel'::text, 'vorlaeufiger_abrechnungspreis'::text, 'schaetzung'::text, 'keine'::text])))"
+    ],
+    [
+     "check",
+     "we_re_positionen_status_check",
+     "CHECK ((status = ANY (ARRAY['gebucht'::text, 'teilverrechnet'::text, 'verrechnet'::text, 'klaerung'::text, 'storniert'::text])))"
+    ],
+    [
+     "eindeutig",
+     "we_re_positionen_tenant_id_lieferung_position_id_key",
+     "UNIQUE (tenant_id, lieferung_position_id)"
+    ],
+    [
+     "fremdschluessel",
+     "we_re_positionen_tenant_id_fkey",
+     "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
+    ],
+    [
+     "primaerschluessel",
+     "we_re_positionen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_we_re_lieferung",
+     "CREATE INDEX ix_we_re_lieferung ON domain_erp.we_re_positionen USING btree (tenant_id, lieferung_id)"
+    ],
+    [
+     "ix_we_re_offen",
+     "CREATE INDEX ix_we_re_offen ON domain_erp.we_re_positionen USING btree (tenant_id, status, liefer_datum)"
+    ],
+    [
+     "we_re_positionen_pkey",
+     "CREATE UNIQUE INDEX we_re_positionen_pkey ON domain_erp.we_re_positionen USING btree (id)"
+    ],
+    [
+     "we_re_positionen_tenant_id_lieferung_position_id_key",
+     "CREATE UNIQUE INDEX we_re_positionen_tenant_id_lieferung_position_id_key ON domain_erp.we_re_positionen USING btree (tenant_id, lieferung_position_id)"
     ]
    ]
   },

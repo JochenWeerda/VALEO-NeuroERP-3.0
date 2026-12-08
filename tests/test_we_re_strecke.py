@@ -1,0 +1,256 @@
+"""Z2d: bestaetigte Streckenlieferung bucht Wareneinsatz an WE/RE (Nutzerentscheidung 08.12.2026).
+
+Echte Dienste (DocflowService, Buchungsdienst, Kontierung) gegen PostgreSQL in einer zurueckgerollten Transaktion auf
+dem Pruefstand. Nur synthetische Konten (9xxx), Partner und Betraege. Beispiel der Nutzervorgabe: 25 t Duenger zu
+320 EUR/t -> Wareneinsatz 8.000 EUR an WE/RE 8.000 EUR.
+"""
+from __future__ import annotations
+
+import os
+import uuid
+from datetime import date
+from decimal import Decimal
+
+import pytest
+
+D = Decimal
+EINSATZ, WE_RE = "9300", "9310"  # synthetische Testkonten, kein Mandantenkontenplan
+
+
+@pytest.fixture()
+def strecke():
+    from sqlalchemy import create_engine, text
+    from sqlalchemy.orm import Session
+
+    from testgrenze import pruefstand_erlaubt
+
+    url = os.environ.get("TEST_DATABASE_URL") or os.environ.get("DATABASE_URL", "")
+    if not url or not pruefstand_erlaubt(url):
+        pytest.skip("Nur gegen den Pruefstand")
+    with create_engine(url).connect() as conn:
+        tx = conn.begin()
+        try:
+            t = f"wr-{uuid.uuid4().hex[:8]}"
+            conn.execute(text("INSERT INTO domain_shared.tenants (id, name, is_active) VALUES (:t, :t, true)"), {"t": t})
+            db = Session(bind=conn, join_transaction_mode="create_savepoint")
+            konten = {}
+            for nr, art in ((EINSATZ, "expense"), (WE_RE, "liability")):
+                konten[nr] = str(uuid.uuid4())
+                db.execute(text("INSERT INTO domain_erp.chart_of_accounts (id, tenant_id, account_number, account_name, "
+                                "account_type, category, is_active, posting_blocked) VALUES (:id, :t, :nr, :nr, :a, "
+                                "'test', true, false)"), {"id": konten[nr], "t": t, "nr": nr, "a": art})
+            for nr, gruppe in (("DUENGER-1", "KAS"), ("DUENGER-2", "OHNE-REGEL")):
+                db.execute(text("INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, "
+                                "warengruppe, lagerorte, is_active) VALUES (:id, :t, :nr, :nr, 't', :g, '[]', true)"),
+                           {"id": f"{t}-{nr}", "t": t, "nr": nr, "g": gruppe})
+            for rolle, nr in (("wareneinsatz", EINSATZ), ("we_re", WE_RE)):
+                db.execute(text("INSERT INTO domain_erp.kontierungsregeln_agrar (tenant_id, katalogversion, artikelgruppe, "
+                                "belegart, rolle, sparte, konto_id, gueltig_von, gueltig_bis, freigabegrund, "
+                                "freigegeben_von) VALUES (:t, 1, 'KAS', 'streckenlieferung', :r, 'duenger', :k, "
+                                "DATE '2026-01-01', DATE '2026-12-31', 'synthetischer Test', 'test')"),
+                           {"t": t, "r": rolle, "k": konten[nr]})
+            lieferant = str(uuid.uuid4())
+            db.execute(text("INSERT INTO domain_einkauf.lieferanten (id, tenant_id, lieferantennummer, firmenname) "
+                            "VALUES (:id, :t, 'L-1', 'Testlieferant')"), {"id": lieferant, "t": t})
+            db.commit()
+            yield db, t, lieferant
+        finally:
+            tx.rollback()
+
+
+def _lieferung(db, t, lieferant, positionen, bestellfall="direktlieferung", menge=None):
+    from sqlalchemy import text
+
+    from app.api.v1.schemas.docflow_schemas import DocflowConvertRequest, DocflowCreateRequest
+    from app.services.docflow_service import DocflowService
+
+    svc = DocflowService(db, t, "einkauf")
+    mehr = {"bestellfall__bestellfall": bestellfall} if bestellfall else {}
+    bestellung = svc.create_document(DocflowCreateRequest.model_validate({
+        "doc_type": "purchase_order", "doc_number": f"PO-{uuid.uuid4().hex[:6]}", "supplier_id": lieferant,
+        "document_date": "2026-11-20T10:00:00", "items": positionen, **mehr}))
+    svc.release(bestellung, f"r-{uuid.uuid4().hex}", None, "einkauf")
+    zeilen = db.execute(text("SELECT id FROM domain_docflow.document_items WHERE header_id = :h ORDER BY line_number"),
+                        {"h": bestellung}).scalars().all()
+    mengen = {str(z): m for z, m in zip(zeilen, menge)} if menge else {}
+    eingang = str(svc.convert(bestellung, DocflowConvertRequest(
+        target_doc_type="goods_receipt", idempotency_key=f"c-{uuid.uuid4().hex}",
+        quantities_by_source_item_id=mengen))["target_doc_id"])
+    if db.execute(text("SELECT status FROM domain_docflow.document_headers WHERE id = :id"),
+                  {"id": eingang}).scalar() == "draft":
+        svc.release(eingang, f"r-{uuid.uuid4().hex}", None, "einkauf")
+    return eingang
+
+
+def _bestaetigen(db, t, eingang, tag=date(2026, 11, 25), schluessel=None):
+    from app.services.docflow_service import DocflowService
+
+    return DocflowService(db, t, "disposition").strecke_bestaetigen(
+        eingang, tag, schluessel or f"s-{uuid.uuid4().hex}", None, "disposition")
+
+
+def _salden(db, journal):
+    from sqlalchemy import text
+
+    return {k: D(str(v)) for k, v in db.execute(text("""
+        SELECT coa.account_number, SUM(l.debit_amount - l.credit_amount) FROM domain_erp.journal_entry_lines l
+        JOIN domain_erp.chart_of_accounts coa ON coa.id = l.account_id WHERE l.journal_entry_id = :j
+        GROUP BY coa.account_number"""), {"j": journal}).all()}
+
+
+def test_bestaetigte_strecke_bucht_wareneinsatz_an_we_re_ohne_bestand(strecke):
+    from sqlalchemy import text
+
+    from app.finance.we_re import offene_positionen
+
+    db, t, lieferant = strecke
+    eingang = _lieferung(db, t, lieferant, [{"article_number": "DUENGER-1", "quantity": 25, "unit": "t",
+                                             "unit_price": 320}])
+    ergebnis = _bestaetigen(db, t, eingang)["payload"]
+    assert (ergebnis["gebucht"], ergebnis["klaerung"]) == (1, 0)
+    assert _salden(db, ergebnis["journal_entry_id"]) == {EINSATZ: D("8000.00"), WE_RE: D("-8000.00")}
+    zeile = offene_positionen(db, t)[0]
+    assert (zeile["status"], zeile["preisquelle"], zeile["betrag"], zeile["offen"]) == \
+        ("gebucht", "bestellpreis", D("8000.00"), D("8000.00"))
+    assert zeile["regelversion"] == "WERE-2026.12" and zeile["preisherkunft"].startswith("Bestellung")
+    assert db.execute(text("SELECT status FROM domain_docflow.document_headers WHERE id = :id"),
+                      {"id": eingang}).scalar() == "completed"
+    assert db.execute(text("SELECT count(*) FROM domain_inventory.inventory_stock_movements WHERE tenant_id = :t"),
+                      {"t": t}).scalar() == 0  # kein fiktiver Bestand
+    assert db.execute(text("SELECT count(*) FROM domain_erp.offene_posten WHERE tenant_id = :t"), {"t": t}).scalar() == 0
+
+
+def test_bestaetigte_menge_zaehlt_nicht_die_bestellmenge(strecke):
+    db, t, lieferant = strecke
+    eingang = _lieferung(db, t, lieferant, [{"article_number": "DUENGER-1", "quantity": 25, "unit": "t",
+                                             "unit_price": 320}], menge=[24.5])
+    ergebnis = _bestaetigen(db, t, eingang)["payload"]
+    assert _salden(db, ergebnis["journal_entry_id"])[EINSATZ] == D("7840.00")
+
+
+def test_wiederholte_bestaetigung_bucht_nicht_doppelt(strecke):
+    from sqlalchemy import text
+
+    db, t, lieferant = strecke
+    eingang = _lieferung(db, t, lieferant, [{"article_number": "DUENGER-1", "quantity": 10, "unit": "t",
+                                             "unit_price": 300}])
+    _bestaetigen(db, t, eingang, schluessel="gleich-1234")
+    assert _bestaetigen(db, t, eingang, schluessel="gleich-1234").get("idempotent_hit") is True
+    from app.core.exceptions import ValidationFailedError
+
+    with pytest.raises(ValidationFailedError):  # Beleg ist abgeschlossen - zweite Bestaetigung abgelehnt
+        _bestaetigen(db, t, eingang)
+    assert db.execute(text("SELECT count(*) FROM domain_erp.journal_entries WHERE tenant_id = :t "
+                           "AND source = 'streckenlieferung'"), {"t": t}).scalar() == 1
+
+
+def test_ohne_preis_oder_kontierung_bleibt_klaerung_sichtbar_und_ungebucht(strecke):
+    from app.finance.we_re import offene_positionen
+
+    db, t, lieferant = strecke
+    eingang = _lieferung(db, t, lieferant, [
+        {"article_number": "DUENGER-1", "quantity": 5, "unit": "t", "unit_price": 0},
+        {"article_number": "DUENGER-2", "quantity": 5, "unit": "t", "unit_price": 310}])
+    ergebnis = _bestaetigen(db, t, eingang)["payload"]
+    assert (ergebnis["gebucht"], ergebnis["klaerung"], ergebnis["journal_entry_id"]) == (0, 2, None)
+    gruende = {z["artikel_nr"]: z["klaerung_grund"] for z in offene_positionen(db, t, status="klaerung")}
+    assert gruende["DUENGER-1"].startswith("Keine belastbare Bewertung")
+    assert gruende["DUENGER-2"].startswith("Kontierung fehlt")
+    assert all(z["betrag"] is None for z in offene_positionen(db, t))  # nie Nullbewertung
+
+
+def test_verbindlicher_kontraktpreis_geht_dem_bestellpreis_vor(strecke):
+    from sqlalchemy import text
+
+    from app.finance.we_re import bewerten
+
+    db, t, _ = strecke
+    for nr, modell, preis in (("K-FEST", "fixed", 31.5), ("K-MATIF", "matif", 99)):
+        kid = str(uuid.uuid4())
+        db.execute(text("INSERT INTO domain_ops.kon_contract (contract_id, contract_no, contract_type, party_id, quantity_type, "
+                        "status, unit, pricing_model, total_quantity, tenant_id) VALUES (:id, :nr, 'EINKAUF', 'L-1', "
+                        "'FIX', 'OFFEN', 'dt', :m, 1000, :t)"), {"id": kid, "nr": nr, "m": modell, "t": t})
+        db.execute(text("INSERT INTO domain_ops.kon_contract_line (line_id, contract_id, position_no, article_id, "
+                        "unit_price, tenant_id) VALUES (:id, :k, 1, 'DUENGER-1', :p, :t)"),
+                   {"id": str(uuid.uuid4()), "k": kid, "p": preis, "t": t})
+    fest = bewerten(db, t, {"article_number": "DUENGER-1", "unit": "t", "contract_ref": "K-FEST", "unit_price": 300})
+    assert (fest.quelle, fest.preis) == ("kontraktpreis", D("315.0"))  # 31,50 EUR/dt = 315 EUR/t
+    formel = bewerten(db, t, {"article_number": "DUENGER-1", "unit": "t", "contract_ref": "K-MATIF",
+                              "unit_price": 300})
+    assert formel.quelle == "vorlaeufiger_abrechnungspreis"
+    leer = bewerten(db, t, {"article_number": "DUENGER-1", "unit": "t", "contract_ref": "K-MATIF"})
+    assert leer.quelle == "keine" and "noch nicht festgestellt" in leer.herkunft
+
+
+def test_nur_direktlieferung_ist_eine_streckenlieferung(strecke):
+    from app.core.exceptions import ValidationFailedError
+
+    db, t, lieferant = strecke
+    eingang = _lieferung(db, t, lieferant, [{"article_number": "DUENGER-1", "quantity": 1, "unit": "t",
+                                             "unit_price": 300}], bestellfall=None)
+    with pytest.raises(ValidationFailedError):
+        _bestaetigen(db, t, eingang)
+
+
+def test_gesperrte_periode_schreibt_nichts(strecke, monkeypatch):
+    from sqlalchemy import text
+
+    from app.core.exceptions import ValidationFailedError
+    from app.services.finance_transaction_service import FinanceTransactionService
+
+    db, t, lieferant = strecke
+    eingang = _lieferung(db, t, lieferant, [{"article_number": "DUENGER-1", "quantity": 2, "unit": "t",
+                                             "unit_price": 300}])
+    db.commit()
+
+    def _gesperrt(self, periode):
+        raise ValidationFailedError(f"Periode {periode} ist gesperrt")
+
+    monkeypatch.setattr(FinanceTransactionService, "check_period_open", _gesperrt)
+    with pytest.raises(ValidationFailedError):
+        _bestaetigen(db, t, eingang)
+    db.rollback()
+    assert db.execute(text("SELECT count(*) FROM domain_erp.we_re_positionen WHERE tenant_id = :t"),
+                      {"t": t}).scalar() == 0
+    assert db.execute(text("SELECT status FROM domain_docflow.document_headers WHERE id = :id"),
+                      {"id": eingang}).scalar() == "open"
+
+
+def test_liste_trennt_mandanten(strecke):
+    from app.finance.we_re import offene_positionen
+
+    db, t, lieferant = strecke
+    eingang = _lieferung(db, t, lieferant, [{"article_number": "DUENGER-1", "quantity": 1, "unit": "t",
+                                             "unit_price": 300}])
+    _bestaetigen(db, t, eingang)
+    assert len(offene_positionen(db, t)) == 1
+    assert offene_positionen(db, "fremder-mandant") == []
+    assert offene_positionen(db, t, lieferant_id="anderer") == []
+    assert offene_positionen(db, t, bis=date(2026, 11, 1)) == []
+
+
+def test_liste_ueber_den_lesenden_endpunkt(strecke):
+    from app.api.v1.endpoints.we_re_verpflichtungen import geliefert_nicht_berechnet
+
+    db, t, lieferant = strecke
+    eingang = _lieferung(db, t, lieferant, [{"article_number": "DUENGER-1", "quantity": 25, "unit": "t",
+                                             "unit_price": 320}])
+    _bestaetigen(db, t, eingang)
+    zeilen = geliefert_nicht_berechnet(lieferant_id=None, bis=None, status=None, db=db, tenant_id=t)
+    assert [(z.artikel_nr, z.offen, z.status) for z in zeilen] == [("DUENGER-1", D("8000.00"), "gebucht")]
+
+
+def test_produktivmarke_bricht_bereinigung_ab(strecke):
+    from sqlalchemy import text
+
+    from app.core.produktivmarke import ProduktivmarkeGesetzt, verlange_keine_produktivmarke
+
+    db, t, _ = strecke
+    verlange_keine_produktivmarke(db, [t], zweck="Test")  # ohne Marke: erlaubt
+    db.execute(text("INSERT INTO domain_shared.system_properties (id, tenant_id, property_key, property_value) "
+                    "VALUES (:id, :t, 'produktivstart', '2027-01-01')"), {"id": str(uuid.uuid4()), "t": t})
+    with pytest.raises(ProduktivmarkeGesetzt):
+        verlange_keine_produktivmarke(db, [t], zweck="Test")
+    verlange_keine_produktivmarke(db, ["anderer-mandant"], zweck="Test")
+    with pytest.raises(ProduktivmarkeGesetzt):
+        verlange_keine_produktivmarke(db, zweck="Test")

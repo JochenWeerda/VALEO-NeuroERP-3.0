@@ -25,7 +25,7 @@ SPARTEN_V1 = (
     Sparte("logistik", "Logistik", False),
 )
 GRUNDROLLEN = ("umsatz", "erloesschmaelerung", "direkte_kosten")
-WARENROLLEN = ("wareneinsatz", "bestand")
+WARENROLLEN = ("wareneinsatz", "bestand", "we_re")  # we_re: Strecke ohne Rechnung (Z2d, 08.12.2026)
 GENOSSENSCHAFT = ("geschaeftsguthaben", "ruecklagen", "rueckverguetung", "ergebnisverwendung")
 
 

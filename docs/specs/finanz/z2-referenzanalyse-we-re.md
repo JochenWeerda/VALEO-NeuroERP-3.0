@@ -1,0 +1,117 @@
+# Z2b–Z2d: Referenzanalyse, WE/RE und Umsetzungsplan
+
+Stand 08.12.2026 · ergänzt `zahlungsverkehr-bestand-gap.md` (keine zweite Roadmap) und `op-schreiber-z2.md`.
+
+## 1. Ausgangslage
+
+| Stand | Inhalt |
+|---|---|
+| main | Z1 (#315), Zahlungsbuchung/Geldtransit (#312), Z3 Bankabgleich bucht (#316), Z2a Auszifferung/Zahlungsmeldung (#318) |
+| #319 (Z2b) | Dauerauftrag → Rechnungsentwurf, WF-Trigger-OP-Aktionen entfernt, Memo-Verrechnung ohne OP-Minderung, OP-Schreiber-Ratsche. **Strecke herausgenommen** (Nutzervorgabe 08.12.: eine entstandene Verpflichtung darf nicht verschwinden) |
+| Strecke heute | eigene Tabelle `public.streckengeschaefte` neben Docflow; Abschluss legt einen Kreditoren-OP **ohne** Hauptbuchbuchung an |
+| Docflow Einkauf | Kette `purchase_order → goods_receipt → purchase_invoice` vorhanden; `purchase_invoice` bucht (Aufwand/Vorsteuer an Kreditor) und legt den OP an |
+| Nicht fakturiert | Verkaufsseite: Projektion „nicht fakturierter Lieferschein“ in der Kontroll-Arbeitsliste. **Einkaufsseite: nichts** – keine WE/RE-Buchung, keine Liste „geliefert, nicht berechnet“ |
+
+## 2. Referenzen und Lizenzen (Quellen geprüft 08.12.2026, Sparse-Checkout, nur gelesen)
+
+Alle geprüften Referenzen stehen unter Copyleft. VALEO ist MIT – **keine Code-, Test- oder Datenübernahme**, nur
+öffentlich dokumentierte Konzepte, unabhängig implementiert. Keine Fremdkomponente wird eingebunden; das
+Third-Party-Register bleibt daher unverändert.
+
+| Fremdrepository (Commit) | Modul | Funktion | Lizenz | VALEO-Entsprechung | Entscheidung |
+|---|---|---|---|---|---|
+| frappe/erpnext (0fdbc90) | `stock/doctype/purchase_receipt/services/gl_composer.py` | Wareneingang bucht Bestand an *Stock Received But Not Billed* | GPL-3.0 | Docflow `goods_receipt` | Architekturreferenz (WE/RE) |
+| frappe/erpnext | `accounts/doctype/purchase_invoice/services/gl_composer.py` | Rechnung löst SRBNB gegen Kreditor auf, Preisdifferenz separat | GPL-3.0 | `finance_eingangsrechnung_buchung` | Architekturreferenz |
+| frappe/erpnext | `buying/.../purchase_order/services/drop_ship.py` | Strecke: `delivered_by_supplier`, kein Wareneingang, Lieferstand aus der Bestellung | GPL-3.0 | `streckengeschaefte` | Referenz – **Lücke**: ERPNext bucht bei Strecke bis zur Rechnung nichts |
+| tryton (8a77b16) | `modules/sale_supply_drop_shipment` | Streckenlieferung als eigener Versand mit Lieferanten- und Kundenbewegung | GPL-3.0 | Strecke + Docflow | Architekturreferenz |
+| tryton | `modules/account_stock_continental/stock.py` | Bewegung *supplier → customer* bucht **Wareneinsatz an Wareneingangskonto**, kein Bestandskonto berührt; Rechnung löst das Wareneingangskonto auf | GPL-3.0 | – | **Leitmodell für Z2d** |
+| OCA/contract (9850225) | `contract`, `contract_termination`, `contract_price_revision`, `contract_line_successor`, `contract_mandate` | Verträge mit Positionen, Intervall, Pause/Kündigung, Preisrevision, Mandat | AGPL-3.0 | `dauerauftraege` | Architekturreferenz (Z2b-Folge) |
+| OCA/purchase-workflow (6797c64) | `purchase_stock_picking_invoice_link` u. a. | Verknüpfung Wareneingang ↔ Rechnungszeile | AGPL-3.0 | Docflow-Kette | Architekturreferenz (Z2c) |
+| OCA/account-reconcile (243dc18) | `account_reconcile_oca` | Abstimmung Bank/OP | AGPL-3.0 | Z3 | Referenz (bereits in Z3) |
+| alyf-de/banking (b97ae95) | `banking` | Bankzuordnung, Skonto | GPL-3.0 | Z3/Z5 | Referenz (Z5) |
+
+## 3. Zielmodell Strecke (Z2d) – WE/RE
+
+Leitsatz: Die Verpflichtung entsteht mit der **bestätigten Lieferung**, nicht erst mit der Rechnung; die Vorsteuer
+entsteht erst mit der ordnungsgemäßen Rechnung (§ 15 Abs. 1 Nr. 1 UStG). Strecke erzeugt **keinen** eigenen Bestand.
+
+| Schritt | Beleg (Docflow) | Hauptbuch | OP / Sichtbarkeit |
+|---|---|---|---|
+| Bestellung beim Lieferanten | `purchase_order` (Streckenkennzeichen) | – | Bestellobligo |
+| Verkauf an Kunden | `sales_order` | – | Auftragsbestand |
+| Lieferung Lieferant → Kunde bestätigt (Wiegeschein/Liefernachweis) | Streckenlieferung (Einkauf **und** Verkauf, eine Referenz) | **Wareneinsatz an WE/RE** (netto, ohne Vorsteuer) | Liste „geliefert, nicht berechnet“ = offene WE/RE-Salden je Lieferant |
+| Ausgangsrechnung | `sales_invoice` | Forderung an Erlös + USt | Debitoren-OP |
+| Eingangsrechnung | `purchase_invoice` mit Bezug | **WE/RE an Kreditor**, Vorsteuer an Kreditor, Differenz (Preis/Menge/Qualität) auf Wareneinsatz | Kreditoren-OP; WE/RE-Position ausgeglichen |
+| Zahlungen | Payment Engine (Z1/Z3) | wie bisher | OP ausgeziffert |
+| Abschluss | – | – | Rohertrag: erwartet (Kontrakt), vorläufig (nach Lieferung), endgültig (nach beiden Rechnungen) |
+
+Regeln: keine Doppelbuchung (Rechnung prüft offenen WE/RE-Saldo je Streckenposition); Teillieferungen und Mengeneinheiten
+über `app/core/agrar_units.py`; Monats-/Jahreswechsel: WE/RE bleibt offen und erscheint im Abschluss als
+„Verbindlichkeit aus Lieferung ohne Rechnung“; Storno bucht gegen.
+
+Übergang: Bis Z2d bleibt der bisherige Strecken-OP (Altlast in der Ratsche) – er wird **in Z2d** durch die WE/RE-Buchung
+ersetzt; Alt-OPs ohne Buchung gelten als Testdaten (Nutzerentscheidung 08.12.2026) und werden dabei entfernt.
+
+## 4. Weitere Ziele
+
+- **Z2b-Folge Daueraufträge** (Referenz OCA contract): Vorgangsart unterscheiden (Verkaufsauftrag, Lieferung,
+  Ausgangsrechnung, Eingangsrechnung, Zahlung, Dauerbuchung, Lastschrift); Intervall, Saisonregel, Preisbindung oder
+  aktuelle Preisfindung, Pause/Kündigung, Vorschau, **Idempotenz je Ausführungsperiode** (eindeutig
+  `dauerauftrag_id + periode`), Scheduler über den Prozesskernel. Warenlieferungen erzeugen einen Auftrag/Lieferschein,
+  keine endgültige Rechnung.
+- **Z2c ERS und Rechnungsprüfung**: ERS erzeugt eine kanonische `purchase_invoice` als umsatzsteuerliche Gutschrift
+  (§ 14 Abs. 2 S. 2 UStG, Vereinbarung, Bezeichnung „Gutschrift“), Steuerfindung inkl. § 24 UStG, bestehender
+  `self_billing_buchung`-Weg; Rechnungsprüfung = Three-Way-Match (Bestellung – Wareneingang bzw. Liefernachweis –
+  Rechnung) **ohne** eigene OP-Anlage.
+- **OP-Integrität**: Ratsche zusätzlich datenbankseitig – Trigger protokolliert jede OP-Änderung mit Herkunft
+  (`application_name`/Kommando), damit auch ORM-, Job- und Agentenwege erfasst werden; Abstimmungsbericht Hauptbuch ↔
+  Personenkonten ↔ OP (nur Ausweis, keine stille Korrektur).
+
+## 5. Abgleich mit der bestehenden Roadmap
+
+| Vorschlag 08.12. | Bestehende Roadmap | Einordnung |
+|---|---|---|
+| Z2b Daueraufträge, OP-Schreibwege | Z2 | #319 + Folge-PR Daueraufträge |
+| Z2c ERS, Rechnungsprüfung | Z2 (Rest) | Z2c |
+| Z2d Strecke WE/RE | neu | **Z2d**, vorgezogen (fachliche Lücke) |
+| Z4 Zahlungsbedingungen | Z4 | unverändert |
+| Z5 Skonto | Z5 | unverändert (Kanzleifreigabe) |
+| Z6 Abstimmung HB/Personenkonten/OP | – (Z6 = Lastschrift) | als **Z9** angehängt, Bericht früh (mit Z2d) |
+| Z7 Agrar-E2E | Querschnitt | je Wave E2E-Tests; Gesamtlauf als **Z10** |
+| Z8 Produktivfreigabe | Fahrplan M7/M8 | dort geführt |
+| – | Z6 Lastschrift, Z7 Verrechnung, Z8 Stämme | bleiben |
+
+Reihenfolge: #319 → Z2d (WE/RE, Strecke) → Z2c (ERS, Three-Way-Match) → Daueraufträge-Folge → Z4 → Z5 → Z9 → Z6–Z8.
+
+## 6. Grundsatzentscheidungen
+
+**Nutzerentscheidung 08.12.2026:** (a) Strecke **bucht bei bestätigter Lieferung** Wareneinsatz an WE/RE (netto, zum
+Kontrakt- bzw. Bestellpreis), die Eingangsrechnung löst WE/RE auf. (b) Bisherige Strecken-OPs ohne Buchung gelten als
+**Testdaten** und werden mit Z2d entfernt (wie Altbestellungen, Entscheidung 10.11.).
+
+Offen zur Freigabe durch die Kanzlei:
+
+1. **WE/RE-Konto** je Kontenrahmen (SKR03/SKR04) – Vorschlag nur im privaten Paket, keine Kontonummer im Repo.
+2. **Bewertung der WE/RE-Position**: Kontrakt- bzw. Bestellpreis netto; Differenzen bei Rechnungseingang auf Wareneinsatz.
+Bis zur Freigabe von 1–2 bucht Z2d nicht; die Liste „geliefert, nicht berechnet“ (aus bestätigten Streckenlieferungen
+ohne Rechnung) ist sofort sichtbar und ersetzt den buchungslosen OP erst, wenn die Buchung freigegeben ist.
+
+## 7. Umsetzung Z2d (Nutzerentscheidung 08.12.2026: Architekturentscheidung Z2d)
+
+Strecke ist im Zielmodell **kein eigener Datensatz**, sondern die Docflow-Kette mit Bestellfall „Direktlieferung“:
+`purchase_order` (bestellfall=direktlieferung) → `goods_receipt` als Liefernachweis → `purchase_invoice`, verkaufsseitig
+`sales_order`/`sales_invoice` mit Versandart „direkt“. Die Sondertabelle `public.streckengeschaefte` samt Router und
+Maske ist eine redundante Parallelstruktur und wird entfernt (Z2d-3, ADR Entwicklungsphase).
+
+| PR | Inhalt |
+|---|---|
+| **Z2d-1** | Migration `we_re_20261208` (Tabelle `domain_erp.we_re_positionen`, Kontierungsrolle `we_re`); `app/finance/we_re.py` (Bewertungshierarchie, Buchung Wareneinsatz an WE/RE, Klärung); Docflow-Kommando `strecke_bestaetigen` (`POST /docflow/{id}/strecke-bestaetigen`, Beleg `completed` ohne Lagerzugang); Liste `GET /fibu/we-re/offen`; Produktivmarke `app/core/produktivmarke.py` |
+| Z2d-2 | Eingangsrechnung verrechnet WE/RE (WE/RE + Differenz Wareneinsatz an Kreditor, Vorsteuer aus der zentralen Steuerfindung); kumulierte Rechnungs- gegen Liefermengen, keine Doppelverrechnung, Teil-/Sammelrechnung, Rechnung vor Lieferung, Storno |
+| Z2d-3 | `streckengeschaefte` entfernen (Tabelle, Router, Maske, Navigation), buchungslose Strecken-OPs per Folgemigration mit Produktivmarke löschen, Ratschen-Altlast streichen; Abstimmungsbericht WE/RE-Nebenbuch ↔ Hauptbuchkonto; Rohertrag D5: erwartet/vorläufig/endgültig |
+
+Bewertung (Z2d-1): verbindlicher Kontraktpreis (Preismodell fest, Kontraktzeile genau dieses Artikels, Einheit über
+`agrar_units`) → Bestellpreis (Quellposition, Preiseinheit) → Preisformel (MATIF/Pool/Folge: noch nicht festgestellt →
+weiter) → vorläufiger Abrechnungspreis (Lieferbeleg) → Klärung. Eine Schätzung wird nie automatisch gebildet; sie
+kommt erst mit ausdrücklicher, begründeter Erfassung. Gespeichert: Preis, Quelle, Herkunft, Regelversion `WERE-2026.12`.
+Nebenkosten (Fracht, Maut, Energie) und Qualitätsabschläge folgen mit Z2d-2 über die Rechnungsdifferenz bzw. eigene
+Positionen der Lieferung; eine separate Frachtabrechnung wird nicht doppelt erfasst.

@@ -93,6 +93,11 @@ class DocflowStoreRequest(DocflowReleaseRequest):
     lager: str = Field(..., min_length=1, max_length=100)
 
 
+class DocflowStreckeRequest(DocflowReleaseRequest):
+    """Streckenlieferung bestaetigen (Z2d): Lieferdatum laut Liefer-/Wiegenachweis; leer = heute."""
+    liefer_datum: Optional[date] = None
+
+
 class DocflowReverseRequest(BaseModel):
     idempotency_key: str = Field(..., min_length=8, max_length=120)
     reason: str = Field(..., min_length=3, max_length=300)
