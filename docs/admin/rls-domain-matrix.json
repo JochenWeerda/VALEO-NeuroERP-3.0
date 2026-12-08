@@ -1672,6 +1672,7 @@
     "app/api/v1/endpoints/payment_runs.py",
     "app/api/v1/endpoints/purchase_invoice_verification.py",
     "app/api/v1/endpoints/rohware_sammelabrechnung.py",
+    "app/api/v1/endpoints/strecke.py",
     "app/api/v1/endpoints/zinsabrechnung.py",
     "app/services/agrar_settlement_service.py",
     "app/services/einkauf_compat_service.py",
@@ -1689,7 +1690,7 @@
     "kopfzeile": 1,
     "nutzlast": 1,
     "standardmandant": 1,
-    "token": 17
+    "token": 18
    },
    "standardmandant_stellen": [
     "app/finance/router.py:396",
