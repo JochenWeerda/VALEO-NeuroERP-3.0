@@ -114,6 +114,10 @@ export const entries: AutoGroupRouteEntry[] = [
     "path": "op-verwaltung"
   },
   {
+    "module": "@/pages/fibu/we-re",
+    "path": "we-re"
+  },
+  {
     "module": "@/pages/fibu/quadriga-connector",
     "path": "quadriga-connector"
   },

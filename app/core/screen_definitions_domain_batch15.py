@@ -387,6 +387,44 @@ def build_fibu_op_verwaltung_screen_definition() -> dict[str, Any]:
     }
     return definition
 
+def build_fibu_we_re_screen_definition() -> dict[str, Any]:
+    """Geliefert, nicht berechnet (Z2d, 08.12.2026): WE/RE-Positionen aus bestaetigten Streckenlieferungen."""
+    columns = [
+        {"key": "lieferung_nr", "label": "Lieferung", "filterable": True, "priority": "primary"},
+        {"key": "liefer_datum", "label": "Lieferdatum", "renderKind": "date", "sortable": True},
+        {"key": "lieferant_id", "label": "Lieferant", "filterable": True},
+        {"key": "kontrakt_nr", "label": "Kontrakt", "filterable": True},
+        {"key": "artikel_nr", "label": "Artikel", "filterable": True, "priority": "primary"},
+        {"key": "menge", "label": "Menge", "numeric": True},
+        {"key": "einheit", "label": "Einheit"},
+        {"key": "preis", "label": "Vorlaeufiger Preis", "renderKind": "currency", "numeric": True},
+        {"key": "preisquelle", "label": "Preisquelle", "filterable": True},
+        {"key": "betrag", "label": "Wareneinsatz", "renderKind": "currency", "numeric": True},
+        {"key": "verrechnet", "label": "Berechnet", "renderKind": "currency", "numeric": True},
+        {"key": "offen", "label": "Offen (WE/RE)", "renderKind": "currency", "numeric": True, "priority": "primary"},
+        {"key": "alter_tage", "label": "Alter (Tage)", "numeric": True, "sortable": True},
+        {"key": "status", "label": "Status", "filterable": True, "priority": "primary"},
+        {"key": "klaerung_grund", "label": "Klaerung"},
+    ]
+    definition = build_stamm_list_screen(
+        screen_id="fibu/we-re", domain="finance", title="Geliefert, nicht berechnet",
+        subtitle="WE/RE aus bestaetigten Streckenlieferungen", endpoint="/api/v1/fibu/we-re/offen",
+        row_route="/belege/goods_receipt/{lieferung_id}", columns=columns, actions=[stamm_list_export_action()],
+        row_actions=[], table_profile="financial",
+        purpose="Verpflichtungen aus gelieferter, noch nicht berechneter Ware sehen, Klaerungen finden, abstimmen.",
+        prompts=["Zeige gelieferte, nicht berechnete Ware.", "Welche WE/RE-Positionen sind in Klaerung?"],
+        bundle="finance",
+        no_workflow="Bestaetigt wird am Wareneingang, verrechnet mit der Eingangsrechnung, aufgeloest ueber die Klaerung.",
+    )
+    definition["listExperience"] = {
+        "searchFields": ["lieferung_nr", "artikel_nr", "kontrakt_nr", "lieferant_id", "status"],
+        "aggregates": [{"key": "all", "label": "Offene WE/RE-Positionen", "conditions": []}],
+        "export": {"filenamePrefix": "WE-RE-", "delimiter": ";",
+                   "columns": [{"key": c["key"], "label": c["label"]} for c in columns]},
+    }
+    return definition
+
+
 def build_fibu_sachkonto_screen_definition() -> dict[str, Any]:
     columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
     return build_stamm_list_screen(
@@ -3238,6 +3276,7 @@ BATCH15_SCREEN_BUILDERS: dict[str, Any] = {
     "fibu/guv": build_fibu_guv_screen_definition,
     "fibu/monatswerte": build_fibu_monatswerte_screen_definition,
     "fibu/op-skonto-auszifferung": build_fibu_op_skonto_auszifferung_screen_definition,
+    "fibu/we-re": build_fibu_we_re_screen_definition,
     "fibu/op-verwaltung": build_fibu_op_verwaltung_screen_definition,
     "fibu/sachkonto": build_fibu_sachkonto_screen_definition,
     "fibu/sicherheiten": build_fibu_sicherheiten_screen_definition,

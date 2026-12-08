@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05",
+  "generatedAt": "2026-12-08",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -16545,6 +16545,36 @@
       "agent_contract_url": "/api/v1/masks/fibu/verbindlichkeiten-liste/agent-contract",
       "screen_definition_url": "/api/v1/masks/fibu/verbindlichkeiten-liste/screen-definition",
       "readiness_url": "/api/v1/masks/fibu/verbindlichkeiten-liste/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "finance.ap_invoice.propose",
+        "fibu.open_items.list",
+        "fibu.dunning.status"
+      ]
+    },
+    {
+      "mask_id": "fibu/we-re",
+      "title": "Geliefert, nicht berechnet",
+      "domain": "finance",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/fibu__we-re/:entityId",
+      "agent_contract_url": "/api/v1/masks/fibu/we-re/agent-contract",
+      "screen_definition_url": "/api/v1/masks/fibu/we-re/screen-definition",
+      "readiness_url": "/api/v1/masks/fibu/we-re/readiness",
       "risk_summary": "low",
       "actions": [
         {

@@ -5390,6 +5390,17 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "fibu/we-re": {
+      "definition_hash": "821796d150de79a1caec918195981bd57bcf4d2451b9d3855f68dfddcc0c0f55",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "fibu/zahlungseingaenge-liste": {
       "definition_hash": "484065cdfa78a294e72f312f6a233f048288843e6483e4bd6986dc685dfe9d7c",
       "gates_passed": [
