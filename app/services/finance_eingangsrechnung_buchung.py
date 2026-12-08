@@ -92,12 +92,12 @@ def _we_re_verrechnen(fin: Any, zeilen: list[dict[str, Any]], plan: list[dict[st
             weg = min(Decimal(str(zeile["debit_amount"])), rest)
             zeile["debit_amount"] = float(Decimal(str(zeile["debit_amount"])) - weg)
             rest -= weg
-        if rest > 0:  # Rechnung unter dem WE/RE-Wert: Minderaufwand
+        if rest > 0:  # Rechnung unter dem WE/RE-Wert: Minderaufwand im Haben derselben Aufwandszeile
             vorlage = next((z for z in zeilen if _schluessel(z) == schluessel), None)
             if vorlage is None:
                 raise Steuerklaerung(f"WE/RE-Verrechnung: kein Aufwand zum Steuerschluessel {schluessel}.")
-            zeilen.append({"account_id": vorlage["account_id"], "debit_amount": 0, "credit_amount": float(rest),
-                           **({"tax_code": vorlage["tax_code"]} if "tax_code" in vorlage else {}), "description": f"Minderaufwand WE/RE Steuerschluessel {schluessel}"})
+            vorlage["credit_amount"] = float(Decimal(str(vorlage.get("credit_amount") or 0)) + rest)
+            vorlage["description"] = f"Minderaufwand WE/RE Steuerschluessel {schluessel}"
     for z in plan:
         if z["betrag"] > 0:
             zeilen.append({"account_id": fin.account_id_for_number(z["we_re_konto"]), "debit_amount": float(z["betrag"]),
