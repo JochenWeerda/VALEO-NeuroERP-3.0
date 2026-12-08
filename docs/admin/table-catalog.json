@@ -23684,6 +23684,7 @@
             "app/api/v1/endpoints/liquidity.py",
             "app/api/v1/endpoints/liquidity_planning.py",
             "app/api/v1/endpoints/mask_frontend_bridges.py",
+            "app/api/v1/endpoints/op_skonto_auszifferung.py",
             "app/api/v1/endpoints/open_items.py",
             "app/api/v1/endpoints/payment_matching.py",
             "app/api/v1/endpoints/payment_runs.py",
@@ -23709,7 +23710,6 @@
           "screens": [
             "disposition/strecken-disposition",
             "fibu/op-skonto-auszifferung",
-            "fibu/zahlungsmeldungen",
             "verkauf/dauerauftraege"
           ],
           "written_by": [
@@ -23717,8 +23717,6 @@
             "app/api/v1/endpoints/dauerauftraege.py",
             "app/api/v1/endpoints/erechnung_import.py",
             "app/api/v1/endpoints/ers_settlement.py",
-            "app/api/v1/endpoints/fibu_zahlungsmeldungen.py",
-            "app/api/v1/endpoints/op_skonto_auszifferung.py",
             "app/api/v1/endpoints/payment_matching.py",
             "app/api/v1/endpoints/payment_runs.py",
             "app/api/v1/endpoints/purchase_invoice_verification.py",
@@ -60526,6 +60524,11 @@
               "name": "created_at",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "journal_entry_id",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [],
@@ -60543,7 +60546,6 @@
             "fibu/op-skonto-auszifferung"
           ],
           "written_by": [
-            "app/api/v1/endpoints/op_skonto_auszifferung.py",
             "app/services/finance_clearing_service.py"
           ]
         },

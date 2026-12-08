@@ -104,3 +104,120 @@ def test_zahlungslauf_bucht_auftrag_an_geldtransit_bank_erst_mit_bestaetigung(fi
     bestaetigt = buche_bankbestaetigung(db, t, laufnummer="ZL-T-1", betrag=D("500"), tag=date(2026, 12, 8),
                                         bankkonto=bank, bediener="test")
     assert _salden(db, bestaetigt) == {"1360": D("500.00"), "1200": D("-500.00")}
+
+
+def test_op_auszifferung_bucht_ueber_den_zahlungseingang_und_storno_bucht_gegen(fibu):
+    from datetime import date as _date
+
+    from fastapi import HTTPException
+    from sqlalchemy import text
+
+    from app.api.v1.endpoints.op_skonto_auszifferung import (SkontoAuszifferungCreate, create_auszifferung,
+                                                             storniere_auszifferung)
+
+    db, t = fibu
+    op_id = db.execute(text("SELECT id FROM domain_erp.offene_posten WHERE tenant_id = :t"), {"t": t}).scalar()
+    with pytest.raises(HTTPException) as skonto:
+        create_auszifferung(SkontoAuszifferungCreate(op_id=op_id, zahlungsdatum=_date(2026, 12, 5),
+                                                     zahlungsbetrag_eur=D("980"), skonto_betrag_eur=D("20")),
+                            db=db, tenant_id=t)
+    assert skonto.value.status_code == 422 and "Skonto" in skonto.value.detail
+    with pytest.raises(HTTPException) as falsch:
+        create_auszifferung(SkontoAuszifferungCreate(op_id=op_id, rechnungsnr="ANDERE", zahlungsdatum=_date(2026, 12, 5),
+                                                     zahlungsbetrag_eur=D("1")), db=db, tenant_id=t)
+    assert falsch.value.status_code == 409
+    aus = create_auszifferung(SkontoAuszifferungCreate(op_id=op_id, zahlungsdatum=_date(2026, 12, 5),
+                                                       zahlungsbetrag_eur=D("1000")), db=db, tenant_id=t)
+    journal = db.execute(text("SELECT journal_entry_id FROM domain_shared.op_auszifferungen WHERE id = :id"),
+                         {"id": aus.id}).scalar()
+    assert journal and _salden(db, journal) == {"1200": D("1000.00"), "1400": D("-1000.00")}
+    assert D(str(db.execute(text("SELECT offen FROM domain_erp.offene_posten WHERE id = :id"), {"id": op_id}).scalar())) == 0
+
+    storniert = storniere_auszifferung(aus.id, db=db, tenant_id=t)
+    assert storniert.storniert is True
+    assert db.execute(text("SELECT status FROM domain_erp.journal_entries WHERE id = :j"), {"j": journal}).scalar() == "reversed"
+    assert D(str(db.execute(text("SELECT offen FROM domain_erp.offene_posten WHERE id = :id"),
+                            {"id": op_id}).scalar())) == D("1000")
+    with pytest.raises(HTTPException) as doppelt:
+        storniere_auszifferung(aus.id, db=db, tenant_id=t)
+    assert doppelt.value.status_code == 409
+
+
+def test_zahlungsmeldung_bucht_ziffert_aus_und_skonto_ist_klaerung(fibu):
+    from datetime import date as _date
+
+    from fastapi import HTTPException
+    from sqlalchemy import text
+
+    from app.api.v1.endpoints.fibu_zahlungsmeldungen import meldung_verarbeiten
+
+    db, t = fibu
+    for nr, skonto in (("ZM-1", 0), ("ZM-2", 20)):
+        db.execute(text("INSERT INTO domain_shared.fibu_zahlungsmeldungen (id, tenant_id, meldungs_nr, kunden_nr, skonto_erlaubt, teilzahlung, aus_fibu, rechnungs_nr, "
+                        "zahlungsdatum, zahlungsbetrag_eur, skonto_betrag_eur, status) VALUES (:id, :t, :nr, 'kd-1', false, true, false, 'AR-T-1', "
+                        ":d, 400, :s, 'eingegangen')"), {"id": f"{t}-{nr}", "t": t, "nr": nr, "d": _date(2026, 12, 5),
+                                                         "s": skonto})
+    db.commit()
+    with pytest.raises(HTTPException) as skonto:
+        meldung_verarbeiten(f"{t}-ZM-2", db=db, tenant_id=t)
+    assert skonto.value.status_code == 422
+    assert db.execute(text("SELECT status FROM domain_shared.fibu_zahlungsmeldungen WHERE id = :id"),
+                      {"id": f"{t}-ZM-2"}).scalar() == "eingegangen"
+    assert meldung_verarbeiten(f"{t}-ZM-1", db=db, tenant_id=t).status == "verarbeitet"
+    assert D(str(db.execute(text("SELECT offen FROM domain_erp.offene_posten WHERE tenant_id = :t"),
+                            {"t": t}).scalar())) == D("600")
+    journal = db.execute(text("SELECT journal_entry_id FROM domain_shared.op_auszifferungen WHERE tenant_id = :t"),
+                         {"t": t}).scalar()
+    assert _salden(db, journal) == {"1200": D("400.00"), "1400": D("-400.00")}
+
+
+def test_auszifferung_und_zahlungsmeldung_fehlerwege_aendern_nichts(fibu, monkeypatch):
+    from datetime import date as _date
+
+    from fastapi import HTTPException
+    from sqlalchemy import text
+
+    from app.api.v1.endpoints.fibu_zahlungsmeldungen import meldung_verarbeiten
+    from app.api.v1.endpoints.op_skonto_auszifferung import (SkontoAuszifferungCreate, create_auszifferung,
+                                                             storniere_auszifferung)
+    from app.core.exceptions import ValidationFailedError
+    from app.services.finance_transaction_service import FinanceTransactionService
+
+    db, t = fibu
+    op_id = db.execute(text("SELECT id FROM domain_erp.offene_posten WHERE tenant_id = :t"), {"t": t}).scalar()
+
+    def _status(aufruf):
+        with pytest.raises(HTTPException) as fehler:
+            aufruf()
+        return fehler.value.status_code
+
+    tag = _date(2026, 12, 5)
+    assert _status(lambda: create_auszifferung(SkontoAuszifferungCreate(op_id="gibt-es-nicht", zahlungsdatum=tag,
+                                                                        zahlungsbetrag_eur=D("1")), db=db, tenant_id=t)) == 404
+    assert _status(lambda: create_auszifferung(SkontoAuszifferungCreate(op_id=op_id, zahlungsdatum=tag,
+                                                                        zahlungsbetrag_eur=D("5000")), db=db, tenant_id=t)) == 422
+    assert _status(lambda: storniere_auszifferung("gibt-es-nicht", db=db, tenant_id=t)) == 404
+
+    aus = create_auszifferung(SkontoAuszifferungCreate(op_id=op_id, zahlungsdatum=tag, zahlungsbetrag_eur=D("100")),
+                              db=db, tenant_id=t)
+
+    def _gesperrt(self, *a, **k):
+        raise ValidationFailedError("Periode 2026-12 ist gesperrt")
+
+    monkeypatch.setattr(FinanceTransactionService, "reverse", _gesperrt)
+    assert _status(lambda: storniere_auszifferung(aus.id, db=db, tenant_id=t)) == 422
+    assert db.execute(text("SELECT storniert FROM domain_shared.op_auszifferungen WHERE id = :id"),
+                      {"id": aus.id}).scalar() is False
+    assert D(str(db.execute(text("SELECT offen FROM domain_erp.offene_posten WHERE id = :id"),
+                            {"id": op_id}).scalar())) == D("900")
+
+    for nr, rechnung, betrag in (("ZM-L", None, 10), ("ZM-X", "AR-UNBEKANNT", 10)):
+        db.execute(text("INSERT INTO domain_shared.fibu_zahlungsmeldungen (id, tenant_id, meldungs_nr, kunden_nr, "
+                        "skonto_erlaubt, teilzahlung, aus_fibu, rechnungs_nr, zahlungsdatum, zahlungsbetrag_eur, "
+                        "skonto_betrag_eur, status) VALUES (:id, :t, :nr, 'kd-1', false, true, false, :r, :d, :b, 0, "
+                        "'eingegangen')"), {"id": f"{t}-{nr}", "t": t, "nr": nr, "r": rechnung, "d": tag, "b": betrag})
+    db.commit()
+    assert _status(lambda: meldung_verarbeiten(f"{t}-ZM-L", db=db, tenant_id=t)) == 422
+    assert _status(lambda: meldung_verarbeiten(f"{t}-ZM-X", db=db, tenant_id=t)) == 422
+    assert db.execute(text("SELECT status FROM domain_shared.fibu_zahlungsmeldungen WHERE id = :id"),
+                      {"id": f"{t}-ZM-X"}).scalar() == "eingegangen"

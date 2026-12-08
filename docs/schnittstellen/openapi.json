@@ -296650,7 +296650,7 @@
         ]
       },
       "post": {
-        "description": "OP mit Skonto ausgleichen.\n\nBei Skonto > 0 wird die Buchung aufgeteilt:\n- Zahlungsbetrag → Bankkonto/Debitorenkonto\n- Skontobetrag → Skontokonto (Erlösminderung)",
+        "description": "OP ausgleichen - ueber den einen Zahlungseingangsweg (Z2, 08.12.2026): Buchung Bank an Forderung, OP-Ausgleich\nund Auszifferungsprotokoll in einer Transaktion. Skonto aendert die Bemessungsgrundlage (§ 17 UStG) und bleibt bis\nzur Freigabe der Skontokonten eine Klaerung. Bis dahin minderte dieser Weg den OP ohne Buchung, schluckte Fehler\nund kappte Ueberzahlungen.",
         "operationId": "create_auszifferung_api_v1_fibu_op_auszifferung_post",
         "requestBody": {
           "content": {
@@ -296791,7 +296791,7 @@
     },
     "/api/v1/fibu/op-auszifferung/{auszifferung_id}/stornieren": {
       "post": {
-        "description": "Auszifferung stornieren — OP wird wieder geöffnet.",
+        "description": "Auszifferung stornieren - Zahlungsbuchung wird gegengebucht, der OP wieder geoeffnet (Z2, 08.12.2026).",
         "operationId": "storniere_auszifferung_api_v1_fibu_op_auszifferung__auszifferung_id__stornieren_post",
         "parameters": [
           {
@@ -298262,7 +298262,7 @@
     },
     "/api/v1/fibu/zahlungsmeldungen/{meldung_id}/verarbeiten": {
       "post": {
-        "description": "Zahlungsmeldung als verarbeitet markieren (OP wurde ausgeziffert).",
+        "description": "Zahlungsmeldung verarbeiten: der gemeldete Zahlungseingang wird ueber den einen Zahlungseingangsweg gebucht\n(Bank an Forderung) und der Debitoren-OP ausgeziffert - mit dem Status in einer Transaktion (Z2, 08.12.2026).\n\nBis dahin wurde zuerst der Status festgeschrieben und der OP danach ohne Buchung gemindert; Fehler wurden\nverschluckt. Skonto ist bis zur Freigabe der Skontokonten eine Klaerung.",
         "operationId": "meldung_verarbeiten_api_v1_fibu_zahlungsmeldungen__meldung_id__verarbeiten_post",
         "parameters": [
           {

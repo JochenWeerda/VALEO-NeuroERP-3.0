@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, architect, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-07
+last_reviewed: 2026-12-08
 version: 1.0.0
 description: Generierter Katalog der domain_*-Tabellen aus information_schema.
 ---
@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 738 Tabellen, 9642 Spalten.**
+**31 Schemas, 738 Tabellen, 9643 Spalten.**
 
 ## Schemas
 
@@ -52,7 +52,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_procurement` | `procurement` | 5 | 52 |
 | `domain_reporting` | `finance` | 6 | 80 |
 | `domain_sales` | `crm` | 6 | 56 |
-| `domain_shared` | `platform` | 181 | 2192 |
+| `domain_shared` | `platform` | 181 | 2193 |
 | `domain_workflow` | `platform` | 3 | 37 |
 
 ## Geschwister-Modelle
@@ -321,7 +321,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_erp.konto_berichtszuordnungen` | `app/finance/bilanzausweis.py`, `app/finance/kontenplan_vorlage.py` | `app/finance/kontenplan_vorlage.py` | — |
 | `domain_erp.lohn_import_runs` | `app/api/v1/endpoints/lohn_connector.py` | `app/api/v1/endpoints/lohn_connector.py` | — |
 | `domain_erp.matching_rules` | `app/api/v1/endpoints/auto_matching.py` | `app/api/v1/endpoints/auto_matching.py` | — |
-| `domain_erp.offene_posten` | `app/api/v1/endpoints/admin_monitoring.py`, `app/api/v1/endpoints/auto_matching.py`, `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/closing_checklists.py`, `app/api/v1/endpoints/compat.py`, `app/api/v1/endpoints/credit_management.py`, `app/api/v1/endpoints/crm_360.py`, `app/api/v1/endpoints/crm_360_reads.py`, `app/api/v1/endpoints/finance_stammdaten.py`, `app/api/v1/endpoints/liquidity.py`, `app/api/v1/endpoints/liquidity_planning.py`, `app/api/v1/endpoints/mask_frontend_bridges.py`, `app/api/v1/endpoints/open_items.py`, `app/api/v1/endpoints/payment_matching.py`, `app/api/v1/endpoints/payment_runs.py`, `app/api/v1/endpoints/rohware_sammelabrechnung.py`, `app/api/v1/endpoints/subsidiary_ledger_reconciliation.py`, `app/crm/router.py`, `app/finance/op_saldo.py`, `app/finance/router.py`, `app/services/closing_checklist_validation.py`, `app/services/finance_clearing_service.py`, `app/services/finance_datev_service.py`, `app/services/finance_dunning_service.py`, `app/services/finance_mahnstufe_service.py`, `app/services/finance_op_service.py`, `app/services/finance_period_service.py`, `app/services/mcp_execution_service.py`, `app/services/open_item_read_source.py`, `app/services/sales_posting_service.py`, `app/services/scheduler_service.py`, `app/services/spiegel_op_abgleich.py`, `app/services/wf_trigger_service.py` | `app/api/v1/endpoints/credit_debit_memos.py`, `app/api/v1/endpoints/dauerauftraege.py`, `app/api/v1/endpoints/erechnung_import.py`, `app/api/v1/endpoints/ers_settlement.py`, `app/api/v1/endpoints/fibu_zahlungsmeldungen.py`, `app/api/v1/endpoints/op_skonto_auszifferung.py`, `app/api/v1/endpoints/payment_matching.py`, `app/api/v1/endpoints/payment_runs.py`, `app/api/v1/endpoints/purchase_invoice_verification.py`, `app/api/v1/endpoints/rohware_sammelabrechnung.py`, `app/api/v1/endpoints/strecke.py`, `app/api/v1/endpoints/zinsabrechnung.py`, `app/services/agrar_settlement_service.py`, `app/services/einkauf_compat_service.py`, `app/services/finance_belegbuchung.py`, `app/services/finance_clearing_service.py`, `app/services/finance_dunning_service.py`, `app/services/finance_eingangsrechnung_buchung.py`, `app/services/sales_posting_service.py`, `app/services/self_billing_buchung.py`, `app/services/wf_trigger_service.py` | `disposition/strecken-disposition`, `fibu/op-skonto-auszifferung`, `fibu/zahlungsmeldungen`, `verkauf/dauerauftraege` |
+| `domain_erp.offene_posten` | `app/api/v1/endpoints/admin_monitoring.py`, `app/api/v1/endpoints/auto_matching.py`, `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/closing_checklists.py`, `app/api/v1/endpoints/compat.py`, `app/api/v1/endpoints/credit_management.py`, `app/api/v1/endpoints/crm_360.py`, `app/api/v1/endpoints/crm_360_reads.py`, `app/api/v1/endpoints/finance_stammdaten.py`, `app/api/v1/endpoints/liquidity.py`, `app/api/v1/endpoints/liquidity_planning.py`, `app/api/v1/endpoints/mask_frontend_bridges.py`, `app/api/v1/endpoints/op_skonto_auszifferung.py`, `app/api/v1/endpoints/open_items.py`, `app/api/v1/endpoints/payment_matching.py`, `app/api/v1/endpoints/payment_runs.py`, `app/api/v1/endpoints/rohware_sammelabrechnung.py`, `app/api/v1/endpoints/subsidiary_ledger_reconciliation.py`, `app/crm/router.py`, `app/finance/op_saldo.py`, `app/finance/router.py`, `app/services/closing_checklist_validation.py`, `app/services/finance_clearing_service.py`, `app/services/finance_datev_service.py`, `app/services/finance_dunning_service.py`, `app/services/finance_mahnstufe_service.py`, `app/services/finance_op_service.py`, `app/services/finance_period_service.py`, `app/services/mcp_execution_service.py`, `app/services/open_item_read_source.py`, `app/services/sales_posting_service.py`, `app/services/scheduler_service.py`, `app/services/spiegel_op_abgleich.py`, `app/services/wf_trigger_service.py` | `app/api/v1/endpoints/credit_debit_memos.py`, `app/api/v1/endpoints/dauerauftraege.py`, `app/api/v1/endpoints/erechnung_import.py`, `app/api/v1/endpoints/ers_settlement.py`, `app/api/v1/endpoints/payment_matching.py`, `app/api/v1/endpoints/payment_runs.py`, `app/api/v1/endpoints/purchase_invoice_verification.py`, `app/api/v1/endpoints/rohware_sammelabrechnung.py`, `app/api/v1/endpoints/strecke.py`, `app/api/v1/endpoints/zinsabrechnung.py`, `app/services/agrar_settlement_service.py`, `app/services/einkauf_compat_service.py`, `app/services/finance_belegbuchung.py`, `app/services/finance_clearing_service.py`, `app/services/finance_dunning_service.py`, `app/services/finance_eingangsrechnung_buchung.py`, `app/services/sales_posting_service.py`, `app/services/self_billing_buchung.py`, `app/services/wf_trigger_service.py` | `disposition/strecken-disposition`, `fibu/op-skonto-auszifferung`, `verkauf/dauerauftraege` |
 | `domain_erp.open_items` | `app/api/v1/endpoints/crm_360.py`, `app/api/v1/endpoints/finance_actions.py`, `app/services/calendar_projection_service.py` | — | — |
 | `domain_erp.payment_returns` | — | `app/api/v1/endpoints/payment_runs.py` | — |
 | `domain_erp.payment_run_items` | `app/api/v1/endpoints/payment_runs.py`, `app/services/finance_freigabe.py`, `app/services/mask_rollout_summary_service.py` | `app/api/v1/endpoints/payment_runs.py` | — |
@@ -720,7 +720,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_shared.neuroassist_state_transitions` | `app/infrastructure/models/neuro_state_models.py` | — | — |
 | `domain_shared.number_ranges` | `app/infrastructure/models/__init__.py`, `app/services/business_partner_service.py` | `app/services/business_partner_service.py` | — |
 | `domain_shared.oberwarengruppen` | `app/api/v1/endpoints/warengruppen.py` | `app/api/v1/endpoints/warengruppen.py` | `artikel/kategorien` |
-| `domain_shared.op_auszifferungen` | `app/api/v1/endpoints/op_skonto_auszifferung.py`, `app/services/finance_clearing_service.py` | `app/api/v1/endpoints/op_skonto_auszifferung.py`, `app/services/finance_clearing_service.py` | `fibu/op-skonto-auszifferung` |
+| `domain_shared.op_auszifferungen` | `app/api/v1/endpoints/op_skonto_auszifferung.py`, `app/services/finance_clearing_service.py` | `app/services/finance_clearing_service.py` | `fibu/op-skonto-auszifferung` |
 | `domain_shared.open_items` | `app/agents/workflows/skonto_optimizer.py`, `app/api/v1/endpoints/crm_kim.py`, `app/api/v1/endpoints/finance_actions.py`, `app/api/v1/endpoints/finance_followup.py`, `app/api/v1/endpoints/liquidity.py` | — | — |
 | `domain_shared.partiegruppen` | `app/api/v1/endpoints/partiestamm.py` | `app/api/v1/endpoints/partiestamm.py` | — |
 | `domain_shared.partiestamm` | `app/api/v1/endpoints/partiestamm.py` | `app/api/v1/endpoints/partiestamm.py` | — |
@@ -1606,7 +1606,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `number_ranges` | `platform` | native | `id` | id, tenant_id, range_type, prefix, start_number, current_value, digit_count, reserved_prefix_digits, is_active, created_at, updated_at |
 | `nuts2_postal_codes` | `platform` | native | `id` | id, postal_code, city, country_code, nuts2_code, nuts_version, valid_from, valid_to, created_at, updated_at |
 | `oberwarengruppen` | `platform` | native | `id` | id, tenant_id, gruppe_nr, bezeichnung, haupt_id, aktiv, created_at |
-| `op_auszifferungen` | `platform` | native | `id` | id, tenant_id, op_id, rechnungsnr, zahlungsdatum, zahlungsbetrag_eur, skonto_betrag_eur, skonto_prozent, gesamtbetrag_eur, zahlungsart, buchungstext, fibu_konto, skonto_konto, status, storniert, created_at |
+| `op_auszifferungen` | `platform` | native | `id` | id, tenant_id, op_id, rechnungsnr, zahlungsdatum, zahlungsbetrag_eur, skonto_betrag_eur, skonto_prozent, gesamtbetrag_eur, zahlungsart, buchungstext, fibu_konto, skonto_konto, status, storniert, created_at, journal_entry_id |
 | `open_items` | `platform` | native | `id` | id, tenant_id, type, partner_id, partner_name, document_number, document_date, due_date, amount, paid_amount, currency, status, created_at, updated_at |
 | `partiegruppen` | `platform` | native | `id` | id, tenant_id, gruppe_nr, bezeichnung, aktiv, created_at |
 | `partiestamm` | `platform` | native | `id` | id, tenant_id, partie_nr, bezeichnung, artikel_nr, lager_nr, partie_typ, gruppe_id, erntejahr, herkunftsland, status, aktiv, created_at |
