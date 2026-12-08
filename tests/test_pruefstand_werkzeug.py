@@ -85,6 +85,32 @@ def test_fremde_migration_kommt_aus_der_git_geschichte_auch_wenn_geloescht(tmp_p
         pruefstand.fremde_migrationen(tmp_path, "gibt_es_nicht", {"basis"}, ziel)
 
 
+def test_fremde_migration_in_aktueller_fassung_auch_wenn_nur_der_rueckweg_korrigiert_wurde(tmp_path):
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(tmp_path), *args], text=True, stderr=subprocess.PIPE)
+
+    git("-c", "init.templateDir=", "init", "-q", "-b", "haupt")
+    git("config", "user.name", "Test")
+    git("config", "user.email", "test@example.invalid")
+    versionen = tmp_path / "alembic" / "versions"
+    versionen.mkdir(parents=True)
+    (versionen / "basis.py").write_text('revision = "basis"\ndown_revision = None\n')
+    git("add", ".")
+    git("commit", "-qm", "basis")
+    git("checkout", "-q", "-b", "fremd")
+    datei = versionen / "fremd_1.py"
+    datei.write_text('revision = "fremd_1"\ndown_revision = "basis"\n# rueckweg alt\n')
+    git("add", ".")
+    git("commit", "-qm", "fremde Migration")
+    datei.write_text('revision = "fremd_1"\ndown_revision = "basis"\n# rueckweg korrigiert\n')
+    git("commit", "-qam", "nur der Rueckweg")  # Kennung unveraendert: log -S findet diesen Commit nicht
+    git("checkout", "-q", "haupt")
+    ziel = tmp_path / "geholt"
+    ziel.mkdir()
+    assert pruefstand.fremde_migrationen(tmp_path, "fremd_1", {"basis"}, ziel) == ["fremd_1"]
+    assert "rueckweg korrigiert" in (ziel / "fremd_1.py").read_text()
+
+
 def test_run_haelt_die_sperre_und_gibt_sie_frei(tmp_path, monkeypatch):
     datei = tmp_path / "sperre.lock"
     monkeypatch.setattr(sperre, "SPERRE", datei)
