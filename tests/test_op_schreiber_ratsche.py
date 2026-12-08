@@ -29,11 +29,8 @@ BUCHUNGSDIENSTE = {
     "app/api/v1/endpoints/zinsabrechnung.py",
     "app/services/finance_dunning_service.py",  # nur Mahnstufe, kein Betrag
 }
-# Altlast Z2c: legen Kreditoren-OPs ohne Buchung an - nur entfernen, nie ergaenzen. Strecke bleibt, bis die
-# wirtschaftliche Verpflichtung aus bestaetigter Lieferung ohne Rechnung anders sichtbar ist (Nutzervorgabe 08.12.2026:
-# ein fehlerhafter Weg darf nicht entfernt werden, wenn damit eine entstandene Verpflichtung verschwindet).
+# Altlast Z2c: legen Kreditoren-OPs ohne Buchung an - nur entfernen, nie ergaenzen. (Strecke: mit Z2d-3b entfernt.)
 OFFEN_Z2C = {
-    "app/api/v1/endpoints/strecke.py",
     "app/api/v1/endpoints/ers_settlement.py",
     "app/api/v1/endpoints/purchase_invoice_verification.py",
 }

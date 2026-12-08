@@ -2476,11 +2476,6 @@
       "source": "alias"
     },
     {
-      "module": "@/pages/disposition/strecken-disposition",
-      "path": "disposition/strecken-disposition",
-      "source": "alias"
-    },
-    {
       "module": "@/pages/disposition/touren-disposition",
       "path": "disposition/touren-disposition",
       "source": "alias"
@@ -5298,11 +5293,6 @@
     {
       "module": "@/pages/strecke/speditionen-fracht-preise",
       "path": "strecke/speditionen-fracht-preise",
-      "source": "auto"
-    },
-    {
-      "module": "@/pages/strecke/streckengeschaeft",
-      "path": "strecke/streckengeschaeft",
       "source": "auto"
     },
     {

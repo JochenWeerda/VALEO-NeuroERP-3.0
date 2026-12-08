@@ -146,3 +146,33 @@ Frachtrechnung, Dezember/Januar mit Stichtagsabstimmung, Klärung auflösen, wid
 | Journalnummer, Berechtigung | Auflösung weiterer Klärungen derselben Lieferung erhält eine fortlaufende Nummer (`WERE-<Lieferung>-K<n>`, eindeutiger Index je Mandant); der Klärungsendpunkt bucht nur mit Finanz-Schreibrecht **und** angemeldeter Person |
 
 Offen: **Mengenabzug mit Schlussabrechnung** (Restmenge ausbuchen) folgt mit Z2c (Rechnungsprüfung).
+
+### Z2d-3 – Oberfläche und Ablösung der Altstruktur (08.12.2026)
+
+| PR | Inhalt |
+|---|---|
+| Z2d-3a (#322) | Belegmaske: „Streckenlieferung bestätigen“ statt „Einlagern“ bei Direktlieferung (Einlagern gesperrt), „Wareneingang/Lieferschein übernehmen“ (Sammelrechnung), „Preis/Menge laut Rechnung“; Liste `fibu/we-re`; E2E-Test mit Kontierung und Vier-Augen-Freigabe |
+| Z2d-3b | Sondertabelle `public.streckengeschaefte`, Router `/strecke/streckengeschaefte`, Modell, Schema, Studio-Screen `strecke/streckengeschaeft`, Cockpit `disposition/strecken-disposition`, Seiten und Frontend-API entfernt; Strecke-Menü zeigt „Streckenbestellungen“ (Docflow) und „Geliefert, nicht berechnet“; Folgemigration `strecke_altstruktur_entfernen_20261208` (mit Z2d-4, da das Baseline-Gate Modulentfernung und neue Migration im selben PR nicht zulässt) löscht nur buchungslose Strecken-OPs (keine Buchung zur Rechnungsnummer) und bricht bei Produktivmarke ab; Ratschen-Altlast `strecke.py` gestrichen; Domänenabnahme KS-14/15/16/18 auf den neuen Weg |
+
+Unverändert bleiben `strecke/disposition` und `strecke/vorlaeufige-streckengeschaefte` (lesen Touren), die
+NaWaRo-Masken und die Frachttarife.
+
+### Z2d-4 – Streckenvorgang und Rohertrag je Vorgang (Plan)
+
+**Befund:** Docflow verknüpft Verkaufsauftrag und Streckenbestellung nicht – Einkaufs- und Verkaufsseite einer Strecke
+laufen getrennt (Domänenabnahme KS-14). Ohne diese Verknüpfung gibt es keinen Rohertrag je Vorgang.
+
+**Zielbild** (Konzept ERPNext *Drop Ship*: Sales Order → Purchase Order mit `delivered_by_supplier`; Tryton
+*sale_supply_drop_shipment*: ein Streckenversand verbindet Verkauf und Einkauf – beides nur Konzept):
+
+1. Neuer Docflow-Übergang **Verkaufsauftrag → Streckenbestellung** (`sales_order → purchase_order`, Bestellfall
+   Direktlieferung, Lieferanschrift = Kunde); die Strecke ist damit ein Vorgang mit beiden Seiten.
+2. **Streckenlieferung bestätigen** meldet die Lieferung auch verkaufsseitig (Lieferschein ohne Lagerabgang, Versandart
+   direkt) – Wiegeschein und Liefernachweis einmal für beide Seiten.
+3. **Rohertrag je Vorgang** als Projektion aus Belegen und Buchungen, keine zweite Rohertragsrechnung:
+   * erwartet = Auftrag − Bestellung (Kontrakt-/Bestellpreise),
+   * vorläufig = Verkauf (Rechnung oder Auftrag) − WE/RE-Wert der bestätigten Lieferung,
+   * endgültig = Ausgangsrechnung − Eingangsrechnung (inkl. verrechneter Differenzen, Nebenkosten, Skonto/Boni aus den
+     Buchungen);
+   * Sichten je Vorgang, Artikel, Kontrakt, Kunde, Lieferant; die periodische D5-Rechnung bleibt die Gesamtsicht und
+     wird über dieselben Konten abgestimmt.

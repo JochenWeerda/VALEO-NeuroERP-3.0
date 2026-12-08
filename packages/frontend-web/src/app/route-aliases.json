@@ -477,10 +477,6 @@
       "path": "strecke/menu"
     },
     {
-      "module": "@/pages/strecke/streckengeschaeft",
-      "path": "strecke/streckengeschaeft"
-    },
-    {
       "module": "@/pages/strecke/disposition",
       "path": "strecke/disposition"
     },
@@ -1143,6 +1139,10 @@
     {
       "module": "@/pages/fibu/op-verwaltung",
       "path": "fibu/op-verwaltung"
+    },
+    {
+      "module": "@/pages/fibu/we-re",
+      "path": "fibu/we-re"
     },
     {
       "module": "@/pages/fibu/sachkonto",
@@ -3399,10 +3399,6 @@
     {
       "module": "@/pages/disposition/saison-planung",
       "path": "disposition/saison-planung"
-    },
-    {
-      "module": "@/pages/disposition/strecken-disposition",
-      "path": "disposition/strecken-disposition"
     },
     {
       "module": "@/pages/dms/archiv-suche",

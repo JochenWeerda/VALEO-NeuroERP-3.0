@@ -1226,12 +1226,23 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
             mcp: { businessDomain: 'logistics', scope: 'logistics:read' },
           },
           {
-            id: 'strecke-streckengeschaeft',
-            label: 'Streckengeschaeft',
+            // Z2d (08.12.2026): Strecke = Docflow-Bestellung mit Bestellfall Direktlieferung
+            id: 'strecke-bestellungen',
+            label: 'Streckenbestellungen',
             icon: FileText,
-            module: '@/pages/strecke/streckengeschaeft',
-            preferredPath: 'strecke/streckengeschaeft',
-            mcp: { businessDomain: 'logistics', scope: 'logistics:write' },
+            module: '@/pages/einkauf/bestellungen-liste',
+            preferredPath: 'einkauf/bestellungen',
+            keywords: ['strecke', 'direktlieferung', 'streckengeschaeft'],
+            mcp: { businessDomain: 'procurement', scope: 'procurement:read' },
+          },
+          {
+            id: 'strecke-we-re',
+            label: 'Geliefert, nicht berechnet',
+            icon: FileText,
+            module: '@/pages/fibu/we-re',
+            preferredPath: 'fibu/we-re',
+            keywords: ['strecke', 'we/re', 'nicht berechnet'],
+            mcp: { businessDomain: 'finance', scope: 'finance:read' },
           },
           {
             id: 'strecke-disposition',

@@ -330,8 +330,8 @@ test.describe('6. Logistik', () => {
     await expect(page.getByRole('heading').first()).toBeVisible()
   })
 
-  test('6.4 Streckengeschäft lädt', async ({ page }) => {
-    const ms = await gotoMeasured(page, '/strecke/streckengeschaeft', 'Streckengeschäft')
+  test('6.4 Strecke: Geliefert, nicht berechnet lädt', async ({ page }) => {
+    const ms = await gotoMeasured(page, '/fibu/we-re', 'Geliefert, nicht berechnet')
     expect(ms).toBeLessThan(PERF_THRESHOLD_MS)
     await expect(page.getByRole('heading').first()).toBeVisible()
   })

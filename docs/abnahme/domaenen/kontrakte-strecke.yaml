@@ -130,7 +130,7 @@ prozesse:
   - id: KS-06
     name: Kontraktdisposition (Abrufe planen, freigeben, als geliefert melden)
     l3: Kontrakt-Abruf je Position mit Wiegeschein; Kontrollen und Mehrlieferung
-    routen: [disposition/kontrakt-abruf, disposition/strecken-disposition]
+    routen: [disposition/kontrakt-abruf]
     rolle: KONTRAKT_BEARBEITEN; Freigabe getrennt von Anlage
     nachweise:
       - tests/test_kontrakt_disposition_vertrag.py::test_tabelle_kommt_aus_der_migration
@@ -142,8 +142,8 @@ prozesse:
     befund: >-
       Der Dispositionsweg ist gegen PostgreSQL und die Migration geprueft: Abruf nur innerhalb der Kontraktmenge, storniert
       bindet keine Menge, Freigabe abgeleitet, Lieferung nur aus der Freigabe, gelieferter Abruf endgueltig, Bindung an
-      den kanonischen Wiegeschein, Mandantentrennung, 503 statt leerer Liste. Die Routen disposition/kontrakt-abruf und
-      disposition/strecken-disposition sind aber generische Cockpits mit Anzahl/Offen und der Aktion Aktualisieren;
+      den kanonischen Wiegeschein, Mandantentrennung, 503 statt leerer Liste. Die Route disposition/kontrakt-abruf ist aber
+      ein generisches Cockpit mit Anzahl/Offen und der Aktion Aktualisieren;
       Abruf anlegen, freigeben und liefern melden stehen dort nicht. Die Disposition-Karte im Arbeitsbereich ist nur mit
       gemocktem API-Client getestet (disposition-board.test.tsx).
     luecken:
@@ -280,36 +280,34 @@ prozesse:
   - id: KS-14
     name: Streckengeschaeft erfassen (Einkaufs- und Verkaufsseite)
     l3: ERFASSUNG > Strecke (Strg+E, Kontrakte Lieferanten/Kunden - Strecke); Reiter STRECKE, LIEFERANTEN/KUNDEN, KONTRAKTE, BE-/ENTLADESTELLE, PARTIE/NLS
-    routen: [strecke/streckengeschaeft, strecke/menu]
+    routen: [einkauf/bestellungen, einkauf/wareneingang, strecke/menu]
     rolle: LOGISTIK (Schreibrecht); Nummer STR-JJJJ-NNNN je Mandant
-    nachweise: []
+    nachweise: [tests/test_we_re_strecke.py::test_e2e_strecke_mit_kontierung_und_vier_augen_freigabe]
     status: teilweise
     befund: >-
-      Endpunkt und Tabelle bestehen (Nummernvergabe je Mandant und Jahr mit Advisory-Lock, anlegen, aendern, loeschen),
-      aber das Modell fuehrt nur die Lieferantenseite: Lieferant, eine Kontraktnummer, Artikel, Netto/MwSt/Brutto.
-      Es gibt weder Kunde noch Verkaufskontrakt, weder Einkaufs- und Verkaufsmenge noch Be-/Entladestelle oder Spedition.
-      Die Maske strecke/streckengeschaeft ist eine reine Liste ohne Aktion (kein Neu, kein Bearbeiten); strecke/menu ist
-      ein leeres Cockpit. Tests: test_strecke_api arbeitet mit Mock-Session und zaehlt nicht; test_gap_fixes_batch1
-      und test_parallel_installation_endpoints pruefen nur Liste 200, 404 und 422 ohne Fachvertrag.
+      Seit Z2d (08.12.2026) ist das Streckengeschaeft die Docflow-Kette mit Bestellfall Direktlieferung: Bestellung,
+      Wareneingang als Liefernachweis, Eingangsrechnung; verkaufsseitig Auftrag/Rechnung mit Versandart direkt. Die
+      Sondertabelle streckengeschaefte (nur Lieferantenseite) ist entfernt. Offen bleibt die durchgaengige Streckenreferenz
+      zwischen Einkaufs- und Verkaufsbelegen sowie Be-/Entladestelle und Spedition je Strecke.
     luecken:
       - text: Kundenseite des Streckengeschaefts fehlt (Kunde, Verkaufskontrakt, VK-Menge und -Preis, Be-/Entladestelle, Spedition); das Modell kennt nur den Lieferanten
         prio: P1
-      - text: Streckengeschaeft laesst sich in der Maske nicht erfassen oder bearbeiten (strecke/streckengeschaeft ist eine Liste ohne Aktionen)
+      - text: Durchgaengige Streckenreferenz zwischen Einkaufs- und Verkaufsbelegen (eine Strecke-Nr. ueber Bestellung, Auftrag, Lieferung, Wiegeschein, Rechnung) fehlt
         prio: P1
       - text: Anlage mit Nummernvergabe und Mandantentrennung als Integrationstest gegen PostgreSQL fehlt
         prio: P2
   - id: KS-15
     name: Streckenliste und Selektion
     l3: Liste Streckengeschaefte (von/bis Strecke-Nr., Artikel, Ernte-Jahr, Datum; unerledigt/erledigt; Vorgaenge getrennt)
-    routen: [strecke/streckengeschaeft, disposition/strecken-disposition]
+    routen: [fibu/we-re, einkauf/bestellungen]
     rolle: LOGISTIK lesen
     nachweise: []
     status: teilweise
     befund: >-
-      Die Liste zeigt Strecke-Nr., Datum, Niederlassung, Lieferant, Artikel, Brutto und Erledigt. Es fehlen die
-      L3-Selektionen nach Ernte-Jahr, Artikelbereich und Datumsbereich sowie die Spalten fuer EK/VK-Kontrakt, Menge, Rest und Fracht.
-      disposition/strecken-disposition ist ein Cockpit mit Anzahl und Offen auf derselben Quelle. Der Listenweg hat nur Mock-Tests
-      und einen Statuscode-Test ohne Fachinhalt.
+      Seit Z2d: Streckenbestellungen in der Bestellliste; gelieferte, nicht berechnete Strecken in fibu/we-re (Lieferung,
+      Lieferant, Kontrakt, Artikel, Menge, vorlaeufiger Preis, offen, Alter, Status) mit Stichtag und Abstimmung, gegen
+      PostgreSQL getestet (tests/test_we_re_strecke.py). Es fehlen die L3-Selektionen nach Ernte-Jahr und Artikelbereich
+      sowie eine Strecken-Sicht mit EK- und VK-Seite nebeneinander.
     luecken:
       - text: Selektion nach Ernte-Jahr, Artikelbereich, Datum und erledigt/unerledigt sowie getrennte Vorgaenge/Positionen wie in L3 nicht vorhanden
         prio: P2
@@ -318,19 +316,18 @@ prozesse:
   - id: KS-16
     name: Streckengeschaeft abschliessen (Lieferantenrechnung, offener Posten)
     l3: Strecke erledigen mit Rechnung; Lieferung/Rechnung je Strecke
-    routen: [strecke/streckengeschaeft]
+    routen: [einkauf/wareneingang, fibu/we-re]
     rolle: LOGISTIK (Schreibrecht)
-    nachweise: []
+    nachweise:
+      - tests/test_we_re_strecke.py::test_bestaetigte_strecke_bucht_wareneinsatz_an_we_re_ohne_bestand
+      - tests/test_we_re_strecke.py::test_e2e_strecke_mit_kontierung_und_vier_augen_freigabe
     status: teilweise
     befund: >-
-      POST /strecke/streckengeschaefte/{id}/close setzt erledigt und die Rechnungsnummer und legt einen Kreditoren-OP an.
-      Fehlschlag der OP-Anlage wird still verschluckt (except ... pass), der Abschluss meldet trotzdem Erfolg. Die Maske
-      hat keine Abschlussaktion. Belegt sind nur 404 bei unbekannter Strecke und 422 ohne Rechnungsnummer
-      (test_gap_fixes_batch1), nicht der Erfolgsweg und nicht der OP.
+      Seit Z2d: Die bestaetigte Lieferung (Wareneingang, Aktion Streckenlieferung bestaetigen) bucht Wareneinsatz an WE/RE
+      ohne Lagerbestand; die Eingangsrechnung verrechnet WE/RE und legt den Kreditoren-OP mit der Buchung an
+      (Vier-Augen-Freigabe bei Abweichung). Der buchungslose OP des alten Abschlusses ist entfernt.
     luecken:
-      - text: Abschluss laesst sich in der Oberflaeche nicht ausloesen; Erfolgsweg inklusive Kreditoren-OP nicht gegen PostgreSQL getestet
-        prio: P2
-      - text: Fehlschlag der OP-Anlage beim Abschluss wird still verschluckt und dem Nutzer nicht gemeldet (Verstoss gegen die Fehlerinvariante)
+      - text: Mengenabzug mit Schlussabrechnung (Restmenge ausbuchen) folgt mit Z2c
         prio: P2
   - id: KS-17
     name: Margenueberwachung der Strecke (Deckungsbeitrag, Rest, Fracht Soll/Ist)
@@ -349,7 +346,7 @@ prozesse:
   - id: KS-18
     name: Streckendisposition und vorlaeufige Streckengeschaefte
     l3: Disposition der Strecken (Lkw, Verladedatum, Be-/Entladestelle)
-    routen: [strecke/disposition, strecke/vorlaeufige-streckengeschaefte, disposition/strecken-disposition]
+    routen: [strecke/disposition, strecke/vorlaeufige-streckengeschaefte]
     rolle: LOGISTIK
     nachweise: []
     status: teilweise
