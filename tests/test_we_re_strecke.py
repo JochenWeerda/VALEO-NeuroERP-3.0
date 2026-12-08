@@ -889,3 +889,45 @@ def test_positionen_korrigieren_als_tabelle_und_quelle_per_belegnummer(strecke):
     _rechnung_buchen(db, t, rechnung)
     salden = _salden(db, _rechnungsjournal(db, t, rechnung))
     assert salden[WE_RE] == D("8000.00") and salden[EINSATZ] == D("30.00")  # 10 t x 3 EUR Mehrpreis
+
+
+def test_e2e_strecke_mit_kontierung_und_vier_augen_freigabe(strecke):
+    """Ganzer Ablauf ohne Ersatzteile: Bestellung (Direktlieferung) -> bestaetigte Lieferung (freigegebene Kontierung)
+    -> Eingangsrechnung mit Preisabweichung -> Buchung gesperrt -> Funktionstrennung -> Freigabe durch den Controller
+    -> Buchung, WE/RE verrechnet, Kreditoren-OP, Abstimmung je Konto und Lieferant."""
+    from sqlalchemy import text
+
+    from app.api.v1.schemas.docflow_schemas import DocflowPostRequest
+    from app.core.exceptions import ConflictError, ValidationFailedError
+    from app.finance.we_re import abstimmung, offene_positionen
+    from app.services.docflow_freigabe import DocflowFreigabe
+    from app.services.docflow_service import DocflowService
+
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant)               # Wareneinsatz 8.000 an WE/RE (Kontierung echt)
+    assert offene_positionen(db, t)[0]["preisquelle"] == "bestellpreis"
+    rechnung = _rechnung(db, t, eingang, preis=323, buchen=False)  # Lieferantenrechnung 323 EUR/t
+    svc = DocflowService(db, t, "einkauf")
+
+    def buchen():
+        svc.post_document(rechnung, DocflowPostRequest(idempotency_key=f"p-{uuid.uuid4().hex}", posted_by="einkauf"))
+
+    with pytest.raises(ConflictError, match="Freigabe erforderlich"):
+        buchen()
+    db.rollback()
+    freigabe = DocflowFreigabe(db, t).beantrage(rechnung, "post", "einkauf", "Preisabweichung 3 EUR/t")
+    with pytest.raises(ValidationFailedError, match="Funktionstrennung"):
+        DocflowFreigabe(db, t).entscheide(rechnung, freigabe["id"], {"sub": "einkauf", "roles": ["controller"]}, True)
+    DocflowFreigabe(db, t).entscheide(rechnung, freigabe["id"], CONTROLLER, True, "geprueft")
+    buchen()
+
+    salden = _salden(db, _rechnungsjournal(db, t, rechnung))
+    assert (salden[WE_RE], salden[EINSATZ], salden["1576"]) == (D("8000.00"), D("75.00"), D("1534.25"))
+    nummer = db.execute(text("SELECT doc_number FROM domain_docflow.document_headers WHERE id = :id"),
+                        {"id": rechnung}).scalar()
+    op = db.execute(text("SELECT betrag, konto_typ FROM domain_erp.offene_posten WHERE tenant_id = :t "
+                         "AND rechnungsnr = :n"), {"t": t, "n": nummer}).one()
+    assert op == (D("9609.25"), "kreditoren")  # 8.075 + 1.534,25 Vorsteuer
+    stand = abstimmung(db, t)
+    assert stand["abgestimmt"] is True and stand["nebenbuch"] == stand["hauptbuch"] == D("0")
+    assert offene_positionen(db, t) == []
