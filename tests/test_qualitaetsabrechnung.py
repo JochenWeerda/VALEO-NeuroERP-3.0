@@ -188,3 +188,44 @@ def test_rest_zugang_mit_recht_und_fachfehler_als_409(strecke):  # noqa: F811 - 
     assert fachfehler.value.status_code == 409 and "Steuerschluessel" in str(fachfehler.value.detail)
     ergebnis = anfrage(QUALITAET, einkauf)
     assert (ergebnis.status, ergebnis.payload["dienstleistungen"]) == ("ok", 2)
+
+
+def test_rohertrag_je_behandlung_ohne_doppelzaehlung(strecke):  # noqa: F811 - Fixture
+    """VK 25 t x 345 = 8.625; EK 25 t x 320 mit C -100, Eingangsfracht 150 (Anschaffungsnebenkosten), Wiegegebuehr 60
+    (Dienstleistung) -> Wareneinsatz 8.050, Rohertrag 575, Dienstleistungen 60 getrennt."""
+    from test_we_re_strecke import _bestaetigen, _kunde
+
+    from app.api.v1.schemas.docflow_schemas import DocflowConvertRequest, DocflowCreateRequest, DocflowPostRequest
+    from app.finance.rohertrag_vorgang import gruppiert, positionen
+    from app.services.docflow_service import DocflowService
+
+    db, t, lieferant = strecke
+    kunde = _kunde(db, t)
+    db.execute(text("UPDATE domain_inventory.articles SET purchase_price = 320, steuerschluessel_einkauf = '9' "
+                    "WHERE tenant_id = :t AND article_number = 'DUENGER-1'"), {"t": t})
+    svc = DocflowService(db, t, "verkauf")
+    auftrag = svc.create_document(DocflowCreateRequest.model_validate({
+        "doc_type": "sales_order", "doc_number": f"SO-{uuid.uuid4().hex[:6]}", "customer_id": kunde,
+        "document_date": "2026-11-18T10:00:00",
+        "items": [{"article_number": "DUENGER-1", "quantity": 25, "unit": "t", "unit_price": 345, "tax_code": "3"}]}))
+    svc.release(auftrag, f"r-{uuid.uuid4().hex}", None, "verkauf")
+    bestellung = str(svc.convert(auftrag, DocflowConvertRequest(
+        target_doc_type="purchase_order", idempotency_key=f"c-{uuid.uuid4().hex}", supplier_id=lieferant))["target_doc_id"])
+    eingang = str(svc.convert(bestellung, DocflowConvertRequest(
+        target_doc_type="goods_receipt", idempotency_key=f"c-{uuid.uuid4().hex}"))["target_doc_id"])
+    lieferschein = _bestaetigen(db, t, eingang)["target_doc_id"]
+    rechnung_vk = str(svc.convert(lieferschein, DocflowConvertRequest(
+        target_doc_type="sales_invoice", idempotency_key=f"c-{uuid.uuid4().hex}"))["target_doc_id"])
+    svc.post_document(rechnung_vk, DocflowPostRequest(idempotency_key=f"p-{uuid.uuid4().hex}", posted_by="verkauf"))
+
+    rechnung = _rechnung(db, t, eingang, buchen=False)
+    ware = str(db.execute(text("SELECT id FROM domain_docflow.document_items WHERE header_id = :h"),
+                          {"h": rechnung}).scalar_one())
+    _uebernehmen(db, t, rechnung, ware, menge=None)
+    _buchen(db, t, rechnung)
+    stand = positionen(db, t)[0]
+    assert (stand["stand"], stand["ek_fakturiert"], stand["nebenkosten"], stand["dienstleistungen"],
+            stand["endgueltig"]) == ("endgueltig", D("8050.00"), D("150.00"), D("60.00"), D("575.00"))
+    zeile = gruppiert(db, t, "lieferant")[0]
+    assert (zeile["endgueltig"], zeile["nebenkosten"], zeile["dienstleistungen"]) == (D("575.00"), D("150.00"),
+                                                                                      D("60.00"))

@@ -147251,6 +147251,11 @@
             "title": "Aktuell",
             "type": "string"
           },
+          "dienstleistungen": {
+            "default": "0.00",
+            "title": "Dienstleistungen",
+            "type": "string"
+          },
           "ek_bestellung": {
             "title": "Ek Bestellung",
             "type": "string"
@@ -147270,6 +147275,11 @@
           "klaerungen": {
             "title": "Klaerungen",
             "type": "integer"
+          },
+          "nebenkosten": {
+            "default": "0.00",
+            "title": "Nebenkosten",
+            "type": "string"
           },
           "offene_staende": {
             "title": "Offene Staende",
