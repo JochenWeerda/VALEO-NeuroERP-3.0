@@ -152,7 +152,7 @@ Offen: **Mengenabzug mit Schlussabrechnung** (Restmenge ausbuchen) folgt mit Z2c
 | PR | Inhalt |
 |---|---|
 | Z2d-3a (#322) | Belegmaske: „Streckenlieferung bestätigen“ statt „Einlagern“ bei Direktlieferung (Einlagern gesperrt), „Wareneingang/Lieferschein übernehmen“ (Sammelrechnung), „Preis/Menge laut Rechnung“; Liste `fibu/we-re`; E2E-Test mit Kontierung und Vier-Augen-Freigabe |
-| Z2d-3b | Sondertabelle `public.streckengeschaefte`, Router `/strecke/streckengeschaefte`, Modell, Schema, Studio-Screen `strecke/streckengeschaeft`, Cockpit `disposition/strecken-disposition`, Seiten und Frontend-API entfernt; Strecke-Menü zeigt „Streckenbestellungen“ (Docflow) und „Geliefert, nicht berechnet“; Folgemigration `strecke_altstruktur_entfernen_20261208` löscht nur buchungslose Strecken-OPs (keine Buchung zur Rechnungsnummer) und bricht bei Produktivmarke ab; Ratschen-Altlast `strecke.py` gestrichen; Domänenabnahme KS-14/15/16/18 auf den neuen Weg |
+| Z2d-3b | Sondertabelle `public.streckengeschaefte`, Router `/strecke/streckengeschaefte`, Modell, Schema, Studio-Screen `strecke/streckengeschaeft`, Cockpit `disposition/strecken-disposition`, Seiten und Frontend-API entfernt; Strecke-Menü zeigt „Streckenbestellungen“ (Docflow) und „Geliefert, nicht berechnet“; Folgemigration `strecke_altstruktur_entfernen_20261208` (mit Z2d-4, da das Baseline-Gate Modulentfernung und neue Migration im selben PR nicht zulässt) löscht nur buchungslose Strecken-OPs (keine Buchung zur Rechnungsnummer) und bricht bei Produktivmarke ab; Ratschen-Altlast `strecke.py` gestrichen; Domänenabnahme KS-14/15/16/18 auf den neuen Weg |
 
 Unverändert bleiben `strecke/disposition` und `strecke/vorlaeufige-streckengeschaefte` (lesen Touren), die
 NaWaRo-Masken und die Frachttarife.

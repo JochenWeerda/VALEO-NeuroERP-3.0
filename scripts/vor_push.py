@@ -310,6 +310,43 @@ def drucke_impact_preflight(base: str) -> list[str] | None:
     return auswahl
 
 
+def _ausfuehren(befehl: list[str], zeitgrenze: int) -> subprocess.CompletedProcess:
+    """Befehl mit harter Zeitgrenze (08.12.2026): Ausgabe in Temp-Dateien statt Pipes, bei Ablauf wird der **ganze
+    Prozessbaum** beendet. ``subprocess.run(timeout=...)`` beendete unter Windows nur den direkten Prozess und wartete
+    danach unbegrenzt auf die Pipe, die ein Kindprozess offen hielt - ein Lauf hing so ueber zwei Stunden."""
+    import tempfile
+
+    with tempfile.TemporaryFile() as aus, tempfile.TemporaryFile() as err:
+        extra = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
+        prozess = subprocess.Popen(befehl, cwd=REPO, stdout=aus, stderr=err, stdin=subprocess.DEVNULL, **extra)
+        try:
+            prozess.wait(timeout=zeitgrenze)
+        except subprocess.TimeoutExpired:
+            _baum_beenden(prozess)
+            aus.seek(0)
+            raise subprocess.TimeoutExpired(befehl, zeitgrenze, output=aus.read())
+        aus.seek(0)
+        err.seek(0)
+        return subprocess.CompletedProcess(befehl, prozess.returncode,
+                                           aus.read().decode("utf-8", "replace"), err.read().decode("utf-8", "replace"))
+
+
+def _baum_beenden(prozess: subprocess.Popen) -> None:
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(prozess.pid)], capture_output=True, check=False)
+    else:
+        import signal
+
+        try:
+            os.killpg(prozess.pid, signal.SIGKILL)
+        except OSError:
+            prozess.kill()
+    try:
+        prozess.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        prozess.kill()
+
+
 def pruefe_register(base: str) -> list[str]:
     _kopf("Register und Verzeichnisse")
     eintraege = REGISTER
@@ -328,8 +365,7 @@ def pruefe_register(base: str) -> list[str]:
                 befehl[1] = str(HIER / Path(befehl[1]).name)  # mitgebrachte Fassung (z. B. Lineage-Pruefung)
         beginn = time.monotonic()
         try:
-            lauf = subprocess.run(befehl, cwd=REPO, capture_output=True, text=True, check=False,
-                                  encoding="utf-8", errors="replace", timeout=PRUEFUNG_ZEITGRENZE)
+            lauf = _ausfuehren(befehl, PRUEFUNG_ZEITGRENZE)
         except subprocess.TimeoutExpired:
             print(f"  ROT   {name} (haengt: nach {PRUEFUNG_ZEITGRENZE}s abgebrochen)", flush=True)
             print(f"        Abhilfe: {abhilfe}", flush=True)
@@ -469,10 +505,8 @@ def pruefe_tests(dateien: list[str]) -> list[str]:
     for start in range(0, len(dateien), BLOCK):
         block = dateien[start:start + BLOCK]
         try:
-            lauf = subprocess.run(
-                [sys.executable, "-m", "pytest", *block, "-q", "-o", "addopts=", "-p", "no:cacheprovider", "-rfEs"],
-                cwd=REPO, capture_output=True, text=True, check=False, encoding="utf-8", errors="replace",
-                timeout=BLOCK_ZEITGRENZE)
+            lauf = _ausfuehren([sys.executable, "-m", "pytest", *block, "-q", "-o", "addopts=", "-p", "no:cacheprovider",
+                                "-rfEs"], BLOCK_ZEITGRENZE)
         except subprocess.TimeoutExpired as haengt:
             bisher = (haengt.stdout or b"")
             bisher = bisher.decode("utf-8", "replace") if isinstance(bisher, bytes) else bisher
@@ -523,43 +557,46 @@ def _lebt(pid: int) -> bool:
         return False
 
 
-class _Sperre:
-    """Dateisperre ueber alle Aufrufer (Hook, Sitzungen, Hand); eine verwaiste Sperre wird uebernommen."""
+def _Sperre():
+    """Gemeinsame Pruefstandsperre (``scripts/pruefstand_sperre.py``) - hier mit der Sperrdatei und Lebendpruefung
+    dieses Moduls, damit Tests sie ersetzen koennen."""
+    sys.path.insert(0, str(HIER))
+    from pruefstand_sperre import Sperre
 
-    def __enter__(self):
-        self.eigene = os.environ.get("VALEO_PRUEFSTAND_SPERRE") != "gehalten"
-        if not self.eigene:
-            return self
-        frist = time.monotonic() + SPERRE_FRIST_S
-        gemeldet = False
-        while True:
-            try:
-                fd = os.open(SPERRE, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-                os.write(fd, f"{os.getpid()} {REPO}".encode())
-                os.close(fd)
-                return self
-            except FileExistsError:
-                try:
-                    pid = int(SPERRE.read_text().split()[0])
-                except (OSError, ValueError, IndexError):
-                    pid = 0
-                if not pid or not _lebt(pid):
-                    SPERRE.unlink(missing_ok=True)
-                    continue
-                if not gemeldet:
-                    print(f"  Pruefstand belegt ({SPERRE.read_text().strip()}) - warte.", flush=True)
-                    gemeldet = True
-                if time.monotonic() > frist:
-                    raise SystemExit("Pruefstand seit 45 Minuten belegt - abgebrochen.")
-                time.sleep(15)
+    return Sperre(str(REPO), datei=SPERRE, pruefe=_lebt, frist_s=SPERRE_FRIST_S,
+                  melden=lambda text: print(text, flush=True))
 
-    def __exit__(self, *_):
-        if self.eigene:
-            SPERRE.unlink(missing_ok=True)
+
+#: Verlauf jedes Laufs (08.12.2026): der Hook zeigt die Ausgabe erst am Ende - haengt ein Block, steht hier, wo.
+VERLAUF = Path(os.environ.get("TEMP") or os.environ.get("TMP") or "/tmp") / "valeo_vor_push_verlauf.log"
+
+
+class _Verlauf:
+    """Schreibt jede Ausgabezeile sofort auch in ``VERLAUF`` (mit Zeitstempel je Zeile)."""
+
+    def __init__(self, strom) -> None:
+        self.strom = strom
+        self.datei = open(VERLAUF, "a", encoding="utf-8", errors="replace")  # noqa: SIM115 - lebt mit dem Lauf
+
+    def write(self, text: str) -> int:
+        self.strom.write(text)
+        stempel = time.strftime("%H:%M:%S")
+        self.datei.write("".join(f"{stempel} {zeile}\n" for zeile in text.splitlines() if zeile.strip()))
+        self.datei.flush()
+        return len(text)
+
+    def flush(self) -> None:
+        self.strom.flush()
+
+    def __getattr__(self, name):
+        return getattr(self.strom, name)
 
 
 def main() -> int:
     global _REGISTER_FILTER
+    if not isinstance(sys.stdout, _Verlauf):
+        sys.stdout = _Verlauf(sys.stdout)
+        print(f"=== vor_push {time.strftime('%Y-%m-%d %H:%M:%S')} - {REPO} (Verlauf: {VERLAUF})")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--base", default="origin/main")
     testmodus = parser.add_mutually_exclusive_group()

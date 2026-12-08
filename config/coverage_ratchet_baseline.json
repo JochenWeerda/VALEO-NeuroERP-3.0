@@ -63,7 +63,6 @@
     "api/v1/endpoints/security_monitoring.py": 0.69,
     "api/v1/endpoints/silo.py": 0.31,
     "api/v1/endpoints/silo_target_cell.py": 0.5,
-    "api/v1/endpoints/strecke.py": 0.22,
     "api/v1/endpoints/waage.py": 0.88,
     "api/v1/endpoints/waagen_vorlagen.py": 0.5,
     "api/v1/endpoints/warehouse_transfers.py": 0.65,
