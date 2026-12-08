@@ -63,6 +63,8 @@ BELEGKOMMANDOS: dict[str, Belegkommando] = {
                       "R2", "bearbeiten", idempotent=True),
         Belegkommando("docflow.position_korrigieren", "Position korrigieren", "PATCH", "/docflow/{doc_id}/items",
                       "R1", "bearbeiten"),
+        Belegkommando("docflow.qualitaetsabrechnung", "Qualitätsabrechnung übernehmen", "POST",
+                      "/docflow/{doc_id}/qualitaetsabrechnung", "R1", "bearbeiten", idempotent=True),
         Belegkommando("docflow.convert", "Folgebeleg erstellen", "POST", "/docflow/{doc_id}/convert", "R2", "bearbeiten", idempotent=True),
         Belegkommando("docflow.record_print", "Druck vermerken", "POST", "/docflow/{doc_id}/record-print", "R2", "bearbeiten"),
         Belegkommando("docflow.record_export", "Export vermerken", "POST", "/docflow/{doc_id}/record-export", "R2", "bearbeiten"),

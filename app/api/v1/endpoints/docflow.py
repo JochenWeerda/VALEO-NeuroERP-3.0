@@ -30,6 +30,7 @@ from app.api.v1.schemas.docflow_schemas import (
     DocflowStoreRequest,
     DocflowStreckeRequest,
     DocflowPositionKorrektur,
+    DocflowQualitaetsabrechnung,
     DocflowQuelleUebernehmen,
     DocflowReverseRequest,
     DocflowRecordPrintRequest,
@@ -468,6 +469,32 @@ async def positionen_korrigieren(
         result = _svc(db, tenant_id, _akteur(nutzer)).positionen_korrigieren(
             doc_id, [z.model_dump() for z in payload.positionen], grund=payload.grund,
             expected_version=payload.expected_version, idempotency_key=payload.idempotency_key)
+    except EntityNotFoundError as exc:
+        db.rollback()
+        raise HTTPException(status_code=404, detail=exc.detail)
+    except (ConflictError, ValidationFailedError) as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail=exc.detail)
+    return DocflowCommandResult(**result)
+
+
+@router.post("/{doc_id}/qualitaetsabrechnung", response_model=DocflowCommandResult,
+             summary="Qualitaetsabrechnung uebernehmen (B Menge, C Preis, D eigene Positionen)",
+             dependencies=SCHREIBEN["BELEGE"])
+async def qualitaetsabrechnung_uebernehmen(
+    doc_id: str,
+    payload: DocflowQualitaetsabrechnung,
+    tenant_id: str = Depends(_docflow_tenant),
+    db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+):
+    _recht(_svc(db, tenant_id), doc_id, nutzer, "bearbeiten")
+    try:
+        result = _svc(db, tenant_id, _akteur(nutzer)).qualitaetsabrechnung_uebernehmen(
+            doc_id, payload.item_id, abrechnungsmenge=payload.abrechnungsmenge,
+            positionen=[p.model_dump(exclude_none=True) for p in payload.positionen],
+            regelversion=payload.regelversion, nachweis_hash=payload.nachweis_hash, grund=payload.grund,
+            idempotency_key=payload.idempotency_key, expected_version=payload.expected_version)
     except EntityNotFoundError as exc:
         db.rollback()
         raise HTTPException(status_code=404, detail=exc.detail)

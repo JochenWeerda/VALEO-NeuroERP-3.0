@@ -159,3 +159,32 @@ def test_storno_hebt_ware_und_korrekturen_gemeinsam_auf(strecke):  # noqa: F811 
                       {"t": t}).one() == ("gebucht", D("0.00"))
     stand = abstimmung(db, t)
     assert (stand["nebenbuch"], stand["abgestimmt"]) == (D("8000.00"), True)
+
+
+def test_rest_zugang_mit_recht_und_fachfehler_als_409(strecke):  # noqa: F811 - Fixture
+    import asyncio
+
+    from fastapi import HTTPException
+
+    from app.api.v1.endpoints.docflow import qualitaetsabrechnung_uebernehmen
+    from app.api.v1.schemas.docflow_schemas import DocflowQualitaetsabrechnung
+
+    db, t, lieferant = strecke
+    rechnung, ware = _entwurf(db, t, lieferant)
+
+    def anfrage(positionen, nutzer):
+        payload = DocflowQualitaetsabrechnung(item_id=ware, abrechnungsmenge=D("24"), positionen=positionen,
+                                              regelversion="ernte-2026-v3", nachweis_hash="sha256:abcdef01",
+                                              grund="Laborbefund", idempotency_key=f"q-{uuid.uuid4().hex}")
+        return asyncio.run(qualitaetsabrechnung_uebernehmen(rechnung, payload, tenant_id=t, db=db, nutzer=nutzer))
+
+    einkauf = {"sub": "einkauf", "roles": ["admin"]}
+    with pytest.raises(HTTPException) as ohne_recht:
+        anfrage([], {"sub": "gast", "roles": []})
+    assert ohne_recht.value.status_code == 403
+    with pytest.raises(HTTPException) as fachfehler:
+        anfrage([{"kategorie": "D", "behandlung": "dienstleistung", "bezeichnung": "Trocknung", "betrag": "5"}],
+                einkauf)
+    assert fachfehler.value.status_code == 409 and "Steuerschluessel" in str(fachfehler.value.detail)
+    ergebnis = anfrage(QUALITAET, einkauf)
+    assert (ergebnis.status, ergebnis.payload["dienstleistungen"]) == ("ok", 2)
