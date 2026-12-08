@@ -982,27 +982,6 @@ def build_disposition_saison_planung_screen_definition() -> dict[str, Any]:
     )
 
 
-def build_disposition_strecken_disposition_screen_definition() -> dict[str, Any]:
-    return build_cockpit_overview_screen(
-        screen_id="disposition/strecken-disposition",
-        domain="logistics",
-        title="Strecken-Disposition",
-        subtitle="Streckengeschaefte",
-        business_purpose="Strecken-Disposition als Read-Model-Cockpit.",
-        example_prompts=["Zeige Strecken-Disposition.", "Was ist der aktuelle Stand?"],
-        test_id="disposition-strecken-disposition",
-        summary=[
-            {"key": "total", "label": "Anzahl", "tone": "neutral"},
-            {"key": "open", "label": "Offen", "tone": "warning"},
-        ],
-        data_sources=[cockpit_entity_source("/api/v1/strecke/streckengeschaefte")],
-        tiles=[cockpit_nav_tile("overview", "Uebersicht", target_route="/disposition/strecken-disposition")],
-        table_profile="inventory",
-        actions=[cockpit_refresh_action(permission="logistics.read")],
-        context_rail="combined",
-    )
-
-
 def build_disposition_touren_disposition_screen_definition() -> dict[str, Any]:
     screen = build_cockpit_overview_screen(
         screen_id="disposition/touren-disposition",
@@ -1563,7 +1542,6 @@ BATCH14_BUILDERS: dict[str, Any] = {
     "disposition/kontrakt-abruf": build_disposition_kontrakt_abruf_screen_definition,
     "disposition/lager-reichweite": build_disposition_lager_reichweite_screen_definition,
     "disposition/saison-planung": build_disposition_saison_planung_screen_definition,
-    "disposition/strecken-disposition": build_disposition_strecken_disposition_screen_definition,
     "disposition/touren-disposition": build_disposition_touren_disposition_screen_definition,
     "dms/archiv-suche": build_dms_archiv_suche_screen_definition,
     "dms/beleg-erkennung": build_dms_beleg_erkennung_screen_definition,

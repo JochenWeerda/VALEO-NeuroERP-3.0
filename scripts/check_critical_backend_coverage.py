@@ -78,7 +78,6 @@ CRITICAL_THRESHOLDS: dict[str, float] = {
     "api/v1/endpoints/security_monitoring.py": 0.69, #  71.4% measured  (+4pp)
 
     # ── Neue Pfade (COV-RATCHET-004 / DOMAIN-PARITY-COV-001) ─────────────────
-    "api/v1/endpoints/strecke.py": 0.22,             #  COV-RATCHET-002: +4pp (Streckenhandel)
 
     # ── Wave 2026-05-17b: Agrar/Compliance/Finance-Erweiterungen ──────────────
     "api/v1/endpoints/gdpr_art30_ropa.py": 0.80,    #  83% measured — DSGVO Art. 30 ROPA

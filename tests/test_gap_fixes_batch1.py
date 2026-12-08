@@ -159,31 +159,12 @@ def test_ustva_period_filter():
 
 
 # ===========================================================================
-# STRECKE — close workflow
+# STRECKE - seit Z2d (08.12.2026) Docflow-Kette mit WE/RE; der Altweg ist entfernt
 # ===========================================================================
 
-def test_close_nonexistent_strecke_returns_404():
-    resp = _client.post(
-        "/api/v1/strecke/streckengeschaefte/does-not-exist/close?rechnungsnr=RE-001",
-        headers=_HEADERS,
-    )
-    skip_if_db_unavailable(resp)
-    assert resp.status_code == 404
-
-
-def test_close_strecke_missing_rechnungsnr_returns_422():
-    resp = _client.post(
-        "/api/v1/strecke/streckengeschaefte/any-id/close",
-        headers=_HEADERS,
-    )
-    skip_if_db_unavailable(resp)
-    assert resp.status_code == 422
-
-
-def test_list_streckengeschaefte_returns_200():
+def test_alter_streckenweg_ist_entfernt():
     resp = _client.get("/api/v1/strecke/streckengeschaefte", headers=_HEADERS)
-    skip_if_db_unavailable(resp)
-    assert resp.status_code == 200
+    assert resp.status_code == 404
 
 
 # ===========================================================================
