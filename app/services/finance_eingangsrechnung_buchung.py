@@ -95,10 +95,10 @@ def _we_re_verrechnen(fin: Any, zeilen: list[dict[str, Any]], plan: list[dict[st
                        "credit_amount": Decimal(0), "description": f"WE/RE Verrechnung Position {z['line_number']}"})
         differenz = z["anteil"] - z["betrag"]
         if differenz:
+            art = "Mengenabzug" if z.get("art") == "abzug" else ("Mehr" if differenz > 0 else "Minder") + "aufwand"
             zeilen.append({"account_id": fin.account_id_for_number(z["einsatz_konto"]),
                            "debit_amount": max(differenz, Decimal(0)), "credit_amount": max(-differenz, Decimal(0)),
-                           "description": f"{'Mehr' if differenz > 0 else 'Minder'}aufwand Strecke Position "
-                                          f"{z['line_number']}"})
+                           "description": f"{art} Strecke Position {z['line_number']}"})
     return [z for z in zeilen if z.get("debit_amount") or z.get("credit_amount")]
 
 

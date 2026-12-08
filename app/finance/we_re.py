@@ -482,7 +482,39 @@ def verrechnung_planen(db: Session, tenant_id: str, rechnung_id: str) -> list[di
                                 f"ueber der gelieferten Menge - Mengenabweichung klaeren (Menge korrigieren).")
         eintraege[-1]["anteil"] += anteil_rest  # Rundung: die Anteile ergeben genau das Positionsnetto
         plan.extend(eintraege)
-    return plan
+    return plan + _abzuege_bei_schlussabrechnung(db, tenant_id, rechnung_id, plan, reserviert, reserviert_betrag)
+
+
+def _abzuege_bei_schlussabrechnung(db: Session, tenant_id: str, rechnung_id: str, plan: list[dict[str, Any]],
+                                   reserviert: dict[str, Decimal], reserviert_betrag: dict[str, Decimal]) -> list[dict]:
+    """Schlussabrechnung zur Lieferung (Z2c): die nicht berechnete Restmenge jeder beruehrten, gebuchten WE/RE-Position
+    wird als Abzug ausgeglichen (WE/RE an Wareneinsatz der Lieferung) - mit Grund, nie stillschweigend."""
+    from app.core.exceptions import ConflictError
+
+    abschluss = (db.execute(text(
+        "SELECT bausteine->'lieferabschluss' FROM domain_docflow.document_headers WHERE tenant_id = :t AND id = :id"),
+        {"t": tenant_id, "id": rechnung_id}).scalar() or {})
+    if abschluss.get("schlussabrechnung") != "ja":
+        return []
+    grund = str(abschluss.get("abzugsgrund") or "").strip()
+    abzuege: list[dict[str, Any]] = []
+    gesehen: set[str] = set()
+    for z in plan:
+        if z["klaerung"] or z["position_id"] in gesehen:
+            continue
+        gesehen.add(z["position_id"])
+        k = db.execute(text("SELECT * FROM domain_erp.we_re_positionen WHERE tenant_id = :t AND id = :id"),
+                       {"t": tenant_id, "id": z["position_id"]}).mappings().one()
+        rest_menge = k["menge"] - _verrechnete_menge(db, tenant_id, k["id"]) - reserviert.get(k["id"], Decimal(0))
+        rest_betrag = _dec(k["betrag"]) - _dec(k["verrechnet"]) - reserviert_betrag.get(k["id"], Decimal(0))
+        if rest_menge <= 0 and rest_betrag <= 0:
+            continue
+        if not grund:
+            raise ConflictError("Schlussabrechnung mit Mengenabzug braucht einen Grund (Feuchte, Besatz, Gewicht ...).")
+        abzuege.append({**z, "menge": max(rest_menge, Decimal("0.000001")), "betrag": max(rest_betrag, Decimal(0)),
+                        "anteil": Decimal(0), "ganz": True, "art": "abzug", "abzugsgrund": grund,
+                        "menge_nach": k["menge"]})
+    return abzuege
 
 
 def _qty_text(menge: Decimal) -> str:
@@ -494,10 +526,12 @@ def verrechnung_festhalten(db: Session, tenant_id: str, rechnung_id: str, rechnu
     for z in plan:
         db.execute(text("""
             INSERT INTO domain_erp.we_re_verrechnungen
-                (tenant_id, position_id, rechnung_id, rechnung_position_id, rechnung_nr, menge, betrag, journal_entry_id)
-            VALUES (:t, :p, :r, :rp, :nr, :m, :b, :j)
+                (tenant_id, position_id, rechnung_id, rechnung_position_id, rechnung_nr, menge, betrag, journal_entry_id,
+                 art, abzugsgrund)
+            VALUES (:t, :p, :r, :rp, :nr, :m, :b, :j, :art, :grund)
         """), {"t": tenant_id, "p": z["position_id"], "r": rechnung_id, "rp": z["rechnung_position_id"],
-               "nr": rechnung_nr, "m": z["menge"], "b": z["betrag"], "j": journal_entry_id})
+               "nr": rechnung_nr, "m": z["menge"], "b": z["betrag"], "j": journal_entry_id,
+               "art": z.get("art", "rechnung"), "grund": z.get("abzugsgrund")})
         if z["klaerung"]:  # erst erledigt, wenn die ganze Liefermenge berechnet ist - Restmengen bleiben sichtbar
             if z["menge_nach"] >= z["positionsmenge"]:
                 db.execute(text("UPDATE domain_erp.we_re_positionen SET status = 'erledigt' WHERE tenant_id = :t "

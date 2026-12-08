@@ -9358,6 +9358,16 @@
    "regeln": [
     [
      "check",
+     "ck_we_re_abzug_begruendet",
+     "CHECK (((art <> 'abzug'::text) OR (COALESCE(TRIM(BOTH FROM abzugsgrund), ''::text) <> ''::text)))"
+    ],
+    [
+     "check",
+     "we_re_verrechnungen_art_check",
+     "CHECK ((art = ANY (ARRAY['rechnung'::text, 'abzug'::text])))"
+    ],
+    [
+     "check",
      "we_re_verrechnungen_betrag_check",
      "CHECK ((betrag >= (0)::numeric))"
     ],
@@ -9394,7 +9404,7 @@
     ],
     [
      "ux_we_re_verrechnung_einmal",
-     "CREATE UNIQUE INDEX ux_we_re_verrechnung_einmal ON domain_erp.we_re_verrechnungen USING btree (tenant_id, position_id, rechnung_position_id) WHERE (NOT aufgehoben)"
+     "CREATE UNIQUE INDEX ux_we_re_verrechnung_einmal ON domain_erp.we_re_verrechnungen USING btree (tenant_id, position_id, rechnung_position_id, art) WHERE (NOT aufgehoben)"
     ],
     [
      "we_re_verrechnungen_pkey",
