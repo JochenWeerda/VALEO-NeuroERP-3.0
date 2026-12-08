@@ -21,11 +21,7 @@ logger = logging.getLogger(__name__)
 # Trigger-Definitionen: entity_type → {von_status → [Aktionen]}
 TRIGGER_MAP: dict[str, dict[str, list[str]]] = {
     "agrar_settlement": {
-        "FREIGEGEBEN": ["post_to_fibu", "create_ap_op"],
-    },
-    "sales_invoice": {
-        "VERBUCHT": ["create_ar_op"],
-        "STORNIERT": ["reverse_ar_op"],
+        "FREIGEGEBEN": ["post_to_fibu"],  # der Kreditoren-OP entsteht mit der Buchung (post_to_fibu_full)
     },
     "harvest_acceptance": {
         "ABGESCHLOSSEN": ["create_silo_lot"],
@@ -72,12 +68,6 @@ class WfTriggerService:
                   ctx: dict) -> Any:
         if action == "post_to_fibu":
             return self._post_settlement_to_fibu(entity_id, ctx)
-        if action == "create_ap_op":
-            return self._create_ap_op(entity_id, ctx)
-        if action == "create_ar_op":
-            return self._create_ar_op(entity_id, ctx)
-        if action == "reverse_ar_op":
-            return self._reverse_ar_op(entity_id, ctx)
         if action == "create_silo_lot":
             return self._create_silo_lot(entity_id, ctx)
         if action == "sync_po_quantities":
@@ -103,80 +93,6 @@ class WfTriggerService:
 
         svc = AgrarSettlementService(self.db, self.tenant_id)
         return svc.post_to_fibu_full(settlement_id, _Payload())
-
-    def _create_ap_op(self, settlement_id: str, ctx: dict) -> dict:
-        row = self.db.execute(text("""
-            SELECT id, net_amount_eur, supplier_id, settlement_number
-              FROM domain_agrar.agrar_settlements
-             WHERE id = :id AND tenant_id = :tid
-        """), {"id": settlement_id, "tid": self.tenant_id}).fetchone()
-        if not row:
-            return {"skipped": "settlement not found"}
-        existing = self.db.execute(text("""
-            SELECT id FROM domain_erp.offene_posten
-             WHERE referenz_id = :ref AND tenant_id = :tid
-        """), {"ref": settlement_id, "tid": self.tenant_id}).fetchone()
-        if existing:
-            return {"skipped": "OP bereits vorhanden"}
-        from app.core.uuid7 import uuid7
-        self.db.execute(text("""
-            INSERT INTO domain_erp.offene_posten
-              (id, tenant_id, konto_typ, partner_id, betrag, offen,
-               faellig_am, referenz_id, referenz_typ, op_status, created_at)
-            VALUES
-              (:id, :tid, 'kreditoren', :partner, :betrag, :betrag,
-               NOW() + INTERVAL '30 days', :ref, 'agrar_settlement', 'offen', NOW())
-        """), {
-            "id": str(uuid7()),
-            "tid": self.tenant_id,
-            "partner": str(row[2]),
-            "betrag": float(row[1]),
-            "ref": settlement_id,
-        })
-        self.db.commit()
-        return {"op_created": True, "betrag": float(row[1])}
-
-    def _create_ar_op(self, invoice_id: str, ctx: dict) -> dict:
-        row = self.db.execute(text("""
-            SELECT id, total_amount, customer_id, invoice_number, due_date
-              FROM domain_erp.sales_invoices
-             WHERE id = :id AND tenant_id = :tid
-        """), {"id": invoice_id, "tid": self.tenant_id}).fetchone()
-        if not row:
-            return {"skipped": "invoice not found"}
-        existing = self.db.execute(text("""
-            SELECT id FROM domain_erp.offene_posten
-             WHERE referenz_id = :ref AND tenant_id = :tid
-        """), {"ref": invoice_id, "tid": self.tenant_id}).fetchone()
-        if existing:
-            return {"skipped": "OP bereits vorhanden"}
-        from app.core.uuid7 import uuid7
-        self.db.execute(text("""
-            INSERT INTO domain_erp.offene_posten
-              (id, tenant_id, konto_typ, partner_id, betrag, offen,
-               faellig_am, referenz_id, referenz_typ, op_status, created_at)
-            VALUES
-              (:id, :tid, 'debitoren', :partner, :betrag, :betrag,
-               :faellig, :ref, 'sales_invoice', 'offen', NOW())
-        """), {
-            "id": str(uuid7()),
-            "tid": self.tenant_id,
-            "partner": str(row[2]),
-            "betrag": float(row[1]),
-            "faellig": row[4],
-            "ref": invoice_id,
-        })
-        self.db.commit()
-        return {"op_created": True, "betrag": float(row[1])}
-
-    def _reverse_ar_op(self, invoice_id: str, ctx: dict) -> dict:
-        result = self.db.execute(text("""
-            UPDATE domain_erp.offene_posten
-               SET op_status = 'storniert', offen = 0, updated_at = NOW()
-             WHERE referenz_id = :ref AND tenant_id = :tid AND op_status = 'offen'
-        """), {"ref": invoice_id, "tid": self.tenant_id})
-        self.db.commit()
-        return {"rows_reversed": result.rowcount}
 
     def _create_silo_lot(self, acceptance_id: str, ctx: dict) -> dict:
         row = self.db.execute(text("""
