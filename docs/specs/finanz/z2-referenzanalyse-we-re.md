@@ -214,3 +214,36 @@ Gruppenwahl in der Liste (heute je Vorgang; andere Gruppen über die API).
    die nicht berechnete Restmenge der WE/RE-Position (Feuchte, Besatz, Gewichtsdifferenz) wird mit der Buchung
    ausgeglichen – WE/RE an Wareneinsatz der Lieferung, Position `verrechnet`; Abzüge nachvollziehbar an der Position.
 4. Ratsche: `ers_settlement.py` und `purchase_invoice_verification.py` aus `OFFEN_Z2C` – danach ist die Altlastenliste leer.
+
+## 9. Generisches Mengen- und Qualitätsabrechnungsmodell (Analyse 08.12.2026, Plan)
+
+**Bestand (rekursiv geprüft):**
+
+| Komponente | Inhalt |
+|---|---|
+| `modules/agrar/services/harvest_calculator.py` | 14 Abrechnungspositionen der Ernteannahme mit Formel je Position: angelieferte Menge → Windabgang/Besatz (Freigrenze) → gereinigte Menge → Feuchte/Trocknungsverlust → Zwischenmenge → Hektolitergewicht → Lagerschwund → Nettogewicht; Trocknungskosten, Feuchtigkeitsabzug, Lagergeld, Fracht, Wiegegebühren; Gutschriftsbetrag |
+| `moisture_engine.py`, `drying_rule_engine.py` | Abrechnungsgewicht aus Nettogewicht, Feuchte, Besatz (Referenzwerte konfigurierbar); Trocknungsschwund und -kosten (Tabelle, Faktor, Trockenmasse-Normierung) |
+| `price_adjustment_service.py` | konfigurierbare Preisanpassungen (Hektolitergewicht, Besatz, Mykotoxine, …) |
+| `harvest_rule_store.py`, ADR „Ernte-Abrechnungsregel“ | versionierte, unveränderliche Regeln und Berechnungsnachweise (Hash, Provenienz, getrennte Freigabe) – ohne Regel keine finanzielle Abrechnung |
+| `quality_protocol_service.py`, ADR-018/-020/-022 | Labordaten mit Versionierung; Referenzmodell Kontrakt–Charge–Qualität–Settlement; Regelmodell Reklamation/Abzug |
+| `weighing_domain.py`, Wiegescheine | physische Menge (brutto/tara/netto) |
+| Docflow + WE/RE (Z2d) | Lieferung, Rechnung/Gutschrift, Positionskorrektur, Schlussabrechnung mit Mengenabzug |
+
+**Befund:** Die Rechenbausteine sind vorhanden und versioniert, aber (1) die Positionen tragen keine fachliche Kategorie,
+(2) sie sind nur an die Ernteannahme/Selbstfakturierung gebunden, nicht an Docflow-Wareneingang, Strecke und
+Eingangsrechnung, (3) Mengenabzug, Preisanpassung und Nebenkosten fließen im WE/RE-Weg noch nicht getrennt.
+
+**Ziel (keine Parallelarchitektur – Erweiterung der Bausteine):**
+
+| Kategorie | Bedeutung | Quelle | Wirkung |
+|---|---|---|---|
+| A physische Warenbewegung | gewogene/gelieferte Menge | Wiegeschein / Wareneingang | Lager (eigener Bestand) bzw. keine Lagerwirkung (Strecke); **nie** durch Abzüge verändert |
+| B abrechnungsrelevante Menge | A nach Feuchte, Besatz, Schwund, Gewichtsdifferenz | `moisture_engine`/`drying_rule_engine`/`harvest_calculator` (Mengenschritte) | Rechnungs-/Gutschriftmenge; Differenz A−B = Mengenabzug (WE/RE-Abzug bzw. Bewertung) |
+| C preisliche Zu-/Abschläge | Protein, Öl, HL-Gewicht, Mykotoxin, Kontraktformel | `price_adjustment_service`, Kontraktpreismodell | Preis je Einheit bzw. eigene Preisanpassungsposition |
+| D separate Dienstleistungen/Nebenkosten | Trocknung, Reinigung, Lagergeld, Fracht, Maut, Wiegegebühr | `harvest_calculator` (Kostenpositionen), Frachttarife | eigene Belegpositionen mit eigenem Steuerschlüssel (Leistung, nicht Ware); in der Strecke Bezugskosten des Vorgangs |
+
+Schritte: (1) Kategorie A–D und Regelversion je Position im bestehenden Ergebnis (`HarvestPositionResult`), (2) ein
+Docflow-Kommando „Qualitätsabrechnung übernehmen“ am Wareneingang/Gutschrift-Entwurf, das B als Menge, C als Preis bzw.
+Anpassungsposition und D als eigene Positionen schreibt (mit Nachweis-Hash des Rule-Store), (3) Rohertrag je Vorgang
+nimmt D (Fracht, Maut, Trocknung) und C als Bezugskosten des Vorgangs, (4) Tests je Kategorie inkl. „Abzug ändert keinen
+Lagerbestand“.
