@@ -13795,6 +13795,7 @@
             "app/api/v1/endpoints/crm_consents.py",
             "app/api/v1/endpoints/crm_partner_klaerfaelle.py",
             "app/api/v1/endpoints/customers.py",
+            "app/api/v1/endpoints/dauerauftraege.py",
             "app/api/v1/endpoints/debtors.py",
             "app/api/v1/endpoints/finance_stammdaten.py",
             "app/api/v1/endpoints/finance_stammdaten_kommandos.py",
@@ -13842,7 +13843,8 @@
             "app/services/whatsapp_agent_service.py"
           ],
           "screens": [
-            "crm/consent"
+            "crm/consent",
+            "verkauf/dauerauftraege"
           ],
           "written_by": [
             "app/api/v1/endpoints/compat.py",
@@ -23704,24 +23706,18 @@
             "app/services/open_item_read_source.py",
             "app/services/sales_posting_service.py",
             "app/services/scheduler_service.py",
-            "app/services/spiegel_op_abgleich.py",
-            "app/services/wf_trigger_service.py"
+            "app/services/spiegel_op_abgleich.py"
           ],
           "screens": [
-            "disposition/strecken-disposition",
-            "fibu/op-skonto-auszifferung",
-            "verkauf/dauerauftraege"
+            "fibu/op-skonto-auszifferung"
           ],
           "written_by": [
-            "app/api/v1/endpoints/credit_debit_memos.py",
-            "app/api/v1/endpoints/dauerauftraege.py",
             "app/api/v1/endpoints/erechnung_import.py",
             "app/api/v1/endpoints/ers_settlement.py",
             "app/api/v1/endpoints/payment_matching.py",
             "app/api/v1/endpoints/payment_runs.py",
             "app/api/v1/endpoints/purchase_invoice_verification.py",
             "app/api/v1/endpoints/rohware_sammelabrechnung.py",
-            "app/api/v1/endpoints/strecke.py",
             "app/api/v1/endpoints/zinsabrechnung.py",
             "app/services/agrar_settlement_service.py",
             "app/services/einkauf_compat_service.py",
@@ -23730,8 +23726,7 @@
             "app/services/finance_dunning_service.py",
             "app/services/finance_eingangsrechnung_buchung.py",
             "app/services/sales_posting_service.py",
-            "app/services/self_billing_buchung.py",
-            "app/services/wf_trigger_service.py"
+            "app/services/self_billing_buchung.py"
           ]
         },
         "open_items": {

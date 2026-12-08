@@ -12,12 +12,10 @@ CALLERS = (
     "app/services/agrar_settlement_service.py",
     "app/services/einkauf_compat_service.py",
     "app/api/v1/endpoints/zinsabrechnung.py",
-    "app/api/v1/endpoints/dauerauftraege.py",
     "app/api/v1/endpoints/erechnung_import.py",
     "app/api/v1/endpoints/ers_settlement.py",
     "app/api/v1/endpoints/purchase_invoice_verification.py",
     "app/api/v1/endpoints/rohware_sammelabrechnung.py",
-    "app/api/v1/endpoints/strecke.py",
 )
 
 BROKEN_PATTERN = re.compile(r"replace\(day\s*=\s*min\([^\n]*day\s*\+\s*30")

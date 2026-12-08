@@ -169,3 +169,41 @@ def test_zahlungsmeldung_bucht_ziffert_aus_und_skonto_ist_klaerung(fibu):
     journal = db.execute(text("SELECT journal_entry_id FROM domain_shared.op_auszifferungen WHERE tenant_id = :t"),
                          {"t": t}).scalar()
     assert _salden(db, journal) == {"1200": D("400.00"), "1400": D("-400.00")}
+
+
+def test_dauerauftrag_legt_rechnungsentwurf_an_statt_op_ohne_buchung(fibu):
+    from datetime import date as _date
+
+    from fastapi import HTTPException
+    from sqlalchemy import text
+
+    from app.api.v1.endpoints.dauerauftraege import dauerauftrag_starten
+
+    db, t = fibu
+    db.execute(text("INSERT INTO domain_crm.business_partners (partner_id, tenant_id, partner_number, name_1, status, "
+                    "country, created_at, updated_at) VALUES (:bp, :t, :bp, 'Testkunde', 'active', 'DE', now(), now())"),
+               {"bp": f"{t}-bp", "t": t})
+    db.execute(text("INSERT INTO domain_crm.customers (id, tenant_id, customer_number, company_name, business_partner_id, "
+                    "is_active, created_at, updated_at) VALUES (:id, :t, 'K-DA', 'Testkunde', :bp, true, now(), now())"),
+               {"id": f"{t}-kd", "t": t, "bp": f"{t}-bp"})
+    for nr, kunde in (("DA-1", "K-DA"), ("DA-2", "K-FEHLT")):
+        db.execute(text("INSERT INTO domain_shared.dauerauftraege (id, tenant_id, da_nr, kunden_nr, da_anfang, "
+                        "da_naechster) VALUES (:id, :t, :nr, :k, :d, :d)"),
+                   {"id": f"{t}-{nr}", "t": t, "nr": nr, "k": kunde, "d": _date(2026, 12, 1)})
+        db.execute(text("INSERT INTO domain_shared.dauerauftrag_positionen (id, tenant_id, dauerauftrag_id, pos_nr, "
+                        "artikel_nr, menge, preis_eur) VALUES (:id, :t, :da, 1, 'MIETE', 1, 250)"),
+                   {"id": f"{t}-{nr}-p", "t": t, "da": f"{t}-{nr}"})
+    db.commit()
+    ops_vorher = db.execute(text("SELECT count(*) FROM domain_erp.offene_posten WHERE tenant_id = :t"), {"t": t}).scalar()
+
+    with pytest.raises(HTTPException) as fehlt:
+        dauerauftrag_starten("DA-2", db=db, tenant_id=t)
+    assert fehlt.value.status_code == 422
+    aus = dauerauftrag_starten("DA-1", db=db, tenant_id=t)
+    beleg = db.execute(text("SELECT status, doc_type, customer_id FROM domain_docflow.document_headers "
+                            "WHERE tenant_id = :t AND doc_number = :nr"), {"t": t, "nr": aus.belegnummer}).mappings().one()
+    assert dict(beleg) == {"status": "draft", "doc_type": "sales_invoice", "customer_id": f"{t}-kd"}
+    assert db.execute(text("SELECT count(*) FROM domain_erp.offene_posten WHERE tenant_id = :t"),
+                      {"t": t}).scalar() == ops_vorher
+    assert db.execute(text("SELECT count(*) FROM domain_shared.dauerauftrag_ausfuehrungen WHERE tenant_id = :t"),
+                      {"t": t}).scalar() == 1

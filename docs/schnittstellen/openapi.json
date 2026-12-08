@@ -279489,7 +279489,7 @@
     },
     "/api/v1/dauerauftraege/{da_nr}/starten": {
       "post": {
-        "description": "Erstellt eine Rechnung aus dem Dauerauftrag und setzt nächste Fälligkeit.",
+        "description": "Erstellt einen Rechnungsentwurf (Docflow ``sales_invoice``) aus dem Dauerauftrag und setzt die naechste\nFaelligkeit - alles in einer Transaktion (Z2b, 08.12.2026).\n\nSteuerfindung, Buchung und offener Posten entstehen beim Freigeben und Buchen dieser Rechnung - wie bei jeder\nanderen Ausgangsrechnung. Bis dahin legte dieser Weg einen Debitoren-OP ohne Rechnung und ohne Buchung an.",
         "operationId": "dauerauftrag_starten_api_v1_dauerauftraege__da_nr__starten_post",
         "parameters": [
           {
@@ -406629,7 +406629,7 @@
     },
     "/api/v1/strecke/streckengeschaefte/{strecke_id}/close": {
       "post": {
-        "description": "Schließt ein Streckengeschäft ab (setzt erledigt=True + Rechnungsnummer).",
+        "description": "Schließt ein Streckengeschäft ab (setzt erledigt=True + Rechnungsnummer).\n\nDer Kreditoren-OP entsteht mit der Eingangsrechnung im Einkauf (Steuerfindung, Aufwand/Vorsteuer, Buchung) -\nnicht hier. Bis 08.12.2026 (Z2b) legte der Abschluss einen OP ohne Buchung an; Nebenbuch und Hauptbuch liefen\ndamit auseinander.",
         "operationId": "close_streckengeschaeft_api_v1_strecke_streckengeschaefte__strecke_id__close_post",
         "parameters": [
           {

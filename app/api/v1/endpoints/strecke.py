@@ -19,7 +19,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.business_time import business_date_after, business_today
 from app.core.tenant import get_tenant_id
 from app.core.metrics import strecke_operations_total
 from app.models.streckengeschaeft import Streckengeschaeft
@@ -296,7 +295,12 @@ async def close_streckengeschaeft(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ):
-    """Schließt ein Streckengeschäft ab (setzt erledigt=True + Rechnungsnummer)."""
+    """Schließt ein Streckengeschäft ab (setzt erledigt=True + Rechnungsnummer).
+
+    Der Kreditoren-OP entsteht mit der Eingangsrechnung im Einkauf (Steuerfindung, Aufwand/Vorsteuer, Buchung) -
+    nicht hier. Bis 08.12.2026 (Z2b) legte der Abschluss einen OP ohne Buchung an; Nebenbuch und Hauptbuch liefen
+    damit auseinander.
+    """
     row = _get_row(db, tenant_id, strecke_id)
     if not row:
         raise HTTPException(status_code=404, detail=f"Streckengeschaeft {strecke_id} nicht gefunden")
@@ -306,30 +310,6 @@ async def close_streckengeschaeft(
     row.rechnungsnr = rechnungsnr
     db.commit()
     db.refresh(row)
-
-    # STRECKE-CLOSE-OP-001: Kreditoren-OP für Lieferantenrechnung (Belegbruch schliessen)
-    if row.brutto and float(row.brutto) > 0:
-        try:
-            import uuid as _uuid
-            business_day = business_today()
-            today = business_day.isoformat()
-            due = business_date_after(30, from_date=business_day).isoformat()
-            db.execute(text("""
-                INSERT INTO domain_erp.offene_posten
-                    (id, tenant_id, konto_typ, rechnungsnr, rechnungsdatum, datum, faelligkeit,
-                     betrag, offen, lieferant_id, lieferant_name, op_status)
-                VALUES (:id, :tid, 'kreditoren', :rnr, :rdat, :dat, :faell,
-                        :betrag, :betrag, :lid, :lname, 'offen')
-                ON CONFLICT DO NOTHING
-            """), {
-                "id": str(_uuid.uuid4()), "tid": tenant_id, "rnr": rechnungsnr,
-                "rdat": today, "dat": today, "faell": due,
-                "betrag": float(row.brutto),
-                "lid": row.lieferant_nr or "", "lname": row.lieferant_name or "",
-            })
-            db.commit()
-        except Exception:  # noqa: BLE001 — OP-Anlage nicht kritisch für Strecken-Abschluss
-            pass
 
     return StreckengeschaeftOut(
         id=str(row.id),
