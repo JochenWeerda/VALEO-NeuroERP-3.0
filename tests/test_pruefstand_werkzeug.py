@@ -109,7 +109,8 @@ def test_run_haelt_die_sperre_und_gibt_sie_frei(tmp_path, monkeypatch):
     assert not datei.exists()  # freigegeben
 
 
-def test_verwaiste_sperre_wird_uebernommen_und_freigegeben(tmp_path):
+def test_verwaiste_sperre_wird_uebernommen_und_freigegeben(tmp_path, monkeypatch):
+    monkeypatch.delenv("VALEO_PRUEFSTAND_SPERRE", raising=False)  # auch wenn der Hook die Sperre schon haelt
     datei = tmp_path / "sperre.lock"
     datei.write_text("999999999 abgestuerzt")
     with sperre.Sperre("test", datei=datei, pruefe=lambda pid: False):
