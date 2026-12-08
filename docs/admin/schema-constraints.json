@@ -25617,6 +25617,38 @@
     ]
    ]
   },
+  "public.streckengeschaefte": {
+   "regeln": [
+    [
+     "eindeutig",
+     "uq_streckengeschaefte_tenant_strecke_nr",
+     "UNIQUE (tenant_id, strecke_nr)"
+    ],
+    [
+     "primaerschluessel",
+     "streckengeschaefte_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_streckengeschaefte_strecke_nr",
+     "CREATE INDEX ix_streckengeschaefte_strecke_nr ON public.streckengeschaefte USING btree (strecke_nr)"
+    ],
+    [
+     "ix_streckengeschaefte_tenant_id",
+     "CREATE INDEX ix_streckengeschaefte_tenant_id ON public.streckengeschaefte USING btree (tenant_id)"
+    ],
+    [
+     "streckengeschaefte_pkey",
+     "CREATE UNIQUE INDEX streckengeschaefte_pkey ON public.streckengeschaefte USING btree (id)"
+    ],
+    [
+     "uq_streckengeschaefte_tenant_strecke_nr",
+     "CREATE UNIQUE INDEX uq_streckengeschaefte_tenant_strecke_nr ON public.streckengeschaefte USING btree (tenant_id, strecke_nr)"
+    ]
+   ]
+  },
   "public.tapi_calls": {
    "regeln": [
     [

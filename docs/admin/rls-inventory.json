@@ -1,9 +1,9 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 817,
+  "tables": 818,
   "by_class": {
-   "A": 749,
+   "A": 750,
    "B": 22,
    "C": 8,
    "D": 38
@@ -17,7 +17,7 @@
    "character varying(255)": 1,
    "character varying(36)": 109,
    "character varying(50)": 1,
-   "character varying(64)": 110,
+   "character varying(64)": 111,
    "character varying(80)": 24,
    "text": 114,
    "uuid": 4
@@ -6631,6 +6631,14 @@
    "table": "public.outbox_events",
    "class": "B",
    "tenant_type": "character varying(50)",
+   "rls": false,
+   "force_rls": false,
+   "policies": 0
+  },
+  {
+   "table": "public.streckengeschaefte",
+   "class": "A",
+   "tenant_type": "character varying(64)",
    "rls": false,
    "force_rls": false,
    "policies": 0

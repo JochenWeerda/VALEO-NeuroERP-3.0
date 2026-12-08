@@ -13,7 +13,7 @@ description: Generierte Entscheidungsmatrix der noch nicht abgesicherten Mandant
 
 Generiert von `scripts/rls_domain_matrix.py`; nicht von Hand aendern. Entscheidungen und Reihenfolge: `docs/architecture/rls-domaenen-entscheidungsmatrix.md`.
 
-Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 62.
+Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 63.
 
 | Domain | dienst | position | referenzdaten | mandant_nullbar | standardmandant | identitaet | abnahme_ausstehend |
 |---|---|---|---|---|---|---|---|
@@ -28,6 +28,7 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 62.
 | mfg |  |  |  | 3 |  |  |  |
 | ops | 1 |  | 1 |  | 1 |  |  |
 | portal |  | 1 |  |  |  |  |  |
+| public |  |  |  |  | 1 |  |  |
 | shared | 1 |  |  | 2 | 2 | 1 | 1 |
 
 ## agrar
@@ -139,6 +140,12 @@ Datenstand gewachsene Datenbank: 2026-10-28. Tabellen: 62.
 | Tabelle | Kl. | Ursache | Modell | Schreiber | Leser | Worker | Identitaet | Daten | Bereinigung | Policy |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `domain_portal.customer_order_items` | C | position | `app/infrastructure/models/portal_models.py` | `app/api/v1/endpoints/portal_shop.py` | 2 | – | token 1 | 0 Z. | tenant_id aus dem Elternbeleg nachziehen, NOT NULL, Verbund-FK (eltern_id, tenant_id) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant; tenant_id aus domain_portal.customer_orders |
+
+## public
+
+| Tabelle | Kl. | Ursache | Modell | Schreiber | Leser | Worker | Identitaet | Daten | Bereinigung | Policy |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `public.streckengeschaefte` | A |  | – | – | 1 | – | – | – | Datenbefund fehlt (Tabelle nicht in der gewachsenen Datenbank) | getrennt: SELECT eigener Mandant; INSERT/UPDATE/DELETE nur eigener Mandant |
 
 ## shared
 
