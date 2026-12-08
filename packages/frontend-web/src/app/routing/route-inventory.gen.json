@@ -3321,6 +3321,11 @@
       "source": "auto"
     },
     {
+      "module": "@/pages/fibu/we-re",
+      "path": "fibu/we-re",
+      "source": "auto"
+    },
+    {
       "module": "@/pages/fibu/zahlungseingaenge",
       "path": "fibu/zahlungseingaenge",
       "source": "auto"

@@ -826,3 +826,108 @@ def test_klaerungsendpunkt_bucht_nur_mit_angemeldeter_person(strecke):
         klaerung_aufloesen("gibt-es-nicht", KlaerungAufloesen(), db=db, tenant_id=t, nutzer={"sub": "fibu"})
     assert fehlt.value.status_code == 404
     assert we_re_abstimmung(stichtag=None, db=db, tenant_id=t).abgestimmt is True
+
+
+# ── Z2d-3a: Belegmaske - Strecke bestaetigen, Sammelrechnung, Preis/Menge laut Rechnung ─────────────────────────────
+
+def test_belegmaske_bietet_bei_direktlieferung_bestaetigen_statt_einlagern(strecke):
+    from app.core.exceptions import ValidationFailedError
+    from app.services.docflow_belegadapter import lies_beleg
+    from app.services.docflow_service import DocflowService
+
+    db, t, lieferant = strecke
+    strecke_eingang = _lieferung(db, t, lieferant, [{"article_number": "DUENGER-1", "quantity": 1, "unit": "t",
+                                                     "unit_price": 300}])
+    lager_eingang = _lieferung(db, t, lieferant, [{"article_number": "DUENGER-1", "quantity": 1, "unit": "t",
+                                                   "unit_price": 300}], bestellfall=None)
+    svc = DocflowService(db, t, "einkauf")
+    assert {a.key for a in lies_beleg(svc, strecke_eingang).aktionen} >= {"strecke_bestaetigen"}
+    assert "einlagern" not in {a.key for a in lies_beleg(svc, strecke_eingang).aktionen}
+    assert "einlagern" in {a.key for a in lies_beleg(svc, lager_eingang).aktionen}
+    with pytest.raises(ValidationFailedError, match="kein eigener Bestand"):  # auch nicht am Dialog vorbei
+        svc.einlagern(strecke_eingang, "LAGER-1", f"e-{uuid.uuid4().hex}", None, "lager")
+
+
+def test_rechnung_bietet_sammeln_und_korrektur_an(strecke):
+    from app.services.docflow_belegadapter import lies_beleg
+    from app.services.docflow_service import DocflowService
+
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant)
+    rechnung = _rechnung(db, t, eingang, buchen=False)
+    keys = {a.key: a.erlaubt for a in lies_beleg(DocflowService(db, t, "einkauf"), rechnung).aktionen}
+    assert keys.get("quelle_uebernehmen") is True and keys.get("positionen_korrigieren") is True
+    _rechnung_buchen(db, t, rechnung)
+    gebucht = {a.key for a in lies_beleg(DocflowService(db, t, "einkauf"), rechnung).aktionen}
+    assert not {"quelle_uebernehmen", "positionen_korrigieren"} & gebucht
+
+
+def test_positionen_korrigieren_als_tabelle_und_quelle_per_belegnummer(strecke):
+    from sqlalchemy import text
+
+    from app.core.exceptions import ValidationFailedError
+    from app.services.docflow_service import DocflowService
+
+    db, t, lieferant = strecke
+    erste = _strecke_mit_rechnung(db, t, lieferant, menge=10)
+    zweite = _strecke_mit_rechnung(db, t, lieferant, menge=15)
+    rechnung = _rechnung(db, t, erste, buchen=False)
+    svc = DocflowService(db, t, "einkauf")
+    nummer = db.execute(text("SELECT doc_number FROM domain_docflow.document_headers WHERE id = :id"),
+                        {"id": zweite}).scalar()
+    svc.quelle_uebernehmen(rechnung, nummer, None, f"q-{uuid.uuid4().hex}")  # Belegnummer statt Kennung
+    a, b = _positionen(db, rechnung)
+    ergebnis = svc.positionen_korrigieren(rechnung, [
+        {"item_id": a, "unit_price": D("323"), "quantity": D("10")},   # nur Preis geaendert
+        {"item_id": b, "unit_price": D("320"), "quantity": D("15")}],  # unveraendert - wird uebergangen
+        grund="laut Rechnung", idempotency_key=f"k-{uuid.uuid4().hex}")
+    assert ergebnis["payload"]["geaendert"] == 1
+    with pytest.raises(ValidationFailedError, match="Keine Position"):
+        svc.positionen_korrigieren(rechnung, [{"item_id": b, "unit_price": D("320"), "quantity": D("15")}],
+                                   grund="nichts")
+    db.rollback()
+    _rechnung_buchen(db, t, rechnung)
+    salden = _salden(db, _rechnungsjournal(db, t, rechnung))
+    assert salden[WE_RE] == D("8000.00") and salden[EINSATZ] == D("30.00")  # 10 t x 3 EUR Mehrpreis
+
+
+def test_e2e_strecke_mit_kontierung_und_vier_augen_freigabe(strecke):
+    """Ganzer Ablauf ohne Ersatzteile: Bestellung (Direktlieferung) -> bestaetigte Lieferung (freigegebene Kontierung)
+    -> Eingangsrechnung mit Preisabweichung -> Buchung gesperrt -> Funktionstrennung -> Freigabe durch den Controller
+    -> Buchung, WE/RE verrechnet, Kreditoren-OP, Abstimmung je Konto und Lieferant."""
+    from sqlalchemy import text
+
+    from app.api.v1.schemas.docflow_schemas import DocflowPostRequest
+    from app.core.exceptions import ConflictError, ValidationFailedError
+    from app.finance.we_re import abstimmung, offene_positionen
+    from app.services.docflow_freigabe import DocflowFreigabe
+    from app.services.docflow_service import DocflowService
+
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant)               # Wareneinsatz 8.000 an WE/RE (Kontierung echt)
+    assert offene_positionen(db, t)[0]["preisquelle"] == "bestellpreis"
+    rechnung = _rechnung(db, t, eingang, preis=323, buchen=False)  # Lieferantenrechnung 323 EUR/t
+    svc = DocflowService(db, t, "einkauf")
+
+    def buchen():
+        svc.post_document(rechnung, DocflowPostRequest(idempotency_key=f"p-{uuid.uuid4().hex}", posted_by="einkauf"))
+
+    with pytest.raises(ConflictError, match="Freigabe erforderlich"):
+        buchen()
+    db.rollback()
+    freigabe = DocflowFreigabe(db, t).beantrage(rechnung, "post", "einkauf", "Preisabweichung 3 EUR/t")
+    with pytest.raises(ValidationFailedError, match="Funktionstrennung"):
+        DocflowFreigabe(db, t).entscheide(rechnung, freigabe["id"], {"sub": "einkauf", "roles": ["controller"]}, True)
+    DocflowFreigabe(db, t).entscheide(rechnung, freigabe["id"], CONTROLLER, True, "geprueft")
+    buchen()
+
+    salden = _salden(db, _rechnungsjournal(db, t, rechnung))
+    assert (salden[WE_RE], salden[EINSATZ], salden["1576"]) == (D("8000.00"), D("75.00"), D("1534.25"))
+    nummer = db.execute(text("SELECT doc_number FROM domain_docflow.document_headers WHERE id = :id"),
+                        {"id": rechnung}).scalar()
+    op = db.execute(text("SELECT betrag, konto_typ FROM domain_erp.offene_posten WHERE tenant_id = :t "
+                         "AND rechnungsnr = :n"), {"t": t, "n": nummer}).one()
+    assert op == (D("9609.25"), "kreditoren")  # 8.075 + 1.534,25 Vorsteuer
+    stand = abstimmung(db, t)
+    assert stand["abgestimmt"] is True and stand["nebenbuch"] == stand["hauptbuch"] == D("0")
+    assert offene_positionen(db, t) == []

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1004,
-    "screens_with_actions": 480,
+    "actions": 1005,
+    "screens_with_actions": 481,
     "domains": 52
   },
   "actions": [
@@ -12764,6 +12764,27 @@
       "required_data": [],
       "source": {
         "screenId": "fibu/verbindlichkeiten-liste",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:fibu/we-re:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (fibu/we-re)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "fibu/we-re",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "fibu/we-re",
         "actionKey": "export",
         "commandEndpoint": null,
         "navigationRoute": null,

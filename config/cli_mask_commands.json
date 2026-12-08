@@ -164,6 +164,7 @@
   "mask:beleg/goods-receipt:freigabe_erteilen:reverse",
   "mask:beleg/goods-receipt:freigeben",
   "mask:beleg/goods-receipt:stornieren",
+  "mask:beleg/goods-receipt:strecke_bestaetigen",
   "mask:beleg/goods-receipt:umwandeln:purchase_invoice",
   "mask:beleg/goods-receipt:versenden",
   "mask:beleg/purchase-credit-memo:bearbeiten",
@@ -176,6 +177,7 @@
   "mask:beleg/purchase-credit-memo:freigabe_erteilen:post",
   "mask:beleg/purchase-credit-memo:freigabe_erteilen:reverse",
   "mask:beleg/purchase-credit-memo:freigeben",
+  "mask:beleg/purchase-credit-memo:positionen_korrigieren",
   "mask:beleg/purchase-credit-memo:stornieren",
   "mask:beleg/purchase-credit-memo:versenden",
   "mask:beleg/purchase-invoice:bearbeiten",
@@ -188,6 +190,8 @@
   "mask:beleg/purchase-invoice:freigabe_erteilen:post",
   "mask:beleg/purchase-invoice:freigabe_erteilen:reverse",
   "mask:beleg/purchase-invoice:freigeben",
+  "mask:beleg/purchase-invoice:positionen_korrigieren",
+  "mask:beleg/purchase-invoice:quelle_uebernehmen",
   "mask:beleg/purchase-invoice:stornieren",
   "mask:beleg/purchase-invoice:umwandeln:purchase_credit_memo",
   "mask:beleg/purchase-invoice:versenden",
@@ -234,6 +238,7 @@
   "mask:beleg/sales-invoice:freigabe_erteilen:post",
   "mask:beleg/sales-invoice:freigabe_erteilen:reverse",
   "mask:beleg/sales-invoice:freigeben",
+  "mask:beleg/sales-invoice:quelle_uebernehmen",
   "mask:beleg/sales-invoice:stornieren",
   "mask:beleg/sales-invoice:umwandeln:sales_credit_memo",
   "mask:beleg/sales-invoice:versenden",
@@ -574,7 +579,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 745,
+  "kein_endpunkt": 746,
   "pfadparameter": 7
  }
 }

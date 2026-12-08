@@ -99,18 +99,25 @@ class DocflowStreckeRequest(DocflowReleaseRequest):
     liefer_datum: Optional[date] = None
 
 
-class DocflowPositionKorrektur(BaseModel):
-    """Positionsbezogene Fachkorrektur eines Entwurfs (Preis und/oder Menge, Bezug bleibt)."""
+class DocflowKorrekturzeile(BaseModel):
+    item_id: str = Field(..., min_length=1, max_length=64)
     unit_price: Optional[Decimal] = Field(default=None, ge=0)
     quantity: Optional[Decimal] = Field(default=None, gt=0)
+
+
+class DocflowPositionKorrektur(BaseModel):
+    """Positionsbezogene Fachkorrektur (Preis und/oder Menge, Bezug bleibt) - eine oder mehrere Positionen."""
+    positionen: list[DocflowKorrekturzeile] = Field(..., min_length=1, max_length=200)
     grund: str = Field(..., min_length=3, max_length=300)
     expected_version: Optional[int] = Field(default=None, ge=1)
+    idempotency_key: Optional[str] = Field(default=None, min_length=8, max_length=120)
 
 
 class DocflowQuelleUebernehmen(BaseModel):
     """Sammelbeleg: Positionen eines weiteren Vorgaengerbelegs uebernehmen (ohne Mengen: ganze Restmenge)."""
-    quelle_id: str = Field(..., min_length=1, max_length=64)
+    quelle: str = Field(..., min_length=1, max_length=64, description="Kennung oder Belegnummer")
     idempotency_key: str = Field(..., min_length=8, max_length=120)
+    expected_version: Optional[int] = Field(default=None, ge=1)
     quantities_by_source_item_id: Optional[dict[str, Annotated[float, Field(ge=0, allow_inf_nan=False)]]] = None
 
 

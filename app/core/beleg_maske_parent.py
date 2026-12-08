@@ -388,6 +388,32 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
         liste.append({**_aktion("einlagern", "Einlagern", BELEGKOMMANDOS["docflow.store"]),
                       "inputFields": [{"key": "lager", "label": "Ziellager (Kennung oder Lagercode)", "type": "text",
                                        "required": True}]})
+        # Direktlieferung (Strecke): bestaetigen bucht Wareneinsatz an WE/RE, kein Lagerzugang (Z2d, 08.12.2026).
+        liste.append({**_aktion("strecke_bestaetigen", "Streckenlieferung bestätigen",
+                                BELEGKOMMANDOS["docflow.strecke_bestaetigen"]),
+                      "inputFields": [{"key": "liefer_datum", "label": "Lieferdatum laut Liefer-/Wiegenachweis",
+                                       "type": "date"}]})
+    if variante.belegart in {"purchase_invoice", "sales_invoice"}:
+        quelle = "Wareneingang" if variante.belegart == "purchase_invoice" else "Lieferschein"
+        liste.append({**_aktion("quelle_uebernehmen", f"{quelle} übernehmen",
+                                BELEGKOMMANDOS["docflow.quelle_uebernehmen"]),
+                      "inputFields": [{"key": "quelle", "label": f"{quelle} (Belegnummer)", "type": "text",
+                                       "required": True,
+                                       "helpText": "Gleicher Partner; uebernommen wird die offene Restmenge."}]})
+    if variante.belegart in {"purchase_invoice", "purchase_credit_memo"}:
+        liste.append({**_aktion("positionen_korrigieren", "Preis/Menge laut Rechnung",
+                                BELEGKOMMANDOS["docflow.position_korrigieren"]),
+                      "inputFields": [
+                          {"key": "positionen", "label": "Positionen", "type": "table", "required": True,
+                           "rowFields": [
+                               {"key": "line_number", "label": "Position", "type": "number", "readOnly": True},
+                               {"key": "article_number", "label": "Artikel", "type": "text", "readOnly": True},
+                               {"key": "unit", "label": "Einheit", "type": "text", "readOnly": True},
+                               {"key": "quantity", "label": "Menge laut Rechnung", "type": "number", "required": True},
+                               {"key": "unit_price", "label": "Preis laut Rechnung", "type": "number",
+                                "required": True}],
+                           "tableEditing": {"allowAdd": False, "allowDelete": False, "maxRows": 200}},
+                          {"key": "grund", "label": "Grund", "type": "text", "required": True}]})
     if variante.bucht:
         liste.append(_aktion("buchen", "Buchen", BELEGKOMMANDOS["docflow.post"]))
     for folgeart in variante.folgebelege:

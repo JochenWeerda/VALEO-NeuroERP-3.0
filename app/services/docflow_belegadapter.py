@@ -18,7 +18,7 @@ from app.core.belegvertrag import (
     BELEGARTEN, Beleg, Belegaktion, Belegdokument, Belegposition, Freigabestand, Belegvariante, Buchung, Historieneintrag, Kettenglied, Partner,
     Steuergruppe, Summen, ohne_preise,
 )
-from app.core.exceptions import ConflictError
+from app.core.exceptions import ValidationFailedError, ConflictError
 from app.services.docflow_freigabe import DocflowFreigabe
 from app.services.docflow_service import TRANSITIONS, DocflowService
 
@@ -350,7 +350,25 @@ def _aktionen_im_zustand(svc: DocflowService, doc_id: str, variante: Belegvarian
     if variante.belegart == "sales_order" and status == "open":
         aktionen.append(_aktion("bestaetigen", "Auftrag bestätigen", "docflow.confirm"))
     if variante.belegart == "goods_receipt" and status == "open":
-        aktionen.append(_aktion("einlagern", "Einlagern", "docflow.store"))
+        from app.finance.we_re import bestellung_der_lieferung, ist_direktlieferung
+
+        # Direktlieferung (Strecke): kein eigener Bestand - bestaetigen statt einlagern (Z2d, 08.12.2026).
+        try:
+            strecke = ist_direktlieferung(bestellung_der_lieferung(svc.db, svc.tenant_id, doc_id))
+            widerspruch = None
+        except ValidationFailedError as fehler:
+            strecke, widerspruch = True, str(fehler.detail if hasattr(fehler, "detail") else fehler)
+        if strecke:
+            aktionen.append(_aktion("strecke_bestaetigen", "Streckenlieferung bestätigen",
+                                    "docflow.strecke_bestaetigen", grund=widerspruch))
+        else:
+            aktionen.append(_aktion("einlagern", "Einlagern", "docflow.store"))
+    if variante.belegart in {"purchase_invoice", "sales_invoice"} and status in {"draft", "open"}:
+        # Sammelrechnung: weitere Wareneingaenge bzw. Lieferscheine uebernehmen (08.12.2026).
+        quelle = "Wareneingang" if variante.belegart == "purchase_invoice" else "Lieferschein"
+        aktionen.append(_aktion("quelle_uebernehmen", f"{quelle} übernehmen", "docflow.quelle_uebernehmen"))
+    if variante.belegart in {"purchase_invoice", "purchase_credit_memo"} and status in {"draft", "open"}:
+        aktionen.append(_aktion("positionen_korrigieren", "Preis/Menge laut Rechnung", "docflow.position_korrigieren"))
     if variante.bucht and status not in _ENDE | {"posted"}:
         aktionen.append(_aktion(
             "buchen", "Buchen", "docflow.post", grund=buchung.grund if buchung.stand == "pruefen" else None))

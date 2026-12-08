@@ -4,14 +4,14 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-05
+last_reviewed: 2026-12-08
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (829 Masken).
+> Generiert aus `app/core/screen_definitions.py` (830 Masken).
 
 ## Übersicht
 
@@ -521,6 +521,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `fibu/sicherheiten` | Sicherheiten | fibu | niedrig | — | `GET /api/v1/masks/fibu/sicherheiten/agent-contract` |
 | `fibu/stammdaten` | Neues Zahlungsformular [FIZAF] | fibu | niedrig | — | `GET /api/v1/masks/fibu/stammdaten/agent-contract` |
 | `fibu/verbindlichkeiten-liste` | Verbindlichkeiten | finance | niedrig | — | `GET /api/v1/masks/fibu/verbindlichkeiten-liste/agent-contract` |
+| `fibu/we-re` | Geliefert, nicht berechnet | finance | niedrig | — | `GET /api/v1/masks/fibu/we-re/agent-contract` |
 | `fibu/zahlungseingaenge-liste` | Zahlungseingaenge | finance | niedrig | — | `GET /api/v1/masks/fibu/zahlungseingaenge-liste/agent-contract` |
 | `fibu/zahlungslaeufe-liste` | Zahlungslaeufe | finance | niedrig | — | `GET /api/v1/masks/fibu/zahlungslaeufe-liste/agent-contract` |
 | `fibu/zahlungsmeldungen` | Neue Zahlungsmeldung [KASSZAME] | fibu | niedrig | — | `GET /api/v1/masks/fibu/zahlungsmeldungen/agent-contract` |
@@ -16288,6 +16289,41 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Welche Verbindlichkeiten sind offen?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `fibu/we-re` — Geliefert, nicht berechnet
+
+**Zweck:** Verpflichtungen aus gelieferter, noch nicht berechneter Ware sehen, Klaerungen finden, abstimmen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/fibu/we-re/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/fibu/we-re/agent-contract` |
+| Readiness | `GET /api/v1/masks/fibu/we-re/readiness` |
+| Rollout-Route | `/mask-rollout/fibu__we-re/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/fibu/we-re/offen`
+
+**MCP-Tools (Domäne):**
+
+- `finance.ap_invoice.propose` — scope `finance:write`, Risiko hoch
+- `fibu.open_items.list` — scope `finance:read`, Risiko niedrig
+- `fibu.dunning.status` — scope `finance:read`, Risiko niedrig
+
+**Beispiel-Prompts:**
+
+- Zeige gelieferte, nicht berechnete Ware.
+- Welche WE/RE-Positionen sind in Klaerung?
 
 **Actions:**
 

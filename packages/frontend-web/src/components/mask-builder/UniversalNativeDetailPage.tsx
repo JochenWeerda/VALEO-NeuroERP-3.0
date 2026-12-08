@@ -52,6 +52,7 @@ import type { ActionResult } from '@/components/mask-builder/runtime/useActionRu
 import { ActionInputDialog } from '@/components/mask-builder/renderers/ActionInputDialog'
 import { BezugsKontext } from '@/components/mask-builder/runtime/BezugsKontext'
 import { docflowEditInput, isDocflowEdit } from './runtime/docflow-edit-input'
+import { docflowKorrekturInput, isDocflowKorrektur } from './runtime/docflow-korrektur-input'
 import { docflowConvertInput, docflowConversionOptionsUrl, isDocflowConvert } from './runtime/docflow-convert-input'
 
 interface UniversalNativeDetailPageProps {
@@ -224,6 +225,7 @@ function NativeExistingDetailPage({
         setValidationErrors([])
       }
       if (isDocflowEdit(schemaQuery.data?.actions?.find(action => action.key === actionKey)) ||
+        isDocflowKorrektur(schemaQuery.data?.actions?.find(action => action.key === actionKey)) ||
         isDocflowConvert(schemaQuery.data?.actions?.find(action => action.key === actionKey))) {
         setPendingAction(pending)
         setStage('input')
@@ -334,8 +336,8 @@ function NativeExistingDetailPage({
     // Deklarierte Eingaben zuerst (Screen Definition -> ActionInputDialog).
     if (actionDef?.inputFields?.length) {
       pending.payload = prefillDeclaredInputs(actionDef, runtime.entityData, pending.payload)
-      if (isDocflowEdit(actionDef) || isDocflowConvert(actionDef)) {
-        if (!entityId || isDocflowEdit(actionDef) && !permissions.includes('belege.preise')) {
+      if (isDocflowEdit(actionDef) || isDocflowKorrektur(actionDef) || isDocflowConvert(actionDef)) {
+        if (!entityId || (isDocflowEdit(actionDef) || isDocflowKorrektur(actionDef)) && !permissions.includes('belege.preise')) {
           reportUnavailableAction()
           return
         }
@@ -345,8 +347,10 @@ function NativeExistingDetailPage({
           const response = await apiClient.get<unknown>(isDocflowConvert(actionDef)
             ? docflowConversionOptionsUrl(actionDef, entityId) : `/api/v1/docflow/${encodeURIComponent(entityId)}`)
           if (inputContextRef.current !== context) return
-          pending.payload = (isDocflowConvert(actionDef) ? docflowConvertInput : docflowEditInput)(actionDef, response.data, entityId,
-            pending.expectedVersion, schemaQuery.data?.documentVariant?.variantId ?? runtime.entityData.belegart)
+          pending.payload = isDocflowKorrektur(actionDef)
+            ? docflowKorrekturInput(actionDef, response.data, entityId, pending.expectedVersion)
+            : (isDocflowConvert(actionDef) ? docflowConvertInput : docflowEditInput)(actionDef, response.data, entityId,
+              pending.expectedVersion, schemaQuery.data?.documentVariant?.variantId ?? runtime.entityData.belegart)
         } catch (error) {
           if (inputContextRef.current === context) setActionError(getAxiosErrorMessage(error))
           return

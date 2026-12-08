@@ -200,6 +200,15 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         mcp: { businessDomain: 'finance', scope: 'finance:read' },
       },
       {
+        id: 'we-re',
+        label: 'Geliefert, nicht berechnet',
+        icon: Euro,
+        module: '@/pages/fibu/we-re',
+        preferredPath: 'fibu/we-re',
+        keywords: ['we/re', 'wareneingang', 'rechnungseingang', 'strecke', 'nicht berechnet', 'abgrenzung'],
+        mcp: { businessDomain: 'finance', scope: 'finance:read' },
+      },
+      {
         id: 'op-skonto-auszifferung',
         label: 'OP Skonto-Auszifferung',
         icon: Euro,

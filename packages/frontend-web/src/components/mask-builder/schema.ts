@@ -304,7 +304,8 @@ export interface ScreenActionDefinition {
   /** Versioned transport only; domain authorization/approvals remain server-side. */
   commandBinding?: {
     adapter: 'docflow.v1'
-    command: 'update' | 'release' | 'post' | 'reverse' | 'convert' | 'approval_request' | 'approval_decide'
+    command: 'update' | 'release' | 'post' | 'reverse' | 'convert' | 'approval_request' | 'approval_decide' | 'confirm' | 'store'
+      | 'strecke_bestaetigen' | 'quelle_uebernehmen' | 'position_korrigieren'
     preview: boolean
     defaults?: Record<string, unknown>
     stateAction?: string
