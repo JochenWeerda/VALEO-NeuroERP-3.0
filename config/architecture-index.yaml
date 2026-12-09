@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-08
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-08T18:51:44Z'
+generated_at: '2026-12-08T21:01:18Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1274,6 +1274,7 @@ domains:
     - /fibu/periodische-buchungen
     - /fibu/quadriga-config
     - /fibu/quadriga-connector
+    - /fibu/rohertrag-vorgaenge
     - /fibu/sachkonto
     - /fibu/sachkonto/:id
     - /fibu/schnittstelle-fibu
@@ -1523,6 +1524,7 @@ domains:
     - query_center
     - report_print
     - reporting_api
+    - rohertrag_vorgaenge
     - steuernachweise
     - steuerzuordnungen
     - stmd_duplikat
@@ -2454,12 +2456,12 @@ domains:
     - docs/adr/adr-086-risk-based-autonomous-erp.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1155
-  frontend_routes_mapped: 1155
+  frontend_routes_total: 1156
+  frontend_routes_mapped: 1156
   backend_services_total: 380
   backend_services_mapped: 380
-  backend_endpoints_total: 490
-  backend_endpoints_mapped: 490
+  backend_endpoints_total: 491
+  backend_endpoints_mapped: 491
 unmapped:
   frontend_routes: []
   backend_services: []

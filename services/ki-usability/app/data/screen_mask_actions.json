@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1005,
-    "screens_with_actions": 481,
+    "actions": 1006,
+    "screens_with_actions": 482,
     "domains": 52
   },
   "actions": [
@@ -12680,6 +12680,27 @@
       "required_data": [],
       "source": {
         "screenId": "fibu/quadriga-connector",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:fibu/rohertrag-vorgaenge:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (fibu/rohertrag-vorgaenge)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "fibu/rohertrag-vorgaenge",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "fibu/rohertrag-vorgaenge",
         "actionKey": "export",
         "commandEndpoint": null,
         "navigationRoute": null,

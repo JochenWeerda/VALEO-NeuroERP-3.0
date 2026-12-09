@@ -390,7 +390,8 @@ BELEGARTEN: dict[str, Belegvariante] = {
     v.belegart: v
     for v in (
         Belegvariante("sales_offer", "Angebot", "kunde", "verkauf", True, False, ("sales_order",)),
-        Belegvariante("sales_order", "Auftrag", "kunde", "verkauf", True, False, ("sales_delivery", "sales_invoice")),
+        Belegvariante("sales_order", "Auftrag", "kunde", "verkauf", True, False,
+                      ("sales_delivery", "sales_invoice", "purchase_order")),
         Belegvariante("sales_delivery", "Lieferschein", "kunde", "verkauf", False, False, ("sales_invoice",)),
         Belegvariante("sales_invoice", "Rechnung", "kunde", "verkauf", True, True, ("sales_credit_memo",)),
         Belegvariante("sales_credit_memo", "Gutschrift", "kunde", "verkauf", True, True),

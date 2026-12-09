@@ -16009,6 +16009,7 @@
             "app/core/dms_ocr_contracts.py",
             "app/core/gobd_artifact.py",
             "app/finance/agrar_kontierung.py",
+            "app/finance/rohertrag_vorgang.py",
             "app/finance/steuerfindung/anzahlung.py",
             "app/finance/steuerfindung/beleg.py",
             "app/finance/steuerfindung/nachweise.py",
@@ -16286,6 +16287,7 @@
             "app/api/v1/endpoints/sustainability.py",
             "app/core/dms_ocr_contracts.py",
             "app/finance/agrar_kontierung.py",
+            "app/finance/rohertrag_vorgang.py",
             "app/finance/steuerfindung/anzahlung.py",
             "app/finance/steuerfindung/beleg.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
@@ -16404,6 +16406,7 @@
           "read_by": [
             "app/api/v1/endpoints/articles.py",
             "app/api/v1/endpoints/einkauf_kpis.py",
+            "app/finance/rohertrag_vorgang.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/finance/we_re.py",
             "app/services/auftrag_lesewege.py",
@@ -19281,6 +19284,7 @@
             "app/services/customer_reference.py",
             "app/services/docflow_belegadapter.py",
             "app/services/docflow_creation_context.py",
+            "app/services/docflow_service.py",
             "app/services/document_control_projection.py",
             "app/services/einkauf_compat_service.py",
             "app/services/mask_rollout_summary_service.py",
@@ -25165,6 +25169,7 @@
             "id"
           ],
           "read_by": [
+            "app/finance/rohertrag_vorgang.py",
             "app/finance/we_re.py"
           ],
           "written_by": [
@@ -32807,6 +32812,7 @@
             "app/services/bestandsbewertung.py",
             "app/services/customer_reference.py",
             "app/services/docflow_lagerzugang.py",
+            "app/services/docflow_service.py",
             "app/services/feed_inventory_link_service.py",
             "app/services/gebinde_aufloesung.py",
             "app/services/inventory_auxiliary_service.py",

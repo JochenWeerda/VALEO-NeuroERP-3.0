@@ -200,6 +200,15 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         mcp: { businessDomain: 'finance', scope: 'finance:read' },
       },
       {
+        id: 'rohertrag-vorgaenge',
+        label: 'Rohertrag je Vorgang',
+        icon: Euro,
+        module: '@/pages/fibu/rohertrag-vorgaenge',
+        preferredPath: 'fibu/rohertrag-vorgaenge',
+        keywords: ['rohertrag', 'marge', 'deckungsbeitrag', 'strecke', 'vorgang'],
+        mcp: { businessDomain: 'finance', scope: 'finance:read' },
+      },
+      {
         id: 'we-re',
         label: 'Geliefert, nicht berechnet',
         icon: Euro,

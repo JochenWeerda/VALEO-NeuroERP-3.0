@@ -5324,6 +5324,17 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "fibu/rohertrag-vorgaenge": {
+      "definition_hash": "1c635cd998c4561ecf7cd0d8eeb0468ba8a11ffaa21c89ac3537de7aec722d3a",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "fibu/sachkonto": {
       "definition_hash": "eb4c64003e7281b9fcda635bd3b861afd72e63625f8d771d99a6701e5e5d2306",
       "gates_passed": [

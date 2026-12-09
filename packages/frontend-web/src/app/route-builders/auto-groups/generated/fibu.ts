@@ -118,6 +118,10 @@ export const entries: AutoGroupRouteEntry[] = [
     "path": "we-re"
   },
   {
+    "module": "@/pages/fibu/rohertrag-vorgaenge",
+    "path": "rohertrag-vorgaenge"
+  },
+  {
     "module": "@/pages/fibu/quadriga-connector",
     "path": "quadriga-connector"
   },

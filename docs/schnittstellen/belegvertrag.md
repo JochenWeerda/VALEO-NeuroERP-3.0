@@ -20,7 +20,7 @@ Version 1.0. Die Form steht in `contracts/belegvertrag.schema.json`.
 | Belegart | Bezeichnung | Partner | Steuerrichtung | Preise | Finance bucht | Folgebelege |
 |---|---|---|---|---|---|---|
 | `sales_offer` | Angebot | kunde | verkauf | ja | nein | `sales_order` |
-| `sales_order` | Auftrag | kunde | verkauf | ja | nein | `sales_delivery`, `sales_invoice` |
+| `sales_order` | Auftrag | kunde | verkauf | ja | nein | `sales_delivery`, `sales_invoice`, `purchase_order` |
 | `sales_delivery` | Lieferschein | kunde | verkauf | nein | nein | `sales_invoice` |
 | `sales_invoice` | Rechnung | kunde | verkauf | ja | ja | `sales_credit_memo` |
 | `sales_credit_memo` | Gutschrift | kunde | verkauf | ja | ja | — |

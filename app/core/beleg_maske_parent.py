@@ -436,7 +436,8 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
                         {"key": "quantity", "label": "Uebernahmemenge", "type": "number", "required": True},
                     ],
                     "tableEditing": {"allowAdd": False, "allowDelete": False, "maxRows": 200},
-                }],
+                }, *([{"key": "supplier_id", "label": "Lieferant der Direktlieferung (Kennung)", "type": "text",
+                       "required": True}] if variante.belegart == "sales_order" and folgeart == "purchase_order" else [])],
                 commandBinding={
                     "adapter": "docflow.v1",
                     "command": "convert",
