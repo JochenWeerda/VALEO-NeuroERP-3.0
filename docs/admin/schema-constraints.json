@@ -12438,6 +12438,21 @@
   "domain_inventory.harvest_acceptance_positions": {
    "regeln": [
     [
+     "check",
+     "ck_harvest_position_kategorie_behandlung",
+     "CHECK ((((kategorie IS NULL) AND (behandlung IS NULL)) OR ((kategorie = ANY (ARRAY['A'::bpchar, 'B'::bpchar])) AND (behandlung = 'menge'::text)) OR ((kategorie = 'C'::bpchar) AND (behandlung = ANY (ARRAY['anschaffungspreiskorrektur'::text, 'erloesschmaelerung'::text]))) OR ((kategorie = 'D'::bpchar) AND (behandlung = ANY (ARRAY['anschaffungsnebenkosten'::text, 'dienstleistung'::text])))))"
+    ],
+    [
+     "check",
+     "harvest_acceptance_positions_behandlung_check",
+     "CHECK ((behandlung = ANY (ARRAY['menge'::text, 'anschaffungspreiskorrektur'::text, 'erloesschmaelerung'::text, 'anschaffungsnebenkosten'::text, 'dienstleistung'::text])))"
+    ],
+    [
+     "check",
+     "harvest_acceptance_positions_kategorie_check",
+     "CHECK ((kategorie = ANY (ARRAY['A'::bpchar, 'B'::bpchar, 'C'::bpchar, 'D'::bpchar])))"
+    ],
+    [
      "fremdschluessel",
      "fk_harvest_acceptance_positions_article_id_tenant",
      "FOREIGN KEY (article_id, tenant_id) REFERENCES domain_inventory.articles(id, tenant_id)"

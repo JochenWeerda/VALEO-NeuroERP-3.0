@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 740 Tabellen, 9685 Spalten.**
+**31 Schemas, 740 Tabellen, 9687 Spalten.**
 
 ## Schemas
 
@@ -39,7 +39,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_hr` | `hr` | 30 | 361 |
 | `domain_hrm` | `hr` | 3 | 32 |
 | `domain_integration` | `platform` | 6 | 67 |
-| `domain_inventory` | `inventory` | 80 | 1144 |
+| `domain_inventory` | `inventory` | 80 | 1146 |
 | `domain_log` | `platform` | 4 | 60 |
 | `domain_logistics` | `logistics` | 8 | 92 |
 | `domain_meldewesen` | `finance` | 2 | 21 |
@@ -1235,7 +1235,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `drying_rule_sets` | `inventory` | native | `id` | id, tenant_id, crop_code, site_id, valid_from, valid_to, version, is_active, method, base_moisture_pct, rounding_mode, clamp_mode, min_moisture_pct, max_moisture_pct, start_threshold_moisture_pct, fee_basis, created_at, updated_at, created_by, updated_by, contract_id, customer_id, is_customer_specific, justification, document_id |
 | `epcis_events` | `inventory` | native | `id` | id, tenant_id, event_type, event_time, biz_step, read_point, lot_id, sku, quantity, extensions, created_at |
 | `harvest_acceptance_lines` | `inventory` | native | `id` | id, harvest_acceptance_id, line_number, silo_id, lot_id, qty_kg_allocated, notes, created_at, updated_at, tenant_id |
-| `harvest_acceptance_positions` | `inventory` | native | `id` | id, harvest_acceptance_id, position_number, description, is_printable, is_calculable, lab_value_pct, quantity_kg, unit, price_per_unit_eur, amount_eur, calculation_formula, origin_nuts2_code, nuts_version, origin_postal_code, origin_city, origin_country_code, article_id, variety_id, created_at, updated_at, tenant_id |
+| `harvest_acceptance_positions` | `inventory` | native | `id` | id, harvest_acceptance_id, position_number, description, is_printable, is_calculable, lab_value_pct, quantity_kg, unit, price_per_unit_eur, amount_eur, calculation_formula, origin_nuts2_code, nuts_version, origin_postal_code, origin_city, origin_country_code, article_id, variety_id, created_at, updated_at, tenant_id, kategorie, behandlung |
 | `harvest_acceptances` | `inventory` | native | `id` | id, acceptance_number, tenant_id, branch_id, warehouse_id, delivery_date, delivery_time, sales_rep_id, operator_id, weighing_ticket_id, cost_center_id, customer_id, contract_id, forwarder_id, intermediate_dealer_id, deviating_vat_id, article_id, variety_id, vehicle_plate, origin_nuts2_code, nuts_version, origin_postal_code, origin_city, origin_country_code, is_sustainable_biomass, release_status, provisional_invoice_number, invoice_id, invoice_number, stock_movement_id, quality_protocol_id, remarks, print_remarks_on_acceptance_note, print_remarks_on_settlement, total_net_amount_eur, total_vat_amount_eur, total_gross_amount_eur, vat_rate_percent, created_at, created_by, updated_at, updated_by, pricing_mode, price_source_id, acceptance_mode, ownership_type, vat_event, advance_payment_amount_eur, advance_payment_date, advance_invoice_id |
 | `harvest_control_events` | `inventory` | native | `event_no` | event_no, id, tenant_id, aggregate_id, kind, actor, idempotency_key, request_hash, payload, recorded_at |
 | `inventory_auxiliary_audit` | `inventory` | native | `id` | id, tenant_id, batch_id, action, old_value, new_value, actor, reason, created_at |
