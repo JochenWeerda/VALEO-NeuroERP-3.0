@@ -39,6 +39,7 @@ KNOWN_REGISTER_IDS: frozenset[str] = frozenset(
         "Belegmasken-Versionen",
         "Studio-Screen-Katalog",
         "Docs-Governance",
+        "Docs/Code-Abgleich",
     }
 )
 

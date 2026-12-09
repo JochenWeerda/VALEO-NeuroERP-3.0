@@ -279,6 +279,8 @@ classes:
       - "scripts/generate_agent_handbuch.py"
       - "scripts/agent_handbuch_sources.py"
       - "scripts/docs-governance-check.cjs"
+      - "scripts/docs-code-sync-check.cjs"
+      - "config/docs-code-sync-map.yaml"
       - "docs/agent-handbuch/**"
       - "docs/workflows/**"
     contracts:
@@ -291,6 +293,7 @@ classes:
       - "node scripts/docs-governance-check.cjs"
     register_ids:
       - "Docs-Governance"
+      - "Docs/Code-Abgleich"
       - "Doc-Generatoren (OpenAPI, C4, Architektur-Index, MCP, Aktionsmatrix)"
     hints: []
     requires_db: false

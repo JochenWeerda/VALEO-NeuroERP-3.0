@@ -1046,3 +1046,69 @@ def test_direkt_berechneter_auftrag_bekommt_keinen_zweiten_lieferschein(strecke)
         target_doc_type="goods_receipt", idempotency_key=f"c-{uuid.uuid4().hex}"))["target_doc_id"])
     ergebnis = _bestaetigen(db, t, eingang)
     assert ergebnis["target_doc_id"] is None and "direkt berechnet" in ergebnis["payload"]["kundenlieferung"]
+
+
+# ── Z2c: Mengenabzug mit Schlussabrechnung ──────────────────────────────────────────────────────────────────────
+
+def _schlussabrechnung(db, t, rechnung, grund):
+    from sqlalchemy import text
+
+    from app.api.v1.schemas.docflow_schemas import DocflowUpdateRequest
+    from app.services.docflow_service import DocflowService
+
+    version = db.execute(text("SELECT version FROM domain_docflow.document_headers WHERE id = :id"),
+                         {"id": rechnung}).scalar()
+    werte = {"lieferabschluss__schlussabrechnung": "ja"}
+    if grund:
+        werte["lieferabschluss__abzugsgrund"] = grund
+    DocflowService(db, t, "einkauf").update_document(rechnung, DocflowUpdateRequest.model_validate({
+        "expected_version": version, "idempotency_key": f"u-{uuid.uuid4().hex}", **werte}))
+
+
+def test_schlussabrechnung_schliesst_die_restmenge_als_abzug_ab(strecke):
+    from sqlalchemy import text
+
+    from app.finance.we_re import abstimmung, offene_positionen
+    from app.services.docflow_service import DocflowService
+
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant)                    # 25 t x 320 = 8.000 WE/RE
+    rechnung = _rechnung(db, t, eingang, buchen=False)
+    DocflowService(db, t, "einkauf").position_korrigieren(rechnung, _positionen(db, rechnung)[0], quantity=D("24.5"),
+                                                          grund="Feuchte 2 %")
+    _schlussabrechnung(db, t, rechnung, "Feuchteabzug 2 % laut Wiegeschein")
+    _rechnung_buchen(db, t, rechnung)
+    salden = _salden(db, _rechnungsjournal(db, t, rechnung))
+    assert salden[WE_RE] == D("8000.00") and salden[EINSATZ] == D("-160.00")  # 0,5 t x 320 Mengenabzug
+    abzug = db.execute(text("SELECT art, menge, betrag, abzugsgrund FROM domain_erp.we_re_verrechnungen "
+                            "WHERE tenant_id = :t AND art = 'abzug'"), {"t": t}).one()
+    assert (abzug[0], abzug[1], abzug[2]) == ("abzug", D("0.5"), D("160.00")) and abzug[3].startswith("Feuchte")
+    assert offene_positionen(db, t) == [] and abstimmung(db, t)["abgestimmt"] is True
+
+
+def test_schlussabrechnung_ohne_grund_wird_nicht_gebucht(strecke):
+    from app.core.exceptions import ConflictError
+    from app.services.docflow_service import DocflowService
+
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant)
+    rechnung = _rechnung(db, t, eingang, buchen=False)
+    DocflowService(db, t, "einkauf").position_korrigieren(rechnung, _positionen(db, rechnung)[0], quantity=D("24"),
+                                                          grund="Gewicht")
+    _schlussabrechnung(db, t, rechnung, None)
+    with pytest.raises(ConflictError, match="braucht einen Grund"):
+        _rechnung_buchen(db, t, rechnung)
+
+
+def test_ohne_schlussabrechnung_bleibt_die_restmenge_offen(strecke):
+    from app.finance.we_re import offene_positionen
+    from app.services.docflow_service import DocflowService
+
+    db, t, lieferant = strecke
+    eingang = _strecke_mit_rechnung(db, t, lieferant)
+    rechnung = _rechnung(db, t, eingang, buchen=False)
+    DocflowService(db, t, "einkauf").position_korrigieren(rechnung, _positionen(db, rechnung)[0], quantity=D("24.5"),
+                                                          grund="Teilrechnung")
+    _rechnung_buchen(db, t, rechnung)
+    zeile = offene_positionen(db, t)[0]
+    assert (zeile["status"], zeile["offen"]) == ("teilverrechnet", D("160.00"))

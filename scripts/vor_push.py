@@ -87,6 +87,10 @@ REGISTER: list[tuple[str, list[str], str]] = [
     ("Studio-Screen-Katalog", ["python", "scripts/generate_studio_screen_versions.py", "--check"],
      "python scripts/generate_studio_screen_versions.py"),
     ("Docs-Governance", ["node", "scripts/docs-governance-check.cjs"], "siehe Ausgabe"),
+    # 09.12.2026: #328 war in "docs-governance" rot (app/services/ ohne Doku- oder Workboard-Eintrag);
+    # vor_push lief nur docs-governance-check, nicht den Docs/Code-Abgleich der CI.
+    ("Docs/Code-Abgleich", ["node", "scripts/docs-code-sync-check.cjs", "--base", "{base}", "--head", "HEAD"],
+     "Doku nach config/docs-code-sync-map.yaml, Workboard-Eintrag oder docs_sync_exception ergaenzen"),
 ]
 
 #: ``None`` = alle REGISTER. Liste = nur diese Namen, in REGISTER-Reihenfolge.
