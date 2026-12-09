@@ -118,9 +118,15 @@ def fremde_migrationen(wurzel: Path, rev: str, bekannt: set[str], ziel: Path) ->
         r = offen.pop()
         if r in bekannt or r in geholt:
             continue
-        # Alle Commits, die die Kennung beruehren - der juengste kann die Datei geloescht haben (verschobene Migration).
+        # Zuerst die Spitzen aller Branches (juengste zuerst): dort steht die aktuelle Fassung - auch wenn ein spaeterer
+        # Commit nur den Rueckweg korrigiert hat. ``log -S`` findet nur Commits, die die Anzahl der Kennung aendern, und
+        # lieferte am 08.12.2026 die alte Fassung mit fehlerhaftem downgrade (Tabelle ohne RLS zurueck). Danach die
+        # Geschichte: der juengste Commit kann die Datei geloescht haben (verschobene Migration).
+        spitzen = _git(wurzel, "for-each-ref", "--sort=-committerdate", "--format=%(objectname)",
+                       "refs/heads", "refs/remotes").split()
+        geschichte = _git(wurzel, "log", "--all", "--format=%H", "-S", r, "--", "alembic/versions").split()
         commit, treffer = "", []
-        for kandidat in _git(wurzel, "log", "--all", "--format=%H", "-S", r, "--", "alembic/versions").split():
+        for kandidat in dict.fromkeys(spitzen + geschichte):
             treffer = [z for z in _git(wurzel, "grep", "-l", "-E",
                                        f"""^revision\s*(:[^=]*)?=\s*['"]{re.escape(r)}['"]""",
                                        kandidat, "--", "alembic/versions").splitlines() if z.strip()]

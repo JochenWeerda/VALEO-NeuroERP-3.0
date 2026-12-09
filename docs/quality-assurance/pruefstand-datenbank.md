@@ -139,7 +139,7 @@ Agenten – keine zusätzlichen Datenbanken, Container oder Volumes (Docker-Spei
 | Befehl | Wirkung |
 |---|---|
 | `python scripts/pruefstand.py status` | Revision des Prüfstands, Kopf des Branches, geplanter Abgleich, Halter der Sperre (lesend, ohne Sperre) |
-| `python scripts/pruefstand.py sync` | unter Sperre auf den Branch-Kopf: bekannte Revision → upgrade/downgrade; fremde Revision → Dateien aus Git (alle Refs, auch gelöschte Fassungen) in ein Temp-Verzeichnis, über den gemeinsamen Vorfahren zurück, dann auf den Kopf |
+| `python scripts/pruefstand.py sync` | unter Sperre auf den Branch-Kopf: bekannte Revision → upgrade/downgrade; fremde Revision → Dateien aus Git (zuerst die aktuelle Fassung an den Branch-Spitzen, danach die Geschichte für gelöschte/verschobene Fassungen; `log -S` allein verfehlt Commits, die nur den Rückweg korrigieren) in ein Temp-Verzeichnis, über den gemeinsamen Vorfahren zurück, dann auf den Kopf |
 | `python scripts/pruefstand.py sync --neuaufbau` | wie oben; ist kein sicherer Rückweg möglich, Neuaufbau **nur** von `valeo_probe` (`pruefstand_db.py`, Rollen, Grunddaten) |
 | `python scripts/pruefstand.py run -- <befehl>` | Sperre halten, abgleichen, Befehl (z. B. pytest) ausführen, Sperre freigeben |
 
