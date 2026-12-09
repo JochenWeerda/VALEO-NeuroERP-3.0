@@ -25237,6 +25237,16 @@
               "name": "erfasst_am",
               "nullable": false,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "abzugsgrund",
+              "nullable": true,
+              "type": "text"
             }
           ],
           "foreign_keys": [
