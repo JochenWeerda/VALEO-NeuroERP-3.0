@@ -636,7 +636,11 @@ def main() -> int:
                 print(str(fehler))
                 return 1
             register_rot = pruefe_register(args.base)
-            tests_rot = [] if args.ohne_tests else pruefe_tests(testdateien)
+            # 09.12.2026: ein rotes Register entscheidet schon - die Tests (bis 40 min) liefen trotzdem weiter, und
+            # der Hook riss seine Zeitgrenze; Claude Code liess den Push dann ungeprueft durch (#329).
+            if register_rot and not args.ohne_tests:
+                print(f"  Tests uebersprungen: {len(register_rot)} Register rot - erst beheben.")
+            tests_rot = [] if (args.ohne_tests or register_rot) else pruefe_tests(testdateien)
         finally:
             stelle_pruefstand_zurueck()
 
