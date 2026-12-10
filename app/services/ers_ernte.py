@@ -35,10 +35,10 @@ QUELLE_LEISTUNG = "ernte_leistung"
 # Leistung der Berechnung -> Standardrolle des Leistungsartikels (app/services/standardartikel.py). Gefunden wird der
 # Artikel ueber die Rolle; Nummer und Bezeichnung darf der Mandant aendern.
 LEISTUNGSROLLEN: dict[str, str] = {
-    "Trocknungskosten": "ernte.trocknung",
-    "Lagergeld": "ernte.lagergeld",
-    "Frachtkosten": "ernte.fracht",
-    "Wiegegebühren": "ernte.wiegen",
+    "Trocknungskosten": "trocknung",
+    "Lagergeld": "lagergeld",
+    "Frachtkosten": "fracht",
+    "Wiegegebühren": "verwiegung",
 }
 
 _CENT = Decimal("0.01")
@@ -89,7 +89,7 @@ def _leistungsartikel(db: Session, tenant_id: str, rollen: list[str]) -> dict[st
         return {}
     zeilen = db.execute(text(
         "SELECT standardrolle, article_number, steuerschluessel_verkauf FROM domain_inventory.articles "
-        "WHERE tenant_id = :t AND standardrolle = ANY(:r) AND deleted_at IS NULL"),
+        "WHERE tenant_id = :t AND standardrolle = ANY(:r) AND deleted_at IS NULL AND COALESCE(is_active, true)"),
         {"t": tenant_id, "r": rollen}).all()
     return {str(rolle): (str(nr), str(code or "").strip()) for rolle, nr, code in zeilen}
 
@@ -122,7 +122,7 @@ def ermittle_grundlage(db: Session, tenant_id: str, *, positionen: list[Any], tr
     for p, rolle in zip(d_pos, rollen):
         if rolle not in stamm:
             raise ValidationFailedError(f"Leistungsartikel '{rolle}' fehlt im Artikelstamm - fuer '{p.description}' "
-                                        f"den Standardartikel uebernehmen (Einrichtung, Standardartikel).")
+                                        f"den Standardartikel uebernehmen oder zuordnen (Einrichtung, Standardrollen).")
         artikel, code = stamm[rolle]
         if not code:
             raise ValidationFailedError(f"Leistungsartikel {artikel} hat keinen Verkaufs-Steuerschluessel.")

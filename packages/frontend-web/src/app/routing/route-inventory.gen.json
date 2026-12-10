@@ -71,6 +71,11 @@
       "source": "auto"
     },
     {
+      "module": "@/pages/admin-suite/standardartikel",
+      "path": "admin-suite/standardartikel",
+      "source": "auto"
+    },
+    {
       "module": "@/pages/admin-suite/system-status",
       "path": "admin-suite/system-status",
       "source": "auto"

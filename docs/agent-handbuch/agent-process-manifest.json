@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08",
+  "generatedAt": "2026-12-10",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -19701,6 +19701,46 @@
         "error_message"
       ],
       "mcp_tool_ids": []
+    },
+    {
+      "mask_id": "admin-suite/standardartikel",
+      "title": "Standardrollen",
+      "domain": "inventory",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/admin-suite__standardartikel/:entityId",
+      "agent_contract_url": "/api/v1/masks/admin-suite/standardartikel/agent-contract",
+      "screen_definition_url": "/api/v1/masks/admin-suite/standardartikel/screen-definition",
+      "readiness_url": "/api/v1/masks/admin-suite/standardartikel/readiness",
+      "risk_summary": "medium",
+      "actions": [
+        {
+          "key": "empfohlene_uebernehmen",
+          "label": "Empfohlene uebernehmen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "artikel.create",
+          "commandEndpoint": "/api/v1/stammdaten/standardartikel/empfohlene-uebernehmen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "wms.lot.trace",
+        "wms.cell.status"
+      ]
     },
     {
       "mask_id": "charge/etiketten",

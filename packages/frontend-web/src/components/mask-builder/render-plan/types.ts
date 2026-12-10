@@ -253,6 +253,10 @@ export interface RenderTablePlan {
     key: string
     label: string
     dangerLevel?: 'safe' | 'moderate' | 'high' | 'critical' | 'destructive'
+    /** Kommandoweg der Sammelaktion; der Rumpf traegt die markierten Zeilen als ``ids``. */
+    commandEndpoint?: string
+    method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+    requiresConfirmation?: boolean
   }>
   /** Aufgeloestes Detailband der gewaehlten Zeile; `fields` ist nie leer. */
   rowDetail?: { fields: Array<{ key: string; label: string; renderKind?: RenderColumnKind }> }

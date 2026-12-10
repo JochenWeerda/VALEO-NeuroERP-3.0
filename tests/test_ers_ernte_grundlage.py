@@ -47,7 +47,7 @@ def test_ohne_leistungen_ist_warenwert_gleich_saldo():
 
 def test_leistung_mit_stammartikel():
     pos = BASIS + [_pos(80, "Wiegegebühren", betrag=D("2.00"), kategorie="D")]
-    g = _grundlage(_Stamm([("ernte.wiegen", "WG-01", "3")]), pos)
+    g = _grundlage(_Stamm([("verwiegung", "WG-01", "3")]), pos)
     (leistung,) = g.leistungen
     assert leistung.artikel_nr == "WG-01" and leistung.steuerschluessel == "3"
 
@@ -67,7 +67,7 @@ def test_fehlende_angaben_sind_klaerfaelle(positionen, preis, fehler):
 def test_leistungsartikel_ohne_steuerschluessel():
     pos = BASIS + [_pos(80, "Wiegegebühren", betrag=D("2"), kategorie="D")]
     with pytest.raises(ValidationFailedError, match="keinen Verkaufs-Steuerschluessel"):
-        _grundlage(_Stamm([("ernte.wiegen", "WG-01", None)]), pos)
+        _grundlage(_Stamm([("verwiegung", "WG-01", None)]), pos)
 
 
 def test_widerspruechliche_berechnung_wird_nicht_abgerechnet():

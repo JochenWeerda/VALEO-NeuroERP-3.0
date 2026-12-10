@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-10
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-10T11:46:28Z'
+generated_at: '2026-12-10T15:22:53Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1945,6 +1945,7 @@ domains:
     - /admin-suite/pos-fiscalization
     - /admin-suite/security
     - /admin-suite/setup
+    - /admin-suite/standardartikel
     - /admin-suite/system-status
     - /admin/GapPipelineConsole
     - /admin/agenten-integration
@@ -2465,8 +2466,8 @@ domains:
     - docs/adr/adr-artikelmodell-20261210.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1156
-  frontend_routes_mapped: 1156
+  frontend_routes_total: 1157
+  frontend_routes_mapped: 1157
   backend_services_total: 383
   backend_services_mapped: 383
   backend_endpoints_total: 492

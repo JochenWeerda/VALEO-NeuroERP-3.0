@@ -4,14 +4,14 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-10
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (829 Masken).
+> Generiert aus `app/core/screen_definitions.py` (830 Masken).
 
 ## Übersicht
 
@@ -30,6 +30,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `admin-suite/pos-fiscalization` | POS-Fiskalisierung | admin | mittel | — | `GET /api/v1/masks/admin-suite/pos-fiscalization/agent-contract` |
 | `admin-suite/security` | Security und Agent Governance | admin | niedrig | — | `GET /api/v1/masks/admin-suite/security/agent-contract` |
 | `admin-suite/setup` | Ersteinrichtungs-Assistent | admin | niedrig | — | `GET /api/v1/masks/admin-suite/setup/agent-contract` |
+| `admin-suite/standardartikel` | Standardrollen | inventory | mittel | — | `GET /api/v1/masks/admin-suite/standardartikel/agent-contract` |
 | `admin-suite/system-status` | System Status | admin | niedrig | — | `GET /api/v1/masks/admin-suite/system-status/agent-contract` |
 | `admin/GapPipelineConsole` | GAP Pipeline Console | admin | mittel | — | `GET /api/v1/masks/admin/GapPipelineConsole/agent-contract` |
 | `admin/agenten-integration` | Agenten-Integration | admin | niedrig | — | `GET /api/v1/masks/admin/agenten-integration/agent-contract` |
@@ -19337,6 +19338,41 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 ---
 
 ## Domäne: inventory
+
+### `admin-suite/standardartikel` — Standardrollen
+
+**Zweck:** Systemfunktionen (Fracht, Trocknung, Lagergeld, ...) eindeutig einem Dienstleistungsartikel zuordnen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/admin-suite/standardartikel/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/admin-suite/standardartikel/agent-contract` |
+| Readiness | `GET /api/v1/masks/admin-suite/standardartikel/readiness` |
+| Rollout-Route | `/mask-rollout/admin-suite__standardartikel/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/standardartikel/vorschlaege`
+
+**MCP-Tools (Domäne):**
+
+- `wms.lot.trace` — scope `inventory:read`, Risiko niedrig
+- `wms.cell.status` — scope `inventory:read`, Risiko niedrig
+
+**Beispiel-Prompts:**
+
+- Welche Standardrollen sind noch nicht zugeordnet?
+- Ordne Artikel FR-1 der Rolle Fracht zu.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `empfohlene_uebernehmen` | Empfohlene uebernehmen | moderate | nein | `/api/v1/stammdaten/standardartikel/empfohlene-uebernehmen` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
 
 ### `charge/etiketten` — Etiketten
 
