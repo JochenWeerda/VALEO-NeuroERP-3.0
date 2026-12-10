@@ -260,3 +260,62 @@ Lagerbestand“.
   nur mit Warenmengen. Neuberechnung vom Ausgangspreis, nur vor der Buchung.
 - Offen: Zugänge (REST/Maske/MCP), Übernahme direkt aus der Ernteannahme (Vorzeichen: Dienstleistungen an den
   Landwirt sind eigene Leistungen mit Umsatzsteuer, nicht Einkauf), Rohertrag je Behandlung, ERS.
+
+## 10. ERS über Docflow (Nutzerentscheidung 10.12.2026, Plan)
+
+**Entscheidung:** Die Qualitätsabrechnung bekommt keine freie Maskeneingabe. Ihr Zugang ist die Freigabe der
+Ernteannahme. Regelversion und Nachweis-Hash stammen aus dem geprüften Berechnungsnachweis (`harvest_rule_store`).
+Steuerschlüssel ergeben sich aus Partnerprofil und Artikelstamm. Der Anwender wählt keinen Schlüssel.
+
+**Befund (Bestand 10.12.2026):**
+
+| Stelle | Bestand | Problem |
+|---|---|---|
+| `harvest_calculator` Pos. 110 | Gutschriftsbetrag = Warenwert − (Lagergeld + Fracht + Wiegegebühr + Trocknung) | Leistungen werden mit dem Warenwert saldiert |
+| `_release_acceptance` | Steuer = Satz der Ware (7 %, § 24) auf den **Saldo** | 19-%-Leistungen an den Landwirt laufen zum Satz der Ware; Umsatzsteuer auf die Leistungen fehlt |
+| `self_billing_docflow` | Docflow-`purchase_invoice`-Entwurf mit **einer** Pauschalzeile „SELF-BILLING“ über das Saldo-Netto | keine Warenposition, keine Menge B, kein Bezug zum Nachweis |
+| Einordnung Schritt 1 | „Frachtkosten“ = D/`anschaffungsnebenkosten` | Die Fracht wird dem Landwirt abgezogen, er trägt sie. Damit ist sie eine Leistung an ihn (D/`dienstleistung`) |
+| `agrar_trocknung_abrechnung_service` | eigene Trocknungsberechnung je Partie (`agrar_trocknung_abrechnungen`) | Parallelberechnung neben dem Rechner. Eigener Auftrag; keine Rechnung daraus |
+| OP-Aufrechnung Debitor/Kreditor | fehlt | Gutschrift (Kreditor) und Leistungsrechnung (Debitor) stehen getrennt |
+
+**Ziel:**
+
+- Die **Gutschrift** (§ 14 Abs. 2 Satz 2 UStG, Docflow-`purchase_invoice`, Quelle `self_billing`) führt **eine
+  Warenposition**: Menge B (Nettogewicht in dt), Preis je dt aus dem Kontraktpreis, C im Preis
+  (`qualitaet`-Metadaten). Regelversion und Nachweis-Hash stammen aus dem freigegebenen Nachweis. Netto = Warenwert.
+  Die Steuer der Ware kommt aus `resolve_self_billing_tax_code` (Regelbesteuerung bzw. § 24).
+- **Leistungen D an den Landwirt** (Trocknung, Lagergeld, Fracht, Wiegegebühr) gehen auf einen eigenen
+  Docflow-`sales_invoice`-Entwurf an denselben Partner. Je Leistung gibt es eine Position mit dem
+  Leistungsartikel aus dem Stamm (`steuerschluessel_verkauf`). Fehlt ein Leistungsartikel, entsteht ein Klärfall
+  und die Freigabe bricht ab. Freigabe und Buchung laufen wie beim Lagergeld über die Belegmaske.
+- **Aufrechnung** von Gutschrift und Leistungsrechnung als eigener Schritt: OP-Verrechnung Kreditor/Debitor mit
+  Aufrechnungsbeleg, Protokoll und Storno.
+- Die Erweiterungstabelle `self_billing_invoices` (Widerspruch § 14 Abs. 2 Satz 3, Beanstandung, E-Rechnung) wird
+  nicht entfernt, solange diese Funktionen nicht am Docflow-Kopf hängen.
+
+**Schnitte:**
+
+1. Fracht als Leistung einordnen; Gutschrift mit Warenposition (B, C, Nachweis) und Netto = Warenwert;
+   Leistungsrechnung D als Entwurf mit Steuer aus dem Artikelstamm; Tests: Steuer je Satz, Summe Gutschrift −
+   Leistungen = bisheriger Saldo, keine Lagerwirkung von B/C/D, Wiederholung legt nichts doppelt an.
+2. OP-Aufrechnung Kreditor/Debitor (Aufrechnungsbeleg, Storno, Zahlungslauf zahlt nur den Saldo).
+3. Widerspruch, Beanstandung und E-Rechnung an den Docflow-Kopf; danach die Erweiterung `self_billing_invoices`
+   und `self_billing_service` entfernen (eigener PR ohne neue Module).
+
+**Stand 10.12.2026 (Schnitt 1 umgesetzt):** `app/services/ers_ernte.py`. Die Erntefreigabe prüft die Grundlage, bevor
+sie etwas schreibt: Nettogewicht, Preis je t aus dem Rechenweg, Leistungsartikel im Stamm, Warenwert = Saldo + Leistungen.
+Die Gutschrift trägt eine Warenposition (Menge = gerundete t × 10 dt, Preis je t mit Preisbezug 10 dt, deshalb centgenau
+gleich dem Warenwert des Rechners). Kategorie B und Nachweis-Hash der freigegebenen Berechnung stehen in den Metadaten.
+Die Leistungen gehen als `sales_invoice`-Entwurf (Quelle `ernte_leistung`) mit den Leistungsartikeln
+`LEISTUNG-TROCKNUNG`, `-LAGERGELD`, `-FRACHT`, `-WIEGEN`. Ihre Steuer kommt aus `steuerschluessel_verkauf`.
+Fehlt ein Artikel, bricht die Freigabe ab. Offen: Schnitt 2 (Aufrechnung) vor Inbetriebnahme, Schnitt 3.
+
+**Stand 10.12.2026 (Schnitt 2 umgesetzt):** `app/finance/aufrechnung.py`. Beim Buchen der Leistungsrechnung
+(Quelle `ernte_leistung`) wird in derselben Transaktion gegen die Gutschrift derselben Annahme aufgerechnet:
+Verbindlichkeit an Forderung, beide Personenkonten, beide Posten ausgeziffert (Zahlungsart `aufrechnung`). Fehlt
+ein Personenkonto, entsteht ein Klärfall. `debitorkonto_fuer_kunde` greift wie der Kreditor auf das Konto am
+Geschäftspartner zurück. Vor dem Storno einer der beiden Rechnungen wird die Aufrechnung gegengebucht und beide
+Posten sind wieder offen. Der Zahlungsvorschlag und das Anlegen eines Zahlungslaufs halten die Gutschrift zurück,
+solange ihre Leistungsrechnung ungebucht ist. Offen: Schnitt 3; außerdem weitere Abrechnungswege mit eigenen OPs
+(`ers_settlement.py`, `rohware_sammelabrechnung.py`, `agrar_settlement_service.py`) und die
+Parallelberechnung `agrar_trocknung_abrechnung_service`.

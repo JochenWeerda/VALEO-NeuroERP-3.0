@@ -109,7 +109,9 @@ _KATEGORIEN: dict[str, tuple[str, str]] = {
     "Feuchtigkeitsabzug": ("B", "menge"),
     "Trocknungskosten": ("D", "dienstleistung"),
     "Lagergeld": ("D", "dienstleistung"),
-    "Frachtkosten": ("D", "anschaffungsnebenkosten"),
+    # Die Fracht wird dem Landwirt abgezogen - er traegt sie; sie ist eine Leistung an ihn (mit Umsatzsteuer), keine
+    # Anschaffungsnebenkosten des Erwerbs (Korrektur 10.12.2026, ERS ueber Docflow).
+    "Frachtkosten": ("D", "dienstleistung"),
     "Wiegegebühren": ("D", "dienstleistung"),
 }
 

@@ -229,6 +229,10 @@ async def plan_payment_run(
             FROM domain_erp.offene_posten
             WHERE tenant_id = :tenant_id AND konto_typ = 'kreditoren' AND offen > 0
         """)
+        # ERS (10.12.2026): Ernte-Gutschrift erst nach gebuchter (und aufgerechneter) Leistungsrechnung zahlen.
+        from app.finance.aufrechnung import ERS_ZURUECKGEHALTEN
+
+        q = text(str(q) + " AND NOT " + ERS_ZURUECKGEHALTEN)  # nosec B608  # reviewed-safe: Code-Literal
         params = {"tenant_id": tenant_id}
         if request.creditor_ids:
             q = text(str(q) + " AND lieferant_id = ANY(:creditor_ids)")  # nosec B608  # reviewed-safe: angehaengte SQL-Fragmente sind Code-Literale, Werte sind gebunden
@@ -301,6 +305,10 @@ async def create_payment_run(
         from app.finance.bankverbindungen import pruefe_zahlungsempfaenger
 
         pruefe_zahlungsempfaenger(db, tenant_id, payment_run.payments, payment_run.execution_date)
+        from app.finance.aufrechnung import pruefe_zahlbar
+
+        pruefe_zahlbar(db, tenant_id, op_ids=[p.op_id for p in payment_run.payments if p.op_id],
+                       rechnungsnummern=[p.invoice_number for p in payment_run.payments if p.invoice_number])
 
         total_amount = sum(payment.amount for payment in payment_run.payments)
 

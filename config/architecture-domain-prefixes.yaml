@@ -707,6 +707,7 @@ exact_service_stems:
   customer_service: crm
   customer_sales_eligibility: crm
   harvest_acceptance_service: agrar
+  ers_ernte: agrar
   pdf_service: platform
   pdf_template_service: platform
   scheduler_service: platform

@@ -16009,6 +16009,7 @@
             "app/core/dms_ocr_contracts.py",
             "app/core/gobd_artifact.py",
             "app/finance/agrar_kontierung.py",
+            "app/finance/aufrechnung.py",
             "app/finance/rohertrag_vorgang.py",
             "app/finance/steuerfindung/anzahlung.py",
             "app/finance/steuerfindung/beleg.py",
@@ -16033,6 +16034,7 @@
             "app/services/docflow_service.py",
             "app/services/document_control_projection.py",
             "app/services/einkauf_compat_service.py",
+            "app/services/ers_ernte.py",
             "app/services/finance_freigabe.py",
             "app/services/gebinde_aufloesung.py",
             "app/services/governance_beschluss_service.py",
@@ -16312,6 +16314,7 @@
           "written_by": [
             "app/services/docflow_service.py",
             "app/services/docflow_update_command.py",
+            "app/services/ers_ernte.py",
             "app/services/gebinde_aufloesung.py"
           ]
         },
@@ -23704,6 +23707,7 @@
             "app/api/v1/endpoints/rohware_sammelabrechnung.py",
             "app/api/v1/endpoints/subsidiary_ledger_reconciliation.py",
             "app/crm/router.py",
+            "app/finance/aufrechnung.py",
             "app/finance/op_saldo.py",
             "app/finance/router.py",
             "app/finance/we_re.py",
@@ -23731,6 +23735,7 @@
             "app/api/v1/endpoints/purchase_invoice_verification.py",
             "app/api/v1/endpoints/rohware_sammelabrechnung.py",
             "app/api/v1/endpoints/zinsabrechnung.py",
+            "app/finance/aufrechnung.py",
             "app/services/agrar_settlement_service.py",
             "app/services/einkauf_compat_service.py",
             "app/services/finance_belegbuchung.py",
@@ -27255,6 +27260,7 @@
             "id"
           ],
           "read_by": [
+            "app/finance/aufrechnung.py",
             "app/finance/steuerfindung/gutschrift.py",
             "app/infrastructure/models/l3c_models.py",
             "app/services/self_billing_buchung.py",
@@ -32823,6 +32829,7 @@
             "app/services/customer_reference.py",
             "app/services/docflow_lagerzugang.py",
             "app/services/docflow_service.py",
+            "app/services/ers_ernte.py",
             "app/services/feed_inventory_link_service.py",
             "app/services/gebinde_aufloesung.py",
             "app/services/inventory_auxiliary_service.py",
@@ -34341,6 +34348,7 @@
             "app/api/v1/endpoints/crm_360.py",
             "app/api/v1/endpoints/self_billing.py",
             "app/api/v1/endpoints/supplier_portal.py",
+            "app/finance/aufrechnung.py",
             "app/infrastructure/models/l3c_models.py",
             "app/services/agrar_partie_aggregate_service.py",
             "app/services/agri_lot_link_booking_service.py",
@@ -60820,12 +60828,14 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/op_skonto_auszifferung.py",
+            "app/finance/aufrechnung.py",
             "app/services/finance_clearing_service.py"
           ],
           "screens": [
             "fibu/op-skonto-auszifferung"
           ],
           "written_by": [
+            "app/finance/aufrechnung.py",
             "app/services/finance_clearing_service.py"
           ]
         },

@@ -15,6 +15,7 @@ WURZEL = Path(__file__).resolve().parents[1]
 MUSTER = re.compile(r"(INSERT\s+INTO|UPDATE)\s+domain_erp\.offene_posten\b", re.IGNORECASE)
 
 BUCHUNGSDIENSTE = {
+    "app/finance/aufrechnung.py",  # Aufrechnung Kreditor/Debitor: Verbindlichkeit an Forderung im selben Vorgang
     "app/services/agrar_settlement_service.py",
     "app/services/finance_belegbuchung.py",
     "app/services/finance_clearing_service.py",

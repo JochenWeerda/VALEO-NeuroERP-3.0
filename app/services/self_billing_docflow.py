@@ -38,10 +38,13 @@ def lege_self_billing_beleg_an(
     harvest_acceptance_id: Optional[str],
     akteur: str,
     document_date: Optional[Union[date, datetime]] = None,
+    ware: Optional[dict] = None,
 ) -> str:
     """Legt DocFlow-``purchase_invoice``-Entwurf an; ohne Session-Commit.
 
     ``document_date`` steuert historische Steuerschlüssel (Lieferdatum); Default: Geschäftstag.
+    ``ware`` (Erntefreigabe, ``app.services.ers_ernte.warenposition``): echte Warenposition mit Abrechnungsmenge B,
+    Preis je t und Nachweis statt der Pauschalzeile; ihr Netto muss ``net_amount`` treffen.
     """
     from app.api.v1.schemas.docflow_schemas import DocflowCreateRequest, DocflowLineInput
     from app.services.docflow_create_command import _apply_create
@@ -88,6 +91,17 @@ def lege_self_billing_beleg_an(
         belegdatum = document_date
     else:
         belegdatum = datetime.combine(document_date, time(), tzinfo=timezone.utc)
+    if ware is not None:
+        zeile = DocflowLineInput(**{k: v for k, v in ware.items() if k != "metadata"}, tax_code=tax_code)
+    else:
+        zeile = DocflowLineInput(
+            article_number=position.artikel_nr,
+            description=position.bezeichnung,
+            quantity=position.menge,
+            unit=position.einheit,
+            unit_price=position.einzelpreis if variante.mit_preisen else 0,
+            tax_code=position.steuerschluessel,
+        )
     anfrage = DocflowCreateRequest(
         doc_type=ART,
         doc_number=entwurf,
@@ -98,20 +112,19 @@ def lege_self_billing_beleg_an(
         document_date=belegdatum,
         idempotency_key=None,  # Aufrufer (Ernte-_run) besitzt Idempotenz; kein create_snapshot-Commit
         **partner,
-        items=[
-            DocflowLineInput(
-                article_number=position.artikel_nr,
-                description=position.bezeichnung,
-                quantity=position.menge,
-                unit=position.einheit,
-                unit_price=position.einzelpreis if variante.mit_preisen else 0,
-                tax_code=position.steuerschluessel,
-            )
-        ],
+        items=[zeile],
     )
     service = DocflowService(db, tenant_id, akteur or "self_billing")
     doc_id = _apply_create(service, anfrage, None)
     db.flush()
+    if ware is not None:
+        from app.services.ers_ernte import schreibe_positionsmetadaten
+
+        summe = db.execute(text("SELECT total_net FROM domain_docflow.document_headers WHERE tenant_id = :t AND id = :d"),
+                           {"t": tenant_id, "d": str(doc_id)}).scalar()
+        if summe is None or Decimal(str(summe)) != netto:
+            raise ConflictError("Warenposition der Gutschrift trifft den Warenwert der Berechnung nicht.")
+        schreibe_positionsmetadaten(db, tenant_id, str(doc_id), ware.get("metadata") or {})
     return str(doc_id)
 
 

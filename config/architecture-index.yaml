@@ -1,7 +1,7 @@
-# Architecture Index — generiert 2026-12-09
+# Architecture Index — generiert 2026-12-10
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-09T15:42:09Z'
+generated_at: '2026-12-10T05:38:53Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -360,6 +360,7 @@ domains:
     - contract_fixing_service
     - contract_fulfillment_service
     - contract_settlement_service
+    - ers_ernte
     - esg_footprint_service
     - feed_inventory_link_service
     - feed_production_chain_service
@@ -2459,8 +2460,8 @@ domains:
 mapping_stats:
   frontend_routes_total: 1156
   frontend_routes_mapped: 1156
-  backend_services_total: 381
-  backend_services_mapped: 381
+  backend_services_total: 382
+  backend_services_mapped: 382
   backend_endpoints_total: 491
   backend_endpoints_mapped: 491
 unmapped:
