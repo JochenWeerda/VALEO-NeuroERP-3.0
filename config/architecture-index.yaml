@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-10
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-10T10:44:24Z'
+generated_at: '2026-12-10T18:15:56Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -551,6 +551,7 @@ domains:
     - docs/adr/adr-079-ebilanz-xbrl-drafts.md
     - docs/adr/adr-085-studio-generated-master-data.md
     - docs/adr/adr-088-vorschau-ohne-wirkung.md
+    - docs/adr/adr-artikelmodell-20261210.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
     - docs/adr/adr-harvest-deduction-resolver.md
     - docs/adr/adr-steuerfindung-20261203.md
@@ -1620,6 +1621,7 @@ domains:
     - personal_lohnabrechnung
     decisions:
     - docs/adr/adr-068-personal-authorized-recent-documents.md
+    - docs/adr/adr-artikelmodell-20261210.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
   inventory:
     owner: domain/inventory
@@ -1810,6 +1812,7 @@ domains:
     - docs/adr/adr-077-leading-weighing-ticket.md
     - docs/adr/adr-078-canonical-lead-postgresql-pdf.md
     - docs/adr/adr-085-studio-generated-master-data.md
+    - docs/adr/adr-artikelmodell-20261210.md
     - docs/adr/adr-waage-tenant-import-20261030.md
     status: active
   logistics:
@@ -1901,6 +1904,7 @@ domains:
     - docs/adr/adr-081-whatsapp-browser-notification-persistence.md
     - docs/adr/adr-082-verified-identity-transport.md
     - docs/adr/adr-084-studio-migration-plan-history.md
+    - docs/adr/adr-artikelmodell-20261210.md
     - docs/adr/adr-crm-activity-canonical-20261029.md
   platform:
     owner: platform
@@ -2459,6 +2463,7 @@ domains:
     - docs/adr/adr-054-schemafeste-feeding-events.md
     - docs/adr/adr-062-foreign-goods-operator-projection.md
     - docs/adr/adr-086-risk-based-autonomous-erp.md
+    - docs/adr/adr-artikelmodell-20261210.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
   frontend_routes_total: 1157
