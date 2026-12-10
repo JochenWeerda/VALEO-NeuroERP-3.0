@@ -93,7 +93,8 @@
     "app/core/screen_definitions_kontrolle_batch12.py",
     "app/infrastructure/models/__init__.py",
     "app/infrastructure/models/agrar_models.py",
-    "app/seeds/inventory_seed.py"
+    "app/seeds/inventory_seed.py",
+    "app/services/branchenprofil_warengruppen.py"
    ],
    "schreiber": [
     "app/api/v1/endpoints/agrar_feldbuch.py",
@@ -257,6 +258,7 @@
     "app/services/article_image_enrichment.py",
     "app/services/article_import.py",
     "app/services/bedarfsdeckung_service.py",
+    "app/services/branchenprofil_warengruppen.py",
     "app/services/gap_pipeline.py",
     "app/services/kaeufergruppe.py",
     "app/services/milchvieh_crosssell_service.py",

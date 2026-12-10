@@ -91,6 +91,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `billing_batch` | Billing batch orchestration API. |
 | `blockchain_runtime` | — |
 | `booking_templates` | Booking Templates API |
+| `branchenprofil` | Branchenprofil Agrarhandel - Warengruppen-Hierarchie als Vorschlag der Ersteinrichtung (10.12.2026). |
 | `branches` | Branches (Niederlassungen) CRUD endpoints. |
 | `budget_planning` | Budgetierung / Forecast — thin-router pattern with sqlalchemy.text() |
 | `bulk_journal_import` | Bulk Journal Entry Import API |

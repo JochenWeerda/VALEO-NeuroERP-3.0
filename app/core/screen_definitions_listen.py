@@ -545,6 +545,52 @@ def build_admin_suite_standardartikel_liste() -> dict[str, Any]:
     return screen
 
 
+_BRANCHENPROFIL = "/api/v1/stammdaten/branchenprofil/warengruppen"
+
+
+def build_admin_suite_branchenprofil_warengruppen_liste() -> dict[str, Any]:
+    """Ersteinrichtung: Warengruppen-Branchenprofil Agrarhandel - Hauptgruppen an- oder abwaehlen (10.12.2026)."""
+    screen = _liste(
+        screen_id="admin-suite/branchenprofil-warengruppen",
+        domain="inventory",
+        title="Warengruppen",
+        subtitle="Branchenprofil Agrarhandel: Haupt-, Ober- und Warengruppen als Rahmen fuer das eigene Sortiment",
+        endpoint=_BRANCHENPROFIL,
+        row_route=None,
+        bundle="admin",
+        columns=[
+            {"key": "gruppe_nr", "label": "Nr.", "priority": "primary"},
+            {"key": "bezeichnung", "label": "Hauptwarengruppe", "filterable": True, "priority": "primary"},
+            {"key": "stand", "label": "Stand", "filterable": True, "renderKind": "status", "priority": "primary"},
+            {"key": "oberwarengruppen", "label": "Oberwarengruppen", "priority": "secondary"},
+            {"key": "anzahl_vorhanden", "label": "Vorhanden", "priority": "secondary"},
+            {"key": "anzahl_gruppen", "label": "Gruppen im Profil", "priority": "tertiary"},
+            {"key": "abweichend", "label": "Abweichend belassen", "priority": "tertiary"},
+            {"key": "profil", "label": "Profil", "priority": "tertiary"},
+        ],
+        actions=[
+            {"key": "profil_uebernehmen", "label": "Ganzes Profil uebernehmen", "kind": "primary",
+             "dangerLevel": "moderate", "zone": "header", "requiresConfirmation": True,
+             "permission": "artikel.create", "commandEndpoint": f"{_BRANCHENPROFIL}/installieren", "method": "POST"},
+            _EXPORT,
+        ],
+        row_actions=[
+            {"key": "hauptgruppe_uebernehmen", "label": "Hauptgruppe uebernehmen", "dangerLevel": "safe",
+             "permission": "artikel.create", "commandEndpoint": f"{_BRANCHENPROFIL}/{{entity_id}}/installieren",
+             "method": "POST", "visibleWhen": {"field": "stand", "values": ["fehlend", "teilweise"]}},
+        ],
+        purpose="Warengruppenhierarchie fuer einen Landhandel vorschlagen; Vorhandenes bleibt unveraendert.",
+        prompts=["Welche Hauptwarengruppen des Profils fehlen noch?", "Uebernimm die Hauptwarengruppe 200."],
+        no_workflow="Einmalige Einrichtung; gepflegt werden die Gruppen in der Warengruppenpflege.",
+    )
+    screen["tables"][0]["bulkActions"] = [
+        {"key": "auswahl_uebernehmen", "label": "Hauptgruppen uebernehmen", "dangerLevel": "moderate",
+         "permission": "artikel.create", "commandEndpoint": f"{_BRANCHENPROFIL}/auswahl-installieren",
+         "method": "POST"},
+    ]
+    return screen
+
+
 def build_admin_suite_migration_cockpit() -> dict[str, Any]:
     """Migration Cockpit — Profile + Batches + Dry-Run-Anlage (Paritaet Legacy)."""
     from app.core.cockpit_overview_parent import (
@@ -4608,6 +4654,7 @@ LISTEN_SCREEN_BUILDERS = {
     "admin-suite/diagnostics": build_admin_suite_diagnostics_liste,
     "admin-suite/setup": build_admin_suite_setup_liste,
     "admin-suite/standardartikel": build_admin_suite_standardartikel_liste,
+    "admin-suite/branchenprofil-warengruppen": build_admin_suite_branchenprofil_warengruppen_liste,
     "admin-suite/migration": build_admin_suite_migration_cockpit,
     "admin-suite/security": build_admin_suite_security_cockpit,
     "admin-suite/ki-anbieter": build_admin_suite_ki_anbieter_cockpit,
@@ -4748,6 +4795,7 @@ LISTEN_ROUTEN = {"einkauf/anfragen": "/einkauf/anfragen", "einkauf/angebote": "/
                 "admin-suite/diagnostics": "/admin-suite/diagnostics",
                 "admin-suite/setup": "/admin-suite/setup",
                 "admin-suite/standardartikel": "/admin-suite/standardartikel",
+                "admin-suite/branchenprofil-warengruppen": "/admin-suite/branchenprofil-warengruppen",
                 "admin-suite/migration": "/admin-suite/migration",
                 "admin-suite/security": "/admin-suite/security",
                 "admin-suite/ki-anbieter": "/admin-suite/ki-anbieter",

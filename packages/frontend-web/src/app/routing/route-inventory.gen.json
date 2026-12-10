@@ -16,6 +16,11 @@
       "source": "auto"
     },
     {
+      "module": "@/pages/admin-suite/branchenprofil-warengruppen",
+      "path": "admin-suite/branchenprofil-warengruppen",
+      "source": "auto"
+    },
+    {
       "module": "@/pages/admin-suite/compliance",
       "path": "admin-suite/compliance",
       "source": "auto"

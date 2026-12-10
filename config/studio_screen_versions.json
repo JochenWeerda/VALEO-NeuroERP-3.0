@@ -24,6 +24,17 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "admin-suite/branchenprofil-warengruppen": {
+      "definition_hash": "c60e9c35dc98faece0768fffc6f40d5f681d82b4ecb624aeb95371bff4d3c4ca",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "admin-suite/compliance": {
       "definition_hash": "7034b84cc5d36e3bb09b655cc2fd8de92a012b944c95a17c166f5b85e14c2002",
       "gates_passed": [

@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-10
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-10T10:44:24Z'
+generated_at: '2026-12-10T15:39:00Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1723,6 +1723,7 @@ domains:
     - articles_service
     - bestandsbewertung
     - bestandsbuchung_schluessel
+    - branchenprofil_warengruppen
     - etikettendruck_service
     - foreign_goods_worklist_service
     - gebinde_aufloesung
@@ -1757,6 +1758,7 @@ domains:
     - artikel_stamm_ext
     - artikel_stoffstrom
     - artikel_verpackung
+    - branchenprofil
     - branches
     - daily_prices
     - etiketten
@@ -1930,6 +1932,7 @@ domains:
     frontend_routes:
     - /
     - /admin-suite
+    - /admin-suite/branchenprofil-warengruppen
     - /admin-suite/compliance
     - /admin-suite/connectoren
     - /admin-suite/connectors
@@ -2461,12 +2464,12 @@ domains:
     - docs/adr/adr-086-risk-based-autonomous-erp.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1157
-  frontend_routes_mapped: 1157
-  backend_services_total: 383
-  backend_services_mapped: 383
-  backend_endpoints_total: 492
-  backend_endpoints_mapped: 492
+  frontend_routes_total: 1158
+  frontend_routes_mapped: 1158
+  backend_services_total: 384
+  backend_services_mapped: 384
+  backend_endpoints_total: 493
+  backend_endpoints_mapped: 493
 unmapped:
   frontend_routes: []
   backend_services: []

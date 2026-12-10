@@ -67,6 +67,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `bewerbung_loeschlauf_service` | Der Loeschlauf fuer Bewerberdaten. |
 | `bewerbung_service` | Bewerbungspipeline — ein Woerterbuch mit Uebergaengen und ein ehrlicher Fehler. |
 | `billing_batch_service` | Billing-batch orchestration over canonical invoice and self-billing sources. |
+| `branchenprofil_warengruppen` | Branchenprofil Agrarhandel: Warengruppen-Hierarchie als Vorschlag der Ersteinrichtung (Vorgabe 10.12.2026). |
 | `business_partner_service` | Service layer for BusinessPartner aggregate management. |
 | `calendar_projection_service` | UIX-063 planning calendar projections. |
 | `case_management` | Case Management Service — NC-08 |
