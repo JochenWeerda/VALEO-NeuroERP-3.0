@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, qa]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-08
+last_reviewed: 2026-12-10
 version: 3.0.0
 description: Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Beschreibungen sind aus den Modul-Docstrings extrahiert.
 ---
@@ -137,6 +137,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `einvoice_generator` | E-Rechnung XRechnung/ZUGFeRD Generator (EN 16931). |
 | `einvoice_validierung` | Referenzvalidatoren fuer E-Rechnungen (Qualitaetsprinzip 07.12.2026): KoSIT fuer XRechnung/EN 16931, Mustang |
 | `erechnung_steuer` | EN-16931-Steuerangaben der E-Rechnung aus der festgehaltenen Steuerentscheidung (Vorgabe 07.12.2026). |
+| `ers_ernte` | ERS ueber Docflow aus der Ernteannahme (Nutzerentscheidung 10.12.2026, Plan z2-referenzanalyse-we-re.md Abschnitt 10). |
 | `esg_footprint_service` | ESG-CO2e-Fussabdruck je Charge (UIX-082) — auditierbarer Berechnungskern. |
 | `etikettendruck_service` | Drucker und Druckauftraege — ein Auftrag, der gespeichert ist. |
 | `eudr_register_service` | EUDR-Register — die gemeinsame Mitte der drei Wege. |

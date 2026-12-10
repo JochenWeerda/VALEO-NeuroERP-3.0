@@ -16033,6 +16033,7 @@
             "app/services/docflow_service.py",
             "app/services/document_control_projection.py",
             "app/services/einkauf_compat_service.py",
+            "app/services/ers_ernte.py",
             "app/services/finance_freigabe.py",
             "app/services/gebinde_aufloesung.py",
             "app/services/governance_beschluss_service.py",
@@ -16312,6 +16313,7 @@
           "written_by": [
             "app/services/docflow_service.py",
             "app/services/docflow_update_command.py",
+            "app/services/ers_ernte.py",
             "app/services/gebinde_aufloesung.py"
           ]
         },
@@ -32823,6 +32825,7 @@
             "app/services/customer_reference.py",
             "app/services/docflow_lagerzugang.py",
             "app/services/docflow_service.py",
+            "app/services/ers_ernte.py",
             "app/services/feed_inventory_link_service.py",
             "app/services/gebinde_aufloesung.py",
             "app/services/inventory_auxiliary_service.py",
