@@ -32774,6 +32774,11 @@
               "name": "forstwirtschaftlich",
               "nullable": false,
               "type": "boolean"
+            },
+            {
+              "name": "standardrolle",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
