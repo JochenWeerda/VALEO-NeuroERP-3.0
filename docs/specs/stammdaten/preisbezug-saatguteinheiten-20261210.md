@@ -1,0 +1,110 @@
+---
+title: Einheitlicher Kalkulationspreisbezug und Saatgut nach Einheiten
+status: active
+owner: Claude Code
+type: spec
+last_reviewed: 2026-12-10
+---
+
+# Einheitlicher Kalkulationspreisbezug und Saatgut nach Einheiten
+
+**Auftrag:** Verbindliche fachliche Korrektur des Nutzers vom 10.12.2026. Sie ersetzt widersprechende Aussagen in
+`artikelmodell-wettbewerbsanalyse-gap-20261210.md` (Gap 4 „Einheiten, Gebinde und Preisbezug konsolidieren“).
+Ergänzung derselben Nachricht: **Mengeneinheiten sind anpassbare Vorschläge bei der Anlage der Stammdaten.**
+
+## 1. Fachliche Regeln
+
+1. **Einkaufs- und Verkaufspreisbezug sind standardmäßig identisch** (Kalkulationspreisbezug des Artikels). Nur so
+   lassen sich EK, Einstandspreis, VK und Spanne direkt vergleichen. Die Bestellmenge ist unabhängig vom Preisbezug.
+
+   | Warengruppe | Menge EK/VK | Kalkulationspreisbezug |
+   |---|---|---|
+   | Düngemittel lose, Futtermittel lose | t | EUR/dt |
+   | Futtermittel Sackware | Sack | EUR/dt |
+   | Mineralfutter | kg | EUR/dt |
+   | Getreide | t | EUR/t |
+   | Pflanzenschutz flüssig / fest | l / kg | EUR/l / EUR/kg |
+   | Konventionelles Saatgetreide | kg | EUR/dt |
+   | Saatmais, Hybridgetreide, Hybrid-/Linienraps | EH | EUR/EH |
+
+2. **Preisebenen** werden getrennt geführt: Originalpreisbezug des Lieferanten, Preisbezug des Belegs,
+   Kalkulationspreisbezug des Artikels, normierter EK, Einstandspreis (normierter EK plus Beschaffungsnebenkosten wie
+   Fracht und Maut; **tatsächlich** aus Belegen und **kalkulatorisch** aus Vorgaben), normierter VK, Preisbezug des
+   Verkaufsbelegs. Fakturiert ein Lieferant in EUR/t, wird nachvollziehbar auf den Kalkulationspreisbezug umgerechnet.
+3. **Kennzahlen:** Rohertrag je Preiseinheit und je Position, Handelsspanne in % vom VK, Kalkulationsaufschlag in %
+   vom Einstandspreis. Beispiel Dünger: EK 285 EUR/t ergibt 28,50 EUR/dt; mit 15 EUR/t Fracht ist der Einstand
+   30,00 EUR/dt. Bei VK 33,50 EUR/dt beträgt der Rohertrag 3,50 EUR/dt (35 EUR/t), die Spanne 10,45 % und der
+   Aufschlag 11,67 %.
+4. **Die Margenkontrolle steht direkt in Artikelmaske, Angebot und Auftragserfassung**, nicht erst im Reporting, und
+   nur für berechtigte Mitarbeiter.
+5. **Saatgut nach Einheiten (EH)** gibt es nicht nur bei Mais, sondern auch bei Hybridgerste (z. B. HYVIDO),
+   Hybridroggen, -weizen, -triticale, Hybrid- und Linienraps. Eine EH hat **keine globale Kornzahl**. Sie hängt von
+   Artikel, Züchter und gegebenenfalls Verpackung ab (BVO: Definition je Züchter verschieden). Unterschieden werden
+   physische Kornzahl je EH, garantierte keimfähige Körner je EH, tatsächliche Keimfähigkeit, Tausendkorngewicht
+   (TKG), tatsächliches Nettogewicht je EH sowie EH je Sack, Big Bag und Palette.
+6. **Bestand wird in EH geführt**, das Gewicht ergänzend für Logistik, Fracht und Disposition. EH → kg ist
+   **chargen- bzw. partienabhängig** (TKG, Keimfähigkeit) und steht nie als fester Faktor im globalen
+   Mengeneinheitenstamm. Rechenweg bei Bezug auf keimfähige Körner: Gewicht je EH = Körner je EH ÷ Keimfähigkeit ×
+   TKG ÷ 10⁶ kg (900.000 ÷ 0,95 × 42 g ÷ 10⁶ = 39,79 kg).
+7. **Unveränderbarkeit:** Gebuchte Belege behalten Mengen-, Umrechnungs- und Preisbezugs-Abbilder. Spätere
+   Stammdatenänderungen wirken nur auf neue Belege.
+8. **Vorschläge statt Vorgaben:** Mengeneinheitsgruppe und Kalkulationspreisbezug werden bei der Artikelanlage
+   vorgeschlagen, etwa aus der Warengruppe, und sind am Artikel anpassbar.
+
+## 2. Bestand (Konsolidieren vor Neuentwicklung)
+
+| Baustein | Vorhanden | Verwendung im Plan |
+|---|---|---|
+| Mengeneinheitsgruppe | `domain_shared.artikel_mengeneinheitengruppen` (bestand_, ek_, vk_einheit, **eine** preis_einheit) | wird Träger des Kalkulationspreisbezugs; per FK an den Artikel; Vorschlag je Warengruppe |
+| Mengeneinheitenstamm | `artikel_mengeneinheiten` (Umrechnung, `preisbezug_einheit`/`_menge`, Faktorherkunft a.eins) | bleibt global ohne EH→kg-Faktor |
+| Gebindefaktoren | `artikel_gebindefaktoren` (Stufe je Artikel) | EH je Sack, Big Bag, Palette |
+| Rechenkern | `app/core/agrar_units.py`: `ArtikelEinheiten`, **`ChargenEinheiten`** (chargenabhängige Faktoren) | Normierung der Preise; EH→kg je Partie |
+| Saatgutpartie | `domain_agrar.saatgut_partien` (`tkg_gramm`, `keimfaehigkeit_prozent`) | Istwerte für EH→kg |
+| Aussaatstärke | `domain_agrar.agrar_saatgut.aussaatstaerke` (kg/ha) | Saatgutberatung (EH/ha) wiederverwenden |
+| Preisbezug am Beleg | `document_items.price_unit_quantity` (#193), Abbilder an Docflow-Positionen | Originalbezug und normierter Preis als Abbild |
+| Rohertrag | `app/finance/rohertrag_vorgang.py` (erwartet, vorläufig, endgültig) | Quelle der Margenanzeige; keine zweite Rechnung |
+| Nebenkosten | Standardrollen `fracht`, `maut`, `energiezuschlag` (#332) | Bestandteile des Einstandspreises |
+| Redundanz | `articles.einheit_preiseinheit` (Text), `article_units` (nur `create_all`), `articles.gebinde_*`, `artikel_verpackungen` | ablösen bzw. zusammenführen |
+
+## 3. PR-Folge
+
+1. **Mengeneinheitsgruppe am Artikel, Vorschlag aus der Warengruppe:** `articles.mengeneinheitengruppe_id` (FK im
+   Mandanten), Vorschlag `warengruppen.mengeneinheitengruppe_id`. Das Branchenprofil schlägt Gruppen vor (Tabelle in
+   1.1, „Saatgut nach EH“). Der Preisbezug kommt aus der Gruppe, abweichend am Artikel möglich. Ablösung von
+   `einheit_preiseinheit`.
+2. **Preisnormierung und Einstandspreis:** Umrechnung über `agrar_units` (Lieferantenbezug → Kalkulationsbezug) mit
+   Rechenweg am Beleg (Abbild). Einstandspreis = normierter EK + zugeordnete Nebenkosten (tatsächlich) bzw.
+   Vorgaben (kalkulatorisch).
+3. **Margenanzeige** in Artikelmaske, Angebot und Auftrag: EK, Einstand, VK im selben Preisbezug, Rohertrag, Spanne,
+   Aufschlag; Recht für die Sicht auf EK und Marge.
+4. **Saatgut nach EH:** Artikelmerkmale Kornzahl je EH und Bezugsbasis (physisch oder keimfähig); EH je Gebinde über
+   Gebindefaktoren; Partie liefert TKG und Keimfähigkeit an `ChargenEinheiten` (EH → kg); Bestand in EH, Gewicht
+   ergänzend.
+5. **Saatgutberatung:** EH/ha, Bedarf je Fläche, Kosten/ha, Gewicht/ha, auf Verkaufseinheiten gerundet, auf Basis
+   der vorhandenen Aussaatstärke.
+6. **Ablösung der Redundanzen** (Abschnitt 2, letzte Zeile).
+
+## 4. Abnahmetests (E2E, Prüfstand)
+
+| Nr. | Fall | PR |
+|---|---|---|
+| 1 | Düngemittel: Einkauf EUR/t, Verkauf EUR/dt, Normierung und Marge | 2, 3 |
+| 2 | Futtermittel mit Fracht, Maut und weiteren Nebenkosten | 2 |
+| 3 | Hybridgerste, 900.000 keimfähige Körner je EH | 4 |
+| 4 | Hybridgerste anderer Lieferant, 500.000 physische Körner je EH | 4 |
+| 5 | Zwei Partien desselben Artikels, verschiedene TKG und Keimfähigkeit | 4 |
+| 6 | Einkauf und Verkauf in EH mit ergänzender Gewichtsführung | 4 |
+| 7 | Hybridraps und Hybridroggen mit verschiedenen EH-Definitionen | 4 |
+| 8 | Big Bag mit mehreren EH | 4 |
+| 9 | Saatgutkosten je Hektar bei verschiedenen EH-Definitionen | 5 |
+| 10 | Unveränderbarkeit gebuchter Mengen-, Umrechnungs- und Preisbezüge | 1–4 |
+
+## 5. Quellen (laut Nutzervorgabe; vor Übernahme von Werten nachlesen)
+
+- AMIC a.eins Onlinehilfe, Mengeneinheitsgruppen: <https://www.amic.de/hilfe/_zuordnungzumartikelm.htm>
+- Bundesverband der VO-Firmen, Positionen: <https://bvo-saaten.de/ueber-uns/positionen/>
+- Saatgut 2000, Verpackung: <https://saatgut2000.de/verpackung/>
+- Syngenta HYVIDO Aussaatrechner: <https://www.syngenta.ch/pflanzenbau/getreide-hyvido-aussaatrechner>
+
+Die EH-Definitionen der Nutzervorgabe (z. B. Mais 80.000 Körner, Hybridgerste 900.000 keimfähige Körner) sind
+Beispiele. Sie dienen als Testdaten und werden nicht als Stammdatenvorgabe hinterlegt.
