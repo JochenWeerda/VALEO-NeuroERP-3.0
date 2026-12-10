@@ -1761,6 +1761,14 @@ class DocflowService:
                 docflow_beleg_id=doc_id,
                 verrechnung=verrechnung,
             )
+            # ERS (10.12.2026): Leistungsrechnung zur Ernteannahme wird gegen deren Gutschrift aufgerechnet - in
+            # derselben Transaktion, ohne Auswahl durch den Anwender.
+            from app.finance.aufrechnung import ers_aufrechnen
+
+            aufrechnung = ers_aufrechnen(self.db, self.tenant_id, header,
+                                         tag=payload.posting_date or date.today(), bediener=self._wer(payload.posted_by))
+            if aufrechnung:
+                finance_result = {**finance_result, "aufrechnung_journal_id": aufrechnung["journal_entry_id"]}
         doc_type = str(header.get("doc_type") or "")
         nummer = str(header["doc_number"])
         wer = self._wer(payload.posted_by)
@@ -1843,6 +1851,10 @@ class DocflowService:
         if str(header.get("doc_type") or "") == "sales_invoice":
             if str(header.get("status")) != "posted":
                 raise ValidationFailedError("Only posted sales invoices can be reversed")
+            # Aufrechnungen zuerst gegenbuchen: der Gegenposten (z. B. Ernte-Gutschrift) ist danach wieder offen.
+            from app.finance.aufrechnung import storniere_aufrechnungen
+
+            storniere_aufrechnungen(self.db, self.tenant_id, str(header["doc_number"]), grund=payload.reason)
             # Kein eigener Commit: Stornobuchung, Nachweis, Statushistorie und Belegstatus gemeinsam.
             finance_result = SalesPostingService(
                 self.db, self.tenant_id, commit=False

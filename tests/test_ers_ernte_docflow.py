@@ -120,3 +120,102 @@ def test_fehlender_leistungsartikel_bricht_vor_jedem_schreiben_ab(case):
     c.db.rollback()
     assert not _belege(c, "purchase_invoice") and not _belege(c, "sales_invoice")
     assert c.db.query(StockMovement).filter_by(tenant_id=c.tenant).count() == 0
+
+
+CONTROLLER = {"sub": "controller-ers", "roles": ["controller"]}
+
+
+def _mit_freigabe(c, beleg, aktion, schritt):
+    from app.core.exceptions import ConflictError
+    from app.services.docflow_freigabe import DocflowFreigabe
+
+    try:
+        schritt()
+    except ConflictError as gesperrt:
+        if "Freigabe erforderlich" not in str(gesperrt):
+            raise
+        c.db.rollback()
+        freigabe = DocflowFreigabe(c.db, c.tenant).beantrage(beleg, aktion, "verkauf", "ERS-Test")
+        DocflowFreigabe(c.db, c.tenant).entscheide(beleg, freigabe["id"], CONTROLLER, True, "geprueft")
+        schritt()
+
+
+def _rechnung_buchen(c, beleg):
+    from app.api.v1.schemas.docflow_schemas import DocflowPostRequest
+    from app.services.docflow_service import DocflowService
+
+    DocflowService(c.db, c.tenant, "verkauf").release(beleg, f"r-{uuid4().hex}", None, "verkauf")
+    _mit_freigabe(c, beleg, "post", lambda: DocflowService(c.db, c.tenant, "verkauf").post_document(
+        beleg, DocflowPostRequest(idempotency_key=f"p-{uuid4().hex}", posted_by="verkauf")))
+
+
+def _vorschlag(c) -> list[str]:
+    import asyncio
+    from datetime import date
+
+    from app.api.v1.endpoints.payment_runs import PaymentRunPlanRequest, plan_payment_run
+
+    antwort = asyncio.run(plan_payment_run(PaymentRunPlanRequest(execution_date=date(2026, 12, 15)),
+                                           tenant_id=c.tenant, db=c.db))
+    return [nr for p in antwort.suggested_payments for nr in p["invoice_numbers"]]
+
+
+def _op(c, konto_typ):
+    return c.db.execute(text(
+        "SELECT rechnungsnr, betrag, offen, op_status FROM domain_erp.offene_posten "
+        "WHERE tenant_id = :t AND konto_typ = :k"), {"t": c.tenant, "k": konto_typ}).mappings().one()
+
+
+def test_gebuchte_leistungsrechnung_wird_gegen_die_gutschrift_aufgerechnet(case):
+    from app.api.v1.schemas.docflow_schemas import DocflowReverseRequest
+    from app.core.exceptions import ValidationFailedError as Abgelehnt
+    from app.finance.aufrechnung import pruefe_zahlbar
+    from app.services.docflow_service import DocflowService
+
+    c = case
+    _leistungen_erfassen(c)
+    _leistungsartikel(c)
+    body = financial_ready(c)
+    # Forderungskonto des Testmandanten (richte_skr03_ein legt nur die Steuerkonten an)
+    c.db.execute(text("INSERT INTO domain_erp.chart_of_accounts (id, tenant_id, account_number, account_name, "
+                      "account_type, is_active) VALUES (:id, :t, '1400', 'Forderungen', 'asset', true)"),
+                 {"id": f"{c.tenant}-1400", "t": c.tenant})
+    # Der Landwirt ist auch Kunde: Debitorenkonto am Geschaeftspartner (eigene Nummer je Partner)
+    c.db.execute(text("UPDATE domain_crm.business_partners SET debtor_account = '12345' WHERE tenant_id = :t"),
+                 {"t": c.tenant})
+    c.svc.release_acceptance(c.acceptance.id, "final", True, True, c.editor["sub"], command=body)
+    gutschrift = _op(c, "kreditoren")
+    (rechnung,) = _belege(c, "sales_invoice")
+
+    # Vor der Buchung der Leistungsrechnung zahlt der Zahlungslauf die Gutschrift nicht
+    with pytest.raises(Abgelehnt, match="erst bezahlt"):
+        pruefe_zahlbar(c.db, c.tenant, op_ids=[], rechnungsnummern=[gutschrift["rechnungsnr"]])
+    assert gutschrift["rechnungsnr"] not in _vorschlag(c)
+
+    _rechnung_buchen(c, rechnung["id"])
+    forderung = _op(c, "debitoren")
+    brutto_rechnung = Decimal(str(forderung["betrag"]))
+    assert forderung["op_status"] == "ausgeziffert" and Decimal(str(forderung["offen"])) == 0
+    verbindlichkeit = _op(c, "kreditoren")
+    assert Decimal(str(verbindlichkeit["offen"])) == Decimal(str(gutschrift["betrag"])) - brutto_rechnung
+    assert verbindlichkeit["op_status"] == "teilweise"
+    journal = c.db.execute(text(
+        "SELECT e.id, sum(l.debit_amount) AS soll, sum(l.credit_amount) AS haben, count(l.partner_konto) AS personen "
+        "FROM domain_erp.journal_entries e JOIN domain_erp.journal_entry_lines l ON l.journal_entry_id = e.id "
+        "WHERE e.tenant_id = :t AND e.source = 'aufrechnung' AND e.status = 'posted' GROUP BY e.id"),
+        {"t": c.tenant}).mappings().one()
+    assert Decimal(str(journal["soll"])) == Decimal(str(journal["haben"])) == brutto_rechnung
+    assert journal["personen"] == 2
+    pruefe_zahlbar(c.db, c.tenant, op_ids=[], rechnungsnummern=[gutschrift["rechnungsnr"]])  # jetzt zahlbar (Saldo)
+    assert gutschrift["rechnungsnr"] in _vorschlag(c)
+
+    # Storno der Leistungsrechnung: Aufrechnung gegengebucht, Gutschrift wieder voll offen
+    _mit_freigabe(c, rechnung["id"], "reverse", lambda: DocflowService(c.db, c.tenant, "verkauf").reverse_document(
+        rechnung["id"], DocflowReverseRequest(idempotency_key=f"s-{uuid4().hex}", reason="Test-Storno")))
+    verbindlichkeit = _op(c, "kreditoren")
+    assert Decimal(str(verbindlichkeit["offen"])) == Decimal(str(gutschrift["betrag"]))
+    assert verbindlichkeit["op_status"] == "offen"
+    assert _op(c, "debitoren")["op_status"] == "storniert"
+    assert c.db.execute(text(
+        "SELECT count(*) FROM domain_shared.op_auszifferungen WHERE tenant_id = :t AND zahlungsart = 'aufrechnung' "
+        "AND NOT storniert"), {"t": c.tenant}).scalar_one() == 0

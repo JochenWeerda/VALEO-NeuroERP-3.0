@@ -309,3 +309,13 @@ gleich dem Warenwert des Rechners). Kategorie B und Nachweis-Hash der freigegebe
 Die Leistungen gehen als `sales_invoice`-Entwurf (Quelle `ernte_leistung`) mit den Leistungsartikeln
 `LEISTUNG-TROCKNUNG`, `-LAGERGELD`, `-FRACHT`, `-WIEGEN`. Ihre Steuer kommt aus `steuerschluessel_verkauf`.
 Fehlt ein Artikel, bricht die Freigabe ab. Offen: Schnitt 2 (Aufrechnung) vor Inbetriebnahme, Schnitt 3.
+
+**Stand 10.12.2026 (Schnitt 2 umgesetzt):** `app/finance/aufrechnung.py`. Beim Buchen der Leistungsrechnung
+(Quelle `ernte_leistung`) wird in derselben Transaktion gegen die Gutschrift derselben Annahme aufgerechnet:
+Verbindlichkeit an Forderung, beide Personenkonten, beide Posten ausgeziffert (Zahlungsart `aufrechnung`). Fehlt
+ein Personenkonto, entsteht ein Klärfall. `debitorkonto_fuer_kunde` greift wie der Kreditor auf das Konto am
+Geschäftspartner zurück. Vor dem Storno einer der beiden Rechnungen wird die Aufrechnung gegengebucht und beide
+Posten sind wieder offen. Der Zahlungsvorschlag und das Anlegen eines Zahlungslaufs halten die Gutschrift zurück,
+solange ihre Leistungsrechnung ungebucht ist. Offen: Schnitt 3; außerdem weitere Abrechnungswege mit eigenen OPs
+(`ers_settlement.py`, `rohware_sammelabrechnung.py`, `agrar_settlement_service.py`) und die
+Parallelberechnung `agrar_trocknung_abrechnung_service`.
