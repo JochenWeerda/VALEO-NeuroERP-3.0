@@ -159320,6 +159320,196 @@
         "title": "StalenessOut",
         "type": "object"
       },
+      "StandardartikelAuswahl": {
+        "properties": {
+          "artikel_nr": {
+            "anyOf": [
+              {
+                "maxLength": 50,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikel Nr"
+          },
+          "bezeichnung": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezeichnung"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "rolle": {
+            "description": "Vorschlag aus dem Katalog, z. B. ernte.trocknung",
+            "title": "Rolle",
+            "type": "string"
+          },
+          "steuerschluessel_verkauf": {
+            "anyOf": [
+              {
+                "maxLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerschluessel Verkauf"
+          }
+        },
+        "required": [
+          "rolle"
+        ],
+        "title": "StandardartikelAuswahl",
+        "type": "object"
+      },
+      "StandardartikelBericht": {
+        "properties": {
+          "angelegt": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Angelegt",
+            "type": "array"
+          },
+          "nummer_belegt": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Nummer Belegt",
+            "type": "array"
+          },
+          "vorhanden": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Vorhanden",
+            "type": "array"
+          }
+        },
+        "required": [
+          "angelegt",
+          "vorhanden",
+          "nummer_belegt"
+        ],
+        "title": "StandardartikelBericht",
+        "type": "object"
+      },
+      "StandardartikelUebernahme": {
+        "properties": {
+          "auswahl": {
+            "items": {
+              "$ref": "#/components/schemas/StandardartikelAuswahl"
+            },
+            "title": "Auswahl",
+            "type": "array"
+          }
+        },
+        "required": [
+          "auswahl"
+        ],
+        "title": "StandardartikelUebernahme",
+        "type": "object"
+      },
+      "StandardartikelVorschlag": {
+        "properties": {
+          "artikel_nr": {
+            "title": "Artikel Nr",
+            "type": "string"
+          },
+          "artikel_nr_vorhanden": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikel Nr Vorhanden"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "einheit": {
+            "title": "Einheit",
+            "type": "string"
+          },
+          "gruppe": {
+            "title": "Gruppe",
+            "type": "string"
+          },
+          "hinweis": {
+            "default": "",
+            "title": "Hinweis",
+            "type": "string"
+          },
+          "rolle": {
+            "title": "Rolle",
+            "type": "string"
+          },
+          "steuerschluessel_einkauf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerschluessel Einkauf"
+          },
+          "steuerschluessel_verkauf": {
+            "title": "Steuerschluessel Verkauf",
+            "type": "string"
+          },
+          "vorausgewaehlt": {
+            "title": "Vorausgewaehlt",
+            "type": "boolean"
+          },
+          "vorhanden": {
+            "title": "Vorhanden",
+            "type": "boolean"
+          },
+          "warengruppe": {
+            "title": "Warengruppe",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rolle",
+          "artikel_nr",
+          "bezeichnung",
+          "gruppe",
+          "einheit",
+          "steuerschluessel_verkauf",
+          "warengruppe",
+          "vorausgewaehlt",
+          "vorhanden"
+        ],
+        "title": "StandardartikelVorschlag",
+        "type": "object"
+      },
       "StartTransactionCommand": {
         "properties": {
           "cash_register_id": {
@@ -406235,6 +406425,84 @@
         "summary": "Hausbank aktualisieren",
         "tags": [
           "Stammdaten - Hausbankenstamm"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/standardartikel/uebernehmen": {
+      "post": {
+        "operationId": "uebernimm_api_v1_stammdaten_standardartikel_uebernehmen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StandardartikelUebernahme"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardartikelBericht"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Standardartikel uebernehmen",
+        "tags": [
+          "inventory",
+          "einrichtung"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/standardartikel/vorschlaege": {
+      "get": {
+        "operationId": "lies_vorschlaege_api_v1_stammdaten_standardartikel_vorschlaege_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StandardartikelVorschlag"
+                  },
+                  "title": "Response Lies Vorschlaege Api V1 Stammdaten Standardartikel Vorschlaege Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Standardartikel-Vorschlaege",
+        "tags": [
+          "inventory",
+          "einrichtung"
         ]
       }
     },

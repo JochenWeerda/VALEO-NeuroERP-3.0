@@ -32841,6 +32841,7 @@
             "app/services/procurement_service.py",
             "app/services/spiegel_preise.py",
             "app/services/spiegel_uebernahme.py",
+            "app/services/standardartikel.py",
             "app/services/warehouse_service.py",
             "app/services/whatsapp_intake_service.py"
           ],
@@ -32851,6 +32852,7 @@
             "app/services/inventory_compat_service.py",
             "app/services/inventory_correction_service.py",
             "app/services/spiegel_uebernahme.py",
+            "app/services/standardartikel.py",
             "app/services/warehouse_service.py"
           ]
         },

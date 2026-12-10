@@ -708,6 +708,7 @@ exact_service_stems:
   customer_sales_eligibility: crm
   harvest_acceptance_service: agrar
   ers_ernte: agrar
+  standardartikel: inventory
   pdf_service: platform
   pdf_template_service: platform
   scheduler_service: platform
@@ -763,6 +764,7 @@ exact_endpoint_stems:
   recent_documents: platform
   tank_adapter: agrar
   articles: inventory
+  standardartikel: inventory
   customers: crm
   contacts: crm
   compat: platform

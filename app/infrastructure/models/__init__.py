@@ -805,6 +805,7 @@ class Article(Base):
     mehrwertsteuer_prozent = Column(DECIMAL(5, 2), nullable=True)
     steuerschluessel_verkauf = Column(String(2), nullable=True)
     steuerschluessel_einkauf = Column(String(2), nullable=True)
+    standardrolle = Column(String(60), nullable=True, comment='Fester Bezug der Fachlogik auf einen Standardartikel')
     # Steuerfindung (Vorgabe 03.12.2026): § 24 UStG nur fuer land-/forstwirtschaftliche Urerzeugnisse.
     urerzeugnis = Column(Boolean, nullable=False, default=False, server_default="false")
     forstwirtschaftlich = Column(Boolean, nullable=False, default=False, server_default="false")
