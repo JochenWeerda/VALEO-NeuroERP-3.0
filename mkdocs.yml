@@ -469,6 +469,7 @@ nav:
           - "ADR-088: Vorschau ohne Wirkung - zentrale Schranke und nur lesende Transaktionen": adr/adr-088-vorschau-ohne-wirkung.md
           - "ADR-089: Organe und Beschlüsse - Governance-Kern statt Fachrecht als Organbeschluss": adr/adr-089-organe-und-beschluesse.md
           - ADR-CRM-001 – CRM as Independent AI-First Bounded Context: adr/ADR-CRM-001.md
+          - Artikelmodell Agrarhandel - Rahmen statt Sortiment: adr/adr-artikelmodell-20261210.md
           - "ADR: Geschäftspartnerstamm führt Debitoren und Kreditoren": adr/adr-business-partner-debitoren-kreditoren-20261101.md
           - Kanonischer CRM-Aktivitaetsspeicher und gemeinsamer Command-Vertrag: adr/adr-crm-activity-canonical-20261029.md
           - Kundenkopf als Studio-Projektion: adr/adr-customer-master-profile-20261117.md
