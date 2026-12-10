@@ -108,8 +108,8 @@ def test_vorhandenen_artikel_zuordnen_und_loesen(mandant):
 
     db, tenant, _ = mandant
     db.execute(text(
-        "INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, category, is_active) "
-        "VALUES (:id, :t, 'FR-ALT', 'Fracht (Altartikel)', 'Stk', 'service', true)"), {"id": str(uuid4()), "t": tenant})
+        "INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, category, is_active, "
+        "lagerartikel) VALUES (:id, :t, 'FR-ALT', 'Fracht (Altartikel)', 'Stk', 'service', true, false)"), {"id": str(uuid4()), "t": tenant})
     with pytest.raises(ConflictError, match="gehoert schon Artikel LEISTUNG-FRACHT"):
         standardartikel.ordne_zu(db, tenant, "fracht", "FR-ALT")
     assert standardartikel.loese(db, tenant, "fracht") == {"rolle": "fracht", "artikel_nr": "LEISTUNG-FRACHT",
@@ -131,7 +131,45 @@ def test_maskenwege_zuordnen_und_loesen(mandant, monkeypatch):
     monkeypatch.setattr(db, "commit", db.flush)
     assert wege.loese("fracht", tenant_id=tenant, db=db)["summary"] == "fracht: geloest"
     db.execute(text(
-        "INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, category, is_active) "
-        "VALUES (:id, :t, 'FR-9', 'Spedition', 'Stk', 'service', true)"), {"id": str(uuid4()), "t": tenant})
+        "INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, category, is_active, "
+        "lagerartikel) VALUES (:id, :t, 'FR-9', 'Spedition', 'Stk', 'service', true, false)"), {"id": str(uuid4()), "t": tenant})
     stand = wege.ordne_zu("fracht", wege.StandardrolleZuordnung(artikel_nr="FR-9"), tenant_id=tenant, db=db)
     assert stand["summary"] == "FR-9: zugeordnet"
+
+
+def test_warenartikel_und_inaktive_artikel_tragen_keine_rolle(mandant):
+    db, tenant, _ = mandant
+    standardartikel.loese(db, tenant, "fracht")
+    db.execute(text(
+        "INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, category, is_active, "
+        "lagerartikel) VALUES (:a, :t, 'MF-1', 'Milchleistungsfutter', 'dt', 'futtermittel', true, true), "
+        "(:b, :t, 'FR-INAKTIV', 'Fracht alt', 'Stk', 'service', false, false)"),
+        {"a": str(uuid4()), "b": str(uuid4()), "t": tenant})
+    with pytest.raises(ValidationFailedError, match="MF-1 ist lagergefuehrt"):
+        standardartikel.ordne_zu(db, tenant, "fracht", "MF-1")
+    with pytest.raises(ValidationFailedError, match="FR-INAKTIV ist inaktiv"):
+        standardartikel.ordne_zu(db, tenant, "fracht", "FR-INAKTIV")
+    assert _artikel(db, tenant, "fracht") is None
+
+
+def test_doppelte_rolle_in_einer_auswahl_wird_abgelehnt(mandant):
+    db, tenant, _ = mandant
+    with pytest.raises(ValidationFailedError, match="mehrfach in der Auswahl: mahlen"):
+        standardartikel.uebernehme(db, tenant, [{"rolle": "mahlen"}, {"rolle": "mahlen", "artikel_nr": "M-2"}])
+    assert _artikel(db, tenant, "mahlen") is None
+
+
+def test_steuerschluessel_kommt_aus_dem_regelsatz_des_mandanten(mandant):
+    db, tenant, _ = mandant
+    # Mandant fuehrt den 19-%-Verkaufsschluessel unter eigenem Code: der Vorschlag folgt ihm, kein fester Code
+    db.execute(text("UPDATE domain_erp.tax_keys SET code = '33' WHERE tenant_id = :t AND code = '3'"), {"t": tenant})
+    assert standardartikel.regelschluessel(db, tenant) == "33"
+    stand = {v["rolle"]: v for v in standardartikel.vorschlaege(db, tenant)}
+    assert stand["mahlen"]["steuerschluessel_verkauf"] == "33"
+    assert standardartikel.uebernehme(db, tenant, [{"rolle": "mahlen"}])["angelegt"] == ["mahlen"]
+    assert _artikel(db, tenant, "mahlen")["steuerschluessel_verkauf"] == "33"
+    # ohne passenden Schluessel: klare Meldung statt Annahme
+    db.execute(text("UPDATE domain_erp.tax_keys SET active = false WHERE tenant_id = :t AND code = '33'"),
+               {"t": tenant})
+    with pytest.raises(ValidationFailedError, match="Kein eindeutiger Verkaufs-Steuerschluessel"):
+        standardartikel.uebernehme(db, tenant, [{"rolle": "mischen"}])

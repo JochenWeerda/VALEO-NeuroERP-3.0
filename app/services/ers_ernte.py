@@ -89,7 +89,7 @@ def _leistungsartikel(db: Session, tenant_id: str, rollen: list[str]) -> dict[st
         return {}
     zeilen = db.execute(text(
         "SELECT standardrolle, article_number, steuerschluessel_verkauf FROM domain_inventory.articles "
-        "WHERE tenant_id = :t AND standardrolle = ANY(:r) AND deleted_at IS NULL"),
+        "WHERE tenant_id = :t AND standardrolle = ANY(:r) AND deleted_at IS NULL AND COALESCE(is_active, true)"),
         {"t": tenant_id, "r": rollen}).all()
     return {str(rolle): (str(nr), str(code or "").strip()) for rolle, nr, code in zeilen}
 

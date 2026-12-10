@@ -24,7 +24,7 @@ class StandardartikelVorschlag(BaseModel):
     bezeichnung: str
     gruppe: str
     einheit: str
-    steuerschluessel_verkauf: str
+    steuerschluessel_verkauf: Optional[str] = None
     steuerschluessel_einkauf: Optional[str] = None
     warengruppe: str
     vorausgewaehlt: bool

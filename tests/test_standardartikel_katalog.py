@@ -27,7 +27,9 @@ def test_jede_rolle_der_ernteabrechnung_steht_im_katalog_und_ist_vorausgewaehlt(
 def test_steuerschluessel_gehoeren_zum_regelkontenrahmen():
     verkauf = {c for c, _n, _s, _p, _t, vst, ust, _e in SKR03_STEUERSCHLUESSEL if ust}
     einkauf = {c for c, _n, _s, _p, _t, vst, ust, _e in SKR03_STEUERSCHLUESSEL if vst}
-    assert all(v.steuerschluessel_verkauf in verkauf for v in KATALOG)
+    # kein fester Verkaufsschluessel im Katalog: der Regelsatz-Schluessel kommt aus dem Mandanten
+    assert all(v.steuerschluessel_verkauf is None for v in KATALOG)
+    assert verkauf
     assert all(v.steuerschluessel_einkauf in einkauf for v in KATALOG if v.steuerschluessel_einkauf)
 
 

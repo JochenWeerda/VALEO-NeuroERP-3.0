@@ -159580,8 +159580,15 @@
             "title": "Steuerschluessel Einkauf"
           },
           "steuerschluessel_verkauf": {
-            "title": "Steuerschluessel Verkauf",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerschluessel Verkauf"
           },
           "vorausgewaehlt": {
             "title": "Vorausgewaehlt",
@@ -159602,7 +159609,6 @@
           "bezeichnung",
           "gruppe",
           "einheit",
-          "steuerschluessel_verkauf",
           "warengruppe",
           "vorausgewaehlt",
           "vorhanden",
