@@ -523,6 +523,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `service_anfragen_20261027` | Service-Anfragen und ihre Rueckmeldungen liegen in der Datenbank. |
 | `spiegel_quellreferenz_20261125` | Spiegelbetrieb L3: Quellreferenz je uebernommenem Datensatz und Uebernahmeprotokoll (M6, 25.11.2026). |
 | `standardartikel_rolle_20261210` | Standardrolle am Artikel: fester Bezug der Fachlogik auf Standardartikel (10.12.2026). |
+| `standardrollen_umbenennen_20261210` | Standardrollen umbenennen: gespeicherte Rollen aus #331 auf die Systemfunktionen aus #332 (10.12.2026). |
 | `steuerfall_merkmale_20261203` | Merkmale fuer die Steuerfindung am Artikel (03.12.2026, Steuer-Wave C). |
 | `steuernachweis_mandant_20261001` | Steuerliche Nachweise bekommen eine Migration — und einen Mandanten. |
 | `steuernachweise_20261203` | Steuerliche Nachweise je Beleg: Gelangens- und Ausfuhrnachweis mit Frist (03.12.2026, Steuer-Wave C). |
