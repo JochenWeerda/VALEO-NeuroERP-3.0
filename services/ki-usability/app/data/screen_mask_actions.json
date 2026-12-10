@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1006,
-    "screens_with_actions": 482,
+    "actions": 1011,
+    "screens_with_actions": 483,
     "domains": 52
   },
   "actions": [
@@ -524,6 +524,123 @@
         "command": null,
         "method": "PATCH",
         "permission": "admin.admin_suite.setup",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:admin-suite/standardartikel:anpassen_uebernehmen",
+      "label": "Vorschlag anpassen und uebernehmen",
+      "description": "Vorschlag anpassen und uebernehmen (admin-suite/standardartikel)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "admin-suite/standardartikel",
+      "intent_phrases": [
+        "Vorschlag anpassen und uebernehmen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "admin-suite/standardartikel",
+        "actionKey": "anpassen_uebernehmen",
+        "commandEndpoint": "/api/v1/stammdaten/standardartikel/{entity_id}/uebernehmen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "artikel.create",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:admin-suite/standardartikel:empfohlene_uebernehmen",
+      "label": "Empfohlene uebernehmen",
+      "description": "Empfohlene uebernehmen (admin-suite/standardartikel)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "admin-suite/standardartikel",
+      "intent_phrases": [
+        "Empfohlene uebernehmen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "admin-suite/standardartikel",
+        "actionKey": "empfohlene_uebernehmen",
+        "commandEndpoint": "/api/v1/stammdaten/standardartikel/empfohlene-uebernehmen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "artikel.create",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:admin-suite/standardartikel:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (admin-suite/standardartikel)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "admin-suite/standardartikel",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "admin-suite/standardartikel",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:admin-suite/standardartikel:loesen",
+      "label": "Zuordnung loesen",
+      "description": "Zuordnung loesen (admin-suite/standardartikel)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "admin-suite/standardartikel",
+      "intent_phrases": [
+        "Zuordnung loesen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "admin-suite/standardartikel",
+        "actionKey": "loesen",
+        "commandEndpoint": "/api/v1/stammdaten/standardartikel/{entity_id}/loesen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "artikel.create",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:admin-suite/standardartikel:zuordnen",
+      "label": "Vorhandenen Artikel zuordnen",
+      "description": "Vorhandenen Artikel zuordnen (admin-suite/standardartikel)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "admin-suite/standardartikel",
+      "intent_phrases": [
+        "Vorhandenen Artikel zuordnen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "admin-suite/standardartikel",
+        "actionKey": "zuordnen",
+        "commandEndpoint": "/api/v1/stammdaten/standardartikel/{entity_id}/zuordnen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "artikel.create",
         "dangerLevel": "safe"
       }
     },

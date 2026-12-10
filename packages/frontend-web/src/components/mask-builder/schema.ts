@@ -233,6 +233,10 @@ export interface ScreenTableDefinition {
     key: string
     label: string
     dangerLevel?: ActionDangerLevel
+    /** Kommandoweg der Sammelaktion; der Rumpf traegt die markierten Zeilen als ``ids``. */
+    commandEndpoint?: string
+    method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+    requiresConfirmation?: boolean
   }>
   /**
    * Details der gewaehlten Zeile als Band direkt unter der Tabelle — statt Dialog
