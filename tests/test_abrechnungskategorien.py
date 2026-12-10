@@ -32,7 +32,8 @@ def test_ernteabrechnung_traegt_kategorie_und_behandlung_je_position():
     je_text = {p.description.split(" ")[0]: (p.kategorie, p.behandlung) for p in ergebnis.positions}
     assert je_text["Angelieferte"] == ("A", "menge")
     assert je_text["Besatz"] == ("B", "menge") and je_text["Nettogewicht"] == ("B", "menge")
-    assert je_text["Frachtkosten"] == ("D", "anschaffungsnebenkosten")
+    # Dem Landwirt abgezogen = Leistung an ihn (10.12.2026), nicht Anschaffungsnebenkosten.
+    assert je_text["Frachtkosten"] == ("D", "dienstleistung")
     assert je_text["Wiegegebühren"] == ("D", "dienstleistung")
     assert je_text["Gutschriftsbetrag"] == (None, None)  # Summe, keine Kategorie
     # Abzuege sind rechnerisch: nur die angelieferte Menge ist lagerwirksam

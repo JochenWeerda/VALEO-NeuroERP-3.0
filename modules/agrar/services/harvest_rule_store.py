@@ -547,7 +547,8 @@ class HarvestRuleStore:
                     or datetime.fromisoformat(approval["payload"]["result"]["expires_at"]) <= datetime.now(UTC)):
                 raise ValidationFailedError("Aktionsgebundene finanzielle Vier-Augen-Freigabe fehlt oder ist abgelaufen.")
             result = service._release_acceptance(acceptance_id, "final", create_stock_movement, True,
-                                                  self.actor, commit=False)
+                                                  self.actor, commit=False,
+                                                  nachweis_hash=proof["calculation_hash"])
             return {"id": event_id, "calculation_hash": proof["calculation_hash"], "approval_id": approval["id"],
                     "create_stock_movement": create_stock_movement, "result": result}
         # Include all execution options in the idempotency request fingerprint.

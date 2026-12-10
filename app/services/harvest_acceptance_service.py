@@ -535,6 +535,7 @@ class HarvestAcceptanceService:
         create_credit_note: bool,
         user_id: str,
         *, commit: bool = True,
+        nachweis_hash: Optional[str] = None,
     ) -> Any:
         from datetime import datetime as _datetime
         from decimal import Decimal
@@ -559,9 +560,11 @@ class HarvestAcceptanceService:
 
         self._validate_references({field: getattr(obj, field, None) for field in
                                    ("customer_id", "article_id", "warehouse_id", "weighing_ticket_id", "contract_id")})
+        ers = None
         if create_credit_note and release_status == "final":
             # Validate before stock movements, contract depletion or invoice creation.
-            self._resolve_deduction_rule(acceptance_id, obj)
+            regel = self._resolve_deduction_rule(acceptance_id, obj)
+            ers = self._ers_grundlage(acceptance_id, obj, regel, nachweis_hash)
         # Hole Nettogewicht (für Stock Movement und Partie/Charge)
         net_weight_kg = Decimal("0")
         if obj.weighing_ticket_id:
@@ -731,12 +734,14 @@ class HarvestAcceptanceService:
                 transaction_type=TRANSACTION_TYPE_SELF_BILLING,
                 delivery_date=obj.delivery_date,
             )
-            netto = Decimal(str(obj.total_net_amount_eur)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            # ERS ueber Docflow (10.12.2026): Gutschrift = Warenwert; Leistungen D gehen auf eine eigene Rechnung.
+            netto = ers.warenwert
             vat_rate_percent = Decimal(str(resolved["rate"]))
             total_vat = (netto * vat_rate_percent / Decimal("100")).quantize(
                 Decimal("0.01"), rounding=ROUND_HALF_UP
             )
             total_gross = (netto + total_vat).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            obj.total_net_amount_eur = netto
             obj.total_vat_amount_eur = total_vat
             obj.total_gross_amount_eur = total_gross
             obj.vat_rate_percent = vat_rate_percent
@@ -763,7 +768,14 @@ class HarvestAcceptanceService:
                 supplier_id=supplier_id,
                 article_id=getattr(obj, "article_id", None),
                 posted_by=user_id,
+                ers=ers,
+                acceptance_number=obj.acceptance_number,
             )
+            from app.services.ers_ernte import lege_leistungsrechnung_an
+
+            lege_leistungsrechnung_an(self.db, self.tenant_id, partner_id=supplier_id, grundlage=ers,
+                                      acceptance_id=acceptance_id, acceptance_number=str(obj.acceptance_number),
+                                      akteur=user_id or "harvest_release", belegdatum=obj.delivery_date)
 
         if commit:
             self.db.commit()
@@ -780,8 +792,12 @@ class HarvestAcceptanceService:
         supplier_id: Optional[str] = None,
         article_id: Optional[str] = None,
         posted_by: Optional[str] = None,
+        ers: Any = None,
+        acceptance_number: Optional[str] = None,
     ) -> None:
-        """Kanonische Self-Billing-Buchung: DocFlow + posted Eingangsjournal + OP."""
+        """Kanonische Self-Billing-Buchung: DocFlow + posted Eingangsjournal + OP.
+
+        Mit ``ers`` (Erntefreigabe) traegt der Docflow-Beleg die Warenposition (B, Preis je t, Nachweis)."""
         from datetime import date as _date
         from modules.agrar.services.tax_profile_service import (
             TRANSACTION_TYPE_SELF_BILLING,
@@ -858,6 +874,7 @@ class HarvestAcceptanceService:
             harvest_acceptance_id=getattr(invoice, "harvest_acceptance_id", None),
             akteur=posted_by or "harvest_release",
             document_date=delivery_date,
+            ware=self._ers_warenposition(ers, article_id, acceptance_number) if ers is not None else None,
         )
         verknuepfe_erweiterung(
             self.db,
@@ -878,6 +895,36 @@ class HarvestAcceptanceService:
             posted_by=posted_by,
             harvest_acceptance_id=getattr(invoice, "harvest_acceptance_id", None),
         )
+
+    def _ers_grundlage(self, acceptance_id: str, obj: Any, regel: Any, nachweis_hash: Optional[str]) -> Any:
+        """Warenwert, Abrechnungsmenge, Preis und Leistungen aus Berechnung und Stamm - geprueft vor jedem Schreiben."""
+        from app.services.ers_ernte import ermittle_grundlage, nachweis_aus_rechenweg
+
+        if obj.total_net_amount_eur is None:
+            raise ValidationFailedError(
+                "Cannot create credit note: total_net_amount_eur is not set. Please calculate settlement first.")
+        trace: dict = {}
+        ergebnis = self._calculate_settlement(acceptance_id, persist=False, trace=trace)
+        if Decimal(str(ergebnis["total_net_amount_eur"])).quantize(Decimal("0.01")) != Decimal(
+                str(obj.total_net_amount_eur)).quantize(Decimal("0.01")):
+            raise ConflictError("Gespeicherte Berechnung ist nicht aktuell - erneut berechnen.")
+        positionen = self.db.query(HarvestAcceptancePosition).filter(
+            HarvestAcceptancePosition.harvest_acceptance_id == acceptance_id).all()
+        return ermittle_grundlage(
+            self.db, self.tenant_id, positionen=positionen, trace=trace,
+            gutschrift_netto=Decimal(str(obj.total_net_amount_eur)),
+            regelversion=f"{regel.rule_id} v{regel.rule_version}",
+            nachweis_hash=nachweis_hash or nachweis_aus_rechenweg(trace, ergebnis))
+
+    def _ers_warenposition(self, ers: Any, article_id: Optional[str], acceptance_number: Optional[str]) -> dict:
+        from app.services.ers_ernte import warenposition
+
+        artikel = self.db.query(Article).filter(Article.id == article_id, Article.tenant_id == self.tenant_id).first() \
+            if article_id else None
+        if artikel is None:
+            raise ValidationFailedError("Gutschrift braucht den Artikel der Annahme.")
+        return warenposition(ers, artikel_nr=str(artikel.article_number),
+                             bezeichnung=f"{artikel.name} lt. Ernteannahme {acceptance_number or ''}".strip())
 
     def calculate_settlement(self, acceptance_id: str, *, command=None) -> dict:
         if self._settlement_control is not None:

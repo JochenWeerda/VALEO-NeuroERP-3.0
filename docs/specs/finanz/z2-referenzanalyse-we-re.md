@@ -301,3 +301,11 @@ Steuerschlüssel ergeben sich aus Partnerprofil und Artikelstamm. Der Anwender w
 2. OP-Aufrechnung Kreditor/Debitor (Aufrechnungsbeleg, Storno, Zahlungslauf zahlt nur den Saldo).
 3. Widerspruch, Beanstandung und E-Rechnung an den Docflow-Kopf; danach die Erweiterung `self_billing_invoices`
    und `self_billing_service` entfernen (eigener PR ohne neue Module).
+
+**Stand 10.12.2026 (Schnitt 1 umgesetzt):** `app/services/ers_ernte.py`. Die Erntefreigabe prüft die Grundlage, bevor
+sie etwas schreibt: Nettogewicht, Preis je t aus dem Rechenweg, Leistungsartikel im Stamm, Warenwert = Saldo + Leistungen.
+Die Gutschrift trägt eine Warenposition (Menge = gerundete t × 10 dt, Preis je t mit Preisbezug 10 dt, deshalb centgenau
+gleich dem Warenwert des Rechners). Kategorie B und Nachweis-Hash der freigegebenen Berechnung stehen in den Metadaten.
+Die Leistungen gehen als `sales_invoice`-Entwurf (Quelle `ernte_leistung`) mit den Leistungsartikeln
+`LEISTUNG-TROCKNUNG`, `-LAGERGELD`, `-FRACHT`, `-WIEGEN`. Ihre Steuer kommt aus `steuerschluessel_verkauf`.
+Fehlt ein Artikel, bricht die Freigabe ab. Offen: Schnitt 2 (Aufrechnung) vor Inbetriebnahme, Schnitt 3.
