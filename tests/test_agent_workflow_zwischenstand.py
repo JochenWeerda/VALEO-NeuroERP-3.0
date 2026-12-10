@@ -82,7 +82,38 @@ def test_fremder_mandant_sieht_den_vorgang_nicht_und_ohne_mandant_wird_verweiger
             return fremd
 
         fremd = asyncio.run(ablauf())
-        assert fremd.values == {} and fremd.next == ()
+        assert fremd.values == {}
+        assert fremd.next == ()
 
+        saver = _saver(conn)
         with pytest.raises(TenantContextMissing):
-            _saver(conn).get_tuple(config)
+            saver.get_tuple(config)
+
+
+def test_verlauf_und_loeschen_eines_vorgangs():
+    with probe((TABELLE,)) as conn:
+        as_app(conn)
+        config = {"configurable": {"thread_id": f"bv-{uuid.uuid4()}"}}
+
+        async def ablauf():
+            with tenant_scope(A, "test"):
+                graph = _graph(_saver(conn))
+                await graph.ainvoke({"schritte": [], "freigegeben": False}, config)
+                verlauf = [eintrag async for eintrag in graph.aget_state_history(config)]
+                letzter = verlauf[0].config
+                historie = _saver(conn).get_delta_channel_history(config=letzter, channels=["schritte"])
+                assert "schritte" in historie
+                await _saver(conn).adelete_thread(config["configurable"]["thread_id"])
+                nachher = await _graph(_saver(conn)).aget_state(config)
+                return verlauf, nachher
+
+        verlauf, nachher = asyncio.run(ablauf())
+        assert len(verlauf) >= 2
+        assert verlauf[0].values["schritte"] == ["vorschlag"]
+        assert nachher.values == {}
+
+
+def test_auflisten_ohne_vorgang_wird_abgewiesen():
+    saver = PostgresZwischenstandSaver("test", session_factory=lambda: None)
+    with pytest.raises(ValueError):
+        list(saver.list(None))
