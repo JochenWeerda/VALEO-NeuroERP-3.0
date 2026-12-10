@@ -5,7 +5,8 @@ Database entities following domain-driven design
 
 from sqlalchemy import Column, String, Integer, Float, Boolean, DateTime, Date, Time, Text, ForeignKey, DECIMAL, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
-from sqlalchemy.orm import relationship  # noqa: F401
+from sqlalchemy.orm import column_property, relationship  # noqa: F401
+from sqlalchemy import literal_column, select, text
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.sql import func
 
@@ -809,7 +810,16 @@ class Article(Base):
     # Steuerfindung (Vorgabe 03.12.2026): § 24 UStG nur fuer land-/forstwirtschaftliche Urerzeugnisse.
     urerzeugnis = Column(Boolean, nullable=False, default=False, server_default="false")
     forstwirtschaftlich = Column(Boolean, nullable=False, default=False, server_default="false")
+    # Freitext = Kontierungsschluessel (kontierungsregeln_agrar/lager_kontenzuordnung.artikelgruppe), nicht die
+    # Warengruppe der Hierarchie; die ist warengruppe_id (ADR artikelmodell-20261210).
     warengruppe = Column(String(80), nullable=True)
+    warengruppe_id = Column(Text, nullable=True, comment='Warengruppe desselben Mandanten (FK mit tenant_id)')
+    warengruppe_nr = column_property(
+        select(literal_column("w.gruppe_nr")).select_from(text("domain_shared.warengruppen w"))
+        .where(literal_column("w.id") == warengruppe_id).scalar_subquery())
+    warengruppe_bezeichnung = column_property(
+        select(literal_column("w.bezeichnung")).select_from(text("domain_shared.warengruppen w"))
+        .where(literal_column("w.id") == warengruppe_id).scalar_subquery())
     # Dangerous goods
     gefahrgutklasse = Column(String(40), nullable=True)
     gefahrgut_un_nummer = Column(String(20), nullable=True, comment='UN number for dangerous goods')

@@ -2390,7 +2390,7 @@
       "version": "1.0.0"
     },
     "artikel/stamm": {
-      "definition_hash": "c977afc8b051d75ee8b7e6cbd3593f7a4472dbeb217dc8fc6cd27c322cf1d369",
+      "definition_hash": "5fd4a40ced760bae353dc2b942170f9bf3a0fedd2bd0aa323f53edf43f236866",
       "gates_passed": [
         "A",
         "B",

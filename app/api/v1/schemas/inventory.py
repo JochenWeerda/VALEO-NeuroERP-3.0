@@ -34,7 +34,10 @@ class ArticleBase(BaseSchema):
     # Steuerfindung: § 24 UStG nur fuer Urerzeugnisse; forstwirtschaftlich = 5,5 % statt 7,8 %.
     urerzeugnis: bool = Field(default=False, description="Land-/forstwirtschaftliches Urerzeugnis (§ 24 moeglich)")
     forstwirtschaftlich: bool = Field(default=False, description="Forstwirtschaftliches Erzeugnis")
-    warengruppe: Optional[str] = Field(None, max_length=80, description="Product group")
+    warengruppe: Optional[str] = Field(
+        None, max_length=80, description="Kontierungsgruppe (Schluessel der Kontierungsregeln), nicht die Warengruppe")
+    warengruppe_nr: Optional[str] = Field(
+        None, max_length=40, description="Warengruppe der Hierarchie (gruppe_nr, aktiv, desselben Mandanten)")
     # Dangerous goods
     gefahrgutklasse: Optional[str] = Field(None, max_length=40, description="Dangerous goods class")
     gefahrgut_un_nummer: Optional[str] = Field(None, max_length=20, description="UN number for dangerous goods")
@@ -139,7 +142,10 @@ class ArticleUpdate(BaseSchema):
         None, max_length=2, description="Steuerschlüssel für Eingangsbelege (tax_keys.code des Mandanten)")
     urerzeugnis: Optional[bool] = Field(None, description="Land-/forstwirtschaftliches Urerzeugnis (§ 24 moeglich)")
     forstwirtschaftlich: Optional[bool] = Field(None, description="Forstwirtschaftliches Erzeugnis")
-    warengruppe: Optional[str] = Field(None, max_length=80, description="Product group")
+    warengruppe: Optional[str] = Field(
+        None, max_length=80, description="Kontierungsgruppe (Schluessel der Kontierungsregeln), nicht die Warengruppe")
+    warengruppe_nr: Optional[str] = Field(
+        None, max_length=40, description="Warengruppe der Hierarchie (gruppe_nr, aktiv, desselben Mandanten)")
     # Dangerous goods
     gefahrgutklasse: Optional[str] = Field(None, max_length=40, description="Dangerous goods class")
     gefahrgut_un_nummer: Optional[str] = Field(None, max_length=20, description="UN number for dangerous goods")
@@ -199,6 +205,8 @@ class Article(ArticleBase, TimestampMixin, SoftDeleteMixin):
     current_stock: Decimal = Field(default=0, ge=0, description="Current stock quantity")
     reserved_stock: Decimal = Field(default=0, ge=0, description="Reserved stock quantity")
     available_stock: Decimal = Field(default=0, ge=0, description="Available stock quantity")
+    warengruppe_id: Optional[str] = Field(None, description="Warengruppe (FK)")
+    warengruppe_bezeichnung: Optional[str] = Field(None, description="Bezeichnung der Warengruppe")
 
 
 # Warehouse Schemas

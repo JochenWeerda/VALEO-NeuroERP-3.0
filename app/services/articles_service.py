@@ -125,6 +125,9 @@ def to_article_schema(row: ArticleModel) -> Article:
             "steuerschluessel_verkauf": getattr(row, "steuerschluessel_verkauf", None),
             "steuerschluessel_einkauf": getattr(row, "steuerschluessel_einkauf", None),
             "warengruppe": row.warengruppe,
+            "warengruppe_id": getattr(row, "warengruppe_id", None),
+            "warengruppe_nr": getattr(row, "warengruppe_nr", None),
+            "warengruppe_bezeichnung": getattr(row, "warengruppe_bezeichnung", None),
             "gefahrgutklasse": row.gefahrgutklasse,
             "gefahrgut_un_nummer": getattr(row, "gefahrgut_un_nummer", None),
             "gefahrgut_verpackungsgruppe": getattr(row, "gefahrgut_verpackungsgruppe", None),
@@ -199,3 +202,16 @@ def to_article_schema(row: ArticleModel) -> Article:
             "deleted_at": row.deleted_at,
         }
     )
+
+
+def warengruppe_id_zur_nummer(db: Session, tenant_id: str, gruppe_nr: Optional[str]) -> Optional[str]:
+    """Die aktive Warengruppe des Mandanten zur Nummer - leer heisst: keine Warengruppe."""
+    nr = (gruppe_nr or "").strip()
+    if not nr:
+        return None
+    gid = db.execute(text("SELECT id FROM domain_shared.warengruppen WHERE tenant_id = :t AND gruppe_nr = :nr "
+                          "AND aktiv"), {"t": tenant_id, "nr": nr}).scalar()
+    if gid is None:
+        raise HTTPException(status_code=422, detail=f"Warengruppe {nr} ist beim Mandanten nicht angelegt oder "
+                                                    "inaktiv - zuerst in der Warengruppenpflege anlegen.")
+    return str(gid)

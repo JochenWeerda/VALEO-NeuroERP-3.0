@@ -15,7 +15,7 @@ Fachlicher Hintergrund (Referenz-ERP Wissensbasis, Domain 15 Compliance/Qualitä
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
@@ -252,6 +252,26 @@ def list_warengruppen(
     sql += " ORDER BY gruppe_nr"
     rows = db.execute(text(sql), params).fetchall()
     return [WarengruppeOut(**dict(r._mapping)) for r in rows]
+
+
+class ArtikelOhneWarengruppe(BaseModel):
+    id: str
+    article_number: str
+    name: str
+    kontierungsgruppe: Optional[str] = None
+
+
+@router.get("/klaerfaelle/artikel", response_model=list[ArtikelOhneWarengruppe],
+            summary="Klaerliste: Artikel ohne Warengruppe")
+def artikel_ohne_warengruppe(limit: int = Query(500, ge=1, le=5000), db=Depends(get_db),
+                             tenant_id: str = Depends(get_tenant_id)):
+    """Lebende Artikel ohne Warengruppe - darunter die, deren Altwert die Migration nicht eindeutig zuordnen konnte."""
+    zeilen = db.execute(text(
+        "SELECT id, article_number, name, warengruppe FROM domain_inventory.articles "
+        "WHERE tenant_id = :t AND deleted_at IS NULL AND warengruppe_id IS NULL ORDER BY article_number LIMIT :n"),
+        {"t": tenant_id, "n": limit}).fetchmany(limit)
+    return [ArtikelOhneWarengruppe(id=str(i), article_number=str(nr), name=str(n or ""), kontierungsgruppe=wg)
+            for i, nr, n, wg in zeilen]
 
 
 @router.get("/{gruppe_nr}", response_model=WarengruppeOut, summary="Warengruppe abrufen")

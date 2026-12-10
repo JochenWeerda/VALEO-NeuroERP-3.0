@@ -11962,6 +11962,11 @@
      "FOREIGN KEY (duengemittel_inhalte_id, tenant_id) REFERENCES domain_agrar.nutrient_compositions(id, tenant_id) ON DELETE SET NULL (duengemittel_inhalte_id)"
     ],
     [
+     "fremdschluessel",
+     "fk_articles_warengruppe_tenant",
+     "FOREIGN KEY (warengruppe_id, tenant_id) REFERENCES domain_shared.warengruppen(id, tenant_id) ON DELETE RESTRICT"
+    ],
+    [
      "primaerschluessel",
      "articles_pkey",
      "PRIMARY KEY (id)"
@@ -12027,6 +12032,10 @@
     [
      "ix_articles_warengruppe",
      "CREATE INDEX ix_articles_warengruppe ON domain_inventory.articles USING btree (warengruppe)"
+    ],
+    [
+     "ix_articles_warengruppe_id",
+     "CREATE INDEX ix_articles_warengruppe_id ON domain_inventory.articles USING btree (tenant_id, warengruppe_id) WHERE (warengruppe_id IS NOT NULL)"
     ],
     [
      "uq_articles_id_tenant",
@@ -23344,6 +23353,11 @@
    "regeln": [
     [
      "eindeutig",
+     "uq_warengruppen_id_tenant",
+     "UNIQUE (id, tenant_id)"
+    ],
+    [
+     "eindeutig",
      "warengruppen_tenant_id_gruppe_nr_key",
      "UNIQUE (tenant_id, gruppe_nr)"
     ],
@@ -23359,6 +23373,10 @@
     ]
    ],
    "indizes": [
+    [
+     "uq_warengruppen_id_tenant",
+     "CREATE UNIQUE INDEX uq_warengruppen_id_tenant ON domain_shared.warengruppen USING btree (id, tenant_id)"
+    ],
     [
      "warengruppen_pkey",
      "CREATE UNIQUE INDEX warengruppen_pkey ON domain_shared.warengruppen USING btree (id)"
