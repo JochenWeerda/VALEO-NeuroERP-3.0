@@ -14004,8 +14004,45 @@
                 "type": "null"
               }
             ],
-            "description": "Product group",
+            "description": "Kontierungsgruppe (Schluessel der Kontierungsregeln), nicht die Warengruppe",
             "title": "Warengruppe"
+          },
+          "warengruppe_bezeichnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bezeichnung der Warengruppe",
+            "title": "Warengruppe Bezeichnung"
+          },
+          "warengruppe_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Warengruppe (FK)",
+            "title": "Warengruppe Id"
+          },
+          "warengruppe_nr": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Warengruppe der Hierarchie (gruppe_nr, aktiv, desselben Mandanten)",
+            "title": "Warengruppe Nr"
           },
           "warenrueckverguetung": {
             "default": false,
@@ -14982,8 +15019,21 @@
                 "type": "null"
               }
             ],
-            "description": "Product group",
+            "description": "Kontierungsgruppe (Schluessel der Kontierungsregeln), nicht die Warengruppe",
             "title": "Warengruppe"
+          },
+          "warengruppe_nr": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Warengruppe der Hierarchie (gruppe_nr, aktiv, desselben Mandanten)",
+            "title": "Warengruppe Nr"
           },
           "warenrueckverguetung": {
             "default": false,
@@ -16238,8 +16288,21 @@
                 "type": "null"
               }
             ],
-            "description": "Product group",
+            "description": "Kontierungsgruppe (Schluessel der Kontierungsregeln), nicht die Warengruppe",
             "title": "Warengruppe"
+          },
+          "warengruppe_nr": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Warengruppe der Hierarchie (gruppe_nr, aktiv, desselben Mandanten)",
+            "title": "Warengruppe Nr"
           },
           "weight": {
             "anyOf": [
@@ -17069,6 +17132,40 @@
           "items"
         ],
         "title": "ArtikelLieferantenOut",
+        "type": "object"
+      },
+      "ArtikelOhneWarengruppe": {
+        "properties": {
+          "article_number": {
+            "title": "Article Number",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kontierungsgruppe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kontierungsgruppe"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "article_number",
+          "name"
+        ],
+        "title": "ArtikelOhneWarengruppe",
         "type": "object"
       },
       "ArtikelPosition": {
@@ -407179,6 +407276,61 @@
           }
         ],
         "summary": "Hauptwarengruppe aktualisieren",
+        "tags": [
+          "Stammdaten - Warengruppen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/warengruppen/klaerfaelle/artikel": {
+      "get": {
+        "description": "Lebende Artikel ohne Warengruppe - darunter die, deren Altwert die Migration nicht eindeutig zuordnen konnte.",
+        "operationId": "artikel_ohne_warengruppe_api_v1_stammdaten_warengruppen_klaerfaelle_artikel_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 500,
+              "maximum": 5000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ArtikelOhneWarengruppe"
+                  },
+                  "title": "Response Artikel Ohne Warengruppe Api V1 Stammdaten Warengruppen Klaerfaelle Artikel Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Klaerliste: Artikel ohne Warengruppe",
         "tags": [
           "Stammdaten - Warengruppen"
         ]

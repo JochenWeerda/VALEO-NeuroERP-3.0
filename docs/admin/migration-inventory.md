@@ -552,6 +552,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `waagen_wiegungen_mandant_20261103` | Waagen und Alt-Wiegungen im selben Mandantenmuster wie die uebrigen domain_ops-Tabellen. |
 | `warehouse_schema_repair_20260626` | WAREHOUSE-REPAIR-001: domain_inventory.warehouses fehlende Spalten nachziehen. |
 | `warehouse_wms_structure_20260517` | WMS warehouse zones, bins, bin_stock, pick_lists and pick_list_lines |
+| `warengruppe_fk_20261210` | Artikel -> Warengruppe als mandantengebundener Fremdschluessel (ADR artikelmodell-20261210, Entscheidung 3). |
 | `wave3_wf_trigger_log_20260618` | wave3: wf_trigger_log + bank_statements + bank_statement_lines + waagen_quittungen |
 | `we_re_20261208` | WE/RE-Verpflichtungen (Z2d, Nutzerentscheidung 08.12.2026): bestaetigte Streckenlieferung ohne Rechnung. |
 | `we_re_abzug_20261208` | WE/RE-Mengenabzug bei Schlussabrechnung (Z2c, 08.12.2026). |

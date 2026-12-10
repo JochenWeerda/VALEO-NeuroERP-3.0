@@ -93,7 +93,10 @@ _ARTIKEL_STAMM = [
     _feld("short_description", "Kurzbezeichnung"),
     _feld("description", "Beschreibung", "textarea"),
     _feld("suchbegriff", "Suchbegriff"),
-    _feld("warengruppe", "Warengruppe"),
+    _feld("warengruppe_nr", "Warengruppe (Nr.)"),
+    _feld("warengruppe_bezeichnung", "Warengruppe", readOnly=True),
+    # Freitext = Schluessel der Kontierungsregeln, nicht die Warengruppe (ADR artikelmodell-20261210)
+    _feld("warengruppe", "Kontierungsgruppe"),
     _feld("category", "Kategorie", required=True),
     _feld("subcategory", "Unterkategorie"),
     _feld("unit", "Einheit", required=True, width=80),
