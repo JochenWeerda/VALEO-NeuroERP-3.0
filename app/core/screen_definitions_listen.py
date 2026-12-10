@@ -483,6 +483,68 @@ def build_admin_suite_setup_liste() -> dict[str, Any]:
     )
 
 
+_STANDARDARTIKEL = "/api/v1/stammdaten/standardartikel"
+
+
+def build_admin_suite_standardartikel_liste() -> dict[str, Any]:
+    """Ersteinrichtung: Standardrollen - Vorschlag uebernehmen oder vorhandenen Artikel zuordnen (10.12.2026)."""
+    screen = _liste(
+        screen_id="admin-suite/standardartikel",
+        domain="inventory",
+        title="Standardrollen",
+        subtitle="Dienstleistungsartikel, ueber die Abrechnungen Fracht, Trocknung, Lagergeld usw. finden",
+        endpoint=f"{_STANDARDARTIKEL}/vorschlaege",
+        row_route=None,
+        bundle="admin",
+        columns=[
+            {"key": "bezeichnung", "label": "Rolle", "filterable": True, "priority": "primary"},
+            {"key": "stand", "label": "Stand", "filterable": True, "renderKind": "status", "priority": "primary"},
+            {"key": "artikel_nr_vorhanden", "label": "Artikel", "priority": "primary"},
+            {"key": "gruppe", "label": "Bereich", "filterable": True, "priority": "secondary"},
+            {"key": "empfehlung", "label": "Empfehlung", "filterable": True, "renderKind": "status",
+             "priority": "secondary"},
+            {"key": "artikel_nr", "label": "Vorschlag Nr.", "priority": "tertiary"},
+            {"key": "einheit", "label": "Einheit", "priority": "tertiary"},
+            {"key": "steuerschluessel_verkauf", "label": "Steuerschl. VK", "priority": "tertiary"},
+            {"key": "hinweis", "label": "Hinweis", "priority": "secondary"},
+        ],
+        actions=[
+            {"key": "empfohlene_uebernehmen", "label": "Empfohlene uebernehmen", "kind": "primary",
+             "dangerLevel": "moderate", "zone": "header", "requiresConfirmation": True,
+             "commandEndpoint": f"{_STANDARDARTIKEL}/empfohlene-uebernehmen", "method": "POST"},
+            _EXPORT,
+        ],
+        row_actions=[
+            {"key": "anpassen_uebernehmen", "label": "Vorschlag anpassen und uebernehmen", "dangerLevel": "safe",
+             "commandEndpoint": f"{_STANDARDARTIKEL}/{{entity_id}}/uebernehmen", "method": "POST",
+             "visibleWhen": {"field": "stand", "values": ["offen"]},
+             "inputFields": [
+                 {"key": "artikel_nr", "label": "Artikel-Nr.", "type": "text", "required": True},
+                 {"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True},
+                 {"key": "einheit", "label": "Einheit", "type": "text", "required": True},
+                 {"key": "steuerschluessel_verkauf", "label": "Steuerschluessel Verkauf", "type": "text",
+                  "required": True},
+             ]},
+            {"key": "zuordnen", "label": "Vorhandenen Artikel zuordnen", "dangerLevel": "safe",
+             "commandEndpoint": f"{_STANDARDARTIKEL}/{{entity_id}}/zuordnen", "method": "POST",
+             "visibleWhen": {"field": "stand", "values": ["offen"]},
+             "inputFields": [{"key": "artikel_nr", "label": "Vorhandene Artikel-Nr.", "type": "text",
+                              "required": True, "defaultValue": ""}]},
+            {"key": "loesen", "label": "Zuordnung loesen", "dangerLevel": "moderate", "requiresConfirmation": True,
+             "commandEndpoint": f"{_STANDARDARTIKEL}/{{entity_id}}/loesen", "method": "POST",
+             "visibleWhen": {"field": "stand", "values": ["zugeordnet"]}},
+        ],
+        purpose="Systemfunktionen (Fracht, Trocknung, Lagergeld, ...) eindeutig einem Dienstleistungsartikel zuordnen.",
+        prompts=["Welche Standardrollen sind noch nicht zugeordnet?", "Ordne Artikel FR-1 der Rolle Fracht zu."],
+        no_workflow="Einmalige Einrichtung; die Artikel selbst pflegt die Artikelmaske.",
+    )
+    screen["tables"][0]["bulkActions"] = [
+        {"key": "auswahl_uebernehmen", "label": "Vorschlaege uebernehmen", "dangerLevel": "moderate",
+         "commandEndpoint": f"{_STANDARDARTIKEL}/auswahl-uebernehmen", "method": "POST"},
+    ]
+    return screen
+
+
 def build_admin_suite_migration_cockpit() -> dict[str, Any]:
     """Migration Cockpit — Profile + Batches + Dry-Run-Anlage (Paritaet Legacy)."""
     from app.core.cockpit_overview_parent import (
@@ -4545,6 +4607,7 @@ LISTEN_SCREEN_BUILDERS = {
     "admin-suite/system-status": build_admin_suite_system_status_liste,
     "admin-suite/diagnostics": build_admin_suite_diagnostics_liste,
     "admin-suite/setup": build_admin_suite_setup_liste,
+    "admin-suite/standardartikel": build_admin_suite_standardartikel_liste,
     "admin-suite/migration": build_admin_suite_migration_cockpit,
     "admin-suite/security": build_admin_suite_security_cockpit,
     "admin-suite/ki-anbieter": build_admin_suite_ki_anbieter_cockpit,
@@ -4684,6 +4747,7 @@ LISTEN_ROUTEN = {"einkauf/anfragen": "/einkauf/anfragen", "einkauf/angebote": "/
                 "admin-suite/system-status": "/admin-suite/system-status",
                 "admin-suite/diagnostics": "/admin-suite/diagnostics",
                 "admin-suite/setup": "/admin-suite/setup",
+                "admin-suite/standardartikel": "/admin-suite/standardartikel",
                 "admin-suite/migration": "/admin-suite/migration",
                 "admin-suite/security": "/admin-suite/security",
                 "admin-suite/ki-anbieter": "/admin-suite/ki-anbieter",

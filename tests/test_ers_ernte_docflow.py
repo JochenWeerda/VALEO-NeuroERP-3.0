@@ -26,7 +26,7 @@ pytestmark = [pytest.mark.integration, pytest.mark.needs_live_db]
 
 LEISTUNGEN = {75: ("Lagergeld", Decimal("40.00")), 78: ("Frachtkosten", Decimal("150.00")),
               80: ("Wiegegebühren", Decimal("12.00"))}
-ROLLEN = ("ernte.lagergeld", "ernte.fracht", "ernte.wiegen")
+ROLLEN = ("lagergeld", "fracht", "verwiegung")
 
 
 def _leistungen_erfassen(c) -> None:
@@ -44,7 +44,7 @@ def _leistungsartikel(c, *, ohne: str | None = None) -> None:
     richte_skr03_ein(c.db, c.tenant)  # Steuerschluessel - Voraussetzung der Uebernahme
     auswahl = [{"rolle": r} for r in ROLLEN if r != ohne]
     for e in auswahl:
-        if e["rolle"] == "ernte.fracht":
+        if e["rolle"] == "fracht":
             e.update(artikel_nr="FR-100", bezeichnung="Fracht Ernte")
     uebernehme(c.db, c.tenant, auswahl)
     c.db.commit()
@@ -100,7 +100,7 @@ def test_gutschrift_ist_warenwert_und_leistungen_gehen_auf_eigene_rechnung(case)
     assert Decimal(str(rechnung["total_net"])) == leistungen
     assert Decimal(str(rechnung["total_tax"])) == (leistungen * Decimal("0.19")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     zeilen = _positionen(c, rechnung["id"])
-    assert {z["article_number"] for z in zeilen} == {"LEISTUNG-LAGERGELD", "FR-100", "LEISTUNG-WIEGEN"}  # Rolle, nicht Nummer
+    assert {z["article_number"] for z in zeilen} == {"LEISTUNG-LAGERGELD", "FR-100", "LEISTUNG-VERWIEGUNG"}  # Rolle, nicht Nummer
     assert all(z["tax_code"] == "3" and Decimal(str(z["tax_rate"])) == 19 for z in zeilen)
     assert all(z["metadata"]["kategorie"] == "D" and z["metadata"]["behandlung"] == "dienstleistung" for z in zeilen)
     assert all(z["metadata"]["nachweis_hash"] == body.expected_calculation_hash for z in zeilen)
@@ -117,10 +117,10 @@ def test_gutschrift_ist_warenwert_und_leistungen_gehen_auf_eigene_rechnung(case)
 def test_fehlender_leistungsartikel_bricht_vor_jedem_schreiben_ab(case):
     c = case
     _leistungen_erfassen(c)
-    _leistungsartikel(c, ohne="ernte.fracht")
+    _leistungsartikel(c, ohne="fracht")
     body = financial_ready(c)
 
-    with pytest.raises(ValidationFailedError, match="ernte.fracht' fehlt im Artikelstamm"):
+    with pytest.raises(ValidationFailedError, match="fracht' fehlt im Artikelstamm"):
         c.svc.release_acceptance(c.acceptance.id, "final", True, True, c.editor["sub"], command=body)
     c.db.rollback()
     assert not _belege(c, "purchase_invoice") and not _belege(c, "sales_invoice")

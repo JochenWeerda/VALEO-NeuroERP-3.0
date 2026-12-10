@@ -1,18 +1,22 @@
-"""Standardartikel als Vorschlag bei der Ersteinrichtung (Nutzervorgabe 10.12.2026).
+"""Standardrollen: Dienstleistungsartikel, ueber die die Fachlogik Systemfunktionen aufloest (Vorgabe 10.12.2026).
 
-Ein Landhandel arbeitet ab dem ersten Tag mit denselben Nicht-Waren-Positionen: Leistungen an den Landwirt
-(Trocknung, Lagergeld, Fracht, Wiegen, Reinigung, ...), Pfand fuer Transporthilfsmittel, Lohnarbeiten und freie
-Positionen. Der Katalog unten schlaegt sie vor; die Einrichtung waehlt an oder ab und darf Nummer, Bezeichnung,
-Einheit und Steuerschluessel vor der Uebernahme aendern. Uebernommen werden **normale Artikel** - danach in der
-Artikelmaske frei bearbeitbar.
+Ueberarbeitet nach der Wettbewerbsanalyse (AMIC A.eins, Business Central, POINT AGRAR21): Die Ersteinrichtung
+liefert **kein Warensortiment**. Konkrete Waren entstehen aus Import, Katalog, Vorlage oder Kopie. Was die
+Ersteinrichtung hier vorschlaegt, sind nur die Dienstleistungen, die Fachlogik eindeutig finden muss - Fracht,
+Maut, Energiezuschlag, Siloblasgebuehr, Trocknung, Reinigung, Lagergeld, Verwiegung, Umschlag, Mahlen, Mischen,
+Labor, Verpackung.
 
-Die ``standardrolle`` am Artikel ist der feste Bezug fuer die Fachlogik (z. B. die Ernteabrechnung sucht
-``ernte.trocknung``), damit eine geaenderte Artikelnummer oder Bezeichnung nichts bricht. Eine Rolle gibt es je
-Mandant hoechstens einmal.
+Je Rolle zwei Wege: einen **Vorschlag uebernehmen** (vor der Uebernahme Nummer, Bezeichnung, Einheit und
+Steuerschluessel aenderbar) oder einen **vorhandenen Artikel zuordnen**. Danach ist es ein normaler Artikel der
+Artikelmaske. Die ``standardrolle`` ist der einzige Bezug der Fachlogik (die Ernteabrechnung sucht ``trocknung``),
+nie Nummer oder Bezeichnung. Eine Rolle gibt es je Mandant hoechstens einmal, ein Artikel traegt hoechstens eine.
 
-Steuer: Die Vorschlaege tragen nur Schluessel fuer **eigenstaendige** Leistungen und Lieferungen (19 %, Freiposition
-7 %). Nebenleistungen zu einer Warenlieferung (Zustellpauschale, Mindermengenzuschlag) teilen den Satz der
-Hauptleistung und stehen deshalb bewusst nicht im Katalog - das entscheidet die Steuerfindung am Beleg.
+Standardrollen sind keine Warengruppen und kein Ersatz fuer Produktspezifikationen. Keine Kunstartikel fuer
+Mengenabzuege, Umsatzsteuer, Skonto oder Buchungskorrekturen - dafuer gibt es kanonische Fachlogik.
+
+Steuer: Der Vorschlag traegt 19 % (eigenstaendige Leistung). Rollen mit ``nebenleistung`` (Fracht, Maut,
+Energiezuschlag, Siloblasgebuehr, Verpackung) teilen als Zuschlag zu einer Warenlieferung den Satz der Ware; das
+entscheidet die Steuerfindung am Beleg, nicht der Artikel.
 """
 from __future__ import annotations
 
@@ -22,7 +26,7 @@ from typing import Any, Iterable, Optional
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import ValidationFailedError
+from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
 from app.core.uuid7 import uuid7
 
 
@@ -36,50 +40,32 @@ class Vorschlag:
     steuerschluessel_verkauf: str
     vorausgewaehlt: bool
     hinweis: str = ""
+    nebenleistung: bool = False
     steuerschluessel_einkauf: Optional[str] = None
-    warengruppe: str = "Leistungen"
+    warengruppe: str = "Dienstleistungen"
 
 
-ERNTE = "Erfassung und Ernte"
-LAGER = "Lager und Aufbereitung"
-PFAND = "Pfand und Transporthilfsmittel"
-LOHN = "Lohnarbeiten"
-FREI = "Freie Positionen"
+ERNTE = "Erfassung, Lager und Aufbereitung"
+LOGISTIK = "Logistik und Zuschlaege"
+PRODUKTION = "Produktion"
+_ERS = "Die Ernteabrechnung verlangt die Rolle, sobald diese Leistung anfaellt"
+_NEBEN = "Als Zuschlag zur Warenlieferung folgt die Steuer der Ware"
 
 KATALOG: tuple[Vorschlag, ...] = (
-    # Leistungen an den Landwirt in der Ernteabrechnung (Kategorie D) - die Erntefreigabe verlangt sie.
-    Vorschlag("ernte.trocknung", "LEISTUNG-TROCKNUNG", "Trocknung", ERNTE, "dt", "3", True,
-              "Pflicht fuer die Ernteabrechnung, wenn Trocknungskosten anfallen"),
-    Vorschlag("ernte.lagergeld", "LEISTUNG-LAGERGELD", "Lagergeld", ERNTE, "dt", "3", True,
-              "Pflicht fuer die Ernteabrechnung, wenn Lagergeld berechnet wird"),
-    Vorschlag("ernte.fracht", "LEISTUNG-FRACHT", "Fracht / Abholung", ERNTE, "dt", "3", True,
-              "Pflicht fuer die Ernteabrechnung, wenn Fracht abgezogen wird"),
-    Vorschlag("ernte.wiegen", "LEISTUNG-WIEGEN", "Wiegegebuehr", ERNTE, "Stk", "3", True,
-              "Pflicht fuer die Ernteabrechnung, wenn Wiegegebuehren anfallen"),
-    Vorschlag("ernte.analyse", "LEISTUNG-ANALYSE", "Probenahme und Analyse", ERNTE, "Stk", "3", True),
-    # Lager und Aufbereitung
-    Vorschlag("lager.reinigung", "LEISTUNG-REINIGUNG", "Reinigung / Aufbereitung", LAGER, "dt", "3", True),
-    Vorschlag("lager.umschlag", "LEISTUNG-UMSCHLAG", "Ein- und Auslagerung / Umschlag", LAGER, "dt", "3", True),
-    Vorschlag("lager.vorratsschutz", "LEISTUNG-VORRATSSCHUTZ", "Vorratsschutz / Begasung", LAGER, "dt", "3", False),
-    Vorschlag("lager.saatgutaufbereitung", "LEISTUNG-SAATGUTAUFBEREITUNG", "Saatgutaufbereitung (Nachbau)", LAGER,
-              "dt", "3", False, "Nur bei Aufbereitung von Nachbausaatgut"),
-    Vorschlag("lager.beizen", "LEISTUNG-BEIZEN", "Beizen", LAGER, "dt", "3", False),
-    Vorschlag("lager.lohnmischen", "LEISTUNG-LOHNMISCHEN", "Mahlen und Mischen (Lohnmischung)", LAGER, "dt", "3",
-              False, "Nur mit eigener Mahl- und Mischanlage"),
-    # Pfand: Transporthilfsmittel sind eine eigenstaendige Lieferung (19 %), kein Teil der Ware.
-    Vorschlag("pfand.europalette", "PFAND-EUROPALETTE", "Pfand Europalette", PFAND, "Stk", "3", True,
-              "Transporthilfsmittel - eigenstaendige Lieferung", steuerschluessel_einkauf="9", warengruppe="Pfand"),
-    Vorschlag("pfand.gitterbox", "PFAND-GITTERBOX", "Pfand Gitterbox", PFAND, "Stk", "3", True,
-              "Transporthilfsmittel - eigenstaendige Lieferung", steuerschluessel_einkauf="9", warengruppe="Pfand"),
-    # Lohnarbeiten (nur fuer Betriebe mit Lohnunternehmen)
-    Vorschlag("lohn.maehdrusch", "LOHN-MAEHDRUSCH", "Maehdrusch", LOHN, "ha", "3", False),
-    Vorschlag("lohn.duengerausbringung", "LOHN-DUENGER", "Duengerausbringung", LOHN, "ha", "3", False),
-    Vorschlag("lohn.kalkausbringung", "LOHN-KALK", "Kalkausbringung", LOHN, "ha", "3", False),
-    Vorschlag("lohn.pflanzenschutz", "LOHN-PFLANZENSCHUTZ", "Pflanzenschutz-Ausbringung", LOHN, "ha", "3", False),
-    Vorschlag("lohn.guelle", "LOHN-GUELLE", "Guelleausbringung", LOHN, "m3", "3", False),
-    # Freie Positionen fuer Einmaliges, das keinen eigenen Artikel lohnt
-    Vorschlag("frei.19", "DIV-19", "Diverses 19 %", FREI, "Stk", "3", True, warengruppe="Diverses"),
-    Vorschlag("frei.7", "DIV-7", "Diverses 7 %", FREI, "Stk", "2", True, warengruppe="Diverses"),
+    Vorschlag("trocknung", "LEISTUNG-TROCKNUNG", "Trocknung", ERNTE, "dt", "3", True, _ERS),
+    Vorschlag("reinigung", "LEISTUNG-REINIGUNG", "Reinigung", ERNTE, "dt", "3", True),
+    Vorschlag("lagergeld", "LEISTUNG-LAGERGELD", "Lagergeld", ERNTE, "dt", "3", True, _ERS),
+    Vorschlag("verwiegung", "LEISTUNG-VERWIEGUNG", "Verwiegung", ERNTE, "Stk", "3", True, _ERS),
+    Vorschlag("umschlag", "LEISTUNG-UMSCHLAG", "Umschlag", ERNTE, "dt", "3", False),
+    Vorschlag("labor", "LEISTUNG-LABOR", "Laboruntersuchung", ERNTE, "Stk", "3", False),
+    Vorschlag("fracht", "LEISTUNG-FRACHT", "Fracht", LOGISTIK, "dt", "3", True, f"{_ERS}. {_NEBEN}.", True),
+    Vorschlag("maut", "LEISTUNG-MAUT", "Mautzuschlag", LOGISTIK, "Stk", "3", False, _NEBEN, True),
+    Vorschlag("energiezuschlag", "LEISTUNG-ENERGIE", "Energiekostenzuschlag", LOGISTIK, "Stk", "3", False, _NEBEN,
+              True),
+    Vorschlag("siloblasgebuehr", "LEISTUNG-SILOBLASEN", "Siloblasgebuehr", LOGISTIK, "Stk", "3", False, _NEBEN, True),
+    Vorschlag("mahlen", "LEISTUNG-MAHLEN", "Mahlkosten", PRODUKTION, "dt", "3", False),
+    Vorschlag("mischen", "LEISTUNG-MISCHEN", "Mischkosten", PRODUKTION, "dt", "3", False),
+    Vorschlag("verpackung", "LEISTUNG-VERPACKUNG", "Verpackungskosten", PRODUKTION, "Stk", "3", False, _NEBEN, True),
 )
 _NACH_ROLLE = {v.rolle: v for v in KATALOG}
 _AENDERBAR = ("artikel_nr", "bezeichnung", "einheit", "steuerschluessel_verkauf")
@@ -90,7 +76,9 @@ def vorschlaege(db: Session, tenant_id: str) -> list[dict[str, Any]]:
     belegt = {str(r): str(nr) for r, nr in db.execute(text(
         "SELECT standardrolle, article_number FROM domain_inventory.articles "
         "WHERE tenant_id = :t AND standardrolle IS NOT NULL AND deleted_at IS NULL"), {"t": tenant_id}).all()}
-    return [{**asdict(v), "vorhanden": v.rolle in belegt, "artikel_nr_vorhanden": belegt.get(v.rolle)}
+    return [{**asdict(v), "id": v.rolle, "vorhanden": v.rolle in belegt, "artikel_nr_vorhanden": belegt.get(v.rolle),
+             "stand": "zugeordnet" if v.rolle in belegt else "offen",
+             "empfehlung": "empfohlen" if v.vorausgewaehlt else "optional"}
             for v in KATALOG]
 
 
@@ -116,7 +104,7 @@ def uebernehme(db: Session, tenant_id: str, auswahl: Iterable[dict[str, Any]]) -
     eintraege = list(auswahl)
     unbekannt = [e.get("rolle") for e in eintraege if e.get("rolle") not in _NACH_ROLLE]
     if unbekannt:
-        raise ValidationFailedError(f"Unbekannte Vorschlaege: {', '.join(map(str, unbekannt))}")
+        raise ValidationFailedError(f"Unbekannte Standardrolle: {', '.join(map(str, unbekannt))}")
     bericht: dict[str, list[str]] = {"angelegt": [], "vorhanden": [], "nummer_belegt": []}
     stand = {v["rolle"]: v for v in vorschlaege(db, tenant_id)}
     for e in eintraege:
@@ -143,6 +131,53 @@ def uebernehme(db: Session, tenant_id: str, auswahl: Iterable[dict[str, Any]]) -
              "ste": v.steuerschluessel_einkauf, "satz": satz, "rolle": v.rolle})
         bericht["angelegt"].append(v.rolle)
     return bericht
+
+
+def _rolle(rolle: str) -> Vorschlag:
+    if rolle not in _NACH_ROLLE:
+        raise ValidationFailedError(f"Unbekannte Standardrolle: {rolle}")
+    return _NACH_ROLLE[rolle]
+
+
+def ordne_zu(db: Session, tenant_id: str, rolle: str, artikel_nr: str) -> dict[str, str]:
+    """Ordnet einen vorhandenen, lebenden Artikel der Rolle zu (ohne Commit). Nichts sonst am Artikel aendert sich."""
+    _rolle(rolle)
+    artikel = db.execute(text(
+        "SELECT id, standardrolle FROM domain_inventory.articles WHERE tenant_id = :t AND article_number = :nr "
+        "AND deleted_at IS NULL FOR UPDATE"), {"t": tenant_id, "nr": (artikel_nr or "").strip()}).first()
+    if artikel is None:
+        raise EntityNotFoundError("Artikel", artikel_nr)
+    if artikel.standardrolle == rolle:
+        return {"rolle": rolle, "artikel_nr": artikel_nr, "stand": "schon zugeordnet"}
+    if artikel.standardrolle:
+        raise ConflictError(f"Artikel {artikel_nr} traegt schon die Rolle {artikel.standardrolle}")
+    vorher = db.execute(text(
+        "SELECT article_number FROM domain_inventory.articles WHERE tenant_id = :t AND standardrolle = :r "
+        "AND deleted_at IS NULL"), {"t": tenant_id, "r": rolle}).scalar()
+    if vorher:
+        raise ConflictError(f"Die Rolle {rolle} gehoert schon Artikel {vorher} - dort zuerst die Zuordnung loesen")
+    db.execute(text("UPDATE domain_inventory.articles SET standardrolle = :r, updated_at = now() WHERE id = :id"),
+               {"r": rolle, "id": artikel.id})
+    return {"rolle": rolle, "artikel_nr": artikel_nr, "stand": "zugeordnet"}
+
+
+def loese(db: Session, tenant_id: str, rolle: str) -> dict[str, Optional[str]]:
+    """Loest die Zuordnung der Rolle (ohne Commit). Der Artikel bleibt, wie er ist; Belege sind nicht betroffen."""
+    _rolle(rolle)
+    nr = db.execute(text(
+        "UPDATE domain_inventory.articles SET standardrolle = NULL, updated_at = now() "
+        "WHERE tenant_id = :t AND standardrolle = :r AND deleted_at IS NULL RETURNING article_number"),
+        {"t": tenant_id, "r": rolle}).scalar()
+    return {"rolle": rolle, "artikel_nr": nr, "stand": "geloest" if nr else "war nicht zugeordnet"}
+
+
+def zusammenfassung(bericht: dict[str, list[str]]) -> str:
+    teile = [f"{len(bericht['angelegt'])} angelegt"]
+    if bericht["vorhanden"]:
+        teile.append(f"{len(bericht['vorhanden'])} schon vorhanden")
+    if bericht["nummer_belegt"]:
+        teile.append("Nummer belegt: " + "; ".join(bericht["nummer_belegt"]))
+    return ", ".join(teile)
 
 
 def vorauswahl() -> list[dict[str, Any]]:

@@ -41,11 +41,11 @@ def test_ersteinrichtung_legt_die_vorauswahl_als_normale_artikel_an(mandant):
     db, tenant, bericht = mandant
     vor = [e["rolle"] for e in standardartikel.vorauswahl()]
     assert sorted(bericht["standardartikel"]) == sorted(vor)
-    trocknung = _artikel(db, tenant, "ernte.trocknung")
+    trocknung = _artikel(db, tenant, "trocknung")
     assert trocknung["article_number"] == "LEISTUNG-TROCKNUNG" and trocknung["steuerschluessel_verkauf"] == "3"
     assert trocknung["mehrwertsteuer_prozent"] == Decimal("19") and trocknung["lagerartikel"] is False
     stand = {v["rolle"]: v for v in standardartikel.vorschlaege(db, tenant)}
-    assert stand["ernte.trocknung"]["vorhanden"] and not stand["lohn.maehdrusch"]["vorhanden"]
+    assert stand["trocknung"]["vorhanden"] and not stand["mahlen"]["vorhanden"]
     # Wiederholung: nichts doppelt
     wieder = standardartikel.uebernehme(db, tenant, standardartikel.vorauswahl())
     assert wieder["angelegt"] == [] and sorted(wieder["vorhanden"]) == sorted(vor)
@@ -53,29 +53,85 @@ def test_ersteinrichtung_legt_die_vorauswahl_als_normale_artikel_an(mandant):
 
 def test_geaenderter_vorschlag_wird_so_uebernommen(mandant):
     db, tenant, _ = mandant
-    bericht = standardartikel.uebernehme(db, tenant, [{"rolle": "lohn.maehdrusch", "artikel_nr": "LOHN-01",
-                                                       "bezeichnung": "Maehdrusch Getreide", "einheit": "ha",
+    bericht = standardartikel.uebernehme(db, tenant, [{"rolle": "mahlen", "artikel_nr": "LOHN-01",
+                                                       "bezeichnung": "Lohnmahlen", "einheit": "dt",
                                                        "steuerschluessel_verkauf": "2"}])
-    assert bericht["angelegt"] == ["lohn.maehdrusch"]
-    a = _artikel(db, tenant, "lohn.maehdrusch")
-    assert (a["article_number"], a["name"], a["mehrwertsteuer_prozent"]) == ("LOHN-01", "Maehdrusch Getreide", Decimal("7"))
+    assert bericht["angelegt"] == ["mahlen"]
+    a = _artikel(db, tenant, "mahlen")
+    assert (a["article_number"], a["name"], a["mehrwertsteuer_prozent"]) == ("LOHN-01", "Lohnmahlen", Decimal("7"))
     # Danach frei bearbeitbar: Nummer und Name aendern, die Rolle bleibt der Bezug
-    db.execute(text("UPDATE domain_inventory.articles SET article_number = 'LOHN-99', name = 'Drusch' "
-                    "WHERE tenant_id = :t AND standardrolle = 'lohn.maehdrusch'"), {"t": tenant})
+    db.execute(text("UPDATE domain_inventory.articles SET article_number = 'LOHN-99', name = 'Mahlen' "
+                    "WHERE tenant_id = :t AND standardrolle = 'mahlen'"), {"t": tenant})
     assert next(v for v in standardartikel.vorschlaege(db, tenant)
-                if v["rolle"] == "lohn.maehdrusch")["artikel_nr_vorhanden"] == "LOHN-99"
+                if v["rolle"] == "mahlen")["artikel_nr_vorhanden"] == "LOHN-99"
 
 
 def test_belegte_nummer_und_falscher_steuerschluessel(mandant):
     db, tenant, _ = mandant
-    bericht = standardartikel.uebernehme(db, tenant, [{"rolle": "lohn.guelle", "artikel_nr": "DIV-19"}])
-    assert bericht["nummer_belegt"] == ["lohn.guelle: DIV-19"] and _artikel(db, tenant, "lohn.guelle") is None
+    bericht = standardartikel.uebernehme(db, tenant, [{"rolle": "mischen", "artikel_nr": "LEISTUNG-TROCKNUNG"}])
+    assert bericht["nummer_belegt"] == ["mischen: LEISTUNG-TROCKNUNG"] and _artikel(db, tenant, "mischen") is None
     with pytest.raises(ValidationFailedError, match="Steuerschluessel 8"):
-        standardartikel.uebernehme(db, tenant, [{"rolle": "lohn.kalkausbringung", "steuerschluessel_verkauf": "8"}])
+        standardartikel.uebernehme(db, tenant, [{"rolle": "labor", "steuerschluessel_verkauf": "8"}])
 
 
 def test_geloeschter_standardartikel_kann_neu_uebernommen_werden(mandant):
     db, tenant, _ = mandant
-    db.execute(text("UPDATE domain_inventory.articles SET deleted_at = now(), article_number = 'ALT-DIV-7' "
-                    "WHERE tenant_id = :t AND standardrolle = 'frei.7'"), {"t": tenant})
-    assert standardartikel.uebernehme(db, tenant, [{"rolle": "frei.7"}])["angelegt"] == ["frei.7"]
+    db.execute(text("UPDATE domain_inventory.articles SET deleted_at = now(), article_number = 'ALT-REINIGUNG' "
+                    "WHERE tenant_id = :t AND standardrolle = 'reinigung'"), {"t": tenant})
+    assert standardartikel.uebernehme(db, tenant, [{"rolle": "reinigung"}])["angelegt"] == ["reinigung"]
+
+
+def test_maskenwege_auswahl_empfohlene_und_angepasst(mandant, monkeypatch):
+    from app.api.v1.endpoints import standardartikel as wege
+
+    db, tenant, _ = mandant
+    monkeypatch.setattr(db, "commit", db.flush)  # nichts festschreiben - Rollback der Fixture
+    zeilen = wege.lies_vorschlaege(tenant_id=tenant, db=db)
+    assert {z["id"] for z in zeilen} == {v.rolle for v in standardartikel.KATALOG}
+    assert next(z for z in zeilen if z["id"] == "trocknung")["stand"] == "zugeordnet"
+    auswahl = wege.uebernimm_auswahl(wege.StandardartikelIds(ids=["mischen", "trocknung"]),
+                                     tenant_id=tenant, db=db)
+    assert auswahl["angelegt"] == ["mischen"] and auswahl["summary"] == "1 angelegt, 1 schon vorhanden"
+    angepasst = wege.uebernimm_angepasst("labor",
+                                         wege.StandardartikelAenderung(artikel_nr="KALK-1", einheit="t"),
+                                         tenant_id=tenant, db=db)
+    assert angepasst["angelegt"] == ["labor"] and _artikel(db, tenant, "labor")["unit"] == "t"
+    empfohlen = wege.uebernimm_empfohlene(tenant_id=tenant, db=db)
+    assert empfohlen["angelegt"] == [] and "schon vorhanden" in empfohlen["summary"]
+    belegt = wege.uebernimm(wege.StandardartikelUebernahme(auswahl=[{"rolle": "mahlen", "artikel_nr": "KALK-1"}]),
+                            tenant_id=tenant, db=db)
+    assert "Nummer belegt: mahlen: KALK-1" in belegt["summary"]
+
+
+def test_vorhandenen_artikel_zuordnen_und_loesen(mandant):
+    from app.core.exceptions import ConflictError, EntityNotFoundError
+
+    db, tenant, _ = mandant
+    db.execute(text(
+        "INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, category, is_active) "
+        "VALUES (:id, :t, 'FR-ALT', 'Fracht (Altartikel)', 'Stk', 'service', true)"), {"id": str(uuid4()), "t": tenant})
+    with pytest.raises(ConflictError, match="gehoert schon Artikel LEISTUNG-FRACHT"):
+        standardartikel.ordne_zu(db, tenant, "fracht", "FR-ALT")
+    assert standardartikel.loese(db, tenant, "fracht") == {"rolle": "fracht", "artikel_nr": "LEISTUNG-FRACHT",
+                                                           "stand": "geloest"}
+    assert standardartikel.ordne_zu(db, tenant, "fracht", "FR-ALT")["stand"] == "zugeordnet"
+    assert standardartikel.ordne_zu(db, tenant, "fracht", "FR-ALT")["stand"] == "schon zugeordnet"
+    assert _artikel(db, tenant, "fracht")["name"] == "Fracht (Altartikel)"  # sonst nichts geaendert
+    with pytest.raises(ConflictError, match="traegt schon die Rolle fracht"):
+        standardartikel.ordne_zu(db, tenant, "maut", "FR-ALT")
+    with pytest.raises(EntityNotFoundError):
+        standardartikel.ordne_zu(db, tenant, "maut", "GIBT-ES-NICHT")
+    assert standardartikel.loese(db, tenant, "maut")["stand"] == "war nicht zugeordnet"
+
+
+def test_maskenwege_zuordnen_und_loesen(mandant, monkeypatch):
+    from app.api.v1.endpoints import standardartikel as wege
+
+    db, tenant, _ = mandant
+    monkeypatch.setattr(db, "commit", db.flush)
+    assert wege.loese("fracht", tenant_id=tenant, db=db)["summary"] == "fracht: geloest"
+    db.execute(text(
+        "INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, category, is_active) "
+        "VALUES (:id, :t, 'FR-9', 'Spedition', 'Stk', 'service', true)"), {"id": str(uuid4()), "t": tenant})
+    stand = wege.ordne_zu("fracht", wege.StandardrolleZuordnung(artikel_nr="FR-9"), tenant_id=tenant, db=db)
+    assert stand["summary"] == "FR-9: zugeordnet"

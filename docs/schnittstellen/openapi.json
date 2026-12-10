@@ -159320,6 +159320,61 @@
         "title": "StalenessOut",
         "type": "object"
       },
+      "StandardartikelAenderung": {
+        "description": "Vor der Uebernahme geaenderte Werte eines Vorschlags (leer = Vorschlag).",
+        "properties": {
+          "artikel_nr": {
+            "anyOf": [
+              {
+                "maxLength": 50,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikel Nr"
+          },
+          "bezeichnung": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezeichnung"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "steuerschluessel_verkauf": {
+            "anyOf": [
+              {
+                "maxLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuerschluessel Verkauf"
+          }
+        },
+        "title": "StandardartikelAenderung",
+        "type": "object"
+      },
       "StandardartikelAuswahl": {
         "properties": {
           "artikel_nr": {
@@ -159398,6 +159453,15 @@
             "title": "Nummer Belegt",
             "type": "array"
           },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
           "vorhanden": {
             "items": {
               "type": "string"
@@ -159407,11 +159471,30 @@
           }
         },
         "required": [
+          "summary",
           "angelegt",
           "vorhanden",
           "nummer_belegt"
         ],
         "title": "StandardartikelBericht",
+        "type": "object"
+      },
+      "StandardartikelIds": {
+        "properties": {
+          "ids": {
+            "description": "Rollen der ausgewaehlten Vorschlaege",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "title": "StandardartikelIds",
         "type": "object"
       },
       "StandardartikelUebernahme": {
@@ -159455,6 +159538,10 @@
             "title": "Einheit",
             "type": "string"
           },
+          "empfehlung": {
+            "title": "Empfehlung",
+            "type": "string"
+          },
           "gruppe": {
             "title": "Gruppe",
             "type": "string"
@@ -159464,8 +159551,21 @@
             "title": "Hinweis",
             "type": "string"
           },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "nebenleistung": {
+            "default": false,
+            "title": "Nebenleistung",
+            "type": "boolean"
+          },
           "rolle": {
             "title": "Rolle",
+            "type": "string"
+          },
+          "stand": {
+            "title": "Stand",
             "type": "string"
           },
           "steuerschluessel_einkauf": {
@@ -159505,9 +159605,67 @@
           "steuerschluessel_verkauf",
           "warengruppe",
           "vorausgewaehlt",
-          "vorhanden"
+          "vorhanden",
+          "id",
+          "stand",
+          "empfehlung"
         ],
         "title": "StandardartikelVorschlag",
+        "type": "object"
+      },
+      "StandardrolleStand": {
+        "properties": {
+          "artikel_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikel Nr"
+          },
+          "rolle": {
+            "title": "Rolle",
+            "type": "string"
+          },
+          "stand": {
+            "title": "Stand",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary",
+          "rolle",
+          "stand"
+        ],
+        "title": "StandardrolleStand",
+        "type": "object"
+      },
+      "StandardrolleZuordnung": {
+        "properties": {
+          "artikel_nr": {
+            "description": "Vorhandener Artikel des Mandanten",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Artikel Nr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artikel_nr"
+        ],
+        "title": "StandardrolleZuordnung",
         "type": "object"
       },
       "StartTransactionCommand": {
@@ -406428,6 +406586,80 @@
         ]
       }
     },
+    "/api/v1/stammdaten/standardartikel/auswahl-uebernehmen": {
+      "post": {
+        "operationId": "uebernimm_auswahl_api_v1_stammdaten_standardartikel_auswahl_uebernehmen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StandardartikelIds"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardartikelBericht"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ausgewaehlte Standardartikel uebernehmen",
+        "tags": [
+          "inventory",
+          "einrichtung"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/standardartikel/empfohlene-uebernehmen": {
+      "post": {
+        "operationId": "uebernimm_empfohlene_api_v1_stammdaten_standardartikel_empfohlene_uebernehmen_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardartikelBericht"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Empfohlene Standardartikel uebernehmen",
+        "tags": [
+          "inventory",
+          "einrichtung"
+        ]
+      }
+    },
     "/api/v1/stammdaten/standardartikel/uebernehmen": {
       "post": {
         "operationId": "uebernimm_api_v1_stammdaten_standardartikel_uebernehmen_post",
@@ -406500,6 +406732,170 @@
           }
         ],
         "summary": "Standardartikel-Vorschlaege",
+        "tags": [
+          "inventory",
+          "einrichtung"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/standardartikel/{rolle}/loesen": {
+      "post": {
+        "operationId": "loese_api_v1_stammdaten_standardartikel__rolle__loesen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rolle",
+            "required": true,
+            "schema": {
+              "title": "Rolle",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardrolleStand"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zuordnung der Standardrolle loesen",
+        "tags": [
+          "inventory",
+          "einrichtung"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/standardartikel/{rolle}/uebernehmen": {
+      "post": {
+        "operationId": "uebernimm_angepasst_api_v1_stammdaten_standardartikel__rolle__uebernehmen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rolle",
+            "required": true,
+            "schema": {
+              "title": "Rolle",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StandardartikelAenderung"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardartikelBericht"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Standardartikel angepasst uebernehmen",
+        "tags": [
+          "inventory",
+          "einrichtung"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/standardartikel/{rolle}/zuordnen": {
+      "post": {
+        "operationId": "ordne_zu_api_v1_stammdaten_standardartikel__rolle__zuordnen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rolle",
+            "required": true,
+            "schema": {
+              "title": "Rolle",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StandardrolleZuordnung"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandardrolleStand"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Vorhandenen Artikel der Rolle zuordnen",
         "tags": [
           "inventory",
           "einrichtung"

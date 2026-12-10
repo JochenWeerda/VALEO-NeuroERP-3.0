@@ -18,6 +18,10 @@
   "mask:admin-suite/security:simulieren",
   "mask:admin-suite/setup:abschliessen",
   "mask:admin-suite/setup:in_arbeit",
+  "mask:admin-suite/standardartikel:anpassen_uebernehmen",
+  "mask:admin-suite/standardartikel:empfohlene_uebernehmen",
+  "mask:admin-suite/standardartikel:loesen",
+  "mask:admin-suite/standardartikel:zuordnen",
   "mask:admin/GapPipelineConsole:import_pipeline",
   "mask:admin/GapPipelineConsole:run_pipeline",
   "mask:admin/branches/detail:bearbeiten",
@@ -580,7 +584,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 746,
+  "kein_endpunkt": 747,
   "pfadparameter": 7
  }
 }

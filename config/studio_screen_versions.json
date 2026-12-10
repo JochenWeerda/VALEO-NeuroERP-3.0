@@ -145,6 +145,15 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "admin-suite/standardartikel": {
+      "definition_hash": "412a655453f58be3ef3e7d2e56916cfd2cbbd1480c8c4bc591e373732cde2a75",
+      "gates_passed": [
+        "A",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "admin-suite/system-status": {
       "definition_hash": "b303682b4bb44c4ff453f4fd5cf7e98335123299b26c2645697505b0f9a9c3c3",
       "gates_passed": [

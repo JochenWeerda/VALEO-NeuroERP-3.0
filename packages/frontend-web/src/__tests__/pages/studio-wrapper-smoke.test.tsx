@@ -37,6 +37,7 @@ const pages = [
   ['@/pages/admin/command-monitor', 'admin/command-monitor'],
   ['@/pages/admin-suite/ki-anbieter', 'admin-suite/ki-anbieter'],
   ['@/pages/admin-suite/compliance', 'admin-suite/compliance'],
+  ['@/pages/admin-suite/standardartikel', 'admin-suite/standardartikel'],
   ['@/pages/admin-suite/connectors', 'admin-suite/connectors'],
   ['@/pages/admin-suite/devices', 'admin-suite/devices'],
   ['@/pages/admin-suite/diagnostics', 'admin-suite/diagnostics'],
