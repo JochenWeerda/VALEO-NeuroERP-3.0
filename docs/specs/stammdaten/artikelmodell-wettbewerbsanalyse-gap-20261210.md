@@ -81,45 +81,72 @@ geführt. Fehlt ein öffentlicher Nachweis, heißt das nicht, dass die Funktion 
 | Rezepturen | `feed_rezepturen`, `futtermittel_rezepte` | **vorhanden** |
 | Mandantenersteinrichtung | Ersteinrichtungs-Assistent (`admin-suite/setup`, 13 Schritte), Kontenrahmen SKR03, Standardrollen | **teilweise**: kein Branchenprofil für Warengruppen |
 
-## 4. Gaps und Reihenfolge
+## 4. Vorarbeit 24.11.2026 und Altlasten
 
-Nach Nutzen für den Landhandel und Abhängigkeit geordnet; jeder Punkt ist ein eigener PR.
+Die Abdeckungsmatrix der L3-Artikelmaske (`docs/design/artikelmodell-zuordnung-aeins-l3.md`, Abschnitt 6) hat
+mehrere Orte für dieselbe Sache festgestellt. Diese Gap-Analyse übernimmt sie, statt sie neu zu erheben:
 
-1. **Warengruppen-Branchenprofil Agrarhandel** (A): versioniertes Profil mit 11 Hauptgruppen samt Ober- und
+| Bereich | Mehrfach geführt in | Folge |
+|---|---|---|
+| Preisbezug | `articles.einheit_preiseinheit` (Text), `artikel_mengeneinheiten.preisbezug_*`, `document_items.price_unit_quantity` | eine Quelle festlegen, Vorbelegung Stamm → Position |
+| Alternativ-Einheiten | `domain_inventory.article_units` (nur `create_all`, leer), `artikel_mengeneinheitengruppen`, Gebindefaktoren Stufe 3 | konsolidieren, `article_units` entfernen |
+| Verpackung | `articles.gebinde_groesse`/`gebinde_einheit`, `domain_shared.artikel_verpackungen` (ohne Artikelbezug) | eine Struktur, an den Artikel gebunden |
+| Lieferant am Artikel | `article_suppliers`; `articles.lieferanten_artikelnummer`, `lieferantennummer`, `supplier_number` | nur `article_suppliers` |
+| Sperre | `articles.is_active`, `domain_shared.artikel_sperren` | Rollen trennen: inaktiv vs. Sperre mit Grund |
+| EAN | `ean_code`, `alt_ean_code`, `article_alternative_eans` (nur `create_all`) | eine Struktur |
+| Chargenpflicht, Bio | `chargen_nr_erforderlich`/`chargenpflicht`, `bioware`/`bio_kennzeichnung` | je ein Kennzeichen |
+| Folgeartikel | `artikel_folgeartikel` mit Artikelnummer als Text | Fremdschlüssel |
+| Steuersatz | `articles.mehrwertsteuer_prozent` neben dem Schlüssel | Satz nur als Abbild aus `tax_keys` |
+| Artikelart | `lagerartikel` (bool) und `category` (Freitext, z. B. „futtermittel“ und „Futtermittel“) | Artikelart-Schlüssel fehlt; bis dahin ist die Lagerführung das einzige belastbare Kriterium (Standardrollen nutzen es) |
+| Bewertung | gleitender Durchschnitt systemweit | Wahl je Artikel fehlt (Entscheidung 24.11.: bewusst systemweit) |
+
+Grundsatz: **Konsolidieren vor Neuentwicklung.** Für Einheiten, Verpackungen und Varianten entstehen keine weiteren
+Tabellen oder Felder, bevor die vorhandenen zusammengeführt oder klar abgegrenzt sind.
+
+## 5. Gaps und Reihenfolge
+
+Nach Abhängigkeit geordnet (Review vom 10.12.2026); jeder Punkt ist ein eigener PR.
+
+1. **Standardrollen absichern** (K): nur aktive, nicht lagergeführte Leistungsartikel; Steuerschlüssel zum
+   Regelsatz aus dem Mandanten statt eines festen Codes; keine Doppelrollen; parallele Anlage abgefangen;
+   gespeicherte Rollen aus #331 per Datenmigration übernommen. Umgesetzt in #332.
+2. **Artikel → Warengruppe als Fremdschlüssel** (A): mandantengebunden `articles.warengruppe_id`. Bestand per
+   Migration über `gruppe_nr` zuordnen; nicht zuordenbare Werte werden ein Klärfall, kein stilles Leeren. Danach
+   entfällt der Freitext (Entwicklungsphase). Standardrollen legen ihre Artikel dann in einer Warengruppe an.
+3. **Warengruppen-Branchenprofil Agrarhandel** (A): versioniertes Profil mit 11 Hauptgruppen samt Ober- und
    Warengruppen, optional, mandantenspezifisch, idempotent; Gepflegtes wird nie überschrieben. Schritt im
-   Ersteinrichtungs-Assistenten. Baut auf den vorhandenen Tabellen auf.
-2. **Artikel → Warengruppe als Fremdschlüssel** (A): `articles.warengruppe_id`. Bestand per Migration über
-   `gruppe_nr` zuordnen; nicht zuordenbare Werte werden ein Klärfall, kein stilles Leeren. Die Freitextspalte fällt
-   danach weg (Entwicklungsphase).
-3. **Mengeneinheitsgruppe am Artikel** (Einheiten): FK auf `artikel_mengeneinheitengruppen`, die Gruppe getrennt
-   um EK-/VK-Preiseinheit, Verpackungs- und Transporteinheit erweitern. Beispiel: Einkauf t zu EUR/t, Bestand kg,
-   Verkauf zu EUR/100 kg. Umrechnung nur über `app/core/agrar_units.py` bzw. den Mengeneinheitenstamm.
-4. **Funktionale Artikelgruppen** (B): eine generische Zuordnung „Gruppenart × Gruppe × Artikel“ statt je Zweck
-   einer Spalte. Gruppenarten Rabatt (vorhandene `preis_rabattgruppen` anbinden), Statistik, Kalkulation, Qualität,
-   Kontenfindung, Disposition. Je Artikel höchstens eine Gruppe je Art.
-5. **Artikelvorlagen mit Merkmalsprofil** (C): Vorlage je Warengruppe mit typisierten Merkmalen (Identität,
-   garantierte Spezifikation, Info) samt Pflichtfeldern, Einheit, Wertebereich und Validierung. Chargen-Istwerte
-   und Vertrags-Sollwerte bleiben an Partie und Kontrakt. Ein Laborwert erzeugt nie einen neuen Artikel.
-   Zusammensetzung versioniert, vorhandene Bestandteile weiterverwenden.
-6. **Katalogprodukte und Übernahme** (D): mandantenübergreifender Katalog, ohne Lagerbestand und nicht
-   bebuchbar; die Übernahme erzeugt aus Katalogprodukt und Vorlage einen Handelsartikel, mit Referenz auf den
-   Katalog (Business-Central-Muster). Keine Erzeugung aller theoretischen Variantenkombinationen.
-7. **Lagerort-Ausprägung** (G): `artikel_lager_parameter` um Preis und Kostenstelle je Lager erweitern
-   (SKU-Prinzip Artikel × Lager), keine Artikelnummernduplikate je Lager (anders als AMIC AR).
-8. **Externe Produktdaten** (BVL, Bundessortenamt, GS1/GDSN, FiBL, Herstellerkataloge, L3): erst Prüfung der
-   Nutzungsrechte und Schnittstellen. Sie speisen den Katalog (D), nie direkt den Handelsartikel.
-9. **Altlast Istwerte am Artikel** (I): `articles.analyse_*` zu Partie und Qualitätsprotokoll verlagern.
+   Ersteinrichtungs-Assistenten. Kommt nach Punkt 2, damit die Gruppen sofort referenziert werden.
+4. **Einheiten, Gebinde und Preisbezug konsolidieren**: Mengeneinheitsgruppe per Fremdschlüssel an den Artikel,
+   getrennte Einheiten für Bestand, EK, VK, EK-Preis, VK-Preis, Verpackung und Transport in der vorhandenen Gruppe.
+   Preisbezug aus einer Quelle; `article_units` entfällt; Verpackung eine Struktur. Umrechnung nur über
+   `app/core/agrar_units.py` und den Mengeneinheitenstamm.
+5. **Redundante Artikelmerkmale bereinigen**: Sperre, EAN, Lieferant am Artikel, Chargen- und Bio-Kennzeichen,
+   Folgeartikel als Fremdschlüssel, Steuersatz nur als Abbild.
+6. **Funktionale Artikelgruppen** (B): generische Zuordnung „Gruppenart × Gruppe × Artikel“ (Rabatt an die
+   vorhandenen `preis_rabattgruppen`, Statistik, Kalkulation, Qualität, Kontenfindung, Disposition); je Artikel
+   höchstens eine Gruppe je Art.
+7. **Artikelvorlagen, Merkmalsprofile, Varianten** (C, F): Vorlage je Warengruppe mit typisierten Merkmalen
+   (Identität, garantierte Spezifikation, Info); Istwerte an Partie und Charge, Sollwerte am Kontrakt. Ein Laborwert
+   erzeugt nie einen Artikel. Haupt-Artikel und Varianten erst mit Fachnachweis aus L3/a.eins (Vorarbeit 24.11.,
+   offene Punkte 1–2).
+8. **Produktkatalog und Import** (D): nicht bebuchbarer Katalog; Übernahme Katalog + Vorlage → Handelsartikel mit
+   Referenz. Externe Daten (BVL, Bundessortenamt, GS1/GDSN, FiBL, Herstellerkataloge, L3) erst nach Prüfung der
+   Nutzungsrechte; sie speisen nur den Katalog. Der vorhandene Artikelimport wird angebunden, nicht ersetzt.
+9. **Lagerort-Ausprägung** (G): `artikel_lager_parameter` um Preis und Kostenstelle je Lager (SKU-Prinzip), keine
+   Nummernduplikate.
+10. **Altlast Istwerte am Artikel** (I): `articles.analyse_*` zu Partie und Qualitätsprotokoll.
 
-Steuer: Zuschläge mit `nebenleistung` (Standardrollen) teilen den Satz der Hauptleistung. Das gehört in die
-Steuerfindung (Waves A–F), nicht in den Artikel.
+Steuer: Zuschläge mit `nebenleistung` (Standardrollen) teilen den Satz der Hauptleistung. Das Kennzeichen steht
+bewusst nur im Vorschlagskatalog und nicht am Artikel. Die Steuerfindung entscheidet am Beleg (Waves A–F); der
+Artikel trägt den Regelsatz-Schlüssel als Vorbelegung.
 
-## 5. Schutz bestehender Belege
+## 6. Schutz bestehender Belege
 
 Belege tragen schon heute Abbilder ihrer Stammdaten (Docflow-Positionen: Artikelnummer, Einheit, Preisbezug,
 Steuerschlüssel und Satz; `document_item_gebinde_abbilder`). Änderungen an Warengruppe, Einheit oder Vorlage wirken
-nur auf neue Belege. Jede der Stufen 2–7 prüft, dass gebuchte Belege und deren Abbilder unverändert bleiben.
+nur auf neue Belege. Jede der Stufen 2–10 prüft, dass gebuchte Belege und deren Abbilder unverändert bleiben.
 
-## 6. Open-Source-Vergleich (Kurzfassung)
+## 7. Open-Source-Vergleich (Kurzfassung)
 
 Aus Produktkenntnis; die Datenmodelle wurden für diese Analyse nicht erneut nachgelesen. Vor einer Übernahme
 einzelner Muster ist die jeweilige Dokumentation zu prüfen.

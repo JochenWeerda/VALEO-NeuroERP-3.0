@@ -8,7 +8,7 @@ last_reviewed: 2026-12-10
 
 # Artikelmodell Agrarhandel - Rahmen statt Sortiment
 
-**Status:** Accepted (Nutzervorgabe 10.12.2026)
+**Status:** Accepted (Nutzervorgabe 10.12.2026; wirksam mit dem Merge von PR #333)
 **Datum:** 2026-12-10
 **Analyse:** `docs/specs/stammdaten/artikelmodell-wettbewerbsanalyse-gap-20261210.md`
 
@@ -45,7 +45,11 @@ Rohwarengruppen bereits, aber nicht mit dem Artikel verbunden.
 
 ## Konsequenzen
 
-- Reihenfolge der PRs: Gap-Liste Abschnitt 4 der Analyse.
+- Reihenfolge der PRs: Gap-Liste Abschnitt 5 der Analyse; zuerst die Warengruppe als Fremdschlüssel, dann das
+  Branchenprofil.
+- **Konsolidieren vor Neuentwicklung:** Einheiten, Verpackungen, Lieferantenreferenzen, Sperren, EAN, Chargen- und
+  Bio-Kennzeichen werden zusammengeführt (Altlasten laut Abdeckungsmatrix vom 24.11.2026,
+  `docs/design/artikelmodell-zuordnung-aeins-l3.md`), bevor neue Strukturen entstehen.
 - `articles.warengruppe` (Freitext) und die Istwert-Spalten `articles.analyse_*` sind Altlast und werden in der
   Entwicklungsphase ersetzt statt kompatibel gehalten.
 - Die Steuer von Zuschlägen als Nebenleistung entscheidet die Steuerfindung am Beleg, nicht der Artikel.
