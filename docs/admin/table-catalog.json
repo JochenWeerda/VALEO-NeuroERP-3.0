@@ -33967,6 +33967,16 @@
               "name": "tenant_id",
               "nullable": false,
               "type": "character varying"
+            },
+            {
+              "name": "kategorie",
+              "nullable": true,
+              "type": "character"
+            },
+            {
+              "name": "behandlung",
+              "nullable": true,
+              "type": "text"
             }
           ],
           "foreign_keys": [

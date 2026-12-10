@@ -451,6 +451,8 @@ class HarvestAcceptancePosition(Base):
     price_per_unit_eur = Column(DECIMAL(10, 2), nullable=True, comment="Preis EUR pro Einheit")
     amount_eur = Column(DECIMAL(15, 2), nullable=True, comment="Betrag EUR")
     calculation_formula = Column(Text, nullable=True, comment="Berechnungsformel (für Audit/Nachvollziehbarkeit)")
+    kategorie = Column(String(1), nullable=True, comment="Abrechnungskategorie A/B/C/D (app/core/abrechnungskategorien)")
+    behandlung = Column(String(40), nullable=True, comment="Fibu-Behandlung der Position (Kategorie-Modell)")
 
     # NUTS-2 pro Position (für Mischladungen)
     origin_nuts2_code = Column(String(10), nullable=True, comment="NUTS-2-Code der Herkunft (Region der Erzeugung/Anbau) für diese Position")

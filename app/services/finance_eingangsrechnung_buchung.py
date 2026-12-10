@@ -74,8 +74,11 @@ def _we_re_verrechnen(fin: Any, zeilen: list[dict[str, Any]], plan: list[dict[st
     WE/RE-Wert ``betrag`` ausgeglichen, die Differenz ``anteil - betrag`` (Preis-, Qualitaetsabweichung) geht auf das
     **Wareneinsatzkonto der Lieferung** - Soll bei Mehr-, Haben bei Minderaufwand. AGRAR-Zeilen werden je Position
     gemindert, Gruppenzeilen (ein Aufwandskonto je Steuerschluessel) je Schluessel. Keine Nullzeilen.
+
+    Abschlaege (negative C/D-Korrekturen, Abrechnungsmodell A-D) zuerst: in der Gruppenzeile ist ihr Netto schon
+    abgezogen und muss erst zurueck, bevor der volle Warenanteil sie verlassen kann.
     """
-    for z in plan:
+    for z in sorted(plan, key=lambda e: e["anteil"] >= 0):
         if z["klaerung"]:
             continue  # nie ueber WE/RE gebucht: der Anteil bleibt Rechnungsaufwand
         rest = z["anteil"]
@@ -89,13 +92,26 @@ def _we_re_verrechnen(fin: Any, zeilen: list[dict[str, Any]], plan: list[dict[st
             weg = min(Decimal(str(zeile["debit_amount"])), rest)
             zeile["debit_amount"] = Decimal(str(zeile["debit_amount"])) - weg
             rest -= weg
-        if rest > 0:
+        if rest < 0:  # Abschlag (C/D negativ): die Habenzeile der Position verlaesst den Aufwand ebenso
+            for zeile in zeilen:
+                passt = zeile.get("_position") == z["line_number"] if "_position" in zeile else                     zeile.get("_steuer") == z["tax_code"]
+                if not passt:
+                    continue
+                haben = Decimal(str(zeile.get("credit_amount") or 0))
+                weg = min(haben, -rest)
+                zeile["credit_amount"] = haben - weg
+                zeile["debit_amount"] = Decimal(str(zeile.get("debit_amount") or 0)) + (-rest - weg)
+                rest = Decimal(0)
+                break
+        if rest:
             raise Steuerklaerung(f"WE/RE-Verrechnung Position {z['line_number']}: Aufwandszeile fehlt.")
         zeilen.append({"account_id": fin.account_id_for_number(z["we_re_konto"]), "debit_amount": z["betrag"],
                        "credit_amount": Decimal(0), "description": f"WE/RE Verrechnung Position {z['line_number']}"})
         differenz = z["anteil"] - z["betrag"]
         if differenz:
-            art = "Mengenabzug" if z.get("art") == "abzug" else ("Mehr" if differenz > 0 else "Minder") + "aufwand"
+            art = {"abzug": "Mengenabzug", "korrektur": {"anschaffungspreiskorrektur": "Anschaffungspreiskorrektur",
+                                                         "anschaffungsnebenkosten": "Anschaffungsnebenkosten"}
+                   .get(z.get("behandlung"), "Korrektur")}.get(z.get("art"))                 or ("Mehr" if differenz > 0 else "Minder") + "aufwand"
             zeilen.append({"account_id": fin.account_id_for_number(z["einsatz_konto"]),
                            "debit_amount": max(differenz, Decimal(0)), "credit_amount": max(-differenz, Decimal(0)),
                            "description": f"{art} Strecke Position {z['line_number']}"})

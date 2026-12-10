@@ -55407,6 +55407,161 @@
         "title": "DocflowPostRequest",
         "type": "object"
       },
+      "DocflowQualitaetsabrechnung": {
+        "description": "Qualitaetsabrechnung zur Warenposition (Abrechnungsmodell A-D): B als Menge, C im Preis, D als Positionen.",
+        "properties": {
+          "abrechnungsmenge": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "B - kaufmaennische Abrechnungsmenge",
+            "title": "Abrechnungsmenge"
+          },
+          "expected_version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Version"
+          },
+          "grund": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Grund",
+            "type": "string"
+          },
+          "idempotency_key": {
+            "maxLength": 120,
+            "minLength": 8,
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "item_id": {
+            "description": "Warenposition",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Item Id",
+            "type": "string"
+          },
+          "nachweis_hash": {
+            "maxLength": 200,
+            "minLength": 8,
+            "title": "Nachweis Hash",
+            "type": "string"
+          },
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/DocflowQualitaetsposition"
+            },
+            "maxItems": 50,
+            "title": "Positionen",
+            "type": "array"
+          },
+          "regelversion": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Regelversion",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item_id",
+          "regelversion",
+          "nachweis_hash",
+          "grund",
+          "idempotency_key"
+        ],
+        "title": "DocflowQualitaetsabrechnung",
+        "type": "object"
+      },
+      "DocflowQualitaetsposition": {
+        "description": "C (Preis-/Qualitaetskorrektur) oder D (Dienstleistung/Nebenkosten) einer Qualitaetsabrechnung.",
+        "properties": {
+          "artikel_nr": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "D: Leistungsartikel fuer die Kontierung",
+            "title": "Artikel Nr"
+          },
+          "behandlung": {
+            "enum": [
+              "anschaffungspreiskorrektur",
+              "anschaffungsnebenkosten",
+              "dienstleistung"
+            ],
+            "title": "Behandlung",
+            "type": "string"
+          },
+          "betrag": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Netto; C mit Vorzeichen (Abschlag negativ), D positiv",
+            "title": "Betrag"
+          },
+          "bezeichnung": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "kategorie": {
+            "enum": [
+              "C",
+              "D"
+            ],
+            "title": "Kategorie",
+            "type": "string"
+          },
+          "tax_code": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "D: eigener Steuerschluessel",
+            "title": "Tax Code"
+          }
+        },
+        "required": [
+          "kategorie",
+          "behandlung",
+          "bezeichnung",
+          "betrag"
+        ],
+        "title": "DocflowQualitaetsposition",
+        "type": "object"
+      },
       "DocflowQuelleUebernehmen": {
         "description": "Sammelbeleg: Positionen eines weiteren Vorgaengerbelegs uebernehmen (ohne Mengen: ganze Restmenge).",
         "properties": {
@@ -147096,6 +147251,11 @@
             "title": "Aktuell",
             "type": "string"
           },
+          "dienstleistungen": {
+            "default": "0.00",
+            "title": "Dienstleistungen",
+            "type": "string"
+          },
           "ek_bestellung": {
             "title": "Ek Bestellung",
             "type": "string"
@@ -147115,6 +147275,11 @@
           "klaerungen": {
             "title": "Klaerungen",
             "type": "integer"
+          },
+          "nebenkosten": {
+            "default": "0.00",
+            "title": "Nebenkosten",
+            "type": "string"
           },
           "offene_staende": {
             "title": "Offene Staende",
@@ -283010,6 +283175,79 @@
           }
         ],
         "summary": "Document erstellen",
+        "tags": [
+          "docflow"
+        ]
+      }
+    },
+    "/api/v1/docflow/{doc_id}/qualitaetsabrechnung": {
+      "post": {
+        "operationId": "qualitaetsabrechnung_uebernehmen_api_v1_docflow__doc_id__qualitaetsabrechnung_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "doc_id",
+            "required": true,
+            "schema": {
+              "title": "Doc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocflowQualitaetsabrechnung"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocflowCommandResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Qualitaetsabrechnung uebernehmen (B Menge, C Preis, D eigene Positionen)",
         "tags": [
           "docflow"
         ]

@@ -218,6 +218,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `inventory_document_reference` | Belegbezug einer Bestandsbewegung — kanonisch und historisch. |
 | `inventory_lot_trace_service` | DOM-INV-004.2 — Chargen-/MHD-Traceability Service (FEFO). |
 | `inventory_movement_direction` | DOM-INV-005: kanonische Bewegungsrichtung fuer inventory_stock_movements. |
+| `inventory_schwund` | Tatsaechlicher physischer Schwund als eigene Warenbewegung (Abrechnungsmodell A-D, Nutzerentscheidung 08.12.2026). |
 | `inventory_stock_balance` | Bestandssaldo aus inventory_stock_movements. |
 | `iso20022_validierung` | SEPA-Dateien gegen das offizielle ISO-20022-Schema pruefen (Qualitaetsprinzip 07.12.2026: Referenzvalidatoren). |
 | `ist_aggregation_service` | Echte Ist-Belegaggregation für das Bedarfsdeckungs-Cockpit. |

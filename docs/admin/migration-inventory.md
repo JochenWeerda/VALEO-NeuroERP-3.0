@@ -39,6 +39,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `8f4c2b1d9e7a_merge_current_heads_20260319` | merge current heads for deterministic single-head bootstrap |
 | `9efbf36742d6_add_contract_amendments_table` | add_contract_amendments_table |
 | `a489a6a4a212_add_l3_target_tables` | add_l3_target_tables |
+| `abrechnungskategorie_20261208` | Abrechnungskategorie A-D und Fibu-Behandlung je Position der Ernteabrechnung (08.12.2026). |
 | `accruals_provisions_table_20260305` | Accruals and Provisions table (FIBU-CLS-03) |
 | `add_agrar_domain_models_saatgut_duenger_psm_biostimulanzien` | Add agrar domain models: Saatgut, Duenger, PSM, Biostimulanzien |
 | `add_amendment_templates_table_20260303` | add amendment_templates table and seed EHB/EB Nachtrag |

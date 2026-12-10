@@ -1118,6 +1118,161 @@ class DocflowService:
         self.db.commit()
         return response
 
+    def qualitaetsabrechnung_uebernehmen(self, doc_id: str, item_id: str, *, abrechnungsmenge: Optional[Decimal],
+                                         positionen: list[dict[str, Any]], regelversion: str, nachweis_hash: str,
+                                         grund: str, idempotency_key: str, expected_version: Optional[int] = None,
+                                         uebernommen_von: Optional[str] = None) -> dict[str, Any]:
+        """Qualitaetsabrechnung zur Warenposition uebernehmen (Abrechnungsmodell A-D, 08.12.2026).
+
+        * **B** ``abrechnungsmenge``: wird die Menge der Warenposition (Feuchte, Besatz, Schwund rechnerisch). Der
+          Lagerbestand bleibt unberuehrt; die Differenz zur gelieferten Menge gleicht die Schlussabrechnung aus.
+        * **C** Preis-/Qualitaetskorrektur (Einkauf: ``anschaffungspreiskorrektur``): wirkt als **Preis je Einheit** der
+          Warenposition - Docflow-Positionen sind nie negativ, ein Abschlag laesst sich nicht als eigene Zeile fuehren.
+          Ausgangspreis, C-Betraege, Sollnetto und Rundungsdifferenz stehen in den Metadaten der Warenposition.
+        * **D** Dienstleistung/Nebenkosten: eigene Position mit **eigenem** Steuerschluessel (Leistung, nicht Ware),
+          ``anschaffungsnebenkosten`` (dem Erwerb zurechenbar) oder ``dienstleistung``.
+
+        Alles traegt Regelversion und Nachweis-Hash (GoBD: reproduzierbar). Eine erneute Uebernahme (nachtraegliche
+        Laborwerte) rechnet vom Ausgangspreis neu und ersetzt die D-Positionen dieser Warenposition - nur im Entwurf
+        bzw. in der ungebuchten Eingangsrechnung; danach nur Folgebelege.
+        """
+        from app.core.abrechnungskategorien import Behandlung, Kategorie, pruefe
+
+        inhalt = {"item_id": item_id, "menge": str(abrechnungsmenge), "regelversion": regelversion,
+                  "hash": nachweis_hash, "positionen": [{k: str(v) for k, v in p.items()} for p in positionen]}
+        cached = self.load_idempotent_response("qualitaetsabrechnung_uebernehmen", doc_id, idempotency_key, inhalt)
+        if cached:
+            self.db.rollback()
+            return {**cached, "idempotent_hit": True}
+        if not (regelversion or "").strip() or not (nachweis_hash or "").strip():
+            raise ValidationFailedError("Qualitaetsabrechnung braucht Regelversion und Nachweis-Hash.")
+        self._sperre(doc_id)
+        header = self.fetch_header(doc_id)
+        if not header:
+            raise EntityNotFoundError("DocflowDocument", doc_id)
+        if expected_version and int(header.get("version") or 1) != expected_version:
+            raise ConflictError("Version conflict")
+        art, stand = str(header.get("doc_type")), str(header.get("status"))
+        if art not in {"purchase_invoice", "purchase_credit_memo"} or stand not in {"draft", "open"}:
+            raise ValidationFailedError("Qualitaetsabrechnung wird in einen Eingangsrechnungs- oder Gutschrift-Entwurf "
+                                        "bzw. eine ungebuchte Eingangsrechnung uebernommen.")
+        ware = next((i for i in self.fetch_items(doc_id) if str(i["id"]) == str(item_id)), None)
+        if not ware:
+            raise EntityNotFoundError("DocflowItem", item_id)
+        meta_ware = dict(ware.get("metadata") or {})
+        if meta_ware.get("kategorie") == "D":
+            raise ValidationFailedError("Bezug muss die Warenposition sein, nicht eine Dienstleistungsposition.")
+        am = header.get("document_date")
+        am = am.date() if hasattr(am, "date") else am
+        c_betraege: list[dict[str, str]] = []
+        d_neu: list[dict[str, Any]] = []
+        for nr, p in enumerate(positionen, start=1):
+            try:
+                kat, beh = Kategorie(str(p.get("kategorie"))), Behandlung(str(p.get("behandlung")))
+            except ValueError as fehler:
+                raise ValidationFailedError(f"Qualitaetsposition {nr}: {fehler}") from fehler
+            if kat not in (Kategorie.PREISKORREKTUR, Kategorie.DIENSTLEISTUNG):
+                raise ValidationFailedError(f"Qualitaetsposition {nr}: nur C und D sind Betragspositionen; B ist die "
+                                            f"Abrechnungsmenge, A die gelieferte Menge.")
+            try:
+                pruefe(kat, beh)
+            except ValueError as fehler:
+                raise ValidationFailedError(f"Qualitaetsposition {nr}: {fehler}") from fehler
+            if beh == Behandlung.ERLOESSCHMAELERUNG:
+                raise ValidationFailedError(f"Qualitaetsposition {nr}: im Einkauf ist eine Preis-/Qualitaetskorrektur "
+                                            f"eine Anschaffungspreiskorrektur, keine Erloesschmaelerung.")
+            betrag = _money(Decimal(str(p.get("betrag"))))
+            bezeichnung = str(p.get("bezeichnung") or "").strip()
+            if not betrag or not bezeichnung:
+                raise ValidationFailedError(f"Qualitaetsposition {nr}: Bezeichnung und Betrag ungleich 0 angeben.")
+            if kat == Kategorie.PREISKORREKTUR:
+                c_betraege.append({"bezeichnung": bezeichnung, "betrag": str(betrag)})
+                continue
+            if betrag < 0:
+                raise ValidationFailedError(f"Qualitaetsposition {nr}: eine Dienstleistung/Nebenkosten ist positiv; "
+                                            f"Gutschriften dafuer sind eigene Folgebelege.")
+            code = str(p.get("tax_code") or "").strip()
+            if not code:
+                raise ValidationFailedError(f"Qualitaetsposition {nr}: eine Dienstleistung braucht ihren eigenen "
+                                            f"Steuerschluessel.")
+            try:
+                satz = satz_des_schluessels(self.db, self.tenant_id, code, "einkauf", am=am)
+            except Steuerklaerung as klaerung:
+                raise ValidationFailedError(f"Qualitaetsposition {nr}: {klaerung}") from klaerung
+            netto, steuer, brutto = _line_amounts(Decimal(1), betrag, Decimal(0), satz)
+            d_neu.append({"artikel": str(p.get("artikel_nr") or ""), "beschr": bezeichnung, "code": code,
+                          "satz": satz, "preis": betrag, "netto": netto, "steuer": steuer, "brutto": brutto,
+                          "meta": {"kategorie": kat.value, "behandlung": beh.value, "bezug_position": str(item_id),
+                                   "regelversion": regelversion, "nachweis_hash": nachweis_hash, "grund": grund}})
+
+        # B und C an der Warenposition - immer vom Ausgangspreis (vor jeder Qualitaetsabrechnung) aus.
+        alt_q = meta_ware.get("qualitaet") or {}
+        ausgangspreis = Decimal(str(alt_q.get("ausgangspreis", ware["unit_price"])))
+        menge = _qty(Decimal(str(abrechnungsmenge if abrechnungsmenge is not None else ware["quantity"])))
+        if menge <= 0:
+            raise ValidationFailedError("Die Abrechnungsmenge (B) muss positiv sein.")
+        rabatt, pe = Decimal(str(ware.get("discount_percent") or 0)), Decimal(str(ware.get("price_unit_quantity") or 1))
+        satz_ware = Decimal(str(ware.get("tax_rate") or 0))
+        basis_netto = _line_amounts(menge, ausgangspreis, rabatt, satz_ware, pe)[0]
+        c_summe = sum((Decimal(c["betrag"]) for c in c_betraege), Decimal(0))
+        soll_netto = basis_netto + c_summe
+        if soll_netto <= 0:
+            raise ValidationFailedError("Preis-/Qualitaetskorrekturen ergeben keinen positiven Warenwert - klaeren.")
+        preis = ausgangspreis if not c_summe else (
+            soll_netto * pe / (menge * (1 - rabatt / 100))).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+        netto, steuer, brutto = _line_amounts(menge, preis, rabatt, satz_ware, pe)
+        meta_ware["qualitaet"] = {"ausgangspreis": str(ausgangspreis), "c": c_betraege, "c_summe": str(c_summe),
+                                  "soll_netto": str(soll_netto), "rundung": str(netto - soll_netto),
+                                  "abrechnungsmenge": str(menge), "regelversion": regelversion,
+                                  "nachweis_hash": nachweis_hash, "behandlung": "anschaffungspreiskorrektur"}
+        self._kommando("qualitaetsabrechnung_uebernehmen", grund)
+        self.db.execute(text(
+            "UPDATE domain_docflow.document_items SET quantity = :m, unit_price = :p, line_total_net = :n, "
+            "line_total_tax = :s, line_total_gross = :b, metadata = CAST(:meta AS jsonb), updated_at = NOW() "
+            "WHERE tenant_id = :t AND id = :id"),
+            {"m": menge, "p": preis, "n": netto, "s": steuer, "b": brutto, "meta": json.dumps(meta_ware),
+             "t": self.tenant_id, "id": item_id})
+        ersetzt = self.db.execute(text("""
+            DELETE FROM domain_docflow.document_items
+            WHERE tenant_id = :t AND header_id = :h AND metadata->>'bezug_position' = :b AND metadata->>'kategorie' = 'D'
+        """), {"t": self.tenant_id, "h": doc_id, "b": str(item_id)}).rowcount
+        naechste = int(self.db.execute(text("SELECT coalesce(max(line_number), 0) FROM domain_docflow.document_items "
+                                            "WHERE tenant_id = :t AND header_id = :h"),
+                                       {"t": self.tenant_id, "h": doc_id}).scalar()) + 1
+        for zeile, q in enumerate(d_neu, start=naechste):
+            self.db.execute(text("""
+                INSERT INTO domain_docflow.document_items
+                (id, tenant_id, header_id, line_number, source_line_id, article_number, description, quantity, unit,
+                 unit_price, price_unit_quantity, discount_percent, tax_code, tax_rate, line_total_net, line_total_tax,
+                 line_total_gross, contract_ref, metadata, created_at, updated_at)
+                VALUES (:id, :t, :h, :nr, NULL, :art, :beschr, 1, 'pauschal', :preis, 1, 0, :code, :satz, :netto,
+                        :steuer, :brutto, :kontrakt, CAST(:meta AS jsonb), NOW(), NOW())
+            """), {"id": str(uuid4()), "t": self.tenant_id, "h": doc_id, "nr": zeile, "art": q["artikel"],
+                   "beschr": q["beschr"], "preis": q["preis"], "code": q["code"], "satz": q["satz"],
+                   "netto": q["netto"], "steuer": q["steuer"], "brutto": q["brutto"],
+                   "kontrakt": ware.get("contract_ref"), "meta": json.dumps(q["meta"])})
+        self.db.execute(text("""
+            UPDATE domain_docflow.document_headers h SET
+                total_net = s.n, total_tax = s.st, total_gross = s.b, version = h.version + 1, updated_at = NOW(),
+                updated_by = :wer
+            FROM (SELECT coalesce(sum(line_total_net), 0) AS n, coalesce(sum(line_total_tax), 0) AS st,
+                         coalesce(sum(line_total_gross), 0) AS b
+                  FROM domain_docflow.document_items WHERE tenant_id = :t AND header_id = :h) s
+            WHERE h.tenant_id = :t AND h.id = :h
+        """), {"t": self.tenant_id, "h": doc_id, "wer": self._wer(uebernommen_von)})
+        response = {"command": "qualitaetsabrechnung_uebernehmen", "source_doc_id": doc_id, "target_doc_id": None,
+                    "status": "ok", "payload": {"preis": str(preis), "abrechnungsmenge": str(menge),
+                                                "dienstleistungen": len(d_neu), "ersetzt": ersetzt}}
+        self.store_idempotent_response("qualitaetsabrechnung_uebernehmen", doc_id, idempotency_key, response, inhalt)
+        self._protokolliere("qualitaetsabrechnung_uebernehmen", doc_id,
+                            {"bezug": item_id, "vorher": {"menge": str(ware["quantity"]),
+                                                          "preis": str(ware["unit_price"])},
+                             "ware": meta_ware["qualitaet"],
+                             "dienstleistungen": [q["meta"] | {"betrag": str(q["preis"])} for q in d_neu],
+                             "ersetzt": ersetzt})
+        self.db.commit()
+        return response
+
     def strecke_bestaetigen(self, doc_id: str, liefer_datum: Optional[date], idempotency_key: str,
                             expected_version: Optional[int], bestaetigt_von: Optional[str] = None) -> dict[str, Any]:
         """Streckenlieferung bestaetigt (Z2d, 08.12.2026): Wareneingang einer **Direktlieferung** ohne eigenen Bestand.

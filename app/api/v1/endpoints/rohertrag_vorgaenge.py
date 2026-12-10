@@ -24,6 +24,8 @@ class RohertragGruppe(BaseModel):
     vorlaeufig: Decimal
     endgueltig: Decimal
     aktuell: Decimal
+    nebenkosten: Decimal = Decimal("0.00")      # aktivierungsfaehig, im Wareneinsatz enthalten (Modell A-D)
+    dienstleistungen: Decimal = Decimal("0.00")  # eigenstaendige Leistungen, nicht im Rohertrag
     offene_staende: int
     klaerungen: int
 

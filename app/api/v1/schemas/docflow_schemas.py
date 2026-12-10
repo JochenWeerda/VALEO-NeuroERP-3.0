@@ -2,7 +2,7 @@
 from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Annotated, Any, Optional
+from typing import Annotated, Any, Literal, Optional
 from pydantic import BaseModel, Field, ConfigDict as _ConfigDict, field_validator, model_validator
 from app.api.v1.schemas.base import BaseSchema
 from app.api.v1.schemas.docflow_screen_context import DocflowScreenContextIn, DocflowScreenContextOut
@@ -113,6 +113,28 @@ class DocflowPositionKorrektur(BaseModel):
     grund: str = Field(..., min_length=3, max_length=300)
     expected_version: Optional[int] = Field(default=None, ge=1)
     idempotency_key: Optional[str] = Field(default=None, min_length=8, max_length=120)
+
+
+class DocflowQualitaetsposition(BaseModel):
+    """C (Preis-/Qualitaetskorrektur) oder D (Dienstleistung/Nebenkosten) einer Qualitaetsabrechnung."""
+    kategorie: Literal["C", "D"]
+    behandlung: Literal["anschaffungspreiskorrektur", "anschaffungsnebenkosten", "dienstleistung"]
+    bezeichnung: str = Field(..., min_length=1, max_length=200)
+    betrag: Decimal = Field(..., description="Netto; C mit Vorzeichen (Abschlag negativ), D positiv")
+    tax_code: Optional[str] = Field(default=None, max_length=20, description="D: eigener Steuerschluessel")
+    artikel_nr: Optional[str] = Field(default=None, max_length=64, description="D: Leistungsartikel fuer die Kontierung")
+
+
+class DocflowQualitaetsabrechnung(BaseModel):
+    """Qualitaetsabrechnung zur Warenposition (Abrechnungsmodell A-D): B als Menge, C im Preis, D als Positionen."""
+    item_id: str = Field(..., min_length=1, max_length=64, description="Warenposition")
+    abrechnungsmenge: Optional[Decimal] = Field(default=None, gt=0, description="B - kaufmaennische Abrechnungsmenge")
+    positionen: list[DocflowQualitaetsposition] = Field(default_factory=list, max_length=50)
+    regelversion: str = Field(..., min_length=1, max_length=120)
+    nachweis_hash: str = Field(..., min_length=8, max_length=200)
+    grund: str = Field(..., min_length=3, max_length=300)
+    idempotency_key: str = Field(..., min_length=8, max_length=120)
+    expected_version: Optional[int] = Field(default=None, ge=1)
 
 
 class DocflowQuelleUebernehmen(BaseModel):

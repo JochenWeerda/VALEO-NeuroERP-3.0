@@ -6,7 +6,8 @@ Ein Vorgang ist ein Verkaufsauftrag mit seiner Streckenbestellung (Docflow ``ord
 * **vorlaeufig** = Verkauf (gebuchte Ausgangsrechnung, sonst Auftrag anteilig zur gelieferten Menge) - WE/RE-Wert der
   bestaetigten Lieferung,
 * **endgueltig** = gebuchte Ausgangsrechnung - gebuchte Eingangsrechnung (inkl. der dort verrechneten Preis- und
-  Qualitaetsdifferenzen).
+  Qualitaetsdifferenzen und der aktivierungsfaehigen Anschaffungsnebenkosten; eigenstaendige Dienstleistungen stehen
+  getrennt in ``dienstleistungen`` - Abrechnungsmodell A-D, keine Doppelzaehlung).
 
 Der Stand je Position ist der weitestgehende: endgueltig, sobald beide Seiten vollstaendig berechnet sind. Sichten je
 Vorgang, Artikel, Kontrakt, Kunde, Lieferant. Die periodische D5-Rechnung (``rohertrag.py``) bleibt die Gesamtsicht ueber
@@ -28,6 +29,15 @@ NULL = Decimal("0.00")
 
 def _d(wert: Any) -> Decimal:
     return Decimal(str(wert if wert is not None else 0)).quantize(Decimal("0.01"))
+
+
+#: Warenpositionen gebuchter Eingangsrechnungen zur Auftragsposition ``ai`` (aus Bestellung oder Wareneingang).
+_WAREN_DER_POSITION = """
+    SELECT ei.id FROM domain_docflow.document_items ei
+    JOIN domain_docflow.document_items bi ON bi.tenant_id = ei.tenant_id
+         AND (bi.id = ei.source_line_id OR bi.id = (SELECT gi.source_line_id FROM domain_docflow.document_items gi
+                                                  WHERE gi.tenant_id = ei.tenant_id AND gi.id = ei.source_line_id))
+    WHERE ei.tenant_id = a.tenant_id AND bi.source_line_id = ai.id"""
 
 
 def positionen(db: Session, tenant_id: str, *, von: Optional[str] = None,
@@ -77,14 +87,27 @@ def positionen(db: Session, tenant_id: str, *, von: Optional[str] = None,
                      AND (bi.id = ei.source_line_id OR bi.id = (SELECT gi.source_line_id FROM domain_docflow.document_items gi
                                                               WHERE gi.tenant_id = ei.tenant_id AND gi.id = ei.source_line_id))
                 WHERE ei.tenant_id = a.tenant_id AND e.doc_type = 'purchase_invoice' AND e.status = 'posted'
-                  AND bi.source_line_id = ai.id) AS _ek
+                  AND bi.source_line_id = ai.id) AS _ek,
+               (SELECT coalesce(sum(di.line_total_net) FILTER (
+                           WHERE di.metadata->>'behandlung' = 'anschaffungsnebenkosten'), 0)
+                FROM domain_docflow.document_items di
+                JOIN domain_docflow.document_headers e ON e.tenant_id = di.tenant_id AND e.id = di.header_id
+                WHERE di.tenant_id = a.tenant_id AND e.doc_type = 'purchase_invoice' AND e.status = 'posted'
+                  AND di.metadata->>'kategorie' = 'D' AND di.metadata->>'bezug_position' IN ({WAREN_DER_POSITION}))
+                   AS nebenkosten,
+               (SELECT coalesce(sum(di.line_total_net) FILTER (WHERE di.metadata->>'behandlung' = 'dienstleistung'), 0)
+                FROM domain_docflow.document_items di
+                JOIN domain_docflow.document_headers e ON e.tenant_id = di.tenant_id AND e.id = di.header_id
+                WHERE di.tenant_id = a.tenant_id AND e.doc_type = 'purchase_invoice' AND e.status = 'posted'
+                  AND di.metadata->>'kategorie' = 'D' AND di.metadata->>'bezug_position' IN ({WAREN_DER_POSITION}))
+                   AS dienstleistungen
         FROM domain_docflow.document_headers a
         JOIN domain_docflow.document_items ai ON ai.tenant_id = a.tenant_id AND ai.header_id = a.id
         WHERE a.tenant_id = :t AND a.doc_type = 'sales_order' AND a.id IN (SELECT auftrag FROM strecke)
           AND (CAST(:von AS date) IS NULL OR a.document_date::date >= :von)
           AND (CAST(:bis AS date) IS NULL OR a.document_date::date <= :bis)
         ORDER BY a.doc_number, ai.line_number
-    """),
+    """.replace("{WAREN_DER_POSITION}", _WAREN_DER_POSITION)),  # nosec B608 - Modulkonstante, Werte via Bind-Params
         {"t": tenant_id, "von": von, "bis": bis}).mappings().all()
     return [_staende(dict(z)) for z in zeilen]
 
@@ -103,7 +126,11 @@ def _staende(z: dict[str, Any]) -> dict[str, Any]:
     vk_auftrag, ek_bestellung = _d(z["vk_auftrag"]), _d(z["ek_bestellung"])
     menge, geliefert = Decimal(str(z["menge"])), Decimal(str(z["geliefert"]))
     vk_fakturiert, vk_menge = _paar(z.pop("_vk"))
-    ek_fakturiert, ek_menge = _paar(z.pop("_ek"))
+    ek_ware, ek_menge = _paar(z.pop("_ek"))
+    # Abrechnungsmodell A-D: C steckt im Warenpreis; aktivierungsfaehige Nebenkosten gehoeren zum Wareneinsatz, eine
+    # eigenstaendige Dienstleistung steht daneben - nie beides, keine Doppelzaehlung.
+    nebenkosten, dienstleistungen = _d(z["nebenkosten"]), _d(z["dienstleistungen"])
+    ek_fakturiert = ek_ware + nebenkosten
     erwartet = vk_auftrag - ek_bestellung
     vorlaeufig = None
     if geliefert > 0:
@@ -113,6 +140,7 @@ def _staende(z: dict[str, Any]) -> dict[str, Any]:
     stand = "endgueltig" if endgueltig is not None else "vorlaeufig" if vorlaeufig is not None else "erwartet"
     return {**z, "menge": menge, "geliefert": geliefert, "vk_auftrag": vk_auftrag, "ek_bestellung": ek_bestellung,
             "we_re_wert": _d(z["we_re_wert"]), "vk_fakturiert": vk_fakturiert, "ek_fakturiert": ek_fakturiert,
+            "nebenkosten": nebenkosten, "dienstleistungen": dienstleistungen,
             "erwartet": erwartet, "vorlaeufig": vorlaeufig, "endgueltig": endgueltig, "stand": stand,
             "aktuell": endgueltig if endgueltig is not None else vorlaeufig if vorlaeufig is not None else erwartet}
 
@@ -126,9 +154,10 @@ def gruppiert(db: Session, tenant_id: str, gruppe: str = "vorgang", *, von: Opti
     for z in positionen(db, tenant_id, von=von, bis=bis):
         s = summen.setdefault(z[gruppe], {"schluessel": z[gruppe], "positionen": 0, "vk_auftrag": NULL,
                                           "ek_bestellung": NULL, "erwartet": NULL, "vorlaeufig": NULL,
-                                          "endgueltig": NULL, "aktuell": NULL, "offene_staende": 0, "klaerungen": 0})
+                                          "endgueltig": NULL, "aktuell": NULL, "nebenkosten": NULL,
+                                          "dienstleistungen": NULL, "offene_staende": 0, "klaerungen": 0})
         s["positionen"] += 1
-        for feld in ("vk_auftrag", "ek_bestellung", "erwartet", "aktuell"):
+        for feld in ("vk_auftrag", "ek_bestellung", "erwartet", "aktuell", "nebenkosten", "dienstleistungen"):
             s[feld] += z[feld]
         s["vorlaeufig"] += z["vorlaeufig"] or NULL
         s["endgueltig"] += z["endgueltig"] or NULL
