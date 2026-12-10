@@ -12035,6 +12035,10 @@
     [
      "uq_articles_mandant_nummer",
      "CREATE UNIQUE INDEX uq_articles_mandant_nummer ON domain_inventory.articles USING btree (tenant_id, article_number) NULLS NOT DISTINCT"
+    ],
+    [
+     "uq_articles_tenant_standardrolle",
+     "CREATE UNIQUE INDEX uq_articles_tenant_standardrolle ON domain_inventory.articles USING btree (tenant_id, standardrolle) WHERE ((standardrolle IS NOT NULL) AND (deleted_at IS NULL))"
     ]
    ]
   },
