@@ -29,6 +29,7 @@ from app.api.v1.endpoints import (
     accounts,
     journal_entries,
     articles,
+    standardartikel,
     sales_blanket_orders,
     credit_management,
     docflow,
@@ -874,6 +875,11 @@ api_router.include_router(
     articles.router,
     prefix="/articles",
     tags=["inventory", "articles"]
+)
+api_router.include_router(
+    standardartikel.router,
+    prefix="/stammdaten/standardartikel",
+    tags=["inventory", "einrichtung"]
 )
 
 api_router.include_router(

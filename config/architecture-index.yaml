@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-10
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-10T05:38:53Z'
+generated_at: '2026-12-10T08:20:51Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1746,6 +1746,7 @@ domains:
     - position_service
     - position_snapshot_service
     - report_print_service
+    - standardartikel
     - warehouse_service
     - wiegung_service
     backend_endpoints:
@@ -1780,6 +1781,7 @@ domains:
     - price_lists
     - ruestliste
     - scan
+    - standardartikel
     - stuecklisten
     - warehouse_transfers
     - warehouse_wms
@@ -2460,10 +2462,10 @@ domains:
 mapping_stats:
   frontend_routes_total: 1156
   frontend_routes_mapped: 1156
-  backend_services_total: 382
-  backend_services_mapped: 382
-  backend_endpoints_total: 491
-  backend_endpoints_mapped: 491
+  backend_services_total: 383
+  backend_services_mapped: 383
+  backend_endpoints_total: 492
+  backend_endpoints_mapped: 492
 unmapped:
   frontend_routes: []
   backend_services: []

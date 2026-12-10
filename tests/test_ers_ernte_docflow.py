@@ -19,14 +19,14 @@ import pytest
 from sqlalchemy import text
 
 from app.core.exceptions import ValidationFailedError
-from app.infrastructure.models import Article, HarvestAcceptancePosition, StockMovement
+from app.infrastructure.models import HarvestAcceptancePosition, StockMovement
 from test_self_billing_m3_verhalten import _enable_dev_token, case, financial_ready  # noqa: F401
 
 pytestmark = [pytest.mark.integration, pytest.mark.needs_live_db]
 
 LEISTUNGEN = {75: ("Lagergeld", Decimal("40.00")), 78: ("Frachtkosten", Decimal("150.00")),
               80: ("Wiegegebühren", Decimal("12.00"))}
-ARTIKEL = {"LEISTUNG-LAGERGELD": "Lagergeld", "LEISTUNG-FRACHT": "Fracht", "LEISTUNG-WIEGEN": "Wiegegebuehr"}
+ROLLEN = ("ernte.lagergeld", "ernte.fracht", "ernte.wiegen")
 
 
 def _leistungen_erfassen(c) -> None:
@@ -37,11 +37,16 @@ def _leistungen_erfassen(c) -> None:
 
 
 def _leistungsartikel(c, *, ohne: str | None = None) -> None:
-    for nummer, name in ARTIKEL.items():
-        if nummer == ohne:
-            continue
-        c.db.add(Article(id=str(uuid4()), tenant_id=c.tenant, article_number=nummer, name=name, unit="Stk",
-                         category="service", steuerschluessel_verkauf="3"))
+    """Ueber die Fachaktion der Ersteinrichtung - wie im Betrieb; die Fracht mit geaenderter Nummer."""
+    from app.finance.steuerschluessel import richte_skr03_ein
+    from app.services.standardartikel import uebernehme
+
+    richte_skr03_ein(c.db, c.tenant)  # Steuerschluessel - Voraussetzung der Uebernahme
+    auswahl = [{"rolle": r} for r in ROLLEN if r != ohne]
+    for e in auswahl:
+        if e["rolle"] == "ernte.fracht":
+            e.update(artikel_nr="FR-100", bezeichnung="Fracht Ernte")
+    uebernehme(c.db, c.tenant, auswahl)
     c.db.commit()
 
 
@@ -95,7 +100,7 @@ def test_gutschrift_ist_warenwert_und_leistungen_gehen_auf_eigene_rechnung(case)
     assert Decimal(str(rechnung["total_net"])) == leistungen
     assert Decimal(str(rechnung["total_tax"])) == (leistungen * Decimal("0.19")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     zeilen = _positionen(c, rechnung["id"])
-    assert {z["article_number"] for z in zeilen} == set(ARTIKEL)
+    assert {z["article_number"] for z in zeilen} == {"LEISTUNG-LAGERGELD", "FR-100", "LEISTUNG-WIEGEN"}  # Rolle, nicht Nummer
     assert all(z["tax_code"] == "3" and Decimal(str(z["tax_rate"])) == 19 for z in zeilen)
     assert all(z["metadata"]["kategorie"] == "D" and z["metadata"]["behandlung"] == "dienstleistung" for z in zeilen)
     assert all(z["metadata"]["nachweis_hash"] == body.expected_calculation_hash for z in zeilen)
@@ -112,10 +117,10 @@ def test_gutschrift_ist_warenwert_und_leistungen_gehen_auf_eigene_rechnung(case)
 def test_fehlender_leistungsartikel_bricht_vor_jedem_schreiben_ab(case):
     c = case
     _leistungen_erfassen(c)
-    _leistungsartikel(c, ohne="LEISTUNG-FRACHT")
+    _leistungsartikel(c, ohne="ernte.fracht")
     body = financial_ready(c)
 
-    with pytest.raises(ValidationFailedError, match="LEISTUNG-FRACHT fehlt im Artikelstamm"):
+    with pytest.raises(ValidationFailedError, match="ernte.fracht' fehlt im Artikelstamm"):
         c.svc.release_acceptance(c.acceptance.id, "final", True, True, c.editor["sub"], command=body)
     c.db.rollback()
     assert not _belege(c, "purchase_invoice") and not _belege(c, "sales_invoice")

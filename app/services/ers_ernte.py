@@ -32,11 +32,13 @@ QUELLE_LEISTUNG = "ernte_leistung"
 
 #: Leistungsartikel je Abrechnungsposition der Ernteannahme (Bezeichnungsanfang -> Artikelnummer im Stamm). Der Mandant
 #: pflegt diese Artikel mit ``steuerschluessel_verkauf``; fehlt einer, bricht die Freigabe mit einem Klaerfall ab.
-LEISTUNGSARTIKEL: dict[str, str] = {
-    "Trocknungskosten": "LEISTUNG-TROCKNUNG",
-    "Lagergeld": "LEISTUNG-LAGERGELD",
-    "Frachtkosten": "LEISTUNG-FRACHT",
-    "Wiegegebühren": "LEISTUNG-WIEGEN",
+# Leistung der Berechnung -> Standardrolle des Leistungsartikels (app/services/standardartikel.py). Gefunden wird der
+# Artikel ueber die Rolle; Nummer und Bezeichnung darf der Mandant aendern.
+LEISTUNGSROLLEN: dict[str, str] = {
+    "Trocknungskosten": "ernte.trocknung",
+    "Lagergeld": "ernte.lagergeld",
+    "Frachtkosten": "ernte.fracht",
+    "Wiegegebühren": "ernte.wiegen",
 }
 
 _CENT = Decimal("0.01")
@@ -81,14 +83,15 @@ def nachweis_aus_rechenweg(trace: dict[str, Any], ergebnis: dict[str, Any]) -> s
     return hashlib.sha256(inhalt.encode()).hexdigest()
 
 
-def _leistungsartikel(db: Session, tenant_id: str, nummern: list[str]) -> dict[str, str]:
-    if not nummern:
+def _leistungsartikel(db: Session, tenant_id: str, rollen: list[str]) -> dict[str, tuple[str, str]]:
+    """Rolle -> (Artikelnummer, Verkaufs-Steuerschluessel) der lebenden Standardartikel des Mandanten."""
+    if not rollen:
         return {}
     zeilen = db.execute(text(
-        "SELECT article_number, steuerschluessel_verkauf FROM domain_inventory.articles "
-        "WHERE tenant_id = :t AND article_number = ANY(:nr) AND deleted_at IS NULL"),
-        {"t": tenant_id, "nr": nummern}).all()
-    return {str(nr): str(code or "").strip() for nr, code in zeilen}
+        "SELECT standardrolle, article_number, steuerschluessel_verkauf FROM domain_inventory.articles "
+        "WHERE tenant_id = :t AND standardrolle = ANY(:r) AND deleted_at IS NULL"),
+        {"t": tenant_id, "r": rollen}).all()
+    return {str(rolle): (str(nr), str(code or "").strip()) for rolle, nr, code in zeilen}
 
 
 def ermittle_grundlage(db: Session, tenant_id: str, *, positionen: list[Any], trace: dict[str, Any],
@@ -108,19 +111,19 @@ def ermittle_grundlage(db: Session, tenant_id: str, *, positionen: list[Any], tr
     warenwert = round_money(tonnen * preis_t)
 
     d_pos = [p for p in positionen if p.kategorie == "D" and p.amount_eur]
-    nummern = []
+    rollen = []
     for p in d_pos:
-        artikel = next((a for k, a in LEISTUNGSARTIKEL.items() if str(p.description).startswith(k)), None)
-        if artikel is None:
+        rolle = next((r for k, r in LEISTUNGSROLLEN.items() if str(p.description).startswith(k)), None)
+        if rolle is None:
             raise ValidationFailedError(f"Fuer die Leistung '{p.description}' ist kein Leistungsartikel festgelegt.")
-        nummern.append(artikel)
-    stamm = _leistungsartikel(db, tenant_id, nummern)
+        rollen.append(rolle)
+    stamm = _leistungsartikel(db, tenant_id, rollen)
     leistungen = []
-    for p, artikel in zip(d_pos, nummern):
-        code = stamm.get(artikel)
-        if code is None:
-            raise ValidationFailedError(f"Leistungsartikel {artikel} fehlt im Artikelstamm - fuer '{p.description}' "
-                                        f"an den Landwirt anlegen (mit Verkaufs-Steuerschluessel).")
+    for p, rolle in zip(d_pos, rollen):
+        if rolle not in stamm:
+            raise ValidationFailedError(f"Leistungsartikel '{rolle}' fehlt im Artikelstamm - fuer '{p.description}' "
+                                        f"den Standardartikel uebernehmen (Einrichtung, Standardartikel).")
+        artikel, code = stamm[rolle]
         if not code:
             raise ValidationFailedError(f"Leistungsartikel {artikel} hat keinen Verkaufs-Steuerschluessel.")
         leistungen.append(Leistung(position_number=int(p.position_number), bezeichnung=str(p.description),
