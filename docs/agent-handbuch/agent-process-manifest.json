@@ -19719,7 +19719,7 @@
           "dangerLevel": "moderate",
           "humanApprovalRequired": false,
           "requiresConfirmation": true,
-          "permission": null,
+          "permission": "artikel.create",
           "commandEndpoint": "/api/v1/stammdaten/standardartikel/empfohlene-uebernehmen",
           "method": "POST",
           "stubReason": null

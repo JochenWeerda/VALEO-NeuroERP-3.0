@@ -511,12 +511,12 @@ def build_admin_suite_standardartikel_liste() -> dict[str, Any]:
         actions=[
             {"key": "empfohlene_uebernehmen", "label": "Empfohlene uebernehmen", "kind": "primary",
              "dangerLevel": "moderate", "zone": "header", "requiresConfirmation": True,
-             "commandEndpoint": f"{_STANDARDARTIKEL}/empfohlene-uebernehmen", "method": "POST"},
+             "permission": "artikel.create", "commandEndpoint": f"{_STANDARDARTIKEL}/empfohlene-uebernehmen", "method": "POST"},
             _EXPORT,
         ],
         row_actions=[
             {"key": "anpassen_uebernehmen", "label": "Vorschlag anpassen und uebernehmen", "dangerLevel": "safe",
-             "commandEndpoint": f"{_STANDARDARTIKEL}/{{entity_id}}/uebernehmen", "method": "POST",
+             "permission": "artikel.create", "commandEndpoint": f"{_STANDARDARTIKEL}/{{entity_id}}/uebernehmen", "method": "POST",
              "visibleWhen": {"field": "stand", "values": ["offen"]},
              "inputFields": [
                  {"key": "artikel_nr", "label": "Artikel-Nr.", "type": "text", "required": True},
@@ -526,12 +526,12 @@ def build_admin_suite_standardartikel_liste() -> dict[str, Any]:
                   "required": True},
              ]},
             {"key": "zuordnen", "label": "Vorhandenen Artikel zuordnen", "dangerLevel": "safe",
-             "commandEndpoint": f"{_STANDARDARTIKEL}/{{entity_id}}/zuordnen", "method": "POST",
+             "permission": "artikel.create", "commandEndpoint": f"{_STANDARDARTIKEL}/{{entity_id}}/zuordnen", "method": "POST",
              "visibleWhen": {"field": "stand", "values": ["offen"]},
              "inputFields": [{"key": "artikel_nr", "label": "Vorhandene Artikel-Nr.", "type": "text",
                               "required": True, "defaultValue": ""}]},
             {"key": "loesen", "label": "Zuordnung loesen", "dangerLevel": "moderate", "requiresConfirmation": True,
-             "commandEndpoint": f"{_STANDARDARTIKEL}/{{entity_id}}/loesen", "method": "POST",
+             "permission": "artikel.create", "commandEndpoint": f"{_STANDARDARTIKEL}/{{entity_id}}/loesen", "method": "POST",
              "visibleWhen": {"field": "stand", "values": ["zugeordnet"]}},
         ],
         purpose="Systemfunktionen (Fracht, Trocknung, Lagergeld, ...) eindeutig einem Dienstleistungsartikel zuordnen.",
@@ -540,7 +540,7 @@ def build_admin_suite_standardartikel_liste() -> dict[str, Any]:
     )
     screen["tables"][0]["bulkActions"] = [
         {"key": "auswahl_uebernehmen", "label": "Vorschlaege uebernehmen", "dangerLevel": "moderate",
-         "commandEndpoint": f"{_STANDARDARTIKEL}/auswahl-uebernehmen", "method": "POST"},
+         "permission": "artikel.create", "commandEndpoint": f"{_STANDARDARTIKEL}/auswahl-uebernehmen", "method": "POST"},
     ]
     return screen
 

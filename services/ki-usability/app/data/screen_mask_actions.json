@@ -547,6 +547,7 @@
         "navigationRoute": null,
         "command": null,
         "method": "POST",
+        "permission": "artikel.create",
         "dangerLevel": "safe"
       }
     },
@@ -568,6 +569,7 @@
         "navigationRoute": null,
         "command": null,
         "method": "POST",
+        "permission": "artikel.create",
         "requiresConfirmation": true,
         "dangerLevel": "moderate"
       }
@@ -613,6 +615,7 @@
         "navigationRoute": null,
         "command": null,
         "method": "POST",
+        "permission": "artikel.create",
         "requiresConfirmation": true,
         "dangerLevel": "moderate"
       }
@@ -637,6 +640,7 @@
         "navigationRoute": null,
         "command": null,
         "method": "POST",
+        "permission": "artikel.create",
         "dangerLevel": "safe"
       }
     },

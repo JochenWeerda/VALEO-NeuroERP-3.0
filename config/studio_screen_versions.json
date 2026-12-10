@@ -146,9 +146,11 @@
       "version": "1.0.0"
     },
     "admin-suite/standardartikel": {
-      "definition_hash": "412a655453f58be3ef3e7d2e56916cfd2cbbd1480c8c4bc591e373732cde2a75",
+      "definition_hash": "42510501b48dd67be020e91c090f1e53ac00008688f753ceaf87b69e2b7a9d37",
       "gates_passed": [
         "A",
+        "B",
+        "C",
         "E"
       ],
       "studio_draft_clean": true,
