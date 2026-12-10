@@ -1763,10 +1763,11 @@ class DocflowService:
             )
             # ERS (10.12.2026): Leistungsrechnung zur Ernteannahme wird gegen deren Gutschrift aufgerechnet - in
             # derselben Transaktion, ohne Auswahl durch den Anwender.
+            from app.core.business_time import business_today
             from app.finance.aufrechnung import ers_aufrechnen
 
-            aufrechnung = ers_aufrechnen(self.db, self.tenant_id, header,
-                                         tag=payload.posting_date or date.today(), bediener=self._wer(payload.posted_by))
+            aufrechnung = ers_aufrechnen(self.db, self.tenant_id, header, tag=payload.posting_date or business_today(),
+                                         bediener=self._wer(payload.posted_by))
             if aufrechnung:
                 finance_result = {**finance_result, "aufrechnung_journal_id": aufrechnung["journal_entry_id"]}
         doc_type = str(header.get("doc_type") or "")

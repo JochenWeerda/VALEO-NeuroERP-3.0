@@ -1675,6 +1675,7 @@
     "app/api/v1/endpoints/purchase_invoice_verification.py",
     "app/api/v1/endpoints/rohware_sammelabrechnung.py",
     "app/api/v1/endpoints/zinsabrechnung.py",
+    "app/finance/aufrechnung.py",
     "app/services/agrar_settlement_service.py",
     "app/services/einkauf_compat_service.py",
     "app/services/finance_belegbuchung.py",
