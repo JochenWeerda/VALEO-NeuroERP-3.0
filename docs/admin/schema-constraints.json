@@ -18859,6 +18859,21 @@
     ]
    ]
   },
+  "domain_shared.agent_workflow_zwischenstaende": {
+   "regeln": [
+    [
+     "primaerschluessel",
+     "agent_workflow_zwischenstaende_pkey",
+     "PRIMARY KEY (tenant_id, workflow, thread_id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "agent_workflow_zwischenstaende_pkey",
+     "CREATE UNIQUE INDEX agent_workflow_zwischenstaende_pkey ON domain_shared.agent_workflow_zwischenstaende USING btree (tenant_id, workflow, thread_id)"
+    ]
+   ]
+  },
   "domain_shared.agrar_sorten": {
    "regeln": [
     [
