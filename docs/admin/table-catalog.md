@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 740 Tabellen, 9689 Spalten.**
+**31 Schemas, 741 Tabellen, 9694 Spalten.**
 
 ## Schemas
 
@@ -52,7 +52,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_procurement` | `procurement` | 5 | 52 |
 | `domain_reporting` | `finance` | 6 | 80 |
 | `domain_sales` | `crm` | 6 | 56 |
-| `domain_shared` | `platform` | 181 | 2193 |
+| `domain_shared` | `platform` | 182 | 2198 |
 | `domain_workflow` | `platform` | 3 | 37 |
 
 ## Geschwister-Modelle
@@ -622,6 +622,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_shared.agent_delegations` | `app/api/v1/endpoints/agent_autonomie.py`, `app/services/agent_autonomie.py` | `app/services/agent_autonomie.py` | — |
 | `domain_shared.agent_policy_approvals` | `app/services/agent_autonomie.py` | `app/services/agent_autonomie.py` | — |
 | `domain_shared.agent_quality_events` | `app/services/agent_autonomie.py` | `app/services/agent_autonomie.py` | — |
+| `domain_shared.agent_workflow_zwischenstaende` | `app/agents/workflows/zwischenstand.py` | `app/agents/workflows/zwischenstand.py` | — |
 | `domain_shared.agrar_sorten` | `app/api/v1/endpoints/agrar_varieties.py`, `app/infrastructure/models/futtermittel_models.py` | — | — |
 | `domain_shared.amendment_templates` | `app/infrastructure/models/l3c_models.py` | — | — |
 | `domain_shared.api_keys` | `app/services/admin_core_service.py` | `app/services/admin_core_service.py` | — |
@@ -1502,6 +1503,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `agent_delegations` | `platform` | native | `id` | id, tenant_id, agent_id, capability, owner, max_brutto, valid_until, created_at, revoked_at, revoked_by, revoke_reason |
 | `agent_policy_approvals` | `platform` | native | `id` | id, tenant_id, policy_id, version, content_hash, approved_by, approved_at, note, revoked_at, revoked_by, revoke_reason |
 | `agent_quality_events` | `platform` | native | `id` | id, tenant_id, agent_id, capability, kind, subject_id, detail, recorded_by, recorded_at |
+| `agent_workflow_zwischenstaende` | `platform` | native | `tenant_id`, `workflow`, `thread_id` | tenant_id, workflow, thread_id, zustand, aktualisiert_am |
 | `agrar_sorten` | `platform` | legacy | `id` | id, tenant_id, variety_number, name, description, crop_type, zuechter, zulassungsjahr, reifezahl, qualitaetsgruppe, aktiv, created_at, updated_at |
 | `amendment_templates` | `platform` | native | `id` | id, code, name, description, body_markdown, sections_schema, is_active, created_at |
 | `api_keys` | `platform` | native | `id` | id, tenant_id, name, key_prefix, key_hash, scopes, ip_allowlist, rate_limit_per_minute, expires_at, last_used_at, status, created_by, revoked_at, created_at, updated_at |

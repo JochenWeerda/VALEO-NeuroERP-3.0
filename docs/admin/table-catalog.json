@@ -51626,6 +51626,50 @@
             "app/services/agent_autonomie.py"
           ]
         },
+        "agent_workflow_zwischenstaende": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "workflow",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "thread_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "zustand",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "aktualisiert_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id",
+            "workflow",
+            "thread_id"
+          ],
+          "read_by": [
+            "app/agents/workflows/zwischenstand.py"
+          ],
+          "written_by": [
+            "app/agents/workflows/zwischenstand.py"
+          ]
+        },
         "agrar_sorten": {
           "columns": [
             {

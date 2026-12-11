@@ -86,6 +86,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `admin_report_permissions_20260215` | admin self-service report permissions |
 | `agent_autonomie_20261109` | Risikobasierte Agentenautonomie: Politikfreigabe, Delegation, Qualitaetsmodell, Autonomieentscheidung (ADR-086). |
 | `agent_proposals_persist_20260626` | OPERATOR-AGENT-002: Tabelle agent_proposals fuer persistente Agent-Proposals. |
+| `agent_workflow_zwischenstand_20261210` | Zwischenstaende der LangGraph-Workflows in PostgreSQL statt SQLite-Dateien. |
 | `agrar_contracts_initial_20260213` | add agrar contracts and allocations |
 | `agrar_drying_rules_20260217` | add drying rule sets (lookup/factor/normalization) and audit snapshot on agrar_settlements |
 | `agrar_drying_rules_audit_contract_dms_20260217` | add audit fields, contract/customer links, DMS ref to drying rule sets |

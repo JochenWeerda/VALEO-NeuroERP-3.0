@@ -377,19 +377,9 @@ def build_system_optimizer_workflow():
     workflow.add_edge("analyze_metrics", "generate_plan")
     workflow.add_edge("generate_plan", END)
 
-    # Compile with checkpointer
-    import sqlite3
-    from pathlib import Path
-
-    from langgraph.checkpoint.sqlite import SqliteSaver
-
-    database_path = Path("data/system_optimizer.db")
-    database_path.parent.mkdir(parents=True, exist_ok=True)
-    checkpointer = SqliteSaver(
-        sqlite3.connect(database_path, check_same_thread=False)
-    )
-
-    app = workflow.compile(checkpointer=checkpointer)
+    # Ohne Zwischenstand: jeder Lauf ist ein einmaliger Durchgang (eigene thread_id je Zeitpunkt), er wird
+    # nie fortgesetzt. Die fruehere SQLite-Datei data/system_optimizer.db sammelte nur Abfall.
+    app = workflow.compile()
 
     return app
     

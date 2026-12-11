@@ -72,6 +72,9 @@ async def resume_bestellvorschlag(
     if state is None:
         raise ValueError(f"Workflow {workflow_id} not found")
 
+    if not state.values:
+        raise ValueError(f"Workflow {workflow_id} not found")
+
     approval_requirement = state.values.get("approval_requirement") or {}
     # Update state with approval decision
     state.values["approved"] = approved
@@ -119,6 +122,16 @@ async def resume_bestellvorschlag(
                 "detail": "Approval decision applied",
             }
         )
+
+    # Die Entscheidung muss in den Zwischenstand, sonst setzt der Graph mit approved=False fort
+    # (state.values ist nur eine Kopie).
+    geaendert = {
+        key: state.values[key]
+        for key in ("approved", "rejection_reason", "approval_record", "gate_decisions",
+                    "current_stage_key", "stage_transition_log")
+        if key in state.values
+    }
+    await workflow.aupdate_state(config, geaendert)
 
     # Resume from checkpoint
     result = await workflow.ainvoke(None, config)
