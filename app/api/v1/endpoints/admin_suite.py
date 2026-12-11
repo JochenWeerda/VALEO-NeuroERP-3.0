@@ -30,6 +30,7 @@ SETUP_STEPS = (
     ("fiscal_year", "Geschaeftsjahr", "/fibu/geschaeftsjahre"),
     ("chart_of_accounts", "Kontenrahmen", "/fibu/kontenplan"),
     ("taxes", "Steuern", "/fibu/steuerkennzeichen"),
+    ("product_groups", "Warengruppen", "/admin-suite/branchenprofil-warengruppen"),
     ("standard_roles", "Standardrollen", "/admin-suite/standardartikel"),
     ("number_ranges", "Nummernkreise", "/admin/nummernkreise"),
     ("users", "Benutzer", "/admin/benutzer"),

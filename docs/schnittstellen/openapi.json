@@ -177023,6 +177023,164 @@
         "title": "WarengruppeOut",
         "type": "object"
       },
+      "WarengruppenProfilAuswahl": {
+        "properties": {
+          "ids": {
+            "description": "Nummern der Hauptwarengruppen aus dem Profil",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ids"
+        ],
+        "title": "WarengruppenProfilAuswahl",
+        "type": "object"
+      },
+      "WarengruppenProfilBericht": {
+        "properties": {
+          "abweichend": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Abweichend",
+            "type": "array"
+          },
+          "angelegt": {
+            "title": "Angelegt",
+            "type": "integer"
+          },
+          "hauptgruppen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hauptgruppen",
+            "type": "array"
+          },
+          "profil": {
+            "title": "Profil",
+            "type": "string"
+          },
+          "standardartikel_zugeordnet": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Standardartikel Zugeordnet",
+            "type": "array"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "vorhanden": {
+            "title": "Vorhanden",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "summary",
+          "profil",
+          "angelegt",
+          "vorhanden",
+          "abweichend",
+          "hauptgruppen"
+        ],
+        "title": "WarengruppenProfilBericht",
+        "type": "object"
+      },
+      "WarengruppenProfilStand": {
+        "properties": {
+          "installiert": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Installiert"
+          },
+          "profil": {
+            "title": "Profil",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profil",
+          "version"
+        ],
+        "title": "WarengruppenProfilStand",
+        "type": "object"
+      },
+      "WarengruppenProfilZeile": {
+        "properties": {
+          "abweichend": {
+            "default": "",
+            "title": "Abweichend",
+            "type": "string"
+          },
+          "anzahl_gruppen": {
+            "title": "Anzahl Gruppen",
+            "type": "integer"
+          },
+          "anzahl_vorhanden": {
+            "title": "Anzahl Vorhanden",
+            "type": "integer"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "gruppe_nr": {
+            "title": "Gruppe Nr",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "oberwarengruppen": {
+            "title": "Oberwarengruppen",
+            "type": "string"
+          },
+          "profil": {
+            "title": "Profil",
+            "type": "string"
+          },
+          "stand": {
+            "description": "fehlend, teilweise, vorhanden oder abweichend",
+            "title": "Stand",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "gruppe_nr",
+          "bezeichnung",
+          "oberwarengruppen",
+          "anzahl_gruppen",
+          "anzahl_vorhanden",
+          "stand",
+          "profil"
+        ],
+        "title": "WarengruppenProfilZeile",
+        "type": "object"
+      },
       "WartungOut": {
         "additionalProperties": true,
         "description": "Response schema for wartung endpoints.",
@@ -406190,6 +406348,186 @@
         "summary": "Betriebsstaette aktualisieren",
         "tags": [
           "Stammdaten - Betriebsstätten & Filialen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/branchenprofil/warengruppen": {
+      "get": {
+        "operationId": "lies_profil_api_v1_stammdaten_branchenprofil_warengruppen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WarengruppenProfilZeile"
+                  },
+                  "title": "Response Lies Profil Api V1 Stammdaten Branchenprofil Warengruppen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Warengruppen-Branchenprofil: Hauptgruppen und Stand",
+        "tags": [
+          "inventory",
+          "einrichtung"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/branchenprofil/warengruppen/auswahl-installieren": {
+      "post": {
+        "operationId": "installiere_auswahl_api_v1_stammdaten_branchenprofil_warengruppen_auswahl_installieren_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WarengruppenProfilAuswahl"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarengruppenProfilBericht"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ausgewaehlte Hauptwarengruppen des Profils uebernehmen",
+        "tags": [
+          "inventory",
+          "einrichtung"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/branchenprofil/warengruppen/installieren": {
+      "post": {
+        "operationId": "installiere_alles_api_v1_stammdaten_branchenprofil_warengruppen_installieren_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarengruppenProfilBericht"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Warengruppen-Branchenprofil ganz uebernehmen",
+        "tags": [
+          "inventory",
+          "einrichtung"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/branchenprofil/warengruppen/stand": {
+      "get": {
+        "operationId": "lies_stand_api_v1_stammdaten_branchenprofil_warengruppen_stand_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarengruppenProfilStand"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Warengruppen-Branchenprofil: installierte Fassung",
+        "tags": [
+          "inventory",
+          "einrichtung"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/branchenprofil/warengruppen/{gruppe_nr}/installieren": {
+      "post": {
+        "operationId": "installiere_eine_api_v1_stammdaten_branchenprofil_warengruppen__gruppe_nr__installieren_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gruppe_nr",
+            "required": true,
+            "schema": {
+              "title": "Gruppe Nr",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarengruppenProfilBericht"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Eine Hauptwarengruppe des Profils uebernehmen",
+        "tags": [
+          "inventory",
+          "einrichtung"
         ]
       }
     },
