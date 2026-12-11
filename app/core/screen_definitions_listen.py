@@ -2550,6 +2550,10 @@ def build_einkauf_warengruppen_liste() -> dict[str, Any]:
     ober = {"key": "ober_id", "label": "Oberwarengruppe", "type": "select", "required": True,
             "optionsSource": {"endpoint": "/api/v1/stammdaten/warengruppen/ober", "valueKey": "id",
                               "labelKey": "bezeichnung"}}
+    # Vorschlag fuer neue Artikel der Gruppe (Spec preisbezug-saatguteinheiten-20261210), am Artikel anpassbar.
+    me_gruppe = {"key": "mengeneinheitengruppe_nr", "label": "Mengeneinheitengruppe (Vorschlag)", "type": "select",
+                 "optionsSource": {"endpoint": "/api/v1/artikel/mengeneinheiten/gruppen", "valueKey": "gruppe_nr",
+                                   "labelKey": "bezeichnung"}}
     return _liste(
         screen_id="einkauf/warengruppen", domain="einkauf", title="Warengruppen",
         subtitle="Warengruppen unter Haupt- und Oberwarengruppe", endpoint="/api/v1/stammdaten/warengruppen",
@@ -2558,6 +2562,8 @@ def build_einkauf_warengruppen_liste() -> dict[str, Any]:
             {"key": "gruppe_nr", "label": "Nr.", "sortable": True, "filterable": True, "priority": "primary"},
             {"key": "bezeichnung", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
             {"key": "ober_id", "label": "Oberwarengruppe", "filterable": True, "priority": "secondary"},
+            {"key": "mengeneinheitengruppe_nr", "label": "ME-Gruppe (Vorschlag)", "filterable": True,
+             "priority": "secondary"},
             {"key": "created_at", "label": "Angelegt", "renderKind": "date", "sortable": True, "priority": "tertiary"},
         ],
         actions=[
@@ -2565,13 +2571,15 @@ def build_einkauf_warengruppen_liste() -> dict[str, Any]:
              "permission": "stammdaten.warengruppe.create", "commandEndpoint": "/api/v1/stammdaten/warengruppen",
              "method": "POST", "inputFields": [
                  {"key": "gruppe_nr", "label": "Nr.", "type": "text", "required": True},
-                 {"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True}, ober]},
+                 {"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True}, ober,
+                 me_gruppe]},
             _EXPORT,
         ],
         row_actions=[
             {"key": "bearbeiten", "label": "Bearbeiten", "dangerLevel": "safe",
              "permission": "stammdaten.warengruppe.update", "commandEndpoint": pfad + "bearbeiten", "method": "POST",
-             "inputFields": [{"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True}, ober]},
+             "inputFields": [{"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True}, ober,
+                             me_gruppe]},
             {"key": "deaktivieren", "label": "Deaktivieren", "dangerLevel": "moderate",
              "permission": "stammdaten.warengruppe.deaktivieren", "commandEndpoint": pfad + "deaktivieren",
              "method": "POST", "requiresConfirmation": True, "auditReasonRequired": True},

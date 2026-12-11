@@ -312,8 +312,11 @@ async def warengruppe_bearbeiten(entity_id: str, body: dict[str, Any] = Body(def
 
     def ergaenzen(session: Session, eingabe: dict, eid: str, tid: str) -> dict[str, Any]:
         # Vollersatz-Modell: Nummer und nicht gesendete Felder aus dem Ist-Stand.
-        zeile = session.execute(text("SELECT gruppe_nr, bezeichnung, ober_id FROM domain_shared.warengruppen "
-                                     "WHERE id::text = :id AND tenant_id = :tid"), {"id": eid, "tid": tid}).mappings().first()
+        zeile = session.execute(text(
+            "SELECT w.gruppe_nr, w.bezeichnung, w.ober_id, g.gruppe_nr AS mengeneinheitengruppe_nr "
+            "FROM domain_shared.warengruppen w LEFT JOIN domain_shared.artikel_mengeneinheitengruppen g "
+            "ON g.id = w.mengeneinheitengruppe_id WHERE w.id::text = :id AND w.tenant_id = :tid"),
+            {"id": eid, "tid": tid}).mappings().first()
         return dict(zeile) if zeile else {}
 
     def aendern(session: Session, werte: Any, eid: str, tid: str) -> None:
@@ -321,7 +324,7 @@ async def warengruppe_bearbeiten(entity_id: str, body: dict[str, Any] = Body(def
 
     return await bearbeiten(
         db, entity_type="warengruppe", entity_id=entity_id, tenant_id=tenant_id, body=body,
-        felder=_gleich("bezeichnung", "ober_id"), modell=WarengruppeCreate, erlaubt={"active"}, ergaenzen=ergaenzen,
+        felder=_gleich("bezeichnung", "ober_id", "mengeneinheitengruppe_nr"), modell=WarengruppeCreate, erlaubt={"active"}, ergaenzen=ergaenzen,
         lesen=zeile_per_sql(_WARENGRUPPE_STATUS), aendern=aendern, event_type="stammdaten.warengruppe.updated")
 
 

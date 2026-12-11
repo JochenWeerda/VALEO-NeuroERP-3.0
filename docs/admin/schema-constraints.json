@@ -11963,6 +11963,11 @@
     ],
     [
      "fremdschluessel",
+     "fk_articles_me_gruppe_tenant",
+     "FOREIGN KEY (mengeneinheitengruppe_id, tenant_id) REFERENCES domain_shared.artikel_mengeneinheitengruppen(id, tenant_id) ON DELETE RESTRICT"
+    ],
+    [
+     "fremdschluessel",
      "fk_articles_warengruppe_tenant",
      "FOREIGN KEY (warengruppe_id, tenant_id) REFERENCES domain_shared.warengruppen(id, tenant_id) ON DELETE RESTRICT"
     ],
@@ -12004,6 +12009,10 @@
     [
      "ix_articles_matchcode2",
      "CREATE INDEX ix_articles_matchcode2 ON domain_inventory.articles USING btree (matchcode2)"
+    ],
+    [
+     "ix_articles_me_gruppe_id",
+     "CREATE INDEX ix_articles_me_gruppe_id ON domain_inventory.articles USING btree (tenant_id, mengeneinheitengruppe_id) WHERE (mengeneinheitengruppe_id IS NOT NULL)"
     ],
     [
      "ix_articles_name_trgm",
@@ -19177,6 +19186,11 @@
   "domain_shared.artikel_mengeneinheitengruppen": {
    "regeln": [
     [
+     "eindeutig",
+     "uq_me_gruppen_id_tenant",
+     "UNIQUE (id, tenant_id)"
+    ],
+    [
      "primaerschluessel",
      "artikel_mengeneinheitengruppen_pkey",
      "PRIMARY KEY (id)"
@@ -19190,6 +19204,10 @@
     [
      "ix_me_gruppe_tenant_nr",
      "CREATE UNIQUE INDEX ix_me_gruppe_tenant_nr ON domain_shared.artikel_mengeneinheitengruppen USING btree (tenant_id, gruppe_nr)"
+    ],
+    [
+     "uq_me_gruppen_id_tenant",
+     "CREATE UNIQUE INDEX uq_me_gruppen_id_tenant ON domain_shared.artikel_mengeneinheitengruppen USING btree (id, tenant_id)"
     ]
    ]
   },
@@ -23375,6 +23393,11 @@
      "eindeutig",
      "warengruppen_tenant_id_gruppe_nr_key",
      "UNIQUE (tenant_id, gruppe_nr)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_warengruppen_me_gruppe_tenant",
+     "FOREIGN KEY (mengeneinheitengruppe_id, tenant_id) REFERENCES domain_shared.artikel_mengeneinheitengruppen(id, tenant_id) ON DELETE SET NULL (mengeneinheitengruppe_id)"
     ],
     [
      "fremdschluessel",

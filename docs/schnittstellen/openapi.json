@@ -13392,19 +13392,6 @@
             "description": "Conversion factor to base unit",
             "title": "Einheit Faktor"
           },
-          "einheit_preiseinheit": {
-            "anyOf": [
-              {
-                "maxLength": 20,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Price reference unit, e.g. '100 kg'",
-            "title": "Einheit Preiseinheit"
-          },
           "einheit_typ": {
             "anyOf": [
               {
@@ -13543,6 +13530,18 @@
             "description": "Whether the record is active",
             "title": "Is Active",
             "type": "boolean"
+          },
+          "kalkulation_preiseinheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kalkulationspreisbezug fuer EK und VK: abweichend am Artikel, sonst aus der Gruppe",
+            "title": "Kalkulation Preiseinheit"
           },
           "kennzeichnung_allergene": {
             "anyOf": [
@@ -13747,6 +13746,43 @@
             "description": "VAT percentage",
             "title": "Mehrwertsteuer Prozent"
           },
+          "mengeneinheitengruppe_bezeichnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bezeichnung der Mengeneinheitengruppe",
+            "title": "Mengeneinheitengruppe Bezeichnung"
+          },
+          "mengeneinheitengruppe_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mengeneinheitengruppe (FK)",
+            "title": "Mengeneinheitengruppe Id"
+          },
+          "mengeneinheitengruppe_nr": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mengeneinheitengruppe (gruppe_nr, aktiv, desselben Mandanten); bei der Anlage ohne Angabe der Vorschlag der Warengruppe",
+            "title": "Mengeneinheitengruppe Nr"
+          },
           "mhd_erforderlich": {
             "default": false,
             "description": "Best-before date required",
@@ -13795,6 +13831,19 @@
             "description": "Pool article",
             "title": "Pool Artikel",
             "type": "boolean"
+          },
+          "preiseinheit_abweichend": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Abweichender Kalkulationspreisbezug (Kuerzel einer aktiven Mengeneinheit); leer = Preiseinheit der Gruppe",
+            "title": "Preiseinheit Abweichend"
           },
           "purchase_price": {
             "anyOf": [
@@ -14376,19 +14425,6 @@
             "description": "Conversion factor to base unit",
             "title": "Einheit Faktor"
           },
-          "einheit_preiseinheit": {
-            "anyOf": [
-              {
-                "maxLength": 20,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Price reference unit, e.g. '100 kg'",
-            "title": "Einheit Preiseinheit"
-          },
           "einheit_typ": {
             "anyOf": [
               {
@@ -14743,6 +14779,19 @@
             "description": "VAT percentage",
             "title": "Mehrwertsteuer Prozent"
           },
+          "mengeneinheitengruppe_nr": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mengeneinheitengruppe (gruppe_nr, aktiv, desselben Mandanten); bei der Anlage ohne Angabe der Vorschlag der Warengruppe",
+            "title": "Mengeneinheitengruppe Nr"
+          },
           "mhd_erforderlich": {
             "default": false,
             "description": "Best-before date required",
@@ -14795,6 +14844,19 @@
             "description": "Pool article",
             "title": "Pool Artikel",
             "type": "boolean"
+          },
+          "preiseinheit_abweichend": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Abweichender Kalkulationspreisbezug (Kuerzel einer aktiven Mengeneinheit); leer = Preiseinheit der Gruppe",
+            "title": "Preiseinheit Abweichend"
           },
           "purchase_price": {
             "anyOf": [
@@ -15674,19 +15736,6 @@
             "description": "Conversion factor to base unit",
             "title": "Einheit Faktor"
           },
-          "einheit_preiseinheit": {
-            "anyOf": [
-              {
-                "maxLength": 20,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Price reference unit, e.g. '100 kg'",
-            "title": "Einheit Preiseinheit"
-          },
           "einheit_typ": {
             "anyOf": [
               {
@@ -16077,6 +16126,19 @@
             "description": "VAT percentage",
             "title": "Mehrwertsteuer Prozent"
           },
+          "mengeneinheitengruppe_nr": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Mengeneinheitengruppe (gruppe_nr, aktiv, desselben Mandanten); bei der Anlage ohne Angabe der Vorschlag der Warengruppe",
+            "title": "Mengeneinheitengruppe Nr"
+          },
           "mhd_erforderlich": {
             "anyOf": [
               {
@@ -16130,6 +16192,19 @@
             ],
             "description": "Article name",
             "title": "Name"
+          },
+          "preiseinheit_abweichend": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Abweichender Kalkulationspreisbezug (Kuerzel einer aktiven Mengeneinheit); leer = Preiseinheit der Gruppe",
+            "title": "Preiseinheit Abweichend"
           },
           "purchase_price": {
             "anyOf": [
@@ -176951,6 +177026,19 @@
             "title": "Gruppe Nr",
             "type": "string"
           },
+          "mengeneinheitengruppe_nr": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vorschlag der Mengeneinheitengruppe fuer neue Artikel (leer = keiner)",
+            "title": "Mengeneinheitengruppe Nr"
+          },
           "ober_id": {
             "title": "Ober Id",
             "type": "string"
@@ -177007,6 +177095,28 @@
             "title": "Id",
             "type": "string"
           },
+          "mengeneinheitengruppe_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mengeneinheitengruppe Id"
+          },
+          "mengeneinheitengruppe_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mengeneinheitengruppe Nr"
+          },
           "ober_id": {
             "title": "Ober Id",
             "type": "string"
@@ -177059,6 +177169,14 @@
               "type": "string"
             },
             "title": "Hauptgruppen",
+            "type": "array"
+          },
+          "mengeneinheiten_vorgeschlagen": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Mengeneinheiten Vorgeschlagen",
             "type": "array"
           },
           "profil": {

@@ -19,7 +19,7 @@ from ..schemas.inventory import Article, ArticleCreate, ArticleUpdate
 from app.finance.steuerschluessel import Steuerklaerung, satz_des_schluessels
 from app.services.inventory_movement_direction import direction_sql
 from app.services.articles_service import (
-    warengruppe_id_zur_nummer,
+    zuordnungen_der_anlage, zuordnungen_der_aenderung,
     resolve_article_tenant as _resolve_article_tenant,
     get_article_or_404 as _get_article_or_404,
     build_article_dq_datensatz as _build_article_dq_datensatz,
@@ -213,7 +213,7 @@ async def create_article(
         steuerschluessel_verkauf=steuer["steuerschluessel_verkauf"],
         steuerschluessel_einkauf=steuer["steuerschluessel_einkauf"],
         warengruppe=article_data.warengruppe,
-        warengruppe_id=warengruppe_id_zur_nummer(db, effective_tenant, article_data.warengruppe_nr),
+        **zuordnungen_der_anlage(db, effective_tenant, article_data),  # Warengruppe, Mengeneinheiten
         gefahrgutklasse=article_data.gefahrgutklasse,
         gefahrgut_un_nummer=article_data.gefahrgut_un_nummer,
         gefahrgut_verpackungsgruppe=article_data.gefahrgut_verpackungsgruppe,
@@ -332,8 +332,7 @@ async def update_article(
             and getattr(article, "steuerschluessel_verkauf", None):
         payload["steuerschluessel_verkauf"] = article.steuerschluessel_verkauf
     _steuerschluessel_pruefen(db, effective_tenant, payload)
-    if "warengruppe_nr" in payload:  # Anzeigewert; gespeichert wird der Fremdschluessel
-        payload["warengruppe_id"] = warengruppe_id_zur_nummer(db, effective_tenant, payload.pop("warengruppe_nr"))
+    zuordnungen_der_aenderung(db, effective_tenant, article, payload)  # Nummern der Maske -> Fremdschluessel
 
     for key, value in payload.items():
         setattr(article, key, value)
