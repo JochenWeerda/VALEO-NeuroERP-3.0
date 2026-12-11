@@ -19,10 +19,7 @@ from ..schemas.inventory import Article, ArticleCreate, ArticleUpdate
 from app.finance.steuerschluessel import Steuerklaerung, satz_des_schluessels
 from app.services.inventory_movement_direction import direction_sql
 from app.services.articles_service import (
-    warengruppe_id_zur_nummer,
-    mengeneinheitengruppe_id_zur_nummer,
-    mengeneinheitengruppe_vorschlag,
-    preiseinheit_pruefen,
+    zuordnungen_der_anlage, zuordnungen_der_aenderung,
     resolve_article_tenant as _resolve_article_tenant,
     get_article_or_404 as _get_article_or_404,
     build_article_dq_datensatz as _build_article_dq_datensatz,
@@ -197,13 +194,6 @@ async def create_article(
         "mehrwertsteuer_prozent": article_data.mehrwertsteuer_prozent,
     }
     _steuerschluessel_pruefen(db, effective_tenant, steuer)
-    warengruppe_id = warengruppe_id_zur_nummer(db, effective_tenant, article_data.warengruppe_nr)
-    # Mengeneinheitengruppe: ohne Angabe der Vorschlag der Warengruppe; eine leere Angabe heisst bewusst keine.
-    if "mengeneinheitengruppe_nr" in article_data.model_fields_set:
-        mengeneinheitengruppe_id = mengeneinheitengruppe_id_zur_nummer(
-            db, effective_tenant, article_data.mengeneinheitengruppe_nr)
-    else:
-        mengeneinheitengruppe_id = mengeneinheitengruppe_vorschlag(db, effective_tenant, warengruppe_id)
 
     article = ArticleModel(
         tenant_id=effective_tenant,
@@ -223,9 +213,7 @@ async def create_article(
         steuerschluessel_verkauf=steuer["steuerschluessel_verkauf"],
         steuerschluessel_einkauf=steuer["steuerschluessel_einkauf"],
         warengruppe=article_data.warengruppe,
-        warengruppe_id=warengruppe_id,
-        mengeneinheitengruppe_id=mengeneinheitengruppe_id,
-        preiseinheit_abweichend=preiseinheit_pruefen(db, effective_tenant, article_data.preiseinheit_abweichend),
+        **zuordnungen_der_anlage(db, effective_tenant, article_data),  # Warengruppe, Mengeneinheiten
         gefahrgutklasse=article_data.gefahrgutklasse,
         gefahrgut_un_nummer=article_data.gefahrgut_un_nummer,
         gefahrgut_verpackungsgruppe=article_data.gefahrgut_verpackungsgruppe,
@@ -344,19 +332,7 @@ async def update_article(
             and getattr(article, "steuerschluessel_verkauf", None):
         payload["steuerschluessel_verkauf"] = article.steuerschluessel_verkauf
     _steuerschluessel_pruefen(db, effective_tenant, payload)
-    if "warengruppe_nr" in payload:  # Anzeigewert; gespeichert wird der Fremdschluessel
-        payload["warengruppe_id"] = warengruppe_id_zur_nummer(db, effective_tenant, payload.pop("warengruppe_nr"))
-    if "mengeneinheitengruppe_nr" in payload:
-        payload["mengeneinheitengruppe_id"] = mengeneinheitengruppe_id_zur_nummer(
-            db, effective_tenant, payload.pop("mengeneinheitengruppe_nr"))
-    elif payload.get("warengruppe_id") and not getattr(article, "mengeneinheitengruppe_id", None):
-        # Neue Warengruppe, noch keine Gruppe: deren Vorschlag - eine gepflegte Gruppe bleibt.
-        vorschlag = mengeneinheitengruppe_vorschlag(db, effective_tenant, payload["warengruppe_id"])
-        if vorschlag:
-            payload["mengeneinheitengruppe_id"] = vorschlag
-    if "preiseinheit_abweichend" in payload:
-        payload["preiseinheit_abweichend"] = preiseinheit_pruefen(
-            db, effective_tenant, payload["preiseinheit_abweichend"])
+    zuordnungen_der_aenderung(db, effective_tenant, article, payload)  # Nummern der Maske -> Fremdschluessel
 
     for key, value in payload.items():
         setattr(article, key, value)

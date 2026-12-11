@@ -261,6 +261,7 @@
     "app/services/branchenprofil_warengruppen.py",
     "app/services/gap_pipeline.py",
     "app/services/kaeufergruppe.py",
+    "app/services/mengeneinheiten_grund.py",
     "app/services/milchvieh_crosssell_service.py",
     "app/services/notification_service.py",
     "app/services/portal_intelligence_service.py",

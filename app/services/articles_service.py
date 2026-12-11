@@ -256,3 +256,31 @@ def preiseinheit_pruefen(db: Session, tenant_id: str, kuerzel: Optional[str]) ->
     if treffer is None:
         raise HTTPException(status_code=422, detail=f"Preiseinheit {kz} ist keine aktive Mengeneinheit des Mandanten.")
     return str(treffer)
+
+
+def zuordnungen_der_anlage(db: Session, tenant_id: str, daten) -> dict:
+    """Warengruppe, Mengeneinheitengruppe und abweichender Preisbezug fuer einen neuen Artikel. Ohne Angabe der Gruppe
+    gilt der Vorschlag der Warengruppe; eine leere Angabe heisst bewusst keine Gruppe."""
+    warengruppe_id = warengruppe_id_zur_nummer(db, tenant_id, daten.warengruppe_nr)
+    if "mengeneinheitengruppe_nr" in daten.model_fields_set:
+        gruppe = mengeneinheitengruppe_id_zur_nummer(db, tenant_id, daten.mengeneinheitengruppe_nr)
+    else:
+        gruppe = mengeneinheitengruppe_vorschlag(db, tenant_id, warengruppe_id)
+    return {"warengruppe_id": warengruppe_id, "mengeneinheitengruppe_id": gruppe,
+            "preiseinheit_abweichend": preiseinheit_pruefen(db, tenant_id, daten.preiseinheit_abweichend)}
+
+
+def zuordnungen_der_aenderung(db: Session, tenant_id: str, artikel, payload: dict) -> None:
+    """Uebersetzt die Nummern der Maske im Aenderungs-Payload (an Ort und Stelle) in Fremdschluessel. Beim
+    Warengruppenwechsel ohne Mengeneinheitengruppe gilt deren Vorschlag - eine gepflegte Gruppe bleibt."""
+    if "warengruppe_nr" in payload:  # Anzeigewert; gespeichert wird der Fremdschluessel
+        payload["warengruppe_id"] = warengruppe_id_zur_nummer(db, tenant_id, payload.pop("warengruppe_nr"))
+    if "mengeneinheitengruppe_nr" in payload:
+        payload["mengeneinheitengruppe_id"] = mengeneinheitengruppe_id_zur_nummer(
+            db, tenant_id, payload.pop("mengeneinheitengruppe_nr"))
+    elif payload.get("warengruppe_id") and not getattr(artikel, "mengeneinheitengruppe_id", None):
+        vorschlag = mengeneinheitengruppe_vorschlag(db, tenant_id, payload["warengruppe_id"])
+        if vorschlag:
+            payload["mengeneinheitengruppe_id"] = vorschlag
+    if "preiseinheit_abweichend" in payload:
+        payload["preiseinheit_abweichend"] = preiseinheit_pruefen(db, tenant_id, payload["preiseinheit_abweichend"])

@@ -65,6 +65,8 @@ def upgrade() -> None:
     from sqlalchemy import text
 
     op.get_bind().execute(text(UEBERNEHMEN))
+    # destruktiv: Freitext einheit_preiseinheit wird durch Gruppe + preiseinheit_abweichend abgeloest; eindeutige
+    # Werte sind oben uebernommen, der Rest war Freitext ohne Rechenverwendung (keine Produktivdaten, 08.12.2026).
     op.execute("ALTER TABLE domain_inventory.articles DROP COLUMN einheit_preiseinheit")
 
 
