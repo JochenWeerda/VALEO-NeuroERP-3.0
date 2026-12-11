@@ -326,9 +326,11 @@ def create_warengruppe(
            "bez": payload.bezeichnung, "oid": payload.ober_id,
            "meg": _me_gruppe_id(db, tenant_id, payload.mengeneinheitengruppe_nr)})
     db.commit()
-    row = db.execute(text(
-        _WG_LESEN + " WHERE id = :id"
-    ), {"id": new_id}).fetchone()
+    row = db.execute(text("""
+        SELECT w.*, (SELECT g.gruppe_nr FROM domain_shared.artikel_mengeneinheitengruppen g
+                       WHERE g.id = w.mengeneinheitengruppe_id) AS mengeneinheitengruppe_nr
+          FROM domain_shared.warengruppen w WHERE id = :id
+    """), {"id": new_id}).fetchone()
     return WarengruppeOut(**dict(row._mapping))
 
 
