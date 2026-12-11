@@ -1,21 +1,21 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 817,
+  "tables": 818,
   "by_class": {
-   "A": 749,
+   "A": 750,
    "B": 22,
    "C": 8,
    "D": 38
   },
-  "rls_enabled": 717,
+  "rls_enabled": 718,
   "tenant_types": {
    "character varying": 335,
    "character varying(100)": 9,
    "character varying(120)": 63,
    "character varying(128)": 1,
    "character varying(255)": 1,
-   "character varying(36)": 109,
+   "character varying(36)": 110,
    "character varying(50)": 1,
    "character varying(64)": 110,
    "character varying(80)": 24,
@@ -27,6 +27,7 @@
   "session_local": {
    "app/agents/workflows/bestellvorschlag.py": 1,
    "app/agents/workflows/skonto_optimizer.py": 1,
+   "app/agents/workflows/zwischenstand.py": 1,
    "app/api/v1/endpoints/agrar_wetter.py": 1,
    "app/api/v1/endpoints/health.py": 2,
    "app/core/container_config.py": 14,
@@ -4701,6 +4702,14 @@
    "table": "domain_shared.agent_quality_events",
    "class": "A",
    "tenant_type": "character varying(120)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.agent_workflow_zwischenstaende",
+   "class": "A",
+   "tenant_type": "character varying(36)",
    "rls": true,
    "force_rls": false,
    "policies": 4
