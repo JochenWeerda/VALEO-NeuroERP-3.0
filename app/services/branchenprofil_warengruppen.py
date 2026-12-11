@@ -24,7 +24,7 @@ from app.core.exceptions import ValidationFailedError
 from app.core.uuid7 import uuid7
 
 PROFIL = "agrarhandel"
-VERSION = "2026.1"
+VERSION = "2026.2"  # 2026.2: Mengeneinheitengruppen als Vorschlag je Warengruppe
 EIGENSCHAFT = "branchenprofil.warengruppen"
 
 
@@ -124,6 +124,45 @@ ROLLEN_WARENGRUPPE: dict[str, str] = {
 }
 
 
+
+
+@dataclass(frozen=True)
+class MeGruppe:
+    """Mengeneinheitengruppe des Profils: Bestands-, EK-, VK- und Kalkulationspreiseinheit (Kuerzel)."""
+    nr: str
+    bezeichnung: str
+    bestand: str
+    ek: str
+    vk: str
+    preis: str
+
+
+# Kalkulationspreisbezug nach Spec preisbezug-saatguteinheiten-20261210, Abschnitt 1.1: EK und VK im selben Bezug.
+ME_GRUPPEN: tuple[MeGruppe, ...] = (
+    MeGruppe("LOSE-DT", "Lose Ware, Preis je dt", "t", "t", "t", "dt"),
+    MeGruppe("SACK-DT", "Sackware, Preis je dt", "sack", "sack", "sack", "dt"),
+    MeGruppe("KG-DT", "Kilogramm, Preis je dt", "kg", "kg", "kg", "dt"),
+    MeGruppe("T-T", "Tonne, Preis je t", "t", "t", "t", "t"),
+    MeGruppe("L-L", "Liter, Preis je l", "l", "l", "l", "l"),
+    MeGruppe("KG-KG", "Kilogramm, Preis je kg", "kg", "kg", "kg", "kg"),
+    MeGruppe("EH-EH", "Saatgut nach EH", "eh", "eh", "eh", "eh"),
+)
+_ME_NACH_NR = {g.nr: g for g in ME_GRUPPEN}
+
+# Vorschlag je Warengruppe des Profils. Nur wo die Spec einen Bezug nennt; am Artikel stets anpassbar
+# (z. B. Sackware statt lose, Hybridgerste in EH statt kg). Ohne Eintrag: kein Vorschlag.
+WARENGRUPPE_ME: dict[str, str] = {
+    **{nr: "T-T" for nr in ("111", "112", "113", "114", "115", "121", "122", "123", "124", "131", "132", "133")},
+    **{nr: "LOSE-DT" for nr in ("211", "212", "213", "221", "222", "223", "224", "225", "226")},
+    **{nr: "KG-DT" for nr in ("231", "232", "233")},
+    **{nr: "LOSE-DT" for nr in ("311", "312", "321", "322", "331", "332", "341")},
+    **{nr: "L-L" for nr in ("411", "412", "421", "431", "441", "451", "471")},
+    **{nr: "KG-KG" for nr in ("461", "462")},
+    **{nr: "KG-DT" for nr in ("511", "512", "561")},
+    **{nr: "EH-EH" for nr in ("521", "522", "531")},
+}
+
+
 _LESEN = {
     "hauptwarengruppen": "SELECT id, gruppe_nr, bezeichnung FROM domain_shared.hauptwarengruppen WHERE tenant_id = :t",
     "oberwarengruppen": "SELECT id, gruppe_nr, bezeichnung FROM domain_shared.oberwarengruppen WHERE tenant_id = :t",
@@ -220,6 +259,7 @@ def installiere(db: Session, tenant_id: str, hauptgruppen: Optional[Iterable[str
         bericht["angelegt"] += 1
         return gid
 
+    me_gruppen = _installiere_me_gruppen(db, tenant_id, bericht)
     for nr in auswahl:
         haupt = _NACH_NR[nr]
         haupt_id = anlegen("hauptwarengruppen", haupt, None)
@@ -227,6 +267,7 @@ def installiere(db: Session, tenant_id: str, hauptgruppen: Optional[Iterable[str
             ober_id = anlegen("oberwarengruppen", ober, haupt_id)
             for ware in ober.unter:
                 anlegen("warengruppen", ware, ober_id)
+    bericht["mengeneinheiten_vorgeschlagen"] = _schlage_me_gruppen_vor(db, tenant_id, auswahl, me_gruppen)
     db.execute(text(
         "INSERT INTO domain_shared.system_properties "
         "(id, tenant_id, property_key, property_value, property_type, category, description) "
@@ -238,10 +279,57 @@ def installiere(db: Session, tenant_id: str, hauptgruppen: Optional[Iterable[str
     return bericht
 
 
+def _installiere_me_gruppen(db: Session, tenant_id: str, bericht: dict[str, Any]) -> dict[str, str]:
+    """Grundeinheiten und Mengeneinheitengruppen des Profils; vorhandene (gleiche Nummer) bleiben unveraendert."""
+    from app.services.mengeneinheiten_grund import richte_grundeinheiten_ein
+
+    richte_grundeinheiten_ein(db, tenant_id)
+    vorhanden = {str(nr): (str(gid), aktiv, (be, ek, vk, pr)) for gid, nr, aktiv, be, ek, vk, pr in db.execute(text(
+        "SELECT id, gruppe_nr, coalesce(aktiv, true), bestand_einheit, ek_einheit, vk_einheit, preis_einheit "
+        "FROM domain_shared.artikel_mengeneinheitengruppen WHERE tenant_id = :t"), {"t": tenant_id}).all()}
+    ids: dict[str, str] = {}
+    for g in ME_GRUPPEN:
+        if g.nr in vorhanden:
+            gid, aktiv, einheiten = vorhanden[g.nr]
+            if aktiv:
+                ids[g.nr] = gid
+            if einheiten != (g.bestand, g.ek, g.vk, g.preis):
+                bericht["abweichend"].append(f"ME-Gruppe {g.nr} ({'/'.join(str(e) for e in einheiten)})")
+            continue
+        gid = str(uuid7())
+        db.execute(text(
+            "INSERT INTO domain_shared.artikel_mengeneinheitengruppen (id, tenant_id, gruppe_nr, bezeichnung, "
+            "bestand_einheit, ek_einheit, vk_einheit, preis_einheit, aktiv) "
+            "VALUES (:id, :t, :nr, :bez, :be, :ek, :vk, :pr, true)"),
+            {"id": gid, "t": tenant_id, "nr": g.nr, "bez": g.bezeichnung, "be": g.bestand, "ek": g.ek, "vk": g.vk,
+             "pr": g.preis})
+        ids[g.nr] = gid
+    return ids
+
+
+def _schlage_me_gruppen_vor(db: Session, tenant_id: str, hauptgruppen: list[str],
+                            me_gruppen: dict[str, str]) -> list[str]:
+    """Traegt den Vorschlag an Warengruppen der Auswahl ohne Vorschlag ein - ein gepflegter Vorschlag bleibt."""
+    in_auswahl = {w.nr for h in hauptgruppen for o in _NACH_NR[h].unter for w in o.unter}
+    eingetragen = []
+    for wg_nr, me_nr in WARENGRUPPE_ME.items():
+        if wg_nr not in in_auswahl or me_nr not in me_gruppen:
+            continue
+        treffer = db.execute(text(
+            "UPDATE domain_shared.warengruppen SET mengeneinheitengruppe_id = :g "
+            "WHERE tenant_id = :t AND gruppe_nr = :nr AND mengeneinheitengruppe_id IS NULL RETURNING gruppe_nr"),
+            {"g": me_gruppen[me_nr], "t": tenant_id, "nr": wg_nr}).scalar()
+        if treffer is not None:
+            eingetragen.append(str(treffer))
+    return eingetragen
+
+
 def zusammenfassung(bericht: dict[str, Any]) -> str:
     teile = [f"{bericht['angelegt']} Gruppen angelegt", f"{bericht['vorhanden']} schon vorhanden"]
     if bericht["abweichend"]:
         teile.append("abweichend belassen: " + "; ".join(bericht["abweichend"]))
+    if bericht.get("mengeneinheiten_vorgeschlagen"):
+        teile.append(f"{len(bericht['mengeneinheiten_vorgeschlagen'])} Warengruppen mit Mengeneinheiten-Vorschlag")
     if bericht.get("standardartikel_zugeordnet"):
         teile.append(f"{len(bericht['standardartikel_zugeordnet'])} Standardartikel eingeordnet")
     return ", ".join(teile)

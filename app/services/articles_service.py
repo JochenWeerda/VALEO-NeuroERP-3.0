@@ -189,7 +189,12 @@ def to_article_schema(row: ArticleModel) -> Article:
             "dimensions": row.dimensions,
             "einheit_typ": getattr(row, "einheit_typ", None),
             "einheit_faktor": getattr(row, "einheit_faktor", None),
-            "einheit_preiseinheit": getattr(row, "einheit_preiseinheit", None),
+            "mengeneinheitengruppe_id": getattr(row, "mengeneinheitengruppe_id", None),
+            "mengeneinheitengruppe_nr": getattr(row, "mengeneinheitengruppe_nr", None),
+            "mengeneinheitengruppe_bezeichnung": getattr(row, "mengeneinheitengruppe_bezeichnung", None),
+            "preiseinheit_abweichend": getattr(row, "preiseinheit_abweichend", None),
+            "kalkulation_preiseinheit": (getattr(row, "preiseinheit_abweichend", None)
+                                         or getattr(row, "gruppe_preiseinheit", None)),
             "gebinde_groesse": getattr(row, "gebinde_groesse", None),
             "gebinde_einheit": getattr(row, "gebinde_einheit", None),
             "current_stock": _non_negative_attr(row, "current_stock"),
@@ -215,3 +220,39 @@ def warengruppe_id_zur_nummer(db: Session, tenant_id: str, gruppe_nr: Optional[s
         raise HTTPException(status_code=422, detail=f"Warengruppe {nr} ist beim Mandanten nicht angelegt oder "
                                                     "inaktiv - zuerst in der Warengruppenpflege anlegen.")
     return str(gid)
+
+
+def mengeneinheitengruppe_id_zur_nummer(db: Session, tenant_id: str, gruppe_nr: Optional[str]) -> Optional[str]:
+    """Die aktive Mengeneinheitengruppe des Mandanten zur Nummer - leer heisst: keine Gruppe."""
+    nr = (gruppe_nr or "").strip()
+    if not nr:
+        return None
+    gid = db.execute(text("SELECT id FROM domain_shared.artikel_mengeneinheitengruppen WHERE tenant_id = :t "
+                          "AND gruppe_nr = :nr AND aktiv"), {"t": tenant_id, "nr": nr}).scalar()
+    if gid is None:
+        raise HTTPException(status_code=422, detail=f"Mengeneinheitengruppe {nr} ist beim Mandanten nicht angelegt "
+                                                    "oder inaktiv - zuerst in der Mengeneinheitenpflege anlegen.")
+    return str(gid)
+
+
+def mengeneinheitengruppe_vorschlag(db: Session, tenant_id: str, warengruppe_id: Optional[str]) -> Optional[str]:
+    """Vorschlag der Warengruppe fuer neue Artikel (Vorgabe 10.12.2026) - nur eine aktive Gruppe, sonst keiner."""
+    if not warengruppe_id:
+        return None
+    gid = db.execute(text(
+        "SELECT g.id FROM domain_shared.warengruppen w JOIN domain_shared.artikel_mengeneinheitengruppen g "
+        "ON g.id = w.mengeneinheitengruppe_id AND g.tenant_id = w.tenant_id AND g.aktiv "
+        "WHERE w.id = :w AND w.tenant_id = :t"), {"w": warengruppe_id, "t": tenant_id}).scalar()
+    return str(gid) if gid is not None else None
+
+
+def preiseinheit_pruefen(db: Session, tenant_id: str, kuerzel: Optional[str]) -> Optional[str]:
+    """Abweichender Kalkulationspreisbezug: Kuerzel einer aktiven Mengeneinheit des Mandanten - leer heisst: keiner."""
+    kz = (kuerzel or "").strip()
+    if not kz:
+        return None
+    treffer = db.execute(text("SELECT einheit_kuerzel FROM domain_shared.artikel_mengeneinheiten WHERE tenant_id = :t "
+                              "AND lower(einheit_kuerzel) = lower(:kz) AND aktiv"), {"t": tenant_id, "kz": kz}).scalar()
+    if treffer is None:
+        raise HTTPException(status_code=422, detail=f"Preiseinheit {kz} ist keine aktive Mengeneinheit des Mandanten.")
+    return str(treffer)

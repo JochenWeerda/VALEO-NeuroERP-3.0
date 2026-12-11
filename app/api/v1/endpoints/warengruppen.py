@@ -65,6 +65,8 @@ class WarengruppeCreate(BaseModel):
     gruppe_nr: str = Field(..., max_length=20)
     bezeichnung: str
     ober_id: str
+    mengeneinheitengruppe_nr: Optional[str] = Field(
+        None, max_length=20, description="Vorschlag der Mengeneinheitengruppe fuer neue Artikel (leer = keiner)")
 
 
 class WarengruppeOut(BaseModel):
@@ -72,8 +74,21 @@ class WarengruppeOut(BaseModel):
     gruppe_nr: str
     bezeichnung: str
     ober_id: str
+    mengeneinheitengruppe_id: Optional[str] = None
+    mengeneinheitengruppe_nr: Optional[str] = None
     aktiv: bool
     created_at: datetime
+
+
+# Warengruppe samt Nummer des Mengeneinheitengruppen-Vorschlags (Spalten ohne Praefix bleiben eindeutig).
+_WG_LESEN = ("SELECT w.*, (SELECT g.gruppe_nr FROM domain_shared.artikel_mengeneinheitengruppen g "
+             "WHERE g.id = w.mengeneinheitengruppe_id) AS mengeneinheitengruppe_nr FROM domain_shared.warengruppen w")
+
+
+def _me_gruppe_id(db, tenant_id: str, nr: Optional[str]) -> Optional[str]:
+    from app.services.articles_service import mengeneinheitengruppe_id_zur_nummer
+
+    return mengeneinheitengruppe_id_zur_nummer(db, tenant_id, nr)
 
 
 class WarengruppeHierarchieOut(BaseModel):
@@ -244,7 +259,7 @@ def list_warengruppen(
     db=Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
-    sql = "SELECT * FROM domain_shared.warengruppen WHERE tenant_id = :tid AND aktiv = true"
+    sql = _WG_LESEN + " WHERE tenant_id = :tid AND aktiv = true"
     params: dict = {"tid": tenant_id}
     if ober_id:
         sql += " AND ober_id = :oid"
@@ -277,7 +292,9 @@ def artikel_ohne_warengruppe(limit: int = Query(500, ge=1, le=5000), db=Depends(
 @router.get("/{gruppe_nr}", response_model=WarengruppeOut, summary="Warengruppe abrufen")
 def get_warengruppe(gruppe_nr: str, db=Depends(get_db), tenant_id: str = Depends(get_tenant_id)):
     row = db.execute(text("""
-        SELECT * FROM domain_shared.warengruppen
+        SELECT w.*, (SELECT g.gruppe_nr FROM domain_shared.artikel_mengeneinheitengruppen g
+                       WHERE g.id = w.mengeneinheitengruppe_id) AS mengeneinheitengruppe_nr
+          FROM domain_shared.warengruppen w
         WHERE tenant_id = :tid AND (id::text = :nr OR gruppe_nr = :nr) AND aktiv = true
     """), {"tid": tenant_id, "nr": gruppe_nr}).fetchone()
     if row is None:
@@ -303,13 +320,14 @@ def create_warengruppe(
         raise HTTPException(409, f"Warengruppe {payload.gruppe_nr} bereits vorhanden.")
     new_id = uuid7()
     db.execute(text("""
-        INSERT INTO domain_shared.warengruppen (id, tenant_id, gruppe_nr, bezeichnung, ober_id)
-        VALUES (:id, :tid, :nr, :bez, :oid)
+        INSERT INTO domain_shared.warengruppen (id, tenant_id, gruppe_nr, bezeichnung, ober_id, mengeneinheitengruppe_id)
+        VALUES (:id, :tid, :nr, :bez, :oid, :meg)
     """), {"id": new_id, "tid": tenant_id, "nr": payload.gruppe_nr,
-           "bez": payload.bezeichnung, "oid": payload.ober_id})
+           "bez": payload.bezeichnung, "oid": payload.ober_id,
+           "meg": _me_gruppe_id(db, tenant_id, payload.mengeneinheitengruppe_nr)})
     db.commit()
     row = db.execute(text(
-        "SELECT * FROM domain_shared.warengruppen WHERE id = :id"
+        _WG_LESEN + " WHERE id = :id"
     ), {"id": new_id}).fetchone()
     return WarengruppeOut(**dict(row._mapping))
 
@@ -330,11 +348,19 @@ def update_warengruppe(
         UPDATE domain_shared.warengruppen SET bezeichnung = :bez, ober_id = :oid
         WHERE tenant_id = :tid AND gruppe_nr = :nr AND aktiv = true
     """), {"bez": payload.bezeichnung, "oid": payload.ober_id, "tid": tenant_id, "nr": gruppe_nr})
+    if "mengeneinheitengruppe_nr" in payload.model_fields_set:  # nicht gesendet = Vorschlag bleibt
+        db.execute(text("UPDATE domain_shared.warengruppen SET mengeneinheitengruppe_id = :meg "
+                        "WHERE tenant_id = :tid AND gruppe_nr = :nr"),
+                   {"meg": _me_gruppe_id(db, tenant_id, payload.mengeneinheitengruppe_nr), "tid": tenant_id,
+                    "nr": gruppe_nr})
     db.commit()
     if result.rowcount == 0:
         raise HTTPException(404, f"Warengruppe {gruppe_nr} nicht gefunden.")
     row = db.execute(text("""
-        SELECT * FROM domain_shared.warengruppen WHERE tenant_id = :tid AND gruppe_nr = :nr
+        SELECT w.*, (SELECT g.gruppe_nr FROM domain_shared.artikel_mengeneinheitengruppen g
+                       WHERE g.id = w.mengeneinheitengruppe_id) AS mengeneinheitengruppe_nr
+          FROM domain_shared.warengruppen w
+         WHERE tenant_id = :tid AND gruppe_nr = :nr
     """), {"tid": tenant_id, "nr": gruppe_nr}).fetchone()
     return WarengruppeOut(**dict(row._mapping))
 
@@ -364,7 +390,9 @@ def get_warengruppe_hierarchie(
 ):
     """Gibt Warengruppe mit vollständiger Hierarchie zurück."""
     wg = db.execute(text("""
-        SELECT * FROM domain_shared.warengruppen
+        SELECT w.*, (SELECT g.gruppe_nr FROM domain_shared.artikel_mengeneinheitengruppen g
+                       WHERE g.id = w.mengeneinheitengruppe_id) AS mengeneinheitengruppe_nr
+          FROM domain_shared.warengruppen w
         WHERE tenant_id = :tid AND gruppe_nr = :nr
     """), {"tid": tenant_id, "nr": gruppe_nr}).fetchone()
     if not wg:

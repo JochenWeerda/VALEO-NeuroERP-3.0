@@ -44,6 +44,7 @@ class WarengruppenProfilBericht(BaseModel):
     abweichend: list[str]
     hauptgruppen: list[str]
     standardartikel_zugeordnet: list[str] = []
+    mengeneinheiten_vorgeschlagen: list[str] = []
 
 
 class WarengruppenProfilStand(BaseModel):

@@ -46,6 +46,9 @@ GRUNDEINHEITEN: tuple[Grundeinheit, ...] = (
     Grundeinheit(13, "h", "Stunde", "HUR", 2),
     Grundeinheit(14, "sack", "Sack", "SA", 0),
     Grundeinheit(15, "pal", "Palette", "PF", 0),
+    # Saatgut nach Einheiten (Mais, Hybridgetreide, Raps): Zaehleinheit ohne globale Kornzahl und ohne kg-Faktor -
+    # die Definition haengt an Artikel/Zuechter, das Gewicht an der Partie (Spec preisbezug-saatguteinheiten-20261210).
+    Grundeinheit(16, "eh", "Einheit (Saatgut)", "C62", 0),
 )
 
 UN_CODE = {g.kuerzel: g.un_code for g in GRUNDEINHEITEN}
