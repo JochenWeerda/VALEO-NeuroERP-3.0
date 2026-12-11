@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1011,
-    "screens_with_actions": 483,
+    "actions": 1014,
+    "screens_with_actions": 484,
     "domains": 52
   },
   "actions": [
@@ -103,6 +103,74 @@
         "humanApprovalRequired": true,
         "requiresConfirmation": true,
         "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:admin-suite/branchenprofil-warengruppen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (admin-suite/branchenprofil-warengruppen)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "admin-suite/branchenprofil-warengruppen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "admin-suite/branchenprofil-warengruppen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:admin-suite/branchenprofil-warengruppen:hauptgruppe_uebernehmen",
+      "label": "Hauptgruppe uebernehmen",
+      "description": "Hauptgruppe uebernehmen (admin-suite/branchenprofil-warengruppen)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "admin-suite/branchenprofil-warengruppen",
+      "intent_phrases": [
+        "Hauptgruppe uebernehmen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "admin-suite/branchenprofil-warengruppen",
+        "actionKey": "hauptgruppe_uebernehmen",
+        "commandEndpoint": "/api/v1/stammdaten/branchenprofil/warengruppen/{entity_id}/installieren",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "artikel.create",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:admin-suite/branchenprofil-warengruppen:profil_uebernehmen",
+      "label": "Ganzes Profil uebernehmen",
+      "description": "Ganzes Profil uebernehmen (admin-suite/branchenprofil-warengruppen)",
+      "category": "mask-action",
+      "domain": "inventory",
+      "mask": "admin-suite/branchenprofil-warengruppen",
+      "intent_phrases": [
+        "Ganzes Profil uebernehmen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "admin-suite/branchenprofil-warengruppen",
+        "actionKey": "profil_uebernehmen",
+        "commandEndpoint": "/api/v1/stammdaten/branchenprofil/warengruppen/installieren",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "artikel.create",
+        "requiresConfirmation": true,
         "dangerLevel": "moderate"
       }
     },

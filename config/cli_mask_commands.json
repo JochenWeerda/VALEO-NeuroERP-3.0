@@ -5,6 +5,8 @@
   "mask:abrechnung/eb-lieferschein-kontrolle:resolve",
   "mask:abrechnung/eb-lieferschein-kontrolle:start_work",
   "mask:abrechnung/eb-lieferschein-kontrolle:waive",
+  "mask:admin-suite/branchenprofil-warengruppen:hauptgruppe_uebernehmen",
+  "mask:admin-suite/branchenprofil-warengruppen:profil_uebernehmen",
   "mask:admin-suite/connectoren:imap_abrufen",
   "mask:admin-suite/connectoren:imap_speichern",
   "mask:admin-suite/connectoren:imap_testen",
@@ -584,7 +586,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 747,
+  "kein_endpunkt": 748,
   "pfadparameter": 7
  }
 }

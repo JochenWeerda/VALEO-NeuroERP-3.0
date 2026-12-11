@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (830 Masken).
+> Generiert aus `app/core/screen_definitions.py` (831 Masken).
 
 ## Übersicht
 
@@ -19,6 +19,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 |---|---|---|---|---|---|
 | `abrechnung/eb-lieferschein-kontrolle` | EB-Lieferschein-Kontrolle | finance | niedrig | — | `GET /api/v1/masks/abrechnung/eb-lieferschein-kontrolle/agent-contract` |
 | `admin-suite` | VALEO Admin Suite | admin | niedrig | — | `GET /api/v1/masks/admin-suite/agent-contract` |
+| `admin-suite/branchenprofil-warengruppen` | Warengruppen | inventory | mittel | — | `GET /api/v1/masks/admin-suite/branchenprofil-warengruppen/agent-contract` |
 | `admin-suite/compliance` | Compliance Evidence | admin | niedrig | — | `GET /api/v1/masks/admin-suite/compliance/agent-contract` |
 | `admin-suite/connectoren` | Auto-Capture-Connectoren | admin | mittel | — | `GET /api/v1/masks/admin-suite/connectoren/agent-contract` |
 | `admin-suite/connectors` | Connector Hub | admin | niedrig | — | `GET /api/v1/masks/admin-suite/connectors/agent-contract` |
@@ -19338,6 +19339,41 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 ---
 
 ## Domäne: inventory
+
+### `admin-suite/branchenprofil-warengruppen` — Warengruppen
+
+**Zweck:** Warengruppenhierarchie fuer einen Landhandel vorschlagen; Vorhandenes bleibt unveraendert.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/admin-suite/branchenprofil-warengruppen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/admin-suite/branchenprofil-warengruppen/agent-contract` |
+| Readiness | `GET /api/v1/masks/admin-suite/branchenprofil-warengruppen/readiness` |
+| Rollout-Route | `/mask-rollout/admin-suite__branchenprofil-warengruppen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/branchenprofil/warengruppen`
+
+**MCP-Tools (Domäne):**
+
+- `wms.lot.trace` — scope `inventory:read`, Risiko niedrig
+- `wms.cell.status` — scope `inventory:read`, Risiko niedrig
+
+**Beispiel-Prompts:**
+
+- Welche Hauptwarengruppen des Profils fehlen noch?
+- Uebernimm die Hauptwarengruppe 200.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `profil_uebernehmen` | Ganzes Profil uebernehmen | moderate | nein | `/api/v1/stammdaten/branchenprofil/warengruppen/installieren` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
 
 ### `admin-suite/standardartikel` — Standardrollen
 
