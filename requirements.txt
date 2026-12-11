@@ -80,8 +80,10 @@ PyYAML==6.0.1
 langchain-core>=0.3.65,<2.0.0
 langgraph==1.2.14
 # Workflow-Zwischenstaende in PostgreSQL (app/agents/workflows/zwischenstand.py), kein SQLite-Paket mehr.
-# langgraph-sdk 0.4.16 (10.12.2026) wechselt auf meteorjson - ungepruefte native Abhaengigkeit, daher fest auf 0.4.15.
-langgraph-sdk==0.4.15
+# orjson hat seit 11.12.2026 vier Advisories ohne Fix (PYSEC-2026-4403..4406); langgraph-sdk >= 0.4.16 und
+# langsmith >= 0.16.12 nutzen stattdessen meteorjson (Trail of Bits). Untergrenzen halten orjson aus dem Baum.
+langgraph-sdk>=0.4.16,<0.5.0
+langsmith>=0.16.12
 
 # Rate limiting
 slowapi==0.1.9
