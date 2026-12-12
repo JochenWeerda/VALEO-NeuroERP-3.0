@@ -1721,3 +1721,7 @@ Die private GitHub App VALEO Doku Snapshots ist nur auf diesem Repository instal
 ## M4-SAATGUT-EH-KERN-20261212 — zur Abnahme, Codex
 
 Ziel und Dateibesitz: app/core/saatgut_einheiten.py und tests/test_saatgut_einheiten.py. Gewicht je Partie, Garantie und Gebindemengen über vorhandene Einheitenprofile prüfen. Abnahme an 25-kg-Sack, 500-kg-Big-Bag und zwei Hybridpartien. Fehlende Partiedaten lassen das Logistikgewicht offen. Gemessenes Nettogewicht je EH hat Vorrang vor der Berechnung aus TKG und gegebenenfalls Keimfähigkeit. Lokal 25 neue und 33 bestehende Tests grün, Ruff grün. Noch offen sind Persistenz, Masken- und Belegintegration und E2E-Abnahme.
+
+### M0-SAATGUT-RLS-341-20261212 — reserviert, Codex
+
+Besitz im eigenen PR #341: Modulbeschreibung in app/core/saatgut_einheiten.py und dieser Abschnitt. Den falschen Lesebefund für domain_agrar.agrar_saatgut aufklären, Matrix und Lineage ohne DB sowie Rechentests prüfen. Keine Änderung an RLS, Generatoren oder Schema.
