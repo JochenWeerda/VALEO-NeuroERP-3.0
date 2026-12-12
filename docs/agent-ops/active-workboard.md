@@ -4,7 +4,7 @@ type: reference
 audience: [agent, entwickler]
 owner: Claude Code
 status: aktiv
-last_reviewed: 2026-11-23
+last_reviewed: 2026-12-11
 version: 3.3.0
 description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — kanonisches Format mit Von/Owner/Stand/Ziel/Dateibesitz/Abnahme-Feldern.
 ---
@@ -1711,3 +1711,9 @@ Migrations- und Schema-Drift-Gate (Nutzerauftrag 06.12.): `check_migration_safet
 - 2026-12-10 Claude: Artikelmodell Agrarhandel - Wettbewerbs-/Gap-Analyse mit Quellen (AMIC, Business Central) und ADR 'Rahmen statt Sortiment' (docs/specs/stammdaten/, docs/adr/adr-artikelmodell-20261210.md) - Branch claude/artikelmodell-analyse-20261210.
 - 2026-12-10 Claude: CI-Reparatur - langgraph-sdk 0.4.16 wechselt auf meteorjson, langgraph-checkpoint-sqlite importiert orjson undeklariert; langgraph-sdk==0.4.15 und orjson==3.11.7 fest - Branch claude/ci-orjson-pin-20261210.
 - 2026-12-10 Claude: LangGraph-Zwischenstaende in PostgreSQL statt SQLite (domain_shared.agent_workflow_zwischenstaende, RLS); Bestellvorschlag-Freigabe wird in den Stand geschrieben; langgraph-checkpoint-sqlite entfaellt - Branch claude/workflow-zwischenstand-pg-20261210.
+
+## Engineering-Metriken und Drift-Dashboard
+
+Beide Generatoren aktualisieren ihre Doku-Seiten ueber eigene Bot-Pull-Requests. Die Engineering-Metriken liegen kanonisch unter Entwickler-Dokumentation. Die Veroeffentlichung verwendet den tatsaechlich beobachteten Stand des Bot-Zweigs als Lease.
+
+Die private GitHub App VALEO Doku Snapshots ist nur auf diesem Repository installiert. GitHub Actions erzeugt aus der Repository-Variable `DOCS_SNAPSHOT_APP_ID` und dem Actions-Secret `DOCS_SNAPSHOT_APP_PRIVATE_KEY` ein kurzlebiges Installationstoken mit Schreibrechten fuer Inhalte und Pull Requests. Ohne gesetzte Variable bleiben die Snapshots als Workflow-Artefakte verfuegbar. Der Standard-Workflow-Token bleibt lesend. Der Bot aktualisiert ausschliesslich die Snapshot-Zweige und ihre Pull Requests.
