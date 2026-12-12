@@ -1742,6 +1742,10 @@ Ziel: lesende Auswahl ausgelieferter, noch fakturierbarer Positionen im bestehen
 
 Stand 12.12.2026 auf main 8ab9bea nach #341. Die Auswahl nutzt das Belegdatum in Betriebszeit und den Status completed (Auslieferung). Geschäftstage mit 23/25 Stunden, Eingabegrenzen und Parameterbindung lokal geprüft. Zehn neue Unit-Tests, 65 Regressionstests und acht Abnahmeblätter grün. Der O2C-Test verwendet einen eigenen Kunden, die vorhandene Transaktion und require_db ohne fest hinterlegte Zugangsdaten. Kein lokaler Prüfstand. In der PR-CI beide test_vk05_* in tests/test_o2c_kette_docflow.py mit Fixture k auf Ausführung prüfen. Danach geschützte Auswahl in der Verkaufsmaske und Probedruck vorbereiten. P1 bleibt offen, keine Buchungsfreigabe.
 
-## M4-VK05-KONTROLLLISTE-20261213 — reserviert, Codex
+## M4-VK05-KONTROLLLISTE-20261213 — zur Abnahme, Codex
 
 Offener Teil aus VK-05 nach #344. Besitz: Kontrollliste in app/services/o2c_chain_service.py, tests/test_vk05_auswahl.py und dieser Eintrag. Kundengrenze, Währungstrennung, Einzelpositionen und Mengen je Einheit vor Probedruck prüfen. Rein lesend.
+
+Stand 13.12.2026 auf main f3d344c. PostgreSQL-Job 150840085270 auf 32e0745 bestätigt alle sechs O2C-Tests einschließlich beider VK-05-Fälle. invoice_preview liest je Kunde, Filiale und Zeitraum genau einmal, erhält Quellversionen und trennt Restmengen je Währung und Einheit. Doppelte Positionen, Kundenwechsel, fehlende Einheiten/Währungen und unplausible Restmengen brechen die Vorschau ab. 20 VK-05- und 32 Saatguttests lokal grün, Ruff grün. Ohne lokalen PostgreSQL-Prüfstand bleibt die DB-Prüfung bei CI. Nächster Schritt: geschützte Verkaufsroute mit Berechtigungs- und Mandantentest, danach Maske und Probedruck. P1 bleibt offen, vor Buchung unter Sperre neu prüfen.
+
+#340 liegt auf #338, dessen Migration ist noch zu prüfen. #341, #342, #343 und #344 sind in main. Doc Drift Report nach #343 auf main auslösen und Bot-PR belegen, sobald der Workflow-Start verfügbar ist.
