@@ -1718,6 +1718,6 @@ Beide Generatoren aktualisieren ihre Doku-Seiten ueber eigene Bot-Pull-Requests.
 
 Die private GitHub App VALEO Doku Snapshots ist nur auf diesem Repository installiert. GitHub Actions erzeugt aus der Repository-Variable `DOCS_SNAPSHOT_APP_ID` und dem Actions-Secret `DOCS_SNAPSHOT_APP_PRIVATE_KEY` ein kurzlebiges Installationstoken mit Schreibrechten fuer Inhalte und Pull Requests. Ohne gesetzte Variable bleiben die Snapshots als Workflow-Artefakte verfuegbar. Der Standard-Workflow-Token bleibt lesend. Der Bot aktualisiert ausschliesslich die Snapshot-Zweige und ihre Pull Requests.
 
-## M4-SAATGUT-EH-KERN-20261212 — reserviert, Codex
+## M4-SAATGUT-EH-KERN-20261212 — zur Abnahme, Codex
 
-Ziel und Dateibesitz: app/core/saatgut_einheiten.py und tests/test_saatgut_einheiten.py. Gewicht je Partie, Garantie und Gebindemengen über vorhandene Einheitenprofile prüfen. Abnahme an 25-kg-Sack, 500-kg-Big-Bag und zwei Hybridpartien. Offenes Risiko: fehlende Partiedaten dürfen keinen festen Artikelwert erzeugen.
+Ziel und Dateibesitz: app/core/saatgut_einheiten.py und tests/test_saatgut_einheiten.py. Gewicht je Partie, Garantie und Gebindemengen über vorhandene Einheitenprofile prüfen. Abnahme an 25-kg-Sack, 500-kg-Big-Bag und zwei Hybridpartien. Fehlende Partiedaten lassen das Logistikgewicht offen. Gemessenes Nettogewicht je EH hat Vorrang vor der Berechnung aus TKG und gegebenenfalls Keimfähigkeit. Lokal 25 neue und 33 bestehende Tests grün, Ruff grün. Noch offen sind Persistenz, Masken- und Belegintegration und E2E-Abnahme.
