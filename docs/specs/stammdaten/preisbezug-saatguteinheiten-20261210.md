@@ -3,7 +3,7 @@ title: Einheitlicher Kalkulationspreisbezug und Saatgut nach Einheiten
 status: active
 owner: Claude Code
 type: spec
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-12
 ---
 
 # Einheitlicher Kalkulationspreisbezug und Saatgut nach Einheiten
@@ -24,7 +24,7 @@ Ergänzung derselben Nachricht: **Mengeneinheiten sind anpassbare Vorschläge be
    | Mineralfutter | kg | EUR/dt |
    | Getreide | t | EUR/t |
    | Pflanzenschutz flüssig / fest | l / kg | EUR/l / EUR/kg |
-   | Konventionelles Saatgetreide | kg | EUR/dt |
+   | Klassisches Z-Saatgetreide (Linienzüchtung) | kg, auch als Sack oder Big Bag | EUR/dt |
    | Saatmais, Hybridgetreide, Hybrid-/Linienraps | EH | EUR/EH |
 
 2. **Preisebenen** werden getrennt geführt: Originalpreisbezug des Lieferanten, Preisbezug des Belegs,
@@ -50,6 +50,18 @@ Ergänzung derselben Nachricht: **Mengeneinheiten sind anpassbare Vorschläge be
    Stammdatenänderungen wirken nur auf neue Belege.
 8. **Vorschläge statt Vorgaben:** Mengeneinheitsgruppe und Kalkulationspreisbezug werden bei der Artikelanlage
    vorgeschlagen, etwa aus der Warengruppe, und sind am Artikel anpassbar.
+
+### Ergänzung zu Phase B vom 12.12.2026
+
+Bei **Hybridgetreide mit Keimzahlgarantie** ist die garantierte Anzahl keimfähiger Körner je EH die
+vertragliche Bezugsgröße. Die physische Kornzahl und die gemessene Keimfähigkeit der Partie bleiben
+getrennte Angaben. Maßgeblich ist die Deklaration des konkreten Artikels.
+
+Bei **klassischem Z-Saatgetreide aus Linienzüchtung** wird die Menge nach Gewicht geführt. Ein Sack
+mit 25 kg und ein Big Bag mit 500 kg sind Beispiele für artikelbezogene Gebinde. Einkauf und Verkauf
+dürfen in Gebinden erfasst werden. Bestand in kg und Preisbezug in EUR/dt ergeben sich aus dem
+Nettogewicht. Für diese Umrechnung sind weder Kornzahl je EH noch TKG oder Keimfähigkeit erforderlich.
+Die Partiedaten bleiben für Qualitätsnachweis und Aussaatberatung erhalten.
 
 ## 2. Bestand (Konsolidieren vor Neuentwicklung)
 
@@ -98,6 +110,9 @@ Ergänzung derselben Nachricht: **Mengeneinheiten sind anpassbare Vorschläge be
 | 8 | Big Bag mit mehreren EH | 4 |
 | 9 | Saatgutkosten je Hektar bei verschiedenen EH-Definitionen | 5 |
 | 10 | Unveränderbarkeit gebuchter Mengen-, Umrechnungs- und Preisbezüge | 1–4 |
+| 11 | Z-Liniengetreide, 4 Säcke à 25 kg ergeben 100 kg und 1 dt Abrechnungsmenge, ohne EH-Angabe | 4 |
+| 12 | Z-Liniengetreide, 1 Big Bag à 500 kg und 20 Säcke à 25 kg ergeben jeweils 5 dt und bei gleichem EUR/dt denselben Warenwert | 4 |
+| 13 | Hybridgetreide, 2 EH à 900.000 garantiert keimfähige Körner ergeben 1.800.000 garantiert keimfähige Körner, auch bei unterschiedlichem Partiegewicht | 4 |
 
 ## 5. Quellen (laut Nutzervorgabe; vor Übernahme von Werten nachlesen)
 
