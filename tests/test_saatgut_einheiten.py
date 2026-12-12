@@ -75,7 +75,7 @@ def test_gemessenes_gewicht_hat_vorrang_und_gilt_nur_in_der_charge():
         {"tkg_gramm": D(0)},
         {"keimfaehigkeit_prozent": D(101)},
         {"keimfaehigkeit_prozent": D(0)},
-        {"netto_kg_je_eh": D("-1")},
+        {"netto_kg_je_eh": D(-1)},
         {"netto_kg_je_eh": D("NaN")},
         {"tkg_gramm": D("Infinity")},
     ],
@@ -117,6 +117,25 @@ def test_eh_gewicht_darf_nicht_am_artikel_stehen():
         saatgutmenge(falsch, D(1), "EH")
 
 
-def test_keine_stillschweigende_annahme_zur_bezugsbasis():
+@pytest.mark.parametrize("bezug", ["unbekannt", "keimfaehig", None])
+def test_keine_stillschweigende_annahme_zur_bezugsbasis(bezug):
+    with pytest.raises(TypeError, match="Kornbezug"):
+        SaatgutEH(900_000, bezug)
+
+
+@pytest.mark.parametrize(
+    "angaben",
+    [
+        {"keimfaehigkeit_prozent": D(101)},
+        {"keimfaehigkeit_prozent": D("NaN")},
+        {"tkg_gramm": D(-1)},
+        {"tkg_gramm": D("Infinity")},
+    ],
+)
+def test_gewichtsware_verwirft_keine_fehlerhaften_qualitaetsdaten(angaben):
     with pytest.raises(ValueError):
-        SaatgutEH(900_000, "unbekannt")
+        saatgutmenge(LINIE, D(1), "Sack", **angaben)
+
+
+def test_gewichtsware_akzeptiert_volle_keimfaehigkeit_ohne_gewichtszuschlag():
+    assert saatgutmenge(LINIE, D(1), "Sack", keimfaehigkeit_prozent=D(100)).kg == D(25)

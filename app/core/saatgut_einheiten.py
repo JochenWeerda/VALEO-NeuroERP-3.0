@@ -1,4 +1,4 @@
-"""Saatgut: deklarierte Körner je EH, Nettogewicht und Abrechnung getrennt halten."""
+"""Saatgutmengen aus Gebinde, Kornzahl je EH und partieweisem Nettogewicht berechnen."""
 
 from __future__ import annotations
 
@@ -6,7 +6,12 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import Enum
 
-from app.core.agrar_units import ArtikelEinheiten, ChargenEinheiten, ist_zulaessige_menge, normalisiere
+from app.core.agrar_units import (
+    ArtikelEinheiten,
+    ChargenEinheiten,
+    ist_zulaessige_menge,
+    normalisiere,
+)
 
 
 class Kornbezug(str, Enum):
@@ -17,6 +22,15 @@ class Kornbezug(str, Enum):
 def _positiv(wert: Decimal, feld: str) -> None:
     if not isinstance(wert, Decimal) or not wert.is_finite() or wert <= 0:
         raise ValueError(f"{feld} muss eine positive endliche Dezimalzahl sein.")
+
+
+def _pruefe_qualitaet(tkg_gramm: Decimal | None, keimfaehigkeit_prozent: Decimal | None) -> None:
+    if keimfaehigkeit_prozent is not None:
+        _positiv(keimfaehigkeit_prozent, "Keimfähigkeit")
+        if keimfaehigkeit_prozent > 100:
+            raise ValueError("Keimfähigkeit über 100 Prozent.")
+    if tkg_gramm is not None:
+        _positiv(tkg_gramm, "Tausendkorngewicht")
 
 
 @dataclass(frozen=True)
@@ -30,7 +44,7 @@ class SaatgutEH:
         if type(self.koerner_je_eh) is not int or self.koerner_je_eh <= 0:
             raise ValueError("Kornzahl je EH muss positiv und ganzzahlig sein.")
         if not isinstance(self.bezug, Kornbezug):
-            raise ValueError("Kornbezug fehlt oder ist unbekannt.")
+            raise TypeError("Kornbezug muss ein Wert des Enums Kornbezug sein.")
 
     def partie(
         self,
@@ -46,12 +60,7 @@ class SaatgutEH:
             raise ValueError("Partienummer und Bestandsführung in EH erforderlich.")
         if artikel.faktor("eh", "kg") is not None:
             raise ValueError("Kein fixes EH-Gewicht am Artikel zulässig.")
-        if keimfaehigkeit_prozent is not None:
-            _positiv(keimfaehigkeit_prozent, "Keimfähigkeit")
-            if keimfaehigkeit_prozent > 100:
-                raise ValueError("Keimfähigkeit über 100 Prozent.")
-        if tkg_gramm is not None:
-            _positiv(tkg_gramm, "Tausendkorngewicht")
+        _pruefe_qualitaet(tkg_gramm, keimfaehigkeit_prozent)
         gewicht = netto_kg_je_eh
         if gewicht is not None:
             _positiv(gewicht, "Nettogewicht")
@@ -95,6 +104,7 @@ def saatgutmenge(
     bestand = menge * faktor
     _positiv(bestand, "Bestandsmenge")
     if basis == "kg" and deklaration is None and netto_kg_je_eh is None:
+        _pruefe_qualitaet(tkg_gramm, keimfaehigkeit_prozent)
         return SaatgutMenge(bestand, None, None)
     if basis != "einheit" or deklaration is None:
         raise ValueError("Bestandseinheit und EH-Deklaration passen nicht zusammen.")
