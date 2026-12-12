@@ -1735,3 +1735,7 @@ Besitz im eigenen PR #341: Modulbeschreibung in app/core/saatgut_einheiten.py un
 Besitz: app/core/saatgut_einheiten.py, tests/test_saatgut_einheiten.py. Auch bei kg-Ware übergebene unplausible Qualitätsdaten ablehnen, die Umrechnung von gültigen Werten unabhängig halten. Typ und Wert des Kornbezugs prüfen.
 
 Stand 12.12.2026 auf #341 (41b0f9d56): Das einzelne Wort im Modulkommentar traf den ORM-Klassennamen. Fachlich präzisiert, kein Tabellenzugriff und keine Änderung an den Generatoren. Ungültige TKG- und Keimfähigkeitsangaben bei Gewichtsware führen zu ValueError, ein untypisierter Kornbezug zu TypeError. Gültige Angaben ändern das Nettogewicht nicht. 32 Saatgut- und 33 Einheitenfälle isoliert grün, Ruff, SQL-, Mandanten- und DB-freier Architekturcheck einschließlich Matrix und Lineage grün. Kein TEST_DATABASE_URL, vor_push stoppt vor DB-Prüfung. Nächster Schritt: erneute PR-CI einschließlich Backend auswerten, danach Belegintegration mit #338 abstimmen. #340 ist auf dem Zweig von #338 integriert (f327e5a), die Übernahme in main steht aus.
+
+## M4-VK05-LIEFERSCHEINAUSWAHL-20261212 — reserviert, Codex
+
+Ziel: lesende Auswahl ausgelieferter, noch fakturierbarer Positionen im bestehenden O2C-Dienst. Besitz: app/services/o2c_chain_service.py, tests/test_o2c_kette_docflow.py, tests/test_vk05_auswahl.py und Abnahmeblatt Verkauf mit generierter Übersicht. Abnahme: Zeitraum, Niederlassung, Kunde, Mandant, Teilrechnung, Storno und Direktrechnung. Keine Buchung oder neue Route. Live-Nachweis über PostgreSQL-CI.
