@@ -1725,3 +1725,7 @@ Ziel und Dateibesitz: app/core/saatgut_einheiten.py und tests/test_saatgut_einhe
 ### M0-SAATGUT-RLS-341-20261212 — reserviert, Codex
 
 Besitz im eigenen PR #341: Modulbeschreibung in app/core/saatgut_einheiten.py und dieser Abschnitt. Den falschen Lesebefund für domain_agrar.agrar_saatgut aufklären, Matrix und Lineage ohne DB sowie Rechentests prüfen. Keine Änderung an RLS, Generatoren oder Schema.
+
+### M4-SAATGUT-QUALITAET-341-20261212 — reserviert, Codex
+
+Besitz: app/core/saatgut_einheiten.py, tests/test_saatgut_einheiten.py. Auch bei kg-Ware übergebene unplausible Qualitätsdaten ablehnen, die Umrechnung von gültigen Werten unabhängig halten. Typ und Wert des Kornbezugs prüfen.
