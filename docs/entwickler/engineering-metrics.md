@@ -4,14 +4,14 @@ type: reference
 audience: [entwickler, ki-agent, product]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-11
+last_reviewed: 2026-12-12
 version: 3.0.0
-generated: 2026-12-11
+generated: 2026-12-12
 ---
 
 # AI Engineering Metrics
 
-> **Automatisch generiert** · Daten seit: `2026-09-12` · Stand: `2026-12-11`
+> **Automatisch generiert** · Daten seit: `2026-09-13` · Stand: `2026-12-12`
 
 ## Überblick
 
