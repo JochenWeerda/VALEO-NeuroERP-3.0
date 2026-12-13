@@ -1805,3 +1805,7 @@ Stand 13.12.2026 nach #349 und #350 auf main 1ce810a. [Übergabe](handshakes/cod
 Offen laut Übergabe zur Kundensuche. Besitz für VK-05 an packages/frontend-web/src/app/route-aliases.json, tests/test_vk05_routen.py, Abnahmeblatt Verkauf mit generierter Übersicht und VK-05-Handshake. Vorhandene Rechnungslisten gegen Router und Inventar prüfen. Keine Änderung der Buchung.
 
 Stand 13.12.2026 auf main 501dbef nach #351. [Übergabe](handshakes/codex-vk05-mengenkontrolle-ui-20261213.md). Alle drei Einstiege abgeglichen, Router unverändert, Verkaufsinventar 49 Studio-Routen. Drei Unit-Tests, Ruff, Routing-Integrität, acht Domänenblätter und sieben Maskenprüfungen grün. Aliasregister im Impact-Preflight unklassifiziert, deshalb die sieben Prüfungen einzeln ausgeführt. vor_push stoppte ohne TEST_DATABASE_URL, PostgreSQL-Nachweis über CI offen. Nächster Schritt ist der Test der Quellsperre bei Belegnummer und paralleler Versionsänderung. VK-05 bleibt teilweise.
+
+## M4-VK05-QUELLSPERRE-20261213 — reserviert, Codex
+
+Offen laut Übergabe nach #352. Besitz: app/services/docflow_service.py, tests/test_vk05_quellsperre.py, VK-05-Handshake und dieser Eintrag. Abnahme: Sperre der internen Lieferschein-ID auch bei Belegnummer und Versionsprüfung nach konkurrierender Änderung. Risiko: parallele Übernahme derselben Restmenge. Keine API- oder Schemaänderung und keine Sammelbuchung.
