@@ -1,6 +1,6 @@
 # VK-05 – Mengenkontrolle in der Rechnungsliste
 
-Codex, 13.12.2026. Abhängig von der API aus PR #349. Erst nach dieser API integrieren.
+Codex, 13.12.2026. API aus #349 und Listen aus #350 sind in main integriert.
 
 ## Bedienung
 
@@ -9,7 +9,10 @@ In der Rechnungsliste unter `/sales/rechnungen` oder `/sales/rechnungen-liste`
 bleibt erhalten. Die Sichtbarkeit folgt der generierten Rollenprojektion für
 Lieferschein-Lesen und Rechnungs-Bearbeitung. Die API prüft die Rechte erneut.
 
-Die interne Kunden-ID eingeben, Niederlassung und beide Belegtage wählen.
+Kunden per Suchbegriff, Nummer oder Name suchen und einen Treffer auswählen.
+Die Suche beginnt bei zwei Zeichen, die Namensteilsuche bei drei. Pfeiltasten
+und Eingabe übernehmen den markierten Treffer. Freitext allein reicht nicht.
+Danach Niederlassung und beide Belegtage wählen.
 Voreinstellung ist die Hauptgeschäftsstelle am aktuellen Geschäftstag.
 „Mengen prüfen“ zeigt die Positionen nach Währung und die Summen je Einheit.
 „Probedruck als PDF“ liest dieselbe Auswahl erneut. Zwischenzeitliche
@@ -29,10 +32,29 @@ reservieren nichts und lösen keine Rechnung aus.
   und heruntergeladene PDF-Bytes mit dem synthetischen Kontrolldruck überein.
   Kein Nachweis für das Layout der vollständigen Anwendung oder eine echte Anmeldung.
 
+## Kundensuche am 13.12.2026
+
+Die Partnerauswahl nutzt wie die Rechnungsanlage
+`GET /api/v1/belege/sales_invoice/partner-auswahl`. Das Feld `value` liefert
+die interne ID aus `domain_crm.customers`. Die Kundennummer ist nur Anzeige.
+Die Suche hat einen eigenen, auf den geöffneten Dialog beschränkten Cache.
+Bei neuer Eingabe werden vorherige Treffer ausgeblendet und die bisherige
+Kundenauswahl samt Mengenvorschau wird verworfen.
+
+Neun Tests der Mengenkontrolle und sechs des gemeinsamen Suchfelds bestanden.
+Der isolierte Chromium-Test bei 1280 und 390 Pixeln nutzte den API-Client und
+die FastAPI-Router für Partnerauswahl, Vorschau und PDF. Anmeldung und Datenbank
+waren simuliert. Die angezeigte Nummer 1001 wurde als ID K1 übergeben.
+Die heruntergeladene Datei stimmte bytegenau mit dem erzeugten PDF überein.
+
 ## Nächster Schritt
 
-Nach Integration von #349 beide Listen im angemeldeten System mit echten
-Berechtigungsgrenzen und autorisierten Testdaten gegen die API prüfen.
-Kundensuche mit verifizierter DocFlow-Kunden-ID ergänzen. VK-05 bleibt P1.
-Für die spätere Sammelbuchung bleiben die idempotente Übernahme, Versionsprüfung
-und erneute Restmengenprüfung unter Sperre offen.
+Das Abnahmeblatt führt die inventarisierten Wege `sales/rechnungen` und
+`verkauf/rechnungen` (Weiterleitung). Der Router und der Architekturindex
+enthalten außerdem `sales/rechnungen-liste`. Dieser Einstieg fehlt im
+Maskeninventar. Die Zuordnung vor der Abnahme klären.
+
+Beide Rechnungslisten mit echter Anmeldung und autorisierten Daten des
+gemeinsamen Prüfstands prüfen. VK-05 bleibt P1. Für die spätere Sammelbuchung
+bleiben die idempotente Übernahme, Versionsprüfung und erneute Restmengenprüfung
+unter Sperre offen.
