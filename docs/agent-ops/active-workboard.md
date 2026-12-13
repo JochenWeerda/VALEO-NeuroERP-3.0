@@ -1714,7 +1714,7 @@ Migrations- und Schema-Drift-Gate (Nutzerauftrag 06.12.): `check_migration_safet
 
 ## M0-DOC-SNAPSHOT-FF-20261212 — zur Abnahme, Codex
 
-Dateibesitz: scripts/publish_docs_snapshot.sh, scripts/docs_snapshot_push.py, tests/test_docs_snapshot_push.py. GH013 bei abweichender Bot-Historie beheben. Nur die generierte Seite darf abweichen. Gleichzeitige Updates müssen geschützt bleiben. Sechs Tests mit lokaler Git-Historie und isoliertem Transport sowie Ruff grün. Echter Workflow-Test auf main ausstehend. Metriken vor der Änderung erfolgreich (#342).
+Dateibesitz: scripts/publish_docs_snapshot.sh, scripts/docs_snapshot_push.py, tests/test_docs_snapshot_push.py. GH013 bei abweichender Bot-Historie beheben. Nur die generierte Seite darf abweichen. Gleichzeitige Updates müssen geschützt bleiben. Sechs Tests mit lokaler Git-Historie und isoliertem Transport sowie Ruff grün. #343 ist in main (Merge 093122d). Der spätere Metrik-Folge-PR #342 ist in main (Merge f3d344c). Der letzte manuelle Doc-Drift-Lauf #25 vom 12.12.2026, 19:21 CET lag vor dem Merge von #343 und schlug fehl. Ein erneuter Lauf auf aktuellem main und der daraus entstehende Bot-PR sind noch nicht belegt; die verfügbare Browser-Sitzung ist nicht bei GitHub angemeldet und die GitHub-Schnittstelle bietet keinen Workflow-Dispatch.
 
 ## Engineering-Metriken und Drift-Dashboard
 
@@ -1732,9 +1732,9 @@ Stand 13.12.2026 auf main f3d344c. PostgreSQL-Job 150840085270 auf 32e0745 best�
 
 Parallel liefert #345 den PDF-Probedruck mit eigener Rechteprüfung. Vor der Anbindung an die Maske beide Pfade auf dieselben Berechtigungen und Positionsgrenzen prüfen. Die Kontrollliste ist eine interne Datenaufbereitung ohne externe Route.
 
-## M4-SAATGUT-EH-KERN-20261212 — zur Abnahme, Codex
+## M4-SAATGUT-EH-KERN-20261212 — abgeschlossen, Codex
 
-Ziel und Dateibesitz: app/core/saatgut_einheiten.py und tests/test_saatgut_einheiten.py. Gewicht je Partie, Garantie und Gebindemengen über vorhandene Einheitenprofile prüfen. Abnahme an 25-kg-Sack, 500-kg-Big-Bag und zwei Hybridpartien. Fehlende Partiedaten lassen das Logistikgewicht offen. Gemessenes Nettogewicht je EH hat Vorrang vor der Berechnung aus TKG und gegebenenfalls Keimfähigkeit. Lokal 25 neue und 33 bestehende Tests grün, Ruff grün. Noch offen sind Persistenz, Masken- und Belegintegration und E2E-Abnahme.
+Ziel und Dateibesitz: app/core/saatgut_einheiten.py und tests/test_saatgut_einheiten.py. Gewicht je Partie, Garantie und Gebindemengen über vorhandene Einheitenprofile prüfen. Abnahme an 25-kg-Sack, 500-kg-Big-Bag und zwei Hybridpartien. Fehlende Partiedaten lassen das Logistikgewicht offen. Gemessenes Nettogewicht je EH hat Vorrang vor der Berechnung aus TKG und gegebenenfalls Keimfähigkeit. Lokal 25 neue und 33 bestehende Tests grün, Ruff grün. Rechenkern in #341 über zehn grüne Workflows nach main übernommen (Merge 8ab9bea). Persistenz, Masken- und Belegintegration bleiben eigenständige Folgepakete.
 
 ### M0-SAATGUT-RLS-341-20261212 — zur Abnahme, Codex
 
@@ -1806,8 +1806,16 @@ Offen laut Übergabe zur Kundensuche. Besitz für VK-05 an packages/frontend-web
 
 Stand 13.12.2026 auf main 501dbef nach #351. [Übergabe](handshakes/codex-vk05-mengenkontrolle-ui-20261213.md). Alle drei Einstiege abgeglichen, Router unverändert, Verkaufsinventar 49 Studio-Routen. Drei Unit-Tests, Ruff, Routing-Integrität, acht Domänenblätter und sieben Maskenprüfungen grün. Aliasregister im Impact-Preflight unklassifiziert, deshalb die sieben Prüfungen einzeln ausgeführt. vor_push stoppte ohne TEST_DATABASE_URL, PostgreSQL-Nachweis über CI offen. Nächster Schritt ist der Test der Quellsperre bei Belegnummer und paralleler Versionsänderung. VK-05 bleibt teilweise.
 
-## M4-VK05-QUELLSPERRE-20261213 — zur Abnahme, Codex
+## M4-VK05-QUELLSPERRE-20261213 — abgeschlossen, Codex
 
 Offen laut Übergabe nach #352. Besitz: app/services/docflow_service.py, tests/test_vk05_quellsperre.py, VK-05-Handshake und dieser Eintrag. Abnahme: Sperre der internen Lieferschein-ID auch bei Belegnummer und Versionsprüfung nach konkurrierender Änderung. Risiko: parallele Übernahme derselben Restmenge. Keine API- oder Schemaänderung und keine Sammelbuchung.
 
-Stand 13.12.2026 nach zehn erfolgreichen Workflows und Übernahme von #352 in main (3a05252). [Übergabe](handshakes/codex-vk05-mengenkontrolle-ui-20261213.md). Quellabfrage mit Zeilensperre, Versionsprüfung nach Sperrerhalt. Vier Unit-Fälle und drei PostgreSQL-Fälle zur Prüfung eingereicht. Lokal keine konfigurierte TEST_DATABASE_URL, Windows-Sitzung unterbrochen. CI-Nachweis offen. VK-05 bleibt P1, angemeldeter Browserlauf und Sammelbuchung stehen aus.
+Stand 13.12.2026: #353 nach zehn grünen Workflows in main übernommen (Merge dd564ce). [Übergabe](handshakes/codex-vk05-mengenkontrolle-ui-20261213.md). Quellabfrage mit Zeilensperre, Versionsprüfung nach Sperrerhalt. Alle sieben neuen Fälle im vollständigen Backend-Lauf grün; PostgreSQL-Lauf 755 bestanden, vollständiger Lauf 29.870 bestanden. VK-05 bleibt P1, angemeldeter Browserlauf und Sammelbuchung stehen aus.
+
+
+## M0-INTEGRATIONSNACHWEIS-20261213 — abgeschlossen, Codex
+
+Ziel: die priorisierten Integrationen #340 bis #343 und #353 gegen main, CI und Folgeaufgaben belegen. Besitz: nur dieser Workboard-Eintrag und die bereits zugehörigen Statusabschnitte im Workboard. Abnahme: Zielzweig von #340 ausdrücklich festhalten, #341 bis #343 und #353 mit Merge-Commit und Prüfstatus unterscheiden, Doc-Drift-Restblocker belegen. Keine Code-, Workflow- oder Schemaänderung.
+
+
+Stand 13.12.2026: #340 wurde mit Zielzweig claude/mengeneinheitengruppe-artikel-20261211 in #338 übernommen (f327e5a), nicht in main. #338 hat zehn grüne historische Workflows, ist gegen aktuelles main jedoch nicht zusammenführbar; Bestandsprüfung und Konfliktauflösung bleiben offen. #341 ist in main (8ab9bea), #342 in main (f3d344c), #343 in main (093122d) und #353 in main (dd564ce). Der erneute Doc-Drift-Lauf nach #343 bleibt der dokumentierte M0-Blocker. Keine fremde PR ungeprüft übernommen.
