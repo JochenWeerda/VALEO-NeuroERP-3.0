@@ -86,6 +86,7 @@ prozesse:
     routen: []
     rolle: VERKAUF / Fakturierung
     nachweise:
+      - tests/test_vk05_api.py
       - tests/test_vk05_auswahl.py
       - tests/test_vk05_kontrolldruck.py
       - tests/test_o2c_kette_docflow.py::test_vk05_auslieferung_teilrechnung_und_mandant
@@ -97,10 +98,11 @@ prozesse:
       stornierte geben sie frei. Eine aktive Direktrechnung zum Auftrag sperrt den Lieferweg. Auswahl ohne
       Reservierung. PostgreSQL-Nachweis aus PR 344 im Workboard. invoice_control_pdf verlangt Lieferschein-Leserecht
       und Bearbeitungsrecht fuer Verkaufsrechnungen. Der Probedruck zeigt Mengen ohne Preise nach Waehrung,
-      Artikel und Einheit getrennt. Vor der Uebernahme je Kunde und Waehrung trennen und
+      Artikel und Einheit getrennt. POST /api/v1/sales/o2c/invoice-preview und invoice-control.pdf
+      verwenden den verifizierten Mandanten und dieselben Rollen. Vor der Uebernahme je Kunde und Waehrung trennen und
       Mengen in DocFlow unter Sperre erneut pruefen (convert und quelle_uebernehmen).
     luecken:
-      - text: Anbindung von Auswahl und Probedruck an API und Maske sowie idempotenter Sammellauf mit Browsernachweis fehlen
+      - text: Anbindung von Auswahl und Probedruck an die Verkaufsmaske sowie idempotenter Sammellauf mit Browsernachweis fehlen
         prio: P1
   - id: VK-06
     name: Rechnungsausgangsbuch

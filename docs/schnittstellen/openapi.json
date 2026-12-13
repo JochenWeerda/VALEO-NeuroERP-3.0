@@ -90285,6 +90285,156 @@
         "title": "InventurgruppeOut",
         "type": "object"
       },
+      "InvoiceControlFilter": {
+        "additionalProperties": false,
+        "properties": {
+          "branch_number": {
+            "maximum": 19.0,
+            "minimum": 0.0,
+            "title": "Branch Number",
+            "type": "integer"
+          },
+          "customer_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customer_id",
+          "branch_number",
+          "start",
+          "end"
+        ],
+        "title": "InvoiceControlFilter",
+        "type": "object"
+      },
+      "InvoiceControlGroup": {
+        "properties": {
+          "branch_number": {
+            "title": "Branch Number",
+            "type": "integer"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "customer_id": {
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceControlItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "quantities_by_unit": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Quantities By Unit",
+            "type": "object"
+          }
+        },
+        "required": [
+          "customer_id",
+          "branch_number",
+          "currency",
+          "items",
+          "quantities_by_unit"
+        ],
+        "title": "InvoiceControlGroup",
+        "type": "object"
+      },
+      "InvoiceControlItem": {
+        "properties": {
+          "allocated_quantity": {
+            "title": "Allocated Quantity",
+            "type": "string"
+          },
+          "article_number": {
+            "title": "Article Number",
+            "type": "string"
+          },
+          "delivered_quantity": {
+            "title": "Delivered Quantity",
+            "type": "string"
+          },
+          "delivery_id": {
+            "title": "Delivery Id",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "doc_number": {
+            "title": "Doc Number",
+            "type": "string"
+          },
+          "document_date": {
+            "format": "date-time",
+            "title": "Document Date",
+            "type": "string"
+          },
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "line_number": {
+            "title": "Line Number",
+            "type": "integer"
+          },
+          "open_quantity": {
+            "title": "Open Quantity",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "delivery_id",
+          "doc_number",
+          "document_date",
+          "version",
+          "item_id",
+          "line_number",
+          "article_number",
+          "description",
+          "unit",
+          "delivered_quantity",
+          "allocated_quantity",
+          "open_quantity"
+        ],
+        "title": "InvoiceControlItem",
+        "type": "object"
+      },
       "InvoiceOut": {
         "description": "Eingangsrechnung, die der Bestellung zugeordnet ist.",
         "properties": {
@@ -402935,6 +403085,106 @@
           }
         ],
         "summary": "O2C-Kette je Auftrag (Angebot→Auftrag→Lieferschein→Rechnung)",
+        "tags": [
+          "sales",
+          "o2c",
+          "sales",
+          "o2c"
+        ]
+      }
+    },
+    "/api/v1/sales/o2c/invoice-control.pdf": {
+      "post": {
+        "description": "Aktuelle Auswahl erneut lesen. Kein Rechnungsdruck und keine Buchung.",
+        "operationId": "invoice_control_pdf_api_v1_sales_o2c_invoice_control_pdf_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceControlFilter"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unverbindlichen Probedruck der offenen Liefermengen abrufen",
+        "tags": [
+          "sales",
+          "o2c",
+          "sales",
+          "o2c"
+        ]
+      }
+    },
+    "/api/v1/sales/o2c/invoice-preview": {
+      "post": {
+        "description": "Nur Mengenkontrolle ohne Reservierung. Dezimalmengen werden als Zeichenketten übertragen.",
+        "operationId": "invoice_preview_api_v1_sales_o2c_invoice_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceControlFilter"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/InvoiceControlGroup"
+                  },
+                  "title": "Response Invoice Preview Api V1 Sales O2C Invoice Preview Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Offene Lieferpositionen für die Sammelfakturierung prüfen",
         "tags": [
           "sales",
           "o2c",

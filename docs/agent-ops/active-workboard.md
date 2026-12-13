@@ -1773,3 +1773,17 @@ Stand 13.12.2026 auf main 73fc2b8 nach #345 und #346. Beide Ausgaben verlangen v
 Offener Verlustnachweis vor #338. Besitz: scripts/sql/preiseinheit_vorpruefung.sql, tests/test_preiseinheit_vorpruefung.py und docs/agent-ops/handshakes/codex-preiseinheit-vorpruefung.md. Nur Zählwerte für einen Mandanten, inklusive unbekannter und mehrdeutiger Treffer. Kein Eingriff in den fremden Zweig, keine Migration oder Datenänderung.
 
 Stand 13.12.2026 auf main 51a6af2 nach #347. [Übergabe zur Prüfung](handshakes/codex-preiseinheit-vorpruefung.md). Aliasregeln mit dem ausgewerteten SQL von #338 bei f327e5a abgeglichen. Berichts- und Testabfrage syntaktisch als ein SELECT geprüft. 94 lokale Unit-Tests einschließlich VK-05 und Saatgut sowie Ruff grün. Kein lokaler Prüfstand. Nächster Schritt ist der PostgreSQL-Nachweis im PR mit bericht(require_db), danach die getrennte Bestandsprüfung vor einer Entscheidung über #338. Keine Daten erhoben und keine Migration freigegeben. VK-05 bleibt für API und Maske offen.
+
+## M4-VK05-API-20261213 — zur Abnahme, Codex
+
+Offener API-Teil aus VK-05. Besitz: app/api/v1/endpoints/o2c_chain.py, tests/test_vk05_api.py, CRM-API-Doku, VK-05-Abnahmeblatt, Impact-Notiz und abgeleitete Register. Lesende Kontrollliste und PDF mit geprüfter Identität und Mandant. Keine Migration und keine Buchung.
+
+Stand 13.12.2026 auf main c3a00ef nach #348. [API-Übergabe](handoffs/vk05-api-20261213-impact-note.md). Zwei POST-Abfragen für Vorschau und PDF, beide ohne Buchung. Rechnungsrolle am Router und zusätzliche Belegprüfung im Dienst. 22 HTTP-Tests mit simulierten Claims und DB-Sitzung, insgesamt 116 lokale Unit-Tests grün. Ruff, Rollenprüfung, acht Abnahmeblätter, Architekturabgleich und OpenAPI grün. ADR-Navigation nachgeneriert und separat grün geprüft. vor_push stoppte mangels TEST_DATABASE_URL. PostgreSQL und Quality Gate in PR-CI prüfen. Weiter mit der Verkaufsmaske samt Browsernachweis und unverbindlichem Probedruck. VK-05 bleibt P1.
+
+#348 wurde nach neun grünen Workflows übernommen. [PostgreSQL-Job](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/49061305383/job/150913298341) bestätigt test_aliase_mehrdeutigkeit_und_mandantengrenze mit bericht(require_db) und synthetischen Werten. Keine Bestandsprüfung. Vor #338 bei f327e5a Schutz der verwertbaren Stammdaten und Prüfung der Produktivmarke vor DROP COLUMN entsprechend ADR vom 08.12. klären. Der Bot-PR nach #343 ist weiter offen.
+
+## M0-VK05-ADR-349-20261213 — zur Abnahme, Codex
+
+Offen aus Docs Governance in #349, Job 150947167121. Besitz: docs/adr/adr-vk05-kontrolle-20261213.md und dieser Eintrag. Status, Datum und Abschnitte nach bestehendem Governance-Vertrag prüfen. Keine Änderung der Gates.
+
+Die vier Fehler des Governance-Jobs wurden lokal reproduziert. Status bleibt Proposed, Datum und Abschnitte sind jetzt maschinenlesbar. Alle fünf Dokumentationsprüfungen und der datenbankfreie Preflight für die Nachlieferung bestanden. vor_push ohne TEST_DATABASE_URL gestoppt. Nächster Schritt ist der neue CI-Lauf für #349 vor Übernahme in main. Browserabnahme bleibt offen.
