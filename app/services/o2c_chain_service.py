@@ -61,6 +61,20 @@ class O2CChainService:
         ).mappings()
         return [dict(row) for row in rows]
 
+    def invoice_control_pdf(
+        self, *, user: Any, customer_id: str, branch_number: int, start: date, end: date,
+    ) -> bytes:
+        """VK-05: Kontrollausdruck nur für die Sachbearbeitung der Verkaufsrechnung."""
+        from app.auth.beleg_roles import verlange
+        from app.core.vk05_kontrolldruck import kontroll_pdf
+
+        verlange(user, "lesen", "sales_delivery")
+        verlange(user, "bearbeiten", "sales_invoice")
+        rows = self.list_invoice_candidates(
+            customer_id=customer_id, branch_number=branch_number, start=start, end=end,
+        )
+        return kontroll_pdf(rows, customer_id=customer_id, branch_number=branch_number, start=start, end=end)
+
     def list_invoice_candidates(
         self, *, customer_id: str, branch_number: int, start: date, end: date,
     ) -> list[dict[str, Any]]:

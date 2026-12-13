@@ -87,17 +87,20 @@ prozesse:
     rolle: VERKAUF / Fakturierung
     nachweise:
       - tests/test_vk05_auswahl.py
+      - tests/test_vk05_kontrolldruck.py
       - tests/test_o2c_kette_docflow.py::test_vk05_auslieferung_teilrechnung_und_mandant
       - tests/test_o2c_kette_docflow.py::test_vk05_storno_und_direktrechnung
     status: teilweise
     befund: >-
-      Stand 12.12.2026: O2CChainService.list_invoice_candidates liest abgeschlossene Lieferscheinpositionen
+      Stand 13.12.2026: O2CChainService.list_invoice_candidates liest abgeschlossene Lieferscheinpositionen
       nach Mandant, Kunde, Niederlassung und Belegdatum in Betriebszeit. Aktive Teilrechnungen belegen Mengen,
       stornierte geben sie frei. Eine aktive Direktrechnung zum Auftrag sperrt den Lieferweg. Auswahl ohne
-      Reservierung. PostgreSQL-Nachweis im PR pruefen. Vor der Uebernahme je Kunde und Waehrung trennen und
+      Reservierung. PostgreSQL-Nachweis aus PR 344 im Workboard. invoice_control_pdf verlangt Lieferschein-Leserecht
+      und Bearbeitungsrecht fuer Verkaufsrechnungen. Der Probedruck zeigt Mengen ohne Preise nach Waehrung,
+      Artikel und Einheit getrennt. Vor der Uebernahme je Kunde und Waehrung trennen und
       Mengen in DocFlow unter Sperre erneut pruefen (convert und quelle_uebernehmen).
     luecken:
-      - text: Auswahl per API und Maske, Kontrolle, Probedruck und idempotenter Sammellauf mit Browsernachweis fehlen
+      - text: Anbindung von Auswahl und Probedruck an API und Maske sowie idempotenter Sammellauf mit Browsernachweis fehlen
         prio: P1
   - id: VK-06
     name: Rechnungsausgangsbuch
