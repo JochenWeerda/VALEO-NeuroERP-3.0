@@ -58,13 +58,24 @@ Einstiege im Abnahmeblatt mit Aliasregister und generiertem Routerinventar.
 Alle drei Fälle und acht Domänenblätter bestanden. Die 49 Studio-Routen im
 Verkaufsinventar belegen die strukturelle Zuordnung.
 
-## Nächster Schritt
+## Quellsperre am 13.12.2026
 
-Vor der Sammelbuchung zwei konkurrierende Zugriffe auf denselben Lieferschein
-prüfen. In DocFlowService.quelle_uebernehmen erfolgt die Sperre vor der
-Auflösung einer Belegnummer in die interne ID. In convert wird der Kopf
-vor der Sperre geladen. Die Tests sollen sicherstellen, dass die tatsächlich
-verwendete Quelle gesperrt und die Version nach dem Warten aktuell ist.
+Nach [#352](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/352)
+auf main 3a05252. Beim Sammeln sperrt DocflowService zunächst das Ziel und
+prüft die Wiederholung mit der ursprünglichen Eingabe. Die Quellabfrage
+sperrt den aktiven Beleg des Mandanten anhand der ID oder Belegnummer.
+Die ID hat Vorrang. Bei mehrdeutiger Nummer ist eine interne ID nötig.
+Die Umwandlung liest Version und Kundenzuordnung erst nach der Sperre.
+
+In tests/test_vk05_quellsperre.py ändert die erste Sitzung Version und
+Währung eines synthetischen Lieferscheins. Erst wenn PostgreSQL die
+Blockierung der zweiten Sitzung meldet, wird die Änderung bestätigt.
+Erwartet werden ein Versionskonflikt bei der Umwandlung und ein
+Währungskonflikt beim Sammeln über ID oder Nummer. Diese Tests prüfen
+keine vollständige konkurrierende Buchung. Ausführung im PostgreSQL-Job
+mit require_db prüfen.
+
+## Nächster Schritt
 
 Beide Rechnungslisten mit echter Anmeldung und autorisierten Daten des
 gemeinsamen Prüfstands prüfen. VK-05 bleibt P1. Für die spätere Sammelbuchung
