@@ -1768,9 +1768,11 @@ Stand 13.12.2026 auf main 73fc2b8 nach #345 und #346. Beide Ausgaben verlangen v
 
 #338 enthält #340. Vor Übernahme den Umgang mit nicht zuordenbaren Freitexten vor DROP COLUMN einheit_preiseinheit klären. Der manuelle Doc Drift Report nach #343 und der Bot-PR bleiben unbelegt.
 
-## M4-VK05-MENGENKONTROLLE-UI-20261213 — reserviert, Codex
+## M4-VK05-MENGENKONTROLLE-UI-20261213 — zur Abnahme, Codex
 
 Offener Maskenteil aus VK-05, abhängig von #349. Besitz unter packages/frontend-web/src: components/sales/InvoiceControl.tsx, pages/verkauf/rechnungen-worklist.tsx, pages/sales/rechnungen-liste.tsx und __tests__/pages/belege/invoice-control.test.tsx. Lesende Vorschau und PDF mit der bestehenden Belegliste, ohne Buchung. Dazu eigener Handoff.
+
+[Übergabe und Abnahmegrenzen](handshakes/codex-vk05-mengenkontrolle-ui-20261213.md). Vorschau und PDF in beiden Listen. Sechs Komponententests, fokussierte Typprüfung, sieben Maskenprüfungen und zwei isolierte Chromium-Fälle mit simuliertem Transport bestanden. Erst nach #349 integrieren. Nächster Schritt ist der angemeldete Browsernachweis samt Kundenwahl. P1 bleibt offen.
 
 ## M0-PREISEINHEIT-VORPRUEFUNG-20261213 — zur Abnahme, Codex
 
