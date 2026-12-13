@@ -62,15 +62,20 @@ class O2CChainService:
         ).mappings()
         return [dict(row) for row in rows]
 
+    @staticmethod
+    def _require_invoice_control(user: Any) -> None:
+        from app.auth.beleg_roles import verlange
+
+        verlange(user, "lesen", "sales_delivery")
+        verlange(user, "bearbeiten", "sales_invoice")
+
     def invoice_control_pdf(
         self, *, user: Any, customer_id: str, branch_number: int, start: date, end: date,
     ) -> bytes:
         """VK-05: Kontrollausdruck nur für die Sachbearbeitung der Verkaufsrechnung."""
-        from app.auth.beleg_roles import verlange
         from app.core.vk05_kontrolldruck import kontroll_pdf
 
-        verlange(user, "lesen", "sales_delivery")
-        verlange(user, "bearbeiten", "sales_invoice")
+        self._require_invoice_control(user)
         rows = self.list_invoice_candidates(
             customer_id=customer_id, branch_number=branch_number, start=start, end=end,
         )
@@ -135,28 +140,18 @@ class O2CChainService:
         return [dict(row) for row in rows]
 
     def invoice_preview(
-        self, *, customer_id: str, branch_number: int, start: date, end: date,
+        self, *, user: Any, customer_id: str, branch_number: int, start: date, end: date,
     ) -> list[dict[str, Any]]:
         """VK-05: Kontrollliste ohne Buchung. Mengen nur innerhalb derselben Einheit addieren."""
+        from app.core.vk05_kontrolldruck import kontrollpositionen
+
+        self._require_invoice_control(user)
         rows = self.list_invoice_candidates(
             customer_id=customer_id, branch_number=branch_number, start=start, end=end,
         )
         groups: dict[str, dict[str, Any]] = {}
-        seen = set()
-        for row in rows:
-            if row["customer_id"] != customer_id:
-                raise ValueError("Abweichender Kunde in der Fakturauswahl")
-            key = (row["delivery_id"], row["item_id"])
-            if key in seen:
-                raise ValueError("Doppelte Lieferscheinposition")
-            seen.add(key)
-            currency = (row["currency"] or "").strip()
-            unit = (row["unit"] or "").strip()
-            if not currency or not unit:
-                raise ValueError("Währung oder Mengeneinheit fehlt")
+        for row, currency, _, unit in kontrollpositionen(rows, customer_id):
             quantity = row["open_quantity"]
-            if not quantity.is_finite() or not 0 < quantity <= row["delivered_quantity"]:
-                raise ValueError("Ungültige Restmenge")
             group = groups.setdefault(currency, {
                 "customer_id": customer_id, "branch_number": branch_number, "currency": currency,
                 "items": [], "quantities_by_unit": {},
