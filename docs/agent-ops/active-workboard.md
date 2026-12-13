@@ -1793,3 +1793,9 @@ Stand 13.12.2026 auf main c3a00ef nach #348. [API-Übergabe](handoffs/vk05-api-2
 Offen aus Docs Governance in #349, Job 150947167121. Besitz: docs/adr/adr-vk05-kontrolle-20261213.md und dieser Eintrag. Status, Datum und Abschnitte nach bestehendem Governance-Vertrag prüfen. Keine Änderung der Gates.
 
 Die vier Fehler des Governance-Jobs wurden lokal reproduziert. Status bleibt Proposed, Datum und Abschnitte sind jetzt maschinenlesbar. Alle fünf Dokumentationsprüfungen und der datenbankfreie Preflight für die Nachlieferung bestanden. vor_push ohne TEST_DATABASE_URL gestoppt. Nächster Schritt ist der neue CI-Lauf für #349 vor Übernahme in main. Browserabnahme bleibt offen.
+
+## M4-VK05-KUNDENSUCHE-20261213 — zur Abnahme, Codex
+
+Offen nach #350. Besitz unter packages/frontend-web/src: components/sales/InvoiceControl.tsx, components/mask-builder/hooks/useLookupSearch.ts und renderers/LookupField.tsx im Mask Builder sowie __tests__/pages/belege/invoice-control.test.tsx. Bestehende Beleg-Partnerauswahl für Rechnungen nutzen, alte Treffer und fremde Kontexte ausschließen. VK-05-Abnahmeblatt und Handoff aktualisieren. Keine Buchung oder API-Änderung.
+
+Stand 13.12.2026 nach #349 und #350 auf main 1ce810a. [Übergabe](handshakes/codex-vk05-mengenkontrolle-ui-20261213.md). DocFlow-Partnerauswahl mit isolierter Suche, Anzeige der Kundennummer und Übernahme der internen ID. Neun VK-05- und sechs Lookup-Tests sowie fokussierte Typprüfung grün. Chromium mit echtem API-Client und FastAPI-Routern bei 1280 und 390 Pixeln bestanden, Identität und DB simuliert. Sieben Maskenprüfungen einzeln grün, da der Preflight die vier geänderten Frontend-Pfade nicht klassifiziert. vor_push stoppte ohne TEST_DATABASE_URL. Nächster Schritt ist der Abgleich der zusätzlichen Routerseite sales/rechnungen-liste mit route-aliases.json und der Browsernachweis im angemeldeten System. P1 für den Sammellauf bleibt offen.

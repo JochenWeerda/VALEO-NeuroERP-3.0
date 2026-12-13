@@ -19,6 +19,7 @@ export const LookupField = memo(function LookupField({
   onSelect,
   create,
   selectedLabel,
+  currentOnly = false,
 }: {
   field: RenderFieldPlan
   value: unknown
@@ -34,6 +35,8 @@ export const LookupField = memo(function LookupField({
   create?: LookupCreateAction
   /** Anzeige fuer einen von aussen gesetzten Wert (z. B. nach der Neuanlage), solange nichts anderes gewaehlt ist. */
   selectedLabel?: string
+  /** Bei sensiblen Auswahlen nur Treffer des aktuellen Suchbegriffs anbieten. */
+  currentOnly?: boolean
 }): JSX.Element {
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<{ value: string; label: string; endpoint?: string } | null>(null)
@@ -51,6 +54,7 @@ export const LookupField = memo(function LookupField({
   const vorschlagsliste = Boolean(field.suggestOnFocus) && !query.trim()
   const search = useLookupSearch({
     endpoint: lookupEndpoint,
+    currentOnly,
     query,
     minChars: vorschlagsliste ? 0 : minChars,
     limit: performance?.lookupResultLimit ?? 25,
@@ -139,6 +143,8 @@ export const LookupField = memo(function LookupField({
           Mindestens {minChars} Zeichen fuer die Suche eingeben.
         </p>
       ) : null}
+      {currentOnly && zeigen && search.isPending && <p role="status">Suche läuft…</p>}
+      {currentOnly && zeigen && search.isError && <p role="alert">Suche fehlgeschlagen. Bitte erneut suchen.</p>}
       {keinTreffer ? (
         <p className="text-xs text-muted-foreground" role="status" data-testid={`lookup-leer-${field.key}`}>
           Kein Treffer für „{query.trim()}“.{create ? ' Über den Knopf daneben neu anlegen.' : ''}

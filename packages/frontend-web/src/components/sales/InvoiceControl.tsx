@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { LookupField } from '@/components/mask-builder/renderers/LookupField'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -63,6 +65,10 @@ function Results({ group }: { group: Group }): JSX.Element {
 }
 
 function ControlForm(): JSX.Element {
+  // Treffer bleiben innerhalb des geöffneten Dialogs und seiner Anmeldeidentität.
+  const [lookupClient] = useState(() => new QueryClient({
+    defaultOptions: { queries: { gcTime: 0, retry: false, refetchOnWindowFocus: false } },
+  }))
   const [filter, setFilter] = useState(() => {
     const day = businessToday()
     return { customer_id: '', branch_number: '0', start: day, end: day }
@@ -134,8 +140,17 @@ function ControlForm(): JSX.Element {
   return (
     <form className="space-y-4" onSubmit={event => { event.preventDefault(); void load('preview') }}>
       <div className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
-        <label>Kunden-ID<Input required maxLength={64} autoComplete="off" value={filter.customer_id}
-          onChange={event => change('customer_id', event.target.value)} /></label>
+        <QueryClientProvider client={lookupClient}>
+          <LookupField
+            field={{ key: 'vk05-customer', label: 'Kunde', componentKind: 'lookup', dataPath: 'customer_id',
+              order: 0, required: true, readOnly: false, visible: true, minSearchChars: 2,
+              placeholder: 'Suchbegriff, Nummer oder Name', helpText: 'Treffer auswählen. Namenssuche ab drei Zeichen.' }}
+            lookupEndpoint="/api/v1/belege/sales_invoice/partner-auswahl"
+            currentOnly
+            value={filter.customer_id}
+            onSelect={value => change('customer_id', value)}
+          />
+        </QueryClientProvider>
         <label>Niederlassung (0–19)<Input type="number" min={0} max={19} required value={filter.branch_number}
           onChange={event => change('branch_number', event.target.value)} /></label>
         <label>Belegdatum von<Input type="date" required value={filter.start}
