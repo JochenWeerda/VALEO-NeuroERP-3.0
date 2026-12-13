@@ -83,10 +83,11 @@ prozesse:
   - id: VK-05
     name: Fakturierung (Sammelrechnungslauf ueber gelieferte Lieferscheine)
     l3: ABRECHNUNG > Faktur > Verkauf (F8) — Auswahl nach Niederlassung, Zeitraum, Kunde; Aufbereiten, Kontrolle, Druck
-    routen: [sales/rechnungen, verkauf/rechnungen]
+    routen: [sales/rechnungen, verkauf/rechnungen, sales/rechnungen-liste]
     rolle: VERKAUF / Fakturierung
     nachweise:
       - packages/frontend-web/src/__tests__/pages/belege/invoice-control.test.tsx
+      - tests/test_vk05_routen.py
       - tests/test_vk05_api.py
       - tests/test_vk05_auswahl.py
       - tests/test_vk05_kontrolldruck.py
