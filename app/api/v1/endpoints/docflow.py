@@ -445,7 +445,8 @@ async def quelle_uebernehmen(
     _recht(_svc(db, tenant_id), doc_id, nutzer, "bearbeiten")
     try:
         result = _svc(db, tenant_id, _akteur(nutzer)).quelle_uebernehmen(
-            doc_id, payload.quelle, payload.quantities_by_source_item_id, payload.idempotency_key)
+            doc_id, payload.quelle, payload.quantities_by_source_item_id, payload.idempotency_key,
+            expected_version=payload.expected_version)
     except EntityNotFoundError as exc:
         db.rollback()
         raise HTTPException(status_code=404, detail=exc.detail)

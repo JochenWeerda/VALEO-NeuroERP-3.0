@@ -81,3 +81,12 @@ Beide Rechnungslisten mit echter Anmeldung und autorisierten Daten des
 gemeinsamen Prüfstands prüfen. VK-05 bleibt P1. Für die spätere Sammelbuchung
 bleiben die idempotente Übernahme, Versionsprüfung und erneute Restmengenprüfung
 unter Sperre offen.
+
+
+## Zielversion der Sammelrechnung am 13.12.2026
+
+Der HTTP-Vertrag enthielt bereits expected_version, reichte den Wert aber nicht an DocflowService weiter. Die Übernahme sperrt jetzt zuerst den Zielbeleg, prüft danach seine aktuelle Version und beginnt nur bei Übereinstimmung mit der Quellauflösung. Eine idempotente Wiederholung bleibt vorrangig und liefert ihre gespeicherte Antwort zurück.
+
+Der HTTP-Vertragstest belegt die Weitergabe bis zum Dienst. Ein Diensttest belegt, dass eine veraltete Zielversion vor Quellabfrage, Positionslesung und Commit stoppt. Die bestehenden PostgreSQL-Parallelfälle über Kennung und Belegnummer übergeben die aktuelle Zielversion. Keine Sammelbuchung und kein Browsernachweis in diesem Paket.
+
+Nächster Schritt bleibt der angemeldete Browserlauf beider Rechnungslisten. Danach folgt die bediente Auswahl mehrerer Lieferscheine und die Buchungsabnahme mit erneuter Restmengenprüfung innerhalb derselben Transaktion.

@@ -917,7 +917,8 @@ class DocflowService:
     SAMMELBAR: frozenset[str] = frozenset({"receipt_to_purchase_invoice", "delivery_to_invoice"})
 
     def quelle_uebernehmen(self, ziel_id: str, quelle_id: str, mengen: Optional[dict[str, Any]],
-                           idempotency_key: str, uebernommen_von: Optional[str] = None) -> dict[str, Any]:
+                           idempotency_key: str, uebernommen_von: Optional[str] = None,
+                           expected_version: Optional[int] = None) -> dict[str, Any]:
         """Sammelrechnung (08.12.2026): Positionen eines weiteren Vorgaengerbelegs in einen **ungebuchten** Folgebeleg
         uebernehmen - mehrere Wareneingaenge in eine Eingangsrechnung, mehrere Lieferscheine in eine Ausgangsrechnung.
 
@@ -934,6 +935,8 @@ class DocflowService:
         ziel = self.fetch_header(ziel_id)
         if not ziel:
             raise EntityNotFoundError("DocflowDocument", ziel_id)
+        if expected_version and int(ziel.get("version") or 1) != expected_version:
+            raise ConflictError("Version conflict")
         # Die Maske erlaubt Kennung oder Nummer. Dieselbe Zeile auflösen und sperren,
         # bevor wir Restmengen lesen. Nummern sind nur je Belegart eindeutig.
         treffer = self.db.execute(text("""
