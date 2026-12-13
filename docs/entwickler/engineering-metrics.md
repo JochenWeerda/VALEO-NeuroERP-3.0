@@ -4,14 +4,14 @@ type: reference
 audience: [entwickler, ki-agent, product]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-13
 version: 3.0.0
-generated: 2026-12-12
+generated: 2026-12-13
 ---
 
 # AI Engineering Metrics
 
-> **Automatisch generiert** · Daten seit: `2026-09-13` · Stand: `2026-12-12`
+> **Automatisch generiert** · Daten seit: `2026-09-14` · Stand: `2026-12-13`
 
 ## Überblick
 
@@ -36,14 +36,12 @@ generated: 2026-12-12
 
 ## Rework-Rate
 
-**166.9 %** der Feature-Commits werden von mindestens einem `fix`/`revert`-Commit gefolgt.
+**163.7 %** der Feature-Commits werden von mindestens einem `fix`/`revert`-Commit gefolgt.
 
 ### Top Rework-Slices
 
 | Slice | fix-Commits | Owner |
 |---|---|---|
-| `DESIGN-STATUS-COLORS-019` | 4 | Claude Code |
-| `DESIGN-STATUS-COLORS-018` | 2 | Claude Code |
 | `UIX-035` | 1 | offen |
 
 ## Langläufer (≥ P90)
