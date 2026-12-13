@@ -86,7 +86,9 @@ it('wählt pro Lieferschein und summiert dessen Positionen ohne Schreibanforderu
         unit: 'EH', open_quantity: '3.000' },
     ],
   }
-  session.post.mockResolvedValue({ data: [selectionGroup] })
+  session.post
+    .mockResolvedValueOnce({ data: [selectionGroup] })
+    .mockResolvedValueOnce({ data: [{ ...selectionGroup, branch_number: 1 }] })
   await openControl()
   click('Mengen prüfen')
   expect(await screen.findAllByRole('checkbox')).toHaveLength(2)
