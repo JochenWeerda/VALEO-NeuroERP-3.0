@@ -1767,3 +1767,7 @@ Offener Abgleich nach #345 und #346. Besitz: app/services/o2c_chain_service.py, 
 Stand 13.12.2026 auf main 73fc2b8 nach #345 und #346. Beide Ausgaben verlangen vor der Abfrage Leserecht für Lieferungen und Bearbeitungsrecht für Rechnungen. Die gemeinsame Prüfung weist doppelte Positions-IDs auch über Lieferscheine hinweg, fehlende Artikel und widersprüchliche Mengen zurück. 61 VK-05- und 32 Saatguttests lokal grün, darunter 22 neue Fälle. Ruff grün. Kein lokaler PostgreSQL-Prüfstand, vor_push stoppt vor DB-Zugriff. Nächster Schritt für P1 ist die API mit Benutzer und Mandant aus der Anmeldung, danach Masken- und Browserabnahme. Keine Reservierung, vor Übernahme Mengen unter Sperre neu prüfen.
 
 #338 enthält #340. Vor Übernahme den Umgang mit nicht zuordenbaren Freitexten vor DROP COLUMN einheit_preiseinheit klären. Der manuelle Doc Drift Report nach #343 und der Bot-PR bleiben unbelegt.
+
+## M0-PREISEINHEIT-VORPRUEFUNG-20261213 — reserviert, Codex
+
+Offener Verlustnachweis vor #338. Besitz: scripts/sql/preiseinheit_vorpruefung.sql, tests/test_preiseinheit_vorpruefung.py und docs/agent-ops/handshakes/codex-preiseinheit-vorpruefung.md. Nur Zählwerte für einen Mandanten, inklusive unbekannter und mehrdeutiger Treffer. Kein Eingriff in den fremden Zweig, keine Migration oder Datenänderung.
