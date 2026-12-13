@@ -13,7 +13,8 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import NullPool
 
-from app.api.v1.schemas.docflow_schemas import DocflowConvertRequest
+from app.api.v1.endpoints import docflow as docflow_endpoint
+from app.api.v1.schemas.docflow_schemas import DocflowConvertRequest, DocflowQuelleUebernehmen
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
 from app.services.docflow_service import DocflowService
 
@@ -49,6 +50,41 @@ def test_wiederholung_behaelt_die_urspruengliche_nummer_im_anfragehash():
     )
     svc.db.execute.assert_not_called()
     svc.db.rollback.assert_called_once()
+
+
+@pytest.mark.unit
+@pytest.mark.asyncio
+async def test_http_vertrag_reicht_expected_version_bis_zum_dienst(monkeypatch):
+    svc = MagicMock()
+    svc.fetch_header.return_value = {"doc_type": "sales_invoice"}
+    svc.quelle_uebernehmen.return_value = {
+        "command": "quelle_uebernehmen", "source_doc_id": "ls", "target_doc_id": "ziel", "status": "ok",
+    }
+    monkeypatch.setattr(docflow_endpoint, "_svc", lambda *_args: svc)
+    monkeypatch.setattr(docflow_endpoint, "verlange", lambda *_args: None)
+    payload = DocflowQuelleUebernehmen(
+        quelle="LS-1", idempotency_key="vk05-http-version", expected_version=7,
+    )
+    result = await docflow_endpoint.quelle_uebernehmen("ziel", payload, "t", MagicMock(), {"sub": "u"})
+    assert result.status == "ok"
+    svc.quelle_uebernehmen.assert_called_once_with(
+        "ziel", "LS-1", None, "vk05-http-version", expected_version=7,
+    )
+
+
+@pytest.mark.unit
+def test_sammeluebernahme_lehnt_veraltete_zielversion_vor_der_quellabfrage_ab():
+    svc = DocflowService(MagicMock(), "t")
+    svc._sperre = MagicMock()
+    svc.load_idempotent_response = MagicMock(return_value=None)
+    svc.fetch_header = MagicMock(return_value={"id": "ziel", "doc_type": "sales_invoice", "version": 3})
+    svc.fetch_items = MagicMock()
+    with pytest.raises(ConflictError, match="Version conflict"):
+        svc.quelle_uebernehmen("ziel", "LS-1", None, "vk05-version", expected_version=2)
+    svc._sperre.assert_called_once_with("ziel")
+    svc.fetch_items.assert_not_called()
+    svc.db.execute.assert_not_called()
+    svc.db.commit.assert_not_called()
 
 
 @pytest.mark.unit
@@ -115,7 +151,9 @@ def test_wartet_auf_den_lieferschein_und_sieht_die_aenderung(belegpaar, weg):
                     svc.convert(quelle, _auftrag())
             else:
                 with pytest.raises(ValidationFailedError, match="Waehrungen"):
-                    svc.quelle_uebernehmen(ziel, nummer if weg == "nummer" else quelle, None, "vk05-sammeln")
+                    svc.quelle_uebernehmen(
+                        ziel, nummer if weg == "nummer" else quelle, None, "vk05-sammeln", expected_version=1,
+                    )
 
     with ThreadPoolExecutor(max_workers=1) as pool:
         with engine.begin() as conn:
