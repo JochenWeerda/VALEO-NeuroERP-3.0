@@ -2,10 +2,10 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { InvoiceControl } from '@/components/sales/InvoiceControl'
 
-const session = vi.hoisted(() => ({ tenant: 'T1', roles: ['SALES_BEARBEITEN'], post: vi.fn() }))
+const session = vi.hoisted(() => ({ tenant: 'T1', roles: ['SALES_BEARBEITEN'], get: vi.fn(), post: vi.fn() }))
 vi.mock('@/hooks/useAuth', () => ({ useAuth: () => ({ user: { sub: 'U1', roles: session.roles } }) }))
 vi.mock('@/lib/auth', () => ({ auth: { getAccessToken: () => 'x.' + btoa(JSON.stringify({ tenant_id: session.tenant })) + '.x' } }))
-vi.mock('@/lib/api-client', () => ({ apiClient: { post: session.post } }))
+vi.mock('@/lib/api-client', () => ({ apiClient: { get: session.get, post: session.post } }))
 
 const group = {
   customer_id: 'K1', branch_number: 0, currency: 'EUR', quantities_by_unit: { kg: '12.001', EH: '2.000' },
@@ -17,10 +17,11 @@ const click = (name: string): void => { fireEvent.click(screen.getByRole('button
 const change = (label: string, value: string): void => {
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 }
-function openControl() {
+async function openControl() {
   const view = render(<InvoiceControl />)
   click('Sammelfakturierung prüfen')
-  change('Kunden-ID', ' K1 ')
+  change('Kunde', ' Hof ')
+  fireEvent.click(await screen.findByRole('option', { name: '1001 · Hof' }))
   change('Belegdatum von', '2026-03-29')
   change('Belegdatum bis', '2026-03-29')
   return view
@@ -29,6 +30,7 @@ function openControl() {
 beforeEach(() => {
   session.tenant = 'T1'
   session.roles = ['SALES_BEARBEITEN']
+  session.get.mockReset().mockResolvedValue({ data: { items: [{ value: 'K1', label: '1001 · Hof' }] } })
   session.post.mockReset()
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals() })
@@ -51,7 +53,7 @@ it('bewahrt Dezimalstellen, trennt Währungen und lädt nur das PDF derselben Au
   vi.stubGlobal('URL', class extends URL { static createObjectURL = create; static revokeObjectURL = revoke })
   const pdf = new Blob(['%PDF-1.4'], { type: 'application/pdf' })
   session.post.mockResolvedValueOnce({ data: [group, { ...group, currency: 'CHF' }] }).mockResolvedValueOnce({ data: pdf })
-  openControl()
+  await openControl()
   click('Mengen prüfen')
   expect(await screen.findAllByText('12,001')).toHaveLength(2)
   expect(screen.getAllByText('LS-8 / 3')).toHaveLength(2)
@@ -64,7 +66,7 @@ it('bewahrt Dezimalstellen, trennt Währungen und lädt nur das PDF derselben Au
   expect(create).toHaveBeenCalledWith(pdf)
   expect(session.post).toHaveBeenNthCalledWith(2, '/api/v1/sales/o2c/invoice-control.pdf', filter,
     expect.objectContaining({ responseType: 'blob' }))
-  change('Kunden-ID', 'K2')
+  change('Kunde', 'K2')
   expect(screen.queryByText(/^CHF ·/)).toBeNull()
   expect(screen.getByRole('button', { name: 'Probedruck als PDF' }).hasAttribute('disabled')).toBe(true)
   await waitFor(() => expect(revoke).toHaveBeenCalledWith('blob:kontrolle'), { timeout: 2000 })
@@ -73,7 +75,7 @@ it('bewahrt Dezimalstellen, trennt Währungen und lädt nur das PDF derselben Au
 it('verwirft verspätete Ergebnisse bei Filterwechsel', async () => {
   let finish!: (value: unknown) => void
   session.post.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
-  openControl()
+  await openControl()
   click('Mengen prüfen')
   change('Niederlassung (0–19)', '12')
   expect(session.post.mock.calls[0][2].signal.aborted).toBe(true)
@@ -83,7 +85,7 @@ it('verwirft verspätete Ergebnisse bei Filterwechsel', async () => {
 
 it('löscht die Ansicht bei Wechsel des Mandanten', async () => {
   session.post.mockResolvedValue({ data: [group] })
-  const view = openControl()
+  const view = await openControl()
   click('Mengen prüfen')
   await screen.findByText('LS-8 / 3')
   session.tenant = 'T2'
@@ -93,7 +95,7 @@ it('löscht die Ansicht bei Wechsel des Mandanten', async () => {
 
 it('verhindert Rückwärtszeiträume und unterscheidet leere von fremden Ergebnissen', async () => {
   session.post.mockResolvedValueOnce({ data: [] }).mockResolvedValueOnce({ data: [{ ...group, customer_id: 'K2' }] })
-  openControl()
+  await openControl()
   change('Belegdatum bis', '2026-03-28')
   click('Mengen prüfen')
   expect(session.post).not.toHaveBeenCalled()
@@ -109,10 +111,55 @@ it('verwirft eine HTML-Fehlerseite statt sie als PDF zu speichern', async () => 
   const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
   session.post.mockResolvedValueOnce({ data: [group] })
     .mockResolvedValueOnce({ data: new Blob(['Fehler'], { type: 'text/html' }) })
-  openControl()
+  await openControl()
   click('Mengen prüfen')
   await screen.findByText('LS-8 / 3')
   click('Probedruck als PDF')
   await screen.findByRole('alert')
   expect(download).not.toHaveBeenCalled()
+})
+
+it('nutzt die Partner-ID der Beleganlage statt Kundennummer oder Freitext', async () => {
+  render(<InvoiceControl />)
+  click('Sammelfakturierung prüfen')
+  change('Kunde', '1001')
+  await screen.findByRole('option', { name: '1001 · Hof' })
+  expect(session.get).toHaveBeenCalledWith('/api/v1/belege/sales_invoice/partner-auswahl',
+    expect.objectContaining({ params: { q: '1001', limit: 25 } }))
+  click('Mengen prüfen')
+  expect(session.post).not.toHaveBeenCalled()
+  session.post.mockResolvedValueOnce({ data: [] })
+  fireEvent.keyDown(screen.getByLabelText('Kunde'), { key: 'ArrowDown' })
+  fireEvent.keyDown(screen.getByLabelText('Kunde'), { key: 'Enter' })
+  click('Mengen prüfen')
+  await screen.findByText(/Keine offenen Lieferpositionen/)
+  expect(session.post.mock.calls[0][1].customer_id).toBe('K1')
+})
+
+it('entfernt alte Treffer sofort und trennt keine Treffer von einem Suchfehler', async () => {
+  render(<InvoiceControl />)
+  click('Sammelfakturierung prüfen')
+  change('Kunde', 'Hof')
+  await screen.findByRole('option')
+  session.get.mockResolvedValueOnce({ data: { items: [] } }).mockRejectedValueOnce(new Error('intern'))
+  change('Kunde', 'Hof B')
+  expect(screen.queryByRole('option')).toBeNull()
+  await screen.findByText(/Kein Treffer/)
+  change('Kunde', 'Hof C')
+  await screen.findByText(/Suche fehlgeschlagen/)
+  expect(screen.queryByText('intern')).toBeNull()
+  expect(session.post).not.toHaveBeenCalled()
+})
+
+it('bricht die offene Kundensuche beim Mandantenwechsel ab', async () => {
+  session.get.mockReturnValueOnce(new Promise(() => {}))
+  const view = render(<InvoiceControl />)
+  click('Sammelfakturierung prüfen')
+  change('Kunde', 'Hof')
+  await waitFor(() => expect(session.get).toHaveBeenCalledOnce())
+  session.tenant = 'T2'
+  view.rerender(<InvoiceControl />)
+  expect(session.get.mock.calls[0][1].signal.aborted).toBe(true)
+  expect(screen.queryByRole('dialog')).toBeNull()
+  expect(session.post).not.toHaveBeenCalled()
 })
