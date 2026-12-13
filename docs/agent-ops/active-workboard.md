@@ -1811,3 +1811,8 @@ Stand 13.12.2026 auf main 501dbef nach #351. [Übergabe](handshakes/codex-vk05-m
 Offen laut Übergabe nach #352. Besitz: app/services/docflow_service.py, tests/test_vk05_quellsperre.py, VK-05-Handshake und dieser Eintrag. Abnahme: Sperre der internen Lieferschein-ID auch bei Belegnummer und Versionsprüfung nach konkurrierender Änderung. Risiko: parallele Übernahme derselben Restmenge. Keine API- oder Schemaänderung und keine Sammelbuchung.
 
 Stand 13.12.2026 nach zehn erfolgreichen Workflows und Übernahme von #352 in main (3a05252). [Übergabe](handshakes/codex-vk05-mengenkontrolle-ui-20261213.md). Quellabfrage mit Zeilensperre, Versionsprüfung nach Sperrerhalt. Vier Unit-Fälle und drei PostgreSQL-Fälle zur Prüfung eingereicht. Lokal keine konfigurierte TEST_DATABASE_URL, Windows-Sitzung unterbrochen. CI-Nachweis offen. VK-05 bleibt P1, angemeldeter Browserlauf und Sammelbuchung stehen aus.
+
+
+## M0-INTEGRATIONSNACHWEIS-20261213 — reserviert, Codex
+
+Ziel: die priorisierten Integrationen #340 bis #343 und #353 gegen main, CI und Folgeaufgaben belegen. Besitz: nur dieser Workboard-Eintrag und die bereits zugehörigen Statusabschnitte im Workboard. Abnahme: Zielzweig von #340 ausdrücklich festhalten, #341 bis #343 und #353 mit Merge-Commit und Prüfstatus unterscheiden, Doc-Drift-Restblocker belegen. Keine Code-, Workflow- oder Schemaänderung.
