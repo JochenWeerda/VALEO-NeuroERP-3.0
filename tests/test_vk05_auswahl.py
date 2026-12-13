@@ -5,6 +5,7 @@ from decimal import Decimal
 from unittest.mock import Mock
 
 import pytest
+from fastapi import HTTPException
 
 from app.services.o2c_chain_service import O2CChainService
 
@@ -60,14 +61,16 @@ def _item(number, quantity="1.125", currency="EUR", unit="kg"):
     return {
         "customer_id": "K-1", "delivery_id": "LS-" + number, "item_id": number,
         "version": 3, "currency": currency, "unit": unit, "delivered_quantity": Decimal(10),
-        "open_quantity": Decimal(quantity),
+        "open_quantity": Decimal(quantity), "allocated_quantity": Decimal(10) - Decimal(quantity),
+        "article_number": "A1",
+        "document_date": datetime(2026, 3, 29, tzinfo=UTC), "doc_number": "LS-" + number, "line_number": 1,
     }
 
 
 def _preview(*rows):
     db = Mock()
     db.execute.return_value.mappings.return_value = rows
-    result = O2CChainService(db, "T").invoice_preview(**FILTERS)
+    result = O2CChainService(db, "T").invoice_preview(user={"roles": ["SALES_BEARBEITEN"]}, **FILTERS)
     db.execute.assert_called_once()
     db.commit.assert_not_called()
     return result
@@ -100,5 +103,29 @@ def test_preview_rejects_entire_selection_for_invalid_item(change):
 
 
 def test_preview_detects_duplicate_even_across_currencies():
-    with pytest.raises(ValueError, match="Doppelte"):
+    with pytest.raises(ValueError, match="doppelte"):
         _preview(_item("1"), _item("1", currency="USD"))
+
+
+@pytest.mark.parametrize("output", ["invoice_preview", "invoice_control_pdf"])
+@pytest.mark.parametrize("user", [None, {}, {"roles": ["SALES_LESEN"]}, {"roles": ["LAGER_BEARBEITEN"]}])
+def test_control_requires_invoice_permissions_before_query(output, user):
+    db = Mock()
+    with pytest.raises(HTTPException) as exc:
+        getattr(O2CChainService(db, "T"), output)(user=user, **FILTERS)
+    assert exc.value.status_code == 403
+    db.execute.assert_not_called()
+
+
+@pytest.mark.parametrize("output", ["invoice_preview", "invoice_control_pdf"])
+@pytest.mark.parametrize("change", [
+    {"article_number": " "}, {"item_id": " "}, {"item_id": "1"},
+    {"allocated_quantity": Decimal(-1)}, {"allocated_quantity": Decimal(0)},
+    {"delivered_quantity": Decimal("Infinity")}, {"open_quantity": 1.125},
+])
+def test_both_outputs_reject_the_same_inconsistent_selection(output, change):
+    db = Mock()
+    db.execute.return_value.mappings.return_value = [_item("1"), _item("2") | change]
+    with pytest.raises(ValueError):
+        getattr(O2CChainService(db, "T"), output)(user={"roles": ["SALES_BEARBEITEN"]}, **FILTERS)
+    db.commit.assert_not_called()

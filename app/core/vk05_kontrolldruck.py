@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Iterator
 from datetime import date
 from decimal import Decimal
 from io import BytesIO
@@ -16,13 +17,14 @@ def _menge(value: Decimal) -> str:
     return format(value, "f").replace(".", ",")
 
 
-def kontrollgruppen(rows: list[dict[str, Any]], customer_id: str) -> dict:
-    """Einheiten nie konvertieren. Nur offene Mengen desselben Artikels summieren."""
-    groups = {}
+def kontrollpositionen(
+    rows: list[dict[str, Any]], customer_id: str,
+) -> Iterator[tuple[dict[str, Any], str, str, str]]:
+    """Gemeinsame Prüfung für Liste und Probedruck. Positions-IDs sind mandantenweit eindeutig."""
     seen = set()
     for row in rows:
         item = row["item_id"]
-        if row["customer_id"] != customer_id or not item or item in seen:
+        if row["customer_id"] != customer_id or not item or not str(item).strip() or item in seen:
             raise ValueError("Fremde oder doppelte Lieferposition")
         seen.add(item)
         currency = (row["currency"] or "").strip()
@@ -35,6 +37,14 @@ def kontrollgruppen(rows: list[dict[str, Any]], customer_id: str) -> dict:
             raise ValueError("Ungültige Mengenangabe")
         if allocated < 0 or rest <= 0 or delivered - allocated != rest:
             raise ValueError("Widersprüchliche Restmenge")
+        yield row, currency, article, unit
+
+
+def kontrollgruppen(rows: list[dict[str, Any]], customer_id: str) -> dict:
+    """Einheiten nie konvertieren. Nur offene Mengen desselben Artikels summieren."""
+    groups = {}
+    for row, currency, article, unit in kontrollpositionen(rows, customer_id):
+        delivered, allocated, rest = row["delivered_quantity"], row["allocated_quantity"], row["open_quantity"]
         if currency not in groups:
             groups[currency] = ([], defaultdict(Decimal))
         lines, totals = groups[currency]
@@ -55,7 +65,14 @@ def kontroll_pdf(
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.lib.units import mm
-    from reportlab.platypus import LongTable, PageBreak, Paragraph, SimpleDocTemplate, Spacer, TableStyle
+    from reportlab.platypus import (
+        LongTable,
+        PageBreak,
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        TableStyle,
+    )
 
     groups = kontrollgruppen(rows, customer_id)
     stream = BytesIO()
