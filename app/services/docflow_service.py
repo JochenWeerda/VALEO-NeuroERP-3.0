@@ -917,7 +917,8 @@ class DocflowService:
     SAMMELBAR: frozenset[str] = frozenset({"receipt_to_purchase_invoice", "delivery_to_invoice"})
 
     def quelle_uebernehmen(self, ziel_id: str, quelle_id: str, mengen: Optional[dict[str, Any]],
-                           idempotency_key: str, uebernommen_von: Optional[str] = None) -> dict[str, Any]:
+                           idempotency_key: str, uebernommen_von: Optional[str] = None,
+                           expected_version: Optional[int] = None) -> dict[str, Any]:
         """Sammelrechnung (08.12.2026): Positionen eines weiteren Vorgaengerbelegs in einen **ungebuchten** Folgebeleg
         uebernehmen - mehrere Wareneingaenge in eine Eingangsrechnung, mehrere Lieferscheine in eine Ausgangsrechnung.
 
@@ -925,21 +926,30 @@ class DocflowService:
         Positions- und Kopfverknuepfung je Quelle. Leitbild ERPNext ‚Get Items From' (nur Konzept).
         """
         self._sperre(ziel_id)
-        self._sperre(quelle_id)
         inhalt = {"quelle": quelle_id, "mengen": {str(k): str(Decimal(str(v)).normalize())
                                                    for k, v in (mengen or {}).items()}}
         cached = self.load_idempotent_response("quelle_uebernehmen", ziel_id, idempotency_key, inhalt)
         if cached:
             self.db.rollback()
             return {**cached, "idempotent_hit": True}
-        if not self.fetch_header(quelle_id):  # Maske: Belegnummer statt Kennung
-            kennung = self.db.execute(text("SELECT id FROM domain_docflow.document_headers WHERE tenant_id = :t "
-                                           "AND doc_number = :nr AND deleted_at IS NULL"),
-                                      {"t": self.tenant_id, "nr": quelle_id}).scalar()
-            quelle_id = str(kennung) if kennung else quelle_id
-        ziel, quelle = self.fetch_header(ziel_id), self.bootstrap_doc(quelle_id)
-        if not ziel or not quelle:
-            raise EntityNotFoundError("DocflowDocument", ziel_id if not ziel else quelle_id)
+        ziel = self.fetch_header(ziel_id)
+        if not ziel:
+            raise EntityNotFoundError("DocflowDocument", ziel_id)
+        if expected_version and int(ziel.get("version") or 1) != expected_version:
+            raise ConflictError("Version conflict")
+        # Die Maske erlaubt Kennung oder Nummer. Dieselbe Zeile auflösen und sperren,
+        # bevor wir Restmengen lesen. Nummern sind nur je Belegart eindeutig.
+        treffer = self.db.execute(text("""
+            SELECT * FROM domain_docflow.document_headers
+            WHERE tenant_id = :t AND deleted_at IS NULL AND (id = :ref OR doc_number = :ref)
+            ORDER BY (id = :ref) DESC, id LIMIT 2 FOR UPDATE
+        """), {"t": self.tenant_id, "ref": quelle_id}).mappings().all()
+        if not treffer:
+            raise EntityNotFoundError("DocflowDocument", quelle_id)
+        if len(treffer) > 1 and str(treffer[0]["id"]) != quelle_id:
+            raise ConflictError("Belegnummer ist mehrdeutig. Bitte die interne Kennung verwenden.")
+        quelle = dict(treffer[0])
+        quelle_id = str(quelle["id"])
         relation = TRANSITIONS.get(str(quelle["doc_type"]), {}).get(str(ziel["doc_type"]))
         if relation not in self.SAMMELBAR:
             raise ValidationFailedError(f"Sammeln ist fuer {quelle['doc_type']} -> {ziel['doc_type']} nicht vorgesehen.")
@@ -1478,11 +1488,11 @@ class DocflowService:
                 "version": int(source.get("version") or 1), "items": items}
 
     def convert(self, doc_id: str, payload: Any) -> dict[str, Any]:
+        # Erst nach einer eventuellen Wartezeit die aktuelle Version und den Kunden lesen.
+        self._sperre(doc_id)
         source = self.bootstrap_doc(doc_id)
         if not source:
             raise EntityNotFoundError("DocflowDocument", doc_id)
-        # Zwei Umwandlungen derselben Quelle laufen nacheinander: Restmenge und Idempotenz stimmen nur so.
-        self._sperre(doc_id)
         inhalt = {
             "target_doc_type": payload.target_doc_type,
             "quantities": {str(k): str(Decimal(str(v)).normalize()) for k, v in (payload.quantities_by_source_item_id or {}).items()},

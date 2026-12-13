@@ -9,11 +9,15 @@ Lieferschein, keine Rechnung). Keine Schreibvorgaenge.
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from datetime import date, datetime, time, timedelta
+from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.business_time import business_timezone
+from app.core.niederlassungen import STANDARD, art
 
 
 def _f(v):
@@ -25,7 +29,7 @@ def _iso(v):
 
 
 class O2CChainService:
-    def __init__(self, db: Session, tenant_id: Optional[str] = None) -> None:
+    def __init__(self, db: Session, tenant_id: str | None = None) -> None:
         self.db = db
         if not tenant_id:  # kein Rueckfall auf den Standardmandanten (bis 28.10.2026)
             raise ValueError("Mandant fehlt")
@@ -58,7 +62,106 @@ class O2CChainService:
         ).mappings()
         return [dict(row) for row in rows]
 
-    def _order(self, ref: str) -> Optional[dict]:
+    @staticmethod
+    def _require_invoice_control(user: Any) -> None:
+        from app.auth.beleg_roles import verlange
+
+        verlange(user, "lesen", "sales_delivery")
+        verlange(user, "bearbeiten", "sales_invoice")
+
+    def invoice_control_pdf(
+        self, *, user: Any, customer_id: str, branch_number: int, start: date, end: date,
+    ) -> bytes:
+        """VK-05: Kontrollausdruck nur für die Sachbearbeitung der Verkaufsrechnung."""
+        from app.core.vk05_kontrolldruck import kontroll_pdf
+
+        self._require_invoice_control(user)
+        rows = self.list_invoice_candidates(
+            customer_id=customer_id, branch_number=branch_number, start=start, end=end,
+        )
+        return kontroll_pdf(rows, customer_id=customer_id, branch_number=branch_number, start=start, end=end)
+
+    def list_invoice_candidates(
+        self, *, customer_id: str, branch_number: int, start: date, end: date,
+    ) -> list[dict[str, Any]]:
+        """VK-05: offene Positionen abgeschlossener Lieferungen an beiden Grenztagen einschließen.
+
+        Auswahl nach Belegdatum in Betriebszeit. Keine Reservierung: vor einer Übernahme
+        muss DocFlow Rechnungsweg und Restmenge unter der Belegsperre erneut prüfen.
+        """
+        if not isinstance(customer_id, str) or not customer_id.strip():
+            raise ValueError("Kunde fehlt")
+        if type(branch_number) is not int or art(branch_number) is None:
+            raise ValueError("Unbekannte Niederlassung")
+        if type(start) is not date or type(end) is not date or end < start or end == date.max:
+            raise ValueError("Ungültiger Belegzeitraum")
+        zone = business_timezone()
+        rows = self.db.execute(
+            text("""
+                SELECT d.id AS delivery_id, d.doc_number, d.document_date, d.currency, d.customer_id,
+                       d.version, i.id AS item_id, i.line_number, i.article_number, i.description, i.unit,
+                       i.quantity AS delivered_quantity, billed.quantity AS allocated_quantity,
+                       i.quantity - billed.quantity AS open_quantity
+                FROM domain_docflow.document_headers d
+                JOIN domain_docflow.document_items i ON i.header_id = d.id AND i.tenant_id = d.tenant_id
+                CROSS JOIN LATERAL (
+                    SELECT COALESCE(SUM(l.quantity_linked), 0) AS quantity
+                    FROM domain_docflow.document_links l
+                    JOIN domain_docflow.document_headers r ON r.id = l.to_header_id AND r.tenant_id = l.tenant_id
+                    WHERE l.tenant_id = d.tenant_id AND l.from_header_id = d.id AND l.from_item_id = i.id
+                      AND l.relation_type = 'delivery_to_invoice'
+                      AND r.deleted_at IS NULL AND r.status NOT IN ('cancelled', 'reversed')
+                ) billed
+                WHERE d.tenant_id = :tenant AND d.customer_id = :customer AND d.doc_type = 'sales_delivery'
+                  AND d.status = 'completed' AND d.deleted_at IS NULL
+                  AND d.document_date >= :since AND d.document_date < :until
+                  AND COALESCE(NULLIF(d.bausteine #>> '{organisation,niederlassung}', ''), :standard) = :branch
+                  AND i.quantity > billed.quantity
+                  AND NOT EXISTS (
+                      SELECT 1 FROM domain_docflow.document_header_links src
+                      JOIN domain_docflow.document_header_links direct
+                        ON direct.tenant_id = src.tenant_id AND direct.from_header_id = src.from_header_id
+                       AND direct.relation_type = 'order_to_invoice'
+                      JOIN domain_docflow.document_headers inv
+                        ON inv.tenant_id = direct.tenant_id AND inv.id = direct.to_header_id
+                      WHERE src.tenant_id = d.tenant_id AND src.to_header_id = d.id
+                        AND src.relation_type = 'order_to_delivery'
+                        AND inv.deleted_at IS NULL AND inv.status NOT IN ('cancelled', 'reversed')
+                  )
+                ORDER BY d.currency, d.document_date, d.id, i.line_number, i.id
+            """),
+            {
+                "tenant": self.tenant_id, "customer": customer_id,
+                "branch": str(branch_number), "standard": str(STANDARD),
+                "since": datetime.combine(start, time.min, tzinfo=zone),
+                "until": datetime.combine(end + timedelta(days=1), time.min, tzinfo=zone),
+            },
+        ).mappings()
+        return [dict(row) for row in rows]
+
+    def invoice_preview(
+        self, *, user: Any, customer_id: str, branch_number: int, start: date, end: date,
+    ) -> list[dict[str, Any]]:
+        """VK-05: Kontrollliste ohne Buchung. Mengen nur innerhalb derselben Einheit addieren."""
+        from app.core.vk05_kontrolldruck import kontrollpositionen
+
+        self._require_invoice_control(user)
+        rows = self.list_invoice_candidates(
+            customer_id=customer_id, branch_number=branch_number, start=start, end=end,
+        )
+        groups: dict[str, dict[str, Any]] = {}
+        for row, currency, _, unit in kontrollpositionen(rows, customer_id):
+            quantity = row["open_quantity"]
+            group = groups.setdefault(currency, {
+                "customer_id": customer_id, "branch_number": branch_number, "currency": currency,
+                "items": [], "quantities_by_unit": {},
+            })
+            group["items"].append(row)
+            totals = group["quantities_by_unit"]
+            totals[unit] = totals.get(unit, Decimal(0)) + quantity
+        return list(groups.values())
+
+    def _order(self, ref: str) -> dict | None:
         r = self.db.execute(
             text(
                 "SELECT h.id, h.doc_number AS order_number, h.customer_id, h.status, h.total_gross AS total_amount, "
@@ -73,7 +176,7 @@ class O2CChainService:
         ).mappings().first()
         return dict(r) if r else None
 
-    def _offer(self, order_id: str) -> Optional[dict]:
+    def _offer(self, order_id: str) -> dict | None:
         r = self.db.execute(
             text("SELECT a.id, a.doc_number AS offer_number, a.status, a.total_gross AS total_amount, a.created_at "
                  "FROM domain_docflow.document_header_links k "

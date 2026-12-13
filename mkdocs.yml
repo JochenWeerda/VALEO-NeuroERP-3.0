@@ -477,6 +477,7 @@ nav:
           - Explizite Ernte-Abrechnungsregeln statt impliziter Freigrenze: adr/adr-harvest-deduction-resolver.md
           - Steuerfindung als eigene Kerndomaene: adr/adr-steuerfindung-20261203.md
           - "ADR Studio: Fachvertraege und kontingentierte Modellinterpretation": adr/adr-studio-semantic-contracts.md
+          - VK-05 – Mengenkontrolle vor der Sammelfakturierung: adr/adr-vk05-kontrolle-20261213.md
           - Waagenstamm und Wiegescheinimport: adr/adr-waage-tenant-import-20261030.md
           - UIX-034 - CRM 360 Native Parity Matrix: adr/uix-034-crm360-native-parity-matrix.md
       # adr-nav:end

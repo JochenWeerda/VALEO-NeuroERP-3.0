@@ -83,16 +83,30 @@ prozesse:
   - id: VK-05
     name: Fakturierung (Sammelrechnungslauf ueber gelieferte Lieferscheine)
     l3: ABRECHNUNG > Faktur > Verkauf (F8) — Auswahl nach Niederlassung, Zeitraum, Kunde; Aufbereiten, Kontrolle, Druck
-    routen: []
+    routen: [sales/rechnungen, verkauf/rechnungen, sales/rechnungen-liste]
     rolle: VERKAUF / Fakturierung
-    nachweise: []
-    status: fehlt
+    nachweise:
+      - packages/frontend-web/src/__tests__/pages/belege/invoice-control.test.tsx
+      - tests/test_vk05_routen.py
+      - tests/test_vk05_api.py
+      - tests/test_vk05_auswahl.py
+      - tests/test_vk05_kontrolldruck.py
+      - tests/test_o2c_kette_docflow.py::test_vk05_auslieferung_teilrechnung_und_mandant
+      - tests/test_o2c_kette_docflow.py::test_vk05_storno_und_direktrechnung
+    status: teilweise
     befund: >-
-      Kein Sammellauf: keine Route, kein Endpunkt fuer die Auswahl offener Lieferscheine je Zeitraum/Kunde und
-      Erzeugung aller Rechnungen. Rechnungen entstehen nur einzeln aus dem Lieferschein (VK-04). Im L3-Betrieb ist
-      das der regulaere Weg zur Ausgangsrechnung.
+      Stand 13.12.2026: O2CChainService.list_invoice_candidates liest abgeschlossene Lieferscheinpositionen
+      nach Mandant, Kunde, Niederlassung und Belegdatum in Betriebszeit. Aktive Teilrechnungen belegen Mengen,
+      stornierte geben sie frei. Eine aktive Direktrechnung zum Auftrag sperrt den Lieferweg. Auswahl ohne
+      Reservierung. PostgreSQL-Nachweis aus PR 344 im Workboard. invoice_control_pdf verlangt Lieferschein-Leserecht
+      und Bearbeitungsrecht fuer Verkaufsrechnungen. Der Probedruck zeigt Mengen ohne Preise nach Waehrung,
+      Artikel und Einheit getrennt. POST /api/v1/sales/o2c/invoice-preview und invoice-control.pdf
+      verwenden den verifizierten Mandanten und dieselben Rollen. Die Rechnungslisten nutzen die Partnerauswahl
+      der Beleganlage. Nur der ausgewaehlte Treffer liefert die Kunden-ID fuer Vorschau und PDF.
+      Vor der Uebernahme je Kunde und Waehrung trennen und
+      Mengen in DocFlow unter Sperre erneut pruefen (convert und quelle_uebernehmen).
     luecken:
-      - text: Sammelfakturierung offener Lieferscheine (Auswahl, Kontrolle, Probedruck, Lauf) fehlt
+      - text: Browserabnahme der Rechnungslisten mit Anmeldung und Pruefstand sowie idempotenter Sammellauf fehlen
         prio: P1
   - id: VK-06
     name: Rechnungsausgangsbuch

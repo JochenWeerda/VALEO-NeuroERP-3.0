@@ -4,7 +4,7 @@ type: reference
 audience: [agent, entwickler]
 owner: Claude Code
 status: aktiv
-last_reviewed: 2026-11-23
+last_reviewed: 2026-12-11
 version: 3.3.0
 description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — kanonisches Format mit Von/Owner/Stand/Ziel/Dateibesitz/Abnahme-Feldern.
 ---
@@ -1712,3 +1712,119 @@ Migrations- und Schema-Drift-Gate (Nutzerauftrag 06.12.): `check_migration_safet
 - 2026-12-10 Claude: CI-Reparatur - langgraph-sdk 0.4.16 wechselt auf meteorjson, langgraph-checkpoint-sqlite importiert orjson undeklariert; langgraph-sdk==0.4.15 und orjson==3.11.7 fest - Branch claude/ci-orjson-pin-20261210.
 - 2026-12-10 Claude: LangGraph-Zwischenstaende in PostgreSQL statt SQLite (domain_shared.agent_workflow_zwischenstaende, RLS); Bestellvorschlag-Freigabe wird in den Stand geschrieben; langgraph-checkpoint-sqlite entfaellt - Branch claude/workflow-zwischenstand-pg-20261210.
 - 2026-12-11 Claude: Mengeneinheitengruppe am Artikel (articles.mengeneinheitengruppe_id, FK im Mandanten), Vorschlag je Warengruppe (warengruppen.mengeneinheitengruppe_id) aus dem Branchenprofil 2026.2 (7 Gruppen nach Spec 1.1 inkl. Saatgut nach EH, Grundeinheit eh), Kalkulationspreisbezug aus der Gruppe oder abweichend am Artikel; Freitext einheit_preiseinheit abgeloest - Spec preisbezug-saatguteinheiten PR 1, Branch claude/mengeneinheitengruppe-artikel-20261211, gestapelt auf #337.
+
+## M0-DOC-SNAPSHOT-FF-20261212 — zur Abnahme, Codex
+
+Dateibesitz: scripts/publish_docs_snapshot.sh, scripts/docs_snapshot_push.py, tests/test_docs_snapshot_push.py. GH013 bei abweichender Bot-Historie beheben. Nur die generierte Seite darf abweichen. Gleichzeitige Updates müssen geschützt bleiben. Sechs Tests mit lokaler Git-Historie und isoliertem Transport sowie Ruff grün. #343 ist in main (Merge 093122d). Der spätere Metrik-Folge-PR #342 ist in main (Merge f3d344c). Der letzte manuelle Doc-Drift-Lauf #25 vom 12.12.2026, 19:21 CET lag vor dem Merge von #343 und schlug fehl. Ein erneuter Lauf auf aktuellem main und der daraus entstehende Bot-PR sind noch nicht belegt; die verfügbare Browser-Sitzung ist nicht bei GitHub angemeldet und die GitHub-Schnittstelle bietet keinen Workflow-Dispatch.
+
+## Engineering-Metriken und Drift-Dashboard
+
+Beide Generatoren aktualisieren ihre Doku-Seiten ueber eigene Bot-Pull-Requests. Die Engineering-Metriken liegen kanonisch unter Entwickler-Dokumentation. Die Veroeffentlichung verwendet einen normalen Push und bewahrt die Historie des Bot-Zweigs.
+
+Die private GitHub App VALEO Doku Snapshots ist nur auf diesem Repository installiert. GitHub Actions erzeugt aus der Repository-Variable `DOCS_SNAPSHOT_APP_ID` und dem Actions-Secret `DOCS_SNAPSHOT_APP_PRIVATE_KEY` ein kurzlebiges Installationstoken mit Schreibrechten fuer Inhalte und Pull Requests. Ohne gesetzte Variable bleiben die Snapshots als Workflow-Artefakte verfuegbar. Der Standard-Workflow-Token bleibt lesend. Der Bot aktualisiert ausschliesslich die Snapshot-Zweige und ihre Pull Requests.
+
+## M4-VK05-KONTROLLLISTE-20261213 — zur Abnahme, Codex
+
+Offener Teil aus VK-05 nach #344. Besitz: Kontrollliste in app/services/o2c_chain_service.py, tests/test_vk05_auswahl.py und dieser Eintrag. Kundengrenze, Währungstrennung, Einzelpositionen und Mengen je Einheit vor Probedruck prüfen. Rein lesend.
+
+Stand 13.12.2026 auf main f3d344c. PostgreSQL-Job 150840085270 auf 32e0745 bestätigt alle sechs O2C-Tests einschließlich beider VK-05-Fälle. invoice_preview liest je Kunde, Filiale und Zeitraum genau einmal, erhält Quellversionen und trennt Restmengen je Währung und Einheit. Doppelte Positionen, Kundenwechsel, fehlende Einheiten/Währungen und unplausible Restmengen brechen die Vorschau ab. 20 VK-05- und 32 Saatguttests lokal grün, Ruff grün. Ohne lokalen PostgreSQL-Prüfstand bleibt die DB-Prüfung bei CI. Nächster Schritt: geschützte Verkaufsroute mit Berechtigungs- und Mandantentest, danach Maske und Probedruck. P1 bleibt offen, vor Buchung unter Sperre neu prüfen.
+
+#340 liegt auf #338, dessen Migration ist noch zu prüfen. #341, #342, #343 und #344 sind in main. Doc Drift Report nach #343 auf main auslösen und Bot-PR belegen, sobald der Workflow-Start verfügbar ist.
+
+Parallel liefert #345 den PDF-Probedruck mit eigener Rechteprüfung. Vor der Anbindung an die Maske beide Pfade auf dieselben Berechtigungen und Positionsgrenzen prüfen. Die Kontrollliste ist eine interne Datenaufbereitung ohne externe Route.
+
+## M4-SAATGUT-EH-KERN-20261212 — abgeschlossen, Codex
+
+Ziel und Dateibesitz: app/core/saatgut_einheiten.py und tests/test_saatgut_einheiten.py. Gewicht je Partie, Garantie und Gebindemengen über vorhandene Einheitenprofile prüfen. Abnahme an 25-kg-Sack, 500-kg-Big-Bag und zwei Hybridpartien. Fehlende Partiedaten lassen das Logistikgewicht offen. Gemessenes Nettogewicht je EH hat Vorrang vor der Berechnung aus TKG und gegebenenfalls Keimfähigkeit. Lokal 25 neue und 33 bestehende Tests grün, Ruff grün. Rechenkern in #341 über zehn grüne Workflows nach main übernommen (Merge 8ab9bea). Persistenz, Masken- und Belegintegration bleiben eigenständige Folgepakete.
+
+### M0-SAATGUT-RLS-341-20261212 — zur Abnahme, Codex
+
+Besitz im eigenen PR #341: Modulbeschreibung in app/core/saatgut_einheiten.py und dieser Abschnitt. Den falschen Lesebefund für domain_agrar.agrar_saatgut aufklären, Matrix und Lineage ohne DB sowie Rechentests prüfen. Keine Änderung an RLS, Generatoren oder Schema.
+
+### M4-SAATGUT-QUALITAET-341-20261212 — zur Abnahme, Codex
+
+Besitz: app/core/saatgut_einheiten.py, tests/test_saatgut_einheiten.py. Auch bei kg-Ware übergebene unplausible Qualitätsdaten ablehnen, die Umrechnung von gültigen Werten unabhängig halten. Typ und Wert des Kornbezugs prüfen.
+
+Stand 12.12.2026 auf #341 (41b0f9d56): Das einzelne Wort im Modulkommentar traf den ORM-Klassennamen. Fachlich präzisiert, kein Tabellenzugriff und keine Änderung an den Generatoren. Ungültige TKG- und Keimfähigkeitsangaben bei Gewichtsware führen zu ValueError, ein untypisierter Kornbezug zu TypeError. Gültige Angaben ändern das Nettogewicht nicht. 32 Saatgut- und 33 Einheitenfälle isoliert grün, Ruff, SQL-, Mandanten- und DB-freier Architekturcheck einschließlich Matrix und Lineage grün. Kein TEST_DATABASE_URL, vor_push stoppt vor DB-Prüfung. Nächster Schritt: erneute PR-CI einschließlich Backend auswerten, danach Belegintegration mit #338 abstimmen. #340 ist auf dem Zweig von #338 integriert (f327e5a), die Übernahme in main steht aus.
+
+## M4-VK05-LIEFERSCHEINAUSWAHL-20261212 — zur Abnahme, Codex
+
+Ziel: lesende Auswahl ausgelieferter, noch fakturierbarer Positionen im bestehenden O2C-Dienst. Besitz: app/services/o2c_chain_service.py, tests/test_o2c_kette_docflow.py, tests/test_vk05_auswahl.py und Abnahmeblatt Verkauf mit generierter Übersicht. Abnahme: Zeitraum, Niederlassung, Kunde, Mandant, Teilrechnung, Storno und Direktrechnung. Keine Buchung oder neue Route. Live-Nachweis über PostgreSQL-CI.
+
+Stand 12.12.2026 auf main 8ab9bea nach #341. Die Auswahl nutzt das Belegdatum in Betriebszeit und den Status completed (Auslieferung). Geschäftstage mit 23/25 Stunden, Eingabegrenzen und Parameterbindung lokal geprüft. Zehn neue Unit-Tests, 65 Regressionstests und acht Abnahmeblätter grün. Der O2C-Test verwendet einen eigenen Kunden, die vorhandene Transaktion und require_db ohne fest hinterlegte Zugangsdaten. Kein lokaler Prüfstand. In der PR-CI beide test_vk05_* in tests/test_o2c_kette_docflow.py mit Fixture k auf Ausführung prüfen. Danach geschützte Auswahl in der Verkaufsmaske und Probedruck vorbereiten. P1 bleibt offen, keine Buchungsfreigabe.
+
+## M4-VK05-KONTROLLDRUCK-20261213 — zur Abnahme, Codex
+
+Besitz: app/services/o2c_chain_service.py, app/core/vk05_kontrolldruck.py, tests/test_vk05_kontrolldruck.py und Abnahmeblatt Verkauf. Ziel: lesender PDF-Probedruck der offenen Mengen pro Niederlassung und Kunde, getrennt nach Währung und Einheit. Abnahme: Rechte vor Datenzugriff, Teilmengen, Währungstrennung, sichere Textausgabe, Seitenwechsel. Keine neue Route oder Buchung.
+
+Stand 13.12.2026: #344 in main (32e0745a4). [PostgreSQL-Lauf](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/49029026957/job/150808327125) auf e8d517789: alle sechs Fälle in tests/test_o2c_kette_docflow.py bestanden, darunter test_vk05_auslieferung_teilrechnung_und_mandant und test_vk05_storno_und_direktrechnung mit k/require_db. Die drei Skips der Gesamtsuite betreffen andere Dateien.
+
+Auf codex/vk05-kontrolle-20261213 erstellt invoice_control_pdf die unverbindliche Mengenkontrolle im Speicher. Ohne Lieferschein-Leserecht und Bearbeitungsrecht für Verkaufsrechnungen kein Datenzugriff. Fehlende Einheiten, inkonsistente Restmengen und doppelte Positionen führen zum Abbruch. Kein Rechnungsdruck, keine Buchung, keine Reservierung. 19 neue und 75 bestehende Tests lokal bestanden. Fünf Seiten mit synthetischen Mengen auf Summen, Währungstrennung, Seitenränder und Kennzeichnung geprüft. Nächster Schritt: geschützte Auswahl und PDF-Abruf als API mit Mandant aus der Anmeldung und Browsernachweis. P1 bleibt offen.
+
+## M4-VK05-PRUEFREGELN-20261213 — zur Abnahme, Codex
+
+Offener Abgleich nach #345 und #346. Besitz: app/services/o2c_chain_service.py, app/core/vk05_kontrolldruck.py und tests/test_vk05_auswahl.py. Beide Ausgaben verlangen dieselben Rechte vor der Auswahl und prüfen identische Mengen- und Positionsgrenzen. Keine Buchung, Migration oder externe Route.
+
+Stand 13.12.2026 auf main 73fc2b8 nach #345 und #346. Beide Ausgaben verlangen vor der Abfrage Leserecht für Lieferungen und Bearbeitungsrecht für Rechnungen. Die gemeinsame Prüfung weist doppelte Positions-IDs auch über Lieferscheine hinweg, fehlende Artikel und widersprüchliche Mengen zurück. 61 VK-05- und 32 Saatguttests lokal grün, darunter 22 neue Fälle. Ruff grün. Kein lokaler PostgreSQL-Prüfstand, vor_push stoppt vor DB-Zugriff. Nächster Schritt für P1 ist die API mit Benutzer und Mandant aus der Anmeldung, danach Masken- und Browserabnahme. Keine Reservierung, vor Übernahme Mengen unter Sperre neu prüfen.
+
+#338 enthält #340. Vor Übernahme den Umgang mit nicht zuordenbaren Freitexten vor DROP COLUMN einheit_preiseinheit klären. Der manuelle Doc Drift Report nach #343 und der Bot-PR bleiben unbelegt.
+
+## M4-VK05-MENGENKONTROLLE-UI-20261213 — zur Abnahme, Codex
+
+Offener Maskenteil aus VK-05, abhängig von #349. Besitz unter packages/frontend-web/src: components/sales/InvoiceControl.tsx, pages/verkauf/rechnungen-worklist.tsx, pages/sales/rechnungen-liste.tsx und __tests__/pages/belege/invoice-control.test.tsx. Lesende Vorschau und PDF mit der bestehenden Belegliste, ohne Buchung. Dazu eigener Handoff.
+
+[Übergabe und Abnahmegrenzen](handshakes/codex-vk05-mengenkontrolle-ui-20261213.md). Vorschau und PDF in beiden Listen. Sechs Komponententests, fokussierte Typprüfung, sieben Maskenprüfungen und zwei isolierte Chromium-Fälle mit simuliertem Transport bestanden. Erst nach #349 integrieren. Nächster Schritt ist der angemeldete Browsernachweis samt Kundenwahl. P1 bleibt offen.
+
+## M0-PREISEINHEIT-VORPRUEFUNG-20261213 — zur Abnahme, Codex
+
+Offener Verlustnachweis vor #338. Besitz: scripts/sql/preiseinheit_vorpruefung.sql, tests/test_preiseinheit_vorpruefung.py und docs/agent-ops/handshakes/codex-preiseinheit-vorpruefung.md. Nur Zählwerte für einen Mandanten, inklusive unbekannter und mehrdeutiger Treffer. Kein Eingriff in den fremden Zweig, keine Migration oder Datenänderung.
+
+Stand 13.12.2026 auf main 51a6af2 nach #347. [Übergabe zur Prüfung](handshakes/codex-preiseinheit-vorpruefung.md). Aliasregeln mit dem ausgewerteten SQL von #338 bei f327e5a abgeglichen. Berichts- und Testabfrage syntaktisch als ein SELECT geprüft. 94 lokale Unit-Tests einschließlich VK-05 und Saatgut sowie Ruff grün. Kein lokaler Prüfstand. Nächster Schritt ist der PostgreSQL-Nachweis im PR mit bericht(require_db), danach die getrennte Bestandsprüfung vor einer Entscheidung über #338. Keine Daten erhoben und keine Migration freigegeben. VK-05 bleibt für API und Maske offen.
+
+## M4-VK05-API-20261213 — zur Abnahme, Codex
+
+Offener API-Teil aus VK-05. Besitz: app/api/v1/endpoints/o2c_chain.py, tests/test_vk05_api.py, CRM-API-Doku, VK-05-Abnahmeblatt, Impact-Notiz und abgeleitete Register. Lesende Kontrollliste und PDF mit geprüfter Identität und Mandant. Keine Migration und keine Buchung.
+
+Stand 13.12.2026 auf main c3a00ef nach #348. [API-Übergabe](handoffs/vk05-api-20261213-impact-note.md). Zwei POST-Abfragen für Vorschau und PDF, beide ohne Buchung. Rechnungsrolle am Router und zusätzliche Belegprüfung im Dienst. 22 HTTP-Tests mit simulierten Claims und DB-Sitzung, insgesamt 116 lokale Unit-Tests grün. Ruff, Rollenprüfung, acht Abnahmeblätter, Architekturabgleich und OpenAPI grün. ADR-Navigation nachgeneriert und separat grün geprüft. vor_push stoppte mangels TEST_DATABASE_URL. PostgreSQL und Quality Gate in PR-CI prüfen. Weiter mit der Verkaufsmaske samt Browsernachweis und unverbindlichem Probedruck. VK-05 bleibt P1.
+
+#348 wurde nach neun grünen Workflows übernommen. [PostgreSQL-Job](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/49061305383/job/150913298341) bestätigt test_aliase_mehrdeutigkeit_und_mandantengrenze mit bericht(require_db) und synthetischen Werten. Keine Bestandsprüfung. Vor #338 bei f327e5a Schutz der verwertbaren Stammdaten und Prüfung der Produktivmarke vor DROP COLUMN entsprechend ADR vom 08.12. klären. Der Bot-PR nach #343 ist weiter offen.
+
+## M0-VK05-ADR-349-20261213 — zur Abnahme, Codex
+
+Offen aus Docs Governance in #349, Job 150947167121. Besitz: docs/adr/adr-vk05-kontrolle-20261213.md und dieser Eintrag. Status, Datum und Abschnitte nach bestehendem Governance-Vertrag prüfen. Keine Änderung der Gates.
+
+Die vier Fehler des Governance-Jobs wurden lokal reproduziert. Status bleibt Proposed, Datum und Abschnitte sind jetzt maschinenlesbar. Alle fünf Dokumentationsprüfungen und der datenbankfreie Preflight für die Nachlieferung bestanden. vor_push ohne TEST_DATABASE_URL gestoppt. Nächster Schritt ist der neue CI-Lauf für #349 vor Übernahme in main. Browserabnahme bleibt offen.
+
+## M4-VK05-KUNDENSUCHE-20261213 — zur Abnahme, Codex
+
+Offen nach #350. Besitz unter packages/frontend-web/src: components/sales/InvoiceControl.tsx, components/mask-builder/hooks/useLookupSearch.ts und renderers/LookupField.tsx im Mask Builder sowie __tests__/pages/belege/invoice-control.test.tsx. Bestehende Beleg-Partnerauswahl für Rechnungen nutzen, alte Treffer und fremde Kontexte ausschließen. VK-05-Abnahmeblatt und Handoff aktualisieren. Keine Buchung oder API-Änderung.
+
+Stand 13.12.2026 nach #349 und #350 auf main 1ce810a. [Übergabe](handshakes/codex-vk05-mengenkontrolle-ui-20261213.md). DocFlow-Partnerauswahl mit isolierter Suche, Anzeige der Kundennummer und Übernahme der internen ID. Neun VK-05- und sechs Lookup-Tests sowie fokussierte Typprüfung grün. Chromium mit echtem API-Client und FastAPI-Routern bei 1280 und 390 Pixeln bestanden, Identität und DB simuliert. Sieben Maskenprüfungen einzeln grün, da der Preflight die vier geänderten Frontend-Pfade nicht klassifiziert. vor_push stoppte ohne TEST_DATABASE_URL. Nächster Schritt ist der Abgleich der zusätzlichen Routerseite sales/rechnungen-liste mit route-aliases.json und der Browsernachweis im angemeldeten System. P1 für den Sammellauf bleibt offen.
+
+## M2-VK05-ROUTEN-20261213 — zur Abnahme, Codex
+
+Offen laut Übergabe zur Kundensuche. Besitz für VK-05 an packages/frontend-web/src/app/route-aliases.json, tests/test_vk05_routen.py, Abnahmeblatt Verkauf mit generierter Übersicht und VK-05-Handshake. Vorhandene Rechnungslisten gegen Router und Inventar prüfen. Keine Änderung der Buchung.
+
+Stand 13.12.2026 auf main 501dbef nach #351. [Übergabe](handshakes/codex-vk05-mengenkontrolle-ui-20261213.md). Alle drei Einstiege abgeglichen, Router unverändert, Verkaufsinventar 49 Studio-Routen. Drei Unit-Tests, Ruff, Routing-Integrität, acht Domänenblätter und sieben Maskenprüfungen grün. Aliasregister im Impact-Preflight unklassifiziert, deshalb die sieben Prüfungen einzeln ausgeführt. vor_push stoppte ohne TEST_DATABASE_URL, PostgreSQL-Nachweis über CI offen. Nächster Schritt ist der Test der Quellsperre bei Belegnummer und paralleler Versionsänderung. VK-05 bleibt teilweise.
+
+## M4-VK05-QUELLSPERRE-20261213 — abgeschlossen, Codex
+
+Offen laut Übergabe nach #352. Besitz: app/services/docflow_service.py, tests/test_vk05_quellsperre.py, VK-05-Handshake und dieser Eintrag. Abnahme: Sperre der internen Lieferschein-ID auch bei Belegnummer und Versionsprüfung nach konkurrierender Änderung. Risiko: parallele Übernahme derselben Restmenge. Keine API- oder Schemaänderung und keine Sammelbuchung.
+
+Stand 13.12.2026: #353 nach zehn grünen Workflows in main übernommen (Merge dd564ce). [Übergabe](handshakes/codex-vk05-mengenkontrolle-ui-20261213.md). Quellabfrage mit Zeilensperre, Versionsprüfung nach Sperrerhalt. Alle sieben neuen Fälle im vollständigen Backend-Lauf grün; PostgreSQL-Lauf 755 bestanden, vollständiger Lauf 29.870 bestanden. VK-05 bleibt P1, angemeldeter Browserlauf und Sammelbuchung stehen aus.
+
+
+## M0-INTEGRATIONSNACHWEIS-20261213 — abgeschlossen, Codex
+
+Ziel: die priorisierten Integrationen #340 bis #343 und #353 gegen main, CI und Folgeaufgaben belegen. Besitz: nur dieser Workboard-Eintrag und die bereits zugehörigen Statusabschnitte im Workboard. Abnahme: Zielzweig von #340 ausdrücklich festhalten, #341 bis #343 und #353 mit Merge-Commit und Prüfstatus unterscheiden, Doc-Drift-Restblocker belegen. Keine Code-, Workflow- oder Schemaänderung.
+
+
+Stand 13.12.2026: #340 wurde mit Zielzweig claude/mengeneinheitengruppe-artikel-20261211 in #338 übernommen (f327e5a), nicht in main. #338 hat zehn grüne historische Workflows, ist gegen aktuelles main jedoch nicht zusammenführbar; Bestandsprüfung und Konfliktauflösung bleiben offen. #341 ist in main (8ab9bea), #342 in main (f3d344c), #343 in main (093122d) und #353 in main (dd564ce). Der erneute Doc-Drift-Lauf nach #343 bleibt der dokumentierte M0-Blocker. Keine fremde PR ungeprüft übernommen.
+
+
+## M4-VK05-ZIELVERSION-20261213 — zur Abnahme, Codex
+
+Ziel: Die bereits im HTTP-Vertrag vorhandene expected_version bei der Übernahme weiterer Lieferscheine bis zum gesperrten Zielbeleg durchreichen und veraltete Maskenstände vor dem Schreiben ablehnen. Besitz: app/services/docflow_service.py, app/api/v1/endpoints/docflow.py, tests/test_vk05_quellsperre.py, VK-05-Handshake und dieser Eintrag. Abnahme: Wiederholung bleibt idempotent; aktuelle Zielversion übernimmt; abweichende Zielversion stoppt vor Quellabfrage und Positionen. Keine Migration und keine Buchungsfreigabe.
+
+
+Stand 13.12.2026 auf main 5e3a446: expected_version wird vom HTTP-Endpunkt an DocflowService durchgereicht und nach der Zielsperre geprüft. Veraltete Zielversion stoppt vor Quellabfrage und Positionslesen; idempotente Wiederholung bleibt unverändert. Zwei neue Unit-Verträge sowie die drei PostgreSQL-Parallelfälle sind für CI eingereicht. Lokal kein Prüfstand und kein Windows-Arbeitsbereich. Nächster Schritt: PR-CI einschließlich vollständigem Backend und PostgreSQL auswerten, danach angemeldeter Browserlauf und bediente Mehrfachauswahl.

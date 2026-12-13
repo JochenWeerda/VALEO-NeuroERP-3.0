@@ -1825,6 +1825,10 @@
       "path": "sales/rechnungen"
     },
     {
+      "module": "@/pages/sales/rechnungen-liste",
+      "path": "sales/rechnungen-liste"
+    },
+    {
       "module": "@/pages/schaeden/liste",
       "path": "schaeden"
     },

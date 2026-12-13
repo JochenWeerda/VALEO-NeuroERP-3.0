@@ -2,18 +2,24 @@
 
 from __future__ import annotations
 
+from datetime import date, datetime
+from decimal import Decimal
 from typing import Any
 
-from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session
 
 from app.api.v1.schemas.base import TypedObjectOut
+from app.auth.beleg_roles import rollen_fuer
+from app.auth.deps import require_roles
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.services.o2c_chain_service import O2CChainService
 
 router = APIRouter(prefix="/sales", tags=["sales", "o2c"])
+_db_session = Depends(get_db)
+_invoice_editor = Depends(require_roles(*sorted(rollen_fuer("bearbeiten", "sales_invoice"))))
 
 
 class OpenOrderPosition(BaseModel):
@@ -41,7 +47,7 @@ class OpenOrderPositionsOut(BaseModel):
 def list_open_positions(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
-    db: Session = Depends(get_db),
+    db: Session = _db_session,
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
     return {"items": O2CChainService(db, tenant_id).list_open_positions(skip=skip, limit=limit)}
@@ -50,7 +56,7 @@ def list_open_positions(
 @router.get("/o2c/orders", response_model=TypedObjectOut, summary="Aufträge mit O2C-Vollständigkeit (Picker)")
 def list_orders(
     limit: int = Query(50, ge=1, le=500),
-    db: Session = Depends(get_db),
+    db: Session = _db_session,
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
     return {"items": O2CChainService(db, tenant_id).list_orders(limit=limit)}
@@ -59,7 +65,89 @@ def list_orders(
 @router.get("/o2c", response_model=TypedObjectOut, summary="O2C-Kette je Auftrag (Angebot→Auftrag→Lieferschein→Rechnung)")
 def o2c(
     auftrag: str = Query(..., description="Auftragsnummer oder -ID"),
-    db: Session = Depends(get_db),
+    db: Session = _db_session,
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict[str, Any]:
     return O2CChainService(db, tenant_id).trace(auftrag)
+
+
+class InvoiceControlFilter(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    customer_id: str = Field(min_length=1, max_length=64)
+    branch_number: int = Field(strict=True, ge=0, le=19)
+    start: date
+    end: date
+
+    @field_validator("start", "end", mode="before")
+    @classmethod
+    def calendar_day(cls, value: Any) -> date:
+        if not isinstance(value, str) or len(value) != 10 or value[4] != "-" or value[7] != "-":
+            raise ValueError("Belegdatum im Format JJJJ-MM-TT erforderlich")
+        return date.fromisoformat(value)
+
+
+class InvoiceControlItem(BaseModel):
+    delivery_id: str
+    doc_number: str
+    document_date: datetime
+    version: int
+    item_id: str
+    line_number: int
+    article_number: str
+    description: str | None
+    unit: str
+    delivered_quantity: Decimal
+    allocated_quantity: Decimal
+    open_quantity: Decimal
+
+
+class InvoiceControlGroup(BaseModel):
+    customer_id: str
+    branch_number: int
+    currency: str
+    items: list[InvoiceControlItem]
+    quantities_by_unit: dict[str, Decimal]
+
+
+@router.post(
+    "/o2c/invoice-preview",
+    response_model=list[InvoiceControlGroup],
+    summary="Offene Lieferpositionen für die Sammelfakturierung prüfen",
+)
+def invoice_preview(
+    selection: InvoiceControlFilter,
+    response: Response,
+    tenant_id: str = Depends(get_tenant_id),
+    user: Any = _invoice_editor,
+    db: Session = _db_session,
+) -> list[dict[str, Any]]:
+    """Nur Mengenkontrolle ohne Reservierung. Dezimalmengen werden als Zeichenketten übertragen."""
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return O2CChainService(db, tenant_id).invoice_preview(user=user, **selection.model_dump())
+    except ValueError as exc:
+        raise HTTPException(422, "Zeitraum oder Lieferpositionen nicht plausibel") from exc
+
+
+@router.post(
+    "/o2c/invoice-control.pdf",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {}}}},
+    summary="Unverbindlichen Probedruck der offenen Liefermengen abrufen",
+)
+def invoice_control_pdf(
+    selection: InvoiceControlFilter,
+    tenant_id: str = Depends(get_tenant_id),
+    user: Any = _invoice_editor,
+    db: Session = _db_session,
+) -> Response:
+    """Aktuelle Auswahl erneut lesen. Kein Rechnungsdruck und keine Buchung."""
+    try:
+        pdf = O2CChainService(db, tenant_id).invoice_control_pdf(user=user, **selection.model_dump())
+    except ValueError as exc:
+        raise HTTPException(422, "Zeitraum oder Lieferpositionen nicht plausibel") from exc
+    return Response(pdf, media_type="application/pdf", headers={
+        "Cache-Control": "no-store",
+        "Content-Disposition": 'attachment; filename="mengenkontrolle.pdf"',
+    })
