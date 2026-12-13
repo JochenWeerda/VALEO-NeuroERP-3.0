@@ -1760,6 +1760,10 @@ Stand 13.12.2026: #344 in main (32e0745a4). [PostgreSQL-Lauf](https://github.com
 
 Auf codex/vk05-kontrolle-20261213 erstellt invoice_control_pdf die unverbindliche Mengenkontrolle im Speicher. Ohne Lieferschein-Leserecht und Bearbeitungsrecht für Verkaufsrechnungen kein Datenzugriff. Fehlende Einheiten, inkonsistente Restmengen und doppelte Positionen führen zum Abbruch. Kein Rechnungsdruck, keine Buchung, keine Reservierung. 19 neue und 75 bestehende Tests lokal bestanden. Fünf Seiten mit synthetischen Mengen auf Summen, Währungstrennung, Seitenränder und Kennzeichnung geprüft. Nächster Schritt: geschützte Auswahl und PDF-Abruf als API mit Mandant aus der Anmeldung und Browsernachweis. P1 bleibt offen.
 
-## M4-VK05-PRUEFREGELN-20261213 — reserviert, Codex
+## M4-VK05-PRUEFREGELN-20261213 — zur Abnahme, Codex
 
 Offener Abgleich nach #345 und #346. Besitz: app/services/o2c_chain_service.py, app/core/vk05_kontrolldruck.py und tests/test_vk05_auswahl.py. Beide Ausgaben verlangen dieselben Rechte vor der Auswahl und prüfen identische Mengen- und Positionsgrenzen. Keine Buchung, Migration oder externe Route.
+
+Stand 13.12.2026 auf main 73fc2b8 nach #345 und #346. Beide Ausgaben verlangen vor der Abfrage Leserecht für Lieferungen und Bearbeitungsrecht für Rechnungen. Die gemeinsame Prüfung weist doppelte Positions-IDs auch über Lieferscheine hinweg, fehlende Artikel und widersprüchliche Mengen zurück. 61 VK-05- und 32 Saatguttests lokal grün, darunter 22 neue Fälle. Ruff grün. Kein lokaler PostgreSQL-Prüfstand, vor_push stoppt vor DB-Zugriff. Nächster Schritt für P1 ist die API mit Benutzer und Mandant aus der Anmeldung, danach Masken- und Browserabnahme. Keine Reservierung, vor Übernahme Mengen unter Sperre neu prüfen.
+
+#338 enthält #340. Vor Übernahme den Umgang mit nicht zuordenbaren Freitexten vor DROP COLUMN einheit_preiseinheit klären. Der manuelle Doc Drift Report nach #343 und der Bot-PR bleiben unbelegt.
