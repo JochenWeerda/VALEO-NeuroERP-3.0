@@ -47,12 +47,24 @@ die FastAPI-Router für Partnerauswahl, Vorschau und PDF. Anmeldung und Datenban
 waren simuliert. Die angezeigte Nummer 1001 wurde als ID K1 übergeben.
 Die heruntergeladene Datei stimmte bytegenau mit dem erzeugten PDF überein.
 
+## Routenprüfung am 13.12.2026
+
+Die Kundensuche aus [#351](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/pull/351)
+ist in main (501dbef). Die automatisch erkannte Seite `sales/rechnungen-liste`
+steht zusätzlich im Aliasregister für das Maskeninventar. Die Generierung
+ändert weder Routenbaum noch Weiterleitung von `verkauf/rechnungen` nach
+`sales/rechnungen`. Der Test tests/test_vk05_routen.py vergleicht die drei
+Einstiege im Abnahmeblatt mit Aliasregister und generiertem Routerinventar.
+Alle drei Fälle und acht Domänenblätter bestanden. Die 49 Studio-Routen im
+Verkaufsinventar belegen die strukturelle Zuordnung.
+
 ## Nächster Schritt
 
-Das Abnahmeblatt führt die inventarisierten Wege `sales/rechnungen` und
-`verkauf/rechnungen` (Weiterleitung). Der Router und der Architekturindex
-enthalten außerdem `sales/rechnungen-liste`. Dieser Einstieg fehlt im
-Maskeninventar. Die Zuordnung vor der Abnahme klären.
+Vor der Sammelbuchung zwei konkurrierende Zugriffe auf denselben Lieferschein
+prüfen. In DocFlowService.quelle_uebernehmen erfolgt die Sperre vor der
+Auflösung einer Belegnummer in die interne ID. In convert wird der Kopf
+vor der Sperre geladen. Die Tests sollen sicherstellen, dass die tatsächlich
+verwendete Quelle gesperrt und die Version nach dem Warten aktuell ist.
 
 Beide Rechnungslisten mit echter Anmeldung und autorisierten Daten des
 gemeinsamen Prüfstands prüfen. VK-05 bleibt P1. Für die spätere Sammelbuchung
