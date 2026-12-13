@@ -54,3 +54,51 @@ def test_local_calendar_day_and_exact_quantities(monkeypatch, day, hours):
     assert params["since"].date() == day
     assert params["since"].hour == params["until"].hour == 0
     assert params["until"].timestamp() - params["since"].timestamp() == hours * 3600
+
+
+def _item(number, quantity="1.125", currency="EUR", unit="kg"):
+    return {
+        "customer_id": "K-1", "delivery_id": "LS-" + number, "item_id": number,
+        "version": 3, "currency": currency, "unit": unit, "delivered_quantity": Decimal(10),
+        "open_quantity": Decimal(quantity),
+    }
+
+
+def _preview(*rows):
+    db = Mock()
+    db.execute.return_value.mappings.return_value = rows
+    result = O2CChainService(db, "T").invoice_preview(**FILTERS)
+    db.execute.assert_called_once()
+    db.commit.assert_not_called()
+    return result
+
+
+def test_preview_preserves_source_versions_and_separates_units_and_currencies():
+    rows = [_item("1"), _item("2", "0.001"), _item("3", "2", unit="EH"), _item("4", currency="USD")]
+    eur, usd = _preview(*rows)
+    assert eur == {
+        "customer_id": "K-1", "branch_number": 0, "currency": "EUR", "items": rows[:3],
+        "quantities_by_unit": {"kg": Decimal("1.126"), "EH": Decimal(2)},
+    }
+    assert usd["currency"] == "USD"
+    assert usd["items"] == rows[3:]
+    assert usd["quantities_by_unit"] == {"kg": Decimal("1.125")}
+
+
+def test_empty_preview_has_no_invoice_group():
+    assert _preview() == []
+
+
+@pytest.mark.parametrize("change", [
+    {"customer_id": "K-2"}, {"unit": None}, {"currency": " "},
+    {"open_quantity": Decimal(0)}, {"open_quantity": Decimal(-1)},
+    {"open_quantity": Decimal("10.001")}, {"open_quantity": Decimal("NaN")},
+])
+def test_preview_rejects_entire_selection_for_invalid_item(change):
+    with pytest.raises(ValueError):
+        _preview(_item("1"), _item("2") | change)
+
+
+def test_preview_detects_duplicate_even_across_currencies():
+    with pytest.raises(ValueError, match="Doppelte"):
+        _preview(_item("1"), _item("1", currency="USD"))
