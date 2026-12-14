@@ -49,7 +49,7 @@ def test_jede_variante_besteht_die_regeln_der_masken(belegart):
     definition = sdb.build_beleg_screen_definition(belegart)
     assert governance_errors(definition) == []
     assert [f for f in ux_lint(definition)] == []
-    assert [t["key"] for t in definition["tabs"]] == list(sdb.REITER)
+    assert [t["key"] for t in definition["tabs"]] == list(sdb.reiter(belegart))
     assert definition["title"] == bv.BELEGARTEN[belegart].bezeichnung
     assert definition["variant"]["belegart"] == belegart
     assert len([a for a in definition["actions"] if a["kind"] == "primary"]) == 1

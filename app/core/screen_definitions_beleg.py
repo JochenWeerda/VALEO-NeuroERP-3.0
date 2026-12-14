@@ -29,6 +29,7 @@ from app.core.beleg_maske_parent import beleg_meridian_layout_extras
 from app.core.belegvertrag import BELEGARTEN, Belegvariante
 
 REITER = bmp.REITER
+reiter = bmp.reiter
 screen_id = bmp.screen_id
 zustandsfeld = bmp.zustandsfeld
 positionsspalten = bmp.beleg_positionsspalten
@@ -57,7 +58,7 @@ def _build_via_parent(belegart: str) -> dict[str, Any]:
         test_id=f"beleg-{slug}",
         sensitive_fields=(
             ["netto", "steuer", "brutto", "einzelpreis", "rabatt_prozent"] if variante.mit_preisen else []
-        ),
+        ) + (["einstand", "rohertrag", "spanne_prozent"] if belegart in bmp.MARGE_BELEGARTEN else []),
         meridian_profile=True,
         register_tabs=True,
         no_process_chain_reason=(

@@ -97,7 +97,8 @@ def test_artikelkontext_zeigt_offene_menge_und_einkaufspreis(k):
 
     kennung, nummer, position = _bestellung(k, menge=10, preis=25)
     _wareneingang(k, kennung, position, 4)
-    kontext = asyncio.run(get_article_position_context(k["artikel"], None, k["t"], k["db"]))
+    einkauf = {"sub": "e", "roles": ["EINKAUF_BEARBEITEN"]}  # EK nur mit Sicht (test_margenkontrolle prueft ohne)
+    kontext = asyncio.run(get_article_position_context(k["artikel"], None, k["t"], k["db"], user=einkauf))
     kontext = kontext if isinstance(kontext, dict) else kontext.model_dump()
     assert kontext["incoming_orders"]["orders"] == [{"order_number": nummer, "quantity": 6.0,
                                                      "expected_date": "2999-12-31"}]

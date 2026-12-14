@@ -52,8 +52,8 @@ def m(monkeypatch):
     for nr, ek, vk, mit_gruppe in (("KAS-1", 285, 335, True), ("KAS-2", None, 335, True), ("OHNE", 100, 120, False)):
         s.execute(sa.text(
             "INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, purchase_price, "
-            "sales_price, warengruppe_id, mengeneinheitengruppe_id, lagerorte, is_active) "
-            "VALUES (:id, :t, :nr, :nr, 't', :ek, :vk, :wg, :g, '[]', true)"),
+            "sales_price, warengruppe_id, mengeneinheitengruppe_id, lagerorte, is_active, category) "
+            "VALUES (:id, :t, :nr, :nr, 't', :ek, :vk, :wg, :g, '[]', true, 'Duenger')"),
             {"id": f"{t}-{nr}", "t": t, "nr": nr, "ek": ek, "vk": vk, "wg": f"{t}-wg",
              "g": gruppe if mit_gruppe else None})
     try:
@@ -188,3 +188,62 @@ def test_register_der_artikelmaske_mit_und_ohne_sicht(m):
     ohne = lies_kalkulationszeilen("KAS-1", user=verkauf, tenant_id=t, db=db)["items"]
     assert ohne == [{"id": "0", "bestandteil": "Hinweis", "rechenweg": OHNE_SICHT}]
     assert lies_artikelvorgaben("KAS-1", user=verkauf, tenant_id=t, db=db)["items"][0]["bemerkung"] == OHNE_SICHT
+
+
+def test_artikel_lesen_zeigt_ek_nur_mit_sicht(m):
+    """Artikel lesen, suchen, Positionskontext und Scan: der Einkaufspreis nur mit Sicht auf EK und Marge."""
+    import asyncio
+
+    from app.api.v1.endpoints.articles import get_article, get_article_position_context, search_articles
+    from app.auth.bereich_roles import hat_marge_sicht
+
+    db, t = m["db"], m["t"]
+    einkauf = {"sub": "e", "roles": ["EINKAUF_BEARBEITEN"]}
+    verkauf = {"sub": "v", "roles": ["SALES_BEARBEITEN"]}
+    assert hat_marge_sicht(einkauf) and not hat_marge_sicht(verkauf) and not hat_marge_sicht(None)
+
+    assert asyncio.run(get_article(f"{t}-KAS-1", tenant_id=t, db=db, user=einkauf)).purchase_price == D(285)
+    ohne = asyncio.run(get_article(f"{t}-KAS-1", tenant_id=t, db=db, user=verkauf))
+    assert ohne.purchase_price is None and ohne.sales_price == D(335)  # VK bleibt sichtbar
+    gefunden = asyncio.run(search_articles(q="KAS-1", limit=5, db=db, tenant_id=t, user=verkauf))
+    assert gefunden and all(a.purchase_price is None for a in gefunden)
+
+    kontext = asyncio.run(get_article_position_context(f"{t}-KAS-1", customer_id=None, tenant_id=t, db=db,
+                                                       user=verkauf))
+    assert {k: kontext["purchase_pricing"][k] for k in ("avg_purchase_price_90d", "last_purchase_price")} == {
+        "avg_purchase_price_90d": None, "last_purchase_price": None}
+
+
+def test_speichern_ohne_sicht_ueberschreibt_den_ek_nicht(m):
+    """Die Maske zeigt ohne Sicht ein leeres EK-Feld; das Speichern laesst den hinterlegten Preis stehen."""
+    import asyncio
+
+    from app.api.v1.endpoints.articles import update_article
+    from app.api.v1.schemas.inventory import ArticleUpdate
+
+    db, t = m["db"], m["t"]
+    verkauf = {"sub": "v", "roles": ["SALES_BEARBEITEN"]}  # darf Stammdaten schreiben, sieht keinen EK
+    antwort = asyncio.run(update_article(f"{t}-KAS-1", ArticleUpdate(purchase_price=None, name="KAS neu"),
+                                         tenant_id=t, db=db, user=verkauf))
+    assert antwort.name == "KAS neu" and antwort.purchase_price is None
+    assert db.execute(sa.text("SELECT purchase_price FROM domain_inventory.articles WHERE id = :id"),
+                      {"id": f"{t}-KAS-1"}).scalar() == D(285)
+
+    einkauf = {"sub": "e", "roles": ["EINKAUF_BEARBEITEN"]}
+    asyncio.run(update_article(f"{t}-KAS-1", ArticleUpdate(purchase_price=D(290)), tenant_id=t, db=db, user=einkauf))
+    assert db.execute(sa.text("SELECT purchase_price FROM domain_inventory.articles WHERE id = :id"),
+                      {"id": f"{t}-KAS-1"}).scalar() == D(290)
+
+
+def test_angebot_und_auftrag_haben_das_register_marge():
+    """Spec Regel 4: Marge direkt in Angebot und Auftrag, hinter den Positionen; andere Belege ohne."""
+    from app.core.screen_definitions_beleg import build_beleg_screen_definition
+
+    for belegart in ("sales_offer", "sales_order"):
+        d = build_beleg_screen_definition(belegart)
+        assert [r["key"] for r in d["tabs"]][:3] == ["kopf", "positionen", "marge"]
+        quelle = next(q for q in d["dataSources"] if q["key"] == "marge")
+        assert quelle["endpoint"] == "/api/v1/margenkontrolle/belege/{entity_id}/marge/zeilen"
+        assert {"einstand", "rohertrag", "spanne_prozent"} <= set(d["agentContract"]["sensitiveFields"])
+    for belegart in ("sales_delivery", "sales_invoice", "purchase_order"):
+        assert "marge" not in [r["key"] for r in build_beleg_screen_definition(belegart)["tabs"]]
