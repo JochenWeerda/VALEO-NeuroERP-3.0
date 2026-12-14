@@ -4723,6 +4723,11 @@
      "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
     ],
     [
+     "fremdschluessel",
+     "fk_business_partners_vertreter",
+     "FOREIGN KEY (tenant_id, vertreter_nr) REFERENCES domain_shared.crm_vertreter(tenant_id, vertreter_nr) ON UPDATE CASCADE ON DELETE SET NULL (vertreter_nr)"
+    ],
+    [
      "primaerschluessel",
      "business_partners_pkey",
      "PRIMARY KEY (partner_id)"
@@ -4748,6 +4753,10 @@
     [
      "ix_business_partners_tenant_suchschluessel",
      "CREATE INDEX ix_business_partners_tenant_suchschluessel ON domain_crm.business_partners USING btree (tenant_id, suchschluessel text_pattern_ops)"
+    ],
+    [
+     "ix_business_partners_vertreter",
+     "CREATE INDEX ix_business_partners_vertreter ON domain_crm.business_partners USING btree (tenant_id, vertreter_nr) WHERE (vertreter_nr IS NOT NULL)"
     ],
     [
      "uq_business_partners_partner_id_tenant",

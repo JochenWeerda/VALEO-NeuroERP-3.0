@@ -44,6 +44,10 @@ QUELLEN: dict[tuple[str, str], Quelle] = {
     ("organisation", "kostenstelle"): Quelle("domain_finance.kostenstellen", "nummer", "bezeichnung", "aktiv",
                                             "Kostenstelle"),
     ("lager", "lager"): Quelle("domain_inventory.warehouses", "warehouse_code", "name", "is_active", "Lager"),
+    # Vertreter wie in L3 als Nummer/Kuerzel; Vorschlag aus dem Partnerstamm (docflow_create_command._kopf_vorbelegen).
+    ("organisation", "vertreter"): Quelle("domain_shared.crm_vertreter", "vertreter_nr",
+                                         "concat_ws(' · ', kuerzel, concat_ws(' ', vorname, name))",
+                                         "aktiv", "Vertreter"),
 }
 
 

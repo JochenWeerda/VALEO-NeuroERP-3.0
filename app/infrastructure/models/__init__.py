@@ -334,6 +334,8 @@ class BusinessPartner(Base):
     statistics_code = Column(String(80), nullable=True)
     agricultural_office = Column(String(120), nullable=True)
     operation_number = Column(String(80), nullable=True)
+    # Zustaendiger Vertreter (crm_vertreter.vertreter_nr); Vorbelegung im Belegkopf (Vorgabe 14.12.2026)
+    vertreter_nr = Column(String(20), nullable=True)
     market_price_evaluation = Column(Boolean, nullable=False, default=False)
     threshold_value = Column(DECIMAL(14, 2), nullable=True)
     webshop_customer = Column(Boolean, nullable=False, default=False)

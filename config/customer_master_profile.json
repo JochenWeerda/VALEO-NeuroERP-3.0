@@ -762,6 +762,12 @@
           "clearable": true
         },
         {
+          "key": "vertreter_nr",
+          "label": "Vertreter (Nr./Kürzel)",
+          "type": "text",
+          "clearable": true
+        },
+        {
           "key": "market_price_evaluation",
           "label": "Marktpreisauswertung",
           "type": "boolean"

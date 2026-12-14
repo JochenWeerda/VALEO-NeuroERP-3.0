@@ -773,13 +773,10 @@ def build_beleg_maske_parent(
                     else "Neuen Kunden anlegen",
                 }
             ],
+            # Keine Entwurfsbezeichnung: das System benennt den Entwurf, die Freigabe vergibt die Nummer. Den Kopf
+            # (Niederlassung, Vertreter, Bediener, Lieferanschrift, Liefertermin) belegt der Server vor
+            # (docflow_create_command._kopf_vorbelegen, Vorgabe 14.12.2026).
             "fields": [
-                {
-                    "key": "doc_number",
-                    "label": "Entwurfsbezeichnung",
-                    "type": "text",
-                    "required": True,
-                },
                 {
                     "key": "supplier_id" if variante.partnerrolle == "lieferant" else "customer_id",
                     "label": partner,

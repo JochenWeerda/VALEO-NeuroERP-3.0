@@ -47479,6 +47479,17 @@
             ],
             "title": "Partner Vat Id"
           },
+          "partner_vertreter_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Vertreter Nr"
+          },
           "partner_wants_account_statement": {
             "anyOf": [
               {
@@ -54754,10 +54765,16 @@
             "title": "Customer Id"
           },
           "doc_number": {
-            "maxLength": 80,
-            "minLength": 1,
-            "title": "Doc Number",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Number"
           },
           "doc_type": {
             "maxLength": 40,
@@ -54873,8 +54890,7 @@
           }
         },
         "required": [
-          "doc_type",
-          "doc_number"
+          "doc_type"
         ],
         "title": "DocflowCreateRequest",
         "type": "object"
@@ -103411,6 +103427,18 @@
               }
             ],
             "title": "Threshold Value"
+          },
+          "vertreter_nr": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vertreter Nr"
           },
           "wants_account_statement": {
             "anyOf": [
@@ -268199,6 +268227,18 @@
                       }
                     ],
                     "title": "Partner Threshold Value"
+                  },
+                  "partner_vertreter_nr": {
+                    "anyOf": [
+                      {
+                        "maxLength": 20,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Partner Vertreter Nr"
                   },
                   "partner_wants_account_statement": {
                     "anyOf": [
