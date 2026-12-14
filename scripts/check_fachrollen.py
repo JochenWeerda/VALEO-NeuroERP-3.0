@@ -29,7 +29,7 @@ BEREICH = {
     "AGRAR": "Agrar", "CRM": "Vertrieb und Kundenpflege", "EINKAUF": "Einkauf", "FINANCE": "Finanzbuchhaltung",
     "FUTTERMITTEL": "Futtermittel", "HARVEST": "Ernteannahme", "KONTRAKT": "Kontrakte", "LAGER": "Lager",
     "PERSONAL": "Personal", "QUALITAET": "Qualitaetssicherung", "SALES": "Verkauf", "SETTLEMENT": "Abrechnung",
-    "KONTENPLAN": "Kontenplan", "KONTENRAHMEN": "Gemeinsamer Kontenrahmen",
+    "KONTENPLAN": "Kontenplan", "KONTENRAHMEN": "Gemeinsamer Kontenrahmen", "MARGE": "Einkaufspreis und Marge",
 }
 STUFE = {
     "LESEN": "ansehen", "BEARBEITEN": "anlegen und aendern", "ADMIN": "leiten: freigeben, loeschen, abschliessen",

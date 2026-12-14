@@ -120,7 +120,7 @@ def _ohne(grund: str) -> dict[str, Any]:
     return {"version": PREISBEZUG_VERSION, "kalkulation": None, "grund": grund}
 
 
-def _preis(pos: dict[str, Any], *, rabatt: bool) -> Optional[Preis]:
+def preis_der_position(pos: dict[str, Any], *, rabatt: bool) -> Optional[Preis]:
     if pos.get("unit_price") is None or not (pos.get("unit") or "").strip():
         return None
     betrag = Decimal(str(pos["unit_price"]))
@@ -136,7 +136,7 @@ def abbild_der_position(db: Session, tenant_id: str, pos: dict[str, Any]) -> Opt
         return None
     if einheit is None:
         return _ohne("Artikel ohne Kalkulationspreisbezug (Mengeneinheitengruppe oder abweichende Preiseinheit fehlt)")
-    preis = _preis(pos, rabatt=False)
+    preis = preis_der_position(pos, rabatt=False)
     if preis is None:
         return _ohne("Position ohne Preis oder Einheit")
     try:
@@ -186,7 +186,7 @@ def einstand_der_position(db: Session, tenant_id: str, position_id: str) -> Eins
     if einheit is None:
         raise PreisbezugNichtRechenbar(
             f"Position {position_id}: Artikel {pos['article_number'] or '(ohne)'} hat keinen Kalkulationspreisbezug.")
-    preis = _preis(dict(pos), rabatt=True)
+    preis = preis_der_position(dict(pos), rabatt=True)
     if preis is None:
         raise PreisbezugNichtRechenbar(f"Position {position_id} hat keinen Preis.")
     profil = StammUmrechnung(db, tenant_id, artikel_id)

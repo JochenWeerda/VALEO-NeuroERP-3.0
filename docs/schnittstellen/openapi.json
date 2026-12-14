@@ -16765,6 +16765,107 @@
         "title": "ArtikelInfo",
         "type": "object"
       },
+      "ArtikelKalkulation": {
+        "properties": {
+          "artikel_id": {
+            "title": "Artikel Id",
+            "type": "string"
+          },
+          "artikel_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikel Nr"
+          },
+          "bezeichnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezeichnung"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kalkulationspreisbezug, z. B. dt fuer EUR/dt",
+            "title": "Einheit"
+          },
+          "einstand": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einstand"
+          },
+          "herkunft": {
+            "title": "Herkunft",
+            "type": "string"
+          },
+          "hinweise": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hinweise",
+            "type": "array"
+          },
+          "kennzahlen": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kennzahlen"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          },
+          "vk": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vk"
+          }
+        },
+        "required": [
+          "version",
+          "artikel_id",
+          "herkunft",
+          "hinweise"
+        ],
+        "title": "ArtikelKalkulation",
+        "type": "object"
+      },
       "ArtikelLagerParamCreate": {
         "properties": {
           "article_id": {
@@ -22728,6 +22829,131 @@
           "status"
         ],
         "title": "BelegListenZeile",
+        "type": "object"
+      },
+      "BelegMarge": {
+        "properties": {
+          "beleg_id": {
+            "title": "Beleg Id",
+            "type": "string"
+          },
+          "belegart": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Belegart"
+          },
+          "belegnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Belegnummer"
+          },
+          "herkunft": {
+            "title": "Herkunft",
+            "type": "string"
+          },
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/PositionsMarge"
+            },
+            "title": "Positionen",
+            "type": "array"
+          },
+          "summe": {
+            "$ref": "#/components/schemas/BelegMargeSumme"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "beleg_id",
+          "herkunft",
+          "positionen",
+          "summe"
+        ],
+        "title": "BelegMarge",
+        "type": "object"
+      },
+      "BelegMargeSumme": {
+        "properties": {
+          "aufschlag_prozent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aufschlag Prozent"
+          },
+          "einstand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einstand"
+          },
+          "rohertrag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rohertrag"
+          },
+          "spanne_prozent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spanne Prozent"
+          },
+          "vk_netto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vk Netto"
+          },
+          "vollstaendig": {
+            "title": "Vollstaendig",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "vollstaendig"
+        ],
+        "title": "BelegMargeSumme",
         "type": "object"
       },
       "Belegaktion": {
@@ -116652,6 +116878,175 @@
         "title": "NebenbuchOut",
         "type": "object"
       },
+      "Nebenkostenvorgabe": {
+        "properties": {
+          "aktiv": {
+            "title": "Aktiv",
+            "type": "boolean"
+          },
+          "art": {
+            "title": "Art",
+            "type": "string"
+          },
+          "artikel_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikel Id"
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "betrag": {
+            "title": "Betrag",
+            "type": "string"
+          },
+          "bezugsmenge": {
+            "title": "Bezugsmenge",
+            "type": "string"
+          },
+          "einheit": {
+            "title": "Einheit",
+            "type": "string"
+          },
+          "erfasst_am": {
+            "format": "date-time",
+            "title": "Erfasst Am",
+            "type": "string"
+          },
+          "geaendert_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geaendert Am"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "warengruppe_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warengruppe Id"
+          }
+        },
+        "required": [
+          "id",
+          "art",
+          "betrag",
+          "einheit",
+          "bezugsmenge",
+          "aktiv",
+          "erfasst_am"
+        ],
+        "title": "Nebenkostenvorgabe",
+        "type": "object"
+      },
+      "NebenkostenvorgabeNeu": {
+        "properties": {
+          "art": {
+            "description": "fracht, maut, energiezuschlag ...",
+            "title": "Art",
+            "type": "string"
+          },
+          "artikel_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Artikel-ID oder -nummer; sonst warengruppe_id",
+            "title": "Artikel Id"
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "betrag": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "EUR je bezugsmenge einheit",
+            "title": "Betrag"
+          },
+          "bezugsmenge": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "default": "1",
+            "title": "Bezugsmenge"
+          },
+          "einheit": {
+            "title": "Einheit",
+            "type": "string"
+          },
+          "warengruppe_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warengruppe Id"
+          }
+        },
+        "required": [
+          "art",
+          "betrag",
+          "einheit"
+        ],
+        "title": "NebenkostenvorgabeNeu",
+        "type": "object"
+      },
       "NeuroAssistGateActionRequest": {
         "properties": {
           "decision": {
@@ -131701,6 +132096,121 @@
         "description": "Response schema for position rules endpoints.",
         "properties": {},
         "title": "PositionRulesOut",
+        "type": "object"
+      },
+      "PositionsMarge": {
+        "properties": {
+          "artikel_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikel Nr"
+          },
+          "bezeichnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezeichnung"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "einstand": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einstand"
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hinweis"
+          },
+          "kennzahlen": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kennzahlen"
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Positionsmenge im Kalkulationsbezug",
+            "title": "Menge"
+          },
+          "position_id": {
+            "title": "Position Id",
+            "type": "string"
+          },
+          "rohertrag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rohertrag"
+          },
+          "zeile": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zeile"
+          }
+        },
+        "required": [
+          "position_id"
+        ],
+        "title": "PositionsMarge",
         "type": "object"
       },
       "PostfachIn": {
@@ -353416,6 +353926,282 @@
         "summary": "Dashboard management",
         "tags": [
           "compat"
+        ]
+      }
+    },
+    "/api/v1/margenkontrolle/artikel/{artikel}/kalkulation": {
+      "get": {
+        "operationId": "lies_artikelkalkulation_api_v1_margenkontrolle_artikel__artikel__kalkulation_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artikel",
+            "required": true,
+            "schema": {
+              "title": "Artikel",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtikelKalkulation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kalkulation des Artikels (EK, Einstand, VK, Marge)",
+        "tags": [
+          "inventory",
+          "margenkontrolle"
+        ]
+      }
+    },
+    "/api/v1/margenkontrolle/belege/{beleg_id}/marge": {
+      "get": {
+        "operationId": "lies_belegmarge_api_v1_margenkontrolle_belege__beleg_id__marge_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "beleg_id",
+            "required": true,
+            "schema": {
+              "title": "Beleg Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BelegMarge"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Marge des Belegs je Position",
+        "tags": [
+          "inventory",
+          "margenkontrolle"
+        ]
+      }
+    },
+    "/api/v1/margenkontrolle/nebenkostenvorgaben": {
+      "get": {
+        "operationId": "lies_vorgaben_api_v1_margenkontrolle_nebenkostenvorgaben_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "artikel_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artikel Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "warengruppe_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Warengruppe Id"
+            }
+          },
+          {
+            "description": "auch deaktivierte",
+            "in": "query",
+            "name": "alle",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "auch deaktivierte",
+              "title": "Alle",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Nebenkostenvorgabe"
+                  },
+                  "title": "Response Lies Vorgaben Api V1 Margenkontrolle Nebenkostenvorgaben Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Nebenkostenvorgaben eines Ziels",
+        "tags": [
+          "inventory",
+          "margenkontrolle"
+        ]
+      },
+      "post": {
+        "operationId": "lege_vorgabe_an_api_v1_margenkontrolle_nebenkostenvorgaben_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NebenkostenvorgabeNeu"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Nebenkostenvorgabe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Nebenkostenvorgabe anlegen (ersetzt die aktive gleicher Art)",
+        "tags": [
+          "inventory",
+          "margenkontrolle"
+        ]
+      }
+    },
+    "/api/v1/margenkontrolle/nebenkostenvorgaben/{vorgabe_id}/deaktivieren": {
+      "post": {
+        "operationId": "deaktiviere_vorgabe_api_v1_margenkontrolle_nebenkostenvorgaben__vorgabe_id__deaktivieren_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vorgabe_id",
+            "required": true,
+            "schema": {
+              "title": "Vorgabe Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Nebenkostenvorgabe"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Nebenkostenvorgabe deaktivieren",
+        "tags": [
+          "inventory",
+          "margenkontrolle"
         ]
       }
     },
