@@ -108,7 +108,12 @@ class ArticleBase(BaseSchema):
     # Extended Einheiten (Preis-Bezugsgroesse, Gebinde)
     einheit_typ: Optional[str] = Field(None, max_length=20, description="Unit type (weight, volume, etc.)")
     einheit_faktor: Optional[Decimal] = Field(None, description="Conversion factor to base unit")
-    einheit_preiseinheit: Optional[str] = Field(None, max_length=20, description="Price reference unit, e.g. '100 kg'")
+    mengeneinheitengruppe_nr: Optional[str] = Field(
+        None, max_length=20, description="Mengeneinheitengruppe (gruppe_nr, aktiv, desselben Mandanten); bei der Anlage "
+                                         "ohne Angabe der Vorschlag der Warengruppe")
+    preiseinheit_abweichend: Optional[str] = Field(
+        None, max_length=10, description="Abweichender Kalkulationspreisbezug (Kuerzel einer aktiven Mengeneinheit); "
+                                         "leer = Preiseinheit der Gruppe")
     gebinde_groesse: Optional[Decimal] = Field(None, ge=0, description="Package/container size")
     gebinde_einheit: Optional[str] = Field(None, max_length=20, description="Package unit code, e.g. 'Sa' (Sack)")
 
@@ -191,7 +196,12 @@ class ArticleUpdate(BaseSchema):
     dimensions: Optional[str] = Field(None, max_length=50, description="Dimensions")
     einheit_typ: Optional[str] = Field(None, max_length=20, description="Unit type (weight, volume, etc.)")
     einheit_faktor: Optional[Decimal] = Field(None, description="Conversion factor to base unit")
-    einheit_preiseinheit: Optional[str] = Field(None, max_length=20, description="Price reference unit, e.g. '100 kg'")
+    mengeneinheitengruppe_nr: Optional[str] = Field(
+        None, max_length=20, description="Mengeneinheitengruppe (gruppe_nr, aktiv, desselben Mandanten); bei der Anlage "
+                                         "ohne Angabe der Vorschlag der Warengruppe")
+    preiseinheit_abweichend: Optional[str] = Field(
+        None, max_length=10, description="Abweichender Kalkulationspreisbezug (Kuerzel einer aktiven Mengeneinheit); "
+                                         "leer = Preiseinheit der Gruppe")
     gebinde_groesse: Optional[Decimal] = Field(None, ge=0, description="Package/container size")
     gebinde_einheit: Optional[str] = Field(None, max_length=20, description="Package unit code, e.g. 'Sa' (Sack)")
     is_active: Optional[bool] = Field(None, description="Whether article is active")
@@ -207,6 +217,10 @@ class Article(ArticleBase, TimestampMixin, SoftDeleteMixin):
     available_stock: Decimal = Field(default=0, ge=0, description="Available stock quantity")
     warengruppe_id: Optional[str] = Field(None, description="Warengruppe (FK)")
     warengruppe_bezeichnung: Optional[str] = Field(None, description="Bezeichnung der Warengruppe")
+    mengeneinheitengruppe_id: Optional[str] = Field(None, description="Mengeneinheitengruppe (FK)")
+    mengeneinheitengruppe_bezeichnung: Optional[str] = Field(None, description="Bezeichnung der Mengeneinheitengruppe")
+    kalkulation_preiseinheit: Optional[str] = Field(
+        None, description="Kalkulationspreisbezug fuer EK und VK: abweichend am Artikel, sonst aus der Gruppe")
 
 
 # Warehouse Schemas

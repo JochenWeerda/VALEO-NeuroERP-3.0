@@ -298,6 +298,16 @@
               "valueKey": "id",
               "labelKey": "bezeichnung"
             }
+          },
+          {
+            "key": "mengeneinheitengruppe_nr",
+            "label": "Mengeneinheitengruppe (Vorschlag)",
+            "type": "select",
+            "optionsSource": {
+              "endpoint": "/api/v1/artikel/mengeneinheiten/gruppen",
+              "valueKey": "gruppe_nr",
+              "labelKey": "bezeichnung"
+            }
           }
         ]
       },
@@ -343,6 +353,12 @@
             "priority": "secondary"
           },
           {
+            "key": "mengeneinheitengruppe_nr",
+            "label": "ME-Gruppe (Vorschlag)",
+            "filterable": true,
+            "priority": "secondary"
+          },
+          {
             "key": "created_at",
             "label": "Angelegt",
             "renderKind": "date",
@@ -373,6 +389,16 @@
                 "optionsSource": {
                   "endpoint": "/api/v1/stammdaten/warengruppen/ober",
                   "valueKey": "id",
+                  "labelKey": "bezeichnung"
+                }
+              },
+              {
+                "key": "mengeneinheitengruppe_nr",
+                "label": "Mengeneinheitengruppe (Vorschlag)",
+                "type": "select",
+                "optionsSource": {
+                  "endpoint": "/api/v1/artikel/mengeneinheiten/gruppen",
+                  "valueKey": "gruppe_nr",
                   "labelKey": "bezeichnung"
                 }
               }

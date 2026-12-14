@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, architect, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-09
+last_reviewed: 2026-12-11
 version: 1.0.0
 description: Generierter Katalog der domain_*-Tabellen aus information_schema.
 ---
@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 741 Tabellen, 9694 Spalten.**
+**31 Schemas, 741 Tabellen, 9696 Spalten.**
 
 ## Schemas
 
@@ -39,7 +39,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_hr` | `hr` | 30 | 361 |
 | `domain_hrm` | `hr` | 3 | 32 |
 | `domain_integration` | `platform` | 6 | 67 |
-| `domain_inventory` | `inventory` | 80 | 1148 |
+| `domain_inventory` | `inventory` | 80 | 1149 |
 | `domain_log` | `platform` | 4 | 60 |
 | `domain_logistics` | `logistics` | 8 | 92 |
 | `domain_meldewesen` | `finance` | 2 | 21 |
@@ -52,7 +52,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_procurement` | `procurement` | 5 | 52 |
 | `domain_reporting` | `finance` | 6 | 80 |
 | `domain_sales` | `crm` | 6 | 56 |
-| `domain_shared` | `platform` | 182 | 2198 |
+| `domain_shared` | `platform` | 182 | 2199 |
 | `domain_workflow` | `platform` | 3 | 37 |
 
 ## Geschwister-Modelle
@@ -631,8 +631,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_shared.artikel_folgeartikel` | `app/api/v1/endpoints/artikel_stamm_ext.py` | `app/api/v1/endpoints/artikel_stamm_ext.py` | — |
 | `domain_shared.artikel_gebindefaktoren` | `app/api/v1/endpoints/artikel_mengeneinheiten.py`, `app/services/gebinde_aufloesung.py` | `app/services/gebinde_aufloesung.py` | — |
 | `domain_shared.artikel_inventurgruppen` | `app/api/v1/endpoints/artikel_stamm_ext.py` | `app/api/v1/endpoints/artikel_stamm_ext.py` | — |
-| `domain_shared.artikel_mengeneinheiten` | `app/api/v1/endpoints/artikel_mengeneinheiten.py`, `app/services/beleg_erechnung.py`, `app/services/beleg_positionsauswahl.py`, `app/services/gebinde_aufloesung.py`, `app/services/mengeneinheiten_grund.py`, `app/services/spiegel_uebernahme.py` | `app/api/v1/endpoints/artikel_mengeneinheiten.py`, `app/services/mengeneinheiten_grund.py` | — |
-| `domain_shared.artikel_mengeneinheitengruppen` | `app/api/v1/endpoints/artikel_mengeneinheiten.py` | `app/api/v1/endpoints/artikel_mengeneinheiten.py` | — |
+| `domain_shared.artikel_mengeneinheiten` | `app/api/v1/endpoints/artikel_mengeneinheiten.py`, `app/services/articles_service.py`, `app/services/beleg_erechnung.py`, `app/services/beleg_positionsauswahl.py`, `app/services/gebinde_aufloesung.py`, `app/services/mengeneinheiten_grund.py`, `app/services/spiegel_uebernahme.py` | `app/api/v1/endpoints/artikel_mengeneinheiten.py`, `app/services/mengeneinheiten_grund.py` | — |
+| `domain_shared.artikel_mengeneinheitengruppen` | `app/api/v1/endpoints/artikel_mengeneinheiten.py`, `app/api/v1/endpoints/stammdaten_bearbeiten.py`, `app/api/v1/endpoints/warengruppen.py`, `app/infrastructure/models/__init__.py`, `app/services/articles_service.py`, `app/services/branchenprofil_warengruppen.py` | `app/api/v1/endpoints/artikel_mengeneinheiten.py`, `app/services/branchenprofil_warengruppen.py` | `artikel/kategorien` |
 | `domain_shared.artikel_sperren` | `app/api/v1/endpoints/compliance.py` | `app/api/v1/endpoints/compliance.py` | — |
 | `domain_shared.artikel_stoffstrom` | `app/api/v1/endpoints/artikel_stoffstrom.py` | `app/api/v1/endpoints/artikel_stoffstrom.py` | `stammdaten/artikel-stoffstrom` |
 | `domain_shared.artikel_verpackungen` | `app/api/v1/endpoints/artikel_verpackung.py` | `app/api/v1/endpoints/artikel_verpackung.py` | `artikel/verpackungen`, `stammdaten/artikelverpackung` |
@@ -1223,7 +1223,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `article_selections` | `inventory` | native | `id` | id, article_id, selection_code, label, tenant_id, created_at |
 | `article_suppliers` | `inventory` | native | `id` | id, article_id, partner_id, supplier_article_number, purchase_price, price_valid_from, price_valid_to, lead_time_days, min_order_quantity, is_preferred, created_at, updated_at, einheit_schluessel, preis_einheit, nl_partner_id, letzter_bezug, wiederbeschaffungs_tage, tenant_id |
 | `article_units` | `inventory` | native | `id` | id, article_id, einheit, umrechnungsfaktor, preiseinheit, gebinde_groesse, gebinde_einheit, is_primary, created_at, updated_at |
-| `articles` | `inventory` | native | `id` | id, tenant_id, article_number, name, description, unit, category, purchase_price, sales_price, minimum_stock, maximum_stock, current_stock, is_active, created_at, updated_at, subcategory, barcode, supplier_number, currency, min_stock, max_stock, weight, dimensions, reserved_stock, available_stock, deleted_at, suchbegriff, hersteller, herkunftsland, naehrwertangaben, mhd_erforderlich, lagerartikel, mehrwertsteuer_prozent, warengruppe, gefahrgutklasse, lagerorte, chargenpflicht, qs_pruefung_erforderlich, zolltarifnummer, bio_kennzeichnung, gmp_plus_relevanz, lieferantennummer, description2, short_description, matchcode2, customer_article_number, duengemittel_inhalte_id, duengemittel_inhalte_bezeichnung, ean_code, alt_ean_code, lieferanten_artikelnummer, kunden_artikelnummer, verwendungszweck, nachhaltige_biomasse, pool_artikel, rabatt_auftrag_rechnung, rabatt_lose, rabatt_selbstabholer, zu_abschlag_1_code, zu_abschlag_1_prozent, zu_abschlag_2_code, zu_abschlag_2_prozent, berechne_zu_abschlag_auf_netto, einfuegen_summe_nach_zu_abschlag, skontofaehig, warenrueckverguetung, bonus_faehig, rabattfaehig, einheit_typ, einheit_faktor, einheit_preiseinheit, gebinde_groesse, gebinde_einheit, etikett_druck, etikett_preis_je_1kg, etikett_vorlage, etikett_abweichende_bezugsgroesse, web_sichtbar, web_preis_auf_anfrage, intrastat_warennr, kontrakt_erlaubt, chargen_nr_erforderlich, serien_nr_erforderlich, bioware, waage_artikel, pflanzenschutzmittel, explosionsstoff, nur_einzelverkauf, artikel_umbuchung_bei_ls_freigabe, haltbarkeit_tage, regal_flaeche, min_menge_auftrag, kostenstelle, kaufabrechnung, mva_kontrakt, mahlerzeugnis, schnittstelle_artikel_nr, schnittstelle_waage_nr, schnittstelle_produkt_nr, waage_etikett_art, nawaro_endprodukt, getreidemeldung_formular_spalte, getreidemeldung_herkunft, mvo_bereich, mvo_gruppe, mvo_erzeugnis, mvo_bestandsgroesse, analyse_text, analyse_bild_datei, druck_anfrage, druck_angebot, druck_auftragsbestaetigung, druck_lieferschein, druck_rechnung, druck_kontrakt, druck_wiegeschein, druck_statt_artikel_bezeichnung, druck_zusaetzlich, search_vector, image_url, gefahrgut_un_nummer, gefahrgut_verpackungsgruppe, gefahrgut_anhaenge, kennzeichnung_bio, kennzeichnung_vegan, kennzeichnung_vegetarisch, kennzeichnung_allergene, kennzeichnung_herkunft, lager_min_temperatur, lager_max_temperatur, lager_lagerdauer_tage, lager_zentral, lager_silo, analyse_protein, analyse_feuchtigkeit, analyse_schadex, analyse_fremdstoffe, analyse_sonstiges, steuerschluessel_verkauf, steuerschluessel_einkauf, suchschluessel, urerzeugnis, forstwirtschaftlich, standardrolle, warengruppe_id |
+| `articles` | `inventory` | native | `id` | id, tenant_id, article_number, name, description, unit, category, purchase_price, sales_price, minimum_stock, maximum_stock, current_stock, is_active, created_at, updated_at, subcategory, barcode, supplier_number, currency, min_stock, max_stock, weight, dimensions, reserved_stock, available_stock, deleted_at, suchbegriff, hersteller, herkunftsland, naehrwertangaben, mhd_erforderlich, lagerartikel, mehrwertsteuer_prozent, warengruppe, gefahrgutklasse, lagerorte, chargenpflicht, qs_pruefung_erforderlich, zolltarifnummer, bio_kennzeichnung, gmp_plus_relevanz, lieferantennummer, description2, short_description, matchcode2, customer_article_number, duengemittel_inhalte_id, duengemittel_inhalte_bezeichnung, ean_code, alt_ean_code, lieferanten_artikelnummer, kunden_artikelnummer, verwendungszweck, nachhaltige_biomasse, pool_artikel, rabatt_auftrag_rechnung, rabatt_lose, rabatt_selbstabholer, zu_abschlag_1_code, zu_abschlag_1_prozent, zu_abschlag_2_code, zu_abschlag_2_prozent, berechne_zu_abschlag_auf_netto, einfuegen_summe_nach_zu_abschlag, skontofaehig, warenrueckverguetung, bonus_faehig, rabattfaehig, einheit_typ, einheit_faktor, gebinde_groesse, gebinde_einheit, etikett_druck, etikett_preis_je_1kg, etikett_vorlage, etikett_abweichende_bezugsgroesse, web_sichtbar, web_preis_auf_anfrage, intrastat_warennr, kontrakt_erlaubt, chargen_nr_erforderlich, serien_nr_erforderlich, bioware, waage_artikel, pflanzenschutzmittel, explosionsstoff, nur_einzelverkauf, artikel_umbuchung_bei_ls_freigabe, haltbarkeit_tage, regal_flaeche, min_menge_auftrag, kostenstelle, kaufabrechnung, mva_kontrakt, mahlerzeugnis, schnittstelle_artikel_nr, schnittstelle_waage_nr, schnittstelle_produkt_nr, waage_etikett_art, nawaro_endprodukt, getreidemeldung_formular_spalte, getreidemeldung_herkunft, mvo_bereich, mvo_gruppe, mvo_erzeugnis, mvo_bestandsgroesse, analyse_text, analyse_bild_datei, druck_anfrage, druck_angebot, druck_auftragsbestaetigung, druck_lieferschein, druck_rechnung, druck_kontrakt, druck_wiegeschein, druck_statt_artikel_bezeichnung, druck_zusaetzlich, search_vector, image_url, gefahrgut_un_nummer, gefahrgut_verpackungsgruppe, gefahrgut_anhaenge, kennzeichnung_bio, kennzeichnung_vegan, kennzeichnung_vegetarisch, kennzeichnung_allergene, kennzeichnung_herkunft, lager_min_temperatur, lager_max_temperatur, lager_lagerdauer_tage, lager_zentral, lager_silo, analyse_protein, analyse_feuchtigkeit, analyse_schadex, analyse_fremdstoffe, analyse_sonstiges, steuerschluessel_verkauf, steuerschluessel_einkauf, suchschluessel, urerzeugnis, forstwirtschaftlich, standardrolle, warengruppe_id, mengeneinheitengruppe_id, preiseinheit_abweichend |
 | `bestandsbuchung_schluessel` | `inventory` | native | `tenant_id`, `schluessel` | tenant_id, schluessel, bewegung_id, erstellt_am |
 | `bin_locations` | `inventory` | native | `id` | id, code, warehouse_id, zone, rack, shelf, is_active, tenant_id, created_at |
 | `bin_stock` | `inventory` | native | `id` | id, bin_id, article_id, batch_number, best_before_date, quantity_kg, unit_cost, last_movement_at, tenant_id |
@@ -1655,7 +1655,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `vertreter_staffel_zeilen` | `platform` | native | `id` | id, staffel_id, zeile_nr, ab_wert, provisionssatz, tenant_id |
 | `waage_hofliste` | `platform` | native | `id` | id, tenant_id, standort_id, kfz_kennzeichen, fahrer_name, lieferant_nr, lieferant_name, kontrakt_nr, artikel_nr, artikel_name, geplante_menge_t, status, ankunft_zeit, wiegung_start, abfahrt_zeit, wiegeschein_id, bemerkung, partievorerfassung, created_at, updated_at |
 | `waage_wiegungsgruppen` | `platform` | native | `id` | id, tenant_id, gruppe_nr, typ, wiegeschein_ids, gesamt_netto_kg, kontrakt_nr, beleg_nr, status, bemerkung, created_at |
-| `warengruppen` | `platform` | native | `id` | id, tenant_id, gruppe_nr, bezeichnung, ober_id, aktiv, created_at |
+| `warengruppen` | `platform` | native | `id` | id, tenant_id, gruppe_nr, bezeichnung, ober_id, aktiv, created_at, mengeneinheitengruppe_id |
 | `webhook_deliveries` | `platform` | native | `id` | id, tenant_id, webhook_id, event_area, versucht_am, erfolgreich, status_code, dauer_ms, fehler, signiert |
 | `webhook_registrations` | `platform` | native | `id` | id, url, event_area, secret, is_active, tenant_id, created_at, updated_at |
 | `webshop_bestellungen` | `platform` | native | `id` | id, tenant_id, externe_bestellnr, shop_system, kunde_email, kunde_name, artikel_positionen, gesamtbetrag_brutto, bestelldatum, status, blockers, imported_at, erp_order_number, processed_at |

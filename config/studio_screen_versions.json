@@ -2401,7 +2401,7 @@
       "version": "1.0.0"
     },
     "artikel/stamm": {
-      "definition_hash": "5fd4a40ced760bae353dc2b942170f9bf3a0fedd2bd0aa323f53edf43f236866",
+      "definition_hash": "9815709755dc00f69b0af7754790c114fa7fc358382919efc18ef6ba52dd1743",
       "gates_passed": [
         "A",
         "B",
@@ -4940,7 +4940,7 @@
       "version": "1.0.0"
     },
     "einkauf/warengruppen": {
-      "definition_hash": "89bbff7e313d6086cb9516290364026a3b538c64a632b750df2d5600dadc2d14",
+      "definition_hash": "741b7c1bdeed2731e1ce500e2b7b62d61454ec6ab665a07a5dbeca2350fea245",
       "gates_passed": [
         "A",
         "B",

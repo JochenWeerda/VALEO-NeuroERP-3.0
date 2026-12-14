@@ -109,7 +109,12 @@ _ARTIKEL_PREISE = [
     _feld("sales_price", "Verkaufspreis", "currency", required=True),
     _feld("purchase_price", "Einkaufspreis", "currency"),
     _feld("currency", "Waehrung", width=70),
-    _feld("einheit_preiseinheit", "Preiseinheit"),
+    # Kalkulationspreisbezug fuer EK und VK aus der Mengeneinheitengruppe, abweichend am Artikel
+    # (Spec preisbezug-saatguteinheiten-20261210); ohne Angabe bei der Anlage: Vorschlag der Warengruppe.
+    _feld("mengeneinheitengruppe_nr", "Mengeneinheitengruppe (Nr.)"),
+    _feld("mengeneinheitengruppe_bezeichnung", "Mengeneinheitengruppe", readOnly=True),
+    _feld("preiseinheit_abweichend", "Preiseinheit abweichend", width=80),
+    _feld("kalkulation_preiseinheit", "Kalkulationspreisbezug", readOnly=True, width=80),
     _feld("steuerschluessel_verkauf", "Steuerschluessel Verkauf"),
     _feld("steuerschluessel_einkauf", "Steuerschluessel Einkauf"),
     # § 24 UStG nur fuer Urerzeugnisse (Steuerfindung, Vorgabe 03.12.2026).

@@ -875,7 +875,19 @@ class Article(Base):
     # Extended Einheiten (alternative units)
     einheit_typ = Column(String(20), nullable=True, comment='Unit type (weight, volume, etc.)')
     einheit_faktor = Column(DECIMAL(10, 4), nullable=True, comment='Conversion factor to base unit')
-    einheit_preiseinheit = Column(String(20), nullable=True, comment='Price unit (per kg, per 100kg, etc.)')
+    # Kalkulationspreisbezug (Spec preisbezug-saatguteinheiten-20261210): aus der Mengeneinheitengruppe, abweichend
+    # am Artikel. Ersetzt den Freitext einheit_preiseinheit (Migration mengeneinheitengruppe_artikel_20261211).
+    mengeneinheitengruppe_id = Column(Text, nullable=True, comment='Mengeneinheitengruppe desselben Mandanten (FK mit tenant_id)')
+    preiseinheit_abweichend = Column(String(10), nullable=True, comment='Abweichender Kalkulationspreisbezug (Kuerzel)')
+    mengeneinheitengruppe_nr = column_property(
+        select(literal_column("g.gruppe_nr")).select_from(text("domain_shared.artikel_mengeneinheitengruppen g"))
+        .where(literal_column("g.id") == mengeneinheitengruppe_id).scalar_subquery())
+    mengeneinheitengruppe_bezeichnung = column_property(
+        select(literal_column("g.bezeichnung")).select_from(text("domain_shared.artikel_mengeneinheitengruppen g"))
+        .where(literal_column("g.id") == mengeneinheitengruppe_id).scalar_subquery())
+    gruppe_preiseinheit = column_property(
+        select(literal_column("g.preis_einheit")).select_from(text("domain_shared.artikel_mengeneinheitengruppen g"))
+        .where(literal_column("g.id") == mengeneinheitengruppe_id).scalar_subquery())
     gebinde_groesse = Column(DECIMAL(10, 2), nullable=True, comment='Package/Container size')
     gebinde_einheit = Column(String(20), nullable=True, comment='Package unit')
     # Extended Kennzeichnung (barcode, etikett, web, intrastat)

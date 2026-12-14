@@ -32411,11 +32411,6 @@
               "type": "numeric"
             },
             {
-              "name": "einheit_preiseinheit",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
               "name": "gebinde_groesse",
               "nullable": true,
               "type": "numeric"
@@ -32784,6 +32779,16 @@
               "name": "warengruppe_id",
               "nullable": true,
               "type": "text"
+            },
+            {
+              "name": "mengeneinheitengruppe_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "preiseinheit_abweichend",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
@@ -32792,8 +32797,16 @@
               "references": "domain_agrar.nutrient_compositions.id"
             },
             {
+              "column": "mengeneinheitengruppe_id",
+              "references": "domain_shared.artikel_mengeneinheitengruppen.id"
+            },
+            {
               "column": "tenant_id",
               "references": "domain_agrar.nutrient_compositions.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.artikel_mengeneinheitengruppen.tenant_id"
             },
             {
               "column": "tenant_id",
@@ -52403,6 +52416,7 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/artikel_mengeneinheiten.py",
+            "app/services/articles_service.py",
             "app/services/beleg_erechnung.py",
             "app/services/beleg_positionsauswahl.py",
             "app/services/gebinde_aufloesung.py",
@@ -52475,10 +52489,19 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/artikel_mengeneinheiten.py"
+            "app/api/v1/endpoints/artikel_mengeneinheiten.py",
+            "app/api/v1/endpoints/stammdaten_bearbeiten.py",
+            "app/api/v1/endpoints/warengruppen.py",
+            "app/infrastructure/models/__init__.py",
+            "app/services/articles_service.py",
+            "app/services/branchenprofil_warengruppen.py"
+          ],
+          "screens": [
+            "artikel/kategorien"
           ],
           "written_by": [
-            "app/api/v1/endpoints/artikel_mengeneinheiten.py"
+            "app/api/v1/endpoints/artikel_mengeneinheiten.py",
+            "app/services/branchenprofil_warengruppen.py"
           ]
         },
         "artikel_sperren": {
@@ -64249,12 +64272,25 @@
               "name": "created_at",
               "nullable": false,
               "type": "timestamp without time zone"
+            },
+            {
+              "name": "mengeneinheitengruppe_id",
+              "nullable": true,
+              "type": "text"
             }
           ],
           "foreign_keys": [
             {
+              "column": "mengeneinheitengruppe_id",
+              "references": "domain_shared.artikel_mengeneinheitengruppen.id"
+            },
+            {
               "column": "ober_id",
               "references": "domain_shared.oberwarengruppen.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.artikel_mengeneinheitengruppen.tenant_id"
             }
           ],
           "owner_domain": "platform",
