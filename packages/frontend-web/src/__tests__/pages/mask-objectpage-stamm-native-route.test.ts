@@ -38,7 +38,6 @@ describe('Batch 5–6: Legacy-ObjectPage-Stamm → UniversalMaskRuntime', () => 
     { file: 'crm/kunden-stamm.tsx', screenId: 'crm/customer-360', kind: 'native' },
     { file: 'qualitaet/reklamation-detail.tsx', screenId: 'qualitaet/reklamation', kind: 'native' },
     { file: 'stammdaten/artikelbestandteile.tsx', screenId: 'stammdaten/artikelbestandteile', kind: 'native' },
-    { file: 'stammdaten/artikelverpackung.tsx', screenId: 'stammdaten/artikelverpackung', kind: 'native' },
     { file: 'stammdaten/artikel-stoffstrom.tsx', screenId: 'stammdaten/artikel-stoffstrom', kind: 'native' },
     { file: 'stammdaten/individuelle-artikelnummern.tsx', screenId: 'stammdaten/individuelle-artikelnummern', kind: 'native' },
     { file: 'verkauf/kunde-neu.tsx', screenId: 'verkauf/kunde-neu', kind: 'native' },
@@ -90,9 +89,9 @@ describe('Batch 5–6: Legacy-ObjectPage-Stamm → UniversalMaskRuntime', () => 
     }
   })
 
-  it('alle 40 Page-Wrapper sind in der produktiven Routenregistry eingetragen (Bestellung und Eingangsrechnung seit BELEG-052 in der Belegmaske)', () => {
+  it('alle 39 Page-Wrapper sind in der produktiven Routenregistry eingetragen (Bestellung und Eingangsrechnung seit BELEG-052 in der Belegmaske)', () => {
     const routeTree = readFileSync(resolve(__dirname, '../../app/routing/route-tree.gen.tsx'), 'utf8')
-    expect(migrated).toHaveLength(40)
+    expect(migrated).toHaveLength(39)
     for (const { file } of migrated) {
       expect(routeTree).toContain(`renderPage("@/pages/${file.replace(/\.tsx$/, '')}")`)
     }

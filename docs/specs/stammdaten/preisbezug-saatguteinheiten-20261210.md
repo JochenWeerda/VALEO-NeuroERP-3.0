@@ -116,6 +116,9 @@ Die Partiedaten bleiben für Qualitätsnachweis und Aussaatberatung erhalten.
    Umgesetzt 14.12.2026: `app/services/saatgutberatung.py`, Weg `GET /api/v1/saatgutberatung/{artikel}`, Register
    „Saatgutberatung“ in der Artikelmaske; Abnahmetest 9 in `tests/test_saatgutberatung.py`.
 6. **Ablösung der Redundanzen** (Abschnitt 2, letzte Zeile).
+   Umgesetzt 14.12.2026: `articles.einheit_typ/einheit_faktor/gebinde_groesse/gebinde_einheit`,
+   `domain_shared.artikel_verpackungen` (Weg, Masken) und `domain_inventory.article_units` entfernt
+   (Migration `artikel_redundanzen_20261214`, hält bei vorhandenen Werten an).
 
 ## 4. Abnahmetests (E2E, Prüfstand)
 

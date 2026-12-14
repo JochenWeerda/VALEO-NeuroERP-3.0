@@ -2401,7 +2401,7 @@
       "version": "1.0.0"
     },
     "artikel/stamm": {
-      "definition_hash": "23e587636ec4e5558ec10c23b971b14d2f356ba39036f6442ad1b236a2e2adf8",
+      "definition_hash": "48205ffaf89be9551d2e07178b53ccd3ba4246948138febb6ddccb34f503e1b8",
       "gates_passed": [
         "A",
         "B",
@@ -2435,17 +2435,6 @@
     },
     "artikel/umrechnungen": {
       "definition_hash": "67185adef8b436d8f627724c7cce113e54a6c3fc16b3782945e49eb202c42902",
-      "gates_passed": [
-        "A",
-        "B",
-        "C",
-        "E"
-      ],
-      "studio_draft_clean": true,
-      "version": "1.0.0"
-    },
-    "artikel/verpackungen": {
-      "definition_hash": "8028ba2d747e2a7a9e0a52efb9206bb4ee82ce62b38c40e833687570874e6b32",
       "gates_passed": [
         "A",
         "B",
@@ -7883,17 +7872,6 @@
     },
     "stammdaten/artikelbestandteile": {
       "definition_hash": "9dea20cc629df50054894346b4c4c95155b37235e98ca80ed8d41f98e1c4aea1",
-      "gates_passed": [
-        "A",
-        "B",
-        "C",
-        "E"
-      ],
-      "studio_draft_clean": true,
-      "version": "1.0.0"
-    },
-    "stammdaten/artikelverpackung": {
-      "definition_hash": "aeebd6ae83201c26339954e30c1049e2d70e705439f575ae3107891538b79ebc",
       "gates_passed": [
         "A",
         "B",

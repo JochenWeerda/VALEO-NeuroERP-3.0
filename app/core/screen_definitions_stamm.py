@@ -136,8 +136,6 @@ _ARTIKEL_LAGER = [
     _feld("chargenpflicht", "Chargenpflicht", "boolean"),
     _feld("mhd_erforderlich", "MHD erforderlich", "boolean"),
     _feld("lager_silo", "Silolagerung", "boolean"),
-    _feld("gebinde_groesse", "Gebindegroesse", "number"),
-    _feld("gebinde_einheit", "Gebindeeinheit"),
     _feld("weight", "Gewicht je Einheit", "number"),
 ]
 _ARTIKEL_QUALITAET = [

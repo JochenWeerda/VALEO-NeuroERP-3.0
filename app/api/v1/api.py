@@ -285,10 +285,9 @@ from app.api.v1.endpoints import (
     fibu_geschaeftsjahre,
 )
 
-# Fachliche Vertiefung Wave 6 — Mengeneinheiten, Artikelverpackung, Zahlungsmeldungen
+# Fachliche Vertiefung Wave 6 — Mengeneinheiten, Zahlungsmeldungen (Artikelverpackung: Gebinde-Mengeneinheiten)
 from app.api.v1.endpoints import (
     artikel_mengeneinheiten,
-    artikel_verpackung,
     fibu_zahlungsmeldungen,
 )
 
@@ -2275,7 +2274,6 @@ api_router.include_router(fibu_geschaeftsjahre.router)
 
 # Fachliche Vertiefung Wave 6
 api_router.include_router(artikel_mengeneinheiten.router)
-api_router.include_router(artikel_verpackung.router)
 api_router.include_router(fibu_zahlungsmeldungen.router)
 
 # Fachliche Vertiefung Wave 7

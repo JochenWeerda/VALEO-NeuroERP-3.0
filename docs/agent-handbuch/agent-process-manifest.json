@@ -20767,25 +20767,6 @@
       ]
     },
     {
-      "mask_id": "artikel/verpackungen",
-      "title": "Verpackungen",
-      "domain": "lager",
-      "process_keys": [],
-      "rollout_route": "/mask-rollout/artikel__verpackungen/:entityId",
-      "agent_contract_url": "/api/v1/masks/artikel/verpackungen/agent-contract",
-      "screen_definition_url": "/api/v1/masks/artikel/verpackungen/screen-definition",
-      "readiness_url": "/api/v1/masks/artikel/verpackungen/readiness",
-      "risk_summary": "low",
-      "actions": [],
-      "sensitive_fields": [],
-      "mcp_tool_ids": [
-        "lager.bestand.get",
-        "lager.inventur.status",
-        "lager.inventur.propose_opening",
-        "lager.stock_movement.stornieren"
-      ]
-    },
-    {
       "mask_id": "artikel/zoll-intrastat",
       "title": "Zoll Intrastat",
       "domain": "lager",
@@ -27107,20 +27088,6 @@
       "agent_contract_url": "/api/v1/masks/stammdaten/artikelbestandteile/agent-contract",
       "screen_definition_url": "/api/v1/masks/stammdaten/artikelbestandteile/screen-definition",
       "readiness_url": "/api/v1/masks/stammdaten/artikelbestandteile/readiness",
-      "risk_summary": "low",
-      "actions": [],
-      "sensitive_fields": [],
-      "mcp_tool_ids": []
-    },
-    {
-      "mask_id": "stammdaten/artikelverpackung",
-      "title": "Neue Verpackung anlegen",
-      "domain": "stammdaten",
-      "process_keys": [],
-      "rollout_route": "/mask-rollout/stammdaten__artikelverpackung/:entityId",
-      "agent_contract_url": "/api/v1/masks/stammdaten/artikelverpackung/agent-contract",
-      "screen_definition_url": "/api/v1/masks/stammdaten/artikelverpackung/screen-definition",
-      "readiness_url": "/api/v1/masks/stammdaten/artikelverpackung/readiness",
       "risk_summary": "low",
       "actions": [],
       "sensitive_fields": [],
