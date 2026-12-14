@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.auth.bereich_roles import hat_marge_sicht
 from app.finance.steuerschluessel import Steuerklaerung, satz_des_schluessels
+from app.services.saatgut_position import deklaration_pruefen
 from app.infrastructure.models import Article as ArticleModel
 from app.api.v1.schemas.inventory import Article
 
@@ -195,6 +196,8 @@ def to_article_schema(row: ArticleModel) -> Article:
             "mengeneinheitengruppe_nr": getattr(row, "mengeneinheitengruppe_nr", None),
             "mengeneinheitengruppe_bezeichnung": getattr(row, "mengeneinheitengruppe_bezeichnung", None),
             "preiseinheit_abweichend": getattr(row, "preiseinheit_abweichend", None),
+            "saatgut_koerner_je_eh": getattr(row, "saatgut_koerner_je_eh", None),
+            "saatgut_kornbezug": getattr(row, "saatgut_kornbezug", None),
             "kalkulation_preiseinheit": (getattr(row, "preiseinheit_abweichend", None)
                                          or getattr(row, "gruppe_preiseinheit", None)),
             "gebinde_groesse": getattr(row, "gebinde_groesse", None),
@@ -268,8 +271,10 @@ def zuordnungen_der_anlage(db: Session, tenant_id: str, daten) -> dict:
         gruppe = mengeneinheitengruppe_id_zur_nummer(db, tenant_id, daten.mengeneinheitengruppe_nr)
     else:
         gruppe = mengeneinheitengruppe_vorschlag(db, tenant_id, warengruppe_id)
+    koerner, bezug = deklaration_pruefen(db, tenant_id, gruppe, daten.saatgut_koerner_je_eh, daten.saatgut_kornbezug)
     return {"warengruppe_id": warengruppe_id, "mengeneinheitengruppe_id": gruppe,
-            "preiseinheit_abweichend": preiseinheit_pruefen(db, tenant_id, daten.preiseinheit_abweichend)}
+            "preiseinheit_abweichend": preiseinheit_pruefen(db, tenant_id, daten.preiseinheit_abweichend),
+            "saatgut_koerner_je_eh": koerner, "saatgut_kornbezug": bezug}
 
 
 def zuordnungen_der_aenderung(db: Session, tenant_id: str, artikel, payload: dict) -> None:
@@ -286,6 +291,14 @@ def zuordnungen_der_aenderung(db: Session, tenant_id: str, artikel, payload: dic
             payload["mengeneinheitengruppe_id"] = vorschlag
     if "preiseinheit_abweichend" in payload:
         payload["preiseinheit_abweichend"] = preiseinheit_pruefen(db, tenant_id, payload["preiseinheit_abweichend"])
+    saatgut = ("saatgut_koerner_je_eh", "saatgut_kornbezug", "mengeneinheitengruppe_id")
+    if any(feld in payload for feld in saatgut):
+        # Der Endzustand zaehlt: Deklaration und Gruppe nach der Aenderung muessen zusammenpassen.
+        werte = {feld: payload[feld] if feld in payload else getattr(artikel, feld, None) for feld in saatgut}
+        koerner, bezug = deklaration_pruefen(db, tenant_id, werte["mengeneinheitengruppe_id"],
+                                             werte["saatgut_koerner_je_eh"], werte["saatgut_kornbezug"])
+        if "saatgut_koerner_je_eh" in payload or "saatgut_kornbezug" in payload:
+            payload["saatgut_koerner_je_eh"], payload["saatgut_kornbezug"] = koerner, bezug
 
 
 def steuerschluessel_pruefen(db: Session, tenant_id: str, werte: dict) -> None:

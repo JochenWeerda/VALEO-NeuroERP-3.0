@@ -331,6 +331,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `rfq_service` | RFQ-Service (Anfrage → Angebot → Zuschlag → Bestellung). |
 | `rohware_formula` | Bounded arithmetic for Rohware preview formulas; never executes Python code. |
 | `rohware_schema_service` | Rohware settlement schema: one tenant-bound catalog and lifecycle. |
+| `saatgut_position` | Saatgut nach EH an Artikel, Partie und Belegposition (Spec preisbezug-saatguteinheiten-20261210, PR 4). |
 | `sales_credit_service` | Kreditlimit-Prüfung & Rechnungs-/Billing-Status im O2C-Kontext (DOM-SALES-004.3). |
 | `sales_invoice_mask` | Die Rechnungsmaske als Daten — Kopf, Positionen und Herkunft fuer den Builder. |
 | `sales_match_service` | Auftrag-↔-Lieferschein-Positions-Match (DOM-SALES-004.2). |

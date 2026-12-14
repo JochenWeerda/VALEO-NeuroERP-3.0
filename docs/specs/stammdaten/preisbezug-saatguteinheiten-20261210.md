@@ -108,7 +108,9 @@ Die Partiedaten bleiben für Qualitätsnachweis und Aussaatberatung erhalten.
    leeren den Einkaufspreis ohne diese Sicht; wer ihn nicht sieht, kann ihn beim Speichern nicht überschreiben.
 4. **Saatgut nach EH:** Artikelmerkmale Kornzahl je EH und Bezugsbasis (physisch oder keimfähig); EH je Gebinde über
    Gebindefaktoren; Partie liefert TKG und Keimfähigkeit an `ChargenEinheiten` (EH → kg); Bestand in EH, Gewicht
-   ergänzend.
+   ergänzend. Umgesetzt 14.12.2026: Deklaration am Artikel (nur bei Bestand in EH), Partiewerte an der Charge
+   (`inventory_lots`, ergänzend aus der Saatgutpartie), Abbild `document_items.saatgut` ab Buchung festgeschrieben
+   (`app/services/saatgut_position.py`); Abnahmetests 3–8, 10–13 in `tests/test_saatgut_eh_e2e.py`.
 5. **Saatgutberatung:** EH/ha, Bedarf je Fläche, Kosten/ha, Gewicht/ha, auf Verkaufseinheiten gerundet, auf Basis
    der vorhandenen Aussaatstärke.
 6. **Ablösung der Redundanzen** (Abschnitt 2, letzte Zeile).

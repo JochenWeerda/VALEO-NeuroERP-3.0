@@ -881,6 +881,9 @@ class Article(Base):
     # am Artikel. Ersetzt den Freitext einheit_preiseinheit (Migration mengeneinheitengruppe_artikel_20261211).
     mengeneinheitengruppe_id = Column(Text, nullable=True, comment='Mengeneinheitengruppe desselben Mandanten (FK mit tenant_id)')
     preiseinheit_abweichend = Column(String(10), nullable=True, comment='Abweichender Kalkulationspreisbezug (Kuerzel)')
+    # Saatgut nach EH (Migration saatgut_eh_20261214): Deklaration, nur zusammen und nur bei Bestand in EH.
+    saatgut_koerner_je_eh = Column(Integer, nullable=True, comment='Koerner je EH laut Deklaration des Artikels')
+    saatgut_kornbezug = Column(String(20), nullable=True, comment='Bezug der Kornzahl: physisch oder keimfaehig')
     mengeneinheitengruppe_nr = column_property(
         select(literal_column("g.gruppe_nr")).select_from(text("domain_shared.artikel_mengeneinheitengruppen g"))
         .where(literal_column("g.id") == mengeneinheitengruppe_id).scalar_subquery())
