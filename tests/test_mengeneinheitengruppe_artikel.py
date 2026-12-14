@@ -94,14 +94,26 @@ def test_freitext_wird_nur_eindeutig_uebernommen(mandant):
     richte_grundeinheiten_ein(db, tenant)
     db.execute(text("CREATE TEMP TABLE artikel_probe (id text, tenant_id text, einheit_preiseinheit varchar(20), "
                     "preiseinheit_abweichend varchar(10)) ON COMMIT DROP"))
+    # "KG" neben "kg": der Index unterscheidet Gross-/Kleinschreibung, die Uebernahme darf nicht raten
+    db.execute(text("INSERT INTO domain_shared.artikel_mengeneinheiten (id, tenant_id, einheit_kuerzel, bezeichnung, "
+                    "langtext, basis_einheit, umrechnungsfaktor, dezimalstellen, un_code, aktiv) "
+                    "SELECT :id, tenant_id, 'KG', bezeichnung, langtext, basis_einheit, umrechnungsfaktor, "
+                    "dezimalstellen, un_code, true FROM domain_shared.artikel_mengeneinheiten "
+                    "WHERE tenant_id = :t AND einheit_kuerzel = 'kg'"),
+               {"id": str(uuid4()), "t": tenant})
     for aid, wert in (("a1", "100 kg"), ("a2", " DT "), ("a3", "to"), ("a4", "je Sack ab Werk"), ("a5", None),
-                      ("a6", "Ltr")):
+                      ("a6", "Ltr"), ("a7", "kg"), ("a8", "  ")):
         db.execute(text("INSERT INTO artikel_probe VALUES (:i, :t, :w, NULL)"), {"i": aid, "t": tenant, "w": wert})
 
-    db.execute(text(migration.UEBERNEHMEN.replace("domain_inventory.articles", "pg_temp.artikel_probe")))
+    def probe(sql):
+        return sql.replace("domain_inventory.articles", "pg_temp.artikel_probe")
+
+    db.execute(text(probe(migration.UEBERNEHMEN)))
 
     ergebnis = dict(db.execute(text("SELECT id, preiseinheit_abweichend FROM artikel_probe")).all())
-    assert ergebnis == {"a1": "dt", "a2": "dt", "a3": "t", "a4": None, "a5": None, "a6": "l"}
+    assert ergebnis == {"a1": "dt", "a2": "dt", "a3": "t", "a4": None, "a5": None, "a6": "l", "a7": None, "a8": None}
+    # unbekannt (a4) und mehrdeutig (a7) halten die Migration auf; leer (a5, a8) nicht
+    assert db.execute(text(probe(migration.RESTE))).scalar() == 2
 
 
 @pytest.mark.integration

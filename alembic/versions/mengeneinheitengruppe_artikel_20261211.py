@@ -11,8 +11,8 @@ Preiseinheit) wird Traeger des Kalkulationspreisbezugs. EK- und VK-Preisbezug si
   Mengeneinheitenstamms); leer heisst: Preiseinheit der Gruppe.
 
 Abgeloest wird der Freitext ``articles.einheit_preiseinheit`` (z. B. "100 kg"). Werte, die eindeutig einer aktiven
-Mengeneinheit des Mandanten entsprechen, wandern nach ``preiseinheit_abweichend``; der Rest war Freitext ohne
-Verwendung in einer Rechnung (Entwicklungsphase ohne Produktivdaten, Entscheidung 08.12.2026).
+Mengeneinheit des Mandanten entsprechen, wandern nach ``preiseinheit_abweichend``. Bleibt ein nicht leerer Wert
+ohne eindeutiges Ziel (unbekannt oder mehrdeutig), bricht die Migration ab, statt ihn mit der Spalte zu loeschen.
 """
 from alembic import op
 
@@ -22,17 +22,28 @@ branch_labels = None
 depends_on = None
 
 
-# Uebernahme des Freitexts (auch im Test genutzt): gaengige Schreibweisen auf das Kuerzel, dann nur Treffer im
-# aktiven Mengeneinheitenstamm des Mandanten.
-UEBERNEHMEN = """
-        UPDATE domain_inventory.articles a SET preiseinheit_abweichend = m.einheit_kuerzel
-          FROM domain_shared.artikel_mengeneinheiten m
-         WHERE a.preiseinheit_abweichend IS NULL AND a.einheit_preiseinheit IS NOT NULL
-           AND m.tenant_id = a.tenant_id AND m.aktiv
-           AND lower(m.einheit_kuerzel) = CASE lower(regexp_replace(a.einheit_preiseinheit, '\\s+', '', 'g'))
+# Uebernahme des Freitexts (auch im Test genutzt): gaengige Schreibweisen auf das Kuerzel, dann nur bei genau
+# einem Treffer im aktiven Mengeneinheitenstamm des Mandanten. Der Index ix_mengeneinheit_tenant_kz unterscheidet
+# Gross-/Kleinschreibung; "kg" und "KG" koennen also beide aktiv sein - dann wird nichts geraten.
+_ZIEL = """CASE lower(regexp_replace(a.einheit_preiseinheit, '\\s+', '', 'g'))
                    WHEN '100kg' THEN 'dt' WHEN 'dz' THEN 'dt' WHEN '1000kg' THEN 't' WHEN 'to' THEN 't'
                    WHEN 'ltr' THEN 'l' WHEN 'stk' THEN 'st'
-                   ELSE lower(btrim(a.einheit_preiseinheit)) END;
+                   ELSE lower(btrim(a.einheit_preiseinheit)) END"""
+
+UEBERNEHMEN = f"""
+        UPDATE domain_inventory.articles a SET preiseinheit_abweichend = (
+               SELECT min(m.einheit_kuerzel) FROM domain_shared.artikel_mengeneinheiten m
+                WHERE m.tenant_id = a.tenant_id AND m.aktiv AND lower(m.einheit_kuerzel) = {_ZIEL})
+         WHERE a.preiseinheit_abweichend IS NULL AND a.einheit_preiseinheit IS NOT NULL
+           AND (SELECT count(*) FROM domain_shared.artikel_mengeneinheiten m
+                 WHERE m.tenant_id = a.tenant_id AND m.aktiv AND lower(m.einheit_kuerzel) = {_ZIEL}) = 1;
+"""
+
+# Freitexte, die nach der Uebernahme ohne Ziel bleiben (unbekannt oder mehrdeutig). Leere Texte zaehlen nicht.
+RESTE = """
+        SELECT count(*) FROM domain_inventory.articles
+         WHERE preiseinheit_abweichend IS NULL AND einheit_preiseinheit IS NOT NULL
+           AND einheit_preiseinheit !~ '^\\s*$';
 """
 
 
@@ -64,9 +75,16 @@ def upgrade() -> None:
     # Nur Daten (kein DDL): eindeutige Uebernahme des Freitexts, danach faellt er weg.
     from sqlalchemy import text
 
-    op.get_bind().execute(text(UEBERNEHMEN))
-    # destruktiv: Freitext einheit_preiseinheit wird durch Gruppe + preiseinheit_abweichend abgeloest; eindeutige
-    # Werte sind oben uebernommen, der Rest war Freitext ohne Rechenverwendung (keine Produktivdaten, 08.12.2026).
+    bind = op.get_bind()
+    bind.execute(text(UEBERNEHMEN))
+    reste = bind.execute(text(RESTE)).scalar()
+    if reste:
+        raise RuntimeError(
+            f"{reste} Artikel haben eine Preiseinheit als Freitext, die keiner aktiven Mengeneinheit eindeutig "
+            "entspricht. Vor dieser Migration zuordnen oder leeren (Vorpruefung: "
+            "scripts/sql/preiseinheit_vorpruefung.sql); die Spalte wird sonst ohne Ersatz entfernt.")
+    # destruktiv: Freitext einheit_preiseinheit wird durch Gruppe + preiseinheit_abweichend abgeloest; jeder
+    # nicht leere Wert ist oben eindeutig uebernommen, sonst bricht die Migration davor ab.
     op.execute("ALTER TABLE domain_inventory.articles DROP COLUMN einheit_preiseinheit")
 
 
