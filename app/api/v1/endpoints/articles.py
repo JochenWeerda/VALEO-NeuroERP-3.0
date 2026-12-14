@@ -16,7 +16,6 @@ from ....infrastructure.models import BusinessPartnerDiscountItem, BusinessPartn
 from ....infrastructure.models import StockMovement
 from ..schemas.base import PaginatedResponse
 from ..schemas.inventory import Article, ArticleCreate, ArticleUpdate
-from app.finance.steuerschluessel import Steuerklaerung, satz_des_schluessels
 from app.services.inventory_movement_direction import direction_sql
 from app.services.articles_service import (
     zuordnungen_der_anlage, zuordnungen_der_aenderung,
@@ -24,7 +23,8 @@ from app.services.articles_service import (
     get_article_or_404 as _get_article_or_404,
     build_article_dq_datensatz as _build_article_dq_datensatz,
     fulltext_filter as _fulltext_filter,
-    to_article_schema as _to_article_schema,
+    artikel_fuer as _artikel,
+    steuerschluessel_pruefen as _steuerschluessel_pruefen,
 )
 
 from app.api.v1.schemas.articles_schemas import (
@@ -36,12 +36,6 @@ from app.api.v1.schemas.articles_schemas import (
 )
 from app.auth.bereich_roles import SCHREIBEN, hat_marge_sicht  # Schreibrecht je Bereich (WRITE-ROLES)
 from app.auth.deps import get_current_user
-
-
-def _artikel(item, user: dict) -> Article:
-    """Artikel lesen; den Einkaufspreis nur mit Sicht auf EK und Marge (Spec preisbezug-saatguteinheiten)."""
-    artikel = _to_article_schema(item)
-    return artikel if hat_marge_sicht(user) else artikel.model_copy(update={"purchase_price": None})
 
 
 router = APIRouter()
@@ -146,32 +140,6 @@ async def get_article(
     """Fetch a single article by identifier."""
     article = _get_article_or_404(db, article_id, tenant_id)
     return _artikel(article, user)
-
-
-def _steuerschluessel_pruefen(db: Session, tenant_id: str, werte: dict) -> None:
-    """Die Steuerschlüssel des Artikels müssen dem Mandanten gehören und zur Richtung passen.
-
-    Der Satz in ``mehrwertsteuer_prozent`` ist nur noch das Abbild des Verkaufsschlüssels: Mit einem
-    Schlüssel wird er daraus gesetzt, ein abweichend mitgeschickter Satz wird abgelehnt.
-    """
-    for feld, richtung in (("steuerschluessel_verkauf", "verkauf"), ("steuerschluessel_einkauf", "einkauf")):
-        if feld not in werte:
-            continue
-        werte[feld] = (werte[feld] or "").strip() or None
-        if werte[feld] is None:
-            continue
-        try:
-            satz = satz_des_schluessels(db, tenant_id, werte[feld], richtung)
-        except Steuerklaerung as klaerung:
-            raise HTTPException(status_code=422, detail=str(klaerung)) from klaerung
-        if richtung == "verkauf":
-            angegeben = werte.get("mehrwertsteuer_prozent")
-            if angegeben is not None and angegeben != satz:
-                raise HTTPException(
-                    status_code=422,
-                    detail=f"Steuersatz {angegeben} % widerspricht dem Steuerschlüssel {werte[feld]} ({satz.normalize():f} %).",
-                )
-            werte["mehrwertsteuer_prozent"] = satz
 
 
 @router.post("/", response_model=Article, status_code=status.HTTP_201_CREATED, summary="Article anlegen", dependencies=SCHREIBEN["STAMMDATEN"])
