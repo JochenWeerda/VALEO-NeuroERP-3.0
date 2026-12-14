@@ -26,14 +26,32 @@ _ANGEBOTEN = {"verkauf": ("sales_offer",), "einkauf": ()}
 _NICHT_GUELTIG = ("cancelled", "reversed", "rejected")
 
 
-def suche_artikel(db: Session, tenant_id: str, eingabe: str, limit: int = 25) -> list[dict[str, Any]]:
-    """Artikelauswahl nach Suchbegriff, Nummer oder Namensteil; Rang: Suchbegriff vor Nummer vor Name."""
+def suche_artikel(db: Session, tenant_id: str, eingabe: str, limit: int = 25, *,
+                  partner_spalte: Optional[str] = None, partner: Optional[str] = None) -> list[dict[str, Any]]:
+    """Artikelauswahl nach Suchbegriff, Nummer oder Namensteil; Rang: Suchbegriff vor Nummer vor Name.
+
+    Mit Partner (Vorgabe 14.12.2026, wie L3 "Artikel suchen - nur Kunden-Artikel"): die Artikel aus frueheren Belegen
+    dieses Partners zuerst, zuletzt belegte vorn; ohne Eingabe nur diese.
+    """
     eingabe = (eingabe or "").strip()
     muster = suchmuster(eingabe)
-    teile = [f"""(SELECT a.id, 1 AS rang, a.suchschluessel AS ordnung FROM domain_inventory.articles a
-                  WHERE a.tenant_id = :tenant AND coalesce(a.is_active, TRUE) AND a.deleted_at IS NULL
-                  {"AND a.suchschluessel LIKE :muster" if muster else ""}
-                  ORDER BY a.suchschluessel LIMIT :limit)"""]
+    mit_partner = bool(partner) and partner_spalte in ("customer_id", "supplier_id")
+    teile = []
+    if mit_partner:
+        teile.append(f"""(SELECT a.id, 0 AS rang, to_char(9999999999 - extract(epoch FROM max(h.document_date)), 'FM0000000000')
+                              AS ordnung FROM domain_docflow.document_headers h
+                          JOIN domain_docflow.document_items i ON i.header_id = h.id AND i.tenant_id = h.tenant_id
+                          JOIN domain_inventory.articles a ON a.tenant_id = h.tenant_id AND a.article_number = i.article_number
+                          WHERE h.tenant_id = :tenant AND h.{partner_spalte} = :partner AND h.deleted_at IS NULL
+                            AND coalesce(a.is_active, TRUE) AND a.deleted_at IS NULL
+                            AND (:eingabe = '' OR a.article_number LIKE :nummer OR a.name ILIKE :namensteil
+                                 {"OR a.suchschluessel LIKE :muster" if muster else ""})
+                          GROUP BY a.id ORDER BY max(h.document_date) DESC LIMIT :limit)""")
+    if eingabe or not mit_partner:
+        teile.append(f"""(SELECT a.id, 1 AS rang, a.suchschluessel AS ordnung FROM domain_inventory.articles a
+                      WHERE a.tenant_id = :tenant AND coalesce(a.is_active, TRUE) AND a.deleted_at IS NULL
+                      {"AND a.suchschluessel LIKE :muster" if muster else ""}
+                      ORDER BY a.suchschluessel LIMIT :limit)""")
     if eingabe:
         teile.append("""(SELECT a.id, 2, a.article_number FROM domain_inventory.articles a
                           WHERE a.tenant_id = :tenant AND coalesce(a.is_active, TRUE) AND a.deleted_at IS NULL
@@ -42,17 +60,19 @@ def suche_artikel(db: Session, tenant_id: str, eingabe: str, limit: int = 25) ->
             teile.append("""(SELECT a.id, 3, lower(a.name) FROM domain_inventory.articles a
                               WHERE a.tenant_id = :tenant AND coalesce(a.is_active, TRUE) AND a.deleted_at IS NULL
                               AND a.name ILIKE :namensteil LIMIT :limit)""")
-    sql = (  # nosec B608 - feste Teilabfragen, Werte gebunden
+    sql = (  # nosec B608 - feste Teilabfragen, partner_spalte aus fester Auswahl, Werte gebunden
         "WITH treffer AS (" + " UNION ALL ".join(teile) + "), "
         "beste AS (SELECT DISTINCT ON (id) id, rang, ordnung FROM treffer ORDER BY id, rang) "
-        "SELECT a.article_number, a.name, a.suchbegriff, a.unit FROM beste b "
+        "SELECT a.article_number, a.name, a.suchbegriff, a.unit, b.rang = 0 AS kundenartikel FROM beste b "
         "JOIN domain_inventory.articles a ON a.id = b.id ORDER BY b.rang, b.ordnung NULLS LAST LIMIT :limit"
     )
-    zeilen = db.execute(text(sql), {"tenant": tenant_id, "limit": limit, "muster": muster,
-                                    "nummer": f"{eingabe}%", "namensteil": f"%{eingabe}%"}).mappings()
+    zeilen = db.execute(text(sql), {"tenant": tenant_id, "limit": limit, "muster": muster, "eingabe": eingabe,
+                                    "partner": partner or "", "nummer": f"{eingabe}%",
+                                    "namensteil": f"%{eingabe}%"}).mappings()
     return [{"value": z["article_number"], "suchbegriff": z["suchbegriff"], "nummer": z["article_number"],
-             "name": z["name"], "einheit": z["unit"],
-             "label": " · ".join(dict.fromkeys(str(t) for t in (z["suchbegriff"], z["article_number"], z["name"]) if t))}
+             "name": z["name"], "einheit": z["unit"], "kundenartikel": bool(z["kundenartikel"]),
+             "label": " · ".join(dict.fromkeys(str(t) for t in (z["suchbegriff"], z["article_number"], z["name"]) if t))
+             + (" · bereits belegt" if z["kundenartikel"] else "")}
             for z in zeilen]
 
 

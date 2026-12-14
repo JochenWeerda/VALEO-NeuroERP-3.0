@@ -33,6 +33,20 @@ export function UniversalNativeCreatePage({ screenId, testId }: { screenId: stri
   const permissions = useScreenPermissions(original)
   const screen = useMemo<ScreenDefinition | undefined>(() => {
     if (!original) return undefined
+    const layout = original.creation?.layout
+    if (layout && original.creation?.fields) {
+      // Declared arrangement (Belegeinstieg wie L3): partner on top, positions open, the prefilled rest in a register.
+      const byKey = new Map(original.creation.fields.map(field => [field.key, field]))
+      const pick = (keys: string[]) => keys.flatMap(key => byKey.get(key) ?? [])
+      return {
+        ...original,
+        dataSources: [],
+        actions: [],
+        summary: [],
+        fields: pick(layout.fields),
+        tabs: layout.tabs.map(tab => ({ key: tab.key, label: tab.label, fields: pick(tab.fields), tables: [], lazy: false })),
+      }
+    }
     // Unsaved entities have no related registers, lifecycle actions or live totals.
     return {
       ...original,

@@ -126,3 +126,40 @@ def test_bediener_kuerzel_aus_der_anmeldung(nutzer, kuerzel):
     from app.auth.deps import bediener_kuerzel
 
     assert bediener_kuerzel(nutzer) == kuerzel
+
+
+def test_artikelsuche_zeigt_die_artikel_des_kunden_zuerst(k):
+    """Wie L3 "Artikel suchen - nur Kunden-Artikel": ohne Eingabe nur die Artikel des Kunden, mit Eingabe zuerst."""
+    from app.services.beleg_artikel import suche_artikel
+
+    db, t = k["db"], k["t"]
+    for nr, name in (("KA-1", "Kalkammonsalpeter"), ("KA-2", "Kalidünger"), ("KA-3", "Kalk kohlensauer")):
+        db.execute(sa.text("INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit) "
+                           "VALUES (:id, :t, :nr, :name, 'dt')"), {"id": str(uuid.uuid4()), "t": t, "nr": nr, "name": name})
+    _neuer_lieferschein(k, items=[{"article_number": "KA-2", "quantity": 10}])
+
+    nur_kunde = suche_artikel(db, t, "", partner_spalte="customer_id", partner=k["kunde"])
+    assert [z["nummer"] for z in nur_kunde] == ["KA-2"] and nur_kunde[0]["kundenartikel"] is True
+    mit_eingabe = suche_artikel(db, t, "KA", partner_spalte="customer_id", partner=k["kunde"])
+    assert [z["nummer"] for z in mit_eingabe][:1] == ["KA-2"]
+    assert {z["nummer"] for z in mit_eingabe} == {"KA-1", "KA-2", "KA-3"}
+    assert [z["kundenartikel"] for z in mit_eingabe].count(True) == 1
+    ohne_partner = suche_artikel(db, t, "KA")
+    assert {z["nummer"] for z in ohne_partner} == {"KA-1", "KA-2", "KA-3"}
+    assert not any(z["kundenartikel"] for z in ohne_partner)
+
+
+def test_anlageformular_ordnet_partner_positionen_weitere_angaben():
+    from app.core.screen_definitions_beleg import build_beleg_screen_definition
+
+    creation = build_beleg_screen_definition("sales_delivery")["creation"]
+    layout = creation["layout"]
+    assert layout["fields"] == ["customer_id"]
+    assert [(tab["key"], tab["label"]) for tab in layout["tabs"]] == [("positionen", "Positionen"),
+                                                                      ("weitere", "Weitere Angaben")]
+    assert layout["tabs"][0]["fields"] == ["items"]
+    eingaben = {feld["key"] for feld in creation["fields"]}
+    weitere = layout["tabs"][1]["fields"]
+    assert set(weitere) <= eingaben and "organisation__bediener" not in weitere and "doc_number" not in eingaben
+    artikel = next(feld for feld in creation["fields"] if feld["key"] == "items")["rowFields"][0]
+    assert artikel["lookupEndpoint"].endswith("artikel-auswahl?partner={partner}")

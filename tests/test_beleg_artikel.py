@@ -112,7 +112,8 @@ def test_artikelfeld_der_position_ist_eine_auswahl_mit_vorbelegung():
     zeile = next(f for f in bearbeiten["inputFields"] if f["key"] == "items")["rowFields"]
     artikel = next(f for f in zeile if f["key"] == "article_number")
     assert artikel["type"] == "lookup"
-    assert artikel["lookupEndpoint"] == "/api/v1/belege/sales_offer/artikel-auswahl"
+    # Mit Partner: seine Artikel zuerst (Belegeinstieg wie L3, Vorgabe 14.12.2026).
+    assert artikel["lookupEndpoint"] == "/api/v1/belege/sales_offer/artikel-auswahl?partner={partner}"
     assert artikel["fillEndpoint"] == "/api/v1/belege/sales_offer/artikel-vorbelegung"
 
 
@@ -208,8 +209,12 @@ def test_artikelauswahl_endpunkt(monkeypatch):
     from app.services import beleg_artikel
 
     monkeypatch.setattr(belege, "verlange", lambda nutzer, recht, art: None)
-    monkeypatch.setattr(beleg_artikel, "suche_artikel", lambda db, t, q, limit: [{"value": q, "limit": limit}])
-    assert belege.beleg_artikel_auswahl("sales_offer", q="mlf", limit=5, tenant_id="t", db=None,
-                                        nutzer=object()) == {"items": [{"value": "mlf", "limit": 5}]}
+    monkeypatch.setattr(beleg_artikel, "suche_artikel", lambda db, t, q, limit, **bezug: [
+        {"value": q, "limit": limit, **bezug}])
+    assert belege.beleg_artikel_auswahl("sales_offer", q="mlf", limit=5, partner=" kunde-1 ", tenant_id="t", db=None,
+                                        nutzer=object()) == {"items": [{"value": "mlf", "limit": 5,
+                                                                        "partner_spalte": "customer_id",
+                                                                        "partner": "kunde-1"}]}
     with pytest.raises(HTTPException):
-        belege.beleg_artikel_auswahl("gibt_es_nicht", q="", limit=5, tenant_id="t", db=None, nutzer=object())
+        belege.beleg_artikel_auswahl("gibt_es_nicht", q="", limit=5, partner=None, tenant_id="t", db=None,
+                                     nutzer=object())

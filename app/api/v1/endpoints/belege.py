@@ -68,14 +68,17 @@ def beleg_partner_auswahl(
             summary="Artikelauswahl fuer Belegpositionen (Suchbegriff, Nummer, Name)")
 def beleg_artikel_auswahl(
     belegart: str, q: str = Query('', max_length=120), limit: int = Query(25, ge=1, le=50),
+    partner: Optional[str] = Query(None, max_length=64),
     tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db),
     nutzer: Any = Depends(get_current_user),
 ) -> dict[str, Any]:
+    """Mit ``partner``: Artikel aus frueheren Belegen des Partners zuerst (ohne Eingabe nur diese)."""
     if belegart not in BELEGARTEN:
         raise HTTPException(404, 'Belegvariante nicht gefunden')
     verlange(nutzer, 'bearbeiten', belegart)
     from app.services.beleg_artikel import suche_artikel
-    return {'items': suche_artikel(db, tenant_id, q, limit)}
+    spalte = "supplier_id" if BELEGARTEN[belegart].partnerrolle == "lieferant" else "customer_id"
+    return {'items': suche_artikel(db, tenant_id, q, limit, partner_spalte=spalte, partner=(partner or "").strip() or None)}
 
 
 @router.get("/{belegart}/artikel-vorbelegung", response_model=TypedObjectOut,
