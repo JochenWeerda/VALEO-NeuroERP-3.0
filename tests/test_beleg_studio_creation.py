@@ -34,6 +34,9 @@ def partners(context):
 def test_every_variant_has_one_registered_creation_and_lookup(kind):
     definition = build_beleg_screen_definition(kind)
     creation = definition['creation']
+    assert creation['fields'][0] == {
+        'key': 'doc_number', 'label': 'Belegnummer', 'type': 'text', 'readOnly': True,
+    }
     assert creation['adapter'] == 'docflow.create.v1'
     assert creation['endpoint'] == '/api/v1/docflow/'
     assert creation['permission'] == 'belege.bearbeiten'

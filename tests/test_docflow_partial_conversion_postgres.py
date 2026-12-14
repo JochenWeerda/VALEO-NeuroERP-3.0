@@ -72,7 +72,7 @@ def probe():
                 for table in _DOC_TABLES:
                     conn.execute(text(f"GRANT SELECT, INSERT, UPDATE ON domain_docflow.{table} TO valeo_agent"))  # nosec B608 -- fixed fixture table names
                 conn.execute(text("GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA domain_docflow TO valeo_agent"))
-                conn.execute(text("GRANT SELECT ON domain_docflow.pos_receipt_compliance TO valeo_agent"))
+                conn.execute(text("GRANT SELECT ON domain_docflow.pos_receipt_compliance, domain_docflow.document_postings TO valeo_agent"))
                 conn.execute(text("GRANT SELECT, INSERT ON domain_shared.tenants TO valeo_agent"))
                 conn.execute(text("GRANT SELECT, INSERT ON public.outbox_events TO valeo_agent"))
                 conn.execute(text("GRANT INSERT ON infrastructure.audit_log TO valeo_agent"))

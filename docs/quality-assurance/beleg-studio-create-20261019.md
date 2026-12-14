@@ -2,7 +2,7 @@
 
 ## Bedienung
 
-Die gemeinsame Belegmaske bietet neun registrierte Varianten. Im bereits freigegebenen Sichtpruefungsmandanten wird ein neuer Beleg unter /belege/{belegart}/new geoeffnet. Entwurfsbezeichnung und Belegdatum eingeben, den Kunden oder Lieferanten nach Nummer beziehungsweise Name suchen und einen Treffer auswaehlen. Anschliessend Positionen mit Artikel, Menge, Einheit und bei Preisbelegen Preis und Steuerschluessel erfassen. Im Einkauf kann das Aufwandskonto angegeben werden. Speichern oeffnet den erzeugten Entwurf. Freigeben vergibt die endgueltige Belegnummer; Buchen fuehrt nach Bestaetigung den bestehenden Fachcommand aus. Die serverseitigen Rollen- und Freigaberegeln gelten unveraendert.
+Die gemeinsame Belegmaske bietet neun registrierte Varianten. Im bereits freigegebenen Sichtpruefungsmandanten wird ein neuer Beleg unter /belege/{belegart}/new geoeffnet. Ab Version 1.29.0 reserviert die Maske die Belegnummer automatisch. Belegdatum eingeben, den Kunden oder Lieferanten nach Nummer beziehungsweise Name suchen und einen Treffer auswaehlen. Anschliessend Positionen mit Artikel, Menge, Einheit und bei Preisbelegen Preis und Steuerschluessel erfassen. Im Einkauf kann das Aufwandskonto angegeben werden. Vor einer Unterbrechung „Als Entwurf speichern“ waehlen. In derselben Belegart die Belegnummer eingeben und „Entwurf öffnen“ waehlen. Abbrechen vor dem ersten Speichern gibt die Reservierung zurueck. Nach dem Speichern ist die Nummer fest vergeben und bleibt auch bei Druck, Freigabe und Loeschen gesperrt. Die Buchung erfordert weiter die Bestaetigung. Die serverseitigen Rollen- und Freigaberegeln gelten unveraendert.
 
 ## Umsetzung und Schutz
 

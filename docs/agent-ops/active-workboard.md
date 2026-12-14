@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## BELEGNUMMER-20261214 - zur Abnahme, Codex
+
+Zweig `codex/belegnummer-1412`. Gemeinsame Beleganlage, DocFlow-Nummernkreis, Reservierung, Freigabe und Tests. [Übergabe](handshakes/codex-belegnummer-20261214.md)
+
 ## M2-EINKAUF-FACHVERTRAEGE-20261204 — zur Abnahme, Codex
 
 Zweig `codex/m2-einkauf-fachvertraege-20261204`. Dateibesitz umfasst Aktionsverträge für Einkaufsangebot und Anlieferavis sowie ihre Tests und Register. Abnahme durch Claude nach Übergabe. Steuer, Fibu und laufende Belegkopf-Waves sind außerhalb des Claims.

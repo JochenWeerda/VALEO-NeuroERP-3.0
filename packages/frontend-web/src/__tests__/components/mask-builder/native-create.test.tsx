@@ -196,6 +196,43 @@ describe('native document creation uses the same real renderer and form state', 
     }
     mocks.get.mockResolvedValue({ data: { items: [{ value: 'synthetic-customer', label: 'KD-SYNTH - Testbetrieb' }] } })
   })
+  it('reserves, saves and keeps the read-only number through navigation', async () => {
+    const creation = mocks.definition!.creation!
+    mocks.definition = { ...mocks.definition!, creation: { ...creation, fields: [
+      { key: 'doc_number', label: 'Belegnummer', type: 'text', readOnly: true },
+      ...creation.fields!.slice(1),
+    ] } }
+    const held = { doc_number: 'SOF-2026-000001', number_reservation: crypto.randomUUID() }
+    mocks.post.mockResolvedValueOnce({ data: held }).mockImplementation(async (_endpoint, payload) => ({
+      data: { ...payload, id: 'saved', version: 1 },
+    }))
+    const page = mount()
+    expect(await screen.findByDisplayValue(held.doc_number)).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Kunde'), { target: { value: 'Testbetrieb' } })
+    fireEvent.click(await screen.findByRole('option', { name: 'KD-SYNTH - Testbetrieb' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Als Entwurf speichern' }))
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/belege/sales_offer/saved'))
+    expect(mocks.post.mock.calls[1][1]).toMatchObject({ ...held, status: 'draft' })
+    page.unmount()
+    expect(mocks.post).toHaveBeenCalledTimes(2)
+  })
+  it('opens the exact saved draft and returns only the unused reservation', async () => {
+    const creation = mocks.definition!.creation!
+    mocks.definition = { ...mocks.definition!, creation: { ...creation, fields: [
+      { key: 'doc_number', label: 'Belegnummer', type: 'text', readOnly: true },
+      ...creation.fields!.slice(1),
+    ] } }
+    const held = { doc_number: 'SOF-2026-000002', number_reservation: crypto.randomUUID() }
+    mocks.post.mockResolvedValue({ data: held })
+    mocks.get.mockResolvedValue({ data: { id: 'earlier' } })
+    const page = mount()
+    fireEvent.change(await screen.findByLabelText('Belegnummer des Entwurfs'), { target: { value: 'SOF-2026-000001' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Entwurf öffnen' }))
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/belege/sales_offer/earlier'))
+    expect(mocks.get).toHaveBeenCalledWith('/api/v1/docflow/drafts/sales_offer', { params: { number: 'SOF-2026-000001' } })
+    page.unmount()
+    expect(mocks.post).toHaveBeenLastCalledWith('/api/v1/docflow/numbers/sales_offer/cancel', held)
+  })
   async function fill() {
     mount()
     fireEvent.change(screen.getByLabelText('Entwurfsbezeichnung'), { target: { value: 'SYNTHETIC DRAFT' } })

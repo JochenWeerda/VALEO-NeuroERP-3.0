@@ -13,6 +13,7 @@ import { compileRenderPlanFromScreenDefinition } from './render-plan/schema-comp
 import { useUniversalFormState } from './runtime/useUniversalFormState'
 import { useScreenPermissions } from './runtime/screen-permissions'
 import type { ScreenDefinition } from './schema'
+import { OpenDraft, useDocumentNumber } from './runtime/useDocumentNumber'
 import { prepareDocflowCreation } from './runtime/docflow-create-input'
 import { absprungZiel, anlageLabel, holeEntwurf, leseUebernahme, merkeEntwurf, ruecksprungZiel } from './runtime/stamm-ruecksprung'
 
@@ -27,7 +28,7 @@ export function UniversalNativeCreatePage({ screenId, testId }: { screenId: stri
   const uebernahme = useMemo(() => leseUebernahme(searchParams), [searchParams])
   const { user } = useAuth()
   // Cache isolation only. The authenticated backend remains the tenant authority.
-  const tokenTenantId = inboxId ? tenantFromToken(getAccessToken()) : null
+  const tokenTenantId = tenantFromToken(getAccessToken())
   const schemaQuery = useScreenDefinition(screenId)
   const original = schemaQuery.data
   const permissions = useScreenPermissions(original)
@@ -63,6 +64,12 @@ export function UniversalNativeCreatePage({ screenId, testId }: { screenId: stri
     refetchOnMount: 'always',
     refetchOnWindowFocus: false,
   })
+  const numberedKind = canCreate && original?.creation?.adapter === 'docflow.create.v1'
+    && original.creation.fields?.some(field => field.key === 'doc_number' && field.readOnly)
+    && (!inboxId || (isInvoiceCreate && !!inboxQuery.data))
+    ? original.documentVariant?.variantId : undefined
+  const reservation = useDocumentNumber(numberedKind, JSON.stringify([screenId, user?.sub, tokenTenantId,
+    original?.creationContext?.definition_hash, inboxId, numberedKind]))
   const intentRef = useRef<{ signature: string; key: string } | null>(null)
   const destinationRef = useRef<string | null>(null)
   const form = useUniversalFormState({
@@ -80,9 +87,11 @@ export function UniversalNativeCreatePage({ screenId, testId }: { screenId: stri
         (allowed.has(key) || Object.prototype.hasOwnProperty.call(original.creation?.defaults ?? {}, key))
         && value !== undefined && value !== ''))
       if (original.creation.adapter === 'docflow.create.v1') {
-        const signature = JSON.stringify([screenId, original.documentVariant, original.creationContext, payload])
+        if (numberedKind && !reservation.value) throw new Error('Belegnummer fehlt.')
+        const signature = JSON.stringify([screenId, reservation.value, original.documentVariant, original.creationContext, payload])
         if (intentRef.current?.signature !== signature) intentRef.current = { signature, key: crypto.randomUUID() }
         payload = prepareDocflowCreation(original, payload, intentRef.current.key)
+        if (numberedKind) payload = { ...payload, ...reservation.value }
       }
       if (original.creation.requiresIdempotencyKey && original.creation.adapter !== 'docflow.create.v1') {
         const signature = JSON.stringify([screenId, original.creation.endpoint, payload])
@@ -105,6 +114,10 @@ export function UniversalNativeCreatePage({ screenId, testId }: { screenId: stri
         (body.screen_context as { definition_hash?: string } | undefined)?.definition_hash !== original.creationContext?.definition_hash)) {
         throw new Error('Anlageantwort entspricht nicht dem geprueften Belegauftrag.')
       }
+      if (numberedKind) {
+        if (body.doc_number !== reservation.value?.doc_number) throw new Error('Abweichende Belegnummer.')
+        reservation.saved()
+      }
       // Aus einem Beleg aufgerufen: mit dem neuen Datensatz dorthin zurueck, sonst in seine Akte.
       destinationRef.current = ruecksprungZiel(searchParams, String(createdId), anlageLabel(body, values))
         ?? original.creation.detailRoute.replace('{entity_id}', encodeURIComponent(String(createdId)))
@@ -119,16 +132,16 @@ export function UniversalNativeCreatePage({ screenId, testId }: { screenId: stri
   }, [form.submitState, form.dirtyState.isDirty, navigate])
   const initialized = useRef<string>()
   const formContext = JSON.stringify([screenId, original?.creationContext?.definition_hash,
-    original?.creation?.endpoint, inboxId, user?.sub, tokenTenantId, uebernahme])
+    original?.creation?.endpoint, inboxId, user?.sub, tokenTenantId, uebernahme, reservation.value?.number_reservation])
   useEffect(() => {
-    if (!original?.creation || initialized.current === formContext || (inboxId && (!inboxQuery.data || inboxQuery.isFetching))) return
+    if ((numberedKind && !reservation.value) || !original?.creation || initialized.current === formContext || (inboxId && (!inboxQuery.data || inboxQuery.isFetching))) return
     const defaults = original.creation.defaults ?? {}
     const allowed = new Set((original.creation.fields ?? [])
       .filter(field => !field.readOnly).map(field => field.key))
     const suggested = inboxId && inboxQuery.data ? inboxPrefillToCreationValues(inboxQuery.data) : {}
     const values = Object.fromEntries(Object.entries(suggested)
       .filter(([key, value]) => allowed.has(key) && value !== undefined && value !== ''))
-    form.resetForm({ ...defaults, ...values })
+    form.resetForm({ ...defaults, ...values, ...(reservation.value ? { doc_number: reservation.value.doc_number } : {}) })
     if (uebernahme && allowed.has(uebernahme.feld)) {
       // Rueckkehr aus der Stammanlage: der Entwurf und der neue Bezug sind Eingaben, keine Vorgaben - Speichern bleibt
       // moeglich, und der Schutz vor ungespeicherten Aenderungen greift wieder.
@@ -139,7 +152,7 @@ export function UniversalNativeCreatePage({ screenId, testId }: { screenId: stri
     }
     initialized.current = formContext
   }, [original, formContext, inboxId, inboxQuery.data, inboxQuery.isFetching, form.resetForm, form.setValue, screenId,
-    uebernahme])
+    uebernahme, reservation.value, numberedKind])
   useEffect(() => { clearInboxPrefill() }, [])
   const plan = useMemo(() => screen ? compileRenderPlanFromScreenDefinition(screen, { permissions }) : undefined,
     [screen, permissions])
@@ -184,6 +197,9 @@ export function UniversalNativeCreatePage({ screenId, testId }: { screenId: stri
   if (inboxId && !tokenTenantId) return <p role="alert">Der Mandant der Anmeldung konnte nicht geprüft werden.</p>
   if (inboxId && inboxQuery.isError) return <p role="alert">Der Inbox-Vorschlag konnte nicht geprüft werden.</p>
   if (inboxId && (!inboxQuery.data || inboxQuery.isFetching)) return <p role="status">Inbox-Vorschlag wird geprüft…</p>
+  if (numberedKind && reservation.failed) return <div role="alert">Belegnummer konnte nicht reserviert werden.
+    <Button onClick={reservation.retry}>Erneut versuchen</Button><OpenDraft kind={numberedKind} /></div>
+  if (numberedKind && !reservation.value) return <p role="status">Belegnummer wird reserviert.</p>
   if (initialized.current !== formContext) return <p role="status">Anlagemaske wird vorbereitet…</p>
   return (
     <div data-testid={testId} data-runtime="native-create">
@@ -193,7 +209,8 @@ export function UniversalNativeCreatePage({ screenId, testId }: { screenId: stri
           && !Array.from(route).some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) navigate(route)
         else navigate(-1)
       }}>Abbrechen</Button>
-      <UniversalMaskRenderer plan={plan} formState={form} allowedPermissions={permissions} lookupBindings={lookupBindings} />
+      {numberedKind && <OpenDraft kind={numberedKind} />}
+      <UniversalMaskRenderer submitLabel={numberedKind ? 'Als Entwurf speichern' : undefined} plan={plan} formState={form} allowedPermissions={permissions} lookupBindings={lookupBindings} />
     </div>
   )
 }

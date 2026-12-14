@@ -235,7 +235,13 @@ def _bausteine_aus_flach(daten: Any) -> Any:
     return {**rest, "bausteine": bausteine}
 
 
+class NumberReservation(BaseModel):
+    doc_number: str = Field(min_length=1, max_length=80)
+    number_reservation: str = Field(min_length=36, max_length=36)
+
+
 class DocflowCreateRequest(BaseModel):
+    number_reservation: Optional[str] = Field(default=None, min_length=36, max_length=36)
     screen_context: Optional[DocflowScreenContextIn] = None
     doc_type: str = Field(..., min_length=3, max_length=40)
     doc_number: str = Field(..., min_length=1, max_length=80)

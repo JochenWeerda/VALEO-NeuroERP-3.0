@@ -54722,6 +54722,19 @@
             "title": "Items",
             "type": "array"
           },
+          "number_reservation": {
+            "anyOf": [
+              {
+                "maxLength": 36,
+                "minLength": 36,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Number Reservation"
+          },
           "pos_compliance": {
             "anyOf": [
               {
@@ -117377,6 +117390,28 @@
         "description": "Response schema for number ranges endpoints.",
         "properties": {},
         "title": "NumberRangesOut",
+        "type": "object"
+      },
+      "NumberReservation": {
+        "properties": {
+          "doc_number": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Doc Number",
+            "type": "string"
+          },
+          "number_reservation": {
+            "maxLength": 36,
+            "minLength": 36,
+            "title": "Number Reservation",
+            "type": "string"
+          }
+        },
+        "required": [
+          "doc_number",
+          "number_reservation"
+        ],
+        "title": "NumberReservation",
         "type": "object"
       },
       "NumberResponse": {
@@ -282112,6 +282147,84 @@
         ]
       }
     },
+    "/api/v1/docflow/drafts/{kind}": {
+      "get": {
+        "operationId": "find_draft_api_v1_docflow_drafts__kind__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "number",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Number",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Find Draft Api V1 Docflow Drafts  Kind  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Find Draft",
+        "tags": [
+          "docflow"
+        ]
+      }
+    },
     "/api/v1/docflow/evidence/artifacts": {
       "get": {
         "operationId": "list_artifacts_api_v1_docflow_evidence_artifacts_get",
@@ -282741,6 +282854,135 @@
           "docflow",
           "dms",
           "gobd"
+        ]
+      }
+    },
+    "/api/v1/docflow/numbers/{kind}/cancel": {
+      "post": {
+        "operationId": "cancel_number_api_v1_docflow_numbers__kind__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NumberReservation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Number",
+        "tags": [
+          "docflow"
+        ]
+      }
+    },
+    "/api/v1/docflow/numbers/{kind}/reserve": {
+      "post": {
+        "operationId": "reserve_number_api_v1_docflow_numbers__kind__reserve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NumberReservation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reserve Number",
+        "tags": [
+          "docflow"
         ]
       }
     },

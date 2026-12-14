@@ -90,6 +90,7 @@ interface UniversalMaskRendererProps {
   /** Zeilenklick fuellt den Vorgangskopf. */
   onRowSelect?: (_row: Record<string, unknown>) => void
   /** Die Seite loest Speichern ueber deklarierte Aktionen aus. */
+  submitLabel?: string
   hideFormSubmit?: boolean
   /** Daten, Policies und Befehle der Anwendung. Der Renderer ruft keine API auf. */
   screenContext?: ScreenContext
@@ -210,6 +211,7 @@ function RenderFromPlan({
   entityId,
   requestedSectionKey,
   onRowSelect,
+  submitLabel,
   hideFormSubmit,
   screenContext,
 }: {
@@ -232,6 +234,7 @@ function RenderFromPlan({
   workflowState?: WorkflowState
   requestedSectionKey?: string
   onRowSelect?: (_row: Record<string, unknown>) => void
+  submitLabel?: string
   hideFormSubmit?: boolean
   screenContext?: ScreenContext
 }): JSX.Element {
@@ -583,7 +586,7 @@ function RenderFromPlan({
               data-testid="form-submit-btn"
               aria-busy={formState.submitState === 'submitting'}
             >
-              {formState.submitState === 'submitting' ? 'Speichern…' : 'Speichern'}
+              {formState.submitState === 'submitting' ? 'Speichern…' : (submitLabel ?? 'Speichern')}
             </button>
           </div>
         </div>
@@ -758,6 +761,7 @@ export function UniversalMaskRenderer({
   region,
   requestedSectionKey,
   onRowSelect,
+  submitLabel,
   hideFormSubmit,
   screenContext,
 }: UniversalMaskRendererProps): JSX.Element {
@@ -795,6 +799,7 @@ export function UniversalMaskRenderer({
           entityId={entityId}
           requestedSectionKey={requestedSectionKey}
           onRowSelect={onRowSelect}
+          submitLabel={submitLabel}
           hideFormSubmit={hideFormSubmit}
           screenContext={screenContext}
         />

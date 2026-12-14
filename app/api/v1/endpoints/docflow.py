@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from app.core.business_time import business_today
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -21,6 +21,7 @@ from app.api.v1.schemas.docflow_conversion_options import ConversionOptions
 
 
 from app.api.v1.schemas.docflow_schemas import (
+    NumberReservation,
     DocflowOut,
     DocflowItemOut,
     DocflowHeaderOut,
@@ -160,6 +161,59 @@ def _row_to_header_out(svc: DocflowService, header_id: str, snapshot: Optional[d
 
 
 # â”€â”€ routes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+def _number_service(kind, tenant_id, db, nutzer):
+    from app.core.belegvertrag import BELEGARTEN
+
+    if kind not in BELEGARTEN:
+        raise HTTPException(status_code=404, detail="Belegart unbekannt.")
+    verlange(nutzer, "bearbeiten", kind)
+    if not _akteur(nutzer):
+        raise HTTPException(status_code=403, detail="Anmeldung erforderlich.")
+    return _svc(db, tenant_id, _akteur(nutzer))
+
+
+@router.post("/numbers/{kind}/reserve", response_model=NumberReservation, dependencies=SCHREIBEN["BELEGE"])
+def reserve_number(kind: str, tenant_id: str = Depends(_docflow_tenant),
+                   db: Session = Depends(get_db), nutzer: Any = Depends(get_current_user)):
+    from app.services.docflow_numbers import allocate
+
+    svc = _number_service(kind, tenant_id, db, nutzer)
+    result = allocate(svc, kind, business_today().year, reserve=True)
+    db.commit()
+    return result
+
+
+@router.post("/numbers/{kind}/cancel", status_code=204, dependencies=SCHREIBEN["BELEGE"])
+def cancel_number(kind: str, payload: NumberReservation, tenant_id: str = Depends(_docflow_tenant),
+                  db: Session = Depends(get_db), nutzer: Any = Depends(get_current_user)):
+    from app.services.docflow_numbers import finish
+
+    svc = _number_service(kind, tenant_id, db, nutzer)
+    try:
+        finish(svc, kind, payload.doc_number, payload.number_reservation, cancel=True)
+        db.commit()
+    except ConflictError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail=exc.detail) from exc
+    return Response(status_code=204)
+
+
+@router.get("/drafts/{kind}", response_model=dict[str, str])
+def find_draft(kind: str, number: str = Query(min_length=1, max_length=80),
+               tenant_id: str = Depends(_docflow_tenant), db: Session = Depends(get_db),
+               nutzer: Any = Depends(get_current_user)):
+    from sqlalchemy import text
+
+    _number_service(kind, tenant_id, db, nutzer)
+    doc_id = db.execute(text("""
+        SELECT id FROM domain_docflow.document_headers WHERE tenant_id=:t AND doc_type=:kind
+            AND doc_number=:n AND status='draft' AND deleted_at IS NULL
+    """), dict(t=tenant_id, kind=kind, n=number.strip())).scalar()
+    if not doc_id:
+        raise HTTPException(status_code=404, detail="Kein Entwurf mit dieser Belegnummer.")
+    return {"id": str(doc_id)}
+
 
 @router.get("/", response_model=list[DocflowHeaderOut], summary="Documents auflisten")
 async def list_documents(

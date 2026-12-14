@@ -776,9 +776,9 @@ def build_beleg_maske_parent(
             "fields": [
                 {
                     "key": "doc_number",
-                    "label": "Entwurfsbezeichnung",
+                    "label": "Belegnummer",
                     "type": "text",
-                    "required": True,
+                    "readOnly": True,
                 },
                 {
                     "key": "supplier_id" if variante.partnerrolle == "lieferant" else "customer_id",

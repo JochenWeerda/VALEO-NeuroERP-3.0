@@ -20,6 +20,8 @@ def create_snapshot(service: Any, payload: Any) -> dict[str, Any]:
     content = payload.model_dump(mode='json', exclude={'idempotency_key', 'created_by'})
     if getattr(payload, 'screen_context', None) is None:
         content.pop('screen_context', None)  # Keep hashes of pre-provenance requests stable.
+    if not getattr(payload, 'number_reservation', None):
+        content.pop('number_reservation', None)
     content['actor'] = service.akteur
     resource = str(uuid5(NAMESPACE_URL, json.dumps([service.tenant_id, key])))
     try:
@@ -40,6 +42,12 @@ def create_snapshot(service: Any, payload: Any) -> dict[str, Any]:
         if context is not None:
             from app.services.docflow_creation_context import validate_partner
             validate_partner(service.db, service.tenant_id, payload)
+        from app.services.docflow_numbers import finish, guard_manual_number
+        reservation = getattr(payload, 'number_reservation', None)
+        if reservation:
+            finish(service, payload.doc_type, payload.doc_number, reservation)
+        else:
+            guard_manual_number(service, payload.doc_type, payload.doc_number)
         doc_id = _apply_create(service, payload, context)
         snapshot = json.loads(json.dumps({'header': service.fetch_header(doc_id),
             'items': service.fetch_items(doc_id), 'pos_compliance': service.fetch_pos_compliance(doc_id),
@@ -78,14 +86,15 @@ def _apply_create(self: Any, payload: Any, context=None) -> str:
             INSERT INTO domain_docflow.document_headers
             (id, tenant_id, doc_type, doc_number, status, source_system, source_ref, customer_id, supplier_id,
              currency, total_net, total_tax, total_gross, document_date, posting_date, version, created_by, updated_by, created_at, updated_at,
-             bausteine)
+             bausteine, number_locked)
             VALUES (:id, :tenant_id, :doc_type, :doc_number, :status, :source_system, :source_ref, :customer_id, :supplier_id,
              :currency, :total_net, :total_tax, :total_gross, :document_date, :posting_date, 1, :created_by, :updated_by, NOW(), NOW(),
-             CAST(:bausteine AS jsonb))
+             CAST(:bausteine AS jsonb), :number_locked)
         """),
         {
             "id": doc_id, "tenant_id": self.tenant_id, "doc_type": payload.doc_type,
             "doc_number": payload.doc_number, "status": payload.status,
+            "number_locked": bool(getattr(payload, "number_reservation", None)),
             "source_system": payload.source_system or "docflow.ui",
             "source_ref": payload.source_ref, "customer_id": payload.customer_id,
             "supplier_id": payload.supplier_id,

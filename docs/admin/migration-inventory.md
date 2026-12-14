@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-10
+last_reviewed: 2026-12-14
 version: 3.0.0
 description: Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Beschreibungen sind aus den Datei-Docstrings extrahiert.
 ---
@@ -194,6 +194,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `docflow_pos_tse_compliance_20260215` | docflow pos tse compliance table |
 | `docflow_position_kontrakt_20261110` | DocFlow-Position fuehrt ihren Kontraktbezug (BELEG-052 Phase 1). |
 | `docflow_print_event_20260301` | Docflow: Druck/Export als Ereignis (printed_at, print_count) — GoBD Schritt 3 |
+| `docflow_reserve_20261214` | DocFlow reservations inherit tenant isolation from the existing series. |
 | `docflow_returns_20260821` | Document return worklist and immutable status audit. |
 | `docflow_steuerschluessel_20261013` | DocFlow-Positionen tragen ihren Steuerschluessel. |
 | `docflow_teilmengen_statushistorie_20261013` | DocFlow: mehrere Folgebelege je Quelle, Statushistorie aus der Datenbank. |

@@ -1,7 +1,7 @@
-# Architecture Index — generiert 2026-12-13
+# Architecture Index — generiert 2026-12-14
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-13T05:24:28Z'
+generated_at: '2026-12-14T05:44:00Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1086,6 +1086,7 @@ domains:
     - docflow_freigabe
     - docflow_gobd_service
     - docflow_lagerzugang
+    - docflow_numbers
     - docflow_return_service
     - docflow_screen_provenance
     - docflow_service
@@ -2472,8 +2473,8 @@ domains:
 mapping_stats:
   frontend_routes_total: 1158
   frontend_routes_mapped: 1158
-  backend_services_total: 384
-  backend_services_mapped: 384
+  backend_services_total: 385
+  backend_services_mapped: 385
   backend_endpoints_total: 493
   backend_endpoints_mapped: 493
 unmapped:
