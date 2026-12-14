@@ -73,7 +73,7 @@ def test_neuer_lieferschein_nur_mit_kunde_hat_den_kopf_vorbelegt(k):
     from app.core.business_time import business_today
 
     _svc, _kennung, kopf = _neuer_lieferschein(k)
-    assert kopf["doc_number"].startswith("ENTWURF-")
+    assert kopf["doc_number"].startswith("SDL-")  # Nummer aus dem Kreis (reserviert), kein Entwurfsname
     b = kopf["bausteine"]
     assert b["organisation"] == {"niederlassung": "0", "vertreter": "7", "bediener": "JW"}
     assert b["lieferung"]["abladestelle"] == k["adressen"]["Hofstelle"]  # Lieferanschrift mit Standardkennzeichen
@@ -154,12 +154,14 @@ def test_anlageformular_ordnet_partner_positionen_weitere_angaben():
 
     creation = build_beleg_screen_definition("sales_delivery")["creation"]
     layout = creation["layout"]
-    assert layout["fields"] == ["customer_id"]
+    assert layout["fields"] == ["doc_number", "customer_id"]  # reservierte Nummer (Anzeige), dann der Kunde
+    assert creation["prefillEndpoint"] == "/api/v1/belege/sales_delivery/nummer-reservieren"
     assert [(tab["key"], tab["label"]) for tab in layout["tabs"]] == [("positionen", "Positionen"),
                                                                       ("weitere", "Weitere Angaben")]
     assert layout["tabs"][0]["fields"] == ["items"]
     eingaben = {feld["key"] for feld in creation["fields"]}
     weitere = layout["tabs"][1]["fields"]
-    assert set(weitere) <= eingaben and "organisation__bediener" not in weitere and "doc_number" not in eingaben
+    assert set(weitere) <= eingaben and "organisation__bediener" not in weitere and "doc_number" not in weitere
+    assert next(feld for feld in creation["fields"] if feld["key"] == "doc_number")["readOnly"] is True
     artikel = next(feld for feld in creation["fields"] if feld["key"] == "items")["rowFields"][0]
     assert artikel["lookupEndpoint"].endswith("artikel-auswahl?partner={partner}")

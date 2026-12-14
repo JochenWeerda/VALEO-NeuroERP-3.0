@@ -118190,6 +118190,24 @@
         "title": "NumberSeriesListItem",
         "type": "object"
       },
+      "NummernReservierung": {
+        "properties": {
+          "doc_number": {
+            "title": "Doc Number",
+            "type": "string"
+          },
+          "reserviert_bis": {
+            "title": "Reserviert Bis",
+            "type": "string"
+          }
+        },
+        "required": [
+          "doc_number",
+          "reserviert_bis"
+        ],
+        "title": "NummernReservierung",
+        "type": "object"
+      },
       "NutrientCompositionsOut": {
         "additionalProperties": true,
         "description": "Response schema for nutrient compositions endpoints.",
@@ -248393,6 +248411,54 @@
           }
         ],
         "summary": "Auswahlwerte eines Kopffelds aus dem Stamm (Zahlungsbedingung, Niederlassung, Kostenstelle, Lager)",
+        "tags": [
+          "belege"
+        ]
+      }
+    },
+    "/api/v1/belege/{belegart}/nummer-reservieren": {
+      "post": {
+        "description": "Nutzervorgabe 02.12.2026: die Anlagemaske zeigt beim Oeffnen die naechste Nummer als reserviert. Die Anlage\nbindet sie (ohne mitgeschickte Nummer), die Freigabe behaelt sie; Unverbrauchtes geht in den Pool zurueck.",
+        "operationId": "beleg_nummer_reservieren_api_v1_belege__belegart__nummer_reservieren_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "belegart",
+            "required": true,
+            "schema": {
+              "title": "Belegart",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NummernReservierung"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Naechste Belegnummer fuer die Anlage reservieren (dieselbe Person: dieselbe Nummer, 24 h)",
         "tags": [
           "belege"
         ]

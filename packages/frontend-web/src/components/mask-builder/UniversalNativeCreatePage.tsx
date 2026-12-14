@@ -77,6 +77,18 @@ export function UniversalNativeCreatePage({ screenId, testId }: { screenId: stri
     refetchOnMount: 'always',
     refetchOnWindowFocus: false,
   })
+  const prefillEndpoint = original?.creation?.prefillEndpoint
+  const prefillQuery = useQuery({
+    // Per person and mask: the server returns the same reservation again, so a refetch is harmless.
+    queryKey: ['native-create-prefill', user?.sub ?? null, screenId, prefillEndpoint],
+    enabled: Boolean(prefillEndpoint && canCreate),
+    queryFn: async () => (await apiClient.post<Record<string, unknown>>(prefillEndpoint as string, {})).data ?? {},
+    retry: false,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  })
+  // Best effort: without a prefill (e.g. reservation failed) the field stays empty; the server still numbers on create.
+  const prefillPending = Boolean(prefillEndpoint && canCreate && prefillQuery.isPending)
   const intentRef = useRef<{ signature: string; key: string } | null>(null)
   const destinationRef = useRef<string | null>(null)
   const form = useUniversalFormState({
@@ -135,14 +147,18 @@ export function UniversalNativeCreatePage({ screenId, testId }: { screenId: stri
   const formContext = JSON.stringify([screenId, original?.creationContext?.definition_hash,
     original?.creation?.endpoint, inboxId, user?.sub, tokenTenantId, uebernahme])
   useEffect(() => {
-    if (!original?.creation || initialized.current === formContext || (inboxId && (!inboxQuery.data || inboxQuery.isFetching))) return
+    if (!original?.creation || initialized.current === formContext || (inboxId && (!inboxQuery.data || inboxQuery.isFetching))
+      || prefillPending) return
     const defaults = original.creation.defaults ?? {}
     const allowed = new Set((original.creation.fields ?? [])
       .filter(field => !field.readOnly).map(field => field.key))
     const suggested = inboxId && inboxQuery.data ? inboxPrefillToCreationValues(inboxQuery.data) : {}
     const values = Object.fromEntries(Object.entries(suggested)
       .filter(([key, value]) => allowed.has(key) && value !== undefined && value !== ''))
-    form.resetForm({ ...defaults, ...values })
+    const creationKeys = new Set((original.creation.fields ?? []).map(field => field.key))
+    const prefill = Object.fromEntries(Object.entries(prefillQuery.data ?? {})
+      .filter(([key, value]) => creationKeys.has(key) && value !== undefined && value !== null && value !== ''))
+    form.resetForm({ ...defaults, ...prefill, ...values })
     if (uebernahme && allowed.has(uebernahme.feld)) {
       // Rueckkehr aus der Stammanlage: der Entwurf und der neue Bezug sind Eingaben, keine Vorgaben - Speichern bleibt
       // moeglich, und der Schutz vor ungespeicherten Aenderungen greift wieder.
@@ -153,7 +169,7 @@ export function UniversalNativeCreatePage({ screenId, testId }: { screenId: stri
     }
     initialized.current = formContext
   }, [original, formContext, inboxId, inboxQuery.data, inboxQuery.isFetching, form.resetForm, form.setValue, screenId,
-    uebernahme])
+    uebernahme, prefillPending, prefillQuery.data])
   useEffect(() => { clearInboxPrefill() }, [])
   const plan = useMemo(() => screen ? compileRenderPlanFromScreenDefinition(screen, { permissions }) : undefined,
     [screen, permissions])

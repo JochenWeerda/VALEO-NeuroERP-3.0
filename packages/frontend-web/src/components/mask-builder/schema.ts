@@ -625,6 +625,11 @@ export interface ScreenDefinition {
     /** Wrap the flat form payload as `{ [payloadEnvelope]: payload }` (e.g. Training `data`). */
     payloadEnvelope?: string
     /**
+     * POSTed once when the form opens; returned keys that are creation fields prefill the form, read-only ones only
+     * for display (e.g. the reserved document number - the server binds it on create, it is never sent).
+     */
+    prefillEndpoint?: string
+    /**
      * Optional arrangement of `fields` by key: `fields` on top, then registers (first one open). `fields` stays the
      * complete list of inputs; a key missing here is not drawn (e.g. a system field the server fills).
      */

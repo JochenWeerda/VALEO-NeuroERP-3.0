@@ -16944,6 +16944,83 @@
             "app/api/v1/endpoints/gobd_archiv.py"
           ]
         },
+        "number_reservations": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "doc_type",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "year",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "number",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "doc_number",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "reserved_by",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "reserved_at",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "header_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "vergeben_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "header_id",
+              "references": "domain_docflow.document_headers.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_docflow.document_headers.tenant_id"
+            }
+          ],
+          "owner_domain": "dms-compliance",
+          "ownership_reason": "Custodian domain_docflow / Domain dms-compliance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/beleg_nummernreservierung.py",
+            "app/services/docflow_create_command.py"
+          ],
+          "written_by": [
+            "app/services/beleg_nummernreservierung.py"
+          ]
+        },
         "number_series": {
           "columns": [
             {
@@ -16995,10 +17072,10 @@
             "id"
           ],
           "read_by": [
-            "app/services/docflow_service.py"
+            "app/services/beleg_nummernreservierung.py"
           ],
           "written_by": [
-            "app/services/docflow_service.py"
+            "app/services/beleg_nummernreservierung.py"
           ]
         },
         "pos_fiscal_closings": {

@@ -405,6 +405,7 @@ domains:
       - beleg_artikel
       - beleg_abladestellen
       - beleg_kopfauswahl
+      - beleg_nummernreservierung
       - beleg_positionsauswahl
       - beleg_umrechnung
       - auftrag_lesewege
