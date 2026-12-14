@@ -650,11 +650,6 @@ def build_artikel_umrechnungen() -> dict[str, Any]:
         entity_endpoint="/api/v1/artikel/mengeneinheiten/gruppen/{entity_id}", identity_field="bezeichnung",
         edit_permission="artikel.umrechnungen.update", bearbeiten_endpoint=None)
 
-def build_artikel_verpackungen() -> dict[str, Any]:
-    return _batch13_stamm("artikel/verpackungen", domain="lager", title="Verpackungen",
-        entity_endpoint="/api/v1/artikel/verpackungen/{entity_id}", identity_field="bezeichnung",
-        edit_permission="artikel.verpackungen.update", bearbeiten_endpoint=None)
-
 def build_artikel_zoll_intrastat() -> dict[str, Any]:
     return build_stamm_object_page(
         screen_id="artikel/zoll-intrastat",
@@ -799,7 +794,6 @@ BATCH13_SCREEN_BUILDERS: dict[str, Any] = {
     "artikel/stuecklisten": build_artikel_stuecklisten,
     "artikel/texte-medien": build_artikel_texte_medien,
     "artikel/umrechnungen": build_artikel_umrechnungen,
-    "artikel/verpackungen": build_artikel_verpackungen,
     "artikel/zoll-intrastat": build_artikel_zoll_intrastat,
     "auswertungen/abfrage-generator": build_auswertungen_abfrage_generator,
     "auswertungen/agrarmarkt-bericht": build_auswertungen_agrarmarkt_bericht,

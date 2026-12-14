@@ -875,8 +875,6 @@ class Article(Base):
     bonus_faehig = Column(Boolean, default=False, comment='Bonus eligible')
     rabattfaehig = Column(Boolean, default=True, comment='Discount eligible')
     # Extended Einheiten (alternative units)
-    einheit_typ = Column(String(20), nullable=True, comment='Unit type (weight, volume, etc.)')
-    einheit_faktor = Column(DECIMAL(10, 4), nullable=True, comment='Conversion factor to base unit')
     # Kalkulationspreisbezug (Spec preisbezug-saatguteinheiten-20261210): aus der Mengeneinheitengruppe, abweichend
     # am Artikel. Ersetzt den Freitext einheit_preiseinheit (Migration mengeneinheitengruppe_artikel_20261211).
     mengeneinheitengruppe_id = Column(Text, nullable=True, comment='Mengeneinheitengruppe desselben Mandanten (FK mit tenant_id)')
@@ -893,8 +891,6 @@ class Article(Base):
     gruppe_preiseinheit = column_property(
         select(literal_column("g.preis_einheit")).select_from(text("domain_shared.artikel_mengeneinheitengruppen g"))
         .where(literal_column("g.id") == mengeneinheitengruppe_id).scalar_subquery())
-    gebinde_groesse = Column(DECIMAL(10, 2), nullable=True, comment='Package/Container size')
-    gebinde_einheit = Column(String(20), nullable=True, comment='Package unit')
     # Extended Kennzeichnung (barcode, etikett, web, intrastat)
     etikett_druck = Column(Boolean, default=False, comment='Print label')
     etikett_preis_je_1kg = Column(Boolean, default=False, comment='Show price per kg on label')
@@ -1032,23 +1028,6 @@ class ArticleAlternativeEan(Base):
     article_id = Column(String, ForeignKey("domain_inventory.articles.id"), nullable=False, index=True)
     ean_code = Column(String(50), nullable=False)
     bezeichnung = Column(String(100), nullable=True)
-    is_primary = Column(Boolean, default=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-
-
-class ArticleUnit(Base):
-    """Alternative units for articles (Gebinde/Einheiten)."""
-    __tablename__ = "article_units"
-    __table_args__ = {"schema": "domain_inventory", "extend_existing": True}
-
-    id = Column(String, primary_key=True, default=uuid7)
-    article_id = Column(String, ForeignKey("domain_inventory.articles.id"), nullable=False, index=True)
-    einheit = Column(String(20), nullable=False, comment='Unit (kg, t, St\u00FCck, etc.)')
-    umrechnungsfaktor = Column(DECIMAL(10, 4), nullable=False, comment='Factor to base unit')
-    preiseinheit = Column(String(20), nullable=True, comment='Price unit (per kg, per 100kg, etc.)')
-    gebinde_groesse = Column(DECIMAL(10, 2), nullable=True, comment='Package size')
-    gebinde_einheit = Column(String(20), nullable=True, comment='Package unit')
     is_primary = Column(Boolean, default=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())

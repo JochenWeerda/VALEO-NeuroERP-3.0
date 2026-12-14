@@ -190,8 +190,6 @@ def to_article_schema(row: ArticleModel) -> Article:
             "max_stock": row.max_stock,
             "weight": row.weight,
             "dimensions": row.dimensions,
-            "einheit_typ": getattr(row, "einheit_typ", None),
-            "einheit_faktor": getattr(row, "einheit_faktor", None),
             "mengeneinheitengruppe_id": getattr(row, "mengeneinheitengruppe_id", None),
             "mengeneinheitengruppe_nr": getattr(row, "mengeneinheitengruppe_nr", None),
             "mengeneinheitengruppe_bezeichnung": getattr(row, "mengeneinheitengruppe_bezeichnung", None),
@@ -200,8 +198,6 @@ def to_article_schema(row: ArticleModel) -> Article:
             "saatgut_kornbezug": getattr(row, "saatgut_kornbezug", None),
             "kalkulation_preiseinheit": (getattr(row, "preiseinheit_abweichend", None)
                                          or getattr(row, "gruppe_preiseinheit", None)),
-            "gebinde_groesse": getattr(row, "gebinde_groesse", None),
-            "gebinde_einheit": getattr(row, "gebinde_einheit", None),
             "current_stock": _non_negative_attr(row, "current_stock"),
             "reserved_stock": _non_negative_attr(row, "reserved_stock"),
             "available_stock": _non_negative_attr(row, "available_stock"),

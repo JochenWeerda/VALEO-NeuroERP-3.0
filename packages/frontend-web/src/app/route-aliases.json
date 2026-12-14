@@ -3077,10 +3077,6 @@
       "path": "artikel/umrechnungen"
     },
     {
-      "module": "@/pages/artikel/verpackungen",
-      "path": "artikel/verpackungen"
-    },
-    {
       "module": "@/pages/artikel/zoll-intrastat",
       "path": "artikel/zoll-intrastat"
     },

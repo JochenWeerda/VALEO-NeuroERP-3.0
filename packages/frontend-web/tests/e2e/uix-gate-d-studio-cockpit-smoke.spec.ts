@@ -3489,14 +3489,6 @@ const COCKPIT_CASES: CockpitCase[] = [
     runtime: 'native-create',
   },
   {
-    label: 'stammdaten/artikelverpackung',
-    path: '/stammdaten/artikelverpackung',
-    screenId: 'stammdaten/artikelverpackung',
-    testId: 'stammdaten-artikelverpackung-create',
-    title: 'Artikelverpackung anlegen',
-    runtime: 'native-create',
-  },
-  {
     label: 'stammdaten/individuelle-artikelnummern',
     path: '/stammdaten/individuelle-artikelnummern',
     screenId: 'stammdaten/individuelle-artikelnummern',

@@ -2353,38 +2353,6 @@ def build_stammdaten_artikelbestandteile_screen_definition() -> dict[str, Any]:
     )
 
 
-def build_stammdaten_artikelverpackung_screen_definition() -> dict[str, Any]:
-    return build_stamm_object_page(
-        screen_id="stammdaten/artikelverpackung",
-        domain="stammdaten",
-        title="Neue Verpackung anlegen",
-        subtitle="stammdaten",
-        identity_field="id",
-        data_sources=[stamm_entity_source("/api/v1/artikel/verpackungen/{entity_id}")],
-        tabs=[stamm_kopf_tab([{"key": "id", "label": "Id", "type": "text"}, {"key": "name", "label": "Name", "type": "text"}, {"key": "status", "label": "Status", "type": "text"}, {"key": "updated_at", "label": "Updated At", "type": "text"}])],
-        edit_permission="stammdaten.write",
-        creation={
-            "endpoint": "/api/v1/artikel/verpackungen",
-            "permission": "stammdaten.verpackung.create",
-            "detailRoute": "/stammdaten/artikelverpackung/{entity_id}",
-            "responseIdKey": "verpackungs_nr",
-            "defaults": {"stufen": 1},
-            "fields": [
-                {"key": "verpackungs_nr", "label": "Verpackungs-Nr.", "type": "text", "required": True},
-                {"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True},
-                {"key": "stufen", "label": "Stufen", "type": "number"},
-                {"key": "stufe1_bezeichnung", "label": "Stufe-1 Bezeichnung", "type": "text"},
-                {"key": "stufe1_menge", "label": "Stufe-1 Menge", "type": "number"},
-                {"key": "stufe1_einheit", "label": "Stufe-1 Einheit", "type": "text"},
-            ],
-        },
-        no_workflow_reason="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
-        business_purpose="Neue Verpackung anlegen als Stammblatt pflegen.",
-        example_prompts=["Oeffne Neue Verpackung anlegen.", "Bearbeite Stammdaten."],
-        test_id="stammdaten-artikelverpackung",
-    )
-
-
 def build_stammdaten_betriebsstaetten_screen_definition() -> dict[str, Any]:
     return build_stamm_object_page(
         screen_id="stammdaten/betriebsstaetten",
@@ -3409,7 +3377,6 @@ BATCH15_SCREEN_BUILDERS: dict[str, Any] = {
     "setup/firma": build_setup_firma_screen_definition,
     "stammdaten/artikel-stoffstrom": build_stammdaten_artikel_stoffstrom_screen_definition,
     "stammdaten/artikelbestandteile": build_stammdaten_artikelbestandteile_screen_definition,
-    "stammdaten/artikelverpackung": build_stammdaten_artikelverpackung_screen_definition,
     "stammdaten/betriebsstaetten": build_stammdaten_betriebsstaetten_screen_definition,
     "stammdaten/hausbanken": build_stammdaten_hausbanken_screen_definition,
     "stammdaten/individuelle-artikelnummern": build_stammdaten_individuelle_artikelnummern_screen_definition,
