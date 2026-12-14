@@ -23,6 +23,7 @@ from app.services.finance_eingangsrechnung_buchung import buche_eingangsrechnung
 from app.services.customer_sales_eligibility import assert_customer_allowed_for_invoice
 from app.services.sales_posting_service import SalesPostingService
 from app.services.preisbezug_position import schreibe_preisbezug
+from app.services.saatgut_position import schreibe_saatgut
 
 # ── document-type constants ───────────────────────────────────────────────────
 
@@ -621,6 +622,7 @@ class DocflowService:
             )
         if items:
             schreibe_preisbezug(self.db, self.tenant_id, header_id)
+            schreibe_saatgut(self.db, self.tenant_id, header_id)
         return total_net, total_tax, total_gross
 
     def _schluessel_aus_zuordnung(self, kopf: Optional[dict[str, Any]], line: Any) -> Any:
@@ -1010,6 +1012,7 @@ class DocflowService:
             WHERE h.tenant_id = :t AND h.id = :z
         """), {"t": self.tenant_id, "z": ziel_id, "wer": self._wer(uebernommen_von)})
         schreibe_preisbezug(self.db, self.tenant_id, ziel_id)
+        schreibe_saatgut(self.db, self.tenant_id, ziel_id)
         response = {"command": "quelle_uebernehmen", "source_doc_id": quelle_id, "target_doc_id": ziel_id,
                     "status": "ok", "payload": {"positionen": len(auswahl), "relation_type": relation}}
         self.store_idempotent_response("quelle_uebernehmen", ziel_id, idempotency_key, response, inhalt)
@@ -1068,6 +1071,7 @@ class DocflowService:
             WHERE h.tenant_id = :t AND h.id = :id
         """), {"t": self.tenant_id, "id": doc_id, "wer": wer})
         schreibe_preisbezug(self.db, self.tenant_id, doc_id)
+        schreibe_saatgut(self.db, self.tenant_id, doc_id)
         vorher = {"menge": str(pos["quantity"]), "preis": str(pos["unit_price"])}
         self._protokolliere("position_korrigieren", doc_id, {"position": item_id, "vorher": vorher,
                                                              "nachher": {"menge": str(menge), "preis": str(preis)},
@@ -1260,6 +1264,7 @@ class DocflowService:
             WHERE h.tenant_id = :t AND h.id = :h
         """), {"t": self.tenant_id, "h": doc_id, "wer": self._wer(uebernommen_von)})
         schreibe_preisbezug(self.db, self.tenant_id, doc_id)
+        schreibe_saatgut(self.db, self.tenant_id, doc_id)
         response = {"command": "qualitaetsabrechnung_uebernehmen", "source_doc_id": doc_id, "target_doc_id": None,
                     "status": "ok", "payload": {"preis": str(preis), "abrechnungsmenge": str(menge),
                                                 "dienstleistungen": len(d_neu), "ersetzt": ersetzt}}
@@ -1667,6 +1672,7 @@ class DocflowService:
                 },
             )
         schreibe_preisbezug(self.db, self.tenant_id, target_id)
+        schreibe_saatgut(self.db, self.tenant_id, target_id)
         if payload.target_doc_type in POS_TYPES and source_pos:
             correction_type = "storno" if payload.target_doc_type == "pos_storno" else "retoure"
             from app.api.v1.endpoints.docflow import PosComplianceInput

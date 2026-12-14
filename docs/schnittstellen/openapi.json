@@ -13911,6 +13911,32 @@
             "title": "Reserved Stock",
             "type": "string"
           },
+          "saatgut_koerner_je_eh": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Koerner je EH laut Deklaration (Zuechter/Verpackung); nur mit Kornbezug",
+            "title": "Saatgut Koerner Je Eh"
+          },
+          "saatgut_kornbezug": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bezug der Kornzahl: physisch oder keimfaehig (garantiert keimfaehige Koerner)",
+            "title": "Saatgut Kornbezug"
+          },
           "sales_price": {
             "description": "Sales price per unit",
             "title": "Sales Price",
@@ -14936,6 +14962,32 @@
             "description": "Discount eligible",
             "title": "Rabattfaehig",
             "type": "boolean"
+          },
+          "saatgut_koerner_je_eh": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Koerner je EH laut Deklaration (Zuechter/Verpackung); nur mit Kornbezug",
+            "title": "Saatgut Koerner Je Eh"
+          },
+          "saatgut_kornbezug": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bezug der Kornzahl: physisch oder keimfaehig (garantiert keimfaehige Koerner)",
+            "title": "Saatgut Kornbezug"
           },
           "sales_price": {
             "anyOf": [
@@ -16233,6 +16285,32 @@
             ],
             "description": "QS check required",
             "title": "Qs Pruefung Erforderlich"
+          },
+          "saatgut_koerner_je_eh": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Koerner je EH laut Deklaration (Zuechter/Verpackung); nur mit Kornbezug",
+            "title": "Saatgut Koerner Je Eh"
+          },
+          "saatgut_kornbezug": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bezug der Kornzahl: physisch oder keimfaehig (garantiert keimfaehige Koerner)",
+            "title": "Saatgut Kornbezug"
           },
           "sales_price": {
             "anyOf": [

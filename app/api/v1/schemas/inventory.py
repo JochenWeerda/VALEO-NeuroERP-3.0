@@ -114,6 +114,11 @@ class ArticleBase(BaseSchema):
     preiseinheit_abweichend: Optional[str] = Field(
         None, max_length=10, description="Abweichender Kalkulationspreisbezug (Kuerzel einer aktiven Mengeneinheit); "
                                          "leer = Preiseinheit der Gruppe")
+    # Saatgut nach EH (Spec preisbezug-saatguteinheiten-20261210, PR 4): Deklaration des Artikels, nur bei Bestand in EH.
+    saatgut_koerner_je_eh: Optional[int] = Field(
+        None, gt=0, description="Koerner je EH laut Deklaration (Zuechter/Verpackung); nur mit Kornbezug")
+    saatgut_kornbezug: Optional[str] = Field(
+        None, max_length=20, description="Bezug der Kornzahl: physisch oder keimfaehig (garantiert keimfaehige Koerner)")
     gebinde_groesse: Optional[Decimal] = Field(None, ge=0, description="Package/container size")
     gebinde_einheit: Optional[str] = Field(None, max_length=20, description="Package unit code, e.g. 'Sa' (Sack)")
 
@@ -202,6 +207,11 @@ class ArticleUpdate(BaseSchema):
     preiseinheit_abweichend: Optional[str] = Field(
         None, max_length=10, description="Abweichender Kalkulationspreisbezug (Kuerzel einer aktiven Mengeneinheit); "
                                          "leer = Preiseinheit der Gruppe")
+    # Saatgut nach EH (Spec preisbezug-saatguteinheiten-20261210, PR 4): Deklaration des Artikels, nur bei Bestand in EH.
+    saatgut_koerner_je_eh: Optional[int] = Field(
+        None, gt=0, description="Koerner je EH laut Deklaration (Zuechter/Verpackung); nur mit Kornbezug")
+    saatgut_kornbezug: Optional[str] = Field(
+        None, max_length=20, description="Bezug der Kornzahl: physisch oder keimfaehig (garantiert keimfaehige Koerner)")
     gebinde_groesse: Optional[Decimal] = Field(None, ge=0, description="Package/container size")
     gebinde_einheit: Optional[str] = Field(None, max_length=20, description="Package unit code, e.g. 'Sa' (Sack)")
     is_active: Optional[bool] = Field(None, description="Whether article is active")

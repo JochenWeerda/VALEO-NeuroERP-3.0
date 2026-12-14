@@ -115,6 +115,11 @@ _ARTIKEL_PREISE = [
     _feld("mengeneinheitengruppe_bezeichnung", "Mengeneinheitengruppe", readOnly=True),
     _feld("preiseinheit_abweichend", "Preiseinheit abweichend", width=80),
     _feld("kalkulation_preiseinheit", "Kalkulationspreisbezug", readOnly=True, width=80),
+    # Saatgut nach EH (Spec PR 4): nur bei Bestand in EH; das Gewicht je EH kommt aus der Partie, nie vom Artikel.
+    _feld("saatgut_koerner_je_eh", "Koerner je EH", "number", width=110),
+    _feld("saatgut_kornbezug", "Kornbezug", "select", width=140, options=[
+        {"value": "physisch", "label": "physische Koerner"},
+        {"value": "keimfaehig", "label": "garantiert keimfaehige Koerner"}]),
     _feld("steuerschluessel_verkauf", "Steuerschluessel Verkauf"),
     _feld("steuerschluessel_einkauf", "Steuerschluessel Einkauf"),
     # § 24 UStG nur fuer Urerzeugnisse (Steuerfindung, Vorgabe 03.12.2026).
