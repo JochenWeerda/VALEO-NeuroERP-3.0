@@ -20374,6 +20374,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `dokumente` → `/api/v1/articles/{entity_id}/documents`
 - `kalkulation` → `/api/v1/margenkontrolle/artikel/{entity_id}/kalkulation/zeilen`
 - `nebenkostenvorgaben` → `/api/v1/margenkontrolle/artikel/{entity_id}/nebenkostenvorgaben`
+- `saatgutberatung` → `/api/v1/saatgutberatung/{entity_id}/zeilen`
 
 **MCP-Tools (Domäne):**
 

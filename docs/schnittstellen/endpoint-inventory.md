@@ -425,6 +425,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `rohwarengruppen` | Rohwarengruppen [RWG] — Stammdaten für Rohwarenabrechnung. |
 | `ruestliste` | Rüstliste (Kommissioniervorbereitung) |
 | `runtime_operations` | Runtime Operations API — Wave 4 AP6 |
+| `saatgutberatung` | Saatgutberatung (Spec preisbezug-saatguteinheiten-20261210, PR 5): EH/ha, Bedarf, Kosten/ha, Gewicht/ha. |
 | `saatzucht` | Saatzucht-Modul — certified seed / seed breeding management stub. |
 | `sales_blanket_orders` | Rahmenaufträge / Abrufe (Blanket Orders) — thin-router, sqlalchemy.text(). |
 | `sales_credit` | Kreditlimit-Prüfung & Billing-Status im O2C-Kontext (DOM-SALES-004.3) — read-only. |

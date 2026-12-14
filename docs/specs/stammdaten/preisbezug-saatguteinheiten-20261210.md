@@ -113,6 +113,8 @@ Die Partiedaten bleiben für Qualitätsnachweis und Aussaatberatung erhalten.
    (`app/services/saatgut_position.py`); Abnahmetests 3–8, 10–13 in `tests/test_saatgut_eh_e2e.py`.
 5. **Saatgutberatung:** EH/ha, Bedarf je Fläche, Kosten/ha, Gewicht/ha, auf Verkaufseinheiten gerundet, auf Basis
    der vorhandenen Aussaatstärke.
+   Umgesetzt 14.12.2026: `app/services/saatgutberatung.py`, Weg `GET /api/v1/saatgutberatung/{artikel}`, Register
+   „Saatgutberatung“ in der Artikelmaske; Abnahmetest 9 in `tests/test_saatgutberatung.py`.
 6. **Ablösung der Redundanzen** (Abschnitt 2, letzte Zeile).
 
 ## 4. Abnahmetests (E2E, Prüfstand)
