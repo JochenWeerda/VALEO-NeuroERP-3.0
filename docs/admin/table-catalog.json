@@ -16306,6 +16306,7 @@
             "app/services/logistics_disposition_service.py",
             "app/services/mcp_execution_service.py",
             "app/services/o2c_chain_service.py",
+            "app/services/preisbezug_position.py",
             "app/services/procurement_match_service.py",
             "app/services/procurement_service.py",
             "app/services/sales_match_service.py",
@@ -16315,7 +16316,8 @@
             "app/services/docflow_service.py",
             "app/services/docflow_update_command.py",
             "app/services/ers_ernte.py",
-            "app/services/gebinde_aufloesung.py"
+            "app/services/gebinde_aufloesung.py",
+            "app/services/preisbezug_position.py"
           ]
         },
         "document_links": {
@@ -32869,6 +32871,7 @@
             "app/services/ist_aggregation_service.py",
             "app/services/mask_rollout_summary_service.py",
             "app/services/mcp_execution_service.py",
+            "app/services/preisbezug_position.py",
             "app/services/preisfindung_service.py",
             "app/services/procurement_service.py",
             "app/services/spiegel_preise.py",
@@ -52421,6 +52424,7 @@
             "app/services/beleg_positionsauswahl.py",
             "app/services/gebinde_aufloesung.py",
             "app/services/mengeneinheiten_grund.py",
+            "app/services/preisbezug_position.py",
             "app/services/spiegel_uebernahme.py"
           ],
           "written_by": [
@@ -52494,7 +52498,8 @@
             "app/api/v1/endpoints/warengruppen.py",
             "app/infrastructure/models/__init__.py",
             "app/services/articles_service.py",
-            "app/services/branchenprofil_warengruppen.py"
+            "app/services/branchenprofil_warengruppen.py",
+            "app/services/preisbezug_position.py"
           ],
           "screens": [
             "artikel/kategorien"

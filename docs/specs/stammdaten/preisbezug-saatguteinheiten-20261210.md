@@ -87,6 +87,13 @@ Die Partiedaten bleiben für Qualitätsnachweis und Aussaatberatung erhalten.
 2. **Preisnormierung und Einstandspreis:** Umrechnung über `agrar_units` (Lieferantenbezug → Kalkulationsbezug) mit
    Rechenweg am Beleg (Abbild). Einstandspreis = normierter EK + zugeordnete Nebenkosten (tatsächlich) bzw.
    Vorgaben (kalkulatorisch).
+
+   *Stand 14.12.2026:* Rechenkern `app/core/preisbezug.py` (Normierung mit Rechenweg, Einstand, Rohertrag, Spanne,
+   Aufschlag; Version `preisbezug-1`), Stammanbindung `app/services/preisbezug_position.py` (Kalkulationsbezug aus
+   Gruppe oder Artikel, Gebinde über `gebinde_aufloesung`), Abbild `document_items.preisbezug` aus allen
+   Docflow-Schreibwegen, ab Buchung per Trigger festgeschrieben. Der tatsächliche Einstand liest die D-Positionen
+   mit Behandlung `anschaffungsnebenkosten` (wie `rohertrag_vorgang`). Offen: Ablage kalkulatorischer
+   Nebenkostenvorgaben (der Kern rechnet sie bereits), Anzeige in den Masken (PR 3).
 3. **Margenanzeige** in Artikelmaske, Angebot und Auftrag: EK, Einstand, VK im selben Preisbezug, Rohertrag, Spanne,
    Aufschlag; Recht für die Sicht auf EK und Marge.
 4. **Saatgut nach EH:** Artikelmerkmale Kornzahl je EH und Bezugsbasis (physisch oder keimfähig); EH je Gebinde über

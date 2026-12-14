@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-11
+last_reviewed: 2026-12-14
 version: 3.0.0
 description: Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Beschreibungen sind aus den Datei-Docstrings extrahiert.
 ---
@@ -451,6 +451,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `pos_zahlarten_aktionen_20260930` | Zahlarten und Kassenaktionen bekommen eine Migration. |
 | `position_preisbezug_20261124` | Belegposition mit Preisbezugsmenge - Preis je 100 Liter, ohne die Menge umzurechnen (24.11.2026). |
 | `postfach_microsoft_20261008` | Postfaecher: Anbieter Microsoft 365. |
+| `preisbezug_position_20261214` | Preisbezugsabbild an der Belegposition (Spec preisbezug-saatguteinheiten-20261210, PR 2). |
 | `preisfindung_rabattregeln_20261005` | Rollenrabatte als Tabelle — und ein Rabatt bleibt unter hundert Prozent. |
 | `pricing_staffelrabatt_artikel_m2m_20260702` | pricing: staffelrabatte <-> artikel als many-to-many |
 | `pricing_staffelrabatte_20260701` | pricing: staffelrabatte Tabelle anlegen |
