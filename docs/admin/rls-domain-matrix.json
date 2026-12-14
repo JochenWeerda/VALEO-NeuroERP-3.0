@@ -250,6 +250,7 @@
     "app/api/v1/endpoints/crm_kim.py",
     "app/api/v1/endpoints/vermehrungsvertrag.py",
     "app/api/v1/schemas/agrar.py",
+    "app/api/v1/schemas/inventory.py",
     "app/core/agrar_units.py",
     "app/core/preisbezug.py",
     "app/finance/agrar_rollenkatalog.py",
@@ -268,6 +269,7 @@
     "app/services/notification_service.py",
     "app/services/portal_intelligence_service.py",
     "app/services/portal_interessent_service.py",
+    "app/services/saatgut_position.py",
     "app/services/whatsapp_agent_service.py",
     "services/ai/app/api/v1/endpoints/agents.py",
     "services/ai/app/api/v1/endpoints/assistants.py"
@@ -282,6 +284,7 @@
     "app/api/v1/endpoints/portal_feldbuch.py",
     "app/core/screen_definitions.py",
     "app/core/screen_definitions_listen.py",
+    "app/core/screen_definitions_stamm.py",
     "app/crm/seed.py",
     "app/domains/agrar/api/saatgut.py",
     "app/services/ist_aggregation_service.py",
@@ -2797,6 +2800,7 @@
     "app/services/feed_produktion_lifecycle_service.py",
     "app/services/lagergeld_rechnung.py",
     "app/services/report_print_service.py",
+    "app/services/saatgut_position.py",
     "app/services/warehouse_service.py",
     "services/ai/app/api/v1/endpoints/agents.py",
     "services/ki-usability/app/services/action_registry.py"
