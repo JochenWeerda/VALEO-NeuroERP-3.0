@@ -51,6 +51,33 @@ def beleg_liste(
     return {"items": items, "total": len(items)}
 
 
+class NummernReservierung(BaseModel):
+    doc_number: str
+    reserviert_bis: str
+
+
+@router.post("/{belegart}/nummer-reservieren", response_model=NummernReservierung,
+             summary="Naechste Belegnummer fuer die Anlage reservieren (dieselbe Person: dieselbe Nummer, 24 h)",
+             dependencies=SCHREIBEN["BELEGE"])
+def beleg_nummer_reservieren(
+    belegart: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+) -> dict[str, Any]:
+    """Nutzervorgabe 02.12.2026: die Anlagemaske zeigt beim Oeffnen die naechste Nummer als reserviert. Die Anlage
+    bindet sie (ohne mitgeschickte Nummer), die Freigabe behaelt sie; Unverbrauchtes geht in den Pool zurueck."""
+    if belegart not in BELEGARTEN:
+        raise HTTPException(404, 'Belegvariante nicht gefunden')
+    verlange(nutzer, 'bearbeiten', belegart)
+    akteur = str((nutzer or {}).get("sub") or "").strip() if isinstance(nutzer, dict) else ""
+    if not akteur:
+        raise HTTPException(403, "Gepruefter Bearbeiter fehlt")
+    from app.services.beleg_nummernreservierung import reservieren
+
+    ergebnis = reservieren(db, tenant_id, belegart, akteur)
+    db.commit()
+    return ergebnis
+
+
 @router.get("/{belegart}/partner-auswahl", response_model=TypedObjectOut, summary="Mandantengebundene Partnerauswahl fuer Belegentwuerfe")
 def beleg_partner_auswahl(
     belegart: str, q: str = Query('', max_length=120), limit: int = Query(25, ge=1, le=50),

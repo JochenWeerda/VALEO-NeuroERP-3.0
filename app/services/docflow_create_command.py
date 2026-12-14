@@ -57,6 +57,17 @@ def create_snapshot(service: Any, payload: Any) -> dict[str, Any]:
         raise
 
 
+def _eigene_reservierung(db: Any, tenant_id: str, belegart: str, akteur: Optional[str],
+                         nummer: str) -> Optional[dict]:
+    if not akteur:
+        return None
+    zeile = db.execute(text(
+        "SELECT id, doc_number FROM domain_docflow.number_reservations WHERE tenant_id = :t AND doc_type = :d "
+        "AND doc_number = :n AND reserved_by = :a AND header_id IS NULL FOR UPDATE"),
+        {"t": tenant_id, "d": belegart, "n": nummer, "a": akteur}).mappings().first()
+    return dict(zeile) if zeile else None
+
+
 def _apply_create(self: Any, payload: Any, context=None) -> str:
     from app.services.docflow_service import _money, steuerrichtung
     if payload.status in {"posted", "reversed", "cancelled"}:
@@ -65,8 +76,15 @@ def _apply_create(self: Any, payload: Any, context=None) -> str:
         )
     now = datetime.now(timezone.utc)
     doc_id = str(uuid4())
-    # Ohne Angabe benennt das System den Entwurf; die endgueltige, lueckenlose Nummer vergibt die Freigabe.
-    doc_number = (payload.doc_number or "").strip() or f"ENTWURF-{doc_id[:8].upper()}"
+    # Belegnummer aus dem Kreis (Nutzervorgabe 02.12.2026): ohne Angabe die beim Einstieg reservierte Nummer der
+    # Person, sonst eine gezogene; sie bleibt bis zur Freigabe. Eine mitgeschickte Nummer gilt, wenn sie die eigene
+    # Reservierung ist; jede andere Angabe bleibt eine Fremdbezeichnung (Import, Kasse), die Freigabe nummeriert dann.
+    from app.services.beleg_nummernreservierung import anbinden, nummer_fuer_neuen_beleg
+
+    angabe = (payload.doc_number or "").strip()
+    reservierung = nummer_fuer_neuen_beleg(self.db, self.tenant_id, payload.doc_type, self.akteur, now) if not angabe \
+        else _eigene_reservierung(self.db, self.tenant_id, payload.doc_type, self.akteur, angabe)
+    doc_number = reservierung["doc_number"] if reservierung else angabe
     self._kommando("create")
     total_net, total_tax, total_gross = Decimal("0"), Decimal("0"), Decimal("0")
     from datetime import date as date_cls
@@ -108,6 +126,12 @@ def _apply_create(self: Any, payload: Any, context=None) -> str:
             "created_by": self._wer(payload.created_by), "updated_by": self._wer(payload.created_by),
         },
     )
+    if reservierung:
+        anbinden(self.db, self.tenant_id, reservierung["id"], doc_id)
+        if payload.status != "draft":
+            from app.services.beleg_nummernreservierung import vergeben
+
+            vergeben(self.db, self.tenant_id, doc_id, payload.doc_type, now)
     total_net, total_tax, total_gross = self._insert_items(
         doc_id, payload.items, steuerrichtung(payload.doc_type), am=stichtag
     )

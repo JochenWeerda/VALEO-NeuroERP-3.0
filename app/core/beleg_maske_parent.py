@@ -763,6 +763,9 @@ def build_beleg_maske_parent(
             "detailRoute": f"/belege/{belegart}/{{entity_id}}",
             # Waehrung ohne Vorgabe: der Server nimmt die des Partners, sonst die Standardwaehrung des Mandanten.
             "defaults": {"items": []},
+            # Nutzervorgabe 02.12.2026: beim Oeffnen die naechste Nummer reservieren und zeigen (dieselbe Person:
+            # dieselbe Nummer). Die Anlage bindet sie ohne mitgeschickte Nummer; die Freigabe behaelt sie.
+            "prefillEndpoint": f"/api/v1/belege/{belegart}/nummer-reservieren",
             # Suche nach Suchbegriff/Nummer/Name; "Neu anlegen" springt in die Stammanlage und kehrt mit dem neuen
             # Partner zurueck (Nutzervorgabe 02.12.2026). Die Zielmaske prueft ihr Anlagerecht selbst.
             "dataSources": [
@@ -774,10 +777,11 @@ def build_beleg_maske_parent(
                     else "Neuen Kunden anlegen",
                 }
             ],
-            # Keine Entwurfsbezeichnung: das System benennt den Entwurf, die Freigabe vergibt die Nummer. Den Kopf
+            # Die Beleg-Nr. ist reserviert und nur Anzeige (Systemwert, nie Eingabe). Den Kopf
             # (Niederlassung, Vertreter, Bediener, Lieferanschrift, Liefertermin) belegt der Server vor
             # (docflow_create_command._kopf_vorbelegen, Vorgabe 14.12.2026).
             "fields": [
+                {"key": "doc_number", "label": "Beleg-Nr. (reserviert)", "type": "text", "readOnly": True},
                 {
                     "key": "supplier_id" if variante.partnerrolle == "lieferant" else "customer_id",
                     "label": partner,
@@ -794,11 +798,11 @@ def build_beleg_maske_parent(
         # Anordnung wie L3: oben der Partner, darunter sofort die Positionen; der vorbelegte Kopf liegt im Register
         # "Weitere Angaben" (Ausnahmen wie Dreiecksgeschaeft, abweichende Adresse, Texte). Systemfelder erscheinen
         # nicht. ``fields`` bleibt die vollstaendige Liste der Eingaben.
-        partnerfeld = definition["creation"]["fields"][0]["key"]
+        partnerfeld = "supplier_id" if variante.partnerrolle == "lieferant" else "customer_id"
         weitere = [feld["key"] for feld in definition["creation"]["fields"]
                    if feld["key"] not in (partnerfeld, "items") and not feld.get("readOnly")]
         definition["creation"]["layout"] = {
-            "fields": [partnerfeld],
+            "fields": ["doc_number", partnerfeld],
             "tabs": [{"key": "positionen", "label": "Positionen", "fields": ["items"]},
                      {"key": "weitere", "label": "Weitere Angaben", "fields": weitere}],
         }

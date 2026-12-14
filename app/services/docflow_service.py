@@ -197,6 +197,9 @@ class DocflowService:
             """),
             {"tenant_id": self.tenant_id, "id": doc_id},
         )
+        from app.services.beleg_nummernreservierung import zurueckgeben
+
+        zurueckgeben(self.db, self.tenant_id, doc_id)  # Nummer in den Pool, damit der Kreis lueckenlos bleibt
         self._protokolliere("delete_draft", doc_id, {"status": header.get("status")})
         self.best_effort_audit(
             "docflow_delete_draft",
@@ -215,34 +218,10 @@ class DocflowService:
     # ── number series ─────────────────────────────────────────────────────────
 
     def allocate_doc_number(self, doc_type: str, now: datetime) -> str:
-        year = now.year
-        prefix = DOC_PREFIX.get(doc_type, "DOC")
-        row = self.db.execute(
-            text("""
-                SELECT id, counter, prefix, width FROM domain_docflow.number_series
-                WHERE tenant_id = :tenant_id AND doc_type = :doc_type AND year = :year FOR UPDATE
-            """),
-            {"tenant_id": self.tenant_id, "doc_type": doc_type, "year": year},
-        ).mappings().first()
-        if not row:
-            current, width = 1, 6
-            self.db.execute(
-                text("""
-                    INSERT INTO domain_docflow.number_series
-                    (id, tenant_id, doc_type, year, prefix, counter, width, updated_at)
-                    VALUES (:id, :tenant_id, :doc_type, :year, :prefix, 2, :width, NOW())
-                """),
-                {"id": str(uuid4()), "tenant_id": self.tenant_id, "doc_type": doc_type, "year": year, "prefix": prefix, "width": width},
-            )
-        else:
-            current = int(row["counter"])
-            width = int(row["width"])
-            prefix = row.get("prefix") or prefix
-            self.db.execute(
-                text("UPDATE domain_docflow.number_series SET counter = :counter, updated_at = NOW() WHERE id = :id"),
-                {"counter": current + 1, "id": row["id"]},
-            )
-        return f"{prefix}-{year}-{str(current).zfill(width)}"
+        """Bare Zaehlerstufe. Belege ziehen Nummern ueber ``beleg_nummernreservierung`` (Pool zuerst, lueckenlos)."""
+        from app.services.beleg_nummernreservierung import vom_zaehler
+
+        return vom_zaehler(self.db, self.tenant_id, doc_type, now.year)[1]
 
     # ── idempotency ───────────────────────────────────────────────────────────
 
@@ -819,7 +798,10 @@ class DocflowService:
         from app.services.beleg_umrechnung import umrechnung
 
         umgerechnet = umrechnung(self.db, self.tenant_id, header)
-        new_number = self.allocate_doc_number(str(header.get("doc_type") or ""), now)
+        # Die beim Einstieg reservierte und an den Entwurf gebundene Nummer bleibt (Nutzervorgabe 02.12.2026).
+        from app.services.beleg_nummernreservierung import vergeben
+
+        new_number = vergeben(self.db, self.tenant_id, doc_id, str(header.get("doc_type") or ""), now)
         self.db.execute(
             text("UPDATE domain_docflow.document_headers SET doc_number=:doc_number, status='open', updated_at=NOW(), version=version+1, updated_by=:updated_by, "
                  "bausteine = CASE WHEN CAST(:umrechnung AS jsonb) IS NULL THEN bausteine "
@@ -1599,7 +1581,11 @@ class DocflowService:
         now = datetime.now(timezone.utc)
         target_id = str(uuid4())
         self._kommando("convert", f"aus {source_type} {source.get('doc_number')}")
-        target_number = self.allocate_doc_number(payload.target_doc_type, now)
+        # Der Folgebeleg entsteht offen: Nummer aus dem Kreis (Pool zuerst), sofort vergeben.
+        from app.services.beleg_nummernreservierung import anbinden, nummer_fuer_neuen_beleg, vergeben
+
+        ziel_nummer = nummer_fuer_neuen_beleg(self.db, self.tenant_id, payload.target_doc_type, None, now)
+        target_number = ziel_nummer["doc_number"]
         self.db.execute(
             text("""
                 INSERT INTO domain_docflow.document_headers
@@ -1624,6 +1610,8 @@ class DocflowService:
                                             if strecke else {})}, default=str),
             },
         )
+        anbinden(self.db, self.tenant_id, ziel_nummer["id"], target_id)
+        vergeben(self.db, self.tenant_id, target_id, payload.target_doc_type, now)  # Folgebeleg entsteht offen
         self.db.execute(
             text("""
                 INSERT INTO domain_docflow.document_header_links

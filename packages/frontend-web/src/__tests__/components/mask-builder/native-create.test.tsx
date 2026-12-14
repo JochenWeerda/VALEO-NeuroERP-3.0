@@ -347,3 +347,51 @@ describe('Belegeinstieg wie L3: creation.layout ordnet die Eingaben', () => {
     expect(mocks.post.mock.calls[0][1]).not.toHaveProperty('doc_number')
   })
 })
+
+describe('Belegnummer beim Einstieg reserviert (Nutzervorgabe 02.12.2026)', () => {
+  beforeEach(() => {
+    mocks.definition = {
+      ...definition, id: 'beleg/sales-delivery', domain: 'sales', title: 'Lieferschein',
+      adapter: { type: 'native', temporary: false, sourceId: 'beleg/sales-delivery' },
+      documentVariant: { family: 'beleg', variantId: 'sales_delivery', baseVersion: '1.2.0', variantVersion: '1.2.0',
+        baseHash: 'a'.repeat(64), variantHash: 'b'.repeat(64), materializedHash: 'c'.repeat(64) },
+      creationContext: { screen_id: 'beleg/sales-delivery', definition_hash: 'd'.repeat(64) },
+      layout: { floorplan: 'transaction', sectionNavigation: 'anchors', density: 'compact', contextRail: 'none' },
+      creation: { adapter: 'docflow.create.v1', endpoint: '/api/v1/docflow/', permission: 'belege.bearbeiten',
+        detailRoute: '/belege/sales_delivery/{entity_id}', defaults: { items: [{ article_number: 'SYNTHETIC', quantity: 1 }] },
+        prefillEndpoint: '/api/v1/belege/sales_delivery/nummer-reservieren',
+        dataSources: [{ key: 'partner', endpoint: '/api/v1/belege/sales_delivery/partner-auswahl' }], fields: [
+          { key: 'doc_number', label: 'Beleg-Nr. (reserviert)', type: 'text', readOnly: true },
+          { key: 'customer_id', label: 'Kunde', type: 'lookup', dataSourceKey: 'partner', required: true },
+          { key: 'items', label: 'Positionen', type: 'table', required: true, rowFields: [
+            { key: 'article_number', label: 'Artikel', type: 'text', required: true },
+            { key: 'quantity', label: 'Menge', type: 'number', required: true }], tableEditing: { allowAdd: true, allowDelete: true } },
+        ],
+        layout: { fields: ['doc_number', 'customer_id'], tabs: [{ key: 'positionen', label: 'Positionen', fields: ['items'] }] } },
+    }
+    mocks.get.mockResolvedValue({ data: { items: [{ value: 'synthetic-customer', label: 'KD-SYNTH - Testbetrieb' }] } })
+  })
+  it('zeigt die reservierte Nummer und schickt sie nicht mit - der Server bindet sie', async () => {
+    mocks.post.mockImplementation(async (endpoint: string, payload: Record<string, unknown>) => endpoint.endsWith('/nummer-reservieren')
+      ? { data: { doc_number: 'SDL-2026-000007', reserviert_bis: '2026-12-15T10:00:00Z' } }
+      : { data: { id: 'new-document', doc_type: 'sales_delivery', status: 'draft', version: 1, screen_context: payload.screen_context } })
+    mount()
+    expect(await screen.findByDisplayValue('SDL-2026-000007')).toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Kunde'), { target: { value: 'Testbetrieb' } })
+    fireEvent.click(await screen.findByRole('option', { name: 'KD-SYNTH - Testbetrieb' }))
+    fireEvent.click(screen.getByTestId('form-submit-btn'))
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/belege/sales_delivery/new-document'))
+    const anlage = mocks.post.mock.calls.find(([endpoint]) => endpoint === '/api/v1/docflow/')
+    expect(anlage?.[1]).not.toHaveProperty('doc_number')
+    expect(mocks.post.mock.calls.filter(([endpoint]) => String(endpoint).endsWith('/nummer-reservieren'))).toHaveLength(1)
+  })
+  it('oeffnet die Maske auch, wenn die Reservierung scheitert', async () => {
+    mocks.post.mockImplementation(async (endpoint: string) => {
+      if (endpoint.endsWith('/nummer-reservieren')) throw new Error('nicht erreichbar')
+      return { data: {} }
+    })
+    mount()
+    expect(await screen.findByLabelText('Kunde')).toBeInTheDocument()
+    expect(screen.getByLabelText('Beleg-Nr. (reserviert)')).toHaveValue('')
+  })
+})

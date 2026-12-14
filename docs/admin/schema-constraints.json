@@ -6407,6 +6407,62 @@
     ]
    ]
   },
+  "domain_docflow.number_reservations": {
+   "regeln": [
+    [
+     "check",
+     "ck_number_reservations_zustand",
+     "CHECK (((reserved_by IS NULL) OR ((header_id IS NULL) AND (vergeben_am IS NULL))))"
+    ],
+    [
+     "check",
+     "number_reservations_number_check",
+     "CHECK ((number > 0))"
+    ],
+    [
+     "eindeutig",
+     "uq_number_reservations_beleg",
+     "UNIQUE (tenant_id, header_id)"
+    ],
+    [
+     "eindeutig",
+     "uq_number_reservations_nummer",
+     "UNIQUE (tenant_id, doc_type, doc_number)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_number_reservations_beleg",
+     "FOREIGN KEY (header_id, tenant_id) REFERENCES domain_docflow.document_headers(id, tenant_id) ON DELETE SET NULL (header_id)"
+    ],
+    [
+     "primaerschluessel",
+     "number_reservations_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_number_reservations_bearbeiter",
+     "CREATE INDEX ix_number_reservations_bearbeiter ON domain_docflow.number_reservations USING btree (tenant_id, doc_type, reserved_by) WHERE ((header_id IS NULL) AND (reserved_by IS NOT NULL))"
+    ],
+    [
+     "ix_number_reservations_pool",
+     "CREATE INDEX ix_number_reservations_pool ON domain_docflow.number_reservations USING btree (tenant_id, doc_type, year, number) WHERE ((header_id IS NULL) AND (reserved_by IS NULL) AND (vergeben_am IS NULL))"
+    ],
+    [
+     "number_reservations_pkey",
+     "CREATE UNIQUE INDEX number_reservations_pkey ON domain_docflow.number_reservations USING btree (id)"
+    ],
+    [
+     "uq_number_reservations_beleg",
+     "CREATE UNIQUE INDEX uq_number_reservations_beleg ON domain_docflow.number_reservations USING btree (tenant_id, header_id)"
+    ],
+    [
+     "uq_number_reservations_nummer",
+     "CREATE UNIQUE INDEX uq_number_reservations_nummer ON domain_docflow.number_reservations USING btree (tenant_id, doc_type, doc_number)"
+    ]
+   ]
+  },
   "domain_docflow.number_series": {
    "regeln": [
     [
