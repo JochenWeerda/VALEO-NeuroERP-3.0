@@ -193,6 +193,8 @@ def build_artikel_stamm() -> dict[str, Any]:
             # liefern beide Wege eine Hinweiszeile statt Zahlen.
             stamm_tab_source("kalkulation", "/api/v1/margenkontrolle/artikel/{entity_id}/kalkulation/zeilen"),
             stamm_tab_source("nebenkostenvorgaben", "/api/v1/margenkontrolle/artikel/{entity_id}/nebenkostenvorgaben"),
+            # Saatgutberatung (Spec PR 5): je ha mit der Aussaatstaerke der Sorte; weitere Flaechen ueber REST/MCP.
+            stamm_tab_source("saatgutberatung", "/api/v1/saatgutberatung/{entity_id}/zeilen"),
         ],
         tabs=[
             stamm_kopf_tab([*_ARTIKEL_STAMM, _feld("is_active", "Aktiv", "boolean", readOnly=True)]),
@@ -237,6 +239,12 @@ def build_artikel_stamm() -> dict[str, Any]:
                 {"key": "ebene", "label": "Ebene", "width": 120},
                 {"key": "wirksam", "label": "Wirksam", "renderKind": "boolean", "width": 90},
                 {"key": "bemerkung", "label": "Bemerkung", "width": 240},
+            ]),
+            _register("saatgutberatung", "Saatgutberatung", "saatgutberatung", [
+                {"key": "kennzahl", "label": "Kennzahl", "width": 240, "filterable": True},
+                {"key": "wert", "label": "Wert", "width": 160},
+                {"key": "einheit", "label": "Einheit", "width": 90},
+                {"key": "rechenweg", "label": "Rechenweg", "width": 360},
             ]),
             _register("dokumente", "Dokumente", "dokumente", [
                 {"key": "document_name", "label": "Dokument", "width": 220, "sortable": True},

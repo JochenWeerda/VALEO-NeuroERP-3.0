@@ -31,6 +31,7 @@ from app.api.v1.endpoints import (
     articles,
     standardartikel,
     margenkontrolle,
+    saatgutberatung,
     branchenprofil,
     sales_blanket_orders,
     credit_management,
@@ -887,6 +888,11 @@ api_router.include_router(
     margenkontrolle.router,
     prefix="/margenkontrolle",
     tags=["inventory", "margenkontrolle"]
+)
+api_router.include_router(
+    saatgutberatung.router,
+    prefix="/saatgutberatung",
+    tags=["agrar", "saatgutberatung"]
 )
 api_router.include_router(
     branchenprofil.router,
