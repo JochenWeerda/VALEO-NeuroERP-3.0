@@ -103,6 +103,8 @@ export interface RenderTabPlan {
   lazy: boolean
   keepAlive: boolean
   order: number
+  /** Nur auf der durchgehenden Seite: Abschnitt startet zugeklappt. */
+  collapsed?: boolean
 }
 
 /** Kompilierte cockpit-Kachel (UIX-061) — navigierbar, optional mit Zaehler. */

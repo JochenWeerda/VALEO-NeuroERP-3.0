@@ -44,7 +44,10 @@ export function UniversalNativeCreatePage({ screenId, testId }: { screenId: stri
         actions: [],
         summary: [],
         fields: pick(layout.fields),
-        tabs: layout.tabs.map(tab => ({ key: tab.key, label: tab.label, fields: pick(tab.fields), tables: [], lazy: false })),
+        tabs: layout.tabs.map(tab => ({
+          key: tab.key, label: tab.label, fields: pick(tab.fields), tables: [], lazy: false,
+          ...(tab.collapsed ? { collapsed: true } : {}),
+        })),
       }
     }
     // Unsaved entities have no related registers, lifecycle actions or live totals.

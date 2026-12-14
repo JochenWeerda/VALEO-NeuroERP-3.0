@@ -163,5 +163,6 @@ def test_anlageformular_ordnet_partner_positionen_weitere_angaben():
     weitere = layout["tabs"][1]["fields"]
     assert set(weitere) <= eingaben and "organisation__bediener" not in weitere and "doc_number" not in weitere
     assert next(feld for feld in creation["fields"] if feld["key"] == "doc_number")["readOnly"] is True
+    assert [t.get("collapsed", False) for t in layout["tabs"]] == [False, True]  # Weitere Angaben zugeklappt
     artikel = next(feld for feld in creation["fields"] if feld["key"] == "items")["rowFields"][0]
     assert artikel["lookupEndpoint"].endswith("artikel-auswahl?partner={partner}")

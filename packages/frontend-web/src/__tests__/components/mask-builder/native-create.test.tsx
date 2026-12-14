@@ -346,6 +346,28 @@ describe('Belegeinstieg wie L3: creation.layout ordnet die Eingaben', () => {
     expect(mocks.post.mock.calls[0][1]).toMatchObject({ customer_id: 'synthetic-customer', doc_type: 'sales_delivery' })
     expect(mocks.post.mock.calls[0][1]).not.toHaveProperty('doc_number')
   })
+
+  it('haelt die Weitere Angaben zugeklappt, bis sie gebraucht werden; die Vorbelegung geht trotzdem mit', async () => {
+    const creation = mocks.definition.creation
+    mocks.definition = { ...mocks.definition, creation: { ...creation,
+      defaults: { ...creation.defaults, lieferung__lieferadresse: 'Standardlieferadresse' },
+      layout: { ...creation.layout, tabs: creation.layout.tabs.map((tab: { key: string }) => (
+        tab.key === 'weitere' ? { ...tab, collapsed: true } : tab)) } } }
+    mocks.post.mockImplementation(async (_endpoint, payload) => ({
+      data: { id: 'new-document', doc_type: 'sales_delivery', status: 'draft', version: 1, screen_context: payload.screen_context },
+    }))
+    mount()
+    const schalter = screen.getByRole('button', { name: /Weitere Angaben/ })
+    expect(schalter).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByLabelText('Lieferadresse')).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Kunde'), { target: { value: 'Testbetrieb' } })
+    fireEvent.click(await screen.findByRole('option', { name: 'KD-SYNTH - Testbetrieb' }))
+    fireEvent.click(screen.getByTestId('form-submit-btn'))
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/belege/sales_delivery/new-document'))
+    expect(mocks.post.mock.calls[0][1]).toMatchObject({ lieferung__lieferadresse: 'Standardlieferadresse' })
+    fireEvent.click(schalter)
+    expect(screen.getByLabelText('Lieferadresse')).toHaveValue('Standardlieferadresse')
+  })
 })
 
 describe('Belegnummer beim Einstieg reserviert (Nutzervorgabe 02.12.2026)', () => {
