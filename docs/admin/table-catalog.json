@@ -6879,7 +6879,8 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/saatzucht.py"
+            "app/api/v1/endpoints/saatzucht.py",
+            "app/services/saatgut_position.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/saatzucht.py"
@@ -16281,6 +16282,11 @@
               "name": "preisbezug",
               "nullable": true,
               "type": "jsonb"
+            },
+            {
+              "name": "saatgut",
+              "nullable": true,
+              "type": "jsonb"
             }
           ],
           "foreign_keys": [
@@ -16330,6 +16336,7 @@
             "app/services/preisbezug_position.py",
             "app/services/procurement_match_service.py",
             "app/services/procurement_service.py",
+            "app/services/saatgut_position.py",
             "app/services/sales_match_service.py",
             "app/services/warehouse_service.py"
           ],
@@ -16338,7 +16345,8 @@
             "app/services/docflow_update_command.py",
             "app/services/ers_ernte.py",
             "app/services/gebinde_aufloesung.py",
-            "app/services/preisbezug_position.py"
+            "app/services/preisbezug_position.py",
+            "app/services/saatgut_position.py"
           ]
         },
         "document_links": {
@@ -32501,26 +32509,6 @@
               "type": "boolean"
             },
             {
-              "name": "einheit_typ",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "einheit_faktor",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "gebinde_groesse",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "gebinde_einheit",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
               "name": "etikett_druck",
               "nullable": true,
               "type": "boolean"
@@ -32889,6 +32877,36 @@
               "name": "preiseinheit_abweichend",
               "nullable": true,
               "type": "character varying"
+            },
+            {
+              "name": "einheit_typ",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "einheit_faktor",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "gebinde_groesse",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "gebinde_einheit",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "saatgut_koerner_je_eh",
+              "nullable": true,
+              "type": "integer"
+            },
+            {
+              "name": "saatgut_kornbezug",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
@@ -32973,6 +32991,7 @@
             "app/services/preisbezug_position.py",
             "app/services/preisfindung_service.py",
             "app/services/procurement_service.py",
+            "app/services/saatgut_position.py",
             "app/services/spiegel_preise.py",
             "app/services/spiegel_uebernahme.py",
             "app/services/standardartikel.py",
@@ -35077,9 +35096,34 @@
               "name": "eudr_relevant",
               "nullable": false,
               "type": "boolean"
+            },
+            {
+              "name": "tkg_gramm",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "keimfaehigkeit_prozent",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "netto_kg_je_eh",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "saatgut_partie_id",
+              "nullable": true,
+              "type": "text"
             }
           ],
-          "foreign_keys": [],
+          "foreign_keys": [
+            {
+              "column": "saatgut_partie_id",
+              "references": "domain_agrar.saatgut_partien.id"
+            }
+          ],
           "owner_domain": "inventory",
           "ownership_reason": "Custodian domain_inventory / Domain inventory.",
           "placement": "native",
@@ -35090,7 +35134,8 @@
             "app/api/v1/schemas/inventory_lot_bundle_schemas.py",
             "app/services/eudr_register_service.py",
             "app/services/inventory_lot_trace_service.py",
-            "app/services/mcp_execution_service.py"
+            "app/services/mcp_execution_service.py",
+            "app/services/saatgut_position.py"
           ],
           "written_by": [
             "app/services/inventory_lot_trace_service.py",
@@ -52692,7 +52737,8 @@
             "app/infrastructure/models/__init__.py",
             "app/services/articles_service.py",
             "app/services/branchenprofil_warengruppen.py",
-            "app/services/preisbezug_position.py"
+            "app/services/preisbezug_position.py",
+            "app/services/saatgut_position.py"
           ],
           "screens": [
             "artikel/kategorien"

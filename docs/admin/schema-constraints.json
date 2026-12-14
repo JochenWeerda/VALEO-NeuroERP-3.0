@@ -12007,6 +12007,21 @@
      "CHECK (((mehrwertsteuer_prozent IS NULL) OR ((mehrwertsteuer_prozent >= (0)::numeric) AND (mehrwertsteuer_prozent <= (100)::numeric))))"
     ],
     [
+     "check",
+     "ck_articles_saatgut_deklaration_vollstaendig",
+     "CHECK (((saatgut_koerner_je_eh IS NULL) = (saatgut_kornbezug IS NULL)))"
+    ],
+    [
+     "check",
+     "ck_articles_saatgut_koerner_je_eh",
+     "CHECK ((saatgut_koerner_je_eh > 0))"
+    ],
+    [
+     "check",
+     "ck_articles_saatgut_kornbezug",
+     "CHECK (((saatgut_kornbezug)::text = ANY ((ARRAY['physisch'::character varying, 'keimfaehig'::character varying])::text[])))"
+    ],
+    [
      "eindeutig",
      "uq_articles_id_tenant",
      "UNIQUE (id, tenant_id)"
@@ -12897,6 +12912,26 @@
   "domain_inventory.inventory_lots": {
    "regeln": [
     [
+     "check",
+     "ck_inventory_lots_keimfaehigkeit",
+     "CHECK (((keimfaehigkeit_prozent > (0)::numeric) AND (keimfaehigkeit_prozent <= (100)::numeric)))"
+    ],
+    [
+     "check",
+     "ck_inventory_lots_netto_kg_je_eh",
+     "CHECK ((netto_kg_je_eh > (0)::numeric))"
+    ],
+    [
+     "check",
+     "ck_inventory_lots_tkg_gramm",
+     "CHECK ((tkg_gramm > (0)::numeric))"
+    ],
+    [
+     "fremdschluessel",
+     "inventory_lots_saatgut_partie_id_fkey",
+     "FOREIGN KEY (saatgut_partie_id) REFERENCES domain_agrar.saatgut_partien(id) ON DELETE SET NULL"
+    ],
+    [
      "primaerschluessel",
      "inventory_lots_pkey",
      "PRIMARY KEY (id)"
@@ -12914,6 +12949,10 @@
     [
      "ix_inventory_lots_mhd",
      "CREATE INDEX ix_inventory_lots_mhd ON domain_inventory.inventory_lots USING btree (mhd)"
+    ],
+    [
+     "ix_inventory_lots_saatgut_partie",
+     "CREATE INDEX ix_inventory_lots_saatgut_partie ON domain_inventory.inventory_lots USING btree (saatgut_partie_id) WHERE (saatgut_partie_id IS NOT NULL)"
     ],
     [
      "ix_inventory_lots_tenant_article",
