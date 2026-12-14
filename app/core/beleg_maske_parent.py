@@ -334,7 +334,8 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
         # Auswahl statt Freitext (Nutzervorgabe 02.12.2026): Suche nach Suchbegriff/Nummer/Name; die Wahl fuellt
         # Bezeichnung, Einheit, Steuerschluessel, Charge (FEFO) und Preis vor und zeigt den letzten Preis des Partners.
         {"key": "article_number", "label": "Artikel", "type": "lookup", "required": True, "minSearchChars": 2,
-         "lookupEndpoint": f"/api/v1/belege/{variante.belegart}/artikel-auswahl",
+         # Mit Partner: seine Artikel zuerst, ohne Eingabe nur diese (wie L3 "nur Kunden-Artikel", Vorgabe 14.12.2026).
+         "lookupEndpoint": f"/api/v1/belege/{variante.belegart}/artikel-auswahl?partner={{partner}}",
          "fillEndpoint": f"/api/v1/belege/{variante.belegart}/artikel-vorbelegung"},
         {"key": "description", "label": "Bezeichnung", "type": "text"},
         {"key": "quantity", "label": "Menge", "type": "number", "required": True},
@@ -773,13 +774,10 @@ def build_beleg_maske_parent(
                     else "Neuen Kunden anlegen",
                 }
             ],
+            # Keine Entwurfsbezeichnung: das System benennt den Entwurf, die Freigabe vergibt die Nummer. Den Kopf
+            # (Niederlassung, Vertreter, Bediener, Lieferanschrift, Liefertermin) belegt der Server vor
+            # (docflow_create_command._kopf_vorbelegen, Vorgabe 14.12.2026).
             "fields": [
-                {
-                    "key": "doc_number",
-                    "label": "Entwurfsbezeichnung",
-                    "type": "text",
-                    "required": True,
-                },
                 {
                     "key": "supplier_id" if variante.partnerrolle == "lieferant" else "customer_id",
                     "label": partner,
@@ -792,6 +790,17 @@ def build_beleg_maske_parent(
                     [],
                 ),
             ],
+        }
+        # Anordnung wie L3: oben der Partner, darunter sofort die Positionen; der vorbelegte Kopf liegt im Register
+        # "Weitere Angaben" (Ausnahmen wie Dreiecksgeschaeft, abweichende Adresse, Texte). Systemfelder erscheinen
+        # nicht. ``fields`` bleibt die vollstaendige Liste der Eingaben.
+        partnerfeld = definition["creation"]["fields"][0]["key"]
+        weitere = [feld["key"] for feld in definition["creation"]["fields"]
+                   if feld["key"] not in (partnerfeld, "items") and not feld.get("readOnly")]
+        definition["creation"]["layout"] = {
+            "fields": [partnerfeld],
+            "tabs": [{"key": "positionen", "label": "Positionen", "fields": ["items"]},
+                     {"key": "weitere", "label": "Weitere Angaben", "fields": weitere}],
         }
 
     if workflow is not None:

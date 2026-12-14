@@ -113,6 +113,8 @@ class DocflowService:
         # Wer handelt: die Kennung aus der geprueften Anmeldung. Ist sie gesetzt, gilt sie fuer Statushistorie
         # und Protokoll — nicht das, was die Anfrage als ``*_by`` mitschickt.
         self.akteur = (akteur or "").strip() or None
+        #: Kuerzel fuer den Belegkopf (organisation.bediener); setzt der Anlageweg aus der Anmeldung.
+        self.bediener: Optional[str] = None
         self.db = db
         self.tenant_id = tenant_id
 

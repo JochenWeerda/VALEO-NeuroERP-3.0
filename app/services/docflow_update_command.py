@@ -101,6 +101,11 @@ def _apply_update(self, doc_id: str, payload: Any) -> None:
                                    # Nur wenn der Baustein Organisation geaendert wird: leer = Hauptgeschaeftsstelle.
                                    niederlassung_vorgeben="organisation" in payload.bausteine)
         bisher = dict(header.get("bausteine") or {})
+        if "organisation" in geprueft:
+            # Bediener ist Systemfeld: es bleibt, was die Anlage eingetragen hat - eine Eingabe aendert es nicht.
+            organisation = {k: v for k, v in geprueft["organisation"].items() if k != "bediener"}
+            bediener = (bisher.get("organisation") or {}).get("bediener")
+            geprueft["organisation"] = {**organisation, **({"bediener": bediener} if bediener else {})}
         for name in payload.bausteine:
             if name in geprueft:
                 bisher[name] = geprueft[name]

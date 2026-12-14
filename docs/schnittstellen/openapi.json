@@ -47705,6 +47705,17 @@
             ],
             "title": "Partner Vat Id"
           },
+          "partner_vertreter_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Vertreter Nr"
+          },
           "partner_wants_account_statement": {
             "anyOf": [
               {
@@ -54980,10 +54991,16 @@
             "title": "Customer Id"
           },
           "doc_number": {
-            "maxLength": 80,
-            "minLength": 1,
-            "title": "Doc Number",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Doc Number"
           },
           "doc_type": {
             "maxLength": 40,
@@ -55099,8 +55116,7 @@
           }
         },
         "required": [
-          "doc_type",
-          "doc_number"
+          "doc_type"
         ],
         "title": "DocflowCreateRequest",
         "type": "object"
@@ -103703,6 +103719,18 @@
               }
             ],
             "title": "Threshold Value"
+          },
+          "vertreter_nr": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vertreter Nr"
           },
           "wants_account_statement": {
             "anyOf": [
@@ -248043,6 +248071,7 @@
     },
     "/api/v1/belege/{belegart}/artikel-auswahl": {
       "get": {
+        "description": "Mit ``partner``: Artikel aus frueheren Belegen des Partners zuerst (ohne Eingabe nur diese).",
         "operationId": "beleg_artikel_auswahl_api_v1_belege__belegart__artikel_auswahl_get",
         "parameters": [
           {
@@ -248075,6 +248104,23 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "partner",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Partner"
             }
           }
         ],
@@ -269012,6 +269058,18 @@
                       }
                     ],
                     "title": "Partner Threshold Value"
+                  },
+                  "partner_vertreter_nr": {
+                    "anyOf": [
+                      {
+                        "maxLength": 20,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Partner Vertreter Nr"
                   },
                   "partner_wants_account_statement": {
                     "anyOf": [

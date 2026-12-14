@@ -238,7 +238,8 @@ def _bausteine_aus_flach(daten: Any) -> Any:
 class DocflowCreateRequest(BaseModel):
     screen_context: Optional[DocflowScreenContextIn] = None
     doc_type: str = Field(..., min_length=3, max_length=40)
-    doc_number: str = Field(..., min_length=1, max_length=80)
+    # Leer: das System benennt den Entwurf (ENTWURF-...); die endgueltige Nummer vergibt die Freigabe.
+    doc_number: Optional[str] = Field(default=None, max_length=80)
     status: str = Field(default="draft", min_length=3, max_length=20)
     source_system: Optional[str] = Field(default=None, max_length=40)
     source_ref: Optional[str] = Field(default=None, max_length=80)

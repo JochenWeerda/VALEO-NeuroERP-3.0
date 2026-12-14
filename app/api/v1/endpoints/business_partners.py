@@ -191,6 +191,7 @@ class LegacyCustomerFields(BaseModel):
     statistics_code: Optional[str] = None
     agricultural_office: Optional[str] = None
     operation_number: Optional[str] = None
+    vertreter_nr: Optional[str] = Field(default=None, max_length=20)
     market_price_evaluation: Optional[bool] = None
     threshold_value: Optional[float] = None
     webshop_customer: Optional[bool] = None
@@ -928,83 +929,8 @@ def _quantize_4(value: Decimal | float | int | None) -> Optional[Decimal]:
     return Decimal(str(value)).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
 
 
-LEGACY_CUSTOMER_FIELD_NAMES = [
-    "salutation",
-    "first_name",
-    "last_name",
-    "account_holder",
-    "bank_connection_active",
-    "payment_method",
-    "price_group",
-    "discount_percent",
-    "customer_group",
-    "wants_account_statement",
-    "print_balance_on_invoice",
-    "invoice_print_blocked",
-    "delivery_note_print_blocked",
-    "calculate_shipping_flat",
-    "settlement_mode",
-    "collective_settlement_code",
-    "bonus_recipient",
-    "invoice_recipient",
-    "self_billing_customer",
-    "customer_addition",
-    "payment_target_days",
-    "cash_discount_percent",
-    "cash_discount_days",
-    "dunning_procedure",
-    "currency_code",
-    "euro_conversion_rate",
-    "interest_table_code",
-    "last_interest_date",
-    "last_interest_balance",
-    "auto_offset_enabled",
-    "loading_information",
-    "route_information",
-    "post_open_items_blocked",
-    "insurance_info",
-    "statistics_code",
-    "agricultural_office",
-    "operation_number",
-    "market_price_evaluation",
-    "threshold_value",
-    "webshop_customer",
-    "fax_blocked",
-    "industry_key",
-    "annual_revenue",
-    "employee_count",
-    "company_philosophy",
-    "competitive_differentiation",
-    "invoice_dispatch_channel",
-    "reminder_dispatch_channel",
-    "contact_dispatch_channel",
-    "zugferd_profile",
-    "delivery_condition",
-    "due_date_basis",
-    "proforma_invoice",
-    "proforma_discount_1",
-    "proforma_discount_2",
-    "consent_valid_until",
-    "consent_note",
-    "membership_number",
-    "membership_terminated",
-    "termination_reason",
-    "membership_entry_date",
-    "termination_date",
-    "exit_date",
-    "mandatory_shares",
-    "terminated_mandatory_shares",
-    "tank_card_ean",
-    "customer_card_flag",
-    "edifact_invoic",
-    "edifact_orders",
-    "edifact_desadv",
-    "webshop_customer_number",
-    "webshop_description",
-    "discount_items",
-    "price_agreements",
-    "tab_23",
-]
+# Eine Quelle: die Felder des Schemas (ein neues Feld ist damit auch Spalte, Lesen und Schreiben).
+LEGACY_CUSTOMER_FIELD_NAMES = list(LegacyCustomerFields.model_fields)
 
 
 _LEGACY_JSON_LIST_FIELDS = {"discount_items", "price_agreements"}

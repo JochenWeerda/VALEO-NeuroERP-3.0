@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from ....core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.auth.beleg_roles import darf, verlange
-from app.auth.deps import get_current_user
+from app.auth.deps import bediener_kuerzel, get_current_user
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
 from app.services.docflow_freigabe import DocflowFreigabe
 from app.services.docflow_service import DocflowService, POS_TYPES
@@ -264,6 +264,7 @@ async def create_document(
     verlange(nutzer, "bearbeiten", payload.doc_type)
     _validate_pos_compliance_requirements(payload.doc_type, payload.pos_compliance)
     svc = _svc(db, effective_tenant, _akteur(nutzer))
+    svc.bediener = bediener_kuerzel(nutzer)  # Belegkopf: Bediener aus der Anmeldung (Vorgabe 14.12.2026)
     try:
         snapshot = svc.create_document_snapshot(payload)
         doc_id = str(snapshot['header']['id'])

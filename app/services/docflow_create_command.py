@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json as _json
 import json
-from typing import Any
+from typing import Any, Optional
 from uuid import NAMESPACE_URL, uuid5, uuid4
 from datetime import date, datetime, timezone
 from decimal import Decimal
@@ -65,6 +65,8 @@ def _apply_create(self: Any, payload: Any, context=None) -> str:
         )
     now = datetime.now(timezone.utc)
     doc_id = str(uuid4())
+    # Ohne Angabe benennt das System den Entwurf; die endgueltige, lueckenlose Nummer vergibt die Freigabe.
+    doc_number = (payload.doc_number or "").strip() or f"ENTWURF-{doc_id[:8].upper()}"
     self._kommando("create")
     total_net, total_tax, total_gross = Decimal("0"), Decimal("0"), Decimal("0")
     from datetime import date as date_cls
@@ -85,7 +87,7 @@ def _apply_create(self: Any, payload: Any, context=None) -> str:
         """),
         {
             "id": doc_id, "tenant_id": self.tenant_id, "doc_type": payload.doc_type,
-            "doc_number": payload.doc_number, "status": payload.status,
+            "doc_number": doc_number, "status": payload.status,
             "source_system": payload.source_system or "docflow.ui",
             "source_ref": payload.source_ref, "customer_id": payload.customer_id,
             "supplier_id": payload.supplier_id,
@@ -94,7 +96,11 @@ def _apply_create(self: Any, payload: Any, context=None) -> str:
             "total_net": _money(total_net), "total_tax": _money(total_tax), "total_gross": _money(total_gross),
             "bausteine": _json.dumps(_kopf_aus_stamm(self.db, self.tenant_id, payload.doc_type,
                                                      payload.customer_id or payload.supplier_id,
-                                                     _kopfbausteine(payload.doc_type, getattr(payload, "bausteine", None)),
+                                                     _kopf_vorbelegen(self.db, self.tenant_id, payload.doc_type,
+                                                                      payload.customer_id or payload.supplier_id,
+                                                                      _kopfbausteine(payload.doc_type,
+                                                                                     getattr(payload, "bausteine", None)),
+                                                                      getattr(self, "bediener", None), document_date),
                                                      document_date),
                                      default=str),
             "document_date": document_date,
@@ -110,12 +116,63 @@ def _apply_create(self: Any, payload: Any, context=None) -> str:
         {"id": doc_id, "tenant_id": self.tenant_id, "n": _money(total_net), "t": _money(total_tax), "g": _money(total_gross)},
     )
     self.upsert_pos_compliance(doc_id, payload.pos_compliance)
-    self._protokolliere("create", doc_id, {"doc_type": payload.doc_type, "doc_number": payload.doc_number,
+    self._protokolliere("create", doc_id, {"doc_type": payload.doc_type, "doc_number": doc_number,
                                            "status": payload.status, "screen_context": context})
     self.best_effort_audit("docflow_create", "docflow_document", doc_id,
-                           {"doc_type": payload.doc_type, "doc_number": payload.doc_number, "status": payload.status})
+                           {"doc_type": payload.doc_type, "doc_number": doc_number, "status": payload.status})
     return doc_id
 
+
+
+def _kopf_vorbelegen(db: Any, tenant_id: str, belegart: str, partner: Any, bausteine: dict,
+                     bediener: Optional[str], belegdatum: Any) -> dict:
+    """Neuer Beleg wie in L3 (Vorgabe 14.12.2026): was der Stamm und die Anmeldung wissen, steht schon im Kopf.
+
+    * Bediener = Kuerzel der angemeldeten Person (Systemfeld, nie Eingabe).
+    * Vertreter aus dem Stamm des Partners, solange keiner gewaehlt ist.
+    * Abladestelle = Standard-Lieferanschrift des Partners (Lieferanschrift mit Standardkennzeichen, sonst die
+      Standardanschrift), solange weder Abladestelle noch abweichende Lieferadresse erfasst sind; den Adresstext schreibt
+      ``abladestelle_aufloesen``.
+    * Lieferschein: Liefertermin = Geschaeftsdatum des Belegs.
+    Die Niederlassung (Hauptgeschaeftsstelle 0) gibt ``_kopf_aus_stamm`` vor.
+    """
+    from app.core.belegvertrag import KOPFBAUSTEINE
+    from app.core.business_time import business_date_at, business_today
+    from app.services.beleg_abladestellen import geschaeftspartner
+
+    erlaubt = KOPFBAUSTEINE.get(belegart, ())
+    ergebnis = {name: dict(werte or {}) for name, werte in (bausteine or {}).items()}
+    bp = geschaeftspartner(db, tenant_id, belegart, str(partner) if partner else None)
+    if "organisation" in erlaubt:
+        organisation = ergebnis.get("organisation", {})
+        organisation.pop("bediener", None)
+        if bediener:
+            organisation["bediener"] = bediener
+        if not organisation.get("vertreter") and bp:
+            vertreter = db.execute(text(
+                "SELECT b.vertreter_nr FROM domain_crm.business_partners b JOIN domain_shared.crm_vertreter v "
+                "ON v.tenant_id = b.tenant_id AND v.vertreter_nr = b.vertreter_nr AND coalesce(v.aktiv, true) "
+                "WHERE b.tenant_id = :t AND b.partner_id = :bp"), {"t": tenant_id, "bp": bp}).scalar()
+            if vertreter:
+                organisation["vertreter"] = vertreter
+        if organisation:
+            ergebnis["organisation"] = organisation
+    if "lieferung" in erlaubt:
+        lieferung = ergebnis.get("lieferung", {})
+        if bp and not lieferung.get("abladestelle") and not str(lieferung.get("lieferadresse") or "").strip():
+            standard = db.execute(text(
+                "SELECT id::text FROM domain_crm.business_partner_addresses WHERE tenant_id = :t "
+                "AND partner_id::text = :bp ORDER BY (address_type = 'shipping' AND is_default) DESC, "
+                "is_default DESC, (address_type = 'shipping') DESC, created_at LIMIT 1"),
+                {"t": tenant_id, "bp": bp}).scalar()
+            if standard:
+                lieferung["abladestelle"] = standard
+        if belegart == "sales_delivery" and not lieferung.get("liefertermin"):
+            tag = business_date_at(belegdatum) if isinstance(belegdatum, datetime) else (belegdatum or business_today())
+            lieferung["liefertermin"] = tag.isoformat()
+        if lieferung:
+            ergebnis["lieferung"] = lieferung
+    return ergebnis
 
 
 def _kopf_aus_stamm(db: Any, tenant_id: str, belegart: str, partner: Any, bausteine: dict, belegdatum: Any,

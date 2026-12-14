@@ -301,3 +301,49 @@ describe('native creation contract', () => {
     expect(mocks.post).not.toHaveBeenCalled()
   })
 })
+
+describe('Belegeinstieg wie L3: creation.layout ordnet die Eingaben', () => {
+  beforeEach(() => {
+    mocks.definition = {
+      ...definition, id: 'beleg/sales-delivery', domain: 'sales', title: 'Lieferschein',
+      adapter: { type: 'native', temporary: false, sourceId: 'beleg/sales-delivery' },
+      documentVariant: { family: 'beleg', variantId: 'sales_delivery', baseVersion: '1.2.0', variantVersion: '1.2.0',
+        baseHash: 'a'.repeat(64), variantHash: 'b'.repeat(64), materializedHash: 'c'.repeat(64) },
+      creationContext: { screen_id: 'beleg/sales-delivery', definition_hash: 'd'.repeat(64) },
+      layout: { floorplan: 'transaction', sectionNavigation: 'anchors', density: 'compact', contextRail: 'none' },
+      creation: { adapter: 'docflow.create.v1', endpoint: '/api/v1/docflow/', permission: 'belege.bearbeiten',
+        detailRoute: '/belege/sales_delivery/{entity_id}', defaults: { items: [{ article_number: 'SYNTHETIC', quantity: 1 }] },
+        dataSources: [{ key: 'partner', endpoint: '/api/v1/belege/sales_delivery/partner-auswahl' }], fields: [
+          { key: 'customer_id', label: 'Kunde', type: 'lookup', dataSourceKey: 'partner', required: true },
+          { key: 'lieferung__lieferadresse', label: 'Lieferadresse', type: 'text' },
+          { key: 'organisation__bediener', label: 'Bediener', type: 'text', readOnly: true },
+          { key: 'items', label: 'Positionen', type: 'table', required: true, rowFields: [
+            { key: 'article_number', label: 'Artikel', type: 'text', required: true },
+            { key: 'quantity', label: 'Menge', type: 'number', required: true }], tableEditing: { allowAdd: true, allowDelete: true } },
+        ],
+        layout: { fields: ['customer_id'], tabs: [
+          { key: 'positionen', label: 'Positionen', fields: ['items'] },
+          { key: 'weitere', label: 'Weitere Angaben', fields: ['lieferung__lieferadresse'] }] } },
+    }
+    mocks.get.mockResolvedValue({ data: { items: [{ value: 'synthetic-customer', label: 'KD-SYNTH - Testbetrieb' }] } })
+  })
+  it('zeigt oben den Kunden, die Positionen offen, den Rest im Register und keine Systemfelder', async () => {
+    mocks.post.mockImplementation(async (_endpoint, payload) => ({
+      data: { id: 'new-document', doc_type: 'sales_delivery', status: 'draft', version: 1, screen_context: payload.screen_context },
+    }))
+    mount()
+    // Eine Seite wie die Belegmaske: Kunde, sofort die Positionen, danach der vorbelegte Rest.
+    expect(screen.getAllByRole('heading').map(h => h.textContent)).toEqual(['Lieferschein', 'Positionen', 'Weitere Angaben'])
+    const folge = [screen.getByLabelText('Kunde'), screen.getByLabelText(/Artikel, Zeile 1/), screen.getByLabelText('Lieferadresse')]
+    expect(folge[0].compareDocumentPosition(folge[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(folge[1].compareDocumentPosition(folge[2]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByLabelText('Bediener')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Entwurfsbezeichnung')).not.toBeInTheDocument()
+    fireEvent.change(screen.getByLabelText('Kunde'), { target: { value: 'Testbetrieb' } })
+    fireEvent.click(await screen.findByRole('option', { name: 'KD-SYNTH - Testbetrieb' }))
+    fireEvent.click(screen.getByTestId('form-submit-btn'))
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/belege/sales_delivery/new-document'))
+    expect(mocks.post.mock.calls[0][1]).toMatchObject({ customer_id: 'synthetic-customer', doc_type: 'sales_delivery' })
+    expect(mocks.post.mock.calls[0][1]).not.toHaveProperty('doc_number')
+  })
+})

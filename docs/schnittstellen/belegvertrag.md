@@ -46,7 +46,7 @@ Fachliche Sonderteile, die eine Variante einhängt; sie gehören nicht zum Grund
 | `lieferabschluss` | Schlussabrechnung zur Lieferung: Restmenge (Feuchte, Besatz, Gewicht) wird abgeschlossen |
 | `texte` | Betreff, Kopf- und Fusstext, Notizen |
 | `kontakt` | Ansprechpartner beim Partner |
-| `organisation` | Niederlassung, Kostenstelle, Kommission, Bearbeiter |
+| `organisation` | Niederlassung, Kostenstelle, Kommission, Vertreter, Bediener |
 | `referenzen` | Eigene und fremde Referenzangaben |
 | `kontierung` | Kreditoren- bzw. Debitorenkonto des Partners |
 | `gebinde` | Gebindemenge und -einheit, Preiseinheit, Gewicht |

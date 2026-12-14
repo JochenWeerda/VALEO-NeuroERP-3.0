@@ -9913,7 +9913,8 @@
           "read_by": [
             "app/api/v1/endpoints/crm_360_reads.py",
             "app/infrastructure/models/__init__.py",
-            "app/services/beleg_abladestellen.py"
+            "app/services/beleg_abladestellen.py",
+            "app/services/docflow_create_command.py"
           ]
         },
         "business_partner_billing_configs": {
@@ -12259,12 +12260,25 @@
               "name": "suchschluessel",
               "nullable": true,
               "type": "text"
+            },
+            {
+              "name": "vertreter_nr",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
             {
               "column": "tenant_id",
+              "references": "domain_shared.crm_vertreter.tenant_id"
+            },
+            {
+              "column": "tenant_id",
               "references": "domain_shared.tenants.id"
+            },
+            {
+              "column": "vertreter_nr",
+              "references": "domain_shared.crm_vertreter.vertreter_nr"
             }
           ],
           "owner_domain": "crm",
@@ -54014,7 +54028,10 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/vertreterstamm.py"
+            "app/api/v1/endpoints/vertreterstamm.py",
+            "app/services/beleg_kopfauswahl.py",
+            "app/services/customer_master_profile_service.py",
+            "app/services/docflow_create_command.py"
           ],
           "screens": [
             "crm/vertreter"

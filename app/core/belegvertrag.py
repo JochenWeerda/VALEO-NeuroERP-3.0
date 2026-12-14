@@ -43,7 +43,7 @@ BAUSTEINE: dict[str, str] = {
     "lieferabschluss": "Schlussabrechnung zur Lieferung: Restmenge (Feuchte, Besatz, Gewicht) wird abgeschlossen",
     "texte": "Betreff, Kopf- und Fusstext, Notizen",
     "kontakt": "Ansprechpartner beim Partner",
-    "organisation": "Niederlassung, Kostenstelle, Kommission, Bearbeiter",
+    "organisation": "Niederlassung, Kostenstelle, Kommission, Vertreter, Bediener",
     "referenzen": "Eigene und fremde Referenzangaben",
     "kontierung": "Kreditoren- bzw. Debitorenkonto des Partners",
     "gebinde": "Gebindemenge und -einheit, Preiseinheit, Gewicht",
@@ -98,10 +98,12 @@ BAUSTEIN_FELDER: dict[str, tuple[tuple[str, str, str], ...]] = {
                         ("abzugsgrund", "Grund des Mengenabzugs", "text")),
     # Ziellager des Wareneingangs (Kennung oder Lagercode): die Freigabe bucht den Zugang dorthin.
     "lager": (("lager", "Lager", "lookup"),),
-    # Wer bearbeitet, traegt das System aus der Anmeldung ein - kein Eingabefeld fuer den eigenen Namen.
-    # Niederlassung und Kostenstelle sind Auswahl aus dem Stamm (beleg_kopfauswahl).
+    # Wer bearbeitet, traegt das System aus der Anmeldung ein (Bediener) - kein Eingabefeld fuer den eigenen Namen.
+    # Niederlassung, Kostenstelle und Vertreter sind Auswahl aus dem Stamm (beleg_kopfauswahl); den Vertreter schlaegt
+    # der Stamm des Partners vor (Vorgabe 14.12.2026, Belegeinstieg wie L3).
     "organisation": (("niederlassung", "Niederlassung", "lookup"), ("kostenstelle", "Kostenstelle", "lookup"),
-                     ("kommission", "Kommission", "text")),
+                     ("kommission", "Kommission", "text"), ("vertreter", "Vertreter", "lookup"),
+                     ("bediener", "Bediener", "text")),
     # Direktlieferung = Bestellfall plus Kundenanschrift im Baustein Lieferung; Innovation = Probebestellung eines
     # neuen Artikels, die Nachschau (GET /einkauf/innovationen) bewertet den Abverkauf ab der ersten Lieferung.
     "bestellfall": (("bestellfall", "Bestellfall", "select"), ("hinweis", "Hinweis zum Bestellfall", "text")),
@@ -174,7 +176,8 @@ def pruefe_waehrung(wert: str | None) -> str | None:
 
 
 #: Felder, die das System fuellt - in der Maske nur lesbar.
-BAUSTEIN_SYSTEMFELDER: frozenset[tuple[str, str]] = frozenset({("zahlung", "zahlungstext")})
+BAUSTEIN_SYSTEMFELDER: frozenset[tuple[str, str]] = frozenset({("zahlung", "zahlungstext"),
+                                                                ("organisation", "bediener")})
 
 # Kopfbausteine je Belegart (Reihenfolge = Reihenfolge in der Maske).
 KOPFBAUSTEINE: dict[str, tuple[str, ...]] = {
