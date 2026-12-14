@@ -110,6 +110,29 @@ it('wählt pro Lieferschein und summiert dessen Positionen ohne Schreibanforderu
   expect(session.post.mock.calls.every(call => call[0].endsWith('invoice-preview'))).toBe(true)
 })
 
+it('prüft nur die gewählten Lieferschein-IDs mit ihren Versionen erneut', async () => {
+  const selectionGroup = { ...group, items: [
+    group.items[0],
+    { ...group.items[0], item_id: 'P2', delivery_id: 'D2', version: 5, doc_number: 'LS-9' },
+  ] }
+  session.post.mockResolvedValueOnce({ data: [selectionGroup] }).mockResolvedValueOnce({ data: selectionGroup })
+  await openControl()
+  click('Mengen prüfen')
+  fireEvent.click(await screen.findByRole('checkbox', { name: 'Lieferschein LS-8 auswählen' }))
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Lieferschein LS-9 auswählen' }))
+  click('Auswahl erneut prüfen')
+  await screen.findByText(/Auswahl aktuell geprüft/)
+  expect(session.post).toHaveBeenNthCalledWith(2, '/api/v1/sales/o2c/invoice-selection', {
+    customer_id: 'K1', branch_number: 0, start: '2026-03-29', end: '2026-03-29',
+    deliveries: [
+      { delivery_id: 'D1', expected_version: 4 },
+      { delivery_id: 'D2', expected_version: 5 },
+    ],
+  }, expect.anything())
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Lieferschein LS-8 auswählen' }))
+  expect(screen.queryByText(/Auswahl aktuell geprüft/)).toBeNull()
+})
+
 it('verwirft verspätete Ergebnisse bei Filterwechsel', async () => {
   let finish!: (value: unknown) => void
   session.post.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
