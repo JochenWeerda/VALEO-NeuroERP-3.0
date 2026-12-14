@@ -17,6 +17,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.business_time import business_timezone
+from app.core.exceptions import ConflictError
 from app.core.niederlassungen import STANDARD, art
 
 
@@ -143,12 +144,19 @@ class O2CChainService:
         self, *, user: Any, customer_id: str, branch_number: int, start: date, end: date,
     ) -> list[dict[str, Any]]:
         """VK-05: Kontrollliste ohne Buchung. Mengen nur innerhalb derselben Einheit addieren."""
-        from app.core.vk05_kontrolldruck import kontrollpositionen
-
         self._require_invoice_control(user)
         rows = self.list_invoice_candidates(
             customer_id=customer_id, branch_number=branch_number, start=start, end=end,
         )
+        return list(self._invoice_groups(rows, customer_id, branch_number).values())
+
+    @staticmethod
+    def _invoice_groups(
+        rows: list[dict[str, Any]], customer_id: str, branch_number: int,
+    ) -> dict[str, dict[str, Any]]:
+        """Gepruefte Lieferpositionen ohne Umrechnung nach Waehrung gruppieren."""
+        from app.core.vk05_kontrolldruck import kontrollpositionen
+
         groups: dict[str, dict[str, Any]] = {}
         for row, currency, _, unit in kontrollpositionen(rows, customer_id):
             quantity = row["open_quantity"]
@@ -159,7 +167,42 @@ class O2CChainService:
             group["items"].append(row)
             totals = group["quantities_by_unit"]
             totals[unit] = totals.get(unit, Decimal(0)) + quantity
-        return list(groups.values())
+        return groups
+
+    def invoice_selection(
+        self, *, user: Any, customer_id: str, branch_number: int, start: date, end: date,
+        deliveries: list[dict[str, Any]],
+    ) -> dict[str, Any]:
+        """VK-05: exakte Quellen und Versionen vor einer spaeteren Schreibaktion erneut pruefen.
+
+        Der Vertrag reserviert und schreibt nichts. Die spaetere atomare Entwurfserstellung muss
+        dieselben Quellen unter Sperre nochmals pruefen.
+        """
+        self._require_invoice_control(user)
+        versions: dict[str, int] = {}
+        for delivery in deliveries:
+            delivery_id = str(delivery.get("delivery_id") or "").strip()
+            version = delivery.get("expected_version")
+            if not delivery_id or type(version) is not int or version < 1 or delivery_id in versions:
+                raise ValueError("Ungueltige oder doppelte Lieferscheinauswahl")
+            versions[delivery_id] = version
+        if not versions:
+            raise ValueError("Lieferscheinauswahl fehlt")
+
+        rows = self.list_invoice_candidates(
+            customer_id=customer_id, branch_number=branch_number, start=start, end=end,
+        )
+        selected = [row for row in rows if str(row.get("delivery_id")) in versions]
+        found = {str(row.get("delivery_id")) for row in selected}
+        if found != set(versions):
+            raise ConflictError("Auswahl ist nicht mehr offen oder passt nicht zum Filter")
+        for row in selected:
+            if int(row.get("version") or 0) != versions[str(row["delivery_id"])]:
+                raise ConflictError("Lieferschein wurde geaendert")
+        groups = self._invoice_groups(selected, customer_id, branch_number)
+        if len(groups) != 1:
+            raise ConflictError("Ausgewaehlte Lieferscheine haben verschiedene Waehrungen")
+        return next(iter(groups.values()))
 
     def _order(self, ref: str) -> dict | None:
         r = self.db.execute(

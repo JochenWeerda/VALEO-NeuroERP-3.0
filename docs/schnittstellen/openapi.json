@@ -90689,6 +90689,73 @@
         "title": "InvoicePositionValueOut",
         "type": "object"
       },
+      "InvoiceSelection": {
+        "additionalProperties": false,
+        "properties": {
+          "branch_number": {
+            "maximum": 19.0,
+            "minimum": 0.0,
+            "title": "Branch Number",
+            "type": "integer"
+          },
+          "customer_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "deliveries": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceSelectionRef"
+            },
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Deliveries",
+            "type": "array"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customer_id",
+          "branch_number",
+          "start",
+          "end",
+          "deliveries"
+        ],
+        "title": "InvoiceSelection",
+        "type": "object"
+      },
+      "InvoiceSelectionRef": {
+        "additionalProperties": false,
+        "properties": {
+          "delivery_id": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Delivery Id",
+            "type": "string"
+          },
+          "expected_version": {
+            "minimum": 1.0,
+            "title": "Expected Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "delivery_id",
+          "expected_version"
+        ],
+        "title": "InvoiceSelectionRef",
+        "type": "object"
+      },
       "InvoiceXmlCreate": {
         "properties": {
           "content_hash_sha256": {
@@ -403185,6 +403252,56 @@
           }
         ],
         "summary": "Offene Lieferpositionen für die Sammelfakturierung prüfen",
+        "tags": [
+          "sales",
+          "o2c",
+          "sales",
+          "o2c"
+        ]
+      }
+    },
+    "/api/v1/sales/o2c/invoice-selection": {
+      "post": {
+        "description": "Exakte Auswahl und Versionen erneut lesen. Keine Reservierung oder Buchung.",
+        "operationId": "invoice_selection_api_v1_sales_o2c_invoice_selection_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InvoiceSelection"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceControlGroup"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ausgewaehlte Lieferscheine vor der Sammelfakturierung erneut pruefen",
         "tags": [
           "sales",
           "o2c",

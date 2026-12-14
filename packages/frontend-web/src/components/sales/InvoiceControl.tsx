@@ -106,11 +106,11 @@ function Results({ group, selected, onToggle }: {
         </table>
       </div>
       <p className="text-right font-medium">Offen gesamt · {Object.entries(group.quantities_by_unit)
-        .map(([unit, value]) => amount(value) + ' ' + unit).join(' · ')}</p>
+        .map(([unit, value]) => `${amount(value)  } ${  unit}`).join(' · ')}</p>
       <p role="status" className="text-right text-sm">
         {selectedDeliveries.length
-          ? `${selectedDeliveries.length} Lieferschein${selectedDeliveries.length === 1 ? '' : 'e'} ausgewählt · `
-            + Object.entries(quantities).map(([unit, value]) => amount(value) + ' ' + unit).join(' · ')
+          ? `${selectedDeliveries.length} Lieferschein${selectedDeliveries.length === 1 ? '' : 'e'} ausgewählt · ${
+             Object.entries(quantities).map(([unit, value]) => `${amount(value)  } ${  unit}`).join(' · ')}`
           : 'Keine Lieferscheine ausgewählt.'}
       </p>
     </section>
@@ -128,7 +128,8 @@ function ControlForm(): JSX.Element {
   })
   const [groups, setGroups] = useState<Group[] | null>(null)
   const [selected, setSelected] = useState<Set<string>>(() => new Set())
-  const [busy, setBusy] = useState<'preview' | 'pdf' | null>(null)
+  const [busy, setBusy] = useState<'preview' | 'selection' | 'pdf' | null>(null)
+  const [selectionChecked, setSelectionChecked] = useState(false)
   const [error, setError] = useState('')
   const active = useRef<AbortController | null>(null)
   useEffect(() => () => active.current?.abort(), [])
@@ -139,6 +140,7 @@ function ControlForm(): JSX.Element {
     setBusy(null)
     setGroups(null)
     setSelected(new Set())
+    setSelectionChecked(false)
     setError('')
     setFilter(current => ({ ...current, [field]: value }))
   }
@@ -146,8 +148,9 @@ function ControlForm(): JSX.Element {
   const valid = filter.customer_id.trim() && filter.start && filter.end && filter.start <= filter.end
     && /^(?:[0-9]|1[0-9])$/.test(filter.branch_number)
 
-  async function load(kind: 'preview' | 'pdf'): Promise<void> {
-    if (!valid || active.current || (kind === 'pdf' && !groups?.length)) return
+  async function load(kind: 'preview' | 'selection' | 'pdf'): Promise<void> {
+    if (!valid || active.current || ((kind === 'pdf' || kind === 'selection') && !groups?.length)
+      || (kind === 'selection' && !selected.size)) return
     const controller = new AbortController()
     active.current = controller
     const { signal } = controller
@@ -158,14 +161,27 @@ function ControlForm(): JSX.Element {
       if (kind === 'preview') {
         setGroups(null)
         setSelected(new Set())
-        const { data } = await apiClient.post<Group[]>(endpoint + 'invoice-preview', body, { signal })
+        setSelectionChecked(false)
+        const { data } = await apiClient.post<Group[]>(`${endpoint  }invoice-preview`, body, { signal })
         if (signal.aborted) return
         if (!Array.isArray(data) || data.some(g => g.customer_id !== body.customer_id || g.branch_number !== body.branch_number)) {
           throw new Error('Auswahl stimmt nicht überein')
         }
         setGroups(data)
+      } else if (kind === 'selection') {
+        const deliveries = [...new Map((groups ?? []).flatMap(group => group.items)
+          .filter(item => selected.has(item.delivery_id))
+          .map(item => [item.delivery_id, { delivery_id: item.delivery_id, expected_version: item.version }])).values()]
+        const { data } = await apiClient.post<Group>(`${endpoint  }invoice-selection`, { ...body, deliveries }, { signal })
+        if (signal.aborted) return
+        const returned = new Set(data.items.map(item => item.delivery_id))
+        if (data.customer_id !== body.customer_id || data.branch_number !== body.branch_number
+          || returned.size !== selected.size || [...selected].some(id => !returned.has(id))) {
+          throw new Error('Auswahl stimmt nicht ueberein')
+        }
+        setSelectionChecked(true)
       } else {
-        const { data } = await apiClient.post<Blob>(endpoint + 'invoice-control.pdf', body, { responseType: 'blob', signal })
+        const { data } = await apiClient.post<Blob>(`${endpoint  }invoice-control.pdf`, body, { responseType: 'blob', signal })
         if (signal.aborted) return
         if (!(data instanceof Blob) || !data.size || data.type.split(';')[0] !== 'application/pdf') {
           throw new Error('Ungültiger Probedruck')
@@ -184,6 +200,7 @@ function ControlForm(): JSX.Element {
       if (!signal.aborted) {
         setGroups(null)
         setSelected(new Set())
+        setSelectionChecked(false)
         setError('Mengenkontrolle nicht verfügbar. Bitte Auswahl und Berechtigung prüfen.')
       }
     } finally {
@@ -221,11 +238,17 @@ function ControlForm(): JSX.Element {
         <Button type="button" variant="outline" disabled={!groups?.length || !!busy} onClick={() => void load('pdf')}>
           {busy === 'pdf' ? 'PDF wird erstellt…' : 'Probedruck als PDF'}
         </Button>
+        <Button type="button" variant="outline" disabled={!selected.size || !!busy}
+          onClick={() => void load('selection')}>
+          {busy === 'selection' ? 'Prüft…' : 'Auswahl erneut prüfen'}
+        </Button>
       </div>
       {error && <p role="alert">{error}</p>}
       {groups?.length === 0 && <p role="status">Keine offenen Lieferpositionen für diese Auswahl.</p>}
+      {selectionChecked && <p role="status">Auswahl aktuell geprüft. Vor der Übernahme wird erneut geprüft.</p>}
       {groups?.map(group => <Results key={group.currency} group={group} selected={selected}
         onToggle={(deliveryId, checked) => setSelected(current => {
+          setSelectionChecked(false)
           const next = new Set(current)
           if (checked) next.add(deliveryId)
           else next.delete(deliveryId)
