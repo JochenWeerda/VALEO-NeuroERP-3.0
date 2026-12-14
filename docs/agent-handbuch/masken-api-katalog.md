@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (831 Masken).
+> Generiert aus `app/core/screen_definitions.py` (829 Masken).
 
 ## Übersicht
 
@@ -239,7 +239,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `artikel/stuecklisten` | Stuecklisten | lager | niedrig | — | `GET /api/v1/masks/artikel/stuecklisten/agent-contract` |
 | `artikel/texte-medien` | Texte medien | lager | niedrig | — | `GET /api/v1/masks/artikel/texte-medien/agent-contract` |
 | `artikel/umrechnungen` | Umrechnungen | lager | niedrig | — | `GET /api/v1/masks/artikel/umrechnungen/agent-contract` |
-| `artikel/verpackungen` | Verpackungen | lager | niedrig | — | `GET /api/v1/masks/artikel/verpackungen/agent-contract` |
 | `artikel/zoll-intrastat` | Zoll Intrastat | lager | niedrig | — | `GET /api/v1/masks/artikel/zoll-intrastat/agent-contract` |
 | `auswertungen/abfrage-center` | Abfrage-Center | reporting | mittel | — | `GET /api/v1/masks/auswertungen/abfrage-center/agent-contract` |
 | `auswertungen/abfrage-generator` | Abfrage generator | reporting | niedrig | — | `GET /api/v1/masks/auswertungen/abfrage-generator/agent-contract` |
@@ -760,7 +759,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `silo/silo` | Silo | lager | niedrig | — | `GET /api/v1/masks/silo/silo/agent-contract` |
 | `stammdaten/artikel-stoffstrom` | Stoffstrom-Datensätze | stammdaten | niedrig | — | `GET /api/v1/masks/stammdaten/artikel-stoffstrom/agent-contract` |
 | `stammdaten/artikelbestandteile` | Neuen Bestandteil anlegen | stammdaten | niedrig | — | `GET /api/v1/masks/stammdaten/artikelbestandteile/agent-contract` |
-| `stammdaten/artikelverpackung` | Neue Verpackung anlegen | stammdaten | niedrig | — | `GET /api/v1/masks/stammdaten/artikelverpackung/agent-contract` |
 | `stammdaten/betriebsstaetten` | Neue Betriebsstätte | stammdaten | niedrig | — | `GET /api/v1/masks/stammdaten/betriebsstaetten/agent-contract` |
 | `stammdaten/hausbank` | Hausbank | finance | niedrig | — | `GET /api/v1/masks/stammdaten/hausbank/agent-contract` |
 | `stammdaten/hausbanken` | Neue Hausbank anlegen | stammdaten | niedrig | — | `GET /api/v1/masks/stammdaten/hausbanken/agent-contract` |
@@ -20493,35 +20491,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `artikel/verpackungen` — Verpackungen
-
-**Zweck:** Stamm- und Fachmaske fuer Verpackungen (artikel/verpackungen).
-
-| | |
-|---|---|
-| ScreenDefinition | `GET /api/v1/masks/artikel/verpackungen/screen-definition` |
-| Agent-Contract | `GET /api/v1/masks/artikel/verpackungen/agent-contract` |
-| Readiness | `GET /api/v1/masks/artikel/verpackungen/readiness` |
-| Rollout-Route | `/mask-rollout/artikel__verpackungen/:entityId` |
-| Adapter | `native` (temporary=nein) |
-
-**Data Sources:**
-
-- `entity` → `/api/v1/artikel/verpackungen/{entity_id}`
-
-**MCP-Tools (Domäne):**
-
-- `lager.bestand.get` — scope `lager:read`, Risiko niedrig
-- `lager.inventur.status` — scope `lager:read`, Risiko niedrig
-- `lager.inventur.propose_opening` — scope `lager:write`, Risiko hoch
-- `lager.stock_movement.stornieren` — scope `lager:write`, Risiko mittel
-
-**Beispiel-Prompts:**
-
-- Zeige Stammdaten fuer Verpackungen {entity_id}.
-
----
-
 ### `artikel/zoll-intrastat` — Zoll Intrastat
 
 **Zweck:** Gespeicherte Intrastat-Meldung mit ihren fachlichen Positionswerten lesen.
@@ -27124,29 +27093,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Oeffne Neuen Bestandteil anlegen.
-- Bearbeite Stammdaten.
-
----
-
-### `stammdaten/artikelverpackung` — Neue Verpackung anlegen
-
-**Zweck:** Neue Verpackung anlegen als Stammblatt pflegen.
-
-| | |
-|---|---|
-| ScreenDefinition | `GET /api/v1/masks/stammdaten/artikelverpackung/screen-definition` |
-| Agent-Contract | `GET /api/v1/masks/stammdaten/artikelverpackung/agent-contract` |
-| Readiness | `GET /api/v1/masks/stammdaten/artikelverpackung/readiness` |
-| Rollout-Route | `/mask-rollout/stammdaten__artikelverpackung/:entityId` |
-| Adapter | `native` (temporary=nein) |
-
-**Data Sources:**
-
-- `entity` → `/api/v1/artikel/verpackungen/{entity_id}`
-
-**Beispiel-Prompts:**
-
-- Oeffne Neue Verpackung anlegen.
 - Bearbeite Stammdaten.
 
 ---

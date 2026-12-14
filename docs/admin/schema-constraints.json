@@ -19420,25 +19420,6 @@
     ]
    ]
   },
-  "domain_shared.artikel_verpackungen": {
-   "regeln": [
-    [
-     "primaerschluessel",
-     "artikel_verpackungen_pkey",
-     "PRIMARY KEY (id)"
-    ]
-   ],
-   "indizes": [
-    [
-     "artikel_verpackungen_pkey",
-     "CREATE UNIQUE INDEX artikel_verpackungen_pkey ON domain_shared.artikel_verpackungen USING btree (id)"
-    ],
-    [
-     "ix_artikelverp_tenant_nr",
-     "CREATE UNIQUE INDEX ix_artikelverp_tenant_nr ON domain_shared.artikel_verpackungen USING btree (tenant_id, verpackungs_nr)"
-    ]
-   ]
-  },
   "domain_shared.audit_evidence": {
    "regeln": [
     [
