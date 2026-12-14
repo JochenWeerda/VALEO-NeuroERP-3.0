@@ -7,13 +7,14 @@ from decimal import Decimal
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from sqlalchemy.orm import Session
 
 from app.api.v1.schemas.base import TypedObjectOut
 from app.auth.beleg_roles import rollen_fuer
 from app.auth.deps import require_roles
 from app.core.database import get_db
+from app.core.exceptions import ConflictError
 from app.core.tenant import get_tenant_id
 from app.services.o2c_chain_service import O2CChainService
 
@@ -110,6 +111,24 @@ class InvoiceControlGroup(BaseModel):
     quantities_by_unit: dict[str, Decimal]
 
 
+class InvoiceSelectionRef(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    delivery_id: str = Field(min_length=1, max_length=64)
+    expected_version: int = Field(strict=True, ge=1)
+
+
+class InvoiceSelection(InvoiceControlFilter):
+    deliveries: list[InvoiceSelectionRef] = Field(min_length=1, max_length=100)
+
+    @model_validator(mode="after")
+    def unique_deliveries(self) -> "InvoiceSelection":
+        ids = [delivery.delivery_id for delivery in self.deliveries]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Lieferschein darf nur einmal ausgewaehlt werden")
+        return self
+
+
 @router.post(
     "/o2c/invoice-preview",
     response_model=list[InvoiceControlGroup],
@@ -126,6 +145,30 @@ def invoice_preview(
     response.headers["Cache-Control"] = "no-store"
     try:
         return O2CChainService(db, tenant_id).invoice_preview(user=user, **selection.model_dump())
+    except ValueError as exc:
+        raise HTTPException(422, "Zeitraum oder Lieferpositionen nicht plausibel") from exc
+
+
+@router.post(
+    "/o2c/invoice-selection",
+    response_model=InvoiceControlGroup,
+    summary="Ausgewaehlte Lieferscheine vor der Sammelfakturierung erneut pruefen",
+)
+def invoice_selection(
+    selection: InvoiceSelection,
+    response: Response,
+    tenant_id: str = Depends(get_tenant_id),
+    user: Any = _invoice_editor,
+    db: Session = _db_session,
+) -> dict[str, Any]:
+    """Exakte Auswahl und Versionen erneut lesen. Keine Reservierung oder Buchung."""
+    response.headers["Cache-Control"] = "no-store"
+    values = selection.model_dump()
+    deliveries = values.pop("deliveries")
+    try:
+        return O2CChainService(db, tenant_id).invoice_selection(user=user, deliveries=deliveries, **values)
+    except ConflictError as exc:
+        raise HTTPException(409, "Auswahl ist nicht mehr aktuell") from exc
     except ValueError as exc:
         raise HTTPException(422, "Zeitraum oder Lieferpositionen nicht plausibel") from exc
 

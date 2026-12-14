@@ -90,3 +90,22 @@ Der HTTP-Vertrag enthielt bereits expected_version, reichte den Wert aber nicht 
 Der HTTP-Vertragstest belegt die Weitergabe bis zum Dienst. Ein Diensttest belegt, dass eine veraltete Zielversion vor Quellabfrage, Positionslesung und Commit stoppt. Die bestehenden PostgreSQL-Parallelfälle über Kennung und Belegnummer übergeben die aktuelle Zielversion. Keine Sammelbuchung und kein Browsernachweis in diesem Paket.
 
 Nächster Schritt bleibt der angemeldete Browserlauf beider Rechnungslisten. Danach folgt die bediente Auswahl mehrerer Lieferscheine und die Buchungsabnahme mit erneuter Restmengenprüfung innerhalb derselben Transaktion.
+
+
+## Lieferscheinauswahl am 13.12.2026
+
+Die lesende Mengenkontrolle bietet je Währungsgruppe genau eine Auswahl pro
+Lieferschein. Mehrere Positionen desselben Lieferscheins werden gemeinsam
+markiert und nur einmal gezählt. Der Auswahlstand nennt die Zahl der Belege
+und summiert die offenen Mengen mit exakter Dezimalarithmetik je Einheit.
+
+Ein Filterwechsel oder eine neue Vorschau verwirft die vorherige Auswahl.
+Die Auswahl sendet keine Schreibanforderung und löst weiterhin weder Entwurf
+noch Buchung aus. Der Komponententest belegt zwei Positionen eines Belegs,
+eine zweite Einheit, die exakten Summen 3,001 kg und 3,000 EH sowie das
+Zurücksetzen und ausschließlich lesende Vorschauaufrufe.
+
+Nächster Schritt ist nach grüner CI der angemeldete Browserlauf auf dem
+gemeinsamen Prüfstand. Erst danach wird die ausgewählte Belegmenge an eine
+Entwurfs- oder Buchungsaktion angebunden; dabei bleiben Versions- und
+Restmengenprüfung innerhalb derselben Transaktion Pflicht.

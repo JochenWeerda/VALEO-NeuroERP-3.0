@@ -9,7 +9,8 @@ vi.mock('@/lib/api-client', () => ({ apiClient: { get: session.get, post: sessio
 
 const group = {
   customer_id: 'K1', branch_number: 0, currency: 'EUR', quantities_by_unit: { kg: '12.001', EH: '2.000' },
-  items: [{ item_id: 'P1', doc_number: 'LS-8', line_number: 3, document_date: '2026-03-29T10:00:00Z',
+  items: [{ item_id: 'P1', delivery_id: 'D1', version: 4, doc_number: 'LS-8', line_number: 3,
+    document_date: '2026-03-29T10:00:00Z',
     article_number: 'A1', description: 'Weizen', unit: 'kg', delivered_quantity: '13.000',
     allocated_quantity: '0.999', open_quantity: '12.001' }],
 }
@@ -70,6 +71,66 @@ it('bewahrt Dezimalstellen, trennt Währungen und lädt nur das PDF derselben Au
   expect(screen.queryByText(/^CHF ·/)).toBeNull()
   expect(screen.getByRole('button', { name: 'Probedruck als PDF' }).hasAttribute('disabled')).toBe(true)
   await waitFor(() => expect(revoke).toHaveBeenCalledWith('blob:kontrolle'), { timeout: 2000 })
+})
+
+it('wählt pro Lieferschein und summiert dessen Positionen ohne Schreibanforderung', async () => {
+  const selectionGroup = {
+    ...group,
+    quantities_by_unit: { kg: '3.001', EH: '3.000' },
+    items: [
+      { ...group.items[0], item_id: 'P1', delivery_id: 'D1', doc_number: 'LS-8', line_number: 1,
+        unit: 'kg', open_quantity: '1.001' },
+      { ...group.items[0], item_id: 'P2', delivery_id: 'D1', doc_number: 'LS-8', line_number: 2,
+        unit: 'kg', open_quantity: '2.000' },
+      { ...group.items[0], item_id: 'P3', delivery_id: 'D2', version: 5, doc_number: 'LS-9', line_number: 1,
+        unit: 'EH', open_quantity: '3.000' },
+    ],
+  }
+  session.post
+    .mockResolvedValueOnce({ data: [selectionGroup] })
+    .mockResolvedValueOnce({ data: [{ ...selectionGroup, branch_number: 1 }] })
+  await openControl()
+  click('Mengen prüfen')
+  expect(await screen.findAllByRole('checkbox')).toHaveLength(2)
+  expect(screen.getByText('Keine Lieferscheine ausgewählt.')).toBeTruthy()
+
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Lieferschein LS-8 auswählen' }))
+  expect(screen.getByText(/1 Lieferschein ausgewählt · 3,001 kg/)).toBeTruthy()
+  expect(screen.getAllByRole('row').filter(row => row.className.includes('bg-muted'))).toHaveLength(2)
+
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Lieferschein LS-9 auswählen' }))
+  expect(screen.getByText(/2 Lieferscheine ausgewählt · 3,001 kg · 3,000 EH/)).toBeTruthy()
+
+  change('Niederlassung (0–19)', '1')
+  expect(screen.queryByRole('checkbox')).toBeNull()
+  click('Mengen prüfen')
+  expect(await screen.findAllByRole('checkbox')).toHaveLength(2)
+  expect(screen.getByText('Keine Lieferscheine ausgewählt.')).toBeTruthy()
+  expect(session.post).toHaveBeenCalledTimes(2)
+  expect(session.post.mock.calls.every(call => call[0].endsWith('invoice-preview'))).toBe(true)
+})
+
+it('prüft nur die gewählten Lieferschein-IDs mit ihren Versionen erneut', async () => {
+  const selectionGroup = { ...group, items: [
+    group.items[0],
+    { ...group.items[0], item_id: 'P2', delivery_id: 'D2', version: 5, doc_number: 'LS-9' },
+  ] }
+  session.post.mockResolvedValueOnce({ data: [selectionGroup] }).mockResolvedValueOnce({ data: selectionGroup })
+  await openControl()
+  click('Mengen prüfen')
+  fireEvent.click(await screen.findByRole('checkbox', { name: 'Lieferschein LS-8 auswählen' }))
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Lieferschein LS-9 auswählen' }))
+  click('Auswahl erneut prüfen')
+  await screen.findByText(/Auswahl aktuell geprüft/)
+  expect(session.post).toHaveBeenNthCalledWith(2, '/api/v1/sales/o2c/invoice-selection', {
+    customer_id: 'K1', branch_number: 0, start: '2026-03-29', end: '2026-03-29',
+    deliveries: [
+      { delivery_id: 'D1', expected_version: 4 },
+      { delivery_id: 'D2', expected_version: 5 },
+    ],
+  }, expect.anything())
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Lieferschein LS-8 auswählen' }))
+  expect(screen.queryByText(/Auswahl aktuell geprüft/)).toBeNull()
 })
 
 it('verwirft verspätete Ergebnisse bei Filterwechsel', async () => {

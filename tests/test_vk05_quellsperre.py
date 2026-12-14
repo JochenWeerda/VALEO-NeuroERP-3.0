@@ -111,11 +111,12 @@ def belegpaar(require_db):
 
     url = make_url(os.environ["TEST_DATABASE_URL"])
     assert url.get_backend_name() == "postgresql" and pruefstand_erlaubt(url)
+    tenant, quelle, ziel = (str(uuid4()) for _ in range(3))
+    # Jede NullPool-Verbindung benoetigt den Testmandanten, auch beim Aufraeumen.
     engine = create_engine(url, poolclass=NullPool, connect_args={
         "application_name": "agent:codex-vk05", "connect_timeout": 5,
-        "options": "-c lock_timeout=10000 -c statement_timeout=15000",
+        "options": f"-c app.tenant_id={tenant} -c lock_timeout=10000 -c statement_timeout=15000",
     })
-    tenant, quelle, ziel = (str(uuid4()) for _ in range(3))
     nummer = f"LS-{uuid4().hex}"
     try:
         with engine.begin() as conn:

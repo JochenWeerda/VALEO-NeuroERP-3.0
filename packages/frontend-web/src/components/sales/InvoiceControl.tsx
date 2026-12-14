@@ -13,6 +13,8 @@ import { tenantFromToken } from '@/lib/tenant-from-token'
 
 type Position = {
   item_id: string
+  delivery_id: string
+  version: number
   doc_number: string
   document_date: string
   line_number: number
@@ -34,10 +36,55 @@ type Group = {
 const endpoint = '/api/v1/sales/o2c/'
 const amount = (value: string): string => value.replace('.', ',')
 
-function Results({ group }: { group: Group }): JSX.Element {
+function addDecimals(values: string[]): string {
+  const scale = values.reduce((max, value) => Math.max(max, (value.split('.')[1] ?? '').length), 0)
+  const factor = 10n ** BigInt(scale)
+  const total = values.reduce((sum, value) => {
+    const [whole, fraction = ''] = value.split('.')
+    return sum + BigInt(whole) * factor + BigInt(fraction.padEnd(scale, '0') || '0')
+  }, 0n)
+  if (!scale) return total.toString()
+  const whole = total / factor
+  const fraction = (total % factor).toString().padStart(scale, '0')
+  return `${whole}.${fraction}`
+}
+
+function selectedQuantities(items: Position[], selected: Set<string>): Record<string, string> {
+  const values = new Map<string, string[]>()
+  items.filter(item => selected.has(item.delivery_id)).forEach(item => {
+    values.set(item.unit, [...(values.get(item.unit) ?? []), item.open_quantity])
+  })
+  return Object.fromEntries([...values].map(([unit, quantities]) => [unit, addDecimals(quantities)]))
+}
+
+function Results({ group, selected, onToggle }: {
+  group: Group
+  selected: Set<string>
+  onToggle: (deliveryId: string, checked: boolean) => void
+}): JSX.Element {
+  const deliveries = [...new Map(group.items.map(item => [item.delivery_id, {
+    id: item.delivery_id,
+    number: item.doc_number,
+    version: item.version,
+    positions: group.items.filter(candidate => candidate.delivery_id === item.delivery_id).length,
+  }])).values()]
+  const selectedDeliveries = deliveries.filter(delivery => selected.has(delivery.id))
+  const quantities = selectedQuantities(group.items, selected)
   return (
     <section className="space-y-2">
       <h3 className="font-semibold">{group.currency} · {group.items.length} Positionen</h3>
+      <fieldset className="grid gap-2 rounded-md border p-3 sm:grid-cols-2">
+        <legend className="px-1 text-sm font-medium">Lieferscheine auswählen</legend>
+        {deliveries.map(delivery => (
+          <label key={delivery.id} className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-1" checked={selected.has(delivery.id)}
+              onChange={event => onToggle(delivery.id, event.target.checked)}
+              aria-label={`Lieferschein ${delivery.number} auswählen`} />
+            <span>{delivery.number} · {delivery.positions} {delivery.positions === 1 ? 'Position' : 'Positionen'}
+              <span className="block text-xs text-muted-foreground">Stand {delivery.version}</span></span>
+          </label>
+        ))}
+      </fieldset>
       <div className="overflow-x-auto">
         <table className="w-full whitespace-nowrap text-left text-sm tabular-nums">
           <thead><tr className="border-b text-muted-foreground">
@@ -46,7 +93,7 @@ function Results({ group }: { group: Group }): JSX.Element {
             <th className="text-right">Offen</th><th className="pl-2">Einheit</th>
           </tr></thead>
           <tbody>{group.items.map(item => (
-            <tr key={item.item_id} className="border-b">
+            <tr key={item.item_id} className={selected.has(item.delivery_id) ? 'border-b bg-muted/40' : 'border-b'}>
               <td className="py-2 pr-3">{formatBusinessDate(item.document_date)}</td>
               <td className="pr-3">{item.doc_number} / {item.line_number}</td>
               <td className="pr-3">{item.article_number} {item.description}</td>
@@ -59,7 +106,13 @@ function Results({ group }: { group: Group }): JSX.Element {
         </table>
       </div>
       <p className="text-right font-medium">Offen gesamt · {Object.entries(group.quantities_by_unit)
-        .map(([unit, value]) => amount(value) + ' ' + unit).join(' · ')}</p>
+        .map(([unit, value]) => `${amount(value)  } ${  unit}`).join(' · ')}</p>
+      <p role="status" className="text-right text-sm">
+        {selectedDeliveries.length
+          ? `${selectedDeliveries.length} Lieferschein${selectedDeliveries.length === 1 ? '' : 'e'} ausgewählt · ${
+             Object.entries(quantities).map(([unit, value]) => `${amount(value)  } ${  unit}`).join(' · ')}`
+          : 'Keine Lieferscheine ausgewählt.'}
+      </p>
     </section>
   )
 }
@@ -74,7 +127,9 @@ function ControlForm(): JSX.Element {
     return { customer_id: '', branch_number: '0', start: day, end: day }
   })
   const [groups, setGroups] = useState<Group[] | null>(null)
-  const [busy, setBusy] = useState<'preview' | 'pdf' | null>(null)
+  const [selected, setSelected] = useState<Set<string>>(() => new Set())
+  const [busy, setBusy] = useState<'preview' | 'selection' | 'pdf' | null>(null)
+  const [selectionChecked, setSelectionChecked] = useState(false)
   const [error, setError] = useState('')
   const active = useRef<AbortController | null>(null)
   useEffect(() => () => active.current?.abort(), [])
@@ -84,6 +139,8 @@ function ControlForm(): JSX.Element {
     active.current = null
     setBusy(null)
     setGroups(null)
+    setSelected(new Set())
+    setSelectionChecked(false)
     setError('')
     setFilter(current => ({ ...current, [field]: value }))
   }
@@ -91,8 +148,9 @@ function ControlForm(): JSX.Element {
   const valid = filter.customer_id.trim() && filter.start && filter.end && filter.start <= filter.end
     && /^(?:[0-9]|1[0-9])$/.test(filter.branch_number)
 
-  async function load(kind: 'preview' | 'pdf'): Promise<void> {
-    if (!valid || active.current || (kind === 'pdf' && !groups?.length)) return
+  async function load(kind: 'preview' | 'selection' | 'pdf'): Promise<void> {
+    if (!valid || active.current || ((kind === 'pdf' || kind === 'selection') && !groups?.length)
+      || (kind === 'selection' && !selected.size)) return
     const controller = new AbortController()
     active.current = controller
     const { signal } = controller
@@ -102,14 +160,28 @@ function ControlForm(): JSX.Element {
     try {
       if (kind === 'preview') {
         setGroups(null)
-        const { data } = await apiClient.post<Group[]>(endpoint + 'invoice-preview', body, { signal })
+        setSelected(new Set())
+        setSelectionChecked(false)
+        const { data } = await apiClient.post<Group[]>(`${endpoint  }invoice-preview`, body, { signal })
         if (signal.aborted) return
         if (!Array.isArray(data) || data.some(g => g.customer_id !== body.customer_id || g.branch_number !== body.branch_number)) {
           throw new Error('Auswahl stimmt nicht überein')
         }
         setGroups(data)
+      } else if (kind === 'selection') {
+        const deliveries = [...new Map((groups ?? []).flatMap(group => group.items)
+          .filter(item => selected.has(item.delivery_id))
+          .map(item => [item.delivery_id, { delivery_id: item.delivery_id, expected_version: item.version }])).values()]
+        const { data } = await apiClient.post<Group>(`${endpoint  }invoice-selection`, { ...body, deliveries }, { signal })
+        if (signal.aborted) return
+        const returned = new Set(data.items.map(item => item.delivery_id))
+        if (data.customer_id !== body.customer_id || data.branch_number !== body.branch_number
+          || returned.size !== selected.size || [...selected].some(id => !returned.has(id))) {
+          throw new Error('Auswahl stimmt nicht ueberein')
+        }
+        setSelectionChecked(true)
       } else {
-        const { data } = await apiClient.post<Blob>(endpoint + 'invoice-control.pdf', body, { responseType: 'blob', signal })
+        const { data } = await apiClient.post<Blob>(`${endpoint  }invoice-control.pdf`, body, { responseType: 'blob', signal })
         if (signal.aborted) return
         if (!(data instanceof Blob) || !data.size || data.type.split(';')[0] !== 'application/pdf') {
           throw new Error('Ungültiger Probedruck')
@@ -127,6 +199,8 @@ function ControlForm(): JSX.Element {
     } catch {
       if (!signal.aborted) {
         setGroups(null)
+        setSelected(new Set())
+        setSelectionChecked(false)
         setError('Mengenkontrolle nicht verfügbar. Bitte Auswahl und Berechtigung prüfen.')
       }
     } finally {
@@ -164,10 +238,22 @@ function ControlForm(): JSX.Element {
         <Button type="button" variant="outline" disabled={!groups?.length || !!busy} onClick={() => void load('pdf')}>
           {busy === 'pdf' ? 'PDF wird erstellt…' : 'Probedruck als PDF'}
         </Button>
+        <Button type="button" variant="outline" disabled={!selected.size || !!busy}
+          onClick={() => void load('selection')}>
+          {busy === 'selection' ? 'Prüft…' : 'Auswahl erneut prüfen'}
+        </Button>
       </div>
       {error && <p role="alert">{error}</p>}
       {groups?.length === 0 && <p role="status">Keine offenen Lieferpositionen für diese Auswahl.</p>}
-      {groups?.map(group => <Results key={group.currency} group={group} />)}
+      {selectionChecked && <p role="status">Auswahl aktuell geprüft. Vor der Übernahme wird erneut geprüft.</p>}
+      {groups?.map(group => <Results key={group.currency} group={group} selected={selected}
+        onToggle={(deliveryId, checked) => setSelected(current => {
+          setSelectionChecked(false)
+          const next = new Set(current)
+          if (checked) next.add(deliveryId)
+          else next.delete(deliveryId)
+          return next
+        })} />)}
     </form>
   )
 }
