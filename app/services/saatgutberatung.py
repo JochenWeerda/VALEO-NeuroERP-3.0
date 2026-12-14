@@ -27,7 +27,7 @@ from app.core.agrar_units import ArtikelEinheiten, normalisiere
 from app.core.preisbezug import Preis, PreisbezugNichtRechenbar, normiere
 from app.core.saatgut_einheiten import Kornbezug
 from app.services.preisbezug_position import StammUmrechnung, kalkulationsbezug
-from app.services.saatgut_position import Partie, partie_der_position, saatgut_artikel
+from app.services.saatgut_position import Partie, neueste_partie, partie_der_position, saatgut_artikel
 
 _EH = "einheit"
 _M2_JE_HA = Decimal(10_000)
@@ -53,6 +53,7 @@ class Beratung:
     gewicht_kg_je_ha: Optional[Decimal] = None
     verkaufseinheiten: list[dict[str, Any]] = field(default_factory=list)
     hinweise: list[str] = field(default_factory=list)
+    partie: Optional[str] = None             # Charge, deren TKG/Keimfaehigkeit/Netto gerechnet wurde
 
     def abbild(self) -> dict[str, Any]:
         eh = normalisiere(self.bestandseinheit) == _EH
@@ -65,6 +66,7 @@ class Beratung:
             "kosten_je_ha": _rund(self.kosten_je_ha),
             "gewicht_kg_je_ha": _rund(self.gewicht_kg_je_ha),
             "verkaufseinheiten": self.verkaufseinheiten,
+            "partie": self.partie,
             "hinweise": self.hinweise,
         }
 
@@ -129,12 +131,21 @@ def berate(db: Session, tenant_id: str, artikel: str, *, flaeche_ha: Decimal = D
     partie: Optional[Partie] = partie_der_position(db, tenant_id, stamm.artikel_id, None, charge) if charge else None
     if charge and partie is None:
         raise HTTPException(status_code=404, detail=f"Partie {charge} gibt es zu diesem Artikel nicht.")
+    vorbelegt = False
+    if partie is None:
+        # Ohne genannte Partie: juengste Charge mit Partiewerten vorbelegen (sonst bleibt EH <-> kg offen).
+        partie = neueste_partie(db, tenant_id, stamm.artikel_id)
+        vorbelegt = partie is not None
     eh = normalisiere(stamm.bestandseinheit) == _EH
     if koerner_je_m2 is None and kg_je_ha is None:
         kg_je_ha = _aussaatstaerke_der_sorte(db, tenant_id, nummer)
     grundlage = (f"{koerner_je_m2.normalize():f} keimfaehige Koerner/m2" if koerner_je_m2 is not None
                  else f"{kg_je_ha.normalize():f} kg/ha" if kg_je_ha is not None else "keine Aussaatstaerke")
     b = Beratung(nummer, stamm.bestandseinheit, flaeche_ha, grundlage)
+    b.partie = None if partie is None else partie.charge
+    if vorbelegt:
+        b.hinweise.append(f"Partie {partie.charge} vorbelegt (juengste Charge mit Partiewerten); fuer eine andere "
+                          "Partie die Charge angeben.")
     if koerner_je_m2 is None and kg_je_ha is None:
         b.hinweise.append("Aussaatstaerke fehlt: keimfaehige Koerner je m2 oder kg/ha angeben (oder an der Sorte "
                           "pflegen).")
@@ -195,6 +206,9 @@ def beratungszeilen(b: Beratung) -> list[dict[str, Any]]:
     a = b.abbild()
     eh = normalisiere(b.bestandseinheit) == _EH
     zeilen: list[dict[str, Any]] = [{"kennzahl": "Grundlage", "wert": a["grundlage"], "einheit": None, "rechenweg": None}]
+    if a["partie"]:
+        zeilen.append({"kennzahl": "Partie", "wert": a["partie"], "einheit": None,
+                       "rechenweg": "TKG, Keimfaehigkeit bzw. Netto je EH dieser Charge"})
     if a["eh_je_ha"]:
         zeilen.append({"kennzahl": "EH je ha", "wert": a["eh_je_ha"], "einheit": "EH/ha", "rechenweg": None})
     if a["kg_je_ha"]:

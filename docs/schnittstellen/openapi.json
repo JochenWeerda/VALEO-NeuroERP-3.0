@@ -23269,6 +23269,17 @@
             ],
             "title": "Einzelpreis"
           },
+          "gewicht_kg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gewicht Kg"
+          },
           "kontrakt": {
             "anyOf": [
               {
@@ -55595,6 +55606,18 @@
               }
             ],
             "title": "Rc Tatbestand"
+          },
+          "saatgut": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saatgut"
           },
           "source_line_id": {
             "anyOf": [
@@ -150826,6 +150849,17 @@
               }
             ],
             "title": "Kosten Je Ha"
+          },
+          "partie": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partie"
           },
           "verkaufseinheiten": {
             "items": {

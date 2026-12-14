@@ -25,6 +25,13 @@ from app.services.docflow_service import TRANSITIONS, DocflowService
 _ENDE = {"reversed", "cancelled"}
 
 
+
+def _gewicht_kg(saatgut) -> Decimal | None:
+    """Gewicht der Position in kg aus dem Saatgutabbild (``document_items.saatgut``), auf 0,01 kg."""
+    if not isinstance(saatgut, dict) or saatgut.get("kg") in (None, ""):
+        return None
+    return Decimal(str(saatgut["kg"])).quantize(Decimal("0.01"))
+
 def _d(wert: Any) -> Decimal:
     return Decimal(str(wert or 0))
 
@@ -83,6 +90,7 @@ def lies_beleg(svc: DocflowService, doc_id: str, darf: Optional[Darf] = None,
                 menge=_d(i.get("quantity")),
                 einheit=i.get("unit"),
                 charge=i.get("charge"),
+                gewicht_kg=_gewicht_kg(i.get("saatgut")),
                 kontrakt=i.get("contract_ref"),
                 lagerplatz=(i.get("metadata") or {}).get("lagerplatz") if isinstance(i.get("metadata"), dict) else None,
                 menge_uebernommen=(_d(i.get("quantity")) - offen[str(i["id"])]) if variante.folgebelege else None,

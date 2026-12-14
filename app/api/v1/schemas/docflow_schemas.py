@@ -30,6 +30,8 @@ class DocflowItemOut(BaseModel):
     contract_ref: Optional[str] = None
     lagerplatz: Optional[str] = None  # aus document_items.metadata
     rc_tatbestand: Optional[str] = None  # aus document_items.metadata
+    # Saatgut nach EH: Abbild der Position (EH, kg/dt ergaenzend, garantierte Koerner, Partie), ab Buchung fest.
+    saatgut: Optional[dict[str, Any]] = None
     tax_rate: float
     line_total_net: float
     line_total_tax: float

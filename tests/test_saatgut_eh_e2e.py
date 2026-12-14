@@ -228,3 +228,21 @@ def test_deklaration_nur_bei_bestand_in_eh_und_vollstaendig(s):
 
 
 from test_we_re_strecke import strecke  # noqa: E402,F401 - Fixture fuer Test 10
+
+
+def test_positionen_der_belegmaske_zeigen_das_gewicht_ergaenzend(s):
+    """Lieferschein in EH: die Positionen-Tabelle der Belegmaske fuehrt das Gewicht aus dem Abbild mit."""
+    from app.api.v1.schemas.docflow_schemas import DocflowCreateRequest
+    from app.services.docflow_belegadapter import lies_beleg
+    from app.services.docflow_service import DocflowService
+
+    aid = _artikel(s, "HYVIDO-L", "EH-EH", 900_000, "keimfaehig")
+    _partie(s, aid, "P-42", tkg=D(42), kf=D(95))
+    svc = DocflowService(s["db"], s["t"], "pruefer")
+    kennung = svc.create_document(DocflowCreateRequest.model_validate({
+        "doc_type": "sales_delivery", "customer_id": s["kunde"],
+        "items": [{"article_number": "HYVIDO-L", "quantity": 10, "unit": "EH", "charge": "P-42"},
+                  {"article_number": "HYVIDO-L", "quantity": 1, "unit": "EH"}]}))
+    positionen = lies_beleg(svc, kennung).positionen
+    assert [(p.menge, p.einheit, p.gewicht_kg) for p in positionen] == [
+        (D(10), "EH", D("397.89")), (D(1), "EH", None)]  # ohne Partie kein Gewicht - kein Raten
