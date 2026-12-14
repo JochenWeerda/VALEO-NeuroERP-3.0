@@ -165677,6 +165677,23 @@
         "title": "SystemsOverviewOut",
         "type": "object"
       },
+      "Tabelle": {
+        "properties": {
+          "items": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Tabelle",
+        "type": "object"
+      },
       "TagesabschlussAktuell": {
         "properties": {
           "barverkauf": {
@@ -353977,6 +353994,102 @@
         ]
       }
     },
+    "/api/v1/margenkontrolle/artikel/{artikel}/kalkulation/zeilen": {
+      "get": {
+        "operationId": "lies_kalkulationszeilen_api_v1_margenkontrolle_artikel__artikel__kalkulation_zeilen_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artikel",
+            "required": true,
+            "schema": {
+              "title": "Artikel",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tabelle"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kalkulation des Artikels als Tabelle (Register der Artikelmaske)",
+        "tags": [
+          "inventory",
+          "margenkontrolle"
+        ]
+      }
+    },
+    "/api/v1/margenkontrolle/artikel/{artikel}/nebenkostenvorgaben": {
+      "get": {
+        "operationId": "lies_artikelvorgaben_api_v1_margenkontrolle_artikel__artikel__nebenkostenvorgaben_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artikel",
+            "required": true,
+            "schema": {
+              "title": "Artikel",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tabelle"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Nebenkostenvorgaben des Artikels und seiner Warengruppe (Register der Artikelmaske)",
+        "tags": [
+          "inventory",
+          "margenkontrolle"
+        ]
+      }
+    },
     "/api/v1/margenkontrolle/belege/{beleg_id}/marge": {
       "get": {
         "operationId": "lies_belegmarge_api_v1_margenkontrolle_belege__beleg_id__marge_get",
@@ -354019,6 +354132,54 @@
           }
         ],
         "summary": "Marge des Belegs je Position",
+        "tags": [
+          "inventory",
+          "margenkontrolle"
+        ]
+      }
+    },
+    "/api/v1/margenkontrolle/belege/{beleg_id}/marge/zeilen": {
+      "get": {
+        "operationId": "lies_margenzeilen_api_v1_margenkontrolle_belege__beleg_id__marge_zeilen_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "beleg_id",
+            "required": true,
+            "schema": {
+              "title": "Beleg Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tabelle"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Marge je Position und Summe als Tabelle (Register von Angebot und Auftrag)",
         "tags": [
           "inventory",
           "margenkontrolle"

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10",
+  "generatedAt": "2026-12-14",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -20686,7 +20686,9 @@
         }
       ],
       "sensitive_fields": [
-        "purchase_price"
+        "purchase_price",
+        "kalkulation",
+        "nebenkostenvorgaben"
       ],
       "mcp_tool_ids": [
         "lager.bestand.get",

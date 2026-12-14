@@ -255,3 +255,58 @@ def _marge_der_position(db: Session, tenant_id: str, pos: dict[str, Any]) -> dic
                    rohertrag=str(k.rohertrag_position(menge)), _vk_wert=k.vk * menge,
                    _einstand_wert=k.einstand * menge)
     return eintrag
+
+
+# --------------------------------------------------------------------------------------------- Zeilen fuer Masken
+OHNE_SICHT = "Fuer Einkaufspreis und Marge fehlt die Berechtigung (Fachrolle MARGE_LESEN)."
+
+
+def _zeile(nr: int, bestandteil: str, betrag: Optional[str], einheit: Optional[str], herkunft: str = "",
+           rechenweg: str = "") -> dict[str, Any]:
+    return {"id": str(nr), "bestandteil": bestandteil, "betrag": betrag, "einheit": einheit, "herkunft": herkunft,
+            "rechenweg": rechenweg}
+
+
+def kalkulationszeilen(kalkulation: dict[str, Any]) -> list[dict[str, Any]]:
+    """Die Kalkulation des Artikels als Tabelle (Register der Artikelmaske): EK, Nebenkosten, Einstand, VK, Kennzahlen,
+    zuletzt die Hinweise."""
+    zeilen: list[dict[str, Any]] = []
+    einheit = kalkulation["einheit"]
+    bezug = f"EUR/{einheit}" if einheit else None
+    einstand = kalkulation["einstand"]
+    if einstand:
+        ek = einstand["ek"]
+        zeilen.append(_zeile(len(zeilen) + 1, "Einkaufspreis (Stamm)", ek["kalkulation"]["betrag"], bezug, "Stamm",
+                             ek["rechenweg"]))
+        for nk in einstand["nebenkosten"]:
+            zeilen.append(_zeile(len(zeilen) + 1, f"Nebenkosten {nk['art']}", nk["je_einheit"], bezug,
+                                 "Vorgabe" if nk["herkunft"] == Herkunft.KALKULATORISCH.value else "Beleg",
+                                 nk["rechenweg"]))
+        zeilen.append(_zeile(len(zeilen) + 1, "Einstandspreis", einstand["einstand"], bezug, einstand["herkunft"]))
+    vk = kalkulation["vk"]
+    if vk:
+        zeilen.append(_zeile(len(zeilen) + 1, "Verkaufspreis (Stamm)", vk["kalkulation"]["betrag"], bezug, "Stamm",
+                             vk["rechenweg"]))
+    k = kalkulation["kennzahlen"]
+    if k:
+        zeilen.append(_zeile(len(zeilen) + 1, "Rohertrag", k["rohertrag"], bezug))
+        zeilen.append(_zeile(len(zeilen) + 1, "Handelsspanne (vom VK)", k["spanne_prozent"], "%"))
+        zeilen.append(_zeile(len(zeilen) + 1, "Kalkulationsaufschlag (vom Einstand)", k["aufschlag_prozent"], "%"))
+    for hinweis in kalkulation["hinweise"]:
+        zeilen.append(_zeile(len(zeilen) + 1, "Hinweis", None, None, rechenweg=hinweis))
+    return zeilen
+
+
+def vorgabezeilen(db: Session, tenant_id: str, artikel: str) -> list[dict[str, Any]]:
+    """Aktive Vorgaben des Artikels und seiner Warengruppe, mit der Angabe, welche wirkt."""
+    stamm = _artikel(db, tenant_id, artikel)
+    eigene = vorgaben(db, tenant_id, artikel_id=stamm["id"])
+    gruppe = vorgaben(db, tenant_id, warengruppe_id=stamm["warengruppe_id"]) if stamm["warengruppe_id"] else []
+    arten = {v["art"].lower() for v in eigene}
+    zeilen = []
+    for ebene, liste in (("Artikel", eigene), ("Warengruppe", gruppe)):
+        for v in liste:
+            zeilen.append({**{k: v[k] for k in ("id", "art", "betrag", "einheit", "bezugsmenge", "bemerkung")},
+                           "ebene": ebene,
+                           "wirksam": ebene == "Artikel" or v["art"].lower() not in arten})
+    return zeilen

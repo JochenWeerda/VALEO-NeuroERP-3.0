@@ -13,7 +13,8 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.auth.bereich_roles import MARGE_LESEN, SCHREIBEN
+from app.auth.bereich_roles import MARGE_LESEN, MARGE_SICHT, SCHREIBEN
+from app.auth.deps import effective_roles, get_current_user
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.services import margenkontrolle
@@ -127,3 +128,50 @@ def deaktiviere_vorgabe(vorgabe_id: str, tenant_id: str = Depends(get_tenant_id)
     zeile = margenkontrolle.deaktiviere_vorgabe(db, tenant_id, vorgabe_id)
     db.commit()
     return zeile
+
+
+# ------------------------------------------------------------------ Register der Masken (Tabellenform, ``items``)
+class Tabelle(BaseModel):
+    items: list[dict[str, Any]]
+
+
+def _hat_sicht(user: dict) -> bool:
+    return bool(effective_roles(user.get("roles")) & set(MARGE_SICHT))
+
+
+@router.get("/artikel/{artikel}/kalkulation/zeilen", response_model=Tabelle,
+            summary="Kalkulation des Artikels als Tabelle (Register der Artikelmaske)")
+def lies_kalkulationszeilen(artikel: str, user: dict = Depends(get_current_user),
+                            tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
+    if not _hat_sicht(user):
+        return {"items": [{"id": "0", "bestandteil": "Hinweis", "rechenweg": margenkontrolle.OHNE_SICHT}]}
+    return {"items": margenkontrolle.kalkulationszeilen(margenkontrolle.kalkulation_des_artikels(db, tenant_id, artikel))}
+
+
+@router.get("/artikel/{artikel}/nebenkostenvorgaben", response_model=Tabelle,
+            summary="Nebenkostenvorgaben des Artikels und seiner Warengruppe (Register der Artikelmaske)")
+def lies_artikelvorgaben(artikel: str, user: dict = Depends(get_current_user),
+                         tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
+    if not _hat_sicht(user):
+        return {"items": [{"id": "0", "art": "Hinweis", "bemerkung": margenkontrolle.OHNE_SICHT}]}
+    return {"items": margenkontrolle.vorgabezeilen(db, tenant_id, artikel)}
+
+
+@router.get("/belege/{beleg_id}/marge/zeilen", response_model=Tabelle,
+            summary="Marge je Position und Summe als Tabelle (Register von Angebot und Auftrag)")
+def lies_margenzeilen(beleg_id: str, user: dict = Depends(get_current_user),
+                      tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
+    if not _hat_sicht(user):
+        return {"items": [{"id": "0", "bezeichnung": "Hinweis", "hinweis": margenkontrolle.OHNE_SICHT}]}
+    marge = margenkontrolle.marge_des_belegs(db, tenant_id, beleg_id)
+    zeilen = [{"id": p["position_id"], "zeile": p["zeile"], "artikel_nr": p["artikel_nr"],
+               "bezeichnung": p["bezeichnung"], "menge": p.get("menge"), "einheit": p["einheit"],
+               "einstand": (p["kennzahlen"] or {}).get("einstand"), "vk": (p["kennzahlen"] or {}).get("vk"),
+               "rohertrag": p["rohertrag"], "spanne_prozent": (p["kennzahlen"] or {}).get("spanne_prozent"),
+               "hinweis": p["hinweis"]} for p in marge["positionen"]]
+    summe = marge["summe"]
+    zeilen.append({"id": "summe", "zeile": None, "artikel_nr": None, "bezeichnung": "Summe Beleg",
+                   "menge": None, "einheit": "EUR", "einstand": summe["einstand"], "vk": summe["vk_netto"],
+                   "rohertrag": summe["rohertrag"], "spanne_prozent": summe["spanne_prozent"],
+                   "hinweis": None if summe["vollstaendig"] else "Nicht alle Positionen kalkulierbar."})
+    return {"items": zeilen}

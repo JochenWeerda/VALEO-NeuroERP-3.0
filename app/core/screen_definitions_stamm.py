@@ -184,6 +184,10 @@ def build_artikel_stamm() -> dict[str, Any]:
             stamm_tab_source("lieferanten", "/api/v1/articles/{entity_id}/suppliers"),
             stamm_tab_source("preise", "/api/v1/articles/{entity_id}/prices"),
             stamm_tab_source("dokumente", "/api/v1/articles/{entity_id}/documents"),
+            # Margenkontrolle (Spec preisbezug-saatguteinheiten-20261210, PR 3): ohne Sicht auf EK und Marge
+            # liefern beide Wege eine Hinweiszeile statt Zahlen.
+            stamm_tab_source("kalkulation", "/api/v1/margenkontrolle/artikel/{entity_id}/kalkulation/zeilen"),
+            stamm_tab_source("nebenkostenvorgaben", "/api/v1/margenkontrolle/artikel/{entity_id}/nebenkostenvorgaben"),
         ],
         tabs=[
             stamm_kopf_tab([*_ARTIKEL_STAMM, _feld("is_active", "Aktiv", "boolean", readOnly=True)]),
@@ -213,6 +217,22 @@ def build_artikel_stamm() -> dict[str, Any]:
                 {"key": "valid_from", "label": "Gueltig ab", "renderKind": "date", "sortable": True},
                 {"key": "valid_to", "label": "Gueltig bis", "renderKind": "date"},
             ]),
+            _register("kalkulation", "Kalkulation", "kalkulation", [
+                {"key": "bestandteil", "label": "Bestandteil", "width": 220},
+                {"key": "betrag", "label": "Betrag", "numeric": True, "width": 110},
+                {"key": "einheit", "label": "Bezug", "width": 90},
+                {"key": "herkunft", "label": "Herkunft", "width": 120},
+                {"key": "rechenweg", "label": "Rechenweg", "width": 360},
+            ]),
+            _register("nebenkostenvorgaben", "Nebenkostenvorgaben", "nebenkostenvorgaben", [
+                {"key": "art", "label": "Art", "width": 140, "sortable": True},
+                {"key": "betrag", "label": "Betrag (EUR)", "numeric": True, "width": 110},
+                {"key": "bezugsmenge", "label": "je Menge", "numeric": True, "width": 90},
+                {"key": "einheit", "label": "Einheit", "width": 80},
+                {"key": "ebene", "label": "Ebene", "width": 120},
+                {"key": "wirksam", "label": "Wirksam", "renderKind": "boolean", "width": 90},
+                {"key": "bemerkung", "label": "Bemerkung", "width": 240},
+            ]),
             _register("dokumente", "Dokumente", "dokumente", [
                 {"key": "document_name", "label": "Dokument", "width": 220, "sortable": True},
                 {"key": "document_type", "label": "Typ", "width": 120, "filterable": True},
@@ -236,8 +256,9 @@ def build_artikel_stamm() -> dict[str, Any]:
             "Welchen Verkaufspreis und Steuerschluessel hat Artikel {entity_id}?",
             "Welche Lieferanten liefern Artikel {entity_id} und zu welchem EK-Preis?",
             "Ist Artikel {entity_id} chargen- oder QS-pflichtig?",
+            "Welchen Einstandspreis und welche Spanne hat Artikel {entity_id}?",
         ],
-        sensitive_fields=["purchase_price"],
+        sensitive_fields=["purchase_price", "kalkulation", "nebenkostenvorgaben"],
         test_id="artikel-stamm",
         density="expertDense",
         context_rail="combined",
