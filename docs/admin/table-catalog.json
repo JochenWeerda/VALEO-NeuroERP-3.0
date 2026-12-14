@@ -16261,6 +16261,11 @@
               "name": "gebinde_berechnung",
               "nullable": true,
               "type": "jsonb"
+            },
+            {
+              "name": "preisbezug",
+              "nullable": true,
+              "type": "jsonb"
             }
           ],
           "foreign_keys": [
