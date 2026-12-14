@@ -131,15 +131,57 @@ def deaktiviere_vorgabe(vorgabe_id: str, tenant_id: str = Depends(get_tenant_id)
 
 
 # ------------------------------------------------------------------ Register der Masken (Tabellenform, ``items``)
-class Tabelle(BaseModel):
-    items: list[dict[str, Any]]
+class Kalkulationszeile(BaseModel):
+    id: str
+    bestandteil: str
+    betrag: Optional[str] = None
+    einheit: Optional[str] = None
+    herkunft: str = ""
+    rechenweg: str = ""
+
+
+class KalkulationsTabelle(BaseModel):
+    items: list[Kalkulationszeile]
+
+
+class Vorgabezeile(BaseModel):
+    id: str
+    art: str
+    betrag: Optional[Decimal] = None
+    einheit: Optional[str] = None
+    bezugsmenge: Optional[Decimal] = None
+    bemerkung: Optional[str] = None
+    ebene: Optional[str] = None
+    wirksam: Optional[bool] = None
+
+
+class VorgabeTabelle(BaseModel):
+    items: list[Vorgabezeile]
+
+
+class Margenzeile(BaseModel):
+    id: str
+    zeile: Optional[int] = None
+    artikel_nr: Optional[str] = None
+    bezeichnung: Optional[str] = None
+    menge: Optional[Any] = None
+    einheit: Optional[str] = None
+    einstand: Optional[str] = None
+    vk: Optional[str] = None
+    rohertrag: Optional[str] = None
+    spanne_prozent: Optional[str] = None
+    hinweis: Optional[str] = None
+
+
+class MargenTabelle(BaseModel):
+    items: list[Margenzeile]
 
 
 def _hat_sicht(user: dict) -> bool:
     return bool(effective_roles(user.get("roles")) & set(MARGE_SICHT))
 
 
-@router.get("/artikel/{artikel}/kalkulation/zeilen", response_model=Tabelle,
+@router.get("/artikel/{artikel}/kalkulation/zeilen", response_model=KalkulationsTabelle,
             summary="Kalkulation des Artikels als Tabelle (Register der Artikelmaske)")
 def lies_kalkulationszeilen(artikel: str, user: dict = Depends(get_current_user),
                             tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
@@ -148,7 +190,7 @@ def lies_kalkulationszeilen(artikel: str, user: dict = Depends(get_current_user)
     return {"items": margenkontrolle.kalkulationszeilen(margenkontrolle.kalkulation_des_artikels(db, tenant_id, artikel))}
 
 
-@router.get("/artikel/{artikel}/nebenkostenvorgaben", response_model=Tabelle,
+@router.get("/artikel/{artikel}/nebenkostenvorgaben", response_model=VorgabeTabelle,
             summary="Nebenkostenvorgaben des Artikels und seiner Warengruppe (Register der Artikelmaske)")
 def lies_artikelvorgaben(artikel: str, user: dict = Depends(get_current_user),
                          tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
@@ -157,7 +199,7 @@ def lies_artikelvorgaben(artikel: str, user: dict = Depends(get_current_user),
     return {"items": margenkontrolle.vorgabezeilen(db, tenant_id, artikel)}
 
 
-@router.get("/belege/{beleg_id}/marge/zeilen", response_model=Tabelle,
+@router.get("/belege/{beleg_id}/marge/zeilen", response_model=MargenTabelle,
             summary="Marge je Position und Summe als Tabelle (Register von Angebot und Auftrag)")
 def lies_margenzeilen(beleg_id: str, user: dict = Depends(get_current_user),
                       tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):

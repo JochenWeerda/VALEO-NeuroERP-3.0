@@ -92366,6 +92366,72 @@
         "title": "KalkulationsSchritt",
         "type": "object"
       },
+      "KalkulationsTabelle": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Kalkulationszeile"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "KalkulationsTabelle",
+        "type": "object"
+      },
+      "Kalkulationszeile": {
+        "properties": {
+          "bestandteil": {
+            "title": "Bestandteil",
+            "type": "string"
+          },
+          "betrag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betrag"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "herkunft": {
+            "default": "",
+            "title": "Herkunft",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "rechenweg": {
+            "default": "",
+            "title": "Rechenweg",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "bestandteil"
+        ],
+        "title": "Kalkulationszeile",
+        "type": "object"
+      },
       "KanonStatusOut": {
         "description": "Kanonischer Uebergabestatus der Kette, abgeleitet aus dem Ereignis-Log.",
         "properties": {
@@ -107770,6 +107836,143 @@
           "kontakt_email"
         ],
         "title": "MandantenantragIn",
+        "type": "object"
+      },
+      "MargenTabelle": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Margenzeile"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "MargenTabelle",
+        "type": "object"
+      },
+      "Margenzeile": {
+        "properties": {
+          "artikel_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikel Nr"
+          },
+          "bezeichnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezeichnung"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "einstand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einstand"
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hinweis"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "menge": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Menge"
+          },
+          "rohertrag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rohertrag"
+          },
+          "spanne_prozent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spanne Prozent"
+          },
+          "vk": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vk"
+          },
+          "zeile": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zeile"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "Margenzeile",
         "type": "object"
       },
       "MarkToMarketResult": {
@@ -165677,23 +165880,6 @@
         "title": "SystemsOverviewOut",
         "type": "object"
       },
-      "Tabelle": {
-        "properties": {
-          "items": {
-            "items": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "title": "Items",
-            "type": "array"
-          }
-        },
-        "required": [
-          "items"
-        ],
-        "title": "Tabelle",
-        "type": "object"
-      },
       "TagesabschlussAktuell": {
         "properties": {
           "barverkauf": {
@@ -175957,6 +176143,106 @@
           "id"
         ],
         "title": "VordruckOut",
+        "type": "object"
+      },
+      "VorgabeTabelle": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Vorgabezeile"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "VorgabeTabelle",
+        "type": "object"
+      },
+      "Vorgabezeile": {
+        "properties": {
+          "art": {
+            "title": "Art",
+            "type": "string"
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "betrag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betrag"
+          },
+          "bezugsmenge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezugsmenge"
+          },
+          "ebene": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ebene"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "wirksam": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wirksam"
+          }
+        },
+        "required": [
+          "id",
+          "art"
+        ],
+        "title": "Vorgabezeile",
         "type": "object"
       },
       "VorgelagerteErklaerungIn": {
@@ -354013,7 +354299,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Tabelle"
+                  "$ref": "#/components/schemas/KalkulationsTabelle"
                 }
               }
             },
@@ -354061,7 +354347,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Tabelle"
+                  "$ref": "#/components/schemas/VorgabeTabelle"
                 }
               }
             },
@@ -354157,7 +354443,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Tabelle"
+                  "$ref": "#/components/schemas/MargenTabelle"
                 }
               }
             },
