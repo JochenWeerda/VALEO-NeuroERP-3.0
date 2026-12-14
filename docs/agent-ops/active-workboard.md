@@ -11,6 +11,16 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-CRM-INFOKARTE-20261214 — zur Abnahme, Codex
+
+Nutzerauftrag 14.12.2026: Kachel Info-Karte unter CRM & Außendienst mit der geteilten Karte Futtermittelbetriebe PLZ 26 verbinden. Besitz: Launchpad-Konfiguration, LaunchpadBoard, Karten-Link-Helfer, zugehörige Navigationstests und eigener Handoff. Abnahme: Kachel und App-Suche öffnen die explizite HTTPS-Karte sicher in einem neuen Tab. Folgepaket: POI-Ebenen auf OpenStreetMap mit nachvollziehbarem KML-/GeoJSON-Import; Google My Maps ist die Quelle, kein OSM-Datenfeed. Keine Kundenkoordinaten übertragen, keine automatische Übernahme ungeprüfter Registerdaten von 2018.
+
+Stand 14.12.2026: Kachel, App-Katalog und Suche öffnen die aufgelöste Kartenadresse. 23 Navigationstests, Typprüfung, ESLint, Agent-Handbuch und sieben Masken-/Katalogchecks grün. vor_push stoppt ohne TEST_DATABASE_URL. [Übergabe und offenes OSM-Folgepaket](handshakes/codex-crm-info-karte-20261214.md). PR 359 nach zehn grünen Workflows als 50cf259 in main übernommen; main-CI läuft. PR 340 ist im Zielzweig von 338, PR 341 bis 343 sind in main. Doc-Drift-Neustart mangels Dispatch-Funktion weiterhin offen.
+
+## M4-CRM-POI-OSM — offen
+
+Ziel: alle eigenen POI-Ebenen auf der OSM-Basiskarte mit einzeln schaltbaren Ebenen und sicherer Importvorschau darstellen. Vorher Datenquelle KML/KMZ oder GeoJSON gegen vorhandene Kartenbausteine prüfen. Abnahme: Ebenenanzahl und Punktanzahl stimmen mit Import überein, fehlerhafte Koordinaten werden ausgewiesen, keine stillen Datenverluste und keine Übertragung von Kunden-POIs an OSM. Details in der Info-Karten-Übergabe.
+
 ## M2-EINKAUF-FACHVERTRAEGE-20261204 — zur Abnahme, Codex
 
 Zweig `codex/m2-einkauf-fachvertraege-20261204`. Dateibesitz umfasst Aktionsverträge für Einkaufsangebot und Anlieferavis sowie ihre Tests und Register. Abnahme durch Claude nach Übergabe. Steuer, Fibu und laufende Belegkopf-Waves sind außerhalb des Claims.
