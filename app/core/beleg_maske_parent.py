@@ -48,6 +48,17 @@ from app.core.belegvertrag import BELEGARTEN, WAEHRUNGEN, Belegvariante
 # ── Konstanten ──────────────────────────────────────────────────────────────
 
 REITER: tuple[str, ...] = ("kopf", "positionen", "kette", "dokumente", "historie")
+
+# Margenkontrolle direkt in Angebot und Auftrag (Spec preisbezug-saatguteinheiten-20261210, Regel 4): eigenes Register
+# hinter den Positionen; ohne Fachrolle liefert der Weg nur einen Hinweis (app/api/v1/endpoints/margenkontrolle.py).
+MARGE_BELEGARTEN: frozenset[str] = frozenset({"sales_offer", "sales_order"})
+
+
+def reiter(belegart: str) -> tuple[str, ...]:
+    """Register der Belegart in Maskenreihenfolge."""
+    if belegart in MARGE_BELEGARTEN:
+        return ("kopf", "positionen", "marge", "kette", "dokumente", "historie")
+    return REITER
 """Unveraenderliche Register-Tabs in der Belegmaske (Vererbung)."""
 
 _PARTNER_LABEL = {"kunde": "Kunde", "lieferant": "Lieferant"}
@@ -225,6 +236,37 @@ def beleg_kette_tab() -> dict[str, Any]:
     }
 
 
+def beleg_marge_tab() -> dict[str, Any]:
+    """Marge je Position und Summe: Einstand, VK, Rohertrag, Spanne im Kalkulationspreisbezug (nur mit Recht)."""
+    return {
+        "key": "marge",
+        "label": "Marge",
+        "lazy": True,
+        "keepAlive": False,
+        "tables": [{
+            "key": "marge",
+            "label": "Marge je Position",
+            "dataSourceKey": "marge",
+            "serverPagination": False,
+            "pageSize": 50,
+            "virtualized": True,
+            "rowHeight": 44,
+            "columns": [
+                _spalte("zeile", "Pos.", numeric=True, width=60),
+                _spalte("artikel_nr", "Artikel", width=120, filterable=True),
+                _spalte("bezeichnung", "Bezeichnung", width=220, filterable=True),
+                _spalte("menge", "Menge", numeric=True, renderKind="number", width=100),
+                _spalte("einheit", "Bezug", width=90),
+                _spalte("einstand", "Einstand", numeric=True, width=110),
+                _spalte("vk", "VK", numeric=True, width=110),
+                _spalte("rohertrag", "Rohertrag", numeric=True, width=110),
+                _spalte("spanne_prozent", "Spanne %", numeric=True, width=90),
+                _spalte("hinweis", "Hinweis", width=260),
+            ],
+        }],
+    }
+
+
 def beleg_dokumente_tab() -> dict[str, Any]:
     """Dokumente-Register: eingescannte/hochgeladene Belege."""
     return {
@@ -281,10 +323,13 @@ def beleg_historie_tab() -> dict[str, Any]:
 # ── Datensquellen-Builder ──────────────────────────────────────────────────
 
 def beleg_data_sources(belegart: str) -> list[dict[str, Any]]:
-    """Zentrale Datensquellen fuer einen Beleg (alle Kinder gleich)."""
+    """Zentrale Datensquellen fuer einen Beleg (alle Kinder gleich; Marge nur in Angebot und Auftrag)."""
+    marge = ([{"key": "marge", "endpoint": "/api/v1/margenkontrolle/belege/{entity_id}/marge/zeilen", "pageSize": 50}]
+             if belegart in MARGE_BELEGARTEN else [])
     return [
         {"key": "entity", "endpoint": _pfad(belegart, "/kopf")},
         {"key": "positionen", "endpoint": _pfad(belegart, "/tabs/positionen"), "pageSize": 50},
+        *marge,
         {"key": "kette", "endpoint": _pfad(belegart, "/tabs/kette"), "pageSize": 25},
         {"key": "dokumente", "endpoint": _pfad(belegart, "/tabs/dokumente"), "pageSize": 25},
         {"key": "historie", "endpoint": _pfad(belegart, "/tabs/historie"), "pageSize": 25},
@@ -705,6 +750,7 @@ def build_beleg_maske_parent(
                 "columns": beleg_positionsspalten(variante),
             }],
         },
+        *([beleg_marge_tab()] if belegart in MARGE_BELEGARTEN else []),
         beleg_kette_tab(),
         beleg_dokumente_tab(),
         beleg_historie_tab(),

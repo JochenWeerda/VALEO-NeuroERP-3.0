@@ -19,6 +19,9 @@ from sqlalchemy.exc import IntegrityError
 from app.services import branchenprofil_warengruppen as profil
 from app.services.mengeneinheiten_grund import GRUNDEINHEITEN
 
+# Stammdatenpflege mit Sicht auf den EK (Einkauf); die Sicht selbst prueft test_margenkontrolle.
+_STAMM = {"sub": "stamm", "roles": ["EINKAUF_BEARBEITEN"]}
+
 _PFAD = Path(__file__).resolve().parents[1] / "alembic" / "versions" / "mengeneinheitengruppe_artikel_20261211.py"
 _spec = importlib.util.spec_from_file_location("mengeneinheitengruppe_artikel", _PFAD)
 migration = importlib.util.module_from_spec(_spec)
@@ -169,23 +172,23 @@ async def test_artikelanlage_uebernimmt_den_vorschlag_der_warengruppe(artikelman
     from app.api.v1.endpoints.articles import create_article
 
     db, tenant = artikelmandant
-    mais = await create_article(_neu(warengruppe_nr="521"), tenant_id=tenant, db=db)
+    mais = await create_article(_neu(warengruppe_nr="521"), tenant_id=tenant, db=db, user=_STAMM)
     assert (mais.mengeneinheitengruppe_nr, mais.kalkulation_preiseinheit) == ("EH-EH", "eh")
 
     # Vorschlag ist anpassbar: andere Gruppe, bewusst keine, abweichender Preisbezug
-    hybrid = await create_article(_neu(warengruppe_nr="511", mengeneinheitengruppe_nr="EH-EH"), tenant_id=tenant, db=db)
+    hybrid = await create_article(_neu(warengruppe_nr="511", mengeneinheitengruppe_nr="EH-EH"), tenant_id=tenant, db=db, user=_STAMM)
     assert hybrid.mengeneinheitengruppe_nr == "EH-EH"
-    ohne = await create_article(_neu(warengruppe_nr="521", mengeneinheitengruppe_nr=""), tenant_id=tenant, db=db)
+    ohne = await create_article(_neu(warengruppe_nr="521", mengeneinheitengruppe_nr=""), tenant_id=tenant, db=db, user=_STAMM)
     assert ohne.mengeneinheitengruppe_id is None and ohne.kalkulation_preiseinheit is None
-    duenger = await create_article(_neu(warengruppe_nr="311", preiseinheit_abweichend="T"), tenant_id=tenant, db=db)
+    duenger = await create_article(_neu(warengruppe_nr="311", preiseinheit_abweichend="T"), tenant_id=tenant, db=db, user=_STAMM)
     assert (duenger.mengeneinheitengruppe_nr, duenger.preiseinheit_abweichend, duenger.kalkulation_preiseinheit) == (
         "LOSE-DT", "t", "t")
 
     with pytest.raises(HTTPException) as fehler:
-        await create_article(_neu(preiseinheit_abweichend="zentner"), tenant_id=tenant, db=db)
+        await create_article(_neu(preiseinheit_abweichend="zentner"), tenant_id=tenant, db=db, user=_STAMM)
     assert fehler.value.status_code == 422
     with pytest.raises(HTTPException) as fehler:
-        await create_article(_neu(mengeneinheitengruppe_nr="GIBT-ES-NICHT"), tenant_id=tenant, db=db)
+        await create_article(_neu(mengeneinheitengruppe_nr="GIBT-ES-NICHT"), tenant_id=tenant, db=db, user=_STAMM)
     assert fehler.value.status_code == 422
 
 
@@ -196,17 +199,17 @@ async def test_aenderung_fuellt_nur_eine_leere_gruppe(artikelmandant):
     from app.api.v1.schemas.inventory import ArticleUpdate
 
     db, tenant = artikelmandant
-    leer = await create_article(_neu(), tenant_id=tenant, db=db)
+    leer = await create_article(_neu(), tenant_id=tenant, db=db, user=_STAMM)
     assert leer.mengeneinheitengruppe_id is None
-    neu = await update_article(leer.id, ArticleUpdate(warengruppe_nr="531"), tenant_id=tenant, db=db)
+    neu = await update_article(leer.id, ArticleUpdate(warengruppe_nr="531"), tenant_id=tenant, db=db, user=_STAMM)
     assert neu.mengeneinheitengruppe_nr == "EH-EH"
 
-    gepflegt = await update_article(leer.id, ArticleUpdate(warengruppe_nr="311"), tenant_id=tenant, db=db)
+    gepflegt = await update_article(leer.id, ArticleUpdate(warengruppe_nr="311"), tenant_id=tenant, db=db, user=_STAMM)
     assert gepflegt.mengeneinheitengruppe_nr == "EH-EH"  # gepflegte Gruppe bleibt beim Wechsel der Warengruppe
 
-    zurueck = await update_article(leer.id, ArticleUpdate(preiseinheit_abweichend="kg"), tenant_id=tenant, db=db)
+    zurueck = await update_article(leer.id, ArticleUpdate(preiseinheit_abweichend="kg"), tenant_id=tenant, db=db, user=_STAMM)
     assert zurueck.kalkulation_preiseinheit == "kg"
-    wieder = await update_article(leer.id, ArticleUpdate(preiseinheit_abweichend=""), tenant_id=tenant, db=db)
+    wieder = await update_article(leer.id, ArticleUpdate(preiseinheit_abweichend=""), tenant_id=tenant, db=db, user=_STAMM)
     assert (wieder.preiseinheit_abweichend, wieder.kalkulation_preiseinheit) == (None, "eh")
 
 

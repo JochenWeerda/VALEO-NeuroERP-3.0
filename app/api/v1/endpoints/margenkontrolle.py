@@ -13,8 +13,8 @@ from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.auth.bereich_roles import MARGE_LESEN, MARGE_SICHT, SCHREIBEN
-from app.auth.deps import effective_roles, get_current_user
+from app.auth.bereich_roles import MARGE_LESEN, SCHREIBEN, hat_marge_sicht
+from app.auth.deps import get_current_user
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.services import margenkontrolle
@@ -178,7 +178,7 @@ class MargenTabelle(BaseModel):
 
 
 def _hat_sicht(user: dict) -> bool:
-    return bool(effective_roles(user.get("roles")) & set(MARGE_SICHT))
+    return hat_marge_sicht(user)
 
 
 @router.get("/artikel/{artikel}/kalkulation/zeilen", response_model=KalkulationsTabelle,

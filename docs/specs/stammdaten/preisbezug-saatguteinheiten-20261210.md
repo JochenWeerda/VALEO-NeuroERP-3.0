@@ -103,8 +103,9 @@ Die Partiedaten bleiben für Qualitätsnachweis und Aussaatberatung erhalten.
    des Belegs je Warenposition und als Summe; kalkulatorischer Einstand aus dem Stamm-EK, nicht aus dem gleitenden
    Durchschnitt (der enthält tatsächliche Kosten, Vorgaben würden doppelt zählen). Wege unter
    `/api/v1/margenkontrolle/…`; lesen mit der neuen Fachrolle `MARGE_LESEN`, dem Einkauf, dem Controlling oder der
-   Leitung, Vorgaben pflegen Einkauf und Controlling. Offen: Anzeige in den Studio-Masken; der Stamm-EK ist in den
-   Artikellesewegen noch für alle sichtbar.
+   Leitung, Vorgaben pflegen Einkauf und Controlling. Anzeige: Register Kalkulation in der Artikelmaske, Register
+   Marge in Angebot und Auftrag (14.12.2026). Artikellesewege, Lieferanten-EK, Positionskontext, Scan und Listenexport
+   leeren den Einkaufspreis ohne diese Sicht; wer ihn nicht sieht, kann ihn beim Speichern nicht überschreiben.
 4. **Saatgut nach EH:** Artikelmerkmale Kornzahl je EH und Bezugsbasis (physisch oder keimfähig); EH je Gebinde über
    Gebindefaktoren; Partie liefert TKG und Keimfähigkeit an `ChargenEinheiten` (EH → kg); Bestand in EH, Gewicht
    ergänzend. Umgesetzt 14.12.2026: Deklaration am Artikel (nur bei Bestand in EH), Partiewerte an der Charge

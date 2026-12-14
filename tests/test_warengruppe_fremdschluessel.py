@@ -17,6 +17,9 @@ from sqlalchemy.exc import IntegrityError
 
 pytestmark = pytest.mark.integration
 
+# Stammdatenpflege mit Sicht auf den EK (Einkauf); die Sicht selbst prueft test_margenkontrolle.
+_STAMM = {"sub": "stamm", "roles": ["EINKAUF_BEARBEITEN"]}
+
 _PFAD = Path(__file__).resolve().parents[1] / "alembic" / "versions" / "warengruppe_fk_20261210.py"
 _spec = importlib.util.spec_from_file_location("warengruppe_fk", _PFAD)
 migration = importlib.util.module_from_spec(_spec)
@@ -101,18 +104,18 @@ async def test_artikelmaske_schreibt_die_nummer_als_fremdschluessel(db, monkeypa
                      {"t": tenant}).scalar()
     monkeypatch.setattr(db, "commit", db.flush)
 
-    neu = await update_article(aid, ArticleUpdate(warengruppe_nr="112"), tenant_id=tenant, db=db)
+    neu = await update_article(aid, ArticleUpdate(warengruppe_nr="112"), tenant_id=tenant, db=db, user=_STAMM)
     assert (neu.warengruppe_id, neu.warengruppe_nr, neu.warengruppe_bezeichnung) == (f"w112-{tenant}", "112", "Gerste")
     assert neu.warengruppe == "Getreide"  # Kontierungsgruppe unberuehrt
-    assert (await get_article(aid, tenant_id=tenant, db=db)).warengruppe_nr == "112"
+    assert (await get_article(aid, tenant_id=tenant, db=db, user=_STAMM)).warengruppe_nr == "112"
 
     with pytest.raises(HTTPException) as fehler:
-        await update_article(aid, ArticleUpdate(warengruppe_nr="999"), tenant_id=tenant, db=db)
+        await update_article(aid, ArticleUpdate(warengruppe_nr="999"), tenant_id=tenant, db=db, user=_STAMM)
     assert fehler.value.status_code == 422 and "999" in fehler.value.detail
 
     db.execute(text("UPDATE domain_shared.warengruppen SET aktiv = false WHERE id = :w"), {"w": f"w111-{tenant}"})
     with pytest.raises(HTTPException):
-        await update_article(aid, ArticleUpdate(warengruppe_nr="111"), tenant_id=tenant, db=db)
+        await update_article(aid, ArticleUpdate(warengruppe_nr="111"), tenant_id=tenant, db=db, user=_STAMM)
 
-    leer = await update_article(aid, ArticleUpdate(warengruppe_nr=""), tenant_id=tenant, db=db)
+    leer = await update_article(aid, ArticleUpdate(warengruppe_nr=""), tenant_id=tenant, db=db, user=_STAMM)
     assert leer.warengruppe_id is None and leer.warengruppe_nr is None
