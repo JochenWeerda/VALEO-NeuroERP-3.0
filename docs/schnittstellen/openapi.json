@@ -23399,6 +23399,73 @@
         "title": "BenchmarkCockpitOut",
         "type": "object"
       },
+      "Beratungstabelle": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Beratungszeile"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "Beratungstabelle",
+        "type": "object"
+      },
+      "Beratungszeile": {
+        "properties": {
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kennzahl": {
+            "title": "Kennzahl",
+            "type": "string"
+          },
+          "rechenweg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rechenweg"
+          },
+          "wert": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wert"
+          }
+        },
+        "required": [
+          "id",
+          "kennzahl"
+        ],
+        "title": "Beratungszeile",
+        "type": "object"
+      },
       "BestaetigenIn": {
         "additionalProperties": false,
         "properties": {
@@ -150680,6 +150747,105 @@
         "title": "Saatgut",
         "type": "object"
       },
+      "SaatgutBeratung": {
+        "properties": {
+          "artikel": {
+            "title": "Artikel",
+            "type": "string"
+          },
+          "bedarf": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bedarf"
+          },
+          "bestandseinheit": {
+            "title": "Bestandseinheit",
+            "type": "string"
+          },
+          "eh_je_ha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eh Je Ha"
+          },
+          "flaeche_ha": {
+            "title": "Flaeche Ha",
+            "type": "string"
+          },
+          "gewicht_kg_je_ha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gewicht Kg Je Ha"
+          },
+          "grundlage": {
+            "title": "Grundlage",
+            "type": "string"
+          },
+          "hinweise": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hinweise",
+            "type": "array"
+          },
+          "kg_je_ha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kg Je Ha"
+          },
+          "kosten_je_ha": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kosten Je Ha"
+          },
+          "verkaufseinheiten": {
+            "items": {
+              "$ref": "#/components/schemas/Verkaufseinheit"
+            },
+            "title": "Verkaufseinheiten",
+            "type": "array"
+          }
+        },
+        "required": [
+          "artikel",
+          "bestandseinheit",
+          "flaeche_ha",
+          "grundlage",
+          "verkaufseinheiten",
+          "hinweise"
+        ],
+        "title": "SaatgutBeratung",
+        "type": "object"
+      },
       "SaatgutCreate": {
         "description": "Schema for creating Saatgut",
         "properties": {
@@ -173401,6 +173567,34 @@
           "plan_summary"
         ],
         "title": "VerifyPlanResponse",
+        "type": "object"
+      },
+      "Verkaufseinheit": {
+        "properties": {
+          "anzahl": {
+            "title": "Anzahl",
+            "type": "string"
+          },
+          "einheit": {
+            "title": "Einheit",
+            "type": "string"
+          },
+          "faktor": {
+            "title": "Faktor",
+            "type": "string"
+          },
+          "menge": {
+            "title": "Menge",
+            "type": "string"
+          }
+        },
+        "required": [
+          "einheit",
+          "faktor",
+          "anzahl",
+          "menge"
+        ],
+        "title": "Verkaufseinheit",
         "type": "object"
       },
       "VerladungOut": {
@@ -402835,6 +403029,268 @@
         "tags": [
           "runtime",
           "operations"
+        ]
+      }
+    },
+    "/api/v1/saatgutberatung/{artikel}": {
+      "get": {
+        "operationId": "berate_api_v1_saatgutberatung__artikel__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artikel",
+            "required": true,
+            "schema": {
+              "title": "Artikel",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Flaeche in ha",
+            "in": "query",
+            "name": "flaeche_ha",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "default": "1",
+              "description": "Flaeche in ha",
+              "title": "Flaeche Ha"
+            }
+          },
+          {
+            "description": "Keimfaehige Koerner je m2",
+            "in": "query",
+            "name": "koerner_je_m2",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Keimfaehige Koerner je m2",
+              "title": "Koerner Je M2"
+            }
+          },
+          {
+            "description": "Aussaatstaerke in kg/ha",
+            "in": "query",
+            "name": "kg_je_ha",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Aussaatstaerke in kg/ha",
+              "title": "Kg Je Ha"
+            }
+          },
+          {
+            "description": "Partie (Charge) fuer TKG/Gewicht",
+            "in": "query",
+            "name": "charge",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Partie (Charge) fuer TKG/Gewicht",
+              "title": "Charge"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaatgutBeratung"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Saatgutberatung fuer einen Artikel",
+        "tags": [
+          "agrar",
+          "saatgutberatung"
+        ]
+      }
+    },
+    "/api/v1/saatgutberatung/{artikel}/zeilen": {
+      "get": {
+        "operationId": "beratungszeilen_api_v1_saatgutberatung__artikel__zeilen_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artikel",
+            "required": true,
+            "schema": {
+              "title": "Artikel",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Flaeche in ha",
+            "in": "query",
+            "name": "flaeche_ha",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "default": "1",
+              "description": "Flaeche in ha",
+              "title": "Flaeche Ha"
+            }
+          },
+          {
+            "description": "Keimfaehige Koerner je m2",
+            "in": "query",
+            "name": "koerner_je_m2",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Keimfaehige Koerner je m2",
+              "title": "Koerner Je M2"
+            }
+          },
+          {
+            "description": "Aussaatstaerke in kg/ha",
+            "in": "query",
+            "name": "kg_je_ha",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Aussaatstaerke in kg/ha",
+              "title": "Kg Je Ha"
+            }
+          },
+          {
+            "description": "Partie (Charge) fuer TKG/Gewicht",
+            "in": "query",
+            "name": "charge",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Partie (Charge) fuer TKG/Gewicht",
+              "title": "Charge"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Beratungstabelle"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Saatgutberatung als Tabelle (Register der Artikelmaske)",
+        "tags": [
+          "agrar",
+          "saatgutberatung"
         ]
       }
     },

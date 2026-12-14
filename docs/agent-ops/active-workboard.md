@@ -1886,3 +1886,5 @@ SAATGUT-EH-20261214 (Claude, Branch claude/saatgut-eh-20261214, Spec preisbezug-
 
 
 WEITERE-ANGABEN-ZUGEKLAPPT-20261214 (Claude, Branch claude/weitere-angaben-zugeklappt-20261214, Vorgabe Belegeinstieg wie L3): Anlageformular der Belege zeigt "Weitere Angaben" zugeklappt (`creation.layout.tabs[].collapsed`, SectionPageRenderer mit aria-expanded); Sprung per Anker, Alt+n oder Feldfehler klappt den Abschnitt auf. Belegmasken 1.32.0.
+
+SAATGUTBERATUNG-20261214 (Claude, Branch claude/saatgutberatung-20261214, Spec preisbezug-saatguteinheiten PR 5): EH/ha aus Aussaatstaerke und Deklaration, Bedarf je Flaeche auf Verkaufseinheiten gerundet, Kosten/ha, Gewicht/ha nur mit Partiewerten; Dienst `app/services/saatgutberatung.py`, Weg `/api/v1/saatgutberatung/{artikel}`, Register in der Artikelmaske; Abnahmetest 9.
