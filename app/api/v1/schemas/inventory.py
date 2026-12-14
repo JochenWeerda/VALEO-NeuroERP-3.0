@@ -106,8 +106,6 @@ class ArticleBase(BaseSchema):
     weight: Optional[Decimal] = Field(None, ge=0, description="Weight per unit")
     dimensions: Optional[str] = Field(None, max_length=50, description="Dimensions (LxWxH)")
     # Extended Einheiten (Preis-Bezugsgroesse, Gebinde)
-    einheit_typ: Optional[str] = Field(None, max_length=20, description="Unit type (weight, volume, etc.)")
-    einheit_faktor: Optional[Decimal] = Field(None, description="Conversion factor to base unit")
     mengeneinheitengruppe_nr: Optional[str] = Field(
         None, max_length=20, description="Mengeneinheitengruppe (gruppe_nr, aktiv, desselben Mandanten); bei der Anlage "
                                          "ohne Angabe der Vorschlag der Warengruppe")
@@ -119,8 +117,6 @@ class ArticleBase(BaseSchema):
         None, gt=0, description="Koerner je EH laut Deklaration (Zuechter/Verpackung); nur mit Kornbezug")
     saatgut_kornbezug: Optional[str] = Field(
         None, max_length=20, description="Bezug der Kornzahl: physisch oder keimfaehig (garantiert keimfaehige Koerner)")
-    gebinde_groesse: Optional[Decimal] = Field(None, ge=0, description="Package/container size")
-    gebinde_einheit: Optional[str] = Field(None, max_length=20, description="Package unit code, e.g. 'Sa' (Sack)")
 
 
 class ArticleCreate(ArticleBase):
@@ -199,8 +195,6 @@ class ArticleUpdate(BaseSchema):
     max_stock: Optional[Decimal] = Field(None, ge=0, description="Maximum stock level")
     weight: Optional[Decimal] = Field(None, ge=0, description="Weight per unit")
     dimensions: Optional[str] = Field(None, max_length=50, description="Dimensions")
-    einheit_typ: Optional[str] = Field(None, max_length=20, description="Unit type (weight, volume, etc.)")
-    einheit_faktor: Optional[Decimal] = Field(None, description="Conversion factor to base unit")
     mengeneinheitengruppe_nr: Optional[str] = Field(
         None, max_length=20, description="Mengeneinheitengruppe (gruppe_nr, aktiv, desselben Mandanten); bei der Anlage "
                                          "ohne Angabe der Vorschlag der Warengruppe")
@@ -212,8 +206,6 @@ class ArticleUpdate(BaseSchema):
         None, gt=0, description="Koerner je EH laut Deklaration (Zuechter/Verpackung); nur mit Kornbezug")
     saatgut_kornbezug: Optional[str] = Field(
         None, max_length=20, description="Bezug der Kornzahl: physisch oder keimfaehig (garantiert keimfaehige Koerner)")
-    gebinde_groesse: Optional[Decimal] = Field(None, ge=0, description="Package/container size")
-    gebinde_einheit: Optional[str] = Field(None, max_length=20, description="Package unit code, e.g. 'Sa' (Sack)")
     is_active: Optional[bool] = Field(None, description="Whether article is active")
     image_url: Optional[str] = Field(None, max_length=500, description="Product image URL (auto-fetched or manually set)")
 

@@ -1,16 +1,16 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 820,
+  "tables": 819,
   "by_class": {
-   "A": 752,
+   "A": 751,
    "B": 22,
    "C": 8,
    "D": 38
   },
-  "rls_enabled": 720,
+  "rls_enabled": 719,
   "tenant_types": {
-   "character varying": 335,
+   "character varying": 334,
    "character varying(100)": 9,
    "character varying(120)": 63,
    "character varying(128)": 1,
@@ -4820,14 +4820,6 @@
   },
   {
    "table": "domain_shared.artikel_stoffstrom",
-   "class": "A",
-   "tenant_type": "character varying",
-   "rls": true,
-   "force_rls": false,
-   "policies": 4
-  },
-  {
-   "table": "domain_shared.artikel_verpackungen",
    "class": "A",
    "tenant_type": "character varying",
    "rls": true,

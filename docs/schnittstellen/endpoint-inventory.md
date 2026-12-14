@@ -65,7 +65,6 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `artikel_mengeneinheiten` | Mengeneinheiten und Mengeneinheitengruppen — Artikelstamm. |
 | `artikel_stamm_ext` | Artikelstamm-Erweiterungen: Folgeartikel, Inventurgruppen, Wiegungsgruppen. |
 | `artikel_stoffstrom` | Artikelstoffstrom — THG/CO2-Bewertung und Nachhaltigkeitsattribute je Artikel. |
-| `artikel_verpackung` | Artikelverpackung [AVP] — Gebinde-Stammdaten (1-3 Stufen). |
 | `asset_accounting` | Anlagenbuchhaltung (Asset Accounting) — thin-router pattern with sqlalchemy.text() |
 | `asset_ledger_connector` | VALEO Suite Anlagen (Asset Ledger) – Connector API. |
 | `atlas_zollausfuhr` | ATLAS Zollausfuhr — German customs export declaration (ECS Phase 2). |

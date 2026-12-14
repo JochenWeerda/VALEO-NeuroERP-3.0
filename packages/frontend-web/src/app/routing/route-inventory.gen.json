@@ -1251,11 +1251,6 @@
       "source": "alias"
     },
     {
-      "module": "@/pages/artikel/verpackungen",
-      "path": "artikel/verpackungen",
-      "source": "alias"
-    },
-    {
       "module": "@/pages/artikel/zoll-intrastat",
       "path": "artikel/zoll-intrastat",
       "source": "alias"
@@ -5218,11 +5213,6 @@
     {
       "module": "@/pages/stammdaten/artikelbestandteile",
       "path": "stammdaten/artikelbestandteile",
-      "source": "auto"
-    },
-    {
-      "module": "@/pages/stammdaten/artikelverpackung",
-      "path": "stammdaten/artikelverpackung",
       "source": "auto"
     },
     {
