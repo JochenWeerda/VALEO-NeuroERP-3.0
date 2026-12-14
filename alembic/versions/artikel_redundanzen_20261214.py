@@ -26,6 +26,10 @@ depends_on = None
 ARTIKEL = "domain_inventory.articles"
 VERPACKUNG = "domain_shared.artikel_verpackungen"
 
+# destruktiv: einheit_typ/einheit_faktor/gebinde_groesse/gebinde_einheit, artikel_verpackungen und article_units
+# werden durch Mengeneinheitengruppe und Gebinde-Mengeneinheiten abgeloest (Spec PR 6); die Migration haelt vorher
+# an, sobald irgendwo ein Wert steht, und das downgrade legt Spalten und Tabellen wieder an.
+
 
 def upgrade() -> None:
     op.execute(f"""
