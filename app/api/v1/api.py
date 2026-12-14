@@ -30,6 +30,7 @@ from app.api.v1.endpoints import (
     journal_entries,
     articles,
     standardartikel,
+    margenkontrolle,
     branchenprofil,
     sales_blanket_orders,
     credit_management,
@@ -881,6 +882,11 @@ api_router.include_router(
     standardartikel.router,
     prefix="/stammdaten/standardartikel",
     tags=["inventory", "einrichtung"]
+)
+api_router.include_router(
+    margenkontrolle.router,
+    prefix="/margenkontrolle",
+    tags=["inventory", "margenkontrolle"]
 )
 api_router.include_router(
     branchenprofil.router,
