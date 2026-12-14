@@ -32509,6 +32509,26 @@
               "type": "boolean"
             },
             {
+              "name": "einheit_typ",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "einheit_faktor",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "gebinde_groesse",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "gebinde_einheit",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
               "name": "etikett_druck",
               "nullable": true,
               "type": "boolean"
@@ -32875,26 +32895,6 @@
             },
             {
               "name": "preiseinheit_abweichend",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "einheit_typ",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "einheit_faktor",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "gebinde_groesse",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "gebinde_einheit",
               "nullable": true,
               "type": "character varying"
             },
