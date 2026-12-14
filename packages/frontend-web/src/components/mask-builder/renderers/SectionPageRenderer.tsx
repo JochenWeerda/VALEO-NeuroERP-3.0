@@ -15,6 +15,11 @@ export interface PageSection {
   label: string
   /** Lazy sections mount once they approach the viewport or are jumped to. */
   lazy: boolean
+  /**
+   * Starts closed behind a disclosure button (rare details such as "Weitere Angaben"). The content mounts when the
+   * section is opened — by the button, its anchor, Alt+n or a request to reveal a field in it.
+   */
+  collapsed?: boolean
   render: () => ReactNode
 }
 
@@ -112,7 +117,14 @@ export function SectionPageRenderer({
     () => new Set(sections.filter((section, index) => index === 0 || !section.lazy).map((section) => section.key)),
   )
 
+  const [opened, setOpened] = useState<Set<string>>(() => new Set())
   const sectionKeys = sections.map((section) => section.key).join('|')
+  const collapsedKeys = new Set(sections.filter((section) => section.collapsed).map((section) => section.key))
+  const isOpen = (key: string): boolean => !collapsedKeys.has(key) || opened.has(key)
+
+  const openSection = useCallback((key: string) => {
+    setOpened((current) => (current.has(key) ? current : new Set(current).add(key)))
+  }, [])
 
   const mountSection = useCallback((key: string) => {
     setMounted((current) => (current.has(key) ? current : new Set(current).add(key)))
@@ -189,11 +201,12 @@ export function SectionPageRenderer({
     const element = sectionRefs.current.get(key)
     if (!element) return
     mountSection(key)
+    openSection(key)
     setActiveKey(key)
     jumpPinRef.current = { key, until: Date.now() + JUMP_PIN_MS }
     element.scrollIntoView?.({ block: 'start', behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
     if (moveFocus) element.querySelector<HTMLElement>('[data-section-heading]')?.focus({ preventScroll: true })
-  }, [mountSection])
+  }, [mountSection, openSection])
 
   useEffect(() => {
     const root = rootRef.current
@@ -289,6 +302,8 @@ export function SectionPageRenderer({
       <div className="space-y-8 pt-4">
         {sections.map((section) => {
           const headingId = `${idPrefix}-${section.key}-heading`
+          const contentId = `${idPrefix}-${section.key}-content`
+          const open = isOpen(section.key)
           return (
             <section
               key={section.key}
@@ -303,12 +318,43 @@ export function SectionPageRenderer({
               style={{ scrollMarginTop: stickyHeight + ANCHOR_GAP_PX }}
               className="space-y-3"
             >
-              <h2 id={headingId} tabIndex={-1} data-section-heading className="text-base font-semibold text-foreground focus:outline-none">
-                {section.label}
-              </h2>
-              {mounted.has(section.key)
-                ? section.render()
-                : <div className="min-h-32 rounded-md border border-dashed border-border" aria-busy="true" />}
+              {section.collapsed ? (
+                <h2 id={headingId} className="text-base font-semibold text-foreground">
+                  <button
+                    type="button"
+                    data-section-heading
+                    aria-expanded={open}
+                    aria-controls={contentId}
+                    data-testid={`page-section-toggle-${section.key}`}
+                    onClick={() => setOpened((current) => {
+                      const next = new Set(current)
+                      if (next.has(section.key)) next.delete(section.key)
+                      else next.add(section.key)
+                      return next
+                    })}
+                    className={cn(
+                      'inline-flex min-h-11 items-center gap-2 rounded-md pr-2 text-left',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    )}
+                  >
+                    <span aria-hidden="true" className={cn('inline-block transition-transform', open && 'rotate-90')}>
+                      ›
+                    </span>
+                    {section.label}
+                  </button>
+                </h2>
+              ) : (
+                <h2 id={headingId} tabIndex={-1} data-section-heading className="text-base font-semibold text-foreground focus:outline-none">
+                  {section.label}
+                </h2>
+              )}
+              {!open ? null : (
+                <div id={contentId}>
+                  {mounted.has(section.key)
+                    ? section.render()
+                    : <div className="min-h-32 rounded-md border border-dashed border-border" aria-busy="true" />}
+                </div>
+              )}
             </section>
           )
         })}

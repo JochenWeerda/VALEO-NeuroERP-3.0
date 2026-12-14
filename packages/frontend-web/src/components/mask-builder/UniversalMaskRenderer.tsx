@@ -369,6 +369,7 @@ function RenderFromPlan({
           key: tab.key,
           label: tab.label,
           lazy: tab.lazy,
+          collapsed: tab.collapsed,
           render: () => renderTab(tab.key),
         })),
         ...(plan.shell.processRibbon && !plan.visibleTabs.some((tab) => tab.key === PROCESS_FLOW_SECTION_KEY)

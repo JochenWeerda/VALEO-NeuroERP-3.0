@@ -841,8 +841,8 @@ def build_beleg_maske_parent(
                 ),
             ],
         }
-        # Anordnung wie L3: oben der Partner, darunter sofort die Positionen; der vorbelegte Kopf liegt im Register
-        # "Weitere Angaben" (Ausnahmen wie Dreiecksgeschaeft, abweichende Adresse, Texte). Systemfelder erscheinen
+        # Anordnung wie L3: oben der Partner, darunter sofort die Positionen; der vorbelegte Kopf liegt im zugeklappten
+        # Abschnitt "Weitere Angaben" (Ausnahmen wie Dreiecksgeschaeft, abweichende Adresse, Texte). Systemfelder erscheinen
         # nicht. ``fields`` bleibt die vollstaendige Liste der Eingaben.
         partnerfeld = "supplier_id" if variante.partnerrolle == "lieferant" else "customer_id"
         weitere = [feld["key"] for feld in definition["creation"]["fields"]
@@ -850,7 +850,8 @@ def build_beleg_maske_parent(
         definition["creation"]["layout"] = {
             "fields": ["doc_number", partnerfeld],
             "tabs": [{"key": "positionen", "label": "Positionen", "fields": ["items"]},
-                     {"key": "weitere", "label": "Weitere Angaben", "fields": weitere}],
+                     # Zugeklappt: die Ausnahmen oeffnen erst bei Bedarf (Klick, Sprung, Fehler in einem ihrer Felder).
+                     {"key": "weitere", "label": "Weitere Angaben", "fields": weitere, "collapsed": True}],
         }
 
     if workflow is not None:
