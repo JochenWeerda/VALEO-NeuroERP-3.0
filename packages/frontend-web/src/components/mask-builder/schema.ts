@@ -402,6 +402,8 @@ export interface ScreenTabDefinition {
   label: string
   lazy?: boolean
   keepAlive?: boolean
+  /** Durchgehende Seite: Abschnitt startet zugeklappt (seltene Angaben); oeffnet per Klick, Sprung oder Fehlerhinweis. */
+  collapsed?: boolean
   fields?: ScreenFieldDefinition[]
   tables?: ScreenTableDefinition[]
   dataSourceKeys?: string[]
@@ -633,7 +635,7 @@ export interface ScreenDefinition {
      * Optional arrangement of `fields` by key: `fields` on top, then registers (first one open). `fields` stays the
      * complete list of inputs; a key missing here is not drawn (e.g. a system field the server fills).
      */
-    layout?: { fields: string[]; tabs: Array<{ key: string; label: string; fields: string[] }> }
+    layout?: { fields: string[]; tabs: Array<{ key: string; label: string; fields: string[]; collapsed?: boolean }> }
   }
   creationContext?: { screen_id: string; definition_hash: string }
   schemaVersion: 1
