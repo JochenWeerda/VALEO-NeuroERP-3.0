@@ -90345,7 +90345,7 @@
         "type": "object"
       },
       "InventoryLotOut": {
-        "description": "Eine Zeile aus ``domain_inventory.inventory_lots``.\n\n``GET /lager/lots`` liefert ``SELECT *`` — deshalb bildet dieses Modell alle\n16 Spalten ab. ``POST /lager/lots`` gibt nur die zehn Felder zurueck, die es\nselbst gesetzt hat; die uebrigen bleiben leer.",
+        "description": "Eine Zeile aus ``domain_inventory.inventory_lots``.\n\n``GET /lager/lots`` liefert ``SELECT *`` — deshalb bildet dieses Modell alle\n20 Spalten ab. ``POST /lager/lots`` gibt nur die zehn Felder zurueck, die es\nselbst gesetzt hat; die uebrigen bleiben leer.",
         "properties": {
           "article_id": {
             "title": "Article Id",
@@ -90392,6 +90392,18 @@
             "title": "Initial Qty",
             "type": "string"
           },
+          "keimfaehigkeit_prozent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Keimfaehigkeit der Partie in %",
+            "title": "Keimfaehigkeit Prozent"
+          },
           "lot_number": {
             "title": "Lot Number",
             "type": "string"
@@ -90408,6 +90420,18 @@
             ],
             "description": "Mindesthaltbarkeitsdatum, FEFO-Sortierschluessel",
             "title": "Mhd"
+          },
+          "netto_kg_je_eh": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Gemessenes Nettogewicht je EH in kg",
+            "title": "Netto Kg Je Eh"
           },
           "qs_status": {
             "anyOf": [
@@ -90431,6 +90455,18 @@
               }
             ],
             "title": "Received At"
+          },
+          "saatgut_partie_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Saatgutpartie, aus der fehlende Werte kommen",
+            "title": "Saatgut Partie Id"
           },
           "sperrgrund": {
             "anyOf": [
@@ -90458,6 +90494,18 @@
           "tenant_id": {
             "title": "Tenant Id",
             "type": "string"
+          },
+          "tkg_gramm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Tausendkorngewicht der Partie in g",
+            "title": "Tkg Gramm"
           },
           "unit": {
             "anyOf": [
