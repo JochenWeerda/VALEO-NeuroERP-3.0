@@ -160,4 +160,31 @@ def test_marge_nur_mit_sicht_auf_ek():
     for pfad, weg in wege.items():
         rollen = {z for d in weg.dependant.dependencies for z in (getattr(d.call, "__closure__", None) or ())
                   for z in ([z.cell_contents] if isinstance(z.cell_contents, tuple) else [])}
-        assert rollen, f"{pfad}: kein Rollenschutz"
+        angemeldet = any(d.call.__name__ == "get_current_user" for d in weg.dependant.dependencies)
+        # Tabellenwege der Masken pruefen die Sicht selbst (Hinweiszeile statt 403), brauchen aber die Anmeldung.
+        assert rollen or (pfad.endswith(("/zeilen", "/artikel/{artikel}/nebenkostenvorgaben")) and angemeldet), \
+            f"{pfad}: kein Rollenschutz"
+
+
+def test_register_der_artikelmaske_mit_und_ohne_sicht(m):
+    from app.api.v1.endpoints.margenkontrolle import lies_artikelvorgaben, lies_kalkulationszeilen
+    from app.services.margenkontrolle import OHNE_SICHT, lege_vorgabe_an
+
+    db, t = m["db"], m["t"]
+    lege_vorgabe_an(db, t, warengruppe_id=m["wg"], art="fracht", betrag=D(15), einheit="t")
+    lege_vorgabe_an(db, t, warengruppe_id=m["wg"], art="maut", betrag=D(1), einheit="t")
+    lege_vorgabe_an(db, t, artikel_id="KAS-1", art="maut", betrag=D("0.50"), einheit="t")
+    einkauf = {"sub": "e", "roles": ["EINKAUF_BEARBEITEN"]}
+    zeilen = lies_kalkulationszeilen("KAS-1", user=einkauf, tenant_id=t, db=db)["items"]
+    assert [(z["bestandteil"], z["betrag"]) for z in zeilen] == [
+        ("Einkaufspreis (Stamm)", "28.5000"), ("Nebenkosten fracht", "1.5000"), ("Nebenkosten maut", "0.0500"),
+        ("Einstandspreis", "30.0500"), ("Verkaufspreis (Stamm)", "33.5000"), ("Rohertrag", "3.4500"),
+        ("Handelsspanne (vom VK)", "10.30"), ("Kalkulationsaufschlag (vom Einstand)", "11.48")]
+    vorgaben = lies_artikelvorgaben("KAS-1", user=einkauf, tenant_id=t, db=db)["items"]
+    assert sorted((v["ebene"], v["art"], v["wirksam"]) for v in vorgaben) == [
+        ("Artikel", "maut", True), ("Warengruppe", "fracht", True), ("Warengruppe", "maut", False)]
+
+    verkauf = {"sub": "v", "roles": ["SALES_BEARBEITEN"]}
+    ohne = lies_kalkulationszeilen("KAS-1", user=verkauf, tenant_id=t, db=db)["items"]
+    assert ohne == [{"id": "0", "bestandteil": "Hinweis", "rechenweg": OHNE_SICHT}]
+    assert lies_artikelvorgaben("KAS-1", user=verkauf, tenant_id=t, db=db)["items"][0]["bemerkung"] == OHNE_SICHT
