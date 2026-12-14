@@ -7,7 +7,7 @@ Mandanten. Wird ein Vertreter geloescht, verliert der Partner nur die Zuordnung.
 from alembic import op
 
 revision = "vertreter_am_partner_20261214"
-down_revision = "preisbezug_position_20261214"
+down_revision = "nebenkostenvorgaben_20261214"
 branch_labels = None
 depends_on = None
 

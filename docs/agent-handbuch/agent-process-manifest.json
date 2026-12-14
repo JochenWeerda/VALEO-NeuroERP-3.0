@@ -20686,7 +20686,9 @@
         }
       ],
       "sensitive_fields": [
-        "purchase_price"
+        "purchase_price",
+        "kalkulation",
+        "nebenkostenvorgaben"
       ],
       "mcp_tool_ids": [
         "lager.bestand.get",

@@ -13243,6 +13243,64 @@
     ]
    ]
   },
+  "domain_inventory.nebenkostenvorgaben": {
+   "regeln": [
+    [
+     "check",
+     "ck_nebenkostenvorgaben_ziel",
+     "CHECK (((artikel_id IS NULL) <> (warengruppe_id IS NULL)))"
+    ],
+    [
+     "check",
+     "nebenkostenvorgaben_art_check",
+     "CHECK ((btrim((art)::text) <> ''::text))"
+    ],
+    [
+     "check",
+     "nebenkostenvorgaben_betrag_check",
+     "CHECK ((betrag >= (0)::numeric))"
+    ],
+    [
+     "check",
+     "nebenkostenvorgaben_bezugsmenge_check",
+     "CHECK ((bezugsmenge > (0)::numeric))"
+    ],
+    [
+     "check",
+     "nebenkostenvorgaben_einheit_check",
+     "CHECK ((btrim((einheit)::text) <> ''::text))"
+    ],
+    [
+     "fremdschluessel",
+     "fk_nebenkostenvorgaben_artikel",
+     "FOREIGN KEY (artikel_id, tenant_id) REFERENCES domain_inventory.articles(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "fremdschluessel",
+     "fk_nebenkostenvorgaben_warengruppe",
+     "FOREIGN KEY (warengruppe_id, tenant_id) REFERENCES domain_shared.warengruppen(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "primaerschluessel",
+     "nebenkostenvorgaben_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "nebenkostenvorgaben_pkey",
+     "CREATE UNIQUE INDEX nebenkostenvorgaben_pkey ON domain_inventory.nebenkostenvorgaben USING btree (id)"
+    ],
+    [
+     "uq_nebenkostenvorgaben_artikel_art",
+     "CREATE UNIQUE INDEX uq_nebenkostenvorgaben_artikel_art ON domain_inventory.nebenkostenvorgaben USING btree (tenant_id, artikel_id, lower((art)::text)) WHERE (aktiv AND (artikel_id IS NOT NULL))"
+    ],
+    [
+     "uq_nebenkostenvorgaben_warengruppe_art",
+     "CREATE UNIQUE INDEX uq_nebenkostenvorgaben_warengruppe_art ON domain_inventory.nebenkostenvorgaben USING btree (tenant_id, warengruppe_id, lower((art)::text)) WHERE (aktiv AND (warengruppe_id IS NOT NULL))"
+    ]
+   ]
+  },
   "domain_inventory.pick_list_lines": {
    "regeln": [
     [

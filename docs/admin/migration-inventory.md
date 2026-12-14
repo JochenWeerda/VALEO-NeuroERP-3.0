@@ -416,6 +416,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `merge_wave104_20260326` | Merge Wave 104 migrations with main head |
 | `mobile_event_queue_20260619` | MOB-SYNC-001: Mobile Offline-Sync Event-Queue |
 | `nebenbuch_abstimmung_tabelle_20261123` | Die Nebenbuch-Abstimmung bekommt ihre Tabelle auch auf einer frischen Installation (M3). |
+| `nebenkostenvorgaben_20261214` | Kalkulatorische Nebenkostenvorgaben je Artikel oder Warengruppe (Spec preisbezug-saatguteinheiten-20261210, PR 3). |
 | `neuro_step_audit_einkauf_tenant_20260405` | neuro_step_audit_trace + einkauf_bestellungen.tenant_id |
 | `neuroassist_state_graph_confidence_ledger_20260329` | Neuro State Graph + Confidence Ledger tables |
 | `niederlassungen_standard_20261203` | Systemniederlassungen je Mandant: 0 Hauptgeschaeftsstelle, 10 Strecke, 11 Vorkaeufe (03.12.2026). |

@@ -20372,6 +20372,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `lieferanten` → `/api/v1/articles/{entity_id}/suppliers`
 - `preise` → `/api/v1/articles/{entity_id}/prices`
 - `dokumente` → `/api/v1/articles/{entity_id}/documents`
+- `kalkulation` → `/api/v1/margenkontrolle/artikel/{entity_id}/kalkulation/zeilen`
+- `nebenkostenvorgaben` → `/api/v1/margenkontrolle/artikel/{entity_id}/nebenkostenvorgaben`
 
 **MCP-Tools (Domäne):**
 
@@ -20385,8 +20387,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - Welchen Verkaufspreis und Steuerschluessel hat Artikel {entity_id}?
 - Welche Lieferanten liefern Artikel {entity_id} und zu welchem EK-Preis?
 - Ist Artikel {entity_id} chargen- oder QS-pflichtig?
+- Welchen Einstandspreis und welche Spanne hat Artikel {entity_id}?
 
-**Sensible Felder:** `purchase_price`
+**Sensible Felder:** `purchase_price, kalkulation, nebenkostenvorgaben`
 
 **Actions:**
 

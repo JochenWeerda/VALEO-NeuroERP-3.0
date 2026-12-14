@@ -96,6 +96,15 @@ Die Partiedaten bleiben für Qualitätsnachweis und Aussaatberatung erhalten.
    Nebenkostenvorgaben (der Kern rechnet sie bereits), Anzeige in den Masken (PR 3).
 3. **Margenanzeige** in Artikelmaske, Angebot und Auftrag: EK, Einstand, VK im selben Preisbezug, Rohertrag, Spanne,
    Aufschlag; Recht für die Sicht auf EK und Marge.
+
+   *Stand 14.12.2026 (Backend):* Nebenkostenvorgaben `domain_inventory.nebenkostenvorgaben` (je Artikel oder
+   Warengruppe, Artikel ersetzt Gruppe je Art, je Ziel und Art eine aktive Vorgabe, deaktivieren statt löschen).
+   `app/services/margenkontrolle.py`: Kalkulation des Artikels (Stamm-EK und -VK, normiert, plus Vorgaben) und Marge
+   des Belegs je Warenposition und als Summe; kalkulatorischer Einstand aus dem Stamm-EK, nicht aus dem gleitenden
+   Durchschnitt (der enthält tatsächliche Kosten, Vorgaben würden doppelt zählen). Wege unter
+   `/api/v1/margenkontrolle/…`; lesen mit der neuen Fachrolle `MARGE_LESEN`, dem Einkauf, dem Controlling oder der
+   Leitung, Vorgaben pflegen Einkauf und Controlling. Offen: Anzeige in den Studio-Masken; der Stamm-EK ist in den
+   Artikellesewegen noch für alle sichtbar.
 4. **Saatgut nach EH:** Artikelmerkmale Kornzahl je EH und Bezugsbasis (physisch oder keimfähig); EH je Gebinde über
    Gebindefaktoren; Partie liefert TKG und Keimfähigkeit an `ChargenEinheiten` (EH → kg); Bestand in EH, Gewicht
    ergänzend.
