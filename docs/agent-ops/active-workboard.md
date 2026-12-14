@@ -1846,3 +1846,7 @@ Stand 13.12.2026: Drei Chromium-Fälle mit isolierter Komponente und FastAPI-Tes
 Offener Befund im Browser-Vorlauf auf valeo_probe mit valeo_agent. Besitz: tests/test_vk05_quellsperre.py und dieser Eintrag. Ziel: den eigenen synthetischen Mandanten für beide Sitzungen einschließlich Aufbau und Aufräumen setzen. Abnahme: alle drei Sperrfälle mit aktiver Zeilensicherheit. Keine Rollen-, Schema- oder Produktionsänderung.
 
 Stand 13.12.2026: Der eigene UUID-Mandant wird jeder neuen Testverbindung als app.tenant_id mitgegeben. Auf valeo_probe (Revision mengeneinheitengruppe_artikel_20261211) mit valeo_agent und aktiver RLS alle 95 VK-05-Tests bestanden, darunter Nummer, Kennung und Umwandlung mit nachgewiesener Blockierung. Ruff grün. Keine Migration.
+
+## M4-VK05-AUSWAHLVERTRAG-20261214 — reserviert, Codex
+
+Ziel: Vor der spaeteren atomaren Entwurfserstellung eine ausdrueckliche Auswahl aus Lieferschein-ID und erwarteter Version erneut gegen Mandant, Kunde, Niederlassung, Zeitraum und Waehrung pruefen. Besitz: `app/api/v1/endpoints/o2c_chain.py`, `app/services/o2c_chain_service.py`, `tests/test_vk05_auswahlvertrag.py`, `packages/frontend-web/src/components/sales/InvoiceControl.tsx`, zugehoeriger Komponententest, eigener Handoff und dieser Eintrag. Abnahme: leere, doppelte, fehlende oder veraltete Auswahl sowie gemischte Waehrungen stoppen; eine gueltige Auswahl liefert nur die aktuelle Restmenge der ausgewaehlten Lieferungen. Keine Reservierung, Buchung, Migration oder neue Datenbank.
