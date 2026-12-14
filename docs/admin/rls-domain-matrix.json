@@ -251,6 +251,7 @@
     "app/api/v1/endpoints/vermehrungsvertrag.py",
     "app/api/v1/schemas/agrar.py",
     "app/api/v1/schemas/inventory.py",
+    "app/api/v1/schemas/inventory_lot_bundle_schemas.py",
     "app/core/agrar_units.py",
     "app/core/preisbezug.py",
     "app/finance/agrar_rollenkatalog.py",
