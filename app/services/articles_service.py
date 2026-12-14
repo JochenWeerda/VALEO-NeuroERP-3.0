@@ -8,6 +8,8 @@ from fastapi import HTTPException
 from sqlalchemy import func, or_, text
 from sqlalchemy.orm import Session
 
+from app.auth.bereich_roles import hat_marge_sicht
+from app.finance.steuerschluessel import Steuerklaerung, satz_des_schluessels
 from app.infrastructure.models import Article as ArticleModel
 from app.api.v1.schemas.inventory import Article
 
@@ -284,3 +286,35 @@ def zuordnungen_der_aenderung(db: Session, tenant_id: str, artikel, payload: dic
             payload["mengeneinheitengruppe_id"] = vorschlag
     if "preiseinheit_abweichend" in payload:
         payload["preiseinheit_abweichend"] = preiseinheit_pruefen(db, tenant_id, payload["preiseinheit_abweichend"])
+
+
+def steuerschluessel_pruefen(db: Session, tenant_id: str, werte: dict) -> None:
+    """Die Steuerschlüssel des Artikels müssen dem Mandanten gehören und zur Richtung passen.
+
+    Der Satz in ``mehrwertsteuer_prozent`` ist nur noch das Abbild des Verkaufsschlüssels: Mit einem
+    Schlüssel wird er daraus gesetzt, ein abweichend mitgeschickter Satz wird abgelehnt.
+    """
+    for feld, richtung in (("steuerschluessel_verkauf", "verkauf"), ("steuerschluessel_einkauf", "einkauf")):
+        if feld not in werte:
+            continue
+        werte[feld] = (werte[feld] or "").strip() or None
+        if werte[feld] is None:
+            continue
+        try:
+            satz = satz_des_schluessels(db, tenant_id, werte[feld], richtung)
+        except Steuerklaerung as klaerung:
+            raise HTTPException(status_code=422, detail=str(klaerung)) from klaerung
+        if richtung == "verkauf":
+            angegeben = werte.get("mehrwertsteuer_prozent")
+            if angegeben is not None and angegeben != satz:
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"Steuersatz {angegeben} % widerspricht dem Steuerschlüssel {werte[feld]} ({satz.normalize():f} %).",
+                )
+            werte["mehrwertsteuer_prozent"] = satz
+
+
+def artikel_fuer(row, user: Optional[dict]) -> Article:
+    """Artikel lesen; den Einkaufspreis nur mit Sicht auf EK und Marge (Spec preisbezug-saatguteinheiten)."""
+    artikel = to_article_schema(row)
+    return artikel if hat_marge_sicht(user) else artikel.model_copy(update={"purchase_price": None})

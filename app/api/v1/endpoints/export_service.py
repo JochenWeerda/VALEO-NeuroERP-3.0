@@ -24,7 +24,8 @@ from app.core.tenant import get_tenant_id
 
 from app.api.v1.schemas.base import BaseSchema
 from app.api.v1.schemas.export_service_schemas import ExportServiceOut
-from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
+from app.auth.bereich_roles import SCHREIBEN, hat_marge_sicht  # Schreibrecht je Bereich (WRITE-ROLES)
+from app.auth.deps import get_current_user
 
 
 router = APIRouter()
@@ -389,6 +390,7 @@ async def export_list(
     body: ExportListRequest,
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
+    user: dict = Depends(get_current_user),
 ):
     """
     Export entity list as CSV or XLSX (streaming).
@@ -408,6 +410,9 @@ async def export_list(
         raise HTTPException(status_code=403, detail="Export nur im eigenen Mandanten")
 
     data = _get_entity_data(entity, db, tenant_id, body.filter)
+    if not hat_marge_sicht(user):
+        # EK nur mit Sicht auf Einkaufspreis und Marge (Spec preisbezug-saatguteinheiten): Spalte bleibt, Wert leer.
+        data = [{**zeile, "ek_preis": ""} if "ek_preis" in zeile else zeile for zeile in data]
 
     if fmt == "xlsx":
         buffer = _data_to_xlsx(data)

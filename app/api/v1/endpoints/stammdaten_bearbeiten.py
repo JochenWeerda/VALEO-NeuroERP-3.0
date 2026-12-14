@@ -351,13 +351,14 @@ async def warengruppe_deaktivieren(entity_id: str, body: dict[str, Any] = Body(d
 @router.post("/articles/{entity_id}/actions/bearbeiten", response_model=MaskActionResult,
              summary="Artikel bearbeiten", dependencies=SCHREIBEN["STAMMDATEN"])
 async def artikel_bearbeiten(entity_id: str, body: dict[str, Any] = Body(default_factory=dict),
-                             db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id)):
+                             db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id),
+                             user: dict = Depends(get_current_user)):
     from app.api.v1.endpoints.articles import update_article
     from app.api.v1.schemas.inventory import ArticleUpdate
     from app.core.screen_definitions_stamm import ARTIKEL_BEARBEITEN_FELDER
 
     async def aendern(session: Session, werte: Any, eid: str, tid: str) -> None:
-        await update_article(eid, werte, tenant_id=tid, db=session)
+        await update_article(eid, werte, tenant_id=tid, db=session, user=user)
 
     return await bearbeiten(
         db, entity_type="article", entity_id=entity_id, tenant_id=tenant_id, body=body,

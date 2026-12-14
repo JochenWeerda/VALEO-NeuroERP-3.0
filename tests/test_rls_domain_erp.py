@@ -191,11 +191,11 @@ def test_op_saldo_liest_die_offenen_posten(fach):
 def test_export_nur_eigener_mandant(fach):
     db, rows = fach
     fremd = export.ExportListRequest(entity="debtors", filter=export.ExportListFilter(tenant_id=B))
-    assert _status(export.export_list(fremd, tenant_id=A, db=db)) == 403
+    assert _status(export.export_list(fremd, tenant_id=A, db=db, user={"sub": "x", "roles": []})) == 403
     namen = {r["id"] for r in export._export_creditors(db, A, None)}
     assert rows[f"{ERP}.creditors", A] in namen and rows[f"{ERP}.creditors", B] not in namen
     eigen = export.ExportListRequest(entity="debtors", filter=export.ExportListFilter(tenant_id=A))
-    assert asyncio.run(export.export_list(eigen, tenant_id=A, db=db)).status_code == 200
+    assert asyncio.run(export.export_list(eigen, tenant_id=A, db=db, user={"sub": "x", "roles": []})).status_code == 200
 
 
 CSV = (b"buchungsdatum;konto;betrag;soll_haben;buchungstext\n"
