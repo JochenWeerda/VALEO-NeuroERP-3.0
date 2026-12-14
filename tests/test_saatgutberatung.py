@@ -83,3 +83,24 @@ def test_register_der_artikelmaske(s):  # noqa: F811 - Fixture
     assert ("Saatgutkosten je ha", "266.67") in [(z["kennzahl"], z["wert"]) for z in zeilen]
     kein = beratungszeilen("GIBT-ES-NICHT", parameter=leer, _user={"sub": "x"}, tenant_id=s["t"], db=s["db"])
     assert kein["items"][0]["kennzahl"] == "Hinweis"
+
+
+def test_ohne_partie_wird_die_juengste_charge_mit_partiewerten_vorbelegt(s):  # noqa: F811 - Fixture
+    """Register der Artikelmaske ruft ohne Parameter: Verbundene Daten werden vorbelegt und genannt."""
+    from app.services.saatgutberatung import berate, beratungszeilen
+
+    aid = _artikel(s, "HYB-V", "EH-EH", 900_000, "keimfaehig", vk=120)
+    s["db"].execute(sa.text(
+        "INSERT INTO domain_agrar.agrar_saatgut (id, tenant_id, artikelnummer, name, sorte, art, ist_aktiv, "
+        "aussaatstaerke) VALUES (:id, :t, 'HYB-V', 'Hybridgerste', 'Probesorte', 'Gerste', true, 150)"),
+        {"id": str(uuid.uuid4()), "t": s["t"]})
+    _partie(s, aid, "OHNE-WERTE")  # Charge ohne TKG/Netto taugt nicht als Vorbelegung
+    _partie(s, aid, "P-42", tkg=D(42), kf=D(95))
+    b = berate(s["db"], s["t"], "HYB-V")
+    a = b.abbild()
+    assert a["partie"] == "P-42" and any("Partie P-42 vorbelegt" in h for h in a["hinweise"])
+    assert a["eh_je_ha"] == "3.7698"  # 150 kg/ha / 39,79 kg je EH
+    assert ("Partie", "P-42") in [(z["kennzahl"], z["wert"]) for z in beratungszeilen(b)]
+    # Eine genannte Partie gilt, ohne Vorbelegungshinweis.
+    genannt = berate(s["db"], s["t"], "HYB-V", charge="P-42").abbild()
+    assert genannt["partie"] == "P-42" and not any("vorbelegt" in h for h in genannt["hinweise"])

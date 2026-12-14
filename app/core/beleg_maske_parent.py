@@ -93,7 +93,7 @@ def _spalte(key: str, label: str, **mehr: Any) -> dict[str, Any]:
 def beleg_positionsspalten(variante: Belegvariante) -> list[dict[str, Any]]:
     """Spalten der Positionen-Tabelle.
 
-    Mengen-Spalten (pos_nr, artikel_nr, bezeichnung, menge, einheit, charge)
+    Mengen-Spalten (pos_nr, artikel_nr, bezeichnung, menge, einheit, charge, gewicht_kg)
     sind immer enthalten. Preisspalten (einzelpreis, rabatt, steuerschluessel, netto)
     nur wenn variante.mit_preisen. Offen-Spalte nur wenn Folgebelege.
     """
@@ -104,6 +104,7 @@ def beleg_positionsspalten(variante: Belegvariante) -> list[dict[str, Any]]:
         _spalte("menge", "Menge", numeric=True, sortable=True, renderKind="number"),
         _spalte("einheit", "Einheit", width=70),
         _spalte("charge", "Charge", width=120),
+        _spalte("gewicht_kg", "Gewicht kg", numeric=True, renderKind="number"),
         _spalte("kontrakt", "Kontrakt", width=120),
         _spalte("lagerplatz", "Lager", width=100),
     ]

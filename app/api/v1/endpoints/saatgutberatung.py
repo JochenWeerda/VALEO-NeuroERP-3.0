@@ -38,6 +38,7 @@ class SaatgutBeratung(BaseModel):
     kosten_je_ha: Optional[str] = None
     gewicht_kg_je_ha: Optional[str] = None
     verkaufseinheiten: list[Verkaufseinheit]
+    partie: Optional[str] = None
     hinweise: list[str]
 
 

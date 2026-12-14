@@ -122,6 +122,22 @@ def partie_der_position(db: Session, tenant_id: str, artikel_id: str, batch_id: 
                   zeile["netto_kg_je_eh"], zeile["partie_nr"])
 
 
+def neueste_partie(db: Session, tenant_id: str, artikel_id: str) -> Optional[Partie]:
+    """Juengste Charge des Artikels mit Partiewerten (Netto je EH oder TKG), Bestand vor leer.
+
+    Vorbelegung fuer die Saatgutberatung, wenn keine Partie genannt ist: verbundene Daten werden vorbelegt,
+    die Beratung nennt die Partie, damit niemand raten muss, woher das Gewicht kommt.
+    """
+    zeile = db.execute(text(
+        "SELECT l.lot_number FROM domain_inventory.inventory_lots l "
+        "LEFT JOIN domain_agrar.saatgut_partien p ON p.id = l.saatgut_partie_id AND p.tenant_id = l.tenant_id "
+        "WHERE l.tenant_id = :t AND l.article_id = :a "
+        "  AND (l.netto_kg_je_eh IS NOT NULL OR coalesce(l.tkg_gramm, p.tkg_gramm) IS NOT NULL) "
+        "ORDER BY (coalesce(l.current_qty, 0) > 0) DESC, l.received_at DESC NULLS LAST, l.created_at DESC NULLS LAST "
+        "LIMIT 1"), {"t": tenant_id, "a": artikel_id}).scalar()
+    return None if zeile is None else partie_der_position(db, tenant_id, artikel_id, None, str(zeile))
+
+
 # ── Position ───────────────────────────────────────────────────────────────
 
 def _ohne(grund: str) -> dict[str, Any]:

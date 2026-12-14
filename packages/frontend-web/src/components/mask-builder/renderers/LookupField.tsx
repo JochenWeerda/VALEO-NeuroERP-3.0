@@ -133,7 +133,7 @@ export const LookupField = memo(function LookupField({
         />
         {!field.readOnly && create ? (
           <Button type="button" variant="outline" size="sm" onClick={create.onCreate}
-            data-testid={`lookup-create-${field.key}`}>
+            className="shrink-0 whitespace-nowrap" data-testid={`lookup-create-${field.key}`}>
             {create.label}
           </Button>
         ) : null}

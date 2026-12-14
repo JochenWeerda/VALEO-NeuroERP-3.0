@@ -256,6 +256,21 @@
      "default": null,
      "title": "Einzelpreis"
     },
+    "gewicht_kg": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Gewicht Kg"
+    },
     "kontrakt": {
      "anyOf": [
       {

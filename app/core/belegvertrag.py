@@ -260,6 +260,8 @@ class Belegposition(_Teil):
     menge: Decimal
     einheit: str | None = None
     charge: str | None = None
+    # Gewicht ergaenzend zur Menge (Saatgut nach EH: aus dem Abbild der Position, Partie entscheidet; sonst leer).
+    gewicht_kg: Decimal | None = None
     kontrakt: str | None = None
     lagerplatz: str | None = None
     # In Folgebelege uebernommene und noch offene Menge (nur Belegarten mit Folgebeleg).
