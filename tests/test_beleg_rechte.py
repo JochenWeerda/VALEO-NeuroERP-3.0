@@ -118,7 +118,8 @@ def _buchungen(satz) -> int:
 def test_jedes_kommando_nennt_ein_bekanntes_recht():
     assert {k.recht for k in BELEGKOMMANDOS.values()} <= set(RECHTE)
     assert {k.name: k.recht for k in BELEGKOMMANDOS.values() if k.freigabe_noetig} == {
-        "docflow.post": "buchen", "docflow.strecke_bestaetigen": "buchen", "docflow.reverse": "stornieren"}
+        "docflow.post": "buchen", "docflow.strecke_bestaetigen": "buchen", "docflow.reverse": "stornieren",
+        "gutschrift.vorsteuerkorrektur": "buchen"}
 
 
 def test_der_beleg_gehoert_seinem_bereich():

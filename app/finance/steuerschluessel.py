@@ -131,11 +131,13 @@ class Vorsteuergruppe(BaseModel):
     vorsteuerkonto: Optional[str] = None
 
 
-def vorsteuergruppen(db: Session, tenant_id: str, zeilen: list[tuple]) -> list[Vorsteuergruppe]:
+def vorsteuergruppen(db: Session, tenant_id: str, zeilen: list[tuple],
+                     stichtag: Optional[date] = None) -> list[Vorsteuergruppe]:
     """Netto und Vorsteuer je Steuerschluessel aus Eingangspositionen ``(nr, tax_code, tax_rate, netto, aufwandskonto)``.
 
     Das Gegenstueck zu ``steuergruppen``: Die Position nennt ihren Steuerschluessel; ein Satz allein genuegt nicht.
     Das Aufwandskonto nennt die Position — oder es kommt aus dem Steuerschluessel. Fehlt beides, wird nicht gebucht.
+    ``stichtag``: Gueltigkeit des Schluessels an diesem Tag (Gutschrift: Lieferdatum); sonst heute.
     """
     if not zeilen:
         raise Steuerklaerung("Der Beleg hat keine Positionen; die Vorsteuer lässt sich nicht bestimmen.")
@@ -150,9 +152,10 @@ def vorsteuergruppen(db: Session, tenant_id: str, zeilen: list[tuple]) -> list[V
             "SELECT code, steuersatz, debit_account, expense_account, reverse_charge, credit_account "
             "FROM domain_erp.tax_keys "
             "WHERE tenant_id = :tid AND code = ANY(:codes) AND active "
-            "AND gueltig_von <= CURRENT_DATE AND (gueltig_bis IS NULL OR gueltig_bis >= CURRENT_DATE)"
+            "AND gueltig_von <= COALESCE(CAST(:tag AS date), CURRENT_DATE) "
+            "AND (gueltig_bis IS NULL OR gueltig_bis >= COALESCE(CAST(:tag AS date), CURRENT_DATE))"
         ),
-        {"codes": codes, "tid": tenant_id},
+        {"codes": codes, "tid": tenant_id, "tag": stichtag},
     ).fetchall():
         bekannt[str(r[0])] = tuple(r)
     unbekannt = [c for c in codes if c not in bekannt]
