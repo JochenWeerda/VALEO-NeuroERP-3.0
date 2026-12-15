@@ -150,3 +150,38 @@ def test_reservierungsweg_ist_ein_schreibweg_mit_bearbeitungsrecht():
 
     route = next(r for r in belege.router.routes if getattr(r, "path", "") == "/{belegart}/nummer-reservieren")
     assert route.methods == {"POST"} and route.dependencies
+
+
+def test_entwurf_oeffnen_findet_den_entwurf_ueber_seine_nummer(k):
+    from fastapi import HTTPException
+    from app.api.v1.endpoints.belege import beleg_entwurf_nach_nummer
+    from app.services.docflow_service import DocflowService
+
+    nutzer = {"sub": "anna", "roles": ["admin"]}
+    kennung = _anlegen(k, "anna")
+    nummer = _kopf(k, kennung)["doc_number"]
+
+    treffer = beleg_entwurf_nach_nummer("sales_offer", f"  {nummer} ", k["t"], k["db"], nutzer)
+    assert treffer == {"id": kennung, "doc_number": nummer}
+
+    # Andere Belegart, anderer Mandant, unbekannte Nummer: nicht gefunden.
+    for art, mandant, nr in (("sales_order", k["t"], nummer), ("sales_offer", "fremd", nummer),
+                             ("sales_offer", k["t"], "SOF-0000-999999")):
+        with pytest.raises(HTTPException) as fehler:
+            beleg_entwurf_nach_nummer(art, nr, mandant, k["db"], nutzer)
+        assert fehler.value.status_code == 404
+
+    # Freigegeben ist kein Entwurf mehr - der Beleg steht in der Liste.
+    DocflowService(k["db"], k["t"], "anna").release(kennung, f"rel-{uuid.uuid4().hex}", None, None)
+    with pytest.raises(HTTPException) as fehler:
+        beleg_entwurf_nach_nummer("sales_offer", nummer, k["t"], k["db"], nutzer)
+    assert fehler.value.status_code == 404
+
+
+def test_entwurf_oeffnen_verlangt_das_bearbeitungsrecht():
+    from fastapi import HTTPException
+    from app.api.v1.endpoints.belege import beleg_entwurf_nach_nummer
+
+    with pytest.raises(HTTPException) as fehler:
+        beleg_entwurf_nach_nummer("sales_offer", "SOF-1", "t", None, {"sub": "x", "roles": ["CRM_LESEN"]})
+    assert fehler.value.status_code == 403

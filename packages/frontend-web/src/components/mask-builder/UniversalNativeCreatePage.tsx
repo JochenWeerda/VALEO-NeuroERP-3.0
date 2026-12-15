@@ -14,6 +14,7 @@ import { useUniversalFormState } from './runtime/useUniversalFormState'
 import { useScreenPermissions } from './runtime/screen-permissions'
 import type { ScreenDefinition } from './schema'
 import { prepareDocflowCreation } from './runtime/docflow-create-input'
+import { EntwurfOeffnen } from './runtime/EntwurfOeffnen'
 import { absprungZiel, anlageLabel, holeEntwurf, leseUebernahme, merkeEntwurf, ruecksprungZiel } from './runtime/stamm-ruecksprung'
 
 /** Creation stays in the native ScreenDefinition/RenderPlan/form-state chain. */
@@ -218,14 +219,18 @@ export function UniversalNativeCreatePage({ screenId, testId }: { screenId: stri
   if (inboxId && inboxQuery.isError) return <p role="alert">Der Inbox-Vorschlag konnte nicht geprüft werden.</p>
   if (inboxId && (!inboxQuery.data || inboxQuery.isFetching)) return <p role="status">Inbox-Vorschlag wird geprüft…</p>
   if (initialized.current !== formContext) return <p role="status">Anlagemaske wird vorbereitet…</p>
+  const entwurfBelegart = original.creation.adapter === 'docflow.create.v1' ? original.documentVariant?.variantId : undefined
   return (
     <div data-testid={testId} data-runtime="native-create">
-      <Button type="button" variant="outline" onClick={() => {
-        const route = original.creation?.cancelRoute
-        if (route?.startsWith('/') && !route.startsWith('//') && !route.includes('\\')
-          && !Array.from(route).some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) navigate(route)
-        else navigate(-1)
-      }}>Abbrechen</Button>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="button" variant="outline" onClick={() => {
+          const route = original.creation?.cancelRoute
+          if (route?.startsWith('/') && !route.startsWith('//') && !route.includes('\\')
+            && !Array.from(route).some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) navigate(route)
+          else navigate(-1)
+        }}>Abbrechen</Button>
+        {entwurfBelegart && <EntwurfOeffnen belegart={entwurfBelegart} detailRoute={original.creation.detailRoute} />}
+      </div>
       <UniversalMaskRenderer plan={plan} formState={form} allowedPermissions={permissions} lookupBindings={lookupBindings} />
     </div>
   )
