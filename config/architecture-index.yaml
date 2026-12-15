@@ -1,7 +1,7 @@
-# Architecture Index — generiert 2026-12-15
+# Architecture Index — generiert 2026-12-16
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-15T21:34:07Z'
+generated_at: '2026-12-15T23:01:56Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1691,6 +1691,8 @@ domains:
     - /lager
     - /lager/article-stock/:id
     - /lager/artikel/:id
+    - /lager/artikelvorlagen
+    - /lager/artikelvorlagen-vorschau
     - /lager/auslagerung
     - /lager/bestandsbewertung
     - /lager/bestandskorrektur
@@ -1706,6 +1708,7 @@ domains:
     - /lager/massebilanz
     - /lager/materialfluss
     - /lager/materialfluss-visualisierung
+    - /lager/merkmale
     - /lager/partiestamm
     - /lager/permanente-inventur
     - /lager/qs-leitstand
@@ -1726,6 +1729,9 @@ domains:
     - article_import
     - article_units_bridge
     - articles_service
+    - artikel_kennungen
+    - artikel_protokoll
+    - artikel_vorlagen
     - bestandsbewertung
     - bestandsbuchung_schluessel
     - branchenprofil_warengruppen
@@ -1754,6 +1760,7 @@ domains:
     - position_service
     - position_snapshot_service
     - preisbezug_position
+    - psm_fristen
     - report_print_service
     - saatgut_position
     - standardartikel
@@ -1763,9 +1770,11 @@ domains:
     - article_extensions
     - articles
     - artikel_bestandteile
+    - artikel_kennungen
     - artikel_mengeneinheiten
     - artikel_stamm_ext
     - artikel_stoffstrom
+    - artikel_vorlagen
     - branchenprofil
     - branches
     - daily_prices
@@ -1792,6 +1801,7 @@ domains:
     - price_calculation
     - price_hedge_api
     - price_lists
+    - psm_fristen
     - ruestliste
     - scan
     - standardartikel
@@ -2426,6 +2436,8 @@ domains:
     - /einkauf/lieferschein-erfassung
     - /einkauf/lieferschein-frachtauftrag
     - /einkauf/mahnwesen-lieferanten
+    - /einkauf/psm-faellig
+    - /einkauf/psm-fristen
     - /einkauf/rechnung-abgleich
     - /einkauf/rechnung-abgleich/:invoiceId
     - /einkauf/rechnung-eingang-erfassung
@@ -2485,12 +2497,12 @@ domains:
     - docs/adr/adr-artikelvarianten-katalogquellen-20261215.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1160
-  frontend_routes_mapped: 1160
-  backend_services_total: 389
-  backend_services_mapped: 389
-  backend_endpoints_total: 495
-  backend_endpoints_mapped: 495
+  frontend_routes_total: 1165
+  frontend_routes_mapped: 1165
+  backend_services_total: 393
+  backend_services_mapped: 393
+  backend_endpoints_total: 498
+  backend_endpoints_mapped: 498
 unmapped:
   frontend_routes: []
   backend_services: []

@@ -1,14 +1,14 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 824,
+  "tables": 832,
   "by_class": {
-   "A": 755,
+   "A": 763,
    "B": 22,
    "C": 8,
    "D": 39
   },
-  "rls_enabled": 723,
+  "rls_enabled": 731,
   "tenant_types": {
    "character varying": 332,
    "character varying(100)": 9,
@@ -17,7 +17,7 @@
    "character varying(255)": 1,
    "character varying(36)": 110,
    "character varying(50)": 1,
-   "character varying(64)": 118,
+   "character varying(64)": 126,
    "character varying(80)": 24,
    "text": 114,
    "uuid": 4
@@ -3015,7 +3015,39 @@
    "policies": 4
   },
   {
+   "table": "domain_inventory.artikel_aenderungen",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
    "table": "domain_inventory.artikel_funktionale_gruppen",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_inventory.artikel_kennungen",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_inventory.artikel_merkmalwerte",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_inventory.artikel_vorlagen",
    "class": "A",
    "tenant_type": "character varying(64)",
    "rls": true,
@@ -3239,6 +3271,14 @@
    "policies": 0
   },
   {
+   "table": "domain_inventory.merkmal_definitionen",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
    "table": "domain_inventory.nawaro_area_sheets",
    "class": "A",
    "tenant_type": "character varying",
@@ -3450,6 +3490,22 @@
    "table": "domain_inventory.supply_chain_events",
    "class": "A",
    "tenant_type": "text",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_inventory.vorlage_merkmale",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_inventory.vorlage_vorbelegungen",
+   "class": "A",
+   "tenant_type": "character varying(64)",
    "rls": true,
    "force_rls": false,
    "policies": 4
@@ -5734,6 +5790,14 @@
    "table": "domain_shared.process_projection_snapshots",
    "class": "A",
    "tenant_type": "text",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.psm_fristen",
+   "class": "A",
+   "tenant_type": "character varying(64)",
    "rls": true,
    "force_rls": false,
    "policies": 4

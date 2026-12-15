@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, qa]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-16
 version: 3.0.0
 description: Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Beschreibungen sind aus den Modul-Docstrings extrahiert.
 ---
@@ -47,6 +47,9 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `article_import` | FSX-ARTIKEL-IMPORT — kanonisches Zwischenformat fuer den Artikelstamm. |
 | `article_units_bridge` | Bruecke vom Importformat in das Mengenmodell. |
 | `articles_service` | Helper functions for the Articles domain. |
+| `artikel_kennungen` | Kennungen des Artikels (ADR artikelvarianten-katalogquellen-20261215, Punkt 8; Schritt A1). |
+| `artikel_protokoll` | Aenderungsprotokoll des Artikelstamms (ADR artikelvarianten-katalogquellen-20261215, Punkt 15; A2a). |
+| `artikel_vorlagen` | Merkmale, Artikelvorlagen und Varianten (ADR artikelvarianten-katalogquellen-20261215, Punkte 1-6; A2a). |
 | `atlas_customs_service` | ATLAS Zollausfuhr Service — Implementierung nach Zollkodex der Union (UZK). |
 | `audit_hardening` | Audit Hardening Service — NC-D1/D2 |
 | `auftrag_lesewege` | SQL-Bausteine fuer Leser des Verkaufsauftrags in DocFlow (BELEG-052 S4). |
@@ -320,6 +323,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `procurement_service` | Service layer for Einkauf/Procurement domain. |
 | `production_control_service` | Tenant-scoped production control projection over canonical ERP sources. |
 | `prompt_pack_registry` | Prompt Pack Registry -- NC-G5 |
+| `psm_fristen` | Pflanzenschutz-Fristen und ihre Wirkung im Verkaufsbeleg (ADR artikelvarianten-katalogquellen-20261215, 23; K2). |
 | `qs_charge_service` | QS-CHARGE-001: Qualitätsprotokoll → Preisabschlag-Kalkulation. |
 | `query_center_service` | Safe query center over explicitly approved reporting read models. |
 | `rations_controlling_service` | Idempotent daily feeding-control observations and variance read model. |

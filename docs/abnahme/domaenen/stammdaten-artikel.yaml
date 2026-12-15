@@ -42,32 +42,53 @@ prozesse:
   - id: ST-03
     name: Artikelvorlage mit typisiertem Merkmalsprofil und Vererbungsregeln
     l3: Artikelstamm (ARS) mit Bestandteilen
-    routen: []
+    routen: [lager/merkmale, lager/artikelvorlagen, lager/artikelvorlagen-vorschau]
     rolle: Stammdatenpflege (Schreiben)
-    status: fehlt
+    nachweise:
+      - tests/test_artikel_vorlagen.py
+    status: teilweise
+    befund: >-
+      Typisierte Merkmale mit Merkmalsart; Vorlage je Warengruppe mit Regel fest/vorbelegt/je Variante und
+      Feldvorbelegungen; Vorlagenaenderung wirkt erst nach bestaetigter Vorschau; Aenderungsprotokoll nur anfuegen (A2a).
     luecken:
-      - text: Merkmaldefinitionen, Vorlagen je Warengruppe, Regeln fest/vorbelegt/je Variante (ADR A2)
-        prio: P1
+      - text: Sichtabnahme Merkmale, Vorlagen, Vorschau
+        prio: P2
+      - text: Vorlage als Objektmaske mit Registern Merkmalprofil, Vorbelegungen, Varianten (statt Zeilenaktionen)
+        prio: P2
   - id: ST-04
     name: Variante anlegen ohne Vollkombination, Hauptartikel ohne Varianten bebuchbar
     l3: Artikel (AR) aus Artikelstamm
-    routen: [artikel, artikel/:id, artikel/neu]
+    routen: [artikel, artikel/:id, artikel/neu, lager/artikelvorlagen]
     rolle: Stammdatenpflege (Schreiben)
-    status: fehlt
+    nachweise:
+      - tests/test_artikel_vorlagen.py
+    status: teilweise
+    befund: >-
+      Variante = Handelsartikel mit vorlage_id; Identitaetskombination je Vorlage eindeutig, Varianten nur einzeln;
+      Hauptartikel ohne Vorlage unveraendert bebuchbar; Artikelmaske mit Registern Merkmale und Aenderungen (A2a).
     luecken:
-      - text: Variante aus Vorlage mit eindeutiger Identitaetskombination; Vorlagenaenderung nur mit Vorschau (ADR A2)
+      - text: Belegposition referenziert die Artikel-ID und haelt die Identitaetsmerkmale im Abbild (ADR A2b)
         prio: P1
-      - text: Belegposition referenziert die Artikel-ID und haelt die Identitaetsmerkmale im Abbild (ADR A2)
-        prio: P1
+      - text: Sichtabnahme Variante anlegen und Register Merkmale/Aenderungen
+        prio: P2
   - id: ST-05
     name: Kennungen - mehrere GTIN je Artikel und Verpackung, Hersteller-, BVL- und STV-Nummern
     l3: Artikel > EAN, Lieferanten-Artikel
-    routen: [artikel/lieferanten-artikel]
+    routen: [artikel/lieferanten-artikel, artikel/:id]
     rolle: Stammdatenpflege (Schreiben)
-    status: fehlt
+    nachweise:
+      - tests/test_artikel_kennungen.py
+      - tests/test_api_gap_lager_pricing_scan.py
+    status: teilweise
+    befund: >-
+      artikel_kennungen mit GTIN-Pruefziffer in Dienst und Datenbank, GTIN je Verpackung, Haupt-GTIN, Beenden statt
+      Loeschen; ean_code/alt_ean_code/barcode uebernommen und entfernt; Scanner, Artikelsuche, Portal-Shop suchen ueber
+      alle aktiven Kennungen; Artikelmaske Register Kennungen (A1).
     luecken:
-      - text: artikel_kennungen, Uebernahme ean_code/alt_ean_code, Suche ueber alle Kennungen (ADR A1)
-        prio: P1
+      - text: Sichtabnahme Register Kennungen in der Artikelmaske
+        prio: P2
+      - text: Lieferanten-Artikelnummer als Kennung mit Aussteller statt eigener Tabelle article_suppliers pruefen (K4)
+        prio: P3
   - id: ST-06
     name: Einheiten je Zweck, Gebinde, Umrechnung mit Gueltigkeit, vergleichbarer Preisbezug
     l3: Mengeneinheiten, Mengeneinheitsgruppe am Artikel
@@ -106,18 +127,24 @@ prozesse:
   - id: ST-08
     name: Pflanzenschutz aus der BVL-PSM-API mit Fristen und Verkaufswirkung
     l3: Stammdaten > Artikel > Pflanzenschutz
-    routen: [agrar/psm/stamm, agrar/psm/stamm/:id]
+    routen: [agrar/psm/stamm, agrar/psm/stamm/:id, einkauf/psm-fristen, einkauf/psm-faellig]
     rolle: Stammdatenpflege; Verkauf (Hinweis/Sperre im Beleg)
     nachweise:
       - tests/test_psm_list_screen_binding.py
       - tests/test_katalog_register.py
+      - tests/test_psm_fristen.py
     status: teilweise
     befund: >-
-      BVL-Provider legt Mittel mit Kennnummer und Zulassungsende im Katalog ab (protokollierter Lauf, PR #386); die
-      Zulassungsliste liest noch den lokalen Parallelstamm agrar_psm.
+      BVL-Provider legt Mittel mit Kennnummer, Zulassungsende und Aufbrauchfrist (auch abgelaufene) im Katalog ab
+      (#386). Abverkaufsfrist und Widerruf aus Bescheid je Kennnummer; Stufe ok/hinweis (60 Tage)/klaerfall/sperre;
+      die Freigabe von Auftrag, Lieferschein, Rechnung und Bon sperrt, das Angebot zeigt nur den Hinweis (K2).
     luecken:
-      - text: Aufbrauch-/Abverkaufsfrist, Widerruf; Hinweis und Sperre im Verkauf (ADR K2, braucht die BVL-Kennnummer am Artikel aus A1)
-        prio: P1
+      - text: Sichtabnahme Fristenliste, Arbeitsliste und Sperrmeldung in der Belegfreigabe
+        prio: P2
+      - text: Hinweis im Belegkopf vor der Freigabe (ProcessBand-Blocker)
+        prio: P2
+      - text: Zulassungsliste liest noch den Parallelstamm agrar_psm (A4)
+        prio: P2
   - id: ST-09
     name: Sorte als Referenz, STV-Vertragssortenliste, Lizenz- und Nachbaugebuehren je Wirtschaftsjahr
     l3: Stammdaten > Weitere > Ernte (Sorten)

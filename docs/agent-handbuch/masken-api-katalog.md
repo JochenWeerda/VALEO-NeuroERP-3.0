@@ -4,14 +4,14 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-15
+last_reviewed: 2026-12-16
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (831 Masken).
+> Generiert aus `app/core/screen_definitions.py` (836 Masken).
 
 ## Übersicht
 
@@ -232,7 +232,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `artikel/preisstaffeln` | Preisstaffeln | lager | niedrig | — | `GET /api/v1/masks/artikel/preisstaffeln/agent-contract` |
 | `artikel/qualitaetsmerkmale` | Qualitaetsmerkmale | lager | niedrig | — | `GET /api/v1/masks/artikel/qualitaetsmerkmale/agent-contract` |
 | `artikel/rabattgruppen` | Rabattgruppen | lager | niedrig | — | `GET /api/v1/masks/artikel/rabattgruppen/agent-contract` |
-| `artikel/stamm` | Artikel | lager | niedrig | — | `GET /api/v1/masks/artikel/stamm/agent-contract` |
+| `artikel/stamm` | Artikel | lager | mittel | — | `GET /api/v1/masks/artikel/stamm/agent-contract` |
 | `artikel/stuecklisten` | Stuecklisten | lager | niedrig | — | `GET /api/v1/masks/artikel/stuecklisten/agent-contract` |
 | `artikel/texte-medien` | Texte medien | lager | niedrig | — | `GET /api/v1/masks/artikel/texte-medien/agent-contract` |
 | `artikel/umrechnungen` | Umrechnungen | lager | niedrig | — | `GET /api/v1/masks/artikel/umrechnungen/agent-contract` |
@@ -474,6 +474,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `einkauf/lieferanten-konditionen` | Lieferanten-Konditionen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/lieferanten-konditionen/agent-contract` |
 | `einkauf/lieferanten-reklamationen` | Lieferanten-Reklamationen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/lieferanten-reklamationen/agent-contract` |
 | `einkauf/mahnwesen-lieferanten` | Mahnwesen Lieferanten | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/mahnwesen-lieferanten/agent-contract` |
+| `einkauf/psm-faellig` | Pflanzenschutz: Fristen faellig | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/psm-faellig/agent-contract` |
+| `einkauf/psm-fristen` | Pflanzenschutz-Fristen | einkauf | mittel | — | `GET /api/v1/masks/einkauf/psm-fristen/agent-contract` |
 | `einkauf/rechnung-abgleich-liste` | Rechnungsabgleich | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/rechnung-abgleich-liste/agent-contract` |
 | `einkauf/reports` | Reports | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/reports/agent-contract` |
 | `einkauf/retouren-liste` | Retouren | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/retouren-liste/agent-contract` |
@@ -630,6 +632,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `kontrakte/positionen` | KontraktPositionsmonitor | kontrakte | niedrig | — | `GET /api/v1/masks/kontrakte/positionen/agent-contract` |
 | `labor/proben-liste` | Laborproben | qualitaet | niedrig | — | `GET /api/v1/masks/labor/proben-liste/agent-contract` |
 | `lager/article-stock` | Artikelbestand | lager | niedrig | `inventory-to-settlement` | `GET /api/v1/masks/lager/article-stock/agent-contract` |
+| `lager/artikelvorlagen` | Artikelvorlagen | lager | niedrig | — | `GET /api/v1/masks/lager/artikelvorlagen/agent-contract` |
+| `lager/artikelvorlagen-vorschau` | Vorlagenaenderungen (Vorschau) | lager | niedrig | — | `GET /api/v1/masks/lager/artikelvorlagen-vorschau/agent-contract` |
 | `lager/auslagerung` | Auslagerung | lager | niedrig | — | `GET /api/v1/masks/lager/auslagerung/agent-contract` |
 | `lager/bestandsbewertung` | Bestandsbewertung | lager | niedrig | — | `GET /api/v1/masks/lager/bestandsbewertung/agent-contract` |
 | `lager/bestandskorrektur` | Bestandskorrektur | lager | niedrig | — | `GET /api/v1/masks/lager/bestandskorrektur/agent-contract` |
@@ -649,6 +653,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `lager/massebilanz` | Neue Massebilanz anlegen | lager | niedrig | — | `GET /api/v1/masks/lager/massebilanz/agent-contract` |
 | `lager/materialfluss` | Agrar-Materialfluss | lager | mittel | — | `GET /api/v1/masks/lager/materialfluss/agent-contract` |
 | `lager/materialfluss-visualisierung` | Materialfluss visualisierung | lager | niedrig | — | `GET /api/v1/masks/lager/materialfluss-visualisierung/agent-contract` |
+| `lager/merkmale` | Artikelmerkmale | lager | niedrig | — | `GET /api/v1/masks/lager/merkmale/agent-contract` |
 | `lager/partiestamm-liste` | Partiestamm | lager | niedrig | — | `GET /api/v1/masks/lager/partiestamm-liste/agent-contract` |
 | `lager/permanente-inventur` | Abschlüsse | lager | niedrig | — | `GET /api/v1/masks/lager/permanente-inventur/agent-contract` |
 | `lager/qs-leitstand` | QS-Leitstand | qualitaet | niedrig | — | `GET /api/v1/masks/lager/qs-leitstand/agent-contract` |
@@ -14531,6 +14536,79 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
+### `einkauf/psm-faellig` — Pflanzenschutz: Fristen faellig
+
+**Zweck:** Pflanzenschutzmittel finden, deren Zulassung oder Abverkaufsfrist endet oder die gesperrt sind.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/einkauf/psm-faellig/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/einkauf/psm-faellig/agent-contract` |
+| Readiness | `GET /api/v1/masks/einkauf/psm-faellig/readiness` |
+| Rollout-Route | `/mask-rollout/einkauf__psm-faellig/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/psm-fristen/faellig`
+
+**MCP-Tools (Domäne):**
+
+- `einkauf.bestellung.list` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.bestellung.status` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.angebot.bestellen` — scope `einkauf:write`, Risiko mittel
+- `einkauf.anlieferavis.wareneingang` — scope `einkauf:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Pflanzenschutzmittel duerfen nicht mehr verkauft werden?
+- Wo fehlt die Abverkaufsfrist?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `einkauf/psm-fristen` — Pflanzenschutz-Fristen
+
+**Zweck:** Fristen aus Widerrufs- oder Ablaufbescheid erfassen; sie steuern Hinweis und Sperre im Verkauf.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/einkauf/psm-fristen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/einkauf/psm-fristen/agent-contract` |
+| Readiness | `GET /api/v1/masks/einkauf/psm-fristen/readiness` |
+| Rollout-Route | `/mask-rollout/einkauf__psm-fristen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/psm-fristen`
+
+**MCP-Tools (Domäne):**
+
+- `einkauf.bestellung.list` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.bestellung.status` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.angebot.bestellen` — scope `einkauf:write`, Risiko mittel
+- `einkauf.anlieferavis.wareneingang` — scope `einkauf:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Bis wann darf das Mittel 024567-00 verkauft werden?
+- Welche Mittel sind widerrufen?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `erfassen` | Frist erfassen | moderate | nein | `/api/v1/stammdaten/psm-fristen` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
 ### `einkauf/rechnung-abgleich-liste` — Rechnungsabgleich
 
 **Zweck:** Rechnungen zum Abgleich finden.
@@ -20424,6 +20502,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `kalkulation` → `/api/v1/margenkontrolle/artikel/{entity_id}/kalkulation/zeilen`
 - `nebenkostenvorgaben` → `/api/v1/margenkontrolle/artikel/{entity_id}/nebenkostenvorgaben`
 - `saatgutberatung` → `/api/v1/saatgutberatung/{entity_id}/zeilen`
+- `kennungen` → `/api/v1/articles/{entity_id}/kennungen`
+- `merkmale` → `/api/v1/articles/{entity_id}/merkmale`
+- `aenderungen` → `/api/v1/articles/{entity_id}/aenderungen`
 
 **MCP-Tools (Domäne):**
 
@@ -20446,6 +20527,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `bearbeiten` | Bearbeiten | safe | nein | `/api/v1/articles/{entity_id}/actions/bearbeiten` |
+| `kennung_anlegen` | Kennung anlegen | safe | nein | `/api/v1/articles/{entity_id}/kennungen` |
+| `merkmal_setzen` | Merkmal setzen | safe | nein | `/api/v1/articles/{entity_id}/merkmale` |
+| `kennung_beenden` | Kennung beenden | moderate | nein | `/api/v1/articles/{entity_id}/kennungen/actions/beenden` |
 
 ---
 
@@ -20760,6 +20844,78 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `edit` | Bearbeiten | safe | nein | `/api/v1/articles/{entity_id}` |
+
+---
+
+### `lager/artikelvorlagen` — Artikelvorlagen
+
+**Zweck:** Vorlagen mit Merkmalprofil und Vorbelegungen pflegen und Varianten einzeln anlegen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/lager/artikelvorlagen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/lager/artikelvorlagen/agent-contract` |
+| Readiness | `GET /api/v1/masks/lager/artikelvorlagen/readiness` |
+| Rollout-Route | `/mask-rollout/lager__artikelvorlagen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/artikelvorlagen`
+
+**MCP-Tools (Domäne):**
+
+- `lager.bestand.get` — scope `lager:read`, Risiko niedrig
+- `lager.inventur.status` — scope `lager:read`, Risiko niedrig
+- `lager.inventur.propose_opening` — scope `lager:write`, Risiko hoch
+- `lager.stock_movement.stornieren` — scope `lager:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Varianten hat die Vorlage Winterweizen Z-Saatgut?
+- Lege die Variante RGT Reform ungebeizt an.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `anlegen` | Vorlage anlegen | safe | nein | `/api/v1/stammdaten/artikelvorlagen` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `lager/artikelvorlagen-vorschau` — Vorlagenaenderungen (Vorschau)
+
+**Zweck:** Vor dem Anwenden einer Vorlage sehen, welche Varianten und Felder sich aendern.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/lager/artikelvorlagen-vorschau/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/lager/artikelvorlagen-vorschau/agent-contract` |
+| Readiness | `GET /api/v1/masks/lager/artikelvorlagen-vorschau/readiness` |
+| Rollout-Route | `/mask-rollout/lager__artikelvorlagen-vorschau/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/artikelvorlagen/anwenden-vorschau`
+
+**MCP-Tools (Domäne):**
+
+- `lager.bestand.get` — scope `lager:read`, Risiko niedrig
+- `lager.inventur.status` — scope `lager:read`, Risiko niedrig
+- `lager.inventur.propose_opening` — scope `lager:write`, Risiko hoch
+- `lager.stock_movement.stornieren` — scope `lager:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Was aendert sich, wenn ich die Vorlage anwende?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
 
@@ -21326,6 +21482,43 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `lager/merkmale` — Artikelmerkmale
+
+**Zweck:** Merkmale definieren, aus denen Artikelvorlagen ihr Profil bilden; Istwerte gehoeren zur Charge.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/lager/merkmale/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/lager/merkmale/agent-contract` |
+| Readiness | `GET /api/v1/masks/lager/merkmale/readiness` |
+| Rollout-Route | `/mask-rollout/lager__merkmale/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/merkmale`
+
+**MCP-Tools (Domäne):**
+
+- `lager.bestand.get` — scope `lager:read`, Risiko niedrig
+- `lager.inventur.status` — scope `lager:read`, Risiko niedrig
+- `lager.inventur.propose_opening` — scope `lager:write`, Risiko hoch
+- `lager.stock_movement.stornieren` — scope `lager:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Merkmale unterscheiden Varianten?
+- Lege das Merkmal Beizung als Auswahl an.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `anlegen` | Merkmal anlegen | safe | nein | `/api/v1/stammdaten/merkmale` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---

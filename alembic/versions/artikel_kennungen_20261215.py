@@ -143,6 +143,8 @@ def upgrade() -> None:
                           WHERE k3.tenant_id = k.tenant_id AND k3.artikel_id = k.artikel_id AND k3.hauptkennung);
     """)
     op.execute(_suche(""))
+    # destruktiv: Die drei Spalten sind vollstaendig nach artikel_kennungen uebernommen (gueltige GTIN als gtin, Rest
+    # als sonstige); kein Leser bleibt (ADR artikelvarianten-katalogquellen-20261215, A1). downgrade stellt sie wieder her.
     op.execute("ALTER TABLE domain_inventory.articles DROP COLUMN ean_code, DROP COLUMN alt_ean_code, "
                "DROP COLUMN barcode")
 
