@@ -221,7 +221,8 @@ def _verkauf(fall: Steuerfall, saetze: SatzLeser) -> Steuerentscheidung:
     if abgang != "DE":
         if ziel != "DE":
             return _mit_satz(fall, "NON_TAXABLE_IN_GERMANY", saetze,
-                             f"Warenbewegung {abgang} -> {ziel} beruehrt Deutschland nicht.", schuldner=None)
+                             f"Warenbewegung {abgang} -> {ziel} beruehrt Deutschland nicht.", schuldner=None,
+                             hinweise=_dreieck_moeglich(abgang, ziel, fall.partner_land))
         return _pruefen(fall, f"Lieferung mit Warenbewegung {abgang} -> DE: Lieferort und Einfuhr pruefen.")
     if ziel == "DE":
         # Inlandsfall: Partnerland und Partnerstatus spielen keine Rolle (auch nicht beim NL-Kunden ohne Bewegung).
@@ -247,8 +248,23 @@ def _ig_lieferung(fall: Steuerfall, saetze: SatzLeser, ziel: str) -> Steuerentsc
                               "Steuerfreiheit nicht entscheidbar.", "Pruefung der USt-IdNr. wiederholen.")
     return _mit_satz(fall, "EU_INTRA_COMMUNITY_SUPPLY", saetze, f"Innergemeinschaftliche Lieferung nach {ziel}.",
                      schuldner=None, hinweise=(*_nachweis_hinweis(fall, "Gelangensnachweis"),
-                                               "Zusammenfassende Meldung."),
+                                               "Zusammenfassende Meldung.",
+                                               *_dreieck_moeglich("DE", ziel, fall.partner_land)),
                      wiedervorlage="gelangensnachweis" if fall.nachweis != "liegt_vor" else None)
+
+
+def _dreieck_moeglich(abgang: str, ziel: str, partner_land: Optional[str]) -> tuple[str, ...]:
+    """Erkennung statt Pflichtfeld (Vorgabe 14.12.2026): Deutet die Warenbewegung auf ein Dreiecksgeschaeft, ein Hinweis.
+
+    Drei Beteiligte in drei EU-Staaten - Ware von einem anderen EU-Staat in einen dritten, oder aus Deutschland an einen
+    Kunden, dessen Land nicht das Bestimmungsland ist. Entschieden wird erst mit dem Baustein (``dreieck.py``)."""
+    partner = (partner_land or "").upper()
+    # Drei Unternehmer in drei Staaten: wir (DE), der Kunde (nicht DE) und der Staat, aus dem oder in den die Ware geht.
+    if not (abgang in EU and ziel in EU and abgang != ziel and partner in EU and partner != "DE"
+            and len({abgang, ziel, partner, "DE"}) >= 3):
+        return ()
+    return (f"Moeglicherweise Dreiecksgeschaeft (§ 25b UStG): Ware {abgang} -> {ziel}, Kunde in {partner}. Trifft es "
+            "zu, die Angaben unter \"Weitere Angaben - Dreiecksgeschaeft\" erfassen.",)
 
 
 def _nachweis_hinweis(fall: Steuerfall, was: str) -> tuple[str, ...]:

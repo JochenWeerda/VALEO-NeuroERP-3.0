@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from ....core.event_publisher import get_event_publisher
 from ....infrastructure.models import Article as ArticleModel
+from ....services.articles_service import bevorzugte_lieferanten
 from ...shared.events.inventory_events import (
     StockLevelChangedEvent,
     LowStockAlertEvent,
@@ -101,7 +102,7 @@ class InventoryEventHandlers:
                 min_stock=article.min_stock,
                 suggested_quantity=suggested_quantity,
                 priority=priority,
-                supplier_number=article.supplier_number,
+                supplier_number=bevorzugte_lieferanten(self.db, tenant_id, [article_id]).get(article_id),
                 tenant_id=tenant_id
             )
 

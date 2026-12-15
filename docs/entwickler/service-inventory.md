@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, qa]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-15
 version: 3.0.0
 description: Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Beschreibungen sind aus den Modul-Docstrings extrahiert.
 ---
@@ -81,9 +81,9 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `compensation_engine` | Compensation Engine — NC-006 |
 | `competitor_monitor` | Competitor Price & Image Monitoring Service |
 | `complaint_list_read` | Tenant-scoped projection for the complaint list. |
+| `compliance_artikel_sperre` | Artikelsperre - ein Ort fuer den Zustand, einer fuer die Geschichte (Plan 15.12.2026, Paket 2.1). |
 | `compliance_pcn_lifecycle_service` | DOM-COMPLIANCE-004.2 — PCN-Meldung Lifecycle Service (Status-Maschine). |
 | `compliance_service` | Helpers and PDF builder for the Compliance domain. |
-| `compliance_sperre_audit_service` | DOM-COMPLIANCE-004.4 — Artikel-Sperre Audit-Trail Service (append-only). |
 | `compliance_vvvo_sachkunde_service` | DOM-COMPLIANCE-004.3 — VVVO-Prüfung + Sachkunde-Ablauf-Monitoring. |
 | `connector_config` | Per-Tenant-Konfiguration der Auto-Capture-Connectoren (STT + IMAP). |
 | `consent_engine` | Consent Engine — NC-004 |

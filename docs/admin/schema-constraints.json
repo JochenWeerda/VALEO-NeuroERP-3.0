@@ -4751,6 +4751,14 @@
      "CREATE INDEX ix_business_partners_tenant_id ON domain_crm.business_partners USING btree (tenant_id)"
     ],
     [
+     "ix_business_partners_tenant_ort",
+     "CREATE INDEX ix_business_partners_tenant_ort ON domain_crm.business_partners USING btree (tenant_id, lower((city)::text) text_pattern_ops) WHERE (city IS NOT NULL)"
+    ],
+    [
+     "ix_business_partners_tenant_plz",
+     "CREATE INDEX ix_business_partners_tenant_plz ON domain_crm.business_partners USING btree (tenant_id, postal_code text_pattern_ops) WHERE (postal_code IS NOT NULL)"
+    ],
+    [
      "ix_business_partners_tenant_suchschluessel",
      "CREATE INDEX ix_business_partners_tenant_suchschluessel ON domain_crm.business_partners USING btree (tenant_id, suchschluessel text_pattern_ops)"
     ],

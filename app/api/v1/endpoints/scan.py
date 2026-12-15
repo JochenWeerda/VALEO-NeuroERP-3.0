@@ -99,6 +99,7 @@ async def scan_barcode(
                   AND is_active = TRUE
                   AND (
                       ean_code = :barcode
+                      OR alt_ean_code = :barcode
                       OR article_number = :barcode
                       OR barcode = :barcode
                   )

@@ -5,7 +5,8 @@ chargenpflichtigen Artikeln die Chargen in FEFO-Folge (fruehestes MHD zuerst) un
 Partner den Artikel erhalten bzw. angeboten bekommen hat. Den aktuellen Verkaufspreis rechnet die Preiskaskade
 (``app/api/v1/endpoints/pricing.calculate_price``) - hier wird kein zweiter Preis erfunden.
 
-Alles ist Vorschlag: Der Bearbeiter darf ueberschreiben, der Server prueft beim Speichern wie bisher.
+Alles ist Vorschlag: Der Bearbeiter darf ueberschreiben, der Server prueft beim Speichern wie bisher. Gesperrte
+Artikel (``app/services/compliance_artikel_sperre.py``) bietet die Auswahl nicht an, die Vorbelegung lehnt sie mit Grund ab.
 Geschwindigkeit zuerst: Praefixsuche ueber ``ix_articles_tenant_suchschluessel`` bzw. die Artikelnummer, Namensteil
 per Trigramm erst ab 3 Zeichen; die letzten Preise ueber ``ix_docflow_headers_tenant_type_customer``.
 """
@@ -17,7 +18,9 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.belegvertrag import BELEGARTEN
+from app.core.exceptions import ValidationFailedError
 from app.core.suchbegriff import suchmuster
+from app.services.compliance_artikel_sperre import NICHT_GESPERRT, aktive_sperre
 
 #: Belegarten, deren Preise als "erhalten" bzw. "angeboten" gelten - je Richtung.
 _ERHALTEN = {"verkauf": ("sales_invoice", "sales_order", "sales_delivery"),
@@ -43,22 +46,22 @@ def suche_artikel(db: Session, tenant_id: str, eingabe: str, limit: int = 25, *,
                           JOIN domain_docflow.document_items i ON i.header_id = h.id AND i.tenant_id = h.tenant_id
                           JOIN domain_inventory.articles a ON a.tenant_id = h.tenant_id AND a.article_number = i.article_number
                           WHERE h.tenant_id = :tenant AND h.{partner_spalte} = :partner AND h.deleted_at IS NULL
-                            AND coalesce(a.is_active, TRUE) AND a.deleted_at IS NULL
+                            AND coalesce(a.is_active, TRUE) AND a.deleted_at IS NULL AND {NICHT_GESPERRT}
                             AND (:eingabe = '' OR a.article_number LIKE :nummer OR a.name ILIKE :namensteil
                                  {"OR a.suchschluessel LIKE :muster" if muster else ""})
                           GROUP BY a.id ORDER BY max(h.document_date) DESC LIMIT :limit)""")
     if eingabe or not mit_partner:
         teile.append(f"""(SELECT a.id, 1 AS rang, a.suchschluessel AS ordnung FROM domain_inventory.articles a
-                      WHERE a.tenant_id = :tenant AND coalesce(a.is_active, TRUE) AND a.deleted_at IS NULL
+                      WHERE a.tenant_id = :tenant AND coalesce(a.is_active, TRUE) AND a.deleted_at IS NULL AND {NICHT_GESPERRT}
                       {"AND a.suchschluessel LIKE :muster" if muster else ""}
                       ORDER BY a.suchschluessel LIMIT :limit)""")
     if eingabe:
-        teile.append("""(SELECT a.id, 2, a.article_number FROM domain_inventory.articles a
-                          WHERE a.tenant_id = :tenant AND coalesce(a.is_active, TRUE) AND a.deleted_at IS NULL
+        teile.append(f"""(SELECT a.id, 2, a.article_number FROM domain_inventory.articles a
+                          WHERE a.tenant_id = :tenant AND coalesce(a.is_active, TRUE) AND a.deleted_at IS NULL AND {NICHT_GESPERRT}
                           AND a.article_number LIKE :nummer ORDER BY a.article_number LIMIT :limit)""")
         if len(eingabe) >= 3:
-            teile.append("""(SELECT a.id, 3, lower(a.name) FROM domain_inventory.articles a
-                              WHERE a.tenant_id = :tenant AND coalesce(a.is_active, TRUE) AND a.deleted_at IS NULL
+            teile.append(f"""(SELECT a.id, 3, lower(a.name) FROM domain_inventory.articles a
+                              WHERE a.tenant_id = :tenant AND coalesce(a.is_active, TRUE) AND a.deleted_at IS NULL AND {NICHT_GESPERRT}
                               AND a.name ILIKE :namensteil LIMIT :limit)""")
     sql = (  # nosec B608 - feste Teilabfragen, partner_spalte aus fester Auswahl, Werte gebunden
         "WITH treffer AS (" + " UNION ALL ".join(teile) + "), "
@@ -107,13 +110,18 @@ def vorbelegung(db: Session, tenant_id: str, belegart: str, artikel_nr: str,
     variante = BELEGARTEN[belegart]
     artikel = db.execute(text(
         """SELECT id, article_number, name, unit, sales_price, purchase_price, steuerschluessel_verkauf,
-                  steuerschluessel_einkauf, coalesce(chargenpflicht, FALSE) OR coalesce(chargen_nr_erforderlich, FALSE)
+                  steuerschluessel_einkauf, coalesce(chargenpflicht, FALSE)
                   AS chargenpflicht, lagerorte
            FROM domain_inventory.articles
            WHERE tenant_id = :tenant AND article_number = :nr AND deleted_at IS NULL"""),
         {"tenant": tenant_id, "nr": artikel_nr}).mappings().first()
     if not artikel:
         return None
+    sperre = aktive_sperre(db, tenant_id, str(artikel["id"]))
+    if sperre:
+        # Die Auswahl bietet gesperrte Artikel nicht an; wer die Nummer direkt eingibt, erfaehrt hier den Grund.
+        bis = f" bis {sperre['gesperrt_bis']:%d.%m.%Y}" if sperre.get("gesperrt_bis") else ""
+        raise ValidationFailedError(f"Artikel {artikel_nr} ist gesperrt ({sperre['sperrgrund']}{bis}).")
     einkauf = variante.richtung == "einkauf"
     chargen: list[dict[str, Any]] = []
     if artikel["chargenpflicht"]:

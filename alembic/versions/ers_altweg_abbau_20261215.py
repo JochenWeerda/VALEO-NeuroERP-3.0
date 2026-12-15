@@ -6,12 +6,12 @@ erzeugt die Belegmaske (#377). Der Altbeleg ``domain_finance.self_billing_invoic
 Verweis ``harvest_acceptances.advance_invoice_id`` haben keinen Leser und keinen Schreiber mehr.
 
 Revision ID: ers_altweg_abbau_20261215
-Revises: gutschrift_einwaende_20261215
+Revises: artikel_merkmale_einort_20261215
 """
 from alembic import op
 
 revision = "ers_altweg_abbau_20261215"
-down_revision = "gutschrift_einwaende_20261215"
+down_revision = "artikel_merkmale_einort_20261215"
 branch_labels = None
 depends_on = None
 
