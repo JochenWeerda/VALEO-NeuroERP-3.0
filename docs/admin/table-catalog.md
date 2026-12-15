@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 741 Tabellen, 9696 Spalten.**
+**31 Schemas, 742 Tabellen, 9710 Spalten.**
 
 ## Schemas
 
@@ -30,7 +30,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_controlling` | `finance` | 9 | 88 |
 | `domain_crm` | `crm` | 48 | 860 |
 | `domain_dev_mock` | `platform` | 1 | 7 |
-| `domain_docflow` | `dms-compliance` | 29 | 372 |
+| `domain_docflow` | `dms-compliance` | 30 | 386 |
 | `domain_docs` | `platform` | 2 | 25 |
 | `domain_einkauf` | `procurement` | 19 | 291 |
 | `domain_erp` | `finance` | 67 | 859 |
@@ -245,6 +245,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_docflow.document_return_cases` | `app/api/v1/endpoints/docflow_return.py`, `app/services/docflow_return_service.py` | `app/services/docflow_return_service.py` | — |
 | `domain_docflow.document_status_history` | `app/services/docflow_service.py`, `app/services/loeschlauf.py` | — | — |
 | `domain_docflow.dsfinvk_exports` | `app/api/v1/endpoints/admin_pos.py` | `app/api/v1/endpoints/admin_pos.py` | — |
+| `domain_docflow.gutschrift_einwaende` | `app/finance/aufrechnung.py`, `app/finance/steuerfindung/gutschrift.py`, `app/services/docflow_belegadapter.py` | `app/finance/steuerfindung/gutschrift.py` | — |
 | `domain_docflow.invoice_xml_store` | `app/api/v1/endpoints/gobd_archiv.py`, `app/core/dms_ocr_contracts.py` | `app/api/v1/endpoints/gobd_archiv.py` | — |
 | `domain_docflow.number_reservations` | `app/services/beleg_nummernreservierung.py`, `app/services/docflow_create_command.py` | `app/services/beleg_nummernreservierung.py` | — |
 | `domain_docflow.number_series` | `app/services/beleg_nummernreservierung.py` | `app/services/beleg_nummernreservierung.py` | — |
@@ -998,6 +999,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `document_return_cases` | `dms-compliance` | prefix | `id` | id, tenant_id, header_id, artifact_id, subject_type, subject_ref, contact_ref, assigned_user, tags, shipping_status, return_status, due_at, sent_at, returned_at, source_route, created_at, updated_at |
 | `document_status_history` | `dms-compliance` | prefix | `id` | id, tenant_id, header_id, from_status, to_status, command, actor, reason, changed_at |
 | `dsfinvk_exports` | `dms-compliance` | native | `id` | id, tenant_id, period_from, period_to, status, file_path, checksum_sha256, row_count, generated_by, generated_at, error_message, created_at, updated_at |
+| `gutschrift_einwaende` | `dms-compliance` | native | `id` | id, tenant_id, header_id, art, anlass, grund, betrag, erfasst_von, erfasst_am, stand, ergebnis, erledigt_von, erledigt_am, korrektur_journal_id |
 | `invoice_xml_store` | `dms-compliance` | native | `id` | id, tenant_id, header_id, content_hash_sha256, storage_key, format_type, validation_status, validation_errors, created_at, created_by |
 | `number_reservations` | `dms-compliance` | native | `id` | id, tenant_id, doc_type, year, number, doc_number, reserved_by, reserved_at, header_id, vergeben_am |
 | `number_series` | `dms-compliance` | native | `id` | id, tenant_id, doc_type, year, prefix, counter, width, updated_at |

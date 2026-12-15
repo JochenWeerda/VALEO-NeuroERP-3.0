@@ -16879,6 +16879,104 @@
             "app/api/v1/endpoints/admin_pos.py"
           ]
         },
+        "gutschrift_einwaende": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "header_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "anlass",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "grund",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "betrag",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "stand",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "ergebnis",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "erledigt_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "erledigt_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "korrektur_journal_id",
+              "nullable": true,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "header_id",
+              "references": "domain_docflow.document_headers.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_docflow.document_headers.tenant_id"
+            }
+          ],
+          "owner_domain": "dms-compliance",
+          "ownership_reason": "Custodian domain_docflow / Domain dms-compliance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/aufrechnung.py",
+            "app/finance/steuerfindung/gutschrift.py",
+            "app/services/docflow_belegadapter.py"
+          ],
+          "written_by": [
+            "app/finance/steuerfindung/gutschrift.py"
+          ]
+        },
         "invoice_xml_store": {
           "columns": [
             {
