@@ -101,6 +101,12 @@ Dieselben zwei Starts; im Browser `http://127.0.0.1:3011` und in der Konsole
   Rollen-Kopf ginge dort verloren, die Delegation liefe als `admin` - das Register "Marge" zeigte so ohne Margenrecht
   Einstand und Spanne. Der Server liest die Rollen deshalb aus dem unsignierten JWT des Browsers.
 - **`MASK_ACTION_BASE_URL` muss auf den Abnahme-Server zeigen.** Sonst delegiert er an :8000 und die Register melden 401.
+- **Fachwege mit Pflichtkopf `X-Tenant-ID`** (`app.core.dependencies.get_tenant_id`, rund 425 Endpunktdateien) antworten
+  in der Maskendelegation 422 "Datenabruf vom Fach-Endpunkt abgelehnt": die Delegation reicht nur `Authorization` weiter,
+  und `app.main` hat die Mandantenbindung von `main:app` nicht. `server.py` ueberschreibt deshalb beide `get_tenant_id`.
+- **Aktionen mit `auditReasonRequired` laufen dreistufig:** Bestaetigen -> Vorschau (Trockenlauf, 200 ohne Wirkung) ->
+  Begruendung, Knopf "Bestaetigen & Ausfuehren". Erst der zweite POST wirkt; das Begruendungsfeld per
+  `getByRole('textbox')` fuellen (kein `type`-Attribut).
 - **Port 8010 gehoert Docker** (com.docker.backend), daher 8019/3011.
 - **Git Bash schreibt ein Argument `/verkauf/...` in `C:/Program Files/Git/verkauf/...` um.** Pfade ohne fuehrenden `/`
   angeben; der Treiber repariert die umgeschriebene Form zusaetzlich.

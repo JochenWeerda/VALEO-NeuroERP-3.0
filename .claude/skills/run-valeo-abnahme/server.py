@@ -23,6 +23,7 @@ from fastapi import Request  # noqa: E402
 from app.auth.deps import get_current_user  # noqa: E402
 from app.core import security  # noqa: E402
 from app.core.config import settings  # noqa: E402
+from app.core.dependencies import get_tenant_id as get_tenant_id_kopf  # noqa: E402
 from app.core.tenant import get_tenant_id  # noqa: E402
 from app.main import app  # noqa: E402
 
@@ -74,6 +75,9 @@ def nutzer(request: Request):
 app.dependency_overrides[security.require_bearer_token] = identitaet
 app.dependency_overrides[get_current_user] = nutzer
 app.dependency_overrides[get_tenant_id] = lambda: T
+# Fachwege mit Pflichtkopf X-Tenant-ID (app.core.dependencies): Produktion (main:app) fuellt den fehlenden Kopf aus dem
+# Token; app.main nicht, und die Maskendelegation reicht nur Authorization weiter - ohne Override 422.
+app.dependency_overrides[get_tenant_id_kopf] = lambda: T
 
 if __name__ == "__main__":
     print(f"Abnahme-Server: http://127.0.0.1:{PORT}  Mandant {T}", flush=True)
