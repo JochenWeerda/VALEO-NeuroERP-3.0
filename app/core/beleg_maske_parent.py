@@ -591,14 +591,17 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
         "method": "POST", "requiresConfirmation": True, "forbiddenForAgents": True,
         "inputFields": eingaben,
     })
-    if variante.belegart in ("sales_invoice", "sales_credit_memo"):
+    if variante.belegart in ("sales_invoice", "sales_credit_memo", "purchase_invoice"):
         # E-Rechnung (XRechnung, GoBD-Archiv): erst erzeugen und archivieren, dann das archivierte Original laden.
+        # Eingangsrechnung: nur die Gutschrift im Gutschriftsverfahren (389) - der Kopf schaltet sie nur dort frei.
+        gutschrift = variante.belegart == "purchase_invoice"
         liste.append({
             "key": "erechnung", "label": "E-Rechnung (XRechnung)", "kind": "secondary", "dangerLevel": "moderate",
             "permission": "belege.ausstellen", "localEffect": "download",
             "commandEndpoint": f"/api/v1/belege/{variante.belegart}/{{entity_id}}/actions/erechnung", "method": "POST",
             "download": {"endpoint": f"/api/v1/belege/{variante.belegart}/{{entity_id}}/erechnung", "contentField": "xml",
                          "filenameField": "dateiname", "mediaType": "application/xml", "contentEncoding": "base64"},
+            **({"enabledWhen": zustandsfeld("erechnung"), "kommando": "gutschrift.erechnung"} if gutschrift else {}),
         })
     # Belegdruck (BELEG-052 Stufe 2b): PDF aus dem Belegvertrag, ein Leseweg ohne Schreibwirkung.
     liste.append({
@@ -847,7 +850,7 @@ def build_beleg_maske_parent(
             # Nutzervorgabe 02.12.2026: beim Oeffnen die naechste Nummer reservieren und zeigen (dieselbe Person:
             # dieselbe Nummer). Die Anlage bindet sie ohne mitgeschickte Nummer; die Freigabe behaelt sie.
             "prefillEndpoint": f"/api/v1/belege/{belegart}/nummer-reservieren",
-            # Suche nach Suchbegriff/Nummer/Name; "Neu anlegen" springt in die Stammanlage und kehrt mit dem neuen
+            # Suche nach Suchbegriff/Nummer/Name/PLZ/Ort/Vertreter; "Neu anlegen" springt in die Stammanlage und kehrt mit dem neuen
             # Partner zurueck (Nutzervorgabe 02.12.2026). Die Zielmaske prueft ihr Anlagerecht selbst.
             "dataSources": [
                 {
@@ -869,6 +872,8 @@ def build_beleg_maske_parent(
                     "type": "lookup",
                     "dataSourceKey": "partner",
                     "required": True,
+                    # Wie L3 (Vorgabe 14.12.2026): ein Suchfeld fuer alles, was man vom Partner weiss.
+                    "helpText": "Suchbegriff, Nummer, Name, PLZ, Ort oder Vertreter",
                 },
                 *next(
                     (action["inputFields"] for action in aktionen if action["key"] == "bearbeiten"),

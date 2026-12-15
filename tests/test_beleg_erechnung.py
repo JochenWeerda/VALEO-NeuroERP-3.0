@@ -129,3 +129,101 @@ def test_offene_steuerklaerung_ergibt_keine_e_rechnung(w):
                             "'begruendung', 'Dreiecksgeschaeft unvollstaendig')) WHERE header_id = :h"), {"h": beleg})
     ergebnis = _erzeuge(w, beleg)
     assert ergebnis.success is False and "Klaerung offen" in str(ergebnis.validationErrors)
+
+
+# ── Gutschrift 389 (Selbstfakturierung, 15.12.2026) ───────────────────────────
+
+def _gutschrift(w, besteuerung: str = "ustg24_flat_rate", mit_steuernummer: bool = True) -> str:
+    """Gebuchte Gutschrift an einen Landwirt (Verkaeufer) - Stammdaten synthetisch."""
+    from app.api.v1.schemas.docflow_schemas import DocflowCreateRequest, DocflowLineInput
+    from app.services.docflow_service import DocflowService
+
+    db, t = w["db"], w["t"]
+    bp, landwirt = f"bp-{uuid.uuid4().hex[:8]}", str(uuid.uuid4())
+    db.execute(sa.text(
+        "INSERT INTO domain_crm.business_partners (partner_id, tenant_id, partner_number, name_1, street, house_number, "
+        "postal_code, city, tax_number, email, phone, iban, status, created_at, updated_at) VALUES (:bp, :t, :bp, "
+        "'Hof Janssen', 'Feldweg', '3', '26100', 'Dorfstadt', :stnr, 'hof@example.org', '+49 4941 2', "
+        "'DE02120300000000202051', 'active', now(), now())"),
+        {"bp": bp, "t": t, "stnr": "55/123/45678" if mit_steuernummer else None})
+    db.execute(sa.text("INSERT INTO domain_crm.customers (id, tenant_id, customer_number, company_name, email, "
+                       "postal_code, city, country, business_partner_id) VALUES (:id, :t, :nr, 'Hof Janssen', "
+                       "'hof@example.org', '26100', 'Dorfstadt', 'DE', :bp)"),
+               {"id": landwirt, "t": t, "nr": f"L-{bp[-6:]}", "bp": bp})
+    satz = {"ustg24_flat_rate": "10.7", "regular": "7"}.get(besteuerung, "7")
+    beleg = DocflowService(db, t, "einkauf-1").create_document(DocflowCreateRequest.model_validate({
+        "doc_type": "purchase_invoice", "doc_number": f"GS-{uuid.uuid4().hex[:6]}", "supplier_id": landwirt,
+        "items": [DocflowLineInput(article_number="W", description="Weizen B, Abrechnungsmenge", quantity=250, unit="dt",
+                                   unit_price=21.5, tax_code="8").model_dump()]}))
+    db.execute(sa.text("UPDATE domain_docflow.document_headers SET status = 'posted', source_system = 'self_billing', "
+                       "source_ref = :ref WHERE id = :id"), {"id": beleg, "ref": f"HA:{beleg}"})
+    db.execute(sa.text("UPDATE domain_docflow.document_items SET metadata = COALESCE(metadata, '{}'::jsonb) || "
+                       "jsonb_build_object('gutschriftsverfahren', jsonb_build_object('taxation_type', CAST(:b AS text), "
+                       "'rate', CAST(:s AS text))) WHERE header_id = :h"), {"h": beleg, "b": besteuerung, "s": satz})
+    db.commit()
+    return beleg
+
+
+def _beleg(w, beleg: str):
+    from app.api.v1.endpoints.belege import beleg_lesen
+
+    return beleg_lesen("purchase_invoice", beleg, w["t"], w["db"], {"sub": "einkauf-1", "roles": ["EINKAUF_BEARBEITEN"]})
+
+
+def test_gutschrift_389_verkaeufer_ist_der_landwirt(w):
+    from app.services.beleg_erechnung import HINWEIS_P24, xrechnung_eingabe
+    from app.services.einvoice_generator import build_xrechnung_xml
+    from app.services import einvoice_validierung
+
+    beleg = _gutschrift(w)
+    daten = xrechnung_eingabe(w["db"], w["t"], _beleg(w, beleg))
+    assert daten["invoice_type_code"] == "389"
+    assert daten["supplier"]["name"] == "Hof Janssen" and daten["supplier"]["tax_number"] == "55/123/45678"
+    assert daten["supplier"]["iban"] == "DE02120300000000202051"  # gezahlt wird an den Landwirt
+    assert daten["customer"]["name"] == "Landhandel Nord eG"
+    assert daten["notes"] == ["Gutschrift", HINWEIS_P24]
+    xml = build_xrechnung_xml(daten)
+    assert "<cbc:InvoiceTypeCode>389</cbc:InvoiceTypeCode>" in xml
+    assert f"<cac:PartyIdentification><cbc:ID>{daten['supplier']['party_id']}</cbc:ID>" in xml  # BT-29
+    assert "<cbc:CompanyID>55/123/45678</cbc:CompanyID><cac:TaxScheme><cbc:ID>FC</cbc:ID>" in xml
+    if einvoice_validierung.verfuegbar():  # Referenzvalidator (KoSIT): angenommen, nicht nur wohlgeformt
+        pruefung = einvoice_validierung.pruefe_xrechnung(xml.encode("utf-8"), "gutschrift.xml")
+        assert pruefung is not None and pruefung.angenommen, pruefung.meldungen if pruefung else None
+
+
+def test_gutschrift_kleinunternehmer_ohne_steuer_kategorie_e(w):
+    from app.services.beleg_erechnung import GRUND_P19, _gutschrift_steuer, xrechnung_eingabe
+    from app.services.einvoice_generator import build_xrechnung_xml
+    from app.services import einvoice_validierung
+
+    beleg = _gutschrift(w, "small_business")
+    with pytest.raises(Exception, match="Kleinunternehmer"):  # 7 % ausgewiesen: widerspricht § 19
+        xrechnung_eingabe(w["db"], w["t"], _beleg(w, beleg))
+    gelesen = _beleg(w, beleg)
+    zeilen = [{"line_id": "1", "vat_rate_percent": 0.0, "vat_category_code": "S"}]
+    steuer = _gutschrift_steuer(w["db"], w["t"], gelesen, zeilen)
+    assert zeilen[0]["vat_category_code"] == "E" and steuer["tax_exemptions"] == {"E": {"code": "", "reason": GRUND_P19}}
+    if einvoice_validierung.verfuegbar():  # dieselbe Gutschrift ohne Steuer: KoSIT nimmt Kategorie E mit Grund an
+        from app.services.beleg_erechnung import _gutschrift_eingabe
+
+        w["db"].execute(sa.text("UPDATE domain_docflow.document_items SET tax_rate = 0, line_total_tax = 0, "
+                                "line_total_gross = line_total_net WHERE header_id = :h"), {"h": beleg})
+        w["db"].execute(sa.text("UPDATE domain_docflow.document_headers SET total_tax = 0, total_gross = total_net "
+                                "WHERE id = :h"), {"h": beleg})
+        xml = build_xrechnung_xml(_gutschrift_eingabe(w["db"], w["t"], _beleg(w, beleg)))
+        assert "<cbc:ID>E</cbc:ID>" in xml and GRUND_P19 in xml
+        pruefung = einvoice_validierung.pruefe_xrechnung(xml.encode("utf-8"), "gutschrift-p19.xml")
+        assert pruefung is not None and pruefung.angenommen, pruefung.meldungen if pruefung else None
+
+
+def test_eingangsrechnung_und_fehlende_stammangaben_ergeben_keine_389(w):
+    from app.core.exceptions import ValidationFailedError
+    from app.services.beleg_erechnung import xrechnung_eingabe
+
+    beleg = _gutschrift(w, mit_steuernummer=False)
+    with pytest.raises(ValidationFailedError, match="Steuernummer oder USt-IdNr. des Landwirts"):
+        xrechnung_eingabe(w["db"], w["t"], _beleg(w, beleg))
+    w["db"].execute(sa.text("UPDATE domain_docflow.document_headers SET source_system = 'manual' WHERE id = :h"),
+                    {"h": beleg})
+    with pytest.raises(ValidationFailedError, match="Gutschriftsverfahren"):
+        xrechnung_eingabe(w["db"], w["t"], _beleg(w, beleg))

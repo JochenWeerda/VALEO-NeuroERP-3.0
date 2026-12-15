@@ -367,6 +367,7 @@ def _gutschrift_aktionen(svc: DocflowService, doc_id: str) -> list[Belegaktion]:
         aktionen.append(_aktion("vorsteuerkorrektur", "Vorsteuerkorrektur buchen", "gutschrift.vorsteuerkorrektur"))
     if ("beanstandung", "offen") in offen:
         aktionen.append(_aktion("beanstandung_klaeren", "Beanstandung klären", "gutschrift.beanstandung_klaeren"))
+    aktionen.append(_aktion("erechnung", "E-Rechnung (XRechnung)", "gutschrift.erechnung"))
     return aktionen
 
 
