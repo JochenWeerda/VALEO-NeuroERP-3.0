@@ -181,6 +181,7 @@ classes:
       - "python scripts/mask_studio_inventory.py --check"
       - "python scripts/generate_mask_family_versions.py --check"
       - "python scripts/generate_document_screen_versions.py --check"
+      - "python scripts/generate_belegvertrag.py --check"
       - "python scripts/generate_studio_screen_versions.py --check"
       - "python scripts/generate_screen_list_routes.py --check"
     register_ids:
@@ -190,6 +191,7 @@ classes:
       - "Listen-Routen der Omnibox"
       - "Maskenfamilien-Versionen"
       - "Belegmasken-Versionen"
+      - "Belegvertrag (Schema und Uebersicht)"
       - "Studio-Screen-Katalog"
       - "Doc-Generatoren (OpenAPI, C4, Architektur-Index, MCP, Aktionsmatrix)"
     hints: []
