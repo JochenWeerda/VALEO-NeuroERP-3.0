@@ -597,6 +597,18 @@
       "path": "einkauf/funktionale-gruppen"
     },
     {
+      "module": "@/pages/einkauf/katalogquellen",
+      "path": "einkauf/katalogquellen"
+    },
+    {
+      "module": "@/pages/einkauf/katalog-importlaeufe",
+      "path": "einkauf/katalog-importlaeufe"
+    },
+    {
+      "module": "@/pages/einkauf/katalog-eintraege",
+      "path": "einkauf/katalog-eintraege"
+    },
+    {
       "module": "@/pages/verkauf/kunden-stamm-enhanced",
       "path": "verkauf/kunden-stamm-enhanced/:id"
     },

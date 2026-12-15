@@ -58696,6 +58696,358 @@
             "app/api/v1/endpoints/job_runner.py"
           ]
         },
+        "katalog_eintraege": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "eintragstyp",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "externe_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "daten",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "pruefsumme",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "synthetisch",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "erster_lauf_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "letzter_lauf_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "aktualisiert_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "erster_lauf_id",
+              "references": "domain_shared.katalog_importlaeufe.id"
+            },
+            {
+              "column": "letzter_lauf_id",
+              "references": "domain_shared.katalog_importlaeufe.id"
+            },
+            {
+              "column": "quelle",
+              "references": "domain_shared.katalog_quellen.schluessel"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.katalog_importlaeufe.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.katalog_importlaeufe.tenant_id"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/katalog/import_lauf.py"
+          ],
+          "written_by": [
+            "app/services/katalog/import_lauf.py"
+          ]
+        },
+        "katalog_importlaeufe": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "synthetisch",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle_stand",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "pruefsumme",
+              "nullable": true,
+              "type": "character"
+            },
+            {
+              "name": "anzahl_neu",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "anzahl_geaendert",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "anzahl_unveraendert",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "anzahl_entfallen",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "fehler",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "gestartet_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gestartet_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "beendet_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "quelle",
+              "references": "domain_shared.katalog_quellen.schluessel"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/katalog/import_lauf.py"
+          ],
+          "written_by": [
+            "app/services/katalog/import_lauf.py"
+          ]
+        },
+        "katalog_quellen": {
+          "columns": [
+            {
+              "name": "schluessel",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "anbieter",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "zugriffsart",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "fundstelle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "lizenz",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "lizenz_fundstelle",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "kommerziell",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "speicherung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "weitergabe",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "quellenangabe",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "mandantenquelle",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "rechtsklaerung",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "geprueft_am",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "aktualisiert_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "schluessel"
+          ],
+          "read_by": [
+            "app/services/katalog/register.py"
+          ]
+        },
+        "katalog_quellen_freigaben": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "aktiv",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "nutzungsrecht_bestaetigt",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "bemerkung",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "freigegeben_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "freigegeben_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "quelle",
+              "references": "domain_shared.katalog_quellen.schluessel"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id",
+            "quelle"
+          ],
+          "read_by": [
+            "app/services/katalog/register.py"
+          ],
+          "written_by": [
+            "app/services/katalog/register.py"
+          ]
+        },
         "knowledge_improvement_proposals": {
           "columns": [
             {
