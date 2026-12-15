@@ -370,6 +370,38 @@ def _aktion(
     }
 
 
+def _gutschrift_aktionen(belegart: str) -> list[dict[str, Any]]:
+    """Einwaende gegen eine Gutschrift (Selbstfakturierung, 15.12.2026). Der Kopf schaltet sie nur an einer gebuchten
+    Gutschrift frei (``enabledWhen``); an einer gewoehnlichen Eingangsrechnung bleiben sie gesperrt."""
+    grund = {"key": "grund", "label": "Begründung", "type": "textarea", "required": True}
+    eintraege = (
+        ("widerspruch", "Widerspruch erfassen", "gutschrift.widerspruch", [
+            {**grund, "helpText": "Der Lieferant widerspricht der Gutschrift (§ 14 Abs. 2 Satz 3 UStG): Sie verliert "
+                                  "ihre Wirkung als Rechnung, die Vorsteuer ist zu korrigieren."}]),
+        ("vorsteuerkorrektur", "Vorsteuerkorrektur buchen", "gutschrift.vorsteuerkorrektur", [
+            {"key": "gegenkonto", "label": "Gegenkonto", "type": "text", "required": True,
+             "helpText": "z. B. Forderung an den Lieferanten bis zur korrekten Rechnung; kein Vorsteuerkonto."}]),
+        ("beanstanden", "Beanstanden", "gutschrift.beanstanden", [
+            {"key": "anlass", "label": "Anlass", "type": "select", "required": True,
+             "options": [{"value": "menge", "label": "Menge"}, {"value": "qualitaet", "label": "Qualität"},
+                         {"value": "betrag", "label": "Betrag"}, {"value": "sonstiges", "label": "Sonstiges"}]},
+            grund,
+            {"key": "betrag", "label": "Beanstandeter Betrag (EUR)", "type": "number"}]),
+        ("beanstandung_klaeren", "Beanstandung klären", "gutschrift.beanstandung_klaeren", [
+            {"key": "entscheidung", "label": "Entscheidung", "type": "select", "required": True,
+             "options": [{"value": "anerkannt", "label": "Anerkannt (Korrektur folgt als eigener Beleg)"},
+                         {"value": "abgelehnt", "label": "Abgelehnt"}]},
+            {"key": "ergebnis", "label": "Ergebnis", "type": "textarea", "required": True}]),
+    )
+    return [{
+        "key": key, "label": label, "kind": "secondary", "enabledWhen": zustandsfeld(key),
+        "dangerLevel": _RISIKO_MAPPING[BELEGKOMMANDOS[kommando].risiko], "requiresConfirmation": True,
+        "permission": f"belege.{BELEGKOMMANDOS[kommando].recht}",
+        "commandEndpoint": _pfad(belegart, f"/actions/{key}"), "method": "POST", "kommando": kommando,
+        "forbiddenForAgents": True, "inputFields": felder,
+    } for key, label, kommando, felder in eintraege]
+
+
 def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
     """Alle erlaubten Aktionen fuer eine Belegvariante.
 
@@ -461,6 +493,8 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
                                 "required": True}],
                            "tableEditing": {"allowAdd": False, "allowDelete": False, "maxRows": 200}},
                           {"key": "grund", "label": "Grund", "type": "text", "required": True}]})
+    if variante.belegart == "purchase_invoice":
+        liste.extend(_gutschrift_aktionen(variante.belegart))
     if variante.bucht:
         liste.append(_aktion("buchen", "Buchen", BELEGKOMMANDOS["docflow.post"]))
     for folgeart in variante.folgebelege:

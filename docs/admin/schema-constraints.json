@@ -6369,6 +6369,74 @@
     ]
    ]
   },
+  "domain_docflow.gutschrift_einwaende": {
+   "regeln": [
+    [
+     "check",
+     "ck_gutschrift_einwaende_anlass",
+     "CHECK (((anlass)::text = ANY ((ARRAY['menge'::character varying, 'qualitaet'::character varying, 'betrag'::character varying, 'sonstiges'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_gutschrift_einwaende_anlass_je_art",
+     "CHECK ((((art)::text = 'beanstandung'::text) = (anlass IS NOT NULL)))"
+    ],
+    [
+     "check",
+     "ck_gutschrift_einwaende_art",
+     "CHECK (((art)::text = ANY ((ARRAY['widerspruch'::character varying, 'beanstandung'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_gutschrift_einwaende_betrag",
+     "CHECK (((betrag IS NULL) OR (betrag > (0)::numeric)))"
+    ],
+    [
+     "check",
+     "ck_gutschrift_einwaende_erledigt",
+     "CHECK ((((stand)::text = 'offen'::text) = (erledigt_am IS NULL)))"
+    ],
+    [
+     "check",
+     "ck_gutschrift_einwaende_grund",
+     "CHECK ((length(btrim(grund)) >= 3))"
+    ],
+    [
+     "check",
+     "ck_gutschrift_einwaende_stand",
+     "CHECK (((stand)::text = ANY ((ARRAY['offen'::character varying, 'erledigt'::character varying, 'abgelehnt'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_gutschrift_einwaende_widerspruch_stand",
+     "CHECK ((((art)::text = 'beanstandung'::text) OR ((stand)::text <> 'abgelehnt'::text)))"
+    ],
+    [
+     "fremdschluessel",
+     "fk_gutschrift_einwaende_beleg",
+     "FOREIGN KEY (header_id, tenant_id) REFERENCES domain_docflow.document_headers(id, tenant_id) ON DELETE RESTRICT"
+    ],
+    [
+     "primaerschluessel",
+     "gutschrift_einwaende_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "gutschrift_einwaende_pkey",
+     "CREATE UNIQUE INDEX gutschrift_einwaende_pkey ON domain_docflow.gutschrift_einwaende USING btree (id)"
+    ],
+    [
+     "ix_gutschrift_einwaende_beleg",
+     "CREATE INDEX ix_gutschrift_einwaende_beleg ON domain_docflow.gutschrift_einwaende USING btree (tenant_id, header_id, stand)"
+    ],
+    [
+     "uq_gutschrift_einwaende_widerspruch",
+     "CREATE UNIQUE INDEX uq_gutschrift_einwaende_widerspruch ON domain_docflow.gutschrift_einwaende USING btree (tenant_id, header_id) WHERE ((art)::text = 'widerspruch'::text)"
+    ]
+   ]
+  },
   "domain_docflow.invoice_xml_store": {
    "regeln": [
     [

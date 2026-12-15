@@ -37,6 +37,7 @@ KNOWN_REGISTER_IDS: frozenset[str] = frozenset(
         "Domaenenabnahme (M4)",
         "Maskenfamilien-Versionen",
         "Belegmasken-Versionen",
+        "Belegvertrag (Schema und Uebersicht)",
         "Studio-Screen-Katalog",
         "Docs-Governance",
         "Docs/Code-Abgleich",

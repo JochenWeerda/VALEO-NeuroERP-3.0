@@ -61,6 +61,20 @@ def pruefe(db: Session, tenant_id: str, belegart: str, beleg_id: str, aktion: st
         return fehler("Zum Einlagern das Ziellager angeben.", "lager")
     if aktion == "stornieren" and len(str(eingaben.get("grund") or "").strip()) < 3:
         return fehler("Ein Storno braucht einen Grund.", "grund")
+    if aktion in ("widerspruch", "beanstanden") and len(str(eingaben.get("grund") or "").strip()) < 3:
+        return fehler("Bitte den Grund angeben.", "grund")
+    if aktion == "beanstanden":
+        from app.finance.steuerfindung.gutschrift import ANLAESSE
+
+        if str(eingaben.get("anlass") or "") not in ANLAESSE:
+            return fehler("Anlass der Beanstandung wählen.", "anlass")
+    if aktion == "vorsteuerkorrektur" and not str(eingaben.get("gegenkonto") or "").strip():
+        return fehler("Das Gegenkonto der Korrektur angeben.", "gegenkonto")
+    if aktion == "beanstandung_klaeren":
+        if str(eingaben.get("entscheidung") or "") not in ("anerkannt", "abgelehnt"):
+            return fehler("Anerkannt oder abgelehnt wählen.", "entscheidung")
+        if len(str(eingaben.get("ergebnis") or "").strip()) < 3:
+            return fehler("Das Ergebnis der Klärung angeben.", "ergebnis")
     return []
 
 
@@ -135,6 +149,9 @@ def fuehre_aus(db: Session, tenant_id: str, belegart: str, beleg_id: str, aktion
         ergebnis = svc.convert(beleg_id, anfrage)
         return f"{BELEGARTEN[ziel].bezeichnung} erstellt aus {bezeichnung} {kopf['doc_number']} (Beleg {ergebnis.get('target_doc_id')})."
 
+    if kern in ("widerspruch", "vorsteuerkorrektur", "beanstanden", "beanstandung_klaeren"):
+        return _gutschrift_einwand(db, tenant_id, beleg_id, kern, akteur, eingaben, str(kopf["doc_number"]))
+
     engine = DocflowFreigabe(db, tenant_id)
     if kern == "freigabe_anfordern":
         anfrage = engine.beantrage(beleg_id, ziel, akteur, str(eingaben.get("grund") or "").strip() or None)
@@ -147,3 +164,31 @@ def fuehre_aus(db: Session, tenant_id: str, belegart: str, beleg_id: str, aktion
         engine.entscheide(beleg_id, str(offene["id"]), nutzer, erteilt, str(eingaben.get("grund") or "").strip() or None)
         return f"Freigabe {'erteilt' if erteilt else 'abgelehnt'} für {bezeichnung} {kopf['doc_number']}."
     raise ValidationFailedError(f"Unbekannte Aktion: {aktion}")
+
+
+def _gutschrift_einwand(db: Session, tenant_id: str, beleg_id: str, kern: str, akteur: str,
+                        eingaben: dict[str, Any], nummer: str) -> str:
+    """Einwaende gegen eine Gutschrift (Selbstfakturierung): ``app.finance.steuerfindung.gutschrift``."""
+    from decimal import Decimal, InvalidOperation
+
+    from app.finance.steuerfindung import gutschrift
+
+    grund = str(eingaben.get("grund") or "").strip()
+    if kern == "widerspruch":
+        gutschrift.widerspruch_erfassen(db, tenant_id, beleg_id, grund, akteur)
+        return f"Widerspruch gegen Gutschrift {nummer} erfasst - Vorsteuerkorrektur offen, keine Zahlung."
+    if kern == "vorsteuerkorrektur":
+        ergebnis = gutschrift.vorsteuer_korrigieren(db, tenant_id, beleg_id, str(eingaben.get("gegenkonto") or ""),
+                                                    akteur)
+        return ergebnis.get("hinweis") or f"Vorsteuerkorrektur zu Gutschrift {nummer} gebucht."
+    if kern == "beanstanden":
+        roh = str(eingaben.get("betrag") or "").strip().replace(",", ".")
+        try:
+            betrag = Decimal(roh) if roh else None
+        except InvalidOperation as fehler:
+            raise ValidationFailedError("Der beanstandete Betrag ist keine Zahl.") from fehler
+        gutschrift.beanstanden(db, tenant_id, beleg_id, str(eingaben.get("anlass") or ""), grund, betrag, akteur)
+        return f"Gutschrift {nummer} beanstandet - keine Zahlung bis zur Klärung."
+    ergebnis = gutschrift.beanstandung_klaeren(db, tenant_id, beleg_id, str(eingaben.get("ergebnis") or ""),
+                                               anerkannt=eingaben.get("entscheidung") == "anerkannt", wer=akteur)
+    return f"Beanstandung zu Gutschrift {nummer} {ergebnis['stand']}."

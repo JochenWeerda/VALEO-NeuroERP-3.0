@@ -942,6 +942,12 @@
    "title": "Freigaben",
    "type": "array"
   },
+  "gutschriftsverfahren": {
+   "default": false,
+   "description": "Gutschrift im Sinne des § 14 Abs. 2 Satz 2 UStG (Selbstfakturierung): der Leistungsempfaenger rechnet ab.",
+   "title": "Gutschriftsverfahren",
+   "type": "boolean"
+  },
   "historie": {
    "items": {
     "$ref": "#/$defs/Historieneintrag"
