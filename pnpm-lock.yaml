@@ -43,7 +43,7 @@ overrides:
   path-to-regexp: ^0.1.13
   picomatch: 4.0.4
   protobufjs: ^7.6.5
-  semver: ^7.7.4
+  semver: ^7.8.6
   shell-quote: 1.11.0
   socket.io-parser: ^4.2.7
   tar: ^7.5.21
@@ -11246,8 +11246,8 @@ packages:
   semver-compare@1.0.0:
     resolution: {integrity: sha512-YM3/ITh2MJ5MtzaM429anh+x2jiLVjqILF4m4oyQB18W7Ggea7BfqdH/wGMK7dDiMghv/6WG7znWMwUDzJiXow==}
 
-  semver@7.8.3:
-    resolution: {integrity: sha512-wnilbGyMxzbY7dNOl7jpKbLSjcfeweJWU5j4+u5qW+6/wuGD9KzIGOyZnQVSBM9E7DtWaaH3CyHkppYrKYoxwg==}
+  semver@7.8.6:
+    resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -13068,7 +13068,7 @@ snapshots:
       debug: 4.4.3(supports-color@5.5.0)
       gensync: 1.0.0-beta.2
       json5: 2.2.3
-      semver: 7.8.3
+      semver: 7.8.6
     transitivePeerDependencies:
       - supports-color
 
@@ -13086,7 +13086,7 @@ snapshots:
       '@babel/helper-validator-option': 7.29.7
       browserslist: 4.28.9
       lru-cache: 5.1.1
-      semver: 7.8.3
+      semver: 7.8.6
 
   '@babel/helper-globals@7.29.7': {}
 
@@ -14462,7 +14462,7 @@ snapshots:
       '@opentelemetry/core': 2.8.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/instrumentation': 0.26.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/semantic-conventions': 1.0.0
-      semver: 7.8.3
+      semver: 7.8.6
     transitivePeerDependencies:
       - supports-color
 
@@ -14472,7 +14472,7 @@ snapshots:
       '@opentelemetry/core': 2.8.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/instrumentation': 0.53.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/semantic-conventions': 1.27.0
-      semver: 7.8.3
+      semver: 7.8.6
     transitivePeerDependencies:
       - supports-color
 
@@ -14742,7 +14742,7 @@ snapshots:
       '@opentelemetry/api': 1.9.0
       '@opentelemetry/api-metrics': 0.26.0(@opentelemetry/api@1.9.0)
       require-in-the-middle: 5.2.0
-      semver: 7.8.3
+      semver: 7.8.6
       shimmer: 1.2.1
     transitivePeerDependencies:
       - supports-color
@@ -14753,7 +14753,7 @@ snapshots:
       '@types/shimmer': 1.2.0
       import-in-the-middle: 1.4.2
       require-in-the-middle: 7.5.2
-      semver: 7.8.3
+      semver: 7.8.6
       shimmer: 1.2.1
     transitivePeerDependencies:
       - supports-color
@@ -14765,7 +14765,7 @@ snapshots:
       '@types/shimmer': 1.2.0
       import-in-the-middle: 1.14.4
       require-in-the-middle: 7.5.2
-      semver: 7.8.3
+      semver: 7.8.6
       shimmer: 1.2.1
     transitivePeerDependencies:
       - supports-color
@@ -14777,7 +14777,7 @@ snapshots:
       '@types/shimmer': 1.2.0
       import-in-the-middle: 1.14.4
       require-in-the-middle: 7.5.2
-      semver: 7.8.3
+      semver: 7.8.6
       shimmer: 1.2.1
     transitivePeerDependencies:
       - supports-color
@@ -15004,7 +15004,7 @@ snapshots:
       '@opentelemetry/propagator-b3': 1.30.1(@opentelemetry/api@1.9.0)
       '@opentelemetry/propagator-jaeger': 2.11.0(@opentelemetry/api@1.9.0)
       '@opentelemetry/sdk-trace-base': 1.30.1(@opentelemetry/api@1.9.0)
-      semver: 7.8.3
+      semver: 7.8.6
 
   '@opentelemetry/sdk-trace-node@2.7.1(@opentelemetry/api@1.9.0)':
     dependencies:
@@ -16231,7 +16231,7 @@ snapshots:
       jsdoc-type-pratt-parser: 4.8.0
       process: 0.11.10
       recast: 0.23.11
-      semver: 7.8.3
+      semver: 7.8.6
       util: 0.12.5
       ws: 8.23.1
     optionalDependencies:
@@ -16992,7 +16992,7 @@ snapshots:
       graphemer: 1.4.0
       ignore: 5.3.2
       natural-compare: 1.4.0
-      semver: 7.8.3
+      semver: 7.8.6
       ts-api-utils: 1.4.3(typescript@5.6.3)
     optionalDependencies:
       typescript: 5.6.3
@@ -17012,7 +17012,7 @@ snapshots:
       graphemer: 1.4.0
       ignore: 5.3.2
       natural-compare: 1.4.0
-      semver: 7.8.3
+      semver: 7.8.6
       ts-api-utils: 1.4.3(typescript@5.9.2)
     optionalDependencies:
       typescript: 5.9.2
@@ -17154,7 +17154,7 @@ snapshots:
       globby: 11.1.0
       is-glob: 4.0.3
       minimatch: 11.0.10
-      semver: 7.8.3
+      semver: 7.8.6
       ts-api-utils: 1.4.3(typescript@5.6.3)
     optionalDependencies:
       typescript: 5.6.3
@@ -17169,7 +17169,7 @@ snapshots:
       globby: 11.1.0
       is-glob: 4.0.3
       minimatch: 11.0.10
-      semver: 7.8.3
+      semver: 7.8.6
       ts-api-utils: 1.4.3(typescript@5.9.2)
     optionalDependencies:
       typescript: 5.9.2
@@ -17184,7 +17184,7 @@ snapshots:
       globby: 11.1.0
       is-glob: 4.0.3
       minimatch: 11.0.10
-      semver: 7.8.3
+      semver: 7.8.6
       ts-api-utils: 1.4.3(typescript@5.6.3)
     optionalDependencies:
       typescript: 5.6.3
@@ -17199,7 +17199,7 @@ snapshots:
       globby: 11.1.0
       is-glob: 4.0.3
       minimatch: 11.0.10
-      semver: 7.8.3
+      semver: 7.8.6
       ts-api-utils: 1.4.3(typescript@5.9.2)
     optionalDependencies:
       typescript: 5.9.2
@@ -17216,7 +17216,7 @@ snapshots:
       fast-glob: 3.3.3
       is-glob: 4.0.3
       minimatch: 11.0.10
-      semver: 7.8.3
+      semver: 7.8.6
       ts-api-utils: 2.1.0(typescript@5.9.2)
       typescript: 5.9.2
     transitivePeerDependencies:
@@ -17231,7 +17231,7 @@ snapshots:
       '@typescript-eslint/types': 6.21.0
       '@typescript-eslint/typescript-estree': 6.21.0(typescript@5.6.3)
       eslint: 8.57.1
-      semver: 7.8.3
+      semver: 7.8.6
     transitivePeerDependencies:
       - supports-color
       - typescript
@@ -17245,7 +17245,7 @@ snapshots:
       '@typescript-eslint/types': 6.21.0
       '@typescript-eslint/typescript-estree': 6.21.0(typescript@5.9.2)
       eslint: 8.57.1
-      semver: 7.8.3
+      semver: 7.8.6
     transitivePeerDependencies:
       - supports-color
       - typescript
@@ -18949,7 +18949,7 @@ snapshots:
       read-pkg-up: 7.0.1
       regexp-tree: 0.1.27
       regjsparser: 0.10.0
-      semver: 7.8.3
+      semver: 7.8.6
       strip-indent: 3.0.0
     transitivePeerDependencies:
       - supports-color
@@ -19271,7 +19271,7 @@ snapshots:
       process-warning: 5.1.0
       rfdc: 1.4.1
       secure-json-parse: 4.1.0
-      semver: 7.8.3
+      semver: 7.8.6
       toad-cache: 3.7.0
 
   fastq@1.19.1:
@@ -19567,7 +19567,7 @@ snapshots:
       es6-error: 4.1.1
       matcher: 3.0.0
       roarr: 2.15.4
-      semver: 7.8.3
+      semver: 7.8.6
       serialize-error: 7.0.1
 
   globals@13.24.0:
@@ -20026,7 +20026,7 @@ snapshots:
       '@babel/parser': 7.29.7
       '@istanbuljs/schema': 0.1.3
       istanbul-lib-coverage: 3.2.2
-      semver: 7.8.3
+      semver: 7.8.6
     transitivePeerDependencies:
       - supports-color
 
@@ -20036,7 +20036,7 @@ snapshots:
       '@babel/parser': 7.29.7
       '@istanbuljs/schema': 0.1.3
       istanbul-lib-coverage: 3.2.2
-      semver: 7.8.3
+      semver: 7.8.6
     transitivePeerDependencies:
       - supports-color
 
@@ -20374,7 +20374,7 @@ snapshots:
       jest-util: 29.7.0
       natural-compare: 1.4.0
       pretty-format: 29.7.0
-      semver: 7.8.3
+      semver: 7.8.6
     transitivePeerDependencies:
       - supports-color
 
@@ -20554,7 +20554,7 @@ snapshots:
       lodash.isstring: 4.0.1
       lodash.once: 4.1.1
       ms: 2.1.3
-      semver: 7.8.3
+      semver: 7.8.6
 
   jszip@3.10.1:
     dependencies:
@@ -20833,7 +20833,7 @@ snapshots:
 
   make-dir@4.0.0:
     dependencies:
-      semver: 7.8.3
+      semver: 7.8.6
 
   make-error@1.3.6: {}
 
@@ -21078,7 +21078,7 @@ snapshots:
 
   node-abi@3.78.0:
     dependencies:
-      semver: 7.8.3
+      semver: 7.8.6
     optional: true
 
   node-addon-api@8.9.2: {}
@@ -21128,7 +21128,7 @@ snapshots:
       ignore-by-default: 1.0.1
       minimatch: 11.0.10
       pstree.remy: 1.1.8
-      semver: 7.8.3
+      semver: 7.8.6
       simple-update-notifier: 2.0.0
       supports-color: 5.5.0
       touch: 3.1.1
@@ -21138,7 +21138,7 @@ snapshots:
     dependencies:
       hosted-git-info: 2.8.9
       resolve: 1.22.10
-      semver: 7.8.3
+      semver: 7.8.6
       validate-npm-package-license: 3.0.4
 
   normalize-path@3.0.0: {}
@@ -22108,7 +22108,7 @@ snapshots:
 
   semver-compare@1.0.0: {}
 
-  semver@7.8.3: {}
+  semver@7.8.6: {}
 
   send@0.19.0:
     dependencies:
@@ -22184,7 +22184,7 @@ snapshots:
     dependencies:
       '@img/colour': 1.1.0
       detect-libc: 2.1.2
-      semver: 7.8.3
+      semver: 7.8.6
     optionalDependencies:
       '@img/sharp-darwin-arm64': 0.35.5
       '@img/sharp-darwin-x64': 0.35.5
@@ -22282,7 +22282,7 @@ snapshots:
 
   simple-update-notifier@2.0.0:
     dependencies:
-      semver: 7.8.3
+      semver: 7.8.6
 
   sirv@3.0.2:
     dependencies:
@@ -22557,7 +22557,7 @@ snapshots:
       methods: 1.1.2
       mime: 2.6.0
       qs: 6.16.1
-      semver: 7.8.3
+      semver: 7.8.6
     transitivePeerDependencies:
       - supports-color
 
@@ -22821,7 +22821,7 @@ snapshots:
       json5: 2.2.3
       lodash.memoize: 4.1.2
       make-error: 1.3.6
-      semver: 7.8.3
+      semver: 7.8.6
       type-fest: 4.41.0
       typescript: 5.9.2
       yargs-parser: 21.1.1
