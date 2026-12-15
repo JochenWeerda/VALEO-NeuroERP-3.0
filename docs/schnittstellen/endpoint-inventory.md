@@ -237,6 +237,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `forderungsgruppen` | Forderungsgruppen [FORG] — Kundensegmentierung für Bestandskontenzuordnung. |
 | `foreign_goods_worklist` | Foreign-goods operator worklist API. |
 | `fuhrpark` | Fuhrpark API Endpoints - zvoove style master data mask. |
+| `funktionale_gruppen` | Funktionale Gruppen des Artikels - Liste und Anlage (Plan 15.12.2026, Paket 2.2; ADR artikelmodell-20261210). |
 | `futter_read` | Guarded feed list projections preserving the existing frontend read contract. |
 | `futter_stamm` | Futtermittel-Stammdaten & Rezepte API |
 | `futtermittel_qs` | FEED-QS-001 — Futtermittel QS: HACCP-Plaene, VLOG-Meldungen, QS-Leitfaden. |
@@ -437,7 +438,6 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `scan` | Mobile-Scan / Barcode-Dispatch API. |
 | `schaeden` | Schadenmeldungen und Versicherungsvertraege. |
 | `security_monitoring` | Security monitoring surfacing for violation and block events. |
-| `self_billing` | Self-Billing API endpoints. |
 | `service_anfragen` | Service-Anfragen API — CRUD for service requests, feedback, and case closure. |
 | `silo` | Silo capacity and virtual lot endpoints (AGRAR-SILO-01). |
 | `silo_cells_readmodel` | UIX-081 Twin-Panel Read-Model fuer Silozellen. |

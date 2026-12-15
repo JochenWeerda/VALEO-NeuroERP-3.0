@@ -113,15 +113,18 @@ def _get_account_mapping(db, tenant_id: str, article_id: str):
         # Bis 12.10.2026 fragte sie die Spalte ``article_group`` ab, die es nicht gibt; der verschluckte
         # Fehler brach die Transaktion ab, und jede Korrektur meldete "gebucht", ohne etwas zu speichern.
         with db.begin_nested():
+            from app.services.funktionale_gruppen import KONTENFINDUNGSGRUPPE_VON_A
+
             row = db.execute(
-                text("""
+                text(f"""
                     SELECT lkz.bestandskonto, lkz.gegenkonto_zugang, lkz.gegenkonto_abgang
                     FROM domain_einkauf.lager_kontenzuordnung lkz
-                    JOIN domain_inventory.articles a ON a.warengruppe = lkz.artikelgruppe
+                    JOIN domain_inventory.articles a
+                      ON a.tenant_id = lkz.tenant_id AND {KONTENFINDUNGSGRUPPE_VON_A} = lkz.artikelgruppe
                     WHERE lkz.tenant_id = :tenant_id AND a.id = :article_id AND lkz.aktiv = true
                     ORDER BY lkz.niederlassung_id NULLS LAST
                     LIMIT 1
-                """),
+                """),  # nosec B608 - feste Teilabfrage der Kontenfindungsgruppe, Werte gebunden
                 {"tenant_id": tenant_id, "article_id": article_id},
             ).mappings().first()
         if row:

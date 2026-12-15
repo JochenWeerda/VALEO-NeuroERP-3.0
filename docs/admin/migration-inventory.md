@@ -224,6 +224,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `entity_notes_uix062` | UIX-062 entity notes for collab rail. |
 | `erp_gutscheinkonto_20260928` | Gutscheine bekommen ein eigenes Konto. |
 | `erp_kontenrahmen_skr03_20260927` | Der Kontenrahmen bekommt die Konten, gegen die gebucht wird. |
+| `ers_altweg_abbau_20261215` | ERS: Altweg der Gutschrift entfernen (Plan 15.12.2026, Paket 1, PR 2; Entscheidung 10.12. ERS ueber Docflow). |
 | `esg_charge_footprint_uix082` | UIX-082 ESG charge footprint read-model. |
 | `eudr_chargenkennzeichnung_20261001` | Eine Charge sagt, welche Sorgfaltserklaerung sie deckt. |
 | `eudr_sorgfaltserklaerung_20261001` | Die EUDR-Sorgfaltserklaerung bekommt die Form, die die Verordnung vorgibt. |
@@ -303,6 +304,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `fuhrpark_tables_speditionen_20260225` | Add Fuhrpark sub-tables and Speditionen Frachttarife |
 | `fuhrpark_tenant_ce_20261009` | Fuhrpark: additive tenant_id fuer Masken-CRUD (CE+MCP Isolation). |
 | `fuhrpark_vertiefung_20260616` | Fuhrpark Vertiefung: Statushistorie, Schaeden, Bussgeld |
+| `funktionale_gruppen_20261215` | Funktionale Gruppen des Artikels, zuerst die Kontenfindungsgruppe (Plan 15.12.2026, Paket 2.2). |
 | `futtermittel_sorten_produktion_20260410` | Futtermittel-Stammdaten, Rezepte, Produktionsaufträge und Sortenregister |
 | `gdpr_request_processing_20261031` | Explicit CRM subject type and processing receipts; no guessed legacy identity. |
 | `gebinde_stamm_beleg_20261124` | Gebinde-Mengeneinheit am Stamm, Gebindefaktoren je Artikel, versionierte Berechnungsabbilder (24.11.2026). |

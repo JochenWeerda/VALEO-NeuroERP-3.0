@@ -9995,43 +9995,6 @@
     ]
    ]
   },
-  "domain_finance.dispute_records": {
-   "regeln": [
-    [
-     "fremdschluessel",
-     "dispute_records_invoice_id_fkey",
-     "FOREIGN KEY (invoice_id) REFERENCES domain_finance.self_billing_invoices(id) ON DELETE CASCADE"
-    ],
-    [
-     "fremdschluessel",
-     "dispute_records_tenant_id_fkey",
-     "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
-    ],
-    [
-     "primaerschluessel",
-     "pk_dispute_records",
-     "PRIMARY KEY (id)"
-    ]
-   ],
-   "indizes": [
-    [
-     "ix_dispute_records_invoice_id",
-     "CREATE INDEX ix_dispute_records_invoice_id ON domain_finance.dispute_records USING btree (invoice_id)"
-    ],
-    [
-     "ix_dispute_records_status",
-     "CREATE INDEX ix_dispute_records_status ON domain_finance.dispute_records USING btree (status)"
-    ],
-    [
-     "ix_dispute_records_tenant_id",
-     "CREATE INDEX ix_dispute_records_tenant_id ON domain_finance.dispute_records USING btree (tenant_id)"
-    ],
-    [
-     "pk_dispute_records",
-     "CREATE UNIQUE INDEX pk_dispute_records ON domain_finance.dispute_records USING btree (id)"
-    ]
-   ]
-  },
   "domain_finance.ebilanz_exports": {
    "regeln": [
     [
@@ -10335,73 +10298,6 @@
     [
      "sales_order_pkey",
      "CREATE UNIQUE INDEX sales_order_pkey ON domain_finance.sales_order USING btree (id)"
-    ]
-   ]
-  },
-  "domain_finance.self_billing_invoices": {
-   "regeln": [
-    [
-     "check",
-     "ck_vorsteuer_korrektur",
-     "CHECK (((vorsteuer_korrektur)::text = ANY ((ARRAY['keine'::character varying, 'offen'::character varying, 'erledigt'::character varying])::text[])))"
-    ],
-    [
-     "eindeutig",
-     "uq_self_billing_invoices_invoice_number",
-     "UNIQUE (invoice_number)"
-    ],
-    [
-     "fremdschluessel",
-     "self_billing_invoices_harvest_acceptance_id_fkey",
-     "FOREIGN KEY (harvest_acceptance_id) REFERENCES domain_inventory.harvest_acceptances(id) ON DELETE SET NULL"
-    ],
-    [
-     "fremdschluessel",
-     "self_billing_invoices_tenant_id_fkey",
-     "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
-    ],
-    [
-     "primaerschluessel",
-     "pk_self_billing_invoices",
-     "PRIMARY KEY (id)"
-    ]
-   ],
-   "indizes": [
-    [
-     "ix_self_billing_invoices_docflow_header_id",
-     "CREATE INDEX ix_self_billing_invoices_docflow_header_id ON domain_finance.self_billing_invoices USING btree (docflow_header_id)"
-    ],
-    [
-     "ix_self_billing_invoices_harvest_acceptance_id",
-     "CREATE INDEX ix_self_billing_invoices_harvest_acceptance_id ON domain_finance.self_billing_invoices USING btree (harvest_acceptance_id)"
-    ],
-    [
-     "ix_self_billing_invoices_journal_entry_id",
-     "CREATE INDEX ix_self_billing_invoices_journal_entry_id ON domain_finance.self_billing_invoices USING btree (journal_entry_id)"
-    ],
-    [
-     "ix_self_billing_invoices_status",
-     "CREATE INDEX ix_self_billing_invoices_status ON domain_finance.self_billing_invoices USING btree (status)"
-    ],
-    [
-     "ix_self_billing_invoices_tenant_id",
-     "CREATE INDEX ix_self_billing_invoices_tenant_id ON domain_finance.self_billing_invoices USING btree (tenant_id)"
-    ],
-    [
-     "pk_self_billing_invoices",
-     "CREATE UNIQUE INDEX pk_self_billing_invoices ON domain_finance.self_billing_invoices USING btree (id)"
-    ],
-    [
-     "uq_self_billing_invoices_invoice_number",
-     "CREATE UNIQUE INDEX uq_self_billing_invoices_invoice_number ON domain_finance.self_billing_invoices USING btree (invoice_number)"
-    ],
-    [
-     "uq_self_billing_invoices_tenant_ha_booked",
-     "CREATE UNIQUE INDEX uq_self_billing_invoices_tenant_ha_booked ON domain_finance.self_billing_invoices USING btree (tenant_id, harvest_acceptance_id) WHERE ((harvest_acceptance_id IS NOT NULL) AND (journal_entry_id IS NOT NULL))"
-    ],
-    [
-     "uq_self_billing_invoices_tenant_ha_open",
-     "CREATE UNIQUE INDEX uq_self_billing_invoices_tenant_ha_open ON domain_finance.self_billing_invoices USING btree (tenant_id, harvest_acceptance_id) WHERE ((harvest_acceptance_id IS NOT NULL) AND ((status)::text <> 'cancelled'::text))"
     ]
    ]
   },
@@ -12216,6 +12112,35 @@
     ]
    ]
   },
+  "domain_inventory.artikel_funktionale_gruppen": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "fk_artikel_funktionale_gruppen_artikel",
+     "FOREIGN KEY (artikel_id, tenant_id) REFERENCES domain_inventory.articles(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "fremdschluessel",
+     "fk_artikel_funktionale_gruppen_gruppe",
+     "FOREIGN KEY (gruppe_id, tenant_id, gruppenart) REFERENCES domain_shared.funktionale_gruppen(id, tenant_id, gruppenart) ON DELETE RESTRICT"
+    ],
+    [
+     "primaerschluessel",
+     "pk_artikel_funktionale_gruppen",
+     "PRIMARY KEY (tenant_id, artikel_id, gruppenart)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_artikel_funktionale_gruppen_gruppe",
+     "CREATE INDEX ix_artikel_funktionale_gruppen_gruppe ON domain_inventory.artikel_funktionale_gruppen USING btree (tenant_id, gruppe_id)"
+    ],
+    [
+     "pk_artikel_funktionale_gruppen",
+     "CREATE UNIQUE INDEX pk_artikel_funktionale_gruppen ON domain_inventory.artikel_funktionale_gruppen USING btree (tenant_id, artikel_id, gruppenart)"
+    ]
+   ]
+  },
   "domain_inventory.bestandsbuchung_schluessel": {
    "regeln": [
     [
@@ -12697,11 +12622,6 @@
      "fremdschluessel",
      "fk_harvest_acceptances_warehouse_id_tenant",
      "FOREIGN KEY (warehouse_id, tenant_id) REFERENCES domain_inventory.warehouses(id, tenant_id)"
-    ],
-    [
-     "fremdschluessel",
-     "harvest_acceptances_advance_invoice_id_fkey",
-     "FOREIGN KEY (advance_invoice_id) REFERENCES domain_finance.self_billing_invoices(id) ON DELETE SET NULL"
     ],
     [
      "fremdschluessel",
@@ -20370,6 +20290,49 @@
     [
      "forderungsgruppen_tenant_id_gruppe_nr_key",
      "CREATE UNIQUE INDEX forderungsgruppen_tenant_id_gruppe_nr_key ON domain_shared.forderungsgruppen USING btree (tenant_id, gruppe_nr)"
+    ]
+   ]
+  },
+  "domain_shared.funktionale_gruppen": {
+   "regeln": [
+    [
+     "check",
+     "ck_funktionale_gruppen_art",
+     "CHECK (((gruppenart)::text = ANY ((ARRAY['kontenfindung'::character varying, 'rabatt'::character varying, 'statistik'::character varying, 'kalkulation'::character varying, 'qualitaet'::character varying, 'disposition'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_funktionale_gruppen_schluessel",
+     "CHECK (((length(btrim((schluessel)::text)) > 0) AND ((schluessel)::text = btrim((schluessel)::text))))"
+    ],
+    [
+     "eindeutig",
+     "uq_funktionale_gruppen_bezug",
+     "UNIQUE (id, tenant_id, gruppenart)"
+    ],
+    [
+     "eindeutig",
+     "uq_funktionale_gruppen_schluessel",
+     "UNIQUE (tenant_id, gruppenart, schluessel)"
+    ],
+    [
+     "primaerschluessel",
+     "funktionale_gruppen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "funktionale_gruppen_pkey",
+     "CREATE UNIQUE INDEX funktionale_gruppen_pkey ON domain_shared.funktionale_gruppen USING btree (id)"
+    ],
+    [
+     "uq_funktionale_gruppen_bezug",
+     "CREATE UNIQUE INDEX uq_funktionale_gruppen_bezug ON domain_shared.funktionale_gruppen USING btree (id, tenant_id, gruppenart)"
+    ],
+    [
+     "uq_funktionale_gruppen_schluessel",
+     "CREATE UNIQUE INDEX uq_funktionale_gruppen_schluessel ON domain_shared.funktionale_gruppen USING btree (tenant_id, gruppenart, schluessel)"
     ]
    ]
   },

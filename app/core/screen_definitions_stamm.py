@@ -95,8 +95,9 @@ _ARTIKEL_STAMM = [
     _feld("suchbegriff", "Suchbegriff"),
     _feld("warengruppe_nr", "Warengruppe (Nr.)"),
     _feld("warengruppe_bezeichnung", "Warengruppe", readOnly=True),
-    # Freitext = Schluessel der Kontierungsregeln, nicht die Warengruppe (ADR artikelmodell-20261210)
-    _feld("warengruppe", "Kontierungsgruppe"),
+    # Funktionale Gruppe (ADR artikelmodell-20261210 Punkt 3): Schluessel der Kontierungsregeln, gepflegt in
+    # einkauf/funktionale-gruppen. Der Freitext ``warengruppe`` kontiert nicht mehr (Plan 15.12.2026, Paket 2.2).
+    _feld("kontenfindungsgruppe", "Kontenfindungsgruppe"),
     _feld("category", "Kategorie", required=True),
     _feld("subcategory", "Unterkategorie"),
     _feld("unit", "Einheit", required=True, width=80),

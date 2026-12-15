@@ -188,6 +188,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `foreign_goods_worklist_service` | Governed operator projection over canonical foreign-goods storage records. |
 | `frachtbrief_service` | Frachtbrief als Transportbeleg der Sendung, nicht als Lieferschein. |
 | `freigabe_engine` | Die zentrale Approval Engine (APPROVAL-001). |
+| `funktionale_gruppen` | Funktionale Gruppen des Artikels (ADR artikelmodell-20261210 Punkt 3; Plan 15.12.2026, Paket 2.2). |
 | `gap_analytics` | GAP-Analytik: Trend-/Wachstumsabschätzung aus mehreren Jahrgängen. |
 | `gap_pipeline` | GAP (Gemeinsame Agrarpolitik) ETL-Engine. |
 | `gap_pipeline_service` | Service layer for the GAP (Gemeinsame Agrarpolitik) ETL pipeline endpoints. |
@@ -343,7 +344,6 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `scheduler_service` | Scheduler Service |
 | `secrets_vault` | Secrets Vault Service — NC-15 |
 | `security_observability` | Central observability for security-relevant block and violation events. |
-| `self_billing_buchung` | Kanonischer Self-Billing-Buchungskern (M3-Konsolidierung). |
 | `self_billing_docflow` | Gutschriftsverfahren (Selbstfakturierung, § 14 Abs. 2 Satz 2 UStG) in DocFlow: purchase_invoice ist der Beleg. |
 | `semantic_e2e_chain_service` | SEMANTIC-E2E-MATRIX-001 — Semantische Prozessketten-Validierung. |
 | `sepa_xml_generator` | SEPA pain.001.001.03 — XML einer Ueberweisungs-Sammeldatei fuer Zahlungslaeufe. |

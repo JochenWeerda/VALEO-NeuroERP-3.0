@@ -35,9 +35,11 @@ class ArticleBase(BaseSchema):
     urerzeugnis: bool = Field(default=False, description="Land-/forstwirtschaftliches Urerzeugnis (§ 24 moeglich)")
     forstwirtschaftlich: bool = Field(default=False, description="Forstwirtschaftliches Erzeugnis")
     warengruppe: Optional[str] = Field(
-        None, max_length=80, description="Kontierungsgruppe (Schluessel der Kontierungsregeln), nicht die Warengruppe")
+        None, max_length=80, description="Artikelgruppe als Freitext (Altlast); kontiert wird ueber kontenfindungsgruppe")
     warengruppe_nr: Optional[str] = Field(
         None, max_length=40, description="Warengruppe der Hierarchie (gruppe_nr, aktiv, desselben Mandanten)")
+    kontenfindungsgruppe: Optional[str] = Field(
+        None, max_length=80, description="Kontenfindungsgruppe (Schluessel; funktionale Gruppe, angelegt und aktiv)")
     # Dangerous goods
     gefahrgutklasse: Optional[str] = Field(None, max_length=40, description="Dangerous goods class")
     gefahrgut_un_nummer: Optional[str] = Field(None, max_length=20, description="UN number for dangerous goods")
@@ -146,9 +148,11 @@ class ArticleUpdate(BaseSchema):
     urerzeugnis: Optional[bool] = Field(None, description="Land-/forstwirtschaftliches Urerzeugnis (§ 24 moeglich)")
     forstwirtschaftlich: Optional[bool] = Field(None, description="Forstwirtschaftliches Erzeugnis")
     warengruppe: Optional[str] = Field(
-        None, max_length=80, description="Kontierungsgruppe (Schluessel der Kontierungsregeln), nicht die Warengruppe")
+        None, max_length=80, description="Artikelgruppe als Freitext (Altlast); kontiert wird ueber kontenfindungsgruppe")
     warengruppe_nr: Optional[str] = Field(
         None, max_length=40, description="Warengruppe der Hierarchie (gruppe_nr, aktiv, desselben Mandanten)")
+    kontenfindungsgruppe: Optional[str] = Field(
+        None, max_length=80, description="Kontenfindungsgruppe (Schluessel; funktionale Gruppe, angelegt und aktiv)")
     # Dangerous goods
     gefahrgutklasse: Optional[str] = Field(None, max_length=40, description="Dangerous goods class")
     gefahrgut_un_nummer: Optional[str] = Field(None, max_length=20, description="UN number for dangerous goods")

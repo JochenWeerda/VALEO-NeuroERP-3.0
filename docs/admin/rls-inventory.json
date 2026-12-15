@@ -10,14 +10,14 @@
   },
   "rls_enabled": 720,
   "tenant_types": {
-   "character varying": 334,
+   "character varying": 332,
    "character varying(100)": 9,
    "character varying(120)": 63,
    "character varying(128)": 1,
    "character varying(255)": 1,
    "character varying(36)": 110,
    "character varying(50)": 1,
-   "character varying(64)": 113,
+   "character varying(64)": 115,
    "character varying(80)": 24,
    "text": 114,
    "uuid": 4
@@ -2455,14 +2455,6 @@
    "policies": 4
   },
   {
-   "table": "domain_finance.dispute_records",
-   "class": "A",
-   "tenant_type": "character varying",
-   "rls": true,
-   "force_rls": false,
-   "policies": 4
-  },
-  {
    "table": "domain_finance.ebilanz_exports",
    "class": "A",
    "tenant_type": "text",
@@ -2553,14 +2545,6 @@
   {
    "table": "domain_finance.sales_order",
    "class": "B",
-   "tenant_type": "character varying",
-   "rls": true,
-   "force_rls": false,
-   "policies": 4
-  },
-  {
-   "table": "domain_finance.self_billing_invoices",
-   "class": "A",
    "tenant_type": "character varying",
    "rls": true,
    "force_rls": false,
@@ -3026,6 +3010,14 @@
    "table": "domain_inventory.articles",
    "class": "A",
    "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_inventory.artikel_funktionale_gruppen",
+   "class": "A",
+   "tenant_type": "character varying(64)",
    "rls": true,
    "force_rls": false,
    "policies": 4
@@ -5102,6 +5094,14 @@
    "table": "domain_shared.forderungsgruppen",
    "class": "A",
    "tenant_type": "text",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.funktionale_gruppen",
+   "class": "A",
+   "tenant_type": "character varying(64)",
    "rls": true,
    "force_rls": false,
    "policies": 4

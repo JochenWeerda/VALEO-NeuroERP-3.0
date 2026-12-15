@@ -23954,8 +23954,7 @@
             "app/services/finance_clearing_service.py",
             "app/services/finance_dunning_service.py",
             "app/services/finance_eingangsrechnung_buchung.py",
-            "app/services/sales_posting_service.py",
-            "app/services/self_billing_buchung.py"
+            "app/services/sales_posting_service.py"
           ]
         },
         "open_items": {
@@ -26365,99 +26364,6 @@
             "app/api/v1/endpoints/budget_planning.py"
           ]
         },
-        "dispute_records": {
-          "columns": [
-            {
-              "name": "id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "tenant_id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "invoice_id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "dispute_type",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "dispute_reason",
-              "nullable": false,
-              "type": "text"
-            },
-            {
-              "name": "disputed_amount_eur",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "status",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "resolution_notes",
-              "nullable": true,
-              "type": "text"
-            },
-            {
-              "name": "resolved_by",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "resolved_at",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            },
-            {
-              "name": "created_at",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            },
-            {
-              "name": "created_by",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "updated_at",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            },
-            {
-              "name": "updated_by",
-              "nullable": true,
-              "type": "character varying"
-            }
-          ],
-          "foreign_keys": [
-            {
-              "column": "invoice_id",
-              "references": "domain_finance.self_billing_invoices.id"
-            },
-            {
-              "column": "tenant_id",
-              "references": "domain_shared.tenants.id"
-            }
-          ],
-          "owner_domain": "finance",
-          "ownership_reason": "Custodian domain_finance / Domain finance.",
-          "placement": "native",
-          "primary_key": [
-            "id"
-          ],
-          "read_by": [
-            "app/infrastructure/models/l3c_models.py"
-          ]
-        },
         "ebilanz_exports": {
           "columns": [
             {
@@ -27290,195 +27196,6 @@
           "placement": "legacy",
           "primary_key": [
             "id"
-          ]
-        },
-        "self_billing_invoices": {
-          "columns": [
-            {
-              "name": "id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "tenant_id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "harvest_acceptance_id",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "invoice_number",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "provisional_invoice_number",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "status",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "dispute_status",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "dispute_reason",
-              "nullable": true,
-              "type": "text"
-            },
-            {
-              "name": "dispute_date",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            },
-            {
-              "name": "dispute_user_id",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "total_net_amount_eur",
-              "nullable": false,
-              "type": "numeric"
-            },
-            {
-              "name": "total_vat_amount_eur",
-              "nullable": false,
-              "type": "numeric"
-            },
-            {
-              "name": "total_gross_amount_eur",
-              "nullable": false,
-              "type": "numeric"
-            },
-            {
-              "name": "vat_rate_percent",
-              "nullable": false,
-              "type": "numeric"
-            },
-            {
-              "name": "einvoice_xml",
-              "nullable": true,
-              "type": "text"
-            },
-            {
-              "name": "einvoice_pdf",
-              "nullable": true,
-              "type": "bytea"
-            },
-            {
-              "name": "einvoice_sent_at",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            },
-            {
-              "name": "einvoice_received_at",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            },
-            {
-              "name": "mandatory_texts",
-              "nullable": true,
-              "type": "jsonb"
-            },
-            {
-              "name": "created_at",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            },
-            {
-              "name": "created_by",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "updated_at",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            },
-            {
-              "name": "updated_by",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "docflow_header_id",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "journal_entry_id",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "taxation_type",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "tax_context",
-              "nullable": true,
-              "type": "jsonb"
-            },
-            {
-              "name": "widerspruch_am",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            },
-            {
-              "name": "widerspruch_grund",
-              "nullable": true,
-              "type": "text"
-            },
-            {
-              "name": "widerspruch_von",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "vorsteuer_korrektur",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "vorsteuer_korrektur_journal_id",
-              "nullable": true,
-              "type": "character varying"
-            }
-          ],
-          "foreign_keys": [
-            {
-              "column": "harvest_acceptance_id",
-              "references": "domain_inventory.harvest_acceptances.id"
-            },
-            {
-              "column": "tenant_id",
-              "references": "domain_shared.tenants.id"
-            }
-          ],
-          "owner_domain": "finance",
-          "ownership_reason": "Custodian domain_finance / Domain finance.",
-          "placement": "native",
-          "primary_key": [
-            "id"
-          ],
-          "read_by": [
-            "app/infrastructure/models/l3c_models.py",
-            "app/services/self_billing_buchung.py",
-            "app/services/self_billing_docflow.py"
-          ],
-          "written_by": [
-            "app/services/self_billing_buchung.py",
-            "app/services/self_billing_docflow.py"
           ]
         },
         "ustva_voranmeldungen": {
@@ -32949,6 +32666,67 @@
             "app/services/warehouse_service.py"
           ]
         },
+        "artikel_funktionale_gruppen": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "artikel_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gruppenart",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gruppe_id",
+              "nullable": false,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "artikel_id",
+              "references": "domain_inventory.articles.id"
+            },
+            {
+              "column": "gruppe_id",
+              "references": "domain_shared.funktionale_gruppen.id"
+            },
+            {
+              "column": "gruppenart",
+              "references": "domain_shared.funktionale_gruppen.gruppenart"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.articles.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.funktionale_gruppen.tenant_id"
+            }
+          ],
+          "owner_domain": "inventory",
+          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id",
+            "artikel_id",
+            "gruppenart"
+          ],
+          "read_by": [
+            "app/infrastructure/models/__init__.py",
+            "app/services/funktionale_gruppen.py"
+          ],
+          "written_by": [
+            "app/services/funktionale_gruppen.py"
+          ]
+        },
         "bestandsbuchung_schluessel": {
           "columns": [
             {
@@ -34106,7 +33884,6 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/self_billing.py",
             "app/infrastructure/models/l3c_models.py"
           ]
         },
@@ -34356,18 +34133,9 @@
               "name": "advance_payment_date",
               "nullable": true,
               "type": "date"
-            },
-            {
-              "name": "advance_invoice_id",
-              "nullable": true,
-              "type": "character varying"
             }
           ],
           "foreign_keys": [
-            {
-              "column": "advance_invoice_id",
-              "references": "domain_finance.self_billing_invoices.id"
-            },
             {
               "column": "article_id",
               "references": "domain_inventory.articles.id"
@@ -34441,16 +34209,11 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/crm_360.py",
-            "app/api/v1/endpoints/self_billing.py",
             "app/api/v1/endpoints/supplier_portal.py",
             "app/infrastructure/models/l3c_models.py",
             "app/services/agrar_partie_aggregate_service.py",
             "app/services/agri_lot_link_booking_service.py",
-            "app/services/self_billing_buchung.py",
             "app/services/supply_chain_trace_service.py"
-          ],
-          "written_by": [
-            "app/api/v1/endpoints/self_billing.py"
           ]
         },
         "harvest_control_events": {
@@ -55489,6 +55252,61 @@
           ],
           "written_by": [
             "app/api/v1/endpoints/forderungsgruppen.py"
+          ]
+        },
+        "funktionale_gruppen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gruppenart",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schluessel",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "aktiv",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/api/v1/endpoints/stammdaten_bearbeiten.py",
+            "app/infrastructure/models/__init__.py",
+            "app/services/funktionale_gruppen.py"
+          ],
+          "written_by": [
+            "app/api/v1/endpoints/stammdaten_bearbeiten.py",
+            "app/services/funktionale_gruppen.py"
           ]
         },
         "futtermittel_einzelfutter": {

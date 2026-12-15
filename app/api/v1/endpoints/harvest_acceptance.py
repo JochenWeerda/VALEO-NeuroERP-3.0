@@ -253,7 +253,6 @@ class HarvestAcceptanceOut(BaseModel):
     vat_event: Optional[str]
     advance_payment_amount_eur: Optional[float]
     advance_payment_date: Optional[date]
-    advance_invoice_id: Optional[str]
     provisional_invoice_number: Optional[str]
     invoice_id: Optional[str]
     invoice_number: Optional[str]

@@ -575,6 +575,9 @@ class ProcurementService:
         return [_model_cols(lk) for lk in q.order_by(LagerKontenzuordnung.artikelgruppe).all()]
 
     def create_lager_konto(self, data: dict) -> dict:
+        from app.services.funktionale_gruppen import KONTENFINDUNG, gruppe_pruefen
+
+        gruppe_pruefen(self.db, self.tenant_id, KONTENFINDUNG, data.get("artikelgruppe"))  # nur angelegte Gruppen
         lk = LagerKontenzuordnung(id=uuid7(), tenant_id=self.tenant_id, **data)
         self.db.add(lk)
         self.db.commit()
@@ -587,6 +590,10 @@ class ProcurementService:
         ).first()
         if not lk:
             raise EntityNotFoundError("LagerKontenzuordnung", konto_id)
+        if data.get("artikelgruppe"):
+            from app.services.funktionale_gruppen import KONTENFINDUNG, gruppe_pruefen
+
+            gruppe_pruefen(self.db, self.tenant_id, KONTENFINDUNG, data["artikelgruppe"])
         for field, value in data.items():
             setattr(lk, field, value)
         self.db.commit()

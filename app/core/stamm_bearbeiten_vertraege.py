@@ -84,8 +84,8 @@ NUR_LESEN: dict[str, str] = {
         "verkauf/kunden-stamm-enhanced",
     )},
     **{sid: KEIN_AENDERUNGSWEG for sid in (
-        "admin/tankstelle-evb", "admin/workflow-editor", "admin/zeitachsen-editor", "agrar/annahme-abrechnung",
-        "agrar/lieferschein-erstellen", "agrar/rechnungen-erstellen", "agrar/self-billing",
+        "admin/tankstelle-evb", "admin/workflow-editor", "admin/zeitachsen-editor",
+        "agrar/lieferschein-erstellen",
         "agrar/wiegeschein-detail", "analysis/what-if-simulator", "annahme/labor", "annahme/silo-zuweisung",
         "annahme/trocknung", "annahme/wiegeschein", "auswertungen/abfrage-generator",
         "auswertungen/agrarmarkt-bericht", "auswertungen/deckungsbeitraege", "auswertungen/erntebilanz",

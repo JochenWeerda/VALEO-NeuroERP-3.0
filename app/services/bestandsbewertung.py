@@ -26,6 +26,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.agrar_units import globaler_faktor, normalisiere
+from app.services.funktionale_gruppen import KONTENFINDUNGSGRUPPE_VON_A
 
 ZUGAENGE = {"einlagerung", "wareneingang", "in", "zugang", "receipt", "korrektur_zugang"}
 NULL = Decimal("0")
@@ -109,13 +110,15 @@ class BuchungNichtMoeglich(Exception):
 
 
 def _lagerkonten(db: Session, tenant_id: str, artikel_id: str) -> Optional[dict]:
-    """Hinterlegte Lagerkonten der Warengruppe des Artikels - ohne Ersatzkonten (keine erfundenen Werte)."""
+    """Hinterlegte Lagerkonten der Kontenfindungsgruppe des Artikels - ohne Ersatzkonten (keine erfundenen Werte)."""
     return db.execute(text(
         "SELECT lkz.bestandskonto, lkz.gegenkonto_zugang, lkz.gegenkonto_abgang "
         "FROM domain_einkauf.lager_kontenzuordnung lkz "
-        "JOIN domain_inventory.articles a ON a.warengruppe = lkz.artikelgruppe AND a.tenant_id = lkz.tenant_id "
+        "JOIN domain_inventory.articles a ON a.tenant_id = lkz.tenant_id "
+        f"AND {KONTENFINDUNGSGRUPPE_VON_A} = lkz.artikelgruppe "
         "WHERE lkz.tenant_id = :t AND a.id::text = :a AND COALESCE(lkz.aktiv, true) "
-        "ORDER BY lkz.niederlassung_id NULLS LAST LIMIT 1"), {"t": tenant_id, "a": artikel_id}).mappings().first()
+        "ORDER BY lkz.niederlassung_id NULLS LAST LIMIT 1"  # nosec B608 - Konstante, Werte gebunden
+    ), {"t": tenant_id, "a": artikel_id}).mappings().first()
 
 
 def entwerfe_bestandsbuchung(db: Session, tenant_id: str, referenz: str, beschreibung: str, datum: date,

@@ -14,15 +14,8 @@ from app.api.v1.endpoints.quality_protocols import (
     import_protocol_from_csv,
     import_protocol_from_json,
 )
-from app.api.v1.endpoints.self_billing import (
-    CreditNoteCreateIn,
-    PreviewIn,
-    create_credit_note_endpoint,
-    preview_self_billing,
-)
 
 quality_protocols_endpoint = importlib.import_module("app.api.v1.endpoints.quality_protocols")
-self_billing_endpoint = importlib.import_module("app.api.v1.endpoints.self_billing")
 portal_feldbuch_endpoint = importlib.import_module("app.api.v1.endpoints.portal_feldbuch")
 
 
@@ -71,42 +64,6 @@ def test_import_quality_protocol_json_rejects_invalid_moisture_before_repo_call(
     assert exc.value.status_code == 422
     assert exc.value.detail["entity_typ"] == "Qualitaetsprotokoll"
 
-
-def test_self_billing_create_rejects_invalid_taxation_type_before_service_call(monkeypatch: pytest.MonkeyPatch):
-    def _fail(*args, **kwargs):
-        raise AssertionError("self-billing service should not happen before DQ validation")
-
-    monkeypatch.setattr(self_billing_endpoint, "create_credit_note", _fail)
-    payload = CreditNoteCreateIn(
-        harvest_acceptance_id="HA-001",
-        total_net_amount_eur=100,
-        total_vat_amount_eur=0,
-        total_gross_amount_eur=119,
-        vat_rate_percent=19,
-        taxation_type="invalid",
-    )
-
-    with pytest.raises(HTTPException) as exc:
-        asyncio.run(create_credit_note_endpoint("HA-001", payload, db=FailRepoDB(), tenant_id="tenant-1", request=None))
-
-    assert exc.value.status_code == 422
-    assert exc.value.detail["entity_typ"] == "SelfBilling"
-
-
-def test_self_billing_preview_rejects_invalid_taxation_type_before_processing():
-    payload = PreviewIn(
-        harvest_acceptance_id="HA-001",
-        total_net_amount_eur=0,
-        total_gross_amount_eur=100,
-        vat_rate_percent=19,
-        taxation_type="invalid",
-    )
-
-    with pytest.raises(HTTPException) as exc:
-        asyncio.run(preview_self_billing(payload, db=FailRepoDB(), tenant_id="tenant-1"))
-
-    assert exc.value.status_code == 422
-    assert exc.value.detail["entity_typ"] == "SelfBilling"
 
 
 def test_portal_feldbuch_import_rejects_invalid_row_before_service_call(monkeypatch: pytest.MonkeyPatch):

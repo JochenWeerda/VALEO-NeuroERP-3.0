@@ -794,17 +794,6 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
-    "agrar/annahme-abrechnung": {
-      "definition_hash": "b62b799a63365ce64cccff4572bbc7b5eaf65adc816d0d2253ed2b0f90d28eb7",
-      "gates_passed": [
-        "A",
-        "B",
-        "C",
-        "E"
-      ],
-      "studio_draft_clean": true,
-      "version": "1.0.0"
-    },
     "agrar/annahmen-qualitaet-nachtrag": {
       "definition_hash": "9421e3e53b98ec68b9e2aee8cd1a425f881eda00a1d3baa1febe614e2ccd4854",
       "gates_passed": [
@@ -1542,17 +1531,6 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
-    "agrar/rechnungen-erstellen": {
-      "definition_hash": "ef72450f1e10add79bd9f5136b84fa9d2c4137a091e0d83f8089fab187789902",
-      "gates_passed": [
-        "A",
-        "B",
-        "C",
-        "E"
-      ],
-      "studio_draft_clean": true,
-      "version": "1.0.0"
-    },
     "agrar/rohwarengruppen": {
       "definition_hash": "cf8656804782a317cc3ef0a9b63e48300e61076e967b5c8b88ffddcd502fc1ac",
       "gates_passed": [
@@ -1797,17 +1775,6 @@
     },
     "agrar/sektion-auswahl": {
       "definition_hash": "e04d4b6e343a7aaf6790916d80e75cf0e46ccbf9e6d6df23bf9c493c35cce83e",
-      "gates_passed": [
-        "A",
-        "B",
-        "C",
-        "E"
-      ],
-      "studio_draft_clean": true,
-      "version": "1.0.0"
-    },
-    "agrar/self-billing": {
-      "definition_hash": "65f446d70ad36803b8e417cb3b03f839e01b99eeb2b6b521e8dc6bdedc9b6e30",
       "gates_passed": [
         "A",
         "B",
@@ -2401,7 +2368,7 @@
       "version": "1.0.0"
     },
     "artikel/stamm": {
-      "definition_hash": "2422e5d220776e2f1edd67d8d04eee8883644f6158f66e7555525daf6dd8257d",
+      "definition_hash": "26a109aeb7b80623d1f5d2b6eb4c5609a173791b84705d0b029f972acc14ce6a",
       "gates_passed": [
         "A",
         "B",
@@ -4765,6 +4732,17 @@
     },
     "einkauf/frachtauftraege-liste": {
       "definition_hash": "d5fc7ad205a1fa6e5956412bc9899d422653fdc4a9aa19006ecc22068c53b886",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "einkauf/funktionale-gruppen": {
+      "definition_hash": "ada1e83851fa87af256f518a1bd84840648d1eb407d7dcd5b8ea1c320dee5188",
       "gates_passed": [
         "A",
         "B",
