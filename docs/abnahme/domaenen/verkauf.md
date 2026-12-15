@@ -52,7 +52,7 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`verkauf.yaml`](verkauf.ya
 
 ## Maskenabnahme (maschinell)
 
-Bereiche im Inventar: sales, verkauf, vertrieb. Routen: 49 — studio_versioniert 49.
+Bereiche im Inventar: sales, verkauf, vertrieb. Routen: 51 — studio_versioniert 51.
 
 Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 7:
 
@@ -64,7 +64,7 @@ Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 7:
 - `verkauf/kommissions-auftraege` — Kommissions auftraege
 - `vertrieb/kundenumsatz` — Kundenumsatz
 
-Aktionen der Domaenenmasken: 115, davon serverwirksam 64; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
+Aktionen der Domaenenmasken: 117, davon serverwirksam 64; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
 
 ## Demo- und Festwerte (Stichwortsuche in den Seitenquellen)
 
