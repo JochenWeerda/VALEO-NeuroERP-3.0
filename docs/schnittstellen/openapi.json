@@ -76615,6 +76615,29 @@
         "title": "FreightTariffIn",
         "type": "object"
       },
+      "FreischaltungIn": {
+        "properties": {
+          "bemerkung": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "nutzungsrecht_bestaetigt": {
+            "default": false,
+            "title": "Nutzungsrecht Bestaetigt",
+            "type": "boolean"
+          }
+        },
+        "title": "FreischaltungIn",
+        "type": "object"
+      },
       "FremdwarenCreate": {
         "properties": {
           "article_id": {
@@ -87120,6 +87143,110 @@
         "title": "ImportValidationResult",
         "type": "object"
       },
+      "ImportlaufOut": {
+        "properties": {
+          "anzahl_entfallen": {
+            "title": "Anzahl Entfallen",
+            "type": "integer"
+          },
+          "anzahl_geaendert": {
+            "title": "Anzahl Geaendert",
+            "type": "integer"
+          },
+          "anzahl_neu": {
+            "title": "Anzahl Neu",
+            "type": "integer"
+          },
+          "anzahl_unveraendert": {
+            "title": "Anzahl Unveraendert",
+            "type": "integer"
+          },
+          "beendet_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beendet Am"
+          },
+          "fehler": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fehler"
+          },
+          "gestartet_am": {
+            "format": "date-time",
+            "title": "Gestartet Am",
+            "type": "string"
+          },
+          "gestartet_von": {
+            "title": "Gestartet Von",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "pruefsumme": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pruefsumme"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "quelle_stand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quelle Stand"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "synthetisch": {
+            "title": "Synthetisch",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "quelle",
+          "synthetisch",
+          "status",
+          "anzahl_neu",
+          "anzahl_geaendert",
+          "anzahl_unveraendert",
+          "anzahl_entfallen",
+          "gestartet_von",
+          "gestartet_am"
+        ],
+        "title": "ImportlaufOut",
+        "type": "object"
+      },
       "InboxDocument": {
         "properties": {
           "confidence": {
@@ -92304,6 +92431,244 @@
           "betrag"
         ],
         "title": "KassenZahlung",
+        "type": "object"
+      },
+      "KatalogEintraegeOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KatalogEintragOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "KatalogEintraegeOut",
+        "type": "object"
+      },
+      "KatalogEintragOut": {
+        "properties": {
+          "aktualisiert_am": {
+            "format": "date-time",
+            "title": "Aktualisiert Am",
+            "type": "string"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "eintragstyp": {
+            "title": "Eintragstyp",
+            "type": "string"
+          },
+          "externe_id": {
+            "title": "Externe Id",
+            "type": "string"
+          },
+          "gueltig_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Bis"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "synthetisch": {
+            "title": "Synthetisch",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "quelle",
+          "eintragstyp",
+          "externe_id",
+          "bezeichnung",
+          "status",
+          "synthetisch",
+          "aktualisiert_am"
+        ],
+        "title": "KatalogEintragOut",
+        "type": "object"
+      },
+      "KatalogQuelleOut": {
+        "properties": {
+          "anbieter": {
+            "title": "Anbieter",
+            "type": "string"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "freigegeben_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freigegeben Am"
+          },
+          "freigegeben_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freigegeben Von"
+          },
+          "freigeschaltet": {
+            "title": "Freigeschaltet",
+            "type": "boolean"
+          },
+          "freischaltbar": {
+            "title": "Freischaltbar",
+            "type": "boolean"
+          },
+          "fundstelle": {
+            "title": "Fundstelle",
+            "type": "string"
+          },
+          "geprueft_am": {
+            "format": "date",
+            "title": "Geprueft Am",
+            "type": "string"
+          },
+          "kommerziell": {
+            "enum": [
+              "ja",
+              "nein",
+              "ungeklaert"
+            ],
+            "title": "Kommerziell",
+            "type": "string"
+          },
+          "lizenz": {
+            "title": "Lizenz",
+            "type": "string"
+          },
+          "lizenz_fundstelle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lizenz Fundstelle"
+          },
+          "mandantenquelle": {
+            "title": "Mandantenquelle",
+            "type": "boolean"
+          },
+          "nutzungsrecht_bestaetigt": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nutzungsrecht Bestaetigt"
+          },
+          "quellenangabe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quellenangabe"
+          },
+          "rechtsklaerung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rechtsklaerung"
+          },
+          "schluessel": {
+            "title": "Schluessel",
+            "type": "string"
+          },
+          "speicherung": {
+            "enum": [
+              "ja",
+              "nein",
+              "ungeklaert"
+            ],
+            "title": "Speicherung",
+            "type": "string"
+          },
+          "weitergabe": {
+            "enum": [
+              "ja",
+              "nein",
+              "ungeklaert"
+            ],
+            "title": "Weitergabe",
+            "type": "string"
+          },
+          "zugriffsart": {
+            "title": "Zugriffsart",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schluessel",
+          "bezeichnung",
+          "anbieter",
+          "zugriffsart",
+          "fundstelle",
+          "lizenz",
+          "kommerziell",
+          "speicherung",
+          "weitergabe",
+          "mandantenquelle",
+          "geprueft_am",
+          "freischaltbar",
+          "freigeschaltet"
+        ],
+        "title": "KatalogQuelleOut",
         "type": "object"
       },
       "KennzahlSubmitRequest": {
@@ -407652,6 +408017,371 @@
         "summary": "Hausbank aktualisieren",
         "tags": [
           "Stammdaten - Hausbankenstamm"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/eintraege": {
+      "get": {
+        "operationId": "eintraege_api_v1_stammdaten_katalog_eintraege_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "quelle",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Quelle"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "aktiv",
+                    "abgelaufen",
+                    "widerrufen",
+                    "entfallen"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KatalogEintraegeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Katalogeintraege (Referenzdaten)",
+        "tags": [
+          "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/importlaeufe": {
+      "get": {
+        "operationId": "laeufe_api_v1_stammdaten_katalog_importlaeufe_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "quelle",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Quelle"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ImportlaufOut"
+                  },
+                  "title": "Response Laeufe Api V1 Stammdaten Katalog Importlaeufe Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Importlaeufe",
+        "tags": [
+          "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/quellen": {
+      "get": {
+        "operationId": "quellen_api_v1_stammdaten_katalog_quellen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KatalogQuelleOut"
+                  },
+                  "title": "Response Quellen Api V1 Stammdaten Katalog Quellen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Katalogquellen mit Rechtelage",
+        "tags": [
+          "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/quellen/{schluessel}/freischaltung": {
+      "delete": {
+        "operationId": "sperren_api_v1_stammdaten_katalog_quellen__schluessel__freischaltung_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schluessel",
+            "required": true,
+            "schema": {
+              "title": "Schluessel",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KatalogQuelleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Freischaltung einer Katalogquelle aufheben",
+        "tags": [
+          "Stammdaten - Katalogquellen"
+        ]
+      },
+      "post": {
+        "operationId": "freischalten_api_v1_stammdaten_katalog_quellen__schluessel__freischaltung_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schluessel",
+            "required": true,
+            "schema": {
+              "title": "Schluessel",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FreischaltungIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KatalogQuelleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Katalogquelle fuer den Mandanten freischalten",
+        "tags": [
+          "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/quellen/{schluessel}/import": {
+      "post": {
+        "operationId": "importieren_api_v1_stammdaten_katalog_quellen__schluessel__import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schluessel",
+            "required": true,
+            "schema": {
+              "title": "Schluessel",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportlaufOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Katalogquelle importieren (protokollierter Lauf)",
+        "tags": [
+          "Stammdaten - Katalogquellen"
         ]
       }
     },

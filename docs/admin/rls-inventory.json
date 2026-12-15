@@ -1,14 +1,14 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 820,
+  "tables": 824,
   "by_class": {
-   "A": 752,
+   "A": 755,
    "B": 22,
    "C": 8,
-   "D": 38
+   "D": 39
   },
-  "rls_enabled": 720,
+  "rls_enabled": 723,
   "tenant_types": {
    "character varying": 332,
    "character varying(100)": 9,
@@ -17,7 +17,7 @@
    "character varying(255)": 1,
    "character varying(36)": 110,
    "character varying(50)": 1,
-   "character varying(64)": 115,
+   "character varying(64)": 118,
    "character varying(80)": 24,
    "text": 114,
    "uuid": 4
@@ -5390,6 +5390,38 @@
    "table": "domain_shared.jobs",
    "class": "A",
    "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.katalog_eintraege",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.katalog_importlaeufe",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.katalog_quellen",
+   "class": "D",
+   "tenant_type": null,
+   "rls": false,
+   "force_rls": false,
+   "policies": 0
+  },
+  {
+   "table": "domain_shared.katalog_quellen_freigaben",
+   "class": "A",
+   "tenant_type": "character varying(64)",
    "rls": true,
    "force_rls": false,
    "policies": 4
