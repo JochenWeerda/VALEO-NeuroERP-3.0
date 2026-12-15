@@ -637,6 +637,7 @@ domains:
 
 # Explizite Stem-Overrides (exakter Match, hoechste Prioritaet)
 exact_service_stems:
+  artikel_kennungen: inventory
   preisbezug_position: inventory
   funktionale_gruppen: inventory
   saatgut_position: inventory
@@ -756,6 +757,7 @@ exact_endpoint_stems:
   identity_management: platform
   funktionale_gruppen: inventory
   katalog_quellen: inventory
+  artikel_kennungen: inventory
   eudr_anbindung: dms-compliance
   eudr_chargen: dms-compliance
   eudr_register: dms-compliance
