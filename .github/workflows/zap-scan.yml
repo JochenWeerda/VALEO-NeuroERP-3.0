@@ -47,7 +47,34 @@ jobs:
           rules_file_name: ".zap/rules.tsv"
           cmd_options: "-m 3 -j"
           fail_action: false  # Don't fail build, just report
-          allow_issue_writing: false  # Befunde stehen im Bericht-Artefakt; GITHUB_TOKEN darf keine Issues anlegen
+          allow_issue_writing: false  # GITHUB_TOKEN darf keine Issues anlegen; Befunde -> Zusammenfassung + Artefakt
+
+      - name: ZAP-Befunde ausweisen (Medium/High bricht ab)
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          try:
+              daten = json.load(open("report_json.json", encoding="utf-8"))
+          except FileNotFoundError:
+              sys.exit("ZAP-Bericht fehlt - Scan nicht gelaufen")
+          stufe = {"0": "Info", "1": "Low", "2": "Medium", "3": "High"}
+          zeilen, schwer = [], []
+          for site in daten.get("site", []):
+              for a in site.get("alerts", []):
+                  r = str(a.get("riskcode", "0"))
+                  zeilen.append(f"| {a.get('pluginid')} | {a.get('alert')} | {stufe.get(r, r)} | {a.get('count', '')} |")
+                  if r in ("2", "3"):
+                      schwer.append(f"{a.get('pluginid')} {a.get('alert')} ({stufe[r]})")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("## OWASP ZAP Baseline\n\n| Regel | Befund | Risiko | Anzahl |\n|---|---|---|---|\n")
+              f.write("\n".join(zeilen) or "| - | keine Befunde | - | - |")
+              f.write("\n")
+          for z in zeilen:
+              print(z)
+          if schwer:
+              sys.exit("ZAP-Befunde mit Risiko Medium/High: " + "; ".join(schwer))
+          PY
 
       - name: Upload ZAP report
         uses: actions/upload-artifact@v4
