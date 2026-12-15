@@ -901,9 +901,7 @@ class Article(Base):
     intrastat_warennr = Column(String(20), nullable=True, comment='Intrastat commodity code')
     # Process flags
     kontrakt_erlaubt = Column(Boolean, default=True, comment='Contract allowed')
-    chargen_nr_erforderlich = Column(Boolean, default=False, comment='Batch number required')
     serien_nr_erforderlich = Column(Boolean, default=False, comment='Serial number required')
-    bioware = Column(Boolean, default=False, comment='Organic product')
     waage_artikel = Column(Boolean, default=False, comment='Scale article')
     pflanzenschutzmittel = Column(Boolean, default=False, comment='Plant protection product')
     explosionsstoff = Column(Boolean, default=False, comment='Explosives precursor')
@@ -1015,20 +1013,6 @@ class ArticleDocument(Base):
     valid_to = Column(Date, nullable=True, comment='Valid until date')
     seitenanzahl = Column(Integer, nullable=True, comment='Number of pages')
     dokument_nummer = Column(String(50), nullable=True, comment='Document reference number')
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-
-
-class ArticleAlternativeEan(Base):
-    """Alternative EAN codes for articles - supports multiple EANs per article."""
-    __tablename__ = "article_alternative_eans"
-    __table_args__ = {"schema": "domain_inventory", "extend_existing": True}
-
-    id = Column(String, primary_key=True, default=uuid7)
-    article_id = Column(String, ForeignKey("domain_inventory.articles.id"), nullable=False, index=True)
-    ean_code = Column(String(50), nullable=False)
-    bezeichnung = Column(String(100), nullable=True)
-    is_primary = Column(Boolean, default=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 

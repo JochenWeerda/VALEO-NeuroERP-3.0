@@ -107,7 +107,7 @@ def vorbelegung(db: Session, tenant_id: str, belegart: str, artikel_nr: str,
     variante = BELEGARTEN[belegart]
     artikel = db.execute(text(
         """SELECT id, article_number, name, unit, sales_price, purchase_price, steuerschluessel_verkauf,
-                  steuerschluessel_einkauf, coalesce(chargenpflicht, FALSE) OR coalesce(chargen_nr_erforderlich, FALSE)
+                  steuerschluessel_einkauf, coalesce(chargenpflicht, FALSE)
                   AS chargenpflicht, lagerorte
            FROM domain_inventory.articles
            WHERE tenant_id = :tenant AND article_number = :nr AND deleted_at IS NULL"""),

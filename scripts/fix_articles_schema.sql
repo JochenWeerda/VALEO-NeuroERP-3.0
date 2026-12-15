@@ -68,9 +68,7 @@ ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS web_sichtbar BOOL
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS web_preis_auf_anfrage BOOLEAN DEFAULT false;
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS intrastat_warennr VARCHAR(20);
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS kontrakt_erlaubt BOOLEAN DEFAULT false;
-ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS chargen_nr_erforderlich BOOLEAN DEFAULT false;
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS serien_nr_erforderlich BOOLEAN DEFAULT false;
-ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS bioware BOOLEAN DEFAULT false;
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS waage_artikel BOOLEAN DEFAULT false;
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS pflanzenschutzmittel BOOLEAN DEFAULT false;
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS explosionsstoff BOOLEAN DEFAULT false;

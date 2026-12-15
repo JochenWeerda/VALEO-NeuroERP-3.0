@@ -140,9 +140,9 @@ Wirkung fehlt), **fehlend**, **redundant** (mehrere Orte fuer dieselbe Sache), *
 
 | L3 | VALEO-Artefakt | Stand |
 |---|---|---|
-| Kontrakt erlaubt, Chargen-/Serien-Nr., Bioware, Waage-Artikel, PflSchG, Explosivstoff-Ausgangsstoff, nur Einzelverkauf, Umbuchung bei LS-Freigabe | `articles.kontrakt_erlaubt`, `chargen_nr_erforderlich`/`chargenpflicht`, `serien_nr_erforderlich`, `bioware`/`bio_kennzeichnung`, `waage_artikel`, `pflanzenschutzmittel`, `explosionsstoff`, `nur_einzelverkauf`, `artikel_umbuchung_bei_ls_freigabe` | vorhanden (Felder); Chargen- und Bio-Kennzeichen doppelt; Wirkung je Kennzeichen ungeprueft |
+| Kontrakt erlaubt, Chargen-/Serien-Nr., Bioware, Waage-Artikel, PflSchG, Explosivstoff-Ausgangsstoff, nur Einzelverkauf, Umbuchung bei LS-Freigabe | `articles.kontrakt_erlaubt`, `chargenpflicht`, `serien_nr_erforderlich`, `bio_kennzeichnung`, `waage_artikel`, `pflanzenschutzmittel`, `explosionsstoff`, `nur_einzelverkauf`, `artikel_umbuchung_bei_ls_freigabe` | vorhanden (Felder); Chargen- und Bio-Kennzeichen je an einem Ort (15.12.2026); Wirkung je Kennzeichen ungeprueft |
 | Haltbarkeit, Regal-Flaeche, Min.-Menge Auftrag, Kostenstelle, Duengemittel-Inhalte | `haltbarkeit_tage`, `regal_flaeche`, `min_menge_auftrag`, `kostenstelle`, `duengemittel_inhalte_*` | vorhanden |
-| EAN, alternative EAN | `ean_code`, `alt_ean_code`, `domain_inventory.article_alternative_eans` (nur `create_all`) | redundant |
+| EAN, alternative EAN | `ean_code`, `alt_ean_code` (Scan findet beide; `article_alternative_eans` entfernt 15.12.2026) | vorhanden; `barcode` als dritter Ort noch offen |
 | Webportal, Intrastat, Etiketten | `web_sichtbar`, `web_preis_auf_anfrage`, `intrastat_warennr`/`zolltarifnummer`, `etikett_*` | vorhanden |
 | Belegartbezogener Druck der Beschreibung | `druck_anfrage` ... `druck_wiegeschein`, `druck_statt_artikel_bezeichnung`, `druck_zusaetzlich` | vorhanden (Felder) - Wirkung in DocFlow-Vorlagen ungeprueft |
 | LH: Kauf-Abrechnung, MVA, Mahlerzeugnis, Schnittstellen-Nr., Nachhaltige Biomasse, Waage-Etikett, NaWaRo, Getreidemeldung, MVO | `kaufabrechnung`, `mva_kontrakt`, `mahlerzeugnis`, `schnittstelle_*`, `nachhaltige_biomasse`, `waage_etikett_art`, `nawaro_endprodukt`, `getreidemeldung_*`, `mvo_*` | vorhanden |

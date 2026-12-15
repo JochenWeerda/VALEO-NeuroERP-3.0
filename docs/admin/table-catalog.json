@@ -31481,60 +31481,6 @@
             "app/services/supply_chain_trace_service.py"
           ]
         },
-        "article_alternative_eans": {
-          "columns": [
-            {
-              "name": "id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "article_id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "ean_code",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "bezeichnung",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "is_primary",
-              "nullable": true,
-              "type": "boolean"
-            },
-            {
-              "name": "created_at",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            },
-            {
-              "name": "updated_at",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            }
-          ],
-          "foreign_keys": [
-            {
-              "column": "article_id",
-              "references": "domain_inventory.articles.id"
-            }
-          ],
-          "owner_domain": "inventory",
-          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
-          "placement": "native",
-          "primary_key": [
-            "id"
-          ],
-          "read_by": [
-            "app/infrastructure/models/__init__.py"
-          ]
-        },
         "article_analyses": {
           "columns": [
             {
@@ -32481,17 +32427,7 @@
               "type": "boolean"
             },
             {
-              "name": "chargen_nr_erforderlich",
-              "nullable": true,
-              "type": "boolean"
-            },
-            {
               "name": "serien_nr_erforderlich",
-              "nullable": true,
-              "type": "boolean"
-            },
-            {
-              "name": "bioware",
               "nullable": true,
               "type": "boolean"
             },

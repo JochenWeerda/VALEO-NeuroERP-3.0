@@ -93,8 +93,8 @@ mehrere Orte für dieselbe Sache festgestellt. Diese Gap-Analyse übernimmt sie,
 | Verpackung | `articles.gebinde_groesse`/`gebinde_einheit`, `domain_shared.artikel_verpackungen` (ohne Artikelbezug) | eine Struktur, an den Artikel gebunden |
 | Lieferant am Artikel | `article_suppliers`; `articles.lieferanten_artikelnummer`, `lieferantennummer`, `supplier_number` | nur `article_suppliers` |
 | Sperre | `articles.is_active`, `domain_shared.artikel_sperren` | Rollen trennen: inaktiv vs. Sperre mit Grund |
-| EAN | `ean_code`, `alt_ean_code`, `article_alternative_eans` (nur `create_all`) | eine Struktur |
-| Chargenpflicht, Bio | `chargen_nr_erforderlich`/`chargenpflicht`, `bioware`/`bio_kennzeichnung` | je ein Kennzeichen |
+| EAN | `ean_code`, `alt_ean_code` (erledigt 15.12.2026; `barcode` noch offen) | eine Struktur |
+| Chargenpflicht, Bio | `chargenpflicht`, `bio_kennzeichnung` (erledigt 15.12.2026) | je ein Kennzeichen |
 | Folgeartikel | `artikel_folgeartikel` mit Artikelnummer als Text | Fremdschlüssel |
 | Steuersatz | `articles.mehrwertsteuer_prozent` neben dem Schlüssel | Satz nur als Abbild aus `tax_keys` |
 | Artikelart | `lagerartikel` (bool) und `category` (Freitext, z. B. „futtermittel“ und „Futtermittel“) | Artikelart-Schlüssel fehlt; bis dahin ist die Lagerführung das einzige belastbare Kriterium (Standardrollen nutzen es) |

@@ -123,9 +123,7 @@ CREATE TABLE IF NOT EXISTS domain_inventory.articles (
 
     -- Process flags
     kontrakt_erlaubt BOOLEAN DEFAULT TRUE,
-    chargen_nr_erforderlich BOOLEAN DEFAULT FALSE,
     serien_nr_erforderlich BOOLEAN DEFAULT FALSE,
-    bioware BOOLEAN DEFAULT FALSE,
     waage_artikel BOOLEAN DEFAULT FALSE,
     pflanzenschutzmittel BOOLEAN DEFAULT FALSE,
     explosionsstoff BOOLEAN DEFAULT FALSE,
