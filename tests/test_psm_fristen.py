@@ -121,7 +121,7 @@ def test_fristen_wirken_im_beleg(k):
     from app.core.exceptions import ValidationFailedError
     from app.services import artikel_kennungen, psm_fristen
 
-    heute = business_today()
+    heute = business_today()  # Abstaende von Tagen: Belegdatum (UTC) und Geschaeftstag (Berlin) koennen um Mitternacht auseinanderliegen
     db = k["db"]
     artikel_kennungen.anlegen(db, k["t"], k["artikel"], "bvl_kennnummer", "SYN100-00", "test")
     assert psm_fristen.bewertung(db, k["t"], k["artikel"])["stufe"] == "klaerfall"  # noch nicht im Katalog
@@ -140,9 +140,9 @@ def test_fristen_wirken_im_beleg(k):
 
     with pytest.raises(ValidationFailedError, match="Fundstelle"):
         psm_fristen.frist_erfassen(db, k["t"], "SYN100-00", "test", quelle="bescheid",
-                                   abverkauf_bis=heute - timedelta(days=1))
+                                   abverkauf_bis=heute - timedelta(days=5))
     psm_fristen.frist_erfassen(db, k["t"], "SYN100-00", "test", quelle="bescheid", fundstelle="AZ 1234-SYN",
-                               abverkauf_bis=heute - timedelta(days=1))
+                               abverkauf_bis=heute - timedelta(days=5))
     assert psm_fristen.bewertung(db, k["t"], k["artikel"])["stufe"] == "sperre"
     for doc_type in ("sales_order", "sales_invoice"):
         with pytest.raises(ValidationFailedError, match="nicht mehr verkehrsfaehig.*SYN-PSM-1.*SYN100-00"):
@@ -152,7 +152,7 @@ def test_fristen_wirken_im_beleg(k):
     _freigeben(k, angebot)  # das Angebot sperrt nicht, der Folgeauftrag schon
 
     zeile = psm_fristen.frist_erfassen(db, k["t"], "SYN100-00", "test", quelle="manuell",
-                                       widerrufen_am=heute - timedelta(days=1), bemerkung="Widerrufsliste")
+                                       widerrufen_am=heute - timedelta(days=5), bemerkung="Widerrufsliste")
     assert zeile["abverkauf_bis"] is None  # ersetzt die vorige Erfassung
     assert "widerrufen" in psm_fristen.bewertung(db, k["t"], k["artikel"])["meldung"]
     assert [f["kennnummer"] for f in psm_fristen.fristen(db, k["t"])] == ["SYN100-00"]
