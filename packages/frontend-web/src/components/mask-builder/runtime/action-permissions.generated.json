@@ -1783,6 +1783,19 @@
         ]
       ]
     },
+    "einkauf/psm-fristen": {
+      "stammdaten.psm_frist.erfassen": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "einkauf/supplier": {
       "einkauf.lieferant.update": [
         [

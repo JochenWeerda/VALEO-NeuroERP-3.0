@@ -4872,6 +4872,26 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "einkauf/psm-faellig": {
+      "definition_hash": "4142bf1c491a5eef1e85555618746e60af11f93937501eeba3ce5c0a44c24971",
+      "gates_passed": [
+        "A",
+        "B",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "einkauf/psm-fristen": {
+      "definition_hash": "e75518d7589990f631e1a0e77ee232834cec4510b5bcfb7b3e24fda059b558e3",
+      "gates_passed": [
+        "A",
+        "B",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "einkauf/rechnung-abgleich-liste": {
       "definition_hash": "22e30b1d99414dee5084a416afca6134cc617a8377b28d049b9251aaba35350b",
       "gates_passed": [
