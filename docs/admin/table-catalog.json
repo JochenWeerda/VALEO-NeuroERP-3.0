@@ -31945,11 +31945,6 @@
               "type": "character varying"
             },
             {
-              "name": "barcode",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
               "name": "currency",
               "nullable": true,
               "type": "character varying"
@@ -32091,16 +32086,6 @@
             },
             {
               "name": "duengemittel_inhalte_bezeichnung",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "ean_code",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "alt_ean_code",
               "nullable": true,
               "type": "character varying"
             },
@@ -32624,6 +32609,7 @@
             "app/infrastructure/models/l3c_models.py",
             "app/seeds/inventory_seed.py",
             "app/services/agri_flush_booking.py",
+            "app/services/artikel_kennungen.py",
             "app/services/beleg_artikel.py",
             "app/services/beleg_positionsauswahl.py",
             "app/services/bestandsbewertung.py",
@@ -32725,6 +32711,100 @@
           ],
           "written_by": [
             "app/services/funktionale_gruppen.py"
+          ]
+        },
+        "artikel_kennungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "artikel_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "typ",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "code",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "mengeneinheit",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "aussteller_nr",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "hauptkennung",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "gueltig_ab",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "bemerkung",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "angelegt_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "artikel_id",
+              "references": "domain_inventory.articles.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.articles.tenant_id"
+            }
+          ],
+          "owner_domain": "inventory",
+          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/api/v1/endpoints/scan.py",
+            "app/infrastructure/models/__init__.py",
+            "app/services/articles_service.py",
+            "app/services/artikel_kennungen.py"
+          ],
+          "written_by": [
+            "app/services/artikel_kennungen.py"
           ]
         },
         "bestandsbuchung_schluessel": {

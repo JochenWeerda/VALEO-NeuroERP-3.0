@@ -232,7 +232,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `artikel/preisstaffeln` | Preisstaffeln | lager | niedrig | — | `GET /api/v1/masks/artikel/preisstaffeln/agent-contract` |
 | `artikel/qualitaetsmerkmale` | Qualitaetsmerkmale | lager | niedrig | — | `GET /api/v1/masks/artikel/qualitaetsmerkmale/agent-contract` |
 | `artikel/rabattgruppen` | Rabattgruppen | lager | niedrig | — | `GET /api/v1/masks/artikel/rabattgruppen/agent-contract` |
-| `artikel/stamm` | Artikel | lager | niedrig | — | `GET /api/v1/masks/artikel/stamm/agent-contract` |
+| `artikel/stamm` | Artikel | lager | mittel | — | `GET /api/v1/masks/artikel/stamm/agent-contract` |
 | `artikel/stuecklisten` | Stuecklisten | lager | niedrig | — | `GET /api/v1/masks/artikel/stuecklisten/agent-contract` |
 | `artikel/texte-medien` | Texte medien | lager | niedrig | — | `GET /api/v1/masks/artikel/texte-medien/agent-contract` |
 | `artikel/umrechnungen` | Umrechnungen | lager | niedrig | — | `GET /api/v1/masks/artikel/umrechnungen/agent-contract` |
@@ -20424,6 +20424,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `kalkulation` → `/api/v1/margenkontrolle/artikel/{entity_id}/kalkulation/zeilen`
 - `nebenkostenvorgaben` → `/api/v1/margenkontrolle/artikel/{entity_id}/nebenkostenvorgaben`
 - `saatgutberatung` → `/api/v1/saatgutberatung/{entity_id}/zeilen`
+- `kennungen` → `/api/v1/articles/{entity_id}/kennungen`
 
 **MCP-Tools (Domäne):**
 
@@ -20446,6 +20447,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `bearbeiten` | Bearbeiten | safe | nein | `/api/v1/articles/{entity_id}/actions/bearbeiten` |
+| `kennung_anlegen` | Kennung anlegen | safe | nein | `/api/v1/articles/{entity_id}/kennungen` |
+| `kennung_beenden` | Kennung beenden | moderate | nein | `/api/v1/articles/{entity_id}/kennungen/actions/beenden` |
 
 ---
 

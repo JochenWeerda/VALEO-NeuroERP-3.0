@@ -20740,7 +20740,7 @@
       "agent_contract_url": "/api/v1/masks/artikel/stamm/agent-contract",
       "screen_definition_url": "/api/v1/masks/artikel/stamm/screen-definition",
       "readiness_url": "/api/v1/masks/artikel/stamm/readiness",
-      "risk_summary": "low",
+      "risk_summary": "medium",
       "actions": [
         {
           "key": "bearbeiten",
@@ -20750,6 +20750,28 @@
           "requiresConfirmation": false,
           "permission": "artikel.update",
           "commandEndpoint": "/api/v1/articles/{entity_id}/actions/bearbeiten",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "kennung_anlegen",
+          "label": "Kennung anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "artikel.kennung.create",
+          "commandEndpoint": "/api/v1/articles/{entity_id}/kennungen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "kennung_beenden",
+          "label": "Kennung beenden",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "artikel.kennung.beenden",
+          "commandEndpoint": "/api/v1/articles/{entity_id}/kennungen/actions/beenden",
           "method": "POST",
           "stubReason": null
         }
