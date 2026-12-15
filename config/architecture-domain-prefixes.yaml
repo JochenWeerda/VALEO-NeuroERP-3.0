@@ -756,6 +756,7 @@ exact_endpoint_stems:
   identity_management: platform
   funktionale_gruppen: inventory
   katalog_quellen: inventory
+  psm_fristen: inventory
   eudr_anbindung: dms-compliance
   eudr_chargen: dms-compliance
   eudr_register: dms-compliance
