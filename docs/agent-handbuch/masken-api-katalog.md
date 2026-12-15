@@ -4,14 +4,14 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-15
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (829 Masken).
+> Generiert aus `app/core/screen_definitions.py` (830 Masken).
 
 ## Übersicht
 
@@ -465,6 +465,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `einkauf/dienstleistungen-haltung-liste` | Dienstleistungen Haltung | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/dienstleistungen-haltung-liste/agent-contract` |
 | `einkauf/einkauf-vorgang-liste` | Einkaufsvorgaenge | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/einkauf-vorgang-liste/agent-contract` |
 | `einkauf/frachtauftraege-liste` | Frachtauftraege | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/frachtauftraege-liste/agent-contract` |
+| `einkauf/funktionale-gruppen` | Funktionale Gruppen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/funktionale-gruppen/agent-contract` |
 | `einkauf/kontrakt-anlage` | Kontrakt-Anlage | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/kontrakt-anlage/agent-contract` |
 | `einkauf/kontrakte-service-liste` | Kontrakte Service | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/kontrakte-service-liste/agent-contract` |
 | `einkauf/lieferanten` | Lieferanten | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/lieferanten/agent-contract` |
@@ -14188,6 +14189,43 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `einkauf/funktionale-gruppen` — Funktionale Gruppen
+
+**Zweck:** Funktionale Gruppen des Artikels pflegen; die Kontenfindungsgruppe steuert die Kontierung.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/einkauf/funktionale-gruppen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/einkauf/funktionale-gruppen/agent-contract` |
+| Readiness | `GET /api/v1/masks/einkauf/funktionale-gruppen/readiness` |
+| Rollout-Route | `/mask-rollout/einkauf__funktionale-gruppen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/funktionale-gruppen`
+
+**MCP-Tools (Domäne):**
+
+- `einkauf.bestellung.list` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.bestellung.status` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.angebot.bestellen` — scope `einkauf:write`, Risiko mittel
+- `einkauf.anlieferavis.wareneingang` — scope `einkauf:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Kontenfindungsgruppen gibt es?
+- Lege die Kontenfindungsgruppe Saatgut an.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `neu` | Gruppe anlegen | safe | nein | `/api/v1/stammdaten/funktionale-gruppen` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
