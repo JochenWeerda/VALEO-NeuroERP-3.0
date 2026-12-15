@@ -609,6 +609,14 @@
       "path": "einkauf/katalog-eintraege"
     },
     {
+      "module": "@/pages/einkauf/psm-fristen",
+      "path": "einkauf/psm-fristen"
+    },
+    {
+      "module": "@/pages/einkauf/psm-faellig",
+      "path": "einkauf/psm-faellig"
+    },
+    {
       "module": "@/pages/verkauf/kunden-stamm-enhanced",
       "path": "verkauf/kunden-stamm-enhanced/:id"
     },

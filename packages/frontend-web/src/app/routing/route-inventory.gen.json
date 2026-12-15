@@ -2941,6 +2941,16 @@
       "source": "alias"
     },
     {
+      "module": "@/pages/einkauf/psm-faellig",
+      "path": "einkauf/psm-faellig",
+      "source": "alias"
+    },
+    {
+      "module": "@/pages/einkauf/psm-fristen",
+      "path": "einkauf/psm-fristen",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/einkauf/rechnung-abgleich",
       "path": "einkauf/rechnung-abgleich",
       "source": "auto"

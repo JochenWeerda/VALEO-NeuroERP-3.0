@@ -955,6 +955,22 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         mcp: { businessDomain: 'procurement', scope: 'procurement:read' },
       },
       {
+        id: 'psm-fristen',
+        label: 'Pflanzenschutz-Fristen',
+        icon: Package,
+        module: '@/pages/einkauf/psm-fristen',
+        keywords: ['pflanzenschutz fristen', 'abverkaufsfrist', 'aufbrauchfrist', 'widerruf', 'psm'],
+        mcp: { businessDomain: 'procurement', scope: 'procurement:read' },
+      },
+      {
+        id: 'psm-faellig',
+        label: 'PSM-Fristen faellig',
+        icon: Package,
+        module: '@/pages/einkauf/psm-faellig',
+        keywords: ['psm faellig', 'zulassungsende', 'pflanzenschutz sperre'],
+        mcp: { businessDomain: 'procurement', scope: 'procurement:read' },
+      },
+      {
         id: 'mengeneinheiten',
         label: 'Mengeneinheiten & Gruppen',
         icon: Scale,

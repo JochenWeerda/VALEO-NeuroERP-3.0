@@ -314,6 +314,7 @@ from app.api.v1.endpoints import (
     funktionale_gruppen,
     artikel_kennungen,
     katalog_quellen,
+    psm_fristen,
     erloeskennziffern,
     zahlungsbedingungen,
 )
@@ -2291,6 +2292,7 @@ api_router.include_router(warengruppen.router)
 api_router.include_router(funktionale_gruppen.router)  # Plan 15.12.2026, Paket 2.2
 api_router.include_router(artikel_kennungen.router)  # ADR artikelvarianten-katalogquellen-20261215, A1
 api_router.include_router(katalog_quellen.router)  # ADR artikelvarianten-katalogquellen-20261215, K1
+api_router.include_router(psm_fristen.router)  # ADR artikelvarianten-katalogquellen-20261215, K2
 api_router.include_router(erloeskennziffern.router)
 api_router.include_router(zahlungsbedingungen.router)
 

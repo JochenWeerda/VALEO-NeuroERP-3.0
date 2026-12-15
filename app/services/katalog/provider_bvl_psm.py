@@ -4,7 +4,8 @@ Nutzungsbedingungen PSM-API v1.0 (21.03.2024): kommerzielle Nutzung unentgeltlic
 Quellenangabe bei Veroeffentlichung fuer Dritte (Register ``katalog_quellen.bvl_psm``).
 
 Abruf ueber die ORDS-Schnittstelle: ``/stand/`` fuer den Datenstand, ``/mittel/`` seitenweise (``limit``/``offset``,
-``hasMore``). Fristen (Aufbrauchfrist, Widerruf) folgen in K2; hier zaehlt das Zulassungsende.
+``hasMore``); ``/mittel_abgelaufen/`` liefert die Aufbrauchfrist abgelaufener Mittel. Abverkaufsfrist und Widerruf
+liefert die API nicht - sie stehen in ``domain_shared.psm_fristen`` (K2).
 """
 from __future__ import annotations
 
@@ -57,14 +58,35 @@ class BvlPsmProvider:
         werte = [str(v) for v in zeilen[0].values() if v not in (None, "")]
         return werte[0][:80] if werte else None
 
-    def abrufen(self) -> Rohstand:
+    def _alle(self, pfad: str) -> list[dict[str, Any]]:
         saetze: list[dict[str, Any]] = []
         for seite in range(HOECHSTENS_SEITEN):
-            antwort = self._holen("/mittel/", {"limit": SEITE, "offset": seite * SEITE})
+            antwort = self._holen(pfad, {"limit": SEITE, "offset": seite * SEITE})
             saetze.extend(s for s in antwort.get("items") or [] if isinstance(s, dict))
             if not antwort.get("hasMore"):
-                return Rohstand(stand=self._stand(), saetze=saetze)
-        raise RuntimeError(f"BVL-Mittelliste endet nicht nach {HOECHSTENS_SEITEN} Seiten zu {SEITE}")
+                return saetze
+        raise RuntimeError(f"BVL-Liste {pfad} endet nicht nach {HOECHSTENS_SEITEN} Seiten zu {SEITE}")
+
+    def abrufen(self) -> Rohstand:
+        """Zugelassene Mittel (``/mittel/``) und abgelaufene mit Aufbrauchfrist (``/mittel_abgelaufen/``, K2).
+
+        Ein abgelaufenes Mittel, das die Mittelliste noch fuehrt, bekommt dort die Aufbrauchfrist dazu; eines, das
+        nur noch in der Abgelaufen-Liste steht, kommt als eigener Satz mit ``abgelaufen: true``.
+        """
+        saetze = self._alle("/mittel/")
+        nach_kennr = {str(s.get("kennr") or "").strip(): s for s in saetze if s.get("kennr")}
+        for alt in self._alle("/mittel_abgelaufen/"):
+            kennr = str(alt.get("kennr") or "").strip()
+            if not kennr:
+                continue
+            if kennr in nach_kennr:
+                if alt.get("aufbrauchfrist"):
+                    nach_kennr[kennr]["aufbrauchfrist"] = alt["aufbrauchfrist"]
+            else:
+                satz = {**alt, "abgelaufen": True}
+                nach_kennr[kennr] = satz
+                saetze.append(satz)
+        return Rohstand(stand=self._stand(), saetze=saetze)
 
     def normalisieren(self, roh: dict[str, Any], heute: date) -> Optional[KatalogSatz]:
         kennr = str(roh.get("kennr") or "").strip()
@@ -76,7 +98,7 @@ class BvlPsmProvider:
             eintragstyp="psm_mittel", externe_id=kennr,
             bezeichnung=str(roh.get("mittelname") or kennr).strip()[:255],
             daten=daten, gueltig_bis=zul_ende,
-            status="abgelaufen" if zul_ende is not None and zul_ende < heute else "aktiv",
+            status="abgelaufen" if roh.get("abgelaufen") or (zul_ende is not None and zul_ende < heute) else "aktiv",
         )
 
 
