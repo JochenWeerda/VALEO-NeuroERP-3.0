@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-14
+last_reviewed: 2026-12-15
 version: 3.0.0
 description: Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Beschreibungen sind aus den Datei-Docstrings extrahiert.
 ---
@@ -438,6 +438,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `partner_kontonummern_20261102` | Stufe 3b Geschaeftspartnerstamm: eigene Debitoren- und Kreditorennummer je Partner. |
 | `partner_rueckfuellung_20261101` | Stufe 2 Geschaeftspartnerstamm: bestehende Kunden und Lieferanten Partnern zuordnen. |
 | `partner_steuerstatus_20261203` | Steuerstatus des Geschaeftspartners mit Gueltigkeit und Nachweis (03.12.2026, Steuer-Wave B). |
+| `partnersuche_plz_ort_20261215` | Partnersuche im Beleg auch nach PLZ und Ort (Vorgabe 14.12.2026 "Belegeinstieg wie L3"). |
 | `pcn_meldungen_20260326` | PCN-Meldungen Persistenz-Tabelle (Wave 104 Gap-D) |
 | `perf_indexes_apply_20260602` | Catch-up: Performance-Indizes auf bereits migrierten DBs anlegen. |
 | `perf_indexes_multitenant_20260408` | perf: add missing database indexes for multi-tenant queries |

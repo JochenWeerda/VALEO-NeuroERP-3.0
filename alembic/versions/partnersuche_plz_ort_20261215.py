@@ -13,7 +13,7 @@ from __future__ import annotations
 from alembic import op
 
 revision = "partnersuche_plz_ort_20261215"
-down_revision = "artikel_redundanzen_20261214"
+down_revision = "gutschrift_einwaende_20261215"
 branch_labels = None
 depends_on = None
 
