@@ -47,6 +47,7 @@ jobs:
           rules_file_name: ".zap/rules.tsv"
           cmd_options: "-m 3 -j"
           fail_action: false  # Don't fail build, just report
+          allow_issue_writing: false  # Befunde stehen im Bericht-Artefakt; GITHUB_TOKEN darf keine Issues anlegen
 
       - name: Upload ZAP report
         uses: actions/upload-artifact@v4
