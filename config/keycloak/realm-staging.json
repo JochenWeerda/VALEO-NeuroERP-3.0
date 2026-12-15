@@ -474,6 +474,10 @@
         "description": "Lager: ansehen"
       },
       {
+        "name": "MARGE_LESEN",
+        "description": "Einkaufspreis und Marge: ansehen (Einstand, Rohertrag, Spanne, Aufschlag in Artikelmaske, Angebot und Auftrag)"
+      },
+      {
         "name": "PERSONAL_ADMIN",
         "description": "Personal: fachliche Leitung; Freigaben und Abschluesse nur gemaess Aktionsvertrag, keine technische Administration"
       },

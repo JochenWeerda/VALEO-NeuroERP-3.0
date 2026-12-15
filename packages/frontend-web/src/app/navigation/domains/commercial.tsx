@@ -37,7 +37,6 @@ import {
   BookOpen,
   Users2,
   Layers,
-  Box,
   Headset,
   MessageCircle,
   ListChecks,
@@ -929,7 +928,7 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         icon: Scale,
         module: '@/pages/stammdaten/mengeneinheiten',
         preferredPath: 'stammdaten/mengeneinheiten',
-        keywords: ['mengeneinheit', 'einheitengruppe', 'umrechnung', 'kg', 'tonne'],
+        keywords: ['mengeneinheit', 'einheitengruppe', 'umrechnung', 'kg', 'tonne', 'gebinde', 'verpackung', 'palette', 'karton', 'sack', 'big bag'],
         mcp: { businessDomain: 'agrar', scope: 'agrar:read' },
       },
       {
@@ -1116,15 +1115,6 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         module: '@/pages/stammdaten/artikel-stoffstrom',
         preferredPath: 'stammdaten/artikel-stoffstrom',
         keywords: ['stoffstrom', 'thg', 'co2', 'nachhaltigkeit', 'iscc', 'red', 'anbauland'],
-        mcp: { businessDomain: 'admin', scope: 'admin:read' },
-      },
-      {
-        id: 'artikel-verpackung',
-        label: 'Artikelverpackung',
-        icon: Box,
-        module: '@/pages/stammdaten/artikelverpackung',
-        preferredPath: 'stammdaten/artikelverpackung',
-        keywords: ['verpackung', 'palette', 'karton', 'stück', 'vpk'],
         mcp: { businessDomain: 'admin', scope: 'admin:read' },
       },
       {

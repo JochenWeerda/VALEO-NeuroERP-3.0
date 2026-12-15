@@ -52,6 +52,7 @@ AUFRAEUMEN = (
     "DELETE FROM domain_docflow.document_items WHERE tenant_id = :t",
     "DELETE FROM domain_docflow.document_headers WHERE tenant_id = :t",
     "DELETE FROM domain_erp.tax_keys WHERE tenant_id = :t",
+    "DELETE FROM domain_inventory.articles WHERE tenant_id = :t",  # Standardartikel der Einrichtung
     "DELETE FROM domain_erp.chart_of_accounts WHERE tenant_id = :t",
     "DELETE FROM domain_shared.system_properties WHERE tenant_id = :t",
     "DELETE FROM domain_shared.tenants WHERE id = :t",
@@ -117,7 +118,8 @@ def _buchungen(satz) -> int:
 def test_jedes_kommando_nennt_ein_bekanntes_recht():
     assert {k.recht for k in BELEGKOMMANDOS.values()} <= set(RECHTE)
     assert {k.name: k.recht for k in BELEGKOMMANDOS.values() if k.freigabe_noetig} == {
-        "docflow.post": "buchen", "docflow.reverse": "stornieren"}
+        "docflow.post": "buchen", "docflow.strecke_bestaetigen": "buchen", "docflow.reverse": "stornieren",
+        "gutschrift.vorsteuerkorrektur": "buchen"}
 
 
 def test_der_beleg_gehoert_seinem_bereich():

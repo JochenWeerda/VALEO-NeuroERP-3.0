@@ -326,6 +326,7 @@ export function compileRenderPlan(
     lazy: tab.lazy ?? true,
     keepAlive: tab.keepAlive ?? true,
     order: index,
+    ...(tab.collapsed ? { collapsed: true } : {}),
   }))
 
   for (const tab of visibleTabDefs) {

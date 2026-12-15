@@ -127,9 +127,23 @@ class DocflowFreigabe(FreigabeEngine):
 
     def _dublette(self, header: dict[str, Any]) -> Optional[str]:
         """Eine andere aktive Eingangsrechnung desselben Lieferanten mit derselben Fremdnummer oder demselben Betrag
-        am selben Tag — unabhaengig vom Betrag ein Grund zu sperren."""
+        am selben Tag — unabhaengig vom Betrag ein Grund zu sperren.
+
+        Eine Gutschrift im Gutschriftsverfahren (Quelle ``self_billing``) stellen wir selbst aus einer Ernteannahme aus;
+        ihre Identitaet ist die Annahme (``source_ref``). Zwei Anlieferungen desselben Landwirts am selben Tag mit
+        gleichem Betrag sind zwei Wiegungen, keine Dublette - verglichen wird dort nur der Bezug."""
         if not header.get("supplier_id"):
             return None
+        if header.get("source_system") == "self_billing":
+            return self.db.execute(
+                text(
+                    "SELECT doc_number FROM domain_docflow.document_headers WHERE tenant_id = :t "
+                    "AND doc_type = 'purchase_invoice' AND id <> :id AND deleted_at IS NULL "
+                    "AND status NOT IN ('reversed', 'cancelled') AND source_system = 'self_billing' "
+                    "AND source_ref = :ref ORDER BY created_at LIMIT 1"
+                ),
+                {"t": self.tenant_id, "id": header["id"], "ref": header.get("source_ref") or ""},
+            ).scalar()
         return self.db.execute(
             text(
                 """

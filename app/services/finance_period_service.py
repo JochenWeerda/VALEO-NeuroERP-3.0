@@ -9,7 +9,7 @@ aus den vorhandenen OP-Daten (Rechnungsmonat) abgeleitet — self-contained, ohn
 from __future__ import annotations
 
 import uuid
-from datetime import date, datetime
+from datetime import date
 from decimal import Decimal
 from typing import Any, Optional
 
@@ -120,6 +120,11 @@ class FinancePeriodService:
         r = close_readiness(metrics["offen_count"], metrics["storno_inkonsistent"])
         if not r["ready"] and not force:
             raise PeriodError("Periode nicht abschlussreif: " + "; ".join(r["blocker"]))
+        # Bilanzausweis zum Geschaeftsjahresende (Wave D4b): unklare Ausweise blockieren - auch mit ``force``.
+        from app.finance.bilanzausweis import abschluss_blocker
+
+        if blocker := abschluss_blocker(self.db, self.tenant_id, period):
+            raise PeriodError("Bilanzausweis nicht abschlussfaehig: " + "; ".join(blocker[:10]))
         start, end = period_bounds(period)
         if stored:
             self.db.execute(

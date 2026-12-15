@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-15
 version: 3.0.0
 description: Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Beschreibungen sind aus den Modul-Docstrings extrahiert.
 ---
@@ -65,7 +65,6 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `artikel_mengeneinheiten` | Mengeneinheiten und Mengeneinheitengruppen — Artikelstamm. |
 | `artikel_stamm_ext` | Artikelstamm-Erweiterungen: Folgeartikel, Inventurgruppen, Wiegungsgruppen. |
 | `artikel_stoffstrom` | Artikelstoffstrom — THG/CO2-Bewertung und Nachhaltigkeitsattribute je Artikel. |
-| `artikel_verpackung` | Artikelverpackung [AVP] — Gebinde-Stammdaten (1-3 Stufen). |
 | `asset_accounting` | Anlagenbuchhaltung (Asset Accounting) — thin-router pattern with sqlalchemy.text() |
 | `asset_ledger_connector` | VALEO Suite Anlagen (Asset Ledger) – Connector API. |
 | `atlas_zollausfuhr` | ATLAS Zollausfuhr — German customs export declaration (ECS Phase 2). |
@@ -86,10 +85,12 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `belege` | Lesender Belegweg: jeder Beleg in der Form des Belegvertrags (BELEG-011). |
 | `benchmark_api` | — |
 | `benchmark_cockpit` | — |
+| `berichtsschemata` | Berichts-Engine: Schemata anlegen, pruefen, Zuordnungen importieren, freigeben, auswerten, Laeufe (Wave D4c). |
 | `betriebsstaetten` | Betriebsstätten/Filialen — Filialsystem-Stammdaten. |
 | `billing_batch` | Billing batch orchestration API. |
 | `blockchain_runtime` | — |
 | `booking_templates` | Booking Templates API |
+| `branchenprofil` | Branchenprofil Agrarhandel - Warengruppen-Hierarchie als Vorschlag der Ersteinrichtung (10.12.2026). |
 | `branches` | Branches (Niederlassungen) CRUD endpoints. |
 | `budget_planning` | Budgetierung / Forecast — thin-router pattern with sqlalchemy.text() |
 | `bulk_journal_import` | Bulk Journal Entry Import API |
@@ -283,6 +284,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `kasse_tagesabschluss` | Kasse – Tagesabschluss: Aktueller Tag + Buchung |
 | `ki_usability` | KI-Usability API. |
 | `knowledge_api` | Knowledge Core API — Wave 69 |
+| `kontenplan_vorlagen` | Branchenvorlage Kontenrahmen: Probelauf, Vergleich, Uebernahme je Mandant, Zuordnung, Freigabe (Wave D4a). |
 | `kontrakt_hedging` | Kontrakt-Hedging und MATIF-Preisbindung. |
 | `kontrakt_klassen` | Kontrakt-Klassen und Kontraktvarianten (Agrar-Spezialsoftware Feature). |
 | `kontrakt_mengenzeitraum` | Kontraktmengenzeitraum — Ratierliche Lieferpläne für Rohwarenkontrakte. |
@@ -305,6 +307,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `lohn_connector` | Lohn-Connector API – Lohn-Import-Läufe (LEXWARE / externe Lohnbuchhaltung). |
 | `mail_workspace` | Role-scoped ERP mail workspace API. |
 | `mailkonto` | Postfaecher des Mandanten — Einrichtung, Freigaben, Testmail, Anmeldung bei Google/Microsoft. |
+| `margenkontrolle` | Margenkontrolle: Kalkulation des Artikels, Marge des Belegs, Nebenkostenvorgaben (Spec preisbezug, PR 3). |
 | `mask_actions` | SPEC-P1-04 / UIX-053+: Mask Action CommandEndpoints mit ActionRuntime. |
 | `mask_frontend_bridges` | Frontend-Pfade, die der Maskengenerator und die Fachmasken schon rufen. |
 | `mask_registry` | Mask Registry API — Wave 3 AP1 |
@@ -347,6 +350,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `operator_agent` | OPERATOR-AGENT-001 — API fuer den ERP-Operator-Agent (Proposal + LOW-Risiko-Execute). |
 | `opportunities` | CRM Sales Opportunities API endpoints proxied through crm-sales. |
 | `partiestamm` | Partiestamm [PAR] & Partiegruppen [PGR] — Lot-/Charge-Verwaltung. |
+| `partner_bankverbindungen` | Partner-Bankverbindungen (Z1, 07.12.2026): erfassen, mit Vier Augen freigeben, sperren - die eine Quelle fuer |
 | `payment_matching` | Payment Matching API |
 | `payment_runs` | Payment Runs / SEPA API |
 | `periodische_buchungen` | Periodische Buchungen [WZA] — Wiederkehrende FIBU-Buchungen. |
@@ -414,11 +418,13 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `report_print` | Report and print endpoints for traceability, weighing PDFs and labels. |
 | `reporting_api` | — |
 | `rfq` | Einkauf — RFQ (Request for Quotation) — Anfrageprozess |
+| `rohertrag_vorgaenge` | Rohertrag je Vorgang (Z2d-4, 08.12.2026): erwartet, vorlaeufig, endgueltig - je Vorgang, Artikel, Kontrakt, Kunde, |
 | `rohware_sammelabrechnung` | Rohware-Sammelabrechnung — gebündelte Abrechnung mehrerer Belege (Agrar-Spezialsoftware Feature). |
 | `rohware_schema` | — |
 | `rohwarengruppen` | Rohwarengruppen [RWG] — Stammdaten für Rohwarenabrechnung. |
 | `ruestliste` | Rüstliste (Kommissioniervorbereitung) |
 | `runtime_operations` | Runtime Operations API — Wave 4 AP6 |
+| `saatgutberatung` | Saatgutberatung (Spec preisbezug-saatguteinheiten-20261210, PR 5): EH/ha, Bedarf, Kosten/ha, Gewicht/ha. |
 | `saatzucht` | Saatzucht-Modul — certified seed / seed breeding management stub. |
 | `sales_blanket_orders` | Rahmenaufträge / Abrufe (Blanket Orders) — thin-router, sqlalchemy.text(). |
 | `sales_credit` | Kreditlimit-Prüfung & Billing-Status im O2C-Kontext (DOM-SALES-004.3) — read-only. |
@@ -439,8 +445,10 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `silo_target_cell` | WM-SILO-RULE-ENGINE-001 — Zielzellen-Vorschlag API. |
 | `sla_escalation_api` | SLA-Eskalation API — Wave 12 |
 | `stammdaten_bearbeiten` | Bearbeiten nativer Objektmasken als Fachaktion fuer Maske, CLI und MCP (STAMMDATEN-BEARBEITEN-20261019). |
+| `standardartikel` | Standardrollen bei der Ersteinrichtung: Vorschlaege uebernehmen oder vorhandene Artikel zuordnen (10.12.2026). |
+| `steuernachweise` | Steuerliche Nachweise (Gelangens-/Ausfuhrnachweis): offene Liste, Erfassung (Steuer-Wave C2). |
+| `steuerzuordnungen` | Zuordnung Steuerkategorie -> Konten, UStVA, DATEV-BU: lesen, Entwurf pflegen, fachlich freigeben (Wave D1). |
 | `stmd_duplikat` | STMD-DUP-001: Cross-Domain-Dublettenprüfung für Stammdaten. |
-| `strecke` | Strecke – Streckengeschaefte CRUD |
 | `strecke_speditionen` | Strecke – Speditionen / Frachttarife nach PLZ |
 | `studio_drafts` | ScreenDefinition Studio API — catalog, validate, propose, drafts. |
 | `studio_native_import` | Authenticated native-mask baselines; no activation or release shortcut. |
@@ -463,6 +471,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `training` | Training, qualification and onboarding CRUD endpoints. |
 | `transporte` | Transporte — Fahrerverwaltung, vollständiges CRUD (mandantengefiltert, M4-LO-P0). |
 | `users` | User API endpoints |
+| `ust_id_pruefung` | USt-IdNr.-Pruefungen: Protokoll lesen, faellige Wiederholungen ausfuehren (Steuer-Wave B, Vorgabe Abschnitt 6). |
 | `ux_overlays` | User-scoped ScreenDefinition overlays (UIX-071). |
 | `ux_telemetry` | UX-Telemetrie — Omnibox-Intent-Signale (UIX-060). |
 | `vat_return_export` | VAT Return Export API |
@@ -477,11 +486,13 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `waage` | — |
 | `waage_mobile` | WGE-MOB-001: Mobile-Sync für Waagenbelege. |
 | `waagen_vorlagen` | Waagenvorlagen / Wiederholfall-Anlieferungen (Agrar-Spezialsoftware Feature). |
+| `waehrung` | Standardwaehrung des Mandanten und amtliche Kurse (Nutzervorgabe 03.12.2026, app/services/waehrungskurse.py). |
 | `warehouse_transfers` | Warehouse transfer & stock correction endpoints (l3c-lager) |
 | `warehouse_wms` | — |
 | `warehouses` | Warehouse management endpoints |
 | `warengruppen` | Warengruppen 3-stufig — Hauptwarengruppe / Oberwarengruppe / Warengruppe. |
 | `wartung` | Wartung / Anlagenverwaltung — vollständiges CRUD. |
+| `we_re_verpflichtungen` | Liste ‚geliefert, nicht berechnet' (Z2d, 08.12.2026): WE/RE-Positionen aus bestaetigten Streckenlieferungen. |
 | `webhook_system` | Outbound Webhook Registration |
 | `webhooks` | Webhook management endpoints (l3c-webhook) |
 | `webshop_integration` | B2B webshop integration endpoints. |
@@ -501,3 +512,4 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `zertifikate` | Zertifikate (Bio, QS, GlobalG.A.P. ...) im Mandanten. |
 | `zinsabrechnung` | Zinsabrechnung — Zinsen auf Rohware-Einlagerungskontrakte. |
 | `zu_abschlaggruppen` | Zu-/Abschlaggruppen [ZAGR] und Zu-/Abschlagklassen [ZAKL] — Konditionsstammdaten. |
+| `zusammenfassende_meldung` | Fachliche Bestätigung und Vorschau zur Zusammenfassenden Meldung. |

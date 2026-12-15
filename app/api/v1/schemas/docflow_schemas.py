@@ -1,8 +1,9 @@
 """Canonical DocFlow request/response models shared by every adapter."""
 from __future__ import annotations
 from datetime import date, datetime
-from typing import Annotated, Any, Optional
-from pydantic import BaseModel, Field, ConfigDict as _ConfigDict, model_validator
+from decimal import Decimal
+from typing import Annotated, Any, Literal, Optional
+from pydantic import BaseModel, Field, ConfigDict as _ConfigDict, field_validator, model_validator
 from app.api.v1.schemas.base import BaseSchema
 from app.api.v1.schemas.docflow_screen_context import DocflowScreenContextIn, DocflowScreenContextOut
 
@@ -26,6 +27,11 @@ class DocflowItemOut(BaseModel):
     expense_account: Optional[str] = None
     batch_id: Optional[str] = None
     charge: Optional[str] = None
+    contract_ref: Optional[str] = None
+    lagerplatz: Optional[str] = None  # aus document_items.metadata
+    rc_tatbestand: Optional[str] = None  # aus document_items.metadata
+    # Saatgut nach EH: Abbild der Position (EH, kg/dt ergaenzend, garantierte Koerner, Partie), ab Buchung fest.
+    saatgut: Optional[dict[str, Any]] = None
     tax_rate: float
     line_total_net: float
     line_total_tax: float
@@ -53,6 +59,8 @@ class DocflowHeaderOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     items: list[DocflowItemOut] = Field(default_factory=list)
+    # Kopfbausteine (Belegvertrag): der Dialog "Beleg bearbeiten" startet mit dem gespeicherten Stand.
+    bausteine: dict[str, dict[str, Any]] = Field(default_factory=dict)
     pos_compliance: Optional[dict[str, Any]] = None
     printed_at: Optional[datetime] = None
     printed_by: Optional[str] = None
@@ -68,6 +76,8 @@ class DocflowConvertRequest(BaseModel):
     expected_version: Optional[int] = Field(default=None, ge=1)
     created_by: Optional[str] = Field(default=None, max_length=100)
     dry_run: bool = False
+    # Streckenbestellung aus dem Auftrag (Z2d-4): der Lieferant der Direktlieferung.
+    supplier_id: Optional[str] = Field(default=None, max_length=64)
 
 
 class DocflowPostRequest(BaseModel):
@@ -86,6 +96,55 @@ class DocflowReleaseRequest(BaseModel):
 class DocflowStoreRequest(DocflowReleaseRequest):
     """Wareneingang einlagern: Ziellager als Kennung oder Lagercode (BELEG-052 Phase 3b)."""
     lager: str = Field(..., min_length=1, max_length=100)
+
+
+class DocflowStreckeRequest(DocflowReleaseRequest):
+    """Streckenlieferung bestaetigen (Z2d): Lieferdatum laut Liefer-/Wiegenachweis; leer = heute."""
+    liefer_datum: Optional[date] = None
+
+
+class DocflowKorrekturzeile(BaseModel):
+    item_id: str = Field(..., min_length=1, max_length=64)
+    unit_price: Optional[Decimal] = Field(default=None, ge=0)
+    quantity: Optional[Decimal] = Field(default=None, gt=0)
+
+
+class DocflowPositionKorrektur(BaseModel):
+    """Positionsbezogene Fachkorrektur (Preis und/oder Menge, Bezug bleibt) - eine oder mehrere Positionen."""
+    positionen: list[DocflowKorrekturzeile] = Field(..., min_length=1, max_length=200)
+    grund: str = Field(..., min_length=3, max_length=300)
+    expected_version: Optional[int] = Field(default=None, ge=1)
+    idempotency_key: Optional[str] = Field(default=None, min_length=8, max_length=120)
+
+
+class DocflowQualitaetsposition(BaseModel):
+    """C (Preis-/Qualitaetskorrektur) oder D (Dienstleistung/Nebenkosten) einer Qualitaetsabrechnung."""
+    kategorie: Literal["C", "D"]
+    behandlung: Literal["anschaffungspreiskorrektur", "anschaffungsnebenkosten", "dienstleistung"]
+    bezeichnung: str = Field(..., min_length=1, max_length=200)
+    betrag: Decimal = Field(..., description="Netto; C mit Vorzeichen (Abschlag negativ), D positiv")
+    tax_code: Optional[str] = Field(default=None, max_length=20, description="D: eigener Steuerschluessel")
+    artikel_nr: Optional[str] = Field(default=None, max_length=64, description="D: Leistungsartikel fuer die Kontierung")
+
+
+class DocflowQualitaetsabrechnung(BaseModel):
+    """Qualitaetsabrechnung zur Warenposition (Abrechnungsmodell A-D): B als Menge, C im Preis, D als Positionen."""
+    item_id: str = Field(..., min_length=1, max_length=64, description="Warenposition")
+    abrechnungsmenge: Optional[Decimal] = Field(default=None, gt=0, description="B - kaufmaennische Abrechnungsmenge")
+    positionen: list[DocflowQualitaetsposition] = Field(default_factory=list, max_length=50)
+    regelversion: str = Field(..., min_length=1, max_length=120)
+    nachweis_hash: str = Field(..., min_length=8, max_length=200)
+    grund: str = Field(..., min_length=3, max_length=300)
+    idempotency_key: str = Field(..., min_length=8, max_length=120)
+    expected_version: Optional[int] = Field(default=None, ge=1)
+
+
+class DocflowQuelleUebernehmen(BaseModel):
+    """Sammelbeleg: Positionen eines weiteren Vorgaengerbelegs uebernehmen (ohne Mengen: ganze Restmenge)."""
+    quelle: str = Field(..., min_length=1, max_length=64, description="Kennung oder Belegnummer")
+    idempotency_key: str = Field(..., min_length=8, max_length=120)
+    expected_version: Optional[int] = Field(default=None, ge=1)
+    quantities_by_source_item_id: Optional[dict[str, Annotated[float, Field(ge=0, allow_inf_nan=False)]]] = None
 
 
 class DocflowReverseRequest(BaseModel):
@@ -134,6 +193,10 @@ class DocflowLineInput(BaseModel):
     charge: Optional[str] = Field(default=None, max_length=64)
     # Kontraktnummer (domain_ops.kon_contract.contract_no des Mandanten); der Lieferschein bucht darauf den Abruf.
     contract_ref: Optional[str] = Field(default=None, max_length=50)
+    # Lager der Position (Lagercode, domain_inventory.warehouses); gespeichert in document_items.metadata.
+    lagerplatz: Optional[str] = Field(default=None, max_length=64)
+    # § 13b-Tatbestand der Position (app/finance/steuerfindung/kategorien.RC_TATBESTAENDE); gespeichert in metadata.
+    rc_tatbestand: Optional[str] = Field(default=None, max_length=20)
 
 
 class PosComplianceInput(BaseModel):
@@ -150,6 +213,13 @@ class PosComplianceInput(BaseModel):
     dsfinvk_export_batch_id: Optional[str] = Field(default=None, max_length=120)
     correction_type: Optional[str] = Field(default=None, max_length=20)
     original_header_id: Optional[str] = Field(default=None, max_length=36)
+
+
+def _zugelassene_waehrung(wert: Any) -> Any:
+    """Belegwaehrung aus der festen Liste (app/core/belegvertrag.WAEHRUNGEN)."""
+    from app.core.belegvertrag import pruefe_waehrung
+
+    return pruefe_waehrung(wert)
 
 
 def _bausteine_aus_flach(daten: Any) -> Any:
@@ -170,13 +240,15 @@ def _bausteine_aus_flach(daten: Any) -> Any:
 class DocflowCreateRequest(BaseModel):
     screen_context: Optional[DocflowScreenContextIn] = None
     doc_type: str = Field(..., min_length=3, max_length=40)
-    doc_number: str = Field(..., min_length=1, max_length=80)
+    # Leer: die beim Einstieg reservierte Nummer der Person (sonst eine gezogene) aus dem Nummernkreis.
+    doc_number: Optional[str] = Field(default=None, max_length=80)
     status: str = Field(default="draft", min_length=3, max_length=20)
     source_system: Optional[str] = Field(default=None, max_length=40)
     source_ref: Optional[str] = Field(default=None, max_length=80)
     customer_id: Optional[str] = None
     supplier_id: Optional[str] = None
-    currency: str = Field(default="EUR", min_length=3, max_length=3)
+    # Leer: Waehrung des Partners, sonst Standardwaehrung des Mandanten (docflow_create_command._belegwaehrung).
+    currency: Optional[str] = Field(default=None, min_length=3, max_length=3)
     document_date: Optional[datetime] = None
     posting_date: Optional[date] = None
     created_by: Optional[str] = Field(default=None, max_length=100)
@@ -190,6 +262,11 @@ class DocflowCreateRequest(BaseModel):
     @classmethod
     def _flach(cls, daten: Any) -> Any:
         return _bausteine_aus_flach(daten)
+
+    @field_validator("currency")
+    @classmethod
+    def _waehrung(cls, wert: Optional[str]) -> Optional[str]:
+        return _zugelassene_waehrung(wert)
 
 
 class DocflowUpdateRequest(BaseModel):
@@ -213,6 +290,11 @@ class DocflowUpdateRequest(BaseModel):
     @classmethod
     def _flach(cls, daten: Any) -> Any:
         return _bausteine_aus_flach(daten)
+
+    @field_validator("currency")
+    @classmethod
+    def _waehrung(cls, wert: Optional[str]) -> Optional[str]:
+        return _zugelassene_waehrung(wert)
 
 
 class DocflowApprovalRequest(BaseModel):

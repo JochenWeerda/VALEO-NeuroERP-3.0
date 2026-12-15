@@ -1,6 +1,6 @@
 """Compliance API - DB-backed endpoints."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 import logging
 import csv
@@ -609,84 +609,75 @@ async def get_bvl_umsaetze(
         raise HTTPException(status_code=500, detail="BVL-Umsaetze konnten nicht ermittelt werden") from exc
 
 
-# ── COMP-SPERR-001: Artikel-Sperr-Engine ─────────────────────────────────────
+# ── COMP-SPERR-001: Artikelsperre ─────────────────────────────────────────────
+# Ein Dienst (app/services/compliance_artikel_sperre.py): Zustand in artikel_sperren, Geschichte im Audit, beides in einer
+# Transaktion. Die Wege unter /artikel/{id}/sperre... (DOM-COMPLIANCE-004) fuehren in denselben Dienst.
 
 from pydantic import BaseModel as _BaseModel
 
 
 class ArtikelSperreIn(_BaseModel):
     artikel_id: str
-    sperrgrund: str   # NACHBAUPFLICHT | FUTTERMITTELRECHT | ZULASSUNG_ABGELAUFEN | MYKOTOXIN | MANUELL
-    gesperrt_bis: Optional[str] = None   # YYYY-MM-DD, None = unbegrenzt
+    sperrgrund: str   # NACHBAUPFLICHT | FUTTERMITTELRECHT | ZULASSUNG_ABGELAUFEN | MYKOTOXIN | QUALITAET | MANUELL
+    gesperrt_bis: Optional[date] = None   # None = unbegrenzt
     bemerkung: Optional[str] = None
+    nachweis_ref: Optional[str] = None
 
 
 class ArtikelFreigabeIn(_BaseModel):
     bemerkung: Optional[str] = None
+    nachweis_ref: Optional[str] = None
 
 
-_VALID_SPERRGRUENDE = {
-    "NACHBAUPFLICHT", "FUTTERMITTELRECHT", "ZULASSUNG_ABGELAUFEN",
-    "MYKOTOXIN", "QUALITAET", "MANUELL",
-}
+def _sperre_aus(zeile: dict) -> dict:
+    return {"id": str(zeile["id"]), "artikel_id": str(zeile["artikel_id"]), "sperrgrund": zeile["sperrgrund"],
+            "gesperrt_bis": zeile["gesperrt_bis"].isoformat() if zeile.get("gesperrt_bis") else None,
+            "bemerkung": zeile.get("bemerkung"),
+            "gesperrt_am": zeile["gesperrt_am"].isoformat() if zeile.get("gesperrt_am") else None}
+
+
+def _sperren(db: Session, tenant_id: str, artikel_id: str, body: ArtikelSperreIn | None, request: Request,
+             sperrgrund: str, bemerkung: Optional[str], nachweis_ref: Optional[str]) -> dict:
+    from app.core.exceptions import ValidationFailedError
+    from app.services import compliance_artikel_sperre as artikel_sperre
+
+    try:
+        zeile = artikel_sperre.sperren(db, tenant_id, artikel_id, sperrgrund=sperrgrund,
+                                       gesperrt_bis=body.gesperrt_bis if body else None, bemerkung=bemerkung,
+                                       nachweis_ref=nachweis_ref, akteur=gepruefter_akteur_aus_request(request))
+        db.commit()
+    except ValidationFailedError as exc:
+        db.rollback()
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return {**_sperre_aus(zeile), "status": "AKTIV"}
+
+
+def _aufheben(db: Session, tenant_id: str, artikel_id: str, request: Request, *, storno: bool,
+              bemerkung: Optional[str], nachweis_ref: Optional[str]) -> dict:
+    from app.core.exceptions import ValidationFailedError
+    from app.services import compliance_artikel_sperre as artikel_sperre
+
+    try:
+        artikel_sperre.aufheben(db, tenant_id, artikel_id, storno=storno, bemerkung=bemerkung,
+                                nachweis_ref=nachweis_ref, akteur=gepruefter_akteur_aus_request(request))
+        db.commit()
+    except ValidationFailedError as exc:
+        db.rollback()
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {"artikel_id": artikel_id, "status": "AUFGEHOBEN", "aktion": "STORNO" if storno else "FREIGABE"}
 
 
 @router.post("/artikel-sperre", response_model=TypedObjectOut, status_code=201, summary="Artikel sperren (COMP-SPERR-001)", dependencies=SCHREIBEN["QUALITAET"])
 async def sperre_artikel(
     body: ArtikelSperreIn,
+    request: Request,
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> dict:
-    """Setzt Artikel auf gesperrt mit Sperrgrund und optionalem Ablaufdatum.
-
-    Gesperrte Artikel dürfen nicht in Auftragserfassung, Produktion oder Settlement verwendet werden.
-    Prüfung erfolgt über GET /compliance/artikel-sperre/{artikel_id}.
-    """
-    from sqlalchemy import text
-
-    if body.sperrgrund not in _VALID_SPERRGRUENDE:
-        raise HTTPException(
-            status_code=422,
-            detail=f"Ungültiger Sperrgrund. Erlaubt: {sorted(_VALID_SPERRGRUENDE)}",
-        )
-
-    sperre_id = str(uuid4())
-    try:
-        db.execute(text("""
-            INSERT INTO domain_shared.artikel_sperren
-              (id, tenant_id, artikel_id, sperrgrund, gesperrt_bis, bemerkung,
-               gesperrt_am, status)
-            VALUES
-              (:id, :tenant_id, :artikel_id, :sperrgrund, :gesperrt_bis, :bemerkung,
-               NOW(), 'AKTIV')
-            ON CONFLICT (tenant_id, artikel_id)
-            DO UPDATE SET
-              sperrgrund = EXCLUDED.sperrgrund,
-              gesperrt_bis = EXCLUDED.gesperrt_bis,
-              bemerkung = EXCLUDED.bemerkung,
-              gesperrt_am = NOW(),
-              status = 'AKTIV'
-        """), {
-            "id": sperre_id,
-            "tenant_id": tenant_id,
-            "artikel_id": body.artikel_id,
-            "sperrgrund": body.sperrgrund,
-            "gesperrt_bis": body.gesperrt_bis,
-            "bemerkung": body.bemerkung,
-        })
-        db.commit()
-    except Exception as exc:
-        db.rollback()
-        raise HTTPException(status_code=500, detail=f"Sperre konnte nicht gesetzt werden: {exc}") from exc
-
-    return {
-        "id": sperre_id,
-        "artikel_id": body.artikel_id,
-        "sperrgrund": body.sperrgrund,
-        "gesperrt_bis": body.gesperrt_bis,
-        "status": "AKTIV",
-        "gesperrt_am": datetime.utcnow().isoformat(),
-    }
+    """Sperrt den Artikel mit Grund und optionaler Befristung. Gesperrte Artikel bietet die Belegauswahl nicht an,
+    und die Positionsvorbelegung lehnt sie ab."""
+    return _sperren(db, tenant_id, body.artikel_id, body, request, body.sperrgrund, body.bemerkung,
+                    body.nachweis_ref)
 
 
 @router.get("/artikel-sperre/{artikel_id}", response_model=TypedObjectOut, summary="Artikel-Sperrstatus prüfen")
@@ -695,60 +686,26 @@ async def get_artikel_sperre(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> dict:
-    """Gibt Sperrstatus zurück. Wird von Auftragserfassung, Settlement und Produktion aufgerufen."""
-    from sqlalchemy import text
+    """Wirksame Sperre des Artikels (abgelaufene Befristung zaehlt nicht)."""
+    from app.services import compliance_artikel_sperre as artikel_sperre
 
-    try:
-        row = db.execute(text("""
-            SELECT id, sperrgrund, gesperrt_bis, bemerkung, gesperrt_am, status
-              FROM domain_shared.artikel_sperren
-             WHERE tenant_id = :tenant_id AND artikel_id = :artikel_id
-               AND status = 'AKTIV'
-               AND (gesperrt_bis IS NULL OR gesperrt_bis >= CURRENT_DATE)
-        """), {"tenant_id": tenant_id, "artikel_id": artikel_id}).fetchone()
-    except Exception:
+    zeile = artikel_sperre.aktive_sperre(db, tenant_id, artikel_id)
+    if not zeile:
         return {"artikel_id": artikel_id, "gesperrt": False, "sperrgrund": None}
-
-    if not row:
-        return {"artikel_id": artikel_id, "gesperrt": False, "sperrgrund": None}
-
-    return {
-        "artikel_id": artikel_id,
-        "gesperrt": True,
-        "sperrgrund": row[1],
-        "gesperrt_bis": str(row[2]) if row[2] else None,
-        "bemerkung": row[3],
-        "gesperrt_am": row[4].isoformat() if row[4] else None,
-    }
+    return {**_sperre_aus(zeile), "gesperrt": True}
 
 
 @router.delete("/artikel-sperre/{artikel_id}", response_model=TypedObjectOut, summary="Artikel freigeben", dependencies=SCHREIBEN["QUALITAET"])
 async def freigabe_artikel(
     artikel_id: str,
     body: ArtikelFreigabeIn,
+    request: Request,
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> dict:
-    """Hebt Artikelsperre auf (Status → AUFGEHOBEN)."""
-    from sqlalchemy import text
-
-    try:
-        result = db.execute(text("""
-            UPDATE domain_shared.artikel_sperren
-               SET status = 'AUFGEHOBEN',
-                   bemerkung = COALESCE(:bemerkung, bemerkung)
-             WHERE tenant_id = :tenant_id AND artikel_id = :artikel_id AND status = 'AKTIV'
-        """), {"tenant_id": tenant_id, "artikel_id": artikel_id, "bemerkung": body.bemerkung})
-        db.commit()
-        if result.rowcount == 0:
-            raise HTTPException(status_code=404, detail="Keine aktive Sperre für diesen Artikel gefunden")
-    except HTTPException:
-        raise
-    except Exception as exc:
-        db.rollback()
-        raise HTTPException(status_code=500, detail=str(exc)) from exc
-
-    return {"artikel_id": artikel_id, "status": "AUFGEHOBEN"}
+    """Hebt die Sperre auf (Grund entfallen)."""
+    return _aufheben(db, tenant_id, artikel_id, request, storno=False, bemerkung=body.bemerkung,
+                     nachweis_ref=body.nachweis_ref)
 
 
 @router.get("/artikel-sperren", response_model=TypedObjectOut, summary="Alle aktiven Artikel-Sperren auflisten")
@@ -757,38 +714,11 @@ async def list_artikel_sperren(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> dict:
-    """Listet alle aktiven Sperren (inkl. abgelaufene werden automatisch ignoriert)."""
-    from sqlalchemy import text
+    """Alle wirksamen Sperren; abgelaufene Befristungen zaehlen nicht."""
+    from app.services import compliance_artikel_sperre as artikel_sperre
 
-    where = "tenant_id = :tenant_id AND status = 'AKTIV' AND (gesperrt_bis IS NULL OR gesperrt_bis >= CURRENT_DATE)"
-    params: dict = {"tenant_id": tenant_id}
-    if sperrgrund:
-        where += " AND sperrgrund = :sperrgrund"
-        params["sperrgrund"] = sperrgrund
-
-    try:
-        rows = db.execute(text(f"""
-            SELECT id, artikel_id, sperrgrund, gesperrt_bis, bemerkung, gesperrt_am
-              FROM domain_shared.artikel_sperren
-             WHERE {where}
-             ORDER BY gesperrt_am DESC
-        """), params).fetchall()  # nosec B608  # reviewed-safe: dynamische Fragmente aus festen Literalen, Werte gebunden
-        return {
-            "items": [
-                {
-                    "id": str(r[0]),
-                    "artikel_id": str(r[1]),
-                    "sperrgrund": r[2],
-                    "gesperrt_bis": str(r[3]) if r[3] else None,
-                    "bemerkung": r[4],
-                    "gesperrt_am": r[5].isoformat() if r[5] else None,
-                }
-                for r in rows
-            ],
-            "count": len(rows),
-        }
-    except Exception as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    items = [_sperre_aus(z) for z in artikel_sperre.liste(db, tenant_id, sperrgrund)]
+    return {"items": items, "count": len(items)}
 
 
 # ---------------------------------------------------------------------------
@@ -904,12 +834,12 @@ def sperre_artikel_audit(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> dict:
-    from app.services.compliance_sperre_audit_service import sperre_artikel, SperreAuditError
-    try:
-        return sperre_artikel(db, artikel_id, tenant_id, body.grund,
-                               gepruefter_akteur_aus_request(request), body.nachweis_ref)
-    except SperreAuditError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    """Derselbe Dienst wie POST /artikel-sperre; ``grund`` ist ein Sperrgrund oder Freitext (dann MANUELL)."""
+    from app.services.compliance_artikel_sperre import SPERRGRUENDE
+
+    code = body.grund.strip().upper()
+    sperrgrund, bemerkung = (code, None) if code in SPERRGRUENDE else ("MANUELL", body.grund)
+    return _sperren(db, tenant_id, artikel_id, None, request, sperrgrund, bemerkung, body.nachweis_ref)
 
 
 @router.post("/artikel/{artikel_id}/freigabe", response_model=ComplianceOut, summary="Artikel freigeben (Audit-Trail)", dependencies=SCHREIBEN["QUALITAET"])
@@ -920,12 +850,8 @@ def freigabe_artikel_audit(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> dict:
-    from app.services.compliance_sperre_audit_service import freigabe_artikel, SperreAuditError
-    try:
-        return freigabe_artikel(db, artikel_id, tenant_id, gepruefter_akteur_aus_request(request),
-                                 body.nachweis_ref, body.bemerkung)
-    except SperreAuditError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return _aufheben(db, tenant_id, artikel_id, request, storno=False, bemerkung=body.bemerkung,
+                     nachweis_ref=body.nachweis_ref)
 
 
 @router.post("/artikel/{artikel_id}/sperre-storno", response_model=ComplianceOut, summary="Artikelsperre stornieren", dependencies=SCHREIBEN["QUALITAET"])
@@ -936,11 +862,7 @@ def storno_artikel_sperre(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> dict:
-    from app.services.compliance_sperre_audit_service import storno_sperre, SperreAuditError
-    try:
-        return storno_sperre(db, artikel_id, tenant_id, body.grund, gepruefter_akteur_aus_request(request))
-    except SperreAuditError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return _aufheben(db, tenant_id, artikel_id, request, storno=True, bemerkung=body.grund, nachweis_ref=None)
 
 
 @router.get("/artikel/{artikel_id}/sperre-audit", response_model=ComplianceOut, summary="Sperre-Audit-Trail abrufen")
@@ -949,6 +871,7 @@ def get_artikel_sperre_audit(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> dict:
-    from app.services.compliance_sperre_audit_service import get_sperre_audit_trail
-    trail = get_sperre_audit_trail(db, artikel_id, tenant_id)
+    from app.services import compliance_artikel_sperre as artikel_sperre
+
+    trail = artikel_sperre.geschichte(db, tenant_id, artikel_id)
     return {"artikel_id": artikel_id, "trail": trail, "count": len(trail)}

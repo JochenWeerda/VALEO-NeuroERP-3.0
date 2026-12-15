@@ -129,10 +129,16 @@ def build_stamm_object_page(
     }
     if edit_action_zone:
         edit_action["zone"] = edit_action_zone
+    nur_lesen_grund: str | None = None
+    if not edit_action_overrides:
+        from app.core.stamm_bearbeiten_vertraege import bearbeiten_vertrag
+
+        edit_action_overrides, nur_lesen_grund = bearbeiten_vertrag(screen_id, tabs)
     if edit_action_overrides:
         edit_action.update(edit_action_overrides)
 
-    actions: list[dict[str, Any]] = [edit_action]
+    # Ohne ehrlichen Aenderungsweg kein Bearbeiten-Knopf (Grund in stamm_bearbeiten_vertraege.NUR_LESEN).
+    actions: list[dict[str, Any]] = [] if nur_lesen_grund else [edit_action]
     if extra_actions:
         actions.extend(extra_actions)
 

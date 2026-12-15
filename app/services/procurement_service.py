@@ -300,6 +300,8 @@ class ProcurementService:
         # Partnerbruecke (Stufe 1): jeder neue Lieferant haengt an einem Geschaeftspartner des Mandanten.
         from app.services.business_partner_service import BusinessPartnerService
 
+        # Der Suchbegriff gehoert dem Geschaeftspartner, nicht der Lieferantenzeile.
+        suchbegriff = (data.pop("suchbegriff", None) or "").strip() or None
         data = {**data, "partner_id": BusinessPartnerService(self.db, self.tenant_id).partner_fuer_rolle(
             "lieferant",
             name=data.get("firmenname") or "",
@@ -312,6 +314,7 @@ class ProcurementService:
             phone=data.get("telefon"),
             partner_id=data.get("partner_id") or None,
             rollenfelder=rollenfelder,
+            suchbegriff=suchbegriff,
         )}
         lf = EinkaufLieferant(id=uuid7(), tenant_id=self.tenant_id, **data)
         self.db.add(lf)

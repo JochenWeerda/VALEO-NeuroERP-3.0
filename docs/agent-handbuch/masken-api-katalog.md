@@ -4,14 +4,14 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-14
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (826 Masken).
+> Generiert aus `app/core/screen_definitions.py` (829 Masken).
 
 ## Übersicht
 
@@ -19,6 +19,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 |---|---|---|---|---|---|
 | `abrechnung/eb-lieferschein-kontrolle` | EB-Lieferschein-Kontrolle | finance | niedrig | — | `GET /api/v1/masks/abrechnung/eb-lieferschein-kontrolle/agent-contract` |
 | `admin-suite` | VALEO Admin Suite | admin | niedrig | — | `GET /api/v1/masks/admin-suite/agent-contract` |
+| `admin-suite/branchenprofil-warengruppen` | Warengruppen | inventory | mittel | — | `GET /api/v1/masks/admin-suite/branchenprofil-warengruppen/agent-contract` |
 | `admin-suite/compliance` | Compliance Evidence | admin | niedrig | — | `GET /api/v1/masks/admin-suite/compliance/agent-contract` |
 | `admin-suite/connectoren` | Auto-Capture-Connectoren | admin | mittel | — | `GET /api/v1/masks/admin-suite/connectoren/agent-contract` |
 | `admin-suite/connectors` | Connector Hub | admin | niedrig | — | `GET /api/v1/masks/admin-suite/connectors/agent-contract` |
@@ -30,6 +31,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `admin-suite/pos-fiscalization` | POS-Fiskalisierung | admin | mittel | — | `GET /api/v1/masks/admin-suite/pos-fiscalization/agent-contract` |
 | `admin-suite/security` | Security und Agent Governance | admin | niedrig | — | `GET /api/v1/masks/admin-suite/security/agent-contract` |
 | `admin-suite/setup` | Ersteinrichtungs-Assistent | admin | niedrig | — | `GET /api/v1/masks/admin-suite/setup/agent-contract` |
+| `admin-suite/standardartikel` | Standardrollen | inventory | mittel | — | `GET /api/v1/masks/admin-suite/standardartikel/agent-contract` |
 | `admin-suite/system-status` | System Status | admin | niedrig | — | `GET /api/v1/masks/admin-suite/system-status/agent-contract` |
 | `admin/GapPipelineConsole` | GAP Pipeline Console | admin | mittel | — | `GET /api/v1/masks/admin/GapPipelineConsole/agent-contract` |
 | `admin/agenten-integration` | Agenten-Integration | admin | niedrig | — | `GET /api/v1/masks/admin/agenten-integration/agent-contract` |
@@ -41,7 +43,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `admin/belegfolgekonfig` | Belegfolgekonfig | admin | niedrig | — | `GET /api/v1/masks/admin/belegfolgekonfig/agent-contract` |
 | `admin/benutzer-liste` | Benutzer | admin | niedrig | — | `GET /api/v1/masks/admin/benutzer-liste/agent-contract` |
 | `admin/berechtigungen-matrix` | Berechtigungen matrix | admin | niedrig | — | `GET /api/v1/masks/admin/berechtigungen-matrix/agent-contract` |
-| `admin/branches` | Niederlassungen | admin | niedrig | — | `GET /api/v1/masks/admin/branches/agent-contract` |
+| `admin/branches` | Niederlassungen | admin | mittel | — | `GET /api/v1/masks/admin/branches/agent-contract` |
 | `admin/branches/detail` | Niederlassung | admin | mittel | — | `GET /api/v1/masks/admin/branches/detail/agent-contract` |
 | `admin/command-monitor` | Command Monitor | admin | niedrig | — | `GET /api/v1/masks/admin/command-monitor/agent-contract` |
 | `admin/compliance-dashboard` | Compliance-Dashboard | compliance | niedrig | — | `GET /api/v1/masks/admin/compliance-dashboard/agent-contract` |
@@ -237,7 +239,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `artikel/stuecklisten` | Stuecklisten | lager | niedrig | — | `GET /api/v1/masks/artikel/stuecklisten/agent-contract` |
 | `artikel/texte-medien` | Texte medien | lager | niedrig | — | `GET /api/v1/masks/artikel/texte-medien/agent-contract` |
 | `artikel/umrechnungen` | Umrechnungen | lager | niedrig | — | `GET /api/v1/masks/artikel/umrechnungen/agent-contract` |
-| `artikel/verpackungen` | Verpackungen | lager | niedrig | — | `GET /api/v1/masks/artikel/verpackungen/agent-contract` |
 | `artikel/zoll-intrastat` | Zoll Intrastat | lager | niedrig | — | `GET /api/v1/masks/artikel/zoll-intrastat/agent-contract` |
 | `auswertungen/abfrage-center` | Abfrage-Center | reporting | mittel | — | `GET /api/v1/masks/auswertungen/abfrage-center/agent-contract` |
 | `auswertungen/abfrage-generator` | Abfrage generator | reporting | niedrig | — | `GET /api/v1/masks/auswertungen/abfrage-generator/agent-contract` |
@@ -426,7 +427,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `disposition/lager-reichweite` | Lager-Reichweite | logistics | niedrig | — | `GET /api/v1/masks/disposition/lager-reichweite/agent-contract` |
 | `disposition/regeln` | Positionsregeln | agrar | niedrig | — | `GET /api/v1/masks/disposition/regeln/agent-contract` |
 | `disposition/saison-planung` | Saison-Planung | logistics | niedrig | — | `GET /api/v1/masks/disposition/saison-planung/agent-contract` |
-| `disposition/strecken-disposition` | Strecken-Disposition | logistics | niedrig | — | `GET /api/v1/masks/disposition/strecken-disposition/agent-contract` |
 | `disposition/touren-disposition` | Touren-Disposition | logistics | niedrig | — | `GET /api/v1/masks/disposition/touren-disposition/agent-contract` |
 | `dms/archiv-suche` | Archiv-Suche | documents | niedrig | — | `GET /api/v1/masks/dms/archiv-suche/agent-contract` |
 | `dms/beleg-erkennung` | Beleg-Erkennung | documents | niedrig | — | `GET /api/v1/masks/dms/beleg-erkennung/agent-contract` |
@@ -451,11 +451,11 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `einkauf/anfrage-erstellen` | Anfrage erstellen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/anfrage-erstellen/agent-contract` |
 | `einkauf/anfragen` | Anfragen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/anfragen/agent-contract` |
 | `einkauf/anfragen-create-liste` | Anfragen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/anfragen-create-liste/agent-contract` |
-| `einkauf/angebot` | Lieferantenangebot | einkauf | mittel | — | `GET /api/v1/masks/einkauf/angebot/agent-contract` |
+| `einkauf/angebot` | Lieferantenangebot | einkauf | hoch | — | `GET /api/v1/masks/einkauf/angebot/agent-contract` |
 | `einkauf/angebot-erfassen` | Angebot erfassen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/angebot-erfassen/agent-contract` |
 | `einkauf/angebote` | Angebote | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/angebote/agent-contract` |
 | `einkauf/angebote-vergleich-liste` | Angebotsvergleich | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/angebote-vergleich-liste/agent-contract` |
-| `einkauf/anlieferavis` | Anlieferavis | einkauf | mittel | — | `GET /api/v1/masks/einkauf/anlieferavis/agent-contract` |
+| `einkauf/anlieferavis` | Anlieferavis | einkauf | hoch | — | `GET /api/v1/masks/einkauf/anlieferavis/agent-contract` |
 | `einkauf/anlieferavis-erfassen` | Anlieferavis erfassen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/anlieferavis-erfassen/agent-contract` |
 | `einkauf/anlieferavis-liste` | Anlieferavis | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/anlieferavis-liste/agent-contract` |
 | `einkauf/auftragsbestaetigung` | Auftragsbestaetigung | einkauf | mittel | — | `GET /api/v1/masks/einkauf/auftragsbestaetigung/agent-contract` |
@@ -481,6 +481,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `einkauf/wareneingangsabgleich` | Wareneingangsabgleich | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/wareneingangsabgleich/agent-contract` |
 | `einkauf/warengruppen` | Warengruppen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/warengruppen/agent-contract` |
 | `einkauf/zahlungsbedingungen` | Zahlungsbedingungen | finance | niedrig | — | `GET /api/v1/masks/einkauf/zahlungsbedingungen/agent-contract` |
+| `einstellungen/system` | Systemeinstellungen | admin | mittel | — | `GET /api/v1/masks/einstellungen/system/agent-contract` |
 | `errors/NotFound` | Seite nicht gefunden | platform | niedrig | — | `GET /api/v1/masks/errors/NotFound/agent-contract` |
 | `etiketten/druck-liste` | Etikettendruck | lager | niedrig | — | `GET /api/v1/masks/etiketten/druck-liste/agent-contract` |
 | `etiketten/drucken` | Etikettendruck | lager | niedrig | — | `GET /api/v1/masks/etiketten/drucken/agent-contract` |
@@ -515,11 +516,13 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `fibu/op-verwaltung` | OP-Verwaltung | finance | niedrig | — | `GET /api/v1/masks/fibu/op-verwaltung/agent-contract` |
 | `fibu/periodische-buchungen` | Periodische Buchungen | fibu | niedrig | — | `GET /api/v1/masks/fibu/periodische-buchungen/agent-contract` |
 | `fibu/quadriga-connector` | Quadriga-Anbindung | fibu | niedrig | — | `GET /api/v1/masks/fibu/quadriga-connector/agent-contract` |
+| `fibu/rohertrag-vorgaenge` | Rohertrag je Vorgang | finance | niedrig | — | `GET /api/v1/masks/fibu/rohertrag-vorgaenge/agent-contract` |
 | `fibu/sachkonto` | Sachkonto | fibu | niedrig | — | `GET /api/v1/masks/fibu/sachkonto/agent-contract` |
 | `fibu/schnittstelle-fibu-liste` | FIBU-Schnittstelle | finance | niedrig | — | `GET /api/v1/masks/fibu/schnittstelle-fibu-liste/agent-contract` |
 | `fibu/sicherheiten` | Sicherheiten | fibu | niedrig | — | `GET /api/v1/masks/fibu/sicherheiten/agent-contract` |
 | `fibu/stammdaten` | Neues Zahlungsformular [FIZAF] | fibu | niedrig | — | `GET /api/v1/masks/fibu/stammdaten/agent-contract` |
 | `fibu/verbindlichkeiten-liste` | Verbindlichkeiten | finance | niedrig | — | `GET /api/v1/masks/fibu/verbindlichkeiten-liste/agent-contract` |
+| `fibu/we-re` | Geliefert, nicht berechnet | finance | niedrig | — | `GET /api/v1/masks/fibu/we-re/agent-contract` |
 | `fibu/zahlungseingaenge-liste` | Zahlungseingaenge | finance | niedrig | — | `GET /api/v1/masks/fibu/zahlungseingaenge-liste/agent-contract` |
 | `fibu/zahlungslaeufe-liste` | Zahlungslaeufe | finance | niedrig | — | `GET /api/v1/masks/fibu/zahlungslaeufe-liste/agent-contract` |
 | `fibu/zahlungsmeldungen` | Neue Zahlungsmeldung [KASSZAME] | fibu | niedrig | — | `GET /api/v1/masks/fibu/zahlungsmeldungen/agent-contract` |
@@ -652,6 +655,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `lager/silo-uebersicht-liste` | Silo-Uebersicht | lager | niedrig | — | `GET /api/v1/masks/lager/silo-uebersicht-liste/agent-contract` |
 | `lager/stock-movement` | Lagerbewegung | lager | hoch | `inventory-to-settlement` | `GET /api/v1/masks/lager/stock-movement/agent-contract` |
 | `lager/terminal` | Terminal | lager | niedrig | — | `GET /api/v1/masks/lager/terminal/agent-contract` |
+| `lager/umlagerung` | Umlagerungen | lager | niedrig | — | `GET /api/v1/masks/lager/umlagerung/agent-contract` |
 | `logistik/frachtbrief` | Frachtbriefe | logistics | niedrig | — | `GET /api/v1/masks/logistik/frachtbrief/agent-contract` |
 | `logistik/frachtbriefe` | Frachtbriefe | logistics | niedrig | — | `GET /api/v1/masks/logistik/frachtbriefe/agent-contract` |
 | `logistik/frachttabellen` | Frachttabellen | logistics | niedrig | — | `GET /api/v1/masks/logistik/frachttabellen/agent-contract` |
@@ -755,7 +759,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `silo/silo` | Silo | lager | niedrig | — | `GET /api/v1/masks/silo/silo/agent-contract` |
 | `stammdaten/artikel-stoffstrom` | Stoffstrom-Datensätze | stammdaten | niedrig | — | `GET /api/v1/masks/stammdaten/artikel-stoffstrom/agent-contract` |
 | `stammdaten/artikelbestandteile` | Neuen Bestandteil anlegen | stammdaten | niedrig | — | `GET /api/v1/masks/stammdaten/artikelbestandteile/agent-contract` |
-| `stammdaten/artikelverpackung` | Neue Verpackung anlegen | stammdaten | niedrig | — | `GET /api/v1/masks/stammdaten/artikelverpackung/agent-contract` |
 | `stammdaten/betriebsstaetten` | Neue Betriebsstätte | stammdaten | niedrig | — | `GET /api/v1/masks/stammdaten/betriebsstaetten/agent-contract` |
 | `stammdaten/hausbank` | Hausbank | finance | niedrig | — | `GET /api/v1/masks/stammdaten/hausbank/agent-contract` |
 | `stammdaten/hausbanken` | Neue Hausbank anlegen | stammdaten | niedrig | — | `GET /api/v1/masks/stammdaten/hausbanken/agent-contract` |
@@ -774,7 +777,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `strecke/nawaro-vertraege-pruefen` | NaWaRo-Vertraege pruefen | agrar | niedrig | — | `GET /api/v1/masks/strecke/nawaro-vertraege-pruefen/agent-contract` |
 | `strecke/qualitaets-abweichung` | Qualitätsabweichung | qualitaet | niedrig | — | `GET /api/v1/masks/strecke/qualitaets-abweichung/agent-contract` |
 | `strecke/speditionen-fracht-preise` | Speditionen fracht preise | strecke | niedrig | — | `GET /api/v1/masks/strecke/speditionen-fracht-preise/agent-contract` |
-| `strecke/streckengeschaeft` | Streckengeschäft | logistics | niedrig | — | `GET /api/v1/masks/strecke/streckengeschaeft/agent-contract` |
 | `strecke/vorlaeufig` | Vorläufige Streckengeschäfte | logistics | niedrig | — | `GET /api/v1/masks/strecke/vorlaeufig/agent-contract` |
 | `studio/workspace-composition-preview` | Workspace-Composition Preview | studio | niedrig | — | `GET /api/v1/masks/studio/workspace-composition-preview/agent-contract` |
 | `subventionen/dashboard` | Foerder-Dashboard | foerderung | niedrig | — | `GET /api/v1/masks/subventionen/dashboard/agent-contract` |
@@ -783,19 +785,20 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `tankstelle/zapfungen` | Zapfungen | tankstelle | niedrig | — | `GET /api/v1/masks/tankstelle/zapfungen/agent-contract` |
 | `tankstelle/zapfungen-liste` | Zapfungen | logistik | niedrig | — | `GET /api/v1/masks/tankstelle/zapfungen-liste/agent-contract` |
 | `transporte/fahrer` | Fahrer | logistics | niedrig | — | `GET /api/v1/masks/transporte/fahrer/agent-contract` |
+| `transporte/fahrer-detail` | Fahrer | logistics | niedrig | — | `GET /api/v1/masks/transporte/fahrer-detail/agent-contract` |
 | `transporte/fahrer-liste` | Fahrer | logistik | niedrig | — | `GET /api/v1/masks/transporte/fahrer-liste/agent-contract` |
 | `transporte/fahrer/neu` | Fahrer liste | transporte | niedrig | — | `GET /api/v1/masks/transporte/fahrer/neu/agent-contract` |
 | `verkauf/auftraege/neu` | Order editor | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/auftraege/neu/agent-contract` |
 | `verkauf/betriebs-auftraege` | Betriebs auftraege | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/betriebs-auftraege/agent-contract` |
 | `verkauf/betriebsauftrag` | Betriebsauftrag drucken | sales | niedrig | — | `GET /api/v1/masks/verkauf/betriebsauftrag/agent-contract` |
-| `verkauf/dauerauftraege` | Neuen Dauerauftrag anlegen | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/dauerauftraege/agent-contract` |
+| `verkauf/dauerauftraege` | Dauerauftrag | verkauf | mittel | — | `GET /api/v1/masks/verkauf/dauerauftraege/agent-contract` |
 | `verkauf/gutschrift-buchungsvorschlaege` | Gutschrift-Buchungsvorschläge | sales | niedrig | — | `GET /api/v1/masks/verkauf/gutschrift-buchungsvorschlaege/agent-contract` |
 | `verkauf/kommissions-auftraege` | Kommissions auftraege | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/kommissions-auftraege/agent-contract` |
 | `verkauf/kunde` | Kunde | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/kunde/agent-contract` |
 | `verkauf/kunde-neu` | Kunde neu | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/kunde-neu/agent-contract` |
 | `verkauf/kunden-stamm` | Vorlage übernommen | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/kunden-stamm/agent-contract` |
 | `verkauf/kunden-stamm-enhanced` | Kunden stamm enhanced | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/kunden-stamm-enhanced/agent-contract` |
-| `verkauf/unerledigte-auftrags-positionen` | Unerledigte auftrags positionen | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/unerledigte-auftrags-positionen/agent-contract` |
+| `verkauf/unerledigte-auftrags-positionen` | Offene Auftragspositionen | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/unerledigte-auftrags-positionen/agent-contract` |
 | `verladung/liste` | Verladungen | logistik | niedrig | — | `GET /api/v1/masks/verladung/liste/agent-contract` |
 | `verladung/lkw-beladung` | Lkw beladung | verladung | niedrig | — | `GET /api/v1/masks/verladung/lkw-beladung/agent-contract` |
 | `versand/versand-avis` | Versand-Avis | logistics | niedrig | — | `GET /api/v1/masks/versand/versand-avis/agent-contract` |
@@ -1406,12 +1409,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Backup restore {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `admin/belegfolgekonfig` — Belegfolgekonfig
@@ -1487,12 +1484,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Berechtigungen matrix {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `admin/branches` — Niederlassungen
@@ -1510,6 +1501,12 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Data Sources:**
 
 - `branches` → `/api/v1/admin/branches`
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `anlegen` | Niederlassung anlegen | moderate | nein | `/api/v1/admin/branches` |
 
 ---
 
@@ -2172,12 +2169,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer System einstellungen {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `admin/tankstelle-evb` — Tankstelle evb
@@ -2199,12 +2190,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Tankstelle evb {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -2367,12 +2352,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Workflow editor {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `admin/zeitachsen-editor` — Zeitachsen editor
@@ -2395,11 +2374,37 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Zeitachsen editor {entity_id}.
 
+---
+
+### `einstellungen/system` — Systemeinstellungen
+
+**Zweck:** Standardwaehrung des Mandanten festlegen und die amtlichen Umrechnungskurse aktuell halten.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/einstellungen/system/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/einstellungen/system/agent-contract` |
+| Readiness | `GET /api/v1/masks/einstellungen/system/readiness` |
+| Rollout-Route | `/mask-rollout/einstellungen__system/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `entity` → `/api/v1/finance/waehrung/standard`
+- `kurse` → `/api/v1/finance/exchange-rates`
+
+**Beispiel-Prompts:**
+
+- Welche Standardwährung gilt?
+- Sind die Kurse für diesen Monat abgerufen?
+
 **Actions:**
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
+| `refresh` | Aktualisieren | safe | nein | `—` |
+| `standardwaehrung` | Standardwährung festlegen | moderate | nein | `/api/v1/finance/waehrung/standard` |
+| `kurse_abrufen` | Amtliche Kurse abrufen | moderate | nein | `/api/v1/finance/waehrung/kurse/abrufen` |
 
 ---
 
@@ -2434,12 +2439,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Annahme abrechnung {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -2634,7 +2633,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/agrar/duenger/{entity_id}` |
 
 ---
 
@@ -2741,12 +2740,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Ernte annahme abrechnung {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -3687,12 +3680,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Welche Restmenge hat Kontrakt {entity_id}?
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `agrar/kontrakte` — Kontrakt
@@ -3925,12 +3912,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Lieferschein erstellen {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `agrar/maschinen-auslastung-liste` — Maschinenauslastung
@@ -4000,12 +3981,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Formular {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -4292,12 +4267,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Partie historie {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `agrar/pflanzenschutz-applikationen-liste` — Pflanzenschutz-Applikationen
@@ -4401,12 +4370,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Pflanzenschutz rechner {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -4550,7 +4513,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/agrar/psm/{entity_id}` |
 
 ---
 
@@ -5037,12 +5000,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Rechnungen erstellen {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `agrar/rohwarengruppen` — Rohwarengruppe anlegen
@@ -5115,7 +5072,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/agrar/saatgut/{entity_id}` |
 
 ---
 
@@ -5265,12 +5222,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Abrechnung {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `agrar/saatgut/formular` — Formular
@@ -5302,12 +5253,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Formular {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -5374,12 +5319,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Royalties {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -5678,12 +5617,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Bodenprobe {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `agrar/schlaege/duengung` — Duengung
@@ -5715,12 +5648,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Duengung {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -5754,12 +5681,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Ernte {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `agrar/schlaege/formular` — Formular
@@ -5791,12 +5712,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Formular {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -5830,12 +5745,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Pflanzenschutz {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `agrar/schlaege/saat` — Saat
@@ -5867,12 +5776,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Saat {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -5939,12 +5842,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Self billing {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -6147,12 +6044,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Sorten vermehrung {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -6475,12 +6366,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Wiegeschein detail {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `agrar/zinsabrechnung` — Zinsabrechnung
@@ -6639,12 +6524,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Erfassung {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `annahme/labor` — Laborauftrag
@@ -6676,12 +6555,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Ist die Charge {entity_id} freigegeben?
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -6756,12 +6629,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Muster {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -6881,12 +6748,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Rohwaren annahme {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `annahme/silo-zuweisung` — Silo zuweisung
@@ -6918,12 +6779,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Silo zuweisung {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -6957,12 +6812,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Trocknung {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `annahme/voranmeldung` — Voranmeldung
@@ -6994,12 +6843,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Voranmeldung {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -7033,12 +6876,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Waage 1 {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `annahme/waage-2` — Waage 2
@@ -7070,12 +6907,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Waage 2 {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -7157,12 +6988,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Wartezeit {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `annahme/wiegeschein` — Wiegeschein
@@ -7194,12 +7019,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Wiegeschein {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -10804,13 +10623,13 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Welche VVVO hat Betrieb {entity_id}?
+- Welche VVVO-Nr. hat Betrieb {entity_id}?
 
 **Actions:**
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/crm/betriebsprofile/{entity_id}` |
 
 ---
 
@@ -11283,6 +11102,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `bearbeiten` | Bearbeiten | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/bearbeiten` |
+| `steuern` | Steuerangaben | moderate | nein | `/api/v1/crm/customers/{entity_id}/actions/steuern` |
+| `steuerstatus` | Steuerstatus | moderate | nein | `/api/v1/crm/customers/{entity_id}/actions/steuerstatus` |
 | `create_activity` | Aktivitaet anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/create_activity` |
 | `ansprechpartner_anlegen` | Ansprechpartner anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/ansprechpartner_anlegen` |
 | `anweisung_anlegen` | Chef-Anweisung anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/anweisung_anlegen` |
@@ -11849,7 +11670,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/crm/contacts/{entity_id}` |
 
 ---
 
@@ -11989,6 +11810,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `bearbeiten` | Bearbeiten | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/bearbeiten` |
+| `steuern` | Steuerangaben | moderate | nein | `/api/v1/crm/customers/{entity_id}/actions/steuern` |
+| `steuerstatus` | Steuerstatus | moderate | nein | `/api/v1/crm/customers/{entity_id}/actions/steuerstatus` |
 | `create_activity` | Aktivitaet anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/create_activity` |
 | `ansprechpartner_anlegen` | Ansprechpartner anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/ansprechpartner_anlegen` |
 | `anweisung_anlegen` | Chef-Anweisung anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/anweisung_anlegen` |
@@ -12158,12 +11981,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Ist Lieferant {entity_id} aktiv?
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -12498,12 +12315,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Welche Gruppe hat Vertreter {entity_id}?
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -13896,9 +13707,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `bearbeiten` | Bearbeiten | safe | nein | `/api/v1/einkauf/angebote/{entity_id}` |
-| `pruefen` | Pruefen | safe | nein | `/api/v1/einkauf/angebote/{entity_id}/review` |
-| `genehmigen` | Genehmigen | safe | nein | `/api/v1/einkauf/angebote/{entity_id}/approve` |
-| `ablehnen` | Ablehnen | critical | ja | `/api/v1/einkauf/angebote/{entity_id}/reject` |
+| `pruefen` | Pruefen | safe | nein | `/api/v1/einkauf/angebote/{entity_id}/actions/pruefen` |
+| `genehmigen` | Genehmigen | moderate | ja | `/api/v1/einkauf/angebote/{entity_id}/actions/genehmigen` |
+| `ablehnen` | Ablehnen | high | ja | `/api/v1/einkauf/angebote/{entity_id}/actions/ablehnen` |
 | `bestellen` | In Bestellung | moderate | nein | `/api/v1/einkauf/angebote/{entity_id}/actions/bestellen` |
 
 ---
@@ -14047,9 +13858,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `bearbeiten` | Bearbeiten | safe | nein | `/api/v1/einkauf/anlieferavis/{entity_id}` |
-| `senden` | Avis senden | safe | nein | `/api/v1/einkauf/anlieferavis/{entity_id}/send` |
-| `bestaetigen` | Bestaetigen | safe | nein | `/api/v1/einkauf/anlieferavis/{entity_id}/confirm` |
-| `stornieren` | Stornieren | critical | ja | `/api/v1/einkauf/anlieferavis/{entity_id}/cancel` |
+| `senden` | Avis senden | safe | nein | `/api/v1/einkauf/anlieferavis/{entity_id}/actions/senden` |
+| `bestaetigen` | Bestaetigen | safe | nein | `/api/v1/einkauf/anlieferavis/{entity_id}/actions/bestaetigen` |
+| `stornieren` | Stornieren | high | ja | `/api/v1/einkauf/anlieferavis/{entity_id}/actions/stornieren` |
 | `wareneingang` | Wareneingang buchen | moderate | nein | `/api/v1/einkauf/anlieferavis/{entity_id}/actions/wareneingang` |
 
 ---
@@ -14859,7 +14670,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `einkauf/wareneingangsabgleich` — Wareneingangsabgleich
 
-**Zweck:** Wareneingangsabgleich im einkauf-Bereich finden und auswerten.
+**Zweck:** Prüfdetails zu Mengen und Wert lesen und Abgleichergebnis speichern.
 
 | | |
 |---|---|
@@ -14871,7 +14682,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/einkauf/anfragen`
+- `list` → `/api/v1/procurement/match/orders`
 
 **MCP-Tools (Domäne):**
 
@@ -14882,7 +14693,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Zeige Wareneingangsabgleich.
+- Zeige die Prüfdetails zu einer Bestellung.
 - Filtere die Liste.
 
 **Actions:**
@@ -15024,7 +14835,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 | `saldenvortrag` | Saldenvortrag buchen | high | ja | `/api/v1/finance/closing/saldenvortrag` |
 
 ---
@@ -15224,12 +15034,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - Oeffne Neues Geschäftsjahr [JAHR].
 - Bearbeite Stammdaten.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `fibu/guv` — Guv
@@ -15368,12 +15172,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Oeffne Auszifferungen.
 - Bearbeite Stammdaten.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -15515,12 +15313,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Sensible Felder:** `bank_iban`
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `fibu/zahlungsmeldungen` — Neue Zahlungsmeldung [KASSZAME]
@@ -15543,12 +15335,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Oeffne Neue Zahlungsmeldung [KASSZAME].
 - Bearbeite Stammdaten.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -16027,12 +15813,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Welche Periode hat Checkliste {entity_id}?
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `fibu/abschluss-cockpit` — Abschluss-Cockpit
@@ -16100,7 +15880,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/finance/asset-accounting/assets/{entity_id}` |
 
 ---
 
@@ -16449,6 +16229,41 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
+### `fibu/rohertrag-vorgaenge` — Rohertrag je Vorgang
+
+**Zweck:** Rohertrag der Streckengeschaefte je Vorgang verfolgen - vom Auftrag bis zur endgueltigen Abrechnung.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/fibu/rohertrag-vorgaenge/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/fibu/rohertrag-vorgaenge/agent-contract` |
+| Readiness | `GET /api/v1/masks/fibu/rohertrag-vorgaenge/readiness` |
+| Rollout-Route | `/mask-rollout/fibu__rohertrag-vorgaenge/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/fibu/rohertrag-vorgaenge`
+
+**MCP-Tools (Domäne):**
+
+- `finance.ap_invoice.propose` — scope `finance:write`, Risiko hoch
+- `fibu.open_items.list` — scope `finance:read`, Risiko niedrig
+- `fibu.dunning.status` — scope `finance:read`, Risiko niedrig
+
+**Beispiel-Prompts:**
+
+- Zeige den Rohertrag je Vorgang.
+- Welche Strecken sind noch nicht endgueltig abgerechnet?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
 ### `fibu/schnittstelle-fibu-liste` — FIBU-Schnittstelle
 
 **Zweck:** FIBU-Schnittstellen-Exporte verfolgen.
@@ -16508,6 +16323,41 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Welche Verbindlichkeiten sind offen?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `fibu/we-re` — Geliefert, nicht berechnet
+
+**Zweck:** Verpflichtungen aus gelieferter, noch nicht berechneter Ware sehen, Klaerungen finden, abstimmen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/fibu/we-re/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/fibu/we-re/agent-contract` |
+| Readiness | `GET /api/v1/masks/fibu/we-re/readiness` |
+| Rollout-Route | `/mask-rollout/fibu__we-re/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/fibu/we-re/offen`
+
+**MCP-Tools (Domäne):**
+
+- `finance.ap_invoice.propose` — scope `finance:write`, Risiko hoch
+- `fibu.open_items.list` — scope `finance:read`, Risiko niedrig
+- `fibu.dunning.status` — scope `finance:read`, Risiko niedrig
+
+**Beispiel-Prompts:**
+
+- Zeige gelieferte, nicht berechnete Ware.
+- Welche WE/RE-Positionen sind in Klaerung?
 
 **Actions:**
 
@@ -16756,6 +16606,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 |---|---|---|---|---|
 | `import` | Kontoauszug importieren | safe | nein | `—` |
 | `validate` | Salden vergleichen | safe | nein | `—` |
+| `match` | Zahlung zuordnen | safe | nein | `—` |
 | `export` | Umsatzzeilen exportieren | safe | nein | `—` |
 
 ---
@@ -16792,7 +16643,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/finance/bank-accounts/{entity_id}` |
 
 ---
 
@@ -16822,12 +16673,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Oeffne Bank stamm.
 - Bearbeite Stammdaten.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -18326,12 +18171,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Welches Protein hat Einzelfutter {entity_id}?
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `futter/einzel/liste` — Einzelfuttermittel
@@ -18383,12 +18222,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Welchen Status hat Mischfutter {entity_id}?
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -18545,7 +18378,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/agrar/rations-optimization/feed-catalog/feeds/{entity_id}` |
 
 ---
 
@@ -18603,7 +18436,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/futter/einzelfuttermittel/{entity_id}` |
 
 ---
 
@@ -18629,8 +18462,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `record_actual` | Fütterung erfassen | safe | nein | `—` |
-| `replay_pending` | Ausstehende Meldungen senden | safe | nein | `—` |
+| `record_actual` | Fütterung erfassen | safe | nein | `/api/v1/agrar/rations-optimization/feeding/actuals` |
+| `replay_pending` | Ausstehende Meldungen senden | safe | nein | `/api/v1/agrar/rations-optimization/feeding/actuals` |
 
 ---
 
@@ -18828,7 +18661,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/futter/mischfuttermittel/{entity_id}` |
 
 ---
 
@@ -18913,8 +18746,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `open_ration` | Ration öffnen | safe | nein | `—` |
-| `evaluate` | Ration bewerten | safe | nein | `—` |
-| `save_ration` | Ration speichern | safe | nein | `—` |
+| `evaluate` | Ration bewerten | safe | nein | `/api/v1/agrar/rations-optimization/feeding/ration-drafts/evaluate` |
+| `save_ration` | Ration speichern | safe | nein | `/api/v1/agrar/rations-optimization/lifecycle/rations/{entity_id}/versions` |
 
 ---
 
@@ -18940,9 +18773,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `optimize` | Ration optimieren | safe | nein | `—` |
+| `optimize` | Ration optimieren | safe | nein | `/api/v1/agrar/rations-optimization/optimize/from-profile` |
 | `review` | Ergebnis prüfen | safe | nein | `—` |
-| `submit` | Ration einreichen | safe | nein | `—` |
+| `submit` | Ration einreichen | safe | nein | `/api/v1/agrar/rations-optimization/lifecycle/rations` |
 
 ---
 
@@ -19081,12 +18914,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Dividenden {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `aktien/hauptversammlung` — Hauptversammlung
@@ -19108,12 +18935,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Hauptversammlung {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -19137,12 +18958,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Mitglieder {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `aktien/stimmrechte` — Stimmrechte
@@ -19165,12 +18980,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Stimmrechte {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `aktien/zeichnungen` — Zeichnungen
@@ -19192,12 +19001,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Zeichnungen {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -19268,8 +19071,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `erteilen` | Einwilligung erteilen | safe | nein | `Erteilt die Einwilligung gegen die gewaehlte Fassung.` |
-| `widerrufen` | Einwilligung widerrufen | moderate | nein | `Widerruft die Einwilligung sofort, ohne Grund.` |
+| `erteilen` | Einwilligung erteilen | safe | nein | `—` |
+| `widerrufen` | Einwilligung widerrufen | moderate | nein | `—` |
 | `zurueck` | Zu den Bewerbungen | safe | nein | `—` |
 | `erklaerungen` | Einwilligungserklärungen | safe | nein | `—` |
 
@@ -19534,6 +19337,76 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 ---
 
 ## Domäne: inventory
+
+### `admin-suite/branchenprofil-warengruppen` — Warengruppen
+
+**Zweck:** Warengruppenhierarchie fuer einen Landhandel vorschlagen; Vorhandenes bleibt unveraendert.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/admin-suite/branchenprofil-warengruppen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/admin-suite/branchenprofil-warengruppen/agent-contract` |
+| Readiness | `GET /api/v1/masks/admin-suite/branchenprofil-warengruppen/readiness` |
+| Rollout-Route | `/mask-rollout/admin-suite__branchenprofil-warengruppen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/branchenprofil/warengruppen`
+
+**MCP-Tools (Domäne):**
+
+- `wms.lot.trace` — scope `inventory:read`, Risiko niedrig
+- `wms.cell.status` — scope `inventory:read`, Risiko niedrig
+
+**Beispiel-Prompts:**
+
+- Welche Hauptwarengruppen des Profils fehlen noch?
+- Uebernimm die Hauptwarengruppe 200.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `profil_uebernehmen` | Ganzes Profil uebernehmen | moderate | nein | `/api/v1/stammdaten/branchenprofil/warengruppen/installieren` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `admin-suite/standardartikel` — Standardrollen
+
+**Zweck:** Systemfunktionen (Fracht, Trocknung, Lagergeld, ...) eindeutig einem Dienstleistungsartikel zuordnen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/admin-suite/standardartikel/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/admin-suite/standardartikel/agent-contract` |
+| Readiness | `GET /api/v1/masks/admin-suite/standardartikel/readiness` |
+| Rollout-Route | `/mask-rollout/admin-suite__standardartikel/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/standardartikel/vorschlaege`
+
+**MCP-Tools (Domäne):**
+
+- `wms.lot.trace` — scope `inventory:read`, Risiko niedrig
+- `wms.cell.status` — scope `inventory:read`, Risiko niedrig
+
+**Beispiel-Prompts:**
+
+- Welche Standardrollen sind noch nicht zugeordnet?
+- Ordne Artikel FR-1 der Rolle Fracht zu.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `empfohlene_uebernehmen` | Empfohlene uebernehmen | moderate | nein | `/api/v1/stammdaten/standardartikel/empfohlene-uebernehmen` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
 
 ### `charge/etiketten` — Etiketten
 
@@ -20497,6 +20370,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `lieferanten` → `/api/v1/articles/{entity_id}/suppliers`
 - `preise` → `/api/v1/articles/{entity_id}/prices`
 - `dokumente` → `/api/v1/articles/{entity_id}/documents`
+- `kalkulation` → `/api/v1/margenkontrolle/artikel/{entity_id}/kalkulation/zeilen`
+- `nebenkostenvorgaben` → `/api/v1/margenkontrolle/artikel/{entity_id}/nebenkostenvorgaben`
+- `saatgutberatung` → `/api/v1/saatgutberatung/{entity_id}/zeilen`
 
 **MCP-Tools (Domäne):**
 
@@ -20510,8 +20386,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - Welchen Verkaufspreis und Steuerschluessel hat Artikel {entity_id}?
 - Welche Lieferanten liefern Artikel {entity_id} und zu welchem EK-Preis?
 - Ist Artikel {entity_id} chargen- oder QS-pflichtig?
+- Welchen Einstandspreis und welche Spanne hat Artikel {entity_id}?
 
-**Sensible Felder:** `purchase_price`
+**Sensible Felder:** `purchase_price, kalkulation, nebenkostenvorgaben`
 
 **Actions:**
 
@@ -20547,12 +20424,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Stuecklisten {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -20618,47 +20489,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Umrechnungen {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
----
-
-### `artikel/verpackungen` — Verpackungen
-
-**Zweck:** Stamm- und Fachmaske fuer Verpackungen (artikel/verpackungen).
-
-| | |
-|---|---|
-| ScreenDefinition | `GET /api/v1/masks/artikel/verpackungen/screen-definition` |
-| Agent-Contract | `GET /api/v1/masks/artikel/verpackungen/agent-contract` |
-| Readiness | `GET /api/v1/masks/artikel/verpackungen/readiness` |
-| Rollout-Route | `/mask-rollout/artikel__verpackungen/:entityId` |
-| Adapter | `native` (temporary=nein) |
-
-**Data Sources:**
-
-- `entity` → `/api/v1/artikel/verpackungen/{entity_id}`
-
-**MCP-Tools (Domäne):**
-
-- `lager.bestand.get` — scope `lager:read`, Risiko niedrig
-- `lager.inventur.status` — scope `lager:read`, Risiko niedrig
-- `lager.inventur.propose_opening` — scope `lager:write`, Risiko hoch
-- `lager.stock_movement.stornieren` — scope `lager:write`, Risiko mittel
-
-**Beispiel-Prompts:**
-
-- Zeige Stammdaten fuer Verpackungen {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `artikel/zoll-intrastat` — Zoll Intrastat
@@ -20692,7 +20522,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/intrastat/meldungen/{entity_id}` |
 
 ---
 
@@ -20878,7 +20708,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/articles/{entity_id}` |
 
 ---
 
@@ -21052,12 +20882,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Welchen Status hat Charge {entity_id}?
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -21374,12 +21198,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - Oeffne Neue Massebilanz anlegen.
 - Bearbeite Stammdaten.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `lager/materialfluss` — Agrar-Materialfluss
@@ -21524,12 +21342,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Oeffne Abschlüsse.
 - Bearbeite Stammdaten.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -21680,6 +21492,43 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
+### `lager/umlagerung` — Umlagerungen
+
+**Zweck:** Umlagerungen mit Quelllager, Ziellager und Positionen anlegen und buchen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/lager/umlagerung/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/lager/umlagerung/agent-contract` |
+| Readiness | `GET /api/v1/masks/lager/umlagerung/readiness` |
+| Rollout-Route | `/mask-rollout/lager__umlagerung/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/warehouses/transfers/`
+
+**MCP-Tools (Domäne):**
+
+- `lager.bestand.get` — scope `lager:read`, Risiko niedrig
+- `lager.inventur.status` — scope `lager:read`, Risiko niedrig
+- `lager.inventur.propose_opening` — scope `lager:write`, Risiko hoch
+- `lager.stock_movement.stornieren` — scope `lager:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Umlagerungen sind noch offen?
+- Zeige die Umlagerung {entity_id}.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `anlegen` | Umlagerung anlegen | safe | nein | `/api/v1/warehouses/transfers/` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
 ### `silo/silo` — Silo
 
 **Zweck:** Silokapazitaeten und Bestand.
@@ -21706,12 +21555,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Wie hoch ist der Fuellstand von Silo {entity_id}?
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -21746,7 +21589,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten nicht verfügbar | safe | nein | `Der bestehende API-Vertrag bietet für individuelle Artikelnummern keine Aktualisierung an.` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/artikel/individuelle-nummern/{entity_id}` |
 
 ---
 
@@ -22015,45 +21858,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `disposition/strecken-disposition` — Strecken-Disposition
-
-**Zweck:** Strecken-Disposition als Read-Model-Cockpit.
-
-| | |
-|---|---|
-| ScreenDefinition | `GET /api/v1/masks/disposition/strecken-disposition/screen-definition` |
-| Agent-Contract | `GET /api/v1/masks/disposition/strecken-disposition/agent-contract` |
-| Readiness | `GET /api/v1/masks/disposition/strecken-disposition/readiness` |
-| Rollout-Route | `/mask-rollout/disposition__strecken-disposition/:entityId` |
-| Adapter | `native` (temporary=nein) |
-
-**Data Sources:**
-
-- `entity` → `/api/v1/strecke/streckengeschaefte`
-
-**MCP-Tools (Domäne):**
-
-- `logistik.frachttabelle.anlegen` — scope `logistics:write`, Risiko mittel
-- `logistik.tour.anlegen` — scope `logistics:write`, Risiko mittel
-- `logistik.fahrzeug.speichern` — scope `logistics:write`, Risiko mittel
-- `logistik.fahrzeug.loeschen` — scope `logistics:write`, Risiko hoch
-- `logistik.terminart.speichern` — scope `logistics:write`, Risiko mittel
-- `logistik.rechnung.speichern` — scope `logistics:write`, Risiko mittel
-- `logistik.ausgehendes_dokument.speichern` — scope `logistics:write`, Risiko mittel
-
-**Beispiel-Prompts:**
-
-- Zeige Strecken-Disposition.
-- Was ist der aktuelle Stand?
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `refresh` | Aktualisieren | safe | nein | `—` |
-
----
-
 ### `disposition/touren-disposition` — Touren-Disposition
 
 **Zweck:** Touren-Disposition als Read-Model-Cockpit.
@@ -22244,9 +22048,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 |---|---|---|---|---|
 | `speichern` | Speichern | safe | nein | `/api/v1/fuhrpark/fahrzeuge/actions/speichern` |
 | `liste` | Zur Liste | safe | nein | `—` |
-| `drucker` | Drucker einrichten | safe | nein | `Hinterlegt den Drucker an der Fahrzeugakte.` |
-| `drucken` | Drucken | safe | nein | `Druckt die Fahrzeugakte.` |
-| `unfall` | Unfall-Anzeige | moderate | nein | `Erfasst eine Unfallanzeige zum Fahrzeug.` |
+| `drucker` | Drucker einrichten | safe | nein | `/api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten` |
+| `drucken` | Drucken | safe | nein | `—` |
+| `unfall` | Unfall-Anzeige | moderate | nein | `/api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige` |
 | `loeschen` | Fahrzeug löschen | high | ja | `/api/v1/fuhrpark/fahrzeuge/{entity_id}/actions/loeschen` |
 
 ---
@@ -22507,7 +22311,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `anlegen` | Tabelle speichern | safe | nein | `/api/v1/logistik/frachttabellen/actions/anlegen` |
-| `position` | Position anlegen | safe | nein | `Erfasst eine Staffelposition in der Maske; gespeichert wird mit der Tabelle.` |
+| `position` | Position anlegen | safe | nein | `—` |
 
 ---
 
@@ -22550,7 +22354,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `touren` | Zur Tourenplanung | safe | nein | `—` |
 | `fracht` | Zu Frachtbriefen | safe | nein | `—` |
 | `tabellen` | Frachttabellen | safe | nein | `—` |
-| `probe` | Probe berechnen | safe | nein | `Berechnet die Frachtprobe aus den Feldern des Arbeitsraums.` |
+| `probe` | Probe berechnen | safe | nein | `—` |
 
 ---
 
@@ -22591,7 +22395,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `dispo` | Dispo-Arbeitsraum | safe | nein | `—` |
-| `aufloesen` | Auflösen | safe | nein | `Liest den Lieferschein und setzt das Ziel.` |
+| `aufloesen` | Auflösen | safe | nein | `—` |
 | `anlegen` | Tour anlegen | safe | nein | `/api/v1/logistik/tours/actions/anlegen` |
 
 ---
@@ -22669,8 +22473,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `profil` | Profil speichern | safe | nein | `Legt das Versandprofil an.` |
-| `avis` | Avis speichern | safe | nein | `Legt ein Lieferavis an.` |
+| `profil` | Profil speichern | safe | nein | `—` |
+| `avis` | Avis speichern | safe | nein | `—` |
 
 ---
 
@@ -22708,7 +22512,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `neu` | Neue Strecke | safe | nein | `—` |
+| `neu` | Neue Strecke | safe | nein | `/api/v1/tours` |
 
 ---
 
@@ -22765,39 +22569,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Oeffne Streckengeschäft.
-
----
-
-### `strecke/streckengeschaeft` — Streckengeschäft
-
-**Zweck:** Streckengeschaeft erfassen und den Bestand nach Nummer, Lieferant und Artikel suchen.
-
-| | |
-|---|---|
-| ScreenDefinition | `GET /api/v1/masks/strecke/streckengeschaeft/screen-definition` |
-| Agent-Contract | `GET /api/v1/masks/strecke/streckengeschaeft/agent-contract` |
-| Readiness | `GET /api/v1/masks/strecke/streckengeschaeft/readiness` |
-| Rollout-Route | `/mask-rollout/strecke__streckengeschaeft/:entityId` |
-| Adapter | `native` (temporary=nein) |
-
-**Data Sources:**
-
-- `list` → `/api/v1/strecke/streckengeschaefte`
-
-**MCP-Tools (Domäne):**
-
-- `logistik.frachttabelle.anlegen` — scope `logistics:write`, Risiko mittel
-- `logistik.tour.anlegen` — scope `logistics:write`, Risiko mittel
-- `logistik.fahrzeug.speichern` — scope `logistics:write`, Risiko mittel
-- `logistik.fahrzeug.loeschen` — scope `logistics:write`, Risiko hoch
-- `logistik.terminart.speichern` — scope `logistics:write`, Risiko mittel
-- `logistik.rechnung.speichern` — scope `logistics:write`, Risiko mittel
-- `logistik.ausgehendes_dokument.speichern` — scope `logistics:write`, Risiko mittel
-
-**Beispiel-Prompts:**
-
-- Welche Streckengeschaefte sind noch nicht erledigt?
-- Zeige die Strecke mit der Partie von heute.
 
 ---
 
@@ -22869,10 +22640,41 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `neu` | Neuer Fahrer | safe | nein | `Oeffnet das bestehende Fahrerformular.` |
-| `verfuegbar` | Verfügbaren Fahrer öffnen | safe | nein | `Oeffnet den ersten verfuegbaren Fahrer.` |
 | `touren` | Tourenplanung | safe | nein | `—` |
 | `dokumente` | Dokumente | safe | nein | `—` |
-| `export` | Export | safe | nein | `Exportiert die sichtbare Fahrerliste.` |
+| `export` | Export | safe | nein | `—` |
+
+---
+
+### `transporte/fahrer-detail` — Fahrer
+
+**Zweck:** Detailansicht des ausgewählten Fahrers.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/transporte/fahrer-detail/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/transporte/fahrer-detail/agent-contract` |
+| Readiness | `GET /api/v1/masks/transporte/fahrer-detail/readiness` |
+| Rollout-Route | `/mask-rollout/transporte__fahrer-detail/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `entity` → `/api/v1/transporte/fahrer/{entity_id}`
+
+**MCP-Tools (Domäne):**
+
+- `logistik.frachttabelle.anlegen` — scope `logistics:write`, Risiko mittel
+- `logistik.tour.anlegen` — scope `logistics:write`, Risiko mittel
+- `logistik.fahrzeug.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.fahrzeug.loeschen` — scope `logistics:write`, Risiko hoch
+- `logistik.terminart.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.rechnung.speichern` — scope `logistics:write`, Risiko mittel
+- `logistik.ausgehendes_dokument.speichern` — scope `logistics:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welchen Status hat der Fahrer?
 
 ---
 
@@ -23558,7 +23360,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/personal/mitarbeiter/{entity_id}` |
 
 ---
 
@@ -23617,7 +23419,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/personal/mitarbeiter/{entity_id}` |
 
 ---
 
@@ -23670,12 +23472,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Oeffne Schulung neu.
 - Bearbeite Stammdaten.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -23869,7 +23665,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 |---|---|---|---|---|
 | `speichern` | Postfach speichern | safe | nein | `/api/v1/admin/postfaecher/actions/speichern` |
 | `testen` | Testmail senden | safe | nein | `/api/v1/admin/postfaecher/{entity_id}/testen` |
-| `anmelden` | Beim Anbieter anmelden | safe | nein | `Fuehrt zur Anmeldung bei Google bzw. Microsoft fuer das geladene Postfach.` |
+| `anmelden` | Beim Anbieter anmelden | safe | nein | `—` |
 | `neu` | Neues Postfach | safe | nein | `Leert die Eingabe fuer ein neues Postfach.` |
 
 ---
@@ -25236,12 +25032,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - Oeffne Neuer Individualpreis.
 - Bearbeite Stammdaten.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `preise/konditionen` — Konditionen
@@ -25294,12 +25084,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - Oeffne Neue Rabattgruppe [RAG].
 - Bearbeite Stammdaten.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `preise/zu-abschlaggruppen` — Neue Zu-/Abschlaggruppe [ZAGR]
@@ -25322,12 +25106,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Oeffne Neue Zu-/Abschlaggruppe [ZAGR].
 - Bearbeite Stammdaten.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -25390,12 +25168,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Welche Rezepte gehoeren zu Gruppe {entity_id}?
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `produktion/rezepturgruppen` — Neue Rezepturgruppe anlegen
@@ -25423,12 +25195,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - Oeffne Neue Rezepturgruppe anlegen.
 - Bearbeite Stammdaten.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `rezepte/rezept` — Rezept
@@ -25454,12 +25220,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Welche Artikelnummer hat Rezept {entity_id}?
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -25686,12 +25446,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - Oeffne Labor detail.
 - Bearbeite Stammdaten.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `qualitaet/labor-liste` — Laborauftraege
@@ -25917,12 +25671,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer What if simulator {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `auswertungen/abfrage-center` — Abfrage-Center
@@ -25958,7 +25706,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `create` | Neue Abfrage | safe | nein | `—` |
+| `create` | Neue Abfrage | safe | nein | `/api/v1/query-center` |
 | `import` | Signiert importieren | moderate | nein | `/api/v1/query-center/actions/import` |
 
 ---
@@ -25988,12 +25736,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Abfrage generator {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `auswertungen/agrarmarkt-bericht` — Agrarmarkt bericht
@@ -26020,12 +25762,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Agrarmarkt bericht {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -26091,12 +25827,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Deckungsbeitraege {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `auswertungen/erntebilanz` — Erntebilanz
@@ -26124,12 +25854,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Erntebilanz {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `auswertungen/kundenumsatz` — Kundenumsatz
@@ -26156,12 +25880,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Kundenumsatz {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -26221,12 +25939,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Lagerumschlag {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `auswertungen/lieferantenbewertung` — Lieferantenbewertung
@@ -26254,12 +25966,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Stammdaten fuer Lieferantenbewertung {entity_id}.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `auswertungen/rohertrag` — Rohertrag
@@ -26286,12 +25992,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Rohertrag {entity_id}.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `bearbeiten` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -27209,7 +26909,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
+| `edit` | Bearbeiten | safe | nein | `/api/v1/service/anfragen/{entity_id}` |
 
 ---
 
@@ -27234,12 +26934,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - Oeffne Anfrage detail.
 - Bearbeite Stammdaten.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `service/anfrage/neu` — Anfrage erstellt
@@ -27262,12 +26956,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Oeffne Anfrage erstellt.
 - Bearbeite Stammdaten.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -27384,12 +27072,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - Oeffne Stoffstrom-Datensätze.
 - Bearbeite Stammdaten.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `stammdaten/artikelbestandteile` — Neuen Bestandteil anlegen
@@ -27412,41 +27094,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Oeffne Neuen Bestandteil anlegen.
 - Bearbeite Stammdaten.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
----
-
-### `stammdaten/artikelverpackung` — Neue Verpackung anlegen
-
-**Zweck:** Neue Verpackung anlegen als Stammblatt pflegen.
-
-| | |
-|---|---|
-| ScreenDefinition | `GET /api/v1/masks/stammdaten/artikelverpackung/screen-definition` |
-| Agent-Contract | `GET /api/v1/masks/stammdaten/artikelverpackung/agent-contract` |
-| Readiness | `GET /api/v1/masks/stammdaten/artikelverpackung/readiness` |
-| Rollout-Route | `/mask-rollout/stammdaten__artikelverpackung/:entityId` |
-| Adapter | `native` (temporary=nein) |
-
-**Data Sources:**
-
-- `entity` → `/api/v1/artikel/verpackungen/{entity_id}`
-
-**Beispiel-Prompts:**
-
-- Oeffne Neue Verpackung anlegen.
-- Bearbeite Stammdaten.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -27471,12 +27118,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - Oeffne Neue Betriebsstätte.
 - Bearbeite Stammdaten.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `stammdaten/hausbanken` — Neue Hausbank anlegen
@@ -27499,12 +27140,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Oeffne Neue Hausbank anlegen.
 - Bearbeite Stammdaten.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -27529,12 +27164,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - Oeffne Neue Zuordnung anlegen.
 - Bearbeite Stammdaten.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `stammdaten/mengeneinheiten` — Neue Mengeneinheit
@@ -27557,12 +27186,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Oeffne Neue Mengeneinheit.
 - Bearbeite Stammdaten.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -27776,12 +27399,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - Oeffne Order editor.
 - Bearbeite Stammdaten.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `verkauf/betriebs-auftraege` — Betriebs auftraege
@@ -27813,9 +27430,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `verkauf/dauerauftraege` — Neuen Dauerauftrag anlegen
+### `verkauf/dauerauftraege` — Dauerauftrag
 
-**Zweck:** Neuen Dauerauftrag anlegen als Stammblatt pflegen.
+**Zweck:** Daueraufträge erfassen, prüfen und mit Begründung deaktivieren.
 
 | | |
 |---|---|
@@ -27831,14 +27448,13 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Oeffne Neuen Dauerauftrag anlegen.
-- Bearbeite Stammdaten.
+- Wann ist der nächste Termin für Dauerauftrag {entity_id}?
 
 **Actions:**
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
+| `deaktivieren` | Deaktivieren | moderate | nein | `/api/v1/dauerauftraege/{entity_id}/actions/deaktivieren` |
 
 ---
 
@@ -27891,12 +27507,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Wo sitzt Kunde {entity_id}?
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `verkauf/kunde-neu` — Kunde neu
@@ -27919,12 +27529,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Oeffne Kunde neu.
 - Bearbeite Stammdaten.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 
@@ -27949,12 +27553,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - Oeffne Vorlage übernommen.
 - Bearbeite Stammdaten.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
 ### `verkauf/kunden-stamm-enhanced` — Kunden stamm enhanced
@@ -27978,17 +27576,11 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - Oeffne Kunden stamm enhanced.
 - Bearbeite Stammdaten.
 
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
-
 ---
 
-### `verkauf/unerledigte-auftrags-positionen` — Unerledigte auftrags positionen
+### `verkauf/unerledigte-auftrags-positionen` — Offene Auftragspositionen
 
-**Zweck:** Unerledigte auftrags positionen im verkauf-Bereich finden und auswerten.
+**Zweck:** Noch nicht in Lieferscheine übernommene Auftragsmengen sehen und den Auftrag öffnen.
 
 | | |
 |---|---|
@@ -28000,11 +27592,11 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/verkauf/kunden`
+- `list` → `/api/v1/sales/o2c/open-positions`
 
 **Beispiel-Prompts:**
 
-- Zeige Unerledigte auftrags positionen.
+- Zeige offene Auftragspositionen.
 - Filtere die Liste.
 
 **Actions:**
@@ -28187,12 +27779,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Welches Nettogewicht hat Wiegeschein {entity_id}?
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `—` |
 
 ---
 

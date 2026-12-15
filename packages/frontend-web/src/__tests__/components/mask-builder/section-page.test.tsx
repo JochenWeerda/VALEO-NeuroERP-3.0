@@ -190,6 +190,31 @@ describe('Meridian one-page document (sectionNavigation=anchors)', () => {
     expect(screen.queryByLabelText('Bemerkung')).not.toBeInTheDocument()
   })
 
+  it('keeps a collapsed section closed until its button, anchor or shortcut opens it', () => {
+    const definition = deliveryNote()
+    definition.tabs = definition.tabs?.map((tab) => (tab.key === 'dokumente' ? { ...tab, collapsed: true } : tab))
+    render(
+      <Providers>
+        <UniversalMaskRenderer plan={compileRenderPlanFromScreenDefinition(definition)} />
+      </Providers>,
+    )
+
+    const toggle = screen.getByRole('button', { name: /Dokumente/ })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByLabelText('Bemerkung')).not.toBeInTheDocument()
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByLabelText('Bemerkung')).toBeInTheDocument()
+    fireEvent.click(toggle)
+    expect(screen.queryByLabelText('Bemerkung')).not.toBeInTheDocument()
+
+    // Ein Sprung (Anker oder Alt+3) oeffnet den Abschnitt und setzt den Fokus auf seinen Schalter.
+    fireEvent.keyDown(screen.getByLabelText('LS-Nr.'), { key: '3', code: 'Digit3', altKey: true })
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(toggle).toHaveFocus()
+    expect(screen.getByLabelText('Bemerkung')).toBeInTheDocument()
+  })
+
   it('keeps a jump target aligned while sections above it grow, until the user scrolls or the pin expires', () => {
     const observed: Array<{ callback: ResizeObserverCallback; target: Element }> = []
     vi.stubGlobal('ResizeObserver', class {

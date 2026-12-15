@@ -52,6 +52,9 @@ class Belegkommando:
         return self.risiko in {"R3", "R4"}
 
 
+#: Aktionsweg der Belegmaske (``app/api/v1/endpoints/belege.py``) - die Aktion steht im Pfad.
+GUTSCHRIFT_AKTION = "/belege/{belegart}/{beleg_id}/actions/{aktion}"
+
 BELEGKOMMANDOS: dict[str, Belegkommando] = {
     k.name: k
     for k in (
@@ -59,6 +62,12 @@ BELEGKOMMANDOS: dict[str, Belegkommando] = {
         Belegkommando("docflow.create", "Beleg anlegen", "POST", "/docflow/", "R1", "bearbeiten", idempotent=True),
         Belegkommando("docflow.update", "Beleg bearbeiten", "PUT", "/docflow/{doc_id}", "R1", "bearbeiten", idempotent=True),
         Belegkommando("docflow.delete_draft", "Entwurf löschen", "DELETE", "/docflow/{doc_id}", "R1", "bearbeiten"),
+        Belegkommando("docflow.quelle_uebernehmen", "Sammelbeleg: Quelle übernehmen", "POST", "/docflow/{doc_id}/quellen",
+                      "R2", "bearbeiten", idempotent=True),
+        Belegkommando("docflow.position_korrigieren", "Position korrigieren", "PATCH", "/docflow/{doc_id}/items",
+                      "R1", "bearbeiten"),
+        Belegkommando("docflow.qualitaetsabrechnung", "Qualitätsabrechnung übernehmen", "POST",
+                      "/docflow/{doc_id}/qualitaetsabrechnung", "R1", "bearbeiten", idempotent=True),
         Belegkommando("docflow.convert", "Folgebeleg erstellen", "POST", "/docflow/{doc_id}/convert", "R2", "bearbeiten", idempotent=True),
         Belegkommando("docflow.record_print", "Druck vermerken", "POST", "/docflow/{doc_id}/record-print", "R2", "bearbeiten"),
         Belegkommando("docflow.record_export", "Export vermerken", "POST", "/docflow/{doc_id}/record-export", "R2", "bearbeiten"),
@@ -67,6 +76,9 @@ BELEGKOMMANDOS: dict[str, Belegkommando] = {
                       idempotent=True),
         Belegkommando("docflow.store", "Wareneingang einlagern", "POST", "/docflow/{doc_id}/store", "R2", "bearbeiten",
                       idempotent=True),
+        # Bucht Wareneinsatz an WE/RE (Z2d) - geschaeftlich verbindlich wie das Buchen.
+        Belegkommando("docflow.strecke_bestaetigen", "Streckenlieferung bestätigen", "POST",
+                      "/docflow/{doc_id}/strecke-bestaetigen", "R3", "buchen", idempotent=True),
         # Freigabe durch eine zweite Person (APPROVAL-001). Anfragen darf, wer die Aktion selbst ausfuehren duerfte;
         # entscheiden prueft die Approval Engine (Recht ``freigeben`` bzw. ``freigeben_erhoeht``, Funktionstrennung).
         Belegkommando("docflow.approval_request", "Freigabe anfragen", "POST", "/docflow/{doc_id}/approvals", "R1",
@@ -75,6 +87,17 @@ BELEGKOMMANDOS: dict[str, Belegkommando] = {
                       "/docflow/{doc_id}/approvals/{approval_id}/decision", "R2", "freigeben"),
         Belegkommando("docflow.post", "Beleg buchen", "POST", "/docflow/{doc_id}/post", "R3", "buchen", idempotent=True),
         Belegkommando("docflow.reverse", "Beleg stornieren", "POST", "/docflow/{doc_id}/reverse", "R4", "stornieren", idempotent=True),
+        # Einwaende gegen eine Gutschrift (Selbstfakturierung, 15.12.2026) - ueber den Aktionsweg der Belegmaske.
+        Belegkommando("gutschrift.widerspruch", "Widerspruch gegen Gutschrift erfassen", "POST", GUTSCHRIFT_AKTION,
+                      "R2", "bearbeiten"),
+        Belegkommando("gutschrift.vorsteuerkorrektur", "Vorsteuerkorrektur nach Widerspruch buchen", "POST",
+                      GUTSCHRIFT_AKTION, "R3", "buchen", idempotent=True),
+        Belegkommando("gutschrift.beanstanden", "Gutschrift beanstanden", "POST", GUTSCHRIFT_AKTION, "R2", "bearbeiten"),
+        Belegkommando("gutschrift.beanstandung_klaeren", "Beanstandung klären", "POST", GUTSCHRIFT_AKTION, "R2",
+                      "buchen"),
+        # E-Rechnung 389 der Gutschrift: erzeugen, mit KoSIT pruefen, archivieren (Wiederholung legt nichts doppelt an).
+        Belegkommando("gutschrift.erechnung", "E-Rechnung der Gutschrift erzeugen", "POST", GUTSCHRIFT_AKTION, "R2",
+                      "ausstellen", idempotent=True),
     )
 }
 

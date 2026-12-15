@@ -86,7 +86,7 @@ def test_options_unbekannt_oder_ungueltige_relation():
         svc.conversion_options('foreign', 'sales_delivery')
     svc.fetch_header.return_value = {'doc_type': 'sales_order', 'version': 1}
     with pytest.raises(ValidationFailedError, match='Transition not allowed'):
-        svc.conversion_options('auftrag', 'purchase_order')
+        svc.conversion_options('auftrag', 'goods_receipt')  # Strecke: purchase_order ist seit Z2d-4 erlaubt
     svc.fetch_items.assert_not_called()
     db.execute.assert_not_called()
 

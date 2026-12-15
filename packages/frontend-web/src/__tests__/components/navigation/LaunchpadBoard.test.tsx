@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from '@/app/routing/test-router'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { LAUNCHPAD_OVERLAY_STORAGE_KEY } from '@/app/navigation/launchpad-personalization'
 import type { LaunchpadSpace } from '@/app/navigation/launchpad-spaces'
 import { LaunchpadBoard } from '@/components/navigation/LaunchpadBoard'
@@ -83,6 +83,26 @@ describe('LaunchpadBoard', () => {
   beforeEach(() => {
     window.localStorage.clear()
     window.sessionStorage.removeItem(LAUNCHPAD_OVERLAY_STORAGE_KEY)
+  })
+
+  it('öffnet die Info-Karte aus Kachel und App-Katalog als externes Ziel', async () => {
+    const user = userEvent.setup()
+    const target = 'https://www.google.com/maps/d/viewer?mid=test'
+    const mapCatalog: LaunchpadSpace[] = [{ ...catalog[0], pages: [{
+      ...catalog[0].pages[0], tiles: [{ id: 'info-karte', label: 'Info-Karte', path: target }],
+    }] }]
+    render(<MemoryRouter><LaunchpadBoard catalogSpaces={mapCatalog} spaceId="handel"
+      onSpaceIdChange={() => undefined} pageBySpace={{}} onPageBySpaceChange={() => undefined} /></MemoryRouter>)
+    expect(screen.getByRole('link', { name: 'Info-Karte' })).toHaveAttribute('href', target)
+    expect(screen.getByRole('link', { name: 'Info-Karte' })).toHaveAttribute('target', '_blank')
+    const open = vi.spyOn(window, 'open').mockImplementation(() => null)
+    try {
+      await user.click(screen.getByRole('button', { name: 'App-Katalog öffnen' }))
+      await user.click(await screen.findByRole('button', { name: /Info-Karte/ }))
+      expect(open).toHaveBeenCalledWith(target, '_blank', 'noopener,noreferrer')
+    } finally {
+      open.mockRestore()
+    }
   })
 
   it('zeigt gruppierte Starter, filtert Stichworte und Gruppen und entfernt doppelte Routen', async () => {

@@ -4,7 +4,14 @@ from __future__ import annotations
 import re
 from urllib.parse import quote
 
+UNFALL_ROUTE = 'POST /api/v1/fuhrpark/fahrzeuge/{entity_id}/unfall-anzeige'
+
 ROUTES = {
+    'einkauf/angebot': {'PUT /api/v1/einkauf/angebote/{entity_id}'},
+    'einkauf/anlieferavis': {'PUT /api/v1/einkauf/anlieferavis/{entity_id}'},
+    'fuhrpark/fahrzeug-stamm': {UNFALL_ROUTE, 'POST /api/v1/fuhrpark/fahrzeuge/{entity_id}/drucker-einrichten'},
+    'stammdaten/individuelle-artikelnummer': {'PATCH /api/v1/artikel/individuelle-nummern/{entity_id}'},
+    'crm/kontakt': {'PUT /api/v1/crm/contacts/{entity_id}'},
     'agrar/saatgut/sorte': {'PUT /api/v1/agrar/varieties/{entity_id}'},
     'crm/campaign-template': {f'{m} /api/v1/crm/campaigns/templates/{{entity_id}}{suffix}' for m, suffix in [('DELETE', ''), ('PUT', ''), ('POST', '/duplicate')]},
     'crm/campaign': {f'{m} /api/v1/crm/campaigns/{{entity_id}}{suffix}' for m, suffix in [('DELETE', ''), ('PUT', ''), *[('POST', '/' + k) for k in ('activate', 'pause', 'resume', 'complete', 'archive', 'recipients')]]},
@@ -12,6 +19,22 @@ ROUTES = {
     'crm/gdpr-request': {f'POST /api/v1/gdpr/requests/{{entity_id}}/{k}' for k in ('verify', 'reject', 'export', 'delete')},
     'crm/segment': {f'{m} /api/v1/crm/segments/{{entity_id}}{suffix}' for m, suffix in [('PUT', ''), ('DELETE', ''), *[('POST', '/' + k) for k in ('calculate', 'members', 'members/remove')]]},
 }
+# Bearbeiten der Stamm-ObjectPages (gleich app/core/stamm_bearbeiten_vertraege.BEARBEITEN_WEGE, 02.12.2026).
+ROUTES.update({
+    'agrar/duenger': {'PATCH /api/v1/agrar/duenger/{entity_id}'},
+    'agrar/psm': {'PUT /api/v1/agrar/psm/{entity_id}'},
+    'agrar/saatgut': {'PATCH /api/v1/agrar/saatgut/{entity_id}'},
+    'crm/betriebsprofil': {'PUT /api/v1/crm/betriebsprofile/{entity_id}'},
+    'artikel/zoll-intrastat': {'PUT /api/v1/intrastat/meldungen/{entity_id}'},
+    'fibu/anlage': {'PATCH /api/v1/finance/asset-accounting/assets/{entity_id}'},
+    'finance/bank-account': {'PUT /api/v1/finance/bank-accounts/{entity_id}'},
+    'futtermittel/einzelfuttermittel/stamm/new': {'PUT /api/v1/futter/einzelfuttermittel/{entity_id}'},
+    'futtermittel/mischfuttermittel/stamm/new': {'PUT /api/v1/futter/mischfuttermittel/{entity_id}'},
+    'lager/article-stock': {'PUT /api/v1/articles/{entity_id}'},
+    'personal/mitarbeiter': {'PUT /api/v1/personal/mitarbeiter/{entity_id}'},
+    'personal/mitarbeiter/neu': {'PUT /api/v1/personal/mitarbeiter/{entity_id}'},
+    'service/anfrage': {'PUT /api/v1/service/anfragen/{entity_id}'},
+})
 DELETE_ROUTES = {'DELETE /api/v1/crm/campaigns/{entity_id}', 'DELETE /api/v1/crm/campaigns/templates/{entity_id}'}
 VERSIONED_ROUTES = {
     ('crm/segment', value) for value in ROUTES['crm/segment']
@@ -69,9 +92,13 @@ def result(action, entity_id, body, status):
             return {'success': True, 'resourceId': entity_id, 'affectedIds': [entity_id]}
         raise ValueError('Die Loeschung wurde nicht eindeutig bestaetigt.')
     item = body if isinstance(body, dict) else {}
+    if route_key == 'PUT /api/v1/crm/contacts/{entity_id}':
+        nested = item.get('data')
+        item = nested if isinstance(nested, dict) else {}
     identifier = item.get('id')
-    creates_child = action.get('method') == 'POST' and (action['commandEndpoint'].endswith('/duplicate') or action['commandEndpoint'] == '/api/v1/crm/campaigns/{entity_id}/recipients')
-    if (not safe_id(identifier) or (identifier == entity_id if creates_child else identifier != entity_id)
+    unfall = route_key == UNFALL_ROUTE
+    creates_child = unfall or action.get('method') == 'POST' and (action['commandEndpoint'].endswith('/duplicate') or action['commandEndpoint'] == '/api/v1/crm/campaigns/{entity_id}/recipients')
+    if ((unfall and item.get('fahrzeug_id') != entity_id) or not safe_id(identifier) or (identifier == entity_id if creates_child else identifier != entity_id)
             or action['commandEndpoint'] == '/api/v1/crm/campaigns/{entity_id}/recipients' and item.get('campaign_id') != entity_id):
         raise ValueError('Die Serverantwort bestaetigt die betroffene Ressource nicht.')
     return {'success': True, 'resourceId': identifier, 'affectedIds': [entity_id, identifier] if creates_child else [identifier]}

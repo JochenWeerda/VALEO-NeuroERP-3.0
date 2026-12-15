@@ -129,16 +129,10 @@ def _computed_field_errors(fields: list[dict[str, Any]]) -> list[str]:
 
 REFERENCE_COMMANDS: dict[str, frozenset[str]] = {
     "logistik/tourenplanung": frozenset({
-        "tour.resolveDeliveryNote",
         "tour.create",
-        "tour.showHints",
         "tour.cancel",
     }),
-    "transporte/fahrer": frozenset({
-        "driver.create",
-        "driver.openAvailable",
-        "driver.export",
-    }),
+    "transporte/fahrer": frozenset({"driver.create"}),
     "fuhrpark/fahrzeuge": frozenset({"vehicle.create"}),
 }
 

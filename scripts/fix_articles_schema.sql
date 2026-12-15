@@ -37,7 +37,6 @@ ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS analyse_fremdstof
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS analyse_sonstiges TEXT;
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS ean_code VARCHAR(50);
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS alt_ean_code VARCHAR(50);
-ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS lieferanten_artikelnummer VARCHAR(50);
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS kunden_artikelnummer VARCHAR(50);
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS verwendungszweck TEXT;
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS nachhaltige_biomasse BOOLEAN DEFAULT false;
@@ -68,9 +67,7 @@ ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS web_sichtbar BOOL
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS web_preis_auf_anfrage BOOLEAN DEFAULT false;
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS intrastat_warennr VARCHAR(20);
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS kontrakt_erlaubt BOOLEAN DEFAULT false;
-ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS chargen_nr_erforderlich BOOLEAN DEFAULT false;
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS serien_nr_erforderlich BOOLEAN DEFAULT false;
-ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS bioware BOOLEAN DEFAULT false;
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS waage_artikel BOOLEAN DEFAULT false;
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS pflanzenschutzmittel BOOLEAN DEFAULT false;
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS explosionsstoff BOOLEAN DEFAULT false;
@@ -107,10 +104,8 @@ ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS druck_kontrakt BO
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS druck_wiegeschein BOOLEAN DEFAULT false;
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS druck_statt_artikel_bezeichnung BOOLEAN DEFAULT false;
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS druck_zusaetzlich BOOLEAN DEFAULT false;
-ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS lieferantennummer VARCHAR(50);
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS subcategory VARCHAR(50);
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS barcode VARCHAR(50);
-ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS supplier_number VARCHAR(50);
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS customer_article_number VARCHAR(50);
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS currency VARCHAR(3) DEFAULT 'EUR';
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS min_stock INTEGER DEFAULT 0;

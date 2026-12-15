@@ -192,7 +192,6 @@ class HarvestAcceptanceService:
     def get_acceptance(self, acceptance_id: str) -> dict:
         from modules.agrar.repositories.quality_protocol_repo import QualityProtocolRepositoryImpl
         from modules.agrar.services.quality_protocol_service import get_latest_protocol
-        from modules.agrar.repositories.self_billing_repo import SelfBillingRepositoryImpl
 
         obj = self._get_or_raise(acceptance_id)
 
@@ -209,15 +208,11 @@ class HarvestAcceptanceService:
         result = _to_dict_with_positions(obj, self.db)
 
         if obj.invoice_id:
-            billing_repo = SelfBillingRepositoryImpl(self.db, commit_on_success=False)
-            invoice = billing_repo.get_invoice_by_id(obj.invoice_id)
-            if invoice:
-                result["invoice"] = {
-                    "invoice_number": invoice.invoice_number,
-                    "status": invoice.status,
-                    "dispute_status": invoice.dispute_status,
-                    "total_gross_amount_eur": float(invoice.total_gross_amount_eur),
-                }
+            from app.finance.steuerfindung.gutschrift import stand_der_gutschrift
+
+            stand = stand_der_gutschrift(self.db, self.tenant_id, str(obj.invoice_id))
+            if stand:
+                result["invoice"] = stand
 
         return result
 
@@ -535,6 +530,7 @@ class HarvestAcceptanceService:
         create_credit_note: bool,
         user_id: str,
         *, commit: bool = True,
+        nachweis_hash: Optional[str] = None,
     ) -> Any:
         from datetime import datetime as _datetime
         from decimal import Decimal
@@ -542,8 +538,6 @@ class HarvestAcceptanceService:
         from app.infrastructure.models import StockMovement, HarvestAcceptanceLine
         from app.core.uuid7 import uuid7 as _uuid7
         from modules.agrar.services.partie_service import generate_lot_number
-        from modules.agrar.services.self_billing_service import CreditNoteCreate, create_credit_note as _create_credit_note_svc
-        from modules.agrar.repositories.self_billing_repo import SelfBillingRepositoryImpl
         from modules.agrar.services.tax_profile_service import get_taxation_type_for_supplier
 
         from sqlalchemy import text
@@ -559,9 +553,11 @@ class HarvestAcceptanceService:
 
         self._validate_references({field: getattr(obj, field, None) for field in
                                    ("customer_id", "article_id", "warehouse_id", "weighing_ticket_id", "contract_id")})
+        ers = None
         if create_credit_note and release_status == "final":
             # Validate before stock movements, contract depletion or invoice creation.
-            self._resolve_deduction_rule(acceptance_id, obj)
+            regel = self._resolve_deduction_rule(acceptance_id, obj)
+            ers = self._ers_grundlage(acceptance_id, obj, regel, nachweis_hash)
         # Hole Nettogewicht (für Stock Movement und Partie/Charge)
         net_weight_kg = Decimal("0")
         if obj.weighing_ticket_id:
@@ -673,22 +669,12 @@ class HarvestAcceptanceService:
                     "Cannot create credit note: total_net_amount_eur is not set. Please calculate settlement first."
                 )
 
-            billing_repo = SelfBillingRepositoryImpl(self.db, commit_on_success=False)
-            from app.services.number_range_service import NumberRangeService
             from decimal import ROUND_HALF_UP
             from modules.agrar.services.tax_profile_service import (
                 TRANSACTION_TYPE_SELF_BILLING,
                 require_self_billing_agreement,
                 resolve_self_billing_tax_code,
             )
-
-            try:
-                invoice_number = NumberRangeService(self.db).next_number("self_billing", self.tenant_id)
-            except ValueError as error:
-                raise ValidationFailedError("Aktiver Self-Billing-Nummernkreis fehlt.") from error
-            # Leave room for SB- and the canonical STORNO- prefix in the 20-char journal field.
-            if len(invoice_number) > 10:
-                raise ValidationFailedError("Self-Billing-Nummernkreis muss hoechstens 10 Zeichen liefern.")
 
             customer = None
             supplier_id = None
@@ -703,7 +689,7 @@ class HarvestAcceptanceService:
                 )
             if not supplier_id:
                 raise ValidationFailedError("Self-Billing erfordert einen Lieferanten an der Annahme.")
-            require_self_billing_agreement(self.db, self.tenant_id, supplier_id)
+            require_self_billing_agreement(self.db, self.tenant_id, supplier_id, obj.delivery_date)
             taxation_type = get_taxation_type_for_supplier(
                 db=self.db,
                 supplier_id=supplier_id,
@@ -731,39 +717,30 @@ class HarvestAcceptanceService:
                 transaction_type=TRANSACTION_TYPE_SELF_BILLING,
                 delivery_date=obj.delivery_date,
             )
-            netto = Decimal(str(obj.total_net_amount_eur)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            # ERS ueber Docflow (10.12./15.12.2026): Gutschrift = Warenwert, angelegt, freigegeben und gebucht in
+            # DocFlow - in dieser Transaktion. Leistungen D gehen auf eine eigene Rechnung.
+            from app.services.self_billing_docflow import stelle_gutschrift_aus
+
+            netto = ers.warenwert
             vat_rate_percent = Decimal(str(resolved["rate"]))
-            total_vat = (netto * vat_rate_percent / Decimal("100")).quantize(
-                Decimal("0.01"), rounding=ROUND_HALF_UP
-            )
-            total_gross = (netto + total_vat).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-            obj.total_vat_amount_eur = total_vat
-            obj.total_gross_amount_eur = total_gross
+            kopf = stelle_gutschrift_aus(
+                self.db, self.tenant_id, supplier_id=str(supplier_id), tax_code=str(resolved["tax_code"]),
+                taxation_type=str(taxation_type), satz=vat_rate_percent, netto=netto,
+                ware=self._ers_warenposition(ers, getattr(obj, "article_id", None), obj.acceptance_number),
+                acceptance_id=acceptance_id, acceptance_number=str(obj.acceptance_number),
+                akteur=user_id or "harvest_release", belegdatum=obj.delivery_date, steuerkontext=resolved)
+            obj.total_net_amount_eur = Decimal(str(kopf["total_net"])).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            obj.total_vat_amount_eur = Decimal(str(kopf["total_tax"])).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            obj.total_gross_amount_eur = Decimal(str(kopf["total_gross"])).quantize(
+                Decimal("0.01"), rounding=ROUND_HALF_UP)
             obj.vat_rate_percent = vat_rate_percent
-
-            credit_note_input = CreditNoteCreate(
-                invoice_number=invoice_number,
-                tenant_id=self.tenant_id,
-                harvest_acceptance_id=acceptance_id,
-                total_net_amount_eur=netto,
-                total_vat_amount_eur=total_vat,
-                total_gross_amount_eur=total_gross,
-                vat_rate_percent=vat_rate_percent,
-                created_by=user_id,
-            )
-
-            invoice = _create_credit_note_svc(billing_repo, credit_note_input, taxation_type=taxation_type)
-            obj.invoice_id = invoice.id
+            obj.invoice_id = str(kopf["id"])
             obj.release_status = "credit_note_created"
+            from app.services.ers_ernte import lege_leistungsrechnung_an
 
-            # FIBU: kanonischer Kern (posted + Personenkonto + OP) + DocFlow-Führungsbeleg
-            self._book_self_billing_credit_note(
-                invoice,
-                obj.delivery_date,
-                supplier_id=supplier_id,
-                article_id=getattr(obj, "article_id", None),
-                posted_by=user_id,
-            )
+            lege_leistungsrechnung_an(self.db, self.tenant_id, partner_id=supplier_id, grundlage=ers,
+                                      acceptance_id=acceptance_id, acceptance_number=str(obj.acceptance_number),
+                                      akteur=user_id or "harvest_release", belegdatum=obj.delivery_date)
 
         if commit:
             self.db.commit()
@@ -780,8 +757,12 @@ class HarvestAcceptanceService:
         supplier_id: Optional[str] = None,
         article_id: Optional[str] = None,
         posted_by: Optional[str] = None,
+        ers: Any = None,
+        acceptance_number: Optional[str] = None,
     ) -> None:
-        """Kanonische Self-Billing-Buchung: DocFlow + posted Eingangsjournal + OP."""
+        """Kanonische Self-Billing-Buchung: DocFlow + posted Eingangsjournal + OP.
+
+        Mit ``ers`` (Erntefreigabe) traegt der Docflow-Beleg die Warenposition (B, Preis je t, Nachweis)."""
         from datetime import date as _date
         from modules.agrar.services.tax_profile_service import (
             TRANSACTION_TYPE_SELF_BILLING,
@@ -858,6 +839,7 @@ class HarvestAcceptanceService:
             harvest_acceptance_id=getattr(invoice, "harvest_acceptance_id", None),
             akteur=posted_by or "harvest_release",
             document_date=delivery_date,
+            ware=self._ers_warenposition(ers, article_id, acceptance_number) if ers is not None else None,
         )
         verknuepfe_erweiterung(
             self.db,
@@ -878,6 +860,36 @@ class HarvestAcceptanceService:
             posted_by=posted_by,
             harvest_acceptance_id=getattr(invoice, "harvest_acceptance_id", None),
         )
+
+    def _ers_grundlage(self, acceptance_id: str, obj: Any, regel: Any, nachweis_hash: Optional[str]) -> Any:
+        """Warenwert, Abrechnungsmenge, Preis und Leistungen aus Berechnung und Stamm - geprueft vor jedem Schreiben."""
+        from app.services.ers_ernte import ermittle_grundlage, nachweis_aus_rechenweg
+
+        if obj.total_net_amount_eur is None:
+            raise ValidationFailedError(
+                "Cannot create credit note: total_net_amount_eur is not set. Please calculate settlement first.")
+        trace: dict = {}
+        ergebnis = self._calculate_settlement(acceptance_id, persist=False, trace=trace)
+        if Decimal(str(ergebnis["total_net_amount_eur"])).quantize(Decimal("0.01")) != Decimal(
+                str(obj.total_net_amount_eur)).quantize(Decimal("0.01")):
+            raise ConflictError("Gespeicherte Berechnung ist nicht aktuell - erneut berechnen.")
+        positionen = self.db.query(HarvestAcceptancePosition).filter(
+            HarvestAcceptancePosition.harvest_acceptance_id == acceptance_id).all()
+        return ermittle_grundlage(
+            self.db, self.tenant_id, positionen=positionen, trace=trace,
+            gutschrift_netto=Decimal(str(obj.total_net_amount_eur)),
+            regelversion=f"{regel.rule_id} v{regel.rule_version}",
+            nachweis_hash=nachweis_hash or nachweis_aus_rechenweg(trace, ergebnis))
+
+    def _ers_warenposition(self, ers: Any, article_id: Optional[str], acceptance_number: Optional[str]) -> dict:
+        from app.services.ers_ernte import warenposition
+
+        artikel = self.db.query(Article).filter(Article.id == article_id, Article.tenant_id == self.tenant_id).first() \
+            if article_id else None
+        if artikel is None:
+            raise ValidationFailedError("Gutschrift braucht den Artikel der Annahme.")
+        return warenposition(ers, artikel_nr=str(artikel.article_number),
+                             bezeichnung=f"{artikel.name} lt. Ernteannahme {acceptance_number or ''}".strip())
 
     def calculate_settlement(self, acceptance_id: str, *, command=None) -> dict:
         if self._settlement_control is not None:
@@ -1160,6 +1172,8 @@ class HarvestAcceptanceService:
                     existing_pos.amount_eur = pos_result.amount_eur
                 if pos_result.calculation_formula:
                     existing_pos.calculation_formula = pos_result.calculation_formula
+                existing_pos.kategorie = pos_result.kategorie
+                existing_pos.behandlung = pos_result.behandlung
             else:
                 new_pos = HarvestAcceptancePosition(
                     tenant_id=self.tenant_id,
@@ -1172,6 +1186,8 @@ class HarvestAcceptanceService:
                     amount_eur=pos_result.amount_eur,
                     unit=pos_result.unit,
                     calculation_formula=pos_result.calculation_formula,
+                    kategorie=pos_result.kategorie,
+                    behandlung=pos_result.behandlung,
                     is_calculable=True,
                     is_printable=True,
                 )

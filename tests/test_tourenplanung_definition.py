@@ -108,7 +108,8 @@ def test_fahrer_zaehlt_touren_aus_demselben_endpunkt() -> None:
     assert "/api/v1/transporte/fahrer" in block
     assert "/api/v1/logistik/tours" in block
     footer = [action["key"] for action in definition["actions"] if action["zone"] == "footer"]
-    assert footer[:1] == ["verfuegbar"]
+    assert footer == ["touren", "dokumente", "export"]
+    assert "/transporte/fahrer/{id}" in block
     assert "zone: 'footer'" in block
     assert "DEMO-LS-001" not in block
     assert get_screen_definition("transporte/fahrer")["title"] == "Fahrer"
@@ -263,13 +264,17 @@ def test_fahrzeug_stamm_folgt_kennzeichen_und_typ() -> None:
     definition = build_fuhrpark_fahrzeug_stamm_screen_definition()
     block = _block("fuhrparkFahrzeugStammScreen")
     register = ["allgemein", "technik", "erwerb", "termine", "funktionen"]
-    felder = ["kennzeichen", "typ", "kaufsumme_eur", "naechster_tuev_termin", "drucker_name"]
+    felder = ["kennzeichen", "typ", "kaufsumme_eur", "naechster_tuev_termin"]
     assert definition["id"] == "fuhrpark/fahrzeug-stamm"
     assert definition["title"] == "Fahrzeug-Stamm"
     assert definition["identityField"] == "kennzeichen"
     assert [tab["key"] for tab in definition["tabs"]] == register
     assert _first_keys(block, register) == sorted(_first_keys(block, register))
     assert _first_keys(block, felder) == sorted(_first_keys(block, felder))
+    funktionen = definition["tabs"][-1]
+    assert funktionen["fields"][0]["key"] == "drucker_name"
+    drucker = next(action for action in definition["actions"] if action["key"] == "drucker")
+    assert drucker["inputFields"][0]["key"] == "drucker_name"
     assert definition["layout"]["floorplan"] == "objectPage"
     assert definition["layout"]["contextRail"] == "workflow"
     assert definition["layout"]["statusPlacement"] == "afterFields"

@@ -363,10 +363,30 @@ def _lock_matching_tenant(db: Session, tenant_id: str) -> None:
                {"key": f"bank-matching:{tenant_id}"})
 
 
+def _buche_bankbewegung(db: Session, tenant_id: str, line: dict, op: dict, direction: str, amount: Decimal) -> str:
+    from app.core.business_time import business_today
+    from app.core.exceptions import DomainError
+    from app.finance import zahlungsbuchung as zb
+
+    zeile = db.execute(text("SELECT statement_id, booking_date FROM domain_erp.bank_statement_lines "
+                            "WHERE id=:id AND tenant_id=:tenant"), {"id": line['id'], "tenant": tenant_id}).mappings().one()
+    tag = zeile['booking_date'] or business_today()
+    try:
+        bank = zb.bankkonto_des_auszugs(db, tenant_id, str(zeile['statement_id']))
+        nummer = op['rechnungsnr'] or str(op['id'])
+        if direction == 'debitoren':
+            return zb.buche_zahlungseingang(db, tenant_id, rechnungsnr=nummer, kunde_id=op.get('kunde_id'), betrag=amount,
+                                            tag=tag, bankkonto=bank, bediener="bankabgleich")
+        return zb.buche_zahlungsausgang(db, tenant_id, rechnungsnr=nummer, lieferant_id=op.get('lieferant_id'),
+                                        betrag=amount, tag=tag, bankkonto=bank, bediener="bankabgleich")
+    except DomainError as abgelehnt:  # Bankkonto unklar, Periode gesperrt, Konto fehlt
+        raise HTTPException(status_code=422, detail=str(abgelehnt)) from abgelehnt
+
+
 def _apply_bank_line_match(db: Session, tenant_id: str, line: dict, op_id: str,
-                           request: Request | None = None) -> MatchResult:
+                           request: Request | None = None, *, automatic: bool = False) -> MatchResult:
     op = db.execute(text("""
-        SELECT id,rechnungsnr,konto_typ,offen,waehrung,op_status
+        SELECT id,rechnungsnr,konto_typ,offen,waehrung,op_status,kunde_id,lieferant_id
         FROM domain_erp.offene_posten
         WHERE id=:op_id AND tenant_id=:tenant FOR UPDATE
     """), {"op_id": op_id, "tenant": tenant_id}).mappings().first()
@@ -429,6 +449,9 @@ def _apply_bank_line_match(db: Session, tenant_id: str, line: dict, op_id: str,
     """), {"op_id": op_id, "line_id": line['id'], "tenant": tenant_id}).first()
     if assigned is None:
         raise HTTPException(status_code=409, detail="Payment changed during matching")
+    # Z3 (07.12.2026): die bestaetigte Bankbewegung wird in derselben Transaktion gebucht - Bank an Forderung bzw.
+    # Verbindlichkeit an Bank, Bankkonto aus dem Kontoauszug. Ohne Buchung keine Auszifferung.
+    _buche_bankbewegung(db, tenant_id, line, op, direction, amount)
     # Financial evidence is mandatory and shares the settlement transaction.
     # Identity comes from verified claims attached by the security dependency,
     # never from an unverified X-User-ID header.
@@ -451,10 +474,21 @@ def _apply_bank_line_match(db: Session, tenant_id: str, line: dict, op_id: str,
                 "previous_open_amount": str(open_amount), "matched_amount": str(amount),
                 "new_open_amount": str(remaining_open), "currency": line['currency'],
                 "signed_bank_amount": str(line['amount']),
+                "automatic": automatic,
             })})
     return MatchResult(payment_id=line['id'], matched_op_id=op_id,
         match_type="FULL" if remaining_open == 0 else "PARTIAL", matched_amount=amount,
         remaining_amount=Decimal("0"), confidence=1, match_reason="Verified bank payment")
+
+
+def _invoice_references(*values: str | None) -> list[str]:
+    texts = [value for value in values if value]
+    if any(len(value) > 4096 for value in texts):
+        return []
+    references = set(texts)
+    for value in texts:
+        references.update(re.findall(r"[A-Za-z0-9]+(?:[-_/.][A-Za-z0-9]+)*", value))
+    return sorted(references) if len(references) <= 128 else []
 
 
 def match_statement_lines(db: Session, tenant_id: str,
@@ -478,13 +512,8 @@ def match_statement_lines(db: Session, tenant_id: str,
         amount = Decimal(str(line['amount']))
         if amount == 0:
             continue
-        texts = [value for value in (line['reference'], line['remittance_info']) if value]
-        if any(len(value) > 4096 for value in texts):
-            continue
-        references = set(texts)
-        for value in texts:
-            references.update(re.findall(r"[A-Za-z0-9]+(?:[-_/.][A-Za-z0-9]+)*", value))
-        if not references or len(references) > 128:
+        references = _invoice_references(line['reference'], line['remittance_info'])
+        if not references:
             continue
         candidates = db.execute(text("""
             SELECT id,offen FROM domain_erp.offene_posten
@@ -493,11 +522,13 @@ def match_statement_lines(db: Session, tenant_id: str,
               AND rechnungsnr=ANY(:references)
             ORDER BY id LIMIT 2 FOR UPDATE
         """), {"tenant": tenant_id, "direction": 'debitoren' if amount > 0 else 'kreditoren',
-                "currency": line['currency'], "references": sorted(references)}).mappings().fetchmany(2)
+                "currency": line['currency'], "references": references}).mappings().fetchmany(2)
         # Never pick the first plausible OP or allocate an untracked overpayment.
         if len(candidates) != 1 or abs(amount) > Decimal(str(candidates[0]['offen'])):
             continue
-        results.append(_apply_bank_line_match(db, tenant_id, line, candidates[0]['id'], request=request))
+        results.append(_apply_bank_line_match(
+            db, tenant_id, line, candidates[0]['id'], request=request, automatic=True,
+        ))
     return results
 
 
@@ -566,9 +597,10 @@ async def get_match_suggestions(
     try:
         # Get payment from bank statement lines
         payment_query = text("""
-            SELECT amount, reference, remittance_info, creditor_name, debtor_name
+            SELECT amount, reference, remittance_info, debtor_name, currency
             FROM domain_erp.bank_statement_lines
             WHERE id = :payment_id AND tenant_id = :tenant_id
+              AND (status IS NULL OR status = 'UNMATCHED') AND matched_op_id IS NULL
         """)
         
         payment_row = db.execute(
@@ -580,55 +612,45 @@ async def get_match_suggestions(
             return []
         
         amount = Decimal(str(payment_row[0]))
-        reference = payment_row[1]
-        remittance_info = payment_row[2] or ""
-        creditor_name = payment_row[3]
-        debtor_name = payment_row[4]
-        
-        # Find customer ID
+        if not amount.is_finite() or amount == 0:
+            return []
+        direction = "debitoren" if amount > 0 else "kreditoren"
+        references = [value.upper() for value in _invoice_references(payment_row[1], payment_row[2])]
+        debtor_name, currency = payment_row[3], payment_row[4]
+
         customer_id = None
-        partner_name = creditor_name or debtor_name
-        if partner_name:
+        if direction == "debitoren" and debtor_name:
             from app.services.business_partner_service import BusinessPartnerService
 
-            customer_id = BusinessPartnerService(db, tenant_id).find_customer_id_by_name(partner_name)
-        
-        # Extract invoice number from reference/remittance
-        import re
-        invoice_pattern = r'(RE|INV|RE-?\d{4}-?\d+|\d{4}-\d+)'
-        invoice_match = None
-        if reference:
-            invoice_match = re.search(invoice_pattern, reference.upper())
-        if not invoice_match and remittance_info:
-            invoice_match = re.search(invoice_pattern, remittance_info.upper())
+            customer_id = BusinessPartnerService(db, tenant_id).find_customer_id_by_name(debtor_name)
         
         # Find matching open items
         op_query = text("""
             SELECT id, rechnungsnr, kunde_id, kunde_name, betrag, offen, faelligkeit, waehrung, op_status
             FROM domain_erp.offene_posten
             WHERE tenant_id = :tenant_id
-            AND konto_typ = 'debitoren'
-            AND op_status IN ('offen', 'teilweise')
+            AND konto_typ = :direction AND waehrung = :currency
+            AND op_status IN ('offen', 'teilweise') AND offen >= :amount
             AND (
-                (:reference_pattern IS NOT NULL AND rechnungsnr ILIKE :reference_pattern)
+                UPPER(rechnungsnr) = ANY(:references)
                 OR (:customer_id IS NOT NULL AND kunde_id = :customer_id AND ABS(offen - :amount) < 10.00)
             )
             ORDER BY 
-                CASE WHEN rechnungsnr ILIKE :reference_pattern THEN 1 ELSE 2 END,
+                CASE WHEN UPPER(rechnungsnr) = ANY(:references) THEN 1 ELSE 2 END,
                 ABS(offen - :amount) ASC,
-                faelligkeit ASC
+                faelligkeit ASC, id
             LIMIT 10
         """)
-        
-        reference_pattern = f"%{invoice_match.group(0) if invoice_match else reference}%" if (invoice_match or reference) else None
         
         op_results = db.execute(
             op_query,
             {
                 "tenant_id": tenant_id,
-                "reference_pattern": reference_pattern,
+                "references": references,
+                "direction": direction,
+                "currency": currency,
                 "customer_id": customer_id,
-                "amount": amount
+                "amount": abs(amount)
             }
         ).fetchall()
         

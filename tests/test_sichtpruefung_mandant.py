@@ -49,6 +49,7 @@ def kennung(monkeypatch):
             "DELETE FROM domain_docflow.document_items WHERE tenant_id = :t",
             "DELETE FROM domain_docflow.document_headers WHERE tenant_id = :t",
             "DELETE FROM domain_erp.tax_keys WHERE tenant_id = :t",
+            "DELETE FROM domain_inventory.articles WHERE tenant_id = :t",  # Standardartikel der Einrichtung
             "DELETE FROM domain_erp.chart_of_accounts WHERE tenant_id = :t",
             "DELETE FROM domain_shared.system_properties WHERE tenant_id = :t",
             "DELETE FROM domain_shared.tenants WHERE id = :t",

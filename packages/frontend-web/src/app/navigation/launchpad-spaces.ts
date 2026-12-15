@@ -131,6 +131,12 @@ export const LAUNCHPAD_SPACES: LaunchpadSpaceDef[] = [
         id: 'aussendienst',
         label: { de: 'CRM & Außendienst', en: 'Field sales' },
         tileItemIds: ['aktivitaeten', 'vertreterstamm', 'betriebsprofile'],
+        extraTiles: [{
+          id: 'info-karte',
+          label: { de: 'Info-Karte', en: 'Information map' },
+          path: 'https://www.google.com/maps/d/viewer?mid=1OGltJDjf14BQr5bDvx0CNtaXY6BZu9oP',
+          description: { de: 'Futtermittelbetriebe PLZ 26 – POI-Ebenen in Google My Maps', en: 'Feed businesses in postal area 26 – POI layers in Google My Maps' },
+        }],
       },
       {
         id: 'angebote-auftraege',

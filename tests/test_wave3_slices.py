@@ -18,7 +18,7 @@ class TestWfTriggerService:
     def test_trigger_map_has_expected_entities(self):
         _, tm = self._make_svc()
         assert "agrar_settlement" in tm
-        assert "sales_invoice" in tm
+        assert "sales_invoice" not in tm  # Z2b: OP nur aus der Buchung
         assert "harvest_acceptance" in tm
 
     def test_fire_unknown_entity_returns_empty_list(self):
@@ -36,15 +36,16 @@ class TestWfTriggerService:
         svc, _ = self._make_svc()
         svc.db.execute.return_value.fetchone.return_value = None
         with patch.object(svc, "_post_settlement_to_fibu", return_value={"ok": True}) as m:
-            with patch.object(svc, "_create_ap_op", return_value={"ok": True}):
-                with patch.object(svc, "_log_trigger"):
-                    result = svc.fire("agrar_settlement", "s1", "FREIGEGEBEN")
+            with patch.object(svc, "_log_trigger"):
+                result = svc.fire("agrar_settlement", "s1", "FREIGEGEBEN")
         assert isinstance(result, list)
 
-    def test_trigger_map_sales_invoice_verbucht(self):
+    def test_trigger_legt_keine_offenen_posten_an(self):
+        """Z2b (08.12.2026): offene Posten entstehen nur mit der Buchung, nie aus einem Workflow-Trigger."""
         _, tm = self._make_svc()
-        assert "VERBUCHT" in tm["sales_invoice"]
-        assert "create_ar_op" in tm["sales_invoice"]["VERBUCHT"]
+        aktionen = {a for status in tm.values() for liste in status.values() for a in liste}
+        assert not {"create_ar_op", "create_ap_op", "reverse_ar_op"} & aktionen
+        assert "sales_invoice" not in tm
 
 
 class TestWfTriggerEndpoints:

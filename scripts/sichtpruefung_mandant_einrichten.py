@@ -10,7 +10,7 @@ eigenem Testmandanten. Der bisherige Testmandant der gewachsenen Datenbank hat e
 und kann nicht mehr buchen.
 
 Angelegt wird nur, was fehlt: der Mandant, der Kontenrahmen SKR03 mit den vier Regel-Steuerschluesseln und
-ihren Konten (``richte_skr03_ein``), das Forderungskonto 1400. Mit ``--belege`` folgen die Referenzbelege
+ihren Konten (``richte_skr03_ein``), die vorausgewaehlten Standardartikel, das Forderungskonto 1400. Mit ``--belege`` folgen die Referenzbelege
 (``scripts/referenzbelege_anlegen.py``).
 
 Die Testkennung, die sich fuer die Browserpruefung anmeldet, muss an diesen Mandanten gebunden sein
@@ -31,6 +31,7 @@ from sqlalchemy import text  # noqa: E402
 from app.core.database import SessionLocal  # noqa: E402
 from app.core.uuid7 import uuid7  # noqa: E402
 from app.finance.steuerschluessel import richte_skr03_ein  # noqa: E402
+from app.services.standardartikel import uebernehme, vorauswahl  # noqa: E402
 
 MANDANT = "00000000-0000-0000-0000-000000000051"
 NAME = "Sichtpruefung (Referenzbelege)"
@@ -55,6 +56,8 @@ def richte_ein(db, tenant_id: str = MANDANT, name: str = NAME) -> dict[str, obje
                 {"id": tenant_id, "name": name})
         bericht["mandant"] = True
     bericht.update(richte_skr03_ein(db, tenant_id))
+    # Standardartikel der Ersteinrichtung (Vorauswahl) - braucht die Steuerschluessel von SKR03.
+    bericht["standardartikel"] = uebernehme(db, tenant_id, vorauswahl())["angelegt"]
     nummer, bezeichnung, art, kategorie = FORDERUNGEN
     if not db.execute(text(
             "SELECT 1 FROM domain_erp.chart_of_accounts WHERE tenant_id = :t AND account_number = :nr"),

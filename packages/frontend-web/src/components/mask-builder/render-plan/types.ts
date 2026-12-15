@@ -103,6 +103,8 @@ export interface RenderTabPlan {
   lazy: boolean
   keepAlive: boolean
   order: number
+  /** Nur auf der durchgehenden Seite: Abschnitt startet zugeklappt. */
+  collapsed?: boolean
 }
 
 /** Kompilierte cockpit-Kachel (UIX-061) — navigierbar, optional mit Zaehler. */
@@ -159,6 +161,12 @@ export interface RenderFieldPlan {
   unitField?: string
   format?: ScreenFieldDefinition['format']
   computed?: ScreenFieldDefinition['computed']
+  lookupEndpoint?: string
+  suggestOnFocus?: boolean
+  fillEndpoint?: string
+  createEndpoint?: string
+  createLabel?: string
+  createFields?: ScreenFieldDefinition[]
   key: string
   label: string
   componentKind: RenderComponentKind
@@ -247,6 +255,10 @@ export interface RenderTablePlan {
     key: string
     label: string
     dangerLevel?: 'safe' | 'moderate' | 'high' | 'critical' | 'destructive'
+    /** Kommandoweg der Sammelaktion; der Rumpf traegt die markierten Zeilen als ``ids``. */
+    commandEndpoint?: string
+    method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+    requiresConfirmation?: boolean
   }>
   /** Aufgeloestes Detailband der gewaehlten Zeile; `fields` ist nie leer. */
   rowDetail?: { fields: Array<{ key: string; label: string; renderKind?: RenderColumnKind }> }

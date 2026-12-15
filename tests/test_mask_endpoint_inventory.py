@@ -31,9 +31,12 @@ pytestmark = pytest.mark.unit
 
 def _route_muster() -> list[re.Pattern[str]]:
     from app.main import app
+    from main import app as produktion
 
+    # Die Produktions-App main:app haengt zusaetzlich Router ein (z. B. app/crm/router.py, app/finance/router.py),
+    # die app.main nicht kennt; erreichbar ist, was eine der beiden Apps bedient.
     muster: list[re.Pattern[str]] = []
-    for route in app.routes:
+    for route in [*app.routes, *produktion.routes]:
         pfad = getattr(route, "path", None)
         if not pfad:
             continue

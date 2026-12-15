@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, qa]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-15
 version: 3.0.0
 description: Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Beschreibungen sind aus den Modul-Docstrings extrahiert.
 ---
@@ -51,10 +51,16 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `audit_hardening` | Audit Hardening Service — NC-D1/D2 |
 | `auftrag_lesewege` | SQL-Bausteine fuer Leser des Verkaufsauftrags in DocFlow (BELEG-052 S4). |
 | `bedarfsdeckung_service` | Bedarfsdeckungs-Cockpit (Durchdringungs-CRM) — „Die Lücke ist das Vertriebsobjekt". |
+| `beleg_abladestellen` | Lieferadresse und Abladestelle im Beleg (Nutzervorgabe 02.12.2026). |
 | `beleg_anlage` | Belege aus Fachwegen anlegen: immer in DocFlow (BELEG-052 Stufe 3, Nutzerentscheidung 08.11.2026). |
+| `beleg_artikel` | Artikel in der Belegposition: schnelle Auswahl und Vorbelegung (Nutzervorgabe 02.12.2026). |
 | `beleg_druck` | Belegdruck: ein PDF je DocFlow-Beleg aus dem Belegvertrag (BELEG-052 Stufe 2b, 09.11.2026). |
-| `beleg_erechnung` | E-Rechnung (XRechnung 3.0, UBL 2.1) aus dem DocFlow-Beleg (BELEG-052 Phase 2, 10.11.2026). |
+| `beleg_erechnung` | E-Rechnung (XRechnung 3.0, UBL 2.1) aus dem DocFlow-Beleg (BELEG-052 Phase 2, 10.11.2026; Gutschrift 389 seit 15.12.). |
+| `beleg_kopfauswahl` | Kopffelder des Belegs als Auswahl aus den Stammdaten (Nutzervorgabe 03.12.2026). |
 | `beleg_liste` | Belegliste aus DocFlow: eine Quelle fuer Maske (Familie ``beleg-liste``), CLI, MCP (``beleg_suchen``) und REST. |
+| `beleg_nummernreservierung` | Belegnummern beim Einstieg reservieren - lueckenlos (Nutzervorgabe 02.12.2026, GoBD). |
+| `beleg_positionsauswahl` | Felder der Belegposition als Auswahl (Nutzervorgabe 03.12.2026). |
+| `beleg_umrechnung` | Belege in fremder Waehrung: steuerliche Umrechnung bei der Freigabe festhalten (Nutzervorgabe 03.12.2026). |
 | `bestandsbewertung` | Bestandsbewertung zum gleitenden Durchschnittspreis (Nutzerentscheid 24.11.2026, HGB § 240 Abs. 4 / § 256). |
 | `bestandsbuchung_schluessel` | Buchungsschluessel: eine Bestandsbewegung je fachlichem Vorgang (Schnitt 2b-2, 24.11.2026). |
 | `bestell_kommunikation_service` | Kommunikation zu einer Bestellung (Reiter "Kommunikation") - nur noch lesend. |
@@ -62,6 +68,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `bewerbung_loeschlauf_service` | Der Loeschlauf fuer Bewerberdaten. |
 | `bewerbung_service` | Bewerbungspipeline — ein Woerterbuch mit Uebergaengen und ein ehrlicher Fehler. |
 | `billing_batch_service` | Billing-batch orchestration over canonical invoice and self-billing sources. |
+| `branchenprofil_warengruppen` | Branchenprofil Agrarhandel: Warengruppen-Hierarchie als Vorschlag der Ersteinrichtung (Vorgabe 10.12.2026). |
 | `business_partner_service` | Service layer for BusinessPartner aggregate management. |
 | `calendar_projection_service` | UIX-063 planning calendar projections. |
 | `case_management` | Case Management Service — NC-08 |
@@ -74,9 +81,9 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `compensation_engine` | Compensation Engine — NC-006 |
 | `competitor_monitor` | Competitor Price & Image Monitoring Service |
 | `complaint_list_read` | Tenant-scoped projection for the complaint list. |
+| `compliance_artikel_sperre` | Artikelsperre - ein Ort fuer den Zustand, einer fuer die Geschichte (Plan 15.12.2026, Paket 2.1). |
 | `compliance_pcn_lifecycle_service` | DOM-COMPLIANCE-004.2 — PCN-Meldung Lifecycle Service (Status-Maschine). |
 | `compliance_service` | Helpers and PDF builder for the Compliance domain. |
-| `compliance_sperre_audit_service` | DOM-COMPLIANCE-004.4 — Artikel-Sperre Audit-Trail Service (append-only). |
 | `compliance_vvvo_sachkunde_service` | DOM-COMPLIANCE-004.3 — VVVO-Prüfung + Sachkunde-Ablauf-Monitoring. |
 | `connector_config` | Per-Tenant-Konfiguration der Auto-Capture-Connectoren (STT + IMAP). |
 | `consent_engine` | Consent Engine — NC-004 |
@@ -130,6 +137,9 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `ebilanz_xbrl_service` | Real simple-fact XBRL drafts; neither tax-rule validation nor ELSTER submission. |
 | `einkauf_compat_service` | Service layer for compat einkauf domain routes. |
 | `einvoice_generator` | E-Rechnung XRechnung/ZUGFeRD Generator (EN 16931). |
+| `einvoice_validierung` | Referenzvalidatoren fuer E-Rechnungen (Qualitaetsprinzip 07.12.2026): KoSIT fuer XRechnung/EN 16931, Mustang |
+| `erechnung_steuer` | EN-16931-Steuerangaben der E-Rechnung aus der festgehaltenen Steuerentscheidung (Vorgabe 07.12.2026). |
+| `ers_ernte` | ERS ueber Docflow aus der Ernteannahme (Nutzerentscheidung 10.12.2026, Plan z2-referenzanalyse-we-re.md Abschnitt 10). |
 | `esg_footprint_service` | ESG-CO2e-Fussabdruck je Charge (UIX-082) — auditierbarer Berechnungskern. |
 | `etikettendruck_service` | Drucker und Druckauftraege — ein Auftrag, der gespeichert ist. |
 | `eudr_register_service` | EUDR-Register — die gemeinsame Mitte der drei Wege. |
@@ -192,6 +202,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `genossenschaft_service` | Mitgliederregister einer eG — eine Wahrheit uber den Anteilsbestand. |
 | `genossenschaft_spiegel_service` | Ruecklagen- und Mitgliederkapitalspiegel einer eG je Geschaeftsjahr (M3, ADR-087, Schnitt 9). |
 | `geo_pipeline` | Geo-Pipeline – Betriebsadressen → Koordinaten für den Außendienst-Viewer. |
+| `governance_beschluss_service` | Beschlussverwaltung des Governance-Kerns: Organe, Mandate, Sitzungen, Beschluesse und ihre Wirksamkeit (ADR-089). |
 | `guardrails` | Guardrails Service — NC-C3 |
 | `gutschrift_docflow` | Verkaufsgutschrift in DocFlow (BELEG-052, 09.11.2026: DocFlow einziger Belegspeicher). |
 | `harvest_acceptance_service` | Service layer for Harvest Acceptance (Ernte-Annahme) CRUD operations. |
@@ -210,7 +221,9 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `inventory_document_reference` | Belegbezug einer Bestandsbewegung — kanonisch und historisch. |
 | `inventory_lot_trace_service` | DOM-INV-004.2 — Chargen-/MHD-Traceability Service (FEFO). |
 | `inventory_movement_direction` | DOM-INV-005: kanonische Bewegungsrichtung fuer inventory_stock_movements. |
+| `inventory_schwund` | Tatsaechlicher physischer Schwund als eigene Warenbewegung (Abrechnungsmodell A-D, Nutzerentscheidung 08.12.2026). |
 | `inventory_stock_balance` | Bestandssaldo aus inventory_stock_movements. |
+| `iso20022_validierung` | SEPA-Dateien gegen das offizielle ISO-20022-Schema pruefen (Qualitaetsprinzip 07.12.2026: Referenzvalidatoren). |
 | `ist_aggregation_service` | Echte Ist-Belegaggregation für das Bedarfsdeckungs-Cockpit. |
 | `kaeufer_klassifikator` | Austauschbare Käufergruppen-Klassifikatoren (regelbasiert / KI). |
 | `kaeufer_signal_service` | Aggregiert echte Verhaltenssignale je Betrieb (und je Produktgruppe) aus den |
@@ -244,6 +257,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `mail_workspace_service` | Role-scoped ERP mail workspace on top of the canonical IMAP ingest. |
 | `mailkonto_service` | Postfaecher des Mandanten: ausgehende E-Mails ueber seinen eigenen Dienst. |
 | `mandantenantrag` | Mandanten-Selbstanlage mit Freigabe durch eine Person (M8, 26.11.2026). |
+| `margenkontrolle` | Margenkontrolle in Artikelmaske, Angebot und Auftrag (Spec preisbezug-saatguteinheiten-20261210, PR 3). |
 | `mask_action_runtime_service` | SPEC-P1-04 — gemeinsame ActionRuntime für Mask-CommandEndpoints. |
 | `mask_commands` | Statusaktionen einer Maske als Kommando-Weg (MASK-COMMANDS-ROLLOUT-20261019). |
 | `mask_data_read` | Shared GET-source access for Human, CLI and MCP; no SQL or alternate business rights. |
@@ -294,6 +308,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `position_guard_service` | No-Speculation Guard Service for Commodity Positions. |
 | `position_service` | Commodity Position Calculation Service. |
 | `position_snapshot_service` | Commodity Position Snapshot Service (optional cache for matrix performance). |
+| `preisbezug_position` | Preisbezug der Belegposition mit Stammdaten (Spec preisbezug-saatguteinheiten-20261210, PR 2). |
 | `preisfindung_service` | Die Preiskaskade — jede Stufe wird ausgewertet, jeder Fehlschlag gemeldet. |
 | `pricing_condition_read` | Tenant-bound read shared by the existing pricing and POS adapters. |
 | `proc_bestellung_lifecycle_service` | DOM-PROC-004.2 — Bestellung Lifecycle Service (Statusmaschine). |
@@ -316,6 +331,8 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `rfq_service` | RFQ-Service (Anfrage → Angebot → Zuschlag → Bestellung). |
 | `rohware_formula` | Bounded arithmetic for Rohware preview formulas; never executes Python code. |
 | `rohware_schema_service` | Rohware settlement schema: one tenant-bound catalog and lifecycle. |
+| `saatgut_position` | Saatgut nach EH an Artikel, Partie und Belegposition (Spec preisbezug-saatguteinheiten-20261210, PR 4). |
+| `saatgutberatung` | Saatgutberatung: EH/ha, Bedarf, Kosten/ha und Gewicht/ha (Spec preisbezug-saatguteinheiten-20261210, PR 5). |
 | `sales_credit_service` | Kreditlimit-Prüfung & Rechnungs-/Billing-Status im O2C-Kontext (DOM-SALES-004.3). |
 | `sales_invoice_mask` | Die Rechnungsmaske als Daten — Kopf, Positionen und Herkunft fuer den Builder. |
 | `sales_match_service` | Auftrag-↔-Lieferschein-Positions-Match (DOM-SALES-004.2). |
@@ -327,7 +344,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `secrets_vault` | Secrets Vault Service — NC-15 |
 | `security_observability` | Central observability for security-relevant block and violation events. |
 | `self_billing_buchung` | Kanonischer Self-Billing-Buchungskern (M3-Konsolidierung). |
-| `self_billing_docflow` | Self-Billing in DocFlow (BELEG-052): purchase_invoice ist führender Beleg. |
+| `self_billing_docflow` | Gutschriftsverfahren (Selbstfakturierung, § 14 Abs. 2 Satz 2 UStG) in DocFlow: purchase_invoice ist der Beleg. |
 | `semantic_e2e_chain_service` | SEMANTIC-E2E-MATRIX-001 — Semantische Prozessketten-Validierung. |
 | `sepa_xml_generator` | SEPA pain.001.001.03 — XML einer Ueberweisungs-Sammeldatei fuer Zahlungslaeufe. |
 | `settlement_approval_service` | Approval workflow service for Agrar settlements (AGRAR-SET-FREIGABE). |
@@ -341,6 +358,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `spiegel_preise` | Spiegelbetrieb L3 -> VALEO: Preise (M6, 26.11.2026) - preisliste, artikelpreis, kundenpreis, kundenrabatt. |
 | `spiegel_saldenabgleich` | Spiegelbetrieb L3 -> VALEO: monatlicher Saldenabgleich je Personenkonto (M6, 26.11.2026) - liest nur. |
 | `spiegel_uebernahme` | Spiegelbetrieb L3 -> VALEO: Uebernahme freigegebener Adapter-Batches in die Fachtabellen (M6, 25.11.2026). |
+| `standardartikel` | Standardrollen: Dienstleistungsartikel, ueber die die Fachlogik Systemfunktionen aufloest (Vorgabe 10.12.2026). |
 | `stt_client` | Speech-to-Text-Client (anbieterunabhängig, OpenAI-kompatibel). |
 | `studio_catalog_contracts` | Bounded metadata for the registered Flow Spine catalog cockpit. |
 | `studio_draft_store` | Studio drafts with tenant isolation, four-eyes publish, and optional Postgres. |
@@ -374,6 +392,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `vies_service` | VIES Service |
 | `voice_adapter` | Voice Adapter Layer — NC-003 |
 | `waage_import_service` | Tenant-bound ASCII import into the canonical weighing-ticket aggregate. |
+| `waehrungskurse` | Amtliche Waehrungskurse fuer Belege in fremder Waehrung (Nutzervorgabe 03.12.2026). |
 | `warehouse_service` | — |
 | `wareneingang_avis_service` | Wareneingang aus dem Anlieferavis — DocFlow-Bestellung beliefert, Ware im Lager (BELEG-052 Phase 3b). |
 | `webfleet_connect` | Aktuelle Fahrzeugpositionen über WEBFLEET.connect. |

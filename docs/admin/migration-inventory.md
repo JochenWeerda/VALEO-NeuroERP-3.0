@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-15
 version: 3.0.0
 description: Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Beschreibungen sind aus den Datei-Docstrings extrahiert.
 ---
@@ -39,6 +39,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `8f4c2b1d9e7a_merge_current_heads_20260319` | merge current heads for deterministic single-head bootstrap |
 | `9efbf36742d6_add_contract_amendments_table` | add_contract_amendments_table |
 | `a489a6a4a212_add_l3_target_tables` | add_l3_target_tables |
+| `abrechnungskategorie_20261208` | Abrechnungskategorie A-D und Fibu-Behandlung je Position der Ernteabrechnung (08.12.2026). |
 | `accruals_provisions_table_20260305` | Accruals and Provisions table (FIBU-CLS-03) |
 | `add_agrar_domain_models_saatgut_duenger_psm_biostimulanzien` | Add agrar domain models: Saatgut, Duenger, PSM, Biostimulanzien |
 | `add_amendment_templates_table_20260303` | add amendment_templates table and seed EHB/EB Nachtrag |
@@ -85,11 +86,13 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `admin_report_permissions_20260215` | admin self-service report permissions |
 | `agent_autonomie_20261109` | Risikobasierte Agentenautonomie: Politikfreigabe, Delegation, Qualitaetsmodell, Autonomieentscheidung (ADR-086). |
 | `agent_proposals_persist_20260626` | OPERATOR-AGENT-002: Tabelle agent_proposals fuer persistente Agent-Proposals. |
+| `agent_workflow_zwischenstand_20261210` | Zwischenstaende der LangGraph-Workflows in PostgreSQL statt SQLite-Dateien. |
 | `agrar_contracts_initial_20260213` | add agrar contracts and allocations |
 | `agrar_drying_rules_20260217` | add drying rule sets (lookup/factor/normalization) and audit snapshot on agrar_settlements |
 | `agrar_drying_rules_audit_contract_dms_20260217` | add audit fields, contract/customer links, DMS ref to drying rule sets |
 | `agrar_ernte_planung_20260520` | agrar_ernte_planung — domain_agrar.ernte_planung table for harvest overview |
 | `agrar_harvest_acceptances_sammel_20260911` | Add domain_agrar.harvest_acceptances columns used by Sammelabrechnung. |
+| `agrar_kontierung_20261205` | Freigegebene mandantenspezifische AGRAR-Kontierungsregeln, Wave D4d. |
 | `agrar_maschinen_wetter_20260301` | Agrar Maschinenpark — Tabelle agrar_maschinen in domain_agrar |
 | `agrar_partie_settlement_20260623` | DOM-AGRAR-004: agrar_partien, agrar_partie_links, agrar_trocknung_abrechnungen, agrar_selbstabrechnung_status_log |
 | `agrar_sammelabrechnungen_20260911` | Create domain_agrar.sammelabrechnungen for Rohware-Sammelabrechnung. |
@@ -104,22 +107,29 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `agri_silo_material_flow_20260612` | Agrar: Siloanlagen, Silozellen, Materialfluss-Knoten/Kanten (domain_inventory). |
 | `agribusiness_farmers_table_20260525` | Agribusiness farmers table |
 | `altrechnungen_schutz_20261110` | Schutz vor dem Entfernen des alten Rechnungswegs: keine echten Altrechnungen ausserhalb DocFlow (BELEG-052 2b). |
+| `anzahlung_schluessel_20261207` | Steuerzuordnung: freigegebener Steuerschluessel fuer Anzahlungen (Kz 41/42 erst mit der Ausfuehrung). |
 | `approval_engine_20261013` | Freigaben fuer buchungs- und stornorelevante Vorgaenge (APPROVAL-001). |
 | `approval_log_20261013` | Unveraenderliches Freigabeprotokoll fuer alle Bereiche (APPROVAL-001). |
 | `articles_image_url_20260322` | Add image_url to articles |
 | `articles_master_fields_gap_83_20260215` | Close 8.3 article master-data field gaps. |
 | `articles_model_alignment_20260214` | align domain_inventory.articles with Article model |
+| `artikel_merkmale_einort_20261215` | Artikelmerkmale je an einem Ort (Plan 15.12.2026, Paket 2.1; Coverage-Matrix Artikelmodell Abschnitt 6). |
+| `artikel_redundanzen_20261214` | Redundanzen am Artikel abloesen (Spec preisbezug-saatguteinheiten-20261210, PR 6; Abschnitt 2, letzte Zeile). |
 | `artikel_steuerschluessel_20261013` | Artikel tragen Steuerschluessel statt eines Prozentsatzes. |
 | `artikelnummer_mandant_20261008` | Artikelnummer je Mandant eindeutig statt systemweit. |
 | `audit_attestations_20260917` | Die Attestierung bekommt ihre Tabelle. |
 | `audit_evidence_20261020` | GoBD-Belegnachweise: Tabelle ``domain_shared.audit_evidence`` anlegen. |
 | `audit_urheber_20261011` | Masken-Audit: gepruefter Urheber. |
 | `aufbewahrung_geltendes_recht_20261125` | Aufbewahrungsrichtlinien auf geltendes Recht (BEG IV, Fristbeginn Kalenderjahresende) - 25.11.2026. |
+| `auszifferung_journal_20261208` | Auszifferung kennt ihre Zahlungsbuchung (Z2, 08.12.2026): journal_entry_id an domain_shared.op_auszifferungen. |
 | `b38680c2f581_add_harvest_acceptance_with_nuts2_` | add_harvest_acceptance_with_nuts2_20260217 |
 | `bank_gl_binding_20261001` | Persist an explicit tenant-bound bank-to-ledger link; no inferred backfill. |
 | `bank_legacy_retirement_20261001` | Remove the competing bank model and its development-only legacy records. |
 | `beleg_altspeicher_entfernen_20261117` | Die alten Belegspeicher entfallen - DocFlow ist der einzige Belegspeicher (BELEG-052 S5). |
+| `beleg_artikel_indizes_20261203` | Indizes fuer Artikelauswahl und letzte Preise in der Belegposition (03.12.2026). |
 | `beleg_vordrucke_20260702` | admin: beleg_vordrucke — Druckvorlagen-Editor für Papier/PDF-Ausdrucke |
+| `belegnummer_reservierung_20261214` | Belegnummern beim Einstieg reservieren (Nutzervorgabe 02.12.2026, lueckenlos nach GoBD). |
+| `berichtsschemata_20261205` | Berichts-Engine: versionierte Berichtsschemata, Zeilen, Kontenselektoren, Berichtslaeufe (Finanz-Wave D4c). |
 | `bestandsbuchung_schluessel_20261124` | Buchungsschluessel fuer Bestandsbewegungen - doppelte Bewegungen technisch ausgeschlossen (24.11.2026). |
 | `bewerbung_einwilligung_20261006` | Das Verzeichnis der Aufbewahrungs-Einwilligungen — Nachweis und Widerruf. |
 | `bewerbung_erklaerung_fassung_20261006` | Die Einwilligungserklaerung in Fassungen — welchem Wortlaut zugestimmt wurde. |
@@ -138,6 +148,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `c4d5e6f7a8b9_add_harvest_acceptance_extensions_20260217` | add_harvest_acceptance_extensions_20260217 |
 | `c68442f4d6dd_kontrakt_klasse_variante_enum` | kontrakt_klasse_variante_enum |
 | `calendar_items_uix063` | UIX-063: Planungskalender Read-Model und ICS-Token. |
+| `coa_datev_automatikkonto_20261201` | DATEV-Automatikkonto am Sachkonto (M3, 01.12.2026). |
 | `comp_artikel_sperren_20260618` | COMP-SPERR-001: Artikel-Sperr-Engine (artikel_sperren) |
 | `compliance_pcn_audit_20260623` | DOM-COMPLIANCE-004: compliance_pcn_meldungen, pcn_status_log, vvvo/sachkunde registers, artikel_sperre_audit |
 | `compliance_register_mandant_20261104` | Batch 9: Compliance-Register und Zertifikate im Mandanten, Disposition und zertifikate_api entfernt. |
@@ -152,6 +163,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `controlling_module_initial_20260215` | controlling module initial tables |
 | `crm360_o2c_delivery_20260608` | Repair canonical sales delivery-note tables for CRM360 O2C. |
 | `crm_activity_canonical_20261029` | Unify the existing domain_crm.activities aggregate; preserve source provenance. |
+| `crm_betriebsprofil_vvvo_20261202` | VVVO-Nr. am Betriebsprofil (02.12.2026). |
 | `crm_campaigns_20260524` | CRM: campaign_templates, campaigns, campaign_recipients |
 | `crm_capture_inbox_kim_20260609` | crm_capture_inbox — Klärfall-Inbox für nicht zuordenbare Auto-Captures (KIM) |
 | `crm_consent_segments_20260305` | CRM: consent, segments and segment_members tables |
@@ -167,6 +179,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `crm_notifications_kim_l3_backend_20260609` | crm_notifications — internes Benachrichtigungs-/Postfach-System fuer KIM (KIM-L3-BACKEND-001) |
 | `crm_ownership_log_20260610` | crm_ownership_log — Übergabe-/Zuordnungs-Audit (DOM-CRM-004.3) |
 | `crm_phase4_opportunity_links_20260305` | CRM Phase 4: Opportunity links to offer/order, loss_reason |
+| `datev_journalexport_20261206` | Mandantengebundene, wiederabrufbare DATEV-Journalexporte. |
 | `desktop_runtime_repair_20260909` | Repair missing historical tables in a database already stamped at head. |
 | `dms_inbox_tenant_20261022` | dms_inbox: additive tenant_id fuer Queue-Isolation. |
 | `doc_allocations_20260915` | FSX-MENGENMODELL: positionsbezogene n:m-Zuordnung zwischen Belegen |
@@ -285,6 +298,8 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `flow_spine_lifecycle_20260417` | Extend flow spine instances with lifecycle state and timeline events |
 | `folgeartikel_fremdschluessel_20261124` | Folgeartikel referenziell: Artikel und Folgeartikel muessen im selben Mandanten existieren (24.11.2026). |
 | `foreign_goods_worklist_20260821` | Audit trail for the foreign-goods operator worklist. |
+| `fristen_kalender_20261207` | Fristenkalender: fachlich freigegebene regionale Feiertagsregel je Frist, historisiert; Frist an der Berichtigung. |
+| `fuhrpark_drucker_20261203` | Druckerzuordnung in der Fahrzeugakte. |
 | `fuhrpark_tables_speditionen_20260225` | Add Fuhrpark sub-tables and Speditionen Frachttarife |
 | `fuhrpark_tenant_ce_20261009` | Fuhrpark: additive tenant_id fuer Masken-CRUD (CE+MCP Isolation). |
 | `fuhrpark_vertiefung_20260616` | Fuhrpark Vertiefung: Statushistorie, Schaeden, Bussgeld |
@@ -300,10 +315,13 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `gobd_archiv_erechnung_20260301` | GoBD: Archiv (document_artifacts) + E-Rechnung XML-Speicher |
 | `gobd_aufbewahrungsfristen_20260301` | GoBD: domain_finance.aufbewahrungsfristen (operative Fristentabelle) |
 | `gobd_journal_hash_chain_trigger_20260303` | GoBD Hash-Chain: Trigger für journal_entries (sequence_number, hash_prev, hash_current) |
+| `governance_beschluesse_20261201` | Governance-Kern: Organe, Mandate, Sitzungen, Beschluesse, Abstimmungen, Nachweise (M3, 01.12.2026, ADR-089). |
 | `governance_ddl_log_20261026` | Record every schema change (DDL) independent of the tool that issues it. |
 | `governance_ddl_log_roles_20261026` | Prepare governance.ddl_events for separated database roles. |
 | `grundfutteranalysen_20260419` | Grundfutter-Laboranalysen: LUFA/VDLUFA-Prüfberichts-Schema (GfE-2023) |
+| `gutschrift_einwaende_20261215` | Einwaende gegen eine Gutschrift am DocFlow-Kopf (ERS ueber Docflow, Schnitt 3 - 15.12.2026). |
 | `gutschrift_ust_20261012` | Gutschrift: Umsatzsteuer je Position, Netto/Steuer/Brutto getrennt, Erloeskonto je Steuerschluessel. |
+| `gutschrift_vorsteuerkorrektur_20261206` | Vorsteuerkorrektur nach Widerspruch gegen eine Gutschrift: Verweis auf die Korrekturbuchung (Steuer-Wave D3d). |
 | `harvest_rule_store_20261015` | Append-only harvest rule, measurement, calculation and approval journal. |
 | `hr_applications_table_20260702` | hr: applications-Tabelle für Bewerbungs-Pipeline |
 | `hr_employee_files_20261019` | Canonical tenant-bound personal file metadata; no pilot persistence. |
@@ -327,6 +345,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `journal_number_tenant_20261005` | Journal numbers identify entries within a tenant, never across tenants. |
 | `journal_periode_nachfuellen_20261119` | Buchungsperiode der Journalbuchungen aus dem Buchungsdatum nachfuellen (M3). |
 | `journal_status_pflicht_20261124` | Journalstatus ist Pflicht: Vorgabe draft, NOT NULL, nur die vier Status des Buchungsdienstes (24.11.2026). |
+| `kontenplan_vorlage_20261204` | Branchenvorlage Kontenrahmen, Uebernahme je Mandant und versionierte Berichtszuordnung (Finanz-Wave D4a). |
 | `konto_sperre_20261012` | Kontosperre: ein gesperrtes Konto nimmt keine neue Buchungszeile an. |
 | `kontrakt_disposition_20261005` | Der Abruf einer kontrahierten Menge — als Tabelle, nicht als Laufzeit-DDL. |
 | `kontrakt_lifecycle_fixing_20260623` | DOM-CON-004 — Kontrakt Lifecycle, Fixing, Settlement Tabellen |
@@ -374,10 +393,12 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `mandantenantrag_20261126` | Mandantenantrag - Selbstanlage mit Freigabe durch eine Person (M8, 26.11.2026). |
 | `mask_action_audit_20260921` | Persist the audit contract already used by native mask commands. |
 | `mask_frontend_bridges_20260917` | Tabellen fuer Masken-Bruecken, die bisher ins Leere zeigten. |
+| `match_belegnachweis_20261206` | Vollständiger Belegnachweis gespeicherter Drei-Wege-Abgleiche. |
 | `mcp_tool_executions_20260921` | Transactional replay journal for authenticated ERP tool calls. |
 | `mde_inbox_hardening_20260821` | Harden the existing mobile sync queue for the MDE operator inbox. |
 | `meldewesen_lifecycle_20260623` | DOM-MEL-004 — Meldewesen Lifecycle Tabellen (Intrastat/ELSTER/ATLAS) |
 | `mengeneinheit_aeins_felder_20261124` | Mengeneinheiten-Stamm mit den Feldern der Grundmengeneinheit nach a.eins (24.11.2026). |
+| `mengeneinheitengruppe_artikel_20261211` | Mengeneinheitengruppe am Artikel, Vorschlag aus der Warengruppe (Spec preisbezug-saatguteinheiten-20261210, PR 1). |
 | `merge_agent_job_runner_20260626` | Merge Alembic heads: agent_proposals + job_runner_tables_repair. |
 | `merge_crm_capture_pos_fiscal_20260609` | Merge CRM capture inbox and POS fiscal provider branches. |
 | `merge_crm_ownership_prod_20260610` | Merge CRM ownership and production-readiness migration branches. |
@@ -399,8 +420,10 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `merge_wave104_20260326` | Merge Wave 104 migrations with main head |
 | `mobile_event_queue_20260619` | MOB-SYNC-001: Mobile Offline-Sync Event-Queue |
 | `nebenbuch_abstimmung_tabelle_20261123` | Die Nebenbuch-Abstimmung bekommt ihre Tabelle auch auf einer frischen Installation (M3). |
+| `nebenkostenvorgaben_20261214` | Kalkulatorische Nebenkostenvorgaben je Artikel oder Warengruppe (Spec preisbezug-saatguteinheiten-20261210, PR 3). |
 | `neuro_step_audit_einkauf_tenant_20260405` | neuro_step_audit_trace + einkauf_bestellungen.tenant_id |
 | `neuroassist_state_graph_confidence_ledger_20260329` | Neuro State Graph + Confidence Ledger tables |
+| `niederlassungen_standard_20261203` | Systemniederlassungen je Mandant: 0 Hauptgeschaeftsstelle, 10 Strecke, 11 Vorkaeufe (03.12.2026). |
 | `normalize_finance_hr_contracts_20260610` | Normalize finance account values and restore HR shift schema. |
 | `nummernkreis_mandant_cascade_20261102` | Nummernkreise gehoeren dem Mandanten: Fremdschluessel mit ON DELETE CASCADE. |
 | `offene_posten_fields_crud_20260214` | Extend offene_posten with L3 fields for full CRUD. |
@@ -412,8 +435,11 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `ops_wave106_operations_crud_20260519` | Wave 106: Operations CRUD — Versicherungen, Wartung/Anlagen, Tankstelle/Zapfungen, |
 | `ops_wave107_remaining_stubs_20260520` | ops_wave107_remaining_stubs — DB tables for critical in-memory stores |
 | `optimize_procurement_indexes_20260213` | Optimize indexes for documents/procurement frequent query paths. |
+| `partner_bankverbindungen_20261207` | Kanonische Partner-Bankverbindung (Z1, Zahlungsverkehr-Konsolidierung 07.12.2026). |
 | `partner_kontonummern_20261102` | Stufe 3b Geschaeftspartnerstamm: eigene Debitoren- und Kreditorennummer je Partner. |
 | `partner_rueckfuellung_20261101` | Stufe 2 Geschaeftspartnerstamm: bestehende Kunden und Lieferanten Partnern zuordnen. |
+| `partner_steuerstatus_20261203` | Steuerstatus des Geschaeftspartners mit Gueltigkeit und Nachweis (03.12.2026, Steuer-Wave B). |
+| `partnersuche_plz_ort_20261215` | Partnersuche im Beleg auch nach PLZ und Ort (Vorgabe 14.12.2026 "Belegeinstieg wie L3"). |
 | `pcn_meldungen_20260326` | PCN-Meldungen Persistenz-Tabelle (Wave 104 Gap-D) |
 | `perf_indexes_apply_20260602` | Catch-up: Performance-Indizes auf bereits migrierten DBs anlegen. |
 | `perf_indexes_multitenant_20260408` | perf: add missing database indexes for multi-tenant queries |
@@ -431,6 +457,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `pos_zahlarten_aktionen_20260930` | Zahlarten und Kassenaktionen bekommen eine Migration. |
 | `position_preisbezug_20261124` | Belegposition mit Preisbezugsmenge - Preis je 100 Liter, ohne die Menge umzurechnen (24.11.2026). |
 | `postfach_microsoft_20261008` | Postfaecher: Anbieter Microsoft 365. |
+| `preisbezug_position_20261214` | Preisbezugsabbild an der Belegposition (Spec preisbezug-saatguteinheiten-20261210, PR 2). |
 | `preisfindung_rabattregeln_20261005` | Rollenrabatte als Tabelle — und ein Rabatt bleibt unter hundert Prozent. |
 | `pricing_staffelrabatt_artikel_m2m_20260702` | pricing: staffelrabatte <-> artikel als many-to-many |
 | `pricing_staffelrabatte_20260701` | pricing: staffelrabatte Tabelle anlegen |
@@ -486,6 +513,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `ruestlisten_tabelle_20261103` | Rüstlisten (Kommissioniervorbereitung): Tabelle, die der Weg /lager/ruestliste schon benutzt. |
 | `runtime_ddl_to_migrations_20261026` | Move schema objects that the application created at request time into the migration chain. |
 | `runtime_sweep_repair_20260702` | RUNTIME-SWEEP-REPAIR-001: Fresh-DB-Drift schliessen (SPEC-P0-02). |
+| `saatgut_eh_20261214` | Saatgut nach EH: Deklaration am Artikel, Partiewerte an der Charge, Abbild an der Belegposition. |
 | `sales_ab_preisabweichung_20260623` | DOM-SALES-004: sales_ab_status_log, lieferschein_close_log, sales_preisabweichungen |
 | `sales_angebot_auftrag_tables_20260225` | Add sales_offers, sales_offer_items, sales_orders, sales_order_items to domain_crm |
 | `sales_beleg_druck_buchung_20260917` | Druck- und Buchungsstand an Auftrag und Angebot. |
@@ -500,30 +528,46 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `screen_definition_drafts_20260916` | Studio ScreenDefinition drafts for Masken-Studio persistency. |
 | `seed_anlage1_abzugstabelle_template_20260303` | seed Anlage 1 (Abzugstabelle Qualität) amendment template |
 | `seed_default_tenant_20260214` | seed default tenant for foreign-key constrained domain tables |
+| `selbstfakturierung_20261203` | Gutschriftsverfahren: Vereinbarung mit Gueltigkeit, steuerlicher Widerspruch (03.12.2026, Steuer-Wave B). |
 | `self_billing_m3_konsolidierung_20261127` | Self-Billing M3: Agrar-Erweiterung an DocFlow + Idempotenz. |
 | `service_anfragen_20261027` | Service-Anfragen und ihre Rueckmeldungen liegen in der Datenbank. |
 | `spiegel_quellreferenz_20261125` | Spiegelbetrieb L3: Quellreferenz je uebernommenem Datensatz und Uebernahmeprotokoll (M6, 25.11.2026). |
+| `standardartikel_rolle_20261210` | Standardrolle am Artikel: fester Bezug der Fachlogik auf Standardartikel (10.12.2026). |
+| `standardrollen_umbenennen_20261210` | Standardrollen umbenennen: gespeicherte Rollen aus #331 auf die Systemfunktionen aus #332 (10.12.2026). |
+| `steuerfall_merkmale_20261203` | Merkmale fuer die Steuerfindung am Artikel (03.12.2026, Steuer-Wave C). |
 | `steuernachweis_mandant_20261001` | Steuerliche Nachweise bekommen eine Migration — und einen Mandanten. |
+| `steuernachweise_20261203` | Steuerliche Nachweise je Beleg: Gelangens- und Ausfuhrnachweis mit Frist (03.12.2026, Steuer-Wave C). |
+| `steuersaetze_20261203` | Versionierte Steuersaetze je Mandant fuer die Steuerfindung (03.12.2026, Wave A). |
 | `steuerschluessel_aufwandskonto_20261013` | Steuerschluessel tragen ein Aufwandskonto fuer Eingangsbelege. |
 | `steuerschluessel_einheit_20261012` | Steuerschluessel: eine Quelle. Erloeskonto und Paragraf-24-Kennzeichen an ``tax_keys``. |
+| `steuerzuordnungen_20261204` | Zuordnung Steuerkategorie -> Konten, UStVA-Kennzahlen, DATEV-BU je Mandant, versioniert mit Freigabe (Wave D). |
+| `strecke_altstruktur_entfernen_20261208` | Alte Streckenstruktur entfernen (Z2d-3b, Nutzerentscheidung 08.12.2026). |
 | `streckengeschaefte_table_merge_20260424` | Streckengeschaefte persistent (public.streckengeschaefte); merge mehrerer Alembic-Heads. |
 | `studio_history_20261014` | Transactional append-only Studio revision history. |
+| `suchbegriff_suchschluessel_20261202` | Suchbegriff am Geschaeftspartner, Suchschluessel mit Praefix-Index (02.12.2026). |
 | `supply_chain_events_20260610` | supply_chain_events — append-only Ketten-Ereignis-Log (DOM-SUPPLY-004.2) |
 | `tank_adapter_20260821` | Tank adapter inbox and delivery-note handover. |
 | `tapi_calls_20260603` | TAPI/Telefonie — eingehende Anrufe für Click-to-Customer-Popup. |
 | `tax_account_category_20261019` | Steuerkonten: Kategorie ``tax`` auf die Kategorien des Kontenplan-Schemas umstellen. |
 | `team_calendar_20260821` | Team calendar ownership and privacy model. |
 | `user_screen_overlays_uix071` | UIX-071 user screen overlays. |
+| `ust_id_pruefungen_20261203` | Pruefprotokoll der USt-IdNr. (VIES/BZSt) je Mandant (03.12.2026, Steuer-Wave B). |
+| `ustva_quelle_20261206` | Berechnungsquelle im UStVA-Snapshot speichern. |
 | `ustva_voranmeldungen_20260527` | UStVA Voranmeldungen Tabelle (§ 18 UStG ELSTER-Übertragung). |
 | `vat_codes_entfernt_20261012` | vat_codes entfaellt: Steuerschluessel kommen allein aus domain_erp.tax_keys. |
 | `vat_return_bearbeiter_20261027` | UStVA-Anmeldungen speichern, wer berechnet, geprueft, freigegeben und uebermittelt hat. |
 | `verkauf_fehlende_spalten_20260929` | Fuenf Spalten, die der Code schreibt und keine Migration anlegt. |
 | `versandwege_echt_20261008` | Versandwege: Anfragen mit Mandant, Mahnungen mit Versandweg. |
+| `vertreter_am_partner_20261214` | Vertreter am Geschaeftspartner (Vorgabe 14.12.2026: Belegeinstieg wie L3). |
 | `waage_tenant_20261030` | Bind operations scales to verified tenant; leave unknown legacy ownership unassigned. |
 | `waagen_wiegungen_mandant_20261103` | Waagen und Alt-Wiegungen im selben Mandantenmuster wie die uebrigen domain_ops-Tabellen. |
 | `warehouse_schema_repair_20260626` | WAREHOUSE-REPAIR-001: domain_inventory.warehouses fehlende Spalten nachziehen. |
 | `warehouse_wms_structure_20260517` | WMS warehouse zones, bins, bin_stock, pick_lists and pick_list_lines |
+| `warengruppe_fk_20261210` | Artikel -> Warengruppe als mandantengebundener Fremdschluessel (ADR artikelmodell-20261210, Entscheidung 3). |
 | `wave3_wf_trigger_log_20260618` | wave3: wf_trigger_log + bank_statements + bank_statement_lines + waagen_quittungen |
+| `we_re_20261208` | WE/RE-Verpflichtungen (Z2d, Nutzerentscheidung 08.12.2026): bestaetigte Streckenlieferung ohne Rechnung. |
+| `we_re_abzug_20261208` | WE/RE-Mengenabzug bei Schlussabrechnung (Z2c, 08.12.2026). |
+| `we_re_verrechnung_20261208` | WE/RE-Verrechnung (Z2d-2, 08.12.2026): welche Rechnungsposition welche Lieferposition mit welcher Menge und welchem |
 | `webhook_zustellprotokoll_20261001` | Ein Zustellversuch braucht einen Nachweis. |
 | `webshop_tabellen_20261020` | Webshop-Anbindung: Konfigurationen, Bestellungen und Synchronisationsprotokoll als Tabellen. |
 | `wf_cockpit_persist_20260625` | WF-COCKPIT-PERSIST-001: Persistente Workflow-Cockpit-Tabellen. |
@@ -533,5 +577,9 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `wms_material_flow_stock_link_20260619` | WMS-FLOW-001: silo_cells current_stock_kg + BAB-Umlagen-Tabelle |
 | `wms_pickposition_stand_20261110` | WMS-Pickposition fuehrt ihren Stand (BELEG-052 Phase 1). |
 | `wms_warehouse_aisles_20260612` | WMS: Lager-Gang (warehouse_aisles) + optionale Zuordnung auf warehouse_bins. |
+| `zm_belegnachweise_20261206` | Geprüfte Meldezeilen zur Zusammenfassenden Meldung je Belegposition. |
+| `zm_entgeltaenderungen_20261207` | ZM: nachtraegliche Entgeltaenderungen getrennt von Berichtigungen (UStAE 18a.4 / 18a.5). |
+| `zm_meldestaende_20261206` | Unveränderliche ZM-Berichtigungen und Meldestände. |
+| `zm_randfaelle_20261207` | ZM-Randfaelle nach Review 07.12.2026: Belegdatum neben dem Aenderungszeitpunkt, begruendete Fristausnahme. |
 | `zusammenfuehrung_20261005_eudr_uebermittlung_trifft_bank_gl_` | Fuehrt die beiden Koepfe zusammen: EUDR-Uebermittlung und Bank-GL-Bindung. |
 | `zusammenfuehrung_20261005_preis_journal` | Fuehrt die beiden Koepfe zusammen: Preisfindung und Journalnummer. |

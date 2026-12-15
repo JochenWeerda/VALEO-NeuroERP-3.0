@@ -89,11 +89,13 @@
     "app/agrar/feldbuch/naehrstoff.py",
     "app/api/v1/schemas/agrar.py",
     "app/core/agrar_units.py",
+    "app/core/preisbezug.py",
     "app/core/screen_definitions_cluster_portal.py",
     "app/core/screen_definitions_kontrolle_batch12.py",
     "app/infrastructure/models/__init__.py",
     "app/infrastructure/models/agrar_models.py",
-    "app/seeds/inventory_seed.py"
+    "app/seeds/inventory_seed.py",
+    "app/services/branchenprofil_warengruppen.py"
    ],
    "schreiber": [
     "app/api/v1/endpoints/agrar_feldbuch.py",
@@ -103,7 +105,8 @@
     "app/api/v1/endpoints/portal_feldbuch.py",
     "app/core/screen_definitions.py",
     "app/core/screen_definitions_listen.py",
-    "app/domains/agrar/api/duenger.py"
+    "app/domains/agrar/api/duenger.py",
+    "app/finance/berichtsengine.py"
    ],
    "worker": [],
    "identitaet": {
@@ -214,7 +217,7 @@
     "token": 5
    },
    "standardmandant_stellen": [
-    "app/api/v1/endpoints/compliance.py:797",
+    "app/api/v1/endpoints/compliance.py:727",
     "app/seeds/inventory_seed.py:20"
    ],
    "null_stellen": [],
@@ -245,9 +248,16 @@
    ],
    "leser": [
     "app/api/v1/endpoints/crm_kim.py",
+    "app/api/v1/endpoints/saatgutberatung.py",
     "app/api/v1/endpoints/vermehrungsvertrag.py",
     "app/api/v1/schemas/agrar.py",
+    "app/api/v1/schemas/docflow_schemas.py",
+    "app/api/v1/schemas/inventory.py",
+    "app/api/v1/schemas/inventory_lot_bundle_schemas.py",
     "app/core/agrar_units.py",
+    "app/core/belegvertrag.py",
+    "app/core/preisbezug.py",
+    "app/finance/agrar_rollenkatalog.py",
     "app/infrastructure/models/__init__.py",
     "app/infrastructure/models/agrar_models.py",
     "app/seeds/inventory_seed.py",
@@ -255,12 +265,16 @@
     "app/services/article_image_enrichment.py",
     "app/services/article_import.py",
     "app/services/bedarfsdeckung_service.py",
+    "app/services/branchenprofil_warengruppen.py",
     "app/services/gap_pipeline.py",
     "app/services/kaeufergruppe.py",
+    "app/services/mengeneinheiten_grund.py",
     "app/services/milchvieh_crosssell_service.py",
     "app/services/notification_service.py",
     "app/services/portal_intelligence_service.py",
     "app/services/portal_interessent_service.py",
+    "app/services/saatgut_position.py",
+    "app/services/saatgutberatung.py",
     "app/services/whatsapp_agent_service.py",
     "services/ai/app/api/v1/endpoints/agents.py",
     "services/ai/app/api/v1/endpoints/assistants.py"
@@ -275,6 +289,7 @@
     "app/api/v1/endpoints/portal_feldbuch.py",
     "app/core/screen_definitions.py",
     "app/core/screen_definitions_listen.py",
+    "app/core/screen_definitions_stamm.py",
     "app/crm/seed.py",
     "app/domains/agrar/api/saatgut.py",
     "app/services/ist_aggregation_service.py",
@@ -285,10 +300,10 @@
     "dienst": 2,
     "kopfzeile": 1,
     "standardmandant": 2,
-    "token": 7
+    "token": 8
    },
    "standardmandant_stellen": [
-    "app/api/v1/endpoints/compliance.py:797",
+    "app/api/v1/endpoints/compliance.py:727",
     "app/seeds/inventory_seed.py:20"
    ],
    "null_stellen": [
@@ -344,7 +359,7 @@
     "token": 2
    },
    "standardmandant_stellen": [
-    "app/api/v1/endpoints/compliance.py:797",
+    "app/api/v1/endpoints/compliance.py:727",
     "app/services/calendar_projection_service.py:911"
    ],
    "null_stellen": [],
@@ -1038,6 +1053,7 @@
     "app/api/v1/endpoints/crm_consents.py",
     "app/api/v1/endpoints/crm_kim.py",
     "app/api/v1/endpoints/crm_partner_klaerfaelle.py",
+    "app/api/v1/endpoints/dauerauftraege.py",
     "app/api/v1/endpoints/debtors.py",
     "app/api/v1/endpoints/kunden_stamm_pflege.py",
     "app/api/v1/endpoints/portal_kundenzugaenge.py",
@@ -1083,6 +1099,8 @@
     "app/reports/services.py",
     "app/repositories/drying_rule_repository.py",
     "app/security/audit_service.py",
+    "app/services/beleg_abladestellen.py",
+    "app/services/beleg_erechnung.py",
     "app/services/beleg_liste.py",
     "app/services/crm_compat_service.py",
     "app/services/crm_lead_service.py",
@@ -1163,6 +1181,7 @@
    ],
    "identitaet": {
     "dienst": 14,
+    "kopfzeile": 1,
     "nutzlast": 8,
     "standardmandant": 6,
     "token": 28
@@ -1197,13 +1216,13 @@
     "app/api/v1/endpoints/compat.py:1570",
     "app/api/v1/endpoints/compat.py:1593",
     "app/services/mcp_execution_service.py:3138",
-    "modules/agrar/services/tax_profile_service.py:149",
-    "modules/agrar/services/tax_profile_service.py:165"
+    "modules/agrar/services/tax_profile_service.py:159",
+    "modules/agrar/services/tax_profile_service.py:175"
    ],
    "gemeinsam_stellen": [
     "app/services/mcp_execution_service.py:3138",
-    "modules/agrar/services/tax_profile_service.py:149",
-    "modules/agrar/services/tax_profile_service.py:165"
+    "modules/agrar/services/tax_profile_service.py:159",
+    "modules/agrar/services/tax_profile_service.py:175"
    ],
    "daten": {
     "zeilen": 6,
@@ -1544,11 +1563,19 @@
     "app/domains/finance/domain/entities/__init__.py",
     "app/domains/finance/domain/entities/account.py",
     "app/domains/shared/domain_events.py",
+    "app/finance/agrar_kontierung.py",
+    "app/finance/bilanzausweis.py",
     "app/finance/export_sepa.py",
     "app/finance/jahresabschluss.py",
     "app/finance/personenkonto.py",
+    "app/finance/rohertrag.py",
     "app/finance/router.py",
+    "app/finance/steuerfindung/anzahlung.py",
+    "app/finance/steuerfindung/gutschrift.py",
+    "app/finance/steuerfindung/voranmeldung.py",
     "app/finance/ustva.py",
+    "app/finance/we_re.py",
+    "app/finance/zahlungsbuchung.py",
     "app/infrastructure/models/__init__.py",
     "app/infrastructure/models/journal.py",
     "app/security/access_control.py",
@@ -1576,6 +1603,7 @@
     "app/api/v1/endpoints/crm_account_hierarchy.py",
     "app/communication/crisis_plan.py",
     "app/core/repository.py",
+    "app/finance/kontenplan_vorlage.py",
     "app/finance/steuerschluessel.py",
     "app/infrastructure/repositories/implementations.py",
     "app/infrastructure/repositories/interfaces.py",
@@ -1596,7 +1624,7 @@
    ],
    "null_stellen": [],
    "gemeinsam_stellen": [
-    "app/finance/steuerschluessel.py:290"
+    "app/finance/steuerschluessel.py:293"
    ],
    "daten": {
     "zeilen": 49,
@@ -1636,11 +1664,13 @@
     "app/api/v1/endpoints/liquidity.py",
     "app/api/v1/endpoints/liquidity_planning.py",
     "app/api/v1/endpoints/mask_frontend_bridges.py",
+    "app/api/v1/endpoints/op_skonto_auszifferung.py",
     "app/api/v1/endpoints/open_items.py",
     "app/api/v1/endpoints/subsidiary_ledger_reconciliation.py",
     "app/crm/router.py",
     "app/finance/op_saldo.py",
     "app/finance/router.py",
+    "app/finance/we_re.py",
     "app/services/closing_checklist_validation.py",
     "app/services/finance_datev_service.py",
     "app/services/finance_mahnstufe_service.py",
@@ -1652,18 +1682,14 @@
     "app/services/spiegel_op_abgleich.py"
    ],
    "schreiber": [
-    "app/api/v1/endpoints/credit_debit_memos.py",
-    "app/api/v1/endpoints/dauerauftraege.py",
     "app/api/v1/endpoints/erechnung_import.py",
     "app/api/v1/endpoints/ers_settlement.py",
-    "app/api/v1/endpoints/fibu_zahlungsmeldungen.py",
-    "app/api/v1/endpoints/op_skonto_auszifferung.py",
     "app/api/v1/endpoints/payment_matching.py",
     "app/api/v1/endpoints/payment_runs.py",
     "app/api/v1/endpoints/purchase_invoice_verification.py",
     "app/api/v1/endpoints/rohware_sammelabrechnung.py",
-    "app/api/v1/endpoints/strecke.py",
     "app/api/v1/endpoints/zinsabrechnung.py",
+    "app/finance/aufrechnung.py",
     "app/services/agrar_settlement_service.py",
     "app/services/einkauf_compat_service.py",
     "app/services/finance_belegbuchung.py",
@@ -1671,17 +1697,16 @@
     "app/services/finance_dunning_service.py",
     "app/services/finance_eingangsrechnung_buchung.py",
     "app/services/sales_posting_service.py",
-    "app/services/self_billing_buchung.py",
-    "app/services/wf_trigger_service.py"
+    "app/services/self_billing_buchung.py"
    ],
    "worker": [
     "app/services/scheduler_service.py"
    ],
    "identitaet": {
-    "kopfzeile": 2,
+    "kopfzeile": 1,
     "nutzlast": 1,
     "standardmandant": 1,
-    "token": 20
+    "token": 17
    },
    "standardmandant_stellen": [
     "app/finance/router.py:396",
@@ -2743,6 +2768,8 @@
     "app/api/v1/endpoints/eudr_register.py",
     "app/api/v1/endpoints/export_service.py",
     "app/api/v1/endpoints/inventory_operations.py",
+    "app/api/v1/endpoints/saatgutberatung.py",
+    "app/api/v1/endpoints/vat_return_export.py",
     "app/api/v1/schemas/compat_schemas.py",
     "app/api/v1/schemas/eudr_register_schemas.py",
     "app/api/v1/schemas/inventory.py",
@@ -2761,27 +2788,34 @@
     "app/core/screen_definitions_lager_workbench.py",
     "app/core/screen_definitions_stamm_batch13.py",
     "app/core/settlement_e2e_reference.py",
+    "app/core/steuerarten.py",
     "app/domains/inventory/api/charge_lineage.py",
     "app/domains/logistik/sendung.py",
     "app/domains/operations/models.py",
     "app/finance/export_sepa.py",
+    "app/finance/steuerfindung/engine.py",
+    "app/finance/steuerfindung/kategorien.py",
     "app/finance/steuerschluessel.py",
     "app/infrastructure/models/__init__.py",
     "app/infrastructure/models/futtermittel_models.py",
     "app/infrastructure/models/l3c_models.py",
+    "app/services/beleg_artikel.py",
+    "app/services/beleg_positionsauswahl.py",
     "app/services/compliance_service.py",
-    "app/services/docflow_service.py",
     "app/services/esg_footprint_service.py",
     "app/services/eudr_register_service.py",
     "app/services/feed_produktion_lifecycle_service.py",
     "app/services/lagergeld_rechnung.py",
     "app/services/report_print_service.py",
+    "app/services/saatgut_position.py",
+    "app/services/saatgutberatung.py",
     "app/services/warehouse_service.py",
     "services/ai/app/api/v1/endpoints/agents.py",
     "services/ki-usability/app/services/action_registry.py"
    ],
    "schreiber": [
     "app/api/v1/endpoints/beleg_vordrucke.py",
+    "app/api/v1/endpoints/belege.py",
     "app/api/v1/endpoints/charges.py",
     "app/api/v1/endpoints/compat.py",
     "app/api/v1/endpoints/compliance.py",
@@ -2798,6 +2832,9 @@
     "app/core/screen_definitions_listen.py",
     "app/core/screen_definitions_stamm.py",
     "app/domains/operations/repository.py",
+    "app/finance/steuerfindung/beleg.py",
+    "app/finance/steuerfindung/voranmeldung.py",
+    "app/services/docflow_service.py",
     "app/services/feed_production_chain_service.py",
     "app/services/harvest_acceptance_service.py",
     "app/services/inventory_compat_service.py",
@@ -2811,10 +2848,10 @@
     "kopfzeile": 1,
     "nutzlast": 1,
     "standardmandant": 3,
-    "token": 14
+    "token": 17
    },
    "standardmandant_stellen": [
-    "app/api/v1/endpoints/compliance.py:797",
+    "app/api/v1/endpoints/compliance.py:727",
     "app/api/v1/endpoints/reklamation_api.py:121",
     "app/infrastructure/models/futtermittel_models.py:92"
    ],
@@ -2825,7 +2862,7 @@
     "app/api/v1/endpoints/compat.py:1593"
    ],
    "gemeinsam_stellen": [
-    "app/finance/steuerschluessel.py:290"
+    "app/finance/steuerschluessel.py:293"
    ],
    "daten": {
     "zeilen": 79,
@@ -2874,6 +2911,7 @@
     "app/api/v1/endpoints/personal.py",
     "app/core/screen_definitions.py",
     "app/core/screen_definitions_listen.py",
+    "app/core/screen_definitions_stamm.py",
     "app/domains/operations/repository.py",
     "app/domains/verladung/repository.py",
     "app/services/einkauf_compat_service.py",
@@ -3058,6 +3096,7 @@
     "app/infrastructure/models/__init__.py"
    ],
    "leser": [
+    "app/api/v1/endpoints/auto_matching.py",
     "app/api/v1/endpoints/compliance_dsgvo.py",
     "app/api/v1/endpoints/export_service.py",
     "app/api/v1/endpoints/gobd_archiv.py",
@@ -3086,7 +3125,7 @@
     "app/workers/cleanup_worker.py"
    ],
    "identitaet": {
-    "token": 9
+    "token": 10
    },
    "standardmandant_stellen": [],
    "null_stellen": [],
@@ -3293,6 +3332,7 @@
     "app/services/geo_pipeline.py",
     "app/services/notification_service.py",
     "app/services/studio_semantic_model.py",
+    "app/services/waehrungskurse.py",
     "app/services/workflow_guards.py",
     "modules/agrar/services/vat_service.py",
     "services/ai/app/api/v1/endpoints/assistants.py",

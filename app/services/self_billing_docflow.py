@@ -1,7 +1,8 @@
-"""Self-Billing in DocFlow (BELEG-052): purchase_invoice ist führender Beleg.
+"""Gutschriftsverfahren (Selbstfakturierung, § 14 Abs. 2 Satz 2 UStG) in DocFlow: purchase_invoice ist der Beleg.
 
-``domain_finance.self_billing_invoices`` bleibt Agrar-Erweiterung (Steuerkontext, E-Rechnung,
-Dispute) und verweist auf den DocFlow-Kopf — keine dauerhafte Doppelbelegführung.
+Seit 15.12.2026 (ERS ueber Docflow, Schnitt 3) stellt die Erntefreigabe die Gutschrift ueber ``stelle_gutschrift_aus``
+aus: Entwurf, Freigabe (Belegnummer aus dem Nummernkreis) und Buchung (Journal, Kreditorposten) in DocFlow, in der
+Transaktion der Freigabe. Einwaende (Widerspruch, Beanstandung) haengen am DocFlow-Kopf (``gutschrift_einwaende``).
 
 Wichtig: Die Anlage hier darf die Aufrufer-Transaktion nicht committen (Erntefreigabe
 läuft in ``begin_nested``). Deshalb kein ``DocflowService.create_document`` /
@@ -38,10 +39,14 @@ def lege_self_billing_beleg_an(
     harvest_acceptance_id: Optional[str],
     akteur: str,
     document_date: Optional[Union[date, datetime]] = None,
+    ware: Optional[dict] = None,
+    bausteine: Optional[dict] = None,
 ) -> str:
     """Legt DocFlow-``purchase_invoice``-Entwurf an; ohne Session-Commit.
 
     ``document_date`` steuert historische Steuerschlüssel (Lieferdatum); Default: Geschäftstag.
+    ``ware`` (Erntefreigabe, ``app.services.ers_ernte.warenposition``): echte Warenposition mit Abrechnungsmenge B,
+    Preis je t und Nachweis statt der Pauschalzeile; ihr Netto muss ``net_amount`` treffen.
     """
     from app.api.v1.schemas.docflow_schemas import DocflowCreateRequest, DocflowLineInput
     from app.services.docflow_create_command import _apply_create
@@ -88,6 +93,17 @@ def lege_self_billing_beleg_an(
         belegdatum = document_date
     else:
         belegdatum = datetime.combine(document_date, time(), tzinfo=timezone.utc)
+    if ware is not None:
+        zeile = DocflowLineInput(**{k: v for k, v in ware.items() if k != "metadata"}, tax_code=tax_code)
+    else:
+        zeile = DocflowLineInput(
+            article_number=position.artikel_nr,
+            description=position.bezeichnung,
+            quantity=position.menge,
+            unit=position.einheit,
+            unit_price=position.einzelpreis if variante.mit_preisen else 0,
+            tax_code=position.steuerschluessel,
+        )
     anfrage = DocflowCreateRequest(
         doc_type=ART,
         doc_number=entwurf,
@@ -98,21 +114,97 @@ def lege_self_billing_beleg_an(
         document_date=belegdatum,
         idempotency_key=None,  # Aufrufer (Ernte-_run) besitzt Idempotenz; kein create_snapshot-Commit
         **partner,
-        items=[
-            DocflowLineInput(
-                article_number=position.artikel_nr,
-                description=position.bezeichnung,
-                quantity=position.menge,
-                unit=position.einheit,
-                unit_price=position.einzelpreis if variante.mit_preisen else 0,
-                tax_code=position.steuerschluessel,
-            )
-        ],
+        items=[zeile],
+        bausteine=bausteine or {},
     )
     service = DocflowService(db, tenant_id, akteur or "self_billing")
     doc_id = _apply_create(service, anfrage, None)
     db.flush()
+    if ware is not None:
+        from app.services.ers_ernte import schreibe_positionsmetadaten
+
+        summe = db.execute(text("SELECT total_net FROM domain_docflow.document_headers WHERE tenant_id = :t AND id = :d"),
+                           {"t": tenant_id, "d": str(doc_id)}).scalar()
+        if summe is None or Decimal(str(summe)) != netto:
+            raise ConflictError("Warenposition der Gutschrift trifft den Warenwert der Berechnung nicht.")
+        schreibe_positionsmetadaten(db, tenant_id, str(doc_id), ware.get("metadata") or {})
     return str(doc_id)
+
+
+def pflichttexte(taxation_type: str, satz: Decimal) -> dict[str, str]:
+    """Pflichtangaben der Gutschrift als Kopfbaustein ``texte`` - stehen auf Druck und Beleg.
+
+    § 14 Abs. 4 Satz 1 Nr. 10 UStG: die Angabe "Gutschrift". § 24 UStG: der Durchschnittssatz des Landwirts.
+    § 19 UStG: Hinweis auf die Kleinunternehmerregelung (keine Steuer ausgewiesen).
+    """
+    satz_text = f"{Decimal(str(satz)).normalize():f}".replace(".", ",")
+    if taxation_type == "ustg24_flat_rate":
+        kopf = f"Durchschnittssatzbesteuerung nach § 24 UStG, Steuersatz {satz_text} %."
+    elif taxation_type == "small_business":
+        kopf = "Kleinunternehmer nach § 19 UStG - keine Umsatzsteuer ausgewiesen."
+    else:
+        kopf = f"Umsatzsteuer {satz_text} %."
+    return {
+        "betreff": "Gutschrift",
+        "kopftext": kopf,
+        "fusstext": "Gutschrift im Sinne des § 14 Abs. 2 Satz 2 UStG. Abrechnung durch den Leistungsempfaenger "
+                    "aufgrund vorheriger Vereinbarung.",
+    }
+
+
+def stelle_gutschrift_aus(
+    db: Session,
+    tenant_id: str,
+    *,
+    supplier_id: str,
+    tax_code: str,
+    taxation_type: str,
+    satz: Decimal,
+    netto: Decimal,
+    ware: dict,
+    acceptance_id: str,
+    acceptance_number: str,
+    akteur: str,
+    belegdatum: Union[date, datetime],
+    steuerkontext: Optional[dict] = None,
+) -> dict:
+    """Gutschrift zur Ernteannahme: anlegen, freigeben, buchen - ohne eigenen Abschluss (Transaktion der Freigabe).
+
+    ``steuerkontext`` (Besteuerungsart und Ergebnis der Steuerfindung zum Lieferdatum) steht an der Warenposition
+    (``metadata.gutschriftsverfahren``) - nach der Buchung unveraenderlich; ein Storno rechnet nie neu.
+    Gibt den gebuchten Kopf zurueck (id, doc_number, total_net, total_tax, total_gross)."""
+    from app.api.v1.schemas.docflow_schemas import DocflowPostRequest
+    from app.services.docflow_service import DocflowService
+
+    kontext = {"taxation_type": taxation_type, "tax_code": tax_code, "rate": str(satz),
+               **{k: str(v) if isinstance(v, (Decimal, date)) else v for k, v in (steuerkontext or {}).items()}}
+    ware = {**ware, "metadata": {**(ware.get("metadata") or {}), "gutschriftsverfahren": kontext}}
+    doc_id = lege_self_billing_beleg_an(
+        db, tenant_id, supplier_id=supplier_id, invoice_number=f"GS-{acceptance_number}", tax_code=tax_code,
+        net_amount=netto, description=f"Gutschrift Ernteannahme {acceptance_number}",
+        harvest_acceptance_id=acceptance_id, akteur=akteur, document_date=belegdatum, ware=ware,
+        bausteine={"texte": pflichttexte(taxation_type, satz)})
+    svc = DocflowService(db, tenant_id, akteur)
+    svc.release(doc_id, f"ers-gutschrift-freigeben-{acceptance_id}", None, akteur, commit=False)
+    tag = belegdatum.date() if isinstance(belegdatum, datetime) else belegdatum
+    svc.post_document(doc_id, DocflowPostRequest(idempotency_key=f"ers-gutschrift-buchen-{acceptance_id}",
+                                                 posting_date=tag, posted_by=akteur), commit=False)
+    kopf = db.execute(text(
+        "SELECT id, doc_number, status, total_net, total_tax, total_gross FROM domain_docflow.document_headers "
+        "WHERE tenant_id = :t AND id = :id"), {"t": tenant_id, "id": doc_id}).mappings().one()
+    if kopf["status"] != "posted":
+        raise ConflictError("Gutschrift der Ernteannahme ist nicht gebucht.")
+    return dict(kopf)
+
+
+def gutschrift_der_annahme(db: Session, tenant_id: str, acceptance_id: str) -> Optional[dict]:
+    """Der gebuchte (oder stornierte) DocFlow-Kopf der Gutschrift zu einer Ernteannahme."""
+    zeile = db.execute(text(
+        "SELECT id, doc_number, status, total_gross FROM domain_docflow.document_headers "
+        "WHERE tenant_id = :t AND doc_type = :a AND source_system = :q AND source_ref = :r AND deleted_at IS NULL "
+        "ORDER BY created_at DESC LIMIT 1"),
+        {"t": tenant_id, "a": ART, "q": QUELLE, "r": f"HA:{acceptance_id}"}).mappings().first()
+    return dict(zeile) if zeile else None
 
 
 def verknuepfe_erweiterung(

@@ -89,8 +89,6 @@ def _grain_chain(db, seed, checks):
     from app.services.harvest_acceptance_service import HarvestAcceptanceService
     from app.api.v1.endpoints.harvest_acceptance import HarvestAcceptanceCreate
     from modules.agrar.services.weighing_domain import validate_and_compute_weights
-    from modules.agrar.repositories.self_billing_repo import SelfBillingRepositoryImpl
-    from modules.agrar.services.self_billing_service import issue_invoice
     from app.services.finance_transaction_service import FinanceTransactionService
     from app.core.exceptions import EntityNotFoundError, ValidationFailedError, ConflictError
     from app.auth.finance_roles import finance_write
@@ -112,8 +110,6 @@ def _grain_chain(db, seed, checks):
     ensure_self_billing_purchase_ready(
         db, seed, customer.id, partner_name="Simulation self-billing supplier"
     )
-    from app.services.number_range_service import NumberRangeService
-    NumberRangeService(db).configure(seed, "self_billing", "GS", 1, 6)
     db.execute(text("INSERT INTO domain_shared.system_properties "
                     "(id,tenant_id,property_key,property_value,property_type,category) "
                     "VALUES (:id,:tenant,'agrar.self_billing.tax_code','8','string','agrar')"),
@@ -180,25 +176,24 @@ def _grain_chain(db, seed, checks):
     release_body = FinancialReleaseIn(idempotency_key=uuid4(), expected_calculation_hash=calculation["calculation_hash"])
     svc.release_acceptance(acceptance_id, "final", True, True, actor.id, command=release_body)
     acceptance = db.get(HarvestAcceptance, acceptance_id)
-    billing_repo = SelfBillingRepositoryImpl(db, commit_on_success=False)
-    invoice = billing_repo.get_invoice_by_id(acceptance.invoice_id)
-    checks["self_billing"] = invoice is not None and invoice.harvest_acceptance_id == acceptance_id
-    # M3: Freigabe bucht bereits (Status booked + Journal posted). Nur Drafts separat ausgeben.
-    if invoice is not None and invoice.status == "draft":
-        issued = issue_invoice(billing_repo, invoice.id, actor.id)
-        checks["self_billing"] &= issued.status == "issued"
-    elif invoice is not None:
-        checks["self_billing"] &= (
-            invoice.status == "booked" and getattr(invoice, "journal_entry_id", None) is not None
-        )
+    # Seit 15.12.2026 ist die Gutschrift ein gebuchter DocFlow-Beleg (purchase_invoice, Quelle self_billing).
+    def gutschrift(annahme):
+        return db.execute(text(
+            "SELECT id, doc_number, status, source_ref, total_net, total_tax FROM domain_docflow.document_headers "
+            "WHERE tenant_id = :t AND id = :id AND doc_type = 'purchase_invoice' AND source_system = 'self_billing'"),
+            {"t": seed, "id": str(annahme.invoice_id or "")}).mappings().first()
+
+    invoice = gutschrift(acceptance)
+    checks["self_billing"] = (invoice is not None and invoice["status"] == "posted"
+                              and invoice["source_ref"] == f"HA:{acceptance_id}")
     from decimal import ROUND_HALF_UP
-    checks["tax"] = invoice.total_vat_amount_eur == (
-        invoice.total_net_amount_eur * Decimal("0.07")
+    checks["tax"] = invoice is not None and Decimal(str(invoice["total_tax"])) == (
+        Decimal(str(invoice["total_net"])) * Decimal("0.07")
     ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     stock = db.get(StockMovement, acceptance.stock_movement_id)
     checks["stock"] = stock.quantity == Decimal("10000") and stock.new_stock - stock.previous_stock == stock.quantity
     fin = FinanceTransactionService(db, seed)
-    journal = db.query(JournalEntry).filter_by(tenant_id=seed, reference=invoice.invoice_number).one_or_none()
+    journal = db.query(JournalEntry).filter_by(tenant_id=seed, reference=invoice["doc_number"]).one_or_none()
     checks["ledger"] = journal is not None
     if journal is not None:
         # M3: buche_self_billing postet bereits; Drafts hier nachziehen.
@@ -207,7 +202,7 @@ def _grain_chain(db, seed, checks):
         lines = db.query(JournalEntryLine).filter_by(journal_entry_id=journal.id).all()
         checks["ledger"] &= journal.status == "posted" and sum(line.debit_amount for line in lines) == sum(line.credit_amount for line in lines)
         tax_id = fin.account_id_for_number("1571")
-        checks["tax"] &= any(line.account_id == tax_id and line.debit_amount == invoice.total_vat_amount_eur for line in lines)
+        checks["tax"] &= any(line.account_id == tax_id and line.debit_amount == invoice["total_tax"] for line in lines)
         original, reverse = fin.reverse(journal.id, "Simulation reversal")
         checks["reversal"] = original.status == "reversed" and reverse.status == "posted" and reverse.reversed_entry_id == original.id
     try:
@@ -238,7 +233,7 @@ def _grain_chain(db, seed, checks):
     try:
         svc.release_acceptance(acceptance_id, "final", True, True, actor.id, command=release_body)
         checks["idempotency"] = (db.query(StockMovement).filter_by(tenant_id=seed).count() == before
-                                   and db.get(HarvestAcceptance, acceptance_id).invoice_id == invoice.id)
+                                   and db.get(HarvestAcceptance, acceptance_id).invoice_id == invoice["id"])
     except (ValidationFailedError, ConflictError):
         checks["idempotency"] = True
     finally:
@@ -256,10 +251,11 @@ def _grain_chain(db, seed, checks):
     svc.release_acceptance(second["id"], "final", True, True, actor.id, command=FinancialReleaseIn(
         idempotency_key=uuid4(), expected_calculation_hash=second_calculation["calculation_hash"]))
     second_acceptance = db.get(HarvestAcceptance, second["id"])
-    second_invoice = SelfBillingRepositoryImpl(db).get_invoice_by_id(second_acceptance.invoice_id)
-    checks["numbering"] = (invoice.id != second_invoice.id and invoice.invoice_number != second_invoice.invoice_number
-                            and len(second_invoice.invoice_number) <= 10
-                            and db.query(JournalEntry).filter_by(tenant_id=seed, reference=second_invoice.invoice_number).count() == 1)
+    second_invoice = gutschrift(second_acceptance)
+    checks["numbering"] = (second_invoice is not None and invoice["id"] != second_invoice["id"]
+                            and invoice["doc_number"] != second_invoice["doc_number"]
+                            and db.query(JournalEntry).filter_by(tenant_id=seed,
+                                                                 reference=second_invoice["doc_number"]).count() == 1)
 
 
 def simulate_process(definition, *, engine=None):

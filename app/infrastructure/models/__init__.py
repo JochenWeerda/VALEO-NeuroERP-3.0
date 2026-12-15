@@ -5,7 +5,8 @@ Database entities following domain-driven design
 
 from sqlalchemy import Column, String, Integer, Float, Boolean, DateTime, Date, Time, Text, ForeignKey, DECIMAL, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
-from sqlalchemy.orm import relationship  # noqa: F401
+from sqlalchemy.orm import column_property, relationship  # noqa: F401
+from sqlalchemy import literal_column, select, text
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.sql import func
 
@@ -333,6 +334,8 @@ class BusinessPartner(Base):
     statistics_code = Column(String(80), nullable=True)
     agricultural_office = Column(String(120), nullable=True)
     operation_number = Column(String(80), nullable=True)
+    # Zustaendiger Vertreter (crm_vertreter.vertreter_nr); Vorbelegung im Belegkopf (Vorgabe 14.12.2026)
+    vertreter_nr = Column(String(20), nullable=True)
     market_price_evaluation = Column(Boolean, nullable=False, default=False)
     threshold_value = Column(DECIMAL(14, 2), nullable=True)
     webshop_customer = Column(Boolean, nullable=False, default=False)
@@ -805,7 +808,20 @@ class Article(Base):
     mehrwertsteuer_prozent = Column(DECIMAL(5, 2), nullable=True)
     steuerschluessel_verkauf = Column(String(2), nullable=True)
     steuerschluessel_einkauf = Column(String(2), nullable=True)
+    standardrolle = Column(String(60), nullable=True, comment='Fester Bezug der Fachlogik auf einen Standardartikel')
+    # Steuerfindung (Vorgabe 03.12.2026): § 24 UStG nur fuer land-/forstwirtschaftliche Urerzeugnisse.
+    urerzeugnis = Column(Boolean, nullable=False, default=False, server_default="false")
+    forstwirtschaftlich = Column(Boolean, nullable=False, default=False, server_default="false")
+    # Freitext = Kontierungsschluessel (kontierungsregeln_agrar/lager_kontenzuordnung.artikelgruppe), nicht die
+    # Warengruppe der Hierarchie; die ist warengruppe_id (ADR artikelmodell-20261210).
     warengruppe = Column(String(80), nullable=True)
+    warengruppe_id = Column(Text, nullable=True, comment='Warengruppe desselben Mandanten (FK mit tenant_id)')
+    warengruppe_nr = column_property(
+        select(literal_column("w.gruppe_nr")).select_from(text("domain_shared.warengruppen w"))
+        .where(literal_column("w.id") == warengruppe_id).scalar_subquery())
+    warengruppe_bezeichnung = column_property(
+        select(literal_column("w.bezeichnung")).select_from(text("domain_shared.warengruppen w"))
+        .where(literal_column("w.id") == warengruppe_id).scalar_subquery())
     # Dangerous goods
     gefahrgutklasse = Column(String(40), nullable=True)
     gefahrgut_un_nummer = Column(String(20), nullable=True, comment='UN number for dangerous goods')
@@ -838,7 +854,6 @@ class Article(Base):
     # Search filter fields
     ean_code = Column(String(50), nullable=True, comment='EAN code')
     alt_ean_code = Column(String(50), nullable=True, comment='Alternative EAN code')
-    lieferanten_artikelnummer = Column(String(50), nullable=True, comment='Supplier article number')
     kunden_artikelnummer = Column(String(50), nullable=True, comment='Customer article number')
     verwendungszweck = Column(String(255), nullable=True, comment='Intended use/purpose')
     nachhaltige_biomasse = Column(Boolean, default=False, comment='Sustainable biomass')
@@ -859,11 +874,22 @@ class Article(Base):
     bonus_faehig = Column(Boolean, default=False, comment='Bonus eligible')
     rabattfaehig = Column(Boolean, default=True, comment='Discount eligible')
     # Extended Einheiten (alternative units)
-    einheit_typ = Column(String(20), nullable=True, comment='Unit type (weight, volume, etc.)')
-    einheit_faktor = Column(DECIMAL(10, 4), nullable=True, comment='Conversion factor to base unit')
-    einheit_preiseinheit = Column(String(20), nullable=True, comment='Price unit (per kg, per 100kg, etc.)')
-    gebinde_groesse = Column(DECIMAL(10, 2), nullable=True, comment='Package/Container size')
-    gebinde_einheit = Column(String(20), nullable=True, comment='Package unit')
+    # Kalkulationspreisbezug (Spec preisbezug-saatguteinheiten-20261210): aus der Mengeneinheitengruppe, abweichend
+    # am Artikel. Ersetzt den Freitext einheit_preiseinheit (Migration mengeneinheitengruppe_artikel_20261211).
+    mengeneinheitengruppe_id = Column(Text, nullable=True, comment='Mengeneinheitengruppe desselben Mandanten (FK mit tenant_id)')
+    preiseinheit_abweichend = Column(String(10), nullable=True, comment='Abweichender Kalkulationspreisbezug (Kuerzel)')
+    # Saatgut nach EH (Migration saatgut_eh_20261214): Deklaration, nur zusammen und nur bei Bestand in EH.
+    saatgut_koerner_je_eh = Column(Integer, nullable=True, comment='Koerner je EH laut Deklaration des Artikels')
+    saatgut_kornbezug = Column(String(20), nullable=True, comment='Bezug der Kornzahl: physisch oder keimfaehig')
+    mengeneinheitengruppe_nr = column_property(
+        select(literal_column("g.gruppe_nr")).select_from(text("domain_shared.artikel_mengeneinheitengruppen g"))
+        .where(literal_column("g.id") == mengeneinheitengruppe_id).scalar_subquery())
+    mengeneinheitengruppe_bezeichnung = column_property(
+        select(literal_column("g.bezeichnung")).select_from(text("domain_shared.artikel_mengeneinheitengruppen g"))
+        .where(literal_column("g.id") == mengeneinheitengruppe_id).scalar_subquery())
+    gruppe_preiseinheit = column_property(
+        select(literal_column("g.preis_einheit")).select_from(text("domain_shared.artikel_mengeneinheitengruppen g"))
+        .where(literal_column("g.id") == mengeneinheitengruppe_id).scalar_subquery())
     # Extended Kennzeichnung (barcode, etikett, web, intrastat)
     etikett_druck = Column(Boolean, default=False, comment='Print label')
     etikett_preis_je_1kg = Column(Boolean, default=False, comment='Show price per kg on label')
@@ -874,9 +900,7 @@ class Article(Base):
     intrastat_warennr = Column(String(20), nullable=True, comment='Intrastat commodity code')
     # Process flags
     kontrakt_erlaubt = Column(Boolean, default=True, comment='Contract allowed')
-    chargen_nr_erforderlich = Column(Boolean, default=False, comment='Batch number required')
     serien_nr_erforderlich = Column(Boolean, default=False, comment='Serial number required')
-    bioware = Column(Boolean, default=False, comment='Organic product')
     waage_artikel = Column(Boolean, default=False, comment='Scale article')
     pflanzenschutzmittel = Column(Boolean, default=False, comment='Plant protection product')
     explosionsstoff = Column(Boolean, default=False, comment='Explosives precursor')
@@ -919,12 +943,10 @@ class Article(Base):
     druck_wiegeschein = Column(Boolean, default=False, comment='Print on weighing ticket')
     druck_statt_artikel_bezeichnung = Column(Boolean, default=False, comment='Print instead of article name')
     druck_zusaetzlich = Column(Boolean, default=False, comment='Print additionally')
-    lieferantennummer = Column(String(50), nullable=True)
     unit = Column(String(10), nullable=False)
     category = Column(String(50), nullable=False)
     subcategory = Column(String(50), nullable=True)
     barcode = Column(String(50), nullable=True)
-    supplier_number = Column(String(50), nullable=True)
     customer_article_number = Column(String(50), nullable=True, comment='Kunden-Artikel-Nummer (Customer-specific article number)')
     purchase_price = Column(DECIMAL(10, 2), nullable=True)
     sales_price = Column(DECIMAL(10, 2), nullable=False)
@@ -988,37 +1010,6 @@ class ArticleDocument(Base):
     valid_to = Column(Date, nullable=True, comment='Valid until date')
     seitenanzahl = Column(Integer, nullable=True, comment='Number of pages')
     dokument_nummer = Column(String(50), nullable=True, comment='Document reference number')
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-
-
-class ArticleAlternativeEan(Base):
-    """Alternative EAN codes for articles - supports multiple EANs per article."""
-    __tablename__ = "article_alternative_eans"
-    __table_args__ = {"schema": "domain_inventory", "extend_existing": True}
-
-    id = Column(String, primary_key=True, default=uuid7)
-    article_id = Column(String, ForeignKey("domain_inventory.articles.id"), nullable=False, index=True)
-    ean_code = Column(String(50), nullable=False)
-    bezeichnung = Column(String(100), nullable=True)
-    is_primary = Column(Boolean, default=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-
-
-class ArticleUnit(Base):
-    """Alternative units for articles (Gebinde/Einheiten)."""
-    __tablename__ = "article_units"
-    __table_args__ = {"schema": "domain_inventory", "extend_existing": True}
-
-    id = Column(String, primary_key=True, default=uuid7)
-    article_id = Column(String, ForeignKey("domain_inventory.articles.id"), nullable=False, index=True)
-    einheit = Column(String(20), nullable=False, comment='Unit (kg, t, St\u00FCck, etc.)')
-    umrechnungsfaktor = Column(DECIMAL(10, 4), nullable=False, comment='Factor to base unit')
-    preiseinheit = Column(String(20), nullable=True, comment='Price unit (per kg, per 100kg, etc.)')
-    gebinde_groesse = Column(DECIMAL(10, 2), nullable=True, comment='Package size')
-    gebinde_einheit = Column(String(20), nullable=True, comment='Package unit')
-    is_primary = Column(Boolean, default=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
@@ -1194,6 +1185,8 @@ class Account(Base):
     # Gesperrt: bleibt im Kontenplan sichtbar, nimmt aber keine neue Buchungszeile an
     # (Trigger an journal_entry_lines, Migration konto_sperre_20261012).
     posting_blocked = Column(Boolean, nullable=False, default=False, server_default="false")
+    # DATEV rechnet auf diesem Konto die Steuer selbst: Export brutto ohne BU-Schluessel (Kanzlei entscheidet)
+    datev_automatikkonto = Column(Boolean, nullable=False, default=False, server_default="false")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     deleted_at = Column(DateTime(timezone=True), nullable=True)

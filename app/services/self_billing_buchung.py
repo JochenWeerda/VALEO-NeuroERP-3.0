@@ -186,8 +186,11 @@ def storno_self_billing(
     if not journal_id:
         raise ValidationFailedError("Self-Billing-Beleg hat keine Journalbuchung zum Stornieren.")
 
+    from app.finance.aufrechnung import storniere_aufrechnungen
     from app.services.finance_transaction_service import FinanceTransactionService
 
+    # Aufrechnung gegen die Leistungsrechnung zuerst gegenbuchen: deren Debitorposten ist danach wieder offen.
+    storniere_aufrechnungen(db, tenant_id, str(invoice.invoice_number), grund=reason)
     fin = FinanceTransactionService(db, tenant_id, commit_on_success=False)
     original, storno = fin.reverse(str(journal_id), reason=reason)
 

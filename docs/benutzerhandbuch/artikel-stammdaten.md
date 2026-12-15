@@ -43,7 +43,6 @@ Vollständige Abdeckung: **18** App-Routen
 | Drucken | `/etiketten/drucken` | `@/pages/etiketten/drucken` |
 | Artikel Stoffstrom | `/stammdaten/artikel-stoffstrom` | `@/pages/stammdaten/artikel-stoffstrom` |
 | Artikelbestandteile | `/stammdaten/artikelbestandteile` | `@/pages/stammdaten/artikelbestandteile` |
-| Artikelverpackung | `/stammdaten/artikelverpackung` | `@/pages/stammdaten/artikelverpackung` |
 | Betriebsstaetten | `/stammdaten/betriebsstaetten` | `@/pages/stammdaten/betriebsstaetten` |
 | Hausbanken | `/stammdaten/hausbanken` | `@/pages/stammdaten/hausbanken` |
 | Individuelle Artikelnummern | `/stammdaten/individuelle-artikelnummern` | `@/pages/stammdaten/individuelle-artikelnummern` |
@@ -391,31 +390,11 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 | Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
 | Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
 
-### Artikelverpackung
+### Artikelverpackung (entfallen)
 
-**Route:** `/stammdaten/artikelverpackung` · **Modul:** `@/pages/stammdaten/artikelverpackung`
-
-**Ziel:** Artikelverpackung in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
-
-![Artikelverpackung — Bedienoberfläche](img/stammdaten__artikelverpackung.webp)
-
-
-**Schritte:**
-
-1. Sidebar oder Suche: **Artikelverpackung** öffnen (`/stammdaten/artikelverpackung`).
-2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
-3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
-4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
-
-**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
-
-**Häufige Fehler:**
-
-| Symptom | Ursache | Maßnahme |
-|---------|---------|----------|
-| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
-| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
-| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+Verpackungsstufen (Sack, Karton, Palette, Big Bag) stehen seit 14.12.2026 als Gebinde-Mengeneinheiten unter
+**Mengeneinheiten & Gruppen** (`/stammdaten/mengeneinheiten`), mit Faktor je Artikel, wo er abweicht. Die
+Suchbegriffe Verpackung, Palette, Karton und Sack führen dorthin.
 
 ### Betriebsstaetten
 

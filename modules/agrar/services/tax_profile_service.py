@@ -5,7 +5,7 @@ Handles supplier tax profile lookup and multi-parameter Self-Billing tax-key res
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Optional
 
@@ -138,12 +138,22 @@ def require_self_billing_agreement(
     db: Session,
     tenant_id: str,
     supplier_id: str,
+    am: Optional[date] = None,
 ) -> None:
-    """Selbstfakturierungsvereinbarung (Einkauf) in Tab-24-Billing-Config."""
+    """Selbstfakturierungsvereinbarung (Einkauf) in Tab-24-Billing-Config.
+
+    § 14 Abs. 2 Satz 2 UStG / Abschn. 14.3 UStAE (Vorgabe 03.12.2026, Abschnitt 4): die Vereinbarung muss **vor** der
+    Abrechnung bestehen. Mit ``am`` (Liefer-/Leistungsdatum) wird geprueft, dass sie an diesem Tag galt - vereinbart
+    am oder vorher und innerhalb ``gutschrift_gueltig_ab``/``_bis``. Altvereinbarungen ohne Datum gelten weiter.
+    """
+    abfrage = (
+        "SELECT bc.self_billing_purchase, bc.gutschrift_vereinbart_am, bc.gutschrift_gueltig_ab, "
+        "bc.gutschrift_gueltig_bis "
+    )
     row = db.execute(
         text(
-            "SELECT bc.self_billing_purchase "
-            "FROM domain_crm.business_partner_billing_configs bc "
+            abfrage
+            + "FROM domain_crm.business_partner_billing_configs bc "
             "JOIN domain_crm.business_partners bp ON bp.partner_id = bc.partner_id "
             "WHERE bp.tenant_id = :t AND bc.partner_id = :p "
             "AND (bc.tenant_id IS NULL OR bc.tenant_id = :t) "
@@ -155,8 +165,8 @@ def require_self_billing_agreement(
         # Fallback: Kundenstamm → business_partner_id bzw. Kunden-ID als Partner
         row = db.execute(
             text(
-                "SELECT bc.self_billing_purchase "
-                "FROM domain_crm.customers c "
+                abfrage
+                + "FROM domain_crm.customers c "
                 "JOIN domain_crm.business_partner_billing_configs bc "
                 "  ON bc.partner_id = COALESCE(c.business_partner_id, c.id::text) "
                 "JOIN domain_crm.business_partners bp ON bp.partner_id = bc.partner_id "
@@ -170,6 +180,22 @@ def require_self_billing_agreement(
     if row is None or not bool(row[0]):
         raise ValidationFailedError(
             "Selbstfakturierungsvereinbarung fehlt; endgültige Ausstellung ist nicht erlaubt."
+        )
+    if am is None:
+        return
+    if isinstance(am, datetime):
+        am = am.date()
+    vereinbart, ab, bis = row[1], row[2], row[3]
+    if vereinbart is not None and vereinbart > am:
+        raise ValidationFailedError(
+            f"Die Gutschriftsvereinbarung wurde erst am {vereinbart:%d.%m.%Y} getroffen - für die Lieferung vom "
+            f"{am:%d.%m.%Y} fehlt die vorherige Vereinbarung (§ 14 Abs. 2 UStG)."
+        )
+    if (ab is not None and am < ab) or (bis is not None and am > bis):
+        raise ValidationFailedError(
+            f"Die Gutschriftsvereinbarung gilt am {am:%d.%m.%Y} nicht "
+            f"({ab:%d.%m.%Y} bis {bis:%d.%m.%Y})." if ab and bis else
+            f"Die Gutschriftsvereinbarung gilt am {am:%d.%m.%Y} nicht."
         )
 
 

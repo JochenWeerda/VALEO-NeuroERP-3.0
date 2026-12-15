@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generiert docs/agent-ops/engineering-metrics.md aus metrics.json.
+"""Generiert docs/entwickler/engineering-metrics.md aus metrics.json.
 
 Aufruf (normalerweise via CI):
-  python scripts/generate_metrics_page.py --input /tmp/metrics.json --output docs/agent-ops/engineering-metrics.md
+  python scripts/generate_metrics_page.py --input /tmp/metrics.json --output docs/entwickler/engineering-metrics.md
 """
 from __future__ import annotations
 

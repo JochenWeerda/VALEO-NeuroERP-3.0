@@ -87,7 +87,7 @@ def test_schaeden_and_etiketten_endpoints_work():
 
 
 def test_strecke_produktion_kasse_and_ustva_endpoints_work():
-    strecke = client.get("/api/v1/strecke/streckengeschaefte", headers=AUTH_HEADERS)
+    strecke = client.get("/api/v1/fibu/we-re/offen", headers=AUTH_HEADERS)  # Strecke seit Z2d: WE/RE-Liste
     verfuegbarkeit = client.get("/api/v1/produktion/mischfutter/verfuegbarkeit", headers=AUTH_HEADERS)
     rezepte = client.get("/api/v1/produktion/mischfutter/rezepte", headers=AUTH_HEADERS)
     auftrag = client.post(

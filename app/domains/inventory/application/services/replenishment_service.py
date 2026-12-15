@@ -33,6 +33,9 @@ class ReplenishmentService:
         )
 
         suggestions = []
+        from app.services.articles_service import bevorzugte_lieferanten
+
+        lieferanten = bevorzugte_lieferanten(self.db, tenant_id, [str(a.id) for a in articles])
 
         for article in articles:
             current_stock = article.current_stock or Decimal(0)
@@ -61,7 +64,8 @@ class ReplenishmentService:
                     "unit": article.unit,
                     "estimated_cost": float(estimated_cost) if estimated_cost else None,
                     "currency": article.currency,
-                    "supplier_number": article.supplier_number,
+                    # Partner-ID des bevorzugten Lieferanten (article_suppliers), nicht mehr ein Feld am Artikel.
+                    "supplier_number": lieferanten.get(str(article.id)),
                     "priority": self._calculate_priority(current_stock, min_stock, max_stock)
                 })
 

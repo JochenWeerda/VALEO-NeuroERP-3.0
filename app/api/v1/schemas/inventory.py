@@ -31,7 +31,13 @@ class ArticleBase(BaseSchema):
         None, max_length=2, description="Steuerschlüssel für Verkaufsbelege (tax_keys.code des Mandanten)")
     steuerschluessel_einkauf: Optional[str] = Field(
         None, max_length=2, description="Steuerschlüssel für Eingangsbelege (tax_keys.code des Mandanten)")
-    warengruppe: Optional[str] = Field(None, max_length=80, description="Product group")
+    # Steuerfindung: § 24 UStG nur fuer Urerzeugnisse; forstwirtschaftlich = 5,5 % statt 7,8 %.
+    urerzeugnis: bool = Field(default=False, description="Land-/forstwirtschaftliches Urerzeugnis (§ 24 moeglich)")
+    forstwirtschaftlich: bool = Field(default=False, description="Forstwirtschaftliches Erzeugnis")
+    warengruppe: Optional[str] = Field(
+        None, max_length=80, description="Kontierungsgruppe (Schluessel der Kontierungsregeln), nicht die Warengruppe")
+    warengruppe_nr: Optional[str] = Field(
+        None, max_length=40, description="Warengruppe der Hierarchie (gruppe_nr, aktiv, desselben Mandanten)")
     # Dangerous goods
     gefahrgutklasse: Optional[str] = Field(None, max_length=40, description="Dangerous goods class")
     gefahrgut_un_nummer: Optional[str] = Field(None, max_length=20, description="UN number for dangerous goods")
@@ -64,7 +70,6 @@ class ArticleBase(BaseSchema):
     # Search filter fields
     ean_code: Optional[str] = Field(None, max_length=50, description="EAN code")
     alt_ean_code: Optional[str] = Field(None, max_length=50, description="Alternative EAN code")
-    lieferanten_artikelnummer: Optional[str] = Field(None, max_length=50, description="Supplier article number")
     kunden_artikelnummer: Optional[str] = Field(None, max_length=50, description="Customer article number")
     verwendungszweck: Optional[str] = Field(None, max_length=255, description="Intended use/purpose")
     nachhaltige_biomasse: bool = Field(default=False, description="Sustainable biomass")
@@ -85,12 +90,10 @@ class ArticleBase(BaseSchema):
     bonus_faehig: bool = Field(default=False, description="Bonus eligible")
     rabattfaehig: bool = Field(default=True, description="Discount eligible")
     # Basic fields
-    lieferantennummer: Optional[str] = Field(None, max_length=50, description="Preferred supplier number")
     unit: str = Field(..., max_length=10, description="Unit of measure (e.g., kg, pcs, l)")
     category: str = Field(..., max_length=50, description="Article category")
     subcategory: Optional[str] = Field(None, max_length=50, description="Article subcategory")
     barcode: Optional[str] = Field(None, max_length=50, description="Barcode/EAN")
-    supplier_number: Optional[str] = Field(None, max_length=50, description="Supplier article number")
     customer_article_number: Optional[str] = Field(None, max_length=50, description="Kunden-Artikel-Nummer (Customer-specific article number)")
     purchase_price: Optional[Decimal] = Field(None, ge=0, description="Purchase price per unit")
     sales_price: Decimal = Field(..., ge=0, description="Sales price per unit")
@@ -100,11 +103,17 @@ class ArticleBase(BaseSchema):
     weight: Optional[Decimal] = Field(None, ge=0, description="Weight per unit")
     dimensions: Optional[str] = Field(None, max_length=50, description="Dimensions (LxWxH)")
     # Extended Einheiten (Preis-Bezugsgroesse, Gebinde)
-    einheit_typ: Optional[str] = Field(None, max_length=20, description="Unit type (weight, volume, etc.)")
-    einheit_faktor: Optional[Decimal] = Field(None, description="Conversion factor to base unit")
-    einheit_preiseinheit: Optional[str] = Field(None, max_length=20, description="Price reference unit, e.g. '100 kg'")
-    gebinde_groesse: Optional[Decimal] = Field(None, ge=0, description="Package/container size")
-    gebinde_einheit: Optional[str] = Field(None, max_length=20, description="Package unit code, e.g. 'Sa' (Sack)")
+    mengeneinheitengruppe_nr: Optional[str] = Field(
+        None, max_length=20, description="Mengeneinheitengruppe (gruppe_nr, aktiv, desselben Mandanten); bei der Anlage "
+                                         "ohne Angabe der Vorschlag der Warengruppe")
+    preiseinheit_abweichend: Optional[str] = Field(
+        None, max_length=10, description="Abweichender Kalkulationspreisbezug (Kuerzel einer aktiven Mengeneinheit); "
+                                         "leer = Preiseinheit der Gruppe")
+    # Saatgut nach EH (Spec preisbezug-saatguteinheiten-20261210, PR 4): Deklaration des Artikels, nur bei Bestand in EH.
+    saatgut_koerner_je_eh: Optional[int] = Field(
+        None, gt=0, description="Koerner je EH laut Deklaration (Zuechter/Verpackung); nur mit Kornbezug")
+    saatgut_kornbezug: Optional[str] = Field(
+        None, max_length=20, description="Bezug der Kornzahl: physisch oder keimfaehig (garantiert keimfaehige Koerner)")
 
 
 class ArticleCreate(ArticleBase):
@@ -134,7 +143,12 @@ class ArticleUpdate(BaseSchema):
         None, max_length=2, description="Steuerschlüssel für Verkaufsbelege (tax_keys.code des Mandanten)")
     steuerschluessel_einkauf: Optional[str] = Field(
         None, max_length=2, description="Steuerschlüssel für Eingangsbelege (tax_keys.code des Mandanten)")
-    warengruppe: Optional[str] = Field(None, max_length=80, description="Product group")
+    urerzeugnis: Optional[bool] = Field(None, description="Land-/forstwirtschaftliches Urerzeugnis (§ 24 moeglich)")
+    forstwirtschaftlich: Optional[bool] = Field(None, description="Forstwirtschaftliches Erzeugnis")
+    warengruppe: Optional[str] = Field(
+        None, max_length=80, description="Kontierungsgruppe (Schluessel der Kontierungsregeln), nicht die Warengruppe")
+    warengruppe_nr: Optional[str] = Field(
+        None, max_length=40, description="Warengruppe der Hierarchie (gruppe_nr, aktiv, desselben Mandanten)")
     # Dangerous goods
     gefahrgutklasse: Optional[str] = Field(None, max_length=40, description="Dangerous goods class")
     gefahrgut_un_nummer: Optional[str] = Field(None, max_length=20, description="UN number for dangerous goods")
@@ -164,12 +178,10 @@ class ArticleUpdate(BaseSchema):
     analyse_schadex: Optional[Decimal] = Field(None, ge=0, le=100, description="Schadex (damage index) %")
     analyse_fremdstoffe: Optional[Decimal] = Field(None, ge=0, le=100, description="Foreign substances %")
     analyse_sonstiges: Optional[str] = Field(None, description="Other analysis results")
-    lieferantennummer: Optional[str] = Field(None, max_length=50, description="Preferred supplier number")
     unit: Optional[str] = Field(None, max_length=10, description="Unit of measure")
     category: Optional[str] = Field(None, max_length=50, description="Article category")
     subcategory: Optional[str] = Field(None, max_length=50, description="Article subcategory")
     barcode: Optional[str] = Field(None, max_length=50, description="Barcode/EAN")
-    supplier_number: Optional[str] = Field(None, max_length=50, description="Supplier article number")
     customer_article_number: Optional[str] = Field(None, max_length=50, description="Kunden-Artikel-Nummer (Customer-specific article number)")
     purchase_price: Optional[Decimal] = Field(None, ge=0, description="Purchase price per unit")
     sales_price: Optional[Decimal] = Field(None, ge=0, description="Sales price per unit")
@@ -178,11 +190,17 @@ class ArticleUpdate(BaseSchema):
     max_stock: Optional[Decimal] = Field(None, ge=0, description="Maximum stock level")
     weight: Optional[Decimal] = Field(None, ge=0, description="Weight per unit")
     dimensions: Optional[str] = Field(None, max_length=50, description="Dimensions")
-    einheit_typ: Optional[str] = Field(None, max_length=20, description="Unit type (weight, volume, etc.)")
-    einheit_faktor: Optional[Decimal] = Field(None, description="Conversion factor to base unit")
-    einheit_preiseinheit: Optional[str] = Field(None, max_length=20, description="Price reference unit, e.g. '100 kg'")
-    gebinde_groesse: Optional[Decimal] = Field(None, ge=0, description="Package/container size")
-    gebinde_einheit: Optional[str] = Field(None, max_length=20, description="Package unit code, e.g. 'Sa' (Sack)")
+    mengeneinheitengruppe_nr: Optional[str] = Field(
+        None, max_length=20, description="Mengeneinheitengruppe (gruppe_nr, aktiv, desselben Mandanten); bei der Anlage "
+                                         "ohne Angabe der Vorschlag der Warengruppe")
+    preiseinheit_abweichend: Optional[str] = Field(
+        None, max_length=10, description="Abweichender Kalkulationspreisbezug (Kuerzel einer aktiven Mengeneinheit); "
+                                         "leer = Preiseinheit der Gruppe")
+    # Saatgut nach EH (Spec preisbezug-saatguteinheiten-20261210, PR 4): Deklaration des Artikels, nur bei Bestand in EH.
+    saatgut_koerner_je_eh: Optional[int] = Field(
+        None, gt=0, description="Koerner je EH laut Deklaration (Zuechter/Verpackung); nur mit Kornbezug")
+    saatgut_kornbezug: Optional[str] = Field(
+        None, max_length=20, description="Bezug der Kornzahl: physisch oder keimfaehig (garantiert keimfaehige Koerner)")
     is_active: Optional[bool] = Field(None, description="Whether article is active")
     image_url: Optional[str] = Field(None, max_length=500, description="Product image URL (auto-fetched or manually set)")
 
@@ -194,6 +212,12 @@ class Article(ArticleBase, TimestampMixin, SoftDeleteMixin):
     current_stock: Decimal = Field(default=0, ge=0, description="Current stock quantity")
     reserved_stock: Decimal = Field(default=0, ge=0, description="Reserved stock quantity")
     available_stock: Decimal = Field(default=0, ge=0, description="Available stock quantity")
+    warengruppe_id: Optional[str] = Field(None, description="Warengruppe (FK)")
+    warengruppe_bezeichnung: Optional[str] = Field(None, description="Bezeichnung der Warengruppe")
+    mengeneinheitengruppe_id: Optional[str] = Field(None, description="Mengeneinheitengruppe (FK)")
+    mengeneinheitengruppe_bezeichnung: Optional[str] = Field(None, description="Bezeichnung der Mengeneinheitengruppe")
+    kalkulation_preiseinheit: Optional[str] = Field(
+        None, description="Kalkulationspreisbezug fuer EK und VK: abweichend am Artikel, sonst aus der Gruppe")
 
 
 # Warehouse Schemas

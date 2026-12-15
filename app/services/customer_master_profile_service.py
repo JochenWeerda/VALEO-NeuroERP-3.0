@@ -6,7 +6,7 @@ from typing import Any, Annotated
 
 from fastapi import HTTPException
 from pydantic import TypeAdapter, ValidationError
-from sqlalchemy import select, or_
+from sqlalchemy import or_, select, text
 from sqlalchemy.orm import Session
 
 from app.core.customer_master_profile import master_catalog
@@ -206,8 +206,27 @@ def read_profile(db: Session, tenant: str, customer_id: str) -> dict[str, Any]:
     return projection
 
 
+def _pruefe_vertreter(db: Session, tenant: str, changes: dict[str, Any]) -> None:
+    """Der Vertreter ist ein Bezug auf den Vertreterstamm des Mandanten (aktiv), kein Freitext."""
+    nummer = changes.get('vertreter_nr')
+    if nummer is None:
+        return
+    nummer = str(nummer).strip()
+    if not nummer:
+        changes['vertreter_nr'] = None
+        return
+    treffer = db.execute(text(
+        "SELECT vertreter_nr FROM domain_shared.crm_vertreter WHERE tenant_id = :t AND coalesce(aktiv, true) "
+        "AND (vertreter_nr = :n OR upper(kuerzel) = upper(:n)) ORDER BY (vertreter_nr = :n) DESC LIMIT 2"),
+        {'t': tenant, 'n': nummer}).scalars().all()
+    if not treffer:
+        raise ValueError(f'Vertreter {nummer} gibt es im Vertreterstamm nicht (oder er ist inaktiv).')
+    changes['vertreter_nr'] = treffer[0]
+
+
 def check_profile(db: Session, payload: dict[str, Any], customer_id: str, tenant: str) -> None:
-    expected, _ = validate_changes(payload)
+    expected, changes = validate_changes(payload)
+    _pruefe_vertreter(db, tenant, changes)
     _, partner = scoped_pair(db, tenant, customer_id, lock=True)
     if version_of(partner) != expected:
         raise ValueError('Stammdaten wurden zwischenzeitlich geändert. Bitte erneut laden.')
@@ -219,6 +238,7 @@ def update_profile(db: Session, payload: dict[str, Any], customer_id: str, tenan
     current = version_of(partner)
     if current != expected:
         raise ValueError('Stammdaten wurden zwischenzeitlich geändert. Bitte erneut laden.')
+    _pruefe_vertreter(db, tenant, changes)
     for key, value in changes.items():
         setattr(partner, key, value)
     if actor is not None:

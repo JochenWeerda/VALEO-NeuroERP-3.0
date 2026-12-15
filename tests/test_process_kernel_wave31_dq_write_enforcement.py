@@ -228,7 +228,7 @@ def test_create_article_rejects_invalid_vat_before_db_access():
     )
 
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(create_article(payload, tenant_id="tenant-1", db=FailDB()))
+        asyncio.run(create_article(payload, tenant_id="tenant-1", db=FailDB(), user={"sub": "x", "roles": []}))
 
     assert exc.value.status_code == 422
     assert exc.value.detail["entity_typ"] == "Artikel"
@@ -257,6 +257,7 @@ def test_update_article_rejects_invalid_vat_before_commit():
                 "art-1",
                 ArticleUpdate(mehrwertsteuer_prozent=Decimal("25.0")),
                 db=ArticleUpdateDB(article),
+                user={"sub": "x", "roles": ["EINKAUF_BEARBEITEN"]},
             )
         )
 

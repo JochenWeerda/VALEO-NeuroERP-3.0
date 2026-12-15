@@ -187,8 +187,11 @@ Summe = Summe der Mitglieder; Steuerabzuege abgerundet; Verlustanteile nach groe
 Bis zur Klaerung bucht kein Lauf produktiv, der einen dieser Punkte beruehrt; der Lauf weist sie als offene Punkte aus.
 
 * § 38 Satzung: Wortlaut-Auslegung (`NO_MINIMUM`) gegen Kappung (`CAP_AT_TARGET`); massgebliche Bilanzsumme.
-* Kapitalertragsteuer bei Zuschreibung zum Geschaeftsguthaben: Zufluss liegt vor, aber wer traegt die Steuer, wenn
-  nichts ausgezahlt wird? Rundung der Kapitalertrag- und Kirchensteuer.
+* ~~Kapitalertragsteuer bei Zuschreibung~~ **entschieden 30.11.2026:** Zugeschrieben wird die Nettodividende nach
+  Steuerabzug; eine Bruttozuschreibung mit Steueruebernahme durch die eG ist ohne dokumentierte steuerliche Freigabe
+  unzulaessig und im System nicht vorgesehen. Zufluss nach § 44 Abs. 2 EStG (bestimmter Auszahlungstag, sonst Tag nach
+  dem Beschluss). Offen: Rundung der Kapitalertrag- und Kirchensteuer; Anmeldung und Abfuehrung (Gap-Analyse
+  `docs/quality-assurance/geno-production-readiness-gap-20261130.md`).
 * Mitglieder mit Betriebsvermoegen und Koerperschaften (Abstandnahme, § 44a Abs. 4/5 EStG).
 * Dividende fuer im Geschaeftsjahr ausgeschiedene Mitglieder.
 * Rückvergütung: Abgrenzung Mitglieder-/Nichtmitgliedergeschaeft je Sparte, einheitliche Saetze, § 24 UStG-Umsaetze.
