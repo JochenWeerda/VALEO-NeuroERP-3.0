@@ -91,7 +91,7 @@ mehrere Orte für dieselbe Sache festgestellt. Diese Gap-Analyse übernimmt sie,
 | Preisbezug | `articles.einheit_preiseinheit` (Text), `artikel_mengeneinheiten.preisbezug_*`, `document_items.price_unit_quantity` | eine Quelle festlegen, Vorbelegung Stamm → Position |
 | Alternativ-Einheiten | `domain_inventory.article_units` (nur `create_all`, leer), `artikel_mengeneinheitengruppen`, Gebindefaktoren Stufe 3 | konsolidieren, `article_units` entfernen |
 | Verpackung | `articles.gebinde_groesse`/`gebinde_einheit`, `domain_shared.artikel_verpackungen` (ohne Artikelbezug) | eine Struktur, an den Artikel gebunden |
-| Lieferant am Artikel | `article_suppliers`; `articles.lieferanten_artikelnummer`, `lieferantennummer`, `supplier_number` | nur `article_suppliers` |
+| Lieferant am Artikel | `article_suppliers` (erledigt 15.12.2026) | nur `article_suppliers` |
 | Sperre | `articles.is_active` (inaktiv/Auslauf), `domain_shared.artikel_sperren` + Audit (Sperre mit Grund, ein Dienst) | erledigt 15.12.2026 |
 | EAN | `ean_code`, `alt_ean_code` (erledigt 15.12.2026; `barcode` noch offen) | eine Struktur |
 | Chargenpflicht, Bio | `chargenpflicht`, `bio_kennzeichnung` (erledigt 15.12.2026) | je ein Kennzeichen |

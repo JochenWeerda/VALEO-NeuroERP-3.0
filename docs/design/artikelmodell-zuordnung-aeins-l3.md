@@ -109,7 +109,7 @@ Wirkung fehlt), **fehlend**, **redundant** (mehrere Orte fuer dieselbe Sache), *
 | Alternativ-Artikel 1-5 | - | fehlend |
 | Folgeartikel | `domain_shared.artikel_folgeartikel` (Artikelnummern als Text) | teilweise - kein Fremdschluessel |
 | Baugruppe (2 Reiter) | `domain_shared.stuecklisten`/`stuecklisten_positionen`, `artikel_bestandteile_def`/`_zuordnung` | ungeklaert - welche Struktur der L3-Baugruppe entspricht |
-| Lieferanten, Lieferanten-Art.-Nr. | `domain_inventory.article_suppliers`; `articles.lieferanten_artikelnummer`, `lieferantennummer`, `supplier_number` | redundant - Lieferant am Artikel dreifach |
+| Lieferanten, Lieferanten-Art.-Nr. | `domain_inventory.article_suppliers` (bevorzugt: `bevorzugte_lieferanten`) | vorhanden - Spalten am Artikel entfernt 15.12.2026 |
 | Individuelle Artikelnummern | `domain_shared.individuelle_artikelnummern` | vorhanden |
 
 ### 6.2 Einheiten, Gebinde, Preisbezug (Schnitt 2b)

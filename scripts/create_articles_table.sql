@@ -82,7 +82,6 @@ CREATE TABLE IF NOT EXISTS domain_inventory.articles (
     -- Search filter fields
     ean_code VARCHAR(50),
     alt_ean_code VARCHAR(50),
-    lieferanten_artikelnummer VARCHAR(50),
     kunden_artikelnummer VARCHAR(50),
     verwendungszweck VARCHAR(255),
     nachhaltige_biomasse BOOLEAN DEFAULT FALSE,
@@ -172,12 +171,10 @@ CREATE TABLE IF NOT EXISTS domain_inventory.articles (
     druck_zusaetzlich BOOLEAN DEFAULT FALSE,
 
     -- Base fields
-    lieferantennummer VARCHAR(50),
     unit VARCHAR(10) NOT NULL DEFAULT 'ST',
     category VARCHAR(50),
     subcategory VARCHAR(50),
     barcode VARCHAR(50),
-    supplier_number VARCHAR(50),
     customer_article_number VARCHAR(50),
     purchase_price NUMERIC(10, 2),
     sales_price NUMERIC(10, 2),

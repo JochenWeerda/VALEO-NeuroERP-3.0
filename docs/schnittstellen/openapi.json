@@ -13633,32 +13633,6 @@
             "title": "Lagerorte",
             "type": "array"
           },
-          "lieferanten_artikelnummer": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Supplier article number",
-            "title": "Lieferanten Artikelnummer"
-          },
-          "lieferantennummer": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Preferred supplier number",
-            "title": "Lieferantennummer"
-          },
           "matchcode2": {
             "anyOf": [
               {
@@ -13962,19 +13936,6 @@
             ],
             "description": "Search term/matchcode",
             "title": "Suchbegriff"
-          },
-          "supplier_number": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Supplier article number",
-            "title": "Supplier Number"
           },
           "tenant_id": {
             "description": "Tenant ID",
@@ -14626,32 +14587,6 @@
             "title": "Lagerorte",
             "type": "array"
           },
-          "lieferanten_artikelnummer": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Supplier article number",
-            "title": "Lieferanten Artikelnummer"
-          },
-          "lieferantennummer": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Preferred supplier number",
-            "title": "Lieferantennummer"
-          },
           "matchcode2": {
             "anyOf": [
               {
@@ -14965,19 +14900,6 @@
             ],
             "description": "Search term/matchcode",
             "title": "Suchbegriff"
-          },
-          "supplier_number": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Supplier article number",
-            "title": "Supplier Number"
           },
           "tenant_id": {
             "anyOf": [
@@ -15955,19 +15877,6 @@
             "description": "Default storage locations",
             "title": "Lagerorte"
           },
-          "lieferantennummer": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Preferred supplier number",
-            "title": "Lieferantennummer"
-          },
           "matchcode2": {
             "anyOf": [
               {
@@ -16228,19 +16137,6 @@
             ],
             "description": "Search term/matchcode",
             "title": "Suchbegriff"
-          },
-          "supplier_number": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Supplier article number",
-            "title": "Supplier Number"
           },
           "unit": {
             "anyOf": [

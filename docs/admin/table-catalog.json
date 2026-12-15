@@ -32041,6 +32041,7 @@
           "read_by": [
             "app/api/v1/endpoints/einkauf_ab_erfassung.py",
             "app/infrastructure/models/__init__.py",
+            "app/services/articles_service.py",
             "app/services/rations_readiness_service.py"
           ]
         },
@@ -32128,11 +32129,6 @@
             },
             {
               "name": "barcode",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "supplier_number",
               "nullable": true,
               "type": "character varying"
             },
@@ -32252,11 +32248,6 @@
               "type": "boolean"
             },
             {
-              "name": "lieferantennummer",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
               "name": "description2",
               "nullable": true,
               "type": "text"
@@ -32293,11 +32284,6 @@
             },
             {
               "name": "alt_ean_code",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "lieferanten_artikelnummer",
               "nullable": true,
               "type": "character varying"
             },

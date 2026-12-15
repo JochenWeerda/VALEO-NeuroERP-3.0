@@ -221,7 +221,6 @@ async def create_article(
         # New search filter fields
         ean_code=article_data.ean_code,
         alt_ean_code=article_data.alt_ean_code,
-        lieferanten_artikelnummer=article_data.lieferanten_artikelnummer,
         kunden_artikelnummer=article_data.kunden_artikelnummer,
         verwendungszweck=article_data.verwendungszweck,
         nachhaltige_biomasse=article_data.nachhaltige_biomasse,
@@ -242,12 +241,10 @@ async def create_article(
         bonus_faehig=article_data.bonus_faehig,
         rabattfaehig=article_data.rabattfaehig,
         # Basic fields
-        lieferantennummer=article_data.lieferantennummer,
         unit=article_data.unit,
         category=article_data.category,
         subcategory=article_data.subcategory,
         barcode=article_data.barcode,
-        supplier_number=article_data.supplier_number,
         customer_article_number=article_data.customer_article_number,
         purchase_price=article_data.purchase_price,
         sales_price=article_data.sales_price,
