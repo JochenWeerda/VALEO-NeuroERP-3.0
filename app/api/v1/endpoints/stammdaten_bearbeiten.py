@@ -345,6 +345,52 @@ async def warengruppe_deaktivieren(entity_id: str, body: dict[str, Any] = Body(d
         event_type="stammdaten.warengruppe.deaktiviert")
 
 
+# --------------------------------------------------------------------------- Funktionale Gruppe (Paket 2.2)
+
+_FUNKTIONALE_GRUPPE_STATUS = ("SELECT CASE WHEN aktiv THEN 'active' ELSE 'inactive' END AS status "
+                              "FROM domain_shared.funktionale_gruppen WHERE id = :id AND tenant_id = :tid")
+
+
+class _FunktionaleGruppeBearbeiten(BaseModel):
+    bezeichnung: str = Field(..., min_length=1, max_length=120)
+
+
+@router.post("/stammdaten/funktionale-gruppen/{entity_id}/actions/bearbeiten", response_model=MaskActionResult,
+             summary="Funktionale Gruppe bearbeiten", dependencies=SCHREIBEN["STAMMDATEN"])
+async def funktionale_gruppe_bearbeiten(entity_id: str, body: dict[str, Any] = Body(default_factory=dict),
+                                        db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id)):
+    from sqlalchemy import text
+
+    def aendern(session: Session, werte: Any, eid: str, tid: str) -> None:
+        # Der Schluessel bleibt: die Kontierungsregeln nennen ihn.
+        session.execute(text("UPDATE domain_shared.funktionale_gruppen SET bezeichnung = :b "
+                             "WHERE id = :id AND tenant_id = :tid"), {"b": werte.bezeichnung, "id": eid, "tid": tid})
+
+    return await bearbeiten(
+        db, entity_type="funktionale_gruppe", entity_id=entity_id, tenant_id=tenant_id, body=body,
+        felder=_gleich("bezeichnung"), modell=_FunktionaleGruppeBearbeiten, erlaubt={"active"},
+        lesen=zeile_per_sql(_FUNKTIONALE_GRUPPE_STATUS), aendern=aendern,
+        event_type="stammdaten.funktionale_gruppe.updated")
+
+
+@router.post("/stammdaten/funktionale-gruppen/{entity_id}/actions/deaktivieren", response_model=MaskActionResult,
+             summary="Funktionale Gruppe deaktivieren", dependencies=SCHREIBEN["STAMMDATEN"])
+async def funktionale_gruppe_deaktivieren(entity_id: str, body: dict[str, Any] = Body(default_factory=dict),
+                                          db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id)):
+    from sqlalchemy import text
+
+    def ausfuehren(session: Session, payload: dict[str, Any]) -> str:
+        # Zugeordnete Artikel behalten die Gruppe; neue Zuordnungen und Kontierungsregeln nehmen nur aktive.
+        session.execute(text("UPDATE domain_shared.funktionale_gruppen SET aktiv = false "
+                             "WHERE id = :id AND tenant_id = :tid"), {"id": entity_id, "tid": tenant_id})
+        return "Gruppe deaktiviert."
+
+    return await statusaktion(
+        db, action_key="deaktivieren", entity_type="funktionale_gruppe", entity_id=entity_id, tenant_id=tenant_id,
+        body=body, status_sql=_FUNKTIONALE_GRUPPE_STATUS, erlaubt={"active"}, ausfuehren=ausfuehren,
+        event_type="stammdaten.funktionale_gruppe.deaktiviert")
+
+
 # --------------------------------------------------------------------------- Artikel
 
 # Dieselben Rollen wie der Artikel-Aenderungsweg (``articles.update_article``: Stammdaten schreiben).

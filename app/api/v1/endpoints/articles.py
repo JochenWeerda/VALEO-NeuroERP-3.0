@@ -259,6 +259,11 @@ async def create_article(
         is_active=True,
     )
     db.add(article)
+    db.flush()
+    if article_data.kontenfindungsgruppe:
+        from app.services.funktionale_gruppen import KONTENFINDUNG, zuordnen
+
+        zuordnen(db, effective_tenant, article.id, KONTENFINDUNG, article_data.kontenfindungsgruppe)
     db.commit()
     db.refresh(article)
     return _artikel(article, user)
@@ -314,6 +319,10 @@ async def update_article(
         payload["steuerschluessel_verkauf"] = article.steuerschluessel_verkauf
     _steuerschluessel_pruefen(db, effective_tenant, payload)
     zuordnungen_der_aenderung(db, effective_tenant, article, payload)  # Nummern der Maske -> Fremdschluessel
+    if "kontenfindungsgruppe" in payload:  # funktionale Gruppe: eigene Zuordnung, keine Spalte am Artikel
+        from app.services.funktionale_gruppen import KONTENFINDUNG, zuordnen
+
+        zuordnen(db, effective_tenant, article.id, KONTENFINDUNG, payload.pop("kontenfindungsgruppe"))
 
     for key, value in payload.items():
         setattr(article, key, value)

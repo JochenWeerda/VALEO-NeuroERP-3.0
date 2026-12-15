@@ -62,7 +62,7 @@ geführt. Fehlt ein öffentlicher Nachweis, heißt das nicht, dass die Funktion 
 |---|---|---|
 | A Warengruppenhierarchie | `domain_shared.hauptwarengruppen` → `oberwarengruppen` → `warengruppen` (FK-Kette, Q2-gleich), REST `/stammdaten/warengruppen` mit `/haupt`, `/ober`, `/{nr}/hierarchie` | **vorhanden** |
 | A Artikel → Warengruppe | `articles.warengruppe` = Freitext `varchar(80)`; nur die Spiegelübernahme prüft gegen `warengruppen.gruppe_nr` | **Lücke:** kein Fremdschlüssel, keine Eindeutigkeit |
-| B funktionale Gruppen | `domain_shared.preis_rabattgruppen` (Richtung EK/VK) ohne Artikelbezug; `partiegruppen`; keine Statistik-, Kalkulations-, Qualitäts-, Kontenfindungs- oder Dispositionsgruppen | **Lücke** |
+| B funktionale Gruppen | `domain_shared.preis_rabattgruppen` (Richtung EK/VK) ohne Artikelbezug; `partiegruppen`; keine Statistik-, Kalkulations-, Qualitäts-, Kontenfindungs- oder Dispositionsgruppen | **Lücke** — 15.12.2026: generische Zuordnung je Gruppenart (`funktionale_gruppen`, `artikel_funktionale_gruppen`, Pflegemaske `einkauf/funktionale-gruppen`); die Kontenfindungsgruppe kontiert. Rabatt-, Statistik-, Kalkulations-, Qualitäts- und Dispositionsgruppe sind angelegt, aber noch ohne Leser |
 | C Produktfamilie / Vorlage | nicht vorhanden; Artikel sind flach | **Lücke** |
 | D Katalogprodukt | nicht vorhanden | **Lücke** |
 | E Handelsartikel | `domain_inventory.articles` (144 Spalten inkl. Gefahrgut, Saatgut, Analysen, Kennzeichnung) | **vorhanden**, überladen |

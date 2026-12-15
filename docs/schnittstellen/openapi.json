@@ -13557,6 +13557,19 @@
             "description": "Vegetarian: Ja/Nein/Unbekannt",
             "title": "Kennzeichnung Vegetarisch"
           },
+          "kontenfindungsgruppe": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kontenfindungsgruppe (Schluessel; funktionale Gruppe, angelegt und aktiv)",
+            "title": "Kontenfindungsgruppe"
+          },
           "kunden_artikelnummer": {
             "anyOf": [
               {
@@ -13990,7 +14003,7 @@
                 "type": "null"
               }
             ],
-            "description": "Kontierungsgruppe (Schluessel der Kontierungsregeln), nicht die Warengruppe",
+            "description": "Artikelgruppe als Freitext (Altlast); kontiert wird ueber kontenfindungsgruppe",
             "title": "Warengruppe"
           },
           "warengruppe_bezeichnung": {
@@ -14501,6 +14514,19 @@
             "description": "Vegetarian: Ja/Nein/Unbekannt",
             "title": "Kennzeichnung Vegetarisch"
           },
+          "kontenfindungsgruppe": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kontenfindungsgruppe (Schluessel; funktionale Gruppe, angelegt und aktiv)",
+            "title": "Kontenfindungsgruppe"
+          },
           "kunden_artikelnummer": {
             "anyOf": [
               {
@@ -14948,7 +14974,7 @@
                 "type": "null"
               }
             ],
-            "description": "Kontierungsgruppe (Schluessel der Kontierungsregeln), nicht die Warengruppe",
+            "description": "Artikelgruppe als Freitext (Altlast); kontiert wird ueber kontenfindungsgruppe",
             "title": "Warengruppe"
           },
           "warengruppe_nr": {
@@ -15779,6 +15805,19 @@
             "description": "Vegetarian: Ja/Nein/Unbekannt",
             "title": "Kennzeichnung Vegetarisch"
           },
+          "kontenfindungsgruppe": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kontenfindungsgruppe (Schluessel; funktionale Gruppe, angelegt und aktiv)",
+            "title": "Kontenfindungsgruppe"
+          },
           "lager_lagerdauer_tage": {
             "anyOf": [
               {
@@ -16173,7 +16212,7 @@
                 "type": "null"
               }
             ],
-            "description": "Kontierungsgruppe (Schluessel der Kontierungsregeln), nicht die Warengruppe",
+            "description": "Artikelgruppe als Freitext (Altlast); kontiert wird ueber kontenfindungsgruppe",
             "title": "Warengruppe"
           },
           "warengruppe_nr": {
@@ -77809,6 +77848,79 @@
         "title": "FuhrparkTerminartPayload",
         "type": "object"
       },
+      "FunktionaleGruppeIn": {
+        "properties": {
+          "bezeichnung": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezeichnung"
+          },
+          "gruppenart": {
+            "default": "kontenfindung",
+            "enum": [
+              "kontenfindung",
+              "rabatt",
+              "statistik",
+              "kalkulation",
+              "qualitaet",
+              "disposition"
+            ],
+            "title": "Gruppenart",
+            "type": "string"
+          },
+          "schluessel": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Schluessel",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schluessel"
+        ],
+        "title": "FunktionaleGruppeIn",
+        "type": "object"
+      },
+      "FunktionaleGruppeOut": {
+        "properties": {
+          "aktiv": {
+            "title": "Aktiv",
+            "type": "boolean"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "gruppenart": {
+            "title": "Gruppenart",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "schluessel": {
+            "title": "Schluessel",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "gruppenart",
+          "schluessel",
+          "bezeichnung",
+          "aktiv"
+        ],
+        "title": "FunktionaleGruppeOut",
+        "type": "object"
+      },
       "FuttermittelRezeptOut": {
         "additionalProperties": true,
         "description": "Typed response schema for FuttermittelRezeptOut endpoints (extra fields forwarded).",
@@ -100675,6 +100787,7 @@
       "LagerKontenzuordnungCreate": {
         "properties": {
           "artikelgruppe": {
+            "description": "Schluessel der Kontenfindungsgruppe (funktionale Gruppe, aktiv)",
             "title": "Artikelgruppe",
             "type": "string"
           },
@@ -408292,6 +408405,242 @@
           "qualitaet",
           "stammdaten",
           "qualitaet"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/funktionale-gruppen": {
+      "get": {
+        "operationId": "liste_api_v1_stammdaten_funktionale_gruppen_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "gruppenart",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "kontenfindung",
+                    "rabatt",
+                    "statistik",
+                    "kalkulation",
+                    "qualitaet",
+                    "disposition"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Gruppenart"
+            }
+          },
+          {
+            "in": "query",
+            "name": "nur_aktive",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Nur Aktive",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FunktionaleGruppeOut"
+                  },
+                  "title": "Response Liste Api V1 Stammdaten Funktionale Gruppen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Funktionale Gruppen auflisten",
+        "tags": [
+          "Stammdaten - Funktionale Gruppen"
+        ]
+      },
+      "post": {
+        "operationId": "anlegen_api_v1_stammdaten_funktionale_gruppen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FunktionaleGruppeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FunktionaleGruppeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Funktionale Gruppe anlegen",
+        "tags": [
+          "Stammdaten - Funktionale Gruppen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/funktionale-gruppen/{entity_id}/actions/bearbeiten": {
+      "post": {
+        "operationId": "funktionale_gruppe_bearbeiten_api_v1_stammdaten_funktionale_gruppen__entity_id__actions_bearbeiten_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Funktionale Gruppe bearbeiten",
+        "tags": [
+          "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/funktionale-gruppen/{entity_id}/actions/deaktivieren": {
+      "post": {
+        "operationId": "funktionale_gruppe_deaktivieren_api_v1_stammdaten_funktionale_gruppen__entity_id__actions_deaktivieren_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entity_id",
+            "required": true,
+            "schema": {
+              "title": "Entity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaskActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Funktionale Gruppe deaktivieren",
+        "tags": [
+          "mask-actions"
         ]
       }
     },

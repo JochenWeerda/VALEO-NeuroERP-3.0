@@ -312,6 +312,7 @@ from app.api.v1.endpoints import (
 # Fachliche Vertiefung Wave 10 — Warengruppen, Erlöskennziffern, Zahlungsbedingungen
 from app.api.v1.endpoints import (
     warengruppen,
+    funktionale_gruppen,
     erloeskennziffern,
     zahlungsbedingungen,
 )
@@ -2292,6 +2293,7 @@ api_router.include_router(mailkonto.router)
 
 # Fachliche Vertiefung Wave 10
 api_router.include_router(warengruppen.router)
+api_router.include_router(funktionale_gruppen.router)  # Plan 15.12.2026, Paket 2.2
 api_router.include_router(erloeskennziffern.router)
 api_router.include_router(zahlungsbedingungen.router)
 

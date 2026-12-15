@@ -35,8 +35,12 @@ def haus():
     t = f"bwb-{uuid.uuid4().hex[:8]}"
     artikel, lager = str(uuid.uuid4()), str(uuid.uuid4())
     s.execute(sa.text("INSERT INTO domain_shared.tenants (id, name, is_active) VALUES (:t, :t, true)"), {"t": t})
-    s.execute(sa.text("INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, warengruppe) "
-                      "VALUES (:id, :t, 'WEIZEN', 'Weizen', 't', 'GETREIDE')"), {"id": artikel, "t": t})
+    s.execute(sa.text("INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit) "
+                      "VALUES (:id, :t, 'WEIZEN', 'Weizen', 't')"), {"id": artikel, "t": t})
+    from app.services.funktionale_gruppen import KONTENFINDUNG, anlegen, zuordnen
+
+    anlegen(s, t, KONTENFINDUNG, "GETREIDE")
+    zuordnen(s, t, artikel, KONTENFINDUNG, "GETREIDE")  # Kontenfindungsgruppe (Paket 2.2), nicht der Freitext
     s.execute(sa.text("INSERT INTO domain_inventory.warehouses (id, tenant_id, warehouse_code, name) "
                       "VALUES (:id, :t, 'L1', 'Lager 1')"), {"id": lager, "t": t})
     for nummer, art in (("3980", "ASSET"), ("3400", "EXPENSE"), ("2800", "REVENUE")):

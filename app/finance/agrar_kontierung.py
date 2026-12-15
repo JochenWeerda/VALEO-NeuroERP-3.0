@@ -8,12 +8,14 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import ConflictError, ValidationFailedError
 from app.finance.agrar_rollenkatalog import pruefe_kontierung
+from app.services.funktionale_gruppen import KONTENFINDUNG, KONTENFINDUNGSGRUPPE_VON_A, gruppe_pruefen, kontenfindungsgruppe
 
 
 class AgrarRegel(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     katalogversion: int = 1
+    #: Schluessel der Kontenfindungsgruppe (app/services/funktionale_gruppen.py), nicht der Freitext am Artikel.
     artikelgruppe: str = Field(min_length=1, max_length=80)
     belegart: str = Field(min_length=1, max_length=80)
     rolle: str = Field(min_length=1, max_length=40)
@@ -26,6 +28,7 @@ class AgrarRegel(BaseModel):
 
 def freigeben(db: Session, tenant_id: str, regel: AgrarRegel, akteur: str) -> str:
     pruefe_kontierung(regel.katalogversion, regel.sparte, regel.rolle)
+    gruppe_pruefen(db, tenant_id, KONTENFINDUNG, regel.artikelgruppe)
     if regel.gueltig_bis < regel.gueltig_von:
         raise ValidationFailedError("Ungültiger Gültigkeitszeitraum.")
     try:
@@ -75,8 +78,7 @@ def profil_aktiv(db: Session, tenant_id: str, belegart: str, am: date) -> bool:
 def lagerabgang(db: Session, tenant_id: str, artikel_id: str, am: date) -> tuple[dict, dict] | None:
     if not profil_aktiv(db, tenant_id, "lagerabgang", am):
         return None
-    gruppe = db.execute(text("SELECT warengruppe FROM domain_inventory.articles WHERE tenant_id = :t AND id = :id"),
-                        {"t": tenant_id, "id": artikel_id}).scalar_one_or_none()
+    gruppe = kontenfindungsgruppe(db, tenant_id, artikel_id)
     aufwand = aufloesen(db, tenant_id, gruppe, "lagerabgang", "wareneinsatz", am)
     bestand = aufloesen(db, tenant_id, gruppe, "lagerabgang", "bestand", am)
     if aufwand["sparte"] != bestand["sparte"]:
@@ -89,14 +91,14 @@ def belegzeilen(db: Session, tenant_id: str, beleg_id: str, am: date, belegart: 
     basis = {"sales_credit_memo": "sales_invoice", "purchase_credit_memo": "purchase_invoice"}.get(belegart, belegart)
     if not profil_aktiv(db, tenant_id, belegart, am) and (basis == belegart or not profil_aktiv(db, tenant_id, basis, am)):
         return None
-    positionen = db.execute(text("""
+    positionen = db.execute(text(f"""
         SELECT i.line_number, i.line_total_net, i.tax_code,
-               (SELECT a.warengruppe FROM domain_inventory.articles a
+               (SELECT {KONTENFINDUNGSGRUPPE_VON_A} FROM domain_inventory.articles a
                 WHERE a.tenant_id = i.tenant_id AND a.article_number = i.article_number) AS gruppe
         FROM domain_docflow.document_items i
         JOIN domain_docflow.document_headers h ON (h.tenant_id, h.id) = (i.tenant_id, i.header_id)
         WHERE i.tenant_id = :t AND i.header_id = :beleg AND h.doc_type = :art ORDER BY i.line_number
-    """), {"t": tenant_id, "beleg": beleg_id, "art": belegart}).mappings().all()
+    """), {"t": tenant_id, "beleg": beleg_id, "art": belegart}).mappings().all()  # nosec B608 - feste Teilabfrage
     if not positionen:
         raise ValidationFailedError("AGRAR-Kontierung benötigt Belegpositionen.")
     zeilen = []

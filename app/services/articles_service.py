@@ -131,6 +131,7 @@ def to_article_schema(row: ArticleModel) -> Article:
             "warengruppe_id": getattr(row, "warengruppe_id", None),
             "warengruppe_nr": getattr(row, "warengruppe_nr", None),
             "warengruppe_bezeichnung": getattr(row, "warengruppe_bezeichnung", None),
+            "kontenfindungsgruppe": getattr(row, "kontenfindungsgruppe", None),
             "gefahrgutklasse": row.gefahrgutklasse,
             "gefahrgut_un_nummer": getattr(row, "gefahrgut_un_nummer", None),
             "gefahrgut_verpackungsgruppe": getattr(row, "gefahrgut_verpackungsgruppe", None),

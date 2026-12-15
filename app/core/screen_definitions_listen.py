@@ -2590,6 +2590,47 @@ def build_einkauf_warengruppen_liste() -> dict[str, Any]:
     )
 
 
+def build_einkauf_funktionale_gruppen_liste() -> dict[str, Any]:
+    """Funktionale Gruppen des Artikels (ADR artikelmodell-20261210 Punkt 3; Plan 15.12.2026, Paket 2.2): anlegen,
+    Bezeichnung aendern, deaktivieren. Der Schluessel der Kontenfindungsgruppe steht in den Kontierungsregeln."""
+    pfad = "/api/v1/stammdaten/funktionale-gruppen/{entity_id}/actions/"
+    arten = [{"value": wert, "label": anzeige} for wert, anzeige in (
+        ("kontenfindung", "Kontenfindung"), ("rabatt", "Rabatt"), ("statistik", "Statistik"),
+        ("kalkulation", "Kalkulation"), ("qualitaet", "Qualitaet"), ("disposition", "Disposition"))]
+    return _liste(
+        screen_id="einkauf/funktionale-gruppen", domain="einkauf", title="Funktionale Gruppen",
+        subtitle="Kontenfindung, Rabatt, Statistik und weitere Gruppen des Artikels",
+        endpoint="/api/v1/stammdaten/funktionale-gruppen", row_route=None, bundle="einkauf",
+        columns=[
+            {"key": "gruppenart", "label": "Gruppenart", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "schluessel", "label": "Schluessel", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "bezeichnung", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "aktiv", "label": "Aktiv", "renderKind": "boolean", "priority": "secondary"},
+        ],
+        actions=[
+            {"key": "neu", "label": "Gruppe anlegen", "kind": "primary", "dangerLevel": "safe", "zone": "header",
+             "permission": "stammdaten.funktionale_gruppe.create",
+             "commandEndpoint": "/api/v1/stammdaten/funktionale-gruppen", "method": "POST", "inputFields": [
+                 {"key": "gruppenart", "label": "Gruppenart", "type": "select", "required": True, "options": arten},
+                 {"key": "schluessel", "label": "Schluessel", "type": "text", "required": True},
+                 {"key": "bezeichnung", "label": "Bezeichnung", "type": "text"}]},
+            _EXPORT,
+        ],
+        row_actions=[
+            {"key": "bearbeiten", "label": "Bearbeiten", "dangerLevel": "safe",
+             "permission": "stammdaten.funktionale_gruppe.update", "commandEndpoint": pfad + "bearbeiten",
+             "method": "POST", "inputFields": [{"key": "bezeichnung", "label": "Bezeichnung", "type": "text",
+                                                 "required": True}]},
+            {"key": "deaktivieren", "label": "Deaktivieren", "dangerLevel": "moderate",
+             "permission": "stammdaten.funktionale_gruppe.deaktivieren", "commandEndpoint": pfad + "deaktivieren",
+             "method": "POST", "requiresConfirmation": True, "auditReasonRequired": True},
+        ],
+        purpose="Funktionale Gruppen des Artikels pflegen; die Kontenfindungsgruppe steuert die Kontierung.",
+        prompts=["Welche Kontenfindungsgruppen gibt es?", "Lege die Kontenfindungsgruppe Saatgut an."],
+        no_workflow="Funktionale Gruppen sind Referenzdaten ohne eigenen Ablauf.",
+    )
+
+
 def build_einkauf_zahlungsbedingungen_liste() -> dict[str, Any]:
     """Zahlungsbedingungen mit Ziel und zwei Skontostufen: anlegen, bearbeiten, deaktivieren."""
     pfad = "/api/v1/fibu/zahlungsbedingungen/{entity_id}/actions/"
@@ -4600,6 +4641,7 @@ LISTEN_SCREEN_BUILDERS = {
     "finance/wechselkurse": build_finance_wechselkurse_liste,
     "finance/buchungsvorlagen": build_finance_buchungsvorlagen_liste,
     "einkauf/warengruppen": build_einkauf_warengruppen_liste,
+    "einkauf/funktionale-gruppen": build_einkauf_funktionale_gruppen_liste,
     "einkauf/zahlungsbedingungen": build_einkauf_zahlungsbedingungen_liste,
     "crm/wiedervorlagen": build_crm_wiedervorlagen_liste,
     "charge/liste": build_chargen_liste,
@@ -4734,6 +4776,7 @@ LISTEN_ROUTEN = {"einkauf/anfragen": "/einkauf/anfragen", "einkauf/angebote": "/
                 "finance/wechselkurse": "/finance/wechselkurse",
                 "finance/buchungsvorlagen": "/finance/buchungsvorlagen",
                 "einkauf/warengruppen": "/einkauf/warengruppen",
+                "einkauf/funktionale-gruppen": "/einkauf/funktionale-gruppen",
                 "einkauf/zahlungsbedingungen": "/einkauf/zahlungsbedingungen",
                 "crm/wiedervorlagen": "/crm/wiedervorlagen",
                 "charge/liste": "/charge/liste",

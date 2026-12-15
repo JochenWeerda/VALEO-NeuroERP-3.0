@@ -923,6 +923,14 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         mcp: { businessDomain: 'procurement', scope: 'procurement:read' },
       },
       {
+        id: 'funktionale-gruppen',
+        label: 'Funktionale Gruppen',
+        icon: Package,
+        module: '@/pages/einkauf/funktionale-gruppen',
+        keywords: ['funktionale gruppen', 'kontenfindung', 'kontenfindungsgruppe'],
+        mcp: { businessDomain: 'procurement', scope: 'procurement:read' },
+      },
+      {
         id: 'mengeneinheiten',
         label: 'Mengeneinheiten & Gruppen',
         icon: Scale,
