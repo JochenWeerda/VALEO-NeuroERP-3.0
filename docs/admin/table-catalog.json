@@ -7498,10 +7498,10 @@
             "id"
           ],
           "read_by": [
-            "app/services/compliance_sperre_audit_service.py"
+            "app/services/compliance_artikel_sperre.py"
           ],
           "written_by": [
-            "app/services/compliance_sperre_audit_service.py"
+            "app/services/compliance_artikel_sperre.py"
           ]
         },
         "compliance_pcn_meldungen": {
@@ -32824,6 +32824,7 @@
             "app/services/beleg_artikel.py",
             "app/services/beleg_positionsauswahl.py",
             "app/services/bestandsbewertung.py",
+            "app/services/compliance_artikel_sperre.py",
             "app/services/customer_reference.py",
             "app/services/docflow_lagerzugang.py",
             "app/services/docflow_service.py",
@@ -52650,10 +52651,10 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/compliance.py"
+            "app/services/compliance_artikel_sperre.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/compliance.py"
+            "app/services/compliance_artikel_sperre.py"
           ]
         },
         "artikel_stoffstrom": {

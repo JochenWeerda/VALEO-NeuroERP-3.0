@@ -102,7 +102,7 @@ Wirkung fehlt), **fehlend**, **redundant** (mehrere Orte fuer dieselbe Sache), *
 | Artikel-Gruppe | `articles.warengruppe` (Freitext) + `domain_shared.warengruppen`/`oberwarengruppen`/`hauptwarengruppen` | teilweise - kein Fremdschluessel |
 | Artikel-Art (1000 = Normal-Artikel Lager) | `articles.lagerartikel` (bool), `category` | ungeklaert - kein Artikelart-Schluessel |
 | Sort.-Nr. | - | fehlend |
-| Artikel gesperrt | `articles.is_active`, `domain_shared.artikel_sperren`, `domain_compliance.compliance_artikel_sperre_audit` | redundant - Sperre an zwei Orten |
+| Artikel gesperrt | Sperre: `domain_shared.artikel_sperren` (Zustand) + `compliance_artikel_sperre_audit` (Geschichte), ein Dienst `app/services/compliance_artikel_sperre.py`; `articles.is_active` = Auslauf, keine Sperre | vorhanden (15.12.2026) - Auswahl und Vorbelegung im Beleg beachten die Sperre |
 | Selektionen | `domain_inventory.article_selections` | vorhanden |
 | Haupt-Artikel-Nr. | - | **fehlend** (Kandidat a.eins Artikelstamm, ungeklaert) |
 | Varianten (Reiter) | - | **fehlend** (Kandidat a.eins Auspraegung, ungeklaert) |

@@ -13,7 +13,7 @@ version: 1.1.0
 - Dokumentenablage: ERP → `dms-adapter` → Paperless
 - VVVO / Sachkunde: `compliance_vvvo_sachkunde_service`
 - PCN Lifecycle: `compliance_pcn_lifecycle_service`
-- Artikel-Sperre Audit: `compliance_sperre_audit_service`
+- Artikelsperre: `compliance_artikel_sperre` (Zustand `artikel_sperren` + Geschichte im Audit, eine Transaktion; wirkt in der Belegauswahl)
 - Dokumentenruecklauf: Ursprungsbeleg -> Artefakt -> Versandstatus ->
   erwarteter Eingang -> Pruefung -> Abschluss; jeder Statuswechsel mit Grund
   im append-only Ruecklauf-Audit.
