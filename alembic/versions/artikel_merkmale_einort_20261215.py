@@ -23,6 +23,10 @@ depends_on = None
 
 _ARTIKEL = "domain_inventory.articles"
 
+# destruktiv: chargen_nr_erforderlich/bioware sind Zweitspalten von chargenpflicht/bio_kennzeichnung (Werte vorher per
+# ODER uebernommen); article_alternative_eans legte nur create_all an, niemand las oder schrieb sie. Entwicklungsphase
+# ohne Produktivdaten (Entscheidung 08.12.2026).
+
 
 def upgrade() -> None:
     op.execute(f"UPDATE {_ARTIKEL} SET chargenpflicht = TRUE WHERE chargen_nr_erforderlich AND NOT chargenpflicht")
