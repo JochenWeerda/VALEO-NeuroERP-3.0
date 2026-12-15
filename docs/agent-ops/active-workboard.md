@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M4-CRM-INFOKARTE-20261214 — zur Abnahme, Codex
+## M4-CRM-INFOKARTE-20261214 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
 
 Nutzerauftrag 14.12.2026: Kachel Info-Karte unter CRM & Außendienst mit der geteilten Karte Futtermittelbetriebe PLZ 26 verbinden. Besitz: Launchpad-Konfiguration, LaunchpadBoard, Karten-Link-Helfer, zugehörige Navigationstests und eigener Handoff. Abnahme: Kachel und App-Suche öffnen die explizite HTTPS-Karte sicher in einem neuen Tab. Folgepaket: POI-Ebenen auf OpenStreetMap mit nachvollziehbarem KML-/GeoJSON-Import; Google My Maps ist die Quelle, kein OSM-Datenfeed. Keine Kundenkoordinaten übertragen, keine automatische Übernahme ungeprüfter Registerdaten von 2018.
 
@@ -21,13 +21,13 @@ Stand 14.12.2026: Kachel, App-Katalog und Suche öffnen die aufgelöste Kartenad
 
 Ziel: alle eigenen POI-Ebenen auf der OSM-Basiskarte mit einzeln schaltbaren Ebenen und sicherer Importvorschau darstellen. Vorher Datenquelle KML/KMZ oder GeoJSON gegen vorhandene Kartenbausteine prüfen. Abnahme: Ebenenanzahl und Punktanzahl stimmen mit Import überein, fehlerhafte Koordinaten werden ausgewiesen, keine stillen Datenverluste und keine Übertragung von Kunden-POIs an OSM. Details in der Info-Karten-Übergabe.
 
-## M4-CRM-POI-IMPORT-20261214 — zur Abnahme, Codex
+## M4-CRM-POI-IMPORT-20261214 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
 
 Teilpaket aus M4-CRM-POI-OSM. Besitz: `packages/frontend-web/src/lib/maps/poi-import.ts`, eigener Parser-Test und Import-Übergabe sowie dieser Eintrag. Ziel: KML-Ordner und GeoJSON-Punkte für eine lokale Vorschau in getrennte Ebenen überführen. Abnahme: Koordinatengrenzen, leere Werte, beschädigte Dateien und externe XML-Verweise stoppen oder werden gezählt ausgewiesen; keine stillen Punktverluste. Keine Netzwerkabfrage, Persistenz oder CRM-Zuordnung. Die Oberfläche bleibt separat offen. KMZ benötigt vorerst einen entpackten KML-Export.
 
 Stand 14.12.2026: Parser erhält getrennte KML-Ordner einschließlich leerer und gleichnamiger Ebenen sowie verschachtelte Pfade. GeoJSON gruppiert über properties.layer. Akzeptierte und abgewiesene Datensätze werden gezählt; ungültige Koordinaten und nicht unterstützte Geometrien erhalten Positionsnummer und Fehlergrund. DTD, externe NetworkLinks, übergroße Dateien und übertiefe Ordner werden abgewiesen. [Import-Übergabe](handshakes/codex-crm-poi-import-20261214.md). 24 synthetische Parserfälle, strenge Typprüfung und ESLint grün. Keine Echtdaten importiert; OSM-Oberfläche und fachliche Abnahme bleiben offen.
 
-## M2-EINKAUF-FACHVERTRAEGE-20261204 — zur Abnahme, Codex
+## M2-EINKAUF-FACHVERTRAEGE-20261204 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
 
 Zweig `codex/m2-einkauf-fachvertraege-20261204`. Dateibesitz umfasst Aktionsverträge für Einkaufsangebot und Anlieferavis sowie ihre Tests und Register. Abnahme durch Claude nach Übergabe. Steuer, Fibu und laufende Belegkopf-Waves sind außerhalb des Claims.
 
@@ -63,7 +63,7 @@ Fachlich offen bleiben Fahrzeugdruck, Druckereinrichtung und Unfallanzeige (Plat
 
 > M0-Bereinigung 23.11.2026: Hier stehen nur offene Eintraege (offen, reserviert, in Arbeit, zur Abnahme), jeder mit Meilenstein-ID nach docs/roadmap/fahrplan-verkaufsprodukt.md. Abgeschlossene und Altabschnitte ohne Status stehen woertlich in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md). Statuswoerter: offen, reserviert, in Arbeit, zur Abnahme, abgeschlossen, verworfen. Abgeschlossenes wandert beim naechsten Aufraeumen ins Archiv.
 
-## M1-DOCFLOW-POSTGRES-NACHWEIS — zur Abnahme, Codex (M1)
+## M1-DOCFLOW-POSTGRES-NACHWEIS — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
 
 Owner: Codex. M1-Fachreste (Bestellversand, Drei-Wege-Abgleich und Beleg-E-Rechnung) im strikten PostgreSQL-Lauf pruefen. Dateibesitz: die drei zugehoerigen Testsuiten, Slice-YAML und dieser Eintrag. Abnahme: Auswahl mit needs_live_db, echte Transaktionspruefungen, kein stiller Fallback.
 
@@ -1828,7 +1828,7 @@ Ziel: lesende Auswahl ausgelieferter, noch fakturierbarer Positionen im bestehen
 
 Stand 12.12.2026 auf main 8ab9bea nach #341. Die Auswahl nutzt das Belegdatum in Betriebszeit und den Status completed (Auslieferung). Geschäftstage mit 23/25 Stunden, Eingabegrenzen und Parameterbindung lokal geprüft. Zehn neue Unit-Tests, 65 Regressionstests und acht Abnahmeblätter grün. Der O2C-Test verwendet einen eigenen Kunden, die vorhandene Transaktion und require_db ohne fest hinterlegte Zugangsdaten. Kein lokaler Prüfstand. In der PR-CI beide test_vk05_* in tests/test_o2c_kette_docflow.py mit Fixture k auf Ausführung prüfen. Danach geschützte Auswahl in der Verkaufsmaske und Probedruck vorbereiten. P1 bleibt offen, keine Buchungsfreigabe.
 
-## M4-VK05-KONTROLLDRUCK-20261213 — zur Abnahme, Codex
+## M4-VK05-KONTROLLDRUCK-20261213 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
 
 Besitz: app/services/o2c_chain_service.py, app/core/vk05_kontrolldruck.py, tests/test_vk05_kontrolldruck.py und Abnahmeblatt Verkauf. Ziel: lesender PDF-Probedruck der offenen Mengen pro Niederlassung und Kunde, getrennt nach Währung und Einheit. Abnahme: Rechte vor Datenzugriff, Teilmengen, Währungstrennung, sichere Textausgabe, Seitenwechsel. Keine neue Route oder Buchung.
 
@@ -1844,7 +1844,7 @@ Stand 13.12.2026 auf main 73fc2b8 nach #345 und #346. Beide Ausgaben verlangen v
 
 \#338 enthält #340. Vor Übernahme den Umgang mit nicht zuordenbaren Freitexten vor DROP COLUMN einheit_preiseinheit klären. Der manuelle Doc Drift Report nach #343 und der Bot-PR bleiben unbelegt.
 
-## M4-VK05-MENGENKONTROLLE-UI-20261213 — zur Abnahme, Codex
+## M4-VK05-MENGENKONTROLLE-UI-20261213 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
 
 Offener Maskenteil aus VK-05, abhängig von #349. Besitz unter packages/frontend-web/src: components/sales/InvoiceControl.tsx, pages/verkauf/rechnungen-worklist.tsx, pages/sales/rechnungen-liste.tsx und __tests__/pages/belege/invoice-control.test.tsx. Lesende Vorschau und PDF mit der bestehenden Belegliste, ohne Buchung. Dazu eigener Handoff.
 
@@ -1870,13 +1870,13 @@ Offen aus Docs Governance in #349, Job 150947167121. Besitz: docs/adr/adr-vk05-k
 
 Die vier Fehler des Governance-Jobs wurden lokal reproduziert. Status bleibt Proposed, Datum und Abschnitte sind jetzt maschinenlesbar. Alle fünf Dokumentationsprüfungen und der datenbankfreie Preflight für die Nachlieferung bestanden. vor_push ohne TEST_DATABASE_URL gestoppt. Nächster Schritt ist der neue CI-Lauf für #349 vor Übernahme in main. Browserabnahme bleibt offen.
 
-## M4-VK05-KUNDENSUCHE-20261213 — zur Abnahme, Codex
+## M4-VK05-KUNDENSUCHE-20261213 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
 
 Offen nach #350. Besitz unter packages/frontend-web/src: components/sales/InvoiceControl.tsx, components/mask-builder/hooks/useLookupSearch.ts und renderers/LookupField.tsx im Mask Builder sowie __tests__/pages/belege/invoice-control.test.tsx. Bestehende Beleg-Partnerauswahl für Rechnungen nutzen, alte Treffer und fremde Kontexte ausschließen. VK-05-Abnahmeblatt und Handoff aktualisieren. Keine Buchung oder API-Änderung.
 
 Stand 13.12.2026 nach #349 und #350 auf main 1ce810a. [Übergabe](handshakes/codex-vk05-mengenkontrolle-ui-20261213.md). DocFlow-Partnerauswahl mit isolierter Suche, Anzeige der Kundennummer und Übernahme der internen ID. Neun VK-05- und sechs Lookup-Tests sowie fokussierte Typprüfung grün. Chromium mit echtem API-Client und FastAPI-Routern bei 1280 und 390 Pixeln bestanden, Identität und DB simuliert. Sieben Maskenprüfungen einzeln grün, da der Preflight die vier geänderten Frontend-Pfade nicht klassifiziert. vor_push stoppte ohne TEST_DATABASE_URL. Nächster Schritt ist der Abgleich der zusätzlichen Routerseite sales/rechnungen-liste mit route-aliases.json und der Browsernachweis im angemeldeten System. P1 für den Sammellauf bleibt offen.
 
-## M2-VK05-ROUTEN-20261213 — zur Abnahme, Codex
+## M2-VK05-ROUTEN-20261213 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
 
 Offen laut Übergabe zur Kundensuche. Besitz für VK-05 an packages/frontend-web/src/app/route-aliases.json, tests/test_vk05_routen.py, Abnahmeblatt Verkauf mit generierter Übersicht und VK-05-Handshake. Vorhandene Rechnungslisten gegen Router und Inventar prüfen. Keine Änderung der Buchung.
 
@@ -1905,13 +1905,13 @@ Ziel: Die bereits im HTTP-Vertrag vorhandene expected_version bei der Übernahme
 Stand 13.12.2026 auf main 5e3a446: expected_version wird vom HTTP-Endpunkt an DocflowService durchgereicht und nach der Zielsperre geprüft. Veraltete Zielversion stoppt vor Quellabfrage und Positionslesen; idempotente Wiederholung bleibt unverändert. Zwei neue Unit-Verträge sowie die drei PostgreSQL-Parallelfälle sind für CI eingereicht. Lokal kein Prüfstand und kein Windows-Arbeitsbereich. Nächster Schritt: PR-CI einschließlich vollständigem Backend und PostgreSQL auswerten, danach angemeldeter Browserlauf und bediente Mehrfachauswahl.
 
 
-## M4-VK05-LIEFERSCHEINAUSWAHL-UI-20261213 — zur Abnahme, Codex
+## M4-VK05-LIEFERSCHEINAUSWAHL-UI-20261213 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
 
 Ziel: In der lesenden Mengenkontrolle Lieferscheine je Währungsgruppe ausdrücklich aus- und abwählen, ausgewählte Lieferungen und Mengen anzeigen und eine spätere Entwurfserstellung nur bei mindestens einer Auswahl ermöglichen. Besitz: packages/frontend-web/src/components/sales/InvoiceControl.tsx, packages/frontend-web/src/__tests__/pages/belege/invoice-control.test.tsx, VK-05-Handshake und dieser Eintrag. Abnahme: Auswahl pro Lieferschein statt pro Position, doppelte Positionen zählen einmal, Filterwechsel und neue Vorschau verwerfen alte Auswahl, keine Schreibanforderung. Keine Buchung oder API-Änderung.
 
 Stand 13.12.2026: Implementiert sind eine Auswahl je Lieferschein, gemeinsame Markierung mehrerer Positionen, exakte Dezimalsummen je Einheit und das Zurücksetzen bei Filterwechsel oder neuer Vorschau. Der neue Komponententest prüft zwei Positionen desselben Lieferscheins, eine zweite Einheit und ausschließlich Vorschau-POSTs. Arbeitszweig codex/vk05-lieferscheinauswahl-ui-20261213; PR und CI folgen.
 
-## M4-VK05-BROWSER-20261213 — zur Abnahme, Codex
+## M4-VK05-BROWSER-20261213 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
 
 Offen laut VK-05-Übergabe und #356. Besitz: playwright-tests/specs/verkauf/vk05-mengenkontrolle.spec.ts, eigener Browser-Handoff und dieser Eintrag. Ziel: angemeldeter Test aller drei Einstiege mit Kundensuche, Mehrfachauswahl, Probedruck und Filterwechsel. Risiko: fehlende Testkennung oder ungeeignete Prüfdaten. Keine Buchung, kein Eingriff in #356.
 
@@ -1956,3 +1956,14 @@ ARTIKEL-LIEFERANT-EINORT-20261215 (Claude, gleicher Branch, Plan 15.12. Paket 2.
 KUNDENSUCHE-VERTRETER-ORT-20261215 (Claude, Branch `claude/kundensuche-vertreter-ort-20261215`, Plan 15.12. Paket 3): Partnersuche im Belegeinstieg auch nach PLZ (Praefix), Ort und Vertreter; Treffer nennen PLZ/Ort und bei Vertretertreffer den Vertreter; Indizes `ix_business_partners_tenant_plz`/`_ort` (EXPLAIN-Test). Dreiecksgeschaeft und abweichende Lieferadresse nur auf Anforderung: Steuerfindung gibt bei moeglichem Dreiecksgeschaeft (§ 25b UStG, drei EU-Staaten) einen Hinweis im Belegkopf, nie eine Sperre.
 
 WORKBOARD-AUFRAEUMEN-20261215 (Claude, Plan 15.12. Paket 4.2): 50 Eintraege „in Arbeit/reserviert“ mit Claim vor dem 15.11.2026 und ohne Commit auf main seither auf „offen (Reservierung aufgehoben 15.12.2026)“ gesetzt, je mit Rueckgabevermerk und dem vorherigen Status. „Zur Abnahme“-Eintraege bleiben unberuehrt (Abnahme durch den Nutzer); Eintraege ohne Datum in der ID und Claims ab 15.11. ebenfalls.
+
+ABNAHME-CODEX-20261215 (Claude, Plan 15.12. Paket 4.1, Skill run-valeo-abnahme gegen valeo_probe auf main a501d3ab2, Mandant `abnahme`):
+- **VK-05 Sammelfakturierung - abgenommen.** Knopf auf allen drei Einstiegen (`sales/rechnungen-liste`, `sales/rechnungen`, `verkauf/rechnungen`), ohne Rechnungsrecht (nur SALES_LESEN) ausgeblendet. Kundensuche trifft, zwei ausgelieferte Lieferscheine (EH) erscheinen mit Mengen, Auswahl und erneute Pruefung melden „1 Lieferschein ausgewaehlt · 3,000 EH“, Probedruck liefert `mengenkontrolle.pdf` (%PDF). Nur ausgelieferte Lieferscheine (`completed`) zaehlen - freigegebene, nicht ausgelieferte zeigen korrekt „Keine offenen Lieferpositionen“.
+- **M4-CRM-INFOKARTE - abgenommen.** Kachel „Info-Karte“ unter CRM & Aussendienst oeffnet die HTTPS-Karte in neuem Tab (`target=_blank`, `rel=noopener noreferrer`), Startseite bleibt.
+- **M4-CRM-POI-IMPORT - abgenommen (Parser).** 24/24 Parserfaelle gruen; Oberflaeche bleibt M4-CRM-POI-OSM.
+- **M2-EINKAUF-FACHVERTRAEGE - abgenommen.** Kette Bestellung > Wareneingang > Eingangsrechnung angelegt; `einkauf/wareneingangsabgleich` zeigt die Bestellung, „Pruefdetails anzeigen“ mit bestellt/geliefert/offen 10/10/0 EH und Abweichung 0, „Abgleich speichern“ mit Toleranzen 2/1 % schreibt `procurement_match_results` (Meldung „Abgeglichen“).
+- **M1-DOCFLOW-POSTGRES-NACHWEIS - abgenommen.** `test_beleg_reste_docflow`, `test_drei_wege_abgleich_docflow`, `test_beleg_erechnung`: 21 passed, 0 skipped.
+- **M2-LAGER-FACHVERTRAEGE - bleibt zur Abnahme.** Liste und Anlageformular `lager/umlagerung` gerendert ohne API-Fehler; Buchung nicht moeglich, weil der Abnahme-Mandant keine Lager hat (Seed-Luecke). Hinweis: Umlagerungsnummer wird von Hand erfasst statt reserviert (Vorgabe 02.12.).
+- **M2-VERKAUF-FACHVERTRAEGE - Befund.** `verkauf/dauerauftraege` oeffnet nur das Anlageformular; es gibt weder eine Dauerauftragsliste noch eine Route `verkauf/dauerauftraege/:id` (Not Found) - ein angelegter Dauerauftrag ist in der Oberflaeche nicht wieder auffindbar, die Aktion „Deaktivieren“ nicht erreichbar. Systemweit haben 33 von 40 `createStammNativeDetailPage`-Seiten keine `:id`-Route; je Seite pruefen, ob ein anderer Weg den Datensatz oeffnet.
+- **Seed-Luecke:** Pickliste aus Lieferschein ohne Lagerplatzbestand erzeugt Zeilen ohne `bin_id`; die Bestaetigung ueberspringt sie still und meldet IN_PROGRESS (Erfolg ohne Wirkung, kein Fehler).
+
