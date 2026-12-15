@@ -11994,6 +11994,11 @@
      "CHECK (((saatgut_kornbezug)::text = ANY ((ARRAY['physisch'::character varying, 'keimfaehig'::character varying])::text[])))"
     ],
     [
+     "check",
+     "ck_articles_variante",
+     "CHECK (((vorlage_id IS NULL) = (identitaet_schluessel IS NULL)))"
+    ],
+    [
      "eindeutig",
      "uq_articles_id_tenant",
      "UNIQUE (id, tenant_id)"
@@ -12017,6 +12022,11 @@
      "fremdschluessel",
      "fk_articles_me_gruppe_tenant",
      "FOREIGN KEY (mengeneinheitengruppe_id, tenant_id) REFERENCES domain_shared.artikel_mengeneinheitengruppen(id, tenant_id) ON DELETE RESTRICT"
+    ],
+    [
+     "fremdschluessel",
+     "fk_articles_vorlage",
+     "FOREIGN KEY (vorlage_id, tenant_id) REFERENCES domain_inventory.artikel_vorlagen(id, tenant_id) ON DELETE RESTRICT"
     ],
     [
      "fremdschluessel",
@@ -12109,6 +12119,39 @@
     [
      "uq_articles_tenant_standardrolle",
      "CREATE UNIQUE INDEX uq_articles_tenant_standardrolle ON domain_inventory.articles USING btree (tenant_id, standardrolle) WHERE ((standardrolle IS NOT NULL) AND (deleted_at IS NULL))"
+    ],
+    [
+     "uq_articles_variante_identitaet",
+     "CREATE UNIQUE INDEX uq_articles_variante_identitaet ON domain_inventory.articles USING btree (tenant_id, vorlage_id, identitaet_schluessel) WHERE (vorlage_id IS NOT NULL)"
+    ]
+   ]
+  },
+  "domain_inventory.artikel_aenderungen": {
+   "regeln": [
+    [
+     "check",
+     "ck_aenderung_objekt",
+     "CHECK (((objekt_typ)::text = ANY ((ARRAY['artikel'::character varying, 'vorlage'::character varying, 'kennung'::character varying, 'umrechnung'::character varying, 'katalog'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_aenderung_quelle",
+     "CHECK (((quelle)::text = ANY ((ARRAY['hand'::character varying, 'import'::character varying, 'katalog'::character varying, 'vorlage'::character varying])::text[])))"
+    ],
+    [
+     "primaerschluessel",
+     "artikel_aenderungen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "artikel_aenderungen_pkey",
+     "CREATE UNIQUE INDEX artikel_aenderungen_pkey ON domain_inventory.artikel_aenderungen USING btree (id)"
+    ],
+    [
+     "ix_artikel_aenderungen_objekt",
+     "CREATE INDEX ix_artikel_aenderungen_objekt ON domain_inventory.artikel_aenderungen USING btree (tenant_id, objekt_typ, objekt_id, zeitpunkt DESC)"
     ]
    ]
   },
@@ -12138,6 +12181,148 @@
     [
      "pk_artikel_funktionale_gruppen",
      "CREATE UNIQUE INDEX pk_artikel_funktionale_gruppen ON domain_inventory.artikel_funktionale_gruppen USING btree (tenant_id, artikel_id, gruppenart)"
+    ]
+   ]
+  },
+  "domain_inventory.artikel_kennungen": {
+   "regeln": [
+    [
+     "check",
+     "ck_artikel_kennungen_code",
+     "CHECK ((((code)::text = btrim((code)::text)) AND (length((code)::text) > 0)))"
+    ],
+    [
+     "check",
+     "ck_artikel_kennungen_gtin",
+     "CHECK ((((typ)::text <> 'gtin'::text) OR domain_inventory.gtin_gueltig((code)::text)))"
+    ],
+    [
+     "check",
+     "ck_artikel_kennungen_gueltigkeit",
+     "CHECK (((gueltig_bis IS NULL) OR (gueltig_ab IS NULL) OR (gueltig_bis >= gueltig_ab)))"
+    ],
+    [
+     "check",
+     "ck_artikel_kennungen_haupt",
+     "CHECK (((NOT hauptkennung) OR ((typ)::text = 'gtin'::text)))"
+    ],
+    [
+     "check",
+     "ck_artikel_kennungen_typ",
+     "CHECK (((typ)::text = ANY ((ARRAY['gtin'::character varying, 'herstellernummer'::character varying, 'bvl_kennnummer'::character varying, 'stv_zahlencode'::character varying, 'sonstige'::character varying])::text[])))"
+    ],
+    [
+     "fremdschluessel",
+     "fk_artikel_kennungen_artikel",
+     "FOREIGN KEY (artikel_id, tenant_id) REFERENCES domain_inventory.articles(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "primaerschluessel",
+     "artikel_kennungen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "artikel_kennungen_pkey",
+     "CREATE UNIQUE INDEX artikel_kennungen_pkey ON domain_inventory.artikel_kennungen USING btree (id)"
+    ],
+    [
+     "ix_artikel_kennungen_artikel",
+     "CREATE INDEX ix_artikel_kennungen_artikel ON domain_inventory.artikel_kennungen USING btree (artikel_id, tenant_id)"
+    ],
+    [
+     "ix_artikel_kennungen_code",
+     "CREATE INDEX ix_artikel_kennungen_code ON domain_inventory.artikel_kennungen USING btree (tenant_id, code)"
+    ],
+    [
+     "uq_artikel_kennungen_artikel",
+     "CREATE UNIQUE INDEX uq_artikel_kennungen_artikel ON domain_inventory.artikel_kennungen USING btree (tenant_id, artikel_id, typ, code, COALESCE(mengeneinheit, ''::character varying), COALESCE(aussteller_nr, ''::character varying))"
+    ],
+    [
+     "uq_artikel_kennungen_gtin",
+     "CREATE UNIQUE INDEX uq_artikel_kennungen_gtin ON domain_inventory.artikel_kennungen USING btree (tenant_id, code) WHERE ((typ)::text = 'gtin'::text)"
+    ],
+    [
+     "uq_artikel_kennungen_haupt",
+     "CREATE UNIQUE INDEX uq_artikel_kennungen_haupt ON domain_inventory.artikel_kennungen USING btree (tenant_id, artikel_id) WHERE hauptkennung"
+    ]
+   ]
+  },
+  "domain_inventory.artikel_merkmalwerte": {
+   "regeln": [
+    [
+     "check",
+     "ck_merkmalwert_quelle",
+     "CHECK (((quelle)::text = ANY ((ARRAY['hand'::character varying, 'vorlage'::character varying, 'import'::character varying, 'katalog'::character varying])::text[])))"
+    ],
+    [
+     "fremdschluessel",
+     "fk_merkmalwert_artikel",
+     "FOREIGN KEY (artikel_id, tenant_id) REFERENCES domain_inventory.articles(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "fremdschluessel",
+     "fk_merkmalwert_merkmal",
+     "FOREIGN KEY (merkmal_id, tenant_id) REFERENCES domain_inventory.merkmal_definitionen(id, tenant_id) ON DELETE RESTRICT"
+    ],
+    [
+     "primaerschluessel",
+     "pk_artikel_merkmalwerte",
+     "PRIMARY KEY (artikel_id, merkmal_id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_merkmalwerte_merkmal",
+     "CREATE INDEX ix_merkmalwerte_merkmal ON domain_inventory.artikel_merkmalwerte USING btree (merkmal_id, tenant_id)"
+    ],
+    [
+     "pk_artikel_merkmalwerte",
+     "CREATE UNIQUE INDEX pk_artikel_merkmalwerte ON domain_inventory.artikel_merkmalwerte USING btree (artikel_id, merkmal_id)"
+    ]
+   ]
+  },
+  "domain_inventory.artikel_vorlagen": {
+   "regeln": [
+    [
+     "check",
+     "ck_vorlage_bezeichnung",
+     "CHECK ((length(btrim((bezeichnung)::text)) > 0))"
+    ],
+    [
+     "eindeutig",
+     "uq_vorlage_bezeichnung",
+     "UNIQUE (tenant_id, bezeichnung)"
+    ],
+    [
+     "eindeutig",
+     "uq_vorlage_id_tenant",
+     "UNIQUE (id, tenant_id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_vorlage_warengruppe",
+     "FOREIGN KEY (warengruppe_id, tenant_id) REFERENCES domain_shared.warengruppen(id, tenant_id) ON DELETE RESTRICT"
+    ],
+    [
+     "primaerschluessel",
+     "artikel_vorlagen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "artikel_vorlagen_pkey",
+     "CREATE UNIQUE INDEX artikel_vorlagen_pkey ON domain_inventory.artikel_vorlagen USING btree (id)"
+    ],
+    [
+     "uq_vorlage_bezeichnung",
+     "CREATE UNIQUE INDEX uq_vorlage_bezeichnung ON domain_inventory.artikel_vorlagen USING btree (tenant_id, bezeichnung)"
+    ],
+    [
+     "uq_vorlage_id_tenant",
+     "CREATE UNIQUE INDEX uq_vorlage_id_tenant ON domain_inventory.artikel_vorlagen USING btree (id, tenant_id)"
     ]
    ]
   },
@@ -13254,6 +13439,74 @@
     ]
    ]
   },
+  "domain_inventory.merkmal_definitionen": {
+   "regeln": [
+    [
+     "check",
+     "ck_merkmal_art",
+     "CHECK (((merkmalsart)::text = ANY ((ARRAY['identitaet'::character varying, 'spezifikation'::character varying, 'information'::character varying, 'regulatorik'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_merkmal_auswahl",
+     "CHECK (((((datentyp)::text = 'auswahl'::text) = (auswahlwerte IS NOT NULL)) AND ((auswahlwerte IS NULL) OR ((jsonb_typeof(auswahlwerte) = 'array'::text) AND (jsonb_array_length(auswahlwerte) > 0)))))"
+    ],
+    [
+     "check",
+     "ck_merkmal_datentyp",
+     "CHECK (((datentyp)::text = ANY ((ARRAY['text'::character varying, 'zahl'::character varying, 'zahl_einheit'::character varying, 'auswahl'::character varying, 'janein'::character varying, 'datum'::character varying, 'referenz'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_merkmal_einheit",
+     "CHECK ((((datentyp)::text = 'zahl_einheit'::text) = (einheit IS NOT NULL)))"
+    ],
+    [
+     "check",
+     "ck_merkmal_referenz",
+     "CHECK (((referenz_auf)::text = ANY ((ARRAY['sorte'::character varying, 'zulassung'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_merkmal_referenzziel",
+     "CHECK ((((datentyp)::text = 'referenz'::text) = (referenz_auf IS NOT NULL)))"
+    ],
+    [
+     "check",
+     "ck_merkmal_schluessel",
+     "CHECK (((schluessel)::text ~ '^[a-z][a-z0-9_]*$'::text))"
+    ],
+    [
+     "eindeutig",
+     "uq_merkmal_id_tenant",
+     "UNIQUE (id, tenant_id)"
+    ],
+    [
+     "eindeutig",
+     "uq_merkmal_schluessel",
+     "UNIQUE (tenant_id, schluessel)"
+    ],
+    [
+     "primaerschluessel",
+     "merkmal_definitionen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "merkmal_definitionen_pkey",
+     "CREATE UNIQUE INDEX merkmal_definitionen_pkey ON domain_inventory.merkmal_definitionen USING btree (id)"
+    ],
+    [
+     "uq_merkmal_id_tenant",
+     "CREATE UNIQUE INDEX uq_merkmal_id_tenant ON domain_inventory.merkmal_definitionen USING btree (id, tenant_id)"
+    ],
+    [
+     "uq_merkmal_schluessel",
+     "CREATE UNIQUE INDEX uq_merkmal_schluessel ON domain_inventory.merkmal_definitionen USING btree (tenant_id, schluessel)"
+    ]
+   ]
+  },
   "domain_inventory.nawaro_area_sheets": {
    "regeln": [
     [
@@ -14125,6 +14378,75 @@
     [
      "ux_sc_events_backfill",
      "CREATE UNIQUE INDEX ux_sc_events_backfill ON domain_inventory.supply_chain_events USING btree (tenant_id, stage, ref_id, event_type) WHERE (source = 'backfill'::text)"
+    ]
+   ]
+  },
+  "domain_inventory.vorlage_merkmale": {
+   "regeln": [
+    [
+     "check",
+     "ck_vorlage_merkmal_regel",
+     "CHECK (((regel)::text = ANY ((ARRAY['fest'::character varying, 'vorbelegt'::character varying, 'je_variante'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_vorlage_merkmal_wert",
+     "CHECK ((((regel)::text = 'je_variante'::text) = (wert IS NULL)))"
+    ],
+    [
+     "fremdschluessel",
+     "fk_vorlage_merkmal_merkmal",
+     "FOREIGN KEY (merkmal_id, tenant_id) REFERENCES domain_inventory.merkmal_definitionen(id, tenant_id) ON DELETE RESTRICT"
+    ],
+    [
+     "fremdschluessel",
+     "fk_vorlage_merkmal_vorlage",
+     "FOREIGN KEY (vorlage_id, tenant_id) REFERENCES domain_inventory.artikel_vorlagen(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "primaerschluessel",
+     "pk_vorlage_merkmale",
+     "PRIMARY KEY (vorlage_id, merkmal_id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_vorlage_merkmale_merkmal",
+     "CREATE INDEX ix_vorlage_merkmale_merkmal ON domain_inventory.vorlage_merkmale USING btree (merkmal_id, tenant_id)"
+    ],
+    [
+     "pk_vorlage_merkmale",
+     "CREATE UNIQUE INDEX pk_vorlage_merkmale ON domain_inventory.vorlage_merkmale USING btree (vorlage_id, merkmal_id)"
+    ]
+   ]
+  },
+  "domain_inventory.vorlage_vorbelegungen": {
+   "regeln": [
+    [
+     "check",
+     "ck_vorbelegung_feld",
+     "CHECK (((feld)::text = ANY ((ARRAY['unit'::character varying, 'category'::character varying, 'mengeneinheitengruppe_id'::character varying, 'steuerschluessel_verkauf'::character varying, 'steuerschluessel_einkauf'::character varying, 'chargenpflicht'::character varying, 'qs_pruefung_erforderlich'::character varying, 'gefahrgutklasse'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_vorbelegung_regel",
+     "CHECK (((regel)::text = ANY ((ARRAY['fest'::character varying, 'vorbelegt'::character varying])::text[])))"
+    ],
+    [
+     "fremdschluessel",
+     "fk_vorbelegung_vorlage",
+     "FOREIGN KEY (vorlage_id, tenant_id) REFERENCES domain_inventory.artikel_vorlagen(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "primaerschluessel",
+     "pk_vorlage_vorbelegungen",
+     "PRIMARY KEY (vorlage_id, feld)"
+    ]
+   ],
+   "indizes": [
+    [
+     "pk_vorlage_vorbelegungen",
+     "CREATE UNIQUE INDEX pk_vorlage_vorbelegungen ON domain_inventory.vorlage_vorbelegungen USING btree (vorlage_id, feld)"
     ]
    ]
   },
@@ -22900,6 +23222,55 @@
     [
      "process_projection_snapshots_pkey",
      "CREATE UNIQUE INDEX process_projection_snapshots_pkey ON domain_shared.process_projection_snapshots USING btree (tenant_id, projection_key)"
+    ]
+   ]
+  },
+  "domain_shared.psm_fristen": {
+   "regeln": [
+    [
+     "check",
+     "ck_psm_fristen_bescheid",
+     "CHECK ((((quelle)::text <> 'bescheid'::text) OR (fundstelle IS NOT NULL)))"
+    ],
+    [
+     "check",
+     "ck_psm_fristen_folge",
+     "CHECK (((abverkauf_bis IS NULL) OR (aufbrauch_bis IS NULL) OR (aufbrauch_bis >= abverkauf_bis)))"
+    ],
+    [
+     "check",
+     "ck_psm_fristen_inhalt",
+     "CHECK (((abverkauf_bis IS NOT NULL) OR (aufbrauch_bis IS NOT NULL) OR (widerrufen_am IS NOT NULL)))"
+    ],
+    [
+     "check",
+     "ck_psm_fristen_kennnummer",
+     "CHECK ((((kennnummer)::text = btrim((kennnummer)::text)) AND (length((kennnummer)::text) > 0)))"
+    ],
+    [
+     "check",
+     "ck_psm_fristen_quelle",
+     "CHECK (((quelle)::text = ANY ((ARRAY['bvl'::character varying, 'bescheid'::character varying, 'manuell'::character varying])::text[])))"
+    ],
+    [
+     "eindeutig",
+     "uq_psm_fristen",
+     "UNIQUE (tenant_id, kennnummer)"
+    ],
+    [
+     "primaerschluessel",
+     "psm_fristen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "psm_fristen_pkey",
+     "CREATE UNIQUE INDEX psm_fristen_pkey ON domain_shared.psm_fristen USING btree (id)"
+    ],
+    [
+     "uq_psm_fristen",
+     "CREATE UNIQUE INDEX uq_psm_fristen ON domain_shared.psm_fristen USING btree (tenant_id, kennnummer)"
     ]
    ]
   },

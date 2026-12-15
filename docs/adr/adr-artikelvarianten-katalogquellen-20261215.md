@@ -197,6 +197,11 @@ Fehlende Rechte blockieren nicht die Entwicklung, sondern nur die produktive Fre
 | S1 | Saatgutvorgänge: Aufbereitung, Anerkennung, Aufzeichnungen SaatAufzV, Lizenzabrechnung, Auskunft | 26 |
 | K6 | GS1/GDSN-Konnektor (optional) | 20 |
 
+**Reihenfolge angepasst (15.12.2026):** A1 kommt vor K2, weil die Verkaufswirkung der PSM-Fristen die
+BVL-Kennnummer am Artikel braucht (Kennungstyp `bvl_kennnummer`). A2 ist geteilt: A2a (Merkmale, Vorlagen,
+Varianten, Änderungsprotokoll) und A2b (`document_items.article_id` und Merkmal-Abbild). Tatsächliche Folge:
+K1, A1, K2, A2a, A2b, A3 …
+
 Jeder PR: Schema auf dem frischen Prüfstand, Belegabbilder unverändert (Gap-Analyse Abschnitt 6), Abnahmeblatt
 `docs/abnahme/domaenen/stammdaten-artikel.yaml` fortgeschrieben.
 

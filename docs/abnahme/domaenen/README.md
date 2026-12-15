@@ -11,5 +11,5 @@ Erzeugt mit `python scripts/domaenen_abnahme.py`; Quelle je Domaene ist die YAML
 | [Lager (Bestand, Korrektur, Umlagerung, Fremdware, Inventur, Chargen)](lager.md) | D05 | 12 | 0 | 12 | 0 | P1 | 16 | 0 |
 | [Logistik und Fuhrpark (Tour bis Frachtabrechnung)](logistik.md) | D07 | 13 | 0 | 12 | 1 | P1 | 6 | 0 |
 | [Produktion und Muehle (Rezeptur bis Chargenfreigabe)](produktion-muehle.md) | D13 | 15 | 0 | 13 | 2 | P1 | 10 | 0 |
-| [Artikelstamm, Varianten und Katalogquellen](stammdaten-artikel.md) | — | 11 | 0 | 7 | 4 | P1 | 0 | 0 |
+| [Artikelstamm, Varianten und Katalogquellen](stammdaten-artikel.md) | — | 11 | 0 | 10 | 1 | P1 | 0 | 0 |
 | [Verkauf (Angebot bis Rechnung)](verkauf.md) | D01 | 10 | 0 | 10 | 0 | P1 | 7 | 0 |

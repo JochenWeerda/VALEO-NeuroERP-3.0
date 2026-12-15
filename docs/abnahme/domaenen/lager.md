@@ -81,7 +81,7 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`lager.yaml`](lager.yaml);
 
 ## Maskenabnahme (maschinell)
 
-Bereiche im Inventar: charge, inventory, lager. Routen: 37 — studio_versioniert 37.
+Bereiche im Inventar: charge, inventory, lager. Routen: 40 — studio_versioniert 40.
 
 Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 16:
 
@@ -102,7 +102,7 @@ Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 16:
 - `lager/silo-uebersicht-liste` — Silo-Uebersicht
 - `lager/terminal` — Terminal
 
-Aktionen der Domaenenmasken: 89, davon serverwirksam 47; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
+Aktionen der Domaenenmasken: 99, davon serverwirksam 54; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
 
 ## Demo- und Festwerte (Stichwortsuche in den Seitenquellen)
 

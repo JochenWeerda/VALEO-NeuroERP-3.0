@@ -105,6 +105,26 @@ class VarianteOut(BaseModel):
     merkmale: dict[str, Any]
 
 
+class VorschauOut(BaseModel):
+    id: str
+    artikel_id: str
+    artikelnummer: str
+    feld: str
+    ist: Optional[Any] = None
+    soll: Optional[Any] = None
+    vorlage_id: Optional[str] = None
+    vorlage: Optional[str] = None
+
+
+class ArtikelMerkmalOut(BaseModel):
+    id: str
+    merkmal: str
+    bezeichnung: str
+    merkmalsart: str
+    wert: Optional[Any] = None
+    regel: Optional[str] = None
+
+
 class AnwendenIn(BaseModel):
     erwartet: int = Field(..., ge=0, description="Zahl der Aenderungen laut bestaetigter Vorschau")
     grund: Optional[str] = Field(None, max_length=500)
@@ -184,7 +204,7 @@ def vorlage_anlegen(body: VorlageIn, request: Request, tenant_id: str = Depends(
                      vorbelegungen=[v.model_dump(exclude={"grund"}) for v in body.vorbelegungen])
 
 
-@router.get("/stammdaten/artikelvorlagen/anwenden-vorschau", response_model=list[dict[str, Any]],
+@router.get("/stammdaten/artikelvorlagen/anwenden-vorschau", response_model=list[VorschauOut],
             summary="Offene Vorlagenaenderungen aller Vorlagen (Vorschau)")
 def alle_vorschauen(tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> list[dict]:
     zeilen = []
@@ -237,13 +257,13 @@ def variante_anlegen(vorlage_id: str, body: VarianteIn, request: Request, tenant
                      verkaufspreis=body.verkaufspreis)
 
 
-@router.get("/stammdaten/artikelvorlagen/{vorlage_id}/anwenden-vorschau", response_model=list[dict[str, Any]],
+@router.get("/stammdaten/artikelvorlagen/{vorlage_id}/anwenden-vorschau", response_model=list[VorschauOut],
             summary="Was 'Vorlage anwenden' an den Varianten aendern wuerde")
 def vorschau(vorlage_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> list[dict]:
     return _lesen(av.anwenden_vorschau, db, tenant_id, vorlage_id)
 
 
-@router.post("/stammdaten/artikelvorlagen/{vorlage_id}/actions/anwenden", response_model=list[dict[str, Any]],
+@router.post("/stammdaten/artikelvorlagen/{vorlage_id}/actions/anwenden", response_model=list[VorschauOut],
              summary="Vorlage auf Varianten anwenden (nach bestaetigter Vorschau)",
              dependencies=SCHREIBEN["STAMMDATEN"])
 def anwenden(vorlage_id: str, body: AnwendenIn, request: Request, tenant_id: str = Depends(get_tenant_id),
@@ -254,7 +274,7 @@ def anwenden(vorlage_id: str, body: AnwendenIn, request: Request, tenant_id: str
 
 # ------------------------------------------------------------------------------------------------ Artikel
 
-@router.get("/articles/{artikel_id}/merkmale", response_model=list[dict[str, Any]],
+@router.get("/articles/{artikel_id}/merkmale", response_model=list[ArtikelMerkmalOut],
             summary="Merkmalwerte des Artikels mit Regel der Vorlage")
 def artikel_merkmale(artikel_id: str, tenant_id: str = Depends(get_tenant_id),
                      db: Session = Depends(get_db)) -> list[dict]:
