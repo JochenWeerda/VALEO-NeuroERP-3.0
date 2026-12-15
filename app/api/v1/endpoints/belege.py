@@ -78,7 +78,36 @@ def beleg_nummer_reservieren(
     return ergebnis
 
 
-@router.get("/{belegart}/partner-auswahl", response_model=TypedObjectOut, summary="Mandantengebundene Partnerauswahl fuer Belegentwuerfe")
+class EntwurfTreffer(BaseModel):
+    id: str
+    doc_number: str
+
+
+@router.get("/{belegart}/entwurf", response_model=EntwurfTreffer,
+            summary="Gespeicherten Entwurf einer Belegart ueber seine Belegnummer finden")
+def beleg_entwurf_nach_nummer(
+    belegart: str, nummer: str = Query(..., min_length=1, max_length=60),
+    tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+) -> dict[str, Any]:
+    """Wie in L3: Nummer eingeben, Entwurf oeffnen. Nur Entwuerfe dieses Mandanten und dieser Belegart; ein
+    freigegebener Beleg wird hier nicht gefunden (der steht in der Liste)."""
+    if belegart not in BELEGARTEN:
+        raise HTTPException(404, 'Belegvariante nicht gefunden')
+    verlange(nutzer, 'bearbeiten', belegart)
+    from sqlalchemy import text
+
+    treffer = db.execute(text("""
+        SELECT id, doc_number FROM domain_docflow.document_headers
+        WHERE tenant_id = :tenant AND doc_type = :art AND doc_number = :nummer
+          AND status = 'draft' AND deleted_at IS NULL
+    """), {"tenant": tenant_id, "art": belegart, "nummer": nummer.strip()}).mappings().first()
+    if not treffer:
+        raise HTTPException(404, "Kein Entwurf mit dieser Belegnummer.")
+    return {"id": str(treffer["id"]), "doc_number": str(treffer["doc_number"])}
+
+
+@router.get("/{belegart}/partner-auswahl",response_model=TypedObjectOut, summary="Mandantengebundene Partnerauswahl fuer Belegentwuerfe")
 def beleg_partner_auswahl(
     belegart: str, q: str = Query('', max_length=120), limit: int = Query(25, ge=1, le=50),
     tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db),

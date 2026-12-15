@@ -64294,6 +64294,24 @@
         "title": "EntitySpec",
         "type": "object"
       },
+      "EntwurfTreffer": {
+        "properties": {
+          "doc_number": {
+            "title": "Doc Number",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "doc_number"
+        ],
+        "title": "EntwurfTreffer",
+        "type": "object"
+      },
       "EpcisEventIn": {
         "additionalProperties": true,
         "properties": {
@@ -247740,6 +247758,65 @@
           }
         ],
         "summary": "Vorschlaege fuer eine Belegposition: Stammdaten, Chargen (FEFO), Lagerplatz, Preise",
+        "tags": [
+          "belege"
+        ]
+      }
+    },
+    "/api/v1/belege/{belegart}/entwurf": {
+      "get": {
+        "description": "Wie in L3: Nummer eingeben, Entwurf oeffnen. Nur Entwuerfe dieses Mandanten und dieser Belegart; ein\nfreigegebener Beleg wird hier nicht gefunden (der steht in der Liste).",
+        "operationId": "beleg_entwurf_nach_nummer_api_v1_belege__belegart__entwurf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "belegart",
+            "required": true,
+            "schema": {
+              "title": "Belegart",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "nummer",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 1,
+              "title": "Nummer",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EntwurfTreffer"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gespeicherten Entwurf einer Belegart ueber seine Belegnummer finden",
         "tags": [
           "belege"
         ]
