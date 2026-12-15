@@ -432,12 +432,20 @@ class DocflowService:
         Wie im Verkauf: Die Steuer je Gruppe ist die Summe der Positionssteuern des Belegs.
         """
         items = self.fetch_items(doc_id)
+        # Gutschrift (Selbstfakturierung): Schluessel gueltig am Belegdatum = Lieferdatum - wie die Steuerfindung, die
+        # ihn zum Lieferdatum gewaehlt hat (historischer § 24-Satz ueber eine Jahresgrenze).
+        kopf = self.db.execute(text(
+            "SELECT source_system, document_date FROM domain_docflow.document_headers WHERE tenant_id = :t AND id = :id"),
+            {"t": self.tenant_id, "id": doc_id}).mappings().first() or {}
+        stichtag = None
+        if kopf.get("source_system") == "self_billing" and kopf.get("document_date") is not None:
+            stichtag = kopf["document_date"].date() if hasattr(kopf["document_date"], "date") else kopf["document_date"]
         try:
             gruppen = vorsteuergruppen(self.db, self.tenant_id, [
                 (int(i.get("line_number") or 0), i.get("tax_code"), i.get("tax_rate"),
                  Decimal(str(i.get("line_total_net") or 0)), i.get("expense_account"))
                 for i in items
-            ])
+            ], stichtag)
         except Steuerklaerung as klaerung:
             raise ConflictError(f"Beleg {nummer} nicht gebucht, bitte prüfen: {klaerung}") from klaerung
         # Eine Position ohne eigenes Aufwandskonto gehoert zur Gruppe des Kontos ihres Steuerschluessels.
@@ -779,12 +787,17 @@ class DocflowService:
         from app.services.docflow_update_command import update_document
         return update_document(self, doc_id, payload)
 
-    def release(self, doc_id: str, idempotency_key: str, expected_version: Optional[int], released_by: Optional[str]) -> dict[str, Any]:
+    def release(self, doc_id: str, idempotency_key: str, expected_version: Optional[int], released_by: Optional[str],
+                *, commit: bool = True) -> dict[str, Any]:
+        """``commit=False``: Teil einer umfassenden Transaktion (Erntefreigabe erzeugt ihre Gutschrift); der Aufrufer
+        schreibt fest oder rollt zurueck."""
         self._sperre(doc_id)
         cached = self.load_idempotent_response("release", doc_id, idempotency_key, {})
         if cached:
             # Die Belegsperre nicht ueber die Rueckkehr hinaus halten: Der naechste Aufruf wartete sonst darauf.
-            self.db.rollback()
+            # Ohne eigenen Abschluss gehoert die Transaktion dem Aufrufer - sie wird hier nicht zurueckgerollt.
+            if commit:
+                self.db.rollback()
             return {**cached, "idempotent_hit": True}
         header = self.fetch_header(doc_id)
         if not header:
@@ -820,7 +833,10 @@ class DocflowService:
         self.store_idempotent_response("release", doc_id, idempotency_key, response, {})
         self._protokolliere("release", doc_id, {"doc_number": new_number})
         self.best_effort_audit("docflow_release", "docflow_document", doc_id, {"doc_number": new_number, "released_by": self._wer(released_by)})
-        self.db.commit()
+        if commit:
+            self.db.commit()
+        else:
+            self.db.flush()
         return response
 
     def confirm(self, doc_id: str, idempotency_key: str, expected_version: Optional[int],
@@ -1730,12 +1746,15 @@ class DocflowService:
             gruppe.steuer = _money(sum((Decimal(str(i.get("line_total_tax") or 0)) for i in eigene), Decimal("0")))
         return gruppen
 
-    def post_document(self, doc_id: str, payload: Any) -> dict[str, Any]:
+    def post_document(self, doc_id: str, payload: Any, *, commit: bool = True) -> dict[str, Any]:
+        """``commit=False`` wie bei ``release``: Buchung und Beleg gehen mit der Transaktion des Aufrufers."""
         self._sperre(doc_id)
         cached = self.load_idempotent_response("post", doc_id, payload.idempotency_key, {"posting_date": str(payload.posting_date or "")})
         if cached:
             # Die Belegsperre nicht ueber die Rueckkehr hinaus halten: Der naechste Aufruf wartete sonst darauf.
-            self.db.rollback()
+            # Ohne eigenen Abschluss gehoert die Transaktion dem Aufrufer - sie wird hier nicht zurueckgerollt.
+            if commit:
+                self.db.rollback()
             return {**cached, "idempotent_hit": True}
         header = self.bootstrap_doc(doc_id)
         if not header:
@@ -1802,7 +1821,9 @@ class DocflowService:
                 if doc_type == "purchase_invoice":
                     journal_id, _gruppen = buche_eingangsrechnung(
                         self.db, self.tenant_id, invoice_id=doc_id, invoice=beleg, posted_by=wer,
-                        quelle="purchase_invoice", gruppen=gruppen)
+                        # Gutschriftsverfahren (ERS): eigene Quelle - Zahlungslauf und Aufrechnung erkennen sie daran.
+                        quelle="self_billing" if str(header.get("source_system") or "") == "self_billing"
+                        else "purchase_invoice", gruppen=gruppen)
                 else:
                     journal_id = buche_einkaufsgutschrift(
                         self.db, self.tenant_id, nummer=nummer, datum=header.get("document_date"), gruppen=gruppen,
@@ -1843,7 +1864,10 @@ class DocflowService:
         self.store_idempotent_response("post", doc_id, payload.idempotency_key, response, {"posting_date": str(payload.posting_date or "")})
         self._protokolliere("post", doc_id, {"posting_id": posting_id, **finance_result})
         self.best_effort_audit("docflow_post", "docflow_document", doc_id, response)
-        self.db.commit()
+        if commit:
+            self.db.commit()
+        else:
+            self.db.flush()
         return response
 
     def reverse_document(self, doc_id: str, payload: Any) -> dict[str, Any]:

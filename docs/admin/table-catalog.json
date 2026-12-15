@@ -16029,6 +16029,7 @@
             "app/finance/rohertrag_vorgang.py",
             "app/finance/steuerfindung/anzahlung.py",
             "app/finance/steuerfindung/beleg.py",
+            "app/finance/steuerfindung/gutschrift.py",
             "app/finance/steuerfindung/nachweise.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/finance/we_re.py",
@@ -16071,6 +16072,7 @@
             "app/services/self_billing_docflow.py",
             "app/services/settlement_document_archive_service.py",
             "app/services/spiegel_beleg_abgleich.py",
+            "app/services/studio_process_simulation.py",
             "app/services/warehouse_service.py",
             "app/services/wareneingang_avis_service.py"
           ],
@@ -16537,6 +16539,7 @@
           ],
           "read_by": [
             "app/finance/steuerfindung/anzahlung.py",
+            "app/finance/steuerfindung/gutschrift.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/services/docflow_belegadapter.py",
             "app/services/docflow_evidence_service.py",
@@ -27369,14 +27372,11 @@
             "id"
           ],
           "read_by": [
-            "app/finance/aufrechnung.py",
-            "app/finance/steuerfindung/gutschrift.py",
             "app/infrastructure/models/l3c_models.py",
             "app/services/self_billing_buchung.py",
             "app/services/self_billing_docflow.py"
           ],
           "written_by": [
-            "app/finance/steuerfindung/gutschrift.py",
             "app/services/self_billing_buchung.py",
             "app/services/self_billing_docflow.py"
           ]
@@ -34420,7 +34420,6 @@
             "app/api/v1/endpoints/crm_360.py",
             "app/api/v1/endpoints/self_billing.py",
             "app/api/v1/endpoints/supplier_portal.py",
-            "app/finance/aufrechnung.py",
             "app/infrastructure/models/l3c_models.py",
             "app/services/agrar_partie_aggregate_service.py",
             "app/services/agri_lot_link_booking_service.py",

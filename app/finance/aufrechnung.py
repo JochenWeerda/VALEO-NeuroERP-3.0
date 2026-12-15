@@ -129,11 +129,12 @@ def storniere_aufrechnungen(db: Session, tenant_id: str, rechnungsnr: str, *, gr
 
 
 def gutschrift_der_annahme(db: Session, tenant_id: str, acceptance_id: str) -> Optional[str]:
-    """Rechnungsnummer des Kreditorpostens der Gutschrift zur Ernteannahme (Selbstfakturierung)."""
+    """Rechnungsnummer des Kreditorpostens der gebuchten Gutschrift zur Ernteannahme (DocFlow, Selbstfakturierung)."""
     return db.execute(text(
-        "SELECT sb.invoice_number FROM domain_inventory.harvest_acceptances ha "
-        "JOIN domain_finance.self_billing_invoices sb ON sb.id = ha.invoice_id AND sb.tenant_id = ha.tenant_id "
-        "WHERE ha.tenant_id = :t AND ha.id = :a"), {"t": tenant_id, "a": acceptance_id}).scalar()
+        "SELECT h.doc_number FROM domain_docflow.document_headers h "
+        "WHERE h.tenant_id = :t AND h.doc_type = 'purchase_invoice' AND h.source_system = 'self_billing' "
+        "AND h.source_ref = :r AND h.status = 'posted' AND h.deleted_at IS NULL"),
+        {"t": tenant_id, "r": f"HA:{acceptance_id}"}).scalar()
 
 
 def ers_aufrechnen(db: Session, tenant_id: str, header: dict[str, Any], *, tag: date,
@@ -155,12 +156,20 @@ def ers_aufrechnen(db: Session, tenant_id: str, header: dict[str, Any], *, tag: 
 #: Leistungsrechnung noch nicht gebucht ist. Bis dahin zahlt der Zahlungslauf nicht - sonst ginge der volle Warenwert
 #: hinaus, obwohl Leistungen aufzurechnen sind.
 ERS_ZURUECKGEHALTEN = """EXISTS (
-    SELECT 1 FROM domain_finance.self_billing_invoices sb
-    JOIN domain_inventory.harvest_acceptances ha ON ha.invoice_id = sb.id AND ha.tenant_id = sb.tenant_id
-    JOIN domain_docflow.document_headers h ON h.tenant_id = ha.tenant_id AND h.doc_type = 'sales_invoice'
-         AND h.source_system = 'ernte_leistung' AND h.source_ref = 'HA:' || ha.id AND h.deleted_at IS NULL
+    SELECT 1 FROM domain_docflow.document_headers g
+    JOIN domain_docflow.document_headers h ON h.tenant_id = g.tenant_id AND h.doc_type = 'sales_invoice'
+         AND h.source_system = 'ernte_leistung' AND h.source_ref = g.source_ref AND h.deleted_at IS NULL
          AND h.status NOT IN ('posted', 'reversed', 'cancelled')
-    WHERE sb.tenant_id = offene_posten.tenant_id AND sb.invoice_number = offene_posten.rechnungsnr)"""
+    WHERE g.tenant_id = offene_posten.tenant_id AND g.doc_type = 'purchase_invoice'
+      AND g.source_system = 'self_billing' AND g.deleted_at IS NULL AND g.doc_number = offene_posten.rechnungsnr)"""
+
+#: Gutschrift mit offenem Einwand (Widerspruch oder Beanstandung): bis zur Klaerung keine Zahlung.
+EINWAND_OFFEN = """EXISTS (
+    SELECT 1 FROM domain_docflow.document_headers g
+    JOIN domain_docflow.gutschrift_einwaende e ON e.tenant_id = g.tenant_id AND e.header_id = g.id
+         AND e.stand = 'offen'
+    WHERE g.tenant_id = offene_posten.tenant_id AND g.doc_type = 'purchase_invoice'
+      AND g.source_system = 'self_billing' AND g.deleted_at IS NULL AND g.doc_number = offene_posten.rechnungsnr)"""
 
 
 def pruefe_zahlbar(db: Session, tenant_id: str, *, op_ids: list[str], rechnungsnummern: list[str]) -> None:
@@ -174,3 +183,10 @@ def pruefe_zahlbar(db: Session, tenant_id: str, *, op_ids: list[str], rechnungsn
     if gesperrt:
         raise ValidationFailedError("Gutschrift " + ", ".join(sorted(set(gesperrt))) + " wird erst bezahlt, wenn die "
                                     "Leistungsrechnung der Ernteannahme gebucht und aufgerechnet ist.")
+    strittig = db.execute(text(  # nosec B608 - Bedingung ist ein Code-Literal, Werte sind gebunden
+        "SELECT rechnungsnr FROM domain_erp.offene_posten WHERE tenant_id = :t AND konto_typ = 'kreditoren' "
+        "AND (id = ANY(:ids) OR rechnungsnr = ANY(:nr)) AND " + EINWAND_OFFEN),
+        {"t": tenant_id, "ids": op_ids, "nr": rechnungsnummern}).scalars().all()
+    if strittig:
+        raise ValidationFailedError("Gutschrift " + ", ".join(sorted(set(strittig))) + " hat einen offenen Einwand "
+                                    "(Widerspruch oder Beanstandung) und wird bis zur Klaerung nicht bezahlt.")
