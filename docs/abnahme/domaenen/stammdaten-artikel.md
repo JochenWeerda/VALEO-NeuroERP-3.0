@@ -13,8 +13,8 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`stammdaten-artikel.yaml`]
 | ST-01 | Warengruppenhierarchie und Branchenprofil, Artikel genau einer Warengruppe | Stammdaten > Artikel > Warengruppen | `einkauf/warengruppen` (studio_versioniert) | Stammdatenpflege (Schreiben); Mandant aus dem Token | `tests/test_warengruppe_fremdschluessel.py`<br>`tests/test_branchenprofil_warengruppen.py` | teilweise |
 | ST-02 | Funktionale Gruppen, Kontenfindungsgruppe kontiert | Stammdaten > Artikel > Artikelgruppen | `einkauf/funktionale-gruppen` (studio_versioniert) | Stammdatenpflege (Schreiben) | `tests/test_funktionale_gruppen.py` | teilweise |
 | ST-03 | Artikelvorlage mit typisiertem Merkmalsprofil und Vererbungsregeln | Artikelstamm (ARS) mit Bestandteilen | — | Stammdatenpflege (Schreiben) | — | fehlt |
-| ST-04 | Variante anlegen ohne Vollkombination, Hauptartikel ohne Varianten bebuchbar | Artikel (AR) aus Artikelstamm | `artikel` (studio_versioniert)<br>`artikel/:id` (screen_definition)<br>`artikel/neu` (screen_definition) | Stammdatenpflege (Schreiben) | — | fehlt |
-| ST-05 | Kennungen - mehrere GTIN je Artikel und Verpackung, Hersteller-, BVL- und STV-Nummern | Artikel > EAN, Lieferanten-Artikel | `artikel/lieferanten-artikel` (studio_versioniert)<br>`artikel/:id` (screen_definition) | Stammdatenpflege (Schreiben) | `tests/test_artikel_kennungen.py`<br>`tests/test_api_gap_lager_pricing_scan.py` | teilweise |
+| ST-04 | Variante anlegen ohne Vollkombination, Hauptartikel ohne Varianten bebuchbar | Artikel (AR) aus Artikelstamm | `artikel` (studio_versioniert)<br>`artikel/:id` (studio_versioniert)<br>`artikel/neu` (studio_versioniert) | Stammdatenpflege (Schreiben) | — | fehlt |
+| ST-05 | Kennungen - mehrere GTIN je Artikel und Verpackung, Hersteller-, BVL- und STV-Nummern | Artikel > EAN, Lieferanten-Artikel | `artikel/lieferanten-artikel` (studio_versioniert)<br>`artikel/:id` (studio_versioniert) | Stammdatenpflege (Schreiben) | `tests/test_artikel_kennungen.py`<br>`tests/test_api_gap_lager_pricing_scan.py` | teilweise |
 | ST-06 | Einheiten je Zweck, Gebinde, Umrechnung mit Gueltigkeit, vergleichbarer Preisbezug | Mengeneinheiten, Mengeneinheitsgruppe am Artikel | `artikel/gebinde` (studio_versioniert)<br>`artikel/umrechnungen` (studio_versioniert) | Stammdatenpflege (Schreiben) | `tests/test_mengeneinheiten_aeins.py`<br>`tests/test_mengeneinheitengruppe_artikel.py`<br>`tests/test_gebinde_stamm_beleg.py`<br>`tests/test_preisbezug.py`<br>`tests/test_saatgut_eh_e2e.py` | teilweise |
 | ST-07 | Datenquellen- und Lizenzregister, protokollierte Importlaeufe | — | `einkauf/katalogquellen` (studio_versioniert)<br>`einkauf/katalog-importlaeufe` (studio_versioniert)<br>`einkauf/katalog-eintraege` (studio_versioniert) | Administration (Freischaltung je Mandant) | `tests/test_katalog_register.py` | teilweise |
 | ST-08 | Pflanzenschutz aus der BVL-PSM-API mit Fristen und Verkaufswirkung | Stammdaten > Artikel > Pflanzenschutz | `agrar/psm/stamm` (studio_versioniert)<br>`agrar/psm/stamm/:id` (studio_versioniert) | Stammdatenpflege; Verkauf (Hinweis/Sperre im Beleg) | `tests/test_psm_list_screen_binding.py`<br>`tests/test_katalog_register.py` | teilweise |
@@ -55,7 +55,7 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`stammdaten-artikel.yaml`]
 
 ## Maskenabnahme (maschinell)
 
-Bereiche im Inventar: artikel, stammdaten. Routen: 17 — screen_definition 2, studio_versioniert 15.
+Bereiche im Inventar: artikel, stammdaten. Routen: 17 — studio_versioniert 17.
 
 Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 0.
 
