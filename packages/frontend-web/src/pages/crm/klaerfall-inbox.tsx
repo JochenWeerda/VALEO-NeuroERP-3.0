@@ -1,50 +1,32 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { UniversalNativeCockpitPage } from '@/components/mask-builder/UniversalNativeCockpitPage'
-import { apiClient } from '@/lib/api-client'
-import { useToast } from '@/hooks/use-toast'
+import { seg, useMaskRowCommands } from '@/components/mask-builder/runtime/useMaskRowCommands'
 
 const SCREEN_ID = 'crm/klaerfall-inbox'
 
+/** Klaerfall-Inbox: Zuordnen (Kundennummer) und Verwerfen; der Bearbeiter kommt serverseitig aus dem Token. */
 export default function KlaerfallInboxPage(): JSX.Element {
-  const queryClient = useQueryClient()
-  const { toast } = useToast()
-
-  async function handleAction(actionKey: string, row: Record<string, unknown>): Promise<void> {
-    const id = String(row.id ?? '')
-    if (!id) return
-    try {
-      if (actionKey === 'assign') {
+  const handleAction = useMaskRowCommands({
+    screenId: SCREEN_ID,
+    commands: {
+      assign: row => `/api/v1/crm/kim/capture-inbox/${seg(row.id)}/assign`,
+      dismiss: row => `/api/v1/crm/kim/capture-inbox/${seg(row.id)}/dismiss`,
+    },
+    payload: key => {
+      if (key === 'assign') {
         const kundenNr = window.prompt('Kundennummer fuer die Zuordnung:')?.trim()
-        if (!kundenNr) return
-        await apiClient.post(`/api/v1/crm/kim/capture-inbox/${encodeURIComponent(id)}/assign`, {
-          kunden_nr: kundenNr,
-          resolved_by: 'current-user',
-        })
-        await queryClient.invalidateQueries({ queryKey: [SCREEN_ID] })
-        toast({ title: 'Klaerfall zugeordnet' })
-        return
+        return kundenNr ? { kundenNr } : null
       }
-      if (actionKey === 'dismiss') {
-        if (!window.confirm('Klaerfall wirklich verwerfen?')) return
-        await apiClient.post(`/api/v1/crm/kim/capture-inbox/${encodeURIComponent(id)}/dismiss`, {})
-        await queryClient.invalidateQueries({ queryKey: [SCREEN_ID] })
-        toast({ title: 'Klaerfall verworfen' })
-      }
-    } catch (error) {
-      toast({
-        title: 'Aktion fehlgeschlagen',
-        description: error instanceof Error ? error.message : 'Unbekannter Fehler',
-        variant: 'destructive',
-      })
-    }
-  }
-
+      return window.confirm('Klaerfall wirklich verwerfen?') ? {} : null
+    },
+    reasonPrompt: false,
+    successTitle: 'Klaerfall aktualisiert',
+  })
   return (
     <UniversalNativeCockpitPage
       screenId={SCREEN_ID}
       testId="crm-klaerfall-inbox"
       permissions={['crm.capture_inbox.write']}
-      onAction={handleAction}
+      onAction={(key, row) => { void handleAction(key, row) }}
     />
   )
 }

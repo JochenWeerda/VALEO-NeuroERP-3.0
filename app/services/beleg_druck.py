@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 from decimal import Decimal
+from html import escape
 from io import BytesIO
 from typing import Any
 
@@ -33,6 +34,8 @@ def belegtitel(beleg: Beleg) -> str:
     """Ueberschrift des Drucks: Ein bestaetigter Auftrag geht als Auftragsbestaetigung hinaus."""
     if beleg.belegart == "sales_order" and beleg.status == "confirmed":
         return "Auftragsbestätigung"
+    if beleg.gutschriftsverfahren:
+        return "Gutschrift"  # § 14 Abs. 4 Satz 1 Nr. 10 UStG
     return BELEGARTEN[beleg.belegart].bezeichnung
 
 
@@ -62,6 +65,9 @@ def beleg_pdf(beleg: Beleg) -> bytes:
                   f"({(partner.nummer or '') if partner else ''})", stile["Normal"]),
         Spacer(1, 6 * mm),
     ]
+    texte = beleg.bausteine.get("texte") or {}
+    if texte.get("kopftext"):
+        teile += [Paragraph(escape(str(texte["kopftext"])), stile["Normal"]), Spacer(1, 4 * mm)]
     kopf = ["Pos.", "Artikel", "Bezeichnung", "Menge", "Einheit"]
     if preise:
         kopf += ["Einzelpreis", "Netto"]
@@ -86,11 +92,21 @@ def beleg_pdf(beleg: Beleg) -> bytes:
                   for g in beleg.summen.steuergruppen]
         summen = [["Netto", _betrag(beleg.summen.netto, beleg.waehrung)], *summen,
                   ["Brutto", _betrag(beleg.summen.brutto, beleg.waehrung)]]
+        umrechnung = beleg.bausteine.get("umrechnung") or {}
+        if umrechnung.get("steuer_eur"):
+            # Fremde Waehrung: Steuer in Euro, Kurs und Quelle (§ 16 Abs. 6 UStG) - fester Stand der Freigabe.
+            summen += [["Steuer in EUR", _betrag(umrechnung["steuer_eur"], "EUR")],
+                       ["Brutto in EUR", _betrag(umrechnung.get("brutto_eur"), "EUR")]]
         block = Table(summen, hAlign="RIGHT")
         block.setStyle(TableStyle([("ALIGN", (1, 0), (1, -1), "RIGHT"),
                                    ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
                                    ("LINEABOVE", (0, -1), (-1, -1), 0.6, colors.black)]))
         teile.append(block)
+        if umrechnung.get("angabe"):
+            teile.append(Spacer(1, 3 * mm))
+            teile.append(Paragraph(f"Umrechnung: {umrechnung['angabe']}", stile["Normal"]))
+    if texte.get("fusstext"):
+        teile += [Spacer(1, 6 * mm), Paragraph(escape(str(texte["fusstext"])), stile["Normal"])]
     dokument.build(teile)
     return puffer.getvalue()
 

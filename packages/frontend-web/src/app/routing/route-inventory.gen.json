@@ -16,6 +16,11 @@
       "source": "auto"
     },
     {
+      "module": "@/pages/admin-suite/branchenprofil-warengruppen",
+      "path": "admin-suite/branchenprofil-warengruppen",
+      "source": "auto"
+    },
+    {
       "module": "@/pages/admin-suite/compliance",
       "path": "admin-suite/compliance",
       "source": "auto"
@@ -68,6 +73,11 @@
     {
       "module": "@/pages/admin-suite/setup",
       "path": "admin-suite/setup",
+      "source": "auto"
+    },
+    {
+      "module": "@/pages/admin-suite/standardartikel",
+      "path": "admin-suite/standardartikel",
       "source": "auto"
     },
     {
@@ -1238,11 +1248,6 @@
     {
       "module": "@/pages/artikel/umrechnungen",
       "path": "artikel/umrechnungen",
-      "source": "alias"
-    },
-    {
-      "module": "@/pages/artikel/verpackungen",
-      "path": "artikel/verpackungen",
       "source": "alias"
     },
     {
@@ -2476,11 +2481,6 @@
       "source": "alias"
     },
     {
-      "module": "@/pages/disposition/strecken-disposition",
-      "path": "disposition/strecken-disposition",
-      "source": "alias"
-    },
-    {
       "module": "@/pages/disposition/touren-disposition",
       "path": "disposition/touren-disposition",
       "source": "alias"
@@ -3276,6 +3276,11 @@
       "source": "auto"
     },
     {
+      "module": "@/pages/fibu/rohertrag-vorgaenge",
+      "path": "fibu/rohertrag-vorgaenge",
+      "source": "auto"
+    },
+    {
       "module": "@/pages/fibu/sachkonto",
       "path": "fibu/sachkonto",
       "source": "auto"
@@ -3318,6 +3323,11 @@
     {
       "module": "@/pages/fibu/verbindlichkeiten",
       "path": "fibu/verbindlichkeiten",
+      "source": "auto"
+    },
+    {
+      "module": "@/pages/fibu/we-re",
+      "path": "fibu/we-re",
       "source": "auto"
     },
     {
@@ -4316,9 +4326,9 @@
       "source": "auto"
     },
     {
-      "module": "@/pages/lager/lagerbewegungen",
+      "module": "@/pages/lager/umlagerung",
       "path": "lager/umlagerung",
-      "source": "navigation"
+      "source": "alias"
     },
     {
       "module": "@/pages/auth/Login",
@@ -5206,11 +5216,6 @@
       "source": "auto"
     },
     {
-      "module": "@/pages/stammdaten/artikelverpackung",
-      "path": "stammdaten/artikelverpackung",
-      "source": "auto"
-    },
-    {
       "module": "@/pages/stammdaten/betriebsstaetten",
       "path": "stammdaten/betriebsstaetten",
       "source": "auto"
@@ -5293,11 +5298,6 @@
     {
       "module": "@/pages/strecke/speditionen-fracht-preise",
       "path": "strecke/speditionen-fracht-preise",
-      "source": "auto"
-    },
-    {
-      "module": "@/pages/strecke/streckengeschaeft",
-      "path": "strecke/streckengeschaeft",
       "source": "auto"
     },
     {

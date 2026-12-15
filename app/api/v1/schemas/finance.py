@@ -55,6 +55,8 @@ class AccountUpdate(BaseModel):
     currency: Optional[str] = Field(None, min_length=3, max_length=3)
     allow_manual_entries: Optional[bool] = None
     posting_blocked: Optional[bool] = Field(None, description="Konto fuer neue Buchungen sperren")
+    datev_automatikkonto: Optional[bool] = Field(
+        None, description="DATEV-Automatikkonto: DATEV rechnet die Steuer selbst, Export ohne BU-Schluessel")
 
 
 class Account(AccountBase):
@@ -66,6 +68,7 @@ class Account(AccountBase):
     balance: Decimal = Field(default=Decimal('0.00'), description="Current balance")
     is_active: bool = Field(default=True, description="Account status")
     posting_blocked: bool = Field(default=False, description="Fuer neue Buchungen gesperrt")
+    datev_automatikkonto: bool = Field(default=False, description="DATEV-Automatikkonto (Kanzlei)")
     parent_account_id: Optional[str] = Field(None, description="Parent account ID for hierarchy")
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None

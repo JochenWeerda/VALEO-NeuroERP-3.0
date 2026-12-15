@@ -34,6 +34,20 @@ class SEPAXMLGenerator:
         """Format BIC"""
         return bic.replace(" ", "").upper() if bic else ""
 
+    @staticmethod
+    def _kennung(wert: str) -> str:
+        """SEPA-Kennungen (MsgId, PmtInfId, EndToEndId) sind hoechstens 35 Zeichen lang (ISO 20022 Max35Text).
+
+        Laengere Werte werden deterministisch und eindeutig gekuerzt: Anfang plus Pruefanteil (SHA-1). Banken lehnen
+        laengere Kennungen ab; der Schema-Validator hatte das bei Laufnummern bis 50 Zeichen gefunden (07.12.2026).
+        """
+        import hashlib
+
+        wert = str(wert)
+        if len(wert) <= 35:
+            return wert
+        return f"{wert[:26]}-{hashlib.sha1(wert.encode('utf-8'), usedforsecurity=False).hexdigest()[:8]}"
+
     def _format_decimal(self, value: Decimal) -> str:
         """Format decimal for SEPA (2 decimal places)"""
         return f"{value:.2f}"
@@ -64,7 +78,7 @@ class SEPAXMLGenerator:
 
         # Group Header
         grp_hdr = ET.SubElement(cct_initn, "GrpHdr")
-        ET.SubElement(grp_hdr, "MsgId").text = message_id
+        ET.SubElement(grp_hdr, "MsgId").text = self._kennung(message_id)
         ET.SubElement(grp_hdr, "CreDtTm").text = datetime.now().isoformat()
         ET.SubElement(grp_hdr, "NbOfTxs").text = str(len(payments))
 
@@ -79,7 +93,7 @@ class SEPAXMLGenerator:
         # Payment Information
         pmt_inf = ET.SubElement(cct_initn, "PmtInf")
         pmt_inf_id = f"PMT-{datetime.now().strftime('%Y%m%d-%H%M%S')}"
-        ET.SubElement(pmt_inf, "PmtInfId").text = pmt_inf_id
+        ET.SubElement(pmt_inf, "PmtInfId").text = self._kennung(pmt_inf_id)
         ET.SubElement(pmt_inf, "PmtMtd").text = "TRF"  # Transfer
         ET.SubElement(pmt_inf, "BtchBookg").text = "false"
         ET.SubElement(pmt_inf, "NbOfTxs").text = str(len(payments))
@@ -115,7 +129,7 @@ class SEPAXMLGenerator:
             # Payment Identification
             pmt_id = ET.SubElement(cdt_trf_tx_inf, "PmtId")
             end_to_end_id = payment.end_to_end_id or f"E2E-{payment.invoice_number or payment.op_id or idx}"
-            ET.SubElement(pmt_id, "EndToEndId").text = end_to_end_id
+            ET.SubElement(pmt_id, "EndToEndId").text = self._kennung(end_to_end_id)
 
             # Amount
             amt = ET.SubElement(cdt_trf_tx_inf, "Amt")

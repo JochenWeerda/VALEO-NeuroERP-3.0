@@ -15,7 +15,7 @@ type AppIcon = NavItem['icon']
 const ICONS: Record<string, AppIcon> = {
   kundenportal: Tractor, 'portal-bestellen': ShoppingCart, 'portal-bestellungen': ClipboardList,
   'portal-dokumente': FileCheck2, 'portal-futter': Calculator, 'portal-feldbuch': Sprout,
-  kunden: Users, kundenakte: ContactRound, 'kunden-karte': MapPin,
+  kunden: Users, kundenakte: ContactRound, 'kunden-karte': MapPin, 'info-karte': MapPin,
   aktivitaeten: CalendarDays, vertreterstamm: BriefcaseBusiness, betriebsprofile: Tractor,
   angebot: BadgePercent, 'ausgehend-angebot': FilePlus2,
   auftrag: ClipboardList, 'ausgehend-auftrag': ClipboardCheck,

@@ -190,6 +190,8 @@ prozesse:
     nachweise:
       - tests/test_drei_wege_abgleich_docflow.py::test_teillieferung_rechnung_und_preisabweichung
       - tests/test_drei_wege_abgleich_docflow.py::test_stornierter_wareneingang_und_fremder_mandant
+      - tests/test_drei_wege_abgleich_docflow.py::test_abgleichsmaske_liest_und_speichert_die_ausgewaehlte_bestellung
+      - tests/test_drei_wege_abgleich_docflow.py::test_gegenlaeufige_positionspreise_sind_trotz_gleicher_summe_eine_abweichung
       - tests/test_freigabe.py::test_abweichung_von_der_bestellung_sperrt_die_frei_erfasste_rechnung_nicht
       - tests/test_bestell_leser_docflow.py::test_ordrsp_und_rechnungspruefung_lesen_die_docflow_belege
     status: teilweise
@@ -197,16 +199,15 @@ prozesse:
       Der Abgleich rechnet gegen PostgreSQL aus den DocFlow-Belegen: Menge je Position aus der Umwandlung
       (teilgeliefert 4 von 10), Rechnungswert gegen den gelieferten Wert, Abweichung (33 statt 30 EUR) als
       Blocker mit ERS-Vorschau, Storno des Wareneingangs oeffnet die Position wieder, fremder Mandant findet nichts.
-      Die Pruefung laeuft aber auf Dienstebene (ProcurementMatchService), nicht ueber die HTTP-Route. Die Maske
-      einkauf/wareneingangsabgleich ist eine generische Platzhaltermaske (Spalten id/name/status/updated_at, nur
-      Export): der Anwender sieht den Abgleich nirgends; einkauf/rechnung-abgleich zeigt nur Rechnungsnummer,
-      Lieferant und Status. Die Altnachweise test_einkauf_3way_match_ers_rfq, test_einkauf_3wm_001 und
-      test_dom_proc_004 pruefen mit MagicMock-Datenbank und der Playwright-Test nur den Ladevorgang der Maske; beide
-      zaehlen nicht.
+      Die Studio-Liste einkauf/wareneingangsabgleich zeigt Bestellungen. Je Zeile sind Teilmengen, Wareneingaenge,
+      Rechnungen, Gesamtwert und Abweichungen je Rechnungsposition einsehbar. Das Ergebnis kann mit Mengen- und Werttoleranz
+      gespeichert werden. Ein PostgreSQL-Test zeigt die Durchgaengigkeit von Bestell-ID, Pruefdetails und
+      gespeichertem Ergebnis auf Ebene der Endpunkt-Funktionen. einkauf/rechnung-abgleich zeigt weiterhin
+      nur Rechnungsnummer, Lieferant und Status.
     luecken:
-      - text: Maske Wareneingangs-Abgleich ist eine Platzhaltermaske; Abgleich (Bestellmenge, geliefert, fakturiert, Wertabweichung, Ausnahmen) ist in der Oberflaeche nicht sichtbar oder bedienbar
+      - text: Durchgehende Browserabnahme vom Lesen der Pruefdetails bis zur HTTP-Speicherung der Abweichung fehlt
         prio: P1
-      - text: HTTP-Vertragstest der Abgleichsendpunkte (procurement_match) gegen PostgreSQL fehlt; geprueft ist nur der Dienst
+      - text: Wertvergleich bei fehlendem Positionsbezug sowie bei abweichenden Einheiten oder Waehrungen fachlich klaeren
         prio: P2
       - text: ERS (Gutschriftsverfahren) und Toleranzen je Lieferant nur mit Mock-Tests, kein Integrationstest
         prio: P2

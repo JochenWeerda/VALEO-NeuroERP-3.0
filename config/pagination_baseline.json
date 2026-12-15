@@ -211,7 +211,6 @@
     "app/api/v1/endpoints/silo_cells_readmodel.py::list_silo_cells_twin": 1,
     "app/api/v1/endpoints/silo_operations_api.py::get_bestand": 1,
     "app/api/v1/endpoints/silo_operations_api.py::list_zellen": 1,
-    "app/api/v1/endpoints/strecke.py::_next_strecke_nr": 1,
     "app/api/v1/endpoints/system_metrics.py::get_business_metrics": 1,
     "app/api/v1/endpoints/tankstelle.py::list_bestand": 1,
     "app/api/v1/endpoints/tapi.py::dial_pending": 1,

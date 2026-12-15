@@ -29,7 +29,6 @@ from modules.agrar.services.self_billing_service import (
 )
 from modules.agrar.repositories.self_billing_repo import SelfBillingRepositoryImpl
 
-from app.api.v1.schemas.base import BaseSchema
 from app.api.v1.schemas.self_billing_schemas import SelfBillingOut
 from app.core.akteur import akteur_aus_request
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
@@ -296,7 +295,7 @@ async def issue_invoice_endpoint(
                 delivery = harvest.delivery_date
         if not supplier_id:
             raise HTTPException(status_code=422, detail="Lieferant für Ausstellung nicht ermittelbar")
-        require_self_billing_agreement(db, tenant_id, supplier_id)
+        require_self_billing_agreement(db, tenant_id, supplier_id, delivery)
         get_taxation_type_for_supplier(
             db, supplier_id, tenant_id, delivery, require_profile=True
         )
@@ -684,7 +683,7 @@ async def buche_gutschrift(
         raise HTTPException(status_code=422, detail="Lieferant an der Annahme fehlt")
 
     try:
-        require_self_billing_agreement(db, tenant_id, supplier_id)
+        require_self_billing_agreement(db, tenant_id, supplier_id, getattr(harvest, "delivery_date", None))
         actor = _get_user_id_from_request(request) if request is not None else None
         HarvestAcceptanceService(db, tenant_id)._book_self_billing_credit_note(
             invoice,

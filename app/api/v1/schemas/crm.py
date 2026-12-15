@@ -72,6 +72,10 @@ class CustomerCreate(CustomerBase):
     payment_terms: Optional[int] = Field(None, ge=0, description="Payment terms in days")
     tax_id: Optional[str] = Field(None, max_length=50, description="Tax identification number")
     is_active: bool = Field(default=True, description="Whether customer is active")
+    suchbegriff: Optional[str] = Field(
+        None, max_length=120,
+        description="Suchbegriff des Geschaeftspartners; leer = Vorschlag aus Name und Rechtsform (app/core/suchbegriff.py)",
+    )
 
     @model_validator(mode="before")
     @classmethod
@@ -149,6 +153,10 @@ class Customer(CustomerBase, TimestampMixin, SoftDeleteMixin):
     ust_id: Optional[str] = None
     steuernummer: Optional[str] = None
     steuerart: Optional[str] = None
+    # Steuerstatus am Geschaeftspartner zum heutigen Tag (app/finance/steuerfindung/partnerstatus.py).
+    steuerstatus: Optional[str] = None
+    steuerstatus_ab: Optional[str] = None
+    steuerstatus_pruefung: Optional[str] = None
     iban: Optional[str] = None
     bic: Optional[str] = None
     bankname: Optional[str] = None

@@ -87,7 +87,8 @@ def store():
     name = "journalamount_" + uuid4().hex
     with engine.begin() as conn:
         conn.execute(text(f'CREATE SCHEMA "{name}"'))
-        for table in ("chart_of_accounts", "journal_entries", "journal_entry_lines"):
+        # The isolated ledger includes the release table used by the period-close check.
+        for table in ("chart_of_accounts", "journal_entries", "journal_entry_lines", "konto_berichtszuordnungen"):
             conn.execute(
                 text(
                     f'CREATE TABLE "{name}".{table} (LIKE domain_erp.{table} INCLUDING ALL)'

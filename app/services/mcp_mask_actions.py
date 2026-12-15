@@ -25,7 +25,7 @@ from fastapi import HTTPException
 TOOLS = {"mask.actions.list", "mask.action.execute", "mask.data.read", "studio.migration.plan"}
 _PLACEHOLDER = re.compile(r"\{[^}]+\}")
 _GENERIC_PARAMETERS = {"{entity_id}", "{screen_id}"}
-_DOCFLOW = re.compile(r"^/api/v1/docflow(?:/|$)")
+_DOCFLOW = re.compile(r"^/api/v1/docflow(?:/(?!evidence/)|$)")  # Belegspeicher; Nachweisraum (/docflow/evidence) ist kein DocFlow-Beleg
 _IDENTITY_BUDGET = re.compile(r"^/api/v1/identity/budgets/actions/(root|allocate)$")
 _SCREEN_ID = re.compile(r"^[a-z0-9][a-z0-9_/-]{0,120}$")
 _ENVELOPE = {"_mode", "_auditReason", "_idempotencyKey"}

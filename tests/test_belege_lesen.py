@@ -47,6 +47,7 @@ AUFRAEUMEN = (
     "DELETE FROM domain_docflow.document_items WHERE tenant_id = :t",
     "DELETE FROM domain_docflow.document_headers WHERE tenant_id = :t",
     "DELETE FROM domain_erp.tax_keys WHERE tenant_id = :t",
+    "DELETE FROM domain_inventory.articles WHERE tenant_id = :t",  # Standardartikel der Einrichtung
     "DELETE FROM domain_erp.chart_of_accounts WHERE tenant_id = :t",
     "DELETE FROM domain_shared.system_properties WHERE tenant_id = :t",
     "DELETE FROM domain_shared.tenants WHERE id = :t",
@@ -106,7 +107,7 @@ def test_alle_referenzbelege_kommen_vertragsgerecht(client, satz):
 def test_gebuchte_rechnung_traegt_journal_kette_und_summen_je_steuerschluessel(client, satz):
     rechnung = _lies(client, satz, "vk-rechnung-1")
     assert rechnung["buchung"]["stand"] == "gebucht" and rechnung["buchung"]["journal_id"]
-    assert rechnung["partner"] == {"rolle": "kunde", "nummer": "REF-KUNDE", "name": None}
+    assert rechnung["partner"] == {"rolle": "kunde", "nummer": "REF-KUNDE", "name": None, "kennung": "REF-KUNDE"}
     vor = [k for k in rechnung["kette"] if k["richtung"] == "vorgaenger"]
     nach = [k for k in rechnung["kette"] if k["richtung"] == "nachfolger"]
     assert [k["belegart"] for k in vor] == ["sales_delivery"]

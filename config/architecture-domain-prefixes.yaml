@@ -105,11 +105,14 @@ domains:
       - pos_
       - eric_submission_
       - einvoice_
+      - erechnung_
       - fints_
       - tse_fiskaly_
       - vies_
+      - iso20022_
       - ist_aggregation_
       - query_center
+      - waehrungskurse
     endpoint_prefixes:
       - finance
       - finanz
@@ -133,6 +136,20 @@ domains:
       - ebilanz_
       - erloeskennziffern
       - exchange_rates
+      - waehrung
+      - ust_id_pruefung
+      - steuernachweise
+      - steuerzuordnungen
+      - zusammenfassende_meldung
+      - partner_bankverbindungen
+      - we_re_
+      - kontenplan_vorlagen
+      - kontenplan_vorlage
+      - berichtsschemata
+      - berichtsengine
+      - rohertrag
+      - agrar_kontierung
+      - agrar_rollenkatalog
       - financial_reports
       - forderungsgruppen
       - gelangensbestaetigung
@@ -385,6 +402,12 @@ domains:
       - beleg_liste
       - beleg_druck
       - beleg_anlage
+      - beleg_artikel
+      - beleg_abladestellen
+      - beleg_kopfauswahl
+      - beleg_nummernreservierung
+      - beleg_positionsauswahl
+      - beleg_umrechnung
       - auftrag_lesewege
       - beleg_erechnung
       - gutschrift_docflow
@@ -614,6 +637,8 @@ domains:
 
 # Explizite Stem-Overrides (exakter Match, hoechste Prioritaet)
 exact_service_stems:
+  preisbezug_position: inventory
+  saatgut_position: inventory
   command_idempotency: platform
   hr_row_delete_commands: hr
   versandprofil_commands: logistics
@@ -633,6 +658,7 @@ exact_service_stems:
   eudr_register_service: dms-compliance
   frachtbrief_service: logistics
   genossenschaft_service: platform
+  governance_beschluss_service: platform
   genossenschaft_satzung_service: finance
   genossenschaft_ergebnisverwendung_service: finance
   genossenschaft_nebenbuch_service: finance
@@ -684,6 +710,11 @@ exact_service_stems:
   customer_service: crm
   customer_sales_eligibility: crm
   harvest_acceptance_service: agrar
+  ers_ernte: agrar
+  standardartikel: inventory
+  branchenprofil_warengruppen: inventory
+  margenkontrolle: inventory
+  saatgutberatung: agrar
   pdf_service: platform
   pdf_template_service: platform
   scheduler_service: platform
@@ -739,6 +770,10 @@ exact_endpoint_stems:
   recent_documents: platform
   tank_adapter: agrar
   articles: inventory
+  standardartikel: inventory
+  margenkontrolle: inventory
+  saatgutberatung: agrar
+  branchenprofil: inventory
   customers: crm
   contacts: crm
   compat: platform

@@ -13,6 +13,14 @@ Regel: Neue Fehlerursache aus CI -> Pruefung hier ergaenzen, nicht in eine Liste
 
 Der gemeinsame Pruefstand wird nur lesend auf Bereitschaft geprueft. Wartung erfolgt separat und koordiniert
 gemaess docs/quality-assurance/test-database-resource-policy-20261001.md.
+
+Vor dem Pruefstand druckt der Lauf den Architecture Impact Preflight (dieselbe Aussage wie
+``python scripts/architecture_impact_preflight.py --print``). Fehlt TEST_DATABASE_URL, erscheint
+der Impact trotzdem; der Abbruch wegen fehlendem Pruefstand bleibt danach unveraendert.
+
+VOR_PUSH_SELECTIVE_REGISTERS=1 prueft nur die gemappten Register, wenn der Diff vollstaendig
+abgedeckt ist. Standard ist aus (alle Register). ``unmapped_structural``, unbekannte Register-IDs
+oder ein Map-Fehler: immer alle Register. Exit-Codes von vor_push aendert der Preflight nicht.
 """
 from __future__ import annotations
 
@@ -28,6 +36,10 @@ from pathlib import Path
 REPO = Path(os.environ.get("VOR_PUSH_REPO") or Path(__file__).resolve().parents[1]).resolve()
 HIER = Path(__file__).resolve().parent
 BLOCK = 6  # Testdateien je pytest-Prozess (mehr legte Docker Desktop lahm)
+# Zeitgrenzen (08.12.2026): ein Lauf hing ueber 80 Minuten ohne Ausgabe. Wer die Grenze reisst, ist ROT und wird
+# benannt - nie uebersprungen. Ueberschreibbar fuer langsame Rechner, nicht abschaltbar.
+BLOCK_ZEITGRENZE = int(os.environ.get("VOR_PUSH_BLOCK_SEKUNDEN", "900"))
+PRUEFUNG_ZEITGRENZE = int(os.environ.get("VOR_PUSH_PRUEFUNG_SEKUNDEN", "600"))
 # Read-only-Pruefstand (M0-PROBE-SAFETY): wird nie gesetzt. Stelle_pruefstand_zurueck bleibt no-op,
 # damit Merges mit main (die die Funktion mitbringen) nicht NameError werfen.
 RUECKWEG: str | None = None
@@ -52,6 +64,10 @@ REGISTER: list[tuple[str, list[str], str]] = [
     ("Tabellenkatalog (Lineage)", ["python", "scripts/tabellenkatalog_lineage.py", "--check"],
      "python scripts/tabellenkatalog_lineage.py"),
     ("RLS-Inventar (frisches Schema)", ["python", "scripts/rls_inventory.py", "--check"], "python scripts/rls_inventory.py"),
+    ("Migrations-Gate (destruktive Schritte)", ["python", "scripts/check_migration_safety.py", "--base", "{base}"],
+     "Begruendung '# destruktiv: ...' bzw. '# irreversibel: ...' in die Migration; gemergte Migration nie aendern"),
+    ("Schema-Regeln (frisches Schema)", ["python", "scripts/generate_schema_constraints.py", "--check"],
+     "python scripts/generate_schema_constraints.py (auf dem Pruefstand mit Branch-Migrationen) und Diff pruefen"),
     ("RLS-Domaenenmatrix", ["python", "scripts/rls_domain_matrix.py", "--check"], "python scripts/rls_domain_matrix.py"),
     ("Pflichtstruktur der Domaenen", ["python", "scripts/check_required_domain_schemas.py"],
      "REQUIRED_STRUCTURE in scripts/check_required_domain_schemas.py anpassen"),
@@ -68,10 +84,22 @@ REGISTER: list[tuple[str, list[str], str]] = [
      "python scripts/generate_mask_family_versions.py"),
     ("Belegmasken-Versionen", ["python", "scripts/generate_document_screen_versions.py", "--check"],
      "python scripts/generate_document_screen_versions.py"),
+    # 15.12.2026: #376 war in "Backend (pytest + Postgres)" rot (test_belegvertrag: Belegvertrag-Schema veraltet nach
+    # neuem Kopffeld); vor_push kannte den Generator nicht.
+    ("Belegvertrag (Schema und Uebersicht)", ["python", "scripts/generate_belegvertrag.py", "--check"],
+     "python scripts/generate_belegvertrag.py"),
     ("Studio-Screen-Katalog", ["python", "scripts/generate_studio_screen_versions.py", "--check"],
      "python scripts/generate_studio_screen_versions.py"),
     ("Docs-Governance", ["node", "scripts/docs-governance-check.cjs"], "siehe Ausgabe"),
+    # 09.12.2026: #328 war in "docs-governance" rot (app/services/ ohne Doku- oder Workboard-Eintrag);
+    # vor_push lief nur docs-governance-check, nicht den Docs/Code-Abgleich der CI.
+    ("Docs/Code-Abgleich", ["node", "scripts/docs-code-sync-check.cjs", "--base", "{base}", "--head", "HEAD"],
+     "Doku nach config/docs-code-sync-map.yaml, Workboard-Eintrag oder docs_sync_exception ergaenzen"),
 ]
+
+#: ``None`` = alle REGISTER. Liste = nur diese Namen, in REGISTER-Reihenfolge.
+#: Setzt ``main`` aus ``drucke_impact_preflight``. Standard bleibt ``None``.
+_REGISTER_FILTER: list[str] | None = None
 
 #: Tests, die bei jeder Aenderung mitlaufen: Register, die ein Grep auf Namen nicht findet.
 IMMER = ["tests/test_mask_endpoint_inventory.py", "tests/test_rls_inventory_contract.py",
@@ -95,6 +123,8 @@ def _bash() -> str:
     if os.name != "nt":
         return "bash"
     ausfuehrung = Path(_git("--exec-path").strip())  # ...\Git\mingw64\libexec\git-core
+    if len(ausfuehrung.parents) < 3:  # git nicht gefunden oder unerwartete Ausgabe: auf "bash" zurueckfallen
+        return "bash"
     for kandidat in (ausfuehrung.parents[2] / "bin" / "bash.exe", ausfuehrung.parents[2] / "usr" / "bin" / "bash.exe"):
         if kandidat.exists():
             return str(kandidat)
@@ -206,10 +236,134 @@ def konfliktdateien(base: str) -> list[str]:
 
 # ── Register ──────────────────────────────────────────────────────────────────
 
+def _selektive_register() -> bool:
+    """Nur das explizite Opt-in. Jeder andere Wert, auch leer, bleibt aus."""
+    return os.environ.get("VOR_PUSH_SELECTIVE_REGISTERS", "").strip() == "1"
+
+
+def _register_auswahl(register_ids: list[str], unmapped: bool) -> list[str] | None:
+    """``None`` heisst alle Register. Eine Liste ist die REGISTER-Reihenfolge der Map-IDs."""
+    if unmapped or not _selektive_register():
+        return None
+    bekannt = [name for name, _, _ in REGISTER]
+    if any(rid not in bekannt for rid in register_ids):
+        return None
+    gewuenscht = set(register_ids)
+    return [name for name in bekannt if name in gewuenscht]
+
+
+def _melde_auswahl(auswahl: list[str] | None, unmapped: bool) -> None:
+    if not _selektive_register():
+        print("  Selektive Register: aus (Standard). Alle Register.", flush=True)
+        return
+    if unmapped:
+        print("  Selektive Register: unmapped_structural. Fail-safe, alle Register.", flush=True)
+        return
+    if auswahl is None:
+        print("  Selektive Register: Map-Register nicht in REGISTER. Fail-safe, alle Register.", flush=True)
+        return
+    if not auswahl:
+        print("  Selektive Register: an. Union leer, kein Register.", flush=True)
+        return
+    print("  Selektive Register: an. Nur: " + "; ".join(auswahl), flush=True)
+
+
+def drucke_impact_preflight(base: str) -> list[str] | None:
+    """Impact drucken, bevor der Pruefstand verlangt wird.
+
+    Rueckgabe ``None``: alle REGISTER (Standard, Fail-safe oder Map-Fehler).
+    Rueckgabe Liste: nur diese Register, wenn ``VOR_PUSH_SELECTIVE_REGISTERS=1``
+    und der Diff vollstaendig gemappt ist. Wirft nicht. Die CLI-Datei bleibt
+    unveraendert; der Import ist lazy, damit ``vor_push`` und die CLI sich
+    nicht beim Laden ziehen.
+    """
+    hier = str(HIER)
+    if hier not in sys.path:
+        sys.path.insert(0, hier)
+    try:
+        import architecture_impact_preflight as preflight
+        from architecture_impact_map import ImpactMapError, load_map, match_paths
+    except Exception as exc:  # noqa: BLE001 — fehlende CLI darf den Push-Lauf nicht verschlucken
+        print(f"Impact-Preflight nicht ladbar ({type(exc).__name__}). Fail-safe: alle Register.", flush=True)
+        return None
+    try:
+        impact_map = load_map()
+        vorhanden_roh, entfernt_roh = _geaenderte_dateien(base)
+        vorhanden = sorted(preflight._normalize(pfad) for pfad in vorhanden_roh)
+        entfernt = sorted(preflight._normalize(pfad) for pfad in entfernt_roh)
+        gesehen: set[str] = set()
+        pfade: list[str] = []
+        for pfad in [*vorhanden, *entfernt]:
+            if pfad not in gesehen:
+                gesehen.add(pfad)
+                pfade.append(pfad)
+        bericht = match_paths(pfade, impact_map)
+    except ImpactMapError as exc:
+        print(f"FEHLER Impact-Map: {exc}", flush=True)
+        print("  Fail-safe: alle Register.", flush=True)
+        return None
+    except Exception as exc:  # noqa: BLE001 — Preflight bleibt additiv; der Pruefstand entscheidet danach
+        print(f"Impact-Preflight fehlgeschlagen ({type(exc).__name__}). Fail-safe: alle Register.", flush=True)
+        return None
+    try:
+        nutzlast = preflight.build_payload(base, vorhanden, entfernt, bericht, None)
+        sys.stdout.write(preflight.render_print(nutzlast))
+        sys.stdout.flush()
+    except Exception as exc:  # noqa: BLE001 — die Klassenliste darf bei einem Ausgabe-Fehler nicht fehlen
+        print("Klassen: " + ", ".join(bericht.class_ids), flush=True)
+        print(f"Impact-Ausgabe fehlgeschlagen ({type(exc).__name__}). Fail-safe: alle Register.", flush=True)
+        return None
+    auswahl = _register_auswahl(list(bericht.register_ids), bool(bericht.unmapped_structural))
+    _melde_auswahl(auswahl, bool(bericht.unmapped_structural))
+    return auswahl
+
+
+def _ausfuehren(befehl: list[str], zeitgrenze: int) -> subprocess.CompletedProcess:
+    """Befehl mit harter Zeitgrenze (08.12.2026): Ausgabe in Temp-Dateien statt Pipes, bei Ablauf wird der **ganze
+    Prozessbaum** beendet. ``subprocess.run(timeout=...)`` beendete unter Windows nur den direkten Prozess und wartete
+    danach unbegrenzt auf die Pipe, die ein Kindprozess offen hielt - ein Lauf hing so ueber zwei Stunden."""
+    import tempfile
+
+    with tempfile.TemporaryFile() as aus, tempfile.TemporaryFile() as err:
+        extra = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
+        prozess = subprocess.Popen(befehl, cwd=REPO, stdout=aus, stderr=err, stdin=subprocess.DEVNULL, **extra)
+        try:
+            prozess.wait(timeout=zeitgrenze)
+        except subprocess.TimeoutExpired:
+            _baum_beenden(prozess)
+            aus.seek(0)
+            raise subprocess.TimeoutExpired(befehl, zeitgrenze, output=aus.read())
+        aus.seek(0)
+        err.seek(0)
+        return subprocess.CompletedProcess(befehl, prozess.returncode,
+                                           aus.read().decode("utf-8", "replace"), err.read().decode("utf-8", "replace"))
+
+
+def _baum_beenden(prozess: subprocess.Popen) -> None:
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(prozess.pid)], capture_output=True, check=False)
+    else:
+        import signal
+
+        try:
+            os.killpg(prozess.pid, signal.SIGKILL)
+        except OSError:
+            prozess.kill()
+    try:
+        prozess.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        prozess.kill()
+
+
 def pruefe_register(base: str) -> list[str]:
     _kopf("Register und Verzeichnisse")
+    eintraege = REGISTER
+    if _REGISTER_FILTER is not None:
+        erlaubt = set(_REGISTER_FILTER)
+        eintraege = [eintrag for eintrag in REGISTER if eintrag[0] in erlaubt]
+        print(f"  Selektiv: {len(eintraege)} von {len(REGISTER)} Registern.", flush=True)
     rot = []
-    for name, befehl, abhilfe in REGISTER:
+    for name, befehl, abhilfe in eintraege:
         befehl = [teil.replace("{base}", base) for teil in befehl]
         if befehl[0] == "bash":
             befehl[0] = _bash()
@@ -218,8 +372,13 @@ def pruefe_register(base: str) -> list[str]:
             if not (REPO / befehl[1]).exists() and (HIER / Path(befehl[1]).name).exists():
                 befehl[1] = str(HIER / Path(befehl[1]).name)  # mitgebrachte Fassung (z. B. Lineage-Pruefung)
         beginn = time.monotonic()
-        lauf = subprocess.run(befehl, cwd=REPO, capture_output=True, text=True, check=False,
-                              encoding="utf-8", errors="replace")
+        try:
+            lauf = _ausfuehren(befehl, PRUEFUNG_ZEITGRENZE)
+        except subprocess.TimeoutExpired:
+            print(f"  ROT   {name} (haengt: nach {PRUEFUNG_ZEITGRENZE}s abgebrochen)", flush=True)
+            print(f"        Abhilfe: {abhilfe}", flush=True)
+            rot.append(name)
+            continue
         dauer = time.monotonic() - beginn
         if lauf.returncode == 0:
             print(f"  OK    {name} ({dauer:.0f}s)", flush=True)
@@ -353,9 +512,17 @@ def pruefe_tests(dateien: list[str]) -> list[str]:
     rot: list[str] = []
     for start in range(0, len(dateien), BLOCK):
         block = dateien[start:start + BLOCK]
-        lauf = subprocess.run(
-            [sys.executable, "-m", "pytest", *block, "-q", "-o", "addopts=", "-p", "no:cacheprovider", "-rfEs"],
-            cwd=REPO, capture_output=True, text=True, check=False, encoding="utf-8", errors="replace")
+        try:
+            lauf = _ausfuehren([sys.executable, "-m", "pytest", *block, "-q", "-o", "addopts=", "-p", "no:cacheprovider",
+                                "-rfEs"], BLOCK_ZEITGRENZE)
+        except subprocess.TimeoutExpired as haengt:
+            bisher = (haengt.stdout or b"")
+            bisher = bisher.decode("utf-8", "replace") if isinstance(bisher, bytes) else bisher
+            letzte = [z for z in bisher.splitlines() if z.strip()][-2:]
+            meldung = f"HAENGT nach {BLOCK_ZEITGRENZE}s, abgebrochen: {block}" + (f" - zuletzt: {letzte}" if letzte else "")
+            print(f"  [{start // BLOCK + 1}] {meldung[:400]}", flush=True)
+            rot.append(meldung)
+            continue
         zeilen = lauf.stdout.splitlines()
         fehler = [z for z in zeilen if z.startswith(("FAILED ", "ERROR "))]
         still = [z for z in zeilen if z.startswith("SKIPPED") and STILLER_SKIP.search(z)]
@@ -370,12 +537,12 @@ def pruefe_tests(dateien: list[str]) -> list[str]:
 
 
 def stelle_pruefstand_zurueck() -> None:
-    if RUECKWEG is None:
-        return
-    _kopf("Pruefstand zurueck auf die Basis")
-    if not _laufe([sys.executable, "-m", "alembic", "downgrade", RUECKWEG], f"Downgrade auf {RUECKWEG}"):
-        print("  Rueckweg gescheitert: der naechste Lauf auf main baut valeo_probe neu auf "
-              "(oder sofort: python scripts/pruefstand_db.py in einem Baum auf main).")
+    """Read-only-Pruefstand (M0-PROBE-SAFETY): vor_push spielt nichts mehr ein, also gibt es keinen Rueckweg.
+
+    Bleibt als wirkungslose Funktion fuer Merges mit aelteren Zweigen; der alte Rumpf rief das entfernte ``_laufe``
+    auf (Lint F821, unerreichbar, weil ``RUECKWEG`` nie gesetzt wird).
+    """
+    return None
 
 
 #: Eine Pruefkette zur Zeit: alle teilen valeo_probe und spielen Branch-Migrationen voruebergehend ein. Dieselbe
@@ -398,42 +565,46 @@ def _lebt(pid: int) -> bool:
         return False
 
 
-class _Sperre:
-    """Dateisperre ueber alle Aufrufer (Hook, Sitzungen, Hand); eine verwaiste Sperre wird uebernommen."""
+def _Sperre():
+    """Gemeinsame Pruefstandsperre (``scripts/pruefstand_sperre.py``) - hier mit der Sperrdatei und Lebendpruefung
+    dieses Moduls, damit Tests sie ersetzen koennen."""
+    sys.path.insert(0, str(HIER))
+    from pruefstand_sperre import Sperre
 
-    def __enter__(self):
-        self.eigene = os.environ.get("VALEO_PRUEFSTAND_SPERRE") != "gehalten"
-        if not self.eigene:
-            return self
-        frist = time.monotonic() + SPERRE_FRIST_S
-        gemeldet = False
-        while True:
-            try:
-                fd = os.open(SPERRE, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-                os.write(fd, f"{os.getpid()} {REPO}".encode())
-                os.close(fd)
-                return self
-            except FileExistsError:
-                try:
-                    pid = int(SPERRE.read_text().split()[0])
-                except (OSError, ValueError, IndexError):
-                    pid = 0
-                if not pid or not _lebt(pid):
-                    SPERRE.unlink(missing_ok=True)
-                    continue
-                if not gemeldet:
-                    print(f"  Pruefstand belegt ({SPERRE.read_text().strip()}) - warte.", flush=True)
-                    gemeldet = True
-                if time.monotonic() > frist:
-                    raise SystemExit("Pruefstand seit 45 Minuten belegt - abgebrochen.")
-                time.sleep(15)
+    return Sperre(str(REPO), datei=SPERRE, pruefe=_lebt, frist_s=SPERRE_FRIST_S,
+                  melden=lambda text: print(text, flush=True))
 
-    def __exit__(self, *_):
-        if self.eigene:
-            SPERRE.unlink(missing_ok=True)
+
+#: Verlauf jedes Laufs (08.12.2026): der Hook zeigt die Ausgabe erst am Ende - haengt ein Block, steht hier, wo.
+VERLAUF = Path(os.environ.get("TEMP") or os.environ.get("TMP") or "/tmp") / "valeo_vor_push_verlauf.log"
+
+
+class _Verlauf:
+    """Schreibt jede Ausgabezeile sofort auch in ``VERLAUF`` (mit Zeitstempel je Zeile)."""
+
+    def __init__(self, strom) -> None:
+        self.strom = strom
+        self.datei = open(VERLAUF, "a", encoding="utf-8", errors="replace")  # noqa: SIM115 - lebt mit dem Lauf
+
+    def write(self, text: str) -> int:
+        self.strom.write(text)
+        stempel = time.strftime("%H:%M:%S")
+        self.datei.write("".join(f"{stempel} {zeile}\n" for zeile in text.splitlines() if zeile.strip()))
+        self.datei.flush()
+        return len(text)
+
+    def flush(self) -> None:
+        self.strom.flush()
+
+    def __getattr__(self, name):
+        return getattr(self.strom, name)
 
 
 def main() -> int:
+    global _REGISTER_FILTER
+    if not isinstance(sys.stdout, _Verlauf):
+        sys.stdout = _Verlauf(sys.stdout)
+        print(f"=== vor_push {time.strftime('%Y-%m-%d %H:%M:%S')} - {REPO} (Verlauf: {VERLAUF})")
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--base", default="origin/main")
     testmodus = parser.add_mutually_exclusive_group()
@@ -444,6 +615,7 @@ def main() -> int:
         if hasattr(strom, "reconfigure"):
             strom.reconfigure(errors="replace")
 
+    _REGISTER_FILTER = None
     if not _base_gueltig(args.base):
         print("Ungueltiger Vergleichsstand; Pruefung abgebrochen.")
         return 1
@@ -451,6 +623,9 @@ def main() -> int:
     if konflikte:
         print("Konfliktmarker in geaenderten Dateien: " + ", ".join(konflikte))
         return 1
+    # Print vor dem Pruefstand: Cloud ohne TEST_DATABASE_URL sieht den Impact,
+    # der Abbruch wegen fehlender URL bleibt der bisherige SystemExit.
+    _REGISTER_FILTER = drucke_impact_preflight(args.base)
     url = _pruefstand_umgebung()
     with _Sperre():
         try:
@@ -465,7 +640,11 @@ def main() -> int:
                 print(str(fehler))
                 return 1
             register_rot = pruefe_register(args.base)
-            tests_rot = [] if args.ohne_tests else pruefe_tests(testdateien)
+            # 09.12.2026: ein rotes Register entscheidet schon - die Tests (bis 40 min) liefen trotzdem weiter, und
+            # der Hook riss seine Zeitgrenze; Claude Code liess den Push dann ungeprueft durch (#329).
+            if register_rot and not args.ohne_tests:
+                print(f"  Tests uebersprungen: {len(register_rot)} Register rot - erst beheben.")
+            tests_rot = [] if (args.ohne_tests or register_rot) else pruefe_tests(testdateien)
         finally:
             stelle_pruefstand_zurueck()
 

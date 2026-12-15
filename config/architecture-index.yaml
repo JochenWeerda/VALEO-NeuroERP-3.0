@@ -1,7 +1,7 @@
-# Architecture Index — generiert 2026-11-30
+# Architecture Index — generiert 2026-12-15
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-11-30T20:38:17Z'
+generated_at: '2026-12-15T07:03:20Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -360,6 +360,7 @@ domains:
     - contract_fixing_service
     - contract_fulfillment_service
     - contract_settlement_service
+    - ers_ernte
     - esg_footprint_service
     - feed_inventory_link_service
     - feed_production_chain_service
@@ -400,6 +401,7 @@ domains:
     - rations_reference_data_service
     - rohware_formula
     - rohware_schema_service
+    - saatgutberatung
     - settlement_approval_service
     - settlement_document_archive_service
     - settlement_drying_service
@@ -492,6 +494,7 @@ domains:
     - rohware_sammelabrechnung
     - rohware_schema
     - rohwarengruppen
+    - saatgutberatung
     - saatzucht
     - self_billing
     - silo
@@ -550,8 +553,10 @@ domains:
     - docs/adr/adr-079-ebilanz-xbrl-drafts.md
     - docs/adr/adr-085-studio-generated-master-data.md
     - docs/adr/adr-088-vorschau-ohne-wirkung.md
+    - docs/adr/adr-artikelmodell-20261210.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
     - docs/adr/adr-harvest-deduction-resolver.md
+    - docs/adr/adr-steuerfindung-20261203.md
     - docs/adr/adr-studio-semantic-contracts.md
     status: active
   crm:
@@ -942,6 +947,8 @@ domains:
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
     - docs/adr/adr-crm-activity-canonical-20261029.md
     - docs/adr/adr-customer-master-profile-20261117.md
+    - docs/adr/adr-steuerfindung-20261203.md
+    - docs/adr/adr-vk05-kontrolle-20261213.md
     status: pilot
   dms-compliance:
     owner: domain/dms-compliance
@@ -1056,13 +1063,19 @@ domains:
     - atlas_customs_service
     - audit_hardening
     - auftrag_lesewege
+    - beleg_abladestellen
     - beleg_anlage
+    - beleg_artikel
     - beleg_druck
     - beleg_erechnung
+    - beleg_kopfauswahl
     - beleg_liste
+    - beleg_nummernreservierung
+    - beleg_positionsauswahl
+    - beleg_umrechnung
+    - compliance_artikel_sperre
     - compliance_pcn_lifecycle_service
     - compliance_service
-    - compliance_sperre_audit_service
     - compliance_vvvo_sachkunde_service
     - connector_config
     - doc_nachweisraum_lifecycle_service
@@ -1146,6 +1159,7 @@ domains:
     - docs/adr/adr-058-document-return-on-docflow.md
     - docs/adr/adr-065-role-scoped-mail-workspace.md
     - docs/adr/adr-070-l3-deep-mask-parity.md
+    - docs/adr/adr-steuerfindung-20261203.md
     status: active
   finance:
     owner: domain/finance
@@ -1266,6 +1280,7 @@ domains:
     - /fibu/periodische-buchungen
     - /fibu/quadriga-config
     - /fibu/quadriga-connector
+    - /fibu/rohertrag-vorgaenge
     - /fibu/sachkonto
     - /fibu/sachkonto/:id
     - /fibu/schnittstelle-fibu
@@ -1275,6 +1290,7 @@ domains:
     - /fibu/stammdaten
     - /fibu/verbindlichkeit/:id
     - /fibu/verbindlichkeiten
+    - /fibu/we-re
     - /fibu/zahlungseingaenge
     - /fibu/zahlungslaeufe
     - /fibu/zahlungsmeldungen
@@ -1391,6 +1407,8 @@ domains:
     - controlling_service
     - ebilanz_xbrl_service
     - einvoice_generator
+    - einvoice_validierung
+    - erechnung_steuer
     - finance_belegbuchung
     - finance_clearing_service
     - finance_closing_service
@@ -1413,6 +1431,7 @@ domains:
     - genossenschaft_rueckverguetung_service
     - genossenschaft_satzung_service
     - genossenschaft_spiegel_service
+    - iso20022_validierung
     - ist_aggregation_service
     - l3_report_catalog_service
     - loeschlauf
@@ -1430,6 +1449,7 @@ domains:
     - sepa_xml_generator
     - tse_fiskaly_service
     - vies_service
+    - waehrungskurse
     backend_endpoints:
     - accounting_periods
     - accounts
@@ -1443,6 +1463,7 @@ domains:
     - bank_reconciliation
     - bank_statement_import
     - banken
+    - berichtsschemata
     - betriebsstaetten
     - billing_batch
     - booking_templates
@@ -1485,6 +1506,7 @@ domains:
     - inventur_piv
     - journal_entries
     - kasse_tagesabschluss
+    - kontenplan_vorlagen
     - kostenrechnung
     - kundenbanken
     - l3_report_catalog
@@ -1493,6 +1515,7 @@ domains:
     - meldewesen_lifecycle_actions
     - op_skonto_auszifferung
     - open_items
+    - partner_bankverbindungen
     - payment_matching
     - payment_runs
     - periodische_buchungen
@@ -1507,13 +1530,20 @@ domains:
     - query_center
     - report_print
     - reporting_api
+    - rohertrag_vorgaenge
+    - steuernachweise
+    - steuerzuordnungen
     - stmd_duplikat
     - subsidiary_ledger_reconciliation
     - tax_keys
+    - ust_id_pruefung
     - vat_return_export
+    - waehrung
+    - we_re_verpflichtungen
     - zahlungsbedingungen
     - zinsabrechnung
     - zu_abschlaggruppen
+    - zusammenfassende_meldung
     decisions:
     - docs/adr/ADR-CRM-001.md
     - docs/adr/adr-001-fibu-domain-reuse-vs-rewrite.md
@@ -1533,7 +1563,9 @@ domains:
     - docs/adr/adr-079-ebilanz-xbrl-drafts.md
     - docs/adr/adr-086-risk-based-autonomous-erp.md
     - docs/adr/adr-087-genossenschaftliche-ergebnisverwendung.md
+    - docs/adr/adr-089-organe-und-beschluesse.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
+    - docs/adr/adr-steuerfindung-20261203.md
     status: active
   hr:
     owner: domain/hr
@@ -1593,6 +1625,7 @@ domains:
     - personal_lohnabrechnung
     decisions:
     - docs/adr/adr-068-personal-authorized-recent-documents.md
+    - docs/adr/adr-artikelmodell-20261210.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
   inventory:
     owner: domain/inventory
@@ -1633,7 +1666,6 @@ domains:
     - /artikel/stuecklisten
     - /artikel/texte-medien
     - /artikel/umrechnungen
-    - /artikel/verpackungen
     - /artikel/zoll-intrastat
     - /disposition
     - /disposition/FrmCoverageMonitor
@@ -1648,7 +1680,6 @@ domains:
     - /disposition/position-matrix
     - /disposition/regeln
     - /disposition/saison-planung
-    - /disposition/strecken-disposition
     - /disposition/touren-disposition
     - /etiketten/drucken
     - /inventory
@@ -1685,7 +1716,6 @@ domains:
     - /lager/umlagerung
     - /stammdaten/artikel-stoffstrom
     - /stammdaten/artikelbestandteile
-    - /stammdaten/artikelverpackung
     - /stammdaten/betriebsstaetten
     - /stammdaten/hausbanken
     - /stammdaten/individuelle-artikelnummern
@@ -1697,6 +1727,7 @@ domains:
     - articles_service
     - bestandsbewertung
     - bestandsbuchung_schluessel
+    - branchenprofil_warengruppen
     - etikettendruck_service
     - foreign_goods_worklist_service
     - gebinde_aufloesung
@@ -1709,8 +1740,10 @@ domains:
     - inventory_document_reference
     - inventory_lot_trace_service
     - inventory_movement_direction
+    - inventory_schwund
     - inventory_stock_balance
     - lagergeld_rechnung
+    - margenkontrolle
     - mengeneinheiten_grund
     - number_range_service
     - numbering_service
@@ -1718,7 +1751,10 @@ domains:
     - position_guard_service
     - position_service
     - position_snapshot_service
+    - preisbezug_position
     - report_print_service
+    - saatgut_position
+    - standardartikel
     - warehouse_service
     - wiegung_service
     backend_endpoints:
@@ -1728,7 +1764,7 @@ domains:
     - artikel_mengeneinheiten
     - artikel_stamm_ext
     - artikel_stoffstrom
-    - artikel_verpackung
+    - branchenprofil
     - branches
     - daily_prices
     - etiketten
@@ -1739,6 +1775,7 @@ domains:
     - inventory_auxiliary
     - inventory_counts
     - inventory_operations
+    - margenkontrolle
     - massebilanz
     - master_data
     - number_ranges
@@ -1753,6 +1790,7 @@ domains:
     - price_lists
     - ruestliste
     - scan
+    - standardartikel
     - stuecklisten
     - warehouse_transfers
     - warehouse_wms
@@ -1781,6 +1819,7 @@ domains:
     - docs/adr/adr-077-leading-weighing-ticket.md
     - docs/adr/adr-078-canonical-lead-postgresql-pdf.md
     - docs/adr/adr-085-studio-generated-master-data.md
+    - docs/adr/adr-artikelmodell-20261210.md
     - docs/adr/adr-waage-tenant-import-20261030.md
     status: active
   logistics:
@@ -1833,7 +1872,6 @@ domains:
     - /strecke/nawaro-vertraege-pruefen
     - /strecke/qualitaets-abweichung
     - /strecke/speditionen-fracht-preise
-    - /strecke/streckengeschaeft
     - /strecke/vorlaeufige-streckengeschaefte
     - /transporte/fahrer
     - /transporte/fahrer-liste
@@ -1859,7 +1897,6 @@ domains:
     - logistics_tours
     - logistik_frachtbriefe
     - logistik_frachttabellen
-    - strecke
     - strecke_speditionen
     - tours
     - transporte
@@ -1874,6 +1911,7 @@ domains:
     - docs/adr/adr-081-whatsapp-browser-notification-persistence.md
     - docs/adr/adr-082-verified-identity-transport.md
     - docs/adr/adr-084-studio-migration-plan-history.md
+    - docs/adr/adr-artikelmodell-20261210.md
     - docs/adr/adr-crm-activity-canonical-20261029.md
   platform:
     owner: platform
@@ -1903,6 +1941,7 @@ domains:
     frontend_routes:
     - /
     - /admin-suite
+    - /admin-suite/branchenprofil-warengruppen
     - /admin-suite/compliance
     - /admin-suite/connectoren
     - /admin-suite/connectors
@@ -1914,6 +1953,7 @@ domains:
     - /admin-suite/pos-fiscalization
     - /admin-suite/security
     - /admin-suite/setup
+    - /admin-suite/standardartikel
     - /admin-suite/system-status
     - /admin/GapPipelineConsole
     - /admin/agenten-integration
@@ -2076,6 +2116,7 @@ domains:
     - fast_track
     - gap_pipeline_service
     - genossenschaft_service
+    - governance_beschluss_service
     - guardrails
     - integration_bootstrap
     - interaction_state_manager
@@ -2430,14 +2471,15 @@ domains:
     - docs/adr/adr-054-schemafeste-feeding-events.md
     - docs/adr/adr-062-foreign-goods-operator-projection.md
     - docs/adr/adr-086-risk-based-autonomous-erp.md
+    - docs/adr/adr-artikelmodell-20261210.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
   frontend_routes_total: 1156
   frontend_routes_mapped: 1156
-  backend_services_total: 370
-  backend_services_mapped: 370
-  backend_endpoints_total: 482
-  backend_endpoints_mapped: 482
+  backend_services_total: 389
+  backend_services_mapped: 389
+  backend_endpoints_total: 494
+  backend_endpoints_mapped: 494
 unmapped:
   frontend_routes: []
   backend_services: []

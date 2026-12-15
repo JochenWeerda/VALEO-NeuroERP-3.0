@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from '@/app/routing/typed-router'
+import { useNavigate } from '@/app/routing/typed-router'
 import {
   Eye,
   EyeOff,
@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { isExternalLaunchpadPath, LaunchpadLink } from './LaunchpadLink'
 import {
   flattenLaunchpadTiles,
   launchpadTileKind,
@@ -438,7 +439,11 @@ export function LaunchpadBoard({
                         setFinderOpen(false)
                         return
                       }
-                      navigate(tile.path)
+                      if (isExternalLaunchpadPath(tile.path)) {
+                        window.open(tile.path, '_blank', 'noopener,noreferrer')
+                      } else {
+                        navigate(tile.path)
+                      }
                       setFinderOpen(false)
                     }}
                   >
@@ -612,12 +617,12 @@ function LauncherOverview({ spaces, query, onQueryChange, onOpenCatalog, onPerso
             {tiles.map((tile) => {
               const Icon = tile.icon ?? LayoutGrid
               return (
-                <Link key={tile.id} to={tile.path} className="flex min-w-0 flex-col items-center gap-2 rounded-md p-1 text-center text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
+                <LaunchpadLink key={tile.id} to={tile.path} className="flex min-w-0 flex-col items-center gap-2 rounded-md p-1 text-center text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
                   <span className="flex h-16 w-16 items-center justify-center rounded-xl border text-foreground" style={launchpadTileSurface(tile.id, tile.kind ?? launchpadTileKind(tile.id))}>
                     <Icon className="h-7 w-7" aria-hidden="true" />
                   </span>
                   <span className="w-full break-words">{tile.label}</span>
-                </Link>
+                </LaunchpadLink>
               )
             })}
           </div>
@@ -790,9 +795,9 @@ function LaunchpadTile({
 
   if (!personalize) {
     return (
-      <Link to={tile.path} aria-label={tile.label} className={className} style={surface}>
+      <LaunchpadLink to={tile.path} aria-label={tile.label} className={className} style={surface}>
         {body}
-      </Link>
+      </LaunchpadLink>
     )
   }
 

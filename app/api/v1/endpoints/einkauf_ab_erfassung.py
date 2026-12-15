@@ -107,12 +107,11 @@ def _bestellpositionen(db: Session, tenant_id: str, bestellung: dict[str, Any]) 
     if bestellung.get("herkunft") != "docflow":
         return None
     zeilen = db.execute(
-        # Die Artikelnummer des Lieferanten kommt aus dem Artikelstamm (Lieferanten-Artikel, sonst die am Artikel).
+        # Die Artikelnummer des Lieferanten steht an einem Ort: Lieferanten-Artikel (article_suppliers) dieses Lieferanten.
         text("SELECT i.line_number AS pos_nr, i.article_number AS artikel_nr, "
-             "COALESCE((SELECT s.supplier_article_number FROM domain_inventory.article_suppliers s "
-             "          WHERE s.article_id = a.id AND s.tenant_id = i.tenant_id AND s.partner_id = h.supplier_id "
-             "          AND NULLIF(s.supplier_article_number, '') IS NOT NULL LIMIT 1), "
-             "         NULLIF(a.lieferanten_artikelnummer, '')) AS lieferanten_artnr, "
+             "(SELECT s.supplier_article_number FROM domain_inventory.article_suppliers s "
+             " WHERE s.article_id = a.id AND s.tenant_id = i.tenant_id AND s.partner_id = h.supplier_id "
+             " AND NULLIF(s.supplier_article_number, '') IS NOT NULL LIMIT 1) AS lieferanten_artnr, "
              "i.quantity AS menge, i.unit_price AS einzelpreis, NULL::date AS lieferdatum "
              "FROM domain_docflow.document_items i "
              "JOIN domain_docflow.document_headers h ON h.id = i.header_id AND h.tenant_id = i.tenant_id "

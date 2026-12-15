@@ -1,12 +1,12 @@
-"""Herstellerfix-Vertraege ohne externen Dienst oder Datenbank."""
+"""Herstellerfix-Vertraege ohne externen Dienst oder Datenbank.
+
+Die SQLite-Vertraege (SqliteStore/SqliteSaver) sind entfallen: langgraph-checkpoint-sqlite ist nicht mehr
+Abhaengigkeit, die Zwischenstaende liegen in PostgreSQL (tests/test_agent_workflow_zwischenstand.py)."""
 import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 import pytest
-from langgraph.store.base import GetOp, ListNamespacesOp, MatchCondition, PutOp, SearchOp
-from langgraph.store.sqlite.base import SqliteStore, _group_ops
-from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, StateGraph
 from langgraph_sdk._async.stream import AsyncThreadStream, _AgentModule
 from langgraph_sdk._sync.stream import SyncThreadStream, _SyncAgentModule
@@ -32,22 +32,11 @@ def test_sdk_async_paths_encode_identifiers():
         '/assistants/agent%2Fblue%3Fview%3D1/graph', '/threads/thread%2Fblue%3Fview%3D1/state']
 
 
-@pytest.mark.parametrize('operation', [GetOp(('tenant.user',), 'key'), SearchOp(('tenant.user',)),
-    PutOp(('tenant.user',), 'key', {'value': 1}),
-    ListNamespacesOp(match_conditions=(MatchCondition('prefix', ('tenant.user',)),))])
-def test_sqlite_store_rejects_ambiguous_namespace_before_io(operation):
-    store = object.__new__(SqliteStore)
-    with pytest.raises(ValueError):
-        store.batch([operation])
+def test_graph_compiles_with_postgres_zwischenstand_without_database_io():
+    """Der Produktivspeicher (statt SqliteSaver) laesst sich ohne Datenbankzugriff einbinden."""
+    from app.agents.workflows.zwischenstand import PostgresZwischenstandSaver
 
-
-def test_sqlite_valid_namespace_is_accepted_by_real_batch_guard():
-    grouped, count = _group_ops([GetOp(('tenant', 'user'), 'key')])
-    assert count == 1 and GetOp in grouped
-
-
-def test_graph_compiles_with_real_sqlite_saver_without_database_io():
-    saver = SqliteSaver(Mock())
+    saver = PostgresZwischenstandSaver('test', session_factory=Mock(side_effect=AssertionError('kein I/O')))
     graph = StateGraph(dict)
     graph.add_node('example', lambda state: state)
     graph.set_entry_point('example')

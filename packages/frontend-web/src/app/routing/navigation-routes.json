@@ -79,7 +79,6 @@
   ,{ "path": "futtermittel/einzelfuttermittel/stamm/:id", "module": "@/pages/futtermittel/einzelfuttermittel-stamm" }
   ,{ "path": "futtermittel/mischfuttermittel/stamm/:id", "module": "@/pages/futtermittel/mischfuttermittel-stamm" }
   ,{ "path": "labor/probe/:id", "module": "@/pages/labor/proben-liste" }
-  ,{ "path": "lager/umlagerung", "module": "@/pages/lager/lagerbewegungen" }
   ,{ "path": "logistik/frachtbrief/:id", "module": "@/pages/logistik/frachtbriefe" }
   ,{ "path": "marketing/kampagne/:id", "module": "@/pages/crm/campaign-detail" }
   ,{ "path": "pos/gift-card/:id", "module": "@/pages/pos/gift-cards" }

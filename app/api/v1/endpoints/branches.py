@@ -29,14 +29,17 @@ _NUR_ADMIN = [Depends(require_roles("admin"))]  # Konfiguration: wie admin_core
 
 
 class BranchBase(BaseModel):
-    branch_number: int = Field(ge=0, description="Branch number (0 = main branch)")
+    # Nummer bestimmt die Art (app/core/niederlassungen.py): 0 Hauptgeschaeftsstelle, 1-9 Geschaeftsstellen,
+    # 10 Strecke, 11 Vorkaeufe, 12-15 Lieferantenlager, 16-19 Bank/Warenterminboerse.
+    branch_number: int = Field(ge=0, le=19, description="Niederlassung 0-19 (0 = Hauptgeschaeftsstelle)")
     name: str = Field(..., min_length=1, max_length=255)
     address: Optional[dict] = None
     is_active: bool = True
 
 
 class BranchCreate(BranchBase):
-    pass
+    # Ort der Geschaeftsstelle (landet in address.city); flach fuer die Maske.
+    ort: Optional[str] = Field(default=None, max_length=120)
 
 
 _BRANCH_VERSION_EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
@@ -54,6 +57,19 @@ class Branch(BranchBase):
     tenant_id: str
     created_at: datetime
     updated_at: datetime
+    branch_number: int = Field(ge=0)  # Altbestand kann ausserhalb 0-19 liegen; lesen geht immer.
+
+    @computed_field
+    @property
+    def art(self) -> Optional[str]:
+        from app.core.niederlassungen import art
+        gefunden = art(self.branch_number)
+        return gefunden[1] if gefunden else None
+
+    @computed_field
+    @property
+    def ort(self) -> Optional[str]:
+        return (self.address or {}).get("city") or None
 
     @computed_field
     @property
@@ -117,7 +133,7 @@ async def create_branch(
             "tenant_id": tenant_id,
             "branch_number": payload.branch_number,
             "name": payload.name,
-            "address": json.dumps(payload.address or {}),
+            "address": json.dumps({**(payload.address or {}), **({"city": payload.ort} if payload.ort else {})}),
             "is_active": payload.is_active,
         }
     )

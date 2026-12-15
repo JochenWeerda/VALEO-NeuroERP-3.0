@@ -47,7 +47,7 @@ from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import Response
-from pydantic import BaseModel, ConfigDict, ConfigDict as _ConfigDict
+from pydantic import BaseModel, ConfigDict, ConfigDict as _ConfigDict, Field
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -78,6 +78,8 @@ class LieferantCreate(BaseModel):
     lieferantennummer: str
     firmenname: str
     partner_id: Optional[str] = None
+    # Suchbegriff des Geschaeftspartners; leer = Vorschlag aus dem Namen (app/core/suchbegriff.py).
+    suchbegriff: Optional[str] = Field(None, max_length=120)
     ansprechpartner: Optional[str] = None
     email: Optional[str] = None
     telefon: Optional[str] = None

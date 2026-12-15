@@ -155,11 +155,27 @@ def build_admin_branches() -> dict[str, Any]:
             "rowHeight": 44,
             "columns": [
                 {"key": "branch_number", "label": "Nummer", "numeric": True, "sortable": True, "width": 100},
-                {"key": "name", "label": "Niederlassung", "sortable": True, "filterable": True, "width": 280},
+                {"key": "art", "label": "Art", "sortable": True, "filterable": True, "width": 200},
+                {"key": "name", "label": "Geschäftsstelle", "sortable": True, "filterable": True, "width": 260},
+                {"key": "ort", "label": "Ort", "sortable": True, "filterable": True, "width": 180},
                 {"key": "is_active", "label": "Aktiv", "renderKind": "boolean", "width": 100},
             ],
             "rowActions": [{"key": "open", "label": "Details öffnen", "dangerLevel": "safe",
                             "navigationRoute": "/admin/branches/{entity_id}"}],
+        }],
+        # Nummer bestimmt die Art (app/core/niederlassungen.py); 0, 10 und 11 legt das System an.
+        "actions": [{
+            "key": "anlegen", "label": "Niederlassung anlegen", "kind": "primary", "zone": "header",
+            "dangerLevel": "moderate", "permission": "admin:all", "command": "admin.branch.create.v1",
+            "commandEndpoint": "/api/v1/admin/branches", "method": "POST", "requiresConfirmation": True,
+            "forbiddenForAgents": True,
+            "inputFields": [
+                {"key": "branch_number", "label": "Nummer", "type": "number", "required": True,
+                 "helpText": "0 Hauptgeschäftsstelle, 1-9 Geschäftsstellen, 10 Strecke, 11 Vorkäufe, "
+                             "12-15 Lieferantenlager, 16-19 Bank/Warenterminbörse"},
+                {"key": "name", "label": "Geschäftsstelle", "type": "text", "required": True},
+                {"key": "ort", "label": "Ort", "type": "text"},
+            ],
         }],
         "layout": {"floorplan": "worklist", "density": "compact", "contextRail": "none", "tableProfile": "standard"},
         "noWorkflowReason": "Die Niederlassungsliste zeigt den aktuellen Stammdatenstand.",
@@ -178,7 +194,9 @@ def build_admin_branch_detail() -> dict[str, Any]:
         "dataSources": [stamm_entity_source("/api/v1/admin/branches/{entity_id}")],
         "tabs": [stamm_kopf_tab([
             {"key": "branch_number", "label": "Nummer", "type": "number", "readOnly": True},
-            {"key": "name", "label": "Name", "type": "text", "readOnly": True},
+            {"key": "art", "label": "Art", "type": "text", "readOnly": True},
+            {"key": "name", "label": "Geschäftsstelle", "type": "text", "readOnly": True},
+            {"key": "ort", "label": "Ort", "type": "text", "readOnly": True},
             {"key": "is_active", "label": "Aktiv", "type": "boolean", "readOnly": True},
             {"key": "created_at", "label": "Angelegt am", "type": "datetime", "readOnly": True},
             {"key": "updated_at", "label": "Geändert am", "type": "datetime", "readOnly": True},
@@ -632,11 +650,6 @@ def build_artikel_umrechnungen() -> dict[str, Any]:
         entity_endpoint="/api/v1/artikel/mengeneinheiten/gruppen/{entity_id}", identity_field="bezeichnung",
         edit_permission="artikel.umrechnungen.update", bearbeiten_endpoint=None)
 
-def build_artikel_verpackungen() -> dict[str, Any]:
-    return _batch13_stamm("artikel/verpackungen", domain="lager", title="Verpackungen",
-        entity_endpoint="/api/v1/artikel/verpackungen/{entity_id}", identity_field="bezeichnung",
-        edit_permission="artikel.verpackungen.update", bearbeiten_endpoint=None)
-
 def build_artikel_zoll_intrastat() -> dict[str, Any]:
     return build_stamm_object_page(
         screen_id="artikel/zoll-intrastat",
@@ -781,7 +794,6 @@ BATCH13_SCREEN_BUILDERS: dict[str, Any] = {
     "artikel/stuecklisten": build_artikel_stuecklisten,
     "artikel/texte-medien": build_artikel_texte_medien,
     "artikel/umrechnungen": build_artikel_umrechnungen,
-    "artikel/verpackungen": build_artikel_verpackungen,
     "artikel/zoll-intrastat": build_artikel_zoll_intrastat,
     "auswertungen/abfrage-generator": build_auswertungen_abfrage_generator,
     "auswertungen/agrarmarkt-bericht": build_auswertungen_agrarmarkt_bericht,

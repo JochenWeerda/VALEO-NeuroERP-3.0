@@ -103,3 +103,22 @@ zusaetzlich member_id an community_id aus der URL, Neuzuordnung verlangt einen
 eigenen Zielpartner. Bestehende interne Leser-/CRM-Schreibrollen gelten weiter;
 die globale Katalogpflege ist PLATTFORM/admin vorbehalten.
 [SQL- und Rollennachweise](../../../quality-assurance/community-member-isolation-20261117.md).
+
+## VK-05 – Sammelfakturierung
+
+Beide Abfragen verwenden den angemeldeten Mandanten, verlangen Leserecht auf
+Lieferscheine und Bearbeitungsrecht auf Verkaufsrechnungen. Beispielrumpf für
+die Niederlassung 0 und einen Belegtag in Betriebszeit, beide Grenzen inklusive
+
+```json
+{"customer_id":"K1","branch_number":0,"start":"2026-03-29","end":"2026-03-29"}
+```
+
+| POST unter /api/v1/sales/o2c | Ergebnis |
+|---|---|
+| `/invoice-preview` | Liste je Währung, Positionen mit Quellversion und Restmengen je Einheit als Dezimaltext. Ohne Treffer leere Liste. |
+| `/invoice-control.pdf` | Separater Abruf als PDF mit Mengen je Artikel und Einheit, ohne Preise. |
+
+Fehlende Anmeldung ergibt 401, fehlende Rechte oder fremder Mandantenkontext 403,
+unplausible Filter oder Mengen 422. Jede Abfrage liest neu und reserviert nichts.
+[Entscheidungsvorschlag](../../../adr/adr-vk05-kontrolle-20261213.md)

@@ -2,8 +2,8 @@
 
 Diff-basierte Zuordnung von geänderten Pfaden zu Architekturverträgen, Generatorpflichten und `vor_push.REGISTER`-IDs.
 
-**Status:** P1 Map (auf main) + P2 CLI. Kein `vor_push`-Wire (das ist P3).\
-**Slices:** `ARCH-IMPACT-PREFLIGHT-MAP`, `ARCH-IMPACT-PREFLIGHT-CLI`\
+**Status:** P1 Map und P2 CLI auf main. P3 Wire: `vor_push` druckt den Impact vor dem Prüfstand. Selektive Register standardmäßig aus.\
+**Slices:** `ARCH-IMPACT-PREFLIGHT-MAP`, `ARCH-IMPACT-PREFLIGHT-CLI`, `ARCH-IMPACT-PREFLIGHT-WIRE`\
 **Bezug:** PR #232 Generator-Drift (R1b, R2b, R3b, R4a, R5) — Feinplan/Vorschlag im Project-Store.
 
 ## Artefakte
@@ -13,6 +13,7 @@ Diff-basierte Zuordnung von geänderten Pfaden zu Architekturverträgen, Generat
 | `config/architecture-impact-map.yaml` | Source of Truth für Impact-Klassen |
 | `scripts/architecture_impact_map.py` | Laden, Schema-Validierung, `match_paths` |
 | `scripts/architecture_impact_preflight.py` | CLI: `--print` / `--json` / `--check-dbfree` |
+| `scripts/vor_push.py` | Druck vor dem Prüfstand; selektive Register nur mit `VOR_PUSH_SELECTIVE_REGISTERS=1` |
 | `tests/test_architecture_impact_map.py` | Unit-Tests + JSON-Fixtures ohne DB |
 | `tests/test_architecture_impact_preflight.py` | CLI-Tests, Diff-Reuse, Subprocess-Mocks, ohne DB |
 | `docs/architecture/quality-gates/architecture-drift-checks.md` | bestehende Drift-Gates (Querverweis) |
@@ -69,12 +70,13 @@ report = match_paths(["app/api/v1/endpoints/foo.py"], impact_map)
 
 Smoke: `python scripts/architecture_impact_map.py` (lädt und validiert die Map).
 
-## Fail-safe (P3-Vorbereitung)
+## Fail-safe
 
-Wenn später `vor_push` selektiv Register filtert:
+`vor_push` filtert Register nur, wenn `VOR_PUSH_SELECTIVE_REGISTERS=1` **und** der Diff vollständig gemappt ist:
 
-- `unmapped_structural` oder Map-Fehler → **alle** Register (heutiges Verhalten).
-- Selective Register nur hinter explizitem Opt-in; Default off.
+- Standard (Variable fehlt oder ist nicht exakt `1`): **alle** Register. Der Impact wird trotzdem gedruckt.
+- `unmapped_structural`, unbekannte `register_ids` oder Map-Fehler → **alle** Register.
+- Mit Flag und vollständiger Abdeckung: nur die Union der `register_ids`, in `REGISTER`-Reihenfolge. Leere Union prüft kein Register.
 
 ## Drift-Checks
 
@@ -112,14 +114,34 @@ Regeln:
 - Ungültige Basis oder ungültige Map: Exit 2, bevor ein Check startet.
 - Leerer Diff: Exit 0 und die Meldung, dass keine Pfade und keine Impact-Klassen vorliegen.
 
-## Nicht in P2
+## Wire (P3)
 
-- Kein Aufruf aus `vor_push.main` und keine Register-Filterung (P3)
-- Kein `AGENTS.md`-Anti-Loop-Absatz (P3)
+`scripts/vor_push.py` ruft nach dem Konfliktmarker-Check und **vor** `_pruefstand_umgebung()` `drucke_impact_preflight` auf. Die Ausgabe ist der `--print`-Pfad der CLI (`build_payload` / `render_print`). Die CLI-Datei selbst filtert `REGISTER` nicht.
+
+Reihenfolge und Exit, unverändert bis auf den zusätzlichen Druck:
+
+| Situation | Exit |
+| --- | --- |
+| Ungültige Basis, Konfliktmarker | 1, noch ohne Preflight |
+| `TEST_DATABASE_URL` fehlt oder ist kein Prüfstand | `SystemExit` **nach** dem Impact-Druck |
+| Prüfstand nicht bereit | 1 nach dem Impact-Druck; Register und Tests starten nicht |
+| Register oder Tests rot | 1 |
+| Alles grün | 0 |
+
+Der Preflight ändert diese Exit-Codes nicht. Ein Map-Fehler wird gedruckt und auf alle Register zurückgefallen; er ist kein eigener Exit.
+
+```bash
+python scripts/vor_push.py --base origin/main
+VOR_PUSH_SELECTIVE_REGISTERS=1 python scripts/vor_push.py --base origin/main
+```
+
+## Nicht in P2 (historisch; Wire liegt in P3)
+
 - Keine Änderung bestehender Generatoren
 - Kein Ausführen echter Generatoren in den Unit-Tests (Subprocess ist gemockt)
 - Kein `TEST_DATABASE_URL`-Zwang und kein Cloud-Prüfstand
 
-## Folge-Slice
+## Abgrenzung
 
-- **P3** `ARCH-IMPACT-PREFLIGHT-WIRE` — `vor_push`-Anbindung, Fail-safe, AGENTS-Anti-Loop
+- Kein Ersatz der CI Quality Gates, kein externes Hook-Paket, keine Prüfstand-Provisionierung.
+- Generator-Drift aus CI wird in `config/architecture-impact-map.yaml` eingetragen (und bei Bedarf in `vor_push.REGISTER`), nicht nur in einem Handoff.

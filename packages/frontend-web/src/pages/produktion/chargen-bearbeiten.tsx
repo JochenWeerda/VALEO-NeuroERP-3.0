@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { UniversalNativeCockpitPage } from '@/components/mask-builder/UniversalNativeCockpitPage'
 import { useToast } from '@/hooks/use-toast'
@@ -8,6 +9,8 @@ const SCREEN_ID = 'produktion/chargen-bearbeiten'
 export default function ChargenBearbeitenPage(): JSX.Element {
   const queryClient = useQueryClient()
   const { toast } = useToast()
+  // Je Charge bzw. Sammelfreigabe hoechstens ein laufender Auftrag (Per-Entity Pending State).
+  const laufend = useRef(new Set<string>())
 
   async function handleAction(actionKey: string, row: Record<string, unknown>): Promise<void> {
     if (actionKey === 'open_source') {
@@ -15,6 +18,9 @@ export default function ChargenBearbeitenPage(): JSX.Element {
       if (id) window.location.assign(`/charge/details/${encodeURIComponent(id)}`)
       return
     }
+    const sperre = actionKey === 'bulk_release' ? 'bulk_release' : `${String(row.id ?? '')}:${actionKey}`
+    if (laufend.current.has(sperre)) return
+    laufend.current.add(sperre)
     try {
       if (actionKey === 'edit_metadata') {
         const id = String(row.id ?? '')
@@ -38,6 +44,8 @@ export default function ChargenBearbeitenPage(): JSX.Element {
       toast({ title: actionKey === 'bulk_release' ? 'Chargen freigegeben' : 'Chargenkennzeichen gespeichert' })
     } catch (error) {
       toast({ title: 'Chargenbearbeitung fehlgeschlagen', description: error instanceof Error ? error.message : 'Unbekannter Fehler', variant: 'destructive' })
+    } finally {
+      laufend.current.delete(sperre)
     }
   }
 

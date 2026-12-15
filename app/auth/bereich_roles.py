@@ -14,7 +14,7 @@ from typing import Any
 
 from fastapi import Depends
 
-from app.auth.deps import get_current_user, require_roles
+from app.auth.deps import effective_roles, get_current_user, require_roles
 
 #: Technische Leitung. Die historische Rolle ``manager`` ist abgeloest (MANAGER-ROLE-ENFORCEMENT-20261019,
 #: docs/architecture/security/role-description-contract.md) und erteilt keine Bereichsrechte.
@@ -60,6 +60,12 @@ BERECHNEN = (*FACHLICH, *(f"{b}_LESEN" for b in ("SALES", "CRM", "EINKAUF", "LAG
                   "controller", "CONTROLLING")
 #: Plattformverwaltung (Mandanten, Nutzer, Identitaet, Konfiguration, Governance, Entwicklung/Abnahme).
 PLATTFORM = ("admin",)
+#: Sicht auf Einkaufspreis, Einstand und Marge (Spec preisbezug-saatguteinheiten-20261210, PR 3): das eigens
+#: vergebene Recht ``MARGE_LESEN``, der Einkauf (fuehrt die EK), das Controlling und die Leitung. Eine Verkaufsrolle
+#: allein sieht keine Marge.
+MARGE_SICHT = ("MARGE_LESEN", *_bearbeiten("EINKAUF"), "controller", "CONTROLLING")
+#: Kalkulatorische Nebenkostenvorgaben pflegen: Einkauf und Controlling.
+NEBENKOSTENVORGABEN = (*_bearbeiten("EINKAUF"), "controller", "CONTROLLING")
 
 
 def _liste(rollen: tuple[str, ...]) -> list[Any]:
@@ -71,8 +77,16 @@ SCHREIBEN = {name: _liste(rollen) for name, rollen in {
     "LOGISTIK": LOGISTIK, "AGRAR": AGRAR, "ERNTE": ERNTE, "KONTRAKT": KONTRAKT, "FUTTERMITTEL": FUTTERMITTEL,
     "PRODUKTION": PRODUKTION, "FINANZ": FINANZ, "CONTROLLING": CONTROLLING, "PERSONAL": PERSONAL,
     "BELEGE": BELEGE, "FREIGABE": FREIGABE, "QUALITAET": QUALITAET, "FACHLICH": FACHLICH,
-    "BERECHNEN": BERECHNEN, "PLATTFORM": PLATTFORM,
+    "BERECHNEN": BERECHNEN, "PLATTFORM": PLATTFORM, "NEBENKOSTENVORGABEN": NEBENKOSTENVORGABEN,
 }.items()}
+#: Lesewege mit Einkaufspreis oder Marge haengen diese Liste an (kein Schreibrecht).
+MARGE_LESEN = _liste(MARGE_SICHT)
+
+
+def hat_marge_sicht(user: dict | None) -> bool:
+    """Sieht die Person Einkaufspreis, Einstand und Marge? Allgemeine Lesewege (Artikel, Scan, Export) leeren
+    den EK ohne dieses Recht, statt den ganzen Weg zu sperren (Spec preisbezug-saatguteinheiten-20261210)."""
+    return bool(user) and bool(effective_roles(user.get("roles")) & set(MARGE_SICHT))
 
 
 def eigene_daten_schreibrecht(user: dict = Depends(get_current_user)) -> dict:

@@ -1,38 +1,27 @@
-import { useQueryClient } from '@tanstack/react-query'
 import { UniversalNativeCockpitPage } from '@/components/mask-builder/UniversalNativeCockpitPage'
-import { apiClient } from '@/lib/api-client'
-import { useToast } from '@/hooks/use-toast'
+import { seg, useMaskRowCommands } from '@/components/mask-builder/runtime/useMaskRowCommands'
 
 const SCREEN_ID = 'docflow/artefakt-freigabe'
 
+/** Artefakt-Freigabe: Freigeben und Archivieren als Maskenaktion; der Zielstatus folgt aus der Aktion. */
 export default function ArtefaktFreigabePage(): JSX.Element {
-  const queryClient = useQueryClient()
-  const { toast } = useToast()
-
-  async function handleAction(actionKey: string, row: Record<string, unknown>): Promise<void> {
-    const artifactId = String(row.artifact_id ?? row.id ?? '')
-    if (!artifactId) return
-    const zielStatus = actionKey === 'freigeben' ? 'freigegeben' : actionKey === 'archivieren' ? 'archiviert' : null
-    if (!zielStatus) return
-    try {
-      await apiClient.post(`/api/v1/docflow/evidence/artifacts/${encodeURIComponent(artifactId)}/freigabe`, { zielStatus })
-      await queryClient.invalidateQueries({ queryKey: [SCREEN_ID] })
-      toast({ title: `Artefakt ${zielStatus}` })
-    } catch (error) {
-      toast({
-        title: 'Freigabe fehlgeschlagen',
-        description: error instanceof Error ? error.message : 'Unbekannter Fehler',
-        variant: 'destructive',
-      })
-    }
-  }
-
+  const artefakt = (row: Record<string, unknown>) => seg(row.artifact_id ?? row.id)
+  const handleAction = useMaskRowCommands({
+    screenId: SCREEN_ID,
+    commands: {
+      freigeben: row => `/api/v1/docflow/evidence/artifacts/${artefakt(row)}/actions/freigeben`,
+      archivieren: row => `/api/v1/docflow/evidence/artifacts/${artefakt(row)}/actions/archivieren`,
+    },
+    rowKey: row => String(row.artifact_id ?? row.id ?? ''),
+    reasonPrompt: false,
+    successTitle: 'Artefakt aktualisiert',
+  })
   return (
     <UniversalNativeCockpitPage
       screenId={SCREEN_ID}
       testId="docflow-artefakt-freigabe"
       permissions={['docflow.artifact.write']}
-      onAction={handleAction}
+      onAction={(key, row) => { void handleAction(key, row) }}
     />
   )
 }

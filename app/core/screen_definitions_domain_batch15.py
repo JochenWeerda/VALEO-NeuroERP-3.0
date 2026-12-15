@@ -75,21 +75,47 @@ def build_einkauf_service_entry_sheets_screen_definition() -> dict[str, Any]:
 
 
 def build_einkauf_wareneingangsabgleich_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
+    endpoint = "/api/v1/procurement/match/orders"
     return build_stamm_list_screen(
         screen_id="einkauf/wareneingangsabgleich",
         domain="einkauf",
         title="Wareneingangsabgleich",
-        subtitle="einkauf",
-        endpoint="/api/v1/einkauf/anfragen",
+        subtitle="Bestellung, Wareneingang und Eingangsrechnung",
+        endpoint=endpoint,
         row_route=None,
-        columns=columns,
+        columns=[
+            {"key": "bestellnummer", "label": "Bestellung", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "datum", "label": "Bestelldatum", "renderKind": "date", "sortable": True},
+            {"key": "status", "label": "Bestellstatus", "renderKind": "status", "filterable": True},
+            {"key": "netto_summe", "label": "Bestellwert netto", "renderKind": "number"},
+            {"key": "positionen", "label": "Positionen", "renderKind": "number"},
+            {"key": "hat_wareneingang", "label": "Wareneingang vorhanden", "renderKind": "boolean"},
+        ],
         actions=[stamm_list_export_action()],
-        row_actions=[],
-        purpose="Wareneingangsabgleich im einkauf-Bereich finden und auswerten.",
-        prompts=["Zeige Wareneingangsabgleich.", _FILTER_LIST_PROMPT],
+        row_actions=[
+            {"key": "pruefdetails", "label": "Prüfdetails anzeigen", "dangerLevel": "safe", "localEffect": "view",
+             "readView": {"endpoint": endpoint + "/{entity_id}/review", "columns": [
+                 {"key": "art", "label": "Belegstufe"}, {"key": "bezug", "label": "Bezug"},
+                 {"key": "bestellt", "label": "Bestellt", "renderKind": "number"},
+                 {"key": "geliefert", "label": "Geliefert", "renderKind": "number"},
+                 {"key": "offen", "label": "Offen", "renderKind": "number"},
+                 {"key": "einheit", "label": "Einheit"},
+                 {"key": "netto", "label": "Nettowert", "renderKind": "number"},
+                 {"key": "abweichung_pct", "label": "Abweichung (%)", "renderKind": "number"},
+                 {"key": "hinweis", "label": "Hinweis"},
+             ]}},
+            {"key": "abgleich_speichern", "label": "Abgleich speichern", "dangerLevel": "moderate",
+             "permission": "einkauf.drei_wege_abgleich.schreiben", "requiresConfirmation": True,
+             "forbiddenForAgents": True, "commandEndpoint": endpoint + "/{entity_id}/record", "method": "POST",
+             "inputFields": [
+                 {"key": "qty_tolerance_pct", "label": "Mengentoleranz in % (Standard 2)", "type": "number"},
+                 {"key": "price_tolerance_pct", "label": "Werttoleranz in % (Standard 1)", "type": "number"},
+             ]},
+        ],
+        purpose="Prüfdetails zu Mengen und Wert lesen und Abgleichergebnis speichern.",
+        prompts=["Zeige die Prüfdetails zu einer Bestellung.", _FILTER_LIST_PROMPT],
         bundle="einkauf",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Der Abgleich speichert ein Prüfergebnis. Die verknüpften Belege behalten ihren Status.",
     )
 
 
@@ -360,6 +386,77 @@ def build_fibu_op_verwaltung_screen_definition() -> dict[str, Any]:
         "export":{"filenamePrefix":"Offene-Posten-","delimiter":";","columns":[{"key":c["key"],"label":c["label"]} for c in columns]},
     }
     return definition
+
+def build_fibu_we_re_screen_definition() -> dict[str, Any]:
+    """Geliefert, nicht berechnet (Z2d, 08.12.2026): WE/RE-Positionen aus bestaetigten Streckenlieferungen."""
+    columns = [
+        {"key": "lieferung_nr", "label": "Lieferung", "filterable": True, "priority": "primary"},
+        {"key": "liefer_datum", "label": "Lieferdatum", "renderKind": "date", "sortable": True},
+        {"key": "lieferant_id", "label": "Lieferant", "filterable": True},
+        {"key": "kontrakt_nr", "label": "Kontrakt", "filterable": True},
+        {"key": "artikel_nr", "label": "Artikel", "filterable": True, "priority": "primary"},
+        {"key": "menge", "label": "Menge", "numeric": True},
+        {"key": "einheit", "label": "Einheit"},
+        {"key": "preis", "label": "Vorlaeufiger Preis", "renderKind": "currency", "numeric": True},
+        {"key": "preisquelle", "label": "Preisquelle", "filterable": True},
+        {"key": "betrag", "label": "Wareneinsatz", "renderKind": "currency", "numeric": True},
+        {"key": "verrechnet", "label": "Berechnet", "renderKind": "currency", "numeric": True},
+        {"key": "offen", "label": "Offen (WE/RE)", "renderKind": "currency", "numeric": True, "priority": "primary"},
+        {"key": "alter_tage", "label": "Alter (Tage)", "numeric": True, "sortable": True},
+        {"key": "status", "label": "Status", "filterable": True, "priority": "primary"},
+        {"key": "klaerung_grund", "label": "Klaerung"},
+    ]
+    definition = build_stamm_list_screen(
+        screen_id="fibu/we-re", domain="finance", title="Geliefert, nicht berechnet",
+        subtitle="WE/RE aus bestaetigten Streckenlieferungen", endpoint="/api/v1/fibu/we-re/offen",
+        row_route="/belege/goods_receipt/{lieferung_id}", columns=columns, actions=[stamm_list_export_action()],
+        row_actions=[], table_profile="financial",
+        purpose="Verpflichtungen aus gelieferter, noch nicht berechneter Ware sehen, Klaerungen finden, abstimmen.",
+        prompts=["Zeige gelieferte, nicht berechnete Ware.", "Welche WE/RE-Positionen sind in Klaerung?"],
+        bundle="finance",
+        no_workflow="Bestaetigt wird am Wareneingang, verrechnet mit der Eingangsrechnung, aufgeloest ueber die Klaerung.",
+    )
+    definition["listExperience"] = {
+        "searchFields": ["lieferung_nr", "artikel_nr", "kontrakt_nr", "lieferant_id", "status"],
+        "aggregates": [{"key": "all", "label": "Offene WE/RE-Positionen", "conditions": []}],
+        "export": {"filenamePrefix": "WE-RE-", "delimiter": ";",
+                   "columns": [{"key": c["key"], "label": c["label"]} for c in columns]},
+    }
+    return definition
+
+
+def build_fibu_rohertrag_vorgaenge_screen_definition() -> dict[str, Any]:
+    """Rohertrag je Vorgang (Z2d-4): erwartet, vorlaeufig, endgueltig je Streckenvorgang."""
+    columns = [
+        {"key": "schluessel", "label": "Vorgang", "filterable": True, "priority": "primary"},
+        {"key": "positionen", "label": "Positionen", "numeric": True},
+        {"key": "vk_auftrag", "label": "Verkauf (Auftrag)", "renderKind": "currency", "numeric": True},
+        {"key": "ek_bestellung", "label": "Einkauf (Bestellung)", "renderKind": "currency", "numeric": True},
+        {"key": "erwartet", "label": "Rohertrag erwartet", "renderKind": "currency", "numeric": True},
+        {"key": "vorlaeufig", "label": "Rohertrag vorlaeufig", "renderKind": "currency", "numeric": True},
+        {"key": "endgueltig", "label": "Rohertrag endgueltig", "renderKind": "currency", "numeric": True,
+         "priority": "primary"},
+        {"key": "offene_staende", "label": "Noch nicht endgueltig", "numeric": True},
+        {"key": "klaerungen", "label": "Klaerungen", "numeric": True},
+    ]
+    definition = build_stamm_list_screen(
+        screen_id="fibu/rohertrag-vorgaenge", domain="finance", title="Rohertrag je Vorgang",
+        subtitle="Strecke: erwartet, vorlaeufig, endgueltig", endpoint="/api/v1/fibu/rohertrag-vorgaenge",
+        row_route=None, columns=columns, actions=[stamm_list_export_action()], row_actions=[],
+        table_profile="financial",
+        purpose="Rohertrag der Streckengeschaefte je Vorgang verfolgen - vom Auftrag bis zur endgueltigen Abrechnung.",
+        prompts=["Zeige den Rohertrag je Vorgang.", "Welche Strecken sind noch nicht endgueltig abgerechnet?"],
+        bundle="finance",
+        no_workflow="Reine Auswertung aus Belegen und Buchungen; Aenderungen erfolgen in den Belegen.",
+    )
+    definition["listExperience"] = {
+        "searchFields": ["schluessel"],
+        "aggregates": [{"key": "all", "label": "Vorgaenge", "conditions": []}],
+        "export": {"filenamePrefix": "Rohertrag-Vorgaenge-", "delimiter": ";",
+                   "columns": [{"key": c["key"], "label": c["label"]} for c in columns]},
+    }
+    return definition
+
 
 def build_fibu_sachkonto_screen_definition() -> dict[str, Any]:
     columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
@@ -2256,38 +2353,6 @@ def build_stammdaten_artikelbestandteile_screen_definition() -> dict[str, Any]:
     )
 
 
-def build_stammdaten_artikelverpackung_screen_definition() -> dict[str, Any]:
-    return build_stamm_object_page(
-        screen_id="stammdaten/artikelverpackung",
-        domain="stammdaten",
-        title="Neue Verpackung anlegen",
-        subtitle="stammdaten",
-        identity_field="id",
-        data_sources=[stamm_entity_source("/api/v1/artikel/verpackungen/{entity_id}")],
-        tabs=[stamm_kopf_tab([{"key": "id", "label": "Id", "type": "text"}, {"key": "name", "label": "Name", "type": "text"}, {"key": "status", "label": "Status", "type": "text"}, {"key": "updated_at", "label": "Updated At", "type": "text"}])],
-        edit_permission="stammdaten.write",
-        creation={
-            "endpoint": "/api/v1/artikel/verpackungen",
-            "permission": "stammdaten.verpackung.create",
-            "detailRoute": "/stammdaten/artikelverpackung/{entity_id}",
-            "responseIdKey": "verpackungs_nr",
-            "defaults": {"stufen": 1},
-            "fields": [
-                {"key": "verpackungs_nr", "label": "Verpackungs-Nr.", "type": "text", "required": True},
-                {"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True},
-                {"key": "stufen", "label": "Stufen", "type": "number"},
-                {"key": "stufe1_bezeichnung", "label": "Stufe-1 Bezeichnung", "type": "text"},
-                {"key": "stufe1_menge", "label": "Stufe-1 Menge", "type": "number"},
-                {"key": "stufe1_einheit", "label": "Stufe-1 Einheit", "type": "text"},
-            ],
-        },
-        no_workflow_reason="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
-        business_purpose="Neue Verpackung anlegen als Stammblatt pflegen.",
-        example_prompts=["Oeffne Neue Verpackung anlegen.", "Bearbeite Stammdaten."],
-        test_id="stammdaten-artikelverpackung",
-    )
-
-
 def build_stammdaten_betriebsstaetten_screen_definition() -> dict[str, Any]:
     return build_stamm_object_page(
         screen_id="stammdaten/betriebsstaetten",
@@ -2577,12 +2642,30 @@ def build_verkauf_dauerauftraege_screen_definition() -> dict[str, Any]:
     return build_stamm_object_page(
         screen_id="verkauf/dauerauftraege",
         domain="verkauf",
-        title="Neuen Dauerauftrag anlegen",
-        subtitle="verkauf",
-        identity_field="id",
+        title="Dauerauftrag",
+        subtitle="Verkauf",
+        identity_field="da_nr",
         data_sources=[stamm_entity_source("/api/v1/dauerauftraege/{entity_id}")],
-        tabs=[stamm_kopf_tab([{"key": "id", "label": "Id", "type": "text"}, {"key": "name", "label": "Name", "type": "text"}, {"key": "status", "label": "Status", "type": "text"}, {"key": "updated_at", "label": "Updated At", "type": "text"}])],
+        tabs=[stamm_kopf_tab([
+            {"key": "da_nr", "label": "Dauerauftragsnummer", "type": "text", "readOnly": True},
+            {"key": "kunden_nr", "label": "Kundennummer", "type": "text", "readOnly": True},
+            {"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "readOnly": True},
+            {"key": "aktiv", "label": "Aktiv", "type": "boolean", "readOnly": True},
+            {"key": "da_anfang", "label": "Anfang", "type": "date", "readOnly": True},
+            {"key": "da_naechster", "label": "Nächster Termin", "type": "date", "readOnly": True},
+            {"key": "da_ende", "label": "Ende", "type": "date", "readOnly": True},
+            {"key": "perioden_typ", "label": "Turnus", "type": "text", "readOnly": True},
+            {"key": "perioden_wert", "label": "Periodenwert", "type": "number", "readOnly": True},
+        ])],
         edit_permission="verkauf.write",
+        edit_action_key="deaktivieren",
+        extra_actions=[{
+            "key": "deaktivieren", "label": "Deaktivieren", "kind": "primary",
+            "permission": "verkauf.dauerauftrag.deactivate", "dangerLevel": "moderate",
+            "commandEndpoint": "/api/v1/dauerauftraege/{entity_id}/actions/deaktivieren", "method": "POST",
+            "requiresConfirmation": True, "auditReasonRequired": True, "forbiddenForAgents": True,
+            "visibleWhen": {"field": "aktiv", "values": [True]},
+        }],
         creation={
             "endpoint": "/api/v1/dauerauftraege",
             "permission": "verkauf.dauerauftrag.create",
@@ -2616,9 +2699,9 @@ def build_verkauf_dauerauftraege_screen_definition() -> dict[str, Any]:
                  "tableEditing": {"allowAdd": True, "allowDelete": True}},
             ],
         },
-        no_workflow_reason="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
-        business_purpose="Neuen Dauerauftrag anlegen als Stammblatt pflegen.",
-        example_prompts=["Oeffne Neuen Dauerauftrag anlegen.", "Bearbeite Stammdaten."],
+        no_workflow_reason="Der Dauerauftrag hat einen aktiven oder deaktivierten Stammsatz.",
+        business_purpose="Daueraufträge erfassen, prüfen und mit Begründung deaktivieren.",
+        example_prompts=["Wann ist der nächste Termin für Dauerauftrag {entity_id}?"],
         test_id="verkauf-dauerauftraege",
     )
 
@@ -2718,21 +2801,33 @@ def build_verkauf_kunden_stamm_enhanced_screen_definition() -> dict[str, Any]:
 
 
 def build_verkauf_unerledigte_auftrags_positionen_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
+    columns = [
+        {"key": key, "label": label, "width": width, "sortable": True, "filterable": True}
+        for key, label, width in (
+            ("order_number", "Auftrag", 145),
+            ("line_number", "Pos.", 70),
+            ("article_number", "Artikel-Nr.", 130),
+            ("description", "Bezeichnung", 240),
+            ("ordered_quantity", "Bestellt", 100),
+            ("allocated_quantity", "Im Lieferschein", 125),
+            ("open_quantity", "Offen", 100),
+            ("unit", "Einheit", 90),
+        )
+    ]
     return build_stamm_list_screen(
         screen_id="verkauf/unerledigte-auftrags-positionen",
         domain="verkauf",
-        title="Unerledigte auftrags positionen",
-        subtitle="verkauf",
-        endpoint="/api/v1/verkauf/kunden",
-        row_route=None,
+        title="Offene Auftragspositionen",
+        subtitle="Restmengen freigegebener Aufträge. Lieferscheinentwürfe zählen zur zugeordneten Menge.",
+        endpoint="/api/v1/sales/o2c/open-positions",
+        row_route="/sales/order-editor/{order_id}",
         columns=columns,
         actions=[stamm_list_export_action()],
         row_actions=[],
-        purpose="Unerledigte auftrags positionen im verkauf-Bereich finden und auswerten.",
-        prompts=["Zeige Unerledigte auftrags positionen.", _FILTER_LIST_PROMPT],
+        purpose="Noch nicht in Lieferscheine übernommene Auftragsmengen sehen und den Auftrag öffnen.",
+        prompts=["Zeige offene Auftragspositionen.", _FILTER_LIST_PROMPT],
         bundle="verkauf",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Belegaktionen werden im verlinkten Auftrag ausgeführt.",
     )
 
 
@@ -3182,6 +3277,8 @@ BATCH15_SCREEN_BUILDERS: dict[str, Any] = {
     "fibu/guv": build_fibu_guv_screen_definition,
     "fibu/monatswerte": build_fibu_monatswerte_screen_definition,
     "fibu/op-skonto-auszifferung": build_fibu_op_skonto_auszifferung_screen_definition,
+    "fibu/we-re": build_fibu_we_re_screen_definition,
+    "fibu/rohertrag-vorgaenge": build_fibu_rohertrag_vorgaenge_screen_definition,
     "fibu/op-verwaltung": build_fibu_op_verwaltung_screen_definition,
     "fibu/sachkonto": build_fibu_sachkonto_screen_definition,
     "fibu/sicherheiten": build_fibu_sicherheiten_screen_definition,
@@ -3280,7 +3377,6 @@ BATCH15_SCREEN_BUILDERS: dict[str, Any] = {
     "setup/firma": build_setup_firma_screen_definition,
     "stammdaten/artikel-stoffstrom": build_stammdaten_artikel_stoffstrom_screen_definition,
     "stammdaten/artikelbestandteile": build_stammdaten_artikelbestandteile_screen_definition,
-    "stammdaten/artikelverpackung": build_stammdaten_artikelverpackung_screen_definition,
     "stammdaten/betriebsstaetten": build_stammdaten_betriebsstaetten_screen_definition,
     "stammdaten/hausbanken": build_stammdaten_hausbanken_screen_definition,
     "stammdaten/individuelle-artikelnummern": build_stammdaten_individuelle_artikelnummern_screen_definition,

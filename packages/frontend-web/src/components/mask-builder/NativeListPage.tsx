@@ -62,6 +62,9 @@ function findeAktion(schema: ScreenDefinition | undefined, key: string): Aktion 
   for (const table of schema?.tables ?? []) {
     const zeile = table.rowActions?.find(action => action.key === key)
     if (zeile) return zeile as Aktion
+    // Sammelaktion ueber die markierten Zeilen: dieselbe Kommandokette, Rumpf traegt ``ids``.
+    const sammel = table.bulkActions?.find(action => action.key === key)
+    if (sammel) return sammel as Aktion
   }
   return undefined
 }
@@ -145,7 +148,8 @@ export function NativeListPage({ screenId, testId }: { screenId: string; testId?
       const { data } = await apiClient.request<MaskCommandResult>({
         url: pfad,
         method: aktion.method ?? 'POST',
-        data: { ...werte, ...(versioniert ? { expected_version: row.version } : {}),
+        data: { ...werte, ...(Array.isArray(row.selectedIds) ? { ids: row.selectedIds.map(String) } : {}),
+          ...(versioniert ? { expected_version: row.version } : {}),
           ...(begruendung ? { _auditReason: begruendung } : {}), _idempotencyKey: absicht.current.id },
       })
       if (data && typeof data === 'object' && data.success === false) {

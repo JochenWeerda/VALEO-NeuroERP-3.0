@@ -17,7 +17,8 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.services.inventory_stock_balance import current_stock
-from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
+from app.auth.bereich_roles import SCHREIBEN, hat_marge_sicht  # Schreibrecht je Bereich (WRITE-ROLES)
+from app.auth.deps import get_current_user
 
 router = APIRouter(prefix="/scan", tags=["scan", "mobile"])
 
@@ -65,6 +66,7 @@ async def scan_barcode(
     payload: BarcodeScanRequest,
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
+    user: dict = Depends(get_current_user),
 ) -> BarcodeScanResponse:
     """Barcode-Lookup: sucht Artikel per EAN, Artikelnummer oder internem Code.
 
@@ -97,6 +99,7 @@ async def scan_barcode(
                   AND is_active = TRUE
                   AND (
                       ean_code = :barcode
+                      OR alt_ean_code = :barcode
                       OR article_number = :barcode
                       OR barcode = :barcode
                   )
@@ -168,7 +171,9 @@ async def scan_barcode(
             charge=None,
             lagerbestand=float(lagerbestand) if lagerbestand is not None else None,
             warehouse_id=payload.warehouse_id,
-            letzter_einkaufspreis=float(artikel_row["purchase_price"]) if artikel_row["purchase_price"] else None,
+            # EK nur mit Sicht auf Einkaufspreis und Marge (Spec preisbezug-saatguteinheiten)
+            letzter_einkaufspreis=(float(artikel_row["purchase_price"])
+                                   if artikel_row["purchase_price"] and hat_marge_sicht(user) else None),
             verkaufspreis=float(artikel_row["sales_price"]) if artikel_row["sales_price"] else None,
         ),
         hinweis=hinweis,

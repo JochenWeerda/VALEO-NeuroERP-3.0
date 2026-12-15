@@ -237,7 +237,9 @@ class TestBelegMaskeParentKanonisch:
     def test_tabs_vollstaendig(self, belegart: str) -> None:
         """Alle Register-Tabs sind vorhanden und in richtiger Reihenfolge."""
         definition = _build_parent(belegart)
-        _check_tabs(definition)
+        _check_tabs(definition, bmp.reiter(belegart))
+        # Marge nur in Angebot und Auftrag (Spec preisbezug-saatguteinheiten, Regel 4), sonst die festen Register.
+        assert ("marge" in bmp.reiter(belegart)) == (belegart in {"sales_offer", "sales_order"})
 
     @pytest.mark.parametrize("belegart", sorted(BELEGARTEN.keys()))
     def test_data_sources_vollstaendig(self, belegart: str) -> None:

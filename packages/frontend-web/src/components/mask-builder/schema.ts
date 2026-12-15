@@ -97,6 +97,9 @@ export interface ScreenDataSource {
   pageSize?: number
   searchParam?: string
   minSearchChars?: number
+  /** Stammanlage fuer eine Auswahlquelle (z. B. ``/crm/kunden/neu``); kehrt nach dem Speichern zurueck. */
+  createRoute?: string
+  createLabel?: string
 }
 
 export interface TextFileContentContract {
@@ -125,6 +128,16 @@ export interface ScreenFieldDefinition {
   options?: Array<{ value: string | number; label: string }>
   dataSourceKey?: string
   minSearchChars?: number
+  /** Suchauswahl in einer Tabellenzeile (``type: 'lookup'``): Suchweg der Zeile. */
+  lookupEndpoint?: string
+  /** Vorbelegung der Zeile nach der Wahl (z. B. Artikel -> Bezeichnung, Einheit, Preis, Charge). */
+  fillEndpoint?: string
+  /** Begrenzte Auswahl (z. B. Anschriften eines Partners): Vorschlaege schon beim Fokussieren, ohne Eingabe. */
+  suggestOnFocus?: boolean
+  /** Schnellanlage am Suchfeld (z. B. neue Abladestelle): POST-Weg, Knopftext und Eingabefelder. */
+  createEndpoint?: string
+  createLabel?: string
+  createFields?: ScreenFieldDefinition[]
   /** Structured table input; adds no persistence or business command. */
   rowFields?: ScreenFieldDefinition[]
   tableEditing?: { allowAdd?: boolean; allowDelete?: boolean; maxRows?: number }
@@ -205,7 +218,7 @@ export interface ScreenTableDefinition {
     humanApprovalRequired?: boolean
     forbiddenForAgents?: boolean
     /** Formular der Seite mit Sendeweg; nie automatisch abgeschickt (wie bei Kopfaktionen). */
-    inputFlow?: { kind: 'humanForm'; submitEndpoint: string; method: 'POST' | 'PUT' | 'PATCH' | 'DELETE' }
+    inputFlow?: { kind: 'humanForm'; submitEndpoint: string; method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'; projectPermission?: boolean }
     localEffect?: ScreenActionDefinition['localEffect']
     readView?: ScreenActionDefinition['readView']
     /** Fluechtige Projektion einer einzelnen Zeile; keine Serveraenderung. */
@@ -220,6 +233,10 @@ export interface ScreenTableDefinition {
     key: string
     label: string
     dangerLevel?: ActionDangerLevel
+    /** Kommandoweg der Sammelaktion; der Rumpf traegt die markierten Zeilen als ``ids``. */
+    commandEndpoint?: string
+    method?: 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+    requiresConfirmation?: boolean
   }>
   /**
    * Details der gewaehlten Zeile als Band direkt unter der Tabelle — statt Dialog
@@ -291,7 +308,8 @@ export interface ScreenActionDefinition {
   /** Versioned transport only; domain authorization/approvals remain server-side. */
   commandBinding?: {
     adapter: 'docflow.v1'
-    command: 'update' | 'release' | 'post' | 'reverse' | 'convert' | 'approval_request' | 'approval_decide'
+    command: 'update' | 'release' | 'post' | 'reverse' | 'convert' | 'approval_request' | 'approval_decide' | 'confirm' | 'store'
+      | 'strecke_bestaetigen' | 'quelle_uebernehmen' | 'position_korrigieren'
     preview: boolean
     defaults?: Record<string, unknown>
     stateAction?: string
@@ -307,7 +325,7 @@ export interface ScreenActionDefinition {
   /** Eingaben, die die Aktion braucht — deklarativ, vom Mask-Builder gezeichnet. */
   inputFields?: ScreenActionInputField[]
   /** Opens an existing human input flow; submitEndpoint is documentation, never auto-dispatched. */
-  inputFlow?: { kind: 'humanForm'; submitEndpoint: string; method: 'POST' | 'PUT' | 'PATCH' | 'DELETE' }
+  inputFlow?: { kind: 'humanForm'; submitEndpoint: string; method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'; projectPermission?: boolean }
   stubReason?: string
   /**
    * Wirkt nur in der Maske (kein Fachbefehl, keine Serveraenderung): Eingabe leeren, woandershin fuehren,
@@ -384,6 +402,8 @@ export interface ScreenTabDefinition {
   label: string
   lazy?: boolean
   keepAlive?: boolean
+  /** Durchgehende Seite: Abschnitt startet zugeklappt (seltene Angaben); oeffnet per Klick, Sprung oder Fehlerhinweis. */
+  collapsed?: boolean
   fields?: ScreenFieldDefinition[]
   tables?: ScreenTableDefinition[]
   dataSourceKeys?: string[]
@@ -606,6 +626,16 @@ export interface ScreenDefinition {
     responseIdKey?: string
     /** Wrap the flat form payload as `{ [payloadEnvelope]: payload }` (e.g. Training `data`). */
     payloadEnvelope?: string
+    /**
+     * POSTed once when the form opens; returned keys that are creation fields prefill the form, read-only ones only
+     * for display (e.g. the reserved document number - the server binds it on create, it is never sent).
+     */
+    prefillEndpoint?: string
+    /**
+     * Optional arrangement of `fields` by key: `fields` on top, then registers (first one open). `fields` stays the
+     * complete list of inputs; a key missing here is not drawn (e.g. a system field the server fills).
+     */
+    layout?: { fields: string[]; tabs: Array<{ key: string; label: string; fields: string[]; collapsed?: boolean }> }
   }
   creationContext?: { screen_id: string; definition_hash: string }
   schemaVersion: 1

@@ -52,6 +52,7 @@ AUFRAEUMEN = (
     "DELETE FROM domain_docflow.document_items WHERE tenant_id = :t",
     "DELETE FROM domain_docflow.document_headers WHERE tenant_id = :t",
     "DELETE FROM domain_erp.tax_keys WHERE tenant_id = :t",
+    "DELETE FROM domain_inventory.articles WHERE tenant_id = :t",  # Standardartikel der Einrichtung
     "DELETE FROM domain_erp.chart_of_accounts WHERE tenant_id = :t",
     "DELETE FROM domain_shared.system_properties WHERE tenant_id = :t",
     "DELETE FROM domain_shared.tenants WHERE id = :t",
@@ -112,8 +113,15 @@ def test_jedes_kommando_hat_seinen_weg():
 def test_jeder_schreibende_docflow_weg_steht_im_verzeichnis():
     """Ein neuer schreibender Weg ohne Eintrag macht den Test rot."""
     schreibend = {w for w in _wege(docflow_endpunkt.router, "/docflow") if w[0] in {"POST", "PUT", "PATCH", "DELETE"}}
-    im_verzeichnis = {(k.methode, k.pfad) for k in BELEGKOMMANDOS.values() if k.schreibend}
+    im_verzeichnis = {(k.methode, k.pfad) for k in BELEGKOMMANDOS.values()
+                      if k.schreibend and k.pfad.startswith("/docflow")}
     assert schreibend == im_verzeichnis | set(KEIN_BELEGKOMMANDO)
+    # Die uebrigen schreibenden Kommandos (Einwaende gegen eine Gutschrift) laufen ueber den Aktionsweg der Belegmaske.
+    from app.core.belegkommandos import GUTSCHRIFT_AKTION
+
+    aktionsweg = {k.pfad for k in BELEGKOMMANDOS.values() if k.schreibend and not k.pfad.startswith("/docflow")}
+    assert aktionsweg == {GUTSCHRIFT_AKTION}
+    assert ("POST", "/belege/{belegart}/{beleg_id}/actions/{aktion}") in set(_wege(belege_endpunkt.router, "/belege"))
     assert all(not k.schreibend for k in BELEGKOMMANDOS.values() if k.methode == "GET")
 
 
@@ -124,7 +132,8 @@ def test_risikoklassen_nach_mcp_write_freigabe_ab_r3_und_wiederholbar():
             assert kommando.idempotent, kommando.name
     assert {k.name for k in BELEGKOMMANDOS.values() if not k.schreibend} == {"beleg.lesen"}
     assert {k.name: k.risiko for k in BELEGKOMMANDOS.values() if k.freigabe_noetig} == {
-        "docflow.post": "R3", "docflow.reverse": "R4"}
+        "docflow.post": "R3", "docflow.strecke_bestaetigen": "R3", "docflow.reverse": "R4",
+        "gutschrift.vorsteuerkorrektur": "R3"}
 
 
 # ── Registry ──────────────────────────────────────────────────────────────────

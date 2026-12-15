@@ -564,16 +564,9 @@ def build_bestellvorschlag_workflow():
     )
     workflow.add_edge("create_order", END)
 
-    import sqlite3
-    from pathlib import Path
+    from app.agents.workflows.zwischenstand import PostgresZwischenstandSaver
 
-    from langgraph.checkpoint.sqlite import SqliteSaver
-
-    database_path = Path("data/bestellvorschlag_workflows.db")
-    database_path.parent.mkdir(parents=True, exist_ok=True)
-    checkpointer = SqliteSaver(
-        sqlite3.connect(database_path, check_same_thread=False)
-    )
+    checkpointer = PostgresZwischenstandSaver("bestellvorschlag")
     return workflow.compile(
         checkpointer=checkpointer,
         interrupt_before=["wait_approval"],
@@ -611,9 +604,17 @@ async def run_bestellvorschlag_workflow(tenant_id: str, correlation_id: str) -> 
             }
         ],
     }
-    result = await workflow.ainvoke(
-        initial_state,
-        {"configurable": {"thread_id": correlation_id}},
-    )
+    from app.core.tenant_context import current_tenant_or_none, tenant_scope
+
+    aktueller = current_tenant_or_none()
+    if aktueller and aktueller != tenant_id:
+        raise ValueError(f"Bestellvorschlag fuer Mandant {tenant_id} im Kontext von Mandant {aktueller}")
+    config = {"configurable": {"thread_id": correlation_id}}
+    if aktueller:
+        result = await workflow.ainvoke(initial_state, config)
+    else:
+        # Zwischenstand und Leseschicht arbeiten unter RLS: Hintergrundlauf ohne Request-Mandant.
+        with tenant_scope(tenant_id, "neuroassist.bestellvorschlag"):
+            result = await workflow.ainvoke(initial_state, config)
     logger.info("Bestellvorschlag workflow reached state for correlation_id=%s", correlation_id)
     return result

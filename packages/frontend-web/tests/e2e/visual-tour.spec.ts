@@ -311,7 +311,7 @@ const ROUTES: Array<{ path: string; label: string; group: string }> = [
   { path: '/logistik/frachtbriefe',               label: 'Frachtbriefe',                        group: 'logistik' },
   { path: '/logistik/tour-fracht-arbeitsraum',    label: 'Tour & Fracht Dispo',                 group: 'logistik' },
   { path: '/logistik/tourenplanung',              label: 'Tourenplanung',                       group: 'logistik' },
-  { path: '/strecke/streckengeschaeft',           label: 'Streckengeschäft',                    group: 'logistik' },
+  { path: '/fibu/we-re',                          label: 'Geliefert, nicht berechnet',          group: 'logistik' },
   { path: '/strecke/vorlaeufige-streckengeschaefte', label: 'Vorläufige Streckengeschäfte',     group: 'logistik' },
   { path: '/strecke/nawaro-lieferungen',          label: 'Nawaro Lieferungen',                  group: 'logistik' },
   { path: '/strecke/nawaro-uebersicht',           label: 'Nawaro Übersicht',                    group: 'logistik' },

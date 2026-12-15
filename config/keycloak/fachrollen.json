@@ -353,6 +353,19 @@
       }
     },
     {
+      "name": "MARGE_LESEN",
+      "beschreibung": "Einkaufspreis und Marge: ansehen (Einstand, Rohertrag, Spanne, Aufschlag in Artikelmaske, Angebot und Auftrag)",
+      "vertrag": {
+        "zweck": "Einkaufspreis, Einstandspreis und Marge sehen, um Angebote und Auftraege wirtschaftlich zu pruefen.",
+        "personenkreis": "Ausdruecklich beauftragte Mitarbeitende, etwa Verkaufsleitung oder Disposition; keine automatische Ableitung aus Stellenbezeichnung oder Fuehrungsverantwortung.",
+        "geltungsbereich": "Nur autorisierter aktiver Mandant und zulaessige Datensaetze; Betrieb und Niederlassung gemaess zusaetzlicher Objektberechtigung.",
+        "erlaubt": "Kalkulation des Artikels und Marge je Belegposition ansehen; Nebenkostenvorgaben lesen.",
+        "ausgeschlossen": "Keine Preise, Vorgaben oder Belege aendern; keine fremden Mandanten, keine Rechtevergabe oder technische Administration.",
+        "freigaben": "Aktionsgebundene Freigaben, Vier-Augen-Regeln und Wertgrenzen bleiben zusaetzlich erforderlich; die Rolle ersetzt keine Genehmigung.",
+        "vergabe": "Durch autorisierte Identitaetsverwaltung nach fachlicher Beauftragung; minimal erforderlicher Umfang, bei Aufgabenwechsel pruefen und entziehen."
+      }
+    },
+    {
       "name": "PERSONAL_ADMIN",
       "beschreibung": "Personal: fachliche Leitung; Freigaben und Abschluesse nur gemaess Aktionsvertrag, keine technische Administration",
       "vertrag": {

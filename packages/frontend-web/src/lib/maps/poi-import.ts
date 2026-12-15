@@ -1,0 +1,136 @@
+/** Local import preview only. Never fetch NetworkLinks, geocode, or persist input. */
+export type PoiFeature = {
+  type: 'Feature'
+  geometry: { type: 'Point'; coordinates: [number, number] }
+  properties: { name: string; description: string }
+}
+export type PoiLayer = {
+  id: string
+  name: string
+  data: { type: 'FeatureCollection'; features: PoiFeature[] }
+}
+export type PoiImport = {
+  layers: PoiLayer[]
+  accepted: number
+  rejected: number
+  issues: Array<{ item: number; reason: 'coordinates' | 'geometry' | 'feature' }>
+}
+
+const MAX_BYTES = 20_000_000
+const MAX_ITEMS = 50_000
+
+function record(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function point(value: unknown): [number, number] | null {
+  if (!Array.isArray(value) || value.length < 2 || value.length > 3
+    || !value.every(n => typeof n === 'number' && Number.isFinite(n))) return null
+  const [lng, lat] = value as number[]
+  return Math.abs(lng) <= 180 && Math.abs(lat) <= 90 ? [lng, lat] : null
+}
+
+function text(value: unknown): string {
+  return typeof value === 'string' ? value : ''
+}
+
+function layer(layers: PoiLayer[], name: string): PoiLayer {
+  const entry: PoiLayer = {
+    id: `layer-${layers.length + 1}`, name,
+    data: { type: 'FeatureCollection', features: [] },
+  }
+  layers.push(entry)
+  return entry
+}
+
+function feature(coordinates: [number, number], name: unknown, description: unknown): PoiFeature {
+  return { type: 'Feature', geometry: { type: 'Point', coordinates }, properties: {
+    name: text(name), description: text(description),
+  } }
+}
+
+function finish(layers: PoiLayer[], issues: PoiImport['issues']): PoiImport {
+  return {
+    layers, issues, rejected: issues.length,
+    accepted: layers.reduce((sum, entry) => sum + entry.data.features.length, 0),
+  }
+}
+
+function geojson(source: string, defaultName: string): PoiImport {
+  const document: unknown = JSON.parse(source)
+  if (!record(document) || document.type !== 'FeatureCollection' || !Array.isArray(document.features)) {
+    throw new Error('GeoJSON muss eine FeatureCollection enthalten.')
+  }
+  if (document.features.length > MAX_ITEMS) throw new Error('Zu viele Einträge für eine Importvorschau.')
+  const layers: PoiLayer[] = []
+  const byName = new Map<string, PoiLayer>()
+  const issues: PoiImport['issues'] = []
+  document.features.forEach((entry: unknown, index: number) => {
+    const item = index + 1
+    if (!record(entry) || entry.type !== 'Feature') { issues.push({ item, reason: 'feature' }); return }
+    const properties = record(entry.properties) ? entry.properties : {}
+    const name = text(properties.layer).trim() || defaultName
+    let target = byName.get(name)
+    if (!target) { target = layer(layers, name); byName.set(name, target) }
+    if (!record(entry.geometry) || entry.geometry.type !== 'Point') {
+      issues.push({ item, reason: 'geometry' }); return
+    }
+    const coordinates = point(entry.geometry.coordinates)
+    if (!coordinates) { issues.push({ item, reason: 'coordinates' }); return }
+    target.data.features.push(feature(coordinates, properties.name, properties.description))
+  })
+  return finish(layers, issues)
+}
+
+function childText(element: Element, name: string): string {
+  return Array.from(element.children).find(child => child.localName === name)?.textContent?.trim() ?? ''
+}
+
+function kml(source: string, defaultName: string): PoiImport {
+  if (/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(source)) throw new Error('XML mit DTD oder Entitäten ist nicht zulässig.')
+  const document = new DOMParser().parseFromString(source, 'application/xml')
+  if (document.getElementsByTagNameNS('*', 'parsererror').length || document.documentElement.localName !== 'kml') {
+    throw new Error('Die KML-Datei ist beschädigt oder hat kein KML-Wurzelelement.')
+  }
+  if (document.getElementsByTagNameNS('*', 'NetworkLink').length) {
+    throw new Error('KML enthält externe Verweise. Bitte einen vollständigen KML-Export verwenden.')
+  }
+  const placemarks = Array.from(document.getElementsByTagNameNS('*', 'Placemark'))
+  const folders = Array.from(document.getElementsByTagNameNS('*', 'Folder'))
+  if (placemarks.length + folders.length > MAX_ITEMS) throw new Error('Zu viele Einträge für eine Importvorschau.')
+  const layers: PoiLayer[] = []
+  const byFolder = new Map<Element, PoiLayer>()
+  for (const folder of folders) {
+    const names: string[] = []
+    for (let ancestor: Element | null = folder; ancestor; ancestor = ancestor.parentElement) {
+      if (ancestor.localName === 'Folder') names.unshift(childText(ancestor, 'name') || 'Unbenannte Ebene')
+      if (names.length > 32) throw new Error('KML enthält mehr als 32 verschachtelte Ebenen.')
+    }
+    byFolder.set(folder, layer(layers, names.join(' / ')))
+  }
+  let root: PoiLayer | undefined
+  const issues: PoiImport['issues'] = []
+  placemarks.forEach((entry, index) => {
+    let ancestor = entry.parentElement
+    while (ancestor && ancestor.localName !== 'Folder') ancestor = ancestor.parentElement
+    const target = ancestor ? byFolder.get(ancestor) : (root ??= layer(layers, defaultName))
+    const points = entry.getElementsByTagNameNS('*', 'Point')
+    // A mixed geometry is rejected as one record; it must not become a partial POI.
+    const unsupported = ['LineString', 'Polygon', 'MultiGeometry', 'Model', 'Track', 'MultiTrack']
+      .some(name => entry.getElementsByTagNameNS('*', name).length > 0)
+    if (!target || points.length !== 1 || unsupported) { issues.push({ item: index + 1, reason: 'geometry' }); return }
+    const raw = childText(points[0], 'coordinates')
+    const tokens = raw.split(',').map(value => value.trim())
+    const coordinates = tokens.every(value => value.length > 0) ? point(tokens.map(Number)) : null
+    if (!coordinates) { issues.push({ item: index + 1, reason: 'coordinates' }); return }
+    target.data.features.push(feature(coordinates, childText(entry, 'name'), childText(entry, 'description')))
+  })
+  return finish(layers, issues)
+}
+
+/** Descriptions remain plain text; callers must never render them as HTML. */
+export function parsePoiImport(source: string, format: 'kml' | 'geojson', defaultName = 'Import'): PoiImport {
+  if (new TextEncoder().encode(source).length > MAX_BYTES) throw new Error('Die Datei überschreitet 20 MB.')
+  if (!source.trim()) throw new Error('Die Datei ist leer.')
+  return format === 'kml' ? kml(source, defaultName) : geojson(source, defaultName)
+}

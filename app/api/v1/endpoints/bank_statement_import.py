@@ -34,6 +34,7 @@ router = APIRouter(prefix="/bank-statements", tags=["finance", "bank-statements"
 
 class BankStatementLine(BaseModel):
     """Single line from bank statement"""
+    id: str
     line_number: int
     booking_date: date
     value_date: date
@@ -539,6 +540,7 @@ async def import_bank_statement(
         })
         imported_lines = []
         for entry in parsed['entries']:
+            line_id = f"{statement_id}-L{entry['line_number']}"
             db.execute(text("""
                 INSERT INTO domain_erp.bank_statement_lines
                 (id, tenant_id, statement_id, line_number, booking_date, value_date,
@@ -548,7 +550,7 @@ async def import_bank_statement(
                         :amount, :currency, :reference, :remittance, :creditor_name, :creditor_iban,
                         :debtor_name, :debtor_iban, :status, NOW(), NOW())
             """), {
-                "id": f"{statement_id}-L{entry['line_number']}", "tenant_id": tenant_id,
+                "id": line_id, "tenant_id": tenant_id,
                 "statement_id": statement_id, "line_num": entry['line_number'],
                 "book_date": entry['booking_date'], "val_date": entry['value_date'],
                 "amount": entry['amount'], "currency": entry.get('currency', 'EUR'),
@@ -557,14 +559,14 @@ async def import_bank_statement(
                 "debtor_name": entry.get('debtor_name'), "debtor_iban": entry.get('debtor_iban'),
                 "status": "UNMATCHED",
             })
-            imported_lines.append(BankStatementLine(**entry, status="UNMATCHED"))
+            imported_lines.append(BankStatementLine(**entry, id=line_id, status="UNMATCHED"))
         if auto_match:
             from app.api.v1.endpoints.payment_matching import match_statement_lines
 
             matches = match_statement_lines(db, tenant_id, statement_id=statement_id, request=request)
             matched_ids = {match.payment_id for match in matches}
-            for entry, line in zip(parsed['entries'], imported_lines):
-                if f"{statement_id}-L{entry['line_number']}" in matched_ids:
+            for line in imported_lines:
+                if line.id in matched_ids:
                     line.status = "MATCHED"
         # Validate the response before committing so serialization errors cannot
         # turn a committed import into a failed request.
@@ -604,7 +606,7 @@ async def get_statement_lines(
     try:
         query = text("""
             SELECT line_number, booking_date, value_date, amount, currency, reference,
-                   remittance_info, creditor_name, creditor_iban, debtor_name, debtor_iban, status
+                   remittance_info, creditor_name, creditor_iban, debtor_name, debtor_iban, status, id
             FROM domain_erp.bank_statement_lines
             WHERE statement_id = :statement_id AND tenant_id = :tenant_id
             ORDER BY line_number
@@ -617,6 +619,7 @@ async def get_statement_lines(
         
         return [
             BankStatementLine(
+                id=row[12],
                 line_number=row[0],
                 booking_date=row[1],
                 value_date=row[2],

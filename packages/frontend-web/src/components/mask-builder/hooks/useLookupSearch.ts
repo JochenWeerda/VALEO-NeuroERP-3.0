@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { apiClient } from '@/lib/api-client'
 
 export interface LookupSearchResult {
@@ -15,6 +15,7 @@ export interface UseLookupSearchOptions {
   cacheTtlMs?: number
   debounceMs?: number
   enabled?: boolean
+  currentOnly?: boolean
 }
 
 function useDebouncedValue<T>(value: T, delayMs: number): T {
@@ -34,18 +35,21 @@ export function useLookupSearch({
   minChars = 2,
   limit = 25,
   cacheTtlMs = 900_000,
-  debounceMs = 300,
+  debounceMs = 150,
   enabled = true,
+  currentOnly = false,
 }: UseLookupSearchOptions) {
   const debouncedQuery = useDebouncedValue(query.trim(), debounceMs)
-  const canSearch = enabled && Boolean(endpoint) && debouncedQuery.length >= minChars
+  const term = currentOnly ? query.trim() : debouncedQuery
+  const canSearch = enabled && term === debouncedQuery && Boolean(endpoint) && debouncedQuery.length >= minChars
 
   return useQuery({
-    queryKey: ['mask-lookup', endpoint, debouncedQuery, limit],
-    queryFn: async () => {
+    queryKey: ['mask-lookup', endpoint, term, limit],
+    queryFn: async context => {
       if (!endpoint) return [] as LookupSearchResult[]
       const response = await apiClient.get<LookupSearchResult[] | { items: LookupSearchResult[] }>(endpoint, {
-        params: { q: debouncedQuery, limit },
+        params: { q: term, limit },
+        ...(currentOnly ? { signal: context.signal } : {}),
       })
       const payload = response.data
       if (Array.isArray(payload)) return payload.slice(0, limit)
@@ -53,5 +57,7 @@ export function useLookupSearch({
     },
     enabled: canSearch,
     staleTime: cacheTtlMs,
+    // Beim Weitertippen bleiben die bisherigen Treffer stehen, bis die neuen da sind (kein Flackern).
+    placeholderData: currentOnly ? undefined : keepPreviousData,
   })
 }

@@ -30,6 +30,7 @@ export function renderPlanToScreenDefinition(plan: RenderPlan): ScreenDefinition
     label: tab.label,
     lazy: tab.lazy,
     keepAlive: tab.keepAlive,
+    ...(tab.collapsed ? { collapsed: true } : {}),
     fields: fieldsFromKeys(plan.tabContent[tab.key]?.fieldKeys ?? []),
     tables: (plan.tablesByTab[tab.key] ?? []).map((table) => ({
       key: table.key,

@@ -15,7 +15,6 @@ from ....core.tenant import get_tenant_id
 from ....integrations import crm_core_client
 from ..schemas.crm import ContactCreate, ContactUpdate
 
-from app.api.v1.schemas.base import BaseSchema
 from app.api.v1.schemas.contacts_schemas import ContactDetailOut, ContactsOut
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 
@@ -161,7 +160,9 @@ async def get_contact(contact_id: str, db: Session = Depends(get_db), tenant_id:
         raise
     except Exception as exc:
         raise HTTPException(status_code=500, detail=f"Failed to retrieve contact: {exc}") from exc
-    return {"data": {**_adapt_contact(contact), "position": contact.job_title}}
+    return {"data": {**_adapt_contact(contact), "position": contact.job_title,
+                     "first_name": contact.first_name, "last_name": contact.last_name,
+                     "department": contact.department}}
 
 
 @router.post("/", status_code=status.HTTP_201_CREATED, summary="Contact anlegen",

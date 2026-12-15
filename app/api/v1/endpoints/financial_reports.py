@@ -186,6 +186,25 @@ async def get_balance_sheet(
     )
 
 
+@router.get("/balance-sheet/ausweis", response_model=TypedObjectOut,
+            summary="Bilanzausweis nach freigegebenen Berichtszuordnungen (fest, Wechselkonto, brutto je Personenkonto)",
+            dependencies=[Depends(finance_read)])
+def get_balance_sheet_ausweis(
+    period: str = Query(..., description="Buchungsperiode (YYYY-MM)"),
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    """Positionen je Berichtscode mit Anteilen je Konto und Personenkonto (Drilldown), Klaerungen und
+    Abschlussfaehigkeit (``app.finance.bilanzausweis``). Die Buchungen bleiben unveraendert."""
+    from app.finance.bilanzausweis import bilanzausweis
+
+    _parse_period_yyyy_mm(period)
+    try:
+        return bilanzausweis(db, tenant_id, period).als_dict()
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, "Bilanzausweis", exc) from exc
+
+
 @router.get("/profit-loss", response_model=ProfitLoss, summary="Gewinn- und Verlustrechnung",
             dependencies=[Depends(finance_read)])
 async def get_profit_loss(

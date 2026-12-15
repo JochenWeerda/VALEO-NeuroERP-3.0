@@ -307,11 +307,54 @@ jobs:
       - name: Check core contamination guardrail
         run: python scripts/check_no_core_contamination.py
 
+      # E-Rechnung (07.12.2026): synthetische Referenzrechnungen je Steuerfall (S, K, G, AE-Dreieck) in UBL und CII
+      # gegen den KoSIT-Validator (XRechnung 3.0.2, EN 16931 CII), ZUGFeRD-PDF gegen Mustang (PDF/A-3 per veraPDF).
+      # Versionen und Pruefsummen stehen im Skript.
+      - name: Cache Referenzvalidatoren (KoSIT, Mustang)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/valeo-einvoice-validator
+          key: einvoice-validatoren-kosit-1.6.3-xrechnung-2026-08-31-mustang-2.26.0
+
+      - name: E-Rechnung gegen die Referenzvalidatoren (KoSIT, Mustang)
+        run: python scripts/einvoice_validator.py --beispiele
+
       - name: Migrate DB schema (Alembic)
         run: |
           # Schemavertrag gegen den rein migrierten Stand, bevor create_all ORM-Tabellen ohne Migration ergaenzt.
           python scripts/init_db.py --nur-migrationen
           pytest -q -p no:cacheprovider --no-cov tests/test_rls_inventory_contract.py::test_tabellen_entsprechen_dem_frischen_schema
+
+      # Migrations- und Schema-Drift-Gate (06.12.2026) auf dem rein migrierten Stand: destruktive Schritte nur mit
+      # Begruendung, gemergte Migrationen unveraenderlich, neue Migrationen zurueck- und wieder einspielbar, Regeln
+      # (PK, UNIQUE, FK, CHECK, Indizes) gleich dem committeten Schnappschuss.
+      - name: Migrations-Gate (destruktive Schritte, Roundtrip)
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+          python scripts/check_migration_safety.py --base FETCH_HEAD --zweipunkt
+          python scripts/check_migration_roundtrip.py --base FETCH_HEAD --zweipunkt
+
+      - name: Schema-Drift-Gate (Regeln des migrierten Schemas)
+        id: schema_constraints
+        run: python scripts/generate_schema_constraints.py --check
+
+      - name: Harvest schema constraint evidence
+        id: schema_constraints_harvest
+        if: failure() && steps.schema_constraints.outcome == 'failure'
+        run: python scripts/generate_schema_constraints.py
+
+      - name: Upload schema constraint evidence
+        if: failure() && steps.schema_constraints_harvest.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fresh-schema-constraints
+          path: docs/admin/schema-constraints.json
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: ORM tables, seeds and roles
+        run: |
           python scripts/init_db.py
           python -m app.seeds.inventory_seed
           # Getrennte Rollen (valeo_app, valeo_system, ...) wie im Betrieb.
@@ -350,7 +393,8 @@ jobs:
 
       - name: Run tests
         # Workflow-only contracts already passed in the required no-DB integrity job.
-        run: pytest -q --deselect tests/test_rls_inventory_contract.py::test_tabellen_entsprechen_dem_frischen_schema --ignore=tests/test_consume_backend_evidence.py --ignore=tests/test_fsx003_quality_gate_wiring.py
+        # --junitxml: Testergebnisse fuer Sonar (sonar.python.xunit.reportPath), bisher fehlte der Bericht.
+        run: pytest -q --deselect tests/test_rls_inventory_contract.py::test_tabellen_entsprechen_dem_frischen_schema --ignore=tests/test_consume_backend_evidence.py --ignore=tests/test_fsx003_quality_gate_wiring.py --junitxml=test-results.xml
 
       - name: Run isolated KI service contracts and merge real coverage
         run: python scripts/run_ki_service_coverage.py
@@ -371,6 +415,17 @@ jobs:
             coverage.xml
             coverage.xml.evidence.json
             backend-context.json
+          if-no-files-found: error
+          retention-days: 30
+          overwrite: true
+
+      # Eigenes Artefakt: das versiegelte backend-coverage-xml hat eine feste Mitgliederliste
+      # (consume_backend_evidence.py, Vertrauensgrenze) - der JUnit-Bericht ist nur Sonar-Anzeige.
+      - name: Upload backend test report (Sonar)
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: test-results.xml
           if-no-files-found: error
           retention-days: 30
           overwrite: true

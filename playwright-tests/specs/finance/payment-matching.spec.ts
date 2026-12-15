@@ -1,17 +1,11 @@
 /**
  * Bankabgleich und Zahlungszuordnung (FIBU-BNK-02, FIBU-AR-03) gegen den echten Stack.
  *
- * Kanonische Maske ist die Workbench `finance/bank-abgleich` (Kontoauszug importieren, Salden vergleichen). Die
- * frueheren handgebauten Seiten unter /fibu/zahlungseingaenge sind durch generische Studio-Listen ersetzt; die
- * Zuordnung einzelner Umsaetze fehlt dort wie in der Workbench. Die Tests dafuer bleiben als `test.fixme` mit der
- * Luecke M3-BANK-ZUORDNUNG-UI stehen und beschreiben den Sollvertrag; sie werden scharf, sobald die Aktion existiert.
+ * Die Workbench `finance/bank-abgleich` prüft Import, Vorschlagsdialog, Kennzahlen und Saldenvergleich.
+ * Die bestätigte Zuordnung gleicht eine gebuchte Forderung über den echten Zahlungsdienst aus.
  */
 import { expect, test, type APIRequestContext } from '@playwright/test'
 import { apiToken, E2E_MANDANT } from '../../helpers/anmeldung'
-
-const LUECKE_ZUORDNUNG =
-  'M3-BANK-ZUORDNUNG-UI: Die Workbench finance/bank-abgleich zeigt Umsatzzeilen nur an; Zuordnen, Vorschlaege ' +
-  '(POST /api/v1/finance/auto-matching/match, /match/{line_id}/apply) und Kennzahlen fehlen in der Maske.'
 
 function kopf(): Record<string, string> {
   return { Authorization: `Bearer ${apiToken()}`, 'X-Tenant-ID': E2E_MANDANT }
@@ -50,7 +44,7 @@ function kontoauszugCsv(lauf: string): Buffer {
 }
 
 test.describe('Bankabgleich @full', () => {
-  test('Kontoauszug importieren und Salden vergleichen', async ({ page, request }) => {
+  test('Kontoauszug importieren, Vorschläge und Kennzahlen anzeigen und Salden vergleichen', async ({ page, request }) => {
     const lauf = `${Date.now()}`
     const konto = await legeBankkontoAn(request, lauf)
 
@@ -72,6 +66,13 @@ test.describe('Bankabgleich @full', () => {
     await expect(zeilen.filter({ hasText: `E2E-${lauf}-1` })).toContainText('1190.00 EUR')
     await expect(zeilen.filter({ hasText: `E2E-${lauf}-2` })).toContainText('-250.50 EUR')
     await expect(arbeitsbereich.getByText('Umsatzsumme: 939.50 EUR')).toBeVisible()
+    await expect(arbeitsbereich.getByText('Offene Zuordnungen: 2')).toBeVisible()
+    await expect(arbeitsbereich.getByText(/Auto-Match-Rate: 0/)).toBeVisible()
+
+    await zeilen.filter({ hasText: `E2E-${lauf}-1` }).getByRole('button', { name: 'Zuordnen' }).click()
+    const vorschlaege = page.getByRole('dialog', { name: 'Umsatz zuordnen' })
+    await expect(vorschlaege.getByText('Vorschläge für offene Posten')).toBeVisible()
+    await vorschlaege.getByRole('button', { name: 'Schließen', exact: true }).click()
 
     // Eine CSV-Datei traegt keinen Bank-Saldonachweis, das neue Konto keine Hauptbuchzuordnung: der Abgleich muss
     // das als unvollstaendig melden statt "Salden stimmen ueberein".
@@ -81,29 +82,63 @@ test.describe('Bankabgleich @full', () => {
     await expect(page.getByText('Abgleich fehlgeschlagen')).toHaveCount(0)
   })
 
-  test('Umsatz manuell einem offenen Posten zuordnen', async ({ page }) => {
-    test.fixme(true, LUECKE_ZUORDNUNG)
+  test('Umsatz manuell einer gebuchten Forderung zuordnen', async ({ page, request }) => {
+    const lauf = `${Date.now()}`
+    const rechnungsnummer = `BNK${lauf}`
+    const kundenname = `Bankabgleich E2E ${lauf}`
+    const kunde = await request.post('/api/v1/crm/customers/', {
+      headers: kopf(),
+      data: { customer_number: rechnungsnummer, company_name: kundenname, country: 'DE', is_active: true },
+    })
+    expect(kunde.status(), await kunde.text()).toBe(201)
+    const rechnung = await request.post('/api/v1/docflow/', {
+      headers: kopf(),
+      data: {
+        doc_type: 'sales_invoice',
+        doc_number: rechnungsnummer,
+        customer_id: (await kunde.json()).id,
+        idempotency_key: `create-${rechnungsnummer}`,
+        items: [{ article_number: 'E2E-SAATGUT', quantity: 1, unit: 'Stk', unit_price: 100, tax_code: '3' }],
+      },
+    })
+    expect(rechnung.status(), await rechnung.text()).toBe(200)
+    const { id, version } = await rechnung.json()
+    const buchung = await request.post(`/api/v1/docflow/${id}/post`, {
+      headers: kopf(),
+      data: { idempotency_key: `post-${rechnungsnummer}`, expected_version: version },
+    })
+    expect(buchung.status(), await buchung.text()).toBe(200)
+    const { open_item_id: postenId, journal_entry_id: buchungId } = (await buchung.json()).payload
+    expect(postenId).toBeTruthy()
+    expect(buchungId).toBeTruthy()
+
+    const konto = await legeBankkontoAn(request, lauf)
     await page.goto('/finance/bank-abgleich')
-    const zeile = page.getByRole('region', { name: 'Bankabgleich Arbeitsbereich' }).locator('tbody tr').first()
+    const arbeitsbereich = page.getByRole('region', { name: 'Bankabgleich Arbeitsbereich' })
+    await arbeitsbereich.getByLabel('Bankkonto').selectOption(konto.id)
+    await arbeitsbereich.getByLabel('Kontoauszug').setInputFiles({
+      name: `zahlung-${lauf}.csv`,
+      mimeType: 'text/csv',
+      buffer: Buffer.from([
+        'date,amount,reference,remittance_info,debtor_name',
+        `${new Date().toISOString().slice(0, 10)},119.00,${rechnungsnummer},${rechnungsnummer},${kundenname}`,
+      ].join('\n')),
+    })
+    await arbeitsbereich.getByRole('button', { name: 'Kontoauszug importieren' }).click()
+    const zeile = arbeitsbereich.getByRole('row').filter({ hasText: rechnungsnummer })
     await zeile.getByRole('button', { name: 'Zuordnen' }).click()
-    const dialog = page.getByRole('dialog')
-    await expect(dialog.getByRole('table')).toBeVisible()
-    await dialog.getByRole('button', { name: 'Zuordnen' }).first().click()
-    await expect(zeile).toContainText('MATCHED')
+    const dialog = page.getByRole('dialog', { name: 'Umsatz zuordnen' })
+    const vorschlag = dialog.getByRole('row').filter({ hasText: rechnungsnummer })
+    await vorschlag.getByRole('button', { name: 'Zuordnen' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(zeile.getByRole('cell', { name: 'MATCHED', exact: true })).toBeVisible()
+    await expect(arbeitsbereich.getByText('Offene Zuordnungen: 0')).toBeVisible()
+
+    const posten = await request.get(`/api/v1/finance/open-items/${postenId}`, { headers: kopf() })
+    expect(posten.status(), await posten.text()).toBe(200)
+    const ausgeglichen = await posten.json()
+    expect(ausgeglichen.op_status).toBe('geschlossen')
+    expect(Number(ausgeglichen.offen)).toBe(0)
   })
 
-  test('Zuordnungsvorschlaege je Umsatz', async ({ page }) => {
-    test.fixme(true, LUECKE_ZUORDNUNG)
-    await page.goto('/finance/bank-abgleich')
-    const zeile = page.getByRole('region', { name: 'Bankabgleich Arbeitsbereich' }).locator('tbody tr').first()
-    await zeile.getByRole('button', { name: 'Zuordnen' }).click()
-    await expect(page.getByRole('dialog').getByText(/Vorschlag/)).toBeVisible()
-  })
-
-  test('Kennzahlen offene Zuordnungen und Auto-Match-Quote', async ({ page }) => {
-    test.fixme(true, LUECKE_ZUORDNUNG)
-    await page.goto('/finance/bank-abgleich')
-    await expect(page.getByText('Offene Zuordnungen')).toBeVisible()
-    await expect(page.getByText('Auto-Match-Rate')).toBeVisible()
-  })
 })

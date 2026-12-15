@@ -252,7 +252,7 @@ def engine_lager(
             "artikel_nr":          art.article_number,
             "artikel_bezeichnung": art.name,
             "artikel_gruppe":      art.warengruppe,
-            "einheit":             alp.std_einheit or art.gebinde_einheit or "t",
+            "einheit":             alp.std_einheit or art.unit or "t",
             "ist_bestand":         float(ist),
             "mindestbestand":      float(alp.mindestbestand or 0),
             "maximalbestand":      float(maxi),
@@ -486,7 +486,7 @@ def engine_bedarf(
             "artikel_nr": art.article_number,
             "artikel_bezeichnung": art.name,
             "artikel_gruppe": art.warengruppe,
-            "einheit": alp.std_einheit or art.gebinde_einheit or "t",
+            "einheit": alp.std_einheit or art.unit or "t",
             "horizont": horizont,
             "abverkauf_fenster_von": von.isoformat(),
             "abverkauf_fenster_bis": bis.isoformat(),
@@ -559,7 +559,7 @@ def engine_verkauf(
                 a.name AS artikel_bezeichnung,
                 a.warengruppe,
                 SUM({offene_menge_sql('soi')}) AS offene_menge,
-                COALESCE(MAX(soi.unit), a.gebinde_einheit) AS einheit
+                COALESCE(MAX(soi.unit), a.unit) AS einheit
             FROM domain_docflow.document_items soi
             JOIN domain_docflow.document_headers so ON so.id = soi.header_id AND so.tenant_id = soi.tenant_id
             JOIN domain_inventory.articles a
@@ -570,7 +570,7 @@ def engine_verkauf(
               AND {offene_menge_sql('soi')} > 0
               {where_extra}
             {'AND a.warengruppe = :artikelgruppe' if artikelgruppe else ''}
-            GROUP BY a.id, a.article_number, a.name, a.warengruppe, a.gebinde_einheit
+            GROUP BY a.id, a.article_number, a.name, a.warengruppe, a.unit
             ORDER BY a.name
         """)  # nosec B608  # reviewed-safe: Fragmente code-kontrolliert, Werte parametrisiert
         if artikelgruppe:
@@ -760,7 +760,7 @@ def engine_rohware(
             "artikel_nr":          art.article_number,
             "artikel_bezeichnung": art.name,
             "artikel_gruppe":      art.warengruppe,
-            "einheit":             (alp.std_einheit if alp else None) or art.gebinde_einheit or "t",
+            "einheit":             (alp.std_einheit if alp else None) or art.unit or "t",
             "ist_bestand":         float(ist),
             "offene_auftraege":    0.0,
             "bedarf":              float(produktions_bedarf),

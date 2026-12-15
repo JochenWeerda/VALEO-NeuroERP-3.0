@@ -18,12 +18,19 @@ from app.core.belegvertrag import (
     BELEGARTEN, Beleg, Belegaktion, Belegdokument, Belegposition, Freigabestand, Belegvariante, Buchung, Historieneintrag, Kettenglied, Partner,
     Steuergruppe, Summen, ohne_preise,
 )
-from app.core.exceptions import ConflictError
+from app.core.exceptions import ValidationFailedError, ConflictError
 from app.services.docflow_freigabe import DocflowFreigabe
 from app.services.docflow_service import TRANSITIONS, DocflowService
 
 _ENDE = {"reversed", "cancelled"}
 
+
+
+def _gewicht_kg(saatgut) -> Decimal | None:
+    """Gewicht der Position in kg aus dem Saatgutabbild (``document_items.saatgut``), auf 0,01 kg."""
+    if not isinstance(saatgut, dict) or saatgut.get("kg") in (None, ""):
+        return None
+    return Decimal(str(saatgut["kg"])).quantize(Decimal("0.01"))
 
 def _d(wert: Any) -> Decimal:
     return Decimal(str(wert or 0))
@@ -73,6 +80,7 @@ def lies_beleg(svc: DocflowService, doc_id: str, darf: Optional[Darf] = None,
         waehrung=str(header.get("currency") or "EUR"),
         version=int(header.get("version") or 1),
         bausteine=dict(header.get("bausteine") or {}),
+        gutschriftsverfahren=str(header.get("source_system") or "") == "self_billing",
         druck_anzahl=int(header.get("print_count") or 0),
         partner=_partner(svc, variante, partner_nr),
         positionen=[
@@ -83,7 +91,9 @@ def lies_beleg(svc: DocflowService, doc_id: str, darf: Optional[Darf] = None,
                 menge=_d(i.get("quantity")),
                 einheit=i.get("unit"),
                 charge=i.get("charge"),
+                gewicht_kg=_gewicht_kg(i.get("saatgut")),
                 kontrakt=i.get("contract_ref"),
+                lagerplatz=(i.get("metadata") or {}).get("lagerplatz") if isinstance(i.get("metadata"), dict) else None,
                 menge_uebernommen=(_d(i.get("quantity")) - offen[str(i["id"])]) if variante.folgebelege else None,
                 menge_offen=offen[str(i["id"])] if variante.folgebelege else None,
                 einzelpreis=_d(i.get("unit_price")),
@@ -146,8 +156,9 @@ def _partner(svc: DocflowService, variante: Belegvariante, wert: Any) -> Optiona
     except (OperationalError, ProgrammingError):
         zeile = None
     if not zeile:
-        return Partner(rolle=variante.partnerrolle, nummer=kennung)
-    return Partner(rolle=variante.partnerrolle, nummer=str(zeile[0] or kennung), name=(zeile[1] or None))
+        return Partner(rolle=variante.partnerrolle, nummer=kennung, kennung=kennung)
+    return Partner(rolle=variante.partnerrolle, nummer=str(zeile[0] or kennung), name=(zeile[1] or None),
+                   kennung=kennung)
 
 
 def _dokumente(svc: DocflowService, doc_id: str) -> list[Belegdokument]:
@@ -336,6 +347,30 @@ def _aktionen(svc: DocflowService, header: dict[str, Any], variante: Belegvarian
     return aktionen
 
 
+def _gutschrift_aktionen(svc: DocflowService, doc_id: str) -> list[Belegaktion]:
+    """Einwaende gegen eine gebuchte Gutschrift im Gutschriftsverfahren (Widerspruch, Beanstandung) - 15.12.2026."""
+    quelle = svc.db.execute(text(
+        "SELECT source_system FROM domain_docflow.document_headers WHERE tenant_id = :t AND id = :id"),
+        {"t": svc.tenant_id, "id": doc_id}).scalar()
+    if quelle != "self_billing":
+        return []
+    offen = {(str(z[0]), str(z[1])) for z in svc.db.execute(text(
+        "SELECT art, stand FROM domain_docflow.gutschrift_einwaende WHERE tenant_id = :t AND header_id = :h"),
+        {"t": svc.tenant_id, "h": doc_id}).fetchmany(200)}
+    widerspruch = next((stand for art, stand in offen if art == "widerspruch"), None)
+    aktionen = [
+        _aktion("widerspruch", "Widerspruch erfassen", "gutschrift.widerspruch",
+                grund="Gegen diese Gutschrift ist bereits Widerspruch erfasst." if widerspruch else None),
+        _aktion("beanstanden", "Beanstanden", "gutschrift.beanstanden"),
+    ]
+    if widerspruch == "offen":
+        aktionen.append(_aktion("vorsteuerkorrektur", "Vorsteuerkorrektur buchen", "gutschrift.vorsteuerkorrektur"))
+    if ("beanstandung", "offen") in offen:
+        aktionen.append(_aktion("beanstandung_klaeren", "Beanstandung klären", "gutschrift.beanstandung_klaeren"))
+    aktionen.append(_aktion("erechnung", "E-Rechnung (XRechnung)", "gutschrift.erechnung"))
+    return aktionen
+
+
 def _aktionen_im_zustand(svc: DocflowService, doc_id: str, variante: Belegvariante, status: str, buchung: Buchung,
                          offen: dict[str, Decimal]) -> list[Belegaktion]:
     aktionen: list[Belegaktion] = []
@@ -348,7 +383,25 @@ def _aktionen_im_zustand(svc: DocflowService, doc_id: str, variante: Belegvarian
     if variante.belegart == "sales_order" and status == "open":
         aktionen.append(_aktion("bestaetigen", "Auftrag bestätigen", "docflow.confirm"))
     if variante.belegart == "goods_receipt" and status == "open":
-        aktionen.append(_aktion("einlagern", "Einlagern", "docflow.store"))
+        from app.finance.we_re import bestellung_der_lieferung, ist_direktlieferung
+
+        # Direktlieferung (Strecke): kein eigener Bestand - bestaetigen statt einlagern (Z2d, 08.12.2026).
+        try:
+            strecke = ist_direktlieferung(bestellung_der_lieferung(svc.db, svc.tenant_id, doc_id))
+            widerspruch = None
+        except ValidationFailedError as fehler:
+            strecke, widerspruch = True, str(fehler.detail if hasattr(fehler, "detail") else fehler)
+        if strecke:
+            aktionen.append(_aktion("strecke_bestaetigen", "Streckenlieferung bestätigen",
+                                    "docflow.strecke_bestaetigen", grund=widerspruch))
+        else:
+            aktionen.append(_aktion("einlagern", "Einlagern", "docflow.store"))
+    if variante.belegart in {"purchase_invoice", "sales_invoice"} and status in {"draft", "open"}:
+        # Sammelrechnung: weitere Wareneingaenge bzw. Lieferscheine uebernehmen (08.12.2026).
+        quelle = "Wareneingang" if variante.belegart == "purchase_invoice" else "Lieferschein"
+        aktionen.append(_aktion("quelle_uebernehmen", f"{quelle} übernehmen", "docflow.quelle_uebernehmen"))
+    if variante.belegart in {"purchase_invoice", "purchase_credit_memo"} and status in {"draft", "open"}:
+        aktionen.append(_aktion("positionen_korrigieren", "Preis/Menge laut Rechnung", "docflow.position_korrigieren"))
     if variante.bucht and status not in _ENDE | {"posted"}:
         aktionen.append(_aktion(
             "buchen", "Buchen", "docflow.post", grund=buchung.grund if buchung.stand == "pruefen" else None))
@@ -366,6 +419,8 @@ def _aktionen_im_zustand(svc: DocflowService, doc_id: str, variante: Belegvarian
         aktionen.append(_aktion(
             f"umwandeln:{folgeart}", f"{BELEGARTEN[folgeart].bezeichnung} erstellen", "docflow.convert",
             grund=grund, folgebelegart=folgeart))
+    if variante.belegart == "purchase_invoice" and status == "posted":
+        aktionen.extend(_gutschrift_aktionen(svc, doc_id))
     if status not in _ENDE:
         grund = None
         if variante.belegart.endswith("_credit_memo") and status == "posted":
