@@ -17,6 +17,9 @@ class DocflowItemOut(BaseModel):
     line_number: int
     source_line_id: Optional[str] = None
     article_number: str
+    # Artikel-ID und Merkmal-Abbild bei Erfassung (ADR artikelvarianten-katalogquellen-20261215, A2b).
+    article_id: Optional[str] = None
+    artikel_abbild: Optional[dict[str, Any]] = None
     description: Optional[str] = None
     quantity: float
     unit: Optional[str] = None
