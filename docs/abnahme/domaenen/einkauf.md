@@ -66,7 +66,7 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`einkauf.yaml`](einkauf.ya
 
 ## Maskenabnahme (maschinell)
 
-Bereiche im Inventar: einkauf. Routen: 69 — screen_definition 3, studio_versioniert 66.
+Bereiche im Inventar: einkauf. Routen: 70 — screen_definition 3, studio_versioniert 67.
 
 Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 1:
 

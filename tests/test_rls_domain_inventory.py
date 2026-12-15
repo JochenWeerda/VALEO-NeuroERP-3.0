@@ -96,7 +96,7 @@ CHILDREN = tuple(dict.fromkeys(child for child, _, _ in LINKS))
 # Eltern, deren Pflicht-Eltern seed_row selbst anlegt (FK-Pruefungen umgehen RLS, aber valeo_app braucht Rechte).
 AUXILIARY = ("domain_crm.customers", "domain_shared.branches",
              f"{INV}.pick_lists", f"{INV}.warehouse_transfers", f"{INV}.stock_corrections", f"{INV}.weighing_tickets",
-             f"{INV}.agrar_contracts", "domain_finance.self_billing_invoices", "domain_shared.users",
+             f"{INV}.agrar_contracts", "domain_shared.users",
              "domain_agrar.nutrient_compositions", f"{INV}.inventory_movement_types")
 
 

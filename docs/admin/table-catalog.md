@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 743 Tabellen, 9709 Spalten.**
+**31 Schemas, 741 Tabellen, 9662 Spalten.**
 
 ## Schemas
 
@@ -34,12 +34,12 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_docs` | `platform` | 2 | 25 |
 | `domain_einkauf` | `procurement` | 19 | 291 |
 | `domain_erp` | `finance` | 67 | 859 |
-| `domain_finance` | `finance` | 22 | 251 |
+| `domain_finance` | `finance` | 20 | 205 |
 | `domain_futtermittel` | `agrar` | 8 | 83 |
 | `domain_hr` | `hr` | 30 | 361 |
 | `domain_hrm` | `hr` | 3 | 32 |
 | `domain_integration` | `platform` | 6 | 67 |
-| `domain_inventory` | `inventory` | 80 | 1145 |
+| `domain_inventory` | `inventory` | 80 | 1144 |
 | `domain_log` | `platform` | 4 | 60 |
 | `domain_logistics` | `logistics` | 8 | 92 |
 | `domain_meldewesen` | `finance` | 2 | 21 |
@@ -323,7 +323,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_erp.konto_berichtszuordnungen` | `app/finance/bilanzausweis.py`, `app/finance/kontenplan_vorlage.py` | `app/finance/kontenplan_vorlage.py` | — |
 | `domain_erp.lohn_import_runs` | `app/api/v1/endpoints/lohn_connector.py` | `app/api/v1/endpoints/lohn_connector.py` | — |
 | `domain_erp.matching_rules` | `app/api/v1/endpoints/auto_matching.py` | `app/api/v1/endpoints/auto_matching.py` | — |
-| `domain_erp.offene_posten` | `app/api/v1/endpoints/admin_monitoring.py`, `app/api/v1/endpoints/auto_matching.py`, `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/closing_checklists.py`, `app/api/v1/endpoints/compat.py`, `app/api/v1/endpoints/credit_management.py`, `app/api/v1/endpoints/crm_360.py`, `app/api/v1/endpoints/crm_360_reads.py`, `app/api/v1/endpoints/finance_stammdaten.py`, `app/api/v1/endpoints/liquidity.py`, `app/api/v1/endpoints/liquidity_planning.py`, `app/api/v1/endpoints/mask_frontend_bridges.py`, `app/api/v1/endpoints/op_skonto_auszifferung.py`, `app/api/v1/endpoints/open_items.py`, `app/api/v1/endpoints/payment_matching.py`, `app/api/v1/endpoints/payment_runs.py`, `app/api/v1/endpoints/rohware_sammelabrechnung.py`, `app/api/v1/endpoints/subsidiary_ledger_reconciliation.py`, `app/crm/router.py`, `app/finance/aufrechnung.py`, `app/finance/op_saldo.py`, `app/finance/router.py`, `app/finance/we_re.py`, `app/services/closing_checklist_validation.py`, `app/services/finance_clearing_service.py`, `app/services/finance_datev_service.py`, `app/services/finance_dunning_service.py`, `app/services/finance_mahnstufe_service.py`, `app/services/finance_op_service.py`, `app/services/finance_period_service.py`, `app/services/mcp_execution_service.py`, `app/services/open_item_read_source.py`, `app/services/sales_posting_service.py`, `app/services/scheduler_service.py`, `app/services/spiegel_op_abgleich.py` | `app/api/v1/endpoints/erechnung_import.py`, `app/api/v1/endpoints/ers_settlement.py`, `app/api/v1/endpoints/payment_matching.py`, `app/api/v1/endpoints/payment_runs.py`, `app/api/v1/endpoints/purchase_invoice_verification.py`, `app/api/v1/endpoints/rohware_sammelabrechnung.py`, `app/api/v1/endpoints/zinsabrechnung.py`, `app/finance/aufrechnung.py`, `app/services/agrar_settlement_service.py`, `app/services/einkauf_compat_service.py`, `app/services/finance_belegbuchung.py`, `app/services/finance_clearing_service.py`, `app/services/finance_dunning_service.py`, `app/services/finance_eingangsrechnung_buchung.py`, `app/services/sales_posting_service.py`, `app/services/self_billing_buchung.py` | `fibu/op-skonto-auszifferung` |
+| `domain_erp.offene_posten` | `app/api/v1/endpoints/admin_monitoring.py`, `app/api/v1/endpoints/auto_matching.py`, `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/closing_checklists.py`, `app/api/v1/endpoints/compat.py`, `app/api/v1/endpoints/credit_management.py`, `app/api/v1/endpoints/crm_360.py`, `app/api/v1/endpoints/crm_360_reads.py`, `app/api/v1/endpoints/finance_stammdaten.py`, `app/api/v1/endpoints/liquidity.py`, `app/api/v1/endpoints/liquidity_planning.py`, `app/api/v1/endpoints/mask_frontend_bridges.py`, `app/api/v1/endpoints/op_skonto_auszifferung.py`, `app/api/v1/endpoints/open_items.py`, `app/api/v1/endpoints/payment_matching.py`, `app/api/v1/endpoints/payment_runs.py`, `app/api/v1/endpoints/rohware_sammelabrechnung.py`, `app/api/v1/endpoints/subsidiary_ledger_reconciliation.py`, `app/crm/router.py`, `app/finance/aufrechnung.py`, `app/finance/op_saldo.py`, `app/finance/router.py`, `app/finance/we_re.py`, `app/services/closing_checklist_validation.py`, `app/services/finance_clearing_service.py`, `app/services/finance_datev_service.py`, `app/services/finance_dunning_service.py`, `app/services/finance_mahnstufe_service.py`, `app/services/finance_op_service.py`, `app/services/finance_period_service.py`, `app/services/mcp_execution_service.py`, `app/services/open_item_read_source.py`, `app/services/sales_posting_service.py`, `app/services/scheduler_service.py`, `app/services/spiegel_op_abgleich.py` | `app/api/v1/endpoints/erechnung_import.py`, `app/api/v1/endpoints/ers_settlement.py`, `app/api/v1/endpoints/payment_matching.py`, `app/api/v1/endpoints/payment_runs.py`, `app/api/v1/endpoints/purchase_invoice_verification.py`, `app/api/v1/endpoints/rohware_sammelabrechnung.py`, `app/api/v1/endpoints/zinsabrechnung.py`, `app/finance/aufrechnung.py`, `app/services/agrar_settlement_service.py`, `app/services/einkauf_compat_service.py`, `app/services/finance_belegbuchung.py`, `app/services/finance_clearing_service.py`, `app/services/finance_dunning_service.py`, `app/services/finance_eingangsrechnung_buchung.py`, `app/services/sales_posting_service.py` | `fibu/op-skonto-auszifferung` |
 | `domain_erp.open_items` | `app/api/v1/endpoints/crm_360.py`, `app/api/v1/endpoints/finance_actions.py`, `app/services/calendar_projection_service.py` | — | — |
 | `domain_erp.payment_returns` | — | `app/api/v1/endpoints/payment_runs.py` | — |
 | `domain_erp.payment_run_items` | `app/api/v1/endpoints/payment_runs.py`, `app/services/finance_freigabe.py`, `app/services/mask_rollout_summary_service.py` | `app/api/v1/endpoints/payment_runs.py` | — |
@@ -351,7 +351,6 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_finance.billing_batches` | `app/api/v1/endpoints/billing_batch.py`, `app/services/billing_batch_service.py` | `app/services/billing_batch_service.py` | — |
 | `domain_finance.budget_lines` | `app/api/v1/endpoints/budget_planning.py` | — | — |
 | `domain_finance.budget_plans` | `app/api/v1/endpoints/budget_planning.py` | `app/api/v1/endpoints/budget_planning.py` | — |
-| `domain_finance.dispute_records` | `app/infrastructure/models/l3c_models.py` | — | — |
 | `domain_finance.ebilanz_exports` | `app/api/v1/endpoints/ebilanz_elster.py`, `app/services/mcp_execution_service.py` | `app/api/v1/endpoints/ebilanz_elster.py` | — |
 | `domain_finance.finance_ratenzahlungsplaene` | `app/services/finance_ratenzahlung_service.py` | `app/services/finance_ratenzahlung_service.py` | — |
 | `domain_finance.finance_ratenzahlungsraten` | `app/services/finance_ratenzahlung_service.py` | `app/services/finance_ratenzahlung_service.py` | — |
@@ -362,7 +361,6 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_finance.kostenstellen` | `app/api/v1/endpoints/budget_planning.py`, `app/api/v1/endpoints/kostenrechnung.py`, `app/services/beleg_kopfauswahl.py`, `app/services/personal_organisation_service.py` | `app/api/v1/endpoints/kostenrechnung.py` | — |
 | `domain_finance.kostenstellen_buchungen` | `app/api/v1/endpoints/kostenrechnung.py` | `app/api/v1/endpoints/kostenrechnung.py` | — |
 | `domain_finance.kostenstellen_umlagen` | `app/api/v1/endpoints/kostenrechnung.py` | `app/api/v1/endpoints/kostenrechnung.py` | — |
-| `domain_finance.self_billing_invoices` | `app/infrastructure/models/l3c_models.py`, `app/services/self_billing_buchung.py`, `app/services/self_billing_docflow.py` | `app/services/self_billing_buchung.py`, `app/services/self_billing_docflow.py` | — |
 | `domain_finance.ustva_voranmeldungen` | `app/api/v1/endpoints/ebilanz_elster.py` | — | — |
 | `domain_futtermittel.feed_produktion_log` | — | `app/services/feed_produktion_lifecycle_service.py` | — |
 | `domain_futtermittel.feed_produktionsauftraege` | `app/services/feed_produktion_lifecycle_service.py` | `app/services/feed_produktion_lifecycle_service.py` | — |
@@ -434,8 +432,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_inventory.drying_rule_sets` | `app/infrastructure/models/l3c_models.py` | — | — |
 | `domain_inventory.epcis_events` | `app/api/v1/endpoints/mask_frontend_bridges.py` | `app/api/v1/endpoints/mask_frontend_bridges.py` | — |
 | `domain_inventory.harvest_acceptance_lines` | `app/infrastructure/models/l3c_models.py` | — | — |
-| `domain_inventory.harvest_acceptance_positions` | `app/api/v1/endpoints/self_billing.py`, `app/infrastructure/models/l3c_models.py` | — | — |
-| `domain_inventory.harvest_acceptances` | `app/api/v1/endpoints/crm_360.py`, `app/api/v1/endpoints/self_billing.py`, `app/api/v1/endpoints/supplier_portal.py`, `app/infrastructure/models/l3c_models.py`, `app/services/agrar_partie_aggregate_service.py`, `app/services/agri_lot_link_booking_service.py`, `app/services/self_billing_buchung.py`, `app/services/supply_chain_trace_service.py` | `app/api/v1/endpoints/self_billing.py` | — |
+| `domain_inventory.harvest_acceptance_positions` | `app/infrastructure/models/l3c_models.py` | — | — |
+| `domain_inventory.harvest_acceptances` | `app/api/v1/endpoints/crm_360.py`, `app/api/v1/endpoints/supplier_portal.py`, `app/infrastructure/models/l3c_models.py`, `app/services/agrar_partie_aggregate_service.py`, `app/services/agri_lot_link_booking_service.py`, `app/services/supply_chain_trace_service.py` | — | — |
 | `domain_inventory.inventory_auxiliary_audit` | — | `app/services/inventory_auxiliary_service.py` | — |
 | `domain_inventory.inventory_auxiliary_batches` | `app/api/v1/endpoints/inventory_auxiliary.py`, `app/api/v1/schemas/inventory_bundle_schemas.py`, `app/services/inventory_auxiliary_service.py` | `app/services/inventory_auxiliary_service.py` | — |
 | `domain_inventory.inventory_count_lines` | `app/infrastructure/models/l3c_models.py`, `app/services/inventory_auxiliary_service.py`, `app/services/inventory_count_close_service.py`, `app/services/inventory_count_sheet_command.py`, `app/services/mcp_execution_service.py` | `app/services/inventory_auxiliary_service.py` | — |
@@ -1127,7 +1125,6 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `billing_batches` | `finance` | native | `id` | id, tenant_id, batch_number, batch_type, status, description, maker, checker, currency, total_lines, processed_lines, failed_lines, total_amount, created_at, updated_at |
 | `budget_lines` | `finance` | native | `id` | id, tenant_id, plan_id, account_id, kostenstelle_id, period_month, budgeted_amount |
 | `budget_plans` | `finance` | native | `id` | id, tenant_id, plan_year, plan_name, status |
-| `dispute_records` | `finance` | native | `id` | id, tenant_id, invoice_id, dispute_type, dispute_reason, disputed_amount_eur, status, resolution_notes, resolved_by, resolved_at, created_at, created_by, updated_at, updated_by |
 | `ebilanz_exports` | `finance` | native | `id` | id, tenant_id, wirtschaftsjahr, bilanzart, berichtsperiode_von, berichtsperiode_bis, steuernummer, finanzamt_nr, status, taxonomie_version, xbrl_paketgroesse_kb, elster_transfer_ticket, uebertragen_am, erstellt_am |
 | `finance_ratenzahlungsplaene` | `finance` | native | `id` | id, tenant_id, op_id, gesamt_eur, anzahl_raten, restbetrag_eur, status, created_at |
 | `finance_ratenzahlungsraten` | `finance` | native | `id` | id, plan_id, tenant_id, rate_nr, betrag_eur, faellig_am, bezahlt_am, status |
@@ -1140,7 +1137,6 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `kostenstellen_umlagen` | `finance` | native | `id` | id, tenant_id, periode, von_kostenstelle_id, nach_kostenstelle_id, umlage_art, umlage_wert, umlage_basis, umlagebetrag_eur, created_at |
 | `period_closure` | `finance` | native | `id` | id, tenant_id, fiscal_year, fiscal_period, code, dim_cost_center, dim_profit_center, dim_account_line, dim_project_tag, dim_region, created_at, updated_at |
 | `sales_order` | `finance` | legacy | `id` | id, tenant_id, currency_code, fx_rate, fx_rate_ts, amount_txn, amount_base, created_at, updated_at |
-| `self_billing_invoices` | `finance` | native | `id` | id, tenant_id, harvest_acceptance_id, invoice_number, provisional_invoice_number, status, dispute_status, dispute_reason, dispute_date, dispute_user_id, total_net_amount_eur, total_vat_amount_eur, total_gross_amount_eur, vat_rate_percent, einvoice_xml, einvoice_pdf, einvoice_sent_at, einvoice_received_at, mandatory_texts, created_at, created_by, updated_at, updated_by, docflow_header_id, journal_entry_id, taxation_type, tax_context, widerspruch_am, widerspruch_grund, widerspruch_von, vorsteuer_korrektur, vorsteuer_korrektur_journal_id |
 | `ustva_voranmeldungen` | `finance` | native | `id` | id, tenant_id, steuernummer, finanzamt_nr, voranmeldungszeitraum, zahllast_eur, erstattung_eur, elster_status, transfer_ticket, payload_json, erstellt_am |
 
 ## `domain_futtermittel`
@@ -1240,7 +1236,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `epcis_events` | `inventory` | native | `id` | id, tenant_id, event_type, event_time, biz_step, read_point, lot_id, sku, quantity, extensions, created_at |
 | `harvest_acceptance_lines` | `inventory` | native | `id` | id, harvest_acceptance_id, line_number, silo_id, lot_id, qty_kg_allocated, notes, created_at, updated_at, tenant_id |
 | `harvest_acceptance_positions` | `inventory` | native | `id` | id, harvest_acceptance_id, position_number, description, is_printable, is_calculable, lab_value_pct, quantity_kg, unit, price_per_unit_eur, amount_eur, calculation_formula, origin_nuts2_code, nuts_version, origin_postal_code, origin_city, origin_country_code, article_id, variety_id, created_at, updated_at, tenant_id, kategorie, behandlung |
-| `harvest_acceptances` | `inventory` | native | `id` | id, acceptance_number, tenant_id, branch_id, warehouse_id, delivery_date, delivery_time, sales_rep_id, operator_id, weighing_ticket_id, cost_center_id, customer_id, contract_id, forwarder_id, intermediate_dealer_id, deviating_vat_id, article_id, variety_id, vehicle_plate, origin_nuts2_code, nuts_version, origin_postal_code, origin_city, origin_country_code, is_sustainable_biomass, release_status, provisional_invoice_number, invoice_id, invoice_number, stock_movement_id, quality_protocol_id, remarks, print_remarks_on_acceptance_note, print_remarks_on_settlement, total_net_amount_eur, total_vat_amount_eur, total_gross_amount_eur, vat_rate_percent, created_at, created_by, updated_at, updated_by, pricing_mode, price_source_id, acceptance_mode, ownership_type, vat_event, advance_payment_amount_eur, advance_payment_date, advance_invoice_id |
+| `harvest_acceptances` | `inventory` | native | `id` | id, acceptance_number, tenant_id, branch_id, warehouse_id, delivery_date, delivery_time, sales_rep_id, operator_id, weighing_ticket_id, cost_center_id, customer_id, contract_id, forwarder_id, intermediate_dealer_id, deviating_vat_id, article_id, variety_id, vehicle_plate, origin_nuts2_code, nuts_version, origin_postal_code, origin_city, origin_country_code, is_sustainable_biomass, release_status, provisional_invoice_number, invoice_id, invoice_number, stock_movement_id, quality_protocol_id, remarks, print_remarks_on_acceptance_note, print_remarks_on_settlement, total_net_amount_eur, total_vat_amount_eur, total_gross_amount_eur, vat_rate_percent, created_at, created_by, updated_at, updated_by, pricing_mode, price_source_id, acceptance_mode, ownership_type, vat_event, advance_payment_amount_eur, advance_payment_date |
 | `harvest_control_events` | `inventory` | native | `event_no` | event_no, id, tenant_id, aggregate_id, kind, actor, idempotency_key, request_hash, payload, recorded_at |
 | `inventory_auxiliary_audit` | `inventory` | native | `id` | id, tenant_id, batch_id, action, old_value, new_value, actor, reason, created_at |
 | `inventory_auxiliary_batches` | `inventory` | native | `id` | id, tenant_id, inventory_count_id, batch_type, status, source_hash, payload, line_count, difference_count, preliminary_value, maker, checker, source_route, notes, created_at, updated_at |

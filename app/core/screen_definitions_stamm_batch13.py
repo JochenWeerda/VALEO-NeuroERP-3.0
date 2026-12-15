@@ -352,11 +352,6 @@ def build_admin_zeitachsen_editor() -> dict[str, Any]:
         entity_endpoint="/api/v1/workflow/cockpit/processes/{entity_id}", identity_field="bezeichnung",
         edit_permission="admin.zeitachsen-editor.update", bearbeiten_endpoint=None)
 
-def build_agrar_annahme_abrechnung() -> dict[str, Any]:
-    return _batch13_stamm("agrar/annahme-abrechnung", domain="agrar", title="Annahme abrechnung",
-        entity_endpoint="/api/v1/agrar/self-billing/harvest-acceptance/{entity_id}", identity_field="bezeichnung",
-        edit_permission="agrar.annahme-abrechnung.update", bearbeiten_endpoint=None)
-
 def build_agrar_ernte_annahme_abrechnung() -> dict[str, Any]:
     return _batch13_stamm("agrar/ernte-annahme-abrechnung", domain="agrar", title="Ernte annahme abrechnung",
         entity_endpoint="/api/v1/agrar/harvest-acceptance/{entity_id}", identity_field="bezeichnung",
@@ -391,11 +386,6 @@ def build_agrar_probenehmer_stamm() -> dict[str, Any]:
     return _batch13_stamm("agrar/probenehmer-stamm", domain="agrar", title="Probenehmer stamm",
         entity_endpoint="/api/v1/articles/{entity_id}", identity_field="bezeichnung",
         edit_permission="agrar.probenehmer-stamm.update", bearbeiten_endpoint='/api/v1/articles/{entity_id}/actions/bearbeiten')
-
-def build_agrar_rechnungen_erstellen() -> dict[str, Any]:
-    return _batch13_stamm("agrar/rechnungen-erstellen", domain="agrar", title="Rechnungen erstellen",
-        entity_endpoint="/api/v1/agrar/self-billing/{entity_id}", identity_field="bezeichnung",
-        edit_permission="agrar.rechnungen-erstellen.update", bearbeiten_endpoint=None)
 
 def build_agrar_saatgut_abrechnung() -> dict[str, Any]:
     return _batch13_stamm("agrar/saatgut/abrechnung", domain="agrar", title="Abrechnung",
@@ -441,11 +431,6 @@ def build_agrar_schlaege_saat() -> dict[str, Any]:
     return _batch13_stamm("agrar/schlaege/saat", domain="agrar", title="Saat",
         entity_endpoint="/api/v1/agrar/saatgut/{entity_id}", identity_field="bezeichnung",
         edit_permission="agrar.schlaege.saat.update", bearbeiten_endpoint=None)
-
-def build_agrar_self_billing() -> dict[str, Any]:
-    return _batch13_stamm("agrar/self-billing", domain="agrar", title="Self billing",
-        entity_endpoint="/api/v1/agrar/self-billing/{entity_id}", identity_field="bezeichnung",
-        edit_permission="agrar.self-billing.update", bearbeiten_endpoint=None)
 
 def build_agrar_sorten_vermehrung() -> dict[str, Any]:
     return _batch13_stamm("agrar/sorten-vermehrung", domain="agrar", title="Sorten vermehrung",
@@ -737,7 +722,6 @@ BATCH13_SCREEN_BUILDERS: dict[str, Any] = {
     "admin/users": build_admin_users,
     "admin/workflow-editor": build_admin_workflow_editor,
     "admin/zeitachsen-editor": build_admin_zeitachsen_editor,
-    "agrar/annahme-abrechnung": build_agrar_annahme_abrechnung,
     "agrar/ernte-annahme-abrechnung": build_agrar_ernte_annahme_abrechnung,
     "agrar/kontrakte/formular": build_agrar_kontrakte_formular,
     "agrar/lieferschein-erstellen": build_agrar_lieferschein_erstellen,
@@ -745,7 +729,6 @@ BATCH13_SCREEN_BUILDERS: dict[str, Any] = {
     "agrar/partie-historie": build_agrar_partie_historie,
     "agrar/pflanzenschutz-rechner": build_agrar_pflanzenschutz_rechner,
     "agrar/probenehmer-stamm": build_agrar_probenehmer_stamm,
-    "agrar/rechnungen-erstellen": build_agrar_rechnungen_erstellen,
     "agrar/saatgut/abrechnung": build_agrar_saatgut_abrechnung,
     "agrar/saatgut/formular": build_agrar_saatgut_formular,
     "agrar/saatgut/royalties": build_agrar_saatgut_royalties,
@@ -755,7 +738,6 @@ BATCH13_SCREEN_BUILDERS: dict[str, Any] = {
     "agrar/schlaege/formular": build_agrar_schlaege_formular,
     "agrar/schlaege/pflanzenschutz": build_agrar_schlaege_pflanzenschutz,
     "agrar/schlaege/saat": build_agrar_schlaege_saat,
-    "agrar/self-billing": build_agrar_self_billing,
     "agrar/sorten-vermehrung": build_agrar_sorten_vermehrung,
     "agrar/vertraege/formular": build_agrar_vertraege_formular,
     "agrar/wiegeschein-detail": build_agrar_wiegeschein_detail,
@@ -820,7 +802,6 @@ BATCH13_ROUTEN: dict[str, str] = {
     "admin/users": "/admin/users",
     "admin/workflow-editor": "/admin/workflow-editor",
     "admin/zeitachsen-editor": "/admin/zeitachsen-editor",
-    "agrar/annahme-abrechnung": "/agrar/annahme-abrechnung",
     "agrar/ernte-annahme-abrechnung": "/agrar/ernte-annahme-abrechnung",
     "agrar/kontrakte/formular": "/agrar/kontrakte/formular",
     "agrar/lieferschein-erstellen": "/agrar/lieferschein-erstellen",
@@ -828,7 +809,6 @@ BATCH13_ROUTEN: dict[str, str] = {
     "agrar/partie-historie": "/agrar/partie-historie",
     "agrar/pflanzenschutz-rechner": "/agrar/pflanzenschutz-rechner",
     "agrar/probenehmer-stamm": "/agrar/probenehmer-stamm",
-    "agrar/rechnungen-erstellen": "/agrar/rechnungen-erstellen",
     "agrar/saatgut/abrechnung": "/agrar/saatgut/abrechnung",
     "agrar/saatgut/formular": "/agrar/saatgut/formular",
     "agrar/saatgut/royalties": "/agrar/saatgut/royalties",
@@ -838,7 +818,6 @@ BATCH13_ROUTEN: dict[str, str] = {
     "agrar/schlaege/formular": "/agrar/schlaege/formular",
     "agrar/schlaege/pflanzenschutz": "/agrar/schlaege/pflanzenschutz",
     "agrar/schlaege/saat": "/agrar/schlaege/saat",
-    "agrar/self-billing": "/agrar/self-billing",
     "agrar/sorten-vermehrung": "/agrar/sorten-vermehrung",
     "agrar/vertraege/formular": "/agrar/vertraege/formular",
     "agrar/wiegeschein-detail": "/agrar/wiegeschein-detail",

@@ -13,14 +13,14 @@ Freitexte werden je Mandant zu Kontenfindungsgruppen, die Artikel ihnen zugeordn
 uebrigen Leser stehen (Folgeschnitt).
 
 Revision ID: funktionale_gruppen_20261215
-Revises: artikel_merkmale_einort_20261215
+Revises: ers_altweg_abbau_20261215
 """
 from __future__ import annotations
 
 from alembic import op
 
 revision = "funktionale_gruppen_20261215"
-down_revision = "artikel_merkmale_einort_20261215"
+down_revision = "ers_altweg_abbau_20261215"
 branch_labels = None
 depends_on = None
 

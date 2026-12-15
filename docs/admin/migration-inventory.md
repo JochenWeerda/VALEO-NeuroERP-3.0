@@ -224,6 +224,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `entity_notes_uix062` | UIX-062 entity notes for collab rail. |
 | `erp_gutscheinkonto_20260928` | Gutscheine bekommen ein eigenes Konto. |
 | `erp_kontenrahmen_skr03_20260927` | Der Kontenrahmen bekommt die Konten, gegen die gebucht wird. |
+| `ers_altweg_abbau_20261215` | ERS: Altweg der Gutschrift entfernen (Plan 15.12.2026, Paket 1, PR 2; Entscheidung 10.12. ERS ueber Docflow). |
 | `esg_charge_footprint_uix082` | UIX-082 ESG charge footprint read-model. |
 | `eudr_chargenkennzeichnung_20261001` | Eine Charge sagt, welche Sorgfaltserklaerung sie deckt. |
 | `eudr_sorgfaltserklaerung_20261001` | Die EUDR-Sorgfaltserklaerung bekommt die Form, die die Verordnung vorgibt. |

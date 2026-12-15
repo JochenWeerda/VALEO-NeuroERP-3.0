@@ -14,7 +14,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
+from app.core.exceptions import EntityNotFoundError
 from app.infrastructure.models import (
     Article,
     Customer,
@@ -416,9 +416,8 @@ def _assert_booking_bundle(c, *, expected_rate: Decimal):
     partner_lines = [l for l in lines if getattr(l, "partner_konto", None)]
     assert partner_lines, "Kreditorisches Personenkonto fehlt auf Journalzeile"
     assert c.db.query(StockMovement).filter_by(tenant_id=c.tenant).count() == 1
-    # Das alte Gutschriftsregister wird nicht mehr geschrieben.
-    assert c.db.execute(text("SELECT count(*) FROM domain_finance.self_billing_invoices WHERE tenant_id = :t"),
-                        {"t": c.tenant}).scalar() == 0
+    # Das alte Gutschriftsregister gibt es nicht mehr (ers_altweg_abbau_20261215).
+    assert c.db.execute(text("SELECT to_regclass('domain_finance.self_billing_invoices')")).scalar() is None
     return invoice, journal
 
 
@@ -426,38 +425,6 @@ def _assert_booking_bundle(c, *, expected_rate: Decimal):
 # Schema / Unit-ähnliche Gates (weiterhin needs_live_db wo DB)
 # ---------------------------------------------------------------------------
 
-
-def test_migration_columns_exist(require_db):
-    from app.core.database import engine
-
-    with engine.connect() as conn:
-        cols = {
-            r[0]
-            for r in conn.execute(
-                text(
-                    "SELECT column_name FROM information_schema.columns "
-                    "WHERE table_schema='domain_finance' AND table_name='self_billing_invoices'"
-                )
-            )
-        }
-    for needed in ("docflow_header_id", "journal_entry_id", "taxation_type", "tax_context"):
-        assert needed in cols
-
-
-def test_unique_index_for_idempotency(require_db):
-    from app.core.database import engine
-
-    with engine.connect() as conn:
-        names = {
-            r[0]
-            for r in conn.execute(
-                text(
-                    "SELECT indexname FROM pg_indexes "
-                    "WHERE schemaname='domain_finance' AND tablename='self_billing_invoices'"
-                )
-            )
-        }
-    assert "uq_self_billing_invoices_tenant_ha_booked" in names
 
 
 def _assert_en16931_ubl_minimal(xml: str) -> None:
@@ -474,77 +441,6 @@ def _assert_en16931_ubl_minimal(xml: str) -> None:
     missing = [item for item in required if item not in xml]
     assert not missing, f"EN16931/XRechnung-Mindestfelder fehlen: {missing}"
 
-
-def test_einvoice_type_code_is_389_and_en16931_validated():
-    """Punkt 8: Typ 389 + EN16931-Mindestvalidierung; drafthorse setzt 389 (nicht 380)."""
-    from unittest.mock import patch
-
-    from modules.agrar.services.self_billing_service import (
-        SelfBillingInvoice,
-        generate_einvoice_xrechnung,
-        set_xrechnung_generator,
-    )
-    from modules.agrar.services import xrechnung_drafthorse as dra
-
-    inv = SelfBillingInvoice(
-        id="sb_x",
-        tenant_id="t",
-        invoice_number="GS-1",
-        total_net_amount_eur=Decimal("10"),
-        total_vat_amount_eur=Decimal("0.70"),
-        total_gross_amount_eur=Decimal("10.70"),
-        vat_rate_percent=Decimal("7"),
-        created_at=datetime(2026, 3, 1),
-    )
-    supplier = {
-        "name": "Lieferant GmbH",
-        "street": "Feld 1",
-        "city": "Agrarstadt",
-        "postal_code": "12345",
-        "country_code": "DE",
-        "vat_id": "DE123456789",
-    }
-    customer = {
-        "name": "Genossenschaft",
-        "street": "Markt 2",
-        "city": "Handel",
-        "postal_code": "54321",
-        "country_code": "DE",
-    }
-    lines = [
-        {
-            "description": "Weizen",
-            "quantity": Decimal("1"),
-            "unit": "C62",
-            "unit_price": Decimal("10"),
-            "line_net": Decimal("10"),
-            "vat_rate": Decimal("7"),
-            "line_vat": Decimal("0.70"),
-        }
-    ]
-
-    set_xrechnung_generator(None)
-    xml_fallback = generate_einvoice_xrechnung(inv, supplier, customer, lines)
-    _assert_en16931_ubl_minimal(xml_fallback)
-
-    assert dra.is_available(), "drafthorse muss in CI/requirements installiert sein"
-    captured: dict[str, str] = {}
-
-    def _capture_serialize(self, *args, **kwargs):
-        captured["type_code"] = str(self.header.type_code)
-        # Valides Minimal-XML mit Typ 389 — Schema-Vollständigkeit prüft der UBL-Pfad oben.
-        return (
-            '<?xml version="1.0"?>'
-            "<Invoice xmlns=\"urn:oasis:names:specification:ubl:schema:xsd:Invoice-2\">"
-            f"<cbc:InvoiceTypeCode>{captured['type_code']}</cbc:InvoiceTypeCode>"
-            "</Invoice>"
-        ).encode("utf-8")
-
-    with patch("modules.agrar.services.xrechnung_drafthorse.Document.serialize", _capture_serialize):
-        dra.register_as_xrechnung_generator()
-        xml = generate_einvoice_xrechnung(inv, supplier, customer, lines)
-    assert captured.get("type_code") == "389"
-    assert b"389" in xml if isinstance(xml, (bytes, bytearray)) else "389" in xml
 
 
 # ---------------------------------------------------------------------------
@@ -654,218 +550,6 @@ def test_year_boundary_uses_historical_tax_profile_and_key(case):
 # ---------------------------------------------------------------------------
 
 
-def test_concurrent_booking_second_session_conflicts(require_db):
-    """Zwei unabhängige Verbindungen: genau eine Buchung, zweite Conflict/Unique."""
-    from app.core.database import engine
-    from testgrenze import pruefstand_erlaubt
-    from app.finance.steuerschluessel import richte_skr03_ein
-    from app.services.number_range_service import NumberRangeService
-    from modules.agrar.services.tax_profile_service import ensure_self_billing_purchase_ready
-    from modules.agrar.repositories.self_billing_repo import SelfBillingRepositoryImpl
-    from modules.agrar.services.self_billing_service import CreditNoteCreate, create_credit_note
-    from app.services.self_billing_buchung import (
-        buche_self_billing,
-        build_vorsteuergruppen_from_resolved,
-    )
-    from app.services.self_billing_docflow import lege_self_billing_beleg_an, verknuepfe_erweiterung
-    from modules.agrar.services.tax_profile_service import (
-        TRANSACTION_TYPE_SELF_BILLING,
-        resolve_self_billing_tax_code,
-    )
-
-    assert pruefstand_erlaubt(engine.url)
-    tenant = str(uuid4())
-    ha_id = str(uuid4())
-    supplier = str(uuid4())
-    inv_id = ""
-
-    def _cleanup():
-        with engine.begin() as conn:
-            conn.execute(
-                text("DELETE FROM domain_erp.journal_entry_lines WHERE tenant_id=:t"),
-                {"t": tenant},
-            )
-            conn.execute(
-                text("DELETE FROM domain_erp.journal_entries WHERE tenant_id=:t"), {"t": tenant}
-            )
-            conn.execute(
-                text("DELETE FROM domain_erp.offene_posten WHERE tenant_id=:t"), {"t": tenant}
-            )
-            conn.execute(
-                text("DELETE FROM domain_finance.self_billing_invoices WHERE tenant_id=:t"),
-                {"t": tenant},
-            )
-            conn.execute(
-                text("DELETE FROM domain_docflow.document_headers WHERE tenant_id=:t"),
-                {"t": tenant},
-            )
-            conn.execute(
-                text("DELETE FROM domain_inventory.harvest_acceptances WHERE tenant_id=:t"),
-                {"t": tenant},
-            )
-            conn.execute(
-                text("DELETE FROM domain_crm.supplier_tax_profiles WHERE tenant_id=:t"),
-                {"t": tenant},
-            )
-            conn.execute(
-                text(
-                    "DELETE FROM domain_crm.business_partner_billing_configs "
-                    "WHERE partner_id=:p"
-                ),
-                {"p": supplier},
-            )
-            conn.execute(
-                text("DELETE FROM domain_crm.business_partners WHERE tenant_id=:t"),
-                {"t": tenant},
-            )
-            conn.execute(
-                text("DELETE FROM domain_crm.customers WHERE tenant_id=:t"),
-                {"t": tenant},
-            )
-            conn.execute(
-                text("DELETE FROM domain_erp.tax_keys WHERE tenant_id=:t"), {"t": tenant}
-            )
-            conn.execute(
-                text("DELETE FROM domain_erp.chart_of_accounts WHERE tenant_id=:t"),
-                {"t": tenant},
-            )
-            conn.execute(
-                text("DELETE FROM domain_shared.system_properties WHERE tenant_id=:t"),
-                {"t": tenant},
-            )
-            conn.execute(
-                text("DELETE FROM domain_shared.number_ranges WHERE tenant_id=:t"),
-                {"t": tenant},
-            )
-            conn.execute(
-                text("DELETE FROM domain_shared.tenants WHERE id=:t"), {"t": tenant}
-            )
-
-    try:
-        with Session(engine) as db:
-            db.add(Tenant(id=tenant, name="concurrent", domain=tenant + ".example.invalid"))
-            db.flush()
-            # harvest_acceptances.customer_id → domain_crm.customers (FK)
-            db.add(
-                Customer(
-                    id=supplier,
-                    tenant_id=tenant,
-                    customer_number="CONC",
-                    company_name="Concurrent supplier",
-                )
-            )
-            db.flush()
-            richte_skr03_ein(db, tenant)
-            NumberRangeService(db).configure(tenant, "self_billing", "GS", 1, 6)
-            ensure_self_billing_purchase_ready(
-                db, tenant, supplier, taxation_type="regular", valid_from=date(2000, 1, 1)
-            )
-            db.execute(
-                text(
-                    "INSERT INTO domain_inventory.harvest_acceptances "
-                    "(id, tenant_id, acceptance_number, delivery_date, customer_id, "
-                    " operator_id, release_status) "
-                    "VALUES (:id, :t, 'CONC', DATE '2026-01-15', :s, "
-                    " 'concurrent-op', 'final')"
-                ),
-                {"id": ha_id, "t": tenant, "s": supplier},
-            )
-            repo = SelfBillingRepositoryImpl(db, commit_on_success=False)
-            inv = create_credit_note(
-                repo,
-                CreditNoteCreate(
-                    invoice_number="GSCONC01",
-                    tenant_id=tenant,
-                    harvest_acceptance_id=ha_id,
-                    total_net_amount_eur=Decimal("100.00"),
-                    total_vat_amount_eur=Decimal("7.00"),
-                    total_gross_amount_eur=Decimal("107.00"),
-                    vat_rate_percent=Decimal("7"),
-                    created_by="concurrent",
-                ),
-                taxation_type="regular",
-            )
-            inv_id = inv.id
-            db.commit()
-
-        errors: list[BaseException] = []
-
-        def _book(session: Session):
-            try:
-                from modules.agrar.repositories.self_billing_repo import SelfBillingRepositoryImpl as Repo
-
-                invoice = Repo(session, commit_on_success=False).get_invoice_by_id(
-                    inv_id, tenant_id=tenant
-                )
-                resolved = resolve_self_billing_tax_code(
-                    session,
-                    tenant_id=tenant,
-                    supplier_id=supplier,
-                    taxation_type="regular",
-                    article_tax_class="reduced",
-                    transaction_type=TRANSACTION_TYPE_SELF_BILLING,
-                    delivery_date=date(2026, 1, 15),
-                )
-                gruppen = build_vorsteuergruppen_from_resolved(
-                    resolved, netto=Decimal("100.00")
-                )
-                doc = lege_self_billing_beleg_an(
-                    session,
-                    tenant,
-                    supplier_id=supplier,
-                    invoice_number="GSCONC01",
-                    tax_code=resolved["tax_code"],
-                    net_amount=Decimal("100.00"),
-                    description="concurrent",
-                    harvest_acceptance_id=ha_id,
-                    akteur="concurrent",
-                    document_date=date(2026, 1, 15),
-                )
-                verknuepfe_erweiterung(
-                    session, tenant, self_billing_invoice_id=inv_id, docflow_header_id=doc
-                )
-                invoice.docflow_header_id = doc
-                buche_self_billing(
-                    session,
-                    tenant,
-                    invoice=invoice,
-                    supplier_id=supplier,
-                    delivery_date=date(2026, 1, 15),
-                    tax_context={**resolved},
-                    gruppen=gruppen,
-                    posted_by="concurrent",
-                    harvest_acceptance_id=ha_id,
-                )
-                session.commit()
-            except BaseException as exc:  # noqa: BLE001 — beide Outcomes sammeln
-                session.rollback()
-                errors.append(exc)
-
-        with Session(engine) as s1, Session(engine) as s2:
-            _book(s1)
-            _book(s2)
-
-        assert len(errors) == 1, f"erwartet genau einen Konflikt, got {errors!r}"
-        assert isinstance(errors[0], (ConflictError, Exception))
-        with engine.connect() as conn:
-            journals = conn.execute(
-                text(
-                    "SELECT count(*) FROM domain_erp.journal_entries "
-                    "WHERE tenant_id=:t AND status='posted'"
-                ),
-                {"t": tenant},
-            ).scalar_one()
-            booked = conn.execute(
-                text(
-                    "SELECT count(*) FROM domain_finance.self_billing_invoices "
-                    "WHERE tenant_id=:t AND journal_entry_id IS NOT NULL"
-                ),
-                {"t": tenant},
-            ).scalar_one()
-        assert journals == 1 and booked == 1
-    finally:
-        _cleanup()
-
 
 # ---------------------------------------------------------------------------
 # Punkt 5: Storno nach Profilwechsel
@@ -924,79 +608,6 @@ def test_storno_keeps_original_tax_context_after_profile_change(case):
 # Punkt 6: API-Umgehung Freigabe
 # ---------------------------------------------------------------------------
 
-
-def test_api_buchung_without_final_release_is_blocked(case):
-    c = case
-    from fastapi import HTTPException
-    from app.api.v1.endpoints import self_billing as sb_api
-    from modules.agrar.repositories.self_billing_repo import SelfBillingRepositoryImpl
-    from modules.agrar.services.self_billing_service import CreditNoteCreate, create_credit_note
-    from app.finance.steuerschluessel import richte_skr03_ein
-    from app.services.number_range_service import NumberRangeService
-    from modules.agrar.services.tax_profile_service import ensure_self_billing_purchase_ready
-    import asyncio
-
-    richte_skr03_ein(c.db, c.tenant)
-    NumberRangeService(c.db).configure(c.tenant, "self_billing", "GS", 1, 6)
-    ensure_self_billing_purchase_ready(
-        c.db, c.tenant, c.acceptance.customer_id, taxation_type="regular"
-    )
-    c.acceptance.release_status = "draft"
-    c.db.flush()
-    repo = SelfBillingRepositoryImpl(c.db, commit_on_success=False)
-    inv = create_credit_note(
-        repo,
-        CreditNoteCreate(
-            invoice_number="GSBYPASS1",
-            tenant_id=c.tenant,
-            harvest_acceptance_id=c.acceptance.id,
-            total_net_amount_eur=Decimal("10.00"),
-            total_vat_amount_eur=Decimal("0.70"),
-            total_gross_amount_eur=Decimal("10.70"),
-            vat_rate_percent=Decimal("7"),
-            created_by=c.editor["sub"],
-        ),
-        taxation_type="regular",
-    )
-    c.db.flush()
-
-    with pytest.raises(HTTPException) as exc:
-        asyncio.run(
-            sb_api.buche_gutschrift(
-                invoice_id=inv.id, db=c.db, tenant_id=c.tenant, request=None
-            )
-        )
-    assert exc.value.status_code == 422
-    detail = str(exc.value.detail).lower()
-    assert "freigabe" in detail, detail
-
-
-def test_api_create_credit_note_alone_does_not_post_journal(case):
-    """Alternativer API-Pfad create-credit-note ohne Freigabe: kein Journal."""
-    c = case
-    from app.finance.steuerschluessel import richte_skr03_ein
-    from modules.agrar.repositories.self_billing_repo import SelfBillingRepositoryImpl
-    from modules.agrar.services.self_billing_service import CreditNoteCreate, create_credit_note
-
-    richte_skr03_ein(c.db, c.tenant)
-    repo = SelfBillingRepositoryImpl(c.db, commit_on_success=False)
-    inv = create_credit_note(
-        repo,
-        CreditNoteCreate(
-            invoice_number="GSDRAFT01",
-            tenant_id=c.tenant,
-            harvest_acceptance_id=c.acceptance.id,
-            total_net_amount_eur=Decimal("10.00"),
-            total_vat_amount_eur=Decimal("0.70"),
-            total_gross_amount_eur=Decimal("10.70"),
-            vat_rate_percent=Decimal("7"),
-            created_by=c.editor["sub"],
-        ),
-        taxation_type="regular",
-    )
-    assert inv.status == "draft"
-    assert inv.journal_entry_id is None
-    assert c.db.query(JournalEntry).filter_by(tenant_id=c.tenant).count() == 0
 
 
 # ---------------------------------------------------------------------------
