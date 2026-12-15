@@ -98,10 +98,13 @@ def test_aktionen_kommen_aus_dem_verzeichnis_und_der_variante(belegart):
     druck = alle.pop("drucken")
     versand = alle.pop("versenden")
     erechnung = alle.pop("erechnung", None)
-    if belegart in ("sales_invoice", "sales_credit_memo"):
+    if belegart in ("sales_invoice", "sales_credit_memo", "purchase_invoice"):
         # E-Rechnung: erst erzeugen und archivieren (Kommando), dann das archivierte Original laden.
         assert erechnung["commandEndpoint"] == f"/api/v1/belege/{belegart}/{{entity_id}}/actions/erechnung"
         assert erechnung["download"]["endpoint"] == f"/api/v1/belege/{belegart}/{{entity_id}}/erechnung"
+        if belegart == "purchase_invoice":  # nur die Gutschrift (389), freigeschaltet vom Kopf
+            assert erechnung["enabledWhen"] == sdb.zustandsfeld("erechnung")
+            assert erechnung["kommando"] == "gutschrift.erechnung"
     else:
         assert erechnung is None
     assert versand["commandEndpoint"] == f"/api/v1/belege/{belegart}/{{entity_id}}/actions/versenden"

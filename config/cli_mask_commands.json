@@ -191,6 +191,7 @@
   "mask:beleg/purchase-invoice:bearbeiten",
   "mask:beleg/purchase-invoice:buchen",
   "mask:beleg/purchase-invoice:drucken",
+  "mask:beleg/purchase-invoice:erechnung",
   "mask:beleg/purchase-invoice:freigabe_ablehnen:post",
   "mask:beleg/purchase-invoice:freigabe_ablehnen:reverse",
   "mask:beleg/purchase-invoice:freigabe_anfordern:post",
