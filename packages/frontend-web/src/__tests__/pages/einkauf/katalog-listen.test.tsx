@@ -1,0 +1,23 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+
+vi.mock('@/components/mask-builder/NativeListPage', () => ({
+  NativeListPage: ({ screenId, testId }: { screenId: string; testId?: string }) => (
+    <div data-testid={testId}>{screenId}</div>
+  ),
+}))
+
+import KatalogEintraegePage from '@/pages/einkauf/katalog-eintraege'
+import KatalogImportlaeufePage from '@/pages/einkauf/katalog-importlaeufe'
+import KatalogquellenPage from '@/pages/einkauf/katalogquellen'
+
+describe('Katalogmasken', () => {
+  it.each([
+    ['einkauf/katalogquellen', KatalogquellenPage],
+    ['einkauf/katalog-importlaeufe', KatalogImportlaeufePage],
+    ['einkauf/katalog-eintraege', KatalogEintraegePage],
+  ])('%s rendert die Listenmaske aus der ScreenDefinition', (screenId, Seite) => {
+    render(<Seite />)
+    expect(screen.getByTestId(`screen-${screenId}`)).toHaveTextContent(screenId)
+  })
+})

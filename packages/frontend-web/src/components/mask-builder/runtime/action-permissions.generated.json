@@ -1760,6 +1760,29 @@
         ]
       ]
     },
+    "einkauf/katalogquellen": {
+      "stammdaten.katalogquelle.freischalten": [
+        [
+          "admin"
+        ]
+      ],
+      "stammdaten.katalogquelle.sperren": [
+        [
+          "admin"
+        ]
+      ],
+      "stammdaten.katalogquelle.importieren": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "einkauf/supplier": {
       "einkauf.lieferant.update": [
         [

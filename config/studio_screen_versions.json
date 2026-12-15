@@ -4751,6 +4751,39 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "einkauf/katalog-eintraege": {
+      "definition_hash": "f2eb3035d45f2119b9b9475e29872fb943fca373ffd9ae423227b167ce52477a",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "einkauf/katalog-importlaeufe": {
+      "definition_hash": "ae13e730ffd93f73592bad123c524ab864b9e0b43acef982bb3bc251a79a86d5",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "einkauf/katalogquellen": {
+      "definition_hash": "3bbb653765ac8e299679ea1d80e98e45ebb423e2c4438465aeb2e867db03d69a",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "einkauf/kontrakt-anlage": {
       "definition_hash": "6936d77bcaf7068e841ecbec6706426461567038a7a3752e01ec2f426d673076",
       "gates_passed": [

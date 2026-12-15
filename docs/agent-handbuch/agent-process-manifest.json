@@ -14695,6 +14695,99 @@
       ]
     },
     {
+      "mask_id": "einkauf/katalog-eintraege",
+      "title": "Katalogeintraege",
+      "domain": "einkauf",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/einkauf__katalog-eintraege/:entityId",
+      "agent_contract_url": "/api/v1/masks/einkauf/katalog-eintraege/agent-contract",
+      "screen_definition_url": "/api/v1/masks/einkauf/katalog-eintraege/screen-definition",
+      "readiness_url": "/api/v1/masks/einkauf/katalog-eintraege/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "einkauf.bestellung.list",
+        "einkauf.bestellung.status",
+        "einkauf.angebot.bestellen",
+        "einkauf.anlieferavis.wareneingang"
+      ]
+    },
+    {
+      "mask_id": "einkauf/katalog-importlaeufe",
+      "title": "Katalog-Importlaeufe",
+      "domain": "einkauf",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/einkauf__katalog-importlaeufe/:entityId",
+      "agent_contract_url": "/api/v1/masks/einkauf/katalog-importlaeufe/agent-contract",
+      "screen_definition_url": "/api/v1/masks/einkauf/katalog-importlaeufe/screen-definition",
+      "readiness_url": "/api/v1/masks/einkauf/katalog-importlaeufe/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "einkauf.bestellung.list",
+        "einkauf.bestellung.status",
+        "einkauf.angebot.bestellen",
+        "einkauf.anlieferavis.wareneingang"
+      ]
+    },
+    {
+      "mask_id": "einkauf/katalogquellen",
+      "title": "Katalogquellen",
+      "domain": "einkauf",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/einkauf__katalogquellen/:entityId",
+      "agent_contract_url": "/api/v1/masks/einkauf/katalogquellen/agent-contract",
+      "screen_definition_url": "/api/v1/masks/einkauf/katalogquellen/screen-definition",
+      "readiness_url": "/api/v1/masks/einkauf/katalogquellen/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "einkauf.bestellung.list",
+        "einkauf.bestellung.status",
+        "einkauf.angebot.bestellen",
+        "einkauf.anlieferavis.wareneingang"
+      ]
+    },
+    {
       "mask_id": "einkauf/kontrakt-anlage",
       "title": "Kontrakt-Anlage",
       "domain": "einkauf",

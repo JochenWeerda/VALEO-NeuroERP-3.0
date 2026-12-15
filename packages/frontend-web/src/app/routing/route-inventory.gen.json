@@ -2841,6 +2841,21 @@
       "source": "navigation"
     },
     {
+      "module": "@/pages/einkauf/katalog-eintraege",
+      "path": "einkauf/katalog-eintraege",
+      "source": "alias"
+    },
+    {
+      "module": "@/pages/einkauf/katalog-importlaeufe",
+      "path": "einkauf/katalog-importlaeufe",
+      "source": "alias"
+    },
+    {
+      "module": "@/pages/einkauf/katalogquellen",
+      "path": "einkauf/katalogquellen",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/einkauf/kontrakt-anlage",
       "path": "einkauf/kontrakt-anlage",
       "source": "alias"
