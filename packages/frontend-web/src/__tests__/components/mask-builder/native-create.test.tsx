@@ -416,4 +416,26 @@ describe('Belegnummer beim Einstieg reserviert (Nutzervorgabe 02.12.2026)', () =
     expect(await screen.findByLabelText('Kunde')).toBeInTheDocument()
     expect(screen.getByLabelText('Beleg-Nr. (reserviert)')).toHaveValue('')
   })
+  it('oeffnet einen gespeicherten Entwurf ueber seine Belegnummer', async () => {
+    mocks.post.mockResolvedValue({ data: { doc_number: 'SDL-2026-000008', reserviert_bis: '2026-12-15T10:00:00Z' } })
+    mocks.get.mockImplementation(async (endpoint: string) => endpoint.endsWith('/entwurf')
+      ? { data: { id: 'draft-7', doc_number: 'SDL-2026-000007' } } : { data: { items: [] } })
+    mount()
+    fireEvent.change(await screen.findByLabelText('Belegnummer des Entwurfs'), { target: { value: ' SDL-2026-000007 ' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Entwurf öffnen' }))
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/belege/sales_delivery/draft-7'))
+    expect(mocks.get).toHaveBeenCalledWith('/api/v1/belege/sales_delivery/entwurf', { params: { nummer: 'SDL-2026-000007' } })
+  })
+  it('meldet eine unbekannte Entwurfsnummer und bleibt in der Anlage', async () => {
+    mocks.post.mockResolvedValue({ data: { doc_number: 'SDL-2026-000008', reserviert_bis: '2026-12-15T10:00:00Z' } })
+    mocks.get.mockImplementation(async (endpoint: string) => {
+      if (endpoint.endsWith('/entwurf')) throw new Error('404')
+      return { data: { items: [] } }
+    })
+    mount()
+    fireEvent.change(await screen.findByLabelText('Belegnummer des Entwurfs'), { target: { value: 'SDL-1' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Entwurf öffnen' }))
+    expect(await screen.findByText('Kein Entwurf mit der Nummer SDL-1.')).toBeInTheDocument()
+    expect(mocks.navigate).not.toHaveBeenCalled()
+  })
 })
