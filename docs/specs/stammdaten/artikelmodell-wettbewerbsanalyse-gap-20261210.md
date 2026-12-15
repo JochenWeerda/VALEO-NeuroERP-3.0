@@ -129,9 +129,11 @@ Nach Abhängigkeit geordnet (Review vom 10.12.2026); jeder Punkt ist ein eigener
    (Identität, garantierte Spezifikation, Info); Istwerte an Partie und Charge, Sollwerte am Kontrakt. Ein Laborwert
    erzeugt nie einen Artikel. Haupt-Artikel und Varianten erst mit Fachnachweis aus L3/a.eins (Vorarbeit 24.11.,
    offene Punkte 1–2).
+   **Entschieden 15.12.2026:** `docs/adr/adr-artikelvarianten-katalogquellen-20261215.md` (Schritte A1–A4).
 8. **Produktkatalog und Import** (D): nicht bebuchbarer Katalog; Übernahme Katalog + Vorlage → Handelsartikel mit
    Referenz. Externe Daten (BVL, Bundessortenamt, GS1/GDSN, FiBL, Herstellerkataloge, L3) erst nach Prüfung der
    Nutzungsrechte; sie speisen nur den Katalog. Der vorhandene Artikelimport wird angebunden, nicht ersetzt.
+   **Entschieden 15.12.2026:** dieselbe ADR (Register, Provider, Assistent; Schritte K1–K6, S1).
 9. **Lagerort-Ausprägung** (G): `artikel_lager_parameter` um Preis und Kostenstelle je Lager (SKU-Prinzip), keine
    Nummernduplikate.
 10. **Altlast Istwerte am Artikel** (I): `articles.analyse_*` zu Partie und Qualitätsprotokoll.
