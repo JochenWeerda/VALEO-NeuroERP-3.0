@@ -43,10 +43,15 @@ def strecke():
                 db.execute(text("INSERT INTO domain_erp.chart_of_accounts (id, tenant_id, account_number, account_name, "
                                 "account_type, category, is_active, posting_blocked) VALUES (:id, :t, :nr, :nr, :a, "
                                 "'test', true, false)"), {"id": konten[nr], "t": t, "nr": nr, "a": art})
+            from app.services.funktionale_gruppen import KONTENFINDUNG, anlegen, zuordnen
+
+            for gruppe in ("KAS", "OHNE-REGEL", "MINERAL"):
+                anlegen(db, t, KONTENFINDUNG, gruppe)
             for nr, gruppe in (("DUENGER-1", "KAS"), ("DUENGER-2", "OHNE-REGEL"), ("MINERAL-1", "MINERAL")):
                 db.execute(text("INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, "
-                                "warengruppe, lagerorte, is_active) VALUES (:id, :t, :nr, :nr, 't', :g, '[]', true)"),
-                           {"id": f"{t}-{nr}", "t": t, "nr": nr, "g": gruppe})
+                                "lagerorte, is_active) VALUES (:id, :t, :nr, :nr, 't', '[]', true)"),
+                           {"id": f"{t}-{nr}", "t": t, "nr": nr})
+                zuordnen(db, t, f"{t}-{nr}", KONTENFINDUNG, gruppe)
             for gruppe, sparte, einsatz, we_re in (("KAS", "duenger", EINSATZ, WE_RE),
                                                    ("MINERAL", "futtermittel", EINSATZ2, WE_RE2)):
                 for rolle, nr in (("wareneinsatz", einsatz), ("we_re", we_re)):

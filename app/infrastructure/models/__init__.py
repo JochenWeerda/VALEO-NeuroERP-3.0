@@ -812,8 +812,8 @@ class Article(Base):
     # Steuerfindung (Vorgabe 03.12.2026): § 24 UStG nur fuer land-/forstwirtschaftliche Urerzeugnisse.
     urerzeugnis = Column(Boolean, nullable=False, default=False, server_default="false")
     forstwirtschaftlich = Column(Boolean, nullable=False, default=False, server_default="false")
-    # Freitext = Kontierungsschluessel (kontierungsregeln_agrar/lager_kontenzuordnung.artikelgruppe), nicht die
-    # Warengruppe der Hierarchie; die ist warengruppe_id (ADR artikelmodell-20261210).
+    # Freitext (Altlast, ADR artikelmodell-20261210): kontiert wird seit 15.12.2026 ueber die Kontenfindungsgruppe
+    # (``kontenfindungsgruppe``); die Warengruppe der Hierarchie ist warengruppe_id.
     warengruppe = Column(String(80), nullable=True)
     warengruppe_id = Column(Text, nullable=True, comment='Warengruppe desselben Mandanten (FK mit tenant_id)')
     warengruppe_nr = column_property(
@@ -822,6 +822,13 @@ class Article(Base):
     warengruppe_bezeichnung = column_property(
         select(literal_column("w.bezeichnung")).select_from(text("domain_shared.warengruppen w"))
         .where(literal_column("w.id") == warengruppe_id).scalar_subquery())
+    # Funktionale Gruppe Kontenfindung (app/services/funktionale_gruppen.py): Schluessel der Kontierungsregeln.
+    kontenfindungsgruppe = column_property(
+        select(literal_column("g.schluessel"))
+        .select_from(text("domain_inventory.artikel_funktionale_gruppen z "
+                          "JOIN domain_shared.funktionale_gruppen g ON g.id = z.gruppe_id AND g.tenant_id = z.tenant_id"))
+        .where(literal_column("z.artikel_id") == id, literal_column("z.gruppenart") == "kontenfindung")
+        .scalar_subquery())
     # Dangerous goods
     gefahrgutklasse = Column(String(40), nullable=True)
     gefahrgut_un_nummer = Column(String(20), nullable=True, comment='UN number for dangerous goods')

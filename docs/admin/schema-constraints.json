@@ -12112,6 +12112,35 @@
     ]
    ]
   },
+  "domain_inventory.artikel_funktionale_gruppen": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "fk_artikel_funktionale_gruppen_artikel",
+     "FOREIGN KEY (artikel_id, tenant_id) REFERENCES domain_inventory.articles(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "fremdschluessel",
+     "fk_artikel_funktionale_gruppen_gruppe",
+     "FOREIGN KEY (gruppe_id, tenant_id, gruppenart) REFERENCES domain_shared.funktionale_gruppen(id, tenant_id, gruppenart) ON DELETE RESTRICT"
+    ],
+    [
+     "primaerschluessel",
+     "pk_artikel_funktionale_gruppen",
+     "PRIMARY KEY (tenant_id, artikel_id, gruppenart)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_artikel_funktionale_gruppen_gruppe",
+     "CREATE INDEX ix_artikel_funktionale_gruppen_gruppe ON domain_inventory.artikel_funktionale_gruppen USING btree (tenant_id, gruppe_id)"
+    ],
+    [
+     "pk_artikel_funktionale_gruppen",
+     "CREATE UNIQUE INDEX pk_artikel_funktionale_gruppen ON domain_inventory.artikel_funktionale_gruppen USING btree (tenant_id, artikel_id, gruppenart)"
+    ]
+   ]
+  },
   "domain_inventory.bestandsbuchung_schluessel": {
    "regeln": [
     [
@@ -20261,6 +20290,49 @@
     [
      "forderungsgruppen_tenant_id_gruppe_nr_key",
      "CREATE UNIQUE INDEX forderungsgruppen_tenant_id_gruppe_nr_key ON domain_shared.forderungsgruppen USING btree (tenant_id, gruppe_nr)"
+    ]
+   ]
+  },
+  "domain_shared.funktionale_gruppen": {
+   "regeln": [
+    [
+     "check",
+     "ck_funktionale_gruppen_art",
+     "CHECK (((gruppenart)::text = ANY ((ARRAY['kontenfindung'::character varying, 'rabatt'::character varying, 'statistik'::character varying, 'kalkulation'::character varying, 'qualitaet'::character varying, 'disposition'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_funktionale_gruppen_schluessel",
+     "CHECK (((length(btrim((schluessel)::text)) > 0) AND ((schluessel)::text = btrim((schluessel)::text))))"
+    ],
+    [
+     "eindeutig",
+     "uq_funktionale_gruppen_bezug",
+     "UNIQUE (id, tenant_id, gruppenart)"
+    ],
+    [
+     "eindeutig",
+     "uq_funktionale_gruppen_schluessel",
+     "UNIQUE (tenant_id, gruppenart, schluessel)"
+    ],
+    [
+     "primaerschluessel",
+     "funktionale_gruppen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "funktionale_gruppen_pkey",
+     "CREATE UNIQUE INDEX funktionale_gruppen_pkey ON domain_shared.funktionale_gruppen USING btree (id)"
+    ],
+    [
+     "uq_funktionale_gruppen_bezug",
+     "CREATE UNIQUE INDEX uq_funktionale_gruppen_bezug ON domain_shared.funktionale_gruppen USING btree (id, tenant_id, gruppenart)"
+    ],
+    [
+     "uq_funktionale_gruppen_schluessel",
+     "CREATE UNIQUE INDEX uq_funktionale_gruppen_schluessel ON domain_shared.funktionale_gruppen USING btree (tenant_id, gruppenart, schluessel)"
     ]
    ]
   },

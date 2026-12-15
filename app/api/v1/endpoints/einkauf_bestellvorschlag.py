@@ -168,7 +168,7 @@ class VorschlagSaveRequest(BaseModel):
 
 
 class LagerKontenzuordnungCreate(BaseModel):
-    artikelgruppe: str
+    artikelgruppe: str = Field(..., description="Schluessel der Kontenfindungsgruppe (funktionale Gruppe, aktiv)")
     niederlassung_id: Optional[str] = None
     bestandskonto: str
     gegenkonto_zugang: Optional[str] = None

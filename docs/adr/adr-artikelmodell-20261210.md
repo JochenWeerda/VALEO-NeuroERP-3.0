@@ -29,7 +29,10 @@ Rohwarengruppen bereits, aber nicht mit dem Artikel verbunden.
    Umgesetzt in #331/#332.
 3. **Ein Artikel gehört genau einer Warengruppe** der vorhandenen dreistufigen Hierarchie an, per Fremdschlüssel
    statt Freitext. Funktionale Gruppen (Rabatt, Statistik, Kalkulation, Qualität, Kontenfindung, Disposition) sind
-   eine eigene, generische Zuordnung je Gruppenart.
+   eine eigene, generische Zuordnung je Gruppenart. Umgesetzt am 15.12.2026 (Plan Paket 2.2):
+   `domain_shared.funktionale_gruppen` und `domain_inventory.artikel_funktionale_gruppen`; als erste Gruppenart
+   kontiert die **Kontenfindungsgruppe** (Kontierungsregeln Agrar, Lagerkontenzuordnung, WE/RE-Strecke) statt des
+   Freitexts `articles.warengruppe`.
 4. **Kein Nummernduplikat je Lager.** Der Handelsartikel ist die Identität; lagerabhängige Werte hängen an der
    Artikel-Lager-Ausprägung (`artikel_lager_parameter`, SKU-Prinzip aus Business Central). Die AMIC-Regel „Alles,
    was je Lager abweichen könnte, gehört zur Ausprägung“ gilt, nur ohne zweite Artikelnummer.

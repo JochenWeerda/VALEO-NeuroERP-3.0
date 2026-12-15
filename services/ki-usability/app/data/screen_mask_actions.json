@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1014,
-    "screens_with_actions": 484,
+    "actions": 1018,
+    "screens_with_actions": 485,
     "domains": 52
   },
   "actions": [
@@ -11658,6 +11658,99 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/funktionale-gruppen:bearbeiten",
+      "label": "Bearbeiten",
+      "description": "Bearbeiten (einkauf/funktionale-gruppen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/funktionale-gruppen",
+      "intent_phrases": [
+        "Bearbeiten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/funktionale-gruppen",
+        "actionKey": "bearbeiten",
+        "commandEndpoint": "/api/v1/stammdaten/funktionale-gruppen/{entity_id}/actions/bearbeiten",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.funktionale_gruppe.update",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/funktionale-gruppen:deaktivieren",
+      "label": "Deaktivieren",
+      "description": "Deaktivieren (einkauf/funktionale-gruppen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/funktionale-gruppen",
+      "intent_phrases": [
+        "Deaktivieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/funktionale-gruppen",
+        "actionKey": "deaktivieren",
+        "commandEndpoint": "/api/v1/stammdaten/funktionale-gruppen/{entity_id}/actions/deaktivieren",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.funktionale_gruppe.deaktivieren",
+        "requiresConfirmation": true,
+        "auditReasonRequired": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:einkauf/funktionale-gruppen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (einkauf/funktionale-gruppen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/funktionale-gruppen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/funktionale-gruppen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/funktionale-gruppen:neu",
+      "label": "Gruppe anlegen",
+      "description": "Gruppe anlegen (einkauf/funktionale-gruppen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/funktionale-gruppen",
+      "intent_phrases": [
+        "Gruppe anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/funktionale-gruppen",
+        "actionKey": "neu",
+        "commandEndpoint": "/api/v1/stammdaten/funktionale-gruppen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.funktionale_gruppe.create",
         "dangerLevel": "safe"
       }
     },

@@ -31,6 +31,7 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
 from app.core.uuid7 import uuid7
 from app.services.branchenprofil_warengruppen import warengruppe_fuer_rolle
+from app.services.funktionale_gruppen import KONTENFINDUNG, sicherstellen, zuordnen
 
 
 @dataclass(frozen=True)
@@ -153,16 +154,20 @@ def uebernehme(db: Session, tenant_id: str, auswahl: Iterable[dict[str, Any]]) -
             # Sicherungspunkt: legt eine parallele Einrichtung dieselbe Rolle oder Nummer an, greifen die
             # eindeutigen Indizes (Rolle je Mandant, Nummer je Mandant) - dann zaehlt der Vorschlag als vorhanden.
             with db.begin_nested():
+                artikel_id = str(uuid7())
                 db.execute(text(
                     "INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, category, "
                     " warengruppe, warengruppe_id, lagerartikel, steuerschluessel_verkauf, steuerschluessel_einkauf, "
                     " mehrwertsteuer_prozent, standardrolle, is_active, created_at, updated_at) "
                     "VALUES (:id, :t, :nr, :name, :einheit, 'service', :wg, :wg_id, false, :stv, :ste, :satz, :rolle, "
                     " true, now(), now())"),
-                    {"id": str(uuid7()), "t": tenant_id, "nr": werte["artikel_nr"], "name": werte["bezeichnung"],
+                    {"id": artikel_id, "t": tenant_id, "nr": werte["artikel_nr"], "name": werte["bezeichnung"],
                      "einheit": werte["einheit"], "wg": v.warengruppe, "stv": werte["steuerschluessel_verkauf"],
                      "ste": v.steuerschluessel_einkauf, "satz": satz, "rolle": v.rolle,
                      "wg_id": warengruppe_fuer_rolle(db, tenant_id, v.rolle)})
+                # Kontiert wird ueber die Kontenfindungsgruppe (Plan 15.12.2026, Paket 2.2).
+                sicherstellen(db, tenant_id, KONTENFINDUNG, v.warengruppe)
+                zuordnen(db, tenant_id, artikel_id, KONTENFINDUNG, v.warengruppe)
         except IntegrityError:
             bericht["vorhanden"].append(v.rolle)
             continue

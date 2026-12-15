@@ -144,8 +144,10 @@ def test_bestandskorrektur_speichert_den_bestand_ohne_buchung(lage, anwendung):
 
 def test_kontenzuordnung_der_warengruppe_wird_gefunden(lage):
     with SessionLocal() as db:
-        db.execute(text("UPDATE domain_inventory.articles SET warengruppe = 'Getreide' WHERE id = :id"),
-                   {"id": f"ks-{lage['lauf']}-art"})
+        from app.services.funktionale_gruppen import KONTENFINDUNG, anlegen, zuordnen
+
+        anlegen(db, lage["mandant"], KONTENFINDUNG, "Getreide")
+        zuordnen(db, lage["mandant"], f"ks-{lage['lauf']}-art", KONTENFINDUNG, "Getreide")
         db.execute(text(
             "INSERT INTO domain_einkauf.lager_kontenzuordnung "
             "(id, tenant_id, artikelgruppe, bestandskonto, aktiv) "

@@ -14653,6 +14653,48 @@
       ]
     },
     {
+      "mask_id": "einkauf/funktionale-gruppen",
+      "title": "Funktionale Gruppen",
+      "domain": "einkauf",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/einkauf__funktionale-gruppen/:entityId",
+      "agent_contract_url": "/api/v1/masks/einkauf/funktionale-gruppen/agent-contract",
+      "screen_definition_url": "/api/v1/masks/einkauf/funktionale-gruppen/screen-definition",
+      "readiness_url": "/api/v1/masks/einkauf/funktionale-gruppen/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "neu",
+          "label": "Gruppe anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "stammdaten.funktionale_gruppe.create",
+          "commandEndpoint": "/api/v1/stammdaten/funktionale-gruppen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "einkauf.bestellung.list",
+        "einkauf.bestellung.status",
+        "einkauf.angebot.bestellen",
+        "einkauf.anlieferavis.wareneingang"
+      ]
+    },
+    {
       "mask_id": "einkauf/kontrakt-anlage",
       "title": "Kontrakt-Anlage",
       "domain": "einkauf",
@@ -28690,5 +28732,5 @@
       "endpoint": "POST /api/v1/mcp/tools/call"
     }
   ],
-  "event_count": 147
+  "event_count": 149
 }

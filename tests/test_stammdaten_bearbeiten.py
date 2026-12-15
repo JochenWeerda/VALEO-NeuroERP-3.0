@@ -18,6 +18,7 @@ import uuid
 
 import pytest
 from fastapi import Request  # Modulebene: FastAPI loest die Annotation hier auf
+from sqlalchemy import text
 
 pytestmark = pytest.mark.integration
 
@@ -368,16 +369,24 @@ def test_artikel_wird_ueber_die_studio_maske_angelegt_und_bearbeitet(client, eng
     assert angelegt.json()["tenant_id"] == HAUS_A
 
     pfad = f"/api/v1/articles/{kennung}/actions/bearbeiten"
+    # Kontenfindungsgruppe (Paket 2.2): nur eine angelegte Gruppe; sie steht als Zuordnung, nicht als Spalte.
+    gruppe = f"KFG-{uuid.uuid4().hex[:6]}"
+    with engine.begin() as conn:
+        conn.execute(text("INSERT INTO domain_shared.funktionale_gruppen (tenant_id, gruppenart, schluessel, "
+                          "bezeichnung) VALUES (:t, 'kontenfindung', :s, :s)"), {"t": HAUS_A, "s": gruppe})
     # Die Maske schickt den ganzen Objektkontext; Bestand ist kein Eingabefeld.
     antwort = client.post(pfad, headers=kopf(), json={
-        **angelegt.json(), "sales_price": 219.0, "warengruppe": "Getreide", "current_stock": 999})
+        **angelegt.json(), "sales_price": 219.0, "kontenfindungsgruppe": gruppe, "current_stock": 999})
     assert antwort.status_code == 200, antwort.text
     assert antwort.json()["success"] is True, antwort.json()
-    artikel = zeile(engine, "SELECT sales_price, purchase_price, warengruppe, current_stock "
+    artikel = zeile(engine, "SELECT sales_price, purchase_price, current_stock "
                             "FROM domain_inventory.articles WHERE id::text = :id", id=kennung)
-    assert (float(artikel["sales_price"]), float(artikel["purchase_price"]), artikel["warengruppe"]) == (
-        219.0, 198.0, "Getreide")
+    assert (float(artikel["sales_price"]), float(artikel["purchase_price"])) == (219.0, 198.0)
     assert float(artikel["current_stock"] or 0) == 0
+    assert client.get(f"/api/v1/articles/{kennung}", headers=kopf()).json()["kontenfindungsgruppe"] == gruppe
+    unbekannt = client.post(pfad, headers=kopf(), json={"kontenfindungsgruppe": "GIBT-ES-NICHT"})
+    assert unbekannt.json()["success"] is False
+    assert client.get(f"/api/v1/articles/{kennung}", headers=kopf()).json()["kontenfindungsgruppe"] == gruppe
 
     fremd = client.post(pfad, headers=kopf(HAUS_B), json={"sales_price": 1.0})
     assert fremd.json()["success"] is False

@@ -32666,6 +32666,67 @@
             "app/services/warehouse_service.py"
           ]
         },
+        "artikel_funktionale_gruppen": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "artikel_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gruppenart",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gruppe_id",
+              "nullable": false,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "artikel_id",
+              "references": "domain_inventory.articles.id"
+            },
+            {
+              "column": "gruppe_id",
+              "references": "domain_shared.funktionale_gruppen.id"
+            },
+            {
+              "column": "gruppenart",
+              "references": "domain_shared.funktionale_gruppen.gruppenart"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.articles.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.funktionale_gruppen.tenant_id"
+            }
+          ],
+          "owner_domain": "inventory",
+          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id",
+            "artikel_id",
+            "gruppenart"
+          ],
+          "read_by": [
+            "app/infrastructure/models/__init__.py",
+            "app/services/funktionale_gruppen.py"
+          ],
+          "written_by": [
+            "app/services/funktionale_gruppen.py"
+          ]
+        },
         "bestandsbuchung_schluessel": {
           "columns": [
             {
@@ -55191,6 +55252,61 @@
           ],
           "written_by": [
             "app/api/v1/endpoints/forderungsgruppen.py"
+          ]
+        },
+        "funktionale_gruppen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gruppenart",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schluessel",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "aktiv",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/api/v1/endpoints/stammdaten_bearbeiten.py",
+            "app/infrastructure/models/__init__.py",
+            "app/services/funktionale_gruppen.py"
+          ],
+          "written_by": [
+            "app/api/v1/endpoints/stammdaten_bearbeiten.py",
+            "app/services/funktionale_gruppen.py"
           ]
         },
         "futtermittel_einzelfutter": {

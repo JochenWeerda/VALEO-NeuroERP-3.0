@@ -585,6 +585,10 @@
       "path": "verkauf/kunden-stamm/:id"
     },
     {
+      "module": "@/pages/einkauf/funktionale-gruppen",
+      "path": "einkauf/funktionale-gruppen"
+    },
+    {
       "module": "@/pages/verkauf/kunden-stamm-enhanced",
       "path": "verkauf/kunden-stamm-enhanced/:id"
     },

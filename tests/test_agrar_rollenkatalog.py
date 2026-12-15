@@ -4,6 +4,24 @@ import pytest
 from test_berichtsengine import sitzung  # gemeinsame transaktionale Finanz-Testdaten
 
 
+def _gruppen(db, tenant, *schluessel):
+    """Kontenfindungsgruppen anlegen (Plan 15.12.2026, Paket 2.2): Regeln nennen nur angelegte Gruppen."""
+    from app.services.funktionale_gruppen import KONTENFINDUNG, anlegen
+
+    for s in schluessel:
+        anlegen(db, tenant, KONTENFINDUNG, s)
+
+
+def _artikel_in_gruppe(db, tenant, artikel_id, nummer, gruppe):
+    from sqlalchemy import text
+
+    from app.services.funktionale_gruppen import KONTENFINDUNG, zuordnen
+
+    db.execute(text("INSERT INTO domain_inventory.articles(id, article_number, name, tenant_id) "
+                    "VALUES (:id, :nr, 'Testartikel', :t)"), {"id": artikel_id, "nr": nummer, "t": tenant})
+    zuordnen(db, tenant, artikel_id, KONTENFINDUNG, gruppe)
+
+
 def test_katalog_v1_ist_neutral_und_reproduzierbar():
     katalog = katalog_v1()
     assert len({s["code"] for s in katalog["sparten"]}) == 9
@@ -33,6 +51,7 @@ def test_regeln_sind_mandantengebunden_zeitlich_eindeutig_und_unveraenderlich(si
 
     db, tenant, konten = sitzung
     am = date(2026, 1, 5)
+    _gruppen(db, tenant, "Testgetreide")
     regel = AgrarRegel(artikelgruppe="Testgetreide", belegart="sales_invoice", sparte="getreide",
                        rolle="umsatz", konto_id=konten["8400"], gueltig_von=date(2026, 1, 1),
                        gueltig_bis=date(2026, 12, 31), freigabegrund="synthetische Freigabe")
@@ -66,8 +85,8 @@ def test_beleg_ueber_artikelgruppe_kontieren(sitzung, belegart, rolle):
 
     db, tenant, konten = sitzung
     am = date(2026, 3, 10)
-    db.execute(text("INSERT INTO domain_inventory.articles(id, article_number, name, warengruppe, tenant_id) "
-                    "VALUES (:id, 'SYN-A', 'Testartikel', 'Testgruppe', :t)"), {"id": str(uuid4()), "t": tenant})
+    _gruppen(db, tenant, "Testgruppe")
+    _artikel_in_gruppe(db, tenant, str(uuid4()), "SYN-A", "Testgruppe")
     beleg = lege_auftrag_an(db, tenant, None, "SYN-1", positionen=[{"artikel": "SYN-A", "menge": 2, "preis": 7}])
     db.execute(text("UPDATE domain_docflow.document_headers SET doc_type = :art WHERE tenant_id = :t AND id = :id"),
                {"t": tenant, "id": beleg, "art": belegart})
@@ -94,6 +113,7 @@ def test_spartenbericht_liest_die_gebuchte_regel(sitzung):
     db, tenant, konten = sitzung
     am = date(2026, 3, 10)
     schema = schema_anlegen(db, tenant, BWA_AGRAR_ENTWURF, date(2026, 1, 1))
+    _gruppen(db, tenant, "getreide", "futtermittel")
     for sparte, betrag in (("getreide", 70), ("futtermittel", 30)):
         regel = AgrarRegel(artikelgruppe=sparte, belegart="sales_invoice", rolle="umsatz", sparte=sparte,
                            konto_id=konten["8400"], gueltig_von=am, gueltig_bis=am, freigabegrund="Prüffall")
@@ -127,14 +147,13 @@ def test_lagerabgang_erfordert_bestand_und_wareneinsatz_der_gleichen_sparte(sitz
     from datetime import date
     from uuid import uuid4
 
-    from sqlalchemy import text
     from app.finance.agrar_kontierung import AgrarRegel, freigeben, lagerabgang
 
     db, tenant, konten = sitzung
     am = date(2026, 3, 10)
     artikel = str(uuid4())
-    db.execute(text("INSERT INTO domain_inventory.articles(id, article_number, name, warengruppe, tenant_id) "
-                    "VALUES (:id, 'SYN-WA', 'Testartikel', 'Testgruppe', :t)"), {"id": artikel, "t": tenant})
+    _gruppen(db, tenant, "Testgruppe")
+    _artikel_in_gruppe(db, tenant, artikel, "SYN-WA", "Testgruppe")
     assert lagerabgang(db, tenant, artikel, am) is None
     bestand = AgrarRegel(artikelgruppe="Testgruppe", belegart="lagerabgang", rolle="bestand", sparte="getreide",
                          konto_id=konten["1200"], gueltig_von=am, gueltig_bis=am, freigabegrund="Testfall")
@@ -157,6 +176,7 @@ def test_api_ordnet_freigabe_dem_bearbeiter_zu(sitzung):
     db, tenant, konten = sitzung
     am = date(2026, 3, 10)
     assert api.agrar_rollenkatalog()["version"] == 1
+    _gruppen(db, tenant, "Testgruppe")
     regel = AgrarRegel(artikelgruppe="Testgruppe", belegart="sales_invoice", rolle="umsatz", sparte="getreide",
                        konto_id=konten["8400"], gueltig_von=am, gueltig_bis=am, freigabegrund="Testfall")
     with pytest.raises(HTTPException) as fehler:
