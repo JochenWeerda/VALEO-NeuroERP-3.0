@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-15",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -2394,28 +2394,6 @@
       "mcp_tool_ids": []
     },
     {
-      "mask_id": "agrar/annahme-abrechnung",
-      "title": "Annahme abrechnung",
-      "domain": "agrar",
-      "process_keys": [],
-      "rollout_route": "/mask-rollout/agrar__annahme-abrechnung/:entityId",
-      "agent_contract_url": "/api/v1/masks/agrar/annahme-abrechnung/agent-contract",
-      "screen_definition_url": "/api/v1/masks/agrar/annahme-abrechnung/screen-definition",
-      "readiness_url": "/api/v1/masks/agrar/annahme-abrechnung/readiness",
-      "risk_summary": "low",
-      "actions": [],
-      "sensitive_fields": [],
-      "mcp_tool_ids": [
-        "agrar.contract.get",
-        "agrar.weighing_ticket.list",
-        "agrar.ration.transition",
-        "agrar.feeding.supply_handoff",
-        "agrar.feeding.actual_measure",
-        "agrar.feeding.configure_threshold",
-        "agrar.feed_analysis.transition"
-      ]
-    },
-    {
       "mask_id": "agrar/annahmen-qualitaet-nachtrag",
       "title": "Qualitaets-Nachtrag",
       "domain": "agrar",
@@ -4759,28 +4737,6 @@
       ]
     },
     {
-      "mask_id": "agrar/rechnungen-erstellen",
-      "title": "Rechnungen erstellen",
-      "domain": "agrar",
-      "process_keys": [],
-      "rollout_route": "/mask-rollout/agrar__rechnungen-erstellen/:entityId",
-      "agent_contract_url": "/api/v1/masks/agrar/rechnungen-erstellen/agent-contract",
-      "screen_definition_url": "/api/v1/masks/agrar/rechnungen-erstellen/screen-definition",
-      "readiness_url": "/api/v1/masks/agrar/rechnungen-erstellen/readiness",
-      "risk_summary": "low",
-      "actions": [],
-      "sensitive_fields": [],
-      "mcp_tool_ids": [
-        "agrar.contract.get",
-        "agrar.weighing_ticket.list",
-        "agrar.ration.transition",
-        "agrar.feeding.supply_handoff",
-        "agrar.feeding.actual_measure",
-        "agrar.feeding.configure_threshold",
-        "agrar.feed_analysis.transition"
-      ]
-    },
-    {
       "mask_id": "agrar/rohwarengruppen",
       "title": "Rohwarengruppe anlegen",
       "domain": "agrar",
@@ -5415,28 +5371,6 @@
       "agent_contract_url": "/api/v1/masks/agrar/sektion-auswahl/agent-contract",
       "screen_definition_url": "/api/v1/masks/agrar/sektion-auswahl/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/sektion-auswahl/readiness",
-      "risk_summary": "low",
-      "actions": [],
-      "sensitive_fields": [],
-      "mcp_tool_ids": [
-        "agrar.contract.get",
-        "agrar.weighing_ticket.list",
-        "agrar.ration.transition",
-        "agrar.feeding.supply_handoff",
-        "agrar.feeding.actual_measure",
-        "agrar.feeding.configure_threshold",
-        "agrar.feed_analysis.transition"
-      ]
-    },
-    {
-      "mask_id": "agrar/self-billing",
-      "title": "Self billing",
-      "domain": "agrar",
-      "process_keys": [],
-      "rollout_route": "/mask-rollout/agrar__self-billing/:entityId",
-      "agent_contract_url": "/api/v1/masks/agrar/self-billing/agent-contract",
-      "screen_definition_url": "/api/v1/masks/agrar/self-billing/screen-definition",
-      "readiness_url": "/api/v1/masks/agrar/self-billing/readiness",
       "risk_summary": "low",
       "actions": [],
       "sensitive_fields": [],

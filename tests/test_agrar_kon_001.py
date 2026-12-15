@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from decimal import Decimal
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 
@@ -55,13 +55,10 @@ class TestAgrarKontraktRestmengeUpdate:
 
         svc = self._make_svc(db)
 
-        with (
-            patch.object(svc, "_book_self_billing_credit_note"),
-        ):
-            try:
-                svc.release_acceptance("ACC-001", "final", False, False, "tester")
-            except Exception:
-                pass  # db.refresh may fail on mock
+        try:
+            svc.release_acceptance("ACC-001", "final", False, False, "tester")
+        except Exception:
+            pass  # db.refresh may fail on mock
 
         assert contract.remaining_quantity_kg == Decimal("10000")  # net_weight=0 because no ticket/positions
 

@@ -2929,10 +2929,6 @@
       "path": "agrar/qualitaet/mykotoxine"
     },
     {
-      "module": "@/pages/agrar/rechnungen-erstellen",
-      "path": "agrar/rechnungen-erstellen"
-    },
-    {
       "module": "@/pages/agrar/saatgut/royalties",
       "path": "agrar/saatgut/royalties"
     },
@@ -2943,10 +2939,6 @@
     {
       "module": "@/pages/agrar/sektion-auswahl",
       "path": "agrar/sektion-auswahl"
-    },
-    {
-      "module": "@/pages/agrar/self-billing",
-      "path": "agrar/self-billing"
     },
     {
       "module": "@/pages/agrar/silo-belegung",

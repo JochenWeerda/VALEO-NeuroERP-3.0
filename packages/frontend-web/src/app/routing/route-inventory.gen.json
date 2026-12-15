@@ -856,11 +856,6 @@
       "source": "alias"
     },
     {
-      "module": "@/pages/agrar/rechnungen-erstellen",
-      "path": "agrar/rechnungen-erstellen",
-      "source": "alias"
-    },
-    {
       "module": "@/pages/agrar/rohwarengruppen",
       "path": "agrar/rohwarengruppen",
       "source": "auto"
@@ -953,11 +948,6 @@
     {
       "module": "@/pages/agrar/sektion-auswahl",
       "path": "agrar/sektion-auswahl",
-      "source": "alias"
-    },
-    {
-      "module": "@/pages/agrar/self-billing",
-      "path": "agrar/self-billing",
       "source": "alias"
     },
     {

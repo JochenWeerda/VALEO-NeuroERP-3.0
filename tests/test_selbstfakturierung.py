@@ -4,7 +4,6 @@ Vorgabe 03.12.2026, Abschnitt 4 und Testfaelle 23 (ohne vorherige Vereinbarung) 
 """
 from __future__ import annotations
 
-import importlib.util
 import os
 import uuid
 from datetime import date, datetime
@@ -18,8 +17,6 @@ TID = "00000000-0000-0000-0000-000000000001"
 
 @pytest.fixture()
 def sitzung():
-    from alembic.migration import MigrationContext
-    from alembic.operations import Operations
     from sqlalchemy import create_engine, text
     from sqlalchemy.orm import Session
 
@@ -31,17 +28,6 @@ def sitzung():
     with create_engine(url).connect() as conn:
         tx = conn.begin()
         try:
-            vorhanden = conn.execute(text(
-                "SELECT 1 FROM information_schema.columns WHERE table_schema = 'domain_finance' "
-                "AND table_name = 'self_billing_invoices' AND column_name = 'widerspruch_am'")).scalar()
-            if not vorhanden:  # ungemergte Migration nur in dieser zurueckgerollten Transaktion
-                conn.execute(text("SET LOCAL lock_timeout = '5s'"))
-                spec = importlib.util.spec_from_file_location(
-                    "m", WURZEL / "alembic/versions/selbstfakturierung_20261203.py")
-                modul = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(modul)
-                with Operations.context(MigrationContext.configure(conn)):
-                    modul.upgrade()
             bp = f"bp-{uuid.uuid4().hex[:8]}"
             conn.execute(text("INSERT INTO domain_crm.business_partners (partner_id, tenant_id, partner_number, name_1, "
                               "status, created_at, updated_at) VALUES (:bp, :t, :bp, 'Hof', 'active', now(), now())"),
