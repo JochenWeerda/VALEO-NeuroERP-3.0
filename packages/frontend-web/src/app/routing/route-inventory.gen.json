@@ -5396,6 +5396,16 @@
       "source": "auto"
     },
     {
+      "module": "@/pages/verkauf/dauerauftraege-liste",
+      "path": "verkauf/dauerauftraege-liste",
+      "source": "alias"
+    },
+    {
+      "module": "@/pages/verkauf/dauerauftraege",
+      "path": "verkauf/dauerauftraege/:id",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/verkauf/gutschrift-buchungsvorschlaege",
       "path": "verkauf/gutschrift-buchungsvorschlaege",
       "source": "alias"

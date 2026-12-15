@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-15
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-15T15:46:12Z'
+generated_at: '2026-12-15T17:14:43Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -773,6 +773,8 @@ domains:
     - /verkauf/auftraege/neu
     - /verkauf/betriebs-auftraege
     - /verkauf/dauerauftraege
+    - /verkauf/dauerauftraege-liste
+    - /verkauf/dauerauftraege/:id
     - /verkauf/gutschrift-buchungsvorschlaege
     - /verkauf/kommissions-auftraege
     - /verkauf/kunde-neu
@@ -2473,8 +2475,8 @@ domains:
     - docs/adr/adr-artikelmodell-20261210.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1155
-  frontend_routes_mapped: 1155
+  frontend_routes_total: 1157
+  frontend_routes_mapped: 1157
   backend_services_total: 389
   backend_services_mapped: 389
   backend_endpoints_total: 494

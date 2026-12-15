@@ -585,6 +585,14 @@
       "path": "verkauf/kunden-stamm/:id"
     },
     {
+      "module": "@/pages/verkauf/dauerauftraege",
+      "path": "verkauf/dauerauftraege/:id"
+    },
+    {
+      "module": "@/pages/verkauf/dauerauftraege-liste",
+      "path": "verkauf/dauerauftraege-liste"
+    },
+    {
       "module": "@/pages/einkauf/funktionale-gruppen",
       "path": "einkauf/funktionale-gruppen"
     },

@@ -8221,6 +8221,17 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "verkauf/dauerauftraege-liste": {
+      "definition_hash": "b343a648fb002a699beb6d99bd04eb389b02650e30d1c27c237f982ca49b17c3",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "verkauf/gutschrift-buchungsvorschlaege": {
       "definition_hash": "8c9490e523166f8861e5d18943184a4ab5ab391f0caba971a8aee5c8fcb8b33b",
       "gates_passed": [

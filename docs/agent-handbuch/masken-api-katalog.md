@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (827 Masken).
+> Generiert aus `app/core/screen_definitions.py` (828 Masken).
 
 ## Übersicht
 
@@ -790,6 +790,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `verkauf/betriebs-auftraege` | Betriebs auftraege | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/betriebs-auftraege/agent-contract` |
 | `verkauf/betriebsauftrag` | Betriebsauftrag drucken | sales | niedrig | — | `GET /api/v1/masks/verkauf/betriebsauftrag/agent-contract` |
 | `verkauf/dauerauftraege` | Dauerauftrag | verkauf | mittel | — | `GET /api/v1/masks/verkauf/dauerauftraege/agent-contract` |
+| `verkauf/dauerauftraege-liste` | Dauerauftraege | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/dauerauftraege-liste/agent-contract` |
 | `verkauf/gutschrift-buchungsvorschlaege` | Gutschrift-Buchungsvorschläge | sales | niedrig | — | `GET /api/v1/masks/verkauf/gutschrift-buchungsvorschlaege/agent-contract` |
 | `verkauf/kommissions-auftraege` | Kommissions auftraege | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/kommissions-auftraege/agent-contract` |
 | `verkauf/kunde` | Kunde | verkauf | niedrig | — | `GET /api/v1/masks/verkauf/kunde/agent-contract` |
@@ -27394,6 +27395,36 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `deaktivieren` | Deaktivieren | moderate | nein | `/api/v1/dauerauftraege/{entity_id}/actions/deaktivieren` |
+
+---
+
+### `verkauf/dauerauftraege-liste` — Dauerauftraege
+
+**Zweck:** Dauerauftraege finden, den naechsten Termin sehen und den Auftrag zum Pruefen oder Deaktivieren oeffnen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/verkauf/dauerauftraege-liste/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/verkauf/dauerauftraege-liste/agent-contract` |
+| Readiness | `GET /api/v1/masks/verkauf/dauerauftraege-liste/readiness` |
+| Rollout-Route | `/mask-rollout/verkauf__dauerauftraege-liste/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/dauerauftraege?nur_aktive=false`
+
+**Beispiel-Prompts:**
+
+- Welche Dauerauftraege sind diesen Monat faellig?
+- Zeige die Dauerauftraege von Kunde 10001.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `neu` | Dauerauftrag anlegen | safe | nein | `Oeffnet die Anlage; Rechte prueft deren Anlageweg.` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
 
