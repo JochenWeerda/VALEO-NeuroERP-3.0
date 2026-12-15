@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (831 Masken).
+> Generiert aus `app/core/screen_definitions.py` (833 Masken).
 
 ## Übersicht
 
@@ -232,7 +232,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `artikel/preisstaffeln` | Preisstaffeln | lager | niedrig | — | `GET /api/v1/masks/artikel/preisstaffeln/agent-contract` |
 | `artikel/qualitaetsmerkmale` | Qualitaetsmerkmale | lager | niedrig | — | `GET /api/v1/masks/artikel/qualitaetsmerkmale/agent-contract` |
 | `artikel/rabattgruppen` | Rabattgruppen | lager | niedrig | — | `GET /api/v1/masks/artikel/rabattgruppen/agent-contract` |
-| `artikel/stamm` | Artikel | lager | niedrig | — | `GET /api/v1/masks/artikel/stamm/agent-contract` |
+| `artikel/stamm` | Artikel | lager | mittel | — | `GET /api/v1/masks/artikel/stamm/agent-contract` |
 | `artikel/stuecklisten` | Stuecklisten | lager | niedrig | — | `GET /api/v1/masks/artikel/stuecklisten/agent-contract` |
 | `artikel/texte-medien` | Texte medien | lager | niedrig | — | `GET /api/v1/masks/artikel/texte-medien/agent-contract` |
 | `artikel/umrechnungen` | Umrechnungen | lager | niedrig | — | `GET /api/v1/masks/artikel/umrechnungen/agent-contract` |
@@ -474,6 +474,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `einkauf/lieferanten-konditionen` | Lieferanten-Konditionen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/lieferanten-konditionen/agent-contract` |
 | `einkauf/lieferanten-reklamationen` | Lieferanten-Reklamationen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/lieferanten-reklamationen/agent-contract` |
 | `einkauf/mahnwesen-lieferanten` | Mahnwesen Lieferanten | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/mahnwesen-lieferanten/agent-contract` |
+| `einkauf/psm-faellig` | Pflanzenschutz: Fristen faellig | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/psm-faellig/agent-contract` |
+| `einkauf/psm-fristen` | Pflanzenschutz-Fristen | einkauf | mittel | — | `GET /api/v1/masks/einkauf/psm-fristen/agent-contract` |
 | `einkauf/rechnung-abgleich-liste` | Rechnungsabgleich | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/rechnung-abgleich-liste/agent-contract` |
 | `einkauf/reports` | Reports | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/reports/agent-contract` |
 | `einkauf/retouren-liste` | Retouren | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/retouren-liste/agent-contract` |
@@ -14531,6 +14533,79 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
+### `einkauf/psm-faellig` — Pflanzenschutz: Fristen faellig
+
+**Zweck:** Pflanzenschutzmittel finden, deren Zulassung oder Abverkaufsfrist endet oder die gesperrt sind.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/einkauf/psm-faellig/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/einkauf/psm-faellig/agent-contract` |
+| Readiness | `GET /api/v1/masks/einkauf/psm-faellig/readiness` |
+| Rollout-Route | `/mask-rollout/einkauf__psm-faellig/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/psm-fristen/faellig`
+
+**MCP-Tools (Domäne):**
+
+- `einkauf.bestellung.list` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.bestellung.status` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.angebot.bestellen` — scope `einkauf:write`, Risiko mittel
+- `einkauf.anlieferavis.wareneingang` — scope `einkauf:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Pflanzenschutzmittel duerfen nicht mehr verkauft werden?
+- Wo fehlt die Abverkaufsfrist?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `einkauf/psm-fristen` — Pflanzenschutz-Fristen
+
+**Zweck:** Fristen aus Widerrufs- oder Ablaufbescheid erfassen; sie steuern Hinweis und Sperre im Verkauf.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/einkauf/psm-fristen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/einkauf/psm-fristen/agent-contract` |
+| Readiness | `GET /api/v1/masks/einkauf/psm-fristen/readiness` |
+| Rollout-Route | `/mask-rollout/einkauf__psm-fristen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/psm-fristen`
+
+**MCP-Tools (Domäne):**
+
+- `einkauf.bestellung.list` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.bestellung.status` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.angebot.bestellen` — scope `einkauf:write`, Risiko mittel
+- `einkauf.anlieferavis.wareneingang` — scope `einkauf:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Bis wann darf das Mittel 024567-00 verkauft werden?
+- Welche Mittel sind widerrufen?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `erfassen` | Frist erfassen | moderate | nein | `/api/v1/stammdaten/psm-fristen` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
 ### `einkauf/rechnung-abgleich-liste` — Rechnungsabgleich
 
 **Zweck:** Rechnungen zum Abgleich finden.
@@ -20424,6 +20499,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `kalkulation` → `/api/v1/margenkontrolle/artikel/{entity_id}/kalkulation/zeilen`
 - `nebenkostenvorgaben` → `/api/v1/margenkontrolle/artikel/{entity_id}/nebenkostenvorgaben`
 - `saatgutberatung` → `/api/v1/saatgutberatung/{entity_id}/zeilen`
+- `kennungen` → `/api/v1/articles/{entity_id}/kennungen`
 
 **MCP-Tools (Domäne):**
 
@@ -20446,6 +20522,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `bearbeiten` | Bearbeiten | safe | nein | `/api/v1/articles/{entity_id}/actions/bearbeiten` |
+| `kennung_anlegen` | Kennung anlegen | safe | nein | `/api/v1/articles/{entity_id}/kennungen` |
+| `kennung_beenden` | Kennung beenden | moderate | nein | `/api/v1/articles/{entity_id}/kennungen/actions/beenden` |
 
 ---
 

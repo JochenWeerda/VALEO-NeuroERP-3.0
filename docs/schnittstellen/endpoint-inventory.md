@@ -62,6 +62,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `article_extensions` | Article extension endpoints (l3c-artikel extras) |
 | `articles` | Inventory Articles management endpoints. |
 | `artikel_bestandteile` | Artikel-Bestandteile — Qualitätsmerkmale und Inhaltsstoffe. |
+| `artikel_kennungen` | Kennungen des Artikels: GTIN je Verpackung, Herstellernummer, BVL-Kennnummer, STV-Zahlencode, Sonstige. |
 | `artikel_mengeneinheiten` | Mengeneinheiten und Mengeneinheitengruppen — Artikelstamm. |
 | `artikel_stamm_ext` | Artikelstamm-Erweiterungen: Folgeartikel, Inventurgruppen, Wiegungsgruppen. |
 | `artikel_stoffstrom` | Artikelstoffstrom — THG/CO2-Bewertung und Nachhaltigkeitsattribute je Artikel. |
@@ -400,6 +401,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `projection_consumer` | Projektions-Consumer API — Wave 4 AP2 |
 | `projekte` | Projekte — vollständiges CRUD inkl. Aufgaben. |
 | `prospecting` | Prospecting API Endpoints |
+| `psm_fristen` | Pflanzenschutz-Fristen: Erfassung aus Bescheid, Arbeitsliste, Pruefung eines Verkaufsbelegs. |
 | `purchase_invoice_verification` | Einkauf — 3-Wege-Match (Purchase Order / Goods Receipt / Invoice Receipt) |
 | `quadriga_connector` | Quadriga-Connector API – Konfiguration und Sync für Quadriga-Anbindung. |
 | `quality_evidence` | INTEGRATION-EVIDENCE-BOARD-001 — GET /admin/quality-evidence/ aggregiert Qualitätsnachweise. |

@@ -16068,6 +16068,7 @@
             "app/services/o2c_chain_service.py",
             "app/services/procurement_match_service.py",
             "app/services/procurement_service.py",
+            "app/services/psm_fristen.py",
             "app/services/sales_credit_service.py",
             "app/services/sales_match_service.py",
             "app/services/sales_offer_import.py",
@@ -16341,6 +16342,7 @@
             "app/services/preisbezug_position.py",
             "app/services/procurement_match_service.py",
             "app/services/procurement_service.py",
+            "app/services/psm_fristen.py",
             "app/services/saatgut_position.py",
             "app/services/sales_match_service.py",
             "app/services/warehouse_service.py"
@@ -31945,11 +31947,6 @@
               "type": "character varying"
             },
             {
-              "name": "barcode",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
               "name": "currency",
               "nullable": true,
               "type": "character varying"
@@ -32091,16 +32088,6 @@
             },
             {
               "name": "duengemittel_inhalte_bezeichnung",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "ean_code",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "alt_ean_code",
               "nullable": true,
               "type": "character varying"
             },
@@ -32624,6 +32611,7 @@
             "app/infrastructure/models/l3c_models.py",
             "app/seeds/inventory_seed.py",
             "app/services/agri_flush_booking.py",
+            "app/services/artikel_kennungen.py",
             "app/services/beleg_artikel.py",
             "app/services/beleg_positionsauswahl.py",
             "app/services/bestandsbewertung.py",
@@ -32643,6 +32631,7 @@
             "app/services/preisbezug_position.py",
             "app/services/preisfindung_service.py",
             "app/services/procurement_service.py",
+            "app/services/psm_fristen.py",
             "app/services/saatgut_position.py",
             "app/services/saatgutberatung.py",
             "app/services/spiegel_preise.py",
@@ -32725,6 +32714,101 @@
           ],
           "written_by": [
             "app/services/funktionale_gruppen.py"
+          ]
+        },
+        "artikel_kennungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "artikel_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "typ",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "code",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "mengeneinheit",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "aussteller_nr",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "hauptkennung",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "gueltig_ab",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "bemerkung",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "angelegt_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "artikel_id",
+              "references": "domain_inventory.articles.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.articles.tenant_id"
+            }
+          ],
+          "owner_domain": "inventory",
+          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/api/v1/endpoints/scan.py",
+            "app/infrastructure/models/__init__.py",
+            "app/services/articles_service.py",
+            "app/services/artikel_kennungen.py",
+            "app/services/psm_fristen.py"
+          ],
+          "written_by": [
+            "app/services/artikel_kennungen.py"
           ]
         },
         "bestandsbuchung_schluessel": {
@@ -58798,7 +58882,8 @@
             "id"
           ],
           "read_by": [
-            "app/services/katalog/import_lauf.py"
+            "app/services/katalog/import_lauf.py",
+            "app/services/psm_fristen.py"
           ],
           "written_by": [
             "app/services/katalog/import_lauf.py"
@@ -62171,6 +62256,79 @@
           ],
           "written_by": [
             "app/services/finance_read_model_service.py"
+          ]
+        },
+        "psm_fristen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "kennnummer",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "abverkauf_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "aufbrauch_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "widerrufen_am",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "fundstelle",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "bemerkung",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/katalog/provider_bvl_psm.py",
+            "app/services/psm_fristen.py"
+          ],
+          "written_by": [
+            "app/services/psm_fristen.py"
           ]
         },
         "rations_zugang": {

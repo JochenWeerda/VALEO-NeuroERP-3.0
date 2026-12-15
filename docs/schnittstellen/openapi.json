@@ -13142,19 +13142,6 @@
       "Article": {
         "description": "Full article schema",
         "properties": {
-          "alt_ean_code": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Alternative EAN code",
-            "title": "Alt Ean Code"
-          },
           "analyse_feuchtigkeit": {
             "anyOf": [
               {
@@ -13227,19 +13214,6 @@
             "description": "Available stock quantity",
             "title": "Available Stock",
             "type": "string"
-          },
-          "barcode": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Barcode/EAN",
-            "title": "Barcode"
           },
           "berechne_zu_abschlag_auf_netto": {
             "default": false,
@@ -13371,7 +13345,7 @@
                 "type": "null"
               }
             ],
-            "description": "EAN code",
+            "description": "Haupt-GTIN aus den Artikelkennungen (lesend; bei Anlage als Kennung angelegt)",
             "title": "Ean Code"
           },
           "einfuegen_summe_nach_zu_abschlag": {
@@ -14140,19 +14114,6 @@
       "ArticleCreate": {
         "description": "Schema for creating an article.\n\nDer Mandant kommt aus dem geprueften Kontext; ein abweichender Wert wird mit 403 abgewiesen. Bis 20.10.2026 war das\nFeld Pflicht, und die Artikelmaske schickte einen eingebauten Mandanten mit — Anlage scheiterte in jedem anderen.",
         "properties": {
-          "alt_ean_code": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Alternative EAN code",
-            "title": "Alt Ean Code"
-          },
           "analyse_feuchtigkeit": {
             "anyOf": [
               {
@@ -14239,19 +14200,6 @@
             "minLength": 1,
             "title": "Article Number",
             "type": "string"
-          },
-          "barcode": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Barcode/EAN",
-            "title": "Barcode"
           },
           "berechne_zu_abschlag_auf_netto": {
             "default": false,
@@ -14351,7 +14299,7 @@
                 "type": "null"
               }
             ],
-            "description": "EAN code",
+            "description": "Haupt-GTIN aus den Artikelkennungen (lesend; bei Anlage als Kennung angelegt)",
             "title": "Ean Code"
           },
           "einfuegen_summe_nach_zu_abschlag": {
@@ -15499,19 +15447,6 @@
             ],
             "description": "Unique article number",
             "title": "Article Number"
-          },
-          "barcode": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Barcode/EAN",
-            "title": "Barcode"
           },
           "bio_kennzeichnung": {
             "anyOf": [
@@ -24539,6 +24474,160 @@
           "status"
         ],
         "title": "BewerbungOut",
+        "type": "object"
+      },
+      "BewertungOut": {
+        "properties": {
+          "abverkauf_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abverkauf Bis"
+          },
+          "artikel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikel"
+          },
+          "artikel_id": {
+            "title": "Artikel Id",
+            "type": "string"
+          },
+          "artikelnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikelnummer"
+          },
+          "aufbrauch_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aufbrauch Bis"
+          },
+          "frist_quelle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frist Quelle"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kennnummer": {
+            "title": "Kennnummer",
+            "type": "string"
+          },
+          "meldung": {
+            "title": "Meldung",
+            "type": "string"
+          },
+          "mittel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mittel"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "stichtag": {
+            "format": "date",
+            "title": "Stichtag",
+            "type": "string"
+          },
+          "stufe": {
+            "enum": [
+              "ok",
+              "hinweis",
+              "klaerfall",
+              "sperre"
+            ],
+            "title": "Stufe",
+            "type": "string"
+          },
+          "widerrufen_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Widerrufen Am"
+          },
+          "zulassung_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zulassung Bis"
+          }
+        },
+        "required": [
+          "artikel_id",
+          "kennnummer",
+          "stichtag",
+          "stufe",
+          "meldung"
+        ],
+        "title": "BewertungOut",
         "type": "object"
       },
       "BillingConfig": {
@@ -76810,6 +76899,214 @@
         "title": "FremdwarenCreate",
         "type": "object"
       },
+      "FristIn": {
+        "properties": {
+          "abverkauf_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abverkauf Bis"
+          },
+          "aufbrauch_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aufbrauch Bis"
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "fundstelle": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Aktenzeichen oder Link des Bescheids",
+            "title": "Fundstelle"
+          },
+          "kennnummer": {
+            "description": "BVL-Kennnummer, z. B. 024567-00",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Kennnummer",
+            "type": "string"
+          },
+          "quelle": {
+            "enum": [
+              "bvl",
+              "bescheid",
+              "manuell"
+            ],
+            "title": "Quelle",
+            "type": "string"
+          },
+          "widerrufen_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Widerrufen Am"
+          }
+        },
+        "required": [
+          "kennnummer",
+          "quelle"
+        ],
+        "title": "FristIn",
+        "type": "object"
+      },
+      "FristOut": {
+        "properties": {
+          "abverkauf_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abverkauf Bis"
+          },
+          "aufbrauch_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aufbrauch Bis"
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "erfasst_am": {
+            "format": "date-time",
+            "title": "Erfasst Am",
+            "type": "string"
+          },
+          "erfasst_von": {
+            "title": "Erfasst Von",
+            "type": "string"
+          },
+          "fundstelle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fundstelle"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kennnummer": {
+            "title": "Kennnummer",
+            "type": "string"
+          },
+          "mittel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mittel"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "widerrufen_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Widerrufen Am"
+          },
+          "zulassung_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zulassung Bis"
+          }
+        },
+        "required": [
+          "kennnummer",
+          "quelle",
+          "erfasst_von",
+          "erfasst_am"
+        ],
+        "title": "FristOut",
+        "type": "object"
+      },
       "FromLieferscheinCreate": {
         "properties": {
           "anwender": {
@@ -92675,6 +92972,248 @@
           "freigeschaltet"
         ],
         "title": "KatalogQuelleOut",
+        "type": "object"
+      },
+      "KennungBeendenIn": {
+        "properties": {
+          "code": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "gueltig_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Letzter Gueltigkeitstag; Standard heute",
+            "title": "Gueltig Bis"
+          },
+          "typ": {
+            "anyOf": [
+              {
+                "enum": [
+                  "gtin",
+                  "herstellernummer",
+                  "bvl_kennnummer",
+                  "stv_zahlencode",
+                  "sonstige"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typ"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "KennungBeendenIn",
+        "type": "object"
+      },
+      "KennungIn": {
+        "properties": {
+          "aussteller_nr": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Partnernummer des Ausstellers",
+            "title": "Aussteller Nr"
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "code": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Code",
+            "type": "string"
+          },
+          "gueltig_ab": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Ab"
+          },
+          "gueltig_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Bis"
+          },
+          "hauptkennung": {
+            "default": false,
+            "description": "Haupt-GTIN des Artikels",
+            "title": "Hauptkennung",
+            "type": "boolean"
+          },
+          "mengeneinheit": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Verpackungseinheit der GTIN, z. B. Sack",
+            "title": "Mengeneinheit"
+          },
+          "typ": {
+            "enum": [
+              "gtin",
+              "herstellernummer",
+              "bvl_kennnummer",
+              "stv_zahlencode",
+              "sonstige"
+            ],
+            "title": "Typ",
+            "type": "string"
+          }
+        },
+        "required": [
+          "typ",
+          "code"
+        ],
+        "title": "KennungIn",
+        "type": "object"
+      },
+      "KennungOut": {
+        "properties": {
+          "angelegt_am": {
+            "format": "date-time",
+            "title": "Angelegt Am",
+            "type": "string"
+          },
+          "angelegt_von": {
+            "title": "Angelegt Von",
+            "type": "string"
+          },
+          "artikel_id": {
+            "title": "Artikel Id",
+            "type": "string"
+          },
+          "aussteller_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aussteller Nr"
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "gueltig_ab": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Ab"
+          },
+          "gueltig_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Bis"
+          },
+          "hauptkennung": {
+            "title": "Hauptkennung",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mengeneinheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mengeneinheit"
+          },
+          "typ": {
+            "title": "Typ",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "artikel_id",
+          "typ",
+          "code",
+          "hauptkennung",
+          "angelegt_von",
+          "angelegt_am"
+        ],
+        "title": "KennungOut",
         "type": "object"
       },
       "KennzahlSubmitRequest": {
@@ -240745,7 +241284,7 @@
         "operationId": "list_articles_api_v1_articles__get",
         "parameters": [
           {
-            "description": "Search in name, number or barcode",
+            "description": "Suche in Name, Nummer, Volltext und Artikelkennungen (GTIN, Herstellernummer ...)",
             "in": "query",
             "name": "search",
             "required": false,
@@ -240758,7 +241297,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Search in name, number or barcode",
+              "description": "Suche in Name, Nummer, Volltext und Artikelkennungen (GTIN, Herstellernummer ...)",
               "title": "Search"
             }
           },
@@ -242033,6 +242572,172 @@
           }
         ],
         "summary": "Article suppliers abrufen",
+        "tags": [
+          "inventory",
+          "articles"
+        ]
+      }
+    },
+    "/api/v1/articles/{artikel_id}/kennungen": {
+      "get": {
+        "operationId": "liste_api_v1_articles__artikel_id__kennungen_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artikel_id",
+            "required": true,
+            "schema": {
+              "title": "Artikel Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KennungOut"
+                  },
+                  "title": "Response Liste Api V1 Articles  Artikel Id  Kennungen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kennungen des Artikels",
+        "tags": [
+          "inventory",
+          "articles"
+        ]
+      },
+      "post": {
+        "operationId": "anlegen_api_v1_articles__artikel_id__kennungen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artikel_id",
+            "required": true,
+            "schema": {
+              "title": "Artikel Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KennungIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KennungOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kennung am Artikel anlegen",
+        "tags": [
+          "inventory",
+          "articles"
+        ]
+      }
+    },
+    "/api/v1/articles/{artikel_id}/kennungen/actions/beenden": {
+      "post": {
+        "operationId": "beenden_api_v1_articles__artikel_id__kennungen_actions_beenden_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artikel_id",
+            "required": true,
+            "schema": {
+              "title": "Artikel Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KennungBeendenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KennungOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kennung des Artikels beenden",
         "tags": [
           "inventory",
           "articles"
@@ -332182,7 +332887,7 @@
         "operationId": "list_articles_api_v1_inventory_articles__get",
         "parameters": [
           {
-            "description": "Search in name, number or barcode",
+            "description": "Suche in Name, Nummer, Volltext und Artikelkennungen (GTIN, Herstellernummer ...)",
             "in": "query",
             "name": "search",
             "required": false,
@@ -332195,7 +332900,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Search in name, number or barcode",
+              "description": "Suche in Name, Nummer, Volltext und Artikelkennungen (GTIN, Herstellernummer ...)",
               "title": "Search"
             }
           },
@@ -404534,7 +405239,7 @@
     },
     "/api/v1/scan/barcode": {
       "post": {
-        "description": "Barcode-Lookup: sucht Artikel per EAN, Artikelnummer oder internem Code.\n\nRückgabe enthält Artikel-Stammdaten + aktuellen Bestand im angegebenen Lager.\nFalls der Artikel nicht gefunden wird, wird `gefunden=False` zurückgegeben\n(kein 404) — das ermöglicht Fremdware-Erkennung im Frontend.\n\nDer Mandant kommt aus dem Kontext; bis 07.10.2026 aus einem Query-Parameter,\nsonst aus dem Standardmandanten — der Scanner fand fremde Artikel samt Bestand.",
+        "description": "Barcode-Lookup: sucht Artikel per Kennung (GTIN, Herstellernummer, ...) oder Artikelnummer.\n\nRückgabe enthält Artikel-Stammdaten + aktuellen Bestand im angegebenen Lager.\nFalls der Artikel nicht gefunden wird, wird `gefunden=False` zurückgegeben\n(kein 404) — das ermöglicht Fremdware-Erkennung im Frontend.\n\nDer Mandant kommt aus dem Kontext; bis 07.10.2026 aus einem Query-Parameter,\nsonst aus dem Standardmandanten — der Scanner fand fremde Artikel samt Bestand.",
         "operationId": "scan_barcode_api_v1_scan_barcode_post",
         "requestBody": {
           "content": {
@@ -408388,6 +409093,190 @@
         "summary": "Katalogquelle importieren (protokollierter Lauf)",
         "tags": [
           "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/psm-fristen": {
+      "get": {
+        "operationId": "liste_api_v1_stammdaten_psm_fristen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FristOut"
+                  },
+                  "title": "Response Liste Api V1 Stammdaten Psm Fristen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Erfasste Pflanzenschutz-Fristen",
+        "tags": [
+          "Stammdaten - Pflanzenschutz-Fristen"
+        ]
+      },
+      "post": {
+        "operationId": "erfassen_api_v1_stammdaten_psm_fristen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FristIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FristOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Frist erfassen oder ersetzen",
+        "tags": [
+          "Stammdaten - Pflanzenschutz-Fristen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/psm-fristen/belege/{doc_id}": {
+      "get": {
+        "operationId": "beleg_api_v1_stammdaten_psm_fristen_belege__doc_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "doc_id",
+            "required": true,
+            "schema": {
+              "title": "Doc Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BewertungOut"
+                  },
+                  "title": "Response Beleg Api V1 Stammdaten Psm Fristen Belege  Doc Id  Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pflanzenschutz-Pruefung der Positionen eines Verkaufsbelegs",
+        "tags": [
+          "Stammdaten - Pflanzenschutz-Fristen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/psm-fristen/faellig": {
+      "get": {
+        "operationId": "faellig_api_v1_stammdaten_psm_fristen_faellig_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "stichtag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stichtag"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BewertungOut"
+                  },
+                  "title": "Response Faellig Api V1 Stammdaten Psm Fristen Faellig Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Artikel mit Pflanzenschutz-Hinweis, Klaerfall oder Sperre",
+        "tags": [
+          "Stammdaten - Pflanzenschutz-Fristen"
         ]
       }
     },
