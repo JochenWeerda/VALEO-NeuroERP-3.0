@@ -102,14 +102,14 @@ Wirkung fehlt), **fehlend**, **redundant** (mehrere Orte fuer dieselbe Sache), *
 | Artikel-Gruppe | `articles.warengruppe` (Freitext) + `domain_shared.warengruppen`/`oberwarengruppen`/`hauptwarengruppen` | teilweise - kein Fremdschluessel |
 | Artikel-Art (1000 = Normal-Artikel Lager) | `articles.lagerartikel` (bool), `category` | ungeklaert - kein Artikelart-Schluessel |
 | Sort.-Nr. | - | fehlend |
-| Artikel gesperrt | `articles.is_active`, `domain_shared.artikel_sperren`, `domain_compliance.compliance_artikel_sperre_audit` | redundant - Sperre an zwei Orten |
+| Artikel gesperrt | Sperre: `domain_shared.artikel_sperren` (Zustand) + `compliance_artikel_sperre_audit` (Geschichte), ein Dienst `app/services/compliance_artikel_sperre.py`; `articles.is_active` = Auslauf, keine Sperre | vorhanden (15.12.2026) - Auswahl und Vorbelegung im Beleg beachten die Sperre |
 | Selektionen | `domain_inventory.article_selections` | vorhanden |
 | Haupt-Artikel-Nr. | - | **fehlend** (Kandidat a.eins Artikelstamm, ungeklaert) |
 | Varianten (Reiter) | - | **fehlend** (Kandidat a.eins Auspraegung, ungeklaert) |
 | Alternativ-Artikel 1-5 | - | fehlend |
 | Folgeartikel | `domain_shared.artikel_folgeartikel` (Artikelnummern als Text) | teilweise - kein Fremdschluessel |
 | Baugruppe (2 Reiter) | `domain_shared.stuecklisten`/`stuecklisten_positionen`, `artikel_bestandteile_def`/`_zuordnung` | ungeklaert - welche Struktur der L3-Baugruppe entspricht |
-| Lieferanten, Lieferanten-Art.-Nr. | `domain_inventory.article_suppliers`; `articles.lieferanten_artikelnummer`, `lieferantennummer`, `supplier_number` | redundant - Lieferant am Artikel dreifach |
+| Lieferanten, Lieferanten-Art.-Nr. | `domain_inventory.article_suppliers` (bevorzugt: `bevorzugte_lieferanten`) | vorhanden - Spalten am Artikel entfernt 15.12.2026 |
 | Individuelle Artikelnummern | `domain_shared.individuelle_artikelnummern` | vorhanden |
 
 ### 6.2 Einheiten, Gebinde, Preisbezug (Schnitt 2b)
@@ -140,9 +140,9 @@ Wirkung fehlt), **fehlend**, **redundant** (mehrere Orte fuer dieselbe Sache), *
 
 | L3 | VALEO-Artefakt | Stand |
 |---|---|---|
-| Kontrakt erlaubt, Chargen-/Serien-Nr., Bioware, Waage-Artikel, PflSchG, Explosivstoff-Ausgangsstoff, nur Einzelverkauf, Umbuchung bei LS-Freigabe | `articles.kontrakt_erlaubt`, `chargen_nr_erforderlich`/`chargenpflicht`, `serien_nr_erforderlich`, `bioware`/`bio_kennzeichnung`, `waage_artikel`, `pflanzenschutzmittel`, `explosionsstoff`, `nur_einzelverkauf`, `artikel_umbuchung_bei_ls_freigabe` | vorhanden (Felder); Chargen- und Bio-Kennzeichen doppelt; Wirkung je Kennzeichen ungeprueft |
+| Kontrakt erlaubt, Chargen-/Serien-Nr., Bioware, Waage-Artikel, PflSchG, Explosivstoff-Ausgangsstoff, nur Einzelverkauf, Umbuchung bei LS-Freigabe | `articles.kontrakt_erlaubt`, `chargenpflicht`, `serien_nr_erforderlich`, `bio_kennzeichnung`, `waage_artikel`, `pflanzenschutzmittel`, `explosionsstoff`, `nur_einzelverkauf`, `artikel_umbuchung_bei_ls_freigabe` | vorhanden (Felder); Chargen- und Bio-Kennzeichen je an einem Ort (15.12.2026); Wirkung je Kennzeichen ungeprueft |
 | Haltbarkeit, Regal-Flaeche, Min.-Menge Auftrag, Kostenstelle, Duengemittel-Inhalte | `haltbarkeit_tage`, `regal_flaeche`, `min_menge_auftrag`, `kostenstelle`, `duengemittel_inhalte_*` | vorhanden |
-| EAN, alternative EAN | `ean_code`, `alt_ean_code`, `domain_inventory.article_alternative_eans` (nur `create_all`) | redundant |
+| EAN, alternative EAN | `ean_code`, `alt_ean_code` (Scan findet beide; `article_alternative_eans` entfernt 15.12.2026) | vorhanden; `barcode` als dritter Ort noch offen |
 | Webportal, Intrastat, Etiketten | `web_sichtbar`, `web_preis_auf_anfrage`, `intrastat_warennr`/`zolltarifnummer`, `etikett_*` | vorhanden |
 | Belegartbezogener Druck der Beschreibung | `druck_anfrage` ... `druck_wiegeschein`, `druck_statt_artikel_bezeichnung`, `druck_zusaetzlich` | vorhanden (Felder) - Wirkung in DocFlow-Vorlagen ungeprueft |
 | LH: Kauf-Abrechnung, MVA, Mahlerzeugnis, Schnittstellen-Nr., Nachhaltige Biomasse, Waage-Etikett, NaWaRo, Getreidemeldung, MVO | `kaufabrechnung`, `mva_kontrakt`, `mahlerzeugnis`, `schnittstelle_*`, `nachhaltige_biomasse`, `waage_etikett_art`, `nawaro_endprodukt`, `getreidemeldung_*`, `mvo_*` | vorhanden |

@@ -103,7 +103,6 @@ _ARTIKEL_STAMM = [
     _feld("hersteller", "Hersteller"),
     _feld("herkunftsland", "Herkunftsland (ISO)", width=80),
     _feld("ean_code", "EAN", readOnly=True),
-    _feld("lieferantennummer", "Hauptlieferant"),
 ]
 _ARTIKEL_PREISE = [
     _feld("sales_price", "Verkaufspreis", "currency", required=True),

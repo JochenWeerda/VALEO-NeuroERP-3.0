@@ -158,7 +158,6 @@ def to_article_schema(row: ArticleModel) -> Article:
             "analyse_sonstiges": getattr(row, "analyse_sonstiges", None),
             "ean_code": getattr(row, "ean_code", None),
             "alt_ean_code": getattr(row, "alt_ean_code", None),
-            "lieferanten_artikelnummer": getattr(row, "lieferanten_artikelnummer", None),
             "kunden_artikelnummer": getattr(row, "kunden_artikelnummer", None),
             "verwendungszweck": getattr(row, "verwendungszweck", None),
             "nachhaltige_biomasse": _bool_attr(row, "nachhaltige_biomasse"),
@@ -176,12 +175,10 @@ def to_article_schema(row: ArticleModel) -> Article:
             "warenrueckverguetung": _bool_attr(row, "warenrueckverguetung"),
             "bonus_faehig": _bool_attr(row, "bonus_faehig"),
             "rabattfaehig": _bool_attr(row, "rabattfaehig", True),
-            "lieferantennummer": row.lieferantennummer,
             "unit": row.unit,
             "category": row.category,
             "subcategory": row.subcategory,
             "barcode": row.barcode,
-            "supplier_number": row.supplier_number,
             "customer_article_number": getattr(row, "customer_article_number", None),
             "purchase_price": row.purchase_price,
             "sales_price": row.sales_price,
@@ -327,3 +324,20 @@ def artikel_fuer(row, user: Optional[dict]) -> Article:
     """Artikel lesen; den Einkaufspreis nur mit Sicht auf EK und Marge (Spec preisbezug-saatguteinheiten)."""
     artikel = to_article_schema(row)
     return artikel if hat_marge_sicht(user) else artikel.model_copy(update={"purchase_price": None})
+
+
+def bevorzugte_lieferanten(db: Session, tenant_id: str, artikel_ids: list[str]) -> dict[str, str]:
+    """Partner-ID des bevorzugten Lieferanten je Artikel (Plan 15.12.2026, Paket 2.1).
+
+    Der Lieferant steht an einem Ort, ``domain_inventory.article_suppliers``; der Artikel selbst traegt keine
+    Lieferantennummer mehr. Ohne bevorzugten Eintrag gilt der zuletzt bezogene, sonst der zuerst angelegte."""
+    from sqlalchemy import bindparam, text
+
+    if not artikel_ids:
+        return {}
+    zeilen = db.execute(text(
+        "SELECT DISTINCT ON (article_id) article_id, partner_id FROM domain_inventory.article_suppliers "
+        "WHERE tenant_id = :t AND article_id IN :ids "
+        "ORDER BY article_id, is_preferred DESC NULLS LAST, letzter_bezug DESC NULLS LAST, created_at"
+    ).bindparams(bindparam("ids", expanding=True)), {"t": tenant_id, "ids": list(artikel_ids)}).all()
+    return {str(artikel_id): str(partner_id) for artikel_id, partner_id in zeilen}

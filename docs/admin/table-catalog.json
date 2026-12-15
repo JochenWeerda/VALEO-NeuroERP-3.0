@@ -7498,10 +7498,10 @@
             "id"
           ],
           "read_by": [
-            "app/services/compliance_sperre_audit_service.py"
+            "app/services/compliance_artikel_sperre.py"
           ],
           "written_by": [
-            "app/services/compliance_sperre_audit_service.py"
+            "app/services/compliance_artikel_sperre.py"
           ]
         },
         "compliance_pcn_meldungen": {
@@ -31581,60 +31581,6 @@
             "app/services/supply_chain_trace_service.py"
           ]
         },
-        "article_alternative_eans": {
-          "columns": [
-            {
-              "name": "id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "article_id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "ean_code",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "bezeichnung",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "is_primary",
-              "nullable": true,
-              "type": "boolean"
-            },
-            {
-              "name": "created_at",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            },
-            {
-              "name": "updated_at",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            }
-          ],
-          "foreign_keys": [
-            {
-              "column": "article_id",
-              "references": "domain_inventory.articles.id"
-            }
-          ],
-          "owner_domain": "inventory",
-          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
-          "placement": "native",
-          "primary_key": [
-            "id"
-          ],
-          "read_by": [
-            "app/infrastructure/models/__init__.py"
-          ]
-        },
         "article_analyses": {
           "columns": [
             {
@@ -32195,6 +32141,7 @@
           "read_by": [
             "app/api/v1/endpoints/einkauf_ab_erfassung.py",
             "app/infrastructure/models/__init__.py",
+            "app/services/articles_service.py",
             "app/services/rations_readiness_service.py"
           ]
         },
@@ -32282,11 +32229,6 @@
             },
             {
               "name": "barcode",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "supplier_number",
               "nullable": true,
               "type": "character varying"
             },
@@ -32406,11 +32348,6 @@
               "type": "boolean"
             },
             {
-              "name": "lieferantennummer",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
               "name": "description2",
               "nullable": true,
               "type": "text"
@@ -32447,11 +32384,6 @@
             },
             {
               "name": "alt_ean_code",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "lieferanten_artikelnummer",
               "nullable": true,
               "type": "character varying"
             },
@@ -32581,17 +32513,7 @@
               "type": "boolean"
             },
             {
-              "name": "chargen_nr_erforderlich",
-              "nullable": true,
-              "type": "boolean"
-            },
-            {
               "name": "serien_nr_erforderlich",
-              "nullable": true,
-              "type": "boolean"
-            },
-            {
-              "name": "bioware",
               "nullable": true,
               "type": "boolean"
             },
@@ -32988,6 +32910,7 @@
             "app/services/beleg_artikel.py",
             "app/services/beleg_positionsauswahl.py",
             "app/services/bestandsbewertung.py",
+            "app/services/compliance_artikel_sperre.py",
             "app/services/customer_reference.py",
             "app/services/docflow_lagerzugang.py",
             "app/services/docflow_service.py",
@@ -52813,10 +52736,10 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/compliance.py"
+            "app/services/compliance_artikel_sperre.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/compliance.py"
+            "app/services/compliance_artikel_sperre.py"
           ]
         },
         "artikel_stoffstrom": {

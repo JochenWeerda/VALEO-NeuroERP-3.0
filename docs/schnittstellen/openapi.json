@@ -13633,32 +13633,6 @@
             "title": "Lagerorte",
             "type": "array"
           },
-          "lieferanten_artikelnummer": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Supplier article number",
-            "title": "Lieferanten Artikelnummer"
-          },
-          "lieferantennummer": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Preferred supplier number",
-            "title": "Lieferantennummer"
-          },
           "matchcode2": {
             "anyOf": [
               {
@@ -13962,19 +13936,6 @@
             ],
             "description": "Search term/matchcode",
             "title": "Suchbegriff"
-          },
-          "supplier_number": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Supplier article number",
-            "title": "Supplier Number"
           },
           "tenant_id": {
             "description": "Tenant ID",
@@ -14626,32 +14587,6 @@
             "title": "Lagerorte",
             "type": "array"
           },
-          "lieferanten_artikelnummer": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Supplier article number",
-            "title": "Lieferanten Artikelnummer"
-          },
-          "lieferantennummer": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Preferred supplier number",
-            "title": "Lieferantennummer"
-          },
           "matchcode2": {
             "anyOf": [
               {
@@ -14965,19 +14900,6 @@
             ],
             "description": "Search term/matchcode",
             "title": "Suchbegriff"
-          },
-          "supplier_number": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Supplier article number",
-            "title": "Supplier Number"
           },
           "tenant_id": {
             "anyOf": [
@@ -15955,19 +15877,6 @@
             "description": "Default storage locations",
             "title": "Lagerorte"
           },
-          "lieferantennummer": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Preferred supplier number",
-            "title": "Lieferantennummer"
-          },
           "matchcode2": {
             "anyOf": [
               {
@@ -16228,19 +16137,6 @@
             ],
             "description": "Search term/matchcode",
             "title": "Suchbegriff"
-          },
-          "supplier_number": {
-            "anyOf": [
-              {
-                "maxLength": 50,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Supplier article number",
-            "title": "Supplier Number"
           },
           "unit": {
             "anyOf": [
@@ -16567,6 +16463,17 @@
               }
             ],
             "title": "Bemerkung"
+          },
+          "nachweis_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nachweis Ref"
           }
         },
         "title": "ArtikelFreigabeIn",
@@ -17449,6 +17356,7 @@
           "gesperrt_bis": {
             "anyOf": [
               {
+                "format": "date",
                 "type": "string"
               },
               {
@@ -17456,6 +17364,17 @@
               }
             ],
             "title": "Gesperrt Bis"
+          },
+          "nachweis_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nachweis Ref"
           },
           "sperrgrund": {
             "title": "Sperrgrund",
@@ -251747,7 +251666,7 @@
     },
     "/api/v1/compliance/artikel-sperre": {
       "post": {
-        "description": "Setzt Artikel auf gesperrt mit Sperrgrund und optionalem Ablaufdatum.\n\nGesperrte Artikel dürfen nicht in Auftragserfassung, Produktion oder Settlement verwendet werden.\nPrüfung erfolgt über GET /compliance/artikel-sperre/{artikel_id}.",
+        "description": "Sperrt den Artikel mit Grund und optionaler Befristung. Gesperrte Artikel bietet die Belegauswahl nicht an,\nund die Positionsvorbelegung lehnt sie ab.",
         "operationId": "sperre_artikel_api_v1_compliance_artikel_sperre_post",
         "requestBody": {
           "content": {
@@ -251794,7 +251713,7 @@
     },
     "/api/v1/compliance/artikel-sperre/{artikel_id}": {
       "delete": {
-        "description": "Hebt Artikelsperre auf (Status → AUFGEHOBEN).",
+        "description": "Hebt die Sperre auf (Grund entfallen).",
         "operationId": "freigabe_artikel_api_v1_compliance_artikel_sperre__artikel_id__delete",
         "parameters": [
           {
@@ -251850,7 +251769,7 @@
         ]
       },
       "get": {
-        "description": "Gibt Sperrstatus zurück. Wird von Auftragserfassung, Settlement und Produktion aufgerufen.",
+        "description": "Wirksame Sperre des Artikels (abgelaufene Befristung zaehlt nicht).",
         "operationId": "get_artikel_sperre_api_v1_compliance_artikel_sperre__artikel_id__get",
         "parameters": [
           {
@@ -251898,7 +251817,7 @@
     },
     "/api/v1/compliance/artikel-sperren": {
       "get": {
-        "description": "Listet alle aktiven Sperren (inkl. abgelaufene werden automatisch ignoriert).",
+        "description": "Alle wirksamen Sperren; abgelaufene Befristungen zaehlen nicht.",
         "operationId": "list_artikel_sperren_api_v1_compliance_artikel_sperren_get",
         "parameters": [
           {
@@ -252010,6 +251929,7 @@
     },
     "/api/v1/compliance/artikel/{artikel_id}/sperre": {
       "post": {
+        "description": "Derselbe Dienst wie POST /artikel-sperre; ``grund`` ist ein Sperrgrund oder Freitext (dann MANUELL).",
         "operationId": "sperre_artikel_audit_api_v1_compliance_artikel__artikel_id__sperre_post",
         "parameters": [
           {
