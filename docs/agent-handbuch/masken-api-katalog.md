@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (830 Masken).
+> Generiert aus `app/core/screen_definitions.py` (827 Masken).
 
 ## Übersicht
 
@@ -89,7 +89,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `admin/webshop-bestellungen` | Webshop-Bestellungen | sales | niedrig | — | `GET /api/v1/masks/admin/webshop-bestellungen/agent-contract` |
 | `admin/workflow-editor` | Workflow editor | admin | niedrig | — | `GET /api/v1/masks/admin/workflow-editor/agent-contract` |
 | `admin/zeitachsen-editor` | Zeitachsen editor | admin | niedrig | — | `GET /api/v1/masks/admin/zeitachsen-editor/agent-contract` |
-| `agrar/annahme-abrechnung` | Annahme abrechnung | agrar | niedrig | — | `GET /api/v1/masks/agrar/annahme-abrechnung/agent-contract` |
 | `agrar/annahmen-qualitaet-nachtrag` | Qualitaets-Nachtrag | agrar | niedrig | — | `GET /api/v1/masks/agrar/annahmen-qualitaet-nachtrag/agent-contract` |
 | `agrar/biostimulanzien-liste` | Biostimulanzien | agrar | niedrig | — | `GET /api/v1/masks/agrar/biostimulanzien-liste/agent-contract` |
 | `agrar/bodenproben-liste` | Bodenproben | agrar | niedrig | — | `GET /api/v1/masks/agrar/bodenproben-liste/agent-contract` |
@@ -157,7 +156,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `agrar/qualitaet/mykotoxine` | Mykotoxine | agrar | niedrig | — | `GET /api/v1/masks/agrar/qualitaet/mykotoxine/agent-contract` |
 | `agrar/ration` | Rationsfreigabe | agrar | hoch | — | `GET /api/v1/masks/agrar/ration/agent-contract` |
 | `agrar/rations-lifecycle` | Rationen und Freigaben | agrar | niedrig | — | `GET /api/v1/masks/agrar/rations-lifecycle/agent-contract` |
-| `agrar/rechnungen-erstellen` | Rechnungen erstellen | agrar | niedrig | — | `GET /api/v1/masks/agrar/rechnungen-erstellen/agent-contract` |
 | `agrar/rohwarengruppen` | Rohwarengruppe anlegen | agrar | niedrig | — | `GET /api/v1/masks/agrar/rohwarengruppen/agent-contract` |
 | `agrar/saatgut` | Saatgut | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut/agent-contract` |
 | `agrar/saatgut-bestellungen-liste` | Saatgut-Bestellungen | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut-bestellungen-liste/agent-contract` |
@@ -181,7 +179,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `agrar/schlaege/pflanzenschutz` | Pflanzenschutz | agrar | niedrig | — | `GET /api/v1/masks/agrar/schlaege/pflanzenschutz/agent-contract` |
 | `agrar/schlaege/saat` | Saat | agrar | niedrig | — | `GET /api/v1/masks/agrar/schlaege/saat/agent-contract` |
 | `agrar/sektion-auswahl` | Sektion auswahl | agrar | niedrig | — | `GET /api/v1/masks/agrar/sektion-auswahl/agent-contract` |
-| `agrar/self-billing` | Self billing | agrar | niedrig | — | `GET /api/v1/masks/agrar/self-billing/agent-contract` |
 | `agrar/silo-belegung` | Silo belegung | agrar | niedrig | — | `GET /api/v1/masks/agrar/silo-belegung/agent-contract` |
 | `agrar/silo-qualitaet` | Silo qualitaet | agrar | niedrig | — | `GET /api/v1/masks/agrar/silo-qualitaet/agent-contract` |
 | `agrar/silo-trocknung` | Silo trocknung | agrar | niedrig | — | `GET /api/v1/masks/agrar/silo-trocknung/agent-contract` |
@@ -2410,38 +2407,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 ---
 
 ## Domäne: agrar
-
-### `agrar/annahme-abrechnung` — Annahme abrechnung
-
-**Zweck:** Stamm- und Fachmaske fuer Annahme abrechnung (agrar/annahme-abrechnung).
-
-| | |
-|---|---|
-| ScreenDefinition | `GET /api/v1/masks/agrar/annahme-abrechnung/screen-definition` |
-| Agent-Contract | `GET /api/v1/masks/agrar/annahme-abrechnung/agent-contract` |
-| Readiness | `GET /api/v1/masks/agrar/annahme-abrechnung/readiness` |
-| Rollout-Route | `/mask-rollout/agrar__annahme-abrechnung/:entityId` |
-| Adapter | `native` (temporary=nein) |
-
-**Data Sources:**
-
-- `entity` → `/api/v1/agrar/self-billing/harvest-acceptance/{entity_id}`
-
-**MCP-Tools (Domäne):**
-
-- `agrar.contract.get` — scope `agrar:read`, Risiko niedrig
-- `agrar.weighing_ticket.list` — scope `agrar:read`, Risiko niedrig
-- `agrar.ration.transition` — scope `agrar:write`, Risiko mittel
-- `agrar.feeding.supply_handoff` — scope `agrar:write`, Risiko mittel
-- `agrar.feeding.actual_measure` — scope `agrar:write`, Risiko mittel
-- `agrar.feeding.configure_threshold` — scope `agrar:write`, Risiko mittel
-- `agrar.feed_analysis.transition` — scope `agrar:write`, Risiko mittel
-
-**Beispiel-Prompts:**
-
-- Zeige Stammdaten fuer Annahme abrechnung {entity_id}.
-
----
 
 ### `agrar/annahmen-qualitaet-nachtrag` — Qualitaets-Nachtrag
 
@@ -4971,38 +4936,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `agrar/rechnungen-erstellen` — Rechnungen erstellen
-
-**Zweck:** Stamm- und Fachmaske fuer Rechnungen erstellen (agrar/rechnungen-erstellen).
-
-| | |
-|---|---|
-| ScreenDefinition | `GET /api/v1/masks/agrar/rechnungen-erstellen/screen-definition` |
-| Agent-Contract | `GET /api/v1/masks/agrar/rechnungen-erstellen/agent-contract` |
-| Readiness | `GET /api/v1/masks/agrar/rechnungen-erstellen/readiness` |
-| Rollout-Route | `/mask-rollout/agrar__rechnungen-erstellen/:entityId` |
-| Adapter | `native` (temporary=nein) |
-
-**Data Sources:**
-
-- `entity` → `/api/v1/agrar/self-billing/{entity_id}`
-
-**MCP-Tools (Domäne):**
-
-- `agrar.contract.get` — scope `agrar:read`, Risiko niedrig
-- `agrar.weighing_ticket.list` — scope `agrar:read`, Risiko niedrig
-- `agrar.ration.transition` — scope `agrar:write`, Risiko mittel
-- `agrar.feeding.supply_handoff` — scope `agrar:write`, Risiko mittel
-- `agrar.feeding.actual_measure` — scope `agrar:write`, Risiko mittel
-- `agrar.feeding.configure_threshold` — scope `agrar:write`, Risiko mittel
-- `agrar.feed_analysis.transition` — scope `agrar:write`, Risiko mittel
-
-**Beispiel-Prompts:**
-
-- Zeige Stammdaten fuer Rechnungen erstellen {entity_id}.
-
----
-
 ### `agrar/rohwarengruppen` — Rohwarengruppe anlegen
 
 **Zweck:** Rohwarengruppe als Stammblatt pflegen.
@@ -5811,38 +5744,6 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige offene Sektion auswahl.
 - Was ist in Sektion auswahl faellig?
-
----
-
-### `agrar/self-billing` — Self billing
-
-**Zweck:** Stamm- und Fachmaske fuer Self billing (agrar/self-billing).
-
-| | |
-|---|---|
-| ScreenDefinition | `GET /api/v1/masks/agrar/self-billing/screen-definition` |
-| Agent-Contract | `GET /api/v1/masks/agrar/self-billing/agent-contract` |
-| Readiness | `GET /api/v1/masks/agrar/self-billing/readiness` |
-| Rollout-Route | `/mask-rollout/agrar__self-billing/:entityId` |
-| Adapter | `native` (temporary=nein) |
-
-**Data Sources:**
-
-- `entity` → `/api/v1/agrar/self-billing/{entity_id}`
-
-**MCP-Tools (Domäne):**
-
-- `agrar.contract.get` — scope `agrar:read`, Risiko niedrig
-- `agrar.weighing_ticket.list` — scope `agrar:read`, Risiko niedrig
-- `agrar.ration.transition` — scope `agrar:write`, Risiko mittel
-- `agrar.feeding.supply_handoff` — scope `agrar:write`, Risiko mittel
-- `agrar.feeding.actual_measure` — scope `agrar:write`, Risiko mittel
-- `agrar.feeding.configure_threshold` — scope `agrar:write`, Risiko mittel
-- `agrar.feed_analysis.transition` — scope `agrar:write`, Risiko mittel
-
-**Beispiel-Prompts:**
-
-- Zeige Stammdaten fuer Self billing {entity_id}.
 
 ---
 

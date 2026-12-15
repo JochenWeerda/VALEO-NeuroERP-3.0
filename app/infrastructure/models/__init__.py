@@ -1273,8 +1273,6 @@ from .l3c_models import (  # noqa: F401
     QualityProtocol,
     DailyPrice,
     ArticlePriceThreshold,
-    SelfBillingInvoice,
-    DisputeRecord,
     NawaroPrintNotification,
     NawaroContractSheet,
     NawaroContractSheetRow,

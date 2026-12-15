@@ -26,12 +26,12 @@ def simulation_artifact_hash():
     root = Path(__file__).resolve().parents[2]
     files = ["app/services/studio_process_simulation.py", "app/services/harvest_acceptance_service.py",
              "app/services/finance_transaction_service.py", "app/core/studio_release.py",
-             "modules/agrar/services/harvest_calculator.py", "modules/agrar/services/self_billing_service.py",
+             "modules/agrar/services/harvest_calculator.py",
              "modules/agrar/contracts/harvest_deductions_v1.py",
              "modules/agrar/contracts/harvest_control_v1.py", "modules/agrar/services/harvest_rule_store.py",
              "app/auth/finance_roles.py", "config/studio_data_sources.yaml", "app/core/mcp_tool_contracts.py",
              "app/finance/steuerschluessel.py", "app/services/finance_eingangsrechnung_buchung.py",
-             "modules/agrar/repositories/self_billing_repo.py", "modules/agrar/services/partie_service.py",
+             "app/services/self_billing_docflow.py", "modules/agrar/services/partie_service.py",
              "modules/agrar/services/tax_profile_service.py", "modules/agrar/services/weighing_domain.py",
              "app/api/v1/endpoints/studio_drafts.py", "app/services/studio_draft_store.py",
              "app/api/v1/endpoints/studio_native_import.py", "app/services/studio_native_import.py",
@@ -196,7 +196,7 @@ def _grain_chain(db, seed, checks):
     journal = db.query(JournalEntry).filter_by(tenant_id=seed, reference=invoice["doc_number"]).one_or_none()
     checks["ledger"] = journal is not None
     if journal is not None:
-        # M3: buche_self_billing postet bereits; Drafts hier nachziehen.
+        # Die Gutschrift bucht DocFlow bei der Freigabe; Drafts hier nachziehen.
         if journal.status == "draft":
             fin.post(journal.id, actor.id)
         lines = db.query(JournalEntryLine).filter_by(journal_entry_id=journal.id).all()

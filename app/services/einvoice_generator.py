@@ -8,8 +8,7 @@ Schließt die gesetzliche Lücke aus dem Wachstumschancengesetz
 (B2B-Pflicht-Empfang ab 01.01.2025, B2B-Pflicht-Versand ab 01.01.2027/2028).
 
 Slice-006: Für reguläre B2B-Verkaufsrechnungen (SalesInvoice).
-Der bestehende Self-Billing-Generator (modules/agrar/services/self_billing_service.py)
-bleibt für Agrar-Gutschriften zuständig.
+Agrar-Gutschriften (Typ 389) erzeugt die Belegmaske aus dem DocFlow-Beleg (app/services/beleg_erechnung.py).
 
 Optional kann ein externer Generator (z. B. zugpferd-xrechnung-peppol-generator) via
 set_xrechnung_generator() registriert werden für volle Schematron-Konformität.

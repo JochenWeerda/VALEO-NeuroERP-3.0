@@ -30,11 +30,6 @@ AGRAR_EXPORTS = {
     "tax_profile_service": ["get_taxation_type_for_supplier"],
     "partie_service": ["generate_lot_number", "create_harvest_acceptance_lines"],
     "price_adjustment_service": ["apply_price_adjustments", "calculate_price_adjustment"],
-    "vat_service": [
-        "determine_ownership_type", "can_create_credit_note_for_vat",
-        "create_provisional_credit_note", "create_advance_payment_credit_note",
-        "create_correction_credit_note",
-    ],
 }
 
 
@@ -53,8 +48,9 @@ def test_agrar_wildcard_import_is_complete_and_usable():
     exec("from modules.agrar.services import *", namespace)
     package = import_module("modules.agrar.services")
     assert all(name in namespace for name in package.__all__)
-    assert namespace["determine_ownership_type"]("STORAGE_ONLY") == "THIRD_PARTY_STOCK"
-    assert namespace["can_create_credit_note_for_vat"]("STORAGE_ONLY", "NO_INVOICE") is False
+    # vat_service ging mit dem Altweg der Gutschrift (ers_altweg_abbau_20261215); ein verbliebener Export bleibt nutzbar.
+    assert callable(namespace["get_taxation_type_for_supplier"])
+    assert "determine_ownership_type" not in namespace
 
 
 def test_unusable_legacy_nuts_import_is_retired():

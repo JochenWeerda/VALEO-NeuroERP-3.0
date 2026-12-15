@@ -200,24 +200,24 @@ prozesse:
   - id: EW-08
     name: Gutschrift an den Landwirt (Selbstfakturierung), Wareneingang und Buchung
     l3: Ernte-Abrechnung > Freigabe endgueltig erzeugt Rechnungs-Nr. (Gutschrift) und bucht den Wareneingang
-    routen: [agrar/self-billing]
-    rolle: AGRAR (Ausstellen, Senden, Stornieren, Buchen); Freigabe nur mit freigegebener Berechnung
+    routen: [agrar/ernte-annahme-abrechnung]
+    rolle: AGRAR (Freigabe); Gutschrift, Einwand und E-Rechnung in der Belegmaske der Eingangsrechnung
     nachweise:
       - tests/test_harvest_rule_store_sql.py::test_real_financial_release_is_atomic_and_replay_has_no_second_effect
       - tests/test_harvest_rule_store_sql.py::test_financial_failure_rolls_back_stock_invoice_and_control_receipt
+      - tests/test_ers_ernte_docflow.py::test_gutschrift_ist_warenwert_und_leistungen_gehen_auf_eigene_rechnung
+      - tests/test_ers_ernte_docflow.py::test_gebuchte_leistungsrechnung_wird_gegen_die_gutschrift_aufgerechnet
+      - tests/test_beleg_erechnung.py::test_gutschrift_389_verkaeufer_ist_der_landwirt
     status: teilweise
     befund: >-
-      Die endgueltige Freigabe ist gegen PostgreSQL belegt: genau eine Lagerbewegung (Wareneingang), eine Gutschrift mit
-      Nummer aus dem Nummernkreis und genau ein ausgeglichener Buchungssatz (Aufwand, Vorsteuer, Kreditor); die
-      Wiederholung erzeugt nichts Zweites; bei Fehler im Hauptbuch werden Lager, Gutschrift und Kontrollquittung
-      zurueckgerollt; abgelaufene Freigaben sperren. Der Steuerschluessel kommt aus der Konfiguration (ohne Zuordnung
-      Abbruch ohne Commit — nur mit Mock-DB belegt, test_self_billing_accounting_contract.py). Die Endpunkte Ausstellen,
-      E-Rechnung erzeugen, Senden, Stornieren, Dispute und Buchung (self_billing.py) haben keinen HTTP-Test gegen
-      PostgreSQL; Gutschrift-PDF oder Versand an den Landwirt ist nicht belegt.
+      Die endgueltige Freigabe ist gegen PostgreSQL belegt: genau eine Lagerbewegung (Wareneingang), eine gebuchte
+      DocFlow-Gutschrift (purchase_invoice, Quelle self_billing) mit Nummer aus dem Nummernkreis und genau ein
+      ausgeglichener Buchungssatz; Leistungen gehen auf eine eigene Rechnung und werden gegen die Gutschrift aufgerechnet;
+      die Wiederholung erzeugt nichts Zweites; bei Fehler im Hauptbuch werden Lager, Gutschrift und Kontrollquittung
+      zurueckgerollt. Die E-Rechnung 389 (Verkaeufer Landwirt) erzeugt die Belegmaske, KoSIT-geprueft. Der Altbeleg
+      self_billing_invoices mit eigenen Endpunkten ist entfernt (ers_altweg_abbau_20261215).
     luecken:
-      - text: Gutschrift ausstellen, E-Rechnung erzeugen, senden, stornieren und disputieren als HTTP-Test gegen PostgreSQL fehlt
-        prio: P2
-      - text: Druck/Versand der Gutschrift an den Landwirt (PDF, XRechnung) mit echten Daten nicht belegt
+      - text: Versand der Gutschrift an den Landwirt (PDF, XRechnung) mit echten Daten nicht belegt
         prio: P2
       - text: Browserkette Freigabe > Gutschrift sichtbar > Lagerbestand erhoeht fehlt
         prio: P2

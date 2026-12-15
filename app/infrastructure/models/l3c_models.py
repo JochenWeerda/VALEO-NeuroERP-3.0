@@ -5,7 +5,6 @@ and master-data tables required for L3-Connect API parity.
 """
 
 from sqlalchemy import Column, String, Integer, Boolean, DateTime, Date, Text, ForeignKey, DECIMAL, UniqueConstraint, text
-from sqlalchemy.dialects import postgresql
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.sql import func
 
@@ -416,7 +415,6 @@ class HarvestAcceptance(Base):
     # Anzahlung (für ADVANCE_ON_STORAGE)
     advance_payment_amount_eur = Column(DECIMAL(14, 2), nullable=True, comment="Anzahlungsbetrag (EUR) - für ADVANCE_ON_STORAGE Modus")
     advance_payment_date = Column(Date, nullable=True, comment="Anzahlungsdatum - für ADVANCE_ON_STORAGE Modus")
-    advance_invoice_id = Column(String, ForeignKey("domain_finance.self_billing_invoices.id", ondelete="SET NULL"), nullable=True, comment="Referenz auf Anzahlungsrechnung/-gutschrift")
 
     # Audit
     created_at = Column(DateTime(timezone=True), server_default=func.now())
@@ -667,102 +665,6 @@ class ArticlePriceThreshold(Base):
     max_eur_per_ton = Column(DECIMAL(10, 2), nullable=True, comment="Obere Schwellen-Alert")
     effective_from = Column(Date, nullable=False, server_default=func.current_date())
     effective_to = Column(Date, nullable=True)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-
-
-# ── Self-Billing Invoices ─────────────────────────────────────────────────────────
-
-class SelfBillingInvoice(Base):
-    """
-    Self-Billing Gutschrift für Ernte-Annahmen.
-
-    Verwaltet Self-Billing Gutschriften mit E-Rechnung-Erstellung und Dispute-Handling.
-    """
-    __tablename__ = "self_billing_invoices"
-    __table_args__ = {"schema": "domain_finance", "extend_existing": True}
-
-    id = Column(String, primary_key=True, default=uuid7)
-    tenant_id = Column(String, ForeignKey("domain_shared.tenants.id"), nullable=False)
-    harvest_acceptance_id = Column(String, ForeignKey("domain_inventory.harvest_acceptances.id", ondelete="SET NULL"), nullable=True)
-
-    # Rechnungsnummern
-    invoice_number = Column(String(50), nullable=False)
-    provisional_invoice_number = Column(String(50), nullable=True)
-
-    # Status
-    status = Column(String(20), nullable=False, server_default="draft", comment="draft / issued / paid / disputed / cancelled")
-    dispute_status = Column(String(20), nullable=True, comment="none / raised / resolved / rejected")
-    dispute_reason = Column(Text(), nullable=True)
-    dispute_date = Column(DateTime(timezone=True), nullable=True)
-    dispute_user_id = Column(String(64), nullable=True)
-
-    # Beträge
-    total_net_amount_eur = Column(DECIMAL(15, 2), nullable=False)
-    total_vat_amount_eur = Column(DECIMAL(15, 2), nullable=False)
-    total_gross_amount_eur = Column(DECIMAL(15, 2), nullable=False)
-    vat_rate_percent = Column(DECIMAL(5, 2), nullable=False)
-
-    # E-Rechnung
-    einvoice_xml = Column(Text(), nullable=True, comment="XRechnung/ZUGFeRD XML")
-    einvoice_pdf = Column(postgresql.BYTEA(), nullable=True, comment="PDF (optional)")
-    einvoice_sent_at = Column(DateTime(timezone=True), nullable=True)
-    einvoice_received_at = Column(DateTime(timezone=True), nullable=True)
-
-    # Pflichttexte
-    mandatory_texts = Column(JSONB(astext_type=Text()), nullable=True, comment="Array von Pflichttexten (JSONB)")
-
-    # DocFlow-Führungsbeleg + FiBu (M3-Konsolidierung; Agrar-Erweiterung)
-    docflow_header_id = Column(String, nullable=True, comment="Führender DocFlow-Beleg (purchase_invoice)")
-    journal_entry_id = Column(String, nullable=True, comment="Gebuchtes Journal (Idempotenz)")
-    taxation_type = Column(String(20), nullable=True, comment="regular / ustg24_flat_rate / small_business")
-    tax_context = Column(JSONB(astext_type=Text()), nullable=True, comment="Original-Steuerkontext für Storno")
-
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    created_by = Column(String(64), nullable=True)
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-    updated_by = Column(String(64), nullable=True)
-
-
-# ── Dispute Records ──────────────────────────────────────────────────────────────
-
-class DisputeRecord(Base):
-    """
-    Dispute-Records für Self-Billing Gutschriften.
-
-    Verwaltet Widersprüche gegen Gutschriften mit Status-Tracking und Auflösung.
-    """
-    __tablename__ = "dispute_records"
-    __table_args__ = {"schema": "domain_finance", "extend_existing": True}
-
-    id = Column(String, primary_key=True, default=uuid7)
-    tenant_id = Column(String, ForeignKey("domain_shared.tenants.id"), nullable=False)
-    invoice_id = Column(String, ForeignKey("domain_finance.self_billing_invoices.id", ondelete="CASCADE"), nullable=False)
-
-    # Dispute-Details
-    dispute_type = Column(String(30), nullable=True, comment="amount / quality / quantity / other")
-    dispute_reason = Column(Text(), nullable=False)
-    disputed_amount_eur = Column(DECIMAL(15, 2), nullable=True)
-
-    # Status
-    status = Column(String(20), nullable=False, server_default="raised", comment="raised / resolved / rejected")
-    resolution_notes = Column(Text(), nullable=True)
-    resolved_by = Column(String(64), nullable=True)
-    resolved_at = Column(DateTime(timezone=True), nullable=True)
-
-    # Audit
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    created_by = Column(String(64), nullable=True)
-    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
-    updated_by = Column(String(64), nullable=True)
-    debtor_from = Column(String(80), nullable=True)
-    debtor_to = Column(String(80), nullable=True)
-    delivery_option = Column(String(40), nullable=False, default="vollstaendige_ablieferung")
-    form_code = Column(String(40), nullable=False, default="W12151")
-    copies = Column(Integer, nullable=False, default=1)
-    printer_name = Column(String(255), nullable=True)
-    tenant_id = Column(String, ForeignKey("domain_shared.tenants.id"), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 

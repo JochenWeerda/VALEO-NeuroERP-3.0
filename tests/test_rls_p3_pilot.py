@@ -35,8 +35,10 @@ def _load_pilot():
 
 PILOT = _load_pilot()
 # Spaeter per Migration entfernte Pilottabellen (der Pilot selbst bleibt unveraendert):
-# finance_mahnstufen_audit seit mahnstufen_verlauf_entfernen_20261123 (ein Mahnweg).
-ENTFERNT = {"domain_finance.finance_mahnstufen_audit"}
+# finance_mahnstufen_audit seit mahnstufen_verlauf_entfernen_20261123 (ein Mahnweg); self_billing_invoices und
+# dispute_records seit ers_altweg_abbau_20261215 (Gutschrift nur als DocFlow-Beleg).
+ENTFERNT = {"domain_finance.finance_mahnstufen_audit", "domain_finance.self_billing_invoices",
+            "domain_finance.dispute_records"}
 PILOT_TABELLEN = [t for t in PILOT.PILOT_TABLES if t not in ENTFERNT]
 
 
