@@ -9,13 +9,14 @@ from __future__ import annotations
 from typing import Optional
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
+from app.services.artikel_kennungen import artikel_zu_code
 from app.services.inventory_stock_balance import current_stock
 from app.auth.bereich_roles import SCHREIBEN, hat_marge_sicht  # Schreibrecht je Bereich (WRITE-ROLES)
 from app.auth.deps import get_current_user
@@ -68,7 +69,7 @@ async def scan_barcode(
     db: Session = Depends(get_db),
     user: dict = Depends(get_current_user),
 ) -> BarcodeScanResponse:
-    """Barcode-Lookup: sucht Artikel per EAN, Artikelnummer oder internem Code.
+    """Barcode-Lookup: sucht Artikel per Kennung (GTIN, Herstellernummer, ...) oder Artikelnummer.
 
     Rückgabe enthält Artikel-Stammdaten + aktuellen Bestand im angegebenen Lager.
     Falls der Artikel nicht gefunden wird, wird `gefunden=False` zurückgegeben
@@ -81,50 +82,20 @@ async def scan_barcode(
     scan_id = str(uuid4())
     barcode = payload.barcode.strip()
 
-    # Suche nach EAN, Artikelnummer oder Name
-    try:
+    # Ein Code, eine Suche: aktive Artikelkennung (GTIN zuerst, auch je Verpackung), sonst die Artikelnummer
+    # (app/services/artikel_kennungen.py). Bis 15.12.2026 vier Artikelspalten mit stillem Rueckfall bei Fehlern.
+    treffer = artikel_zu_code(db, t_id, barcode)
+    artikel_row = None
+    if treffer is not None:
         artikel_row = db.execute(
-            text("""
-                SELECT
-                    id,
-                    article_number,
-                    name,
-                    unit,
-                    ean_code,
-                    barcode,
-                    purchase_price,
-                    sales_price
-                FROM domain_inventory.articles
-                WHERE tenant_id = :tenant_id
-                  AND is_active = TRUE
-                  AND (
-                      ean_code = :barcode
-                      OR alt_ean_code = :barcode
-                      OR article_number = :barcode
-                      OR barcode = :barcode
-                  )
-                LIMIT 1
-            """),
-            {"tenant_id": t_id, "barcode": barcode},
+            text(
+                "SELECT a.id, a.article_number, a.name, a.unit, a.purchase_price, a.sales_price, "
+                "(SELECT k.code FROM domain_inventory.artikel_kennungen k WHERE k.tenant_id = a.tenant_id "
+                "AND k.artikel_id = a.id AND k.hauptkennung) AS haupt_gtin "
+                "FROM domain_inventory.articles a WHERE a.tenant_id = :tenant_id AND a.id = :id AND a.is_active"
+            ),
+            {"tenant_id": t_id, "id": treffer["artikel_id"]},
         ).mappings().first()
-    except Exception:  # noqa: BLE001 — Spalte oder Schema fehlt im Dev-System
-        db.rollback()
-        # Fallback ohne optionale Spalten
-        try:
-            artikel_row = db.execute(
-                text("""
-                    SELECT id, article_number, name, unit, ean_code,
-                           NULL AS barcode, NULL AS purchase_price, NULL AS sales_price
-                    FROM domain_inventory.articles
-                    WHERE tenant_id = :tenant_id
-                      AND (ean_code = :barcode OR article_number = :barcode)
-                    LIMIT 1
-                """),
-                {"tenant_id": t_id, "barcode": barcode},
-            ).mappings().first()
-        except Exception:  # noqa: BLE001
-            db.rollback()
-            artikel_row = None
 
     if not artikel_row:
         return BarcodeScanResponse(
@@ -167,7 +138,7 @@ async def scan_barcode(
             artikel_nummer=artikel_row["article_number"],
             name=artikel_row["name"],
             einheit=artikel_row["unit"],
-            ean=artikel_row["ean_code"],
+            ean=barcode if treffer and treffer["typ"] == "gtin" else artikel_row["haupt_gtin"],
             charge=None,
             lagerbestand=float(lagerbestand) if lagerbestand is not None else None,
             warehouse_id=payload.warehouse_id,

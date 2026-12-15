@@ -158,7 +158,6 @@ describe('master-data-create', () => {
       category: 'Sonstige',
       sales_price: 0,
       ean_code: '4006381333931',
-      barcode: '4006381333931',
     })
     expect(
       articleCreateFromInboxSupported([

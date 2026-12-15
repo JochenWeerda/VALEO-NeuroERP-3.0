@@ -70,8 +70,8 @@ class ArticleBase(BaseSchema):
     analyse_fremdstoffe: Optional[Decimal] = Field(None, ge=0, le=100, description="Foreign substances %")
     analyse_sonstiges: Optional[str] = Field(None, description="Other analysis results")
     # Search filter fields
-    ean_code: Optional[str] = Field(None, max_length=50, description="EAN code")
-    alt_ean_code: Optional[str] = Field(None, max_length=50, description="Alternative EAN code")
+    ean_code: Optional[str] = Field(
+        None, max_length=50, description="Haupt-GTIN aus den Artikelkennungen (lesend; bei Anlage als Kennung angelegt)")
     kunden_artikelnummer: Optional[str] = Field(None, max_length=50, description="Customer article number")
     verwendungszweck: Optional[str] = Field(None, max_length=255, description="Intended use/purpose")
     nachhaltige_biomasse: bool = Field(default=False, description="Sustainable biomass")
@@ -95,7 +95,6 @@ class ArticleBase(BaseSchema):
     unit: str = Field(..., max_length=10, description="Unit of measure (e.g., kg, pcs, l)")
     category: str = Field(..., max_length=50, description="Article category")
     subcategory: Optional[str] = Field(None, max_length=50, description="Article subcategory")
-    barcode: Optional[str] = Field(None, max_length=50, description="Barcode/EAN")
     customer_article_number: Optional[str] = Field(None, max_length=50, description="Kunden-Artikel-Nummer (Customer-specific article number)")
     purchase_price: Optional[Decimal] = Field(None, ge=0, description="Purchase price per unit")
     sales_price: Decimal = Field(..., ge=0, description="Sales price per unit")
@@ -185,7 +184,6 @@ class ArticleUpdate(BaseSchema):
     unit: Optional[str] = Field(None, max_length=10, description="Unit of measure")
     category: Optional[str] = Field(None, max_length=50, description="Article category")
     subcategory: Optional[str] = Field(None, max_length=50, description="Article subcategory")
-    barcode: Optional[str] = Field(None, max_length=50, description="Barcode/EAN")
     customer_article_number: Optional[str] = Field(None, max_length=50, description="Kunden-Artikel-Nummer (Customer-specific article number)")
     purchase_price: Optional[Decimal] = Field(None, ge=0, description="Purchase price per unit")
     sales_price: Optional[Decimal] = Field(None, ge=0, description="Sales price per unit")

@@ -68,7 +68,7 @@ function booleanValue(value: unknown, fallback = false): boolean {
 }
 
 function mapArticle(record: UnknownRecord): Article {
-  const barcode = stringValue(record.barcode)
+  const barcode = stringValue(record.ean_code ?? record.barcode)
   return {
     id: stringValue(record.id),
     articleNumber: stringValue(record.article_number ?? record.articleNumber),

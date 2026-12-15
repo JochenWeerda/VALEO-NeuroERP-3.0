@@ -5,7 +5,7 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1020
+    actions: 1022
     screens_with_actions: 486
     domains: 52
 mcp_write_tools:
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 515
-  mask_mutations_considered: 455
+  mask_actions_considered: 517
+  mask_mutations_considered: 457
   by_coverage:
     blocked_human_only: 195
-    blocked_unreleased: 215
+    blocked_unreleased: 217
     local_ui: 60
     mapped: 38
     mapped_generic: 1
@@ -1509,6 +1509,26 @@ mappings:
   action_key: bearbeiten
   label: Bearbeiten
   command_endpoint: /api/v1/articles/{entity_id}/actions/bearbeiten
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:artikel/stamm:kennung_anlegen
+  mask: artikel/stamm
+  domain: lager
+  action_key: kennung_anlegen
+  label: Kennung anlegen
+  command_endpoint: /api/v1/articles/{entity_id}/kennungen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:artikel/stamm:kennung_beenden
+  mask: artikel/stamm
+  domain: lager
+  action_key: kennung_beenden
+  label: Kennung beenden
+  command_endpoint: /api/v1/articles/{entity_id}/kennungen/actions/beenden
   command: null
   mcp_tool_id: null
   coverage: blocked_unreleased

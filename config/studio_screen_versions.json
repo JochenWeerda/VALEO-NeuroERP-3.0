@@ -2368,11 +2368,10 @@
       "version": "1.0.0"
     },
     "artikel/stamm": {
-      "definition_hash": "26a109aeb7b80623d1f5d2b6eb4c5609a173791b84705d0b029f972acc14ce6a",
+      "definition_hash": "3d6cbd1ba0da6c48fbee8b008625c3814dd7d6f72464ecad955f4c6d19700950",
       "gates_passed": [
         "A",
         "B",
-        "C",
         "E"
       ],
       "studio_draft_clean": true,

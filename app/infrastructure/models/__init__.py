@@ -829,6 +829,12 @@ class Article(Base):
                           "JOIN domain_shared.funktionale_gruppen g ON g.id = z.gruppe_id AND g.tenant_id = z.tenant_id"))
         .where(literal_column("z.artikel_id") == id, literal_column("z.gruppenart") == "kontenfindung")
         .scalar_subquery())
+    # Haupt-GTIN aus den Kennungen (app/services/artikel_kennungen.py; ADR artikelvarianten-katalogquellen-20261215
+    # Punkt 8) - nur lesend, gepflegt wird ueber die Kennungen. Weitere GTIN je Verpackung stehen dort.
+    ean_code = column_property(
+        select(literal_column("k.code")).select_from(text("domain_inventory.artikel_kennungen k"))
+        .where(literal_column("k.artikel_id") == id, literal_column("k.hauptkennung"))
+        .scalar_subquery())
     # Dangerous goods
     gefahrgutklasse = Column(String(40), nullable=True)
     gefahrgut_un_nummer = Column(String(20), nullable=True, comment='UN number for dangerous goods')
@@ -859,8 +865,6 @@ class Article(Base):
     analyse_fremdstoffe = Column(DECIMAL(5, 2), nullable=True, comment='Foreign substances %')
     analyse_sonstiges = Column(Text, nullable=True, comment='Other analysis results')
     # Search filter fields
-    ean_code = Column(String(50), nullable=True, comment='EAN code')
-    alt_ean_code = Column(String(50), nullable=True, comment='Alternative EAN code')
     kunden_artikelnummer = Column(String(50), nullable=True, comment='Customer article number')
     verwendungszweck = Column(String(255), nullable=True, comment='Intended use/purpose')
     nachhaltige_biomasse = Column(Boolean, default=False, comment='Sustainable biomass')
@@ -953,7 +957,6 @@ class Article(Base):
     unit = Column(String(10), nullable=False)
     category = Column(String(50), nullable=False)
     subcategory = Column(String(50), nullable=True)
-    barcode = Column(String(50), nullable=True)
     customer_article_number = Column(String(50), nullable=True, comment='Kunden-Artikel-Nummer (Customer-specific article number)')
     purchase_price = Column(DECIMAL(10, 2), nullable=True)
     sales_price = Column(DECIMAL(10, 2), nullable=False)

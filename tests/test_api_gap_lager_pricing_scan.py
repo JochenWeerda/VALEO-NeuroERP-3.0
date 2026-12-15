@@ -32,6 +32,12 @@ def client() -> TestClient:
     return TestClient(app, raise_server_exceptions=False, base_url="http://localhost")
 
 
+def _gtin(zwoelf: str) -> str:
+    """GTIN-13 aus zwoelf Ziffern mit Pruefziffer."""
+    summe = sum(int(z) * (1 if i % 2 == 0 else 3) for i, z in enumerate(zwoelf))
+    return zwoelf + str((10 - summe % 10) % 10)
+
+
 @pytest.fixture
 def seeded_article(require_db):
     """Legt einen Artikel + ein Lager unter TENANT_A an und raeumt danach auf."""
@@ -42,7 +48,8 @@ def seeded_article(require_db):
     db = SessionLocal()
     article_id = f"IT-ART-{suffix}"
     warehouse_id = f"IT-WH-{suffix}"
-    ean_code = f"42{suffix}"
+    ean_code = _gtin(f"42{int(suffix, 16) % 10**10:010d}")
+    verpackung_gtin = _gtin(f"43{int(suffix, 16) % 10**10:010d}")
     try:
         db.add(
             Warehouse(
@@ -64,17 +71,22 @@ def seeded_article(require_db):
                 category="test",
                 sales_price=10,
                 purchase_price=6,
-                ean_code=ean_code,
-                alt_ean_code=f"43{suffix}",
                 tenant_id=TENANT_A,
             )
         )
+        db.flush()
+        # Kennungen statt Artikelspalten (ADR artikelvarianten-katalogquellen-20261215, Punkt 8)
+        db.execute(__import__("sqlalchemy").text(
+            "INSERT INTO domain_inventory.artikel_kennungen (tenant_id, artikel_id, typ, code, mengeneinheit, "
+            "hauptkennung, angelegt_von) VALUES (:t, :a, 'gtin', :haupt, NULL, TRUE, 'test'), "
+            "(:t, :a, 'gtin', :sack, 'Sack', FALSE, 'test')"),
+            {"t": TENANT_A, "a": article_id, "haupt": ean_code, "sack": verpackung_gtin})
         db.commit()
         yield {
             "article_id": article_id,
             "warehouse_id": warehouse_id,
             "ean_code": ean_code,
-            "alt_ean_code": f"43{suffix}",
+            "alt_ean_code": verpackung_gtin,
             "suffix": suffix,
         }
     finally:
@@ -251,7 +263,7 @@ def test_scan_barcode_happy_path_found_by_ean(client, seeded_article):
 
 @pytest.mark.needs_live_db
 def test_scan_barcode_findet_auch_die_alternative_ean(client, seeded_article):
-    """Plan 15.12.2026, Paket 2.1: die alternative EAN steht an einem Ort (``alt_ean_code``) und wird gescannt."""
+    """Weitere GTIN (hier die des Sacks) steht als Kennung am Artikel und wird gescannt (ADR A1, 15.12.2026)."""
     resp = client.post(
         "/api/v1/scan/barcode",
         headers={**HEADERS, "X-Tenant-ID": TENANT_A},

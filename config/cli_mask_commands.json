@@ -142,6 +142,8 @@
   "mask:artikel/qualitaetsmerkmale:bearbeiten",
   "mask:artikel/rabattgruppen:bearbeiten",
   "mask:artikel/stamm:bearbeiten",
+  "mask:artikel/stamm:kennung_anlegen",
+  "mask:artikel/stamm:kennung_beenden",
   "mask:artikel/texte-medien:bearbeiten",
   "mask:artikel/zoll-intrastat:edit",
   "mask:auswertungen/abfrage-center:create",

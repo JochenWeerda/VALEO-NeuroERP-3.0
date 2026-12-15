@@ -215,10 +215,12 @@ class ArticleRepositoryImpl(BaseRepositoryImpl[Article, dict, dict], ArticleRepo
         super().__init__(session, Article)
 
     async def get_by_barcode(self, barcode: str, tenant_id: str) -> Article | None:
-        """Get article by barcode"""
+        """Artikel zu einem Barcode: aktive Kennung des Artikels (``artikel_kennungen``, seit 15.12.2026)."""
+        from app.services.articles_service import artikel_ids_mit_kennung
+
         return self.session.query(Article).filter(
             and_(
-                Article.barcode == barcode,
+                Article.id.in_(artikel_ids_mit_kennung(barcode)),
                 Article.tenant_id == tenant_id,
                 Article.is_active == True
             )
