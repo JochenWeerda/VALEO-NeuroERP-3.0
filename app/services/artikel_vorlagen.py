@@ -41,6 +41,10 @@ _SQL_VORLAGE = ("SELECT v.id, v.warengruppe_id, w.bezeichnung AS warengruppe, v.
                 "AND a.vorlage_id = v.id) AS varianten FROM domain_inventory.artikel_vorlagen v "
                 "LEFT JOIN domain_shared.warengruppen w ON w.id = v.warengruppe_id AND w.tenant_id = v.tenant_id "
                 "WHERE v.tenant_id = :t")
+_SQL_MERKMAL_EINS = _SQL_MERKMAL + " AND (id = :m OR schluessel = :m)"
+_SQL_MERKMALE_ALLE = _SQL_MERKMAL + " ORDER BY merkmalsart, schluessel"
+_SQL_VORLAGE_EINS = _SQL_VORLAGE + " AND v.id = :v"
+_SQL_VORLAGEN_ALLE = _SQL_VORLAGE + " ORDER BY v.bezeichnung"
 _SQL_VORLAGE_MERKMALE = (
     "SELECT m.id AS merkmal_id, m.schluessel, m.bezeichnung, m.datentyp, m.einheit, m.auswahlwerte, m.merkmalsart, "
     "vm.regel, vm.pflicht, vm.wert, vm.reihenfolge FROM domain_inventory.vorlage_merkmale vm "
@@ -137,7 +141,7 @@ def merkmal_anlegen(db: Session, tenant_id: str, *, schluessel: str, bezeichnung
 
 
 def merkmal(db: Session, tenant_id: str, merkmal_id: str) -> dict[str, Any]:
-    zeile = db.execute(text(_SQL_MERKMAL + " AND (id = :m OR schluessel = :m)"),
+    zeile = db.execute(text(_SQL_MERKMAL_EINS),
                        {"t": tenant_id, "m": merkmal_id}).mappings().first()
     if zeile is None:
         raise EntityNotFoundError("Merkmal", merkmal_id)
@@ -145,7 +149,7 @@ def merkmal(db: Session, tenant_id: str, merkmal_id: str) -> dict[str, Any]:
 
 
 def merkmale(db: Session, tenant_id: str) -> list[dict[str, Any]]:
-    return [dict(z) for z in db.execute(text(_SQL_MERKMAL + " ORDER BY merkmalsart, schluessel"),
+    return [dict(z) for z in db.execute(text(_SQL_MERKMALE_ALLE),
                                         {"t": tenant_id}).mappings()]
 
 
@@ -214,7 +218,7 @@ def _vorbelegung_setzen(db: Session, tenant_id: str, vorlage_id: str, eintrag: d
 
 
 def vorlage(db: Session, tenant_id: str, vorlage_id: str) -> dict[str, Any]:
-    kopf = db.execute(text(_SQL_VORLAGE + " AND v.id = :v"), {"t": tenant_id, "v": vorlage_id}).mappings().first()
+    kopf = db.execute(text(_SQL_VORLAGE_EINS), {"t": tenant_id, "v": vorlage_id}).mappings().first()
     if kopf is None:
         raise EntityNotFoundError("Artikelvorlage", vorlage_id)
     p = {"t": tenant_id, "v": vorlage_id}
@@ -223,7 +227,7 @@ def vorlage(db: Session, tenant_id: str, vorlage_id: str) -> dict[str, Any]:
 
 
 def vorlagen(db: Session, tenant_id: str) -> list[dict[str, Any]]:
-    return [dict(z) for z in db.execute(text(_SQL_VORLAGE + " ORDER BY v.bezeichnung"), {"t": tenant_id}).mappings()]
+    return [dict(z) for z in db.execute(text(_SQL_VORLAGEN_ALLE), {"t": tenant_id}).mappings()]
 
 
 def vorlage_aendern(db: Session, tenant_id: str, vorlage_id: str, akteur: str, *,

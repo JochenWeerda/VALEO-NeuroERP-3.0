@@ -17205,6 +17205,54 @@
         "title": "ArtikelLieferantenOut",
         "type": "object"
       },
+      "ArtikelMerkmalOut": {
+        "properties": {
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "merkmal": {
+            "title": "Merkmal",
+            "type": "string"
+          },
+          "merkmalsart": {
+            "title": "Merkmalsart",
+            "type": "string"
+          },
+          "regel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regel"
+          },
+          "wert": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wert"
+          }
+        },
+        "required": [
+          "id",
+          "merkmal",
+          "bezeichnung",
+          "merkmalsart"
+        ],
+        "title": "ArtikelMerkmalOut",
+        "type": "object"
+      },
       "ArtikelOhneWarengruppe": {
         "properties": {
           "article_number": {
@@ -177595,6 +177643,74 @@
         "title": "VorlageOut",
         "type": "object"
       },
+      "VorschauOut": {
+        "properties": {
+          "artikel_id": {
+            "title": "Artikel Id",
+            "type": "string"
+          },
+          "artikelnummer": {
+            "title": "Artikelnummer",
+            "type": "string"
+          },
+          "feld": {
+            "title": "Feld",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ist": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ist"
+          },
+          "soll": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soll"
+          },
+          "vorlage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorlage"
+          },
+          "vorlage_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorlage Id"
+          }
+        },
+        "required": [
+          "id",
+          "artikel_id",
+          "artikelnummer",
+          "feld"
+        ],
+        "title": "VorschauOut",
+        "type": "object"
+      },
       "VorschlagSaveRequest": {
         "properties": {
           "bezeichnung": {
@@ -243449,8 +243565,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "additionalProperties": true,
-                    "type": "object"
+                    "$ref": "#/components/schemas/ArtikelMerkmalOut"
                   },
                   "title": "Response Artikel Merkmale Api V1 Articles  Artikel Id  Merkmale Get",
                   "type": "array"
@@ -408400,8 +408515,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "additionalProperties": true,
-                    "type": "object"
+                    "$ref": "#/components/schemas/VorschauOut"
                   },
                   "title": "Response Alle Vorschauen Api V1 Stammdaten Artikelvorlagen Anwenden Vorschau Get",
                   "type": "array"
@@ -408501,8 +408615,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "additionalProperties": true,
-                    "type": "object"
+                    "$ref": "#/components/schemas/VorschauOut"
                   },
                   "title": "Response Anwenden Api V1 Stammdaten Artikelvorlagen  Vorlage Id  Actions Anwenden Post",
                   "type": "array"
@@ -408554,8 +408667,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "additionalProperties": true,
-                    "type": "object"
+                    "$ref": "#/components/schemas/VorschauOut"
                   },
                   "title": "Response Vorschau Api V1 Stammdaten Artikelvorlagen  Vorlage Id  Anwenden Vorschau Get",
                   "type": "array"
