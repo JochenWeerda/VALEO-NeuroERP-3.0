@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-15
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-15T20:13:22Z'
+generated_at: '2026-12-15T20:28:11Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -2401,6 +2401,9 @@ domains:
     - /einkauf/gutschrift-belastung
     - /einkauf/gutschriften-belastungen
     - /einkauf/gutschriften-belastungen/:type
+    - /einkauf/katalog-eintraege
+    - /einkauf/katalog-importlaeufe
+    - /einkauf/katalogquellen
     - /einkauf/kontrakt-anlage
     - /einkauf/kontrakte-service
     - /einkauf/lieferant/:id
@@ -2476,8 +2479,8 @@ domains:
     - docs/adr/adr-artikelmodell-20261210.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1157
-  frontend_routes_mapped: 1157
+  frontend_routes_total: 1160
+  frontend_routes_mapped: 1160
   backend_services_total: 389
   backend_services_mapped: 389
   backend_endpoints_total: 495

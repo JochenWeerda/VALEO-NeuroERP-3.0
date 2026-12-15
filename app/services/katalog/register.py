@@ -14,7 +14,8 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import EntityNotFoundError, ValidationFailedError
 
-_SPALTEN = ("q.schluessel, q.bezeichnung, q.anbieter, q.zugriffsart, q.fundstelle, q.lizenz, q.lizenz_fundstelle, "
+_SPALTEN = ("q.schluessel, q.schluessel AS id, q.bezeichnung, q.anbieter, q.zugriffsart, q.fundstelle, q.lizenz, "
+            "q.lizenz_fundstelle, "
             "q.kommerziell, q.speicherung, q.weitergabe, q.quellenangabe, q.mandantenquelle, q.rechtsklaerung, "
             "q.geprueft_am")
 

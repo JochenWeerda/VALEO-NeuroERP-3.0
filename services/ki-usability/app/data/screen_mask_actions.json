@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1020,
-    "screens_with_actions": 486,
+    "actions": 1026,
+    "screens_with_actions": 489,
     "domains": 52
   },
   "actions": [
@@ -11752,6 +11752,144 @@
         "method": "POST",
         "permission": "stammdaten.funktionale_gruppe.create",
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-eintraege:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (einkauf/katalog-eintraege)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-eintraege",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/katalog-eintraege",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-importlaeufe:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (einkauf/katalog-importlaeufe)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-importlaeufe",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/katalog-importlaeufe",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalogquellen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (einkauf/katalogquellen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalogquellen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/katalogquellen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalogquellen:freischalten",
+      "label": "Freischalten",
+      "description": "Freischalten (einkauf/katalogquellen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalogquellen",
+      "intent_phrases": [
+        "Freischalten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/katalogquellen",
+        "actionKey": "freischalten",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/quellen/{entity_id}/freischaltung",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.katalogquelle.freischalten",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalogquellen:importieren",
+      "label": "Importieren",
+      "description": "Importieren (einkauf/katalogquellen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalogquellen",
+      "intent_phrases": [
+        "Importieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/katalogquellen",
+        "actionKey": "importieren",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/quellen/{entity_id}/import",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.katalogquelle.importieren",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalogquellen:sperren",
+      "label": "Freischaltung aufheben",
+      "description": "Freischaltung aufheben (einkauf/katalogquellen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalogquellen",
+      "intent_phrases": [
+        "Freischaltung aufheben"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/katalogquellen",
+        "actionKey": "sperren",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/quellen/{entity_id}/freischaltung",
+        "navigationRoute": null,
+        "command": null,
+        "method": "DELETE",
+        "permission": "stammdaten.katalogquelle.sperren",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {

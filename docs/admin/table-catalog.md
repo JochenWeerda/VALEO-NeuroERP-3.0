@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 741 Tabellen, 9662 Spalten.**
+**31 Schemas, 745 Tabellen, 9713 Spalten.**
 
 ## Schemas
 
@@ -52,7 +52,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_procurement` | `procurement` | 5 | 52 |
 | `domain_reporting` | `finance` | 6 | 80 |
 | `domain_sales` | `crm` | 6 | 56 |
-| `domain_shared` | `platform` | 182 | 2189 |
+| `domain_shared` | `platform` | 186 | 2240 |
 | `domain_workflow` | `platform` | 3 | 37 |
 
 ## Geschwister-Modelle
@@ -699,6 +699,10 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_shared.inventur_piv_positionen` | `app/api/v1/endpoints/inventur_piv.py` | `app/api/v1/endpoints/inventur_piv.py` | `lager/permanente-inventur` |
 | `domain_shared.job_artifacts` | `app/api/v1/endpoints/job_runner.py` | — | — |
 | `domain_shared.jobs` | `app/api/v1/endpoints/job_runner.py` | `app/api/v1/endpoints/job_runner.py` | — |
+| `domain_shared.katalog_eintraege` | `app/services/katalog/import_lauf.py` | `app/services/katalog/import_lauf.py` | — |
+| `domain_shared.katalog_importlaeufe` | `app/services/katalog/import_lauf.py` | `app/services/katalog/import_lauf.py` | — |
+| `domain_shared.katalog_quellen` | `app/services/katalog/register.py` | — | — |
+| `domain_shared.katalog_quellen_freigaben` | `app/services/katalog/register.py` | `app/services/katalog/register.py` | — |
 | `domain_shared.knowledge_improvement_proposals` | `app/models/knowledge.py` | — | — |
 | `domain_shared.knowledge_objects` | `app/models/knowledge.py` | — | — |
 | `domain_shared.knowledge_versions` | `app/models/knowledge.py` | — | — |
@@ -1587,6 +1591,10 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `inventur_piv_positionen` | `platform` | native | `id` | id, tenant_id, abschluss_id, artikel_nr, lagerplatz, buchbestand, zaehlmenge, differenz, bewertungspreis_eur, differenzwert_eur, erfasst, ignoriert, created_at |
 | `job_artifacts` | `platform` | native | `id` | id, job_id, artifact_key, content_type, file_path, file_size_bytes, checksum_sha256, created_at, tenant_id |
 | `jobs` | `platform` | native | `id` | id, tenant_id, schedule_id, job_type, status, triggered_at, completed_at, error_message, dry_run, created_at |
+| `katalog_eintraege` | `platform` | native | `id` | id, tenant_id, quelle, eintragstyp, externe_id, bezeichnung, daten, pruefsumme, gueltig_bis, status, synthetisch, erster_lauf_id, letzter_lauf_id, aktualisiert_am |
+| `katalog_importlaeufe` | `platform` | native | `id` | id, tenant_id, quelle, synthetisch, status, quelle_stand, pruefsumme, anzahl_neu, anzahl_geaendert, anzahl_unveraendert, anzahl_entfallen, fehler, gestartet_von, gestartet_am, beendet_am |
+| `katalog_quellen` | `platform` | native | `schluessel` | schluessel, bezeichnung, anbieter, zugriffsart, fundstelle, lizenz, lizenz_fundstelle, kommerziell, speicherung, weitergabe, quellenangabe, mandantenquelle, rechtsklaerung, geprueft_am, aktualisiert_am |
+| `katalog_quellen_freigaben` | `platform` | native | `tenant_id`, `quelle` | tenant_id, quelle, aktiv, nutzungsrecht_bestaetigt, bemerkung, freigegeben_von, freigegeben_am |
 | `knowledge_improvement_proposals` | `platform` | native | `proposal_id` | proposal_id, tenant_id, target_knowledge_id, titel, typ, status, beschreibung, tags, zielrollen, format, inhalt, strukturierte_daten, quelle, vorgeschlagen_von_typ, vorgeschlagen_von_ref, vorgeschlagen_von_rolle, kanal, begruendung, reviewer_ref, reviewer_rolle, review_notiz, reviewed_at, applied_knowledge_id, applied_version, created_at, updated_at |
 | `knowledge_objects` | `platform` | native | `knowledge_id` | knowledge_id, tenant_id, titel, typ, status, beschreibung, tags, zielrollen, agentenfreigabe, created_at, updated_at |
 | `knowledge_versions` | `platform` | native | `id` | id, knowledge_id, version, format, inhalt, strukturierte_daten, quelle, erstellt_am, tenant_id |

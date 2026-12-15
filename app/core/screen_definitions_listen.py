@@ -2663,6 +2663,109 @@ def build_einkauf_funktionale_gruppen_liste() -> dict[str, Any]:
     )
 
 
+_KATALOG = "/api/v1/stammdaten/katalog"
+_KATALOGQUELLEN = "einkauf/katalogquellen"
+_KATALOG_IMPORTLAEUFE = "einkauf/katalog-importlaeufe"
+_KATALOG_EINTRAEGE = "einkauf/katalog-eintraege"
+_RECHT = {"renderKind": "status", "sortable": True, "filterable": True}
+
+
+def build_einkauf_katalogquellen_liste() -> dict[str, Any]:
+    """Datenquellen- und Lizenzregister (ADR artikelvarianten-katalogquellen-20261215, K1): Rechtelage je Quelle,
+    Freischaltung je Mandant (nur Plattformverwaltung, nur bei geklaerten Rechten) und protokollierter Import."""
+    pfad = _KATALOG + "/quellen/{entity_id}/"
+    return _liste(
+        screen_id=_KATALOGQUELLEN, domain="einkauf", title="Katalogquellen",
+        subtitle="Externe Datenquellen mit Lizenz, Nutzungsrechten und Freischaltung",
+        endpoint=_KATALOG + "/quellen", row_route=None, bundle="einkauf",
+        columns=[
+            {"key": "bezeichnung", "label": "Quelle", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "anbieter", "label": "Anbieter", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "kommerziell", "label": "Kommerzielle Nutzung", **_RECHT, "priority": "primary"},
+            {"key": "speicherung", "label": "Speicherung", **_RECHT, "priority": "secondary"},
+            {"key": "weitergabe", "label": "Weitergabe", **_RECHT, "priority": "secondary"},
+            {"key": "freischaltbar", "label": "Freischaltbar", "renderKind": "boolean", "priority": "primary"},
+            {"key": "freigeschaltet", "label": "Freigeschaltet", "renderKind": "boolean", "priority": "primary"},
+            {"key": "rechtsklaerung", "label": "Rechtsklaerung", "priority": "tertiary"},
+            {"key": "lizenz", "label": "Lizenz", "priority": "tertiary"},
+            {"key": "geprueft_am", "label": "Geprueft am", "renderKind": "date", "sortable": True,
+             "priority": "tertiary"},
+        ],
+        actions=[_EXPORT],
+        row_actions=[
+            {"key": "freischalten", "label": "Freischalten", "dangerLevel": "moderate",
+             "permission": "stammdaten.katalogquelle.freischalten", "commandEndpoint": pfad + "freischaltung",
+             "method": "POST", "requiresConfirmation": True, "inputFields": [
+                 {"key": "nutzungsrecht_bestaetigt", "label": "Nutzungsrecht aus der Lieferbeziehung bestaetigt",
+                  "type": "checkbox"},
+                 {"key": "bemerkung", "label": "Bemerkung (Rechtsgrundlage)", "type": "textarea"}]},
+            {"key": "sperren", "label": "Freischaltung aufheben", "dangerLevel": "moderate",
+             "permission": "stammdaten.katalogquelle.sperren", "commandEndpoint": pfad + "freischaltung",
+             "method": "DELETE", "requiresConfirmation": True},
+            {"key": "importieren", "label": "Importieren", "dangerLevel": "moderate",
+             "permission": "stammdaten.katalogquelle.importieren", "commandEndpoint": pfad + "import",
+             "method": "POST", "requiresConfirmation": True},
+        ],
+        purpose="Sehen, welche externe Quelle mit welchen Rechten genutzt werden darf, sie freischalten und "
+                "protokolliert importieren. Katalogdaten werden nie automatisch Handelsartikel.",
+        prompts=["Welche Katalogquellen sind freigeschaltet?", "Warum ist die STV-Vertragssortenliste gesperrt?"],
+        no_workflow="Register ohne eigenen Ablauf; Freischaltung und Import sind Einzelaktionen je Quelle.",
+    )
+
+
+def build_einkauf_katalog_importlaeufe_liste() -> dict[str, Any]:
+    """Protokollierte Katalogimporte mit Pruefsumme und Zaehlern (ADR artikelvarianten-katalogquellen-20261215)."""
+    return _liste(
+        screen_id=_KATALOG_IMPORTLAEUFE, domain="einkauf", title="Katalog-Importlaeufe",
+        subtitle="Importe je Quelle mit Datenstand, SHA-256 und Aenderungen",
+        endpoint=_KATALOG + "/importlaeufe?limit=200", row_route=None, bundle="einkauf",
+        columns=[
+            {"key": "gestartet_am", "label": "Gestartet", "renderKind": "datetime", "sortable": True,
+             "priority": "primary"},
+            {"key": "quelle", "label": "Quelle", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
+            {"key": "quelle_stand", "label": "Datenstand", "priority": "secondary"},
+            {"key": "anzahl_neu", "label": "Neu", "numeric": True, "priority": "primary"},
+            {"key": "anzahl_geaendert", "label": "Geaendert", "numeric": True, "priority": "primary"},
+            {"key": "anzahl_unveraendert", "label": "Unveraendert", "numeric": True, "priority": "secondary"},
+            {"key": "anzahl_entfallen", "label": "Entfallen", "numeric": True, "priority": "secondary"},
+            {"key": "synthetisch", "label": "Testdaten", "renderKind": "boolean", "priority": "secondary"},
+            {"key": "pruefsumme", "label": "SHA-256", "priority": "tertiary"},
+            {"key": "fehler", "label": "Fehler", "priority": "tertiary"},
+            {"key": "gestartet_von", "label": "Gestartet von", "priority": "tertiary"},
+        ],
+        actions=[_EXPORT], row_actions=[],
+        purpose="Nachvollziehen, wann welche Quelle mit welchem Stand importiert wurde und was sich geaendert hat.",
+        prompts=["Wann wurde die BVL-Liste zuletzt importiert?", "Welche Importe sind gescheitert?"],
+        no_workflow="Protokoll ohne eigenen Ablauf; importiert wird im Register der Katalogquellen.",
+    )
+
+
+def build_einkauf_katalog_eintraege_liste() -> dict[str, Any]:
+    """Katalogeintraege als Referenzdaten (ADR artikelvarianten-katalogquellen-20261215): nicht bebuchbar."""
+    return _liste(
+        screen_id=_KATALOG_EINTRAEGE, domain="einkauf", title="Katalogeintraege",
+        subtitle="Referenzdaten externer Quellen (z. B. Pflanzenschutzmittel-Zulassungen)",
+        endpoint=_KATALOG + "/eintraege?limit=200", row_route=None, bundle="einkauf",
+        columns=[
+            {"key": "bezeichnung", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "externe_id", "label": "Externe Nr.", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "quelle", "label": "Quelle", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "eintragstyp", "label": "Typ", "filterable": True, "priority": "secondary"},
+            {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
+            {"key": "gueltig_bis", "label": "Gueltig bis", "renderKind": "date", "sortable": True,
+             "priority": "primary"},
+            {"key": "synthetisch", "label": "Testdaten", "renderKind": "boolean", "priority": "tertiary"},
+            {"key": "aktualisiert_am", "label": "Aktualisiert", "renderKind": "datetime", "sortable": True,
+             "priority": "tertiary"},
+        ],
+        actions=[_EXPORT], row_actions=[],
+        purpose="Externe Referenzdaten finden, etwa Zulassungsnummer und Zulassungsende eines Pflanzenschutzmittels.",
+        prompts=["Welche Pflanzenschutzmittel laufen dieses Jahr ab?", "Suche das Mittel mit Kennnummer 024567-00."],
+        no_workflow="Referenzdaten ohne eigenen Ablauf; uebernommen werden sie erst mit dem Importassistenten (K4).",
+    )
+
+
 def build_einkauf_zahlungsbedingungen_liste() -> dict[str, Any]:
     """Zahlungsbedingungen mit Ziel und zwei Skontostufen: anlegen, bearbeiten, deaktivieren."""
     pfad = "/api/v1/fibu/zahlungsbedingungen/{entity_id}/actions/"
@@ -4675,6 +4778,9 @@ LISTEN_SCREEN_BUILDERS = {
     "einkauf/warengruppen": build_einkauf_warengruppen_liste,
     _DAUERAUFTRAEGE_LISTE: build_verkauf_dauerauftraege_liste,
     "einkauf/funktionale-gruppen": build_einkauf_funktionale_gruppen_liste,
+    _KATALOGQUELLEN: build_einkauf_katalogquellen_liste,
+    _KATALOG_IMPORTLAEUFE: build_einkauf_katalog_importlaeufe_liste,
+    _KATALOG_EINTRAEGE: build_einkauf_katalog_eintraege_liste,
     "einkauf/zahlungsbedingungen": build_einkauf_zahlungsbedingungen_liste,
     "crm/wiedervorlagen": build_crm_wiedervorlagen_liste,
     "charge/liste": build_chargen_liste,
@@ -4811,6 +4917,9 @@ LISTEN_ROUTEN = {"einkauf/anfragen": "/einkauf/anfragen", "einkauf/angebote": "/
                 "einkauf/warengruppen": "/einkauf/warengruppen",
                 _DAUERAUFTRAEGE_LISTE: "/" + _DAUERAUFTRAEGE_LISTE,
                 "einkauf/funktionale-gruppen": "/einkauf/funktionale-gruppen",
+                _KATALOGQUELLEN: "/" + _KATALOGQUELLEN,
+                _KATALOG_IMPORTLAEUFE: "/" + _KATALOG_IMPORTLAEUFE,
+                _KATALOG_EINTRAEGE: "/" + _KATALOG_EINTRAEGE,
                 "einkauf/zahlungsbedingungen": "/einkauf/zahlungsbedingungen",
                 "crm/wiedervorlagen": "/crm/wiedervorlagen",
                 "charge/liste": "/charge/liste",

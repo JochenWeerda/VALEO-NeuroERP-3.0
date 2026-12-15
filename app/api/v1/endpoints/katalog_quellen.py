@@ -26,6 +26,7 @@ Recht = Literal["ja", "nein", "ungeklaert"]
 
 
 class KatalogQuelleOut(BaseModel):
+    id: str = Field(..., description="Gleich dem Schluessel; Zeilenkennung der Listenmaske")
     schluessel: str
     bezeichnung: str
     anbieter: str

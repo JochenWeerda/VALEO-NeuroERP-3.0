@@ -92565,6 +92565,11 @@
             "title": "Geprueft Am",
             "type": "string"
           },
+          "id": {
+            "description": "Gleich dem Schluessel; Zeilenkennung der Listenmaske",
+            "title": "Id",
+            "type": "string"
+          },
           "kommerziell": {
             "enum": [
               "ja",
@@ -92654,6 +92659,7 @@
           }
         },
         "required": [
+          "id",
           "schluessel",
           "bezeichnung",
           "anbieter",
