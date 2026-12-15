@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1028,
-    "screens_with_actions": 489,
+    "actions": 1041,
+    "screens_with_actions": 494,
     "domains": 52
   },
   "actions": [
@@ -5018,6 +5018,30 @@
         "permission": "artikel.kennung.beenden",
         "requiresConfirmation": true,
         "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:artikel/stamm:merkmal_setzen",
+      "label": "Merkmal setzen",
+      "description": "Merkmal setzen (artikel/stamm)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "artikel/stamm",
+      "intent_phrases": [
+        "Merkmal setzen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "artikel/stamm",
+        "actionKey": "merkmal_setzen",
+        "commandEndpoint": "/api/v1/articles/{entity_id}/merkmale",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "artikel.merkmal.setzen",
+        "dangerLevel": "safe"
       }
     },
     {
@@ -12005,6 +12029,70 @@
       }
     },
     {
+      "id": "mask:einkauf/psm-faellig:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (einkauf/psm-faellig)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/psm-faellig",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/psm-faellig",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/psm-fristen:erfassen",
+      "label": "Frist erfassen",
+      "description": "Frist erfassen (einkauf/psm-fristen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/psm-fristen",
+      "intent_phrases": [
+        "Frist erfassen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/psm-fristen",
+        "actionKey": "erfassen",
+        "commandEndpoint": "/api/v1/stammdaten/psm-fristen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.psm_frist.erfassen",
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:einkauf/psm-fristen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (einkauf/psm-fristen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/psm-fristen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/psm-fristen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:einkauf/rechnung-abgleich-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (einkauf/rechnung-abgleich-liste)",
@@ -18647,6 +18735,167 @@
       }
     },
     {
+      "id": "mask:lager/artikelvorlagen-vorschau:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (lager/artikelvorlagen-vorschau)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/artikelvorlagen-vorschau",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "lager/artikelvorlagen-vorschau",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/artikelvorlagen:anlegen",
+      "label": "Vorlage anlegen",
+      "description": "Vorlage anlegen (lager/artikelvorlagen)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/artikelvorlagen",
+      "intent_phrases": [
+        "Vorlage anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "lager/artikelvorlagen",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/stammdaten/artikelvorlagen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.artikelvorlage.create",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/artikelvorlagen:anwenden",
+      "label": "Vorlage anwenden",
+      "description": "Vorlage anwenden (lager/artikelvorlagen)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/artikelvorlagen",
+      "intent_phrases": [
+        "Vorlage anwenden"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/artikelvorlagen",
+        "actionKey": "anwenden",
+        "commandEndpoint": "/api/v1/stammdaten/artikelvorlagen/{entity_id}/actions/anwenden",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.artikelvorlage.anwenden",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:lager/artikelvorlagen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (lager/artikelvorlagen)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/artikelvorlagen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "lager/artikelvorlagen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/artikelvorlagen:merkmal_zuordnen",
+      "label": "Merkmal zuordnen",
+      "description": "Merkmal zuordnen (lager/artikelvorlagen)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/artikelvorlagen",
+      "intent_phrases": [
+        "Merkmal zuordnen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/artikelvorlagen",
+        "actionKey": "merkmal_zuordnen",
+        "commandEndpoint": "/api/v1/stammdaten/artikelvorlagen/{entity_id}/merkmale",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.artikelvorlage.update",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/artikelvorlagen:variante_anlegen",
+      "label": "Variante anlegen",
+      "description": "Variante anlegen (lager/artikelvorlagen)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/artikelvorlagen",
+      "intent_phrases": [
+        "Variante anlegen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/artikelvorlagen",
+        "actionKey": "variante_anlegen",
+        "commandEndpoint": "/api/v1/stammdaten/artikelvorlagen/{entity_id}/varianten",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.artikelvorlage.variante",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/artikelvorlagen:vorbelegung_setzen",
+      "label": "Vorbelegung setzen",
+      "description": "Vorbelegung setzen (lager/artikelvorlagen)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/artikelvorlagen",
+      "intent_phrases": [
+        "Vorbelegung setzen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/artikelvorlagen",
+        "actionKey": "vorbelegung_setzen",
+        "commandEndpoint": "/api/v1/stammdaten/artikelvorlagen/{entity_id}/vorbelegungen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.artikelvorlage.update",
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:lager/auslagerung:export",
       "label": "CSV-Export",
       "description": "CSV-Export (lager/auslagerung)",
@@ -19274,6 +19523,49 @@
         "permission": "lager.materialfluss.write",
         "forbiddenForAgents": true,
         "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:lager/merkmale:anlegen",
+      "label": "Merkmal anlegen",
+      "description": "Merkmal anlegen (lager/merkmale)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/merkmale",
+      "intent_phrases": [
+        "Merkmal anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "lager/merkmale",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/stammdaten/merkmale",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.merkmal.create",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/merkmale:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (lager/merkmale)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/merkmale",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "lager/merkmale",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
       }
     },
     {

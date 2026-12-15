@@ -2839,6 +2839,141 @@ def build_einkauf_psm_faellig_liste() -> dict[str, Any]:
     )
 
 
+_MERKMALE = "lager/merkmale"
+_ARTIKELVORLAGEN = "lager/artikelvorlagen"
+_VORLAGEN_VORSCHAU = "lager/artikelvorlagen-vorschau"
+
+
+def build_lager_merkmale_liste() -> dict[str, Any]:
+    """Typisierte Artikelmerkmale (ADR artikelvarianten-katalogquellen-20261215, Punkt 3; A2a)."""
+    return _liste(
+        screen_id=_MERKMALE, domain="lager", title="Artikelmerkmale",
+        subtitle="Typisierte Merkmale mit Merkmalsart (Identitaet, Spezifikation, Information, Regulatorik)",
+        endpoint="/api/v1/stammdaten/merkmale", row_route=None, bundle="lager",
+        columns=[
+            {"key": "schluessel", "label": "Schluessel", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "bezeichnung", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "merkmalsart", "label": "Art", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "datentyp", "label": "Datentyp", "filterable": True, "priority": "secondary"},
+            {"key": "einheit", "label": "Einheit", "priority": "secondary"},
+            {"key": "referenz_auf", "label": "Referenz", "priority": "tertiary"},
+        ],
+        actions=[
+            {"key": "anlegen", "label": "Merkmal anlegen", "kind": "primary", "dangerLevel": "safe", "zone": "header",
+             "permission": "stammdaten.merkmal.create", "commandEndpoint": "/api/v1/stammdaten/merkmale",
+             "method": "POST", "inputFields": [
+                 {"key": "schluessel", "label": "Schluessel (klein, z. B. sorte)", "type": "text", "required": True},
+                 {"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True},
+                 {"key": "datentyp", "label": "Datentyp", "type": "select", "required": True, "options": [
+                     {"value": v, "label": v} for v in ("text", "zahl", "zahl_einheit", "auswahl", "janein",
+                                                        "datum", "referenz")]},
+                 {"key": "merkmalsart", "label": "Merkmalsart", "type": "select", "required": True, "options": [
+                     {"value": "identitaet", "label": "Identitaet (unterscheidet Varianten)"},
+                     {"value": "spezifikation", "label": "Spezifikation"},
+                     {"value": "information", "label": "Information"},
+                     {"value": "regulatorik", "label": "Regulatorik"}]},
+                 {"key": "einheit", "label": "Einheit (bei zahl_einheit)", "type": "text"},
+                 {"key": "auswahlwerte_text", "label": "Auswahlwerte (einer je Zeile)", "type": "textarea"},
+                 {"key": "referenz_auf", "label": "Referenz auf", "type": "select", "options": [
+                     {"value": "sorte", "label": "Sorte"}, {"value": "zulassung", "label": "Zulassung"}]}]},
+            _EXPORT,
+        ],
+        row_actions=[],
+        purpose="Merkmale definieren, aus denen Artikelvorlagen ihr Profil bilden; Istwerte gehoeren zur Charge.",
+        prompts=["Welche Merkmale unterscheiden Varianten?", "Lege das Merkmal Beizung als Auswahl an."],
+        no_workflow="Stammdaten ohne eigenen Ablauf.",
+    )
+
+
+def build_lager_artikelvorlagen_liste() -> dict[str, Any]:
+    """Artikelvorlagen je Warengruppe mit Varianten (ADR artikelvarianten-katalogquellen-20261215, A2a)."""
+    return _liste(
+        screen_id=_ARTIKELVORLAGEN, domain="lager", title="Artikelvorlagen",
+        subtitle="Nicht bebuchbare Vorlage je Warengruppe; Varianten sind Handelsartikel",
+        endpoint="/api/v1/stammdaten/artikelvorlagen", row_route=None, bundle="lager",
+        columns=[
+            {"key": "bezeichnung", "label": "Vorlage", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "warengruppe", "label": "Warengruppe", "sortable": True, "filterable": True,
+             "priority": "primary"},
+            {"key": "varianten", "label": "Varianten", "numeric": True, "sortable": True, "priority": "primary"},
+            {"key": "aktiv", "label": "Aktiv", "renderKind": "boolean", "priority": "secondary"},
+            {"key": "angelegt_von", "label": "Angelegt von", "priority": "tertiary"},
+        ],
+        actions=[
+            {"key": "anlegen", "label": "Vorlage anlegen", "kind": "primary", "dangerLevel": "safe", "zone": "header",
+             "permission": "stammdaten.artikelvorlage.create", "commandEndpoint": "/api/v1/stammdaten/artikelvorlagen",
+             "method": "POST", "inputFields": [
+                 {"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True},
+                 {"key": "warengruppe_id", "label": "Warengruppe (ID)", "type": "text", "required": True}]},
+            _EXPORT,
+        ],
+        row_actions=[
+            {"key": "merkmal_zuordnen", "label": "Merkmal zuordnen", "kind": "secondary", "dangerLevel": "safe",
+             "permission": "stammdaten.artikelvorlage.update",
+             "commandEndpoint": "/api/v1/stammdaten/artikelvorlagen/{entity_id}/merkmale", "method": "POST",
+             "inputFields": [
+                 {"key": "merkmal", "label": "Merkmal (Schluessel)", "type": "text", "required": True},
+                 {"key": "regel", "label": "Regel", "type": "select", "required": True, "options": [
+                     {"value": "je_variante", "label": "je Variante"}, {"value": "vorbelegt", "label": "vorbelegt"},
+                     {"value": "fest", "label": "fest"}]},
+                 {"key": "wert", "label": "Vorlagenwert (bei fest/vorbelegt)", "type": "text"},
+                 {"key": "pflicht", "label": "Pflicht", "type": "checkbox"},
+                 {"key": "grund", "label": "Grund", "type": "text"}]},
+            {"key": "vorbelegung_setzen", "label": "Vorbelegung setzen", "kind": "secondary", "dangerLevel": "safe",
+             "permission": "stammdaten.artikelvorlage.update",
+             "commandEndpoint": "/api/v1/stammdaten/artikelvorlagen/{entity_id}/vorbelegungen", "method": "POST",
+             "inputFields": [
+                 {"key": "feld", "label": "Feld", "type": "select", "required": True, "options": [
+                     {"value": f, "label": f} for f in ("unit", "category", "mengeneinheitengruppe_id",
+                                                        "steuerschluessel_verkauf", "steuerschluessel_einkauf",
+                                                        "chargenpflicht", "qs_pruefung_erforderlich",
+                                                        "gefahrgutklasse")]},
+                 {"key": "wert", "label": "Wert", "type": "text", "required": True},
+                 {"key": "regel", "label": "Regel", "type": "select", "required": True, "options": [
+                     {"value": "vorbelegt", "label": "vorbelegt"}, {"value": "fest", "label": "fest"}]},
+                 {"key": "grund", "label": "Grund", "type": "text"}]},
+            {"key": "variante_anlegen", "label": "Variante anlegen", "kind": "secondary", "dangerLevel": "safe",
+             "permission": "stammdaten.artikelvorlage.variante",
+             "commandEndpoint": "/api/v1/stammdaten/artikelvorlagen/{entity_id}/varianten", "method": "POST",
+             "inputFields": [
+                 {"key": "artikelnummer", "label": "Artikelnummer", "type": "text", "required": True},
+                 {"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True},
+                 {"key": "merkmale_text", "label": "Merkmale (schluessel=wert je Zeile)", "type": "textarea"}]},
+            {"key": "anwenden", "label": "Vorlage anwenden", "kind": "secondary", "dangerLevel": "moderate",
+             "permission": "stammdaten.artikelvorlage.anwenden", "requiresConfirmation": True,
+             "commandEndpoint": "/api/v1/stammdaten/artikelvorlagen/{entity_id}/actions/anwenden", "method": "POST",
+             "inputFields": [
+                 {"key": "erwartet", "label": "Aenderungen laut Vorschau", "type": "number", "required": True},
+                 {"key": "grund", "label": "Grund", "type": "text"}]},
+        ],
+        purpose="Vorlagen mit Merkmalprofil und Vorbelegungen pflegen und Varianten einzeln anlegen.",
+        prompts=["Welche Varianten hat die Vorlage Winterweizen Z-Saatgut?",
+                 "Lege die Variante RGT Reform ungebeizt an."],
+        no_workflow="Stammdaten; Vorlagenaenderungen wirken erst nach bestaetigter Vorschau.",
+    )
+
+
+def build_lager_artikelvorlagen_vorschau_liste() -> dict[str, Any]:
+    """Vorschau: was 'Vorlage anwenden' an den Varianten aendern wuerde (A2a, Entscheidung 5)."""
+    return _liste(
+        screen_id=_VORLAGEN_VORSCHAU, domain="lager", title="Vorlagenaenderungen (Vorschau)",
+        subtitle="Feste Vorlagenwerte, die in Varianten noch abweichen",
+        endpoint="/api/v1/stammdaten/artikelvorlagen/anwenden-vorschau", row_route=None, bundle="lager",
+        columns=[
+            {"key": "vorlage", "label": "Vorlage", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "artikelnummer", "label": "Artikel-Nr.", "sortable": True, "filterable": True,
+             "priority": "primary"},
+            {"key": "feld", "label": "Feld", "filterable": True, "priority": "primary"},
+            {"key": "ist", "label": "Ist", "priority": "primary"},
+            {"key": "soll", "label": "Soll (Vorlage)", "priority": "primary"},
+        ],
+        actions=[_EXPORT], row_actions=[],
+        purpose="Vor dem Anwenden einer Vorlage sehen, welche Varianten und Felder sich aendern.",
+        prompts=["Was aendert sich, wenn ich die Vorlage anwende?"],
+        no_workflow="Vorschau ohne eigenen Ablauf; angewendet wird in den Artikelvorlagen.",
+    )
+
+
 def build_einkauf_zahlungsbedingungen_liste() -> dict[str, Any]:
     """Zahlungsbedingungen mit Ziel und zwei Skontostufen: anlegen, bearbeiten, deaktivieren."""
     pfad = "/api/v1/fibu/zahlungsbedingungen/{entity_id}/actions/"
@@ -4856,6 +4991,9 @@ LISTEN_SCREEN_BUILDERS = {
     _KATALOG_EINTRAEGE: build_einkauf_katalog_eintraege_liste,
     _PSM_FRISTEN: build_einkauf_psm_fristen_liste,
     _PSM_FAELLIG: build_einkauf_psm_faellig_liste,
+    _MERKMALE: build_lager_merkmale_liste,
+    _ARTIKELVORLAGEN: build_lager_artikelvorlagen_liste,
+    _VORLAGEN_VORSCHAU: build_lager_artikelvorlagen_vorschau_liste,
     "einkauf/zahlungsbedingungen": build_einkauf_zahlungsbedingungen_liste,
     "crm/wiedervorlagen": build_crm_wiedervorlagen_liste,
     "charge/liste": build_chargen_liste,
@@ -4997,6 +5135,9 @@ LISTEN_ROUTEN = {"einkauf/anfragen": "/einkauf/anfragen", "einkauf/angebote": "/
                 _KATALOG_EINTRAEGE: "/" + _KATALOG_EINTRAEGE,
                 _PSM_FRISTEN: "/" + _PSM_FRISTEN,
                 _PSM_FAELLIG: "/" + _PSM_FAELLIG,
+                _MERKMALE: "/" + _MERKMALE,
+                _ARTIKELVORLAGEN: "/" + _ARTIKELVORLAGEN,
+                _VORLAGEN_VORSCHAU: "/" + _VORLAGEN_VORSCHAU,
                 "einkauf/zahlungsbedingungen": "/einkauf/zahlungsbedingungen",
                 "crm/wiedervorlagen": "/crm/wiedervorlagen",
                 "charge/liste": "/charge/liste",

@@ -4231,6 +4231,16 @@
       "source": "alias"
     },
     {
+      "module": "@/pages/lager/artikelvorlagen",
+      "path": "lager/artikelvorlagen",
+      "source": "alias"
+    },
+    {
+      "module": "@/pages/lager/artikelvorlagen-vorschau",
+      "path": "lager/artikelvorlagen-vorschau",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/lager/auslagerung",
       "path": "lager/auslagerung",
       "source": "auto"
@@ -4303,6 +4313,11 @@
     {
       "module": "@/pages/lager/materialfluss-visualisierung",
       "path": "lager/materialfluss-visualisierung",
+      "source": "alias"
+    },
+    {
+      "module": "@/pages/lager/merkmale",
+      "path": "lager/merkmale",
       "source": "alias"
     },
     {

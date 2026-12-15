@@ -757,6 +757,7 @@ exact_endpoint_stems:
   funktionale_gruppen: inventory
   katalog_quellen: inventory
   psm_fristen: inventory
+  artikel_vorlagen: inventory
   eudr_anbindung: dms-compliance
   eudr_chargen: dms-compliance
   eudr_register: dms-compliance

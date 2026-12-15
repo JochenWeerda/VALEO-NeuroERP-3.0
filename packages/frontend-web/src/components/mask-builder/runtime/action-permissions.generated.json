@@ -942,6 +942,17 @@
           "admin"
         ]
       ],
+      "artikel.merkmal.setzen": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
       "artikel.kennung.beenden": [
         [
           "EINKAUF_ADMIN",
@@ -1783,6 +1794,19 @@
         ]
       ]
     },
+    "einkauf/psm-fristen": {
+      "stammdaten.psm_frist.erfassen": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "einkauf/supplier": {
       "einkauf.lieferant.update": [
         [
@@ -2546,6 +2570,52 @@
         ]
       ]
     },
+    "lager/artikelvorlagen": {
+      "stammdaten.artikelvorlage.create": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "stammdaten.artikelvorlage.update": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "stammdaten.artikelvorlage.variante": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "stammdaten.artikelvorlage.anwenden": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "lager/massebilanz": {
       "lager.massebilanz.create": [
         [
@@ -2566,6 +2636,19 @@
         [
           "LAGER_ADMIN",
           "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "lager/merkmale": {
+      "stammdaten.merkmal.create": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
           "admin"
         ]
       ]
