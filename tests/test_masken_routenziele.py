@@ -68,7 +68,6 @@ ALTBESTAND = {
 # Eigene Adresse der Listenmasken (config/screen_list_routes.generated.json) ohne Frontend-Route, Stand 15.12.2026.
 LISTEN_ALTBESTAND = {
     "admin/system-einstellungen /admin/system-einstellungen",
-    "agrar/annahme-abrechnung /agrar/annahme-abrechnung",
     "agrar/maschinen/formular /agrar/maschinen/formular",
     "agrar/schlaege/bodenprobe /agrar/schlaege/bodenprobe",
     "agrar/schlaege/duengung /agrar/schlaege/duengung",
