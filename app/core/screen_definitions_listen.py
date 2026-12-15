@@ -2544,12 +2544,15 @@ def build_finance_buchungsvorlagen_liste() -> dict[str, Any]:
     )
 
 
+_DAUERAUFTRAEGE_LISTE = "verkauf/dauerauftraege-liste"
+
+
 def build_verkauf_dauerauftraege_liste() -> dict[str, Any]:
     """Dauerauftraege finden und oeffnen (Abnahme 15.12.2026, Befund M2-VERKAUF-FACHVERTRAEGE): ohne Liste war ein
     angelegter Dauerauftrag in der Oberflaeche nicht wieder auffindbar und die Deaktivierung nicht erreichbar.
     Zeigt auch deaktivierte Auftraege (Spalte Aktiv); Deaktivieren steht in der Detailmaske."""
     return _liste(
-        screen_id="verkauf/dauerauftraege-liste", domain="verkauf", title="Dauerauftraege",
+        screen_id=_DAUERAUFTRAEGE_LISTE, domain="verkauf", title="Dauerauftraege",
         subtitle="Wiederkehrende Auftraege je Kunde mit naechstem Termin",
         endpoint="/api/v1/dauerauftraege?nur_aktive=false", row_route="/verkauf/dauerauftraege/{da_nr}",
         bundle="verkauf",
@@ -4629,7 +4632,7 @@ LISTEN_SCREEN_BUILDERS = {
     "finance/wechselkurse": build_finance_wechselkurse_liste,
     "finance/buchungsvorlagen": build_finance_buchungsvorlagen_liste,
     "einkauf/warengruppen": build_einkauf_warengruppen_liste,
-    "verkauf/dauerauftraege-liste": build_verkauf_dauerauftraege_liste,
+    _DAUERAUFTRAEGE_LISTE: build_verkauf_dauerauftraege_liste,
     "einkauf/zahlungsbedingungen": build_einkauf_zahlungsbedingungen_liste,
     "crm/wiedervorlagen": build_crm_wiedervorlagen_liste,
     "charge/liste": build_chargen_liste,
@@ -4764,7 +4767,7 @@ LISTEN_ROUTEN = {"einkauf/anfragen": "/einkauf/anfragen", "einkauf/angebote": "/
                 "finance/wechselkurse": "/finance/wechselkurse",
                 "finance/buchungsvorlagen": "/finance/buchungsvorlagen",
                 "einkauf/warengruppen": "/einkauf/warengruppen",
-                "verkauf/dauerauftraege-liste": "/verkauf/dauerauftraege-liste",
+                _DAUERAUFTRAEGE_LISTE: "/" + _DAUERAUFTRAEGE_LISTE,
                 "einkauf/zahlungsbedingungen": "/einkauf/zahlungsbedingungen",
                 "crm/wiedervorlagen": "/crm/wiedervorlagen",
                 "charge/liste": "/charge/liste",
