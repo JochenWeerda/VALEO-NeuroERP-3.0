@@ -1623,7 +1623,7 @@
    ],
    "null_stellen": [],
    "gemeinsam_stellen": [
-    "app/finance/steuerschluessel.py:290"
+    "app/finance/steuerschluessel.py:293"
    ],
    "daten": {
     "zeilen": 49,
@@ -2861,7 +2861,7 @@
     "app/api/v1/endpoints/compat.py:1593"
    ],
    "gemeinsam_stellen": [
-    "app/finance/steuerschluessel.py:290"
+    "app/finance/steuerschluessel.py:293"
    ],
    "daten": {
     "zeilen": 79,

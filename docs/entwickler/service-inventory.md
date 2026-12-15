@@ -344,7 +344,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `secrets_vault` | Secrets Vault Service — NC-15 |
 | `security_observability` | Central observability for security-relevant block and violation events. |
 | `self_billing_buchung` | Kanonischer Self-Billing-Buchungskern (M3-Konsolidierung). |
-| `self_billing_docflow` | Self-Billing in DocFlow (BELEG-052): purchase_invoice ist führender Beleg. |
+| `self_billing_docflow` | Gutschriftsverfahren (Selbstfakturierung, § 14 Abs. 2 Satz 2 UStG) in DocFlow: purchase_invoice ist der Beleg. |
 | `semantic_e2e_chain_service` | SEMANTIC-E2E-MATRIX-001 — Semantische Prozessketten-Validierung. |
 | `sepa_xml_generator` | SEPA pain.001.001.03 — XML einer Ueberweisungs-Sammeldatei fuer Zahlungslaeufe. |
 | `settlement_approval_service` | Approval workflow service for Agrar settlements (AGRAR-SET-FREIGABE). |

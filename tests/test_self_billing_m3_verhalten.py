@@ -358,38 +358,50 @@ def financial_ready(
     )
 
 
-def _assert_booking_bundle(c, *, expected_rate: Decimal):
-    from modules.agrar.repositories.self_billing_repo import SelfBillingRepositoryImpl
+def _gutschrift(c, header_id: str):
+    """Die Gutschrift als gebuchter DocFlow-Beleg (seit 15.12.2026) - Kopf, Steuersatz und Steuerkontext der Position."""
+    from types import SimpleNamespace
 
+    kopf = c.db.execute(text(
+        "SELECT h.id, h.doc_number, h.status, h.total_net, h.total_tax, h.total_gross, h.source_system, h.source_ref, "
+        "i.tax_rate, i.metadata -> 'gutschriftsverfahren' AS kontext "
+        "FROM domain_docflow.document_headers h JOIN domain_docflow.document_items i "
+        "ON i.tenant_id = h.tenant_id AND i.header_id = h.id WHERE h.tenant_id = :t AND h.id = :id"),
+        {"t": c.tenant, "id": header_id}).mappings().first()
+    if kopf is None:
+        return None
+    kontext = dict(kopf["kontext"] or {})
+    return SimpleNamespace(
+        id=str(kopf["id"]), invoice_number=str(kopf["doc_number"]), status=str(kopf["status"]),
+        source_system=kopf["source_system"], source_ref=kopf["source_ref"],
+        total_net_amount_eur=Decimal(str(kopf["total_net"])), total_vat_amount_eur=Decimal(str(kopf["total_tax"])),
+        total_gross_amount_eur=Decimal(str(kopf["total_gross"])), vat_rate_percent=Decimal(str(kopf["tax_rate"])),
+        taxation_type=kontext.get("taxation_type"), tax_context=kontext)
+
+
+def _assert_booking_bundle(c, *, expected_rate: Decimal):
     c.db.refresh(c.acceptance)
     assert c.acceptance.invoice_id
-    invoice = SelfBillingRepositoryImpl(c.db, commit_on_success=False).get_invoice_by_id(
-        c.acceptance.invoice_id, tenant_id=c.tenant
-    )
+    invoice = _gutschrift(c, c.acceptance.invoice_id)
     assert invoice is not None
-    assert invoice.status == "booked"
-    assert invoice.journal_entry_id
-    assert invoice.docflow_header_id
-    assert Decimal(str(invoice.vat_rate_percent)) == expected_rate
-
-    docs = c.db.execute(
-        text(
-            "SELECT count(*) FROM domain_docflow.document_headers "
-            "WHERE tenant_id=:t AND id=:id"
-        ),
-        {"t": c.tenant, "id": invoice.docflow_header_id},
-    ).scalar_one()
-    assert docs == 1
+    assert invoice.status == "posted"
+    assert invoice.source_system == "self_billing" and invoice.source_ref == f"HA:{c.acceptance.id}"
+    assert invoice.vat_rate_percent.quantize(_CENT) == expected_rate.quantize(_CENT)
 
     journals = c.db.query(JournalEntry).filter_by(tenant_id=c.tenant, status="posted").all()
     assert len(journals) == 1
     journal = journals[0]
     assert journal.reference == invoice.invoice_number
+    assert journal.source == "self_billing"
+    gebucht = c.db.execute(text(
+        "SELECT journal_entry_id FROM domain_docflow.document_postings WHERE tenant_id = :t AND header_id = :h"),
+        {"t": c.tenant, "h": invoice.id}).scalar()
+    assert str(gebucht) == str(journal.id)
     lines = c.db.query(JournalEntryLine).filter_by(journal_entry_id=journal.id).all()
     debit = sum((Decimal(str(l.debit_amount)) for l in lines), Decimal("0"))
     credit = sum((Decimal(str(l.credit_amount)) for l in lines), Decimal("0"))
     assert debit == credit
-    assert debit == Decimal(str(invoice.total_gross_amount_eur)).quantize(_CENT)
+    assert debit == invoice.total_gross_amount_eur.quantize(_CENT)
 
     op = c.db.execute(
         text(
@@ -399,13 +411,14 @@ def _assert_booking_bundle(c, *, expected_rate: Decimal):
         {"t": c.tenant, "n": invoice.invoice_number},
     ).one()
     assert int(op[0]) == 1
-    assert Decimal(str(op[1])).quantize(_CENT) == Decimal(str(invoice.total_gross_amount_eur)).quantize(
-        _CENT
-    )
+    assert Decimal(str(op[1])).quantize(_CENT) == invoice.total_gross_amount_eur.quantize(_CENT)
 
     partner_lines = [l for l in lines if getattr(l, "partner_konto", None)]
     assert partner_lines, "Kreditorisches Personenkonto fehlt auf Journalzeile"
     assert c.db.query(StockMovement).filter_by(tenant_id=c.tenant).count() == 1
+    # Das alte Gutschriftsregister wird nicht mehr geschrieben.
+    assert c.db.execute(text("SELECT count(*) FROM domain_finance.self_billing_invoices WHERE tenant_id = :t"),
+                        {"t": c.tenant}).scalar() == 0
     return invoice, journal
 
 
@@ -888,29 +901,23 @@ def test_storno_keeps_original_tax_context_after_profile_change(case):
     )
     c.db.flush()
 
-    from app.services.self_billing_buchung import storno_self_billing
+    from app.api.v1.schemas.docflow_schemas import DocflowReverseRequest
+    from app.services.docflow_service import DocflowService
 
-    result = storno_self_billing(
-        c.db, c.tenant, invoice=invoice, reason="Synthetic storno after profile change"
-    )
-    c.db.flush()
-    assert result["journal_entry_id"] == journal.id
-    assert result["reversal_entry_id"]
-    assert result["reversal_entry_id"] != journal.id
+    ergebnis = DocflowService(c.db, c.tenant, "storno-buchhaltung").reverse_document(
+        invoice.id, DocflowReverseRequest(idempotency_key=f"storno-{uuid4().hex}",
+                                         reason="Synthetic storno after profile change"))
+    assert ergebnis["status"] == "ok"
     reversed_orig = c.db.get(JournalEntry, journal.id)
+    c.db.refresh(reversed_orig)
     assert reversed_orig.status == "reversed"
-    # Originalkontext unverändert am Beleg
+    # Originalkontext unveraendert an der Position - der Storno rechnet nicht neu.
     c.db.expire_all()
-    from modules.agrar.repositories.self_billing_repo import SelfBillingRepositoryImpl
-
-    refreshed = SelfBillingRepositoryImpl(c.db, commit_on_success=False).get_invoice_by_id(
-        invoice.id, tenant_id=c.tenant
-    )
+    refreshed = _gutschrift(c, invoice.id)
+    assert refreshed.status == "reversed"
     assert refreshed.taxation_type == original_taxation
-    assert (refreshed.tax_context or {}).get("tax_code") == original_ctx.get("tax_code")
-    assert Decimal(str((refreshed.tax_context or {}).get("rate", original_ctx.get("rate")))) == Decimal(
-        "7"
-    )
+    assert refreshed.tax_context.get("tax_code") == original_ctx.get("tax_code")
+    assert refreshed.vat_rate_percent.quantize(_CENT) == Decimal("7.00")
 
 
 # ---------------------------------------------------------------------------
@@ -1011,14 +1018,9 @@ def test_tenant_isolation_read_and_write(case):
     with pytest.raises(EntityNotFoundError):
         other.get_acceptance(c.acceptance.id)
 
-    from modules.agrar.repositories.self_billing_repo import SelfBillingRepositoryImpl
-
-    assert (
-        SelfBillingRepositoryImpl(c.db, commit_on_success=False).get_invoice_by_id(
-            invoice.id, tenant_id=str(uuid4())
-        )
-        is None
-    )
+    fremd = c.db.execute(text("SELECT count(*) FROM domain_docflow.document_headers WHERE tenant_id = :t "
+                              "AND id = :id"), {"t": str(uuid4()), "id": invoice.id}).scalar()
+    assert fremd == 0
     foreign_store = HarvestRuleStore(c.db, str(uuid4()), c.editor)
     with pytest.raises(EntityNotFoundError):
         foreign_store.context(c.acceptance.id)

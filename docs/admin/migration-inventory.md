@@ -319,6 +319,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `governance_ddl_log_20261026` | Record every schema change (DDL) independent of the tool that issues it. |
 | `governance_ddl_log_roles_20261026` | Prepare governance.ddl_events for separated database roles. |
 | `grundfutteranalysen_20260419` | Grundfutter-Laboranalysen: LUFA/VDLUFA-Prüfberichts-Schema (GfE-2023) |
+| `gutschrift_einwaende_20261215` | Einwaende gegen eine Gutschrift am DocFlow-Kopf (ERS ueber Docflow, Schnitt 3 - 15.12.2026). |
 | `gutschrift_ust_20261012` | Gutschrift: Umsatzsteuer je Position, Netto/Steuer/Brutto getrennt, Erloeskonto je Steuerschluessel. |
 | `gutschrift_vorsteuerkorrektur_20261206` | Vorsteuerkorrektur nach Widerspruch gegen eine Gutschrift: Verweis auf die Korrekturbuchung (Steuer-Wave D3d). |
 | `harvest_rule_store_20261015` | Append-only harvest rule, measurement, calculation and approval journal. |

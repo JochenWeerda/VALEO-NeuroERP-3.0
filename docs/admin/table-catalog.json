@@ -16029,6 +16029,7 @@
             "app/finance/rohertrag_vorgang.py",
             "app/finance/steuerfindung/anzahlung.py",
             "app/finance/steuerfindung/beleg.py",
+            "app/finance/steuerfindung/gutschrift.py",
             "app/finance/steuerfindung/nachweise.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/finance/we_re.py",
@@ -16071,6 +16072,7 @@
             "app/services/self_billing_docflow.py",
             "app/services/settlement_document_archive_service.py",
             "app/services/spiegel_beleg_abgleich.py",
+            "app/services/studio_process_simulation.py",
             "app/services/warehouse_service.py",
             "app/services/wareneingang_avis_service.py"
           ],
@@ -16537,6 +16539,7 @@
           ],
           "read_by": [
             "app/finance/steuerfindung/anzahlung.py",
+            "app/finance/steuerfindung/gutschrift.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/services/docflow_belegadapter.py",
             "app/services/docflow_evidence_service.py",
@@ -16874,6 +16877,104 @@
           ],
           "written_by": [
             "app/api/v1/endpoints/admin_pos.py"
+          ]
+        },
+        "gutschrift_einwaende": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "header_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "anlass",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "grund",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "betrag",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "erfasst_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "erfasst_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "stand",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "ergebnis",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "erledigt_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "erledigt_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "korrektur_journal_id",
+              "nullable": true,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "header_id",
+              "references": "domain_docflow.document_headers.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_docflow.document_headers.tenant_id"
+            }
+          ],
+          "owner_domain": "dms-compliance",
+          "ownership_reason": "Custodian domain_docflow / Domain dms-compliance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/aufrechnung.py",
+            "app/finance/steuerfindung/gutschrift.py",
+            "app/services/docflow_belegadapter.py"
+          ],
+          "written_by": [
+            "app/finance/steuerfindung/gutschrift.py"
           ]
         },
         "invoice_xml_store": {
@@ -27369,14 +27470,11 @@
             "id"
           ],
           "read_by": [
-            "app/finance/aufrechnung.py",
-            "app/finance/steuerfindung/gutschrift.py",
             "app/infrastructure/models/l3c_models.py",
             "app/services/self_billing_buchung.py",
             "app/services/self_billing_docflow.py"
           ],
           "written_by": [
-            "app/finance/steuerfindung/gutschrift.py",
             "app/services/self_billing_buchung.py",
             "app/services/self_billing_docflow.py"
           ]
@@ -34343,7 +34441,6 @@
             "app/api/v1/endpoints/crm_360.py",
             "app/api/v1/endpoints/self_billing.py",
             "app/api/v1/endpoints/supplier_portal.py",
-            "app/finance/aufrechnung.py",
             "app/infrastructure/models/l3c_models.py",
             "app/services/agrar_partie_aggregate_service.py",
             "app/services/agri_lot_link_booking_service.py",

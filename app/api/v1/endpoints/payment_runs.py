@@ -229,10 +229,11 @@ async def plan_payment_run(
             FROM domain_erp.offene_posten
             WHERE tenant_id = :tenant_id AND konto_typ = 'kreditoren' AND offen > 0
         """)
-        # ERS (10.12.2026): Ernte-Gutschrift erst nach gebuchter (und aufgerechneter) Leistungsrechnung zahlen.
-        from app.finance.aufrechnung import ERS_ZURUECKGEHALTEN
+        # ERS (10.12.2026): Ernte-Gutschrift erst nach gebuchter (und aufgerechneter) Leistungsrechnung zahlen;
+        # mit offenem Einwand (Widerspruch, Beanstandung) gar nicht (15.12.2026).
+        from app.finance.aufrechnung import EINWAND_OFFEN, ERS_ZURUECKGEHALTEN
 
-        q = text(str(q) + " AND NOT " + ERS_ZURUECKGEHALTEN)  # nosec B608  # reviewed-safe: Code-Literal
+        q = text(str(q) + " AND NOT " + ERS_ZURUECKGEHALTEN + " AND NOT " + EINWAND_OFFEN)  # nosec B608  # reviewed-safe: Code-Literal
         params = {"tenant_id": tenant_id}
         if request.creditor_ids:
             q = text(str(q) + " AND lieferant_id = ANY(:creditor_ids)")  # nosec B608  # reviewed-safe: angehaengte SQL-Fragmente sind Code-Literale, Werte sind gebunden
