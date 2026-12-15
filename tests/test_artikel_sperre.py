@@ -65,3 +65,56 @@ def test_befristung_storno_und_fehlerfaelle(sitzung):
     with pytest.raises(ValidationFailedError, match="nicht bekannt"):
         artikel_sperre.sperren(sitzung, "00000000-0000-0000-0000-00000000beef", "art-t2", sperrgrund="MANUELL",
                                akteur="qs@test")
+
+
+class _Anfrage:
+    """Request mit geprueften Claims, wie ``require_bearer_token`` sie ablegt."""
+
+    def __init__(self, sub: str | None = "qs@test") -> None:
+        self.state = type("Zustand", (), {"token_claims": {"sub": sub} if sub else {}})()
+
+
+def test_beide_endpunktfamilien_fuehren_in_denselben_dienst(verbindung):  # noqa: F811
+    """POST /artikel-sperre und POST /artikel/{id}/sperre schreiben denselben Zustand und dieselbe Geschichte."""
+    import asyncio
+
+    from fastapi import HTTPException
+    from sqlalchemy.orm import Session
+
+    from app.api.v1.endpoints import compliance as api
+
+    _bestand(verbindung)
+    db = Session(bind=verbindung, join_transaction_mode="create_savepoint")
+    gesperrt = asyncio.run(api.sperre_artikel(
+        api.ArtikelSperreIn(artikel_id="art-t1", sperrgrund="QUALITAET", gesperrt_bis=date.today() + timedelta(days=5),
+                            bemerkung="Feuchte", nachweis_ref="LAB-1"), _Anfrage(), TID, db))
+    assert (gesperrt["status"], gesperrt["sperrgrund"], gesperrt["gesperrt_bis"]) == (
+        "AKTIV", "QUALITAET", (date.today() + timedelta(days=5)).isoformat())
+    status = asyncio.run(api.get_artikel_sperre("art-t1", TID, db))
+    assert (status["gesperrt"], status["bemerkung"]) == (True, "Feuchte")
+    assert [s["artikel_id"] for s in asyncio.run(api.list_artikel_sperren("QUALITAET", TID, db))["items"]] == ["art-t1"]
+    frei = asyncio.run(api.freigabe_artikel("art-t1", api.ArtikelFreigabeIn(bemerkung="ok"), _Anfrage(), TID, db))
+    assert (frei["status"], frei["aktion"]) == ("AUFGEHOBEN", "FREIGABE")
+    assert asyncio.run(api.get_artikel_sperre("art-t1", TID, db)) == {
+        "artikel_id": "art-t1", "gesperrt": False, "sperrgrund": None}
+
+    # Audit-Familie: Freitext wird MANUELL mit Bemerkung, ein bekannter Code bleibt der Code.
+    manuell = api.sperre_artikel_audit("art-t2", api.SperreIn(grund="Etikett fehlt"), _Anfrage(), TID, db)
+    assert (manuell["sperrgrund"], manuell["bemerkung"]) == ("MANUELL", "Etikett fehlt")
+    storno = api.storno_artikel_sperre("art-t2", api.SperreStornoIn(grund="Fehlbuchung"), _Anfrage(), TID, db)
+    assert storno["aktion"] == "STORNO"
+    code = api.sperre_artikel_audit("art-t2", api.SperreIn(grund=" mykotoxin "), _Anfrage(), TID, db)
+    assert (code["sperrgrund"], code["bemerkung"]) == ("MYKOTOXIN", None)
+    api.freigabe_artikel_audit("art-t2", api.FreigabeIn(bemerkung="Nachanalyse"), _Anfrage(), TID, db)
+    assert api.get_artikel_sperre_audit("art-t2", TID, db)["count"] >= 4
+
+    with pytest.raises(HTTPException) as fehler:  # unbekannter Grund
+        asyncio.run(api.sperre_artikel(api.ArtikelSperreIn(artikel_id="art-t1", sperrgrund="ERFUNDEN"),
+                                       _Anfrage(), TID, db))
+    assert fehler.value.status_code == 422
+    with pytest.raises(HTTPException) as fehler:  # nichts zum Aufheben
+        api.freigabe_artikel_audit("art-t1", api.FreigabeIn(), _Anfrage(), TID, db)
+    assert fehler.value.status_code == 404
+    with pytest.raises(HTTPException) as fehler:  # ohne gepruefte Identitaet nicht zurechenbar
+        api.sperre_artikel_audit("art-t1", api.SperreIn(grund="QUALITAET"), _Anfrage(None), TID, db)
+    assert fehler.value.status_code == 403

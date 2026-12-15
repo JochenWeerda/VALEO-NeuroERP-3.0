@@ -98,10 +98,13 @@ def test_aktionen_kommen_aus_dem_verzeichnis_und_der_variante(belegart):
     druck = alle.pop("drucken")
     versand = alle.pop("versenden")
     erechnung = alle.pop("erechnung", None)
-    if belegart in ("sales_invoice", "sales_credit_memo"):
+    if belegart in ("sales_invoice", "sales_credit_memo", "purchase_invoice"):
         # E-Rechnung: erst erzeugen und archivieren (Kommando), dann das archivierte Original laden.
         assert erechnung["commandEndpoint"] == f"/api/v1/belege/{belegart}/{{entity_id}}/actions/erechnung"
         assert erechnung["download"]["endpoint"] == f"/api/v1/belege/{belegart}/{{entity_id}}/erechnung"
+        if belegart == "purchase_invoice":  # nur die Gutschrift (389), freigeschaltet vom Kopf
+            assert erechnung["enabledWhen"] == sdb.zustandsfeld("erechnung")
+            assert erechnung["kommando"] == "gutschrift.erechnung"
     else:
         assert erechnung is None
     assert versand["commandEndpoint"] == f"/api/v1/belege/{belegart}/{{entity_id}}/actions/versenden"
@@ -124,6 +127,19 @@ def test_aktionen_kommen_aus_dem_verzeichnis_und_der_variante(belegart):
         erwartet.add("positionen_korrigieren")  # Preis/Menge laut Rechnung, Bezug bleibt (Z2d)
     for fachaktion in (("post", "reverse") if variante.bucht else ("reverse",)):
         erwartet |= {f"freigabe_{verb}:{fachaktion}" for verb in ("anfordern", "erteilen", "ablehnen")}
+    gutschrift = {k: aktionen.pop(k) for k in ("widerspruch", "vorsteuerkorrektur", "beanstanden",
+                                                "beanstandung_klaeren") if k in aktionen}
+    if belegart == "purchase_invoice":
+        # Einwaende gegen eine Gutschrift (15.12.2026): ueber den Aktionsweg, der Kopf schaltet sie nur an der
+        # gebuchten Gutschrift frei.
+        assert set(gutschrift) == {"widerspruch", "vorsteuerkorrektur", "beanstanden", "beanstandung_klaeren"}
+        for key, aktion in gutschrift.items():
+            assert aktion["commandEndpoint"] == f"/api/v1/belege/{belegart}/{{entity_id}}/actions/{key}"
+            assert aktion["kommando"] == f"gutschrift.{key}" and aktion["forbiddenForAgents"] is True
+            assert aktion["permission"] == f"belege.{BELEGKOMMANDOS[aktion['kommando']].recht}"
+            assert aktion["enabledWhen"] == sdb.zustandsfeld(key)
+    else:
+        assert not gutschrift
     assert set(aktionen) == erwartet | ({"buchen"} if variante.bucht else set())
     for aktion in aktionen.values():
         kommando = BELEGKOMMANDOS[aktion["kommando"]]
@@ -259,7 +275,7 @@ def test_jeder_knopf_haengt_am_zustand_den_der_server_liefert(http, satz):
         for aktion in sdb.build_beleg_screen_definition(belegart)["actions"]:
             if "download" in aktion or aktion["key"] == "versenden":  # Druck, Versand: der Weg prueft den Stand
                 continue
-            state_key = aktion["commandBinding"].get("stateAction", aktion["key"])
+            state_key = (aktion.get("commandBinding") or {}).get("stateAction", aktion["key"])
             assert aktion["enabledWhen"] == sdb.zustandsfeld(state_key) and ":" not in aktion["enabledWhen"]
 
     def kopf(rolle: str, *rollen: str) -> dict:

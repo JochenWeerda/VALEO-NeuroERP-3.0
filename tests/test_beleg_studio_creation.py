@@ -55,7 +55,7 @@ def test_actual_partner_lookup_and_validation_are_tenant_bound(context, partners
         name = 'SYNTHETIC ' + ('Customer' if kind == 'sales_offer' else 'Supplier')
         # Treffer "Suchbegriff · Nr · Name" (Nutzervorgabe 02.12.2026); ohne Geschaeftspartner kein Suchbegriff.
         assert result == [{'value': identifier, 'suchbegriff': None, 'nummer': identifier, 'name': name,
-                           'label': identifier + ' · ' + name}]
+                           'plz': None, 'ort': None, 'vertreter': None, 'label': identifier + ' · ' + name}]
         validate_partner(db, context.tenant, payload)
         assert search_partners(db, str(uuid4()), kind, 'SYNTHETIC', 25) == []
         with pytest.raises(ValidationFailedError):

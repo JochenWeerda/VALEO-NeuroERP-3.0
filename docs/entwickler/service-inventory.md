@@ -55,7 +55,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `beleg_anlage` | Belege aus Fachwegen anlegen: immer in DocFlow (BELEG-052 Stufe 3, Nutzerentscheidung 08.11.2026). |
 | `beleg_artikel` | Artikel in der Belegposition: schnelle Auswahl und Vorbelegung (Nutzervorgabe 02.12.2026). |
 | `beleg_druck` | Belegdruck: ein PDF je DocFlow-Beleg aus dem Belegvertrag (BELEG-052 Stufe 2b, 09.11.2026). |
-| `beleg_erechnung` | E-Rechnung (XRechnung 3.0, UBL 2.1) aus dem DocFlow-Beleg (BELEG-052 Phase 2, 10.11.2026). |
+| `beleg_erechnung` | E-Rechnung (XRechnung 3.0, UBL 2.1) aus dem DocFlow-Beleg (BELEG-052 Phase 2, 10.11.2026; Gutschrift 389 seit 15.12.). |
 | `beleg_kopfauswahl` | Kopffelder des Belegs als Auswahl aus den Stammdaten (Nutzervorgabe 03.12.2026). |
 | `beleg_liste` | Belegliste aus DocFlow: eine Quelle fuer Maske (Familie ``beleg-liste``), CLI, MCP (``beleg_suchen``) und REST. |
 | `beleg_nummernreservierung` | Belegnummern beim Einstieg reservieren - lueckenlos (Nutzervorgabe 02.12.2026, GoBD). |
@@ -345,7 +345,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `secrets_vault` | Secrets Vault Service — NC-15 |
 | `security_observability` | Central observability for security-relevant block and violation events. |
 | `self_billing_buchung` | Kanonischer Self-Billing-Buchungskern (M3-Konsolidierung). |
-| `self_billing_docflow` | Self-Billing in DocFlow (BELEG-052): purchase_invoice ist führender Beleg. |
+| `self_billing_docflow` | Gutschriftsverfahren (Selbstfakturierung, § 14 Abs. 2 Satz 2 UStG) in DocFlow: purchase_invoice ist der Beleg. |
 | `semantic_e2e_chain_service` | SEMANTIC-E2E-MATRIX-001 — Semantische Prozessketten-Validierung. |
 | `sepa_xml_generator` | SEPA pain.001.001.03 — XML einer Ueberweisungs-Sammeldatei fuer Zahlungslaeufe. |
 | `settlement_approval_service` | Approval workflow service for Agrar settlements (AGRAR-SET-FREIGABE). |

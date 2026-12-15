@@ -1,14 +1,14 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 821,
+  "tables": 822,
   "by_class": {
-   "A": 753,
+   "A": 754,
    "B": 22,
    "C": 8,
    "D": 38
   },
-  "rls_enabled": 721,
+  "rls_enabled": 722,
   "tenant_types": {
    "character varying": 334,
    "character varying(100)": 9,
@@ -17,7 +17,7 @@
    "character varying(255)": 1,
    "character varying(36)": 110,
    "character varying(50)": 1,
-   "character varying(64)": 114,
+   "character varying(64)": 115,
    "character varying(80)": 24,
    "text": 114,
    "uuid": 4
@@ -1592,6 +1592,14 @@
   },
   {
    "table": "domain_docflow.dsfinvk_exports",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_docflow.gutschrift_einwaende",
    "class": "A",
    "tenant_type": "character varying(64)",
    "rls": true,

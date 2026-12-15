@@ -370,6 +370,38 @@ def _aktion(
     }
 
 
+def _gutschrift_aktionen(belegart: str) -> list[dict[str, Any]]:
+    """Einwaende gegen eine Gutschrift (Selbstfakturierung, 15.12.2026). Der Kopf schaltet sie nur an einer gebuchten
+    Gutschrift frei (``enabledWhen``); an einer gewoehnlichen Eingangsrechnung bleiben sie gesperrt."""
+    grund = {"key": "grund", "label": "Begründung", "type": "textarea", "required": True}
+    eintraege = (
+        ("widerspruch", "Widerspruch erfassen", "gutschrift.widerspruch", [
+            {**grund, "helpText": "Der Lieferant widerspricht der Gutschrift (§ 14 Abs. 2 Satz 3 UStG): Sie verliert "
+                                  "ihre Wirkung als Rechnung, die Vorsteuer ist zu korrigieren."}]),
+        ("vorsteuerkorrektur", "Vorsteuerkorrektur buchen", "gutschrift.vorsteuerkorrektur", [
+            {"key": "gegenkonto", "label": "Gegenkonto", "type": "text", "required": True,
+             "helpText": "z. B. Forderung an den Lieferanten bis zur korrekten Rechnung; kein Vorsteuerkonto."}]),
+        ("beanstanden", "Beanstanden", "gutschrift.beanstanden", [
+            {"key": "anlass", "label": "Anlass", "type": "select", "required": True,
+             "options": [{"value": "menge", "label": "Menge"}, {"value": "qualitaet", "label": "Qualität"},
+                         {"value": "betrag", "label": "Betrag"}, {"value": "sonstiges", "label": "Sonstiges"}]},
+            grund,
+            {"key": "betrag", "label": "Beanstandeter Betrag (EUR)", "type": "number"}]),
+        ("beanstandung_klaeren", "Beanstandung klären", "gutschrift.beanstandung_klaeren", [
+            {"key": "entscheidung", "label": "Entscheidung", "type": "select", "required": True,
+             "options": [{"value": "anerkannt", "label": "Anerkannt (Korrektur folgt als eigener Beleg)"},
+                         {"value": "abgelehnt", "label": "Abgelehnt"}]},
+            {"key": "ergebnis", "label": "Ergebnis", "type": "textarea", "required": True}]),
+    )
+    return [{
+        "key": key, "label": label, "kind": "secondary", "enabledWhen": zustandsfeld(key),
+        "dangerLevel": _RISIKO_MAPPING[BELEGKOMMANDOS[kommando].risiko], "requiresConfirmation": True,
+        "permission": f"belege.{BELEGKOMMANDOS[kommando].recht}",
+        "commandEndpoint": _pfad(belegart, f"/actions/{key}"), "method": "POST", "kommando": kommando,
+        "forbiddenForAgents": True, "inputFields": felder,
+    } for key, label, kommando, felder in eintraege]
+
+
 def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
     """Alle erlaubten Aktionen fuer eine Belegvariante.
 
@@ -461,6 +493,8 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
                                 "required": True}],
                            "tableEditing": {"allowAdd": False, "allowDelete": False, "maxRows": 200}},
                           {"key": "grund", "label": "Grund", "type": "text", "required": True}]})
+    if variante.belegart == "purchase_invoice":
+        liste.extend(_gutschrift_aktionen(variante.belegart))
     if variante.bucht:
         liste.append(_aktion("buchen", "Buchen", BELEGKOMMANDOS["docflow.post"]))
     for folgeart in variante.folgebelege:
@@ -557,14 +591,17 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
         "method": "POST", "requiresConfirmation": True, "forbiddenForAgents": True,
         "inputFields": eingaben,
     })
-    if variante.belegart in ("sales_invoice", "sales_credit_memo"):
+    if variante.belegart in ("sales_invoice", "sales_credit_memo", "purchase_invoice"):
         # E-Rechnung (XRechnung, GoBD-Archiv): erst erzeugen und archivieren, dann das archivierte Original laden.
+        # Eingangsrechnung: nur die Gutschrift im Gutschriftsverfahren (389) - der Kopf schaltet sie nur dort frei.
+        gutschrift = variante.belegart == "purchase_invoice"
         liste.append({
             "key": "erechnung", "label": "E-Rechnung (XRechnung)", "kind": "secondary", "dangerLevel": "moderate",
             "permission": "belege.ausstellen", "localEffect": "download",
             "commandEndpoint": f"/api/v1/belege/{variante.belegart}/{{entity_id}}/actions/erechnung", "method": "POST",
             "download": {"endpoint": f"/api/v1/belege/{variante.belegart}/{{entity_id}}/erechnung", "contentField": "xml",
                          "filenameField": "dateiname", "mediaType": "application/xml", "contentEncoding": "base64"},
+            **({"enabledWhen": zustandsfeld("erechnung"), "kommando": "gutschrift.erechnung"} if gutschrift else {}),
         })
     # Belegdruck (BELEG-052 Stufe 2b): PDF aus dem Belegvertrag, ein Leseweg ohne Schreibwirkung.
     liste.append({
@@ -813,7 +850,7 @@ def build_beleg_maske_parent(
             # Nutzervorgabe 02.12.2026: beim Oeffnen die naechste Nummer reservieren und zeigen (dieselbe Person:
             # dieselbe Nummer). Die Anlage bindet sie ohne mitgeschickte Nummer; die Freigabe behaelt sie.
             "prefillEndpoint": f"/api/v1/belege/{belegart}/nummer-reservieren",
-            # Suche nach Suchbegriff/Nummer/Name; "Neu anlegen" springt in die Stammanlage und kehrt mit dem neuen
+            # Suche nach Suchbegriff/Nummer/Name/PLZ/Ort/Vertreter; "Neu anlegen" springt in die Stammanlage und kehrt mit dem neuen
             # Partner zurueck (Nutzervorgabe 02.12.2026). Die Zielmaske prueft ihr Anlagerecht selbst.
             "dataSources": [
                 {
@@ -835,6 +872,8 @@ def build_beleg_maske_parent(
                     "type": "lookup",
                     "dataSourceKey": "partner",
                     "required": True,
+                    # Wie L3 (Vorgabe 14.12.2026): ein Suchfeld fuer alles, was man vom Partner weiss.
+                    "helpText": "Suchbegriff, Nummer, Name, PLZ, Ort oder Vertreter",
                 },
                 *next(
                     (action["inputFields"] for action in aktionen if action["key"] == "bearbeiten"),

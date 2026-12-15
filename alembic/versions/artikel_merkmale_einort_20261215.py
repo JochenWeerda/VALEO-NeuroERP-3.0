@@ -12,7 +12,7 @@
 Gesetzte Werte der entfallenden Spalten gehen vorher in die fuehrende ueber (ODER), damit nichts verloren geht.
 
 Revision ID: artikel_merkmale_einort_20261215
-Revises: artikel_redundanzen_20261214
+Revises: partnersuche_plz_ort_20261215
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "artikel_merkmale_einort_20261215"
-down_revision = "artikel_redundanzen_20261214"
+down_revision = "partnersuche_plz_ort_20261215"
 branch_labels = None
 depends_on = None
 

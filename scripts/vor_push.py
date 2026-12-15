@@ -84,6 +84,10 @@ REGISTER: list[tuple[str, list[str], str]] = [
      "python scripts/generate_mask_family_versions.py"),
     ("Belegmasken-Versionen", ["python", "scripts/generate_document_screen_versions.py", "--check"],
      "python scripts/generate_document_screen_versions.py"),
+    # 15.12.2026: #376 war in "Backend (pytest + Postgres)" rot (test_belegvertrag: Belegvertrag-Schema veraltet nach
+    # neuem Kopffeld); vor_push kannte den Generator nicht.
+    ("Belegvertrag (Schema und Uebersicht)", ["python", "scripts/generate_belegvertrag.py", "--check"],
+     "python scripts/generate_belegvertrag.py"),
     ("Studio-Screen-Katalog", ["python", "scripts/generate_studio_screen_versions.py", "--check"],
      "python scripts/generate_studio_screen_versions.py"),
     ("Docs-Governance", ["node", "scripts/docs-governance-check.cjs"], "siehe Ausgabe"),

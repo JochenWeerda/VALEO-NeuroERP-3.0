@@ -52,6 +52,9 @@ class Belegkommando:
         return self.risiko in {"R3", "R4"}
 
 
+#: Aktionsweg der Belegmaske (``app/api/v1/endpoints/belege.py``) - die Aktion steht im Pfad.
+GUTSCHRIFT_AKTION = "/belege/{belegart}/{beleg_id}/actions/{aktion}"
+
 BELEGKOMMANDOS: dict[str, Belegkommando] = {
     k.name: k
     for k in (
@@ -84,6 +87,17 @@ BELEGKOMMANDOS: dict[str, Belegkommando] = {
                       "/docflow/{doc_id}/approvals/{approval_id}/decision", "R2", "freigeben"),
         Belegkommando("docflow.post", "Beleg buchen", "POST", "/docflow/{doc_id}/post", "R3", "buchen", idempotent=True),
         Belegkommando("docflow.reverse", "Beleg stornieren", "POST", "/docflow/{doc_id}/reverse", "R4", "stornieren", idempotent=True),
+        # Einwaende gegen eine Gutschrift (Selbstfakturierung, 15.12.2026) - ueber den Aktionsweg der Belegmaske.
+        Belegkommando("gutschrift.widerspruch", "Widerspruch gegen Gutschrift erfassen", "POST", GUTSCHRIFT_AKTION,
+                      "R2", "bearbeiten"),
+        Belegkommando("gutschrift.vorsteuerkorrektur", "Vorsteuerkorrektur nach Widerspruch buchen", "POST",
+                      GUTSCHRIFT_AKTION, "R3", "buchen", idempotent=True),
+        Belegkommando("gutschrift.beanstanden", "Gutschrift beanstanden", "POST", GUTSCHRIFT_AKTION, "R2", "bearbeiten"),
+        Belegkommando("gutschrift.beanstandung_klaeren", "Beanstandung klären", "POST", GUTSCHRIFT_AKTION, "R2",
+                      "buchen"),
+        # E-Rechnung 389 der Gutschrift: erzeugen, mit KoSIT pruefen, archivieren (Wiederholung legt nichts doppelt an).
+        Belegkommando("gutschrift.erechnung", "E-Rechnung der Gutschrift erzeugen", "POST", GUTSCHRIFT_AKTION, "R2",
+                      "ausstellen", idempotent=True),
     )
 }
 

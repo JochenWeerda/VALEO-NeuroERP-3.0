@@ -80,6 +80,7 @@ def lies_beleg(svc: DocflowService, doc_id: str, darf: Optional[Darf] = None,
         waehrung=str(header.get("currency") or "EUR"),
         version=int(header.get("version") or 1),
         bausteine=dict(header.get("bausteine") or {}),
+        gutschriftsverfahren=str(header.get("source_system") or "") == "self_billing",
         druck_anzahl=int(header.get("print_count") or 0),
         partner=_partner(svc, variante, partner_nr),
         positionen=[
@@ -346,6 +347,30 @@ def _aktionen(svc: DocflowService, header: dict[str, Any], variante: Belegvarian
     return aktionen
 
 
+def _gutschrift_aktionen(svc: DocflowService, doc_id: str) -> list[Belegaktion]:
+    """Einwaende gegen eine gebuchte Gutschrift im Gutschriftsverfahren (Widerspruch, Beanstandung) - 15.12.2026."""
+    quelle = svc.db.execute(text(
+        "SELECT source_system FROM domain_docflow.document_headers WHERE tenant_id = :t AND id = :id"),
+        {"t": svc.tenant_id, "id": doc_id}).scalar()
+    if quelle != "self_billing":
+        return []
+    offen = {(str(z[0]), str(z[1])) for z in svc.db.execute(text(
+        "SELECT art, stand FROM domain_docflow.gutschrift_einwaende WHERE tenant_id = :t AND header_id = :h"),
+        {"t": svc.tenant_id, "h": doc_id}).fetchmany(200)}
+    widerspruch = next((stand for art, stand in offen if art == "widerspruch"), None)
+    aktionen = [
+        _aktion("widerspruch", "Widerspruch erfassen", "gutschrift.widerspruch",
+                grund="Gegen diese Gutschrift ist bereits Widerspruch erfasst." if widerspruch else None),
+        _aktion("beanstanden", "Beanstanden", "gutschrift.beanstanden"),
+    ]
+    if widerspruch == "offen":
+        aktionen.append(_aktion("vorsteuerkorrektur", "Vorsteuerkorrektur buchen", "gutschrift.vorsteuerkorrektur"))
+    if ("beanstandung", "offen") in offen:
+        aktionen.append(_aktion("beanstandung_klaeren", "Beanstandung klären", "gutschrift.beanstandung_klaeren"))
+    aktionen.append(_aktion("erechnung", "E-Rechnung (XRechnung)", "gutschrift.erechnung"))
+    return aktionen
+
+
 def _aktionen_im_zustand(svc: DocflowService, doc_id: str, variante: Belegvariante, status: str, buchung: Buchung,
                          offen: dict[str, Decimal]) -> list[Belegaktion]:
     aktionen: list[Belegaktion] = []
@@ -394,6 +419,8 @@ def _aktionen_im_zustand(svc: DocflowService, doc_id: str, variante: Belegvarian
         aktionen.append(_aktion(
             f"umwandeln:{folgeart}", f"{BELEGARTEN[folgeart].bezeichnung} erstellen", "docflow.convert",
             grund=grund, folgebelegart=folgeart))
+    if variante.belegart == "purchase_invoice" and status == "posted":
+        aktionen.extend(_gutschrift_aktionen(svc, doc_id))
     if status not in _ENDE:
         grund = None
         if variante.belegart.endswith("_credit_memo") and status == "posted":

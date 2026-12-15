@@ -1101,6 +1101,7 @@
     "app/repositories/drying_rule_repository.py",
     "app/security/audit_service.py",
     "app/services/beleg_abladestellen.py",
+    "app/services/beleg_erechnung.py",
     "app/services/beleg_liste.py",
     "app/services/crm_compat_service.py",
     "app/services/crm_lead_service.py",
@@ -1624,7 +1625,7 @@
    ],
    "null_stellen": [],
    "gemeinsam_stellen": [
-    "app/finance/steuerschluessel.py:290"
+    "app/finance/steuerschluessel.py:293"
    ],
    "daten": {
     "zeilen": 49,
@@ -2862,7 +2863,7 @@
     "app/api/v1/endpoints/compat.py:1593"
    ],
    "gemeinsam_stellen": [
-    "app/finance/steuerschluessel.py:290"
+    "app/finance/steuerschluessel.py:293"
    ],
    "daten": {
     "zeilen": 79,
