@@ -347,6 +347,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `journal_number_tenant_20261005` | Journal numbers identify entries within a tenant, never across tenants. |
 | `journal_periode_nachfuellen_20261119` | Buchungsperiode der Journalbuchungen aus dem Buchungsdatum nachfuellen (M3). |
 | `journal_status_pflicht_20261124` | Journalstatus ist Pflicht: Vorgabe draft, NOT NULL, nur die vier Status des Buchungsdienstes (24.11.2026). |
+| `katalog_register_20261215` | Datenquellen- und Lizenzregister, Importlaeufe und Katalogeintraege (ADR artikelvarianten-katalogquellen-20261215, K1). |
 | `kontenplan_vorlage_20261204` | Branchenvorlage Kontenrahmen, Uebernahme je Mandant und versionierte Berichtszuordnung (Finanz-Wave D4a). |
 | `konto_sperre_20261012` | Kontosperre: ein gesperrtes Konto nimmt keine neue Buchungszeile an. |
 | `kontrakt_disposition_20261005` | Der Abruf einer kontrahierten Menge — als Tabelle, nicht als Laufzeit-DDL. |
