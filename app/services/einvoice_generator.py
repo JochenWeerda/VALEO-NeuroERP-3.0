@@ -54,6 +54,8 @@ class PartyAddress(TypedDict, total=False):
     city: str
     country_code: str
     vat_id: str
+    tax_number: str  # BT-32 Steuernummer des Verkaeufers (z. B. Landwirt ohne USt-IdNr. in der Gutschrift 389)
+    party_id: str  # BT-29 Kennung des Verkaeufers (Gutschrift 389: unsere Lieferantennummer des Landwirts)
     email: str
     endpoint: str  # BT-34/BT-49 elektronische Adresse (schemeID EM)
     contact_name: str  # BT-41
@@ -266,6 +268,8 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
     parts.append("<cac:AccountingSupplierParty><cac:Party>")
     if supplier.get("endpoint"):  # BT-34
         parts.append(f'<cbc:EndpointID schemeID="EM">{_esc(supplier["endpoint"])}</cbc:EndpointID>')
+    if supplier.get("party_id"):  # BT-29 (BR-CO-26: ohne USt-IdNr. identifiziert diese Kennung den Verkaeufer)
+        parts.append(f"<cac:PartyIdentification><cbc:ID>{_esc(supplier['party_id'])}</cbc:ID></cac:PartyIdentification>")
     parts.append(f"<cac:PartyName><cbc:Name>{_esc(supplier.get('name', ''))}</cbc:Name></cac:PartyName>")
     parts.append("<cac:PostalAddress>")
     if supplier.get("street"):  # leere Elemente sind unzulaessig (PEPPOL-EN16931-R008)
@@ -285,6 +289,13 @@ def build_xrechnung_xml(data: EInvoiceInput) -> str:
             "<cac:PartyTaxScheme>"
             f"<cbc:CompanyID>{_esc(supplier['vat_id'])}</cbc:CompanyID>"
             "<cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>"
+            "</cac:PartyTaxScheme>"
+        )
+    if supplier.get("tax_number"):  # BT-32: Steuernummer, TaxScheme nicht VAT (XRechnung: "FC")
+        parts.append(
+            "<cac:PartyTaxScheme>"
+            f"<cbc:CompanyID>{_esc(supplier['tax_number'])}</cbc:CompanyID>"
+            "<cac:TaxScheme><cbc:ID>FC</cbc:ID></cac:TaxScheme>"
             "</cac:PartyTaxScheme>"
         )
     parts.append(
@@ -535,7 +546,8 @@ def build_zugferd_cii_xml(data: EInvoiceInput) -> str:
     parts.append(
         "<ram:ApplicableHeaderTradeAgreement>"
         "<ram:SellerTradeParty>"
-        f"<ram:Name>{_esc(supplier.get('name', ''))}</ram:Name>"
+        + (f"<ram:ID>{_esc(supplier['party_id'])}</ram:ID>" if supplier.get("party_id") else "")
+        + f"<ram:Name>{_esc(supplier.get('name', ''))}</ram:Name>"
         + _cii_kontakt(supplier)
         + "<ram:PostalTradeAddress>"
         + (f"<ram:PostcodeCode>{_esc(supplier['postal_code'])}</ram:PostcodeCode>" if supplier.get('postal_code') else "")
@@ -549,6 +561,12 @@ def build_zugferd_cii_xml(data: EInvoiceInput) -> str:
             f'<ram:ID schemeID="VA">{_esc(supplier.get("vat_id", ""))}</ram:ID>'
             "</ram:SpecifiedTaxRegistration>"
             if supplier.get("vat_id") else ""
+        )
+        + (
+            "<ram:SpecifiedTaxRegistration>"
+            f'<ram:ID schemeID="FC">{_esc(supplier.get("tax_number", ""))}</ram:ID>'
+            "</ram:SpecifiedTaxRegistration>"
+            if supplier.get("tax_number") else ""
         )
         + "</ram:SellerTradeParty>"
         "<ram:BuyerTradeParty>"

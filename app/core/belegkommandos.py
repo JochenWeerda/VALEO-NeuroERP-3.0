@@ -95,6 +95,9 @@ BELEGKOMMANDOS: dict[str, Belegkommando] = {
         Belegkommando("gutschrift.beanstanden", "Gutschrift beanstanden", "POST", GUTSCHRIFT_AKTION, "R2", "bearbeiten"),
         Belegkommando("gutschrift.beanstandung_klaeren", "Beanstandung klären", "POST", GUTSCHRIFT_AKTION, "R2",
                       "buchen"),
+        # E-Rechnung 389 der Gutschrift: erzeugen, mit KoSIT pruefen, archivieren (Wiederholung legt nichts doppelt an).
+        Belegkommando("gutschrift.erechnung", "E-Rechnung der Gutschrift erzeugen", "POST", GUTSCHRIFT_AKTION, "R2",
+                      "ausstellen", idempotent=True),
     )
 }
 
