@@ -323,6 +323,7 @@ def test_futtermittel_and_artikel_stamm_keep_domain_tabs() -> None:
         "preise_steuer",
         "lager",
         "qualitaet",
+        "kennungen",
         "lieferanten",
         "preise",
         "kalkulation",
