@@ -76,6 +76,7 @@ WEGE = {
     ],
     "financial_reports": [
         ("GET", "/financial-reports/balance-sheet", "read"),
+        ("GET", "/financial-reports/balance-sheet/ausweis", "read"),
         ("GET", "/financial-reports/profit-loss", "read"),
         ("GET", "/financial-reports/bwa", "read"),
         ("GET", "/financial-reports/drilldown", "read"),
@@ -91,9 +92,22 @@ WEGE = {
         ("GET", "/subsidiary-ledger-reconciliation/{ledger_type}/export", "read"),
         ("GET", "/subsidiary-ledger-reconciliation/summary", "read"),
     ],
+    "zusammenfassende_meldung": [
+        ("POST", "/finance/zusammenfassende-meldung/belegnachweise", "admin"),
+        ("GET", "/finance/zusammenfassende-meldung/vorschau", "read"),
+        ("POST", "/finance/zusammenfassende-meldung/belegnachweise/{position_id}/berichtigungen", "admin"),
+        ("POST", "/finance/zusammenfassende-meldung/meldestaende", "admin"),
+        ("POST", "/finance/zusammenfassende-meldung/entgeltaenderungen", "admin"),
+        ("GET", "/finance/zusammenfassende-meldung/meldestaende/{meldestand_id}/export", "read"),
+        ("POST", "/finance/zusammenfassende-meldung/fristenkalender", "admin"),
+        ("GET", "/finance/zusammenfassende-meldung/meldestaende/{meldestand_id}", "read"),
+    ],
     "vat_return_export": [
         ("GET", "/vat-return/vorberechnung", "read"),
+        ("GET", "/vat-return/vorberechnung-zuordnungen", "read"),
+        ("GET", "/vat-return/steuerjournal", "read"),
         ("POST", "/vat-return/calculate", "write"),
+        ("POST", "/vat-return/quellenfreigabe", "admin"),
         ("GET", "/vat-return/{return_id}", "read"),
         ("GET", "/vat-return/export/{return_id}", "read"),
         ("GET", "/vat-return/{return_id}/elster-xml", "read"),
@@ -105,6 +119,7 @@ WEGE = {
     "finance_datev": [
         ("GET", "/finance/datev-export", "read"),
         ("GET", "/finance/datev-journal", "read"),
+        ("POST", "/finance/datev-journal", "write"),
     ],
     "kostenrechnung": [
         ("GET", "/kostenrechnung/kostenstellen", "read"),

@@ -16,24 +16,26 @@ from ....infrastructure.models import BusinessPartnerDiscountItem, BusinessPartn
 from ....infrastructure.models import StockMovement
 from ..schemas.base import PaginatedResponse
 from ..schemas.inventory import Article, ArticleCreate, ArticleUpdate
-from app.finance.steuerschluessel import Steuerklaerung, satz_des_schluessels
 from app.services.inventory_movement_direction import direction_sql
 from app.services.articles_service import (
+    zuordnungen_der_anlage, zuordnungen_der_aenderung,
     resolve_article_tenant as _resolve_article_tenant,
     get_article_or_404 as _get_article_or_404,
     build_article_dq_datensatz as _build_article_dq_datensatz,
     fulltext_filter as _fulltext_filter,
-    to_article_schema as _to_article_schema,
+    artikel_fuer as _artikel,
+    steuerschluessel_pruefen as _steuerschluessel_pruefen,
 )
 
-from app.api.v1.schemas.base import BaseSchema
 from app.api.v1.schemas.articles_schemas import (
+    ArticleLookupItem,
     ArticlesOut,
     ArtikelDokumenteOut,
     ArtikelLieferantenOut,
     ArtikelPreiseOut,
 )
-from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
+from app.auth.bereich_roles import SCHREIBEN, hat_marge_sicht  # Schreibrecht je Bereich (WRITE-ROLES)
+from app.auth.deps import get_current_user
 
 
 router = APIRouter()
@@ -48,6 +50,7 @@ async def list_articles(
     skip: int = Query(0, ge=0, description="Number of records to skip"),
     limit: int = Query(25, ge=1, le=200, description="Maximum number of records"),
     db: Session = Depends(get_db),
+    user: dict = Depends(get_current_user),
 ):
     """Return a paginated list of articles."""
     query = db.query(ArticleModel).filter(ArticleModel.is_active == True)  # noqa: E712
@@ -76,7 +79,7 @@ async def list_articles(
     pages = (total + limit - 1) // limit if total else 1
 
     return PaginatedResponse[Article](
-        items=[_to_article_schema(item) for item in items],
+        items=[_artikel(item, user) for item in items],
         total=total,
         page=page,
         size=limit,
@@ -92,24 +95,39 @@ async def search_articles(
     limit: int = Query(10, ge=1, le=50, description="Maximum number of results"),
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
+    user: dict = Depends(get_current_user),
 ):
     """Lightweight search endpoint used by the POS to power autocomplete."""
+    return [_artikel(item, user) for item in _article_search_query(db, tenant_id, q).limit(limit).all()]
+
+
+def _article_search_query(db: Session, tenant_id: str, term: str):
     query = (
         db.query(ArticleModel)
         .filter(ArticleModel.is_active == True)  # noqa: E712
         .filter(ArticleModel.tenant_id == tenant_id)
     )
 
-    query, rank = _fulltext_filter(query, q)
+    query, rank = _fulltext_filter(query, term)
 
     if rank is not None:
         query = query.order_by(rank.desc())
     else:
         query = query.order_by(ArticleModel.name.asc())
 
-    query = query.limit(limit)
+    return query
 
-    return [_to_article_schema(item) for item in query.all()]
+
+@router.get("/lookup", response_model=list[ArticleLookupItem], summary="Aktive Artikel für Auswahl suchen")
+def lookup_articles(
+    q: str = Query(..., min_length=2, max_length=120),
+    limit: int = Query(25, ge=1, le=50),
+    db: Session = Depends(get_db),
+    tenant_id: str = Depends(get_tenant_id),
+) -> list[ArticleLookupItem]:
+    treffer = _article_search_query(db, tenant_id, q).filter(
+        ArticleModel.deleted_at.is_(None), ArticleModel.unit.is_not(None), ArticleModel.unit != "").limit(limit)
+    return [ArticleLookupItem(value=str(a.id), label=f"{a.article_number} · {a.name} ({a.unit})") for a in treffer.all()]
 
 
 @router.get("/{article_id}", response_model=Article, summary="Article abrufen")
@@ -117,36 +135,11 @@ async def get_article(
     article_id: str,
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
+    user: dict = Depends(get_current_user),
 ):
     """Fetch a single article by identifier."""
     article = _get_article_or_404(db, article_id, tenant_id)
-    return _to_article_schema(article)
-
-
-def _steuerschluessel_pruefen(db: Session, tenant_id: str, werte: dict) -> None:
-    """Die Steuerschlüssel des Artikels müssen dem Mandanten gehören und zur Richtung passen.
-
-    Der Satz in ``mehrwertsteuer_prozent`` ist nur noch das Abbild des Verkaufsschlüssels: Mit einem
-    Schlüssel wird er daraus gesetzt, ein abweichend mitgeschickter Satz wird abgelehnt.
-    """
-    for feld, richtung in (("steuerschluessel_verkauf", "verkauf"), ("steuerschluessel_einkauf", "einkauf")):
-        if feld not in werte:
-            continue
-        werte[feld] = (werte[feld] or "").strip() or None
-        if werte[feld] is None:
-            continue
-        try:
-            satz = satz_des_schluessels(db, tenant_id, werte[feld], richtung)
-        except Steuerklaerung as klaerung:
-            raise HTTPException(status_code=422, detail=str(klaerung)) from klaerung
-        if richtung == "verkauf":
-            angegeben = werte.get("mehrwertsteuer_prozent")
-            if angegeben is not None and angegeben != satz:
-                raise HTTPException(
-                    status_code=422,
-                    detail=f"Steuersatz {angegeben} % widerspricht dem Steuerschlüssel {werte[feld]} ({satz.normalize():f} %).",
-                )
-            werte["mehrwertsteuer_prozent"] = satz
+    return _artikel(article, user)
 
 
 @router.post("/", response_model=Article, status_code=status.HTTP_201_CREATED, summary="Article anlegen", dependencies=SCHREIBEN["STAMMDATEN"])
@@ -154,6 +147,7 @@ async def create_article(
     article_data: ArticleCreate,
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
+    user: dict = Depends(get_current_user),
 ):
     """Create a new article."""
     effective_tenant = _resolve_article_tenant(article_data.tenant_id, tenant_id)
@@ -198,6 +192,7 @@ async def create_article(
         steuerschluessel_verkauf=steuer["steuerschluessel_verkauf"],
         steuerschluessel_einkauf=steuer["steuerschluessel_einkauf"],
         warengruppe=article_data.warengruppe,
+        **zuordnungen_der_anlage(db, effective_tenant, article_data),  # Warengruppe, Mengeneinheiten
         gefahrgutklasse=article_data.gefahrgutklasse,
         gefahrgut_un_nummer=article_data.gefahrgut_un_nummer,
         gefahrgut_verpackungsgruppe=article_data.gefahrgut_verpackungsgruppe,
@@ -226,7 +221,6 @@ async def create_article(
         # New search filter fields
         ean_code=article_data.ean_code,
         alt_ean_code=article_data.alt_ean_code,
-        lieferanten_artikelnummer=article_data.lieferanten_artikelnummer,
         kunden_artikelnummer=article_data.kunden_artikelnummer,
         verwendungszweck=article_data.verwendungszweck,
         nachhaltige_biomasse=article_data.nachhaltige_biomasse,
@@ -247,12 +241,10 @@ async def create_article(
         bonus_faehig=article_data.bonus_faehig,
         rabattfaehig=article_data.rabattfaehig,
         # Basic fields
-        lieferantennummer=article_data.lieferantennummer,
         unit=article_data.unit,
         category=article_data.category,
         subcategory=article_data.subcategory,
         barcode=article_data.barcode,
-        supplier_number=article_data.supplier_number,
         customer_article_number=article_data.customer_article_number,
         purchase_price=article_data.purchase_price,
         sales_price=article_data.sales_price,
@@ -269,7 +261,7 @@ async def create_article(
     db.add(article)
     db.commit()
     db.refresh(article)
-    return _to_article_schema(article)
+    return _artikel(article, user)
 
 
 @router.put("/{article_id}", response_model=Article, summary="Article aktualisieren", dependencies=SCHREIBEN["STAMMDATEN"])
@@ -278,12 +270,17 @@ async def update_article(
     article_data: ArticleUpdate,
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
+    user: dict = Depends(get_current_user),
 ):
     """Update an existing article."""
     effective_tenant = tenant_id
     article = _get_article_or_404(db, article_id, effective_tenant)
 
     payload = article_data.model_dump(exclude_unset=True)
+    if not hat_marge_sicht(user):
+        # Wer den EK nicht sieht, aendert ihn nicht: die Maske zeigt ihm ein leeres Feld, und das darf beim
+        # Speichern den hinterlegten Preis nicht ueberschreiben.
+        payload.pop("purchase_price", None)
     new_number = payload.get("article_number")
     if new_number and new_number != article.article_number:
         duplicate = (
@@ -316,13 +313,14 @@ async def update_article(
             and getattr(article, "steuerschluessel_verkauf", None):
         payload["steuerschluessel_verkauf"] = article.steuerschluessel_verkauf
     _steuerschluessel_pruefen(db, effective_tenant, payload)
+    zuordnungen_der_aenderung(db, effective_tenant, article, payload)  # Nummern der Maske -> Fremdschluessel
 
     for key, value in payload.items():
         setattr(article, key, value)
 
     db.commit()
     db.refresh(article)
-    return _to_article_schema(article)
+    return _artikel(article, user)
 
 
 @router.delete(
@@ -356,8 +354,10 @@ async def get_article_suppliers(
     article_id: str,
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
+    user: dict = Depends(get_current_user),
 ):
     """Get suppliers for an article."""
+    ek_sichtbar = hat_marge_sicht(user)
     # Ueber die aufgeloeste ID: der Pfad darf auch die Artikelnummer tragen (vorher blieb das Register leer).
     article = _get_article_or_404(db, article_id, tenant_id)
     
@@ -375,7 +375,7 @@ async def get_article_suppliers(
                 "supplier_number": s.partner_id,  # Would join with business partner
                 "supplier_name": None,  # Would join with business partner
                 "supplier_article_number": s.supplier_article_number,
-                "purchase_price": float(s.purchase_price or 0) if s.purchase_price else None,
+                "purchase_price": float(s.purchase_price) if s.purchase_price and ek_sichtbar else None,
                 "price_valid_from": s.price_valid_from.isoformat() if s.price_valid_from else None,
                 "price_valid_to": s.price_valid_to.isoformat() if s.price_valid_to else None,
                 "lead_time_days": s.lead_time_days,
@@ -572,6 +572,7 @@ async def get_article_position_context(
     customer_id: Optional[str] = Query(None, description="Customer ID for pricing history"),
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
+    user: dict = Depends(get_current_user),
 ):
     """Aggregated context for adding an article to a delivery note position.
 
@@ -774,37 +775,39 @@ async def get_article_position_context(
         "last_purchase_price": None,
         "last_purchase_date": None,
     }
-    try:
-        row = db.execute(
-            text(
-                """
-                -- DocFlow (BELEG-052): Einkaufspreise aus freigegebenen Bestellungen.
-                WITH bestellt AS (
-                    SELECT i.unit_price, h.document_date
-                    FROM domain_docflow.document_items i
-                    JOIN domain_docflow.document_headers h ON h.id = i.header_id AND h.tenant_id = i.tenant_id
-                    JOIN domain_inventory.articles a ON a.tenant_id = i.tenant_id AND a.article_number = i.article_number
-                    WHERE a.id::text = :article_id
-                      AND h.tenant_id = :tenant_id
-                      AND h.doc_type = 'purchase_order'
-                      AND h.status NOT IN ('draft', 'cancelled', 'reversed')
-                      AND h.deleted_at IS NULL
-                )
-                SELECT (SELECT AVG(unit_price) FROM bestellt WHERE document_date >= NOW() - INTERVAL '90 days'),
-                       (SELECT unit_price FROM bestellt ORDER BY document_date DESC LIMIT 1),
-                       (SELECT document_date FROM bestellt ORDER BY document_date DESC LIMIT 1)
-                """
-            ),
-            {"article_id": article_id, "tenant_id": effective_tenant},
-        ).fetchone()
-        if row:
-            purchase_pricing = {
-                "avg_purchase_price_90d": float(row[0]) if row[0] is not None else None,
-                "last_purchase_price": float(row[1]) if row[1] is not None else None,
-                "last_purchase_date": row[2].isoformat() if row[2] else None,
-            }
-    except Exception:
-        pass  # table may not exist
+    # EK nur mit Sicht auf Einkaufspreis und Marge (Spec preisbezug-saatguteinheiten); sonst bleiben die Felder leer.
+    if hat_marge_sicht(user):
+        try:
+            row = db.execute(
+                text(
+                    """
+                    -- DocFlow (BELEG-052): Einkaufspreise aus freigegebenen Bestellungen.
+                    WITH bestellt AS (
+                        SELECT i.unit_price, h.document_date
+                        FROM domain_docflow.document_items i
+                        JOIN domain_docflow.document_headers h ON h.id = i.header_id AND h.tenant_id = i.tenant_id
+                        JOIN domain_inventory.articles a ON a.tenant_id = i.tenant_id AND a.article_number = i.article_number
+                        WHERE a.id::text = :article_id
+                          AND h.tenant_id = :tenant_id
+                          AND h.doc_type = 'purchase_order'
+                          AND h.status NOT IN ('draft', 'cancelled', 'reversed')
+                          AND h.deleted_at IS NULL
+                    )
+                    SELECT (SELECT AVG(unit_price) FROM bestellt WHERE document_date >= NOW() - INTERVAL '90 days'),
+                           (SELECT unit_price FROM bestellt ORDER BY document_date DESC LIMIT 1),
+                           (SELECT document_date FROM bestellt ORDER BY document_date DESC LIMIT 1)
+                    """
+                ),
+                {"article_id": article_id, "tenant_id": effective_tenant},
+            ).fetchone()
+            if row:
+                purchase_pricing = {
+                    "avg_purchase_price_90d": float(row[0]) if row[0] is not None else None,
+                    "last_purchase_price": float(row[1]) if row[1] is not None else None,
+                    "last_purchase_date": row[2].isoformat() if row[2] else None,
+                }
+        except Exception:
+            pass  # table may not exist
 
     # ------------------------------------------------------------------
     # 7. Current list price

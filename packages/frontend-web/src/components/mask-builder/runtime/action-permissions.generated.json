@@ -2,6 +2,19 @@
   "schemaVersion": 1,
   "source": "require_roles der Kommandowege (scripts/generate_action_permission_projection.py)",
   "screens": {
+    "admin-suite/branchenprofil-warengruppen": {
+      "artikel.create": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "admin-suite/connectoren": {
       "admin.admin_suite.connectoren": [
         [
@@ -46,6 +59,19 @@
         ]
       ]
     },
+    "admin-suite/standardartikel": {
+      "artikel.create": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "admin/GapPipelineConsole": {
       "studio.admin-ops.gap": [
         [
@@ -57,6 +83,13 @@
           "HARVEST_BEARBEITEN",
           "KONTRAKT_ADMIN",
           "KONTRAKT_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "admin/branches": {
+      "admin:all": [
+        [
           "admin"
         ]
       ]
@@ -225,6 +258,19 @@
       ]
     },
     "agrar/duenger": {
+      "agrar.duenger.update": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "HARVEST_ADMIN",
+          "HARVEST_BEARBEITEN",
+          "KONTRAKT_ADMIN",
+          "KONTRAKT_BEARBEITEN",
+          "admin"
+        ]
+      ],
       "agrar.duenger.create": [
         [
           "AGRAR_ADMIN",
@@ -513,6 +559,21 @@
         ]
       ]
     },
+    "agrar/psm": {
+      "agrar.psm.update": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "HARVEST_ADMIN",
+          "HARVEST_BEARBEITEN",
+          "KONTRAKT_ADMIN",
+          "KONTRAKT_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "agrar/rohwarengruppen": {
       "agrar.rohwarengruppe.create": [
         [
@@ -523,6 +584,19 @@
       ]
     },
     "agrar/saatgut": {
+      "agrar.saatgut.update": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "HARVEST_ADMIN",
+          "HARVEST_BEARBEITEN",
+          "KONTRAKT_ADMIN",
+          "KONTRAKT_BEARBEITEN",
+          "admin"
+        ]
+      ],
       "agrar.saatgut.create": [
         [
           "AGRAR_ADMIN",
@@ -882,6 +956,15 @@
         ]
       ]
     },
+    "artikel/zoll-intrastat": {
+      "artikel.zoll-intrastat.update": [
+        [
+          "FINANCE_ADMIN",
+          "FINANCE_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "auswertungen/abfrage-center": {
       "reporting.query.write": [
         [
@@ -993,6 +1076,15 @@
       ]
     },
     "crm/betriebsprofil": {
+      "crm.betriebsprofil.update": [
+        [
+          "CRM_ADMIN",
+          "CRM_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
       "crm.betriebsprofil.create": [
         [
           "CRM_ADMIN",
@@ -1114,7 +1206,27 @@
         ]
       ]
     },
+    "crm/klaerfall-inbox": {
+      "crm.capture_inbox.write": [
+        [
+          "CRM_ADMIN",
+          "CRM_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "crm/kontakt": {
+      "crm.contact.update": [
+        [
+          "CRM_ADMIN",
+          "CRM_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
       "crm.contact.create": [
         [
           "CRM_ADMIN",
@@ -1173,6 +1285,26 @@
         [
           "CRM_ADMIN",
           "CRM_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "crm/mail-arbeitsplatz": {
+      "crm.mail.write": [
+        [
+          "CRM_ADMIN",
+          "CRM_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "crm.mail.send": [
+        [
+          "CRM_ADMIN",
+          "CRM_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
           "admin"
         ]
       ]
@@ -1315,6 +1447,36 @@
         ]
       ]
     },
+    "docflow/gobd-export": {
+      "docflow.gobd.export": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "FINANCE_ADMIN",
+          "FINANCE_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "docflow/wiedervorlagen": {
+      "docflow.followup.write": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "FINANCE_ADMIN",
+          "FINANCE_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "einkauf/anfrage": {
       "einkauf.anfrage.update": [
         [
@@ -1356,6 +1518,27 @@
     },
     "einkauf/angebot": {
       "einkauf.angebot.update": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "einkauf.angebot.review": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "einkauf.angebot.approve": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "einkauf.angebot.reject": [
         [
           "EINKAUF_ADMIN",
           "EINKAUF_BEARBEITEN",
@@ -1409,6 +1592,27 @@
     },
     "einkauf/anlieferavis": {
       "einkauf.anlieferavis.update": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "einkauf.avis.senden": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "einkauf.avis.bestaetigen": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "einkauf.avis.stornieren": [
         [
           "EINKAUF_ADMIN",
           "EINKAUF_BEARBEITEN",
@@ -1515,6 +1719,15 @@
         ]
       ]
     },
+    "einkauf/wareneingangsabgleich": {
+      "einkauf.drei_wege_abgleich.schreiben": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "einkauf/warengruppen": {
       "stammdaten.warengruppe.create": [
         [
@@ -1572,6 +1785,15 @@
         ]
       ]
     },
+    "einstellungen/system": {
+      "finance.waehrung.write": [
+        [
+          "FINANCE_ADMIN",
+          "FINANCE_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "fibu/abschluss-checklist-detail": {
       "finance.closing.saldenvortrag": [
         [
@@ -1580,6 +1802,15 @@
         ]
       ],
       "fibu.abschluss_checklist.create": [
+        [
+          "FINANCE_ADMIN",
+          "FINANCE_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "fibu/anlage": {
+      "finance.asset.update": [
         [
           "FINANCE_ADMIN",
           "FINANCE_BEARBEITEN",
@@ -1624,6 +1855,15 @@
     },
     "finance/ar-open-item": {
       "finance.ar.mahnung": [
+        [
+          "FINANCE_ADMIN",
+          "FINANCE_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "finance/bank-account": {
+      "finance.bank_account.update": [
         [
           "FINANCE_ADMIN",
           "FINANCE_BEARBEITEN",
@@ -1730,6 +1970,25 @@
         ]
       ]
     },
+    "finance/pruefkorb": {
+      "finance.kontrolle.pruefen": [
+        [
+          "CONTROLLING",
+          "FINANCE_ADMIN",
+          "admin",
+          "controller"
+        ]
+      ]
+    },
+    "finance/rechnungstapel": {
+      "finance.billing_batch.retry": [
+        [
+          "FINANCE_ADMIN",
+          "FINANCE_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "finance/steuerschluessel": {
       "finance.steuerschluessel.write": [
         [
@@ -1788,6 +2047,28 @@
     },
     "fuhrpark/fahrzeug-stamm": {
       "logistics:write": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "fuhrpark.drucker.write": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "fuhrpark.unfall.create": [
         [
           "EINKAUF_ADMIN",
           "EINKAUF_BEARBEITEN",
@@ -1900,6 +2181,36 @@
           "AGRAR_BEARBEITEN",
           "FUTTERMITTEL_ADMIN",
           "FUTTERMITTEL_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "futtermittel/rationseditor": {
+      "futtermittel.rations.update": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "HARVEST_ADMIN",
+          "HARVEST_BEARBEITEN",
+          "KONTRAKT_ADMIN",
+          "KONTRAKT_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "futtermittel/rationsoptimierung": {
+      "futtermittel.rations.update": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "HARVEST_ADMIN",
+          "HARVEST_BEARBEITEN",
+          "KONTRAKT_ADMIN",
+          "KONTRAKT_BEARBEITEN",
           "admin"
         ]
       ]
@@ -2142,6 +2453,19 @@
         ]
       ]
     },
+    "lager/article-stock": {
+      "lager.artikel.update": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "lager/massebilanz": {
       "lager.massebilanz.create": [
         [
@@ -2184,6 +2508,22 @@
         ]
       ]
     },
+    "lager/umlagerung": {
+      "lager.umlagerung.anlegen": [
+        [
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "lager.umlagerung.buchen": [
+        [
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "logistik/frachttabellen": {
       "logistics:write": [
         [
@@ -2197,6 +2537,19 @@
         ]
       ],
       "logistics.frachttabelle.delete": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "logistik/tour-fracht-arbeitsraum": {
+      "logistics.fracht.storno": [
         [
           "EINKAUF_ADMIN",
           "EINKAUF_BEARBEITEN",
@@ -2243,6 +2596,26 @@
           "SALES_BEARBEITEN",
           "admin"
         ]
+      ],
+      "logistics.versandprofil.write": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "personal/bewerbung-einwilligung": {
+      "personal.bewerbung.write": [
+        [
+          "PERSONAL_ADMIN",
+          "PERSONAL_BEARBEITEN",
+          "admin"
+        ]
       ]
     },
     "personal/bewerbungen": {
@@ -2268,7 +2641,23 @@
         ]
       ]
     },
+    "personal/mitarbeiter": {
+      "personal.mitarbeiter.update": [
+        [
+          "PERSONAL_ADMIN",
+          "PERSONAL_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "personal/mitarbeiter/neu": {
+      "personal.write": [
+        [
+          "PERSONAL_ADMIN",
+          "PERSONAL_BEARBEITEN",
+          "admin"
+        ]
+      ],
       "personal.mitarbeiter.create": [
         [
           "PERSONAL_ADMIN",
@@ -2485,6 +2874,40 @@
           "LAGER_BEARBEITEN",
           "admin"
         ]
+      ],
+      "mobile.sync.retry": [
+        [
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "service/anfrage": {
+      "service.anfrage.update": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "CRM_ADMIN",
+          "CRM_BEARBEITEN",
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "FINANCE_ADMIN",
+          "FINANCE_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "HARVEST_ADMIN",
+          "HARVEST_BEARBEITEN",
+          "KONTRAKT_ADMIN",
+          "KONTRAKT_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "PERSONAL_ADMIN",
+          "PERSONAL_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
       ]
     },
     "service/anfrage-detail": {
@@ -2567,19 +2990,6 @@
         ]
       ]
     },
-    "stammdaten/artikelverpackung": {
-      "stammdaten.verpackung.create": [
-        [
-          "EINKAUF_ADMIN",
-          "EINKAUF_BEARBEITEN",
-          "LAGER_ADMIN",
-          "LAGER_BEARBEITEN",
-          "SALES_ADMIN",
-          "SALES_BEARBEITEN",
-          "admin"
-        ]
-      ]
-    },
     "stammdaten/betriebsstaetten": {
       "stammdaten.betriebsstaette.create": [
         [
@@ -2608,6 +3018,19 @@
     },
     "stammdaten/hausbanken": {
       "stammdaten.hausbank.create": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "stammdaten/individuelle-artikelnummer": {
+      "stammdaten.individuelle_artikelnummer.update": [
         [
           "EINKAUF_ADMIN",
           "EINKAUF_BEARBEITEN",
@@ -2658,7 +3081,38 @@
         ]
       ]
     },
+    "strecke/disposition": {
+      "logistics.strecke.schreiben": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "logistics.strecke.delete": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "verkauf/dauerauftraege": {
+      "verkauf.dauerauftrag.deactivate": [
+        [
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
       "verkauf.dauerauftrag.create": [
         [
           "SALES_ADMIN",

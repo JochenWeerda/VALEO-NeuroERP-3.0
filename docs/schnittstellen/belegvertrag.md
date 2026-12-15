@@ -20,7 +20,7 @@ Version 1.0. Die Form steht in `contracts/belegvertrag.schema.json`.
 | Belegart | Bezeichnung | Partner | Steuerrichtung | Preise | Finance bucht | Folgebelege |
 |---|---|---|---|---|---|---|
 | `sales_offer` | Angebot | kunde | verkauf | ja | nein | `sales_order` |
-| `sales_order` | Auftrag | kunde | verkauf | ja | nein | `sales_delivery`, `sales_invoice` |
+| `sales_order` | Auftrag | kunde | verkauf | ja | nein | `sales_delivery`, `sales_invoice`, `purchase_order` |
 | `sales_delivery` | Lieferschein | kunde | verkauf | nein | nein | `sales_invoice` |
 | `sales_invoice` | Rechnung | kunde | verkauf | ja | ja | `sales_credit_memo` |
 | `sales_credit_memo` | Gutschrift | kunde | verkauf | ja | ja | — |
@@ -38,10 +38,15 @@ Fachliche Sonderteile, die eine Variante einhängt; sie gehören nicht zum Grund
 | Baustein | Inhalt |
 |---|---|
 | `lieferung` | Liefer- und Ladetermine, Versandart, Incoterms, Lieferadresse, Selbstabholung, Fahrzeug |
+| `warenbewegung` | Abgangs- und Bestimmungsland der Ware (Steuerfindung) |
+| `einfuhr` | Zollanmeldung (MRN) und Einfuhrumsatzsteuer |
+| `dreiecksgeschaeft` | Innergemeinschaftliches Dreiecksgeschaeft (§ 25b UStG): Rolle, USt-IdNrn., Transport, Gegenbeleg |
 | `zahlung` | Zahlungsbedingung, Faelligkeit, Skonto, Fremdwaehrung |
+| `abrechnung` | Anzahlungs- oder Schlussrechnung mit den verrechneten Anzahlungsrechnungen |
+| `lieferabschluss` | Schlussabrechnung zur Lieferung: Restmenge (Feuchte, Besatz, Gewicht) wird abgeschlossen |
 | `texte` | Betreff, Kopf- und Fusstext, Notizen |
 | `kontakt` | Ansprechpartner beim Partner |
-| `organisation` | Niederlassung, Kostenstelle, Kommission, Bearbeiter |
+| `organisation` | Niederlassung, Kostenstelle, Kommission, Vertreter, Bediener |
 | `referenzen` | Eigene und fremde Referenzangaben |
 | `kontierung` | Kreditoren- bzw. Debitorenkonto des Partners |
 | `gebinde` | Gebindemenge und -einheit, Preiseinheit, Gewicht |

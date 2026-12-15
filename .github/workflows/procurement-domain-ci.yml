@@ -110,7 +110,7 @@ jobs:
 
   ai-model-validation:
     name: AI Model Validation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # Python 3.9 gibt es fuer ubuntu-latest (26.04) nicht
     defaults:
       run:
         working-directory: packages/procurement-domain

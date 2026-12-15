@@ -7,12 +7,14 @@ Auto-erfasste Kommunikation ohne erkennbaren Kunden landet in der Inbox
 
 from __future__ import annotations
 
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.auth.deps import get_current_user
+from app.core.akteur import gepruefter_akteur
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.services.crm_capture_inbox_service import CrmCaptureInboxService
@@ -23,12 +25,9 @@ router = APIRouter(prefix="/crm/kim", tags=["crm", "kim", "360"])
 
 
 class AssignIn(BaseModel):
+    """Bearbeiter kommt aus dem geprueften Token, nie aus dem Rumpf (02.12.2026)."""
+
     kundenNr: str
-    resolvedBy: Optional[str] = None
-
-
-class DismissIn(BaseModel):
-    resolvedBy: Optional[str] = None
 
 
 @router.get("/capture-inbox", response_model=TypedObjectOut, summary="Klärfälle (nicht zugeordnete Auto-Captures) listen")
@@ -48,17 +47,18 @@ def assign_inbox(
     body: AssignIn,
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
+    user: dict = Depends(get_current_user),
 ) -> dict[str, Any]:
     return CrmCaptureInboxService(db, tenant_id).assign(
-        inbox_id, body.kundenNr, resolved_by=body.resolvedBy
+        inbox_id, body.kundenNr, resolved_by=gepruefter_akteur(user)
     )
 
 
 @router.post("/capture-inbox/{inbox_id}/dismiss", response_model=TypedObjectOut, summary="Klärfall verwerfen", dependencies=SCHREIBEN["CRM"])
 def dismiss_inbox(
     inbox_id: str,
-    body: DismissIn,
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
+    user: dict = Depends(get_current_user),
 ) -> dict[str, Any]:
-    return CrmCaptureInboxService(db, tenant_id).dismiss(inbox_id, resolved_by=body.resolvedBy)
+    return CrmCaptureInboxService(db, tenant_id).dismiss(inbox_id, resolved_by=gepruefter_akteur(user))

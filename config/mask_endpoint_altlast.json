@@ -1,11 +1,4 @@
 {
-  "_hinweis": "Altlast Runtime46/batch15 (Workboard STUDIO-UMBAU-RUNTIME46): Maskenquellen ohne Backend-Route; FiBu/Finance-Platzhalter seit Batch 1 (02.11.2026) abgebaut. /finance/abstimmung/nebenbuch haengt nur in main:app (app/finance/router.py), nicht in app.main; Betriebsprofile heissen im Backend /crm/farm-profiles, Kostenstellen /kostenrechnung/kostenstellen. Darf nur schrumpfen: tests/test_mask_endpoint_inventory.py.",
-  "quellen_ohne_route": [
-    "crm/betriebsprofil dataSource:entity -> /api/v1/crm/betriebsprofile/{entity_id}",
-    "crm/betriebsprofile-liste dataSource:list -> /api/v1/crm/betriebsprofile",
-    "finance/bank-stamm dataSource:entity -> /api/v1/finance/abstimmung/nebenbuch/{entity_id}",
-    "finance/buchungsimport dataSource:list -> /api/v1/finance/abstimmung/nebenbuch",
-    "finance/kasse dataSource:list -> /api/v1/finance/abstimmung/nebenbuch",
-    "finance/nebenbuch-abstimmung dataSource:list -> /api/v1/finance/abstimmung/nebenbuch"
-  ]
+  "_hinweis": "Altlast Runtime46/batch15 (Workboard STUDIO-UMBAU-RUNTIME46): Maskenquellen ohne Backend-Route. Leer seit 02.12.2026: Betriebsprofile (app/crm/router.py) und Nebenbuch-Abstimmung (app/finance/router.py) haengen in der Produktions-App main:app, die der Test seither mitprueft. Darf nur schrumpfen: tests/test_mask_endpoint_inventory.py.",
+  "quellen_ohne_route": []
 }

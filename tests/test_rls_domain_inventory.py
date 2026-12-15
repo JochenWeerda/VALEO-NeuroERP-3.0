@@ -283,13 +283,15 @@ def test_fachkette_artikellieferanten_nur_eigener_mandant(db):
                  {"a": [rows["full", suppliers, t]["article_id"] for t in (A, B)]})
     support.as_app(conn)
     session = _session(conn)
+    _EINKAUF = {"sub": "x", "roles": ["EINKAUF_BEARBEITEN"]}  # Lieferanten-EK nur mit Sicht
     try:
         with tenant_scope(A, "test"):
             antwort = asyncio.run(articles.get_article_suppliers(
-                rows["full", suppliers, A]["article_id"], tenant_id=A, db=session))
+                rows["full", suppliers, A]["article_id"], tenant_id=A, db=session, user=_EINKAUF))
             assert [s["id"] for s in antwort["items"]] == [rows[suppliers, A]]
             with pytest.raises(HTTPException) as exc:
-                asyncio.run(articles.get_article_suppliers(rows["full", suppliers, B]["article_id"], tenant_id=A, db=session))
+                asyncio.run(articles.get_article_suppliers(rows["full", suppliers, B]["article_id"], tenant_id=A, db=session,
+                                                           user=_EINKAUF))
             assert exc.value.status_code == 404
     finally:
         session.close()

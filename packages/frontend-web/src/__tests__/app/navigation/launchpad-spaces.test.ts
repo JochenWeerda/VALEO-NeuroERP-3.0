@@ -115,6 +115,11 @@ describe('launchpad-spaces', () => {
     expect(spaces.flatMap((space) => space.pages).every((page) => page.tiles.length > 0 && page.tiles.length <= 10)).toBe(true)
     const kunden = spaces.find((space) => space.id === 'handel')?.pages.find((page) => page.id === 'kunden')
     expect(kunden?.tiles.map((tile) => tile.id)).toEqual(['kunden', 'kundenakte', 'kunden-karte'])
+    const fieldSales = spaces.find(space => space.id === 'handel')?.pages.find(page => page.id === 'aussendienst')
+    expect(fieldSales?.tiles.find(tile => tile.id === 'info-karte')).toMatchObject({
+      label: 'Info-Karte',
+      path: 'https://www.google.com/maps/d/viewer?mid=1OGltJDjf14BQr5bDvx0CNtaXY6BZu9oP',
+    })
     expect(kunden?.tiles.some((tile) => tile.id === 'kim-cockpit' || tile.id === 'kunden-cockpit' || tile.id === 'kontakte' || tile.id === 'kunden-schnellauswahl')).toBe(false)
     const warteschlange = spaces
       .flatMap((space) => space.pages)

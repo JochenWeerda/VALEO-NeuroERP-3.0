@@ -18,6 +18,9 @@ class ContactsOut(BaseSchema):
 class ContactDetail(BaseSchema):
     id: str
     name: str
+    first_name: str | None = None
+    last_name: str | None = None
+    department: str | None = None
     company: str
     email: str
     phone: str

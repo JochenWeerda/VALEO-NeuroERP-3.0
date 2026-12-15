@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any, Optional
@@ -21,12 +22,16 @@ from app.services.finance_belegbuchung import (
 from app.services.finance_eingangsrechnung_buchung import buche_eingangsrechnung
 from app.services.customer_sales_eligibility import assert_customer_allowed_for_invoice
 from app.services.sales_posting_service import SalesPostingService
+from app.services.preisbezug_position import schreibe_preisbezug
+from app.services.saatgut_position import schreibe_saatgut
 
 # ── document-type constants ───────────────────────────────────────────────────
 
 TRANSITIONS: dict[str, dict[str, str]] = {
     "sales_offer": {"sales_order": "offer_to_order"},
-    "sales_order": {"sales_delivery": "order_to_delivery", "sales_invoice": "order_to_invoice"},
+    # Strecke (Z2d-4, 08.12.2026): aus dem Auftrag die Streckenbestellung beim Lieferanten (Direktlieferung).
+    "sales_order": {"sales_delivery": "order_to_delivery", "sales_invoice": "order_to_invoice",
+                    "purchase_order": "order_to_drop_ship"},
     "sales_delivery": {"sales_invoice": "delivery_to_invoice"},
     "sales_invoice": {"sales_credit_memo": "invoice_to_credit_memo"},
     "pos_receipt": {"sales_invoice": "receipt_to_invoice", "pos_storno": "receipt_to_storno", "pos_retoure": "receipt_to_retoure"},
@@ -92,11 +97,25 @@ def _line_amounts(
     return b.netto, b.steuer, b.brutto
 
 
+@dataclass
+class DocflowConvertRequestIntern:
+    """Umwandlung aus einem Fachkommando heraus (ohne HTTP-Schema), gleiche Felder wie DocflowConvertRequest."""
+    target_doc_type: str
+    idempotency_key: str
+    quantities_by_source_item_id: dict[str, float]
+    created_by: Optional[str] = None
+    expected_version: Optional[int] = None
+    dry_run: bool = False
+    supplier_id: Optional[str] = None
+
+
 class DocflowService:
     def __init__(self, db: Session, tenant_id: str, akteur: Optional[str] = None) -> None:
         # Wer handelt: die Kennung aus der geprueften Anmeldung. Ist sie gesetzt, gilt sie fuer Statushistorie
         # und Protokoll — nicht das, was die Anfrage als ``*_by`` mitschickt.
         self.akteur = (akteur or "").strip() or None
+        #: Kuerzel fuer den Belegkopf (organisation.bediener); setzt der Anlageweg aus der Anmeldung.
+        self.bediener: Optional[str] = None
         self.db = db
         self.tenant_id = tenant_id
 
@@ -179,6 +198,9 @@ class DocflowService:
             """),
             {"tenant_id": self.tenant_id, "id": doc_id},
         )
+        from app.services.beleg_nummernreservierung import zurueckgeben
+
+        zurueckgeben(self.db, self.tenant_id, doc_id)  # Nummer in den Pool, damit der Kreis lueckenlos bleibt
         self._protokolliere("delete_draft", doc_id, {"status": header.get("status")})
         self.best_effort_audit(
             "docflow_delete_draft",
@@ -197,34 +219,10 @@ class DocflowService:
     # ── number series ─────────────────────────────────────────────────────────
 
     def allocate_doc_number(self, doc_type: str, now: datetime) -> str:
-        year = now.year
-        prefix = DOC_PREFIX.get(doc_type, "DOC")
-        row = self.db.execute(
-            text("""
-                SELECT id, counter, prefix, width FROM domain_docflow.number_series
-                WHERE tenant_id = :tenant_id AND doc_type = :doc_type AND year = :year FOR UPDATE
-            """),
-            {"tenant_id": self.tenant_id, "doc_type": doc_type, "year": year},
-        ).mappings().first()
-        if not row:
-            current, width = 1, 6
-            self.db.execute(
-                text("""
-                    INSERT INTO domain_docflow.number_series
-                    (id, tenant_id, doc_type, year, prefix, counter, width, updated_at)
-                    VALUES (:id, :tenant_id, :doc_type, :year, :prefix, 2, :width, NOW())
-                """),
-                {"id": str(uuid4()), "tenant_id": self.tenant_id, "doc_type": doc_type, "year": year, "prefix": prefix, "width": width},
-            )
-        else:
-            current = int(row["counter"])
-            width = int(row["width"])
-            prefix = row.get("prefix") or prefix
-            self.db.execute(
-                text("UPDATE domain_docflow.number_series SET counter = :counter, updated_at = NOW() WHERE id = :id"),
-                {"counter": current + 1, "id": row["id"]},
-            )
-        return f"{prefix}-{year}-{str(current).zfill(width)}"
+        """Bare Zaehlerstufe. Belege ziehen Nummern ueber ``beleg_nummernreservierung`` (Pool zuerst, lueckenlos)."""
+        from app.services.beleg_nummernreservierung import vom_zaehler
+
+        return vom_zaehler(self.db, self.tenant_id, doc_type, now.year)[1]
 
     # ── idempotency ───────────────────────────────────────────────────────────
 
@@ -434,12 +432,20 @@ class DocflowService:
         Wie im Verkauf: Die Steuer je Gruppe ist die Summe der Positionssteuern des Belegs.
         """
         items = self.fetch_items(doc_id)
+        # Gutschrift (Selbstfakturierung): Schluessel gueltig am Belegdatum = Lieferdatum - wie die Steuerfindung, die
+        # ihn zum Lieferdatum gewaehlt hat (historischer § 24-Satz ueber eine Jahresgrenze).
+        kopf = self.db.execute(text(
+            "SELECT source_system, document_date FROM domain_docflow.document_headers WHERE tenant_id = :t AND id = :id"),
+            {"t": self.tenant_id, "id": doc_id}).mappings().first() or {}
+        stichtag = None
+        if kopf.get("source_system") == "self_billing" and kopf.get("document_date") is not None:
+            stichtag = kopf["document_date"].date() if hasattr(kopf["document_date"], "date") else kopf["document_date"]
         try:
             gruppen = vorsteuergruppen(self.db, self.tenant_id, [
                 (int(i.get("line_number") or 0), i.get("tax_code"), i.get("tax_rate"),
                  Decimal(str(i.get("line_total_net") or 0)), i.get("expense_account"))
                 for i in items
-            ])
+            ], stichtag)
         except Steuerklaerung as klaerung:
             raise ConflictError(f"Beleg {nummer} nicht gebucht, bitte prüfen: {klaerung}") from klaerung
         # Eine Position ohne eigenes Aufwandskonto gehoert zur Gruppe des Kontos ihres Steuerschluessels.
@@ -590,21 +596,25 @@ class DocflowService:
     ) -> tuple[Decimal, Decimal, Decimal]:
         total_net = total_tax = total_gross = Decimal("0")
         saetze: dict[str, Decimal] = {}
+        kopf = self.fetch_header(header_id) if items else None
         for idx, line in enumerate(items, start=1):
+            line = self._schluessel_aus_zuordnung(kopf, line)
             qty = _qty(Decimal(str(line.quantity)))
             price = Decimal(str(line.unit_price))
             discount = Decimal(str(line.discount_percent))
             price_unit_quantity = Decimal(str(getattr(line, "price_unit_quantity", None) or 1))
             tax_code, tax_rate = self._steuer_der_position(idx, line, saetze, richtung, am=am)
             line_net, line_tax, line_gross = _line_amounts(qty, price, discount, tax_rate, price_unit_quantity)
-            total_net += line_net; total_tax += line_tax; total_gross += line_gross
+            total_net += line_net
+            total_tax += line_tax
+            total_gross += line_gross
             self.db.execute(
                 text("""
                     INSERT INTO domain_docflow.document_items
                     (id, tenant_id, header_id, line_number, source_line_id, article_number, description, quantity, unit,
-                     unit_price, price_unit_quantity, discount_percent, tax_code, tax_rate, line_total_net, line_total_tax, line_total_gross, batch_id, charge, expense_account, contract_ref, created_at, updated_at)
+                     unit_price, price_unit_quantity, discount_percent, tax_code, tax_rate, line_total_net, line_total_tax, line_total_gross, batch_id, charge, expense_account, contract_ref, metadata, created_at, updated_at)
                     VALUES (:id, :tenant_id, :header_id, :line_number, NULL, :article_number, :description, :quantity, :unit,
-                     :unit_price, :price_unit_quantity, :discount_percent, :tax_code, :tax_rate, :line_total_net, :line_total_tax, :line_total_gross, :batch_id, :charge, :expense_account, :contract_ref, NOW(), NOW())
+                     :unit_price, :price_unit_quantity, :discount_percent, :tax_code, :tax_rate, :line_total_net, :line_total_tax, :line_total_gross, :batch_id, :charge, :expense_account, :contract_ref, CAST(:metadata AS jsonb), NOW(), NOW())
                 """),
                 {
                     "id": str(uuid4()), "tenant_id": self.tenant_id, "header_id": header_id,
@@ -615,9 +625,96 @@ class DocflowService:
                     "charge": getattr(line, "charge", None),
                     "expense_account": (getattr(line, "expense_account", None) or "").strip() or None,
                     "contract_ref": self._kontrakt_der_position(idx, getattr(line, "contract_ref", None)),
+                    "metadata": self._positionsmerkmale(idx, line),
                 },
             )
+        if items:
+            schreibe_preisbezug(self.db, self.tenant_id, header_id)
+            schreibe_saatgut(self.db, self.tenant_id, header_id)
         return total_net, total_tax, total_gross
+
+    def _schluessel_aus_zuordnung(self, kopf: Optional[dict[str, Any]], line: Any) -> Any:
+        """Position ohne Steuerschluessel: den der freigegebenen Steuerzuordnung uebernehmen (Wave D2). Ein gewaehlter
+        Schluessel bleibt - Abweichungen meldet die Steuerpruefung."""
+        if kopf is None or (getattr(line, "tax_code", None) or "").strip() or getattr(line, "tax_rate", None) is not None:
+            return line
+        from app.finance.steuerfindung.beleg import schluesselvorschlag
+
+        code = schluesselvorschlag(self.db, self.tenant_id, kopf, str(getattr(line, "article_number", "") or ""))
+        if not code or not hasattr(line, "model_copy"):
+            return line
+        return line.model_copy(update={"tax_code": code})
+
+    def _positionsmerkmale(self, idx: int, line: Any) -> Optional[str]:
+        """Merkmale ohne eigene Spalte (``metadata``): der Lagerplatz, geprueft gegen die Lager des Mandanten."""
+        from app.services.beleg_positionsauswahl import lagerplatz_pruefen
+
+        from app.finance.steuerfindung.kategorien import RC_TATBESTAENDE
+
+        lagerplatz = lagerplatz_pruefen(self.db, self.tenant_id, idx, getattr(line, "lagerplatz", None))
+        tatbestand = (getattr(line, "rc_tatbestand", None) or "").strip() or None
+        if tatbestand and tatbestand not in {k for k, _l in RC_TATBESTAENDE}:
+            raise ValidationFailedError(f"Position {idx}: § 13b-Tatbestand {tatbestand} ist nicht zulaessig.")
+        merkmale = {k: v for k, v in (("lagerplatz", lagerplatz), ("rc_tatbestand", tatbestand)) if v}
+        return json.dumps(merkmale) if merkmale else None
+
+    def _steuerentscheidung_festhalten(self, doc_id: str, header: dict[str, Any], akteur: Optional[str] = None) -> None:
+        """Steuerfindung je Position bei der Freigabe festhalten (Steuer-Wave C1): Entscheidung an der Position,
+        Abweichungen zum gewaehlten Schluessel ins Belegprotokoll. Sperrt nicht (Verhaeltnismaessigkeit)."""
+        from app.finance.steuerfindung.beleg import steuerpruefung
+
+        pruefung = steuerpruefung(
+            self.db, self.tenant_id, header, self.fetch_items(doc_id), meldedaten_festhalten=True,
+        )
+        for p in pruefung:
+            self.db.execute(text(
+                "UPDATE domain_docflow.document_items SET metadata = coalesce(metadata, '{}'::jsonb) || "
+                "jsonb_build_object('steuerentscheidung', CAST(:e AS jsonb)) "
+                "WHERE tenant_id = :t AND header_id = :h AND line_number = :n"),
+                {"e": json.dumps(p), "t": self.tenant_id, "h": doc_id, "n": p["pos"]})
+        from app.finance.steuerfindung.dreieck import rechnung_freigabefaehig
+
+        rechnung_freigabefaehig(header, pruefung)
+        abweichungen = [{k: v for k, v in p.items() if k != "zm_nachweis"} for p in pruefung if p["abweichung"]]
+        if abweichungen:
+            self._protokolliere("steuerpruefung", doc_id, {"abweichungen": abweichungen})
+        # Ausstehender Nachweis (Gelangens-/Ausfuhrnachweis) mit Frist und Verantwortlichem - nur Verkaufsseite,
+        # auch fuer den Lieferschein ohne Preise.
+        from app.core.belegvertrag import BELEGARTEN
+        from app.finance.steuerfindung.beleg import nachweisbedarf
+        from app.finance.steuerfindung.nachweise import anlegen
+
+        variante = BELEGARTEN.get(str(header.get("doc_type")))
+        art = nachweisbedarf(self.db, self.tenant_id, header) if variante and variante.richtung == "verkauf" else None
+        if art:
+            anlegen(self.db, self.tenant_id, header, art, akteur)
+
+    def _streckenpositionen(self, auswahl: list[dict[str, Any]], am: date) -> list[dict[str, Any]]:
+        """Auftragspositionen als Positionen der Streckenbestellung: Einkaufsseite statt Verkaufsseite.
+
+        Preis = Einkaufspreis des Artikelstamms als Vorschlag (sonst 0 - die Bewertung der Lieferung wird dann
+        Klaerung, nie eine Nullbewertung); Vorsteuerschluessel des Artikels; kein Verkaufskontrakt, kein Rabatt.
+        """
+        neu = []
+        saetze: dict[str, Decimal] = {}
+        for eintrag in auswahl:
+            src = dict(eintrag["item"])
+            artikel = self.db.execute(text(
+                "SELECT purchase_price, steuerschluessel_einkauf FROM domain_inventory.articles WHERE tenant_id = :t "
+                "AND article_number = :nr"), {"t": self.tenant_id, "nr": src.get("article_number")}).mappings().first()
+            code = (artikel or {}).get("steuerschluessel_einkauf") or None
+            satz = Decimal(0)
+            if code:
+                if code not in saetze:
+                    try:
+                        saetze[code] = satz_des_schluessels(self.db, self.tenant_id, str(code), "einkauf", am=am)
+                    except Steuerklaerung:
+                        saetze[code], code = Decimal(0), None
+                satz = saetze.get(code, Decimal(0)) if code else Decimal(0)
+            src.update(unit_price=Decimal(str((artikel or {}).get("purchase_price") or 0)), tax_code=code,
+                       tax_rate=satz, contract_ref=None, discount_percent=Decimal(0))
+            neu.append({**eintrag, "item": src})
+        return neu
 
     def _kontrakt_der_position(self, idx: int, nummer: Optional[str]) -> Optional[str]:
         """Ein Kontraktbezug muss ein offener Kontrakt des Mandanten sein - sonst Pruefgrund, nicht stilles Verwerfen."""
@@ -690,12 +787,17 @@ class DocflowService:
         from app.services.docflow_update_command import update_document
         return update_document(self, doc_id, payload)
 
-    def release(self, doc_id: str, idempotency_key: str, expected_version: Optional[int], released_by: Optional[str]) -> dict[str, Any]:
+    def release(self, doc_id: str, idempotency_key: str, expected_version: Optional[int], released_by: Optional[str],
+                *, commit: bool = True) -> dict[str, Any]:
+        """``commit=False``: Teil einer umfassenden Transaktion (Erntefreigabe erzeugt ihre Gutschrift); der Aufrufer
+        schreibt fest oder rollt zurueck."""
         self._sperre(doc_id)
         cached = self.load_idempotent_response("release", doc_id, idempotency_key, {})
         if cached:
             # Die Belegsperre nicht ueber die Rueckkehr hinaus halten: Der naechste Aufruf wartete sonst darauf.
-            self.db.rollback()
+            # Ohne eigenen Abschluss gehoert die Transaktion dem Aufrufer - sie wird hier nicht zurueckgerollt.
+            if commit:
+                self.db.rollback()
             return {**cached, "idempotent_hit": True}
         header = self.fetch_header(doc_id)
         if not header:
@@ -706,19 +808,35 @@ class DocflowService:
             raise ValidationFailedError("Nur Dokumente im Status Entwurf (draft) können freigegeben werden")
         now = datetime.now(timezone.utc)
         self._kommando("release")
-        new_number = self.allocate_doc_number(str(header.get("doc_type") or ""), now)
+        # Fremde Waehrung: steuerlichen Kurs und Euro-Betraege festhalten (§ 16 Abs. 6 UStG, beleg_umrechnung); fehlt
+        # der BMF-Monatskurs noch, ist die Umrechnung vorlaeufig - die Freigabe wird nicht gesperrt.
+        from app.services.beleg_umrechnung import umrechnung
+
+        umgerechnet = umrechnung(self.db, self.tenant_id, header)
+        # Die beim Einstieg reservierte und an den Entwurf gebundene Nummer bleibt (Nutzervorgabe 02.12.2026).
+        from app.services.beleg_nummernreservierung import vergeben
+
+        new_number = vergeben(self.db, self.tenant_id, doc_id, str(header.get("doc_type") or ""), now)
         self.db.execute(
-            text("UPDATE domain_docflow.document_headers SET doc_number=:doc_number, status='open', updated_at=NOW(), version=version+1, updated_by=:updated_by WHERE id=:id AND tenant_id=:tenant_id"),
-            {"id": doc_id, "tenant_id": self.tenant_id, "doc_number": new_number, "updated_by": self._wer(released_by)},
+            text("UPDATE domain_docflow.document_headers SET doc_number=:doc_number, status='open', updated_at=NOW(), version=version+1, updated_by=:updated_by, "
+                 "bausteine = CASE WHEN CAST(:umrechnung AS jsonb) IS NULL THEN bausteine "
+                 "ELSE coalesce(bausteine, '{}'::jsonb) || jsonb_build_object('umrechnung', CAST(:umrechnung AS jsonb)) END "
+                 "WHERE id=:id AND tenant_id=:tenant_id"),
+            {"id": doc_id, "tenant_id": self.tenant_id, "doc_number": new_number, "updated_by": self._wer(released_by),
+             "umrechnung": json.dumps(umgerechnet) if umgerechnet else None},
         )
         if str(header.get("doc_type")) == "sales_delivery":
             self._kontrakt_abrufe_buchen({**header, "doc_number": new_number}, self._wer(released_by))
+        self._steuerentscheidung_festhalten(doc_id, {**header, "doc_number": new_number}, self._wer(released_by))
         response = {"command": "release", "source_doc_id": doc_id, "target_doc_id": None, "status": "ok",
                     "payload": {"doc_number": new_number, "doc_type": str(header.get("doc_type") or "")}}
         self.store_idempotent_response("release", doc_id, idempotency_key, response, {})
         self._protokolliere("release", doc_id, {"doc_number": new_number})
         self.best_effort_audit("docflow_release", "docflow_document", doc_id, {"doc_number": new_number, "released_by": self._wer(released_by)})
-        self.db.commit()
+        if commit:
+            self.db.commit()
+        else:
+            self.db.flush()
         return response
 
     def confirm(self, doc_id: str, idempotency_key: str, expected_version: Optional[int],
@@ -778,6 +896,11 @@ class DocflowService:
             raise ConflictError("Version conflict")
         if str(header.get("status")) != "open":
             raise ValidationFailedError("Eingelagert wird nur ein freigegebener Wareneingang.")
+        from app.finance.we_re import bestellung_der_lieferung, ist_direktlieferung
+
+        if ist_direktlieferung(bestellung_der_lieferung(self.db, self.tenant_id, doc_id)):
+            raise ValidationFailedError("Direktlieferung (Strecke) wird nicht eingelagert - kein eigener Bestand; "
+                                        "Streckenlieferung bestaetigen.")
         wer = self._wer(eingelagert_von)
         lager_id = buche_lagerzugang(self.db, self.tenant_id, header, self.fetch_items(doc_id), lager, wer)
         self._kommando("store", f"Lager {lager}")
@@ -794,6 +917,467 @@ class DocflowService:
         if commit:
             self.db.commit()
         return response
+
+    #: Folgebelege, die Positionen aus mehreren Quellen sammeln duerfen (Sammelrechnung, 08.12.2026).
+    SAMMELBAR: frozenset[str] = frozenset({"receipt_to_purchase_invoice", "delivery_to_invoice"})
+
+    def quelle_uebernehmen(self, ziel_id: str, quelle_id: str, mengen: Optional[dict[str, Any]],
+                           idempotency_key: str, uebernommen_von: Optional[str] = None,
+                           expected_version: Optional[int] = None) -> dict[str, Any]:
+        """Sammelrechnung (08.12.2026): Positionen eines weiteren Vorgaengerbelegs in einen **ungebuchten** Folgebeleg
+        uebernehmen - mehrere Wareneingaenge in eine Eingangsrechnung, mehrere Lieferscheine in eine Ausgangsrechnung.
+
+        Gleiche Belegkette, gleicher Partner, gleiche Waehrung; Restmengen und Rechnungsweg wie bei der Umwandlung,
+        Positions- und Kopfverknuepfung je Quelle. Leitbild ERPNext ‚Get Items From' (nur Konzept).
+        """
+        self._sperre(ziel_id)
+        inhalt = {"quelle": quelle_id, "mengen": {str(k): str(Decimal(str(v)).normalize())
+                                                   for k, v in (mengen or {}).items()}}
+        cached = self.load_idempotent_response("quelle_uebernehmen", ziel_id, idempotency_key, inhalt)
+        if cached:
+            self.db.rollback()
+            return {**cached, "idempotent_hit": True}
+        ziel = self.fetch_header(ziel_id)
+        if not ziel:
+            raise EntityNotFoundError("DocflowDocument", ziel_id)
+        if expected_version and int(ziel.get("version") or 1) != expected_version:
+            raise ConflictError("Version conflict")
+        # Die Maske erlaubt Kennung oder Nummer. Dieselbe Zeile auflösen und sperren,
+        # bevor wir Restmengen lesen. Nummern sind nur je Belegart eindeutig.
+        treffer = self.db.execute(text("""
+            SELECT * FROM domain_docflow.document_headers
+            WHERE tenant_id = :t AND deleted_at IS NULL AND (id = :ref OR doc_number = :ref)
+            ORDER BY (id = :ref) DESC, id LIMIT 2 FOR UPDATE
+        """), {"t": self.tenant_id, "ref": quelle_id}).mappings().all()
+        if not treffer:
+            raise EntityNotFoundError("DocflowDocument", quelle_id)
+        if len(treffer) > 1 and str(treffer[0]["id"]) != quelle_id:
+            raise ConflictError("Belegnummer ist mehrdeutig. Bitte die interne Kennung verwenden.")
+        quelle = dict(treffer[0])
+        quelle_id = str(quelle["id"])
+        relation = TRANSITIONS.get(str(quelle["doc_type"]), {}).get(str(ziel["doc_type"]))
+        if relation not in self.SAMMELBAR:
+            raise ValidationFailedError(f"Sammeln ist fuer {quelle['doc_type']} -> {ziel['doc_type']} nicht vorgesehen.")
+        if str(ziel.get("status")) not in {"draft", "open"}:
+            raise ValidationFailedError("Gesammelt wird nur in einen ungebuchten Folgebeleg.")
+        for feld in ("supplier_id", "customer_id"):
+            if str(ziel.get(feld) or "") != str(quelle.get(feld) or ""):
+                raise ValidationFailedError("Sammelbeleg und Quelle gehoeren zu verschiedenen Partnern.")
+        if (ziel.get("currency") or "EUR") != (quelle.get("currency") or "EUR"):
+            raise ValidationFailedError("Sammelbeleg und Quelle haben verschiedene Waehrungen.")
+        if self.db.execute(text("SELECT 1 FROM domain_docflow.document_header_links WHERE tenant_id = :t "
+                                "AND from_header_id = :q AND to_header_id = :z"),
+                           {"t": self.tenant_id, "q": quelle_id, "z": ziel_id}).first():
+            raise ConflictError("Diese Quelle ist schon in den Sammelbeleg uebernommen.")
+        self._pruefe_rechnungsweg(quelle_id, str(quelle["doc_type"]), relation)
+        schon = self.umgewandelte_mengen(quelle_id, relation)
+        auswahl: list[tuple[dict[str, Any], Decimal]] = []
+        for item in self.fetch_items(quelle_id):
+            rest = max(Decimal(str(item.get("quantity") or 0)) - schon.get(str(item["id"]), Decimal(0)), Decimal(0))
+            menge = rest if mengen is None else Decimal(str(mengen.get(str(item["id"]), 0)))
+            if menge > rest:
+                raise ValidationFailedError(f"Position {item.get('line_number')}: Menge {_qty(menge).normalize():f} "
+                                            f"uebersteigt die Restmenge {_qty(rest).normalize():f}.")
+            if menge > 0:
+                auswahl.append((item, _qty(menge)))
+        if not auswahl:
+            raise ConflictError("Die Quelle hat keine offene Restmenge.")
+        naechste = int(self.db.execute(text("SELECT coalesce(max(line_number), 0) FROM domain_docflow.document_items "
+                                            "WHERE tenant_id = :t AND header_id = :z"),
+                                       {"t": self.tenant_id, "z": ziel_id}).scalar()) + 1
+        self._kommando("quelle_uebernehmen", f"aus {quelle['doc_type']} {quelle.get('doc_number')}")
+        self.db.execute(text("""
+            INSERT INTO domain_docflow.document_header_links (id, tenant_id, from_header_id, to_header_id, relation_type,
+                created_at) VALUES (:id, :t, :q, :z, :r, NOW())
+        """), {"id": str(uuid4()), "t": self.tenant_id, "q": quelle_id, "z": ziel_id, "r": relation})
+        for zeile, (src, menge) in enumerate(auswahl, start=naechste):
+            netto, steuer, brutto = _line_amounts(menge, Decimal(str(src.get("unit_price") or 0)),
+                                                  Decimal(str(src.get("discount_percent") or 0)),
+                                                  Decimal(str(src.get("tax_rate") or 0)),
+                                                  Decimal(str(src.get("price_unit_quantity") or 1)))
+            neu_id = str(uuid4())
+            self.db.execute(text("""
+                INSERT INTO domain_docflow.document_items
+                (id, tenant_id, header_id, line_number, source_line_id, article_number, description, quantity, unit,
+                 unit_price, price_unit_quantity, discount_percent, tax_code, tax_rate, line_total_net, line_total_tax,
+                 line_total_gross, expense_account, batch_id, charge, contract_ref, metadata, created_at, updated_at)
+                VALUES (:id, :t, :z, :nr, :src, :art, :beschr, :menge, :einheit, :preis, :pe, :rabatt, :code, :satz,
+                        :netto, :steuer, :brutto, :konto, :batch, :charge, :kontrakt, CAST(:meta AS jsonb), NOW(), NOW())
+            """), {"id": neu_id, "t": self.tenant_id, "z": ziel_id, "nr": zeile, "src": str(src["id"]),
+                   "art": src.get("article_number") or "", "beschr": src.get("description"), "menge": menge,
+                   "einheit": src.get("unit"), "preis": Decimal(str(src.get("unit_price") or 0)),
+                   "pe": Decimal(str(src.get("price_unit_quantity") or 1)),
+                   "rabatt": Decimal(str(src.get("discount_percent") or 0)), "code": src.get("tax_code"),
+                   "satz": Decimal(str(src.get("tax_rate") or 0)), "netto": netto, "steuer": steuer, "brutto": brutto,
+                   "konto": src.get("expense_account"), "batch": src.get("batch_id"), "charge": src.get("charge"),
+                   "kontrakt": src.get("contract_ref"),
+                   "meta": json.dumps({"converted_from": str(src["id"]), "gesammelt_aus": quelle_id})})
+            self.db.execute(text("""
+                INSERT INTO domain_docflow.document_links (id, tenant_id, from_header_id, to_header_id, relation_type,
+                    from_item_id, to_item_id, quantity_linked, created_at)
+                VALUES (:id, :t, :q, :z, :r, :von, :nach, :menge, NOW())
+            """), {"id": str(uuid4()), "t": self.tenant_id, "q": quelle_id, "z": ziel_id, "r": relation,
+                   "von": str(src["id"]), "nach": neu_id, "menge": menge})
+        self.db.execute(text("""
+            UPDATE domain_docflow.document_headers h SET
+                total_net = s.n, total_tax = s.st, total_gross = s.b, version = h.version + 1, updated_at = NOW(),
+                updated_by = :wer
+            FROM (SELECT coalesce(sum(line_total_net), 0) AS n, coalesce(sum(line_total_tax), 0) AS st,
+                         coalesce(sum(line_total_gross), 0) AS b
+                  FROM domain_docflow.document_items WHERE tenant_id = :t AND header_id = :z) s
+            WHERE h.tenant_id = :t AND h.id = :z
+        """), {"t": self.tenant_id, "z": ziel_id, "wer": self._wer(uebernommen_von)})
+        schreibe_preisbezug(self.db, self.tenant_id, ziel_id)
+        schreibe_saatgut(self.db, self.tenant_id, ziel_id)
+        response = {"command": "quelle_uebernehmen", "source_doc_id": quelle_id, "target_doc_id": ziel_id,
+                    "status": "ok", "payload": {"positionen": len(auswahl), "relation_type": relation}}
+        self.store_idempotent_response("quelle_uebernehmen", ziel_id, idempotency_key, response, inhalt)
+        self._protokolliere("quelle_uebernehmen", ziel_id, {"quelle": quelle_id, "positionen": len(auswahl)})
+        self.db.commit()
+        return response
+
+    def position_korrigieren(self, doc_id: str, item_id: str, *, unit_price: Optional[Decimal] = None,
+                             quantity: Optional[Decimal] = None, expected_version: Optional[int] = None,
+                             grund: str, korrigiert_von: Optional[str] = None, commit: bool = True) -> dict[str, Any]:
+        """Positionsbezogene Fachkorrektur (Z2d-2, 08.12.2026): Preis und/oder Menge einer Position eines Entwurfs oder
+        einer freigegebenen, ungebuchten Eingangsrechnung; der Bezug zur Vorgaengerposition bleibt (Preis laut
+        Lieferantenrechnung, Mengenabweichung). Statushistorie und Belegprotokoll halten vorher/nachher fest.
+
+        Bis dahin liess sich eine aus Lieferung oder Bestellung erzeugte Position nicht aendern - die tatsaechliche
+        Rechnung war nicht erfassbar, ohne den Bezug zur Lieferung zu verlieren.
+        """
+        if unit_price is None and quantity is None:
+            raise ValidationFailedError("Preis oder Menge angeben.")
+        if (unit_price is not None and unit_price < 0) or (quantity is not None and quantity <= 0):
+            raise ValidationFailedError("Preis darf nicht negativ, Menge muss positiv sein.")
+        self._sperre(doc_id)
+        header = self.fetch_header(doc_id)
+        if not header:
+            raise EntityNotFoundError("DocflowDocument", doc_id)
+        if expected_version and int(header.get("version") or 1) != expected_version:
+            raise ConflictError("Version conflict")
+        stand, art = str(header.get("status")), str(header.get("doc_type"))
+        # Eingangsbelege werden zwischen Freigabe und Buchung geprueft (Rechnungspruefung): dort gilt der Preis der
+        # Lieferantenrechnung. Ausgangsbelege und alle gebuchten Belege bleiben unveraenderlich.
+        if not (stand == "draft" or (stand == "open" and art in {"purchase_invoice", "purchase_credit_memo",
+                                                                  "purchase_order"})):
+            raise ValidationFailedError("Positionen werden nur im Entwurf oder in einer ungebuchten Eingangsrechnung "
+                                        "korrigiert.")
+        pos = next((i for i in self.fetch_items(doc_id) if str(i["id"]) == str(item_id)), None)
+        if not pos:
+            raise EntityNotFoundError("DocflowItem", item_id)
+        menge = _qty(Decimal(str(quantity if quantity is not None else pos["quantity"])))
+        preis = Decimal(str(unit_price if unit_price is not None else pos["unit_price"]))
+        netto, steuer, brutto = _line_amounts(menge, preis, Decimal(str(pos.get("discount_percent") or 0)),
+                                              Decimal(str(pos.get("tax_rate") or 0)),
+                                              Decimal(str(pos.get("price_unit_quantity") or 1)))
+        wer = self._wer(korrigiert_von)
+        self._kommando("position_korrigieren", grund)
+        self.db.execute(text(
+            "UPDATE domain_docflow.document_items SET quantity = :m, unit_price = :p, line_total_net = :n, "
+            "line_total_tax = :s, line_total_gross = :b, updated_at = NOW() WHERE tenant_id = :t AND id = :id"),
+            {"m": menge, "p": preis, "n": netto, "s": steuer, "b": brutto, "t": self.tenant_id, "id": item_id})
+        self.db.execute(text("""
+            UPDATE domain_docflow.document_headers h SET
+                total_net = s.n, total_tax = s.st, total_gross = s.b, version = h.version + 1, updated_at = NOW(),
+                updated_by = :wer
+            FROM (SELECT coalesce(sum(line_total_net), 0) AS n, coalesce(sum(line_total_tax), 0) AS st,
+                         coalesce(sum(line_total_gross), 0) AS b
+                  FROM domain_docflow.document_items WHERE tenant_id = :t AND header_id = :id) s
+            WHERE h.tenant_id = :t AND h.id = :id
+        """), {"t": self.tenant_id, "id": doc_id, "wer": wer})
+        schreibe_preisbezug(self.db, self.tenant_id, doc_id)
+        schreibe_saatgut(self.db, self.tenant_id, doc_id)
+        vorher = {"menge": str(pos["quantity"]), "preis": str(pos["unit_price"])}
+        self._protokolliere("position_korrigieren", doc_id, {"position": item_id, "vorher": vorher,
+                                                             "nachher": {"menge": str(menge), "preis": str(preis)},
+                                                             "grund": grund})
+        if commit:
+            self.db.commit()
+        return {"command": "position_korrigieren", "source_doc_id": doc_id, "target_doc_id": None, "status": "ok",
+                "payload": {"position": item_id, "netto": str(netto), "steuer": str(steuer), "brutto": str(brutto)}}
+
+    def positionen_korrigieren(self, doc_id: str, positionen: list[dict[str, Any]], *, grund: str,
+                               expected_version: Optional[int] = None, idempotency_key: Optional[str] = None,
+                               korrigiert_von: Optional[str] = None) -> dict[str, Any]:
+        """Mehrere Positionen in einem Schritt (Maske: Preis/Menge laut Rechnung). Nur geaenderte Werte; alles oder
+        nichts in einer Transaktion; Version einmal geprueft."""
+        inhalt = {"positionen": [{k: str(v) for k, v in p.items()} for p in positionen], "grund": grund}
+        if idempotency_key:
+            cached = self.load_idempotent_response("positionen_korrigieren", doc_id, idempotency_key, inhalt)
+            if cached:
+                self.db.rollback()
+                return {**cached, "idempotent_hit": True}
+        header = self.fetch_header(doc_id)
+        if not header:
+            raise EntityNotFoundError("DocflowDocument", doc_id)
+        if expected_version and int(header.get("version") or 1) != expected_version:
+            raise ConflictError("Version conflict")
+        bisher = {str(i["id"]): i for i in self.fetch_items(doc_id)}
+        geaendert = 0
+        for p in positionen:
+            alt = bisher.get(str(p.get("item_id")))
+            if alt is None:
+                raise EntityNotFoundError("DocflowItem", str(p.get("item_id")))
+            preis = p.get("unit_price")
+            menge = p.get("quantity")
+            preis = None if preis is None or Decimal(str(preis)) == Decimal(str(alt["unit_price"])) else Decimal(str(preis))
+            menge = None if menge is None or Decimal(str(menge)) == Decimal(str(alt["quantity"])) else Decimal(str(menge))
+            if preis is None and menge is None:
+                continue
+            self.position_korrigieren(doc_id, str(alt["id"]), unit_price=preis, quantity=menge, grund=grund,
+                                      korrigiert_von=korrigiert_von, commit=False)
+            geaendert += 1
+        if not geaendert:
+            raise ValidationFailedError("Keine Position geaendert.")
+        response = {"command": "positionen_korrigieren", "source_doc_id": doc_id, "target_doc_id": None,
+                    "status": "ok", "payload": {"geaendert": geaendert}}
+        if idempotency_key:
+            self.store_idempotent_response("positionen_korrigieren", doc_id, idempotency_key, response, inhalt)
+        self.db.commit()
+        return response
+
+    def qualitaetsabrechnung_uebernehmen(self, doc_id: str, item_id: str, *, abrechnungsmenge: Optional[Decimal],
+                                         positionen: list[dict[str, Any]], regelversion: str, nachweis_hash: str,
+                                         grund: str, idempotency_key: str, expected_version: Optional[int] = None,
+                                         uebernommen_von: Optional[str] = None) -> dict[str, Any]:
+        """Qualitaetsabrechnung zur Warenposition uebernehmen (Abrechnungsmodell A-D, 08.12.2026).
+
+        * **B** ``abrechnungsmenge``: wird die Menge der Warenposition (Feuchte, Besatz, Schwund rechnerisch). Der
+          Lagerbestand bleibt unberuehrt; die Differenz zur gelieferten Menge gleicht die Schlussabrechnung aus.
+        * **C** Preis-/Qualitaetskorrektur (Einkauf: ``anschaffungspreiskorrektur``): wirkt als **Preis je Einheit** der
+          Warenposition - Docflow-Positionen sind nie negativ, ein Abschlag laesst sich nicht als eigene Zeile fuehren.
+          Ausgangspreis, C-Betraege, Sollnetto und Rundungsdifferenz stehen in den Metadaten der Warenposition.
+        * **D** Dienstleistung/Nebenkosten: eigene Position mit **eigenem** Steuerschluessel (Leistung, nicht Ware),
+          ``anschaffungsnebenkosten`` (dem Erwerb zurechenbar) oder ``dienstleistung``.
+
+        Alles traegt Regelversion und Nachweis-Hash (GoBD: reproduzierbar). Eine erneute Uebernahme (nachtraegliche
+        Laborwerte) rechnet vom Ausgangspreis neu und ersetzt die D-Positionen dieser Warenposition - nur im Entwurf
+        bzw. in der ungebuchten Eingangsrechnung; danach nur Folgebelege.
+        """
+        from app.core.abrechnungskategorien import Behandlung, Kategorie, pruefe
+
+        inhalt = {"item_id": item_id, "menge": str(abrechnungsmenge), "regelversion": regelversion,
+                  "hash": nachweis_hash, "positionen": [{k: str(v) for k, v in p.items()} for p in positionen]}
+        cached = self.load_idempotent_response("qualitaetsabrechnung_uebernehmen", doc_id, idempotency_key, inhalt)
+        if cached:
+            self.db.rollback()
+            return {**cached, "idempotent_hit": True}
+        if not (regelversion or "").strip() or not (nachweis_hash or "").strip():
+            raise ValidationFailedError("Qualitaetsabrechnung braucht Regelversion und Nachweis-Hash.")
+        self._sperre(doc_id)
+        header = self.fetch_header(doc_id)
+        if not header:
+            raise EntityNotFoundError("DocflowDocument", doc_id)
+        if expected_version and int(header.get("version") or 1) != expected_version:
+            raise ConflictError("Version conflict")
+        art, stand = str(header.get("doc_type")), str(header.get("status"))
+        if art not in {"purchase_invoice", "purchase_credit_memo"} or stand not in {"draft", "open"}:
+            raise ValidationFailedError("Qualitaetsabrechnung wird in einen Eingangsrechnungs- oder Gutschrift-Entwurf "
+                                        "bzw. eine ungebuchte Eingangsrechnung uebernommen.")
+        ware = next((i for i in self.fetch_items(doc_id) if str(i["id"]) == str(item_id)), None)
+        if not ware:
+            raise EntityNotFoundError("DocflowItem", item_id)
+        meta_ware = dict(ware.get("metadata") or {})
+        if meta_ware.get("kategorie") == "D":
+            raise ValidationFailedError("Bezug muss die Warenposition sein, nicht eine Dienstleistungsposition.")
+        am = header.get("document_date")
+        am = am.date() if hasattr(am, "date") else am
+        c_betraege: list[dict[str, str]] = []
+        d_neu: list[dict[str, Any]] = []
+        for nr, p in enumerate(positionen, start=1):
+            try:
+                kat, beh = Kategorie(str(p.get("kategorie"))), Behandlung(str(p.get("behandlung")))
+            except ValueError as fehler:
+                raise ValidationFailedError(f"Qualitaetsposition {nr}: {fehler}") from fehler
+            if kat not in (Kategorie.PREISKORREKTUR, Kategorie.DIENSTLEISTUNG):
+                raise ValidationFailedError(f"Qualitaetsposition {nr}: nur C und D sind Betragspositionen; B ist die "
+                                            f"Abrechnungsmenge, A die gelieferte Menge.")
+            try:
+                pruefe(kat, beh)
+            except ValueError as fehler:
+                raise ValidationFailedError(f"Qualitaetsposition {nr}: {fehler}") from fehler
+            if beh == Behandlung.ERLOESSCHMAELERUNG:
+                raise ValidationFailedError(f"Qualitaetsposition {nr}: im Einkauf ist eine Preis-/Qualitaetskorrektur "
+                                            f"eine Anschaffungspreiskorrektur, keine Erloesschmaelerung.")
+            betrag = _money(Decimal(str(p.get("betrag"))))
+            bezeichnung = str(p.get("bezeichnung") or "").strip()
+            if not betrag or not bezeichnung:
+                raise ValidationFailedError(f"Qualitaetsposition {nr}: Bezeichnung und Betrag ungleich 0 angeben.")
+            if kat == Kategorie.PREISKORREKTUR:
+                c_betraege.append({"bezeichnung": bezeichnung, "betrag": str(betrag)})
+                continue
+            if betrag < 0:
+                raise ValidationFailedError(f"Qualitaetsposition {nr}: eine Dienstleistung/Nebenkosten ist positiv; "
+                                            f"Gutschriften dafuer sind eigene Folgebelege.")
+            code = str(p.get("tax_code") or "").strip()
+            if not code:
+                raise ValidationFailedError(f"Qualitaetsposition {nr}: eine Dienstleistung braucht ihren eigenen "
+                                            f"Steuerschluessel.")
+            try:
+                satz = satz_des_schluessels(self.db, self.tenant_id, code, "einkauf", am=am)
+            except Steuerklaerung as klaerung:
+                raise ValidationFailedError(f"Qualitaetsposition {nr}: {klaerung}") from klaerung
+            netto, steuer, brutto = _line_amounts(Decimal(1), betrag, Decimal(0), satz)
+            d_neu.append({"artikel": str(p.get("artikel_nr") or ""), "beschr": bezeichnung, "code": code,
+                          "satz": satz, "preis": betrag, "netto": netto, "steuer": steuer, "brutto": brutto,
+                          "meta": {"kategorie": kat.value, "behandlung": beh.value, "bezug_position": str(item_id),
+                                   "regelversion": regelversion, "nachweis_hash": nachweis_hash, "grund": grund}})
+
+        # B und C an der Warenposition - immer vom Ausgangspreis (vor jeder Qualitaetsabrechnung) aus.
+        alt_q = meta_ware.get("qualitaet") or {}
+        ausgangspreis = Decimal(str(alt_q.get("ausgangspreis", ware["unit_price"])))
+        menge = _qty(Decimal(str(abrechnungsmenge if abrechnungsmenge is not None else ware["quantity"])))
+        if menge <= 0:
+            raise ValidationFailedError("Die Abrechnungsmenge (B) muss positiv sein.")
+        rabatt, pe = Decimal(str(ware.get("discount_percent") or 0)), Decimal(str(ware.get("price_unit_quantity") or 1))
+        satz_ware = Decimal(str(ware.get("tax_rate") or 0))
+        basis_netto = _line_amounts(menge, ausgangspreis, rabatt, satz_ware, pe)[0]
+        c_summe = sum((Decimal(c["betrag"]) for c in c_betraege), Decimal(0))
+        soll_netto = basis_netto + c_summe
+        if soll_netto <= 0:
+            raise ValidationFailedError("Preis-/Qualitaetskorrekturen ergeben keinen positiven Warenwert - klaeren.")
+        preis = ausgangspreis if not c_summe else (
+            soll_netto * pe / (menge * (1 - rabatt / 100))).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+        netto, steuer, brutto = _line_amounts(menge, preis, rabatt, satz_ware, pe)
+        meta_ware["qualitaet"] = {"ausgangspreis": str(ausgangspreis), "c": c_betraege, "c_summe": str(c_summe),
+                                  "soll_netto": str(soll_netto), "rundung": str(netto - soll_netto),
+                                  "abrechnungsmenge": str(menge), "regelversion": regelversion,
+                                  "nachweis_hash": nachweis_hash, "behandlung": "anschaffungspreiskorrektur"}
+        self._kommando("qualitaetsabrechnung_uebernehmen", grund)
+        self.db.execute(text(
+            "UPDATE domain_docflow.document_items SET quantity = :m, unit_price = :p, line_total_net = :n, "
+            "line_total_tax = :s, line_total_gross = :b, metadata = CAST(:meta AS jsonb), updated_at = NOW() "
+            "WHERE tenant_id = :t AND id = :id"),
+            {"m": menge, "p": preis, "n": netto, "s": steuer, "b": brutto, "meta": json.dumps(meta_ware),
+             "t": self.tenant_id, "id": item_id})
+        ersetzt = self.db.execute(text("""
+            DELETE FROM domain_docflow.document_items
+            WHERE tenant_id = :t AND header_id = :h AND metadata->>'bezug_position' = :b AND metadata->>'kategorie' = 'D'
+        """), {"t": self.tenant_id, "h": doc_id, "b": str(item_id)}).rowcount
+        naechste = int(self.db.execute(text("SELECT coalesce(max(line_number), 0) FROM domain_docflow.document_items "
+                                            "WHERE tenant_id = :t AND header_id = :h"),
+                                       {"t": self.tenant_id, "h": doc_id}).scalar()) + 1
+        for zeile, q in enumerate(d_neu, start=naechste):
+            self.db.execute(text("""
+                INSERT INTO domain_docflow.document_items
+                (id, tenant_id, header_id, line_number, source_line_id, article_number, description, quantity, unit,
+                 unit_price, price_unit_quantity, discount_percent, tax_code, tax_rate, line_total_net, line_total_tax,
+                 line_total_gross, contract_ref, metadata, created_at, updated_at)
+                VALUES (:id, :t, :h, :nr, NULL, :art, :beschr, 1, 'pauschal', :preis, 1, 0, :code, :satz, :netto,
+                        :steuer, :brutto, :kontrakt, CAST(:meta AS jsonb), NOW(), NOW())
+            """), {"id": str(uuid4()), "t": self.tenant_id, "h": doc_id, "nr": zeile, "art": q["artikel"],
+                   "beschr": q["beschr"], "preis": q["preis"], "code": q["code"], "satz": q["satz"],
+                   "netto": q["netto"], "steuer": q["steuer"], "brutto": q["brutto"],
+                   "kontrakt": ware.get("contract_ref"), "meta": json.dumps(q["meta"])})
+        self.db.execute(text("""
+            UPDATE domain_docflow.document_headers h SET
+                total_net = s.n, total_tax = s.st, total_gross = s.b, version = h.version + 1, updated_at = NOW(),
+                updated_by = :wer
+            FROM (SELECT coalesce(sum(line_total_net), 0) AS n, coalesce(sum(line_total_tax), 0) AS st,
+                         coalesce(sum(line_total_gross), 0) AS b
+                  FROM domain_docflow.document_items WHERE tenant_id = :t AND header_id = :h) s
+            WHERE h.tenant_id = :t AND h.id = :h
+        """), {"t": self.tenant_id, "h": doc_id, "wer": self._wer(uebernommen_von)})
+        schreibe_preisbezug(self.db, self.tenant_id, doc_id)
+        schreibe_saatgut(self.db, self.tenant_id, doc_id)
+        response = {"command": "qualitaetsabrechnung_uebernehmen", "source_doc_id": doc_id, "target_doc_id": None,
+                    "status": "ok", "payload": {"preis": str(preis), "abrechnungsmenge": str(menge),
+                                                "dienstleistungen": len(d_neu), "ersetzt": ersetzt}}
+        self.store_idempotent_response("qualitaetsabrechnung_uebernehmen", doc_id, idempotency_key, response, inhalt)
+        self._protokolliere("qualitaetsabrechnung_uebernehmen", doc_id,
+                            {"bezug": item_id, "vorher": {"menge": str(ware["quantity"]),
+                                                          "preis": str(ware["unit_price"])},
+                             "ware": meta_ware["qualitaet"],
+                             "dienstleistungen": [q["meta"] | {"betrag": str(q["preis"])} for q in d_neu],
+                             "ersetzt": ersetzt})
+        self.db.commit()
+        return response
+
+    def strecke_bestaetigen(self, doc_id: str, liefer_datum: Optional[date], idempotency_key: str,
+                            expected_version: Optional[int], bestaetigt_von: Optional[str] = None) -> dict[str, Any]:
+        """Streckenlieferung bestaetigt (Z2d, 08.12.2026): Wareneingang einer **Direktlieferung** ohne eigenen Bestand.
+
+        Je Position bewertet und Wareneinsatz an WE/RE gebucht (``app/finance/we_re.py``); ohne belastbare Bewertung
+        oder Kontierung bleibt die Position als Klaerung sichtbar. Beleg ``completed``, Buchung und WE/RE-Positionen
+        in einer Transaktion.
+        """
+        from app.core.business_time import business_today
+        from app.finance import we_re
+
+        self._sperre(doc_id)
+        cached = self.load_idempotent_response("strecke_bestaetigen", doc_id, idempotency_key, {})
+        if cached:
+            self.db.rollback()
+            return {**cached, "idempotent_hit": True}
+        header = self.fetch_header(doc_id)
+        if not header or str(header.get("doc_type")) != "goods_receipt":
+            raise EntityNotFoundError("DocflowDocument", doc_id)
+        if expected_version and int(header.get("version") or 1) != expected_version:
+            raise ConflictError("Version conflict")
+        if str(header.get("status")) != "open":
+            raise ValidationFailedError("Bestaetigt wird nur ein freigegebener Wareneingang.")
+        bestellung = we_re.bestellung_der_lieferung(self.db, self.tenant_id, doc_id)
+        if not we_re.ist_direktlieferung(bestellung):
+            raise ValidationFailedError("Nur ein Wareneingang zu einer Bestellung mit Bestellfall Direktlieferung ist "
+                                        "eine Streckenlieferung - sonst einlagern.")
+        wer = self._wer(bestaetigt_von)
+        tag = liefer_datum or business_today()
+        ergebnis = we_re.lieferung_bestaetigen(self.db, self.tenant_id, header, self.fetch_items(doc_id),
+                                               bestellung or {}, tag, wer)
+        self._kommando("strecke_bestaetigen", f"Lieferung {tag.isoformat()}")
+        self.db.execute(
+            text("UPDATE domain_docflow.document_headers SET status='completed', updated_at=NOW(), version=version+1, "
+                 "updated_by=:wer WHERE id=:id AND tenant_id=:tenant_id"),
+            {"id": doc_id, "tenant_id": self.tenant_id, "wer": wer},
+        )
+        kundenseite = self._kundenlieferung_planen(doc_id, bestellung or {})
+        response = {"command": "strecke_bestaetigen", "source_doc_id": doc_id, "target_doc_id": None, "status": "ok",
+                    "payload": {"doc_number": header.get("doc_number"), **ergebnis,
+                                "kundenlieferung": kundenseite.get("hinweis")}}
+        if kundenseite.get("auftrag"):
+            # Kundenseite in derselben Transaktion: Lieferschein aus dem Auftrag mit den bestaetigten Mengen, ohne
+            # Lagerabgang (Versandart direkt). Die Umwandlung schreibt alles gemeinsam fest.
+            lieferung = self.convert(kundenseite["auftrag"], DocflowConvertRequestIntern(
+                target_doc_type="sales_delivery", idempotency_key=f"strecke-{doc_id}"[:120],
+                quantities_by_source_item_id=kundenseite["mengen"], created_by=wer))
+            self.db.execute(text(
+                "UPDATE domain_docflow.document_headers SET bausteine = coalesce(bausteine, '{}'::jsonb) || "
+                "jsonb_build_object('lieferung', coalesce(bausteine->'lieferung', '{}'::jsonb) || "
+                "jsonb_build_object('versandart', 'direkt')) WHERE tenant_id = :t AND id = :id"),
+                {"t": self.tenant_id, "id": lieferung["target_doc_id"]})
+            response["target_doc_id"] = lieferung["target_doc_id"]
+            response["payload"]["kundenlieferung"] = lieferung["payload"]["target_doc_number"]
+        self.store_idempotent_response("strecke_bestaetigen", doc_id, idempotency_key, response, {})
+        self._protokolliere("strecke_bestaetigen", doc_id, {**ergebnis, "kundenlieferung": response["target_doc_id"]})
+        self.db.commit()
+        return response
+
+    def _kundenlieferung_planen(self, lieferung_id: str, bestellung: dict[str, Any]) -> dict[str, Any]:
+        """Kundenseite der Strecke (Z2d-5): Auftrag zur Streckenbestellung und die bestaetigten Mengen je
+        Auftragsposition. Ohne Auftrag (reine Einkaufsstrecke) nichts; ist der Auftrag schon direkt berechnet, kein
+        Lieferschein (sonst doppelt fakturierbar) - nur ein Hinweis."""
+        if not bestellung.get("id"):
+            return {}
+        auftraege = self.db.execute(text(
+            "SELECT DISTINCT from_header_id FROM domain_docflow.document_links WHERE tenant_id = :t "
+            "AND to_header_id = :b AND relation_type = 'order_to_drop_ship'"),
+            {"t": self.tenant_id, "b": bestellung["id"]}).scalars().all()
+        if len(auftraege) != 1:
+            return {"hinweis": "Streckenbestellung ohne eindeutigen Auftrag - kein Kundenlieferschein."} if auftraege else {}
+        auftrag = str(auftraege[0])
+        if any(menge > 0 for menge in self.umgewandelte_mengen(auftrag, "order_to_invoice").values()):
+            return {"hinweis": "Auftrag ist bereits direkt berechnet - kein Kundenlieferschein."}
+        mengen: dict[str, Decimal] = {}
+        for zeile in self.db.execute(text("""
+            SELECT ai.id AS auftragsposition, gi.quantity
+            FROM domain_docflow.document_items gi
+            JOIN domain_docflow.document_items bi ON bi.tenant_id = gi.tenant_id AND bi.id = gi.source_line_id
+            JOIN domain_docflow.document_items ai ON ai.tenant_id = bi.tenant_id AND ai.id = bi.source_line_id
+            WHERE gi.tenant_id = :t AND gi.header_id = :l AND ai.header_id = :a
+        """), {"t": self.tenant_id, "l": lieferung_id, "a": auftrag}).mappings():
+            mengen[str(zeile["auftragsposition"])] = mengen.get(str(zeile["auftragsposition"]), Decimal(0)) +                 Decimal(str(zeile["quantity"]))
+        return {"auftrag": auftrag, "mengen": {k: float(v) for k, v in mengen.items()}} if mengen else {}
 
     def lieferung_abschliessen(self, doc_id: str, pickliste: str) -> None:
         """Lieferschein ausgeliefert: die Pickliste ist vollstaendig bestaetigt, der Bestand ausgebucht.
@@ -915,11 +1499,11 @@ class DocflowService:
                 "version": int(source.get("version") or 1), "items": items}
 
     def convert(self, doc_id: str, payload: Any) -> dict[str, Any]:
+        # Erst nach einer eventuellen Wartezeit die aktuelle Version und den Kunden lesen.
+        self._sperre(doc_id)
         source = self.bootstrap_doc(doc_id)
         if not source:
             raise EntityNotFoundError("DocflowDocument", doc_id)
-        # Zwei Umwandlungen derselben Quelle laufen nacheinander: Restmenge und Idempotenz stimmen nur so.
-        self._sperre(doc_id)
         inhalt = {
             "target_doc_type": payload.target_doc_type,
             "quantities": {str(k): str(Decimal(str(v)).normalize()) for k, v in (payload.quantities_by_source_item_id or {}).items()},
@@ -986,6 +1570,16 @@ class DocflowService:
             )
         if not selected_items:
             raise ValidationFailedError("No convertible item quantities provided")
+        strecke = relation_type == "order_to_drop_ship"
+        if strecke:
+            from app.core.business_time import business_today
+
+            selected_items = self._streckenpositionen(selected_items, am=business_today())
+            lieferant = str(getattr(payload, "supplier_id", None) or "").strip()
+            if not lieferant or not self.db.execute(text(
+                    "SELECT 1 FROM domain_einkauf.lieferanten WHERE tenant_id = :t AND id::text = :l"),
+                    {"t": self.tenant_id, "l": lieferant}).first():
+                raise ValidationFailedError("Streckenbestellung braucht einen Lieferanten des Mandanten.")
         total_net = total_tax = total_gross = Decimal("0")
         for entry in selected_items:
             src = entry["item"]
@@ -995,7 +1589,9 @@ class DocflowService:
                 Decimal(str(src.get("discount_percent") or 0)), Decimal(str(src.get("tax_rate") or 0)),
                 Decimal(str(src.get("price_unit_quantity") or 1)),
             )
-            total_net += line_net; total_tax += line_tax; total_gross += line_gross
+            total_net += line_net
+            total_tax += line_tax
+            total_gross += line_gross
         if payload.dry_run:
             self.db.rollback()  # Trockenlauf: nichts geschrieben, Sperre frei
             return {"command": "convert", "source_doc_id": doc_id, "target_doc_id": None, "status": "dry_run",
@@ -1006,24 +1602,37 @@ class DocflowService:
         now = datetime.now(timezone.utc)
         target_id = str(uuid4())
         self._kommando("convert", f"aus {source_type} {source.get('doc_number')}")
-        target_number = self.allocate_doc_number(payload.target_doc_type, now)
+        # Der Folgebeleg entsteht offen: Nummer aus dem Kreis (Pool zuerst), sofort vergeben.
+        from app.services.beleg_nummernreservierung import anbinden, nummer_fuer_neuen_beleg, vergeben
+
+        ziel_nummer = nummer_fuer_neuen_beleg(self.db, self.tenant_id, payload.target_doc_type, None, now)
+        target_number = ziel_nummer["doc_number"]
         self.db.execute(
             text("""
                 INSERT INTO domain_docflow.document_headers
                 (id, tenant_id, doc_type, doc_number, status, source_system, source_ref, customer_id, supplier_id,
-                 currency, total_net, total_tax, total_gross, document_date, version, created_by, updated_by, created_at, updated_at)
+                 currency, total_net, total_tax, total_gross, document_date, version, created_by, updated_by, created_at, updated_at,
+                 bausteine)
                 VALUES (:id, :tenant_id, :doc_type, :doc_number, 'open', 'docflow.convert', :source_ref, :customer_id, :supplier_id,
-                 :currency, :total_net, :total_tax, :total_gross, :document_date, 1, :created_by, :updated_by, NOW(), NOW())
+                 :currency, :total_net, :total_tax, :total_gross, :document_date, 1, :created_by, :updated_by, NOW(), NOW(),
+                 CAST(:bausteine AS jsonb))
             """),
             {
                 "id": target_id, "tenant_id": self.tenant_id, "doc_type": payload.target_doc_type,
                 "doc_number": target_number, "source_ref": doc_id,
-                "customer_id": source.get("customer_id"), "supplier_id": source.get("supplier_id"),
+                "customer_id": None if strecke else source.get("customer_id"),
+                "supplier_id": lieferant if strecke else source.get("supplier_id"),
                 "currency": source.get("currency") or "EUR",
                 "total_net": _money(total_net), "total_tax": _money(total_tax), "total_gross": _money(total_gross),
                 "document_date": now, "created_by": self._wer(payload.created_by), "updated_by": self._wer(payload.created_by),
+                "bausteine": json.dumps({**_geerbte_bausteine(source.get("bausteine"), payload.target_doc_type),
+                                         **({"bestellfall": {"bestellfall": "direktlieferung",
+                                                             "hinweis": f"Strecke zu Auftrag {source.get('doc_number')}"}}
+                                            if strecke else {})}, default=str),
             },
         )
+        anbinden(self.db, self.tenant_id, ziel_nummer["id"], target_id)
+        vergeben(self.db, self.tenant_id, target_id, payload.target_doc_type, now)  # Folgebeleg entsteht offen
         self.db.execute(
             text("""
                 INSERT INTO domain_docflow.document_header_links
@@ -1059,7 +1668,11 @@ class DocflowService:
                     "batch_id": src.get("batch_id"), "charge": src.get("charge"), "contract_ref": src.get("contract_ref"),
                     "tax_rate": tax_rate, "line_total_net": line_net,
                     "line_total_tax": line_tax,
-                    "line_total_gross": line_gross, "metadata": json.dumps({"converted_from": str(src["id"])}),
+                    "line_total_gross": line_gross,
+                    # Der Lagerplatz geht mit, wie Charge und Kontrakt.
+                    "metadata": json.dumps({"converted_from": str(src["id"]),
+                                            **({"lagerplatz": (src.get("metadata") or {}).get("lagerplatz")}
+                                               if (src.get("metadata") or {}).get("lagerplatz") else {})}),
                 },
             )
             self.db.execute(
@@ -1074,6 +1687,8 @@ class DocflowService:
                     "to_item_id": target_item_id, "quantity_linked": qty,
                 },
             )
+        schreibe_preisbezug(self.db, self.tenant_id, target_id)
+        schreibe_saatgut(self.db, self.tenant_id, target_id)
         if payload.target_doc_type in POS_TYPES and source_pos:
             correction_type = "storno" if payload.target_doc_type == "pos_storno" else "retoure"
             from app.api.v1.endpoints.docflow import PosComplianceInput
@@ -1131,12 +1746,15 @@ class DocflowService:
             gruppe.steuer = _money(sum((Decimal(str(i.get("line_total_tax") or 0)) for i in eigene), Decimal("0")))
         return gruppen
 
-    def post_document(self, doc_id: str, payload: Any) -> dict[str, Any]:
+    def post_document(self, doc_id: str, payload: Any, *, commit: bool = True) -> dict[str, Any]:
+        """``commit=False`` wie bei ``release``: Buchung und Beleg gehen mit der Transaktion des Aufrufers."""
         self._sperre(doc_id)
         cached = self.load_idempotent_response("post", doc_id, payload.idempotency_key, {"posting_date": str(payload.posting_date or "")})
         if cached:
             # Die Belegsperre nicht ueber die Rueckkehr hinaus halten: Der naechste Aufruf wartete sonst darauf.
-            self.db.rollback()
+            # Ohne eigenen Abschluss gehoert die Transaktion dem Aufrufer - sie wird hier nicht zurueckgerollt.
+            if commit:
+                self.db.rollback()
             return {**cached, "idempotent_hit": True}
         header = self.bootstrap_doc(doc_id)
         if not header:
@@ -1157,6 +1775,9 @@ class DocflowService:
             if not customer_id:
                 raise ValidationFailedError("Sales invoice posting requires customer_id")
             gruppen = self._steuergruppen_der_rechnung(doc_id, str(header["doc_number"]))
+            from app.finance.steuerfindung.anzahlung import verrechnung as anzahlungen_verrechnen
+
+            verrechnung = anzahlungen_verrechnen(self.db, self.tenant_id, header)
             # Kein eigener Commit: Buchung, Buchungsnachweis und Belegstatus werden gemeinsam festgeschrieben.
             finance_result = SalesPostingService(
                 self.db, self.tenant_id, commit=False
@@ -1169,7 +1790,18 @@ class DocflowService:
                 gross_amount=Decimal(str(header.get("total_gross") or 0)),
                 posted_by=self._wer(payload.posted_by),
                 steuergruppen=gruppen,
+                docflow_beleg_id=doc_id,
+                verrechnung=verrechnung,
             )
+            # ERS (10.12.2026): Leistungsrechnung zur Ernteannahme wird gegen deren Gutschrift aufgerechnet - in
+            # derselben Transaktion, ohne Auswahl durch den Anwender.
+            from app.core.business_time import business_today
+            from app.finance.aufrechnung import ers_aufrechnen
+
+            aufrechnung = ers_aufrechnen(self.db, self.tenant_id, header, tag=payload.posting_date or business_today(),
+                                         bediener=self._wer(payload.posted_by))
+            if aufrechnung:
+                finance_result = {**finance_result, "aufrechnung_journal_id": aufrechnung["journal_entry_id"]}
         doc_type = str(header.get("doc_type") or "")
         nummer = str(header["doc_number"])
         wer = self._wer(payload.posted_by)
@@ -1179,7 +1811,7 @@ class DocflowService:
                 finance_result = {"journal_entry_id": buche_verkaufsgutschrift(
                     self.db, self.tenant_id, nummer=nummer, datum=header.get("document_date"), gruppen=gruppen,
                     rechnungsnummer=self._bezugsnummer(doc_id, "invoice_to_credit_memo"), posted_by=wer,
-                    kunden_id=header.get("customer_id"))}
+                    kunden_id=header.get("customer_id"), docflow_beleg_id=doc_id)}
             elif doc_type in {"purchase_invoice", "purchase_credit_memo"}:
                 if not str(header.get("supplier_id") or ""):
                     raise ValidationFailedError("Ein Einkaufsbeleg wird nur mit Lieferant gebucht.")
@@ -1189,12 +1821,14 @@ class DocflowService:
                 if doc_type == "purchase_invoice":
                     journal_id, _gruppen = buche_eingangsrechnung(
                         self.db, self.tenant_id, invoice_id=doc_id, invoice=beleg, posted_by=wer,
-                        quelle="purchase_invoice", gruppen=gruppen)
+                        # Gutschriftsverfahren (ERS): eigene Quelle - Zahlungslauf und Aufrechnung erkennen sie daran.
+                        quelle="self_billing" if str(header.get("source_system") or "") == "self_billing"
+                        else "purchase_invoice", gruppen=gruppen)
                 else:
                     journal_id = buche_einkaufsgutschrift(
                         self.db, self.tenant_id, nummer=nummer, datum=header.get("document_date"), gruppen=gruppen,
                         rechnungsnummer=self._bezugsnummer(doc_id, "purchase_invoice_to_credit_memo"),
-                        posted_by=wer, beleg=beleg)
+                        posted_by=wer, beleg=beleg, docflow_beleg_id=doc_id)
                 finance_result = {"journal_entry_id": journal_id}
         except Steuerklaerung as klaerung:
             raise ConflictError(f"Beleg {nummer} nicht gebucht, bitte prüfen: {klaerung}") from klaerung
@@ -1230,7 +1864,10 @@ class DocflowService:
         self.store_idempotent_response("post", doc_id, payload.idempotency_key, response, {"posting_date": str(payload.posting_date or "")})
         self._protokolliere("post", doc_id, {"posting_id": posting_id, **finance_result})
         self.best_effort_audit("docflow_post", "docflow_document", doc_id, response)
-        self.db.commit()
+        if commit:
+            self.db.commit()
+        else:
+            self.db.flush()
         return response
 
     def reverse_document(self, doc_id: str, payload: Any) -> dict[str, Any]:
@@ -1252,6 +1889,10 @@ class DocflowService:
         if str(header.get("doc_type") or "") == "sales_invoice":
             if str(header.get("status")) != "posted":
                 raise ValidationFailedError("Only posted sales invoices can be reversed")
+            # Aufrechnungen zuerst gegenbuchen: der Gegenposten (z. B. Ernte-Gutschrift) ist danach wieder offen.
+            from app.finance.aufrechnung import storniere_aufrechnungen
+
+            storniere_aufrechnungen(self.db, self.tenant_id, str(header["doc_number"]), grund=payload.reason)
             # Kein eigener Commit: Stornobuchung, Nachweis, Statushistorie und Belegstatus gemeinsam.
             finance_result = SalesPostingService(
                 self.db, self.tenant_id, commit=False
@@ -1311,3 +1952,12 @@ class DocflowService:
         self.best_effort_audit("docflow_reverse", "docflow_document", doc_id, response)
         self.db.commit()
         return response
+
+
+def _geerbte_bausteine(quelle: Any, zielart: str) -> dict[str, Any]:
+    """Kopfbausteine, die der Folgebeleg vom Vorgaenger erbt: nur die der Zielbelegart (Belegvertrag), nie
+    Systembausteine wie ``umrechnung`` - z. B. traegt die Rechnung die Warenbewegung des Lieferscheins weiter."""
+    from app.core.belegvertrag import KOPFBAUSTEINE
+
+    erlaubt = set(KOPFBAUSTEINE.get(zielart, ()))
+    return {name: inhalt for name, inhalt in (quelle or {}).items() if name in erlaubt and isinstance(inhalt, dict)}

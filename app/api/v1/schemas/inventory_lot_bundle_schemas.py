@@ -6,7 +6,7 @@ Die Feldlisten sind nicht aus Migrationen rekonstruiert, sondern aus
 Datenbank, wird jedes Modell hier gegen die reale DDL geprueft.
 
 Die gelesenen Tabellen liegen in ``domain_inventory``:
-``inventory_lots`` (16 Spalten) und ``inventory_stock_movements`` (35 Spalten).
+``inventory_lots`` (20 Spalten) und ``inventory_stock_movements`` (35 Spalten).
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ class InventoryLotOut(BaseModel):
     """Eine Zeile aus ``domain_inventory.inventory_lots``.
 
     ``GET /lager/lots`` liefert ``SELECT *`` — deshalb bildet dieses Modell alle
-    16 Spalten ab. ``POST /lager/lots`` gibt nur die zehn Felder zurueck, die es
+    20 Spalten ab. ``POST /lager/lots`` gibt nur die zehn Felder zurueck, die es
     selbst gesetzt hat; die uebrigen bleiben leer.
     """
 
@@ -44,6 +44,11 @@ class InventoryLotOut(BaseModel):
     qs_status: Optional[str] = None
     received_at: Optional[date] = None
     eudr_relevant: bool = Field(False, description="Charge unterliegt der EUDR-Sorgfaltspflicht")
+    # Saatgut nach EH (Spec preisbezug-saatguteinheiten PR 4): Partiewerte fuer EH -> kg.
+    tkg_gramm: Optional[Decimal] = Field(None, description="Tausendkorngewicht der Partie in g")
+    keimfaehigkeit_prozent: Optional[Decimal] = Field(None, description="Keimfaehigkeit der Partie in %")
+    netto_kg_je_eh: Optional[Decimal] = Field(None, description="Gemessenes Nettogewicht je EH in kg")
+    saatgut_partie_id: Optional[str] = Field(None, description="Saatgutpartie, aus der fehlende Werte kommen")
 
 
 class LotConsumeOut(BaseModel):

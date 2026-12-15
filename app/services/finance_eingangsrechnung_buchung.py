@@ -20,6 +20,7 @@ from typing import Any, Optional
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.finance.agrar_kontierung import belegzeilen
 from app.finance.personenkonto import kreditorkonto_fuer_lieferant
 from app.finance.steuerschluessel import (
     KREDITORENKONTO,
@@ -66,6 +67,57 @@ def kreditorenkonto(db: Session, tenant_id: str, invoice: dict[str, Any]) -> str
     return KREDITORENKONTO[rahmen]
 
 
+def _we_re_verrechnen(fin: Any, zeilen: list[dict[str, Any]], plan: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Verrechnet bestaetigte Streckenlieferungen positions- und kontengenau (Z2d-2, Review 08.12.2026).
+
+    Je verrechneter Menge: der Rechnungsanteil ``anteil`` verlaesst den Rechnungsaufwand, WE/RE wird um den
+    WE/RE-Wert ``betrag`` ausgeglichen, die Differenz ``anteil - betrag`` (Preis-, Qualitaetsabweichung) geht auf das
+    **Wareneinsatzkonto der Lieferung** - Soll bei Mehr-, Haben bei Minderaufwand. AGRAR-Zeilen werden je Position
+    gemindert, Gruppenzeilen (ein Aufwandskonto je Steuerschluessel) je Schluessel. Keine Nullzeilen.
+
+    Abschlaege (negative C/D-Korrekturen, Abrechnungsmodell A-D) zuerst: in der Gruppenzeile ist ihr Netto schon
+    abgezogen und muss erst zurueck, bevor der volle Warenanteil sie verlassen kann.
+    """
+    for z in sorted(plan, key=lambda e: e["anteil"] >= 0):
+        if z["klaerung"]:
+            continue  # nie ueber WE/RE gebucht: der Anteil bleibt Rechnungsaufwand
+        rest = z["anteil"]
+        for zeile in zeilen:
+            if rest <= 0:
+                break
+            passt = zeile.get("_position") == z["line_number"] if "_position" in zeile else \
+                zeile.get("_steuer") == z["tax_code"]
+            if not passt or not zeile.get("debit_amount"):
+                continue
+            weg = min(Decimal(str(zeile["debit_amount"])), rest)
+            zeile["debit_amount"] = Decimal(str(zeile["debit_amount"])) - weg
+            rest -= weg
+        if rest < 0:  # Abschlag (C/D negativ): die Habenzeile der Position verlaesst den Aufwand ebenso
+            for zeile in zeilen:
+                passt = zeile.get("_position") == z["line_number"] if "_position" in zeile else                     zeile.get("_steuer") == z["tax_code"]
+                if not passt:
+                    continue
+                haben = Decimal(str(zeile.get("credit_amount") or 0))
+                weg = min(haben, -rest)
+                zeile["credit_amount"] = haben - weg
+                zeile["debit_amount"] = Decimal(str(zeile.get("debit_amount") or 0)) + (-rest - weg)
+                rest = Decimal(0)
+                break
+        if rest:
+            raise Steuerklaerung(f"WE/RE-Verrechnung Position {z['line_number']}: Aufwandszeile fehlt.")
+        zeilen.append({"account_id": fin.account_id_for_number(z["we_re_konto"]), "debit_amount": z["betrag"],
+                       "credit_amount": Decimal(0), "description": f"WE/RE Verrechnung Position {z['line_number']}"})
+        differenz = z["anteil"] - z["betrag"]
+        if differenz:
+            art = {"abzug": "Mengenabzug", "korrektur": {"anschaffungspreiskorrektur": "Anschaffungspreiskorrektur",
+                                                         "anschaffungsnebenkosten": "Anschaffungsnebenkosten"}
+                   .get(z.get("behandlung"), "Korrektur")}.get(z.get("art"))                 or ("Mehr" if differenz > 0 else "Minder") + "aufwand"
+            zeilen.append({"account_id": fin.account_id_for_number(z["einsatz_konto"]),
+                           "debit_amount": max(differenz, Decimal(0)), "credit_amount": max(-differenz, Decimal(0)),
+                           "description": f"{art} Strecke Position {z['line_number']}"})
+    return [z for z in zeilen if z.get("debit_amount") or z.get("credit_amount")]
+
+
 def buche_eingangsrechnung(
     db: Session,
     tenant_id: str,
@@ -91,21 +143,32 @@ def buche_eingangsrechnung(
 
     fin = FinanceTransactionService(db, tenant_id, commit_on_success=False)
     zeilen: list[dict[str, Any]] = []
+    agrar = belegzeilen(db, tenant_id, invoice_id, tag, quelle) if quelle == "purchase_invoice" else None
+    if agrar is not None:
+        zeilen.extend(agrar)
     for gruppe in gruppen:
-        zeilen.append({
-            "account_id": fin.account_id_for_number(gruppe.aufwandskonto),
-            "debit_amount": float(gruppe.netto), "credit_amount": 0,
-            "description": f"Aufwand Steuerschluessel {gruppe.tax_code}",
-        })
+        if agrar is None:
+            zeilen.append({
+                "account_id": fin.account_id_for_number(gruppe.aufwandskonto),
+                "debit_amount": gruppe.netto, "credit_amount": Decimal(0), "_steuer": gruppe.tax_code,
+                "description": f"Aufwand Steuerschluessel {gruppe.tax_code}",
+            })
         if gruppe.steuer > Decimal("0"):
             zeilen.append({
                 "account_id": fin.account_id_for_number(gruppe.vorsteuerkonto),
-                "debit_amount": float(gruppe.steuer), "credit_amount": 0,
+                "debit_amount": gruppe.steuer, "credit_amount": Decimal(0),
                 "description": f"Vorsteuer {gruppe.satz.normalize():f} % Steuerschluessel {gruppe.tax_code}",
             })
+    # Z2d-2: bestaetigte Streckenlieferungen verrechnen - WE/RE statt Aufwand; die Differenz bleibt Aufwand.
+    we_re_plan = []
+    if quelle == "purchase_invoice":
+        from app.finance.we_re import verrechnung_planen
+
+        we_re_plan = verrechnung_planen(db, tenant_id, invoice_id)
+        zeilen = _we_re_verrechnen(fin, zeilen, we_re_plan)
     zeilen.append({
         "account_id": fin.account_id_for_number(kreditorenkonto(db, tenant_id, invoice)),
-        "debit_amount": 0, "credit_amount": float(brutto),
+        "debit_amount": Decimal(0), "credit_amount": brutto,
         "description": f"Verbindlichkeit {nummer}",
         # Personenkonto des Kreditors (M3, app/finance/personenkonto.py)
         "partner_konto": kreditorkonto_fuer_lieferant(
@@ -122,6 +185,10 @@ def buche_eingangsrechnung(
         period=tag.strftime("%Y-%m"),
     )
     fin.post(str(journal.id), posted_by)
+    if we_re_plan:
+        from app.finance.we_re import verrechnung_festhalten
+
+        verrechnung_festhalten(db, tenant_id, invoice_id, nummer, we_re_plan, str(journal.id))
 
     faellig = str(invoice.get("dueDate") or (datetime.combine(tag, datetime.min.time()) + timedelta(days=30)).date())[:10]
     # Bis zum 13.10.2026 nannte die Anlage die Spalte ``op_betrag``, die es nicht gibt; der Fehler wurde

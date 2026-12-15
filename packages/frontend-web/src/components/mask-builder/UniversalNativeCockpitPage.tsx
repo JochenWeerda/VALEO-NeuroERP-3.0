@@ -56,6 +56,12 @@ export function UniversalNativeCockpitPage({
     if (plan && onListData) onListData(firstRows ?? [], plan)
   }, [plan, firstRows, onListData])
   const experience = plan?.listExperience
+  // localEffect "refresh": Neu laden ohne Serverwirkung, generisch fuer jede Cockpit-Maske; alles andere geht an die Seite.
+  const neuLaden = new Set((schemaQuery.data?.actions ?? []).filter(a => a.localEffect === 'refresh').map(a => a.key))
+  const handleAction = (key: string, payload: Record<string, unknown>): void | Promise<void> => {
+    if (neuLaden.has(key)) { void runtime.refetch(); return }
+    return onAction?.(key, payload)
+  }
   const [focusSelection, setFocusSelection] = useState<{ screen: string; key: string } | null>(null)
   const selectedFocusKey = focusSelection?.screen === screenId ? focusSelection.key : undefined
   let result: ReturnType<typeof evaluateListExperience> | undefined
@@ -119,7 +125,7 @@ export function UniversalNativeCockpitPage({
         onOverlayChange={runtime.updateUserOverlay}
         onOverlayReset={runtime.resetUserOverlay}
         lookupBindings={runtime.lookupBindings}
-        onAction={onAction}
+        onAction={onAction || neuLaden.size ? handleAction : undefined}
         onRowSelect={onRowSelect}
       />
       {aggregateError && <p role="alert">Listenkennzahlen konnten nicht sicher berechnet werden. Bitte Währung und Datenbasis prüfen.</p>}

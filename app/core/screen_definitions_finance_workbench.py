@@ -38,6 +38,7 @@ def build_bank_workbench() -> dict[str, Any]:
     return _screen("finance/bank-abgleich", "Bankabgleich", fields, [
         _action("import", "Kontoauszug importieren", "/api/v1/finance/bank-statements/import"),
         _action("validate", "Salden vergleichen", "/api/v1/finance/bank-reconciliation/{statement_id}/reconcile", primary=True),
+        _action("match", "Zahlung zuordnen", "/api/v1/finance/payments/match/{payment_id}", surface_only=True),
         _action("export", "Umsatzzeilen exportieren"),
     ], [])
 

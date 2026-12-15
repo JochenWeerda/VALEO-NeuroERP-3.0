@@ -436,12 +436,14 @@ class TestStatisch:
 
         from app.core.screen_definitions import SCREEN_DEFINITION_BUILDERS, get_screen_definition
         from app.main import app
+        from main import app as produktion
 
         # Ein Routen-Parameter passt auf jedes Segment: `/actions/{action_key}`
-        # bedient `/actions/approve`.
+        # bedient `/actions/approve`. Montiert ist, was app.main oder die Produktions-App main:app bedient
+        # (main:app haengt zusaetzlich z. B. app/crm/router.py ein).
         muster = [
             re.compile("^" + re.sub(r"\\{[^}]+\\}", "[^/]+", re.escape(r.path)) + "$")
-            for r in app.routes
+            for r in [*app.routes, *produktion.routes]
             if hasattr(r, "path") and getattr(r, "methods", None)
         ]
         fehlend = []

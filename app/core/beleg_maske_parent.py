@@ -42,12 +42,23 @@ from __future__ import annotations
 from typing import Any
 
 from app.core.belegkommandos import BELEGKOMMANDOS, Belegkommando
-from app.core.belegvertrag import BELEGARTEN, Belegvariante
+from app.core.belegvertrag import BELEGARTEN, WAEHRUNGEN, Belegvariante
 
 
 # ── Konstanten ──────────────────────────────────────────────────────────────
 
 REITER: tuple[str, ...] = ("kopf", "positionen", "kette", "dokumente", "historie")
+
+# Margenkontrolle direkt in Angebot und Auftrag (Spec preisbezug-saatguteinheiten-20261210, Regel 4): eigenes Register
+# hinter den Positionen; ohne Fachrolle liefert der Weg nur einen Hinweis (app/api/v1/endpoints/margenkontrolle.py).
+MARGE_BELEGARTEN: frozenset[str] = frozenset({"sales_offer", "sales_order"})
+
+
+def reiter(belegart: str) -> tuple[str, ...]:
+    """Register der Belegart in Maskenreihenfolge."""
+    if belegart in MARGE_BELEGARTEN:
+        return ("kopf", "positionen", "marge", "kette", "dokumente", "historie")
+    return REITER
 """Unveraenderliche Register-Tabs in der Belegmaske (Vererbung)."""
 
 _PARTNER_LABEL = {"kunde": "Kunde", "lieferant": "Lieferant"}
@@ -82,7 +93,7 @@ def _spalte(key: str, label: str, **mehr: Any) -> dict[str, Any]:
 def beleg_positionsspalten(variante: Belegvariante) -> list[dict[str, Any]]:
     """Spalten der Positionen-Tabelle.
 
-    Mengen-Spalten (pos_nr, artikel_nr, bezeichnung, menge, einheit, charge)
+    Mengen-Spalten (pos_nr, artikel_nr, bezeichnung, menge, einheit, charge, gewicht_kg)
     sind immer enthalten. Preisspalten (einzelpreis, rabatt, steuerschluessel, netto)
     nur wenn variante.mit_preisen. Offen-Spalte nur wenn Folgebelege.
     """
@@ -93,7 +104,9 @@ def beleg_positionsspalten(variante: Belegvariante) -> list[dict[str, Any]]:
         _spalte("menge", "Menge", numeric=True, sortable=True, renderKind="number"),
         _spalte("einheit", "Einheit", width=70),
         _spalte("charge", "Charge", width=120),
+        _spalte("gewicht_kg", "Gewicht kg", numeric=True, renderKind="number"),
         _spalte("kontrakt", "Kontrakt", width=120),
+        _spalte("lagerplatz", "Lager", width=100),
     ]
     if variante.folgebelege:
         spalten.append(_spalte("menge_offen", "Offen", numeric=True, renderKind="number"))
@@ -134,6 +147,12 @@ def beleg_kopffelder(variante: Belegvariante) -> list[dict[str, Any]]:
             feld("steuer", "Vorsteuer" if variante.richtung == "einkauf" else "Umsatzsteuer", "currency"),
             feld("brutto", "Brutto", "currency"),
         ]
+        # Fremde Waehrung: bei der Freigabe festgehaltene Umrechnung in Euro (app/services/beleg_umrechnung.py).
+        from app.core.belegvertrag import UMRECHNUNG_FELDER
+
+        felder += [feld(f"umrechnung__{key}", label, typ) for key, label, typ in UMRECHNUNG_FELDER]
+        # Steuerfindung je Position (app/finance/steuerfindung/beleg.py): nur Abweichungen und Pruefbedarf.
+        felder.append(feld("steuerhinweise", "Hinweise der Steuerfindung", "textarea"))
     if variante.bucht:
         felder += [
             feld("buchungsstand", "Buchung"),
@@ -147,7 +166,8 @@ def beleg_kopffelder(variante: Belegvariante) -> list[dict[str, Any]]:
 
 def beleg_kopfbaustein_felder(variante: Belegvariante) -> list[dict[str, Any]]:
     """Felder der Kopfbausteine der Belegart (BELEG-052): was die alten Belegseiten pflegten, pflegt die Variante."""
-    from app.core.belegvertrag import BAUSTEIN_AUSWAHL, BAUSTEIN_FELDER, BAUSTEINE, KOPFBAUSTEINE, TRENNER
+    from app.core.belegvertrag import (BAUSTEIN_AUSWAHL, BAUSTEIN_FELDER, BAUSTEIN_SYSTEMFELDER, BAUSTEINE,
+                                       KOPFBAUSTEINE, TRENNER)
 
     felder: list[dict[str, Any]] = []
     for name in KOPFBAUSTEINE.get(variante.belegart, ()):
@@ -156,8 +176,37 @@ def beleg_kopfbaustein_felder(variante: Belegvariante) -> list[dict[str, Any]]:
                        "helpText": f"{name.capitalize()}: {BAUSTEINE[name]}"}
             if (name, feld_key) in BAUSTEIN_AUSWAHL:
                 eingabe["options"] = [{"value": w, "label": a} for w, a in BAUSTEIN_AUSWAHL[(name, feld_key)]]
+            if (name, feld_key) in BAUSTEIN_SYSTEMFELDER:
+                eingabe["readOnly"] = True
+            if typ == "lookup" and (name, feld_key) != ("lieferung", "abladestelle"):
+                # Auswahl aus dem Stamm (app/services/beleg_kopfauswahl.py); ohne Eingabe zeigt das Feld beim
+                # Anklicken die ersten Eintraege.
+                eingabe.update({"lookupEndpoint": f"/api/v1/belege/{variante.belegart}/kopfauswahl/{name}/{feld_key}",
+                                "minSearchChars": 1, "suggestOnFocus": True})
+            if (name, feld_key) == ("lieferung", "abladestelle"):
+                # Anschriften des Partners, zuletzt benutzte zuerst; Schnellanlage legt eine Lieferanschrift an.
+                pfad = f"/api/v1/belege/{variante.belegart}/abladestellen?partner={{partner}}"
+                eingabe.update({"lookupEndpoint": pfad, "minSearchChars": 1, "suggestOnFocus": True, "createEndpoint": pfad,
+                                "createLabel": "Neue Abladestelle",
+                                "createFields": [{"key": k, "label": lbl, "type": "text", **({"required": True} if req else {})}
+                                                 for k, lbl, req in (("name_1", "Name", True), ("street", "Strasse", True),
+                                                                     ("house_number", "Hausnummer", False),
+                                                                     ("postal_code", "PLZ", True), ("city", "Ort", True),
+                                                                     ("country", "Land", False))]})
             felder.append(eingabe)
     return felder
+
+
+def _rc_tatbestaende() -> tuple[tuple[str, str], ...]:
+    from app.finance.steuerfindung.kategorien import RC_TATBESTAENDE
+
+    return RC_TATBESTAENDE
+
+
+def _positionsauswahl(variante: Belegvariante, key: str, label: str, feld: str, bezug: str = "") -> dict[str, Any]:
+    """Positionsfeld als Auswahl; Vorschlaege beim Anklicken, Platzhalter im Weg fuellt die Zeile."""
+    return {"key": key, "label": label, "type": "lookup", "minSearchChars": 1, "suggestOnFocus": True,
+            "lookupEndpoint": f"/api/v1/belege/{variante.belegart}/positionsauswahl/{feld}{bezug}"}
 
 
 # ── Tabellen-Helper (Kette, Dokumente, Historie) ───────────────────────────
@@ -183,6 +232,37 @@ def beleg_kette_tab() -> dict[str, Any]:
                 _spalte("beleg_nr", "Beleg-Nr.", width=160),
                 _spalte("status", "Status", width=110),
                 _spalte("menge", "Menge", numeric=True, renderKind="number"),
+            ],
+        }],
+    }
+
+
+def beleg_marge_tab() -> dict[str, Any]:
+    """Marge je Position und Summe: Einstand, VK, Rohertrag, Spanne im Kalkulationspreisbezug (nur mit Recht)."""
+    return {
+        "key": "marge",
+        "label": "Marge",
+        "lazy": True,
+        "keepAlive": False,
+        "tables": [{
+            "key": "marge",
+            "label": "Marge je Position",
+            "dataSourceKey": "marge",
+            "serverPagination": False,
+            "pageSize": 50,
+            "virtualized": True,
+            "rowHeight": 44,
+            "columns": [
+                _spalte("zeile", "Pos.", numeric=True, width=60),
+                _spalte("artikel_nr", "Artikel", width=120, filterable=True),
+                _spalte("bezeichnung", "Bezeichnung", width=220, filterable=True),
+                _spalte("menge", "Menge", numeric=True, renderKind="number", width=100),
+                _spalte("einheit", "Bezug", width=90),
+                _spalte("einstand", "Einstand", numeric=True, width=110),
+                _spalte("vk", "VK", numeric=True, width=110),
+                _spalte("rohertrag", "Rohertrag", numeric=True, width=110),
+                _spalte("spanne_prozent", "Spanne %", numeric=True, width=90),
+                _spalte("hinweis", "Hinweis", width=260),
             ],
         }],
     }
@@ -244,10 +324,13 @@ def beleg_historie_tab() -> dict[str, Any]:
 # ── Datensquellen-Builder ──────────────────────────────────────────────────
 
 def beleg_data_sources(belegart: str) -> list[dict[str, Any]]:
-    """Zentrale Datensquellen fuer einen Beleg (alle Kinder gleich)."""
+    """Zentrale Datensquellen fuer einen Beleg (alle Kinder gleich; Marge nur in Angebot und Auftrag)."""
+    marge = ([{"key": "marge", "endpoint": "/api/v1/margenkontrolle/belege/{entity_id}/marge/zeilen", "pageSize": 50}]
+             if belegart in MARGE_BELEGARTEN else [])
     return [
         {"key": "entity", "endpoint": _pfad(belegart, "/kopf")},
         {"key": "positionen", "endpoint": _pfad(belegart, "/tabs/positionen"), "pageSize": 50},
+        *marge,
         {"key": "kette", "endpoint": _pfad(belegart, "/tabs/kette"), "pageSize": 25},
         {"key": "dokumente", "endpoint": _pfad(belegart, "/tabs/dokumente"), "pageSize": 25},
         {"key": "historie", "endpoint": _pfad(belegart, "/tabs/historie"), "pageSize": 25},
@@ -287,6 +370,38 @@ def _aktion(
     }
 
 
+def _gutschrift_aktionen(belegart: str) -> list[dict[str, Any]]:
+    """Einwaende gegen eine Gutschrift (Selbstfakturierung, 15.12.2026). Der Kopf schaltet sie nur an einer gebuchten
+    Gutschrift frei (``enabledWhen``); an einer gewoehnlichen Eingangsrechnung bleiben sie gesperrt."""
+    grund = {"key": "grund", "label": "Begründung", "type": "textarea", "required": True}
+    eintraege = (
+        ("widerspruch", "Widerspruch erfassen", "gutschrift.widerspruch", [
+            {**grund, "helpText": "Der Lieferant widerspricht der Gutschrift (§ 14 Abs. 2 Satz 3 UStG): Sie verliert "
+                                  "ihre Wirkung als Rechnung, die Vorsteuer ist zu korrigieren."}]),
+        ("vorsteuerkorrektur", "Vorsteuerkorrektur buchen", "gutschrift.vorsteuerkorrektur", [
+            {"key": "gegenkonto", "label": "Gegenkonto", "type": "text", "required": True,
+             "helpText": "z. B. Forderung an den Lieferanten bis zur korrekten Rechnung; kein Vorsteuerkonto."}]),
+        ("beanstanden", "Beanstanden", "gutschrift.beanstanden", [
+            {"key": "anlass", "label": "Anlass", "type": "select", "required": True,
+             "options": [{"value": "menge", "label": "Menge"}, {"value": "qualitaet", "label": "Qualität"},
+                         {"value": "betrag", "label": "Betrag"}, {"value": "sonstiges", "label": "Sonstiges"}]},
+            grund,
+            {"key": "betrag", "label": "Beanstandeter Betrag (EUR)", "type": "number"}]),
+        ("beanstandung_klaeren", "Beanstandung klären", "gutschrift.beanstandung_klaeren", [
+            {"key": "entscheidung", "label": "Entscheidung", "type": "select", "required": True,
+             "options": [{"value": "anerkannt", "label": "Anerkannt (Korrektur folgt als eigener Beleg)"},
+                         {"value": "abgelehnt", "label": "Abgelehnt"}]},
+            {"key": "ergebnis", "label": "Ergebnis", "type": "textarea", "required": True}]),
+    )
+    return [{
+        "key": key, "label": label, "kind": "secondary", "enabledWhen": zustandsfeld(key),
+        "dangerLevel": _RISIKO_MAPPING[BELEGKOMMANDOS[kommando].risiko], "requiresConfirmation": True,
+        "permission": f"belege.{BELEGKOMMANDOS[kommando].recht}",
+        "commandEndpoint": _pfad(belegart, f"/actions/{key}"), "method": "POST", "kommando": kommando,
+        "forbiddenForAgents": True, "inputFields": felder,
+    } for key, label, kommando, felder in eintraege]
+
+
 def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
     """Alle erlaubten Aktionen fuer eine Belegvariante.
 
@@ -294,18 +409,29 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
     Stornieren, Freigabe-Anfragen und -Entscheidungen.
     """
     zeilenfelder = [
-        {"key": "article_number", "label": "Artikel-Nr.", "type": "text", "required": True},
+        # Auswahl statt Freitext (Nutzervorgabe 02.12.2026): Suche nach Suchbegriff/Nummer/Name; die Wahl fuellt
+        # Bezeichnung, Einheit, Steuerschluessel, Charge (FEFO) und Preis vor und zeigt den letzten Preis des Partners.
+        {"key": "article_number", "label": "Artikel", "type": "lookup", "required": True, "minSearchChars": 2,
+         # Mit Partner: seine Artikel zuerst, ohne Eingabe nur diese (wie L3 "nur Kunden-Artikel", Vorgabe 14.12.2026).
+         "lookupEndpoint": f"/api/v1/belege/{variante.belegart}/artikel-auswahl?partner={{partner}}",
+         "fillEndpoint": f"/api/v1/belege/{variante.belegart}/artikel-vorbelegung"},
         {"key": "description", "label": "Bezeichnung", "type": "text"},
         {"key": "quantity", "label": "Menge", "type": "number", "required": True},
-        {"key": "unit", "label": "Einheit", "type": "text"},
-        {"key": "charge", "label": "Charge", "type": "text"},
-        {"key": "contract_ref", "label": "Kontrakt", "type": "text"},
+        # Auswahl statt Freitext (Nutzervorgabe 03.12.2026, app/services/beleg_positionsauswahl.py): {article_number}
+        # und {partner} setzt die Zeile ein - Chargen des Artikels, Kontrakte des Partners.
+        _positionsauswahl(variante, "unit", "Einheit", "einheit", "?artikel={article_number}"),
+        _positionsauswahl(variante, "charge", "Charge", "charge", "?artikel={article_number}"),
+        _positionsauswahl(variante, "lagerplatz", "Lager", "lagerplatz"),
+        _positionsauswahl(variante, "contract_ref", "Kontrakt", "kontrakt", "?partner={partner}"),
     ]
     if variante.mit_preisen:
         zeilenfelder += [
             {"key": "unit_price", "label": "Einzelpreis", "type": "currency", "required": True},
             {"key": "discount_percent", "label": "Rabatt %", "type": "number"},
-            {"key": "tax_code", "label": "Steuerschluessel", "type": "text"},
+            _positionsauswahl(variante, "tax_code", "Steuerschluessel", "steuerschluessel"),
+            # § 13b nur mit ausdruecklichem Tatbestand (Steuerfindung), nie aus dem Partner abgeleitet.
+            {"key": "rc_tatbestand", "label": "§ 13b-Tatbestand", "type": "select",
+             "options": [{"value": k, "label": label} for k, label in _rc_tatbestaende()]},
             {"key": "tax_rate", "label": "Steuersatz %", "type": "number"},
         ]
         if variante.richtung == "einkauf":
@@ -318,7 +444,8 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
             BELEGKOMMANDOS["docflow.update"],
             inputFields=[
                 {"key": "document_date", "label": "Belegdatum", "type": "date", "required": True},
-                {"key": "currency", "label": "Waehrung", "type": "text", "required": True},
+                {"key": "currency", "label": "Waehrung", "type": "select", "required": True,
+                 "options": [{"value": c, "label": f"{c} - {n}"} for c, n in WAEHRUNGEN]},
                 {"key": "source_ref", "label": "Externe Referenz", "type": "text"},
                 *beleg_kopfbaustein_felder(variante),
                 {
@@ -340,6 +467,34 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
         liste.append({**_aktion("einlagern", "Einlagern", BELEGKOMMANDOS["docflow.store"]),
                       "inputFields": [{"key": "lager", "label": "Ziellager (Kennung oder Lagercode)", "type": "text",
                                        "required": True}]})
+        # Direktlieferung (Strecke): bestaetigen bucht Wareneinsatz an WE/RE, kein Lagerzugang (Z2d, 08.12.2026).
+        liste.append({**_aktion("strecke_bestaetigen", "Streckenlieferung bestätigen",
+                                BELEGKOMMANDOS["docflow.strecke_bestaetigen"]),
+                      "inputFields": [{"key": "liefer_datum", "label": "Lieferdatum laut Liefer-/Wiegenachweis",
+                                       "type": "date"}]})
+    if variante.belegart in {"purchase_invoice", "sales_invoice"}:
+        quelle = "Wareneingang" if variante.belegart == "purchase_invoice" else "Lieferschein"
+        liste.append({**_aktion("quelle_uebernehmen", f"{quelle} übernehmen",
+                                BELEGKOMMANDOS["docflow.quelle_uebernehmen"]),
+                      "inputFields": [{"key": "quelle", "label": f"{quelle} (Belegnummer)", "type": "text",
+                                       "required": True,
+                                       "helpText": "Gleicher Partner; uebernommen wird die offene Restmenge."}]})
+    if variante.belegart in {"purchase_invoice", "purchase_credit_memo"}:
+        liste.append({**_aktion("positionen_korrigieren", "Preis/Menge laut Rechnung",
+                                BELEGKOMMANDOS["docflow.position_korrigieren"]),
+                      "inputFields": [
+                          {"key": "positionen", "label": "Positionen", "type": "table", "required": True,
+                           "rowFields": [
+                               {"key": "line_number", "label": "Position", "type": "number", "readOnly": True},
+                               {"key": "article_number", "label": "Artikel", "type": "text", "readOnly": True},
+                               {"key": "unit", "label": "Einheit", "type": "text", "readOnly": True},
+                               {"key": "quantity", "label": "Menge laut Rechnung", "type": "number", "required": True},
+                               {"key": "unit_price", "label": "Preis laut Rechnung", "type": "number",
+                                "required": True}],
+                           "tableEditing": {"allowAdd": False, "allowDelete": False, "maxRows": 200}},
+                          {"key": "grund", "label": "Grund", "type": "text", "required": True}]})
+    if variante.belegart == "purchase_invoice":
+        liste.extend(_gutschrift_aktionen(variante.belegart))
     if variante.bucht:
         liste.append(_aktion("buchen", "Buchen", BELEGKOMMANDOS["docflow.post"]))
     for folgeart in variante.folgebelege:
@@ -362,7 +517,8 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
                         {"key": "quantity", "label": "Uebernahmemenge", "type": "number", "required": True},
                     ],
                     "tableEditing": {"allowAdd": False, "allowDelete": False, "maxRows": 200},
-                }],
+                }, *([{"key": "supplier_id", "label": "Lieferant der Direktlieferung (Kennung)", "type": "text",
+                       "required": True}] if variante.belegart == "sales_order" and folgeart == "purchase_order" else [])],
                 commandBinding={
                     "adapter": "docflow.v1",
                     "command": "convert",
@@ -435,14 +591,17 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
         "method": "POST", "requiresConfirmation": True, "forbiddenForAgents": True,
         "inputFields": eingaben,
     })
-    if variante.belegart in ("sales_invoice", "sales_credit_memo"):
+    if variante.belegart in ("sales_invoice", "sales_credit_memo", "purchase_invoice"):
         # E-Rechnung (XRechnung, GoBD-Archiv): erst erzeugen und archivieren, dann das archivierte Original laden.
+        # Eingangsrechnung: nur die Gutschrift im Gutschriftsverfahren (389) - der Kopf schaltet sie nur dort frei.
+        gutschrift = variante.belegart == "purchase_invoice"
         liste.append({
             "key": "erechnung", "label": "E-Rechnung (XRechnung)", "kind": "secondary", "dangerLevel": "moderate",
             "permission": "belege.ausstellen", "localEffect": "download",
             "commandEndpoint": f"/api/v1/belege/{variante.belegart}/{{entity_id}}/actions/erechnung", "method": "POST",
             "download": {"endpoint": f"/api/v1/belege/{variante.belegart}/{{entity_id}}/erechnung", "contentField": "xml",
                          "filenameField": "dateiname", "mediaType": "application/xml", "contentEncoding": "base64"},
+            **({"enabledWhen": zustandsfeld("erechnung"), "kommando": "gutschrift.erechnung"} if gutschrift else {}),
         })
     # Belegdruck (BELEG-052 Stufe 2b): PDF aus dem Belegvertrag, ein Leseweg ohne Schreibwirkung.
     liste.append({
@@ -629,6 +788,7 @@ def build_beleg_maske_parent(
                 "columns": beleg_positionsspalten(variante),
             }],
         },
+        *([beleg_marge_tab()] if belegart in MARGE_BELEGARTEN else []),
         beleg_kette_tab(),
         beleg_dokumente_tab(),
         beleg_historie_tab(),
@@ -685,29 +845,53 @@ def build_beleg_maske_parent(
             "endpoint": "/api/v1/docflow/",
             "permission": "belege.bearbeiten",
             "detailRoute": f"/belege/{belegart}/{{entity_id}}",
-            "defaults": {"currency": "EUR", "items": []},
+            # Waehrung ohne Vorgabe: der Server nimmt die des Partners, sonst die Standardwaehrung des Mandanten.
+            "defaults": {"items": []},
+            # Nutzervorgabe 02.12.2026: beim Oeffnen die naechste Nummer reservieren und zeigen (dieselbe Person:
+            # dieselbe Nummer). Die Anlage bindet sie ohne mitgeschickte Nummer; die Freigabe behaelt sie.
+            "prefillEndpoint": f"/api/v1/belege/{belegart}/nummer-reservieren",
+            # Suche nach Suchbegriff/Nummer/Name/PLZ/Ort/Vertreter; "Neu anlegen" springt in die Stammanlage und kehrt mit dem neuen
+            # Partner zurueck (Nutzervorgabe 02.12.2026). Die Zielmaske prueft ihr Anlagerecht selbst.
             "dataSources": [
-                {"key": "partner", "endpoint": f"/api/v1/belege/{belegart}/partner-auswahl"}
-            ],
-            "fields": [
                 {
-                    "key": "doc_number",
-                    "label": "Entwurfsbezeichnung",
-                    "type": "text",
-                    "required": True,
-                },
+                    "key": "partner",
+                    "endpoint": f"/api/v1/belege/{belegart}/partner-auswahl",
+                    "createRoute": "/einkauf/lieferanten/neu" if variante.partnerrolle == "lieferant" else "/crm/kunden/neu",
+                    "createLabel": "Neuen Lieferanten anlegen" if variante.partnerrolle == "lieferant"
+                    else "Neuen Kunden anlegen",
+                }
+            ],
+            # Die Beleg-Nr. ist reserviert und nur Anzeige (Systemwert, nie Eingabe). Den Kopf
+            # (Niederlassung, Vertreter, Bediener, Lieferanschrift, Liefertermin) belegt der Server vor
+            # (docflow_create_command._kopf_vorbelegen, Vorgabe 14.12.2026).
+            "fields": [
+                {"key": "doc_number", "label": "Beleg-Nr. (reserviert)", "type": "text", "readOnly": True},
                 {
                     "key": "supplier_id" if variante.partnerrolle == "lieferant" else "customer_id",
                     "label": partner,
                     "type": "lookup",
                     "dataSourceKey": "partner",
                     "required": True,
+                    # Wie L3 (Vorgabe 14.12.2026): ein Suchfeld fuer alles, was man vom Partner weiss.
+                    "helpText": "Suchbegriff, Nummer, Name, PLZ, Ort oder Vertreter",
                 },
                 *next(
                     (action["inputFields"] for action in aktionen if action["key"] == "bearbeiten"),
                     [],
                 ),
             ],
+        }
+        # Anordnung wie L3: oben der Partner, darunter sofort die Positionen; der vorbelegte Kopf liegt im zugeklappten
+        # Abschnitt "Weitere Angaben" (Ausnahmen wie Dreiecksgeschaeft, abweichende Adresse, Texte). Systemfelder erscheinen
+        # nicht. ``fields`` bleibt die vollstaendige Liste der Eingaben.
+        partnerfeld = "supplier_id" if variante.partnerrolle == "lieferant" else "customer_id"
+        weitere = [feld["key"] for feld in definition["creation"]["fields"]
+                   if feld["key"] not in (partnerfeld, "items") and not feld.get("readOnly")]
+        definition["creation"]["layout"] = {
+            "fields": ["doc_number", partnerfeld],
+            "tabs": [{"key": "positionen", "label": "Positionen", "fields": ["items"]},
+                     # Zugeklappt: die Ausnahmen oeffnen erst bei Bedarf (Klick, Sprung, Fehler in einem ihrer Felder).
+                     {"key": "weitere", "label": "Weitere Angaben", "fields": weitere, "collapsed": True}],
         }
 
     if workflow is not None:

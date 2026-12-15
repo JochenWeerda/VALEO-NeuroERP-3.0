@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.core.screen_definitions_sorte import build_agrar_sorte_stamm
 from app.core.stamm_object_page_parent import (
+    ensure_stamm_screen_registry,
     build_stamm_object_page,
     patch_get_screen_definition_for_stamm,
     stamm_entity_source,
@@ -91,22 +93,37 @@ _ARTIKEL_STAMM = [
     _feld("short_description", "Kurzbezeichnung"),
     _feld("description", "Beschreibung", "textarea"),
     _feld("suchbegriff", "Suchbegriff"),
-    _feld("warengruppe", "Warengruppe"),
+    _feld("warengruppe_nr", "Warengruppe (Nr.)"),
+    _feld("warengruppe_bezeichnung", "Warengruppe", readOnly=True),
+    # Freitext = Schluessel der Kontierungsregeln, nicht die Warengruppe (ADR artikelmodell-20261210)
+    _feld("warengruppe", "Kontierungsgruppe"),
     _feld("category", "Kategorie", required=True),
     _feld("subcategory", "Unterkategorie"),
     _feld("unit", "Einheit", required=True, width=80),
     _feld("hersteller", "Hersteller"),
     _feld("herkunftsland", "Herkunftsland (ISO)", width=80),
     _feld("ean_code", "EAN", readOnly=True),
-    _feld("lieferantennummer", "Hauptlieferant"),
 ]
 _ARTIKEL_PREISE = [
     _feld("sales_price", "Verkaufspreis", "currency", required=True),
     _feld("purchase_price", "Einkaufspreis", "currency"),
     _feld("currency", "Waehrung", width=70),
-    _feld("einheit_preiseinheit", "Preiseinheit"),
+    # Kalkulationspreisbezug fuer EK und VK aus der Mengeneinheitengruppe, abweichend am Artikel
+    # (Spec preisbezug-saatguteinheiten-20261210); ohne Angabe bei der Anlage: Vorschlag der Warengruppe.
+    _feld("mengeneinheitengruppe_nr", "Mengeneinheitengruppe (Nr.)"),
+    _feld("mengeneinheitengruppe_bezeichnung", "Mengeneinheitengruppe", readOnly=True),
+    _feld("preiseinheit_abweichend", "Preiseinheit abweichend", width=80),
+    _feld("kalkulation_preiseinheit", "Kalkulationspreisbezug", readOnly=True, width=80),
+    # Saatgut nach EH (Spec PR 4): nur bei Bestand in EH; das Gewicht je EH kommt aus der Partie, nie vom Artikel.
+    _feld("saatgut_koerner_je_eh", "Koerner je EH", "number", width=110),
+    _feld("saatgut_kornbezug", "Kornbezug", "select", width=140, options=[
+        {"value": "physisch", "label": "physische Koerner"},
+        {"value": "keimfaehig", "label": "garantiert keimfaehige Koerner"}]),
     _feld("steuerschluessel_verkauf", "Steuerschluessel Verkauf"),
     _feld("steuerschluessel_einkauf", "Steuerschluessel Einkauf"),
+    # § 24 UStG nur fuer Urerzeugnisse (Steuerfindung, Vorgabe 03.12.2026).
+    _feld("urerzeugnis", "Land-/forstwirtschaftliches Urerzeugnis", "boolean"),
+    _feld("forstwirtschaftlich", "Forstwirtschaftlich (§ 24: 5,5 %)", "boolean"),
     _feld("rabattfaehig", "Rabattfaehig", "boolean", readOnly=True),
     _feld("skontofaehig", "Skontofaehig", "boolean", readOnly=True),
     _feld("bonus_faehig", "Bonusfaehig", "boolean", readOnly=True),
@@ -118,8 +135,6 @@ _ARTIKEL_LAGER = [
     _feld("chargenpflicht", "Chargenpflicht", "boolean"),
     _feld("mhd_erforderlich", "MHD erforderlich", "boolean"),
     _feld("lager_silo", "Silolagerung", "boolean"),
-    _feld("gebinde_groesse", "Gebindegroesse", "number"),
-    _feld("gebinde_einheit", "Gebindeeinheit"),
     _feld("weight", "Gewicht je Einheit", "number"),
 ]
 _ARTIKEL_QUALITAET = [
@@ -171,6 +186,12 @@ def build_artikel_stamm() -> dict[str, Any]:
             stamm_tab_source("lieferanten", "/api/v1/articles/{entity_id}/suppliers"),
             stamm_tab_source("preise", "/api/v1/articles/{entity_id}/prices"),
             stamm_tab_source("dokumente", "/api/v1/articles/{entity_id}/documents"),
+            # Margenkontrolle (Spec preisbezug-saatguteinheiten-20261210, PR 3): ohne Sicht auf EK und Marge
+            # liefern beide Wege eine Hinweiszeile statt Zahlen.
+            stamm_tab_source("kalkulation", "/api/v1/margenkontrolle/artikel/{entity_id}/kalkulation/zeilen"),
+            stamm_tab_source("nebenkostenvorgaben", "/api/v1/margenkontrolle/artikel/{entity_id}/nebenkostenvorgaben"),
+            # Saatgutberatung (Spec PR 5): je ha mit der Aussaatstaerke der Sorte; weitere Flaechen ueber REST/MCP.
+            stamm_tab_source("saatgutberatung", "/api/v1/saatgutberatung/{entity_id}/zeilen"),
         ],
         tabs=[
             stamm_kopf_tab([*_ARTIKEL_STAMM, _feld("is_active", "Aktiv", "boolean", readOnly=True)]),
@@ -200,6 +221,28 @@ def build_artikel_stamm() -> dict[str, Any]:
                 {"key": "valid_from", "label": "Gueltig ab", "renderKind": "date", "sortable": True},
                 {"key": "valid_to", "label": "Gueltig bis", "renderKind": "date"},
             ]),
+            _register("kalkulation", "Kalkulation", "kalkulation", [
+                {"key": "bestandteil", "label": "Bestandteil", "width": 220},
+                {"key": "betrag", "label": "Betrag", "numeric": True, "width": 110},
+                {"key": "einheit", "label": "Bezug", "width": 90},
+                {"key": "herkunft", "label": "Herkunft", "width": 120},
+                {"key": "rechenweg", "label": "Rechenweg", "width": 360},
+            ]),
+            _register("nebenkostenvorgaben", "Nebenkostenvorgaben", "nebenkostenvorgaben", [
+                {"key": "art", "label": "Art", "width": 140, "sortable": True},
+                {"key": "betrag", "label": "Betrag (EUR)", "numeric": True, "width": 110},
+                {"key": "bezugsmenge", "label": "je Menge", "numeric": True, "width": 90},
+                {"key": "einheit", "label": "Einheit", "width": 80},
+                {"key": "ebene", "label": "Ebene", "width": 120},
+                {"key": "wirksam", "label": "Wirksam", "renderKind": "boolean", "width": 90},
+                {"key": "bemerkung", "label": "Bemerkung", "width": 240},
+            ]),
+            _register("saatgutberatung", "Saatgutberatung", "saatgutberatung", [
+                {"key": "kennzahl", "label": "Kennzahl", "width": 240, "filterable": True},
+                {"key": "wert", "label": "Wert", "width": 160},
+                {"key": "einheit", "label": "Einheit", "width": 90},
+                {"key": "rechenweg", "label": "Rechenweg", "width": 360},
+            ]),
             _register("dokumente", "Dokumente", "dokumente", [
                 {"key": "document_name", "label": "Dokument", "width": 220, "sortable": True},
                 {"key": "document_type", "label": "Typ", "width": 120, "filterable": True},
@@ -223,8 +266,9 @@ def build_artikel_stamm() -> dict[str, Any]:
             "Welchen Verkaufspreis und Steuerschluessel hat Artikel {entity_id}?",
             "Welche Lieferanten liefern Artikel {entity_id} und zu welchem EK-Preis?",
             "Ist Artikel {entity_id} chargen- oder QS-pflichtig?",
+            "Welchen Einstandspreis und welche Spanne hat Artikel {entity_id}?",
         ],
-        sensitive_fields=["purchase_price"],
+        sensitive_fields=["purchase_price", "kalkulation", "nebenkostenvorgaben"],
         test_id="artikel-stamm",
         density="expertDense",
         context_rail="combined",
@@ -343,6 +387,11 @@ def build_crm_aktivitaet_stamm() -> dict[str, Any]:
 
 
 def build_crm_kontakt_stamm() -> dict[str, Any]:
+    edit_fields = [
+        _feld("first_name", "Vorname"), _feld("last_name", "Nachname"),
+        _feld("email", "E-Mail", "email"), _feld("phone", "Telefon"),
+        _feld("position", "Funktion"), _feld("department", "Abteilung"),
+    ]
     return _stamm(
         screen_id="crm/kontakt",
         domain="crm",
@@ -352,13 +401,14 @@ def build_crm_kontakt_stamm() -> dict[str, Any]:
         identity="name",
         felder=[
         _feld("id", "Kontakt-ID", readOnly=True),
-        _feld("name", "Name"),
-        _feld("email", "E-Mail", "email"),
-        _feld("phone", "Telefon"),
-        _feld("position", "Funktion"),
+        _feld("name", "Name", readOnly=True),
+        *edit_fields,
         ],
-        entity_projection={key: f"data.{key}" for key in ("id", "name", "email", "phone", "position")},
+        entity_projection={key: f"data.{key}" for key in ("id", "name", *(field["key"] for field in edit_fields))},
         edit_permission="crm.contact.update",
+        edit_action_overrides={"commandEndpoint": "/api/v1/crm/contacts/{entity_id}", "method": "PUT",
+                               "responseAdapter": "resource.v1", "forbiddenForAgents": True,
+                               "inputPrefill": "entity", "inputFields": edit_fields},
         creation={
             # ContactCreate — Antwort ist {data:{id,…}}; NativeCreate liest nested data.id.
             "endpoint": "/api/v1/crm/contacts/",
@@ -382,36 +432,38 @@ def build_crm_kontakt_stamm() -> dict[str, Any]:
 
 
 def build_crm_betriebsprofil_stamm() -> dict[str, Any]:
+    # Felder der Ressource (app/crm/schemas.BetriebsProfil). Die VVVO-Nr. kennzeichnet den Tierhaltungsbetrieb
+    # (Futtermittellieferung, Rueckruf, QS) und wird seit 02.12.2026 am Profil gefuehrt; ort/status fuehrt es nicht.
+    # Bearbeiten: stamm_bearbeiten_vertraege.BEARBEITEN_WEGE.
+    base = "/api/v1/crm/betriebsprofile"
+    fields = [
+        _feld("name", "Betrieb", required=True),
+        _feld("vvvo_nr", "VVVO-Nr.", placeholder="12 Ziffern, wahlweise mit 276"),
+        _feld("betriebsform", "Betriebsform"),
+        _feld("flaeche_ha", "Flaeche (ha)", "number"),
+        _feld("tierbestand", "Tierbestand", "number"),
+        _feld("contact_id", "Kontakt-ID"),
+        _feld("notes", "Notizen", "textarea"),
+    ]
     return _stamm(
         screen_id="crm/betriebsprofil",
         domain="crm",
         title="Betriebsprofil",
         subtitle="Betriebsprofil",
-        endpoint="/api/v1/crm/betriebsprofile/{entity_id}",
+        endpoint=base + "/{entity_id}",
         identity="name",
-        felder=[
-        _feld("name", "Betrieb"),
-        _feld("vvvo_nr", "VVVO-Nr."),
-        _feld("ort", "Ort"),
-        _feld("status", "Status"),
-        ],
+        felder=[*fields, _feld("contact_name", "Kontakt", readOnly=True),
+                _feld("created_at", "Erfasst", "datetime", readOnly=True)],
         edit_permission="crm.betriebsprofil.update",
         creation={
-            "endpoint": "/api/v1/crm/betriebsprofile",
+            "endpoint": base,
             "permission": "crm.betriebsprofil.create",
             "detailRoute": "/crm/betriebsprofile/{entity_id}",
-            "fields": [
-                {"key": "name", "label": "Betrieb", "type": "text", "required": True},
-                {"key": "betriebsform", "label": "Betriebsform", "type": "text"},
-                {"key": "flaeche_ha", "label": "Flaeche (ha)", "type": "number"},
-                {"key": "tierbestand", "label": "Tierbestand", "type": "number"},
-                {"key": "contact_id", "label": "Kontakt-ID", "type": "text"},
-                {"key": "notes", "label": "Notizen", "type": "textarea"},
-            ],
+            "fields": fields,
         },
         test_id="crm-betriebsprofil-stamm",
         purpose="Betriebsprofil fuer Agrarkunden.",
-        prompts=['Welche VVVO hat Betrieb {entity_id}?'],
+        prompts=["Welche VVVO-Nr. hat Betrieb {entity_id}?"],
     )
 
 
@@ -1018,9 +1070,11 @@ def build_stammdaten_individuelle_artikelnummer_stamm() -> dict[str, Any]:
         purpose="Partner-spezifische Artikelnummern.",
         prompts=['Welcher Artikel steckt hinter Nummer {entity_id}?'],
         edit_action_overrides={
-            "label": "Bearbeiten nicht verfügbar",
-            "disabled": True,
-            "stubReason": "Der bestehende API-Vertrag bietet für individuelle Artikelnummern keine Aktualisierung an.",
+            "commandEndpoint": "/api/v1/artikel/individuelle-nummern/{entity_id}", "method": "PATCH",
+            "responseAdapter": "resource.v1", "forbiddenForAgents": True, "inputPrefill": "entity",
+            "inputFields": [_feld("indiv_bezeichnung", "Bezeichnung", clearable=True),
+                            _feld("gueltig_von", "Gültig von", "date", clearable=True),
+                            _feld("gueltig_bis", "Gültig bis", "date", clearable=True)],
         },
     )
     return definition
@@ -1165,9 +1219,23 @@ def build_futter_misch_stamm() -> dict[str, Any]:
     )
 
 
-from app.core.screen_definitions_sorte import build_agrar_sorte_stamm
+
+def build_transporte_fahrer_detail() -> dict[str, Any]:
+    screen = _stamm(
+        screen_id="transporte/fahrer-detail", domain="logistics", title="Fahrer", subtitle="Fahrerdetails",
+        endpoint="/api/v1/transporte/fahrer/{entity_id}", identity="name",
+        felder=[_feld("name", "Name"), _feld("vorname", "Vorname"), _feld("status", "Status"),
+                _feld("fahrzeug", "Fahrzeug"), _feld("fuehrerschein", "Führerschein")],
+        edit_permission="logistics:write", test_id="transporte-fahrer-detail",
+        purpose="Detailansicht des ausgewählten Fahrers.", prompts=["Welchen Status hat der Fahrer?"],
+    )
+    screen["actions"] = []
+    screen["agentContract"]["testSelectors"].pop("primaryAction", None)
+    return screen
+
 
 STAMM_SCREEN_BUILDERS = {
+    "transporte/fahrer-detail": build_transporte_fahrer_detail,
     "artikel/stamm": build_artikel_stamm,
     "lager/charge": build_lager_charge_stamm,
     "personal/mitarbeiter": build_personal_mitarbeiter_stamm,
@@ -1273,6 +1341,5 @@ STAMM_SYNONYME = {
 }
 
 patch_get_screen_definition_for_stamm()
-from app.core.stamm_object_page_parent import ensure_stamm_screen_registry
 
 ensure_stamm_screen_registry()

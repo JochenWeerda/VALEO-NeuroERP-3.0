@@ -483,6 +483,114 @@ def build_admin_suite_setup_liste() -> dict[str, Any]:
     )
 
 
+_STANDARDARTIKEL = "/api/v1/stammdaten/standardartikel"
+
+
+def build_admin_suite_standardartikel_liste() -> dict[str, Any]:
+    """Ersteinrichtung: Standardrollen - Vorschlag uebernehmen oder vorhandenen Artikel zuordnen (10.12.2026)."""
+    screen = _liste(
+        screen_id="admin-suite/standardartikel",
+        domain="inventory",
+        title="Standardrollen",
+        subtitle="Dienstleistungsartikel, ueber die Abrechnungen Fracht, Trocknung, Lagergeld usw. finden",
+        endpoint=f"{_STANDARDARTIKEL}/vorschlaege",
+        row_route=None,
+        bundle="admin",
+        columns=[
+            {"key": "bezeichnung", "label": "Rolle", "filterable": True, "priority": "primary"},
+            {"key": "stand", "label": "Stand", "filterable": True, "renderKind": "status", "priority": "primary"},
+            {"key": "artikel_nr_vorhanden", "label": "Artikel", "priority": "primary"},
+            {"key": "gruppe", "label": "Bereich", "filterable": True, "priority": "secondary"},
+            {"key": "empfehlung", "label": "Empfehlung", "filterable": True, "renderKind": "status",
+             "priority": "secondary"},
+            {"key": "artikel_nr", "label": "Vorschlag Nr.", "priority": "tertiary"},
+            {"key": "einheit", "label": "Einheit", "priority": "tertiary"},
+            {"key": "steuerschluessel_verkauf", "label": "Steuerschl. VK", "priority": "tertiary"},
+            {"key": "hinweis", "label": "Hinweis", "priority": "secondary"},
+        ],
+        actions=[
+            {"key": "empfohlene_uebernehmen", "label": "Empfohlene uebernehmen", "kind": "primary",
+             "dangerLevel": "moderate", "zone": "header", "requiresConfirmation": True,
+             "permission": "artikel.create", "commandEndpoint": f"{_STANDARDARTIKEL}/empfohlene-uebernehmen", "method": "POST"},
+            _EXPORT,
+        ],
+        row_actions=[
+            {"key": "anpassen_uebernehmen", "label": "Vorschlag anpassen und uebernehmen", "dangerLevel": "safe",
+             "permission": "artikel.create", "commandEndpoint": f"{_STANDARDARTIKEL}/{{entity_id}}/uebernehmen", "method": "POST",
+             "visibleWhen": {"field": "stand", "values": ["offen"]},
+             "inputFields": [
+                 {"key": "artikel_nr", "label": "Artikel-Nr.", "type": "text", "required": True},
+                 {"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True},
+                 {"key": "einheit", "label": "Einheit", "type": "text", "required": True},
+                 {"key": "steuerschluessel_verkauf", "label": "Steuerschluessel Verkauf", "type": "text",
+                  "required": True},
+             ]},
+            {"key": "zuordnen", "label": "Vorhandenen Artikel zuordnen", "dangerLevel": "safe",
+             "permission": "artikel.create", "commandEndpoint": f"{_STANDARDARTIKEL}/{{entity_id}}/zuordnen", "method": "POST",
+             "visibleWhen": {"field": "stand", "values": ["offen"]},
+             "inputFields": [{"key": "artikel_nr", "label": "Vorhandene Artikel-Nr.", "type": "text",
+                              "required": True, "defaultValue": ""}]},
+            {"key": "loesen", "label": "Zuordnung loesen", "dangerLevel": "moderate", "requiresConfirmation": True,
+             "permission": "artikel.create", "commandEndpoint": f"{_STANDARDARTIKEL}/{{entity_id}}/loesen", "method": "POST",
+             "visibleWhen": {"field": "stand", "values": ["zugeordnet"]}},
+        ],
+        purpose="Systemfunktionen (Fracht, Trocknung, Lagergeld, ...) eindeutig einem Dienstleistungsartikel zuordnen.",
+        prompts=["Welche Standardrollen sind noch nicht zugeordnet?", "Ordne Artikel FR-1 der Rolle Fracht zu."],
+        no_workflow="Einmalige Einrichtung; die Artikel selbst pflegt die Artikelmaske.",
+    )
+    screen["tables"][0]["bulkActions"] = [
+        {"key": "auswahl_uebernehmen", "label": "Vorschlaege uebernehmen", "dangerLevel": "moderate",
+         "permission": "artikel.create", "commandEndpoint": f"{_STANDARDARTIKEL}/auswahl-uebernehmen", "method": "POST"},
+    ]
+    return screen
+
+
+_BRANCHENPROFIL = "/api/v1/stammdaten/branchenprofil/warengruppen"
+
+
+def build_admin_suite_branchenprofil_warengruppen_liste() -> dict[str, Any]:
+    """Ersteinrichtung: Warengruppen-Branchenprofil Agrarhandel - Hauptgruppen an- oder abwaehlen (10.12.2026)."""
+    screen = _liste(
+        screen_id="admin-suite/branchenprofil-warengruppen",
+        domain="inventory",
+        title="Warengruppen",
+        subtitle="Branchenprofil Agrarhandel: Haupt-, Ober- und Warengruppen als Rahmen fuer das eigene Sortiment",
+        endpoint=_BRANCHENPROFIL,
+        row_route=None,
+        bundle="admin",
+        columns=[
+            {"key": "gruppe_nr", "label": "Nr.", "priority": "primary"},
+            {"key": "bezeichnung", "label": "Hauptwarengruppe", "filterable": True, "priority": "primary"},
+            {"key": "stand", "label": "Stand", "filterable": True, "renderKind": "status", "priority": "primary"},
+            {"key": "oberwarengruppen", "label": "Oberwarengruppen", "priority": "secondary"},
+            {"key": "anzahl_vorhanden", "label": "Vorhanden", "priority": "secondary"},
+            {"key": "anzahl_gruppen", "label": "Gruppen im Profil", "priority": "tertiary"},
+            {"key": "abweichend", "label": "Abweichend belassen", "priority": "tertiary"},
+            {"key": "profil", "label": "Profil", "priority": "tertiary"},
+        ],
+        actions=[
+            {"key": "profil_uebernehmen", "label": "Ganzes Profil uebernehmen", "kind": "primary",
+             "dangerLevel": "moderate", "zone": "header", "requiresConfirmation": True,
+             "permission": "artikel.create", "commandEndpoint": f"{_BRANCHENPROFIL}/installieren", "method": "POST"},
+            _EXPORT,
+        ],
+        row_actions=[
+            {"key": "hauptgruppe_uebernehmen", "label": "Hauptgruppe uebernehmen", "dangerLevel": "safe",
+             "permission": "artikel.create", "commandEndpoint": f"{_BRANCHENPROFIL}/{{entity_id}}/installieren",
+             "method": "POST", "visibleWhen": {"field": "stand", "values": ["fehlend", "teilweise"]}},
+        ],
+        purpose="Warengruppenhierarchie fuer einen Landhandel vorschlagen; Vorhandenes bleibt unveraendert.",
+        prompts=["Welche Hauptwarengruppen des Profils fehlen noch?", "Uebernimm die Hauptwarengruppe 200."],
+        no_workflow="Einmalige Einrichtung; gepflegt werden die Gruppen in der Warengruppenpflege.",
+    )
+    screen["tables"][0]["bulkActions"] = [
+        {"key": "auswahl_uebernehmen", "label": "Hauptgruppen uebernehmen", "dangerLevel": "moderate",
+         "permission": "artikel.create", "commandEndpoint": f"{_BRANCHENPROFIL}/auswahl-installieren",
+         "method": "POST"},
+    ]
+    return screen
+
+
 def build_admin_suite_migration_cockpit() -> dict[str, Any]:
     """Migration Cockpit — Profile + Batches + Dry-Run-Anlage (Paritaet Legacy)."""
     from app.core.cockpit_overview_parent import (
@@ -2442,6 +2550,10 @@ def build_einkauf_warengruppen_liste() -> dict[str, Any]:
     ober = {"key": "ober_id", "label": "Oberwarengruppe", "type": "select", "required": True,
             "optionsSource": {"endpoint": "/api/v1/stammdaten/warengruppen/ober", "valueKey": "id",
                               "labelKey": "bezeichnung"}}
+    # Vorschlag fuer neue Artikel der Gruppe (Spec preisbezug-saatguteinheiten-20261210), am Artikel anpassbar.
+    me_gruppe = {"key": "mengeneinheitengruppe_nr", "label": "Mengeneinheitengruppe (Vorschlag)", "type": "select",
+                 "optionsSource": {"endpoint": "/api/v1/artikel/mengeneinheiten/gruppen", "valueKey": "gruppe_nr",
+                                   "labelKey": "bezeichnung"}}
     return _liste(
         screen_id="einkauf/warengruppen", domain="einkauf", title="Warengruppen",
         subtitle="Warengruppen unter Haupt- und Oberwarengruppe", endpoint="/api/v1/stammdaten/warengruppen",
@@ -2450,6 +2562,8 @@ def build_einkauf_warengruppen_liste() -> dict[str, Any]:
             {"key": "gruppe_nr", "label": "Nr.", "sortable": True, "filterable": True, "priority": "primary"},
             {"key": "bezeichnung", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
             {"key": "ober_id", "label": "Oberwarengruppe", "filterable": True, "priority": "secondary"},
+            {"key": "mengeneinheitengruppe_nr", "label": "ME-Gruppe (Vorschlag)", "filterable": True,
+             "priority": "secondary"},
             {"key": "created_at", "label": "Angelegt", "renderKind": "date", "sortable": True, "priority": "tertiary"},
         ],
         actions=[
@@ -2457,13 +2571,15 @@ def build_einkauf_warengruppen_liste() -> dict[str, Any]:
              "permission": "stammdaten.warengruppe.create", "commandEndpoint": "/api/v1/stammdaten/warengruppen",
              "method": "POST", "inputFields": [
                  {"key": "gruppe_nr", "label": "Nr.", "type": "text", "required": True},
-                 {"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True}, ober]},
+                 {"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True}, ober,
+                 me_gruppe]},
             _EXPORT,
         ],
         row_actions=[
             {"key": "bearbeiten", "label": "Bearbeiten", "dangerLevel": "safe",
              "permission": "stammdaten.warengruppe.update", "commandEndpoint": pfad + "bearbeiten", "method": "POST",
-             "inputFields": [{"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True}, ober]},
+             "inputFields": [{"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True}, ober,
+                             me_gruppe]},
             {"key": "deaktivieren", "label": "Deaktivieren", "dangerLevel": "moderate",
              "permission": "stammdaten.warengruppe.deaktivieren", "commandEndpoint": pfad + "deaktivieren",
              "method": "POST", "requiresConfirmation": True, "auditReasonRequired": True},
@@ -2987,6 +3103,56 @@ def build_kontrakte_kontraktklassen_liste() -> dict[str, Any]:
         purpose="Kontraktklassen: Eintraege finden und Details oeffnen.",
         prompts=["Welche offenen Kontraktklassen?", "Zeige aktuelle Kontraktklassen."],
         no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
+    )
+
+
+def build_lager_umlagerung() -> dict[str, Any]:
+    endpoint = "/api/v1/warehouses/transfers/"
+    lager = {"endpoint": "/api/v1/inventory/warehouses/", "valueKey": "id", "labelKey": "name"}
+    return _liste(
+        screen_id="lager/umlagerung", domain="lager", title="Umlagerungen", subtitle="Entwürfe und gebuchte Umlagerungen",
+        endpoint=endpoint, row_route=None, bundle="lager", table_profile="inventory",
+        columns=[
+            {"key": "transfer_number", "label": "Umlagerungsnummer", "priority": "primary"},
+            {"key": "status", "label": "Status", "renderKind": "status", "priority": "primary"},
+            {"key": "from_warehouse_id", "label": "Quelllager", "priority": "secondary"},
+            {"key": "to_warehouse_id", "label": "Ziellager", "priority": "secondary"},
+            {"key": "notes", "label": "Notiz", "priority": "tertiary"},
+        ],
+        actions=[{
+            "key": "anlegen", "label": "Umlagerung anlegen", "kind": "primary", "dangerLevel": "safe",
+            "permission": "lager.umlagerung.anlegen", "commandEndpoint": endpoint, "method": "POST",
+            "forbiddenForAgents": True,
+            "inputFields": [
+                {"key": "transfer_number", "label": "Umlagerungsnummer", "type": "text", "required": True},
+                {"key": "from_warehouse_id", "label": "Quelllager", "type": "select", "required": True, "optionsSource": lager},
+                {"key": "to_warehouse_id", "label": "Ziellager", "type": "select", "required": True, "optionsSource": lager},
+                {"key": "notes", "label": "Notiz", "type": "textarea"},
+                {"key": "lines", "label": "Positionen", "type": "table", "required": True,
+                 "tableEditing": {"allowAdd": True, "allowDelete": True}, "rowFields": [
+                    {"key": "article_id", "label": "Artikel", "type": "lookup", "required": True,
+                     "lookupEndpoint": "/api/v1/articles/lookup"},
+                    {"key": "quantity", "label": "Menge in Lagereinheit", "type": "number", "required": True},
+                    {"key": "batch_number", "label": "Charge", "type": "text"},
+                 ]},
+            ],
+        }, _EXPORT],
+        row_actions=[{
+            "key": "positionen", "label": "Positionen anzeigen", "dangerLevel": "safe", "localEffect": "view",
+            "readView": {"endpoint": endpoint + "{entity_id}/lines", "columns": [
+                {"key": "article_id", "label": "Artikel-ID"},
+                {"key": "quantity", "label": "Menge in Lagereinheit", "renderKind": "quantity"},
+                {"key": "batch_number", "label": "Charge"},
+            ]},
+        }, {
+            "key": "buchen", "label": "Umlagerung buchen", "dangerLevel": "moderate",
+            "permission": "lager.umlagerung.buchen", "commandEndpoint": endpoint + "{entity_id}/post",
+            "method": "POST", "requiresConfirmation": True, "forbiddenForAgents": True,
+            "visibleWhen": {"field": "status", "values": ["draft"]},
+        }],
+        purpose="Umlagerungen mit Quelllager, Ziellager und Positionen anlegen und buchen.",
+        prompts=["Welche Umlagerungen sind noch offen?", "Zeige die Umlagerung {entity_id}."],
+        no_workflow="Der Transfer führt den Status am Beleg.",
     )
 
 
@@ -4495,6 +4661,8 @@ LISTEN_SCREEN_BUILDERS = {
     "admin-suite/system-status": build_admin_suite_system_status_liste,
     "admin-suite/diagnostics": build_admin_suite_diagnostics_liste,
     "admin-suite/setup": build_admin_suite_setup_liste,
+    "admin-suite/standardartikel": build_admin_suite_standardartikel_liste,
+    "admin-suite/branchenprofil-warengruppen": build_admin_suite_branchenprofil_warengruppen_liste,
     "admin-suite/migration": build_admin_suite_migration_cockpit,
     "admin-suite/security": build_admin_suite_security_cockpit,
     "admin-suite/ki-anbieter": build_admin_suite_ki_anbieter_cockpit,
@@ -4528,6 +4696,7 @@ LISTEN_SCREEN_BUILDERS = {
     "kontrakte/kontraktklassen-liste": build_kontrakte_kontraktklassen_liste,
     "lager/inventur-liste": build_lager_inventur_liste,
     "lager/lagerbewegungen-liste": build_lager_lagerbewegungen_liste,
+    "lager/umlagerung": build_lager_umlagerung,
     "lager/partiestamm-liste": build_lager_partiestamm_liste,
     "lager/silo-uebersicht-liste": build_lager_silo_uebersicht_liste,
     "personal/zeiterfassung-liste": build_personal_zeiterfassung_liste,
@@ -4633,6 +4802,8 @@ LISTEN_ROUTEN = {"einkauf/anfragen": "/einkauf/anfragen", "einkauf/angebote": "/
                 "admin-suite/system-status": "/admin-suite/system-status",
                 "admin-suite/diagnostics": "/admin-suite/diagnostics",
                 "admin-suite/setup": "/admin-suite/setup",
+                "admin-suite/standardartikel": "/admin-suite/standardartikel",
+                "admin-suite/branchenprofil-warengruppen": "/admin-suite/branchenprofil-warengruppen",
                 "admin-suite/migration": "/admin-suite/migration",
                 "admin-suite/security": "/admin-suite/security",
                 "admin-suite/ki-anbieter": "/admin-suite/ki-anbieter",

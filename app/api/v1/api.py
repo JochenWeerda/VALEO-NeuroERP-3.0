@@ -29,6 +29,10 @@ from app.api.v1.endpoints import (
     accounts,
     journal_entries,
     articles,
+    standardartikel,
+    margenkontrolle,
+    saatgutberatung,
+    branchenprofil,
     sales_blanket_orders,
     credit_management,
     docflow,
@@ -58,12 +62,22 @@ from app.api.v1.endpoints import (
     financial_reports,
     bulk_journal_import,
     exchange_rates,
+    waehrung,
+    ust_id_pruefung,
+    steuernachweise,
+    steuerzuordnungen,
+    kontenplan_vorlagen,
+    berichtsschemata,
     booking_templates,
     dunning,
     ap_approval_workflow,
     payment_runs,
     auto_matching,
     vat_return_export,
+    zusammenfassende_meldung,
+    partner_bankverbindungen,
+    we_re_verpflichtungen,
+    rohertrag_vorgaenge,
     closing_checklists,
     accruals_provisions,
     chart_of_accounts,
@@ -174,7 +188,6 @@ from app.api.v1.endpoints import (
     neuro_prompt_packs,
     schaeden,
     etiketten,
-    strecke,
     produktion_mischfutter,
     kasse_tagesabschluss,
     pos_payments,
@@ -272,10 +285,9 @@ from app.api.v1.endpoints import (
     fibu_geschaeftsjahre,
 )
 
-# Fachliche Vertiefung Wave 6 — Mengeneinheiten, Artikelverpackung, Zahlungsmeldungen
+# Fachliche Vertiefung Wave 6 — Mengeneinheiten, Zahlungsmeldungen (Artikelverpackung: Gebinde-Mengeneinheiten)
 from app.api.v1.endpoints import (
     artikel_mengeneinheiten,
-    artikel_verpackung,
     fibu_zahlungsmeldungen,
 )
 
@@ -742,6 +754,16 @@ api_router.include_router(
     prefix="/finance",
     tags=["finance", "currency"]
 )
+# Standardwaehrung und amtliche Kurse (BMF-Umsatzsteuer-Umrechnungskurse, EZB-Referenzkurse).
+api_router.include_router(waehrung.router, prefix="/finance")
+# USt-IdNr.-Pruefprotokoll und Wiederholungen (VIES, Steuer-Wave B).
+api_router.include_router(ust_id_pruefung.router, prefix="/finance")
+# Gelangens- und Ausfuhrnachweise je Beleg (Steuer-Wave C2).
+api_router.include_router(steuernachweise.router, prefix="/finance")
+# Zuordnung Steuerkategorie -> Konten/UStVA/DATEV mit Freigabe (Steuer-Wave D1).
+api_router.include_router(steuerzuordnungen.router, prefix="/finance")
+api_router.include_router(kontenplan_vorlagen.router, prefix="/finance")
+api_router.include_router(berichtsschemata.router, prefix="/finance")
 
 api_router.include_router(
     booking_templates.router,
@@ -778,6 +800,10 @@ api_router.include_router(
     prefix="/finance",
     tags=["finance", "tax", "vat"]
 )
+api_router.include_router(zusammenfassende_meldung.router)
+api_router.include_router(partner_bankverbindungen.router)
+api_router.include_router(we_re_verpflichtungen.router)
+api_router.include_router(rohertrag_vorgaenge.router)
 
 api_router.include_router(
     closing_checklists.router,
@@ -851,6 +877,26 @@ api_router.include_router(
     articles.router,
     prefix="/articles",
     tags=["inventory", "articles"]
+)
+api_router.include_router(
+    standardartikel.router,
+    prefix="/stammdaten/standardartikel",
+    tags=["inventory", "einrichtung"]
+)
+api_router.include_router(
+    margenkontrolle.router,
+    prefix="/margenkontrolle",
+    tags=["inventory", "margenkontrolle"]
+)
+api_router.include_router(
+    saatgutberatung.router,
+    prefix="/saatgutberatung",
+    tags=["agrar", "saatgutberatung"]
+)
+api_router.include_router(
+    branchenprofil.router,
+    prefix="/stammdaten/branchenprofil",
+    tags=["inventory", "einrichtung"]
 )
 
 api_router.include_router(
@@ -1670,10 +1716,6 @@ api_router.include_router(
     strecke_speditionen.router
 )
 
-# Strecke – Streckengeschaefte CRUD
-api_router.include_router(
-    strecke.router
-)
 
 # Produktion – Mischfutter
 api_router.include_router(
@@ -2232,7 +2274,6 @@ api_router.include_router(fibu_geschaeftsjahre.router)
 
 # Fachliche Vertiefung Wave 6
 api_router.include_router(artikel_mengeneinheiten.router)
-api_router.include_router(artikel_verpackung.router)
 api_router.include_router(fibu_zahlungsmeldungen.router)
 
 # Fachliche Vertiefung Wave 7

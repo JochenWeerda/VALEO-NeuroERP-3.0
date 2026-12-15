@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.auth.beleg_roles import rollen_von
-from app.auth.deps import get_current_user
+from app.auth.deps import get_current_user, require_roles
 from app.core.database import get_db
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
 from app.core.tenant import get_tenant_id
@@ -113,6 +113,8 @@ def befund_pruefen(
     "/befunde/{entity_id}/actions/pruefen",
     response_model=MaskActionResultOut,
     summary="Pruefkorb: Befund bewerten (Maskenaktion)",
+    # Dieselben Kontrollrollen, die pruefe_befund erzwingt - als Abhaengigkeit, damit die Maske sie projiziert.
+    dependencies=[Depends(require_roles(*sorted(KONTROLLROLLEN)))],
 )
 async def befund_pruefen_aktion(
     entity_id: str,

@@ -28,7 +28,7 @@ pytestmark = [pytest.mark.integration, pytest.mark.needs_live_db]
 
 _DOC_TABLES = (
     "document_headers", "document_items", "document_links", "document_header_links",
-    "document_command_log", "document_status_history", "command_idempotency_keys", "number_series",
+    "document_command_log", "document_status_history", "command_idempotency_keys", "number_series", "number_reservations",
 )
 _SNAPSHOT = (
     "SELECT n.nspname,c.relname,c.relowner,c.relrowsecurity,c.relforcerowsecurity,c.relacl::text "

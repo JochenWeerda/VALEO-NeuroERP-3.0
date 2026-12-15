@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from ....core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.auth.beleg_roles import darf, verlange
-from app.auth.deps import get_current_user
+from app.auth.deps import bediener_kuerzel, get_current_user
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
 from app.services.docflow_freigabe import DocflowFreigabe
 from app.services.docflow_service import DocflowService, POS_TYPES
@@ -28,6 +28,10 @@ from app.api.v1.schemas.docflow_schemas import (
     DocflowPostRequest,
     DocflowReleaseRequest,
     DocflowStoreRequest,
+    DocflowStreckeRequest,
+    DocflowPositionKorrektur,
+    DocflowQualitaetsabrechnung,
+    DocflowQuelleUebernehmen,
     DocflowReverseRequest,
     DocflowRecordPrintRequest,
     DocflowRecordExportRequest,
@@ -125,6 +129,7 @@ def _row_to_header_out(svc: DocflowService, header_id: str, snapshot: Optional[d
         print_count=int(header.get("print_count") or 0),
         exported_at=header.get("exported_at"),
         exported_by=header.get("exported_by"),
+        bausteine=dict(header.get("bausteine") or {}),
         items=[
             DocflowItemOut(
                 id=str(i["id"]),
@@ -141,6 +146,10 @@ def _row_to_header_out(svc: DocflowService, header_id: str, snapshot: Optional[d
                 expense_account=i.get("expense_account"),
                 batch_id=i.get("batch_id"),
                 charge=i.get("charge"),
+                contract_ref=i.get("contract_ref"),
+                lagerplatz=(i.get("metadata") or {}).get("lagerplatz") if isinstance(i.get("metadata"), dict) else None,
+                rc_tatbestand=(i.get("metadata") or {}).get("rc_tatbestand") if isinstance(i.get("metadata"), dict) else None,
+                saatgut=i.get("saatgut") if isinstance(i.get("saatgut"), dict) else None,
                 tax_rate=float(i.get("tax_rate") or 0),
                 line_total_net=float(i.get("line_total_net") or 0),
                 line_total_tax=float(i.get("line_total_tax") or 0),
@@ -256,6 +265,7 @@ async def create_document(
     verlange(nutzer, "bearbeiten", payload.doc_type)
     _validate_pos_compliance_requirements(payload.doc_type, payload.pos_compliance)
     svc = _svc(db, effective_tenant, _akteur(nutzer))
+    svc.bediener = bediener_kuerzel(nutzer)  # Belegkopf: Bediener aus der Anmeldung (Vorgabe 14.12.2026)
     try:
         snapshot = svc.create_document_snapshot(payload)
         doc_id = str(snapshot['header']['id'])
@@ -422,6 +432,100 @@ async def confirm_document(
     except Exception as exc:
         db.rollback()
         raise HTTPException(status_code=500, detail=f"confirm failed: {exc}") from exc
+    return DocflowCommandResult(**result)
+
+
+@router.post("/{doc_id}/quellen", response_model=DocflowCommandResult,
+             summary="Sammelbeleg: weiteren Vorgaengerbeleg uebernehmen", dependencies=SCHREIBEN["BELEGE"])
+async def quelle_uebernehmen(
+    doc_id: str,
+    payload: DocflowQuelleUebernehmen,
+    tenant_id: str = Depends(_docflow_tenant),
+    db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+):
+    _recht(_svc(db, tenant_id), doc_id, nutzer, "bearbeiten")
+    try:
+        result = _svc(db, tenant_id, _akteur(nutzer)).quelle_uebernehmen(
+            doc_id, payload.quelle, payload.quantities_by_source_item_id, payload.idempotency_key,
+            expected_version=payload.expected_version)
+    except EntityNotFoundError as exc:
+        db.rollback()
+        raise HTTPException(status_code=404, detail=exc.detail)
+    except (ConflictError, ValidationFailedError) as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail=exc.detail)
+    return DocflowCommandResult(**result)
+
+
+@router.patch("/{doc_id}/items", response_model=DocflowCommandResult,
+              summary="Positionen korrigieren (Preis/Menge laut Rechnung, Bezug bleibt)", dependencies=SCHREIBEN["BELEGE"])
+async def positionen_korrigieren(
+    doc_id: str,
+    payload: DocflowPositionKorrektur,
+    tenant_id: str = Depends(_docflow_tenant),
+    db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+):
+    _recht(_svc(db, tenant_id), doc_id, nutzer, "bearbeiten")
+    try:
+        result = _svc(db, tenant_id, _akteur(nutzer)).positionen_korrigieren(
+            doc_id, [z.model_dump() for z in payload.positionen], grund=payload.grund,
+            expected_version=payload.expected_version, idempotency_key=payload.idempotency_key)
+    except EntityNotFoundError as exc:
+        db.rollback()
+        raise HTTPException(status_code=404, detail=exc.detail)
+    except (ConflictError, ValidationFailedError) as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail=exc.detail)
+    return DocflowCommandResult(**result)
+
+
+@router.post("/{doc_id}/qualitaetsabrechnung", response_model=DocflowCommandResult,
+             summary="Qualitaetsabrechnung uebernehmen (B Menge, C Preis, D eigene Positionen)",
+             dependencies=SCHREIBEN["BELEGE"])
+async def qualitaetsabrechnung_uebernehmen(
+    doc_id: str,
+    payload: DocflowQualitaetsabrechnung,
+    tenant_id: str = Depends(_docflow_tenant),
+    db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+):
+    _recht(_svc(db, tenant_id), doc_id, nutzer, "bearbeiten")
+    try:
+        result = _svc(db, tenant_id, _akteur(nutzer)).qualitaetsabrechnung_uebernehmen(
+            doc_id, payload.item_id, abrechnungsmenge=payload.abrechnungsmenge,
+            positionen=[p.model_dump(exclude_none=True) for p in payload.positionen],
+            regelversion=payload.regelversion, nachweis_hash=payload.nachweis_hash, grund=payload.grund,
+            idempotency_key=payload.idempotency_key, expected_version=payload.expected_version)
+    except EntityNotFoundError as exc:
+        db.rollback()
+        raise HTTPException(status_code=404, detail=exc.detail)
+    except (ConflictError, ValidationFailedError) as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail=exc.detail)
+    return DocflowCommandResult(**result)
+
+
+@router.post("/{doc_id}/strecke-bestaetigen", response_model=DocflowCommandResult,
+             summary="Streckenlieferung bestaetigen (Wareneinsatz an WE/RE)", dependencies=SCHREIBEN["BELEGE"])
+async def strecke_bestaetigen(
+    doc_id: str,
+    payload: DocflowStreckeRequest,
+    tenant_id: str = Depends(_docflow_tenant),
+    db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+):
+    _recht(_svc(db, tenant_id), doc_id, nutzer, "buchen")
+    try:
+        result = _svc(db, tenant_id, _akteur(nutzer)).strecke_bestaetigen(
+            doc_id, payload.liefer_datum, payload.idempotency_key, payload.expected_version, payload.released_by)
+    except EntityNotFoundError as exc:
+        db.rollback()
+        raise HTTPException(status_code=404, detail=exc.detail)
+    except (ConflictError, ValidationFailedError) as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail=exc.detail)
     return DocflowCommandResult(**result)
 
 

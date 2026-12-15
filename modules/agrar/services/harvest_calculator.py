@@ -88,6 +88,43 @@ class HarvestPositionResult:
     amount_eur: Optional[Decimal] = None
     unit: Optional[str] = None
     calculation_formula: Optional[str] = None
+    # Generisches Abrechnungsmodell (app/core/abrechnungskategorien.py, 08.12.2026): A/B/C/D, Behandlung in Fibu.
+    kategorie: Optional[str] = None
+    behandlung: Optional[str] = None
+
+
+#: Kategorie und Behandlung je Position der Ernteannahme (Einkauf beim Landwirt). Die Mengenabzuege (B) sind
+#: rechnerisch - sie aendern den Lagerbestand nicht; tatsaechlicher Schwund ist eine eigene Warenbewegung.
+#: Position 110 (Gutschriftsbetrag) ist die Summe und traegt keine Kategorie.
+_KATEGORIEN: dict[str, tuple[str, str]] = {
+    "Angelieferte Menge": ("A", "menge"),
+    "Windabgang": ("B", "menge"),
+    "Besatz": ("B", "menge"),
+    "Gereinigte Menge": ("B", "menge"),
+    "Feuchte/Tr.verlust": ("B", "menge"),
+    "Zwischenmenge": ("B", "menge"),
+    "Hektolitergewicht": ("C", "anschaffungspreiskorrektur"),
+    "Lagerschwund": ("B", "menge"),
+    "Nettogewicht": ("B", "menge"),
+    "Feuchtigkeitsabzug": ("B", "menge"),
+    "Trocknungskosten": ("D", "dienstleistung"),
+    "Lagergeld": ("D", "dienstleistung"),
+    # Die Fracht wird dem Landwirt abgezogen - er traegt sie; sie ist eine Leistung an ihn (mit Umsatzsteuer), keine
+    # Anschaffungsnebenkosten des Erwerbs (Korrektur 10.12.2026, ERS ueber Docflow).
+    "Frachtkosten": ("D", "dienstleistung"),
+    "Wiegegebühren": ("D", "dienstleistung"),
+}
+
+
+def _kategorisiere(positionen: list["HarvestPositionResult"]) -> None:
+    from app.core.abrechnungskategorien import pruefe
+
+    for pos in positionen:
+        schluessel = next((k for k in _KATEGORIEN if pos.description.startswith(k)), None)
+        if schluessel is None:
+            continue
+        pos.kategorie, pos.behandlung = _KATEGORIEN[schluessel]
+        pruefe(pos.kategorie, pos.behandlung)
 
 
 @dataclass
@@ -381,6 +418,7 @@ def calculate_harvest_settlement(inp: HarvestCalculationInput, vat_rate_percent:
     
     gross_with_vat_eur = round_money(net_amount_eur + vat_amount_eur)
     
+    _kategorisiere(positions)
     return HarvestCalculationResult(
         positions=positions,
         total_net_amount_eur=net_amount_eur,

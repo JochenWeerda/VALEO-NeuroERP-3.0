@@ -114,7 +114,6 @@ def _mock_article(
     m.analyse_sonstiges = None
     m.ean_code = None
     m.alt_ean_code = None
-    m.lieferanten_artikelnummer = None
     m.kunden_artikelnummer = None
     m.verwendungszweck = None
     m.nachhaltige_biomasse = False
@@ -143,7 +142,6 @@ def _mock_article(
     m.warenrueckverguetung = False
     m.bonus_faehig = False
     m.rabattfaehig = True
-    m.lieferantennummer = None
     m.unit = "t"
     m.category = "AGRAR"
     m.price = 220.0

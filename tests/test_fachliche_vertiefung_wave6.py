@@ -1,6 +1,6 @@
 """Unit-Tests für Fachliche Vertiefung Wave 6.
 
-Mengeneinheiten/Gruppen, Artikelverpackung, Zahlungsmeldungen.
+Mengeneinheiten/Gruppen, Zahlungsmeldungen (die Artikelverpackung ist in den Gebinde-Mengeneinheiten aufgegangen).
 """
 import pytest
 from datetime import date
@@ -49,65 +49,6 @@ class TestMengeneinheiten:
         )
         assert g.bestand_einheit == "t"
         assert g.vk_einheit == "kg"
-
-
-# ── Artikelverpackung ─────────────────────────────────────────────────────────
-
-class TestArtikelVerpackung:
-    def test_einstufig_create(self):
-        from app.api.v1.endpoints.artikel_verpackung import ArtikelVerpackungCreate
-        v = ArtikelVerpackungCreate(
-            verpackungs_nr="VP001",
-            bezeichnung="25kg Sack",
-            stufen=1,
-            stufe1_bezeichnung="Sack",
-            stufe1_menge=Decimal("25"),
-            stufe1_einheit="kg",
-            stufe1_gewicht_kg=Decimal("0.5"),
-        )
-        assert v.stufen == 1
-
-    def test_dreistufig_create(self):
-        from app.api.v1.endpoints.artikel_verpackung import ArtikelVerpackungCreate
-        v = ArtikelVerpackungCreate(
-            verpackungs_nr="VP003",
-            bezeichnung="Palette 24er Karton 6er Flasche",
-            stufen=3,
-            stufe1_bezeichnung="Flasche",
-            stufe1_menge=Decimal("1"),
-            stufe1_einheit="l",
-            stufe2_bezeichnung="Karton",
-            stufe2_einheiten_pro_stufe2=6,
-            stufe3_bezeichnung="Palette",
-            stufe3_einheiten_pro_stufe3=48,
-        )
-        assert v.stufen == 3
-        assert v.stufe2_einheiten_pro_stufe2 == 6
-        assert v.stufe3_einheiten_pro_stufe3 == 48
-
-    def test_dreistufig_ohne_stufe2_fehler(self):
-        from app.api.v1.endpoints.artikel_verpackung import ArtikelVerpackungCreate
-        from pydantic import ValidationError
-        with pytest.raises((ValueError, ValidationError)):
-            ArtikelVerpackungCreate(
-                verpackungs_nr="VPFAIL",
-                bezeichnung="Ungültig",
-                stufen=3,
-                # stufe2_einheiten_pro_stufe2 fehlt
-                stufe3_einheiten_pro_stufe3=48,
-            )
-
-    def test_gesamtgewicht_berechnung(self):
-        # 2 Paletten à 48 Kartons à 6 Flaschen à 0.02 kg Packgewicht
-        stufe1_gew = Decimal("0.02")  # kg pro Flasche Verpackung
-        stufe2_gew = Decimal("0.3")   # kg pro Karton
-        stufe3_gew = Decimal("25")    # kg Palette
-        anzahl_s3 = 2
-        anzahl_s2 = 48 * 2
-        anzahl_s1 = 6 * 48 * 2
-        gesamt = (stufe3_gew * anzahl_s3 + stufe2_gew * anzahl_s2
-                  + stufe1_gew * anzahl_s1)
-        assert gesamt > 0
 
 
 # ── Zahlungsmeldungen ─────────────────────────────────────────────────────────

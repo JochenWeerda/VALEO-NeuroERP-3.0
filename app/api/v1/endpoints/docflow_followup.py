@@ -15,6 +15,8 @@ from app.api.v1.schemas.docflow_bundle_schemas import (
     FollowupListOut,
     WiedervorlagenListOut,
 )
+from app.auth.deps import get_current_user
+from app.core.akteur import gepruefter_akteur
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.services.docflow_followup_service import DocflowFollowupService, FollowupError
@@ -47,7 +49,6 @@ class FollowupIn(BaseModel):
     betreff: str
     text: Optional[str] = None
     faelligAm: Optional[str] = None      # ISO; Pflicht bei wiedervorlage
-    bediener: Optional[str] = None
 
 
 @router.post("/followups", response_model=FollowupCreatedOut, summary="Bescheid/Rückmeldung/Wiedervorlage erfassen", dependencies=SCHREIBEN["BELEGE"])
@@ -55,6 +56,7 @@ def create_followup(
     body: FollowupIn,
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
+    user: dict = Depends(get_current_user),
 ) -> dict[str, Any]:
     fa: Optional[date] = None
     if body.faelligAm:
@@ -65,24 +67,20 @@ def create_followup(
     try:
         return DocflowFollowupService(db, tenant_id).create_followup(
             doc=body.doc, art=body.art, betreff=body.betreff, text_body=body.text,
-            faellig_am=fa, bediener=body.bediener or "KIM",
+            faellig_am=fa, bediener=gepruefter_akteur(user),
         )
     except FollowupError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 
 
-class CompleteIn(BaseModel):
-    bediener: Optional[str] = None
-
-
 @router.post("/followups/{followup_id}/complete", response_model=FollowupCompletedOut, summary="Followup erledigen", dependencies=SCHREIBEN["BELEGE"])
 def complete_followup(
     followup_id: str,
-    body: CompleteIn,
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
+    user: dict = Depends(get_current_user),
 ) -> dict[str, Any]:
     try:
-        return DocflowFollowupService(db, tenant_id).complete_followup(followup_id, body.bediener or "KIM")
+        return DocflowFollowupService(db, tenant_id).complete_followup(followup_id, gepruefter_akteur(user))
     except FollowupError as exc:
         raise HTTPException(status_code=422, detail=str(exc))

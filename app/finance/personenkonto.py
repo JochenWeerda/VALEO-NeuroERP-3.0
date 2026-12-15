@@ -45,6 +45,12 @@ def debitorkonto_fuer_kunde(db: Session, tenant_id: str, kunden_id: Optional[str
         "ON bp.partner_id::text = c.business_partner_id::text AND bp.tenant_id = c.tenant_id "
         "WHERE c.tenant_id = :t AND (c.id::text = :k OR c.customer_number = :k) LIMIT 1"),
         {"t": tenant_id, "k": str(kunden_id)}).scalar()
+    if konto:
+        return str(konto)
+    # Partner ohne Kundenstamm-Verknuepfung (z. B. Landwirt aus der Selbstfakturierung): Debitorenkonto am Partner.
+    konto = db.execute(text(
+        "SELECT debtor_account FROM domain_crm.business_partners WHERE tenant_id = :t AND partner_id::text = :k LIMIT 1"),
+        {"t": tenant_id, "k": str(kunden_id)}).scalar()
     return str(konto) if konto else None
 
 

@@ -48,6 +48,7 @@ AUFRAEUMEN = (
     "DELETE FROM domain_docflow.document_items WHERE tenant_id = :t",
     "DELETE FROM domain_docflow.document_headers WHERE tenant_id = :t",
     "DELETE FROM domain_erp.tax_keys WHERE tenant_id = :t",
+    "DELETE FROM domain_inventory.articles WHERE tenant_id = :t",  # Standardartikel der Einrichtung
     "DELETE FROM domain_erp.chart_of_accounts WHERE tenant_id = :t",
     "DELETE FROM domain_shared.system_properties WHERE tenant_id = :t",
     "DELETE FROM domain_shared.tenants WHERE id = :t",
@@ -81,8 +82,8 @@ def _lies(satz, rolle: str) -> bv.Beleg:
 
 
 def test_ohne_stammsatz_bleibt_die_kennung_des_belegs_ohne_namen(satz):
-    assert _lies(satz, "vk-rechnung-1").partner == bv.Partner(rolle="kunde", nummer="REF-KUNDE")
-    assert _lies(satz, "ek-rechnung-1").partner == bv.Partner(rolle="lieferant", nummer="REF-LIEFERANT")
+    assert _lies(satz, "vk-rechnung-1").partner == bv.Partner(rolle="kunde", nummer="REF-KUNDE", kennung="REF-KUNDE")
+    assert _lies(satz, "ek-rechnung-1").partner == bv.Partner(rolle="lieferant", nummer="REF-LIEFERANT", kennung="REF-LIEFERANT")
 
 
 def test_name_und_nummer_kommen_aus_den_stammdaten_des_eigenen_mandanten(satz):
@@ -106,18 +107,19 @@ def test_name_und_nummer_kommen_aus_den_stammdaten_des_eigenen_mandanten(satz):
         db.commit()
     try:
         assert _lies(satz, "vk-rechnung-1").partner == bv.Partner(
-            rolle="kunde", nummer="REF-KUNDE", name="Hof Referenz GbR")
+            rolle="kunde", nummer="REF-KUNDE", name="Hof Referenz GbR", kennung="REF-KUNDE")
         assert _lies(satz, "vk-lieferschein-1").partner.name == "Hof Referenz GbR"
         assert _lies(satz, "ek-bestellung").partner == bv.Partner(
-            rolle="lieferant", nummer="REF-LIEFERANT", name="Agrarhandel Referenz GmbH")
+            rolle="lieferant", nummer="REF-LIEFERANT", name="Agrarhandel Referenz GmbH", kennung="REF-LIEFERANT")
         # Traegt der Beleg die Kennung statt der Nummer, zeigt der Vertrag trotzdem die Nummer.
         with SessionLocal() as db:
             db.execute(text("SELECT set_config('valeo.docflow_wartung', 'loeschen', true)"))
             db.execute(text("UPDATE domain_docflow.document_headers SET supplier_id = :neu WHERE id = :id"),
                        {"neu": lieferant_id, "id": satz["ek-rechnung-2"]["id"]})
             db.commit()
+        # Die Kennung bleibt die des Belegs (Bezug fuer Vorbelegung), die Nummer kommt aus dem Stamm.
         assert _lies(satz, "ek-rechnung-2").partner == bv.Partner(
-            rolle="lieferant", nummer="REF-LIEFERANT", name="Agrarhandel Referenz GmbH")
+            rolle="lieferant", nummer="REF-LIEFERANT", name="Agrarhandel Referenz GmbH", kennung=lieferant_id)
     finally:
         with SessionLocal() as db:
             db.execute(text("DELETE FROM domain_crm.customers WHERE tenant_id = :t"), {"t": fremd})

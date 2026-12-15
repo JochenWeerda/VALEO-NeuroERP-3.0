@@ -101,9 +101,12 @@ async def test_create_transfer_line_uses_context_tenant(monkeypatch):
     monkeypatch.setattr(
         warehouse_transfers,
         "_get_transfer_or_404",
-        lambda *_args, **_kwargs: SimpleNamespace(id="tr-1"),
+        lambda *_args, **_kwargs: SimpleNamespace(id="tr-1", status="draft"),
     )
     monkeypatch.setattr("app.core.uuid7.uuid7", lambda: "line-1")
+    article_checks = []
+    monkeypatch.setattr(warehouse_transfers, "_transfer_article_unit",
+                        lambda _db, tenant, article: article_checks.append((tenant, article)) or "kg")
 
     result = await warehouse_transfers.create_transfer_line(
         transfer_id="tr-1",
@@ -117,5 +120,6 @@ async def test_create_transfer_line_uses_context_tenant(monkeypatch):
     )
 
     assert db.added[0].tenant_id == "tenant-a"
+    assert article_checks == [("tenant-a", "art-1")]
     assert result.transfer_id == "tr-1"
     assert db.committed is True

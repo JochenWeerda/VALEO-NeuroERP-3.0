@@ -242,3 +242,23 @@ def test_verlustanteil_macht_kein_guthaben_negativ():
     v = verlustanteile(D("3000"), {"A": 2, "B": 1}, {"A": D("2000"), "B": D("400")})
     assert v.anteile == {"A": D("2000.00"), "B": D("400.00")}
     assert v.ungedeckt == D("600.00")
+
+
+def test_zufluss_der_dividende_nach_paragraf_44_absatz_2_estg():
+    from app.services.genossenschaft_ergebnisverwendung_service import zuflusstag
+
+    # Ohne bestimmten Auszahlungstag: Tag nach der Beschlussfassung - am Jahreswechsel schon das neue Kalenderjahr
+    # (Freistellungsauftrag und Abfuehrung richten sich danach).
+    assert zuflusstag({"datum": "2026-12-31"}) == date(2027, 1, 1)
+    assert zuflusstag({"datum": "2026-12-10", "auszahlungstag": None}) == date(2026, 12, 11)
+    assert zuflusstag({"datum": "2026-12-10", "auszahlungstag": "2027-01-15"}) == date(2027, 1, 15)
+
+
+def test_beispiel_der_vorgabe_nettozuschreibung_400_euro():
+    """Vorgabe 30.11.2026: 400,00 brutto -> 100,00 KapESt, 5,50 SolZ, 294,50 Zuschreibung, 0,00 Auszahlung."""
+    abzug = steuerabzug(D("400"), Steuerprofil())
+    teil = teile_gutschrift(abzug.netto, offene_einzahlung=D("1000"), bis_volleinzahlung=True, wiederauffuellung=True)
+    assert (abzug.kapitalertragsteuer, abzug.solidaritaetszuschlag, abzug.netto) == (
+        D("100.00"), D("5.50"), D("294.50"))
+    assert (teil.zuschreibung, teil.auszahlung) == (D("294.50"), D("0.00"))
+    assert teil.zuschreibung + teil.auszahlung + abzug.abzug == D("400.00")

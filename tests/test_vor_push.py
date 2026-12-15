@@ -260,3 +260,235 @@ def test_vom_hook_gehaltene_sperre_wird_nicht_doppelt_genommen(tmp_path, monkeyp
     with vor_push._Sperre():
         assert vor_push.SPERRE.read_text() == "1 hook"
     assert vor_push.SPERRE.exists()  # gehoert dem Hook
+
+
+class _OhneSperre:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args):
+        return False
+
+
+def _ruhige_kette(monkeypatch, argv):
+    """main bis zum Ergebnis, ohne echte Datenbank, Sperre oder Register-Prozesse."""
+    import sys
+    monkeypatch.setattr(sys, "argv", argv)
+    monkeypatch.setattr(vor_push, "_base_gueltig", lambda base: True)
+    monkeypatch.setattr(vor_push, "konfliktdateien", lambda base: [])
+    monkeypatch.setattr(vor_push, "_Sperre", _OhneSperre)
+    monkeypatch.setattr(vor_push, "stelle_pruefstand_zurueck", lambda: None)
+
+
+def test_preflight_laeuft_vor_register(monkeypatch):
+    """Print-Preflight sitzt vor Pruefstand und Register-Schleife."""
+    folge = []
+    _ruhige_kette(monkeypatch, ["vor_push", "--ohne-tests"])
+    monkeypatch.setattr(vor_push, "drucke_impact_preflight", lambda base: folge.append("preflight") or None)
+    monkeypatch.setattr(vor_push, "_pruefstand_umgebung", lambda: folge.append("db") or "probe")
+    monkeypatch.setattr(vor_push, "pruefe_pruefstand", lambda url, base: folge.append("stand") or True)
+    monkeypatch.setattr(vor_push, "pruefe_register", lambda base: folge.append("register") or [])
+    monkeypatch.setattr(vor_push, "pruefe_tests", lambda dateien: pytest.fail("Tests gestartet"))
+    assert vor_push.main() == 0
+    assert folge == ["preflight", "db", "stand", "register"]
+
+
+def test_konflikt_ueberspringt_preflight(monkeypatch):
+    import sys
+    monkeypatch.setattr(sys, "argv", ["vor_push"])
+    monkeypatch.setattr(vor_push, "_base_gueltig", lambda base: True)
+    monkeypatch.setattr(vor_push, "konfliktdateien", lambda base: ["datei"])
+    monkeypatch.setattr(vor_push, "drucke_impact_preflight", lambda base: pytest.fail("Preflight gestartet"))
+    monkeypatch.setattr(vor_push, "_pruefstand_umgebung", lambda: pytest.fail("Datenbank gestartet"))
+    assert vor_push.main() == 1
+
+
+def test_preflight_ohne_db_sichtbar(monkeypatch, capsys):
+    """Ohne TEST_DATABASE_URL bleibt die Impact-Liste sichtbar; Exit wie bisher."""
+    _ruhige_kette(monkeypatch, ["vor_push"])
+    monkeypatch.delenv("TEST_DATABASE_URL", raising=False)
+    monkeypatch.delenv("VOR_PUSH_SELECTIVE_REGISTERS", raising=False)
+    monkeypatch.setattr(
+        vor_push, "_geaenderte_dateien",
+        lambda base: ({"app/api/v1/endpoints/self_billing.py"}, set()),
+    )
+    monkeypatch.setattr(vor_push, "pruefe_register", lambda base: pytest.fail("Register gestartet"))
+    with pytest.raises(SystemExit) as fehler:
+        vor_push.main()
+    assert "TEST_DATABASE_URL" in str(fehler.value)
+    assert "secret" not in str(fehler.value)
+    ausgabe = capsys.readouterr().out
+    assert "Architecture Impact Preflight" in ausgabe
+    assert "api-router" in ausgabe
+    assert "requires_db" in ausgabe
+
+
+def test_fail_safe_unmapped(monkeypatch, capsys):
+    """Unmapped structural bleibt bei gesetztem Flag die volle Registerliste."""
+    import subprocess
+    monkeypatch.setenv("VOR_PUSH_SELECTIVE_REGISTERS", "1")
+    monkeypatch.setattr(
+        vor_push, "_geaenderte_dateien",
+        lambda base: ({"packages/frontend-web/src/lib/obscure_util.ts"}, set()),
+    )
+    assert vor_push.drucke_impact_preflight("origin/main") is None
+    ausgabe = capsys.readouterr().out
+    assert "unmapped_structural" in ausgabe
+    assert "alle Register" in ausgabe
+    monkeypatch.setattr(vor_push, "_REGISTER_FILTER", None)
+    laeufe = []
+
+    def fake_run(befehl, **_kwargs):
+        if befehl[:1] != ["git"]:  # _bash fragt unter Windows git --exec-path - kein Register
+            laeufe.append(befehl)
+        return subprocess.CompletedProcess(befehl, 0, "", "")
+
+    monkeypatch.setattr(vor_push, "_ausfuehren", lambda befehl, zeitgrenze: fake_run(befehl))
+    assert vor_push.pruefe_register("origin/main") == []
+    assert len(laeufe) == len(vor_push.REGISTER)
+
+
+def test_map_fehler_ist_fail_safe(monkeypatch, capsys):
+    monkeypatch.syspath_prepend(str(vor_push.HIER))
+    import architecture_impact_map as impact_map
+
+    def kaputt(path=None):
+        raise impact_map.ImpactMapError("Schema kaputt")
+
+    monkeypatch.setattr(impact_map, "load_map", kaputt)
+    monkeypatch.setenv("VOR_PUSH_SELECTIVE_REGISTERS", "1")
+    assert vor_push.drucke_impact_preflight("origin/main") is None
+    ausgabe = capsys.readouterr().out
+    assert "Schema kaputt" in ausgabe
+    assert "Fail-safe: alle Register." in ausgabe
+
+
+def test_selective_standard_aus(monkeypatch, capsys):
+    monkeypatch.delenv("VOR_PUSH_SELECTIVE_REGISTERS", raising=False)
+    monkeypatch.setattr(
+        vor_push, "_geaenderte_dateien",
+        lambda base: ({"app/api/v1/endpoints/self_billing.py"}, set()),
+    )
+    assert vor_push.drucke_impact_preflight("origin/main") is None
+    ausgabe = capsys.readouterr().out
+    assert "api-router" in ausgabe
+    assert "Selektive Register: aus (Standard). Alle Register." in ausgabe
+
+
+@pytest.mark.parametrize("wert", ["", "0", "true", "yes", "on"])
+def test_selective_nur_exakt_eins(monkeypatch, wert):
+    monkeypatch.setenv("VOR_PUSH_SELECTIVE_REGISTERS", wert)
+    monkeypatch.setattr(vor_push, "_geaenderte_dateien", lambda base: (set(), set()))
+    assert vor_push.drucke_impact_preflight("origin/main") is None
+
+
+def test_selective_flag_nur_gemappte_register(monkeypatch, capsys):
+    """Mit Flag nur die Union der Map-Register, in REGISTER-Reihenfolge."""
+    import subprocess
+    monkeypatch.syspath_prepend(str(vor_push.HIER))
+    from architecture_impact_map import match_paths
+
+    pfad = "app/api/v1/endpoints/self_billing.py"
+    monkeypatch.setenv("VOR_PUSH_SELECTIVE_REGISTERS", "1")
+    monkeypatch.setattr(vor_push, "_geaenderte_dateien", lambda base: ({pfad}, set()))
+    auswahl = vor_push.drucke_impact_preflight("origin/main")
+    capsys.readouterr()
+    bericht = match_paths([pfad])
+    assert bericht.unmapped_structural is False
+    erwartet = [name for name, _, _ in vor_push.REGISTER if name in set(bericht.register_ids)]
+    assert auswahl == erwartet
+    assert auswahl
+    assert len(auswahl) < len(vor_push.REGISTER)
+    assert "Docs-Governance" not in auswahl
+    monkeypatch.setattr(vor_push, "_REGISTER_FILTER", auswahl)
+    laeufe = []
+
+    def fake_run(befehl, **_kwargs):
+        if list(befehl)[:1] != ["git"]:  # _bash fragt unter Windows git --exec-path - kein Register
+            laeufe.append(list(befehl))
+        return subprocess.CompletedProcess(befehl, 0, "", "")
+
+    monkeypatch.setattr(vor_push, "_ausfuehren", lambda befehl, zeitgrenze: fake_run(befehl))
+    assert vor_push.pruefe_register("origin/main") == []
+    assert len(laeufe) == len(auswahl)
+
+
+def test_selective_leere_union(monkeypatch):
+    monkeypatch.setenv("VOR_PUSH_SELECTIVE_REGISTERS", "1")
+    monkeypatch.setattr(vor_push, "_geaenderte_dateien", lambda base: (set(), set()))
+    assert vor_push.drucke_impact_preflight("origin/main") == []
+
+
+def test_unbekanntes_register_ist_fail_safe(monkeypatch):
+    monkeypatch.setenv("VOR_PUSH_SELECTIVE_REGISTERS", "1")
+    assert vor_push._register_auswahl(["Gibt es nicht"], False) is None
+    name = "Doc-Generatoren (OpenAPI, C4, Architektur-Index, MCP, Aktionsmatrix)"
+    assert vor_push._register_auswahl([name], False) == [name]
+
+
+def test_main_reicht_filter_an_register(monkeypatch):
+    gesehen = {}
+
+    def register(base):
+        gesehen["filter"] = None if vor_push._REGISTER_FILTER is None else list(vor_push._REGISTER_FILTER)
+        return ["Docs-Governance"]
+
+    _ruhige_kette(monkeypatch, ["vor_push", "--ohne-tests"])
+    monkeypatch.setattr(vor_push, "drucke_impact_preflight", lambda base: ["Docs-Governance"])
+    monkeypatch.setattr(vor_push, "_pruefstand_umgebung", lambda: "probe")
+    monkeypatch.setattr(vor_push, "pruefe_pruefstand", lambda url, base: True)
+    monkeypatch.setattr(vor_push, "pruefe_register", register)
+    assert vor_push.main() == 1
+    assert gesehen["filter"] == ["Docs-Governance"]
+    assert vor_push._REGISTER_FILTER == ["Docs-Governance"]
+
+
+def test_ein_haengender_testblock_ist_rot_und_benannt(monkeypatch, capsys):
+    """08.12.2026: ein Lauf hing ueber 80 Minuten ohne Ausgabe - ein haengender Block bricht ab und wird ROT."""
+    import subprocess
+
+    def haengt(befehl, zeitgrenze):
+        assert zeitgrenze == vor_push.BLOCK_ZEITGRENZE
+        raise subprocess.TimeoutExpired(befehl, zeitgrenze, output=b"tests/test_a.py .")
+
+    monkeypatch.setattr(vor_push, "_ausfuehren", haengt)
+    rot = vor_push.pruefe_tests(["tests/test_a.py"])
+    assert len(rot) == 1 and "HAENGT" in rot[0] and "tests/test_a.py" in rot[0]
+    assert "HAENGT" in capsys.readouterr().out
+
+
+def test_zeitgrenzen_sind_gesetzt_und_nicht_abschaltbar():
+    assert vor_push.BLOCK_ZEITGRENZE > 0 and vor_push.PRUEFUNG_ZEITGRENZE > 0
+
+
+def test_zeitgrenze_beendet_den_ganzen_prozessbaum(tmp_path):
+    """08.12.2026: ein Kindprozess hielt die Ausgabe offen - die Zeitgrenze griff nicht, der Lauf hing zwei Stunden.
+    Jetzt endet der Aufruf nach der Grenze, und auch der Enkelprozess ist beendet."""
+    import subprocess
+    import sys
+    import time
+
+    pid_datei = tmp_path / "enkel.pid"
+    skript = tmp_path / "haengt.py"
+    skript.write_text(
+        "import subprocess, sys, time\n"
+        "enkel = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(120)'])\n"
+        f"open(r'{pid_datei}', 'w').write(str(enkel.pid))\n"
+        "print('laeuft', flush=True)\n"
+        "time.sleep(120)\n")
+    beginn = time.monotonic()
+    with pytest.raises(subprocess.TimeoutExpired) as abbruch:
+        vor_push._ausfuehren([sys.executable, str(skript)], 4)
+    assert time.monotonic() - beginn < 60
+    assert b"laeuft" in (abbruch.value.output or b"")
+    time.sleep(1)
+    assert not vor_push._lebt(int(pid_datei.read_text()))
+
+
+def test_verlauf_schreibt_jede_zeile_sofort(tmp_path, monkeypatch):
+    import io
+
+    monkeypatch.setattr(vor_push, "VERLAUF", tmp_path / "verlauf.log")
+    verlauf = vor_push._Verlauf(io.StringIO())
+    verlauf.write("  [1] 5 passed\n")
+    assert "[1] 5 passed" in (tmp_path / "verlauf.log").read_text(encoding="utf-8")

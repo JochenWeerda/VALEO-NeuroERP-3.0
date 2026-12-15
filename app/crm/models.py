@@ -2,7 +2,8 @@
 CRM SQLAlchemy Models
 """
 
-from sqlalchemy import Column, String, Text, DateTime, ForeignKey, Numeric, Integer, Enum
+from sqlalchemy import Column, String, Text, DateTime, ForeignKey, Numeric, Integer, Enum, select
+from sqlalchemy.orm import column_property
 from sqlalchemy.sql import func
 from app.core.database import Base
 import enum
@@ -78,6 +79,8 @@ class BetriebsProfil(Base):
 
     id = Column(String(36), primary_key=True)
     name = Column(String(255), nullable=False, index=True)
+    # Registriernummer nach ViehVerkV: Kennung des Tierhaltungsbetriebs fuer Futtermittellieferung, Rueckruf, QS.
+    vvvo_nr = Column(String(15))
     betriebsform = Column(String(100))
     flaeche_ha = Column(Numeric(10, 2))
     tierbestand = Column(Integer)
@@ -87,4 +90,8 @@ class BetriebsProfil(Base):
     # Audit
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     tenant_id = Column(String(36), nullable=False, index=True)
+    # Lesbares Gegenstueck zum Bezug: der Kontaktname, je Zeile ueber den Primaerschluessel (gleicher Mandant).
+    contact_name = column_property(
+        select(Contact.name).where(Contact.id == contact_id, Contact.tenant_id == tenant_id).scalar_subquery()
+    )
 

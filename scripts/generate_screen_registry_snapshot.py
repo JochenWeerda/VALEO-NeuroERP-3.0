@@ -28,7 +28,6 @@ ZIEL = ROOT / "packages/frontend-web/src/masks/screen-registry.snapshot.json"
 
 # Exportname in capture-screens.ts -> Kennung in der Registry.
 EXPORTE: dict[str, str] = {
-    "streckeStreckengeschaeftScreen": "strecke/streckengeschaeft",
     "versandAvisScreen": "versand/versand-avis",
     "streckeVorlaeufigScreen": "strecke/vorlaeufig",
     "streckeDispositionScreen": "strecke/disposition",

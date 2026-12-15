@@ -24,6 +24,8 @@ export interface MaskRowCommandOptions {
   /** Kennung der Zeile fuer den Doppelausfuehrungsschutz. */
   rowKey?: (row: Row) => string
   successTitle?: string
+  /** Fachliche Ablehnung eines Fachwegs ohne Maskenumschlag (z. B. ``found: false``): Grund oder ``null``. */
+  rejection?: (data: unknown) => string | null
 }
 
 /**
@@ -70,9 +72,13 @@ export function useMaskRowCommands(options: MaskRowCommandOptions): (actionKey: 
         ...(reason ? { _auditReason: reason } : {}),
         _idempotencyKey: crypto.randomUUID(),
       })
-      if (!data?.success) throw new Error(data?.error ?? 'Die Aktion wurde abgelehnt.')
+      // Maskenkommando: success=false ist eine Ablehnung. Fachweg ohne Umschlag: 2xx ist Erfolg, ausser
+      // die Seite erkennt eine fachliche Ablehnung (rejection) - wie NativeListPage und die CLI.
+      if (data && typeof data === 'object' && data.success === false) throw new Error(data.error ?? 'Die Aktion wurde abgelehnt.')
+      const abgelehnt = options.rejection?.(data)
+      if (abgelehnt) throw new Error(abgelehnt)
       await queryClient.invalidateQueries({ queryKey: [options.screenId] })
-      toast({ title: options.successTitle ?? 'Aktion ausgefuehrt', description: data.summary ?? undefined })
+      toast({ title: options.successTitle ?? 'Aktion ausgefuehrt', description: data?.summary ?? undefined })
     } catch (error) {
       toast({
         title: 'Aktion fehlgeschlagen',

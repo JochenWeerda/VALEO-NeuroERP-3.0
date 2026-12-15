@@ -27,23 +27,6 @@ def build_document_screen_definition() -> dict[str, Any]:
     )
 
 
-def build_einstellungen_system_screen_definition() -> dict[str, Any]:
-    cols = [{"key": "id", "label": "ID", "sortable": True, "filterable": True, "width": 160}]
-    return build_cockpit_overview_screen(
-        screen_id="einstellungen/system",
-        domain="admin",
-        title="Systemeinstellungen",
-        subtitle="admin",
-        business_purpose="Systemeinstellungen mandantensicher als Cockpit bereitstellen.",
-        example_prompts=["Zeige Systemeinstellungen."],
-        test_id="einstellungen-system",
-        data_sources=[cockpit_entity_source("/api/v1/config/system")],
-        tables=[cockpit_summary_table(table_key="list", label="Systemeinstellungen", columns=cols)],
-        actions=[cockpit_refresh_action(permission="admin.read")],
-        context_rail="combined",
-    )
-
-
 def build_finance_screen_definition() -> dict[str, Any]:
     cols = [{"key": "id", "label": "ID", "sortable": True, "filterable": True, "width": 160}]
     return build_cockpit_overview_screen(
@@ -239,7 +222,6 @@ def build_workflows_trigger_screen_definition() -> dict[str, Any]:
 
 FINISHER_SCREEN_BUILDERS: dict[str, Any] = {
     "document": build_document_screen_definition,
-    "einstellungen/system": build_einstellungen_system_screen_definition,
     "finance": build_finance_screen_definition,
     "inventory/adjust": build_inventory_adjust_screen_definition,
     "lager/bestandsuebersicht": build_lager_bestandsuebersicht_screen_definition,

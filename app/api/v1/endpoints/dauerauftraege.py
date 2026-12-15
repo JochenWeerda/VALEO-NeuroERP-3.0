@@ -19,17 +19,19 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
 from app.core.database import get_db
 from app.core.dependencies import get_tenant_id
-from app.core.business_time import business_date_after
+from app.core.business_time import business_today
 from app.core.uuid7 import uuid7
 
 from app.api.v1.schemas.base import BaseSchema
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
+from app.services.mask_action_runtime_service import MaskActionResult
+from app.services.mask_commands import statusaktion
 
 
 router = APIRouter(prefix="/dauerauftraege", tags=["Warenwirtschaft - Daueraufträge"])
@@ -230,62 +232,62 @@ def dauerauftrag_starten(
     db=Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
-    """Erstellt eine Rechnung aus dem Dauerauftrag und setzt nächste Fälligkeit."""
+    """Erstellt einen Rechnungsentwurf (Docflow ``sales_invoice``) aus dem Dauerauftrag und setzt die naechste
+    Faelligkeit - alles in einer Transaktion (Z2b, 08.12.2026).
+
+    Steuerfindung, Buchung und offener Posten entstehen beim Freigeben und Buchen dieser Rechnung - wie bei jeder
+    anderen Ausgangsrechnung. Bis dahin legte dieser Weg einen Debitoren-OP ohne Rechnung und ohne Buchung an.
+    """
+    from app.api.v1.schemas.docflow_schemas import DocflowCreateRequest
+    from app.core.exceptions import DomainError
+    from app.services.docflow_service import DocflowService
+
     row = db.execute(text("""
         SELECT * FROM domain_shared.dauerauftraege
         WHERE tenant_id = :tid AND da_nr = :nr AND aktiv = true
+        FOR UPDATE
     """), {"tid": tenant_id, "nr": da_nr}).fetchone()
     if not row:
         raise HTTPException(404, "Dauerauftrag nicht gefunden oder inaktiv.")
 
     d = dict(row._mapping)
-    if d["da_ende"] and date.today() > d["da_ende"]:
+    heute = business_today()
+    if d["da_ende"] and heute > d["da_ende"]:
         raise HTTPException(409, "Dauerauftrag ist abgelaufen (DA-Ende überschritten).")
+    kunde = db.execute(text("SELECT id::text FROM domain_crm.customers WHERE tenant_id = :tid AND customer_number = :nr"),
+                       {"tid": tenant_id, "nr": d["kunden_nr"]}).scalar()
+    if not kunde:
+        raise HTTPException(422, f"Kunde {d['kunden_nr']} ist im Kundenstamm nicht angelegt - Dauerauftrag klaeren.")
+    positionen = [p for p in _load_positionen(db, tenant_id, d["id"]) if p.menge > 0 and p.preis_eur is not None]
+    if not positionen:
+        raise HTTPException(422, "Dauerauftrag ohne abrechenbare Position (Menge und Preis).")
 
     ausfuehrungs_id = uuid7()
     belegnummer = f"RE-DA-{ausfuehrungs_id[:8].upper()}"
-
+    try:
+        DocflowService(db, tenant_id, f"dauerauftrag {da_nr}").create_document(DocflowCreateRequest.model_validate({
+            "doc_type": "sales_invoice", "doc_number": belegnummer, "customer_id": kunde,
+            "document_date": f"{heute.isoformat()}T00:00:00", "source_ref": f"dauerauftrag:{da_nr}",
+            "items": [{"article_number": p.artikel_nr, "quantity": float(p.menge), "unit_price": float(p.preis_eur),
+                       **({"unit": p.mengeneinheit} if p.mengeneinheit else {})} for p in positionen]}))
+    except DomainError as abgelehnt:
+        db.rollback()
+        raise HTTPException(422, str(abgelehnt)) from abgelehnt
     db.execute(text("""
         INSERT INTO domain_shared.dauerauftrag_ausfuehrungen
             (id, tenant_id, dauerauftrag_id, ausfuehrungs_datum, belegnummer, status)
         VALUES (:id, :tid, :did, :datum, :beleg, 'erstellt')
     """), {
         "id": ausfuehrungs_id, "tid": tenant_id, "did": d["id"],
-        "datum": date.today(), "beleg": belegnummer,
+        "datum": heute, "beleg": belegnummer,
     })
-
     naechster = _naechster_termin(d["da_naechster"], d["perioden_typ"], d["perioden_wert"])
     db.execute(text("""
         UPDATE domain_shared.dauerauftraege
         SET da_naechster = :naechster, letzter_lauf = now()
-        WHERE id = :id
-    """), {"naechster": naechster, "id": d["id"]})
+        WHERE id = :id AND tenant_id = :tid
+    """), {"naechster": naechster, "id": d["id"], "tid": tenant_id})
     db.commit()
-
-    # DAUERAUFTRAG-OP-001: Debitoren-OP für ausgelöste Dauerauftrag-Rechnung
-    try:
-        positionen = _load_positionen(db, tenant_id, d["id"])
-        gesamt = sum(
-            Decimal(str(p.get("menge") or 0)) * Decimal(str(p.get("preis_eur") or 0))
-            for p in positionen
-        )
-        if gesamt > 0:
-            faell = business_date_after(30)
-            db.execute(text("""
-                INSERT INTO domain_erp.offene_posten
-                    (id, tenant_id, konto_typ, rechnungsnr, rechnungsdatum, datum, faelligkeit,
-                     betrag, offen, kunde_id, op_status)
-                VALUES (:id, :tid, 'debitoren', :rnr, :rdat, :dat, :faell,
-                        :betrag, :betrag, :kid, 'offen')
-                ON CONFLICT DO NOTHING
-            """), {
-                "id": str(uuid7()), "tid": tenant_id, "rnr": belegnummer,
-                "rdat": str(date.today()), "dat": str(date.today()), "faell": str(faell),
-                "betrag": float(gesamt), "kid": d["kunden_nr"],
-            })
-            db.commit()
-    except Exception:  # noqa: BLE001 — OP-Anlage nicht kritisch für Dauerauftrag-Start
-        pass
 
     aus_row = db.execute(text(
         "SELECT * FROM domain_shared.dauerauftrag_ausfuehrungen WHERE id = :id"
@@ -314,16 +316,39 @@ def list_ausfuehrungen(
     return [AusfuehrungOut(**dict(r._mapping)) for r in rows]
 
 
-@router.patch("/{da_nr}/deaktivieren", summary="Deaktivieren",
-    response_model=None, dependencies=SCHREIBEN["VERKAUF"])
-def deaktivieren(
-    da_nr: str,
-    db=Depends(get_db),
-    tenant_id: str = Depends(get_tenant_id),
-):
-    db.execute(text("""
+def _aktiven_dauerauftrag_deaktivieren(db, tenant_id: str, da_nr: str) -> None:
+    affected = db.execute(text("""
         UPDATE domain_shared.dauerauftraege SET aktiv = false
-        WHERE tenant_id = :tid AND da_nr = :nr
-    """), {"tid": tenant_id, "nr": da_nr})
+        WHERE tenant_id = :tid AND da_nr = :nr AND aktiv = true
+        RETURNING id
+    """), {"tid": tenant_id, "nr": da_nr}).scalar_one_or_none()
+    if affected is None:
+        raise HTTPException(404, "Aktiver Dauerauftrag nicht gefunden.")
+
+
+@router.patch("/{da_nr}/deaktivieren", summary="Dauerauftrag deaktivieren",
+    status_code=204, response_model=None, dependencies=SCHREIBEN["VERKAUF"])
+def deaktivieren(da_nr: str, db=Depends(get_db), tenant_id: str = Depends(get_tenant_id)):
+    _aktiven_dauerauftrag_deaktivieren(db, tenant_id, da_nr)
     db.commit()
     return Response(status_code=204)
+
+
+@router.post("/{entity_id}/actions/deaktivieren", response_model=MaskActionResult,
+             summary="Dauerauftrag mit Begründung deaktivieren", dependencies=SCHREIBEN["VERKAUF"])
+async def dauerauftrag_deaktivieren(
+    entity_id: str, body: dict = Body(default_factory=dict),
+    db=Depends(get_db), tenant_id: str = Depends(get_tenant_id),
+) -> MaskActionResult:
+    def ausfuehren(session, _payload):
+        _aktiven_dauerauftrag_deaktivieren(session, tenant_id, entity_id)
+        return "Dauerauftrag deaktiviert."
+
+    return await statusaktion(
+        db, action_key="deaktivieren", entity_type="dauerauftrag", entity_id=entity_id,
+        tenant_id=tenant_id, body=body,
+        status_sql="SELECT CASE WHEN aktiv THEN 'AKTIV' ELSE 'INAKTIV' END AS status "
+                   "FROM domain_shared.dauerauftraege WHERE da_nr = :id AND tenant_id = :tid",
+        erlaubt={"AKTIV"}, ausfuehren=ausfuehren, event_type="verkauf.dauerauftrag.deaktiviert",
+        begruendung_pflicht=body.get("_mode", "execute") == "execute",
+    )

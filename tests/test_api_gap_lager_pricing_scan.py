@@ -65,6 +65,7 @@ def seeded_article(require_db):
                 sales_price=10,
                 purchase_price=6,
                 ean_code=ean_code,
+                alt_ean_code=f"43{suffix}",
                 tenant_id=TENANT_A,
             )
         )
@@ -73,6 +74,7 @@ def seeded_article(require_db):
             "article_id": article_id,
             "warehouse_id": warehouse_id,
             "ean_code": ean_code,
+            "alt_ean_code": f"43{suffix}",
             "suffix": suffix,
         }
     finally:
@@ -245,6 +247,18 @@ def test_scan_barcode_happy_path_found_by_ean(client, seeded_article):
     body = resp.json()
     assert body["gefunden"] is True
     assert body["artikel"]["artikel_id"] == seeded_article["article_id"]
+
+
+@pytest.mark.needs_live_db
+def test_scan_barcode_findet_auch_die_alternative_ean(client, seeded_article):
+    """Plan 15.12.2026, Paket 2.1: die alternative EAN steht an einem Ort (``alt_ean_code``) und wird gescannt."""
+    resp = client.post(
+        "/api/v1/scan/barcode",
+        headers={**HEADERS, "X-Tenant-ID": TENANT_A},
+        json={"barcode": seeded_article["alt_ean_code"]},
+    )
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["artikel"]["artikel_id"] == seeded_article["article_id"]
 
 
 @pytest.mark.needs_live_db

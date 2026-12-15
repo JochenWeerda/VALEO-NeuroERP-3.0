@@ -14,8 +14,9 @@ def test_branch_launcher_uses_collection_schema():
     assert source["endpoint"] == f"/api/v1{route.path}"
     assert table["dataSourceKey"] == source["key"]
     assert table["serverPagination"] is False
-    assert {column["key"] for column in table["columns"]} == {"branch_number", "name", "is_active"}
-    assert all(column["key"] in Branch.model_fields for column in table["columns"])
+    # Art und Ort leitet die Antwort ab (Nummernbereich bzw. Anschrift, Nutzervorgabe 03.12.2026).
+    assert {column["key"] for column in table["columns"]} == {"branch_number", "art", "name", "ort", "is_active"}
+    assert all(column["key"] in {**Branch.model_fields, **Branch.model_computed_fields} for column in table["columns"])
 
 
 def test_branch_list_opens_the_typed_branch_detail():
@@ -27,8 +28,10 @@ def test_branch_list_opens_the_typed_branch_detail():
     assert screen["mode"] == "detail"
     assert screen["dataSources"][0]["endpoint"] == f"/api/v1{route.path}".replace("{branch_id}", "{entity_id}")
     fields = screen["tabs"][0]["fields"]
-    assert {field["key"] for field in fields} == {"branch_number", "name", "is_active", "created_at", "updated_at"}
-    assert all(field["readOnly"] and field["key"] in Branch.model_fields for field in fields)
+    assert {field["key"] for field in fields} == {"branch_number", "art", "name", "ort", "is_active", "created_at",
+                                                 "updated_at"}
+    felder = {**Branch.model_fields, **Branch.model_computed_fields}
+    assert all(field["readOnly"] and field["key"] in felder for field in fields)
 
 
 def test_branch_rename_definition_requires_version_and_audit():

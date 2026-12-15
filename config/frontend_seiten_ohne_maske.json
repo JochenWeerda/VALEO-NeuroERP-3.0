@@ -51,7 +51,6 @@
     "einkauf/audit-drilldown.tsx": "einkauf/audit-drilldown",
     "einkauf/edi-portal.tsx": "einkauf/edi-portal",
     "einkauf/lieferantenbewertung.tsx": "einkauf/lieferantenbewertung",
-    "einstellungen/system.tsx": "einstellungen/system",
     "energie/verbrauch.tsx": "energie/verbrauch",
     "nachhaltigkeit/biodiversitaet.tsx": "nachhaltigkeit/biodiversitaet",
     "nachhaltigkeit/co2-bilanz.tsx": "nachhaltigkeit/co2-bilanz",

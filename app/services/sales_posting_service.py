@@ -10,6 +10,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.business_time import business_today
+from app.finance.agrar_kontierung import belegzeilen
 from app.finance.personenkonto import debitorkonto_fuer_kunde
 from app.core.exceptions import ValidationFailedError
 from app.core.uuid7 import uuid7
@@ -178,8 +179,13 @@ class SalesPostingService:
         posted_by: str | None = None,
         due_date: date | str | None = None,
         steuergruppen: list[Any] | None = None,
+        docflow_beleg_id: str | None = None,
+        verrechnung: list[dict[str, Any]] | None = None,
     ) -> dict[str, str]:
         """Create or reuse the posted AR journal entry and debtor open item.
+
+        ``verrechnung`` (Schlussrechnung, ``anzahlung.verrechnung``): je Anzahlung Anzahlungskonto an Forderung in
+        derselben Buchung; der offene Posten ist die Restforderung (Bruttobetrag minus verrechnete Anzahlungen).
 
         ``steuergruppen`` (``app.finance.steuerschluessel.Steuergruppe``): Erloes netto auf das Erloeskonto und
         Umsatzsteuer auf das Steuerkonto **je Steuerschluessel**. Ohne sie gilt der alte feste Weg
@@ -229,13 +235,18 @@ class SalesPostingService:
                 },
             ]
             if steuergruppen is not None:
+                agrar = (belegzeilen(self.db, self.tenant_id, docflow_beleg_id, entry_date, "sales_invoice")
+                         if docflow_beleg_id else None)
+                if agrar is not None:
+                    lines.extend(agrar)
                 for gruppe in steuergruppen:
-                    lines.append({
-                        "account_id": self._fin.account_id_for_number(gruppe.erloeskonto),
-                        "debit_amount": 0,
-                        "credit_amount": float(gruppe.netto),
-                        "description": f"Umsatzerloes Steuerschluessel {gruppe.tax_code}",
-                    })
+                    if agrar is None:
+                        lines.append({
+                            "account_id": self._fin.account_id_for_number(gruppe.erloeskonto),
+                            "debit_amount": 0,
+                            "credit_amount": float(gruppe.netto),
+                            "description": f"Umsatzerloes Steuerschluessel {gruppe.tax_code}",
+                        })
                     if gruppe.steuer > Decimal("0.00"):
                         lines.append({
                             "account_id": self._fin.account_id_for_number(gruppe.steuerkonto),
@@ -261,6 +272,18 @@ class SalesPostingService:
                         "description": "Umsatzsteuer",
                     }
                 )
+            for anzahlung in verrechnung or []:
+                lines.append({
+                    "account_id": self._fin.account_id_for_number(anzahlung["konto"]),
+                    "debit_amount": float(anzahlung["betrag"]), "credit_amount": 0,
+                    "description": f"Verrechnung Anzahlung {anzahlung['nummer']}",
+                })
+                lines.append({
+                    "account_id": self._fin.account_id_for_number(self.ACCOUNT_RECEIVABLES),
+                    "debit_amount": 0, "credit_amount": float(anzahlung["betrag"]),
+                    "description": f"Verrechnung Anzahlung {anzahlung['nummer']}",
+                    "partner_konto": debitorkonto_fuer_kunde(self.db, self.tenant_id, customer_id),
+                })
             journal = self._fin.create(
                 entry_number=f"AR-{invoice_number}",
                 description=f"Ausgangsrechnung {invoice_number}",
@@ -302,6 +325,7 @@ class SalesPostingService:
             {"tenant_id": self.tenant_id, "invoice_number": invoice_number},
         ).first()
         open_item_id = str(existing_op[0]) if existing_op else str(uuid7())
+        restforderung = gross - sum((Decimal(str(a["betrag"])) for a in verrechnung or []), Decimal("0.00"))
         if existing_op:
             self.db.execute(
                 text(
@@ -328,7 +352,7 @@ class SalesPostingService:
                     "due_date": effective_due_date,
                     "customer_id": customer_id,
                     "customer_name": customer_name,
-                    "amount": gross,
+                    "amount": restforderung,
                 },
             )
         else:
@@ -353,7 +377,7 @@ class SalesPostingService:
                     "due_date": effective_due_date,
                     "customer_id": customer_id,
                     "customer_name": customer_name,
-                    "amount": gross,
+                    "amount": restforderung,
                 },
             )
         self._abschliessen()

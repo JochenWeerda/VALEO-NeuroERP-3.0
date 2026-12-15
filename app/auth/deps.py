@@ -58,6 +58,24 @@ def get_current_user(
     return {"sub": kennung, "roles": roles, "name": name, "raw": claims}
 
 
+def bediener_kuerzel(user: Optional[dict]) -> Optional[str]:
+    """Kuerzel der angemeldeten Person fuer den Belegkopf (Bediener, wie in L3 "JW").
+
+    Aus der geprueften Anmeldung: ein Claim ``kuerzel``, sonst die Anfangsbuchstaben von Vor- und Nachname, sonst der
+    Anmeldename. Nie aus der Anfrage.
+    """
+    daten = user if isinstance(user, dict) else {}
+    claims = daten.get("raw") if isinstance(daten.get("raw"), dict) else {}
+    eigen = str(claims.get("kuerzel") or "").strip()
+    if eigen:
+        return eigen[:10].upper()
+    vor, nach = str(claims.get("given_name") or "").strip(), str(claims.get("family_name") or "").strip()
+    if vor and nach:
+        return (vor[0] + nach[0]).upper()
+    name = str(daten.get("name") or "").strip()
+    return name[:20] or None
+
+
 def anmeldename(user: Optional[dict]) -> str:
     """Wie die angemeldete Person in Belegen heisst: ihr Anmeldename, sonst ihre Kennung.
 

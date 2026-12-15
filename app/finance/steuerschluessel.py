@@ -131,11 +131,13 @@ class Vorsteuergruppe(BaseModel):
     vorsteuerkonto: Optional[str] = None
 
 
-def vorsteuergruppen(db: Session, tenant_id: str, zeilen: list[tuple]) -> list[Vorsteuergruppe]:
+def vorsteuergruppen(db: Session, tenant_id: str, zeilen: list[tuple],
+                     stichtag: Optional[date] = None) -> list[Vorsteuergruppe]:
     """Netto und Vorsteuer je Steuerschluessel aus Eingangspositionen ``(nr, tax_code, tax_rate, netto, aufwandskonto)``.
 
     Das Gegenstueck zu ``steuergruppen``: Die Position nennt ihren Steuerschluessel; ein Satz allein genuegt nicht.
     Das Aufwandskonto nennt die Position — oder es kommt aus dem Steuerschluessel. Fehlt beides, wird nicht gebucht.
+    ``stichtag``: Gueltigkeit des Schluessels an diesem Tag (Gutschrift: Lieferdatum); sonst heute.
     """
     if not zeilen:
         raise Steuerklaerung("Der Beleg hat keine Positionen; die Vorsteuer lässt sich nicht bestimmen.")
@@ -150,9 +152,10 @@ def vorsteuergruppen(db: Session, tenant_id: str, zeilen: list[tuple]) -> list[V
             "SELECT code, steuersatz, debit_account, expense_account, reverse_charge, credit_account "
             "FROM domain_erp.tax_keys "
             "WHERE tenant_id = :tid AND code = ANY(:codes) AND active "
-            "AND gueltig_von <= CURRENT_DATE AND (gueltig_bis IS NULL OR gueltig_bis >= CURRENT_DATE)"
+            "AND gueltig_von <= COALESCE(CAST(:tag AS date), CURRENT_DATE) "
+            "AND (gueltig_bis IS NULL OR gueltig_bis >= COALESCE(CAST(:tag AS date), CURRENT_DATE))"
         ),
-        {"codes": codes, "tid": tenant_id},
+        {"codes": codes, "tid": tenant_id, "tag": stichtag},
     ).fetchall():
         bekannt[str(r[0])] = tuple(r)
     unbekannt = [c for c in codes if c not in bekannt]
@@ -363,6 +366,8 @@ SKR03_AUFWANDSKONTEN = {"8": "3300", "9": "3400"}
 KREDITORENKONTO = {"SKR03": "1600", "SKR04": "3300"}
 # Sammelkonto der Forderungen aus Lieferungen und Leistungen je Kontenrahmen (Debitoren-Nebenbuch).
 DEBITORENKONTO = {"SKR03": "1400", "SKR04": "1200"}
+# Geldtransit je Kontenrahmen: Zahlungsauftrag erteilt, Bankbewegung noch nicht bestaetigt (Zahlungslauf, 07.12.2026).
+GELDTRANSITKONTO = {"SKR03": "1360", "SKR04": "1460"}
 SKR03_KONTEN = (
     # Kategorien des Kontenplan-Schemas (``tax`` kennt es nicht; bis 19.10.2026 scheiterte daran das Lesen).
     ("1571", "Abziehbare Vorsteuer 7 %", "asset", "current_assets"),
@@ -457,6 +462,14 @@ def richte_skr03_ein(db: Session, tenant_id: str, gueltig_von: date = date(2021,
             },
         )
         angelegt["steuerschluessel"].append(code)
+    # Versionierte Saetze der Steuerfindung (Vorgabe 03.12.2026) gehoeren zur Steuereinrichtung des Mandanten.
+    from app.finance.steuerfindung.saetze import richte_steuersaetze_ein
+
+    richte_steuersaetze_ein(db, tenant_id)
+    # Zuordnung Kategorie -> Konten/UStVA als Entwurf (fachliche Freigabe noetig, Wave D).
+    from app.finance.steuerfindung.zuordnungen import richte_vorlage_ein
+
+    richte_vorlage_ein(db, tenant_id)
     return angelegt
 
 

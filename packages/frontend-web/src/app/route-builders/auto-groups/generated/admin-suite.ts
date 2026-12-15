@@ -10,6 +10,14 @@ export const entries: AutoGroupRouteEntry[] = [
     "path": "setup"
   },
   {
+    "module": "@/pages/admin-suite/standardartikel",
+    "path": "standardartikel"
+  },
+  {
+    "module": "@/pages/admin-suite/branchenprofil-warengruppen",
+    "path": "branchenprofil-warengruppen"
+  },
+  {
     "module": "@/pages/admin-suite/migration",
     "path": "migration"
   },

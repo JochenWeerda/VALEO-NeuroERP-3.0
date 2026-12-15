@@ -256,6 +256,21 @@
      "default": null,
      "title": "Einzelpreis"
     },
+    "gewicht_kg": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Gewicht Kg"
+    },
     "kontrakt": {
      "anyOf": [
       {
@@ -267,6 +282,18 @@
      ],
      "default": null,
      "title": "Kontrakt"
+    },
+    "lagerplatz": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Lagerplatz"
     },
     "menge": {
      "anyOf": [
@@ -683,6 +710,18 @@
   "Partner": {
    "additionalProperties": false,
    "properties": {
+    "kennung": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Kennung"
+    },
     "name": {
      "anyOf": [
       {
@@ -903,6 +942,12 @@
    "title": "Freigaben",
    "type": "array"
   },
+  "gutschriftsverfahren": {
+   "default": false,
+   "description": "Gutschrift im Sinne des § 14 Abs. 2 Satz 2 UStG (Selbstfakturierung): der Leistungsempfaenger rechnet ab.",
+   "title": "Gutschriftsverfahren",
+   "type": "boolean"
+  },
   "historie": {
    "items": {
     "$ref": "#/$defs/Historieneintrag"
@@ -1063,7 +1108,8 @@
    "bucht": false,
    "folgebelege": [
     "sales_delivery",
-    "sales_invoice"
+    "sales_invoice",
+    "purchase_order"
    ],
    "mit_preisen": true,
    "partnerrolle": "kunde",

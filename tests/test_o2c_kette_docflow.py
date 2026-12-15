@@ -14,28 +14,27 @@ from sqlalchemy.orm import Session
 
 pytestmark = pytest.mark.integration
 
-DB_URL = os.environ.get("TEST_DATABASE_URL", "postgresql://valeo_dev:valeo_dev_2024@127.0.0.1:5432/valeo_probe")
-
 
 @pytest.fixture
-def k(monkeypatch):
+def k(require_db, monkeypatch):
     from stammsaetze import lege_kunden_an
     from testgrenze import pruefstand_erlaubt
 
-    try:
-        engine = sa.create_engine(DB_URL, connect_args={"connect_timeout": 5, "application_name": "agent:claude"})
-        verbindung = engine.connect()
-    except Exception as fehler:  # noqa: BLE001
-        pytest.skip(f"Datenbank nicht erreichbar: {fehler}")
-    assert pruefstand_erlaubt(engine.url)
+    url = sa.engine.make_url(os.environ["TEST_DATABASE_URL"])
+    assert pruefstand_erlaubt(url)
+    engine = sa.create_engine(url, poolclass=sa.pool.NullPool, connect_args={
+        "connect_timeout": 5, "application_name": "agent:codex-o2c",
+    })
+    verbindung = engine.connect()
     aussen = verbindung.begin()
     s = Session(bind=verbindung, join_transaction_mode="create_savepoint")
     monkeypatch.setattr(s, "commit", s.flush)  # Kommandos committen - hier bleibt alles in der Testtransaktion
     t = f"o2c-{uuid.uuid4().hex[:8]}"
-    s.execute(sa.text("INSERT INTO domain_shared.tenants (id, name, is_active) VALUES (:t, :t, true)"), {"t": t})
-    lege_kunden_an(s, t, "kunde-o2c")
     try:
-        yield {"db": s, "t": t}
+        s.execute(sa.text("INSERT INTO domain_shared.tenants (id, name, is_active) VALUES (:t, :t, true)"), {"t": t})
+        customer = str(uuid.uuid4())
+        lege_kunden_an(s, t, customer)
+        yield {"db": s, "t": t, "customer": customer}
     finally:
         s.close()
         aussen.rollback()
@@ -53,23 +52,28 @@ def _nummer(k, kennung: str) -> str:
                            {"id": kennung}).scalar()
 
 
-def _auftrag(k) -> tuple[str, str]:
+def _auftrag(k, *, freigeben: bool = True) -> tuple[str, str]:
     """Freigegebener Auftrag; die Belegnummer vergibt die Freigabe."""
-    from app.api.v1.schemas.docflow_schemas import DocflowCreateRequest, DocflowLineInput
+    from app.api.v1.schemas.docflow_schemas import (
+        DocflowCreateRequest,
+        DocflowLineInput,
+    )
 
     svc = _svc(k)
     kennung = svc.create_document(DocflowCreateRequest.model_validate({
-        "doc_type": "sales_order", "doc_number": f"ENTWURF-{uuid.uuid4().hex[:6]}", "customer_id": "kunde-o2c",
+        "doc_type": "sales_order", "doc_number": f"ENTWURF-{uuid.uuid4().hex[:6]}", "customer_id": k["customer"],
         "items": [DocflowLineInput(article_number="WEI-1", quantity=10, unit="dt", unit_price=20).model_dump()]}))
-    svc.release(kennung, f"rel-{uuid.uuid4().hex}", None, None)
+    if freigeben:
+        svc.release(kennung, f"rel-{uuid.uuid4().hex}", None, None)
     return kennung, _nummer(k, kennung)
 
 
-def _wandle(k, quelle: str, ziel: str) -> str:
+def _wandle(k, quelle: str, ziel: str, *, mengen: dict[str, float] | None = None) -> str:
     from app.api.v1.schemas.docflow_schemas import DocflowConvertRequest
 
-    ergebnis = _svc(k).convert(quelle, DocflowConvertRequest(target_doc_type=ziel,
-                                                             idempotency_key=f"conv-{uuid.uuid4().hex}"))
+    ergebnis = _svc(k).convert(quelle, DocflowConvertRequest(
+        target_doc_type=ziel, idempotency_key=f"conv-{uuid.uuid4().hex}", quantities_by_source_item_id=mengen or {},
+    ))
     return str(ergebnis["target_doc_id"])
 
 
@@ -146,3 +150,116 @@ def test_positionsabgleich_und_abrechnungsstand_folgen_der_teilumwandlung(k):
     rechnung = _wandle(k, teil, "sales_invoice")
     assert kredit._billing(auftrag)[0]["rechnung"] == _nummer(k, rechnung)
     assert kredit._billing(auftrag)[0]["billing_status"] == "berechnet"
+
+
+def test_offene_auftragspositionen_folgen_docflow_teilmengen_und_storno(k):
+    from app.api.v1.endpoints.o2c_chain import (
+        OpenOrderPositionsOut,
+        list_open_positions,
+    )
+    from app.api.v1.schemas.docflow_schemas import DocflowReverseRequest
+
+    def positionen(*, skip=0, limit=100, mandant=k["t"]):
+        ergebnis = list_open_positions(skip=skip, limit=limit, db=k["db"], tenant_id=mandant)
+        return OpenOrderPositionsOut.model_validate(ergebnis).items
+
+    _auftrag(k, freigeben=False)
+    auftrag, nummer = _auftrag(k)
+    zeile, = positionen()
+    assert (zeile.order_id, zeile.order_number, zeile.article_number, zeile.unit) == (auftrag, nummer, "WEI-1", "dt")
+    assert (zeile.ordered_quantity, zeile.allocated_quantity, zeile.open_quantity) == (10, 0, 10)
+    assert positionen(mandant="fremd") == []
+
+    zweiter, _ = _auftrag(k)
+    seite_eins = positionen(limit=1)
+    seite_zwei = positionen(skip=1, limit=1)
+    assert {seite_eins[0].order_id, seite_zwei[0].order_id} == {auftrag, zweiter}
+    assert positionen(skip=2, limit=1) == []
+
+    teil = _wandle(k, auftrag, "sales_delivery", mengen={zeile.id: 4})
+    nach_teil = next(z for z in positionen() if z.id == zeile.id)
+    assert (nach_teil.ordered_quantity, nach_teil.allocated_quantity, nach_teil.open_quantity) == (10, 4, 6)
+
+    _wandle(k, auftrag, "sales_delivery", mengen={zeile.id: 6})
+    assert {z.order_id for z in positionen()} == {zweiter}
+    _svc(k).reverse_document(
+        teil, DocflowReverseRequest(idempotency_key=f"rev-{uuid.uuid4().hex}", reason="Falsch erfasst"),
+    )
+    nach_storno = next(z for z in positionen() if z.id == zeile.id)
+    assert (nach_storno.allocated_quantity, nach_storno.open_quantity) == (6, 4)
+
+
+@pytest.mark.needs_live_db
+def test_vk05_auslieferung_teilrechnung_und_mandant(k):
+    from datetime import timedelta
+
+    from app.core.business_time import business_date_at
+    from app.services.o2c_chain_service import O2CChainService
+
+    auftrag, _ = _auftrag(k)
+    ls = _wandle(k, auftrag, "sales_delivery")
+    svc = _svc(k)
+    tag = business_date_at(svc.fetch_header(ls)["document_date"])
+
+    def auswahl(*, mandant=k["t"], kunde=k["customer"], filiale=0, datum=tag):
+        return O2CChainService(k["db"], mandant).list_invoice_candidates(
+            customer_id=kunde, branch_number=filiale, start=datum, end=datum,
+        )
+
+    assert auswahl() == []  # freigegeben, aber noch nicht ausgeliefert
+    svc.lieferung_abschliessen(ls, "PL-VK05")
+    zeile, = auswahl()
+    assert (zeile["delivery_id"], zeile["open_quantity"]) == (ls, 10)
+    assert auswahl(mandant="fremd") == []
+    assert auswahl(kunde="anderer-kunde") == []
+    assert auswahl(filiale=10) == []
+    assert auswahl(datum=tag - timedelta(days=1)) == []
+    assert auswahl(datum=tag + timedelta(days=1)) == []
+    _wandle(k, ls, "sales_invoice", mengen={zeile["item_id"]: 4})
+    teil, = auswahl()
+    assert (teil["delivered_quantity"], teil["allocated_quantity"], teil["open_quantity"]) == (10, 4, 6)
+    _wandle(k, ls, "sales_invoice", mengen={zeile["item_id"]: 6})
+    assert auswahl() == []
+
+
+@pytest.mark.needs_live_db
+def test_vk05_storno_und_direktrechnung(k):
+    """Synthetische Altbezüge prüfen, ohne eine Buchung oder einen Storno auszulösen."""
+    from app.core.business_time import business_date_at
+    from app.services.o2c_chain_service import O2CChainService
+
+    auftrag, _ = _auftrag(k)
+    ls = _wandle(k, auftrag, "sales_delivery")
+    svc = _svc(k)
+    svc.lieferung_abschliessen(ls, "PL-VK05")
+    tag = business_date_at(svc.fetch_header(ls)["document_date"])
+    db = k["db"]
+
+    def auswahl():
+        return O2CChainService(db, k["t"]).list_invoice_candidates(
+            customer_id=k["customer"], branch_number=0, start=tag, end=tag,
+        )
+
+    for status in ("reversed", "cancelled", "open"):
+        rechnung = str(uuid.uuid4())
+        db.execute(sa.text("""
+            INSERT INTO domain_docflow.document_headers
+            (id, tenant_id, doc_type, doc_number, status, source_system, customer_id, currency,
+             total_net, total_tax, total_gross, document_date, version, created_at, updated_at)
+            VALUES (:id, :t, 'sales_invoice', :nr, :status, 'test', :kunde, 'EUR',
+                    200, 0, 200, NOW(), 1, NOW(), NOW())
+        """), {"id": rechnung, "t": k["t"], "nr": f"VK05-{status}", "status": status, "kunde": k["customer"]})
+        if status != "open":
+            db.execute(sa.text("""
+                INSERT INTO domain_docflow.document_links
+                (id, tenant_id, from_header_id, to_header_id, relation_type, from_item_id, quantity_linked, created_at)
+                VALUES (:id, :t, :ls, :nr, 'delivery_to_invoice', :pos, 10, NOW())
+            """), {"id": str(uuid.uuid4()), "t": k["t"], "ls": ls, "nr": rechnung, "pos": svc.fetch_items(ls)[0]["id"]})
+            assert auswahl()[0]["open_quantity"] == 10
+        else:
+            db.execute(sa.text("""
+                INSERT INTO domain_docflow.document_header_links
+                (id, tenant_id, from_header_id, to_header_id, relation_type, created_at)
+                VALUES (:id, :t, :auftrag, :nr, 'order_to_invoice', NOW())
+            """), {"id": str(uuid.uuid4()), "t": k["t"], "auftrag": auftrag, "nr": rechnung})
+            assert auswahl() == []

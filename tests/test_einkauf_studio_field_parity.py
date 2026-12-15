@@ -11,6 +11,7 @@ from app.core.screen_definitions import (
     build_einkauf_angebot_screen_definition,
     build_einkauf_anlieferavis_screen_definition,
 )
+from valeo_cli import resource
 
 # Eingefrorene Legacy-Feldvertraege (ObjectPage-Altlasten entfernt 2026-11-25).
 # Studio darf gegenueber diesem Stand keine Felder verlieren.
@@ -81,9 +82,9 @@ def test_angebot_studio_covers_legacy_fields_and_actions():
     assert not missing_actions, f"Studio Angebot fehlt Fachaktionen: {sorted(missing_actions)}"
 
     endpoints = {a["key"]: a.get("commandEndpoint", "") for a in sd["actions"]}
-    assert endpoints["pruefen"].endswith("/review")
-    assert endpoints["genehmigen"].endswith("/approve")
-    assert endpoints["ablehnen"].endswith("/reject")
+    assert endpoints["pruefen"].endswith("/actions/pruefen")
+    assert endpoints["genehmigen"].endswith("/actions/genehmigen")
+    assert endpoints["ablehnen"].endswith("/actions/ablehnen")
     assert endpoints["bestellen"].endswith("/actions/bestellen")
     assert sd["creation"]["endpoint"] == "/api/v1/einkauf/angebote"
     assert any(a.get("method") == "PUT" for a in sd["actions"])
@@ -101,9 +102,20 @@ def test_anlieferavis_studio_covers_legacy_fields_and_actions():
     assert not missing_actions, f"Studio Anlieferavis fehlt Legacy-Aktionen: {sorted(missing_actions)}"
 
     endpoints = {a["key"]: a.get("commandEndpoint", "") for a in sd["actions"]}
-    assert endpoints["senden"].endswith("/send")
-    assert endpoints["bestaetigen"].endswith("/confirm")
-    assert endpoints["stornieren"].endswith("/cancel")
+    assert endpoints["senden"].endswith("/actions/senden")
+    assert endpoints["bestaetigen"].endswith("/actions/bestaetigen")
+    assert endpoints["stornieren"].endswith("/actions/stornieren")
     assert "wareneingang" in endpoints  # additive, kein Verlust
     assert sd["creation"]["endpoint"] == "/api/v1/einkauf/anlieferavis"
     assert any(a.get("method") == "PUT" for a in sd["actions"])
+
+
+@pytest.mark.parametrize("build", [build_einkauf_angebot_screen_definition, build_einkauf_anlieferavis_screen_definition])
+def test_einkauf_bearbeiten_bestaetigt_objekt_und_laesst_status_bei_den_fachaktionen(build):
+    sd = build()
+    edit = next(action for action in sd["actions"] if action["key"] == "bearbeiten")
+    assert resource.supported(edit, sd["id"])
+    assert "status" not in {field["key"] for field in edit["inputFields"]}
+    assert resource.result(edit, "beleg-1", {"id": "beleg-1"}, 200)["resourceId"] == "beleg-1"
+    with pytest.raises(ValueError, match="Ressource"):
+        resource.result(edit, "beleg-1", {"id": "beleg-2"}, 200)
