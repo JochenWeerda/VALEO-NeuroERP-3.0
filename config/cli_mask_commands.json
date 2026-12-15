@@ -389,6 +389,9 @@
   "mask:einkauf/auftragsbestaetigung:pruefen",
   "mask:einkauf/auftragsbestaetigungen:bestaetigen",
   "mask:einkauf/auftragsbestaetigungen:pruefen",
+  "mask:einkauf/funktionale-gruppen:bearbeiten",
+  "mask:einkauf/funktionale-gruppen:deaktivieren",
+  "mask:einkauf/funktionale-gruppen:neu",
   "mask:einkauf/supplier:bearbeiten",
   "mask:einkauf/supplier:entsperren",
   "mask:einkauf/supplier:sperren",
@@ -591,7 +594,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 750,
+  "kein_endpunkt": 751,
   "pfadparameter": 7
  }
 }

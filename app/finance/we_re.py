@@ -126,11 +126,14 @@ def bewerten(db: Session, tenant_id: str, position: dict[str, Any]) -> Bewertung
 
 def _konten(db: Session, tenant_id: str, artikel_nr: str, am: date) -> tuple[str, str]:
     from app.finance.agrar_kontierung import aufloesen
+    from app.services.funktionale_gruppen import KONTENFINDUNGSGRUPPE_VON_A
 
-    gruppe = db.execute(text("SELECT warengruppe FROM domain_inventory.articles WHERE tenant_id = :t "
-                             "AND article_number = :nr"), {"t": tenant_id, "nr": artikel_nr}).scalar()
+    # Kontenfindungsgruppe (Plan 15.12.2026, Paket 2.2), nicht der Freitext ``warengruppe``.
+    gruppe = db.execute(text(f"SELECT {KONTENFINDUNGSGRUPPE_VON_A} FROM domain_inventory.articles a "  # nosec B608
+                             "WHERE a.tenant_id = :t AND a.article_number = :nr"),
+                        {"t": tenant_id, "nr": artikel_nr}).scalar()
     if not gruppe:
-        raise ValidationFailedError(f"Artikel {artikel_nr} ohne Warengruppe - Kontierung nicht bestimmbar.")
+        raise ValidationFailedError(f"Artikel {artikel_nr} ohne Kontenfindungsgruppe - Kontierung nicht bestimmbar.")
     einsatz = aufloesen(db, tenant_id, str(gruppe), BELEGART, "wareneinsatz", am)
     we_re = aufloesen(db, tenant_id, str(gruppe), BELEGART, "we_re", am)
     return str(einsatz["konto"]), str(we_re["konto"])
