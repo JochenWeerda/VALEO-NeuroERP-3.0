@@ -39,7 +39,7 @@ REQUIRED_STRUCTURE: dict[str, tuple[str, ...]] = {
     ),
     "domain_einkauf": ("lieferanten", "kontrakte"),
     "domain_ops": ("ops_wiegungen", "ops_chargen", "ops_labor_proben"),
-    "domain_finance": ("aufbewahrungsfristen", "self_billing_invoices", "dispute_records"),
+    "domain_finance": ("aufbewahrungsfristen",),
     "domain_sales": ("sales_returns",),
     # Auftrag, Lieferschein, Rechnung, Gutschrift und Bestellung fuehrt DocFlow (BELEG-052 S5, 17.11.2026).
     "domain_docflow": ("document_headers", "document_items", "document_artifacts"),

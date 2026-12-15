@@ -1060,7 +1060,6 @@
     "app/api/v1/endpoints/prospecting.py",
     "app/api/v1/endpoints/rag.py",
     "app/api/v1/endpoints/sales_reports.py",
-    "app/api/v1/endpoints/self_billing.py",
     "app/api/v1/endpoints/stammdaten_bearbeiten.py",
     "app/api/v1/endpoints/tapi.py",
     "app/api/v1/schemas/__init__.py",
@@ -1184,7 +1183,7 @@
     "kopfzeile": 1,
     "nutzlast": 8,
     "standardmandant": 6,
-    "token": 28
+    "token": 27
    },
    "standardmandant_stellen": [
     "app/integrations/adapters/superglue/tool_sync.py:427",
@@ -1696,8 +1695,7 @@
     "app/services/finance_clearing_service.py",
     "app/services/finance_dunning_service.py",
     "app/services/finance_eingangsrechnung_buchung.py",
-    "app/services/sales_posting_service.py",
-    "app/services/self_billing_buchung.py"
+    "app/services/sales_posting_service.py"
    ],
    "worker": [
     "app/services/scheduler_service.py"
@@ -3277,7 +3275,6 @@
     "app/api/v1/endpoints/rations_lifecycle.py",
     "app/api/v1/endpoints/rations_readiness.py",
     "app/api/v1/endpoints/rations_reference_data.py",
-    "app/api/v1/endpoints/self_billing.py",
     "app/api/v1/endpoints/system_metrics.py",
     "app/api/v1/endpoints/tank_adapter.py",
     "app/api/v1/schemas/__init__.py",
@@ -3334,7 +3331,6 @@
     "app/services/studio_semantic_model.py",
     "app/services/waehrungskurse.py",
     "app/services/workflow_guards.py",
-    "modules/agrar/services/vat_service.py",
     "services/ai/app/api/v1/endpoints/assistants.py",
     "services/ai/app/api/v1/endpoints/autocomplete.py",
     "services/ai/app/services/openai_service.py",
@@ -3386,7 +3382,7 @@
     "kopfzeile": 1,
     "nutzlast": 9,
     "standardmandant": 3,
-    "token": 68
+    "token": 67
    },
    "standardmandant_stellen": [
     "app/api/v1/endpoints/rations_optimization.py:6336",

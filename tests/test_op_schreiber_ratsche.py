@@ -21,7 +21,6 @@ BUCHUNGSDIENSTE = {
     "app/services/finance_clearing_service.py",
     "app/services/finance_eingangsrechnung_buchung.py",
     "app/services/sales_posting_service.py",
-    "app/services/self_billing_buchung.py",
     "app/services/einkauf_compat_service.py",
     "app/api/v1/endpoints/erechnung_import.py",
     "app/api/v1/endpoints/payment_matching.py",

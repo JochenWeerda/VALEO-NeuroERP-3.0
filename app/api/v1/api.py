@@ -140,7 +140,6 @@ from app.api.v1.endpoints import (
     rations_zugang,
     quality_protocols,
     daily_prices,
-    self_billing,
     nawaro,
     nawaro_raps,
     einkauf_lieferschein,
@@ -1385,12 +1384,6 @@ api_router.include_router(
     daily_prices.router,
     prefix="/agrar/daily-prices",
     tags=["agrar", "pricing", "daily-prices"]
-)
-
-api_router.include_router(
-    self_billing.router,
-    prefix="/agrar/self-billing",
-    tags=["agrar", "self-billing", "invoices", "e-invoice"]
 )
 
 api_router.include_router(

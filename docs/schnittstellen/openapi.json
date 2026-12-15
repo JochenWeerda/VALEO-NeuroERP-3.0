@@ -42694,121 +42694,6 @@
         "title": "CreditMemoResponse",
         "type": "object"
       },
-      "CreditNoteCreateIn": {
-        "description": "Input-Model für Gutschrift-Erstellung (Beträge Decimal; Client-Werte werden serverseitig geprüft).",
-        "properties": {
-          "harvest_acceptance_id": {
-            "title": "Harvest Acceptance Id",
-            "type": "string"
-          },
-          "invoice_number": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Invoice Number"
-          },
-          "mandatory_texts": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mandatory Texts"
-          },
-          "provisional_invoice_number": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Provisional Invoice Number"
-          },
-          "taxation_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Taxation Type"
-          },
-          "total_gross_amount_eur": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Total Gross Amount Eur"
-          },
-          "total_net_amount_eur": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Total Net Amount Eur"
-          },
-          "total_vat_amount_eur": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Total Vat Amount Eur"
-          },
-          "vat_rate_percent": {
-            "anyOf": [
-              {
-                "maximum": 100.0,
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Vat Rate Percent"
-          }
-        },
-        "required": [
-          "harvest_acceptance_id",
-          "total_net_amount_eur",
-          "total_vat_amount_eur",
-          "total_gross_amount_eur",
-          "vat_rate_percent"
-        ],
-        "title": "CreditNoteCreateIn",
-        "type": "object"
-      },
       "CreditOverride": {
         "properties": {
           "approved_by": {
@@ -53796,39 +53681,6 @@
         "title": "DispositionOut",
         "type": "object"
       },
-      "DisputeCreateIn": {
-        "description": "Input-Model für Dispute-Erstellung.",
-        "properties": {
-          "dispute_reason": {
-            "minLength": 1,
-            "title": "Dispute Reason",
-            "type": "string"
-          },
-          "dispute_type": {
-            "pattern": "^(amount|quality|quantity|other)$",
-            "title": "Dispute Type",
-            "type": "string"
-          },
-          "disputed_amount_eur": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Disputed Amount Eur"
-          }
-        },
-        "required": [
-          "dispute_type",
-          "dispute_reason"
-        ],
-        "title": "DisputeCreateIn",
-        "type": "object"
-      },
       "DividendenbasisOut": {
         "properties": {
           "geschaeftsjahr": {
@@ -62106,45 +61958,6 @@
           "erklaerung_durch_funktion"
         ],
         "title": "EinreichungIn",
-        "type": "object"
-      },
-      "EinvoiceGenerateIn": {
-        "description": "Input-Model für E-Rechnung-Generierung.",
-        "properties": {
-          "customer_data": {
-            "additionalProperties": true,
-            "description": "Kundendaten (Name, Adresse, USt-ID, etc.)",
-            "title": "Customer Data",
-            "type": "object"
-          },
-          "format": {
-            "default": "xrechnung",
-            "pattern": "^(xrechnung|zugferd)$",
-            "title": "Format",
-            "type": "string"
-          },
-          "line_items": {
-            "description": "Rechnungspositionen",
-            "items": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "title": "Line Items",
-            "type": "array"
-          },
-          "supplier_data": {
-            "additionalProperties": true,
-            "description": "Lieferantendaten (Name, Adresse, USt-ID, etc.)",
-            "title": "Supplier Data",
-            "type": "object"
-          }
-        },
-        "required": [
-          "supplier_data",
-          "customer_data",
-          "line_items"
-        ],
-        "title": "EinvoiceGenerateIn",
         "type": "object"
       },
       "EinwilligungIn": {
@@ -82026,17 +81839,6 @@
             "title": "Acceptance Number",
             "type": "string"
           },
-          "advance_invoice_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Advance Invoice Id"
-          },
           "advance_payment_amount_eur": {
             "anyOf": [
               {
@@ -82525,7 +82327,6 @@
           "vat_event",
           "advance_payment_amount_eur",
           "advance_payment_date",
-          "advance_invoice_id",
           "provisional_invoice_number",
           "invoice_id",
           "invoice_number",
@@ -133142,6 +132943,72 @@
         "title": "PrepListRemark",
         "type": "object"
       },
+      "PreviewIn": {
+        "properties": {
+          "aggregations": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Aggregations",
+            "type": "array"
+          },
+          "data_product_id": {
+            "title": "Data Product Id",
+            "type": "string"
+          },
+          "filter_spec": {
+            "additionalProperties": true,
+            "title": "Filter Spec",
+            "type": "object"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "is_favorite": {
+            "default": false,
+            "title": "Is Favorite",
+            "type": "boolean"
+          },
+          "limit": {
+            "default": 100,
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 160,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "selected_fields": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Selected Fields",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "data_product_id",
+          "selected_fields"
+        ],
+        "title": "PreviewIn",
+        "type": "object"
+      },
       "PriceAgreement": {
         "properties": {
           "article_number": {
@@ -154869,213 +154736,6 @@
           "selection_code"
         ],
         "title": "SelectionOut",
-        "type": "object"
-      },
-      "SelfBillingInvoiceOut": {
-        "properties": {
-          "created_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Created At"
-          },
-          "created_by": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Created By"
-          },
-          "dispute_date": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dispute Date"
-          },
-          "dispute_reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dispute Reason"
-          },
-          "dispute_status": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dispute Status"
-          },
-          "dispute_user_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Dispute User Id"
-          },
-          "einvoice_received_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Einvoice Received At"
-          },
-          "einvoice_sent_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Einvoice Sent At"
-          },
-          "harvest_acceptance_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Harvest Acceptance Id"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "invoice_number": {
-            "title": "Invoice Number",
-            "type": "string"
-          },
-          "mandatory_texts": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mandatory Texts"
-          },
-          "provisional_invoice_number": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Provisional Invoice Number"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          },
-          "tenant_id": {
-            "title": "Tenant Id",
-            "type": "string"
-          },
-          "total_gross_amount_eur": {
-            "title": "Total Gross Amount Eur",
-            "type": "number"
-          },
-          "total_net_amount_eur": {
-            "title": "Total Net Amount Eur",
-            "type": "number"
-          },
-          "total_vat_amount_eur": {
-            "title": "Total Vat Amount Eur",
-            "type": "number"
-          },
-          "updated_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Updated At"
-          },
-          "updated_by": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Updated By"
-          },
-          "vat_rate_percent": {
-            "title": "Vat Rate Percent",
-            "type": "number"
-          }
-        },
-        "required": [
-          "id",
-          "tenant_id",
-          "invoice_number",
-          "status",
-          "total_net_amount_eur",
-          "total_vat_amount_eur",
-          "total_gross_amount_eur",
-          "vat_rate_percent"
-        ],
-        "title": "SelfBillingInvoiceOut",
-        "type": "object"
-      },
-      "SelfBillingOut": {
-        "additionalProperties": true,
-        "description": "Response schema for self billing endpoints.",
-        "properties": {},
-        "title": "SelfBillingOut",
         "type": "object"
       },
       "SendRequest": {
@@ -190920,130 +190580,6 @@
           "is_final"
         ],
         "title": "QualityProtocolOut",
-        "type": "object"
-      },
-      "app__api__v1__endpoints__query_center__PreviewIn": {
-        "properties": {
-          "aggregations": {
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 10,
-            "title": "Aggregations",
-            "type": "array"
-          },
-          "data_product_id": {
-            "title": "Data Product Id",
-            "type": "string"
-          },
-          "filter_spec": {
-            "additionalProperties": true,
-            "title": "Filter Spec",
-            "type": "object"
-          },
-          "id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Id"
-          },
-          "is_favorite": {
-            "default": false,
-            "title": "Is Favorite",
-            "type": "boolean"
-          },
-          "limit": {
-            "default": 100,
-            "maximum": 200.0,
-            "minimum": 1.0,
-            "title": "Limit",
-            "type": "integer"
-          },
-          "name": {
-            "maxLength": 160,
-            "minLength": 1,
-            "title": "Name",
-            "type": "string"
-          },
-          "selected_fields": {
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 30,
-            "minItems": 1,
-            "title": "Selected Fields",
-            "type": "array"
-          }
-        },
-        "required": [
-          "name",
-          "data_product_id",
-          "selected_fields"
-        ],
-        "title": "PreviewIn",
-        "type": "object"
-      },
-      "app__api__v1__endpoints__self_billing__PreviewIn": {
-        "properties": {
-          "harvest_acceptance_id": {
-            "title": "Harvest Acceptance Id",
-            "type": "string"
-          },
-          "taxation_type": {
-            "default": "regular",
-            "title": "Taxation Type",
-            "type": "string"
-          },
-          "total_gross_amount_eur": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "default": "0",
-            "title": "Total Gross Amount Eur"
-          },
-          "total_net_amount_eur": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "default": "0",
-            "title": "Total Net Amount Eur"
-          },
-          "vat_rate_percent": {
-            "anyOf": [
-              {
-                "maximum": 100.0,
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "default": "0",
-            "title": "Vat Rate Percent"
-          }
-        },
-        "required": [
-          "harvest_acceptance_id"
-        ],
-        "title": "PreviewIn",
         "type": "object"
       },
       "app__api__v1__endpoints__steuerzuordnungen___Freigabe": {
@@ -234617,685 +234153,6 @@
         "summary": "Saatgutbestellung anlegen",
         "tags": [
           "mask-frontend-bridges"
-        ]
-      }
-    },
-    "/api/v1/agrar/self-billing/harvest-acceptance/{harvest_acceptance_id}": {
-      "get": {
-        "description": "Ruft die Gutschrift für eine Ernte-Annahme ab.",
-        "operationId": "get_invoice_by_harvest_acceptance_api_v1_agrar_self_billing_harvest_acceptance__harvest_acceptance_id__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "harvest_acceptance_id",
-            "required": true,
-            "schema": {
-              "title": "Harvest Acceptance Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "anyOf": [
-                    {
-                      "$ref": "#/components/schemas/SelfBillingInvoiceOut"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ],
-                  "title": "Response Get Invoice By Harvest Acceptance Api V1 Agrar Self Billing Harvest Acceptance  Harvest Acceptance Id  Get"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Invoice by harvest acceptance abrufen",
-        "tags": [
-          "agrar",
-          "self-billing",
-          "invoices",
-          "e-invoice"
-        ]
-      }
-    },
-    "/api/v1/agrar/self-billing/harvest-acceptance/{harvest_acceptance_id}/create-credit-note": {
-      "post": {
-        "description": "Erstellt eine Self-Billing Gutschrift für eine Ernte-Annahme.",
-        "operationId": "create_credit_note_endpoint_api_v1_agrar_self_billing_harvest_acceptance__harvest_acceptance_id__create_credit_note_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "harvest_acceptance_id",
-            "required": true,
-            "schema": {
-              "title": "Harvest Acceptance Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreditNoteCreateIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SelfBillingInvoiceOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Credit note endpoint anlegen",
-        "tags": [
-          "agrar",
-          "self-billing",
-          "invoices",
-          "e-invoice"
-        ]
-      }
-    },
-    "/api/v1/agrar/self-billing/preview": {
-      "post": {
-        "description": "Preview Self-Billing für Ernte-Annahme (ohne Persistierung; Mandantenfilter Pflicht).\nEntwürfe/Vorschau ohne Steuerprofil erlaubt.",
-        "operationId": "preview_self_billing_api_v1_agrar_self_billing_preview_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/app__api__v1__endpoints__self_billing__PreviewIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SelfBillingOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Self billing vorschauen",
-        "tags": [
-          "agrar",
-          "self-billing",
-          "invoices",
-          "e-invoice"
-        ]
-      }
-    },
-    "/api/v1/agrar/self-billing/{invoice_id}": {
-      "get": {
-        "description": "Ruft eine Self-Billing Gutschrift ab.",
-        "operationId": "get_invoice_api_v1_agrar_self_billing__invoice_id__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "invoice_id",
-            "required": true,
-            "schema": {
-              "title": "Invoice Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SelfBillingInvoiceOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Invoice abrufen",
-        "tags": [
-          "agrar",
-          "self-billing",
-          "invoices",
-          "e-invoice"
-        ]
-      }
-    },
-    "/api/v1/agrar/self-billing/{invoice_id}/buchung": {
-      "post": {
-        "description": "Adapter auf den kanonischen Self-Billing-Buchungskern.\n\nKeine Umgehung der Erntefreigabe: nur nach endgültiger Freigabe / credit_note_created\nund mit Vereinbarung + Steuerprofil. Bereits verbucht → 409.",
-        "operationId": "buche_gutschrift_api_v1_agrar_self_billing__invoice_id__buchung_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "invoice_id",
-            "required": true,
-            "schema": {
-              "title": "Invoice Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SelfBillingOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Gutschrift buche",
-        "tags": [
-          "agrar",
-          "self-billing",
-          "invoices",
-          "e-invoice"
-        ]
-      }
-    },
-    "/api/v1/agrar/self-billing/{invoice_id}/dispute": {
-      "post": {
-        "description": "Erstellt einen Dispute-Record für eine Gutschrift.",
-        "operationId": "create_dispute_endpoint_api_v1_agrar_self_billing__invoice_id__dispute_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "invoice_id",
-            "required": true,
-            "schema": {
-              "title": "Invoice Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DisputeCreateIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SelfBillingOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Dispute endpoint anlegen",
-        "tags": [
-          "agrar",
-          "self-billing",
-          "invoices",
-          "e-invoice"
-        ]
-      }
-    },
-    "/api/v1/agrar/self-billing/{invoice_id}/disputes": {
-      "get": {
-        "description": "Ruft alle Disputes für eine Gutschrift ab.",
-        "operationId": "get_disputes_api_v1_agrar_self_billing__invoice_id__disputes_get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "invoice_id",
-            "required": true,
-            "schema": {
-              "title": "Invoice Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/SelfBillingOut"
-                  },
-                  "title": "Response Get Disputes Api V1 Agrar Self Billing  Invoice Id  Disputes Get",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Disputes abrufen",
-        "tags": [
-          "agrar",
-          "self-billing",
-          "invoices",
-          "e-invoice"
-        ]
-      }
-    },
-    "/api/v1/agrar/self-billing/{invoice_id}/export": {
-      "get": {
-        "description": "Export Gutschrift als PDF oder XML (ZUGFeRD/XRechnung).",
-        "operationId": "export_invoice_api_v1_agrar_self_billing__invoice_id__export_get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "invoice_id",
-            "required": true,
-            "schema": {
-              "title": "Invoice Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "format",
-            "required": false,
-            "schema": {
-              "default": "xml",
-              "title": "Format",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SelfBillingOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Invoice exportieren",
-        "tags": [
-          "agrar",
-          "self-billing",
-          "invoices",
-          "e-invoice"
-        ]
-      }
-    },
-    "/api/v1/agrar/self-billing/{invoice_id}/generate-einvoice": {
-      "post": {
-        "description": "Generiert E-Rechnung (XRechnung oder ZUGFeRD) für eine Gutschrift.",
-        "operationId": "generate_einvoice_endpoint_api_v1_agrar_self_billing__invoice_id__generate_einvoice_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "invoice_id",
-            "required": true,
-            "schema": {
-              "title": "Invoice Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EinvoiceGenerateIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SelfBillingInvoiceOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Einvoice endpoint generieren",
-        "tags": [
-          "agrar",
-          "self-billing",
-          "invoices",
-          "e-invoice"
-        ]
-      }
-    },
-    "/api/v1/agrar/self-billing/{invoice_id}/issue": {
-      "post": {
-        "description": "Gibt eine Gutschrift aus (Status: draft → issued). Vereinbarung + Steuerprofil Pflicht.",
-        "operationId": "issue_invoice_endpoint_api_v1_agrar_self_billing__invoice_id__issue_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "invoice_id",
-            "required": true,
-            "schema": {
-              "title": "Invoice Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SelfBillingInvoiceOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Invoice endpoint issue",
-        "tags": [
-          "agrar",
-          "self-billing",
-          "invoices",
-          "e-invoice"
-        ]
-      }
-    },
-    "/api/v1/agrar/self-billing/{invoice_id}/send": {
-      "post": {
-        "description": "Versendet E-Rechnung an den Empfänger.",
-        "operationId": "send_einvoice_endpoint_api_v1_agrar_self_billing__invoice_id__send_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "invoice_id",
-            "required": true,
-            "schema": {
-              "title": "Invoice Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "recipient_email",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Recipient Email"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SelfBillingInvoiceOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Einvoice endpoint senden",
-        "tags": [
-          "agrar",
-          "self-billing",
-          "invoices",
-          "e-invoice"
-        ]
-      }
-    },
-    "/api/v1/agrar/self-billing/{invoice_id}/storno": {
-      "post": {
-        "description": "Storno + Neu: Erstellt Storno-Gutschrift und optional neue Gutschrift.",
-        "operationId": "storno_invoice_api_v1_agrar_self_billing__invoice_id__storno_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "invoice_id",
-            "required": true,
-            "schema": {
-              "title": "Invoice Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SelfBillingOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Invoice storno",
-        "tags": [
-          "agrar",
-          "self-billing",
-          "invoices",
-          "e-invoice"
         ]
       }
     },
@@ -398390,7 +397247,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__api__v1__endpoints__query_center__PreviewIn"
+                "$ref": "#/components/schemas/PreviewIn"
               }
             }
           },

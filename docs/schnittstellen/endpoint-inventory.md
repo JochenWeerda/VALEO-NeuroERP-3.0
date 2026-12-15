@@ -437,7 +437,6 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `scan` | Mobile-Scan / Barcode-Dispatch API. |
 | `schaeden` | Schadenmeldungen und Versicherungsvertraege. |
 | `security_monitoring` | Security monitoring surfacing for violation and block events. |
-| `self_billing` | Self-Billing API endpoints. |
 | `service_anfragen` | Service-Anfragen API — CRUD for service requests, feedback, and case closure. |
 | `silo` | Silo capacity and virtual lot endpoints (AGRAR-SILO-01). |
 | `silo_cells_readmodel` | UIX-081 Twin-Panel Read-Model fuer Silozellen. |
