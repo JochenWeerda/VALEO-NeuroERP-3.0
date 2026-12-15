@@ -107,6 +107,63 @@ def test_praefixsuche_nutzt_den_index(verbindung):
     assert "~>=~ 'muel'" in plan  # Bereich im Index, kein Filter ueber alle Zeilen des Mandanten
 
 
+def test_belegsuche_auch_nach_plz_ort_und_vertreter(verbindung):
+    """Vorgabe 14.12.2026 (Belegeinstieg wie L3): Kunde suchen auch nach Vertreter, PLZ und Ort."""
+    from sqlalchemy import text
+    from sqlalchemy.orm import Session
+
+    from app.services.docflow_creation_context import search_partners
+
+    tid = "00000000-0000-0000-0000-000000000001"
+    verbindung.execute(text(
+        "INSERT INTO domain_shared.crm_vertreter (id, tenant_id, vertreter_nr, name, kuerzel, aktiv, created_at, "
+        "updated_at) VALUES ('vt-such', :t, 'V-SUCH7', 'Suchvertreterin', 'SVX', true, now(), now())"), {"t": tid})
+    for i, (name, plz, ort, vertreter) in enumerate([("Hof Ahrens", "26759", "Hinte-Suchdorf", "V-SUCH7"),
+                                                       ("Hof Behrends", "26760", "Suchdorf", None),
+                                                       ("Hof Cassens", "49000", "Anderort", "V-SUCH7")]):
+        verbindung.execute(text(
+            "INSERT INTO domain_crm.business_partners (partner_id, tenant_id, partner_number, name_1, matchcode, status, "
+            "postal_code, city, vertreter_nr, created_at, updated_at) VALUES (:p, :t, :n, :name, :name, 'active', "
+            ":plz, :ort, :v, now(), now())"),
+            {"p": f"bp-ort-{i}", "t": tid, "n": f"GP-ORTTEST{i}", "name": name, "plz": plz, "ort": ort, "v": vertreter})
+        verbindung.execute(text(
+            "INSERT INTO domain_crm.customers (id, tenant_id, customer_number, company_name, business_partner_id, "
+            "is_active, created_at, updated_at) VALUES (:i, :t, :n, :name, :p, true, now(), now())"),
+            {"i": f"cu-ort-{i}", "t": tid, "n": f"ORTTEST{100 + i}", "name": name, "p": f"bp-ort-{i}"})
+    sitzung = Session(bind=verbindung)
+
+    def labels(eingabe):
+        return [z["label"] for z in search_partners(sitzung, tid, "sales_order", eingabe, 25) if "ORTTEST" in z["label"]]
+
+    assert labels("2675") == ["Hof Ahrens · ORTTEST100 · Hof Ahrens · 26759 Hinte-Suchdorf"]  # PLZ-Anfang
+    assert labels("suchdorf") == ["Hof Behrends · ORTTEST101 · Hof Behrends · 26760 Suchdorf"]  # Ortsanfang
+    vertreter = ["Hof Ahrens · ORTTEST100 · Hof Ahrens · 26759 Hinte-Suchdorf · Vertreter Suchvertreterin",
+                 "Hof Cassens · ORTTEST102 · Hof Cassens · 49000 Anderort · Vertreter Suchvertreterin"]
+    assert labels("V-SUCH7") == labels("svx") == labels("Suchvertr") == vertreter  # Nummer, Kuerzel, Name
+    treffer = search_partners(sitzung, tid, "sales_order", "26760", 25)
+    assert [(z["plz"], z["ort"]) for z in treffer if z["nummer"] == "ORTTEST101"] == [("26760", "Suchdorf")]
+
+
+def test_plz_und_ortssuche_nutzen_den_index(verbindung):
+    from sqlalchemy import text
+
+    tid = "00000000-0000-0000-0000-000000000001"
+    verbindung.execute(text(
+        "INSERT INTO domain_crm.business_partners (partner_id, tenant_id, partner_number, name_1, status, postal_code, "
+        "city, created_at, updated_at) SELECT 'bp-po-' || g, :t, 'GP-PO' || g, 'Name ' || g, 'active', "
+        "lpad((g * 37 % 99999)::text, 5, '0'), 'Ort ' || md5(g::text), now(), now() FROM generate_series(1, 2000) g"),
+        {"t": tid})
+    verbindung.execute(text("ANALYZE domain_crm.business_partners"))
+
+    def plan(bedingung: str) -> str:
+        return "\n".join(verbindung.execute(text(
+            "EXPLAIN SELECT partner_id FROM domain_crm.business_partners WHERE tenant_id = :t AND " + bedingung +
+            " LIMIT 25"), {"t": tid}).scalars())
+
+    assert "ix_business_partners_tenant_plz" in plan("postal_code LIKE '267%'")
+    assert "ix_business_partners_tenant_ort" in plan("lower(city) LIKE 'ort a%'")
+
+
 @pytest.mark.parametrize(("belegart", "route"), [("sales_offer", "/crm/kunden/neu"),
                                                   ("purchase_order", "/einkauf/lieferanten/neu")])
 def test_belegsuche_bietet_die_neuanlage_mit_ruecksprung(belegart, route):

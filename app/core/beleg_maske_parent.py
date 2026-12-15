@@ -850,7 +850,7 @@ def build_beleg_maske_parent(
             # Nutzervorgabe 02.12.2026: beim Oeffnen die naechste Nummer reservieren und zeigen (dieselbe Person:
             # dieselbe Nummer). Die Anlage bindet sie ohne mitgeschickte Nummer; die Freigabe behaelt sie.
             "prefillEndpoint": f"/api/v1/belege/{belegart}/nummer-reservieren",
-            # Suche nach Suchbegriff/Nummer/Name; "Neu anlegen" springt in die Stammanlage und kehrt mit dem neuen
+            # Suche nach Suchbegriff/Nummer/Name/PLZ/Ort/Vertreter; "Neu anlegen" springt in die Stammanlage und kehrt mit dem neuen
             # Partner zurueck (Nutzervorgabe 02.12.2026). Die Zielmaske prueft ihr Anlagerecht selbst.
             "dataSources": [
                 {
@@ -872,6 +872,8 @@ def build_beleg_maske_parent(
                     "type": "lookup",
                     "dataSourceKey": "partner",
                     "required": True,
+                    # Wie L3 (Vorgabe 14.12.2026): ein Suchfeld fuer alles, was man vom Partner weiss.
+                    "helpText": "Suchbegriff, Nummer, Name, PLZ, Ort oder Vertreter",
                 },
                 *next(
                     (action["inputFields"] for action in aktionen if action["key"] == "bearbeiten"),

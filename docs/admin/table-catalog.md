@@ -650,7 +650,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_shared.channel_thread_audit_items` | `app/models/channel_threads.py` | `app/services/whatsapp_notify_service.py` | — |
 | `domain_shared.connectors` | `app/api/v1/endpoints/config_service.py` | `app/api/v1/endpoints/config_service.py` | — |
 | `domain_shared.contract_amendments` | `app/infrastructure/models/l3c_models.py` | — | — |
-| `domain_shared.crm_vertreter` | `app/api/v1/endpoints/vertreterstamm.py`, `app/services/beleg_kopfauswahl.py`, `app/services/customer_master_profile_service.py`, `app/services/docflow_create_command.py` | `app/api/v1/endpoints/vertreterstamm.py` | `crm/vertreter` |
+| `domain_shared.crm_vertreter` | `app/api/v1/endpoints/vertreterstamm.py`, `app/services/beleg_kopfauswahl.py`, `app/services/customer_master_profile_service.py`, `app/services/docflow_create_command.py`, `app/services/docflow_creation_context.py` | `app/api/v1/endpoints/vertreterstamm.py` | `crm/vertreter` |
 | `domain_shared.crm_vertretergruppen` | `app/api/v1/endpoints/vertreterstamm.py` | `app/api/v1/endpoints/vertreterstamm.py` | `crm/vertreter` |
 | `domain_shared.dauerauftraege` | `app/api/v1/endpoints/dauerauftraege.py` | `app/api/v1/endpoints/dauerauftraege.py` | `verkauf/dauerauftraege` |
 | `domain_shared.dauerauftrag_ausfuehrungen` | `app/api/v1/endpoints/dauerauftraege.py` | `app/api/v1/endpoints/dauerauftraege.py` | `verkauf/dauerauftraege` |

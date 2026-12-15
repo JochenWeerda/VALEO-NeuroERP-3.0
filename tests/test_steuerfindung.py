@@ -201,3 +201,18 @@ def test_satz_ist_versioniert_kein_fester_paragraf_24_wert():
 def test_entscheidung_dokumentiert_parameter():
     e = bestimme(fall(warenklasse="regel"), saetze)
     assert e.parameter["leistungsdatum"] == "2026-12-03" and e.parameter["warenklasse"] == "regel"
+
+
+@pytest.mark.parametrize(("abgang", "ziel", "partner", "erkannt"), [
+    ("FR", "IT", "IT", True),   # wir als mittlerer Unternehmer: Ware FR -> IT, Deutschland nicht beruehrt
+    ("DE", "IT", "AT", True),   # wir als erster Lieferer: Kunde in AT, Ware nach IT
+    ("DE", "NL", "NL", False),  # gewoehnliche innergemeinschaftliche Lieferung
+    ("FR", "IT", "DE", False),  # Kunde im Inland: keine drei Staaten
+])
+def test_dreiecksgeschaeft_wird_erkannt_und_nur_als_hinweis_gemeldet(abgang, ziel, partner, erkannt):
+    """Vorgabe 14.12.2026: Dreiecksgeschaeft nur auf Verlangen oder bei Erkennung - Hinweis statt Pflichtfeld."""
+    e = bestimme(fall(warenklasse="ermaessigt", abgangsland=abgang, bestimmungsland=ziel, partner_land=partner,
+                      partner_unternehmer=True, ust_id_status="VALID", nachweis="liegt_vor"), saetze)
+    hinweis = [h for h in e.hinweise if "Dreiecksgeschaeft" in h]
+    assert bool(hinweis) is erkannt
+    assert e.kategorie != "TAX_REVIEW_REQUIRED"  # nie eine Sperre aus der blossen Vermutung
