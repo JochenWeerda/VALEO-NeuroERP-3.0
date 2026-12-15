@@ -62,13 +62,15 @@ prozesse:
     rolle: Stammdatenpflege (Schreiben)
     nachweise:
       - tests/test_artikel_vorlagen.py
+      - tests/test_beleg_artikel_id.py
     status: teilweise
     befund: >-
       Variante = Handelsartikel mit vorlage_id; Identitaetskombination je Vorlage eindeutig, Varianten nur einzeln;
       Hauptartikel ohne Vorlage unveraendert bebuchbar; Artikelmaske mit Registern Merkmale und Aenderungen (A2a).
+      Belegposition traegt article_id und Merkmal-Abbild, nach Buchung festgeschrieben (A2b).
     luecken:
-      - text: Belegposition referenziert die Artikel-ID und haelt die Identitaetsmerkmale im Abbild (ADR A2b)
-        prio: P1
+      - text: Lagerbewegungen referenzieren die Artikel-ID; Artikel-ID Pflicht fuer Artikelzeilen
+        prio: P2
       - text: Sichtabnahme Variante anlegen und Register Merkmale/Aenderungen
         prio: P2
   - id: ST-05

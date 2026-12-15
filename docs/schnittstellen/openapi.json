@@ -55067,9 +55067,32 @@
       },
       "DocflowItemOut": {
         "properties": {
+          "article_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Article Id"
+          },
           "article_number": {
             "title": "Article Number",
             "type": "string"
+          },
+          "artikel_abbild": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikel Abbild"
           },
           "batch_id": {
             "anyOf": [

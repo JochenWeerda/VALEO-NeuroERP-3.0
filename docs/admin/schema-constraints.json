@@ -6152,6 +6152,11 @@
     ],
     [
      "fremdschluessel",
+     "fk_document_items_article",
+     "FOREIGN KEY (article_id, tenant_id) REFERENCES domain_inventory.articles(id, tenant_id) ON DELETE RESTRICT"
+    ],
+    [
+     "fremdschluessel",
      "fk_document_items_header_id_tenant",
      "FOREIGN KEY (header_id, tenant_id) REFERENCES domain_docflow.document_headers(id, tenant_id) ON DELETE CASCADE"
     ],
@@ -6169,6 +6174,10 @@
     [
      "ix_docflow_items_tenant_article",
      "CREATE INDEX ix_docflow_items_tenant_article ON domain_docflow.document_items USING btree (tenant_id, article_number)"
+    ],
+    [
+     "ix_document_items_article",
+     "CREATE INDEX ix_document_items_article ON domain_docflow.document_items USING btree (tenant_id, article_id) WHERE (article_id IS NOT NULL)"
     ],
     [
      "uq_docflow_item_line",
