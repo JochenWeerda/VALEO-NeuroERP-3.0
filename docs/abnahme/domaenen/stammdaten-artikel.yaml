@@ -1,0 +1,153 @@
+# Abnahmeblatt Artikelstamm und Katalogquellen — Quelle fuer scripts/domaenen_abnahme.py.
+# Grundlage: docs/adr/adr-artikelmodell-20261210.md und docs/adr/adr-artikelvarianten-katalogquellen-20261215.md
+# (Nutzerentscheidung 15.12.2026, Plan-Pakete 2.3/2.4). Prozess-IDs ST-xx; die Umsetzungsschritte K1-K6, A1-A4, S1
+# stehen in der ADR. Status: abgenommen | teilweise | fehlt.
+id: stammdaten-artikel
+titel: Artikelstamm, Varianten und Katalogquellen
+l3_referenz: l3-stammdaten-referenz
+erhoben: 2026-12-15
+pruefer: Claude
+bereiche: [artikel, stammdaten]
+screen_domains: [artikel]
+prozesse:
+  - id: ST-01
+    name: Warengruppenhierarchie und Branchenprofil, Artikel genau einer Warengruppe
+    l3: Stammdaten > Artikel > Warengruppen
+    routen: [einkauf/warengruppen]
+    rolle: Stammdatenpflege (Schreiben); Mandant aus dem Token
+    nachweise:
+      - tests/test_warengruppe_fremdschluessel.py
+      - tests/test_branchenprofil_warengruppen.py
+    status: teilweise
+    befund: >-
+      Dreistufige Hierarchie mit Fremdschluessel am Artikel und versioniertem Branchenprofil vorhanden. Maskenabnahme
+      der Hierarchiepflege im Browser steht aus.
+    luecken:
+      - text: Browserabnahme Warengruppenpflege und Zuordnung im Artikel
+        prio: P2
+  - id: ST-02
+    name: Funktionale Gruppen, Kontenfindungsgruppe kontiert
+    l3: Stammdaten > Artikel > Artikelgruppen
+    routen: [einkauf/funktionale-gruppen]
+    rolle: Stammdatenpflege (Schreiben)
+    nachweise:
+      - tests/test_funktionale_gruppen.py
+    status: teilweise
+    befund: >-
+      Gruppenart Kontenfindung umgesetzt (#381); Rabatt-, Statistik-, Kalkulations-, Qualitaets- und
+      Dispositionsgruppen fehlen.
+    luecken:
+      - text: Weitere Gruppenarten (Rabatt an preis_rabattgruppen, Statistik, Kalkulation, Qualitaet, Disposition)
+        prio: P2
+  - id: ST-03
+    name: Artikelvorlage mit typisiertem Merkmalsprofil und Vererbungsregeln
+    l3: Artikelstamm (ARS) mit Bestandteilen
+    routen: []
+    rolle: Stammdatenpflege (Schreiben)
+    status: fehlt
+    luecken:
+      - text: Merkmaldefinitionen, Vorlagen je Warengruppe, Regeln fest/vorbelegt/je Variante (ADR A2)
+        prio: P1
+  - id: ST-04
+    name: Variante anlegen ohne Vollkombination, Hauptartikel ohne Varianten bebuchbar
+    l3: Artikel (AR) aus Artikelstamm
+    routen: [artikel, artikel/:id, artikel/neu]
+    rolle: Stammdatenpflege (Schreiben)
+    status: fehlt
+    luecken:
+      - text: Variante aus Vorlage mit eindeutiger Identitaetskombination; Vorlagenaenderung nur mit Vorschau (ADR A2)
+        prio: P1
+      - text: Belegposition referenziert die Artikel-ID und haelt die Identitaetsmerkmale im Abbild (ADR A2)
+        prio: P1
+  - id: ST-05
+    name: Kennungen - mehrere GTIN je Artikel und Verpackung, Hersteller-, BVL- und STV-Nummern
+    l3: Artikel > EAN, Lieferanten-Artikel
+    routen: [artikel/lieferanten-artikel]
+    rolle: Stammdatenpflege (Schreiben)
+    status: fehlt
+    luecken:
+      - text: artikel_kennungen, Uebernahme ean_code/alt_ean_code, Suche ueber alle Kennungen (ADR A1)
+        prio: P1
+  - id: ST-06
+    name: Einheiten je Zweck, Gebinde, Umrechnung mit Gueltigkeit, vergleichbarer Preisbezug
+    l3: Mengeneinheiten, Mengeneinheitsgruppe am Artikel
+    routen: [artikel/gebinde, artikel/umrechnungen]
+    rolle: Stammdatenpflege (Schreiben)
+    nachweise:
+      - tests/test_mengeneinheiten_aeins.py
+      - tests/test_mengeneinheitengruppe_artikel.py
+      - tests/test_gebinde_stamm_beleg.py
+      - tests/test_preisbezug.py
+      - tests/test_saatgut_eh_e2e.py
+    status: teilweise
+    befund: >-
+      Bestand-, EK-, VK- und Preiseinheit in der Gruppe, Gebindefaktoren je Artikel, EH fuer Saatgut, Preisbezug in
+      Beleg und Margenkontrolle vorhanden.
+    luecken:
+      - text: Abrechnungs-, Verpackungs- und Transporteinheit; Umrechnung mit gueltig_ab/gueltig_bis im Belegabbild (ADR A3)
+        prio: P2
+  - id: ST-07
+    name: Datenquellen- und Lizenzregister, protokollierte Importlaeufe
+    l3: —
+    routen: [einkauf/katalogquellen, einkauf/katalog-importlaeufe, einkauf/katalog-eintraege]
+    rolle: Administration (Freischaltung je Mandant)
+    nachweise:
+      - tests/test_katalog_register.py
+    status: teilweise
+    befund: >-
+      Register mit Rechtelage je Quelle (Stand 15.12.2026), Freischaltung nur durch die Plattformverwaltung und nur bei
+      geklaerten Rechten (Dienst und Trigger), Importlaeufe mit SHA-256 und Zaehlern, Katalogeintraege als Referenzdaten
+      (PR #386).
+    luecken:
+      - text: Sichtabnahme der drei Listenmasken (Freischalten, Importieren, Protokoll)
+        prio: P2
+      - text: Rechteklaerung STV, Bundessortenamt, LWK (Anfrage durch den Betreiber); EU-Sortenportal Drittrechte
+        prio: P2
+  - id: ST-08
+    name: Pflanzenschutz aus der BVL-PSM-API mit Fristen und Verkaufswirkung
+    l3: Stammdaten > Artikel > Pflanzenschutz
+    routen: [agrar/psm/stamm, agrar/psm/stamm/:id]
+    rolle: Stammdatenpflege; Verkauf (Hinweis/Sperre im Beleg)
+    nachweise:
+      - tests/test_psm_list_screen_binding.py
+      - tests/test_katalog_register.py
+    status: teilweise
+    befund: >-
+      BVL-Provider legt Mittel mit Kennnummer und Zulassungsende im Katalog ab (protokollierter Lauf, PR #386); die
+      Zulassungsliste liest noch den lokalen Parallelstamm agrar_psm.
+    luecken:
+      - text: Aufbrauch-/Abverkaufsfrist, Widerruf; Hinweis und Sperre im Verkauf (ADR K2, braucht die BVL-Kennnummer am Artikel aus A1)
+        prio: P1
+  - id: ST-09
+    name: Sorte als Referenz, STV-Vertragssortenliste, Lizenz- und Nachbaugebuehren je Wirtschaftsjahr
+    l3: Stammdaten > Weitere > Ernte (Sorten)
+    routen: [agrar/saatgut/sortenregister, agrar/saatgut/royalties]
+    rolle: Stammdatenpflege (Schreiben)
+    nachweise:
+      - tests/test_studio_sorte_detail.py
+    status: teilweise
+    befund: Sortenregister je Mandant vorhanden, ohne externe Kennungen und ohne historisierte Gebuehren.
+    luecken:
+      - text: STV-Zahlencode, BSA-/EU-Kennung, Schutzinhaber; Gebuehren je Wirtschaftsjahr; Lizenz ohne Doppelzaehlung in der Kalkulation (ADR K3)
+        prio: P1
+  - id: ST-10
+    name: Lieferantenkatalog- und Preislistenimport mit Assistent (Dubletten, Feldzuordnung, Vorschau, Uebernahme)
+    l3: Artikelimport
+    routen: []
+    rolle: Stammdatenpflege; Einkauf (Preise)
+    status: fehlt
+    luecken:
+      - text: CSV, Excel, XML, JSON, BMEcat, DATANORM; Feldherkunft schuetzt gepflegte kaufmaennische Daten (ADR K4)
+        prio: P1
+      - text: KI-Extraktion aus Datenblaettern und Preislisten als Vorschlag (ADR K5)
+        prio: P2
+  - id: ST-11
+    name: Saatgutvorgaenge - Vermehrung, Aufbereitung, Anerkennung, Aufzeichnung SaatAufzV, Lizenzabrechnung, Auskunft
+    l3: Stammdaten > Weitere > Ernte
+    routen: [agrar/sorten-vermehrung, compliance/saatgut-nachbau]
+    rolle: Saatgut/Agrar
+    status: teilweise
+    befund: Vermehrungsvertraege, Partien und Nachbau als Einzelmasken vorhanden, nicht zu einer Kette verbunden.
+    luecken:
+      - text: Ein-/Ausgangsaufzeichnung mit Sortenbezeichnung, Lohnaufbereitung, Lizenzabrechnung je Sorte, Auskunft nach SortSchG (ADR S1)
+        prio: P2

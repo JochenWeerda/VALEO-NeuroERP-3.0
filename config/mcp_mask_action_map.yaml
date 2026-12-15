@@ -5,8 +5,8 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1022
-    screens_with_actions: 486
+    actions: 1028
+    screens_with_actions: 489
     domains: 52
 mcp_write_tools:
 - crm.contact.log
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 517
-  mask_mutations_considered: 457
+  mask_actions_considered: 520
+  mask_mutations_considered: 460
   by_coverage:
     blocked_human_only: 195
-    blocked_unreleased: 217
+    blocked_unreleased: 220
     local_ui: 60
     mapped: 38
     mapped_generic: 1
@@ -3223,6 +3223,36 @@ mappings:
   action_key: neu
   label: Gruppe anlegen
   command_endpoint: /api/v1/stammdaten/funktionale-gruppen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einkauf/katalogquellen:freischalten
+  mask: einkauf/katalogquellen
+  domain: einkauf
+  action_key: freischalten
+  label: Freischalten
+  command_endpoint: /api/v1/stammdaten/katalog/quellen/{entity_id}/freischaltung
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einkauf/katalogquellen:importieren
+  mask: einkauf/katalogquellen
+  domain: einkauf
+  action_key: importieren
+  label: Importieren
+  command_endpoint: /api/v1/stammdaten/katalog/quellen/{entity_id}/import
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einkauf/katalogquellen:sperren
+  mask: einkauf/katalogquellen
+  domain: einkauf
+  action_key: sperren
+  label: Freischaltung aufheben
+  command_endpoint: /api/v1/stammdaten/katalog/quellen/{entity_id}/freischaltung
   command: null
   mcp_tool_id: null
   coverage: blocked_unreleased

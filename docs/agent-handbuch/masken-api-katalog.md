@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (828 Masken).
+> Generiert aus `app/core/screen_definitions.py` (831 Masken).
 
 ## Übersicht
 
@@ -463,6 +463,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `einkauf/einkauf-vorgang-liste` | Einkaufsvorgaenge | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/einkauf-vorgang-liste/agent-contract` |
 | `einkauf/frachtauftraege-liste` | Frachtauftraege | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/frachtauftraege-liste/agent-contract` |
 | `einkauf/funktionale-gruppen` | Funktionale Gruppen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/funktionale-gruppen/agent-contract` |
+| `einkauf/katalog-eintraege` | Katalogeintraege | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-eintraege/agent-contract` |
+| `einkauf/katalog-importlaeufe` | Katalog-Importlaeufe | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-importlaeufe/agent-contract` |
+| `einkauf/katalogquellen` | Katalogquellen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalogquellen/agent-contract` |
 | `einkauf/kontrakt-anlage` | Kontrakt-Anlage | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/kontrakt-anlage/agent-contract` |
 | `einkauf/kontrakte-service-liste` | Kontrakte Service | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/kontrakte-service-liste/agent-contract` |
 | `einkauf/lieferanten` | Lieferanten | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/lieferanten/agent-contract` |
@@ -14128,6 +14131,114 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `neu` | Gruppe anlegen | safe | nein | `/api/v1/stammdaten/funktionale-gruppen` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `einkauf/katalog-eintraege` — Katalogeintraege
+
+**Zweck:** Externe Referenzdaten finden, etwa Zulassungsnummer und Zulassungsende eines Pflanzenschutzmittels.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/einkauf/katalog-eintraege/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/einkauf/katalog-eintraege/agent-contract` |
+| Readiness | `GET /api/v1/masks/einkauf/katalog-eintraege/readiness` |
+| Rollout-Route | `/mask-rollout/einkauf__katalog-eintraege/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/katalog/eintraege?limit=200`
+
+**MCP-Tools (Domäne):**
+
+- `einkauf.bestellung.list` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.bestellung.status` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.angebot.bestellen` — scope `einkauf:write`, Risiko mittel
+- `einkauf.anlieferavis.wareneingang` — scope `einkauf:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Pflanzenschutzmittel laufen dieses Jahr ab?
+- Suche das Mittel mit Kennnummer 024567-00.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `einkauf/katalog-importlaeufe` — Katalog-Importlaeufe
+
+**Zweck:** Nachvollziehen, wann welche Quelle mit welchem Stand importiert wurde und was sich geaendert hat.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/einkauf/katalog-importlaeufe/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/einkauf/katalog-importlaeufe/agent-contract` |
+| Readiness | `GET /api/v1/masks/einkauf/katalog-importlaeufe/readiness` |
+| Rollout-Route | `/mask-rollout/einkauf__katalog-importlaeufe/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/katalog/importlaeufe?limit=200`
+
+**MCP-Tools (Domäne):**
+
+- `einkauf.bestellung.list` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.bestellung.status` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.angebot.bestellen` — scope `einkauf:write`, Risiko mittel
+- `einkauf.anlieferavis.wareneingang` — scope `einkauf:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Wann wurde die BVL-Liste zuletzt importiert?
+- Welche Importe sind gescheitert?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `einkauf/katalogquellen` — Katalogquellen
+
+**Zweck:** Sehen, welche externe Quelle mit welchen Rechten genutzt werden darf, sie freischalten und protokolliert importieren. Katalogdaten werden nie automatisch Handelsartikel.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/einkauf/katalogquellen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/einkauf/katalogquellen/agent-contract` |
+| Readiness | `GET /api/v1/masks/einkauf/katalogquellen/readiness` |
+| Rollout-Route | `/mask-rollout/einkauf__katalogquellen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/katalog/quellen`
+
+**MCP-Tools (Domäne):**
+
+- `einkauf.bestellung.list` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.bestellung.status` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.angebot.bestellen` — scope `einkauf:write`, Risiko mittel
+- `einkauf.anlieferavis.wareneingang` — scope `einkauf:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Katalogquellen sind freigeschaltet?
+- Warum ist die STV-Vertragssortenliste gesperrt?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---

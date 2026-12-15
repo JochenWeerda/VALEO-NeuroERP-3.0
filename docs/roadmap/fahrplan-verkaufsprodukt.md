@@ -159,6 +159,15 @@ Die Reihenfolge bildet die Abhängigkeit ab. Ein Meilenstein gilt erst mit seine
 Ereignisgesteuerte Ausführung bestehender Fachprozesse und risikobasierte Agentenautonomie auf der vorhandenen
 Freigabe-Engine, DocFlow und den vorhandenen Kommandowegen. Keine zweite ERP-Kernlogik. Der Strang blockiert M6 nicht.
 
+### Strang B: Artikelmodell und Katalogquellen (ab 15.12.2026)
+
+Nutzerentscheidung 15.12.2026 (Plan-Pakete 2.3/2.4): Artikelgruppe › Artikelvorlage › Handelsartikel › Charge in
+der vorhandenen Artikeltabelle; Datenquellen- und Lizenzregister mit Catalog-Providern (BVL PSM-API, STV,
+Bundessortenamt, EU-Sortenkatalog, LWK, Hersteller- und Lieferantenlisten, KI-Extraktion, GS1 optional). Fehlende
+Datenrechte sperren nur die produktive Freischaltung einer Quelle, nicht die Entwicklung. Schritte K1–K6, A1–A4, S1:
+`docs/adr/adr-artikelvarianten-katalogquellen-20261215.md`; Abnahme: `docs/abnahme/domaenen/stammdaten-artikel.md`.
+Der Strang speist M6 (Artikelübernahme aus L3) und M7 (Ersteinrichtung mit Artikelvorschlägen).
+
 ## Arbeitsteilung
 
 | Agent | Bahn |

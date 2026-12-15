@@ -21664,6 +21664,210 @@
     ]
    ]
   },
+  "domain_shared.katalog_eintraege": {
+   "regeln": [
+    [
+     "check",
+     "ck_katalog_eintraege_daten",
+     "CHECK ((jsonb_typeof(daten) = 'object'::text))"
+    ],
+    [
+     "check",
+     "ck_katalog_eintraege_externe_id",
+     "CHECK ((length(btrim((externe_id)::text)) > 0))"
+    ],
+    [
+     "check",
+     "ck_katalog_eintraege_pruefsumme",
+     "CHECK ((pruefsumme ~ '^[0-9a-f]{64}$'::text))"
+    ],
+    [
+     "check",
+     "ck_katalog_eintraege_status",
+     "CHECK (((status)::text = ANY ((ARRAY['aktiv'::character varying, 'abgelaufen'::character varying, 'widerrufen'::character varying, 'entfallen'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_katalog_eintraege_typ",
+     "CHECK (((eintragstyp)::text = ANY ((ARRAY['psm_mittel'::character varying, 'sorte'::character varying, 'produkt'::character varying, 'preis'::character varying])::text[])))"
+    ],
+    [
+     "eindeutig",
+     "uq_katalog_eintraege",
+     "UNIQUE (tenant_id, quelle, eintragstyp, externe_id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_katalog_eintraege_erster_lauf",
+     "FOREIGN KEY (erster_lauf_id, tenant_id) REFERENCES domain_shared.katalog_importlaeufe(id, tenant_id) ON DELETE RESTRICT"
+    ],
+    [
+     "fremdschluessel",
+     "fk_katalog_eintraege_letzter_lauf",
+     "FOREIGN KEY (letzter_lauf_id, tenant_id) REFERENCES domain_shared.katalog_importlaeufe(id, tenant_id) ON DELETE RESTRICT"
+    ],
+    [
+     "fremdschluessel",
+     "katalog_eintraege_quelle_fkey",
+     "FOREIGN KEY (quelle) REFERENCES domain_shared.katalog_quellen(schluessel) ON DELETE RESTRICT"
+    ],
+    [
+     "primaerschluessel",
+     "katalog_eintraege_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_katalog_eintraege_erster_lauf",
+     "CREATE INDEX ix_katalog_eintraege_erster_lauf ON domain_shared.katalog_eintraege USING btree (erster_lauf_id, tenant_id)"
+    ],
+    [
+     "ix_katalog_eintraege_letzter_lauf",
+     "CREATE INDEX ix_katalog_eintraege_letzter_lauf ON domain_shared.katalog_eintraege USING btree (letzter_lauf_id, tenant_id)"
+    ],
+    [
+     "ix_katalog_eintraege_suche",
+     "CREATE INDEX ix_katalog_eintraege_suche ON domain_shared.katalog_eintraege USING btree (tenant_id, quelle, status)"
+    ],
+    [
+     "katalog_eintraege_pkey",
+     "CREATE UNIQUE INDEX katalog_eintraege_pkey ON domain_shared.katalog_eintraege USING btree (id)"
+    ],
+    [
+     "uq_katalog_eintraege",
+     "CREATE UNIQUE INDEX uq_katalog_eintraege ON domain_shared.katalog_eintraege USING btree (tenant_id, quelle, eintragstyp, externe_id)"
+    ]
+   ]
+  },
+  "domain_shared.katalog_importlaeufe": {
+   "regeln": [
+    [
+     "check",
+     "ck_katalog_importlaeufe_fertig",
+     "CHECK ((((status)::text <> 'fertig'::text) OR ((pruefsumme IS NOT NULL) AND (beendet_am IS NOT NULL))))"
+    ],
+    [
+     "check",
+     "ck_katalog_importlaeufe_pruefsumme",
+     "CHECK ((pruefsumme ~ '^[0-9a-f]{64}$'::text))"
+    ],
+    [
+     "check",
+     "ck_katalog_importlaeufe_status",
+     "CHECK (((status)::text = ANY ((ARRAY['laufend'::character varying, 'fertig'::character varying, 'fehler'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "katalog_importlaeufe_anzahl_entfallen_check",
+     "CHECK ((anzahl_entfallen >= 0))"
+    ],
+    [
+     "check",
+     "katalog_importlaeufe_anzahl_geaendert_check",
+     "CHECK ((anzahl_geaendert >= 0))"
+    ],
+    [
+     "check",
+     "katalog_importlaeufe_anzahl_neu_check",
+     "CHECK ((anzahl_neu >= 0))"
+    ],
+    [
+     "check",
+     "katalog_importlaeufe_anzahl_unveraendert_check",
+     "CHECK ((anzahl_unveraendert >= 0))"
+    ],
+    [
+     "eindeutig",
+     "uq_katalog_importlaeufe_bezug",
+     "UNIQUE (id, tenant_id)"
+    ],
+    [
+     "fremdschluessel",
+     "katalog_importlaeufe_quelle_fkey",
+     "FOREIGN KEY (quelle) REFERENCES domain_shared.katalog_quellen(schluessel) ON DELETE RESTRICT"
+    ],
+    [
+     "primaerschluessel",
+     "katalog_importlaeufe_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_katalog_importlaeufe_quelle",
+     "CREATE INDEX ix_katalog_importlaeufe_quelle ON domain_shared.katalog_importlaeufe USING btree (tenant_id, quelle, gestartet_am DESC)"
+    ],
+    [
+     "katalog_importlaeufe_pkey",
+     "CREATE UNIQUE INDEX katalog_importlaeufe_pkey ON domain_shared.katalog_importlaeufe USING btree (id)"
+    ],
+    [
+     "uq_katalog_importlaeufe_bezug",
+     "CREATE UNIQUE INDEX uq_katalog_importlaeufe_bezug ON domain_shared.katalog_importlaeufe USING btree (id, tenant_id)"
+    ]
+   ]
+  },
+  "domain_shared.katalog_quellen": {
+   "regeln": [
+    [
+     "check",
+     "ck_katalog_quellen_kommerziell",
+     "CHECK (((kommerziell)::text = ANY ((ARRAY['ja'::character varying, 'nein'::character varying, 'ungeklaert'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_katalog_quellen_schluessel",
+     "CHECK (((schluessel)::text ~ '^[a-z][a-z0-9_]*$'::text))"
+    ],
+    [
+     "check",
+     "ck_katalog_quellen_speicherung",
+     "CHECK (((speicherung)::text = ANY ((ARRAY['ja'::character varying, 'nein'::character varying, 'ungeklaert'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_katalog_quellen_weitergabe",
+     "CHECK (((weitergabe)::text = ANY ((ARRAY['ja'::character varying, 'nein'::character varying, 'ungeklaert'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_katalog_quellen_zugriff",
+     "CHECK (((zugriffsart)::text = ANY ((ARRAY['api'::character varying, 'datei'::character varying, 'web'::character varying])::text[])))"
+    ],
+    [
+     "primaerschluessel",
+     "katalog_quellen_pkey",
+     "PRIMARY KEY (schluessel)"
+    ]
+   ],
+   "indizes": [
+    [
+     "katalog_quellen_pkey",
+     "CREATE UNIQUE INDEX katalog_quellen_pkey ON domain_shared.katalog_quellen USING btree (schluessel)"
+    ]
+   ]
+  },
+  "domain_shared.katalog_quellen_freigaben": {
+   "regeln": [
+    [
+     "fremdschluessel",
+     "katalog_quellen_freigaben_quelle_fkey",
+     "FOREIGN KEY (quelle) REFERENCES domain_shared.katalog_quellen(schluessel) ON DELETE RESTRICT"
+    ],
+    [
+     "primaerschluessel",
+     "pk_katalog_quellen_freigaben",
+     "PRIMARY KEY (tenant_id, quelle)"
+    ]
+   ],
+   "indizes": [
+    [
+     "pk_katalog_quellen_freigaben",
+     "CREATE UNIQUE INDEX pk_katalog_quellen_freigaben ON domain_shared.katalog_quellen_freigaben USING btree (tenant_id, quelle)"
+    ]
+   ]
+  },
   "domain_shared.knowledge_improvement_proposals": {
    "regeln": [
     [
