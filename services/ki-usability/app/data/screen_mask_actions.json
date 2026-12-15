@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1014,
-    "screens_with_actions": 484,
+    "actions": 1016,
+    "screens_with_actions": 485,
     "domains": 52
   },
   "actions": [
@@ -22227,6 +22227,48 @@
         "commandEndpoint": null,
         "navigationRoute": null,
         "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:verkauf/dauerauftraege-liste:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (verkauf/dauerauftraege-liste)",
+      "category": "mask-action",
+      "domain": "verkauf",
+      "mask": "verkauf/dauerauftraege-liste",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "verkauf/dauerauftraege-liste",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:verkauf/dauerauftraege-liste:neu",
+      "label": "Dauerauftrag anlegen",
+      "description": "Dauerauftrag anlegen (verkauf/dauerauftraege-liste)",
+      "category": "mask-action",
+      "domain": "verkauf",
+      "mask": "verkauf/dauerauftraege-liste",
+      "intent_phrases": [
+        "Dauerauftrag anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "verkauf/dauerauftraege-liste",
+        "actionKey": "neu",
+        "commandEndpoint": null,
+        "navigationRoute": "/verkauf/dauerauftraege",
+        "command": null,
         "method": null,
         "dangerLevel": "safe"
       }

@@ -2544,6 +2544,35 @@ def build_finance_buchungsvorlagen_liste() -> dict[str, Any]:
     )
 
 
+def build_verkauf_dauerauftraege_liste() -> dict[str, Any]:
+    """Dauerauftraege finden und oeffnen (Abnahme 15.12.2026, Befund M2-VERKAUF-FACHVERTRAEGE): ohne Liste war ein
+    angelegter Dauerauftrag in der Oberflaeche nicht wieder auffindbar und die Deaktivierung nicht erreichbar.
+    Zeigt auch deaktivierte Auftraege (Spalte Aktiv); Deaktivieren steht in der Detailmaske."""
+    return _liste(
+        screen_id="verkauf/dauerauftraege-liste", domain="verkauf", title="Dauerauftraege",
+        subtitle="Wiederkehrende Auftraege je Kunde mit naechstem Termin",
+        endpoint="/api/v1/dauerauftraege?nur_aktive=false", row_route="/verkauf/dauerauftraege/{da_nr}",
+        bundle="verkauf",
+        columns=[
+            {"key": "da_nr", "label": "Dauerauftragsnummer", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "kunden_nr", "label": "Kundennummer", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "bezeichnung", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "da_naechster", "label": "Naechster Termin", "renderKind": "date", "sortable": True,
+             "priority": "primary"},
+            {"key": "perioden_typ", "label": "Turnus", "sortable": True, "filterable": True, "priority": "secondary"},
+            {"key": "aktiv", "label": "Aktiv", "renderKind": "boolean", "priority": "secondary"},
+        ],
+        actions=[
+            _neu("Dauerauftrag anlegen", "/verkauf/dauerauftraege"),
+            _EXPORT,
+        ],
+        row_actions=[],
+        purpose="Dauerauftraege finden, den naechsten Termin sehen und den Auftrag zum Pruefen oder Deaktivieren oeffnen.",
+        prompts=["Welche Dauerauftraege sind diesen Monat faellig?", "Zeige die Dauerauftraege von Kunde 10001."],
+        no_workflow="Liste ohne eigenen Ablauf; Deaktivieren erfolgt in der Detailmaske des Dauerauftrags.",
+    )
+
+
 def build_einkauf_warengruppen_liste() -> dict[str, Any]:
     """Warengruppen (dritte Ebene unter Haupt- und Oberwarengruppe): anlegen, bearbeiten, deaktivieren."""
     pfad = "/api/v1/stammdaten/warengruppen/{entity_id}/actions/"
@@ -4600,6 +4629,7 @@ LISTEN_SCREEN_BUILDERS = {
     "finance/wechselkurse": build_finance_wechselkurse_liste,
     "finance/buchungsvorlagen": build_finance_buchungsvorlagen_liste,
     "einkauf/warengruppen": build_einkauf_warengruppen_liste,
+    "verkauf/dauerauftraege-liste": build_verkauf_dauerauftraege_liste,
     "einkauf/zahlungsbedingungen": build_einkauf_zahlungsbedingungen_liste,
     "crm/wiedervorlagen": build_crm_wiedervorlagen_liste,
     "charge/liste": build_chargen_liste,
@@ -4734,6 +4764,7 @@ LISTEN_ROUTEN = {"einkauf/anfragen": "/einkauf/anfragen", "einkauf/angebote": "/
                 "finance/wechselkurse": "/finance/wechselkurse",
                 "finance/buchungsvorlagen": "/finance/buchungsvorlagen",
                 "einkauf/warengruppen": "/einkauf/warengruppen",
+                "verkauf/dauerauftraege-liste": "/verkauf/dauerauftraege-liste",
                 "einkauf/zahlungsbedingungen": "/einkauf/zahlungsbedingungen",
                 "crm/wiedervorlagen": "/crm/wiedervorlagen",
                 "charge/liste": "/charge/liste",

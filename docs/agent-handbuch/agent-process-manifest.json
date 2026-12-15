@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14",
+  "generatedAt": "2026-12-15",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -27372,6 +27372,43 @@
           "commandEndpoint": "/api/v1/dauerauftraege/{entity_id}/actions/deaktivieren",
           "method": "POST",
           "stubReason": null
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": []
+    },
+    {
+      "mask_id": "verkauf/dauerauftraege-liste",
+      "title": "Dauerauftraege",
+      "domain": "verkauf",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/verkauf__dauerauftraege-liste/:entityId",
+      "agent_contract_url": "/api/v1/masks/verkauf/dauerauftraege-liste/agent-contract",
+      "screen_definition_url": "/api/v1/masks/verkauf/dauerauftraege-liste/screen-definition",
+      "readiness_url": "/api/v1/masks/verkauf/dauerauftraege-liste/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "neu",
+          "label": "Dauerauftrag anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Oeffnet die Anlage; Rechte prueft deren Anlageweg."
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
         }
       ],
       "sensitive_fields": [],
