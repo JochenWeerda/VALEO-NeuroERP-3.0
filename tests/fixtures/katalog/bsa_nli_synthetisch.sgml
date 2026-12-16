@@ -1,0 +1,61 @@
+<000>1
+<190>DE
+<010>NLI SYN  00001
+<500>Hordeum vulgare L.
+<510>Wintergerste
+<511>HORDE_VUL
+<540>20200115 Probegerste
+<541>20200615 Probegerste
+<542>20210301 Probegerste
+<600>PZ 17-204
+<210>SYN 00001
+<220>20190115
+<111>SYN 00001
+<610>20210415
+<620>20311231
+<665>20311231
+<730>Probezucht GmbH
+<731>Erika Beispielperson
+<732>Probezucht GmbH
+<740>Max Mustervertreter, Musterweg 1, 99999 Musterstadt
+<900>Open pollinated variety
+<310>AT NLI 20190101  Probegerste
+<000>1
+<190>DE
+<010>NLI SYN 00002
+<500>Trifolium repens L.
+<510>Weißklee
+<511>TRFOL_REP
+<540>20220510 Probeklee Süß
+<600>PZK 3
+<210>SYN 00002
+<220>20150301
+<111>SYN 00002
+<610>20170601
+<666>WDR 20240131
+<730>Probesaaten AG
+<731>
+<000>1
+<190>DE
+<010>NLI SYN   00003
+<500>Zea mays L.
+<510>Mais
+<511>ZEAAA_MAY
+<600>SYN-Z 2026
+<210>SYN 00003
+<220>20260110
+<730>Probezucht GmbH
+<900>Single cross hybrid
+<000>1
+<190>DE
+<500>Satz ohne Register wird uebergangen
+<000>1
+<190>DE
+<010>NLI SYN 00004
+<500>Avena sativa L.
+<510>Hafer
+<600>Altprobe
+<210>SYN 00004
+<610>20050101
+<665>20251231
+<730>Probezucht GmbH
