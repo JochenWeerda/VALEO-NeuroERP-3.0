@@ -12,5 +12,18 @@ runs:
         sudo mkdir -p /etc/docker
         if [ -s /etc/docker/daemon.json ]; then base=$(sudo cat /etc/docker/daemon.json); else base='{}'; fi
         echo "$base" | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' | sudo tee /etc/docker/daemon.json >/dev/null
+        # Der Neustart des Daemons haelt laufende Service-Container an (Datenbank des Jobs) - danach wieder starten
+        laufend=$(docker ps -q)
         sudo systemctl restart docker
+        if [ -n "$laufend" ]; then
+          docker start $laufend >/dev/null
+          for id in $laufend; do
+            for _ in $(seq 1 60); do
+              zustand=$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}' "$id")
+              case "$zustand" in healthy|running) break ;; esac
+              sleep 2
+            done
+            echo "Container $id: $zustand"
+          done
+        fi
         docker info --format '{{json .RegistryConfig.Mirrors}}'
