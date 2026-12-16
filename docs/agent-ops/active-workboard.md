@@ -11,9 +11,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M0-HYBRID-INTELLIGENCE-SPONSORING-20261216 — reserviert
+## M0-HYBRID-INTELLIGENCE-SPONSORING-20261216 — zur Abnahme
 
 **Owner:** ChatGPT (Dokumentation, 16.12.2026). **Ziel:** Zweisprachige öffentliche Positionierung und nachvollziehbare Sponsoring-Evidenz, ohne Produktreife oder Freigabestatus zu überzeichnen. **Dateibesitz:** Root-README, docs/project-context/hybrid-enterprise-intelligence.md, dieser Workboard-Eintrag. **Abnahme:** Links zu ADR-086 und datierten Nachweisen, synthetischer Demo-Fall mit negativen Kontrollfällen, menschliche Freigabe bei Pflichtfreigaben, keine Code-/DB-/Runtime-Änderung. Branch: `docs/hybrid-intelligence-sponsoring-20261216`; Review über PR.
+
+Stand 16.12.2026: README DE/EN und [Innovationsprofil](../project-context/hybrid-enterprise-intelligence.md) erstellt; ADR-086 als normative Grenze verlinkt, Diagramm, Demo-Abnahmeplan und negative Kontrollfälle dokumentiert. Keine laufenden Systeme geändert. Keine neue Testausführung, Screenshots oder Ressourcenmessung; diese bleiben offene Evidenz. Doku-Review und CI stehen aus.
 
 ## M4-CRM-INFOKARTE-20261214 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
 
