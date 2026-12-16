@@ -2889,12 +2889,14 @@ def _dateiquelle_felder(neu: bool) -> list[dict[str, Any]]:
         {"key": "anbieter", "label": "Hersteller/Lieferant (Organisation)", "type": "text"},
         {"key": "format", "label": "Format", "type": "select", "required": neu, "options": [
             {"value": "csv", "label": "CSV"}, {"value": "xlsx", "label": "Excel (xlsx)"},
-            {"value": "json", "label": "JSON"}, {"value": "xml", "label": "XML"}]},
+            {"value": "json", "label": "JSON"}, {"value": "xml", "label": "XML"},
+            {"value": "pdf", "label": "PDF (Tabelle oder KI-Vorschlag)"}]},
         {"key": "feldzuordnung", "label": "Feldzuordnung (JSON: Zielfeld -> Spalte)", "type": "textarea",
          "required": neu, "helpText": 'Beispiel: {"externe_id": "Art.-Nr.", "bezeichnung": "Bezeichnung", '
                                       '"koerner_je_eh": "Koerner/EH"}; Merkmale als "merkmal:<name>".'},
         {"key": "einstellungen", "label": "Leseeinstellungen (JSON)", "type": "textarea",
-         "helpText": "trennzeichen, kodierung, kopfzeile, blatt, datensatzpfad, datensatz, dezimal"},
+         "helpText": "trennzeichen, kodierung, kopfzeile, blatt, datensatzpfad, datensatz, dezimal; PDF: "
+                     "lesart tabelle oder ki (KI-Vorschlag ueber das LLM-Gateway, Uebernahme erst im Abgleich)"},
         {"key": "partner_id", "label": "Lieferant (nur Preisdateien)", "type": "select",
          "optionsSource": {"endpoint": "/api/v1/einkauf/lieferanten", "valueKey": "partner_id",
                            "labelKey": "firmenname"},
@@ -2965,6 +2967,16 @@ def build_einkauf_katalog_dateiquellen_liste() -> dict[str, Any]:
                  {"key": "inhalt", "label": "Excel-Datei", "type": "file", "required": True,
                   "helpText": "Excel-Arbeitsmappe (.xlsx) bis 10 MB; die Feldzuordnung der Konfiguration gilt.",
                   "fileContent": {"encoding": "base64", "accept": [".xlsx"], "maxBytes": 10485760}},
+                 {"key": "synthetisch", "label": "Nur Testdaten (ohne Freischaltung)", "type": "checkbox"}]},
+            {"key": "katalog_pdf_importieren", "label": "PDF importieren", "dangerLevel": "moderate",
+             "permission": "stammdaten.katalogdatei.import",
+             "commandEndpoint": basis + "/{entity_id}/actions/import-dokument", "method": "POST",
+             "visibleWhen": {"field": "format", "values": ["pdf"]},
+             "requiresConfirmation": True, "requiresIdempotencyKey": True, "inputFields": [
+                 {"key": "inhalt", "label": "PDF-Datei", "type": "file", "required": True,
+                  "helpText": "Preisliste oder Datenblatt (.pdf) bis 10 MB; Tabellen werden direkt gelesen, mit "
+                              "Lesart ki schlaegt das Sprachmodell die Datensaetze vor.",
+                  "fileContent": {"encoding": "base64", "accept": [".pdf"], "maxBytes": 10485760}},
                  {"key": "synthetisch", "label": "Nur Testdaten (ohne Freischaltung)", "type": "checkbox"}]},
             {"key": "preise_uebernehmen", "label": "Preise uebernehmen", "dangerLevel": "moderate",
              "permission": "stammdaten.katalog.preise", "requiresConfirmation": True, "requiresIdempotencyKey": True,

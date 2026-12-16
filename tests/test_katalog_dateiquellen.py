@@ -65,7 +65,7 @@ def test_zuordnung_wird_gegen_die_zielfelder_geprueft():
     with pytest.raises(ZuordnungUngueltig, match="Datensatz-Element"):
         zuordnung_pruefen("sorte", SAAT_ZUORDNUNG, "xml", {})
     with pytest.raises(ZuordnungUngueltig, match="Format"):
-        zuordnung_pruefen("sorte", SAAT_ZUORDNUNG, "pdf", {})
+        zuordnung_pruefen("sorte", SAAT_ZUORDNUNG, "docx", {})
     assert zuordnung_pruefen("produkt", {"externe_id": " A ", "bezeichnung": "B", "merkmal:n_gehalt": "N"},
                              "csv", {})["externe_id"] == "A"
 

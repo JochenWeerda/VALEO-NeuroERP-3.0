@@ -107,7 +107,8 @@
     "app/core/screen_definitions.py",
     "app/core/screen_definitions_listen.py",
     "app/domains/agrar/api/duenger.py",
-    "app/finance/berichtsengine.py"
+    "app/finance/berichtsengine.py",
+    "app/services/katalog/dateiquellen.py"
    ],
    "worker": [],
    "identitaet": {
@@ -298,6 +299,7 @@
     "app/crm/seed.py",
     "app/domains/agrar/api/saatgut.py",
     "app/services/ist_aggregation_service.py",
+    "app/services/katalog/dateiquellen.py",
     "app/services/whatsapp_intake_service.py"
    ],
    "worker": [],

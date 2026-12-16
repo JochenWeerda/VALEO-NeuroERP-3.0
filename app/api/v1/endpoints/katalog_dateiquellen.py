@@ -4,7 +4,8 @@ Fachlogik in ``app/services/katalog/dateiquellen.py`` und ``datei_provider.py``.
 die Stammdatenpflege; ein echter Import setzt die Freischaltung der Registerquelle voraus (Plattformverwaltung, bei
 Mandantenquellen mit bestaetigtem Nutzungsrecht). Der Datei-Upload (multipart) nimmt alle Formate an, der Textweg
 (``actions/import-text``) dient der Maske fuer UTF-8-Dateien (CSV, JSON, XML), der Dokumentweg
-(``actions/import-dokument``) fuer Excel als Base64 bis 10 MB.
+(``actions/import-dokument``) fuer Excel und PDF als Base64 bis 10 MB. PDF liest Tabellen ohne KI oder, mit Lesart
+``ki``, ueber das LLM-Gateway des Mandanten als Vorschlag.
 """
 from __future__ import annotations
 
@@ -27,7 +28,7 @@ from app.services.katalog.datei_provider import ZuordnungUngueltig, zielfelder
 
 router = APIRouter(prefix="/stammdaten/katalog/dateiquellen", tags=["Stammdaten - Katalogquellen"])
 
-Format = Literal["csv", "xlsx", "json", "xml"]
+Format = Literal["csv", "xlsx", "json", "xml", "pdf"]
 Eintragstyp = Literal["psm_mittel", "sorte", "produkt", "preis"]
 Objekt = Union[dict[str, Any], str]
 WIRTSCHAFTSJAHR = r"^[0-9]{4}/[0-9]{2}$"
@@ -248,7 +249,7 @@ def importieren_text(dateiquelle_id: str, body: TextImportIn, request: Request,
 
 
 @router.post("/{dateiquelle_id}/actions/import-dokument", response_model=DateiImportlaufOut, status_code=201,
-             summary="Katalogdatei als Base64-Dokument importieren (Maske: Excel)",
+             summary="Katalogdatei als Base64-Dokument importieren (Maske: Excel, PDF)",
              dependencies=SCHREIBEN["STAMMDATEN"])
 def importieren_dokument(dateiquelle_id: str, body: DokumentImportIn, request: Request,
                          tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> dict:
