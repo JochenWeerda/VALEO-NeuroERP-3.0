@@ -605,6 +605,10 @@
       "path": "einkauf/katalog-importlaeufe"
     },
     {
+      "module": "@/pages/einkauf/katalog-rechteanfragen",
+      "path": "einkauf/katalog-rechteanfragen"
+    },
+    {
       "module": "@/pages/einkauf/katalog-eintraege",
       "path": "einkauf/katalog-eintraege"
     },

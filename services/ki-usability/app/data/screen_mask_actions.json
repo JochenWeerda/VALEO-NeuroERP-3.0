@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1042,
-    "screens_with_actions": 494,
+    "actions": 1047,
+    "screens_with_actions": 495,
     "domains": 52
   },
   "actions": [
@@ -11894,6 +11894,98 @@
       }
     },
     {
+      "id": "mask:einkauf/katalog-rechteanfragen:anfrage_anlegen",
+      "label": "Anfrage vorbereiten",
+      "description": "Anfrage vorbereiten (einkauf/katalog-rechteanfragen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-rechteanfragen",
+      "intent_phrases": [
+        "Anfrage vorbereiten"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/katalog-rechteanfragen",
+        "actionKey": "anfrage_anlegen",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/rechteanfragen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.rechteanfrage.create",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-rechteanfragen:beantworten",
+      "label": "Antwort festhalten",
+      "description": "Antwort festhalten (einkauf/katalog-rechteanfragen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-rechteanfragen",
+      "intent_phrases": [
+        "Antwort festhalten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/katalog-rechteanfragen",
+        "actionKey": "beantworten",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/rechteanfragen/{entity_id}/actions/beantworten",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.rechteanfrage.beantworten",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-rechteanfragen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (einkauf/katalog-rechteanfragen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-rechteanfragen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/katalog-rechteanfragen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-rechteanfragen:versendet",
+      "label": "Als versendet festhalten",
+      "description": "Als versendet festhalten (einkauf/katalog-rechteanfragen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-rechteanfragen",
+      "intent_phrases": [
+        "Als versendet festhalten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/katalog-rechteanfragen",
+        "actionKey": "versendet",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/rechteanfragen/{entity_id}/actions/versendet",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.rechteanfrage.versenden",
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:einkauf/katalogquellen:export",
       "label": "CSV-Export",
       "description": "CSV-Export (einkauf/katalogquellen)",
@@ -11960,6 +12052,31 @@
         "command": null,
         "method": "POST",
         "permission": "stammdaten.katalogquelle.importieren",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalogquellen:rechte_setzen",
+      "label": "Rechtelage setzen",
+      "description": "Rechtelage setzen (einkauf/katalogquellen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalogquellen",
+      "intent_phrases": [
+        "Rechtelage setzen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/katalogquellen",
+        "actionKey": "rechte_setzen",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/quellen/{entity_id}/rechte",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "stammdaten.katalogquelle.rechte",
         "requiresConfirmation": true,
         "dangerLevel": "moderate"
       }

@@ -1782,6 +1782,23 @@
         ]
       ]
     },
+    "einkauf/katalog-rechteanfragen": {
+      "stammdaten.rechteanfrage.create": [
+        [
+          "admin"
+        ]
+      ],
+      "stammdaten.rechteanfrage.versenden": [
+        [
+          "admin"
+        ]
+      ],
+      "stammdaten.rechteanfrage.beantworten": [
+        [
+          "admin"
+        ]
+      ]
+    },
     "einkauf/katalogquellen": {
       "stammdaten.katalogquelle.freischalten": [
         [
@@ -1801,6 +1818,11 @@
           "LAGER_BEARBEITEN",
           "SALES_ADMIN",
           "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "stammdaten.katalogquelle.rechte": [
+        [
           "admin"
         ]
       ]

@@ -14757,6 +14757,48 @@
       ]
     },
     {
+      "mask_id": "einkauf/katalog-rechteanfragen",
+      "title": "Rechteanfragen",
+      "domain": "einkauf",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/einkauf__katalog-rechteanfragen/:entityId",
+      "agent_contract_url": "/api/v1/masks/einkauf/katalog-rechteanfragen/agent-contract",
+      "screen_definition_url": "/api/v1/masks/einkauf/katalog-rechteanfragen/screen-definition",
+      "readiness_url": "/api/v1/masks/einkauf/katalog-rechteanfragen/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        },
+        {
+          "key": "anfrage_anlegen",
+          "label": "Anfrage vorbereiten",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "stammdaten.rechteanfrage.create",
+          "commandEndpoint": "/api/v1/stammdaten/katalog/rechteanfragen",
+          "method": "POST",
+          "stubReason": null
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "einkauf.bestellung.list",
+        "einkauf.bestellung.status",
+        "einkauf.angebot.bestellen",
+        "einkauf.anlieferavis.wareneingang"
+      ]
+    },
+    {
       "mask_id": "einkauf/katalogquellen",
       "title": "Katalogquellen",
       "domain": "einkauf",

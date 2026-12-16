@@ -22182,8 +22182,18 @@
    "regeln": [
     [
      "check",
+     "ck_katalog_quellen_abruf",
+     "CHECK (((abruf_automatisiert)::text = ANY ((ARRAY['ja'::character varying, 'nein'::character varying, 'ungeklaert'::character varying])::text[])))"
+    ],
+    [
+     "check",
      "ck_katalog_quellen_kommerziell",
      "CHECK (((kommerziell)::text = ANY ((ARRAY['ja'::character varying, 'nein'::character varying, 'ungeklaert'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_katalog_quellen_rechtestatus",
+     "CHECK (((rechtestatus)::text = ANY ((ARRAY['open_data'::character varying, 'permission_required'::character varying, 'permission_requested'::character varying, 'permission_granted'::character varying, 'contract_required'::character varying, 'restricted'::character varying, 'revoked'::character varying])::text[])))"
     ],
     [
      "check",
@@ -22194,6 +22204,16 @@
      "check",
      "ck_katalog_quellen_speicherung",
      "CHECK (((speicherung)::text = ANY ((ARRAY['ja'::character varying, 'nein'::character varying, 'ungeklaert'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_katalog_quellen_veraenderung",
+     "CHECK (((veraenderung)::text = ANY ((ARRAY['ja'::character varying, 'nein'::character varying, 'ungeklaert'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_katalog_quellen_verarbeitung",
+     "CHECK (((verarbeitung)::text = ANY ((ARRAY['ja'::character varying, 'nein'::character varying, 'ungeklaert'::character varying])::text[])))"
     ],
     [
      "check",
@@ -22235,6 +22255,60 @@
     [
      "pk_katalog_quellen_freigaben",
      "CREATE UNIQUE INDEX pk_katalog_quellen_freigaben ON domain_shared.katalog_quellen_freigaben USING btree (tenant_id, quelle)"
+    ]
+   ]
+  },
+  "domain_shared.katalog_rechteanfragen": {
+   "regeln": [
+    [
+     "check",
+     "ck_rechteanfragen_adressat",
+     "CHECK ((length(btrim((adressat)::text)) > 0))"
+    ],
+    [
+     "check",
+     "ck_rechteanfragen_antwort",
+     "CHECK ((((status)::text <> ALL ((ARRAY['erteilt'::character varying, 'abgelehnt'::character varying])::text[])) OR (antwort_am IS NOT NULL)))"
+    ],
+    [
+     "check",
+     "ck_rechteanfragen_erteilt",
+     "CHECK ((((status)::text <> 'erteilt'::text) OR ((nachweis_dokument_id IS NOT NULL) AND (nachweis_mandant IS NOT NULL) AND (antwort_am IS NOT NULL))))"
+    ],
+    [
+     "check",
+     "ck_rechteanfragen_kanal",
+     "CHECK (((kanal)::text = ANY ((ARRAY['email'::character varying, 'brief'::character varying, 'formular'::character varying, 'telefon'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_rechteanfragen_status",
+     "CHECK (((status)::text = ANY ((ARRAY['vorbereitet'::character varying, 'versendet'::character varying, 'erteilt'::character varying, 'abgelehnt'::character varying, 'zurueckgezogen'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_rechteanfragen_versendet",
+     "CHECK ((((status)::text = 'vorbereitet'::text) OR ((status)::text = 'zurueckgezogen'::text) OR (versendet_am IS NOT NULL)))"
+    ],
+    [
+     "fremdschluessel",
+     "katalog_rechteanfragen_quelle_fkey",
+     "FOREIGN KEY (quelle) REFERENCES domain_shared.katalog_quellen(schluessel) ON DELETE RESTRICT"
+    ],
+    [
+     "primaerschluessel",
+     "katalog_rechteanfragen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_rechteanfragen_offen",
+     "CREATE INDEX ix_rechteanfragen_offen ON domain_shared.katalog_rechteanfragen USING btree (wiedervorlage_am) WHERE ((status)::text = ANY ((ARRAY['vorbereitet'::character varying, 'versendet'::character varying])::text[]))"
+    ],
+    [
+     "katalog_rechteanfragen_pkey",
+     "CREATE UNIQUE INDEX katalog_rechteanfragen_pkey ON domain_shared.katalog_rechteanfragen USING btree (id)"
     ]
    ]
   },

@@ -396,8 +396,12 @@
   "mask:einkauf/funktionale-gruppen:bearbeiten",
   "mask:einkauf/funktionale-gruppen:deaktivieren",
   "mask:einkauf/funktionale-gruppen:neu",
+  "mask:einkauf/katalog-rechteanfragen:anfrage_anlegen",
+  "mask:einkauf/katalog-rechteanfragen:beantworten",
+  "mask:einkauf/katalog-rechteanfragen:versendet",
   "mask:einkauf/katalogquellen:freischalten",
   "mask:einkauf/katalogquellen:importieren",
+  "mask:einkauf/katalogquellen:rechte_setzen",
   "mask:einkauf/katalogquellen:sperren",
   "mask:einkauf/psm-fristen:erfassen",
   "mask:einkauf/supplier:bearbeiten",
@@ -608,7 +612,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 759,
+  "kein_endpunkt": 760,
   "pfadparameter": 7
  }
 }

@@ -43045,7 +43045,8 @@
           ],
           "read_by": [
             "app/core/database.py",
-            "app/domains/operations/models.py"
+            "app/domains/operations/models.py",
+            "app/services/katalog/rechte.py"
           ]
         },
         "ops_enni_meldungen": {
@@ -59489,7 +59490,8 @@
             "id"
           ],
           "read_by": [
-            "app/services/katalog/import_lauf.py"
+            "app/services/katalog/import_lauf.py",
+            "app/services/katalog/rechte.py"
           ],
           "written_by": [
             "app/services/katalog/import_lauf.py"
@@ -59571,6 +59573,31 @@
               "name": "aktualisiert_am",
               "nullable": false,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "rechtestatus",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "abruf_automatisiert",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "verarbeitung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "veraenderung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "datenlizenz_kennung",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [],
@@ -59581,7 +59608,11 @@
             "schluessel"
           ],
           "read_by": [
+            "app/services/katalog/rechte.py",
             "app/services/katalog/register.py"
+          ],
+          "written_by": [
+            "app/services/katalog/rechte.py"
           ]
         },
         "katalog_quellen_freigaben": {
@@ -59640,6 +59671,108 @@
           ],
           "written_by": [
             "app/services/katalog/register.py"
+          ]
+        },
+        "katalog_rechteanfragen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "adressat",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "kanal",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "gegenstand",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "versendet_am",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "wiedervorlage_am",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "antwort_am",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "antwort",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "nachweis_mandant",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "nachweis_dokument_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "geaendert_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "geaendert_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "quelle",
+              "references": "domain_shared.katalog_quellen.schluessel"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/katalog/rechte.py"
+          ],
+          "written_by": [
+            "app/services/katalog/rechte.py"
           ]
         },
         "knowledge_improvement_proposals": {

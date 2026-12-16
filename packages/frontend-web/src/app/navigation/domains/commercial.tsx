@@ -947,6 +947,14 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         mcp: { businessDomain: 'procurement', scope: 'procurement:read' },
       },
       {
+        id: 'katalog-rechteanfragen',
+        label: 'Rechteanfragen',
+        icon: Package,
+        module: '@/pages/einkauf/katalog-rechteanfragen',
+        keywords: ['rechteanfragen', 'rechteklaerung', 'datenlizenz', 'nutzungsrecht', 'wiedervorlage'],
+        mcp: { businessDomain: 'procurement', scope: 'procurement:read' },
+      },
+      {
         id: 'katalog-eintraege',
         label: 'Katalogeintraege',
         icon: Package,

@@ -130,7 +130,7 @@ _EINTRAG_FILTER = ("tenant_id = :t AND (CAST(:q AS text) IS NULL OR quelle = :q)
                    "AND (CAST(:such AS text) IS NULL OR bezeichnung ILIKE :such OR externe_id ILIKE :such)")
 _SQL_EINTRAEGE_ANZAHL = "SELECT count(*) FROM domain_shared.katalog_eintraege WHERE " + _EINTRAG_FILTER
 _SQL_EINTRAEGE = ("SELECT id, quelle, eintragstyp, externe_id, bezeichnung, gueltig_bis, status, synthetisch, "
-                  "aktualisiert_am FROM domain_shared.katalog_eintraege WHERE " + _EINTRAG_FILTER
+                  "aktualisiert_am, letzter_lauf_id FROM domain_shared.katalog_eintraege WHERE " + _EINTRAG_FILTER
                   + " ORDER BY bezeichnung, externe_id LIMIT :l OFFSET :o")
 
 
@@ -141,4 +141,13 @@ def eintraege(db: Session, tenant_id: str, quelle: Optional[str] = None, suche: 
     gesamt = db.execute(text(_SQL_EINTRAEGE_ANZAHL),
                         parameter).scalar_one()
     zeilen = [dict(z) for z in db.execute(text(_SQL_EINTRAEGE), {**parameter, "l": limit, "o": offset}).mappings()]
+    from app.services.katalog.rechte import herkunft  # Quellenkennzeichnung je Eintrag (ADR Punkt 28)
+
+    je_lauf: dict[tuple[str, str], dict[str, Any]] = {}
+    for zeile in zeilen:
+        schluessel = (zeile["quelle"], zeile["letzter_lauf_id"])
+        if schluessel not in je_lauf:
+            je_lauf[schluessel] = herkunft(db, tenant_id, *schluessel)
+        zeile["herkunft"] = je_lauf[schluessel]
+        zeile["quellenangabe"] = je_lauf[schluessel]["quellenangabe"]
     return {"items": zeilen, "total": gesamt}

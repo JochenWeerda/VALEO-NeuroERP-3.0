@@ -4753,7 +4753,7 @@
       "version": "1.0.0"
     },
     "einkauf/katalog-eintraege": {
-      "definition_hash": "f2eb3035d45f2119b9b9475e29872fb943fca373ffd9ae423227b167ce52477a",
+      "definition_hash": "905d64a7e5db89ff7d5152a5e74c609e5f67c026ec46f6b23e2ab30c99f8b4b7",
       "gates_passed": [
         "A",
         "B",
@@ -4774,8 +4774,19 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "einkauf/katalog-rechteanfragen": {
+      "definition_hash": "5cfe7c897086d1ea277d9aaafc0f8e2ed6067e9bb743338275704670a7155680",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "einkauf/katalogquellen": {
-      "definition_hash": "3bbb653765ac8e299679ea1d80e98e45ebb423e2c4438465aeb2e867db03d69a",
+      "definition_hash": "148404cffd092134a7980b786dfce11bd5f0a26720a53286465801cdf92ae57e",
       "gates_passed": [
         "A",
         "B",
