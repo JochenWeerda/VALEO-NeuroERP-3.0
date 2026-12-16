@@ -953,6 +953,17 @@
           "admin"
         ]
       ],
+      "artikel.rollen.setzen": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
       "artikel.kennung.beenden": [
         [
           "EINKAUF_ADMIN",

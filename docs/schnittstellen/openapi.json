@@ -112946,6 +112946,18 @@
       },
       "MengeneinheitengruppeCreate": {
         "properties": {
+          "abrechnung_einheit": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abrechnung Einheit"
+          },
           "bestand_einheit": {
             "maxLength": 10,
             "title": "Bestand Einheit",
@@ -112984,6 +112996,30 @@
             ],
             "title": "Preis Einheit"
           },
+          "transport_einheit": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport Einheit"
+          },
+          "verpackung_einheit": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verpackung Einheit"
+          },
           "vk_einheit": {
             "anyOf": [
               {
@@ -113007,6 +113043,17 @@
       },
       "MengeneinheitengruppeOut": {
         "properties": {
+          "abrechnung_einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abrechnung Einheit"
+          },
           "aktiv": {
             "title": "Aktiv",
             "type": "boolean"
@@ -113053,6 +113100,28 @@
               }
             ],
             "title": "Preis Einheit"
+          },
+          "transport_einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transport Einheit"
+          },
+          "verpackung_einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verpackung Einheit"
           },
           "vk_einheit": {
             "anyOf": [
@@ -150334,6 +150403,65 @@
         "title": "Roles",
         "type": "object"
       },
+      "RolleOut": {
+        "properties": {
+          "angelegt_am": {
+            "format": "date-time",
+            "title": "Angelegt Am",
+            "type": "string"
+          },
+          "angelegt_von": {
+            "title": "Angelegt Von",
+            "type": "string"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "rolle": {
+            "title": "Rolle",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "rolle",
+          "bezeichnung",
+          "angelegt_von",
+          "angelegt_am"
+        ],
+        "title": "RolleOut",
+        "type": "object"
+      },
+      "RollenIn": {
+        "properties": {
+          "rollen": {
+            "description": "Alle Rollen des Artikels (ersetzt die bisherigen)",
+            "items": {
+              "enum": [
+                "handelsware",
+                "rohstoff",
+                "produktionsartikel",
+                "dienstleistung",
+                "leergut_pfand"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Rollen",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rollen"
+        ],
+        "title": "RollenIn",
+        "type": "object"
+      },
       "RoundingMode": {
         "enum": [
           "half_up",
@@ -165473,6 +165601,18 @@
               }
             ],
             "title": "Faktor4"
+          },
+          "gueltig_ab": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Ab"
           }
         },
         "title": "Stufenfaktoren",
@@ -243670,6 +243810,118 @@
           }
         ],
         "summary": "Merkmalwert setzen",
+        "tags": [
+          "inventory",
+          "articles"
+        ]
+      }
+    },
+    "/api/v1/articles/{artikel_id}/rollen": {
+      "get": {
+        "operationId": "liste_api_v1_articles__artikel_id__rollen_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artikel_id",
+            "required": true,
+            "schema": {
+              "title": "Artikel Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RolleOut"
+                  },
+                  "title": "Response Liste Api V1 Articles  Artikel Id  Rollen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rollen des Artikels",
+        "tags": [
+          "inventory",
+          "articles"
+        ]
+      },
+      "put": {
+        "operationId": "setzen_api_v1_articles__artikel_id__rollen_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artikel_id",
+            "required": true,
+            "schema": {
+              "title": "Artikel Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RollenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RolleOut"
+                  },
+                  "title": "Response Setzen Api V1 Articles  Artikel Id  Rollen Put",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rollen des Artikels setzen",
         "tags": [
           "inventory",
           "articles"

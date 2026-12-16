@@ -16066,6 +16066,7 @@
             "app/services/mask_rollout_summary_service.py",
             "app/services/mcp_execution_service.py",
             "app/services/o2c_chain_service.py",
+            "app/services/preisbezug_position.py",
             "app/services/procurement_match_service.py",
             "app/services/procurement_service.py",
             "app/services/psm_fristen.py",
@@ -32984,6 +32985,59 @@
           ],
           "written_by": [
             "app/services/artikel_vorlagen.py"
+          ]
+        },
+        "artikel_rollen": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "artikel_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "rolle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "artikel_id",
+              "references": "domain_inventory.articles.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.articles.tenant_id"
+            }
+          ],
+          "owner_domain": "inventory",
+          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id",
+            "artikel_id",
+            "rolle"
+          ],
+          "read_by": [
+            "app/services/artikel_rollen.py"
+          ],
+          "written_by": [
+            "app/services/artikel_rollen.py"
           ]
         },
         "artikel_vorlagen": {
@@ -52636,6 +52690,16 @@
               "name": "updated_at",
               "nullable": false,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "gueltig_ab",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
             }
           ],
           "foreign_keys": [
@@ -52935,6 +52999,21 @@
               "name": "created_at",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "abrechnung_einheit",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "verpackung_einheit",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "transport_einheit",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [],

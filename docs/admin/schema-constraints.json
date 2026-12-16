@@ -12292,6 +12292,31 @@
     ]
    ]
   },
+  "domain_inventory.artikel_rollen": {
+   "regeln": [
+    [
+     "check",
+     "ck_artikel_rollen_rolle",
+     "CHECK (((rolle)::text = ANY ((ARRAY['handelsware'::character varying, 'rohstoff'::character varying, 'produktionsartikel'::character varying, 'dienstleistung'::character varying, 'leergut_pfand'::character varying])::text[])))"
+    ],
+    [
+     "fremdschluessel",
+     "fk_artikel_rollen_artikel",
+     "FOREIGN KEY (artikel_id, tenant_id) REFERENCES domain_inventory.articles(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "primaerschluessel",
+     "pk_artikel_rollen",
+     "PRIMARY KEY (tenant_id, artikel_id, rolle)"
+    ]
+   ],
+   "indizes": [
+    [
+     "pk_artikel_rollen",
+     "CREATE UNIQUE INDEX pk_artikel_rollen ON domain_inventory.artikel_rollen USING btree (tenant_id, artikel_id, rolle)"
+    ]
+   ]
+  },
   "domain_inventory.artikel_vorlagen": {
    "regeln": [
     [
@@ -19550,6 +19575,16 @@
   "domain_shared.artikel_gebindefaktoren": {
    "regeln": [
     [
+     "ausschluss",
+     "ex_gebindefaktor_ueberlappung",
+     "EXCLUDE USING gist (tenant_id WITH =, einheit_kuerzel WITH =, stufe WITH =, artikel_id WITH =, daterange(gueltig_ab, gueltig_bis, '[]'::text) WITH &&)"
+    ],
+    [
+     "check",
+     "ck_gebindefaktor_gueltigkeit",
+     "CHECK (((gueltig_bis IS NULL) OR (gueltig_bis >= gueltig_ab)))"
+    ],
+    [
      "check",
      "ck_gebindefaktor_stufe",
      "CHECK ((stufe = 3))"
@@ -19557,7 +19592,7 @@
     [
      "eindeutig",
      "uq_gebindefaktor",
-     "UNIQUE (tenant_id, einheit_kuerzel, stufe, artikel_id)"
+     "UNIQUE (tenant_id, einheit_kuerzel, stufe, artikel_id, gueltig_ab)"
     ],
     [
      "fremdschluessel",
@@ -19581,12 +19616,16 @@
      "CREATE UNIQUE INDEX artikel_gebindefaktoren_pkey ON domain_shared.artikel_gebindefaktoren USING btree (id)"
     ],
     [
+     "ex_gebindefaktor_ueberlappung",
+     "CREATE INDEX ex_gebindefaktor_ueberlappung ON domain_shared.artikel_gebindefaktoren USING gist (tenant_id, einheit_kuerzel, stufe, artikel_id, daterange(gueltig_ab, gueltig_bis, '[]'::text))"
+    ],
+    [
      "ix_gebindefaktor_artikel",
      "CREATE INDEX ix_gebindefaktor_artikel ON domain_shared.artikel_gebindefaktoren USING btree (artikel_id, tenant_id)"
     ],
     [
      "uq_gebindefaktor",
-     "CREATE UNIQUE INDEX uq_gebindefaktor ON domain_shared.artikel_gebindefaktoren USING btree (tenant_id, einheit_kuerzel, stufe, artikel_id)"
+     "CREATE UNIQUE INDEX uq_gebindefaktor ON domain_shared.artikel_gebindefaktoren USING btree (tenant_id, einheit_kuerzel, stufe, artikel_id, gueltig_ab)"
     ]
    ]
   },
