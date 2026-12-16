@@ -138,7 +138,7 @@ def write_context():
     Path('backend-context.json').write_text(json.dumps(context, sort_keys=True) + '\n', encoding='utf-8')
 
 
-def consume(api, fetch, identity, repository, checkout_sha, output, *, consumer_created_at, timeout=3600, interval=30, clock=time.monotonic, sleep=time.sleep):
+def consume(api, fetch, identity, repository, checkout_sha, output, *, consumer_created_at, timeout=4500, interval=30, clock=time.monotonic, sleep=time.sleep):
     prefix = f'/repos/{repository}'
     workflow = api(f'{prefix}/actions/workflows/quality-gate.yml')
     if workflow.get('path') != '.github/workflows/quality-gate.yml' or workflow.get('state') != 'active':
