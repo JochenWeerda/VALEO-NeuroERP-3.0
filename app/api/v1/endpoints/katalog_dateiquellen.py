@@ -181,7 +181,7 @@ def aendern(dateiquelle_id: str, body: DateiquelleAendern, request: Request, ten
 
 
 @router.post("/{dateiquelle_id}/probe", response_model=ProbeOut,
-             summary="Datei mit der Zuordnung probelesen (schreibt nichts)")
+             summary="Datei mit der Zuordnung probelesen (schreibt nichts)", dependencies=SCHREIBEN["STAMMDATEN"])
 async def probe(dateiquelle_id: str, datei: UploadFile = File(...), tenant_id: str = Depends(get_tenant_id),
                 db: Session = Depends(get_db)) -> dict:
     inhalt = await datei.read(dateiquellen.MAX_BYTES + 1)
