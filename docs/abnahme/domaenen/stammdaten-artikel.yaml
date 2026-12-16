@@ -152,7 +152,8 @@ prozesse:
       mit BSA-Kennung, UPOV-Code und Status an oder verknuepft eine gleichnamige; gepflegte Felder bleiben;
       Sortenschutz ergaenzt Schutzart und Schutzinhaber; Liste Sortengebuehren je Wirtschaftsjahr (ab 1. Juli). Sorteneigenschaften (K4c): Beschreibende Sortenliste
       (Quelle bsa_sorten, PDF je Fruchtartgruppe) per Spaltenleser als Noten 1-9 je Sorte und Art; Register
-      "Sorteneigenschaften" in der Sortenmaske, Zuordnung ueber Bezeichnung und botanische Art.
+      "Sorteneigenschaften" in der Sortenmaske, Zuordnung ueber Bezeichnung und botanische Art; dazu LWK-
+      Landessortenversuche Niedersachsen (Quelle lwk_sortenempfehlung) mit Empfehlung je Standortgruppe.
     luecken:
       - text: Sichtabnahme der Listenmasken (Freischalten, Rechteanfragen, Katalogdateien, Importieren, Protokoll)
         prio: P2

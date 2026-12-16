@@ -62079,6 +62079,17 @@
             "title": "Quelle",
             "type": "string"
           },
+          "region": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Region"
+          },
           "skala": {
             "anyOf": [
               {

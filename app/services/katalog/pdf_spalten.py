@@ -20,7 +20,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
-ZUSAMMEN = 2.5  # gedrehte Woerter naeher als das bilden einen Kopf (Mehrzeiler stehen weiter auseinander)
+ZUSAMMEN = 2.5  # gedrehte Woerter naeher als das bilden immer einen Kopf
+ZEILENUMBRUCH = 0.6  # Abstand unter diesem Anteil des ueblichen Spaltenabstands = zweite Zeile desselben Kopfs
 
 
 @dataclass(frozen=True)
@@ -35,6 +36,8 @@ class Zeile:
     abschnitt: Optional[str]
     schluessel: str
     werte: dict[str, str] = field(default_factory=dict)
+    #: Woerter links der ersten Spalte mit x-Position (fuer aufrecht gesetzte Vorspalten des Providers)
+    vorspann: list[tuple[float, str]] = field(default_factory=list)
 
 
 def _gedreht(wort: dict[str, Any]) -> str:
@@ -53,10 +56,23 @@ def spalten(woerter: list[dict[str, Any]], oben_bis: Optional[float] = None) -> 
             gruppen[-1].append(w)
         else:
             gruppen.append([w])
-    out = []
+    # Mehrzeilige Koepfe ("Lehmstandorte" / "Nordwest") stehen enger als zwei Spalten: zusammenfassen.
+    abstaende = sorted(b[0]["x0"] - a[0]["x0"] for a, b in zip(gruppen, gruppen[1:]))
+    ueblich = abstaende[len(abstaende) // 2] if abstaende else 0.0
+    zusammen: list[list[list[dict[str, Any]]]] = []
     for g in gruppen:
-        name = " ".join(_gedreht(w) for w in sorted(g, key=lambda w: -w["top"]))
-        out.append(Spalte(x=min(w["x0"] for w in g), name=re.sub(r"\s+", " ", name).strip()))
+        if zusammen and g[0]["x0"] - zusammen[-1][-1][0]["x0"] < ZEILENUMBRUCH * ueblich:
+            zusammen[-1].append(g)
+        else:
+            zusammen.append([g])
+    out = []
+    for teile in zusammen:
+        name = ""
+        for g in teile:  # klein beginnende Folgezeile setzt das Wort fort ("Rhynchosporiu" + "m")
+            teil = " ".join(_gedreht(w) for w in sorted(g, key=lambda w: -w["top"]))
+            name = name + teil if name and teil[:1].islower() else f"{name} {teil}".strip()
+        xs = [min(w["x0"] for w in g) for g in teile]
+        out.append(Spalte(x=sum(xs) / len(xs), name=re.sub(r"\s+", " ", name).strip()))
     return out
 
 
@@ -71,9 +87,16 @@ def _reihen(woerter: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
     return [sorted(r, key=lambda w: w["x0"]) for r in reihen]
 
 
+def _toleranz(koepfe: list[Spalte]) -> float:
+    """Hoechstens knapp die halbe engste Spaltenbreite, mindestens 4 Punkte."""
+    abstaende = [b.x - a.x for a, b in zip(koepfe, koepfe[1:])]
+    return max(4.0, 0.45 * min(abstaende)) if abstaende else 4.0
+
+
 def lesen(inhalt: bytes, *, abschnitt: Optional[re.Pattern[str]] = None, mindestwerte: int = 3,
-          toleranz: float = 4.0, max_seiten: int = 2000) -> list[Zeile]:
-    """Liest alle Datenzeilen eines PDF. ``mindestwerte``: so viele Spalten muss eine Zeile fuellen."""
+          toleranz: Optional[float] = None, max_seiten: int = 2000) -> list[Zeile]:
+    """Liest alle Datenzeilen eines PDF. ``mindestwerte``: so viele Spalten muss eine Zeile fuellen;
+    ``toleranz`` ohne Angabe je Seite aus dem Spaltenabstand."""
     import pdfplumber  # noqa: PLC0415 - nur fuer PDF-Quellen noetig
 
     zeilen: list[Zeile] = []
@@ -84,6 +107,7 @@ def lesen(inhalt: bytes, *, abschnitt: Optional[re.Pattern[str]] = None, mindest
         for nr, seite in enumerate(pdf.pages, 1):
             woerter = seite.extract_words(extra_attrs=["upright"], return_chars=True)
             koepfe = spalten(woerter)
+            spiel = toleranz if toleranz is not None else _toleranz(koepfe)
             for reihe in _reihen(woerter):
                 text = " ".join(w["text"] for w in reihe)
                 treffer = abschnitt.search(text) if abschnitt else None
@@ -92,18 +116,19 @@ def lesen(inhalt: bytes, *, abschnitt: Optional[re.Pattern[str]] = None, mindest
                     continue
                 if not koepfe:
                     continue
-                erste = koepfe[0].x - toleranz
+                erste = koepfe[0].x - spiel
                 schluessel = " ".join(w["text"] for w in reihe if w["x0"] < erste)
                 werte: dict[str, list[str]] = {}
                 for w in reihe:
                     if w["x0"] < erste:
                         continue
                     naechste = min(koepfe, key=lambda s: abs(s.x - w["x0"]))
-                    if abs(naechste.x - w["x0"]) <= toleranz:
+                    if abs(naechste.x - w["x0"]) <= spiel:
                         werte.setdefault(naechste.name, []).append(w["text"])
                 if schluessel and len(werte) >= mindestwerte:
                     zeilen.append(Zeile(seite=nr, abschnitt=aktueller, schluessel=schluessel,
-                                        werte={k: " ".join(v) for k, v in werte.items()}))
+                                        werte={k: " ".join(v) for k, v in werte.items()},
+                                        vorspann=[(w["x0"], w["text"]) for w in reihe if w["x0"] < erste]))
     return zeilen
 
 

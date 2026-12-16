@@ -6,7 +6,7 @@
   uebernommenen Sorte gleicher Bezeichnung und Art. Das BSA hat fuer die Sortenidentitaet Vorrang (Punkt 30);
   Reifezahl, Qualitaetsgruppe, Beschreibung und Zuechterangabe pflegt der Mandant - der Katalog aendert sie nicht.
 * ``eigenschaften``: agronomische Noten der Sorte aus Katalogeintraegen ``sorteneigenschaft`` (Beschreibende
-  Sortenliste, K4c) - gleiche Bezeichnung und, wenn die Sorte ihre botanische Art kennt, gleiche Gattung und Art
+  Sortenliste bundesweit, Landessortenversuche Niedersachsen mit Empfehlung je Standortgruppe; K4c) - gleiche Bezeichnung und, wenn die Sorte ihre botanische Art kennt, gleiche Gattung und Art
   (``Julia`` ist Wintergerste und Phazelie). Eine Zeile je Merkmal, neueste Liste zuerst.
 * ``gebuehr_setzen``/``gebuehr_am``: Lizenz- und Nachbaugebuehr in EUR/dt je Sorte und Wirtschaftsjahr. Das
   Wirtschaftsjahr beginnt am 1. Juli (``2026/27`` = 01.07.2026 bis 30.06.2027); massgeblich ist der Liefertag.
@@ -143,6 +143,9 @@ _SQL_EIGENSCHAFTEN = (
     "ORDER BY (daten->>'jahr') DESC NULLS LAST, quelle, externe_id")
 
 
+_VORSPALTEN = (("reife", "Reife"), ("resistenz", "Resistenzen"), ("eingetragen_seit", "Eingetragen seit"))
+
+
 def _gattung_art(botanisch: Optional[str]) -> Optional[str]:
     teile = re.findall(r"[a-z]+", (botanisch or "").lower())
     return " ".join(teile[:2]) if len(teile) >= 2 else None
@@ -158,10 +161,14 @@ def eigenschaften(db: Session, tenant_id: str, sorte_id: str) -> list[dict[str, 
         if art and _gattung_art(d.get("art_botanisch")) not in (None, art):
             continue
         art_text = " ".join(t for t in (d.get("art"), d.get("nutzung")) if t)
-        for merkmal, wert in (d.get("merkmale") or {}).items():
-            zeilen.append({"merkmal": merkmal, "wert": str(wert), "skala": d.get("skala"), "art": art_text or None,
-                           "jahr": d.get("jahr"), "quelle": e["quelle"], "neu": bool(d.get("neu")),
-                           "synthetisch": e["synthetisch"], "stand": e["aktualisiert_am"]})
+        basis = {"skala": d.get("skala"), "art": art_text or None, "region": d.get("region") or "Deutschland",
+                 "jahr": d.get("jahr"), "quelle": e["quelle"], "neu": bool(d.get("neu") or d.get("vorlaeufig")),
+                 "synthetisch": e["synthetisch"], "stand": e["aktualisiert_am"]}
+        eintraege = [*((f"Empfehlung {ort}", wert) for ort, wert in (d.get("empfehlungen") or {}).items()),
+                     *(((n, d[k]) for k, n in _VORSPALTEN if d.get(k))),
+                     *((d.get("merkmale") or {}).items())]
+        for merkmal, wert in eintraege:
+            zeilen.append({**basis, "merkmal": merkmal, "wert": str(wert)})
     return zeilen
 
 

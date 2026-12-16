@@ -58,6 +58,7 @@ class EigenschaftOut(BaseModel):
     wert: str
     skala: Optional[str] = None
     art: Optional[str] = None
+    region: Optional[str] = None
     jahr: Optional[int] = None
     quelle: str
     neu: bool = False

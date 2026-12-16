@@ -7,11 +7,17 @@ import json
 import pytest
 from sqlalchemy import text
 
-from sortenliste_synthetisch import standard
+from sortenliste_synthetisch import lwk_standard, standard
 from test_beleg_artikel import TID, verbindung  # noqa: F401 - Pruefstand-Fixture wiederverwenden
 from test_katalog_bsa_upov import HEUTE
 from test_katalog_bsa_upov import _provider as bsa_provider
 from test_katalog_register import _app, _sitzung
+
+
+def _lwk(inhalt: bytes | None = None):
+    from app.services.katalog.provider_lwk_lsv import LwkLsvProvider
+
+    return LwkLsvProvider(holen=lambda: [("1057_Wintergerste", "lsv_gw.pdf", inhalt or lwk_standard(), None)])
 
 
 def _bsl(inhalt: bytes | None = None):
@@ -103,3 +109,46 @@ def test_http_eigenschaften(verbindung):  # noqa: F811
     assert sorted(z["merkmal"] for z in antwort.json()) == ["Kornertrag Stufe 1", "Lager", "Reife"]
     assert client.get("/api/v1/stammdaten/sorten/gibt-es-nicht/eigenschaften").status_code == 404
     assert "Mustervertreter" not in json.dumps(antwort.json())
+
+
+def test_lwk_empfehlungen_vorspalten_und_noten():
+    provider = _lwk()
+    roh = provider.abrufen()
+    assert roh.stand == "1057_Wintergerste: lsv_gw.pdf"
+    saetze = {s.bezeichnung: s for s in (provider.normalisieren(r, HEUTE) for r in roh.saetze)}
+    gerste, korn = saetze["Probegerste"], saetze["Musterkorn"]
+    assert gerste.externe_id == "LSV Niedersachsen Wintergerste 2025 | Probegerste"
+    assert gerste.daten["empfehlungen"] == {"Marsch": "x", "Lehmstandorte Nordwest": "(x)"}  # zweizeiliger Kopf
+    assert gerste.daten["merkmale"] == {"Mehltau": "+ +", "Netzflecken": "o", "Rhynchosporium": "-"}
+    assert (gerste.daten["resistenz"], gerste.daten["reife"], gerste.daten["eingetragen_seit"],
+            gerste.daten["vertrieb"], gerste.daten["vermehrung_nds_ha"], gerste.daten["vermehrung_d_ha"]) == (
+        "2xGMV", "m", "2022", "Probezucht", 12, 340)
+    assert (korn.daten["hybrid"], korn.daten["vorlaeufig"], korn.daten["vermehrung_nds_ha"],
+            korn.daten["empfehlungen"]) == (True, True, None, {"Lehmstandorte Nordwest": "P"})
+    assert gerste.daten["art_botanisch"] == "Hordeum vulgare L." and gerste.daten["region"] == "Niedersachsen"
+
+
+def test_lwk_ohne_eigenschaftstabelle_ist_ein_fehler():
+    with pytest.raises(ValueError, match="Eigenschaften der Sorten"):
+        _lwk(standard()).abrufen()
+
+
+def test_eigenschaften_bundesweit_und_regional(verbindung):  # noqa: F811
+    from app.services.katalog import import_lauf, sorten
+
+    db = _sitzung(verbindung)
+    assert "lwk_sortenempfehlung" in import_lauf.PROVIDER
+    import_lauf.ausfuehren(db, TID, "bsa_sorten", "pruefer", provider=_bsl(), synthetisch=True, heute=HEUTE)
+    lauf = import_lauf.ausfuehren(db, TID, "lwk_sortenempfehlung", "pruefer", provider=_lwk(), synthetisch=True,
+                                  heute=HEUTE)
+    assert (lauf["status"], lauf["anzahl_neu"]) == ("fertig", 2)
+    verbindung.execute(text("INSERT INTO domain_shared.agrar_sorten (id, tenant_id, variety_number, name, aktiv, "
+                            "art_botanisch) VALUES ('sorte-beide', :t, 'H-4', 'Probegerste', true, "
+                            "'Hordeum vulgare L.')"), {"t": TID})
+    zeilen = sorten.eigenschaften(db, TID, "sorte-beide")
+    regional = {(z["merkmal"], z["wert"]) for z in zeilen if z["region"] == "Niedersachsen"}
+    assert {("Empfehlung Marsch", "x"), ("Empfehlung Lehmstandorte Nordwest", "(x)"), ("Reife", "m"),
+            ("Resistenzen", "2xGMV"), ("Mehltau", "+ +")} <= regional
+    bund = {(z["merkmal"], z["wert"]) for z in zeilen if z["region"] == "Deutschland"}
+    assert ("Kornertrag Stufe 1", "8") in bund and not any(m.startswith("Empfehlung") for m, _ in bund)
+    assert [z["jahr"] for z in zeilen] == sorted((z["jahr"] for z in zeilen), reverse=True)  # neueste Liste zuerst

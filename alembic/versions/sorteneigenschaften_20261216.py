@@ -1,9 +1,9 @@
 """Sorteneigenschaften als Katalogeintraege (ADR artikelvarianten-katalogquellen-20261215, Punkte 24, 27; K4c).
 
 Neuer Eintragstyp ``sorteneigenschaft`` fuer Katalogeintraege und Katalogdateien: agronomische Noten und
-Empfehlungen je Sorte (Beschreibende Sortenliste des Bundessortenamts, Landessortenversuche). Die Quelle
-``bsa_sorten`` bekommt die Fundstelle der PDF-Downloads; ihr Rechtestatus bleibt, wie er ist - freigeschaltet
-wird erst nach dokumentierter Rechteklaerung.
+Empfehlungen je Sorte (Beschreibende Sortenliste des Bundessortenamts, Landessortenversuche). Die Quellen
+``bsa_sorten`` und ``lwk_sortenempfehlung`` bekommen die Fundstellen der PDF-Downloads; ihr Rechtestatus bleibt, wie
+er ist - freigeschaltet wird erst nach dokumentierter Rechteklaerung.
 
 Revision ID: sorteneigenschaften_20261216
 Revises: sorte_referenz_20261216
@@ -35,6 +35,9 @@ def upgrade() -> None:
         UPDATE domain_shared.katalog_quellen SET zugriffsart = 'datei',
             fundstelle = 'https://www.bundessortenamt.de/bsa/sorten/beschreibende-sortenlisten/download-bsl-im-pdf-format'
         WHERE schluessel = 'bsa_sorten';
+        UPDATE domain_shared.katalog_quellen SET zugriffsart = 'datei',
+            fundstelle = 'https://www.lwk-niedersachsen.de/lwk/thema/1051_Landessortenversuche'
+        WHERE schluessel = 'lwk_sortenempfehlung';
     """)
 
 
@@ -46,4 +49,6 @@ def downgrade() -> None:
         UPDATE domain_shared.katalog_quellen SET
             fundstelle = 'https://www.bundessortenamt.de/bsa/sorten/beschreibende-sortenlisten'
         WHERE schluessel = 'bsa_sorten';
+        UPDATE domain_shared.katalog_quellen SET zugriffsart = 'web', fundstelle = 'https://www.landwirtschaftskammer.de/lsv/'
+        WHERE schluessel = 'lwk_sortenempfehlung';
     """ + _typen(_ALT))
