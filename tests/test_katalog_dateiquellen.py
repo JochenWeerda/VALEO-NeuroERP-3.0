@@ -258,7 +258,8 @@ def test_http_dateiquellen(verbindung):  # noqa: F811
     assert stammdaten.post(basis, json={**rumpf, "wirtschaftsjahr": "2026"}).status_code == 422
     assert {f["feld"] for f in lesen.get(f"{basis}/zielfelder", params={"eintragstyp": "preis"}).json()} >= {"preis"}
 
-    probe = lesen.post(f"{basis}/{d['id']}/probe", files={"datei": ("m.csv", SAAT_CSV.encode(), "text/csv")})
+    assert lesen.post(f"{basis}/{d['id']}/probe", files={"datei": ("m.csv", b"x", "text/csv")}).status_code == 403
+    probe = stammdaten.post(f"{basis}/{d['id']}/probe", files={"datei": ("m.csv", SAAT_CSV.encode(), "text/csv")})
     assert probe.status_code == 200 and probe.json()["anzahl_saetze"] == 2
     lauf = stammdaten.post(f"{basis}/{d['id']}/import", files={"datei": ("m.csv", SAAT_CSV.encode(), "text/csv")},
                            data={"synthetisch": "true"})
