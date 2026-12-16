@@ -648,12 +648,26 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Anonyme Docker-Hub-Abrufe der geteilten Runner-IPs enden zeitweise mit 429 (16.12.2026, zwei Laeufe in Folge).
+      # Offizielle Images kommen deshalb ueber den oeffentlichen Spiegel; Docker Hub bleibt Rueckfall des Daemons.
+      - name: Docker Hub mirror for base images
+        run: |
+          sudo mkdir -p /etc/docker
+          if [ -s /etc/docker/daemon.json ]; then base=$(sudo cat /etc/docker/daemon.json); else base='{}'; fi
+          echo "$base" | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' | sudo tee /etc/docker/daemon.json >/dev/null
+          sudo systemctl restart docker
+          docker info --format '{{json .RegistryConfig.Mirrors}}'
+
       - name: Build backend image
         run: |
           mkdir -p docs/node_modules docs/artifacts
           touch docs/.env-evidence-canary.md docs/node_modules/ci-evidence-exclusion-canary.md docs/artifacts/ci-evidence-exclusion-canary.md
           trap 'rm -f docs/.env-evidence-canary.md docs/node_modules/ci-evidence-exclusion-canary.md docs/artifacts/ci-evidence-exclusion-canary.md' EXIT
-          docker build -f Dockerfile.backend -t valeo-backend:ci .
+          for versuch in 1 2 3; do
+            docker build -f Dockerfile.backend -t valeo-backend:ci . && break
+            [ "$versuch" = 3 ] && exit 1
+            echo "Build-Versuch $versuch gescheitert; neuer Versuch in $((versuch * 60)) s"; sleep $((versuch * 60))
+          done
 
       - name: Verify backend image documentation evidence
         run: |
@@ -668,7 +682,12 @@ jobs:
           '
 
       - name: Build frontend image
-        run: docker build -f Dockerfile.frontend -t valeo-frontend:ci .
+        run: |
+          for versuch in 1 2 3; do
+            docker build -f Dockerfile.frontend -t valeo-frontend:ci . && break
+            [ "$versuch" = 3 ] && exit 1
+            echo "Build-Versuch $versuch gescheitert; neuer Versuch in $((versuch * 60)) s"; sleep $((versuch * 60))
+          done
 
   sonar-analysis:
     name: Sonar analysis from verified evidence
