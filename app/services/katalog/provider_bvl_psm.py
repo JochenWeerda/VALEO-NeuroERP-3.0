@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 from datetime import date, datetime
 from typing import Any, Callable, Optional
+from zoneinfo import ZoneInfo
 
 import httpx
 
@@ -36,13 +37,21 @@ def _http_holen(pfad: str, parameter: dict[str, Any]) -> dict[str, Any]:
     return daten
 
 
-def _datum(wert: object) -> Optional[date]:
+def bvl_datum(wert: object) -> Optional[date]:
+    """Kalendertag einer BVL-Zeitangabe. Das BVL liefert UTC (PSM-API-Erlaeuterungen 2.3, Stand Maerz 2024):
+    ``2012-03-20T23:00:00Z`` ist der 21.03.2012 - der Tag gilt in deutscher Zeit, nicht in UTC."""
     if not isinstance(wert, str) or not wert.strip():
         return None
     try:
-        return datetime.fromisoformat(wert.strip().replace("Z", "+00:00")).date()
+        zeitpunkt = datetime.fromisoformat(wert.strip().replace("Z", "+00:00"))
     except ValueError:
         return None
+    if zeitpunkt.tzinfo is None:
+        return zeitpunkt.date()
+    return zeitpunkt.astimezone(ZoneInfo("Europe/Berlin")).date()
+
+
+_datum = bvl_datum
 
 
 class BvlPsmProvider:
