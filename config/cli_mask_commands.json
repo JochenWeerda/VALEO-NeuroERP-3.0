@@ -403,9 +403,11 @@
   "mask:einkauf/katalog-dateiquellen:dateiquelle_anlegen",
   "mask:einkauf/katalog-dateiquellen:katalog_importieren",
   "mask:einkauf/katalog-dateiquellen:preise_uebernehmen",
+  "mask:einkauf/katalog-eintraege:sorte_uebernehmen",
   "mask:einkauf/katalog-rechteanfragen:anfrage_anlegen",
   "mask:einkauf/katalog-rechteanfragen:beantworten",
   "mask:einkauf/katalog-rechteanfragen:versendet",
+  "mask:einkauf/katalog-sortengebuehren:gebuehr_setzen",
   "mask:einkauf/katalogquellen:freischalten",
   "mask:einkauf/katalogquellen:importieren",
   "mask:einkauf/katalogquellen:rechte_setzen",
@@ -619,7 +621,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 764,
+  "kein_endpunkt": 765,
   "pfadparameter": 7
  }
 }

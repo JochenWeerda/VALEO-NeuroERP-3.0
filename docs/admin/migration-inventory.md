@@ -544,6 +544,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `selbstfakturierung_20261203` | Gutschriftsverfahren: Vereinbarung mit Gueltigkeit, steuerlicher Widerspruch (03.12.2026, Steuer-Wave B). |
 | `self_billing_m3_konsolidierung_20261127` | Self-Billing M3: Agrar-Erweiterung an DocFlow + Idempotenz. |
 | `service_anfragen_20261027` | Service-Anfragen und ihre Rueckmeldungen liegen in der Datenbank. |
+| `sorte_referenz_20261216` | Sorte als Referenz und Gebuehren je Wirtschaftsjahr (ADR artikelvarianten-katalogquellen-20261215, Punkte 24, 32; |
 | `spiegel_quellreferenz_20261125` | Spiegelbetrieb L3: Quellreferenz je uebernommenem Datensatz und Uebernahmeprotokoll (M6, 25.11.2026). |
 | `standardartikel_rolle_20261210` | Standardrolle am Artikel: fester Bezug der Fachlogik auf Standardartikel (10.12.2026). |
 | `standardrollen_umbenennen_20261210` | Standardrollen umbenennen: gespeicherte Rollen aus #331 auf die Systemfunktionen aus #332 (10.12.2026). |

@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-16
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-16T16:11:56Z'
+generated_at: '2026-12-16T17:05:50Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -418,6 +418,7 @@ domains:
     - agrar_maschinen
     - agrar_p0
     - agrar_settlements
+    - agrar_sorten_referenz
     - agrar_stammdaten_kommandos
     - agrar_varieties
     - agrar_wetter
@@ -2429,6 +2430,7 @@ domains:
     - /einkauf/katalog-importlaeufe
     - /einkauf/katalog-lieferantenpreise
     - /einkauf/katalog-rechteanfragen
+    - /einkauf/katalog-sortengebuehren
     - /einkauf/katalogquellen
     - /einkauf/kontrakt-anlage
     - /einkauf/kontrakte-service
@@ -2508,12 +2510,12 @@ domains:
     - docs/adr/adr-artikelvarianten-katalogquellen-20261215.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1170
-  frontend_routes_mapped: 1170
+  frontend_routes_total: 1171
+  frontend_routes_mapped: 1171
   backend_services_total: 394
   backend_services_mapped: 394
-  backend_endpoints_total: 502
-  backend_endpoints_mapped: 502
+  backend_endpoints_total: 503
+  backend_endpoints_mapped: 503
 unmapped:
   frontend_routes: []
   backend_services: []

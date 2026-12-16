@@ -404,6 +404,65 @@
     ]
    ]
   },
+  "domain_agrar.agrar_sorten_gebuehren": {
+   "regeln": [
+    [
+     "check",
+     "ck_sortengebuehr_lizenz",
+     "CHECK ((lizenzgebuehr_eur_dt >= (0)::numeric))"
+    ],
+    [
+     "check",
+     "ck_sortengebuehr_nachbau",
+     "CHECK ((nachbaugebuehr_eur_dt >= (0)::numeric))"
+    ],
+    [
+     "check",
+     "ck_sortengebuehr_quelle",
+     "CHECK ((length(btrim((quelle)::text)) > 0))"
+    ],
+    [
+     "check",
+     "ck_sortengebuehr_ust",
+     "CHECK (((ust_satz >= (0)::numeric) AND (ust_satz < (100)::numeric)))"
+    ],
+    [
+     "check",
+     "ck_sortengebuehr_wert",
+     "CHECK (((lizenzgebuehr_eur_dt IS NOT NULL) OR (nachbaugebuehr_eur_dt IS NOT NULL)))"
+    ],
+    [
+     "check",
+     "ck_sortengebuehr_wj",
+     "CHECK (((wirtschaftsjahr)::text ~ '^[0-9]{4}/[0-9]{2}$'::text))"
+    ],
+    [
+     "eindeutig",
+     "uq_sortengebuehr",
+     "UNIQUE (tenant_id, sorte_id, wirtschaftsjahr)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_sortengebuehr_sorte",
+     "FOREIGN KEY (sorte_id, tenant_id) REFERENCES domain_shared.agrar_sorten(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "primaerschluessel",
+     "agrar_sorten_gebuehren_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "agrar_sorten_gebuehren_pkey",
+     "CREATE UNIQUE INDEX agrar_sorten_gebuehren_pkey ON domain_agrar.agrar_sorten_gebuehren USING btree (id)"
+    ],
+    [
+     "uq_sortengebuehr",
+     "CREATE UNIQUE INDEX uq_sortengebuehr ON domain_agrar.agrar_sorten_gebuehren USING btree (tenant_id, sorte_id, wirtschaftsjahr)"
+    ]
+   ]
+  },
   "domain_agrar.agrar_trocknung_abrechnungen": {
    "regeln": [
     [
@@ -19462,6 +19521,16 @@
   "domain_shared.agrar_sorten": {
    "regeln": [
     [
+     "check",
+     "ck_sorten_schutzart",
+     "CHECK (((sortenschutz_art)::text = ANY ((ARRAY['EU'::character varying, 'D'::character varying])::text[])))"
+    ],
+    [
+     "eindeutig",
+     "uq_agrar_sorten_id_tenant",
+     "UNIQUE (id, tenant_id)"
+    ],
+    [
      "eindeutig",
      "uq_as_tenant_varnr",
      "UNIQUE (tenant_id, variety_number)"
@@ -19480,6 +19549,14 @@
     [
      "ix_as_tenant",
      "CREATE INDEX ix_as_tenant ON domain_shared.agrar_sorten USING btree (tenant_id)"
+    ],
+    [
+     "uq_agrar_sorten_bsa",
+     "CREATE UNIQUE INDEX uq_agrar_sorten_bsa ON domain_shared.agrar_sorten USING btree (tenant_id, bsa_kennung) WHERE (bsa_kennung IS NOT NULL)"
+    ],
+    [
+     "uq_agrar_sorten_id_tenant",
+     "CREATE UNIQUE INDEX uq_agrar_sorten_id_tenant ON domain_shared.agrar_sorten USING btree (id, tenant_id)"
     ],
     [
      "uq_as_tenant_varnr",

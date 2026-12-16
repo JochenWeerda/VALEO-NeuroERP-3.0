@@ -2876,6 +2876,11 @@
       "source": "alias"
     },
     {
+      "module": "@/pages/einkauf/katalog-sortengebuehren",
+      "path": "einkauf/katalog-sortengebuehren",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/einkauf/katalogquellen",
       "path": "einkauf/katalogquellen",
       "source": "alias"

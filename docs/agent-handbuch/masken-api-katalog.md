@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (841 Masken).
+> Generiert aus `app/core/screen_definitions.py` (842 Masken).
 
 ## Übersicht
 
@@ -470,6 +470,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `einkauf/katalog-importlaeufe` | Katalog-Importlaeufe | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-importlaeufe/agent-contract` |
 | `einkauf/katalog-lieferantenpreise` | Lieferantenpreise | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-lieferantenpreise/agent-contract` |
 | `einkauf/katalog-rechteanfragen` | Rechteanfragen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-rechteanfragen/agent-contract` |
+| `einkauf/katalog-sortengebuehren` | Sortengebuehren | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-sortengebuehren/agent-contract` |
 | `einkauf/katalogquellen` | Katalogquellen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalogquellen/agent-contract` |
 | `einkauf/kontrakt-anlage` | Kontrakt-Anlage | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/kontrakt-anlage/agent-contract` |
 | `einkauf/kontrakte-service-liste` | Kontrakte Service | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/kontrakte-service-liste/agent-contract` |
@@ -14396,6 +14397,43 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 |---|---|---|---|---|
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 | `anfrage_anlegen` | Anfrage vorbereiten | safe | nein | `/api/v1/stammdaten/katalog/rechteanfragen` |
+
+---
+
+### `einkauf/katalog-sortengebuehren` — Sortengebuehren
+
+**Zweck:** Lizenz- und Nachbaugebuehren je Sorte und Wirtschaftsjahr fuehren; massgeblich ist das Wirtschaftsjahr des Liefertags.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/einkauf/katalog-sortengebuehren/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/einkauf/katalog-sortengebuehren/agent-contract` |
+| Readiness | `GET /api/v1/masks/einkauf/katalog-sortengebuehren/readiness` |
+| Rollout-Route | `/mask-rollout/einkauf__katalog-sortengebuehren/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/sorten/gebuehren`
+
+**MCP-Tools (Domäne):**
+
+- `einkauf.bestellung.list` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.bestellung.status` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.angebot.bestellen` — scope `einkauf:write`, Risiko mittel
+- `einkauf.anlieferavis.wareneingang` — scope `einkauf:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Nachbaugebuehr gilt 2026/27 fuer die Wintergerste?
+- Erfasse die Lizenzgebuehr 2027/28 einer Sorte.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+| `gebuehr_setzen` | Gebuehr erfassen | safe | nein | `/api/v1/stammdaten/sorten/gebuehren` |
 
 ---
 
