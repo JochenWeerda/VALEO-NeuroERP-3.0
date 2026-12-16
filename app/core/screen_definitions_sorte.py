@@ -22,6 +22,7 @@ def build_agrar_sorte_stamm() -> dict:
     endpoint = "/api/v1/agrar/varieties/{entity_id}"
     return build_stamm_object_page(
         screen_id="agrar/saatgut/sorte", domain="agrar", title="Sorte", subtitle="Sortenregister",
+        table_profile="standard",
         identity_field="name",
         data_sources=[
             stamm_entity_source(endpoint),
