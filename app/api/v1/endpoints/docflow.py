@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -36,7 +35,7 @@ from app.api.v1.schemas.docflow_schemas import (
     DocflowRecordPrintRequest,
     DocflowRecordExportRequest,
     DocflowCommandResult,
-    DocflowLineInput,
+    DocflowLineInput,  # noqa: F401 - Re-Export: Positionsvertrag der Befehlswege
     PosComplianceInput,
     DocflowCreateRequest,
     DocflowUpdateRequest,
@@ -44,6 +43,8 @@ from app.api.v1.schemas.docflow_schemas import (
     DocflowApprovalDecision,
 )
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
+# Draft inputs are read-only; tenant identity comes exclusively from request context.
+from app.services.docflow_source_proposals import DocflowSourceProposalService, SourceProposalRequest
 
 router = APIRouter()
 
@@ -57,13 +58,13 @@ def _docflow_tenant(
     return verified_tenant
 
 
-# â”€â”€ Pydantic schemas â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Pydantic schemas ──────────────────────────────────────────────────────────
 
 
-# â”€â”€ helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── helpers ───────────────────────────────────────────────────────────────────
 
 def _akteur(nutzer: Any) -> Optional[str]:
-    """Die Kennung des angemeldeten Benutzers â€” aus der geprueften Anmeldung, nie aus der Anfrage."""
+    """Die Kennung des angemeldeten Benutzers — aus der geprueften Anmeldung, nie aus der Anfrage."""
     wert = nutzer.get("sub") if isinstance(nutzer, dict) else getattr(nutzer, "sub", None) or getattr(nutzer, "id", None)
     return str(wert).strip() or None if wert else None
 
@@ -76,7 +77,7 @@ def _recht(svc: DocflowService, doc_id: str, nutzer: Any, recht: str) -> None:
     """403 ohne das Recht an der Belegart dieses Belegs (``app/auth/beleg_roles.py``).
 
     Steht der Beleg noch nicht in DocFlow, ist er ein Auftrag oder Lieferschein des Verkaufs, der beim ersten
-    Zugriff nachgezogen wird â€” geprueft wird dann das Recht am Auftrag.
+    Zugriff nachgezogen wird — geprueft wird dann das Recht am Auftrag.
     """
     header = svc.fetch_header(doc_id)
     verlange(nutzer, recht, str(header["doc_type"]) if header else "sales_order")
@@ -162,7 +163,7 @@ def _row_to_header_out(svc: DocflowService, header_id: str, snapshot: Optional[d
     )
 
 
-# â”€â”€ routes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── routes ────────────────────────────────────────────────────────────────────
 
 @router.get("/", response_model=list[DocflowHeaderOut], summary="Documents auflisten")
 async def list_documents(
@@ -322,7 +323,7 @@ async def update_document(
     return _row_to_header_out(svc, doc_id, snapshot)
 
 
-# â”€â”€ Freigaben (APPROVAL-001) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Freigaben (APPROVAL-001) ──────────────────────────────────────────────────
 
 
 @router.get("/{doc_id}/approvals", response_model=list[TypedObjectOut], summary="Freigaben des Belegs")
@@ -705,8 +706,6 @@ async def reverse_document(
     return DocflowCommandResult(**result)
 
 
-# Draft inputs are read-only; tenant identity comes exclusively from request context.
-from app.services.docflow_source_proposals import DocflowSourceProposalService, SourceProposalRequest
 
 
 @router.post("/source-proposals", response_model=DocflowOut, summary="Kontrakt- und Fremdlagerquellen vorschlagen", dependencies=SCHREIBEN["BELEGE"])

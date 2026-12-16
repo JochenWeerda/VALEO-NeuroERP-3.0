@@ -3,10 +3,13 @@
 Fachlogik in ``app/services/katalog/dateiquellen.py`` und ``datei_provider.py``. Konfigurieren und importieren darf
 die Stammdatenpflege; ein echter Import setzt die Freischaltung der Registerquelle voraus (Plattformverwaltung, bei
 Mandantenquellen mit bestaetigtem Nutzungsrecht). Der Datei-Upload (multipart) nimmt alle Formate an, der Textweg
-(``actions/import-text``) dient der Maske fuer UTF-8-Dateien (CSV, JSON, XML).
+(``actions/import-text``) dient der Maske fuer UTF-8-Dateien (CSV, JSON, XML), der Dokumentweg
+(``actions/import-dokument``) fuer Excel als Base64 bis 10 MB.
 """
 from __future__ import annotations
 
+import base64
+import binascii
 from datetime import date, datetime
 from typing import Any, Literal, Optional, Union
 
@@ -89,6 +92,11 @@ class DateiquelleOut(BaseModel):
     geaendert_am: Optional[datetime] = None
 
 
+#: Base64 der groessten Maskendatei (10 MiB) - der Dateiweg der Schnittstelle nimmt bis MAX_BYTES
+DOKUMENT_MAX_BYTES = 10 * 1024 * 1024
+_BASE64_MAX = (DOKUMENT_MAX_BYTES + 2) // 3 * 4
+
+
 class ZielfeldOut(BaseModel):
     feld: str
     typ: str
@@ -97,6 +105,14 @@ class ZielfeldOut(BaseModel):
 
 class TextImportIn(BaseModel):
     inhalt: str = Field(..., min_length=1, max_length=dateiquellen.MAX_BYTES)
+    datei_name: Optional[str] = Field(None, max_length=255)
+    synthetisch: bool = False
+
+
+class DokumentImportIn(BaseModel):
+    """Binaerdatei aus der Maske: Base64 ohne Praefix (Feldvertrag ``encoding: base64``)."""
+
+    inhalt: str = Field(..., min_length=4, max_length=_BASE64_MAX)
     datei_name: Optional[str] = Field(None, max_length=255)
     synthetisch: bool = False
 
@@ -229,3 +245,18 @@ def importieren_text(dateiquelle_id: str, body: TextImportIn, request: Request,
     akteur = gepruefter_akteur_aus_request(request)
     return _import(db, tenant_id, dateiquelle_id, body.inhalt.encode("utf-8"), body.datei_name, akteur,
                    body.synthetisch)
+
+
+@router.post("/{dateiquelle_id}/actions/import-dokument", response_model=DateiImportlaufOut, status_code=201,
+             summary="Katalogdatei als Base64-Dokument importieren (Maske: Excel)",
+             dependencies=SCHREIBEN["STAMMDATEN"])
+def importieren_dokument(dateiquelle_id: str, body: DokumentImportIn, request: Request,
+                         tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> dict:
+    akteur = gepruefter_akteur_aus_request(request)
+    try:
+        inhalt = base64.b64decode(body.inhalt, validate=True)
+    except (binascii.Error, ValueError) as exc:
+        raise HTTPException(status_code=422, detail="Die Datei ist kein gueltiges Base64-Dokument.") from exc
+    if not 1 <= len(inhalt) <= DOKUMENT_MAX_BYTES:
+        raise HTTPException(status_code=422, detail="Die Datei ist leer oder groesser als 10 MB.")
+    return _import(db, tenant_id, dateiquelle_id, inhalt, body.datei_name, akteur, body.synthetisch)

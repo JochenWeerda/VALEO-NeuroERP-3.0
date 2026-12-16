@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1061,
+    "actions": 1062,
     "screens_with_actions": 500,
     "domains": 52
   },
@@ -12035,14 +12035,39 @@
       }
     },
     {
-      "id": "mask:einkauf/katalog-dateiquellen:katalog_importieren",
-      "label": "CSV importieren",
-      "description": "CSV importieren (einkauf/katalog-dateiquellen)",
+      "id": "mask:einkauf/katalog-dateiquellen:katalog_dokument_importieren",
+      "label": "Excel importieren",
+      "description": "Excel importieren (einkauf/katalog-dateiquellen)",
       "category": "mask-action",
       "domain": "einkauf",
       "mask": "einkauf/katalog-dateiquellen",
       "intent_phrases": [
-        "CSV importieren"
+        "Excel importieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/katalog-dateiquellen",
+        "actionKey": "katalog_dokument_importieren",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/dateiquellen/{entity_id}/actions/import-dokument",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.katalogdatei.import",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-dateiquellen:katalog_importieren",
+      "label": "Textdatei importieren",
+      "description": "Textdatei importieren (einkauf/katalog-dateiquellen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-dateiquellen",
+      "intent_phrases": [
+        "Textdatei importieren"
       ],
       "required_data": [
         "entity_id"

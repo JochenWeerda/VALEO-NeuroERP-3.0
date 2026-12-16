@@ -57333,6 +57333,39 @@
         "title": "DokumentCreateRequest",
         "type": "object"
       },
+      "DokumentImportIn": {
+        "description": "Binaerdatei aus der Maske: Base64 ohne Praefix (Feldvertrag ``encoding: base64``).",
+        "properties": {
+          "datei_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datei Name"
+          },
+          "inhalt": {
+            "maxLength": 13981016,
+            "minLength": 4,
+            "title": "Inhalt",
+            "type": "string"
+          },
+          "synthetisch": {
+            "default": false,
+            "title": "Synthetisch",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inhalt"
+        ],
+        "title": "DokumentImportIn",
+        "type": "object"
+      },
       "DokumentReadyRequest": {
         "properties": {
           "doc_nr": {
@@ -102362,7 +102395,7 @@
             "type": "string"
           },
           "attachment_ids": {
-            "description": "IDs von hochgeladenen AnhÃ¤ngen (Kennzeichen/Lieferschein-Fotos)",
+            "description": "IDs von hochgeladenen Anhängen (Kennzeichen/Lieferschein-Fotos)",
             "items": {
               "type": "string"
             },
@@ -119800,7 +119833,7 @@
             "type": "string"
           },
           "empfaenger": {
-            "description": "E-Mail-Adressen der EmpfÃ¤nger",
+            "description": "E-Mail-Adressen der Empfänger",
             "items": {
               "type": "string"
             },
@@ -130153,7 +130186,7 @@
               "additionalProperties": true,
               "type": "object"
             },
-            "description": "SchlÃ¼ssel = rule_id, Wert = { enabled?, reason, valid_until?, params_override? }",
+            "description": "Schlüssel = rule_id, Wert = { enabled?, reason, valid_until?, params_override? }",
             "title": "Overrides",
             "type": "object"
           }
@@ -138257,7 +138290,7 @@
               "additionalProperties": true,
               "type": "object"
             },
-            "description": "SchlÃ¼ssel = Prozess-Code (z.B. annahme, settlement), Wert = { steps, required_roles?, description? }",
+            "description": "Schlüssel = Prozess-Code (z.B. annahme, settlement), Wert = { steps, required_roles?, description? }",
             "title": "Variants",
             "type": "object"
           }
@@ -241157,7 +241190,7 @@
     },
     "/api/v1/agribusiness/field-service-tasks": {
       "get": {
-        "description": "Liste Field-Service-Aufgaben (CRM-FÃ¤lle); bei Ausfall des CRM-Dienstes Demo-Daten.",
+        "description": "Liste Field-Service-Aufgaben (CRM-Fälle); bei Ausfall des CRM-Dienstes Demo-Daten.",
         "operationId": "list_field_service_tasks_api_v1_agribusiness_field_service_tasks_get",
         "responses": {
           "200": {
@@ -241289,7 +241322,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Field service task lÃ¶schen",
+        "summary": "Field service task löschen",
         "tags": [
           "compat"
         ]
@@ -242239,7 +242272,7 @@
     },
     "/api/v1/annahme/upload": {
       "post": {
-        "description": "Upload fÃ¼r Annahme (Kennzeichen/Lieferschein-Fotos). Mobil (Lager, Waage, AuÃŸendienst).",
+        "description": "Upload für Annahme (Kennzeichen/Lieferschein-Fotos). Mobil (Lager, Waage, Außendienst).",
         "operationId": "annahme_upload_api_v1_annahme_upload_post",
         "requestBody": {
           "content": {
@@ -267054,7 +267087,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Template lÃ¶schen",
+        "summary": "Template löschen",
         "tags": [
           "crm",
           "campaigns",
@@ -267348,7 +267381,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Campaign lÃ¶schen",
+        "summary": "Campaign löschen",
         "tags": [
           "crm",
           "campaigns",
@@ -267462,7 +267495,7 @@
     },
     "/api/v1/crm/campaigns/{campaign_id}/activate": {
       "post": {
-        "description": "Kampagne aktivieren (draft/paused â†’ active)",
+        "description": "Kampagne aktivieren (draft/paused → active)",
         "operationId": "activate_campaign_api_v1_crm_campaigns__campaign_id__activate_post",
         "parameters": [
           {
@@ -267612,7 +267645,7 @@
     },
     "/api/v1/crm/campaigns/{campaign_id}/complete": {
       "post": {
-        "description": "Kampagne abschlieÃŸen (active â†’ completed)",
+        "description": "Kampagne abschließen (active → completed)",
         "operationId": "complete_campaign_api_v1_crm_campaigns__campaign_id__complete_post",
         "parameters": [
           {
@@ -267662,7 +267695,7 @@
     },
     "/api/v1/crm/campaigns/{campaign_id}/pause": {
       "post": {
-        "description": "Kampagne pausieren (active â†’ paused)",
+        "description": "Kampagne pausieren (active → paused)",
         "operationId": "pause_campaign_api_v1_crm_campaigns__campaign_id__pause_post",
         "parameters": [
           {
@@ -267712,7 +267745,7 @@
     },
     "/api/v1/crm/campaigns/{campaign_id}/recipients": {
       "get": {
-        "description": "EmpfÃ¤nger einer Kampagne auflisten",
+        "description": "Empfänger einer Kampagne auflisten",
         "operationId": "list_recipients_api_v1_crm_campaigns__campaign_id__recipients_get",
         "parameters": [
           {
@@ -267780,7 +267813,7 @@
         ]
       },
       "post": {
-        "description": "EmpfÃ¤nger zu Kampagne hinzufÃ¼gen",
+        "description": "Empfänger zu Kampagne hinzufügen",
         "operationId": "add_recipient_api_v1_crm_campaigns__campaign_id__recipients_post",
         "parameters": [
           {
@@ -267830,7 +267863,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Recipient hinzufÃ¼gen",
+        "summary": "Recipient hinzufügen",
         "tags": [
           "crm",
           "campaigns",
@@ -267840,7 +267873,7 @@
     },
     "/api/v1/crm/campaigns/{campaign_id}/recipients/{recipient_id}": {
       "patch": {
-        "description": "EmpfÃ¤nger-Status aktualisieren (z.B. sent, opened, clicked, converted)",
+        "description": "Empfänger-Status aktualisieren (z.B. sent, opened, clicked, converted)",
         "operationId": "update_recipient_status_api_v1_crm_campaigns__campaign_id__recipients__recipient_id__patch",
         "parameters": [
           {
@@ -267909,7 +267942,7 @@
     },
     "/api/v1/crm/campaigns/{campaign_id}/resume": {
       "post": {
-        "description": "Pausierte Kampagne fortsetzen (paused â†’ active)",
+        "description": "Pausierte Kampagne fortsetzen (paused → active)",
         "operationId": "resume_campaign_api_v1_crm_campaigns__campaign_id__resume_post",
         "parameters": [
           {
@@ -276242,7 +276275,7 @@
     },
     "/api/v1/crm/import/kunden": {
       "post": {
-        "description": "CSV-Import fÃ¼r Kunden (domain_crm.customers). Spalten u.a.: Firma, Ort, PLZ, Land, E-Mail, Telefon, Status, Kundennummer, USt-Id.",
+        "description": "CSV-Import für Kunden (domain_crm.customers). Spalten u.a.: Firma, Ort, PLZ, Land, E-Mail, Telefon, Status, Kundennummer, USt-Id.",
         "operationId": "import_kunden_csv_api_v1_crm_import_kunden_post",
         "requestBody": {
           "content": {
@@ -282250,7 +282283,7 @@
     },
     "/api/v1/crm/sanktionspruefung": {
       "post": {
-        "description": "PrÃ¼ft eine Person/Firma auf EU-, UN- und US-OFAC-Sanktionslisten.\nIn der Produktionsumgebung wird hier eine externe Sanctions-API aufgerufen.",
+        "description": "Prüft eine Person/Firma auf EU-, UN- und US-OFAC-Sanktionslisten.\nIn der Produktionsumgebung wird hier eine externe Sanctions-API aufgerufen.",
         "operationId": "sanktionspruefung_api_v1_crm_sanktionspruefung_post",
         "requestBody": {
           "content": {
@@ -292364,7 +292397,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Artikel lager parameter lÃ¶schen",
+        "summary": "Artikel lager parameter löschen",
         "tags": [
           "einkauf",
           "bestellvorschlag",
@@ -293833,7 +293866,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Bestellvorschlag lÃ¶schen",
+        "summary": "Bestellvorschlag löschen",
         "tags": [
           "einkauf",
           "bestellvorschlag",
@@ -296058,7 +296091,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Kontrakt position hinzufÃ¼gen",
+        "summary": "Kontrakt position hinzufügen",
         "tags": [
           "einkauf",
           "bestellvorschlag",
@@ -299053,7 +299086,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Supplier document lÃ¶schen",
+        "summary": "Supplier document löschen",
         "tags": [
           "compat"
         ]
@@ -309903,7 +309936,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Closing checklist lÃ¶schen",
+        "summary": "Closing checklist löschen",
         "tags": [
           "finance",
           "closing",
@@ -309963,7 +309996,7 @@
     },
     "/api/v1/finance/closing-checklists/{checklist_id}/approve": {
       "post": {
-        "description": "Approve a completed checklist (completed â†’ approved).",
+        "description": "Approve a completed checklist (completed → approved).",
         "operationId": "approve_closing_checklist_api_v1_finance_closing_checklists__checklist_id__approve_post",
         "parameters": [
           {
@@ -315850,7 +315883,7 @@
     },
     "/api/v1/finance/import/debitoren": {
       "post": {
-        "description": "CSV-Import fÃ¼r Debitoren-Stammdaten â†’ ``domain_crm.customers``. Spalten u.a.: Kunde, Debitorennummer, Land, PLZ, Ort, E-Mail.",
+        "description": "CSV-Import für Debitoren-Stammdaten → ``domain_crm.customers``. Spalten u.a.: Kunde, Debitorennummer, Land, PLZ, Ort, E-Mail.",
         "operationId": "import_debitoren_csv_api_v1_finance_import_debitoren_post",
         "requestBody": {
           "content": {
@@ -326587,7 +326620,7 @@
     },
     "/api/v1/futter/mischfuttermittel/naehrwerte/berechnen": {
       "post": {
-        "description": "Berechnet NÃ¤hrwerte einer Mischfuttermittel-Rezeptur nach DLG 503/504 (10/2025).\n\nEnergie (DLG 503 / GfE 2023): OMD â†’ ED â†’ DE â†’ UE + CH4E â†’ ME_FAN1/FANi.\nProtein (DLG 504 / GfE 2023): CP â†’ RDP/UDP â†’ siDUDP + MCP â†’ sidP.\nErgebnis enthÃ¤lt Formel-Versionierung fÃ¼r vollstÃ¤ndige RÃ¼ckverfolgbarkeit.",
+        "description": "Berechnet Nährwerte einer Mischfuttermittel-Rezeptur nach DLG 503/504 (10/2025).\n\nEnergie (DLG 503 / GfE 2023): OMD → ED → DE → UE + CH4E → ME_FAN1/FANi.\nProtein (DLG 504 / GfE 2023): CP → RDP/UDP → siDUDP + MCP → sidP.\nErgebnis enthält Formel-Versionierung für vollständige Rückverfolgbarkeit.",
         "operationId": "berechne_naehrwerte_api_v1_futter_mischfuttermittel_naehrwerte_berechnen_post",
         "requestBody": {
           "content": {
@@ -329033,7 +329066,7 @@
     },
     "/api/v1/futtermittel/rohwaren/vergleich": {
       "get": {
-        "description": "NÃ¤hrstoffvergleich mehrerer Rohwaren nebeneinander.",
+        "description": "Nährstoffvergleich mehrerer Rohwaren nebeneinander.",
         "operationId": "vergleich_rohwaren_api_v1_futtermittel_rohwaren_vergleich_get",
         "parameters": [
           {
@@ -329086,7 +329119,7 @@
     },
     "/api/v1/futtermittel/rohwaren/{rohware_id}": {
       "get": {
-        "description": "Rohware-Detail inkl. NÃ¤hrstoffprofil.",
+        "description": "Rohware-Detail inkl. Nährstoffprofil.",
         "operationId": "get_rohware_api_v1_futtermittel_rohwaren__rohware_id__get",
         "parameters": [
           {
@@ -329196,7 +329229,7 @@
     },
     "/api/v1/futtermittel/rohwaren/{rohware_id}/analysen": {
       "get": {
-        "description": "Alle Laboranalysen fÃ¼r eine Rohware.",
+        "description": "Alle Laboranalysen für eine Rohware.",
         "operationId": "list_analysen_api_v1_futtermittel_rohwaren__rohware_id__analysen_get",
         "parameters": [
           {
@@ -329249,7 +329282,7 @@
         ]
       },
       "post": {
-        "description": "Neue Laboranalyse fÃ¼r eine Rohware erfassen.",
+        "description": "Neue Laboranalyse für eine Rohware erfassen.",
         "operationId": "create_analyse_api_v1_futtermittel_rohwaren__rohware_id__analysen_post",
         "parameters": [
           {
@@ -380334,7 +380367,7 @@
     },
     "/api/v1/pos/suspended-sales/{sale_id}": {
       "delete": {
-        "description": "Pausierten Verkauf loeschen â€” entfernt aus Document-Store.",
+        "description": "Pausierten Verkauf loeschen — entfernt aus Document-Store.",
         "operationId": "delete_suspended_sale_api_v1_pos_suspended_sales__sale_id__delete",
         "parameters": [
           {
@@ -380367,7 +380400,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Suspended sale lÃ¶schen",
+        "summary": "Suspended sale löschen",
         "tags": [
           "compat",
           "pos"
@@ -380376,7 +380409,7 @@
     },
     "/api/v1/pos/tagesabschluss": {
       "post": {
-        "description": "POS Tagesabschluss buchen â€” schreibt in abschluss_checklisten UND erzeugt FiBu-Journal-EintrÃ¤ge.",
+        "description": "POS Tagesabschluss buchen — schreibt in abschluss_checklisten UND erzeugt FiBu-Journal-Einträge.",
         "operationId": "create_tagesabschluss_api_v1_pos_tagesabschluss_post",
         "requestBody": {
           "content": {
@@ -385299,7 +385332,7 @@
     },
     "/api/v1/process/acl/pruefe": {
       "post": {
-        "description": "PrÃ¼ft ob ein Subjekt eine Aktion auf einer Ressource ausfÃ¼hren darf.\n\nBody-Parameter:\n- ressource_id: Ressource (z.B. \"workflow:kontrakt_annahme\")\n- subjekt_id: Subjekt (z.B. \"sachbearbeiter\", \"leiter\", \"admin\")\n- aktion: Aktion (LESEN/SCHREIBEN/AUSFUEHREN/FREIGEBEN/ADMINISTRIEREN)",
+        "description": "Prüft ob ein Subjekt eine Aktion auf einer Ressource ausführen darf.\n\nBody-Parameter:\n- ressource_id: Ressource (z.B. \"workflow:kontrakt_annahme\")\n- subjekt_id: Subjekt (z.B. \"sachbearbeiter\", \"leiter\", \"admin\")\n- aktion: Aktion (LESEN/SCHREIBEN/AUSFUEHREN/FREIGEBEN/ADMINISTRIEREN)",
         "operationId": "pruefe_acl_zugang_api_v1_process_acl_pruefe_post",
         "requestBody": {
           "content": {
@@ -385355,7 +385388,7 @@
     },
     "/api/v1/process/acl/regeln": {
       "get": {
-        "description": "Gibt ACL-Regeln zurÃ¼ck (optional gefiltert nach Ressource und Subjekt).",
+        "description": "Gibt ACL-Regeln zurück (optional gefiltert nach Ressource und Subjekt).",
         "operationId": "get_acl_regeln_api_v1_process_acl_regeln_get",
         "parameters": [
           {
@@ -385454,7 +385487,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Action ausfÃ¼hren",
+        "summary": "Action ausführen",
         "tags": [
           "process-kernel",
           "commands"
@@ -385703,7 +385736,7 @@
     },
     "/api/v1/process/agent-tools": {
       "get": {
-        "description": "Gibt registrierte Agent-Tools zurÃ¼ck.\n\nQuery-Parameter:\n- kategorie:    Filtert nach AgentKategorie (z.B. RECHERCHE, TRANSAKTION)\n- autorisierung: Filtert nach Autorisierungsstufe (z.B. AUTHENTIFIZIERT)",
+        "description": "Gibt registrierte Agent-Tools zurück.\n\nQuery-Parameter:\n- kategorie:    Filtert nach AgentKategorie (z.B. RECHERCHE, TRANSAKTION)\n- autorisierung: Filtert nach Autorisierungsstufe (z.B. AUTHENTIFIZIERT)",
         "operationId": "get_agent_tools_api_v1_process_agent_tools_get",
         "parameters": [
           {
@@ -385888,7 +385921,7 @@
     },
     "/api/v1/process/agent/tool-registry": {
       "get": {
-        "description": "Gibt MCP/OpenAPI Tool-Contracts fuer externe Agenten zurueck.\n\n?domain= â€” Optional: Filtert nach Domain (agrar, finance, workflow, ...).",
+        "description": "Gibt MCP/OpenAPI Tool-Contracts fuer externe Agenten zurueck.\n\n?domain= — Optional: Filtert nach Domain (agrar, finance, workflow, ...).",
         "operationId": "get_mcp_tool_registry_api_v1_process_agent_tool_registry_get",
         "parameters": [
           {
@@ -386052,7 +386085,7 @@
     },
     "/api/v1/process/audit-trail/beispiel": {
       "get": {
-        "description": "Gibt eine Beispiel-Audit-Kette mit Hash-Verkettung zurÃ¼ck.\n\nQuery-Parameter:\n- tenant_id:    Tenant-ID (default: TENANT-001)\n- kontrakt_id:  Kontrakt-ID (default: KT-2026-0042)",
+        "description": "Gibt eine Beispiel-Audit-Kette mit Hash-Verkettung zurück.\n\nQuery-Parameter:\n- tenant_id:    Tenant-ID (default: TENANT-001)\n- kontrakt_id:  Kontrakt-ID (default: KT-2026-0042)",
         "operationId": "get_audit_trail_beispiel_api_v1_process_audit_trail_beispiel_get",
         "parameters": [
           {
@@ -386112,7 +386145,7 @@
     },
     "/api/v1/process/audit-trail/integritaet-pruefen": {
       "post": {
-        "description": "PrÃ¼ft die IntegritÃ¤t einer Audit-Kette (Hash-Verkettung + GoBD-VollstÃ¤ndigkeit).\n\nBody-Felder:\n- tenant_id:    Tenant-ID\n- kontrakt_id:  Kontrakt-ID fÃ¼r die Beispielkette (optional)\n- min_gobd_pflicht: Mindestanzahl GoBD-PflichteintrÃ¤ge (default: 0)",
+        "description": "Prüft die Integrität einer Audit-Kette (Hash-Verkettung + GoBD-Vollständigkeit).\n\nBody-Felder:\n- tenant_id:    Tenant-ID\n- kontrakt_id:  Kontrakt-ID für die Beispielkette (optional)\n- min_gobd_pflicht: Mindestanzahl GoBD-Pflichteinträge (default: 0)",
         "operationId": "pruefe_audit_integritaet_api_v1_process_audit_trail_integritaet_pruefen_post",
         "requestBody": {
           "content": {
@@ -386638,7 +386671,7 @@
     },
     "/api/v1/process/batch/erstelle-chunks": {
       "post": {
-        "description": "Berechnet die Chunk-Aufteilung fÃ¼r einen Batch-Job.\n\nBody-Parameter:\n- batch_id: Batch-ID (default: \"BJ-NEW\")\n- gesamt_datensaetze: Gesamtanzahl DatensÃ¤tze (default: 1000)\n- chunk_groesse: DatensÃ¤tze je Chunk (default: 250)",
+        "description": "Berechnet die Chunk-Aufteilung für einen Batch-Job.\n\nBody-Parameter:\n- batch_id: Batch-ID (default: \"BJ-NEW\")\n- gesamt_datensaetze: Gesamtanzahl Datensätze (default: 1000)\n- chunk_groesse: Datensätze je Chunk (default: 250)",
         "operationId": "erstelle_batch_chunks_api_v1_process_batch_erstelle_chunks_post",
         "requestBody": {
           "content": {
@@ -386694,7 +386727,7 @@
     },
     "/api/v1/process/batch/jobs": {
       "get": {
-        "description": "Gibt alle Standard-Batch-Jobs zurÃ¼ck.",
+        "description": "Gibt alle Standard-Batch-Jobs zurück.",
         "operationId": "get_batch_jobs_api_v1_process_batch_jobs_get",
         "responses": {
           "200": {
@@ -386722,7 +386755,7 @@
     },
     "/api/v1/process/benchmark/perzentile": {
       "post": {
-        "description": "Berechnet Branchenperzentile aus einer Werteverteilung.\n\nBody-Felder:\n- werte:        Liste von Zahlen (Branchenverteilung)\n- eigenwert:    Eigener Wert zum Einordnen (optional)\n- kennzahl_id:  Bezeichner (optional, fÃ¼r RÃ¼ckgabe)",
+        "description": "Berechnet Branchenperzentile aus einer Werteverteilung.\n\nBody-Felder:\n- werte:        Liste von Zahlen (Branchenverteilung)\n- eigenwert:    Eigener Wert zum Einordnen (optional)\n- kennzahl_id:  Bezeichner (optional, für Rückgabe)",
         "operationId": "berechne_perzentile_api_v1_process_benchmark_perzentile_post",
         "requestBody": {
           "content": {
@@ -386771,7 +386804,7 @@
     },
     "/api/v1/process/benchmark/report": {
       "get": {
-        "description": "Gibt den Benchmark-Report einer Genossenschaft zurÃ¼ck.\n\nQuery-Parameter:\n- tenant_id: Tenant-ID (default: TENANT-001)\n- kategorie: Filtert Kennzahlen nach BenchmarkKategorie (z.B. LOGISTIK)",
+        "description": "Gibt den Benchmark-Report einer Genossenschaft zurück.\n\nQuery-Parameter:\n- tenant_id: Tenant-ID (default: TENANT-001)\n- kategorie: Filtert Kennzahlen nach BenchmarkKategorie (z.B. LOGISTIK)",
         "operationId": "get_benchmark_report_api_v1_process_benchmark_report_get",
         "parameters": [
           {
@@ -387066,7 +387099,7 @@
     },
     "/api/v1/process/capacity/einheiten": {
       "get": {
-        "description": "Gibt alle KapazitÃ¤tseinheiten zurÃ¼ck (optional gefiltert nach Domain).",
+        "description": "Gibt alle Kapazitätseinheiten zurück (optional gefiltert nach Domain).",
         "operationId": "get_kapazitaets_einheiten_api_v1_process_capacity_einheiten_get",
         "parameters": [
           {
@@ -387126,7 +387159,7 @@
     },
     "/api/v1/process/capacity/pruefe-workflow": {
       "post": {
-        "description": "PrÃ¼ft ob fÃ¼r eine Workflow-Instanz ausreichend KapazitÃ¤t vorhanden ist.\n\nBody-Parameter:\n- workflow_instanz_id: ID der Instanz\n- domain: Domain des Workflows\n- tenant_id: Tenant",
+        "description": "Prüft ob für eine Workflow-Instanz ausreichend Kapazität vorhanden ist.\n\nBody-Parameter:\n- workflow_instanz_id: ID der Instanz\n- domain: Domain des Workflows\n- tenant_id: Tenant",
         "operationId": "pruefe_workflow_kapazitaet_endpoint_api_v1_process_capacity_pruefe_workflow_post",
         "requestBody": {
           "content": {
@@ -387265,7 +387298,7 @@
     },
     "/api/v1/process/checkpoints/erstelle": {
       "post": {
-        "description": "Erstellt einen Checkpoint fÃ¼r eine Workflow-Instanz.\n\nBody-Parameter:\n- checkpoint_id: Checkpoint-ID\n- workflow_instanz_id: Instanz-ID\n- schritt_id: Aktueller Schritt\n- tenant_id: Tenant\n- schritte_ausgefuehrt: Anzahl bisher ausgefÃ¼hrter Schritte\n- zustand: dict mit aktuellem Workflow-Zustand",
+        "description": "Erstellt einen Checkpoint für eine Workflow-Instanz.\n\nBody-Parameter:\n- checkpoint_id: Checkpoint-ID\n- workflow_instanz_id: Instanz-ID\n- schritt_id: Aktueller Schritt\n- tenant_id: Tenant\n- schritte_ausgefuehrt: Anzahl bisher ausgeführter Schritte\n- zustand: dict mit aktuellem Workflow-Zustand",
         "operationId": "erstelle_workflow_checkpoint_api_v1_process_checkpoints_erstelle_post",
         "requestBody": {
           "content": {
@@ -387321,7 +387354,7 @@
     },
     "/api/v1/process/checkpoints/regeln": {
       "get": {
-        "description": "Gibt Checkpoint-Regeln zurÃ¼ck (optional gefiltert nach workflow_typ).",
+        "description": "Gibt Checkpoint-Regeln zurück (optional gefiltert nach workflow_typ).",
         "operationId": "get_checkpoint_regeln_api_v1_process_checkpoints_regeln_get",
         "parameters": [
           {
@@ -387454,7 +387487,7 @@
     },
     "/api/v1/process/commands": {
       "get": {
-        "description": "Liefert den vollstÃ¤ndigen Process-Command-Katalog.",
+        "description": "Liefert den vollständigen Process-Command-Katalog.",
         "operationId": "get_commands_api_v1_process_commands_get",
         "responses": {
           "200": {
@@ -387482,7 +387515,7 @@
     },
     "/api/v1/process/compensation/erstelle-kette": {
       "post": {
-        "description": "Erstellt eine Kompensationskette fÃ¼r eine Workflow-Instanz.\n\nBody-Parameter:\n- workflow_instanz_id: ID der fehlgeschlagenen Instanz\n- saga_id: ID der Saga-Definition (SAGA-001/002/003)\n- tenant_id: Tenant",
+        "description": "Erstellt eine Kompensationskette für eine Workflow-Instanz.\n\nBody-Parameter:\n- workflow_instanz_id: ID der fehlgeschlagenen Instanz\n- saga_id: ID der Saga-Definition (SAGA-001/002/003)\n- tenant_id: Tenant",
         "operationId": "erstelle_kompensationskette_endpoint_api_v1_process_compensation_erstelle_kette_post",
         "requestBody": {
           "content": {
@@ -387538,7 +387571,7 @@
     },
     "/api/v1/process/compensation/saga-definitionen": {
       "get": {
-        "description": "Gibt alle Saga-Definitionen zurÃ¼ck (optional gefiltert nach workflow_typ).",
+        "description": "Gibt alle Saga-Definitionen zurück (optional gefiltert nach workflow_typ).",
         "operationId": "get_saga_definitionen_api_v1_process_compensation_saga_definitionen_get",
         "parameters": [
           {
@@ -387667,7 +387700,7 @@
     },
     "/api/v1/process/costs/budget-ueberwachung": {
       "get": {
-        "description": "Gibt Budget-Ãœberwachungsstatus zurÃ¼ck (optional gefiltert nach Domain).",
+        "description": "Gibt Budget-Überwachungsstatus zurück (optional gefiltert nach Domain).",
         "operationId": "get_budget_ueberwachung_api_v1_process_costs_budget_ueberwachung_get",
         "parameters": [
           {
@@ -387727,7 +387760,7 @@
     },
     "/api/v1/process/costs/erstelle-erfassung": {
       "post": {
-        "description": "Erstellt eine Kostenerfassung fÃ¼r eine Workflow-Instanz.\n\nBody-Parameter:\n- erfassung_id: Erfassungs-ID\n- workflow_instanz_id: Instanz-ID\n- tenant_id: Tenant\n- positionen: Liste von {position_id, kosten_typ, menge, einheit_preis_eur, abrechnungs_einheit}",
+        "description": "Erstellt eine Kostenerfassung für eine Workflow-Instanz.\n\nBody-Parameter:\n- erfassung_id: Erfassungs-ID\n- workflow_instanz_id: Instanz-ID\n- tenant_id: Tenant\n- positionen: Liste von {position_id, kosten_typ, menge, einheit_preis_eur, abrechnungs_einheit}",
         "operationId": "erstelle_prozess_kostenerfassung_api_v1_process_costs_erstelle_erfassung_post",
         "requestBody": {
           "content": {
@@ -387824,7 +387857,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Dashboard rebuild auslÃ¶sen",
+        "summary": "Dashboard rebuild auslösen",
         "tags": [
           "process-kernel",
           "commands"
@@ -387833,7 +387866,7 @@
     },
     "/api/v1/process/dashboards/snapshots": {
       "get": {
-        "description": "Gibt Dashboard-Snapshot-Definitionen zurueck.\n\n?typ= â€” Optional: Filtert nach SnapshotTyp (z.B. FINANCE_KPIS).",
+        "description": "Gibt Dashboard-Snapshot-Definitionen zurueck.\n\n?typ= — Optional: Filtert nach SnapshotTyp (z.B. FINANCE_KPIS).",
         "operationId": "get_dashboard_snapshots_api_v1_process_dashboards_snapshots_get",
         "parameters": [
           {
@@ -388159,7 +388192,7 @@
     },
     "/api/v1/process/delegation/loeseauf": {
       "post": {
-        "description": "LÃ¶st die Delegation fÃ¼r ein Subjekt und einen Aufgabentyp auf.\n\nBody-Parameter:\n- subjekt_id: Subjekt (default: \"sachbearbeiter\")\n- aufgaben_typ: Aufgabentyp (default: \"kontrakt_freigabe\")",
+        "description": "Löst die Delegation für ein Subjekt und einen Aufgabentyp auf.\n\nBody-Parameter:\n- subjekt_id: Subjekt (default: \"sachbearbeiter\")\n- aufgaben_typ: Aufgabentyp (default: \"kontrakt_freigabe\")",
         "operationId": "loeseauf_delegations_verantwortung_api_v1_process_delegation_loeseauf_post",
         "requestBody": {
           "content": {
@@ -388215,7 +388248,7 @@
     },
     "/api/v1/process/delegation/regeln": {
       "get": {
-        "description": "Gibt alle Standard-Delegationsregeln zurÃ¼ck.",
+        "description": "Gibt alle Standard-Delegationsregeln zurück.",
         "operationId": "get_delegations_regeln_api_v1_process_delegation_regeln_get",
         "responses": {
           "200": {
@@ -388243,7 +388276,7 @@
     },
     "/api/v1/process/dms/classify": {
       "post": {
-        "description": "Klassifiziert ein Dokument automatisch anhand seines Volltexts.\n\nPflichtfelder:\n- dokument_id: DMS-interne Dokument-ID\n- volltext:    OCR-Volltext des Dokuments\n\nRÃ¼ckgabe: erkannter DokumentTyp, Confidence, gematchte SchlagwÃ¶rter,\nAlternativen, Hinweis ob manuelle PrÃ¼fung erforderlich.",
+        "description": "Klassifiziert ein Dokument automatisch anhand seines Volltexts.\n\nPflichtfelder:\n- dokument_id: DMS-interne Dokument-ID\n- volltext:    OCR-Volltext des Dokuments\n\nRückgabe: erkannter DokumentTyp, Confidence, gematchte Schlagwörter,\nAlternativen, Hinweis ob manuelle Prüfung erforderlich.",
         "operationId": "classify_dokument_api_v1_process_dms_classify_post",
         "requestBody": {
           "content": {
@@ -388292,7 +388325,7 @@
     },
     "/api/v1/process/dms/erkennungsregeln": {
       "get": {
-        "description": "Gibt DMS-Erkennungsregeln zurÃ¼ck.\n\nQuery-Parameter:\n- dokument_typ: Filtert auf einen bestimmten DokumentTyp (z.B. EINGANGSRECHNUNG)",
+        "description": "Gibt DMS-Erkennungsregeln zurück.\n\nQuery-Parameter:\n- dokument_typ: Filtert auf einen bestimmten DokumentTyp (z.B. EINGANGSRECHNUNG)",
         "operationId": "get_dms_erkennungsregeln_api_v1_process_dms_erkennungsregeln_get",
         "parameters": [
           {
@@ -388600,7 +388633,7 @@
     },
     "/api/v1/process/edi/nachrichtentypen": {
       "get": {
-        "description": "Gibt den EDI-Nachrichtentyp-Katalog zurÃ¼ck.",
+        "description": "Gibt den EDI-Nachrichtentyp-Katalog zurück.",
         "operationId": "get_edi_nachrichtentypen_api_v1_process_edi_nachrichtentypen_get",
         "responses": {
           "200": {
@@ -388628,7 +388661,7 @@
     },
     "/api/v1/process/edi/partners": {
       "get": {
-        "description": "Gibt EDI-Partner zurÃ¼ck.\n\nQuery-Parameter:\n- typ:      Filtert nach EDIPartnerTyp (z.B. LIEFERANT, KUNDE)\n- standard: Filtert nach EDIStandard   (z.B. EDIFACT, JSON_API)",
+        "description": "Gibt EDI-Partner zurück.\n\nQuery-Parameter:\n- typ:      Filtert nach EDIPartnerTyp (z.B. LIEFERANT, KUNDE)\n- standard: Filtert nach EDIStandard   (z.B. EDIFACT, JSON_API)",
         "operationId": "get_edi_partners_api_v1_process_edi_partners_get",
         "parameters": [
           {
@@ -388787,7 +388820,7 @@
     },
     "/api/v1/process/event-replay/auftraege": {
       "get": {
-        "description": "Gibt Replay-AuftrÃ¤ge zurÃ¼ck (optional gefiltert nach Status).",
+        "description": "Gibt Replay-Aufträge zurück (optional gefiltert nach Status).",
         "operationId": "get_replay_auftraege_api_v1_process_event_replay_auftraege_get",
         "parameters": [
           {
@@ -388847,7 +388880,7 @@
     },
     "/api/v1/process/event-replay/konsistenz-pruefen": {
       "post": {
-        "description": "PrÃ¼ft die Konsistenz eines Event-Streams (LÃ¼cken und Duplikate).\n\nBody-Parameter:\n- pruefung_id: ID der PrÃ¼fung\n- stream_id: Event-Stream-Bezeichner\n- positionen: Liste der vorhandenen Event-Positionen (int)",
+        "description": "Prüft die Konsistenz eines Event-Streams (Lücken und Duplikate).\n\nBody-Parameter:\n- pruefung_id: ID der Prüfung\n- stream_id: Event-Stream-Bezeichner\n- positionen: Liste der vorhandenen Event-Positionen (int)",
         "operationId": "pruefe_event_stream_konsistenz_api_v1_process_event_replay_konsistenz_pruefen_post",
         "requestBody": {
           "content": {
@@ -388903,7 +388936,7 @@
     },
     "/api/v1/process/event-schema/schemata": {
       "get": {
-        "description": "Gibt alle Event-Schemata zurÃ¼ck (optional gefiltert nach event_typ und status).",
+        "description": "Gibt alle Event-Schemata zurück (optional gefiltert nach event_typ und status).",
         "operationId": "get_event_schemata_api_v1_process_event_schema_schemata_get",
         "parameters": [
           {
@@ -388963,7 +388996,7 @@
     },
     "/api/v1/process/event-schema/validiere-payload": {
       "post": {
-        "description": "Validiert einen Payload gegen das aktive Schema eines Event-Typs.\n\nBody-Parameter:\n- event_typ: Event-Typ (z.B. \"kontrakt.erstellt\")\n- payload: dict mit den zu prÃ¼fenden Feldern\n- tenant_id: optional",
+        "description": "Validiert einen Payload gegen das aktive Schema eines Event-Typs.\n\nBody-Parameter:\n- event_typ: Event-Typ (z.B. \"kontrakt.erstellt\")\n- payload: dict mit den zu prüfenden Feldern\n- tenant_id: optional",
         "operationId": "validiere_event_payload_api_v1_process_event_schema_validiere_payload_post",
         "requestBody": {
           "content": {
@@ -389185,7 +389218,7 @@
     },
     "/api/v1/process/exceptions/{process_key}": {
       "get": {
-        "description": "Liefert den Ausnahmekatalog fÃ¼r einen Prozesskern-SchlÃ¼ssel.",
+        "description": "Liefert den Ausnahmekatalog für einen Prozesskern-Schlüssel.",
         "operationId": "get_exception_catalog_api_v1_process_exceptions__process_key__get",
         "parameters": [
           {
@@ -389284,7 +389317,7 @@
     },
     "/api/v1/process/feature-flags": {
       "get": {
-        "description": "Gibt alle Feature-Flags mit Zugangsauswertung fÃ¼r Tenant/Rolle zurÃ¼ck.",
+        "description": "Gibt alle Feature-Flags mit Zugangsauswertung für Tenant/Rolle zurück.",
         "operationId": "get_feature_flags_api_v1_process_feature_flags_get",
         "parameters": [
           {
@@ -389344,7 +389377,7 @@
     },
     "/api/v1/process/feature-flags/evaluiere": {
       "post": {
-        "description": "Evaluiert alle Feature-Flags fÃ¼r einen Tenant und eine Rolle.\n\nBody-Parameter:\n- tenant_id: Tenant-ID\n- rolle: Rolle des Nutzers (optional)",
+        "description": "Evaluiert alle Feature-Flags für einen Tenant und eine Rolle.\n\nBody-Parameter:\n- tenant_id: Tenant-ID\n- rolle: Rolle des Nutzers (optional)",
         "operationId": "evaluiere_feature_flags_api_v1_process_feature_flags_evaluiere_post",
         "requestBody": {
           "content": {
@@ -391192,7 +391225,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Inline validation ausfÃ¼hren",
+        "summary": "Inline validation ausführen",
         "tags": [
           "process-kernel",
           "commands"
@@ -392601,7 +392634,7 @@
     },
     "/api/v1/process/lineage/graph": {
       "get": {
-        "description": "Gibt den Standard-Lineage-Graphen fÃ¼r den Agrar-Settlement-Prozess zurÃ¼ck.",
+        "description": "Gibt den Standard-Lineage-Graphen für den Agrar-Settlement-Prozess zurück.",
         "operationId": "get_lineage_graph_api_v1_process_lineage_graph_get",
         "parameters": [
           {
@@ -392954,7 +392987,7 @@
     },
     "/api/v1/process/notifications/abonnements": {
       "get": {
-        "description": "Gibt Benachrichtigungs-Abonnements zurÃ¼ck.\n\nQuery-Parameter:\n- rolle:     Filtert nach EmpfÃ¤nger-Rolle\n- ausloeser: Filtert nach NotifikationsAusloeser (z.B. FREIGABE_ERFORDERLICH)",
+        "description": "Gibt Benachrichtigungs-Abonnements zurück.\n\nQuery-Parameter:\n- rolle:     Filtert nach Empfänger-Rolle\n- ausloeser: Filtert nach NotifikationsAusloeser (z.B. FREIGABE_ERFORDERLICH)",
         "operationId": "get_notification_abonnements_api_v1_process_notifications_abonnements_get",
         "parameters": [
           {
@@ -393070,7 +393103,7 @@
     },
     "/api/v1/process/notifications/route": {
       "post": {
-        "description": "Berechnet Routing fÃ¼r eine Benachrichtigung (EmpfÃ¤nger + KanÃ¤le).\n\nPflichtfelder:\n- ausloeser: NotifikationsAusloeser (z.B. FREIGABE_ERFORDERLICH)\n\nOptionale Felder:\n- domain:       Domain-Filter\n- prozess_typ:  Prozesstyp-Filter\n- nachricht_id: ID fÃ¼r die erzeugte Nachricht\n- titel:        Nachrichtentitel\n- inhalt:       Nachrichteninhalt",
+        "description": "Berechnet Routing für eine Benachrichtigung (Empfänger + Kanäle).\n\nPflichtfelder:\n- ausloeser: NotifikationsAusloeser (z.B. FREIGABE_ERFORDERLICH)\n\nOptionale Felder:\n- domain:       Domain-Filter\n- prozess_typ:  Prozesstyp-Filter\n- nachricht_id: ID für die erzeugte Nachricht\n- titel:        Nachrichtentitel\n- inhalt:       Nachrichteninhalt",
         "operationId": "route_notification_api_v1_process_notifications_route_post",
         "requestBody": {
           "content": {
@@ -393207,7 +393240,7 @@
     },
     "/api/v1/process/otel/span-registry": {
       "get": {
-        "description": "Gibt registrierte OpenTelemetry Span-Contracts zurueck.\n\n?domain=  â€” Optional: Filtert nach Domain (agrar, finance, workflow, compliance, process).",
+        "description": "Gibt registrierte OpenTelemetry Span-Contracts zurueck.\n\n?domain=  — Optional: Filtert nach Domain (agrar, finance, workflow, compliance, process).",
         "operationId": "get_otel_span_registry_api_v1_process_otel_span_registry_get",
         "parameters": [
           {
@@ -393437,7 +393470,7 @@
     },
     "/api/v1/process/policy/resolve": {
       "post": {
-        "description": "LÃ¶st Policy-Override-Schichten auf und gibt die wirksame Entscheidung zurÃ¼ck.",
+        "description": "Löst Policy-Override-Schichten auf und gibt die wirksame Entscheidung zurück.",
         "operationId": "resolve_policy_api_v1_process_policy_resolve_post",
         "requestBody": {
           "content": {
@@ -393657,7 +393690,7 @@
     },
     "/api/v1/process/projections/gesundheit": {
       "get": {
-        "description": "Gibt den aggregierten Gesundheitsstatus aller Projektionen zurÃ¼ck.",
+        "description": "Gibt den aggregierten Gesundheitsstatus aller Projektionen zurück.",
         "operationId": "get_projektions_gesundheit_api_v1_process_projections_gesundheit_get",
         "parameters": [
           {
@@ -393707,7 +393740,7 @@
     },
     "/api/v1/process/projections/pruefe-lag": {
       "post": {
-        "description": "Berechnet die Lag-Stufe fÃ¼r einen gegebenen Lag-Wert in Sekunden.\n\nBody-Parameter:\n- lag_sekunden: Lag-Wert in Sekunden (float)\n- projection_id: optional, fÃ¼r Kontext",
+        "description": "Berechnet die Lag-Stufe für einen gegebenen Lag-Wert in Sekunden.\n\nBody-Parameter:\n- lag_sekunden: Lag-Wert in Sekunden (float)\n- projection_id: optional, für Kontext",
         "operationId": "pruefe_projektions_lag_api_v1_process_projections_pruefe_lag_post",
         "requestBody": {
           "content": {
@@ -393763,7 +393796,7 @@
     },
     "/api/v1/process/quarantine/eintraege": {
       "get": {
-        "description": "Gibt QuarantÃ¤ne-EintrÃ¤ge zurÃ¼ck (optional gefiltert nach Status).",
+        "description": "Gibt Quarantäne-Einträge zurück (optional gefiltert nach Status).",
         "operationId": "get_quarantaene_eintraege_api_v1_process_quarantine_eintraege_get",
         "parameters": [
           {
@@ -393823,7 +393856,7 @@
     },
     "/api/v1/process/quarantine/retry-zeitpunkt": {
       "post": {
-        "description": "Berechnet den nÃ¤chsten Retry-Zeitpunkt fÃ¼r einen QuarantÃ¤ne-Eintrag.\n\nBody-Parameter:\n- eintrag_id: ID des Eintrags (QE-001 bis QE-005)\n- basis_intervall_sekunden: Basisintervall in Sekunden (default: 60)",
+        "description": "Berechnet den nächsten Retry-Zeitpunkt für einen Quarantäne-Eintrag.\n\nBody-Parameter:\n- eintrag_id: ID des Eintrags (QE-001 bis QE-005)\n- basis_intervall_sekunden: Basisintervall in Sekunden (default: 60)",
         "operationId": "berechne_retry_zeitpunkt_api_v1_process_quarantine_retry_zeitpunkt_post",
         "requestBody": {
           "content": {
@@ -393879,7 +393912,7 @@
     },
     "/api/v1/process/query-fallbacks": {
       "get": {
-        "description": "Gibt Query-Fallback-Regeln zurueck.\n\n?domain= â€” Optional: Filtert nach Domain (finance, agrar, compliance, workflow).",
+        "description": "Gibt Query-Fallback-Regeln zurueck.\n\n?domain= — Optional: Filtert nach Domain (finance, agrar, compliance, workflow).",
         "operationId": "get_query_fallbacks_api_v1_process_query_fallbacks_get",
         "parameters": [
           {
@@ -393979,7 +394012,7 @@
     },
     "/api/v1/process/query-registry": {
       "get": {
-        "description": "Gibt registrierte Query-Contracts zurueck.\n\n?prozess_key= â€” Optional: Filtert nach Prozess-Key.",
+        "description": "Gibt registrierte Query-Contracts zurueck.\n\n?prozess_key= — Optional: Filtert nach Prozess-Key.",
         "operationId": "get_query_registry_api_v1_process_query_registry_get",
         "parameters": [
           {
@@ -394281,7 +394314,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Rate limit prÃ¼fen",
+        "summary": "Rate limit prüfen",
         "tags": [
           "process-kernel",
           "commands"
@@ -394290,7 +394323,7 @@
     },
     "/api/v1/process/references": {
       "post": {
-        "description": "Baut einen Prozessreferenz-Kontext fÃ¼r den Kernprozess.",
+        "description": "Baut einen Prozessreferenz-Kontext für den Kernprozess.",
         "operationId": "build_reference_api_v1_process_references_post",
         "requestBody": {
           "content": {
@@ -394722,7 +394755,7 @@
     },
     "/api/v1/process/routing/regeln": {
       "get": {
-        "description": "Gibt Routing-Regeln zurÃ¼ck (optional gefiltert nach workflow_typ).",
+        "description": "Gibt Routing-Regeln zurück (optional gefiltert nach workflow_typ).",
         "operationId": "get_routing_regeln_api_v1_process_routing_regeln_get",
         "parameters": [
           {
@@ -394998,7 +395031,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Rbac permission prÃ¼fen",
+        "summary": "Rbac permission prüfen",
         "tags": [
           "process-kernel",
           "commands"
@@ -395056,7 +395089,7 @@
     },
     "/api/v1/process/settlement/audit-chain/{settlement_id}": {
       "get": {
-        "description": "Liefert die vollstÃ¤ndige GoBD-konforme Audit-Hash-Kette eines Settlements.\n\nJedes Glied enthÃ¤lt SHA-256(previous_hash + Payload), sodass nachtrÃ¤gliche\nManipulation einzelner EintrÃ¤ge die gesamte Kette invalidiert.\nRechtsgrundlage: GoBD Rz. 108-112 (UnverÃ¤nderbarkeit des Buchungsjournals).",
+        "description": "Liefert die vollständige GoBD-konforme Audit-Hash-Kette eines Settlements.\n\nJedes Glied enthält SHA-256(previous_hash + Payload), sodass nachträgliche\nManipulation einzelner Einträge die gesamte Kette invalidiert.\nRechtsgrundlage: GoBD Rz. 108-112 (Unveränderbarkeit des Buchungsjournals).",
         "operationId": "get_settlement_audit_chain_api_v1_process_settlement_audit_chain__settlement_id__get",
         "parameters": [
           {
@@ -395219,7 +395252,7 @@
     },
     "/api/v1/process/settlement/gobd-check/{settlement_id}": {
       "get": {
-        "description": "GoBD-Pflicht-Check fÃ¼r ein Settlement.\n\nPrueft ob alle Pflichtfelder (Belegnummer, Buchungsdatum, Betrag, Gegenkonto,\nAudit-Hash, Prozessreferenz) vorhanden sind. `compliant=True` bedeutet:\ndas Settlement ist buchungsreif unter GoBD Â§Â§ 146/147 AO.",
+        "description": "GoBD-Pflicht-Check für ein Settlement.\n\nPrueft ob alle Pflichtfelder (Belegnummer, Buchungsdatum, Betrag, Gegenkonto,\nAudit-Hash, Prozessreferenz) vorhanden sind. `compliant=True` bedeutet:\ndas Settlement ist buchungsreif unter GoBD §§ 146/147 AO.",
         "operationId": "get_settlement_gobd_check_api_v1_process_settlement_gobd_check__settlement_id__get",
         "parameters": [
           {
@@ -395631,7 +395664,7 @@
     },
     "/api/v1/process/sla/eskalationen": {
       "get": {
-        "description": "Wertet alle Default-SLA-Policies fuer eine gegebene Ist-Dauer aus.\n\n?ist_dauer_stunden=  â€” Anzahl vergangener Stunden (fuer Demo-/Test-Zwecke).",
+        "description": "Wertet alle Default-SLA-Policies fuer eine gegebene Ist-Dauer aus.\n\n?ist_dauer_stunden=  — Anzahl vergangener Stunden (fuer Demo-/Test-Zwecke).",
         "operationId": "get_sla_eskalationen_api_v1_process_sla_eskalationen_get",
         "parameters": [
           {
@@ -395990,7 +396023,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Slo prÃ¼fen",
+        "summary": "Slo prüfen",
         "tags": [
           "process-kernel",
           "commands"
@@ -395999,7 +396032,7 @@
     },
     "/api/v1/process/slo/registry": {
       "get": {
-        "description": "Gibt registrierte SLO-Definitionen zurueck.\n\n?dienst= â€” Optional: Filtert nach Dienst.",
+        "description": "Gibt registrierte SLO-Definitionen zurueck.\n\n?dienst= — Optional: Filtert nach Dienst.",
         "operationId": "get_slo_registry_api_v1_process_slo_registry_get",
         "parameters": [
           {
@@ -396049,7 +396082,7 @@
     },
     "/api/v1/process/state-machine/definition": {
       "get": {
-        "description": "Gibt den Standard-Zustandsautomaten fÃ¼r Kontrakt-Freigabe zurÃ¼ck.",
+        "description": "Gibt den Standard-Zustandsautomaten für Kontrakt-Freigabe zurück.",
         "operationId": "get_state_machine_definition_api_v1_process_state_machine_definition_get",
         "responses": {
           "200": {
@@ -396077,7 +396110,7 @@
     },
     "/api/v1/process/state-machine/uebergang": {
       "post": {
-        "description": "FÃ¼hrt einen ZustandsÃ¼bergang im Automaten aus.\n\nBody-Parameter:\n- instanz_id: Instanz-ID (default: \"WF-INST-TEST\")\n- aktueller_zustand_id: Aktueller Zustand (default: \"Z-01\")\n- kontext: Dict mit Kontextfeldern (default: {})",
+        "description": "Führt einen Zustandsübergang im Automaten aus.\n\nBody-Parameter:\n- instanz_id: Instanz-ID (default: \"WF-INST-TEST\")\n- aktueller_zustand_id: Aktueller Zustand (default: \"Z-01\")\n- kontext: Dict mit Kontextfeldern (default: {})",
         "operationId": "fuehre_zustandsuebergang_aus_api_v1_process_state_machine_uebergang_post",
         "requestBody": {
           "content": {
@@ -396133,7 +396166,7 @@
     },
     "/api/v1/process/supply-chain/eta": {
       "post": {
-        "description": "Berechnet die ETA (voraussichtliche Ankunftszeit) einer Lieferung.\n\nPflichtfelder:\n- lieferung_id:      Interne Lieferungs-ID\n- transport_modus:   LKW | BAHN | SCHIFF | FLUGZEUG | MULTIMODAL\n- ursprungsort:      Abgangsort\n- zielort:           Zielort\n- geplante_abfahrt:  ISO-8601 Datetime\n- distanz_km:        Streckendistanz in Kilometern\n\nOptionale Felder:\n- zwischenstopps:    Anzahl Zwischenstopps (default 0)\n- zoll_erforderlich: Boolean (default false)\n- priorisiert:       Boolean â€” reduzierter Zeitpuffer (default false)",
+        "description": "Berechnet die ETA (voraussichtliche Ankunftszeit) einer Lieferung.\n\nPflichtfelder:\n- lieferung_id:      Interne Lieferungs-ID\n- transport_modus:   LKW | BAHN | SCHIFF | FLUGZEUG | MULTIMODAL\n- ursprungsort:      Abgangsort\n- zielort:           Zielort\n- geplante_abfahrt:  ISO-8601 Datetime\n- distanz_km:        Streckendistanz in Kilometern\n\nOptionale Felder:\n- zwischenstopps:    Anzahl Zwischenstopps (default 0)\n- zoll_erforderlich: Boolean (default false)\n- priorisiert:       Boolean — reduzierter Zeitpuffer (default false)",
         "operationId": "berechne_lieferung_eta_api_v1_process_supply_chain_eta_post",
         "requestBody": {
           "content": {
@@ -396231,7 +396264,7 @@
     },
     "/api/v1/process/supply-chain/status": {
       "post": {
-        "description": "Bewertet den Gesamtstatus einer Lieferkette und erkennt Abweichungen.\n\nPflichtfelder:\n- lieferung_id:   Interne Lieferungs-ID\n- aktuelle_phase: LieferkettenPhase (z.B. TRANSPORT_EINGEHEND)\n\nOptionale Felder:\n- verzoegerung_stunden: Zeitliche VerzÃ¶gerung â†’ erzeugt Abweichungsalarm\n- soll_menge / ist_menge: Mengenangaben â†’ erzeugt Mengenabweichungsalarm",
+        "description": "Bewertet den Gesamtstatus einer Lieferkette und erkennt Abweichungen.\n\nPflichtfelder:\n- lieferung_id:   Interne Lieferungs-ID\n- aktuelle_phase: LieferkettenPhase (z.B. TRANSPORT_EINGEHEND)\n\nOptionale Felder:\n- verzoegerung_stunden: Zeitliche Verzögerung → erzeugt Abweichungsalarm\n- soll_menge / ist_menge: Mengenangaben → erzeugt Mengenabweichungsalarm",
         "operationId": "bewerte_supply_chain_status_api_v1_process_supply_chain_status_post",
         "requestBody": {
           "content": {
@@ -396280,7 +396313,7 @@
     },
     "/api/v1/process/surfacing/manifest": {
       "post": {
-        "description": "Berechnet das Command-Surfacing-Manifest fÃ¼r einen User/Kontext.\n\nPflichtfelder:\n- rolle:    Benutzerrolle (z.B. sachbearbeiter, leiter, admin)\n- dichte:   FOKUSSIERT | STANDARD | VERDICHTET\n- kontext:  SurfacingKontext (z.B. TOOLBAR_PRIMARY, COMMAND_PALETTE)\n\nOptionale Felder:\n- domain:      Domain-Filter (z.B. agrar, finance)\n- command_id:  PrÃ¼ft nur diesen einen Command",
+        "description": "Berechnet das Command-Surfacing-Manifest für einen User/Kontext.\n\nPflichtfelder:\n- rolle:    Benutzerrolle (z.B. sachbearbeiter, leiter, admin)\n- dichte:   FOKUSSIERT | STANDARD | VERDICHTET\n- kontext:  SurfacingKontext (z.B. TOOLBAR_PRIMARY, COMMAND_PALETTE)\n\nOptionale Felder:\n- domain:      Domain-Filter (z.B. agrar, finance)\n- command_id:  Prüft nur diesen einen Command",
         "operationId": "berechne_surfacing_manifest_api_v1_process_surfacing_manifest_post",
         "requestBody": {
           "content": {
@@ -396329,7 +396362,7 @@
     },
     "/api/v1/process/surfacing/regeln": {
       "get": {
-        "description": "Gibt Command-Surfacing-Regeln zurÃ¼ck.\n\nQuery-Parameter:\n- domain:   Filtert nach Domain (z.B. agrar, finance)\n- kontext:  Filtert nach SurfacingKontext (z.B. TOOLBAR_PRIMARY, COMMAND_PALETTE)",
+        "description": "Gibt Command-Surfacing-Regeln zurück.\n\nQuery-Parameter:\n- domain:   Filtert nach Domain (z.B. agrar, finance)\n- kontext:  Filtert nach SurfacingKontext (z.B. TOOLBAR_PRIMARY, COMMAND_PALETTE)",
         "operationId": "get_surfacing_regeln_api_v1_process_surfacing_regeln_get",
         "parameters": [
           {
@@ -396389,7 +396422,7 @@
     },
     "/api/v1/process/sustainability/co2-berechnen": {
       "post": {
-        "description": "Berechnet CO2e fÃ¼r eine einzelne Transport- oder Energieposition.\n\nTransport-Body:\n- positions_id: ID der Position\n- typ:          \"TRANSPORT\" | \"ENERGIE\"\n- kategorie:    EmissionsKategorie (z.B. TRANSPORT_LKW, ENERGIE_STROM)\n- menge:        Menge (fÃ¼r Transport: Tonnen; fÃ¼r Energie: kWh)\n- distanz_km:   Nur fÃ¼r Transport: StreckenlÃ¤nge in km\n\nEnergie-Body:\n- positions_id, typ=\"ENERGIE\", kategorie, menge (kWh)",
+        "description": "Berechnet CO2e für eine einzelne Transport- oder Energieposition.\n\nTransport-Body:\n- positions_id: ID der Position\n- typ:          \"TRANSPORT\" | \"ENERGIE\"\n- kategorie:    EmissionsKategorie (z.B. TRANSPORT_LKW, ENERGIE_STROM)\n- menge:        Menge (für Transport: Tonnen; für Energie: kWh)\n- distanz_km:   Nur für Transport: Streckenlänge in km\n\nEnergie-Body:\n- positions_id, typ=\"ENERGIE\", kategorie, menge (kWh)",
         "operationId": "berechne_co2_position_api_v1_process_sustainability_co2_berechnen_post",
         "requestBody": {
           "content": {
@@ -396438,7 +396471,7 @@
     },
     "/api/v1/process/sustainability/esg-bericht": {
       "get": {
-        "description": "Gibt einen ESG-Bericht mit CO2-Bilanz und Nachhaltigkeitskennzahlen zurÃ¼ck.\n\nQuery-Parameter:\n- tenant_id: Tenant-ID (default: TENANT-001)\n- jahr:      Berichtsjahr (default: 2026)",
+        "description": "Gibt einen ESG-Bericht mit CO2-Bilanz und Nachhaltigkeitskennzahlen zurück.\n\nQuery-Parameter:\n- tenant_id: Tenant-ID (default: TENANT-001)\n- jahr:      Berichtsjahr (default: 2026)",
         "operationId": "get_esg_bericht_api_v1_process_sustainability_esg_bericht_get",
         "parameters": [
           {
@@ -396861,7 +396894,7 @@
     },
     "/api/v1/process/timeouts/pruefe": {
       "post": {
-        "description": "PrÃ¼ft den Timeout-Status einer Workflow-Instanz.\n\nBody-Parameter:\n- instanz_id: Instanz-ID (default: \"WF-INST-TEST\")\n- schritt_id: Schritt-ID â€” wird gegen Standard-Regeln gemappt (default: \"kontrakt_freigabe\")\n- erstellt_vor_minuten: Minuten seit Erstellung (default: 100)",
+        "description": "Prüft den Timeout-Status einer Workflow-Instanz.\n\nBody-Parameter:\n- instanz_id: Instanz-ID (default: \"WF-INST-TEST\")\n- schritt_id: Schritt-ID — wird gegen Standard-Regeln gemappt (default: \"kontrakt_freigabe\")\n- erstellt_vor_minuten: Minuten seit Erstellung (default: 100)",
         "operationId": "pruefe_timeout_instanz_api_v1_process_timeouts_pruefe_post",
         "requestBody": {
           "content": {
@@ -396917,7 +396950,7 @@
     },
     "/api/v1/process/timeouts/regeln": {
       "get": {
-        "description": "Gibt alle Standard-Timeout-Regeln zurÃ¼ck.",
+        "description": "Gibt alle Standard-Timeout-Regeln zurück.",
         "operationId": "get_timeout_regeln_api_v1_process_timeouts_regeln_get",
         "responses": {
           "200": {
@@ -397395,7 +397428,7 @@
     },
     "/api/v1/process/workflow-versioning/definitionen": {
       "get": {
-        "description": "Gibt Workflow-Definitionen zurÃ¼ck.\n\nQuery-Parameter:\n- workflow_typ: Filtert nach Workflow-Typ (z.B. kontrakt_annahme)\n- status:       Filtert nach Status (ENTWURF|AKTIV|VERALTET|ARCHIVIERT)",
+        "description": "Gibt Workflow-Definitionen zurück.\n\nQuery-Parameter:\n- workflow_typ: Filtert nach Workflow-Typ (z.B. kontrakt_annahme)\n- status:       Filtert nach Status (ENTWURF|AKTIV|VERALTET|ARCHIVIERT)",
         "operationId": "get_workflow_definitionen_api_v1_process_workflow_versioning_definitionen_get",
         "parameters": [
           {
@@ -397455,7 +397488,7 @@
     },
     "/api/v1/process/workflow-versioning/migration-pruefen": {
       "post": {
-        "description": "PrÃ¼ft ob eine Workflow-Instanz auf eine Ziel-Definition migriert werden kann.\n\nPflichtfelder:\n- instanz_id:       ID der laufenden Instanz\n- definition_id:    Aktuelle Definition-ID der Instanz\n- ziel_definition_id: Ziel-Definition-ID\n\nOptionale Felder:\n- versions_snapshot: Hash der Startversion (default: \"\")",
+        "description": "Prüft ob eine Workflow-Instanz auf eine Ziel-Definition migriert werden kann.\n\nPflichtfelder:\n- instanz_id:       ID der laufenden Instanz\n- definition_id:    Aktuelle Definition-ID der Instanz\n- ziel_definition_id: Ziel-Definition-ID\n\nOptionale Felder:\n- versions_snapshot: Hash der Startversion (default: \"\")",
         "operationId": "pruefe_workflow_migration_api_v1_process_workflow_versioning_migration_pruefen_post",
         "requestBody": {
           "content": {
@@ -404987,7 +405020,7 @@
         ]
       },
       "patch": {
-        "description": "Schema aktualisieren â€” nur im Status ENTWURF erlaubt.",
+        "description": "Schema aktualisieren — nur im Status ENTWURF erlaubt.",
         "operationId": "update_schema_api_v1_rohware_schemata__schema_id__patch",
         "parameters": [
           {
@@ -405049,7 +405082,7 @@
     },
     "/api/v1/rohware/schemata/{schema_id}/aktivieren": {
       "post": {
-        "description": "Setzt Status ENTWURF â†’ AKTIV. Voraussetzung: gueltig_ab muss gesetzt sein.",
+        "description": "Setzt Status ENTWURF → AKTIV. Voraussetzung: gueltig_ab muss gesetzt sein.",
         "operationId": "aktivieren_api_v1_rohware_schemata__schema_id__aktivieren_post",
         "parameters": [
           {
@@ -405099,7 +405132,7 @@
     },
     "/api/v1/rohware/schemata/{schema_id}/archivieren": {
       "post": {
-        "description": "Setzt Status AKTIV â†’ ARCHIV.",
+        "description": "Setzt Status AKTIV → ARCHIV.",
         "operationId": "archivieren_api_v1_rohware_schemata__schema_id__archivieren_post",
         "parameters": [
           {
@@ -405201,7 +405234,7 @@
         ]
       },
       "post": {
-        "description": "Position zu einem Schema hinzufÃ¼gen.",
+        "description": "Position zu einem Schema hinzufügen.",
         "operationId": "add_line_api_v1_rohware_schemata__schema_id__lines_post",
         "parameters": [
           {
@@ -405253,7 +405286,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Line hinzufÃ¼gen",
+        "summary": "Line hinzufügen",
         "tags": [
           "agrar",
           "rohware",
@@ -405305,7 +405338,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Line lÃ¶schen",
+        "summary": "Line löschen",
         "tags": [
           "agrar",
           "rohware",
@@ -413224,6 +413257,63 @@
         ]
       }
     },
+    "/api/v1/stammdaten/katalog/dateiquellen/{dateiquelle_id}/actions/import-dokument": {
+      "post": {
+        "operationId": "importieren_dokument_api_v1_stammdaten_katalog_dateiquellen__dateiquelle_id__actions_import_dokument_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dateiquelle_id",
+            "required": true,
+            "schema": {
+              "title": "Dateiquelle Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DokumentImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DateiImportlaufOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Katalogdatei als Base64-Dokument importieren (Maske: Excel)",
+        "tags": [
+          "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
     "/api/v1/stammdaten/katalog/dateiquellen/{dateiquelle_id}/actions/import-text": {
       "post": {
         "operationId": "importieren_text_api_v1_stammdaten_katalog_dateiquellen__dateiquelle_id__actions_import_text_post",
@@ -418857,7 +418947,7 @@
     },
     "/api/v1/sustainability/esg-report": {
       "get": {
-        "description": "ESG-Bericht: Aggregierte NÃ¤hrstoff- und CO2-Daten aus Lieferscheinen (Gap 046).\nESG-Berichte in <1 Tag erzeugbar.",
+        "description": "ESG-Bericht: Aggregierte Nährstoff- und CO2-Daten aus Lieferscheinen (Gap 046).\nESG-Berichte in <1 Tag erzeugbar.",
         "operationId": "get_esg_report_api_v1_sustainability_esg_report_get",
         "parameters": [
           {
@@ -422365,7 +422455,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Certificate lÃ¶schen",
+        "summary": "Certificate löschen",
         "tags": [
           "training",
           "hr",
@@ -422572,7 +422662,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Course lÃ¶schen",
+        "summary": "Course löschen",
         "tags": [
           "training",
           "hr",
@@ -422828,7 +422918,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Checklist lÃ¶schen",
+        "summary": "Checklist löschen",
         "tags": [
           "training",
           "hr",
@@ -428186,7 +428276,7 @@
     },
     "/api/v1/waage/waagen/partiepflicht-check": {
       "post": {
-        "description": "PARTIE-PFLICHT-001: PrÃ¼ft ob fÃ¼r Artikel/Wiegetyp eine Partie Pflicht ist.",
+        "description": "PARTIE-PFLICHT-001: Prüft ob für Artikel/Wiegetyp eine Partie Pflicht ist.",
         "operationId": "check_partiepflicht_api_v1_waage_waagen_partiepflicht_check_post",
         "requestBody": {
           "content": {
@@ -428225,7 +428315,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Partiepflicht prÃ¼fen",
+        "summary": "Partiepflicht prüfen",
         "tags": [
           "Waage"
         ]
@@ -428233,7 +428323,7 @@
     },
     "/api/v1/waage/waagen/partiepflicht-config": {
       "get": {
-        "description": "PARTIE-PFLICHT-001: Gibt zurÃ¼ck, welche Wiegetypen/Artikelgruppen Partiepflicht haben.",
+        "description": "PARTIE-PFLICHT-001: Gibt zurück, welche Wiegetypen/Artikelgruppen Partiepflicht haben.",
         "operationId": "get_partiepflicht_config_api_v1_waage_waagen_partiepflicht_config_get",
         "responses": {
           "200": {

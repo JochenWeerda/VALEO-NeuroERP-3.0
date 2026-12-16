@@ -373,7 +373,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `studio_entity_evolution` | Reviewable additive evolution from trusted registered Studio master-data contracts. |
 | `studio_entity_router` | One authenticated HTTP command adapter for generated master-data contracts. |
 | `studio_entity_simulation` | Real rollback-only CRUD simulation for an exact registered Studio entity definition. |
-| `studio_file_content_contracts` | Pure validation of bounded local UTF-8 file-content field declarations. |
+| `studio_file_content_contracts` | Pure validation of bounded local file-content field declarations (UTF-8 text or Base64 documents). |
 | `studio_history_view` | Read-only, type-preserving comparison of immutable Studio snapshots. |
 | `studio_list_contracts` | Bounded declarative list behavior; no commands or executable expressions. |
 | `studio_migration` | Studio migration compiler: catalog wiring and reviewable additive Alembic artifacts. |

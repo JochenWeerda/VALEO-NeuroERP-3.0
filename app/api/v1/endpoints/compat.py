@@ -785,14 +785,14 @@ class NaehrwertBerechnungRequest(BaseModel):
 
 
 class NaehrwertBerechnungResult(BaseModel):
-    # Roh-NÃ¤hrstoffe (g/kg TM) â€” konventionell, fÃ¼r Deklaration EU VO 767/2009
+    # Roh-Nährstoffe (g/kg TM) — konventionell, für Deklaration EU VO 767/2009
     gesamtRohprotein: float
     gesamtRohfett: float
     gesamtRohfaser: float
     gesamtRohasche: float
     # DLG 503 (10/2025) Energie-Kennzahlen (MJ/kg TM)
     me_fan1: float           # ME bei FAN=1 (Erhaltung)
-    me_fani: float           # ME bei tatsÃ¤chl. Aufnahmeniveau
+    me_fani: float           # ME bei tatsächl. Aufnahmeniveau
     nel: float               # NEL Milchkuh (vereinfacht)
     # DLG 504 (10/2025) Protein-Kennzahlen (g/kg TM)
     sidp: float              # sidP gesamt (neues Bewertungssystem)
@@ -802,7 +802,7 @@ class NaehrwertBerechnungResult(BaseModel):
     rdp: float
     mcp: float
     nxp: float               # nXP (Legacy)
-    # Legacyfeld = me_fan1 fÃ¼r KompatibilitÃ¤t mit Ã¤lteren Formularen
+    # Legacyfeld = me_fan1 für Kompatibilität mit älteren Formularen
     umsetzbareEnergie: float
     # Audit-Felder (Formel-Versionierung nach DLG-Empfehlung)
     formelwerk_energie: str
@@ -818,11 +818,11 @@ async def berechne_naehrwerte(
     db: Session = Depends(get_db),
 ) -> NaehrwertBerechnungResult:
     """
-    Berechnet NÃ¤hrwerte einer Mischfuttermittel-Rezeptur nach DLG 503/504 (10/2025).
+    Berechnet Nährwerte einer Mischfuttermittel-Rezeptur nach DLG 503/504 (10/2025).
 
-    Energie (DLG 503 / GfE 2023): OMD â†’ ED â†’ DE â†’ UE + CH4E â†’ ME_FAN1/FANi.
-    Protein (DLG 504 / GfE 2023): CP â†’ RDP/UDP â†’ siDUDP + MCP â†’ sidP.
-    Ergebnis enthÃ¤lt Formel-Versionierung fÃ¼r vollstÃ¤ndige RÃ¼ckverfolgbarkeit.
+    Energie (DLG 503 / GfE 2023): OMD → ED → DE → UE + CH4E → ME_FAN1/FANi.
+    Protein (DLG 504 / GfE 2023): CP → RDP/UDP → siDUDP + MCP → sidP.
+    Ergebnis enthält Formel-Versionierung für vollständige Rückverfolgbarkeit.
     """
     from modules.agrar.services.naehrwert_service import (
         AnalytikInput, FutterTyp, QuelleTyp, berechne_naehrwerte as _berechne,
@@ -843,7 +843,7 @@ async def berechne_naehrwerte(
     if total_anteil <= 0:
         return _empty
 
-    # Gewichtete Analytik-Eingangs-Matrix fÃ¼r die Gesamt-Mischung
+    # Gewichtete Analytik-Eingangs-Matrix für die Gesamt-Mischung
     w_cp = w_cl = w_ca = w_zucker = w_staerke = w_adfom = w_elos = 0.0
 
     for komp in body.komponenten:
@@ -922,7 +922,7 @@ class SanktionsPruefungRequest(BaseModel):
 @router.post("/crm/sanktionspruefung", response_model=SanktionsPruefungOut, summary="Sanktionspruefung", dependencies=SCHREIBEN["CRM"])
 async def sanktionspruefung(body: SanktionsPruefungRequest) -> dict:
     """
-    PrÃ¼ft eine Person/Firma auf EU-, UN- und US-OFAC-Sanktionslisten.
+    Prüft eine Person/Firma auf EU-, UN- und US-OFAC-Sanktionslisten.
     In der Produktionsumgebung wird hier eine externe Sanctions-API aufgerufen.
     """
     suspicious_keywords = ["terror", "isis", "daesh", "al-qaeda", "al qaeda", "hamas", "hezbollah"]
@@ -940,20 +940,20 @@ async def sanktionspruefung(body: SanktionsPruefungRequest) -> dict:
             "US OFAC SDN List",
         ],
         "ergebnis": (
-            "TREFFER â€” Weitere manuelle PrÃ¼fung erforderlich!"
+            "TREFFER — Weitere manuelle Prüfung erforderlich!"
             if is_hit
             else "Kein Treffer auf bekannten Sanktionslisten"
         ),
         "geprueft_am": date.today().isoformat(),
         "hinweis": (
-            "Diese PrÃ¼fung ersetzt keine rechtliche Due-Diligence-Beratung. "
+            "Diese Prüfung ersetzt keine rechtliche Due-Diligence-Beratung. "
             "Bei Unsicherheiten bitte Compliance kontaktieren."
         ),
     }
 
 
 class NewsletterRequest(BaseModel):
-    empfaenger: list[str] = Field(..., description="E-Mail-Adressen der EmpfÃ¤nger")
+    empfaenger: list[str] = Field(..., description="E-Mail-Adressen der Empfänger")
     typ: str = Field(default="allgemein")
     betreff: str = Field(default="Information von VALEO")
     text: Optional[str] = None
@@ -1070,7 +1070,7 @@ def _csv_status_to_is_active(status_raw: str | None) -> bool:
 
 
 def _allocate_import_customer_number(db: Session) -> str:
-    """Eindeutige Kundennummer fÃ¼r CSV-Neuanlage (global unique customer_number)."""
+    """Eindeutige Kundennummer für CSV-Neuanlage (global unique customer_number)."""
     import uuid as _uuid
 
     for _ in range(64):
@@ -1098,7 +1098,7 @@ def _domain_crm_upsert_customer_norm(
     is_active: bool,
     ust_id: str,
 ) -> tuple[bool, bool, str | None]:
-    """Ein Kunden-Datensatz aus CSV â€” Dubletten Ã¼ber Nr., E-Mail, USt-Id, Firma+PLZ+Ort. Returns (created, updated, error)."""
+    """Ein Kunden-Datensatz aus CSV — Dubletten über Nr., E-Mail, USt-Id, Firma+PLZ+Ort. Returns (created, updated, error)."""
     import uuid as uuid_module
 
     created = updated = False
@@ -1236,7 +1236,7 @@ async def import_kunden_csv(
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict:
-    """CSV-Import fÃ¼r Kunden (domain_crm.customers). Spalten u.a.: Firma, Ort, PLZ, Land, E-Mail, Telefon, Status, Kundennummer, USt-Id."""
+    """CSV-Import für Kunden (domain_crm.customers). Spalten u.a.: Firma, Ort, PLZ, Land, E-Mail, Telefon, Status, Kundennummer, USt-Id."""
 
     content = await file.read()
     rows = _parse_csv_bytes(content)
@@ -1322,7 +1322,7 @@ async def import_debitoren_csv(
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ) -> dict:
-    """CSV-Import fÃ¼r Debitoren-Stammdaten â†’ ``domain_crm.customers``. Spalten u.a.: Kunde, Debitorennummer, Land, PLZ, Ort, E-Mail."""
+    """CSV-Import für Debitoren-Stammdaten → ``domain_crm.customers``. Spalten u.a.: Kunde, Debitorennummer, Land, PLZ, Ort, E-Mail."""
     content = await file.read()
     rows = _parse_csv_bytes(content)
     created = updated = 0
@@ -1667,7 +1667,7 @@ class LKWRegistrierungIn(BaseModel):
     artikel: str = Field(default="")
     ankunftszeit: str = Field(default="")
     prioritaet: str = Field(default="normal", description="hoch | normal | niedrig")
-    attachment_ids: List[str] = Field(default_factory=list, description="IDs von hochgeladenen AnhÃ¤ngen (Kennzeichen/Lieferschein-Fotos)")
+    attachment_ids: List[str] = Field(default_factory=list, description="IDs von hochgeladenen Anhängen (Kennzeichen/Lieferschein-Fotos)")
 
 
 class LKWRegistrierungOut(BaseModel):
@@ -1688,12 +1688,12 @@ async def annahme_upload(
     file: UploadFile = File(..., description="Foto/Scan Kennzeichen oder Lieferschein/Barcode"),
     tenant_id: str = Depends(get_tenant_id),
 ) -> AnnahmeUploadOut:
-    """Upload fÃ¼r Annahme (Kennzeichen/Lieferschein-Fotos). Mobil (Lager, Waage, AuÃŸendienst)."""
+    """Upload für Annahme (Kennzeichen/Lieferschein-Fotos). Mobil (Lager, Waage, Außendienst)."""
     if not file.filename or not file.content_type or not file.content_type.startswith(("image/", "application/octet-stream")):
         raise HTTPException(status_code=400, detail="Nur Bilddateien werden akzeptiert (image/*)")
     content = await file.read()
     if len(content) > getattr(settings, "MAX_UPLOAD_SIZE", 10 * 1024 * 1024):
-        raise HTTPException(status_code=413, detail="Datei zu groÃŸ")
+        raise HTTPException(status_code=413, detail="Datei zu groß")
     upload_id = str(uuid4())
     base_dir = os.path.realpath(os.path.join(getattr(settings, "UPLOAD_DIR", "uploads"), "annahme"))
     os.makedirs(base_dir, exist_ok=True)
@@ -1829,7 +1829,7 @@ async def create_supplier_document(supplier_id: str, payload: dict[str, Any], re
     return {"id": doc.id, "message": "Supplier document created"}
 
 
-@router.delete("/einkauf/suppliers/{supplier_id}/documents/{doc_id}", response_model=EinkaufDocOut, summary="Supplier document lÃ¶schen", dependencies=SCHREIBEN["EINKAUF"])
+@router.delete("/einkauf/suppliers/{supplier_id}/documents/{doc_id}", response_model=EinkaufDocOut, summary="Supplier document löschen", dependencies=SCHREIBEN["EINKAUF"])
 async def delete_supplier_document(supplier_id: str, doc_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> dict:
     doc = (
         db.query(Dokument)
@@ -2052,7 +2052,7 @@ async def lager_dashboard(
 
 
 # ---------------------------------------------------------------------------
-# POS Pausierte VerkÃ¤ufe (Suspended Sales)
+# POS Pausierte Verkäufe (Suspended Sales)
 # ---------------------------------------------------------------------------
 
 @router.get("/pos/suspended-sales", response_model=list[CompatBridgeOut], tags=["pos"], summary="Suspended sales auflisten")
@@ -2078,16 +2078,16 @@ async def list_suspended_sales(
         return []
 
 
-@router.delete("/pos/suspended-sales/{sale_id}", status_code=204, tags=["pos"], response_class=Response, response_model=None, summary="Suspended sale lÃ¶schen", dependencies=SCHREIBEN["VERKAUF"])
+@router.delete("/pos/suspended-sales/{sale_id}", status_code=204, tags=["pos"], response_class=Response, response_model=None, summary="Suspended sale löschen", dependencies=SCHREIBEN["VERKAUF"])
 async def delete_suspended_sale(
     sale_id: str,
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ):
-    """Pausierten Verkauf loeschen â€” entfernt aus Document-Store."""
+    """Pausierten Verkauf loeschen — entfernt aus Document-Store."""
     try:
         PosCompatService(db, tenant_id).delete_suspended_sale(sale_id)
-    except Exception:  # noqa: BLE001 â€” POS-Pausierten-Verkauf-LÃ¶schung fehlgeschlagen; 204 wird trotzdem zurÃ¼ckgegeben (idempotent)
+    except Exception:  # noqa: BLE001 — POS-Pausierten-Verkauf-Löschung fehlgeschlagen; 204 wird trotzdem zurückgegeben (idempotent)
         pass
     return Response(status_code=204)
 
@@ -2129,7 +2129,7 @@ async def create_tagesabschluss(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> TagesabschlussOut:
-    """POS Tagesabschluss buchen â€” schreibt in abschluss_checklisten UND erzeugt FiBu-Journal-EintrÃ¤ge."""
+    """POS Tagesabschluss buchen — schreibt in abschluss_checklisten UND erzeugt FiBu-Journal-Einträge."""
     from decimal import Decimal
     from app.services.fiscalization.contracts import CashPointClosingCommand, PaymentLine
     from app.services.fiscalization.providers import FiscalProviderError
@@ -2353,7 +2353,7 @@ async def save_firma(
     return {"ok": True, "saved": True}
 
 
-# â”€â”€ Management Dashboard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Management Dashboard ────────────────────────────────────────────
 
 @router.get("/management/dashboard", summary="Dashboard management",
     response_model=CompatBridgeOut
@@ -2423,7 +2423,7 @@ async def management_dashboard(
     }
 
 
-# â”€â”€ Benachrichtigungen â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Benachrichtigungen ──────────────────────────────────────────────
 
 @router.get("/benachrichtigungen", summary="Benachrichtigungen auflisten",
     response_model=CompatBridgeOut
@@ -2461,7 +2461,7 @@ async def list_benachrichtigungen(
         return {"items": []}
 
 
-# â”€â”€ Agribusiness / Field Service Tasks (CRM-FÃ¤lle â†’ UI-Shape) â”€â”€â”€â”€â”€
+# ── Agribusiness / Field Service Tasks (CRM-Fälle → UI-Shape) ─────
 
 
 def _case_to_field_service_task(c: dict[str, Any]) -> dict[str, Any]:
@@ -2489,7 +2489,7 @@ def _case_to_field_service_task(c: dict[str, Any]) -> dict[str, Any]:
         sched = datetime.now(timezone.utc).isoformat()
     pct = 100 if task_status == "COMPLETED" else (50 if task_status == "IN_PROGRESS" else 0)
     desc = c.get("description")
-    farmer = (desc[:120] + "â€¦") if isinstance(desc, str) and len(desc) > 120 else desc
+    farmer = (desc[:120] + "…") if isinstance(desc, str) and len(desc) > 120 else desc
     return {
         "id": str(c.get("id", "")),
         "taskNumber": c.get("case_number") or str(c.get("id", "")),
@@ -2551,12 +2551,12 @@ _DEMO_FIELD_SERVICE_TASKS: list[dict[str, Any]] = [
     response_model=list[PurchaseOrderListOut]
 )
 async def list_field_service_tasks() -> list[dict[str, Any]]:
-    """Liste Field-Service-Aufgaben (CRM-FÃ¤lle); bei Ausfall des CRM-Dienstes Demo-Daten."""
+    """Liste Field-Service-Aufgaben (CRM-Fälle); bei Ausfall des CRM-Dienstes Demo-Daten."""
     try:
         cases, _total = await crm_list_cases(skip=0, limit=200)
         if cases:
             return [_case_to_field_service_task(dict(c)) for c in cases]
-    except Exception:  # noqa: BLE001 â€” CRM-Cases nicht abrufbar; Demo-Daten werden zurÃ¼ckgegeben
+    except Exception:  # noqa: BLE001 — CRM-Cases nicht abrufbar; Demo-Daten werden zurückgegeben
         pass
     return list(_DEMO_FIELD_SERVICE_TASKS)
 
@@ -2671,7 +2671,7 @@ class FieldServiceTaskDeleteBody(BaseModel):
     reason: str = ""
 
 
-@router.delete("/agribusiness/field-service-tasks/{task_id}", summary="Field service task lÃ¶schen",
+@router.delete("/agribusiness/field-service-tasks/{task_id}", summary="Field service task löschen",
     response_model=FieldServiceTaskOut, dependencies=SCHREIBEN["AGRAR"])
 async def delete_field_service_task(
     task_id: str,
@@ -2706,7 +2706,7 @@ async def cancel_field_service_task(
         raise HTTPException(status_code=502, detail=f"CRM update failed: {exc}") from exc
 
 
-# â”€â”€ Globale Suche â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Globale Suche ─────────────────────────────────────────────────────────
 
 @router.get("/search", summary="Search global",
     response_model=CompatBridgeOut
@@ -2719,12 +2719,12 @@ async def global_search(
         return {"results": [], "total": 0}
     q_lower = q.lower()
     seed_results = [
-        {"id": "c1", "type": "customer", "label": "Agrar GmbH MÃ¼ller", "sublabel": "DE12345", "path": "/crm/kunden/c1"},
+        {"id": "c1", "type": "customer", "label": "Agrar GmbH Müller", "sublabel": "DE12345", "path": "/crm/kunden/c1"},
         {"id": "c2", "type": "customer", "label": "Landwirtschaft Schmidt KG", "sublabel": "DE67890", "path": "/crm/kunden/c2"},
         {"id": "a1", "type": "article", "label": "Weizen Premium (A-WEI-001)", "sublabel": "Getreide", "path": "/artikel/a1"},
-        {"id": "a2", "type": "article", "label": "Raps (A-RAP-001)", "sublabel": "Ã–lsaaten", "path": "/artikel/a2"},
-        {"id": "o1", "type": "order", "label": "Auftrag AU-2026-042", "sublabel": "Agrar GmbH MÃ¼ller", "path": "/verkauf/auftraege/o1"},
-        {"id": "i1", "type": "invoice", "label": "Rechnung RE-2026-018", "sublabel": "1.250,00 â‚¬", "path": "/finance/rechnungen/i1"},
+        {"id": "a2", "type": "article", "label": "Raps (A-RAP-001)", "sublabel": "Ölsaaten", "path": "/artikel/a2"},
+        {"id": "o1", "type": "order", "label": "Auftrag AU-2026-042", "sublabel": "Agrar GmbH Müller", "path": "/verkauf/auftraege/o1"},
+        {"id": "i1", "type": "invoice", "label": "Rechnung RE-2026-018", "sublabel": "1.250,00 €", "path": "/finance/rechnungen/i1"},
         {"id": "k1", "type": "contract", "label": "Kontrakt KT-2026-007", "sublabel": "Weizen 500t", "path": "/agrar/kontrakte/k1"},
     ]
     filtered = [r for r in seed_results if q_lower in r["label"].lower() or q_lower in (r.get("sublabel") or "").lower()]

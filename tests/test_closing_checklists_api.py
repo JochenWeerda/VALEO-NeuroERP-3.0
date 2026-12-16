@@ -13,9 +13,9 @@ from conftest import skip_if_db_unavailable
 from app.api.v1.endpoints.closing_checklists import (
     build_closing_checklist_response,
     ClosingChecklistResponse,
-    ChecklistItem,
     ChecklistTemplateCreate,
 )
+from app.services.closing_checklists_service import ChecklistItem
 
 _HEADERS = {"Authorization": "Bearer dev-token", "X-Tenant-ID": "test-tenant"}
 _client = TestClient(app, raise_server_exceptions=False)

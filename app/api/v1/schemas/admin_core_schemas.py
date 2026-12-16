@@ -132,7 +132,7 @@ class ProcessVariantsOut(BaseModel):
 
     variants: dict[str, dict[str, Any]] = Field(
         default_factory=dict,
-        description="SchlÃ¼ssel = Prozess-Code (z.B. annahme, settlement), Wert = { steps, required_roles?, description? }",
+        description="Schlüssel = Prozess-Code (z.B. annahme, settlement), Wert = { steps, required_roles?, description? }",
     )
 
 
@@ -141,7 +141,7 @@ class PolicyOverridesOut(BaseModel):
 
     overrides: dict[str, dict[str, Any]] = Field(
         default_factory=dict,
-        description="SchlÃ¼ssel = rule_id, Wert = { enabled?, reason, valid_until?, params_override? }",
+        description="Schlüssel = rule_id, Wert = { enabled?, reason, valid_until?, params_override? }",
     )
 
 

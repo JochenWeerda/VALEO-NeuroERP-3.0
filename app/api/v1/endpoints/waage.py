@@ -1,9 +1,8 @@
-﻿"""
+"""
 Waage API Endpoints - SQLAlchemy Version
 """
 
 import logging
-import uuid
 from datetime import date, datetime, time
 from decimal import Decimal
 from typing import Any, Dict, List, Optional
@@ -74,7 +73,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/waage", tags=["Waage"])
 
 # ============================================================
-# PARTIE-PFLICHT-001 â€” Partiepflicht-Konfiguration
+# PARTIE-PFLICHT-001 — Partiepflicht-Konfiguration
 # ============================================================
 
 _PARTIEPFLICHTIGE_WIEGETYPEN = ["ROHWARE", "SAATGUT", "DUENGER"]
@@ -89,7 +88,7 @@ class PartiepflichtCheckRequest(BaseModel):
 
 @router.get("/waagen/partiepflicht-config", response_model=WaageOut, summary="Partiepflicht config abrufen")
 async def get_partiepflicht_config(db: Session = Depends(get_db)) -> dict:
-    """PARTIE-PFLICHT-001: Gibt zurÃ¼ck, welche Wiegetypen/Artikelgruppen Partiepflicht haben."""
+    """PARTIE-PFLICHT-001: Gibt zurück, welche Wiegetypen/Artikelgruppen Partiepflicht haben."""
     config_source = "default"
     try:
         rows = db.execute(
@@ -100,7 +99,7 @@ async def get_partiepflicht_config(db: Session = Depends(get_db)) -> dict:
         ).fetchall()
         if rows:
             config_source = "articles_table"
-    except Exception:  # noqa: BLE001 â€” optionale DB-Abfrage; Fallback greift
+    except Exception:  # noqa: BLE001 — optionale DB-Abfrage; Fallback greift
         pass
     return {
         "partiepflichtige_wiegetypen": _PARTIEPFLICHTIGE_WIEGETYPEN,
@@ -109,12 +108,12 @@ async def get_partiepflicht_config(db: Session = Depends(get_db)) -> dict:
     }
 
 
-@router.post("/waagen/partiepflicht-check", response_model=WaageOut, summary="Partiepflicht prÃ¼fen", dependencies=SCHREIBEN["LAGER"])
+@router.post("/waagen/partiepflicht-check", response_model=WaageOut, summary="Partiepflicht prüfen", dependencies=SCHREIBEN["LAGER"])
 async def check_partiepflicht(
     payload: PartiepflichtCheckRequest,
     db: Session = Depends(get_db),
 ) -> dict:
-    """PARTIE-PFLICHT-001: PrÃ¼ft ob fÃ¼r Artikel/Wiegetyp eine Partie Pflicht ist."""
+    """PARTIE-PFLICHT-001: Prüft ob für Artikel/Wiegetyp eine Partie Pflicht ist."""
     wiegetyp_upper = payload.wiegetyp.upper()
     pflicht = wiegetyp_upper in _PARTIEPFLICHTIGE_WIEGETYPEN
 
@@ -126,13 +125,13 @@ async def check_partiepflicht(
             ).fetchone()
             if row and row[0] in _PARTIEPFLICHTIGE_ARTIKEL_GRUPPEN:
                 pflicht = True
-        except Exception:  # noqa: BLE001 â€” Artikel-Gruppe nicht ermittelbar; Partiepflicht bleibt wie initialisiert
+        except Exception:  # noqa: BLE001 — Artikel-Gruppe nicht ermittelbar; Partiepflicht bleibt wie initialisiert
             pass
 
     if pflicht and not payload.partie_id:
         return {
             "valid": False,
-            "reason": f"Partie erforderlich fÃ¼r Wiegetyp {payload.wiegetyp}",
+            "reason": f"Partie erforderlich für Wiegetyp {payload.wiegetyp}",
         }
     return {"valid": True}
 
@@ -225,7 +224,7 @@ async def delete_wiegung(wiegung_id: str):
 
 
 # ===========================================================================
-# WAAGE-LIVE-001 â€” ASCII-Import, Fehlerqueue, Kalibrierung
+# WAAGE-LIVE-001 — ASCII-Import, Fehlerqueue, Kalibrierung
 # ===========================================================================
 
 # ---------------------------------------------------------------------------
@@ -389,7 +388,7 @@ async def update_kalibrierung(waage_id: str, payload: WaageCalibrationUpdate, db
 
 
 # ===========================================================================
-# DUAL-WIEGUNG â€” Doppelwiegung (Brutto/Tara als zwei separate WiegevorgÃ¤nge)
+# DUAL-WIEGUNG — Doppelwiegung (Brutto/Tara als zwei separate Wiegevorgänge)
 # ===========================================================================
 
 # ============================================================
