@@ -2385,7 +2385,6 @@
     "services/inventory/app/db/models.py"
    ],
    "leser": [
-    "app/api/v1/schemas/compat_schemas.py",
     "app/api/v1/schemas/crm.py",
     "app/api/v1/schemas/inventory.py",
     "app/core/edi_integration.py",
@@ -2766,7 +2765,6 @@
     "app/api/v1/endpoints/inventory_operations.py",
     "app/api/v1/endpoints/saatgutberatung.py",
     "app/api/v1/endpoints/vat_return_export.py",
-    "app/api/v1/schemas/compat_schemas.py",
     "app/api/v1/schemas/eudr_register_schemas.py",
     "app/api/v1/schemas/inventory.py",
     "app/api/v1/schemas/inventory_lot_bundle_schemas.py",

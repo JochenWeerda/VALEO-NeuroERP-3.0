@@ -820,8 +820,8 @@ async def berechne_naehrwerte(
     """
     Berechnet Nährwerte einer Mischfuttermittel-Rezeptur nach DLG 503/504 (10/2025).
 
-    Energie (DLG 503 / GfE 2023): OMD â†’ ED â†’ DE â†’ UE + CH4E â†’ ME_FAN1/FANi.
-    Protein (DLG 504 / GfE 2023): CP â†’ RDP/UDP â†’ siDUDP + MCP â†’ sidP.
+    Energie (DLG 503 / GfE 2023): OMD → ED → DE → UE + CH4E → ME_FAN1/FANi.
+    Protein (DLG 504 / GfE 2023): CP → RDP/UDP → siDUDP + MCP → sidP.
     Ergebnis enthält Formel-Versionierung für vollständige Rückverfolgbarkeit.
     """
     from modules.agrar.services.naehrwert_service import (
@@ -1693,7 +1693,7 @@ async def annahme_upload(
         raise HTTPException(status_code=400, detail="Nur Bilddateien werden akzeptiert (image/*)")
     content = await file.read()
     if len(content) > getattr(settings, "MAX_UPLOAD_SIZE", 10 * 1024 * 1024):
-        raise HTTPException(status_code=413, detail="Datei zu groÃŸ")
+        raise HTTPException(status_code=413, detail="Datei zu groß")
     upload_id = str(uuid4())
     base_dir = os.path.realpath(os.path.join(getattr(settings, "UPLOAD_DIR", "uploads"), "annahme"))
     os.makedirs(base_dir, exist_ok=True)
@@ -2353,7 +2353,7 @@ async def save_firma(
     return {"ok": True, "saved": True}
 
 
-# â”€â”€ Management Dashboard â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Management Dashboard ────────────────────────────────────────────
 
 @router.get("/management/dashboard", summary="Dashboard management",
     response_model=CompatBridgeOut
@@ -2423,7 +2423,7 @@ async def management_dashboard(
     }
 
 
-# â”€â”€ Benachrichtigungen â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Benachrichtigungen ──────────────────────────────────────────────
 
 @router.get("/benachrichtigungen", summary="Benachrichtigungen auflisten",
     response_model=CompatBridgeOut
@@ -2706,7 +2706,7 @@ async def cancel_field_service_task(
         raise HTTPException(status_code=502, detail=f"CRM update failed: {exc}") from exc
 
 
-# â”€â”€ Globale Suche â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Globale Suche ─────────────────────────────────────────────────────────
 
 @router.get("/search", summary="Search global",
     response_model=CompatBridgeOut
@@ -2722,9 +2722,9 @@ async def global_search(
         {"id": "c1", "type": "customer", "label": "Agrar GmbH Müller", "sublabel": "DE12345", "path": "/crm/kunden/c1"},
         {"id": "c2", "type": "customer", "label": "Landwirtschaft Schmidt KG", "sublabel": "DE67890", "path": "/crm/kunden/c2"},
         {"id": "a1", "type": "article", "label": "Weizen Premium (A-WEI-001)", "sublabel": "Getreide", "path": "/artikel/a1"},
-        {"id": "a2", "type": "article", "label": "Raps (A-RAP-001)", "sublabel": "Ã–lsaaten", "path": "/artikel/a2"},
+        {"id": "a2", "type": "article", "label": "Raps (A-RAP-001)", "sublabel": "Ölsaaten", "path": "/artikel/a2"},
         {"id": "o1", "type": "order", "label": "Auftrag AU-2026-042", "sublabel": "Agrar GmbH Müller", "path": "/verkauf/auftraege/o1"},
-        {"id": "i1", "type": "invoice", "label": "Rechnung RE-2026-018", "sublabel": "1.250,00 â‚¬", "path": "/finance/rechnungen/i1"},
+        {"id": "i1", "type": "invoice", "label": "Rechnung RE-2026-018", "sublabel": "1.250,00 €", "path": "/finance/rechnungen/i1"},
         {"id": "k1", "type": "contract", "label": "Kontrakt KT-2026-007", "sublabel": "Weizen 500t", "path": "/agrar/kontrakte/k1"},
     ]
     filtered = [r for r in seed_results if q_lower in r["label"].lower() or q_lower in (r.get("sublabel") or "").lower()]

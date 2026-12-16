@@ -3,8 +3,8 @@ CRM Campaign Management API
 Full CRUD + State Machine + Templates + Recipients + Analytics
 
 State Machine:
-  draft â†’ active â†’ paused â†’ active â†’ completed â†’ archived
-  draft â†’ archived (discard)
+  draft → active → paused → active → completed → archived
+  draft → archived (discard)
 """
 
 from __future__ import annotations
@@ -34,9 +34,15 @@ class CrmCampaignOut(BaseSchema):
     model_config = _ConfigDict(extra="allow")
 
 
+#: feste Abfragen je Referenzfeld - der Tabellenname kommt nie aus der Anfrage
+_REFERENZ_SQL = {
+    "template_id": text("SELECT id FROM domain_crm.crm_campaign_templates WHERE tenant_id=:tenant AND id=:id FOR SHARE"),
+    "segment_id": text("SELECT id FROM domain_crm.crm_segments WHERE tenant_id=:tenant AND id=:id FOR SHARE"),
+}
+
 router = APIRouter(prefix="/crm/campaigns", tags=["crm", "campaigns", "marketing"])
 
-# â”€â”€â”€ Pydantic Schemas â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─── Pydantic Schemas ─────────────────────────────────────────────────────────
 
 class TemplateCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
@@ -123,7 +129,7 @@ class RecipientStatusUpdate(BaseModel):
     bounce_reason: Optional[str] = None
 
 
-# â”€â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─── Helpers ──────────────────────────────────────────────────────────────────
 
 def _dt(v: Any) -> Optional[str]:
     if v is None:
@@ -196,9 +202,7 @@ def _row_to_campaign(row: Any) -> dict:
 def _own_reference(db: Session, tenant_id: str, field: str, value: str | None) -> None:
     if not value:
         return
-    tables = {"template_id": "domain_crm.crm_campaign_templates", "segment_id": "domain_crm.crm_segments"}
-    table = tables[field]
-    if db.execute(text(f"SELECT id FROM {table} WHERE tenant_id=:tenant AND id=:id FOR SHARE"), {"tenant": tenant_id, "id": value}).scalar() is None:
+    if db.execute(_REFERENZ_SQL[field], {"tenant": tenant_id, "id": value}).scalar() is None:
         raise HTTPException(status_code=404, detail="Kampagnenreferenz nicht gefunden")
 
 
@@ -220,7 +224,7 @@ def _assert_transition(current: str, target: str) -> None:
         )
 
 
-# â”€â”€â”€ Campaign Templates â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─── Campaign Templates ───────────────────────────────────────────────────────
 
 @router.get("/templates", response_model=list[CrmCampaignOut], summary="Templates auflisten")
 async def list_templates(
@@ -428,7 +432,7 @@ async def delete_template(
     return Response(status_code=204)
 
 
-# â”€â”€â”€ Campaigns CRUD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─── Campaigns CRUD ───────────────────────────────────────────────────────────
 
 @router.get("", response_model=list[CrmCampaignOut], summary="Campaigns auflisten")
 async def list_campaigns(
@@ -578,7 +582,7 @@ async def delete_campaign(
     return Response(status_code=204)
 
 
-# â”€â”€â”€ State Machine â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─── State Machine ────────────────────────────────────────────────────────────
 
 def _transition(campaign_id: str, tenant_id: str, target: str, db: Session) -> dict:
     row = db.execute(
@@ -616,7 +620,7 @@ def _transition(campaign_id: str, tenant_id: str, target: str, db: Session) -> d
 async def activate_campaign(
     campaign_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)
 ) -> dict:
-    """Kampagne aktivieren (draft/paused â†’ active)"""
+    """Kampagne aktivieren (draft/paused → active)"""
     return _transition(campaign_id, tenant_id, "active", db)
 
 
@@ -624,7 +628,7 @@ async def activate_campaign(
 async def pause_campaign(
     campaign_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)
 ) -> dict:
-    """Kampagne pausieren (active â†’ paused)"""
+    """Kampagne pausieren (active → paused)"""
     return _transition(campaign_id, tenant_id, "paused", db)
 
 
@@ -632,7 +636,7 @@ async def pause_campaign(
 async def resume_campaign(
     campaign_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)
 ) -> dict:
-    """Pausierte Kampagne fortsetzen (paused â†’ active)"""
+    """Pausierte Kampagne fortsetzen (paused → active)"""
     return _transition(campaign_id, tenant_id, "active", db)
 
 
@@ -640,7 +644,7 @@ async def resume_campaign(
 async def complete_campaign(
     campaign_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)
 ) -> dict:
-    """Kampagne abschlieÃŸen (active â†’ completed)"""
+    """Kampagne abschließen (active → completed)"""
     return _transition(campaign_id, tenant_id, "completed", db)
 
 
@@ -652,7 +656,7 @@ async def archive_campaign(
     return _transition(campaign_id, tenant_id, "archived", db)
 
 
-# â”€â”€â”€ Recipients â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─── Recipients ───────────────────────────────────────────────────────────────
 
 @router.get("/{campaign_id}/recipients", response_model=list[CrmCampaignOut], summary="Recipients auflisten")
 async def list_recipients(
@@ -662,12 +666,10 @@ async def list_recipients(
     db: Session = Depends(get_db),
 ) -> List[dict]:
     """Empfänger einer Kampagne auflisten"""
-    sql = "SELECT * FROM domain_crm.crm_campaign_recipients WHERE campaign_id = :cid AND tenant_id = :tid"
-    params: dict = {"cid": campaign_id, "tid": tenant_id}
-    if status_filter:
-        sql += " AND status = :status"
-        params["status"] = status_filter
-    rows = db.execute(text(sql + " ORDER BY created_at"), params).fetchall()
+    rows = db.execute(text(
+        "SELECT * FROM domain_crm.crm_campaign_recipients WHERE campaign_id = :cid AND tenant_id = :tid "
+        "AND (CAST(:status AS text) IS NULL OR status = :status) ORDER BY created_at"),
+        {"cid": campaign_id, "tid": tenant_id, "status": status_filter or None}).fetchall()
     return [
         {
             "id": r.id, "campaign_id": r.campaign_id, "recipient_id": r.recipient_id,
@@ -746,7 +748,7 @@ async def update_recipient_status(
     return {"id": row.id, "campaign_id": campaign_id, "recipient_id": recipient_id, "status": row.status}
 
 
-# â”€â”€â”€ Analytics â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─── Analytics ────────────────────────────────────────────────────────────────
 
 def _rebuild_kpis(campaign_id: str, tenant_id: str, db: Session) -> None:
     """KPI-Aggregation aus crm_campaign_recipients neu berechnen"""

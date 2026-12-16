@@ -914,7 +914,7 @@ def get_settlement_gobd_check(settlement_id: str) -> dict[str, Any]:
 
     Prueft ob alle Pflichtfelder (Belegnummer, Buchungsdatum, Betrag, Gegenkonto,
     Audit-Hash, Prozessreferenz) vorhanden sind. `compliant=True` bedeutet:
-    das Settlement ist buchungsreif unter GoBD Â§Â§ 146/147 AO.
+    das Settlement ist buchungsreif unter GoBD §§ 146/147 AO.
     """
     result = build_stub_gobd_check(settlement_id)
     return result.as_dict()
@@ -2404,7 +2404,7 @@ def bewerte_supply_chain_status(body: dict = None) -> dict[str, Any]:
 
     Optionale Felder:
     - verzoegerung_stunden: Zeitliche Verzögerung → erzeugt Abweichungsalarm
-    - soll_menge / ist_menge: Mengenangaben â†’ erzeugt Mengenabweichungsalarm
+    - soll_menge / ist_menge: Mengenangaben → erzeugt Mengenabweichungsalarm
     """
     if body is None:
         body = {}
@@ -6049,7 +6049,7 @@ def extract_dokument(body: dict = None) -> dict[str, Any]:
     return ergebnis.as_dict()
 
 
-# â”€â”€ Approval Density Overview â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Approval Density Overview ─────────────────────────────────────────────────
 
 @router.get("/approval-density/overview", tags=["process-kernel", "approvals"], summary="Approval density overview abrufen",
     response_model=ProcessKernelOut

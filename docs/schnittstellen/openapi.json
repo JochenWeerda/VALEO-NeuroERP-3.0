@@ -267495,7 +267495,7 @@
     },
     "/api/v1/crm/campaigns/{campaign_id}/activate": {
       "post": {
-        "description": "Kampagne aktivieren (draft/paused â†’ active)",
+        "description": "Kampagne aktivieren (draft/paused → active)",
         "operationId": "activate_campaign_api_v1_crm_campaigns__campaign_id__activate_post",
         "parameters": [
           {
@@ -267645,7 +267645,7 @@
     },
     "/api/v1/crm/campaigns/{campaign_id}/complete": {
       "post": {
-        "description": "Kampagne abschlieÃŸen (active â†’ completed)",
+        "description": "Kampagne abschließen (active → completed)",
         "operationId": "complete_campaign_api_v1_crm_campaigns__campaign_id__complete_post",
         "parameters": [
           {
@@ -267695,7 +267695,7 @@
     },
     "/api/v1/crm/campaigns/{campaign_id}/pause": {
       "post": {
-        "description": "Kampagne pausieren (active â†’ paused)",
+        "description": "Kampagne pausieren (active → paused)",
         "operationId": "pause_campaign_api_v1_crm_campaigns__campaign_id__pause_post",
         "parameters": [
           {
@@ -267942,7 +267942,7 @@
     },
     "/api/v1/crm/campaigns/{campaign_id}/resume": {
       "post": {
-        "description": "Pausierte Kampagne fortsetzen (paused â†’ active)",
+        "description": "Pausierte Kampagne fortsetzen (paused → active)",
         "operationId": "resume_campaign_api_v1_crm_campaigns__campaign_id__resume_post",
         "parameters": [
           {
@@ -309996,7 +309996,7 @@
     },
     "/api/v1/finance/closing-checklists/{checklist_id}/approve": {
       "post": {
-        "description": "Approve a completed checklist (completed â†’ approved).",
+        "description": "Approve a completed checklist (completed → approved).",
         "operationId": "approve_closing_checklist_api_v1_finance_closing_checklists__checklist_id__approve_post",
         "parameters": [
           {
@@ -326620,7 +326620,7 @@
     },
     "/api/v1/futter/mischfuttermittel/naehrwerte/berechnen": {
       "post": {
-        "description": "Berechnet Nährwerte einer Mischfuttermittel-Rezeptur nach DLG 503/504 (10/2025).\n\nEnergie (DLG 503 / GfE 2023): OMD â†’ ED â†’ DE â†’ UE + CH4E â†’ ME_FAN1/FANi.\nProtein (DLG 504 / GfE 2023): CP â†’ RDP/UDP â†’ siDUDP + MCP â†’ sidP.\nErgebnis enthält Formel-Versionierung für vollständige Rückverfolgbarkeit.",
+        "description": "Berechnet Nährwerte einer Mischfuttermittel-Rezeptur nach DLG 503/504 (10/2025).\n\nEnergie (DLG 503 / GfE 2023): OMD → ED → DE → UE + CH4E → ME_FAN1/FANi.\nProtein (DLG 504 / GfE 2023): CP → RDP/UDP → siDUDP + MCP → sidP.\nErgebnis enthält Formel-Versionierung für vollständige Rückverfolgbarkeit.",
         "operationId": "berechne_naehrwerte_api_v1_futter_mischfuttermittel_naehrwerte_berechnen_post",
         "requestBody": {
           "content": {
@@ -395252,7 +395252,7 @@
     },
     "/api/v1/process/settlement/gobd-check/{settlement_id}": {
       "get": {
-        "description": "GoBD-Pflicht-Check für ein Settlement.\n\nPrueft ob alle Pflichtfelder (Belegnummer, Buchungsdatum, Betrag, Gegenkonto,\nAudit-Hash, Prozessreferenz) vorhanden sind. `compliant=True` bedeutet:\ndas Settlement ist buchungsreif unter GoBD Â§Â§ 146/147 AO.",
+        "description": "GoBD-Pflicht-Check für ein Settlement.\n\nPrueft ob alle Pflichtfelder (Belegnummer, Buchungsdatum, Betrag, Gegenkonto,\nAudit-Hash, Prozessreferenz) vorhanden sind. `compliant=True` bedeutet:\ndas Settlement ist buchungsreif unter GoBD §§ 146/147 AO.",
         "operationId": "get_settlement_gobd_check_api_v1_process_settlement_gobd_check__settlement_id__get",
         "parameters": [
           {
@@ -396264,7 +396264,7 @@
     },
     "/api/v1/process/supply-chain/status": {
       "post": {
-        "description": "Bewertet den Gesamtstatus einer Lieferkette und erkennt Abweichungen.\n\nPflichtfelder:\n- lieferung_id:   Interne Lieferungs-ID\n- aktuelle_phase: LieferkettenPhase (z.B. TRANSPORT_EINGEHEND)\n\nOptionale Felder:\n- verzoegerung_stunden: Zeitliche Verzögerung → erzeugt Abweichungsalarm\n- soll_menge / ist_menge: Mengenangaben â†’ erzeugt Mengenabweichungsalarm",
+        "description": "Bewertet den Gesamtstatus einer Lieferkette und erkennt Abweichungen.\n\nPflichtfelder:\n- lieferung_id:   Interne Lieferungs-ID\n- aktuelle_phase: LieferkettenPhase (z.B. TRANSPORT_EINGEHEND)\n\nOptionale Felder:\n- verzoegerung_stunden: Zeitliche Verzögerung → erzeugt Abweichungsalarm\n- soll_menge / ist_menge: Mengenangaben → erzeugt Mengenabweichungsalarm",
         "operationId": "bewerte_supply_chain_status_api_v1_process_supply_chain_status_post",
         "requestBody": {
           "content": {
@@ -405082,7 +405082,7 @@
     },
     "/api/v1/rohware/schemata/{schema_id}/aktivieren": {
       "post": {
-        "description": "Setzt Status ENTWURF â†’ AKTIV. Voraussetzung: gueltig_ab muss gesetzt sein.",
+        "description": "Setzt Status ENTWURF → AKTIV. Voraussetzung: gueltig_ab muss gesetzt sein.",
         "operationId": "aktivieren_api_v1_rohware_schemata__schema_id__aktivieren_post",
         "parameters": [
           {
@@ -405132,7 +405132,7 @@
     },
     "/api/v1/rohware/schemata/{schema_id}/archivieren": {
       "post": {
-        "description": "Setzt Status AKTIV â†’ ARCHIV.",
+        "description": "Setzt Status AKTIV → ARCHIV.",
         "operationId": "archivieren_api_v1_rohware_schemata__schema_id__archivieren_post",
         "parameters": [
           {

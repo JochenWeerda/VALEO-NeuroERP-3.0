@@ -210,7 +210,7 @@ async def update_schema(
 
 @router.post("/{schema_id}/aktivieren", response_model=RohwareOut, summary="Aktivieren", dependencies=SCHREIBEN["LAGER"])
 async def aktivieren(schema_id: str, db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id)):
-    """Setzt Status ENTWURF â†’ AKTIV. Voraussetzung: gueltig_ab muss gesetzt sein."""
+    """Setzt Status ENTWURF → AKTIV. Voraussetzung: gueltig_ab muss gesetzt sein."""
     try:
         _check_tables(db)
         schemas.transition(db, tenant_id, schema_id, "AKTIV")
@@ -229,7 +229,7 @@ async def aktivieren(schema_id: str, db: Session = Depends(get_db), tenant_id: s
 
 @router.post("/{schema_id}/archivieren", response_model=RohwareOut, summary="Archivieren", dependencies=SCHREIBEN["LAGER"])
 async def archivieren(schema_id: str, db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id)):
-    """Setzt Status AKTIV â†’ ARCHIV."""
+    """Setzt Status AKTIV → ARCHIV."""
     try:
         _check_tables(db)
         schemas.transition(db, tenant_id, schema_id, "ARCHIV")

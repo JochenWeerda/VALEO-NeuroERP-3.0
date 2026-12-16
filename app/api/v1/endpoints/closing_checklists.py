@@ -919,7 +919,7 @@ async def approve_closing_checklist(
     user: dict = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Approve a completed checklist (completed â†’ approved)."""
+    """Approve a completed checklist (completed → approved)."""
     checklist = await get_closing_checklist(checklist_id, tenant_id, db)
     if checklist.status not in {"completed", "approved"}:
         raise HTTPException(
