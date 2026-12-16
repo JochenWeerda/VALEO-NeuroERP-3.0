@@ -22208,7 +22208,7 @@
     [
      "check",
      "ck_dateiquellen_typ",
-     "CHECK (((eintragstyp)::text = ANY ((ARRAY['psm_mittel'::character varying, 'sorte'::character varying, 'produkt'::character varying, 'preis'::character varying])::text[])))"
+     "CHECK (((eintragstyp)::text = ANY ((ARRAY['psm_mittel'::character varying, 'sorte'::character varying, 'produkt'::character varying, 'preis'::character varying, 'sorteneigenschaft'::character varying])::text[])))"
     ],
     [
      "check",
@@ -22286,7 +22286,7 @@
     [
      "check",
      "ck_katalog_eintraege_typ",
-     "CHECK (((eintragstyp)::text = ANY ((ARRAY['psm_mittel'::character varying, 'sorte'::character varying, 'produkt'::character varying, 'preis'::character varying])::text[])))"
+     "CHECK (((eintragstyp)::text = ANY ((ARRAY['psm_mittel'::character varying, 'sorte'::character varying, 'produkt'::character varying, 'preis'::character varying, 'sorteneigenschaft'::character varying])::text[])))"
     ],
     [
      "eindeutig",

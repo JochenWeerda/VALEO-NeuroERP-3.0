@@ -710,7 +710,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_shared.job_artifacts` | `app/api/v1/endpoints/job_runner.py` | — | — |
 | `domain_shared.jobs` | `app/api/v1/endpoints/job_runner.py` | `app/api/v1/endpoints/job_runner.py` | — |
 | `domain_shared.katalog_dateiquellen` | `app/services/katalog/dateiquellen.py`, `app/services/katalog/lieferantenpreise.py` | `app/services/katalog/dateiquellen.py` | — |
-| `domain_shared.katalog_eintraege` | `app/services/katalog/abgleich.py`, `app/services/katalog/import_lauf.py`, `app/services/katalog/lieferantenpreise.py`, `app/services/psm_fristen.py` | `app/services/katalog/import_lauf.py` | — |
+| `domain_shared.katalog_eintraege` | `app/services/katalog/abgleich.py`, `app/services/katalog/import_lauf.py`, `app/services/katalog/lieferantenpreise.py`, `app/services/katalog/sorten.py`, `app/services/psm_fristen.py` | `app/services/katalog/import_lauf.py` | — |
 | `domain_shared.katalog_importlaeufe` | `app/services/katalog/abgleich.py`, `app/services/katalog/dateiquellen.py`, `app/services/katalog/import_lauf.py`, `app/services/katalog/lieferantenpreise.py`, `app/services/katalog/rechte.py` | `app/services/katalog/import_lauf.py` | — |
 | `domain_shared.katalog_quellen` | `app/services/katalog/abgleich.py`, `app/services/katalog/dateiquellen.py`, `app/services/katalog/rechte.py`, `app/services/katalog/register.py` | `app/services/katalog/rechte.py` | — |
 | `domain_shared.katalog_quellen_freigaben` | `app/services/katalog/register.py` | `app/services/katalog/register.py` | — |

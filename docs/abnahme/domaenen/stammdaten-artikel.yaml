@@ -130,6 +130,7 @@ prozesse:
       - tests/test_katalog_lieferantenpreise.py
       - tests/test_katalog_bsa_upov.py
       - tests/test_sorte_referenz.py
+      - tests/test_sorteneigenschaften.py
     status: teilweise
     befund: >-
       Rechteklaerungs-Register mit Status und Einzelrechten je Datensatz, Anfragen mit Wiedervorlage und Nachweis im
@@ -149,7 +150,10 @@ prozesse:
       Zuechter <731> und Vertreter <740> werden beim Lesen verworfen (Punkt 32); Status aus Eintragung, geplantem
       Ende und Endegrund. Sorte als Referenz (K4b): Katalogeintrag "Als Sorte uebernehmen" legt die Sorte
       mit BSA-Kennung, UPOV-Code und Status an oder verknuepft eine gleichnamige; gepflegte Felder bleiben;
-      Sortenschutz ergaenzt Schutzart und Schutzinhaber; Liste Sortengebuehren je Wirtschaftsjahr (ab 1. Juli).
+      Sortenschutz ergaenzt Schutzart und Schutzinhaber; Liste Sortengebuehren je Wirtschaftsjahr (ab 1. Juli). Sorteneigenschaften (K4c): Beschreibende Sortenliste
+      (Quelle bsa_sorten, PDF je Fruchtartgruppe) per Spaltenleser als Noten 1-9 je Sorte und Art; Register
+      "Sorteneigenschaften" in der Sortenmaske, Zuordnung ueber Bezeichnung und botanische Art; dazu LWK-
+      Landessortenversuche Niedersachsen (Quelle lwk_sortenempfehlung) mit Empfehlung je Standortgruppe.
     luecken:
       - text: Sichtabnahme der Listenmasken (Freischalten, Rechteanfragen, Katalogdateien, Importieren, Protokoll)
         prio: P2
