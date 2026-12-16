@@ -62042,6 +62042,84 @@
         "title": "EdiPartnerCreateRequest",
         "type": "object"
       },
+      "EigenschaftOut": {
+        "properties": {
+          "art": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Art"
+          },
+          "jahr": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jahr"
+          },
+          "merkmal": {
+            "title": "Merkmal",
+            "type": "string"
+          },
+          "neu": {
+            "default": false,
+            "title": "Neu",
+            "type": "boolean"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "skala": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skala"
+          },
+          "stand": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stand"
+          },
+          "synthetisch": {
+            "default": false,
+            "title": "Synthetisch",
+            "type": "boolean"
+          },
+          "wert": {
+            "title": "Wert",
+            "type": "string"
+          }
+        },
+        "required": [
+          "merkmal",
+          "wert",
+          "quelle"
+        ],
+        "title": "EigenschaftOut",
+        "type": "object"
+      },
       "EinkaufAbPositionRowOut": {
         "additionalProperties": true,
         "properties": {
@@ -414780,6 +414858,57 @@
           }
         ],
         "summary": "Gebuehren einer Sorte fuer ein Wirtschaftsjahr setzen",
+        "tags": [
+          "Stammdaten - Sorten"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/sorten/{sorte_id}/eigenschaften": {
+      "get": {
+        "operationId": "eigenschaften_api_v1_stammdaten_sorten__sorte_id__eigenschaften_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sorte_id",
+            "required": true,
+            "schema": {
+              "title": "Sorte Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EigenschaftOut"
+                  },
+                  "title": "Response Eigenschaften Api V1 Stammdaten Sorten  Sorte Id  Eigenschaften Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Agronomische Merkmale der Sorte aus den Sortenlisten (Noten 1-9, je Merkmal eine Zeile)",
         "tags": [
           "Stammdaten - Sorten"
         ]

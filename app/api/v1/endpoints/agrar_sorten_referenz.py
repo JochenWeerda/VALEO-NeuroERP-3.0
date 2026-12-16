@@ -53,6 +53,18 @@ class SorteUebernehmenIn(BaseModel):
                                         description="Nummer einer neuen Sorte; leer = BSA-Antragsnummer")
 
 
+class EigenschaftOut(BaseModel):
+    merkmal: str
+    wert: str
+    skala: Optional[str] = None
+    art: Optional[str] = None
+    jahr: Optional[int] = None
+    quelle: str
+    neu: bool = False
+    synthetisch: bool = False
+    stand: Optional[datetime] = None
+
+
 class GebuehrIn(BaseModel):
     wirtschaftsjahr: str = Field(..., pattern=WIRTSCHAFTSJAHR)
     lizenzgebuehr_eur_dt: Optional[Decimal] = Field(None, ge=0)
@@ -129,3 +141,10 @@ def gebuehr_am(sorte_id: str, tag: date = Query(...), tenant_id: str = Depends(g
         return sorten.gebuehr_am(db, tenant_id, sorte_id, tag)
 
     return _fachlich(db, lesen)
+
+
+@router.get("/stammdaten/sorten/{sorte_id}/eigenschaften", response_model=list[EigenschaftOut],
+            summary="Agronomische Merkmale der Sorte aus den Sortenlisten (Noten 1-9, je Merkmal eine Zeile)")
+def eigenschaften(sorte_id: str, tenant_id: str = Depends(get_tenant_id),
+                  db: Session = Depends(get_db)) -> list[dict]:
+    return _fachlich(db, sorten.eigenschaften, db, tenant_id, sorte_id)

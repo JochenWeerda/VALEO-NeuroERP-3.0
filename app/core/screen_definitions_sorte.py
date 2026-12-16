@@ -1,5 +1,11 @@
 """Studio-Objektmaske fuer das bestehende mandantengebundene Sortenregister."""
-from app.core.stamm_object_page_parent import build_stamm_object_page, stamm_entity_source, stamm_kopf_tab
+from app.core.stamm_object_page_parent import (
+    build_stamm_object_page,
+    stamm_entity_source,
+    stamm_kopf_tab,
+    stamm_lazy_table_tab,
+    stamm_tab_source,
+)
 
 
 def build_agrar_sorte_stamm() -> dict:
@@ -16,8 +22,26 @@ def build_agrar_sorte_stamm() -> dict:
     endpoint = "/api/v1/agrar/varieties/{entity_id}"
     return build_stamm_object_page(
         screen_id="agrar/saatgut/sorte", domain="agrar", title="Sorte", subtitle="Sortenregister",
-        identity_field="name", data_sources=[stamm_entity_source(endpoint)],
-        tabs=[stamm_kopf_tab([*fields, {"key": "aktiv", "label": "Aktiv", "type": "boolean", "readOnly": True}])],
+        identity_field="name",
+        data_sources=[
+            stamm_entity_source(endpoint),
+            # Sorteneigenschaften (ADR artikelvarianten-katalogquellen-20261215, K4c): Noten aus den Sortenlisten.
+            stamm_tab_source("eigenschaften", "/api/v1/stammdaten/sorten/{entity_id}/eigenschaften", page_size=200),
+        ],
+        tabs=[
+            stamm_kopf_tab([*fields, {"key": "aktiv", "label": "Aktiv", "type": "boolean", "readOnly": True}]),
+            stamm_lazy_table_tab(key="eigenschaften", label="Sorteneigenschaften", data_source_key="eigenschaften",
+                                 server_pagination=False, columns=[
+                {"key": "merkmal", "label": "Merkmal", "width": 240, "sortable": True, "filterable": True},
+                {"key": "wert", "label": "Note", "width": 80},
+                {"key": "skala", "label": "Skala", "width": 70},
+                {"key": "art", "label": "Art / Nutzung", "width": 200, "filterable": True},
+                {"key": "jahr", "label": "Liste", "width": 70, "sortable": True},
+                {"key": "quelle", "label": "Quelle", "width": 140, "filterable": True},
+                {"key": "neu", "label": "Neu", "renderKind": "boolean", "width": 60},
+                {"key": "synthetisch", "label": "Testdaten", "renderKind": "boolean", "width": 90},
+            ]),
+        ],
         edit_permission="agrar.sorte.update", no_workflow_reason="Sortenstamm ohne eigenen Ablauf.",
         business_purpose="Sortenstammdaten anzeigen und bearbeiten.", example_prompts=["Welche Kultur hat Sorte {entity_id}?"],
         test_id="agrar-sorte-stamm", bundle_group="agrar",

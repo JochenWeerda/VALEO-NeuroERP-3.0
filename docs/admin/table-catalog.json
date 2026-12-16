@@ -59841,6 +59841,7 @@
             "app/services/katalog/abgleich.py",
             "app/services/katalog/import_lauf.py",
             "app/services/katalog/lieferantenpreise.py",
+            "app/services/katalog/sorten.py",
             "app/services/psm_fristen.py"
           ],
           "written_by": [

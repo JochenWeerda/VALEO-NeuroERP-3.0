@@ -1,0 +1,110 @@
+"""Spaltenleser fuer PDF-Tabellen mit gedrehten Spaltenkoepfen (Sortenlisten, Versuchsberichte; Schritt K4c).
+
+Amtliche Sortenlisten und Versuchsberichte setzen ihre Spaltenkoepfe senkrecht: jeder Kopf steht in einer eigenen
+x-Position, die Werte darunter liegen auf derselben x-Position. Der Leser nutzt genau das und keine Tabellenrahmen:
+
+* **Spalten**: gedrehte Woerter (``upright`` falsch), nach x gruppiert; der Text wird je Zeichen umgedreht, damit
+  Ligaturen (``fl``) heil bleiben.
+* **Zeilen**: aufrechte Woerter gleicher Hoehe. Alles links der ersten Spalte ist der Zeilenschluessel (z. B. die
+  Sorte), jedes andere Wort gehoert zur naechstgelegenen Spalte, wenn es hoechstens ``toleranz`` Punkte entfernt ist.
+  Mehrere Woerter einer Spalte werden verbunden (``+ +``).
+* **Abschnitte**: Zeilen, auf die ``abschnitt`` passt (z. B. ``Wintergerste - mehrzeilig - (Hordeum vulgare L.)``),
+  gelten fuer alle folgenden Zeilen, auch ueber die Seite hinaus.
+
+Gelesen wird nur, was eindeutig zuzuordnen ist; eine Zeile mit zu wenigen Werten zaehlt nicht als Datenzeile.
+"""
+from __future__ import annotations
+
+import io
+import re
+from dataclasses import dataclass, field
+from typing import Any, Optional
+
+ZUSAMMEN = 2.5  # gedrehte Woerter naeher als das bilden einen Kopf (Mehrzeiler stehen weiter auseinander)
+
+
+@dataclass(frozen=True)
+class Spalte:
+    x: float
+    name: str
+
+
+@dataclass
+class Zeile:
+    seite: int
+    abschnitt: Optional[str]
+    schluessel: str
+    werte: dict[str, str] = field(default_factory=dict)
+
+
+def _gedreht(wort: dict[str, Any]) -> str:
+    zeichen = wort.get("chars") or []
+    if zeichen:
+        return "".join(c["text"] for c in reversed(zeichen))
+    return str(wort["text"])[::-1]
+
+
+def spalten(woerter: list[dict[str, Any]], oben_bis: Optional[float] = None) -> list[Spalte]:
+    """Spaltenkoepfe einer Seite aus den gedrehten Woertern, links nach rechts."""
+    gedreht = [w for w in woerter if not w.get("upright", True) and (oben_bis is None or w["top"] < oben_bis)]
+    gruppen: list[list[dict[str, Any]]] = []
+    for w in sorted(gedreht, key=lambda w: w["x0"]):
+        if gruppen and w["x0"] - gruppen[-1][-1]["x0"] <= ZUSAMMEN:
+            gruppen[-1].append(w)
+        else:
+            gruppen.append([w])
+    out = []
+    for g in gruppen:
+        name = " ".join(_gedreht(w) for w in sorted(g, key=lambda w: -w["top"]))
+        out.append(Spalte(x=min(w["x0"] for w in g), name=re.sub(r"\s+", " ", name).strip()))
+    return out
+
+
+def _reihen(woerter: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
+    aufrecht = sorted((w for w in woerter if w.get("upright", True)), key=lambda w: (w["top"], w["x0"]))
+    reihen: list[list[dict[str, Any]]] = []
+    for w in aufrecht:
+        if reihen and abs(reihen[-1][0]["top"] - w["top"]) < 2.0:
+            reihen[-1].append(w)
+        else:
+            reihen.append([w])
+    return [sorted(r, key=lambda w: w["x0"]) for r in reihen]
+
+
+def lesen(inhalt: bytes, *, abschnitt: Optional[re.Pattern[str]] = None, mindestwerte: int = 3,
+          toleranz: float = 4.0, max_seiten: int = 2000) -> list[Zeile]:
+    """Liest alle Datenzeilen eines PDF. ``mindestwerte``: so viele Spalten muss eine Zeile fuellen."""
+    import pdfplumber  # noqa: PLC0415 - nur fuer PDF-Quellen noetig
+
+    zeilen: list[Zeile] = []
+    aktueller: Optional[str] = None
+    with pdfplumber.open(io.BytesIO(inhalt)) as pdf:
+        if len(pdf.pages) > max_seiten:
+            raise ValueError(f"PDF hat {len(pdf.pages)} Seiten, erlaubt sind {max_seiten}.")
+        for nr, seite in enumerate(pdf.pages, 1):
+            woerter = seite.extract_words(extra_attrs=["upright"], return_chars=True)
+            koepfe = spalten(woerter)
+            for reihe in _reihen(woerter):
+                text = " ".join(w["text"] for w in reihe)
+                treffer = abschnitt.search(text) if abschnitt else None
+                if treffer:
+                    aktueller = treffer.group(0).strip()
+                    continue
+                if not koepfe:
+                    continue
+                erste = koepfe[0].x - toleranz
+                schluessel = " ".join(w["text"] for w in reihe if w["x0"] < erste)
+                werte: dict[str, list[str]] = {}
+                for w in reihe:
+                    if w["x0"] < erste:
+                        continue
+                    naechste = min(koepfe, key=lambda s: abs(s.x - w["x0"]))
+                    if abs(naechste.x - w["x0"]) <= toleranz:
+                        werte.setdefault(naechste.name, []).append(w["text"])
+                if schluessel and len(werte) >= mindestwerte:
+                    zeilen.append(Zeile(seite=nr, abschnitt=aktueller, schluessel=schluessel,
+                                        werte={k: " ".join(v) for k, v in werte.items()}))
+    return zeilen
+
+
+__all__ = ["Spalte", "Zeile", "lesen", "spalten"]

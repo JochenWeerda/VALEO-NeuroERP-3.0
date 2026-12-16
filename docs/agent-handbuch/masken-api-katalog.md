@@ -5286,6 +5286,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Data Sources:**
 
 - `entity` → `/api/v1/agrar/varieties/{entity_id}`
+- `eigenschaften` → `/api/v1/stammdaten/sorten/{entity_id}/eigenschaften`
 
 **MCP-Tools (Domäne):**
 
