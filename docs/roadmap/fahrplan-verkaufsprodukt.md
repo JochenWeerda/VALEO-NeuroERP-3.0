@@ -168,6 +168,13 @@ Datenrechte sperren nur die produktive Freischaltung einer Quelle, nicht die Ent
 `docs/adr/adr-artikelvarianten-katalogquellen-20261215.md`; Abnahme: `docs/abnahme/domaenen/stammdaten-artikel.md`.
 Der Strang speist M6 (Artikelübernahme aus L3) und M7 (Ersteinrichtung mit Artikelvorschlägen).
 
+Stand 16.12.2026: K1, A1, K2, A2a, A2b gemergt (#386–#390); K2 fachlich nachgeprüft (Fristen getrennt, Tag der
+Abgabe maßgeblich). Nachtrag zur ADR (Punkte 27–32): Rechteklärungs-Register mit Rechtestatus und Nachweisen (R1),
+Herstellerkatalog-Framework „Manufacturer Catalog Intelligence“ branchenneutral im Kern (K3), BSA-Sortendaten im
+UPOV-Format als Open Data (K4), Artikeldokumente als Belegbeilage (D1). Folge: A3, R1, K3, K4, K5, D1, A4, S1, K6.
+Verkaufsargument für M7: Ein neuer Mandant baut seinen Artikelstamm aus Herstellerkatalogen und eigenen
+Lieferantenpreislisten auf, statt Tausende Artikel einzeln anzulegen.
+
 ## Arbeitsteilung
 
 | Agent | Bahn |
