@@ -150,6 +150,17 @@ ERPNext bleibt ein Artikel ohne Vorlage oder ohne Varianten direkt bebuchbar (Nu
     ist sie ein Klärfall. Wirkung im Verkauf: Hinweis ab 60 Tagen vor Fristende, **Sperre** nach Ablauf der
     Abverkaufsfrist bzw. bei Widerruf ohne Abverkaufsfrist (Verkauf eines nicht mehr verkehrsfähigen Mittels ist
     unzulässig).
+    *Präzisiert 16.12.2026:* Die drei Fristen sind getrennt. Zulassungsende und Abverkaufsfrist betreffen den Handel,
+    die **Aufbrauchfrist** nur die Anwendung beim Landwirt: sie sperrt nie einen Verkauf und erscheint als
+    Anwenderhinweis. Maßgeblich ist der **Tag der Abgabe**: Eine Rechnungsposition aus einer freigegebenen
+    Lieferscheinposition wird zum Lieferdatum geprüft – eine nachträgliche Rechnung über eine rechtmäßige Lieferung
+    sperrt nicht. Direktrechnung und Kassenbon prüfen zum Belegdatum. Auch ein durch Umwandlung entstehender Folgebeleg
+    (Auftrag → Lieferschein) wird geprüft, weil er ohne eigene Freigabe offen entsteht.
+    Aus den PSM-API-Erläuterungen des BVL (Stand März 2024): Zeitangaben sind UTC und werden als Kalendertag in
+    deutscher Zeit gelesen (`2012-03-20T23:00:00Z` = 21.03.2012). Eine erneute Zulassung erscheint als neue
+    Generation der Kenn-Nummer; ist sie im Katalog, ist die abgelaufene alte Generation kein Klärfall, sondern ein
+    Hinweis zum Aktualisieren der Kennnummer am Artikel. Offen für A4: Zulassungsende je Anwendung
+    (`AWG_ZULASSUNG`), Parallelimporte, Pflanzenstärkungsmittel und Zusatzstoffe als eigene Eintragstypen.
 24. **Sorte getrennt vom Saatgutartikel.** Die botanische Sorte (`agrar_sorten`) ist Referenz: Fruchtart,
     Bezeichnung, BSA-Kennung, EU-Katalogkennung, STV-Zahlencode, Sortenschutzinhaber/Nutzungsberechtigter,
     Sortenschutzart (EU/D). Der Saatgutartikel ist eine Variante mit dem Merkmal *Sorte* (Referenz) und weiteren
@@ -165,6 +176,73 @@ ERPNext bleibt ein Artikel ohne Vorlage oder ohne Varianten direkt bebuchbar (Nu
     Tabellen geführt, nicht neu angelegt. Konsumware und Vermehrungssaatgut werden über Rolle und Merkmal getrennt.
     Personenbezogene Meldungen (Landwirt, Nachbau) erst mit dokumentierter Rechtsgrundlage und Freigabe.
 
+## Entscheidungen — Nachtrag 16.12.2026 (Rechteklärung, Herstellerkataloge, Artikeldokumente)
+
+27. **Rechteklärung statt Ja/Nein-Lizenz.** Das Register aus Punkt 17 wird zum Rechteklärungs-Register. Je Quelle
+    und **Datensatz** (z. B. BSA Sortenzulassung, BSA Sortenschutz und Beschreibende Sortenliste getrennt) ein
+    Rechtestatus: `open_data`, `permission_required`, `permission_requested`, `permission_granted`,
+    `contract_required`, `restricted`, `revoked`. Daneben die Einzelrechte je Nutzungsart: kommerzielle Nutzung,
+    automatisierter Abruf, Speicherung, Verarbeitung (einschließlich KI-Extraktion), Veränderung, Weitergabe. Eine
+    Quelle ist nur produktiv freischaltbar mit Status `open_data` oder `permission_granted` **und** den für den Import
+    nötigen Einzelrechten (Abruf, Speicherung, kommerzielle Nutzung); `revoked`/`restricted` beenden bestehende
+    Freischaltungen. Rechteanfragen werden mit Adressat (Organisation, keine Person), Versanddatum, Wiedervorlage und
+    Antwort geführt; schriftliche Freigaben liegen als Nachweisdokument im DMS und sind an die Anfrage gebunden. Eine
+    Verwaltungsübersicht zeigt offene Anfragen und fällige Wiedervorlagen. **Software- und Datenlizenz bleiben
+    getrennt:** Das Register führt ausschließlich Datenlizenzen; die Lizenz des Quellcodes berührt die Datenrechte
+    nicht und umgekehrt. Öffentlich abrufbare Downloads gelten nicht als zur kommerziellen Weiterverwendung
+    freigegeben. Für amtliche Daten im Anwendungsbereich des Datennutzungsgesetzes (§ 4 DNG: offene Nutzung als
+    Grundsatz, § 10 DNG: Unentgeltlichkeit) wird die konkrete Ressourcenlizenz der bereitstellenden Stelle
+    eingetragen, nicht der Grundsatz.
+28. **Quellenkennzeichnung.** Jeder Katalogeintrag und jedes aus einem Katalog übernommene Artikelfeld trägt Quelle,
+    Datenstand, Abrufdatum, Lizenzverweis und – wenn verändert – einen Veränderungshinweis. API-Antworten der
+    Katalogwege und Exporte geben die Quellenangabe im Wortlaut der Quelle aus (BVL: „BUNDESAMT FÜR
+    VERBRAUCHERSCHUTZ UND LEBENSMITTELSICHERHEIT (BVL) [Jahr]: https://psm-api.bvl.bund.de/, [Stand]“).
+29. **Versionserkennung.** Je Quelle die maschinelle Stand-Angabe (BVL-Endpunkt `stand`), sonst die SHA-256 der
+    Datei. Ein Lauf mit unverändertem Stand und unveränderter Prüfsumme schreibt nichts; jeder Lauf bleibt
+    protokolliert (Punkt 18), die Synchronisation ist damit versioniert und nachvollziehbar.
+30. **Herstellerkatalog-Framework (Manufacturer Catalog Intelligence).** Kein Import je Hersteller, sondern ein
+    branchenneutrales, konfigurierbares Katalog-Framework im ERP-Kern auf der Provider-Schnittstelle (Punkt 19); die
+    agrarischen Konnektoren sind Fachmodule. Es verarbeitet PDF, Excel, CSV, XML, JSON und strukturierte HTML-Seiten;
+    die Feldzuordnung ist je Datenquelle konfigurierbar; unstrukturierte Dokumente werden KI-gestützt extrahiert –
+    immer als Vorschlag (Punkt 21). Je Feld gelten Herkunft und **feldbezogene Quellenpriorität**: BVL für
+    Zulassungsstatus und Fristen, BSA für Sortenidentität, Hersteller für Gebinde und Produktmerkmale, Lieferant für
+    Einkaufskonditionen. Dokumentprüfsummen erkennen neue Katalogversionen; Sortimente sind saison- und
+    wirtschaftsjahrbezogen. Dublettenprüfung über BVL-, BSA-, STV-, GTIN- und Herstellerreferenzen
+    (`artikel_kennungen`). Übernahme nur nach Änderungsvorschau; Preise, Kontierungen und andere kaufmännische Felder
+    werden nie überschrieben (Punkt 22). Hersteller- und Lieferantenpreislisten sind Mandantenquellen.
+    Aktualisierungsintervall und Änderungsbenachrichtigung sind je Quelle und Mandant einstellbar; eine automatisierte
+    produktive Datenerhebung gibt es nur mit dokumentiertem Nutzungsrecht (Punkt 27). Merkmale Saatgut: Sorte,
+    Fruchtart, Züchter, Reifezahl S/K, Beizung, Körner je EH, Verpackungseinheit, Z-Lizenzgebühr, Wirtschaftsjahr.
+    Pflanzenschutz: Handelsbezeichnung, Zulassungsnummer, Wirkstoffe und -gehalte, Formulierung, Hersteller, Gebinde,
+    Sicherheitsdatenblatt, regulatorische Fristen. Erweiterung danach auf Düngemittel, Futtermittel, Mineralfutter,
+    Siliermittel und Betriebsmittel über Vorlagen und Merkmale (Punkt 2), ohne neue Tabellen je Warenart.
+31. **Artikelbezogene Pflichtdokumente.** Unterlagen, die dem Anwender mit der Ware ohnehin mitzugeben sind
+    (Sicherheitsdatenblatt, Gebrauchsanleitung, Gefahrgut- und Kennzeichnungsangaben, Anwendungsbestimmungen und
+    -beschränkungen), werden als Artikeldokumente geführt und dürfen unverändert an Belege geheftet werden. Logos und
+    Werbematerial der Hersteller sind geschütztes geistiges Eigentum: Sie werden nicht als Vorlage für eigenes
+    Werbematerial verwendet und nicht verändert.
+32. **Personenbezogene Daten in amtlichen Listen.** Die UPOV-Dateien des Bundessortenamts enthalten neben Firmen auch
+    Namen natürlicher Personen (Züchter `<731>`, Vertreter mit Anschrift `<740>`). Übernommen werden nur Art,
+    Sortenbezeichnung, Kennungen, Daten, Status sowie Antragsteller, Erhalter und Inhaber (`<730>`, `<732>`, `<733>`)
+    ohne Anschrift; `<731>` und `<740>` werden nicht gespeichert (Datenminimierung).
+33. **Regulatorischer PSM-Stamm getrennt vom Handelsartikel.** Die BVL-Daten bilden einen eigenen
+    Referenzbestand (Domäne `plant_protection`, Ausbau des bisherigen `agrar_psm` in A4, kein zweites Artikelmodell):
+    `MITTEL` und `MITTEL_ABGELAUFEN` (Zulassung, Generationen, ruhende Zulassungen), `WIRKSTOFF`/`WIRKSTOFF_GEHALT`,
+    `MITTEL_ABPACKUNG`, `MITTEL_VERTRIEB`, `AWG` mit `AWG_ZULASSUNG`, `AWG_KULTUR`, `AWG_SCHADORG`, `AWG_AUFWAND`,
+    `AWG_WARTEZEIT`, `AWG_ZEITPUNKT`, `AUFLAGEN`/`AUFLAGE_REDU`, `GHS_*`, `PARALLELIMPORT_*`, `KODE*`,
+    `KULTUR_GRUPPE`, `SCHADORG_GRUPPE`. Schlüssel sind die amtlichen: `kennr` (Zulassung, nie der Handelsname –
+    Vertriebserweiterungen stehen beim BVL als eigene Mittel, Generationen überlappen), `awg_id`, `wirknr`. Der
+    Handelsartikel verweist über `artikel_kennungen` (`bvl_kennnummer`) auf die Zulassung; mehrere Gebinde-Varianten
+    teilen sich dieselben Zulassungsdaten ohne Kopie. Weil das BVL für abgelaufene Mittel keine Anwendungsdaten mehr
+    liefert, **historisiert VALEO selbst**: Jeder Importlauf (Punkt 18) ist ein Datenstand (`snapshot`), Änderungen
+    werden versioniert und nie überschrieben, sodass frühere Beratungen, Anwendungen und Belege nachvollziehbar
+    bleiben. Darauf bauen auf: monatlicher Import, Fristüberwachung (Punkt 23) mit Warnung für betroffene
+    Lagerbestände, kultur- und indikationsbezogene Beratung, Gefahrstoffkennzeichnung, Suche nach wirkstoffgleichen
+    Mitteln (ohne Austauschbarkeit zu unterstellen), Prüfung von BBCH-Stadium, Aufwandmenge und
+    Anwendungsbestimmungen. Die regulatorischen Prüfungen sind deterministisch, reproduzierbar und auditierbar; eine
+    KI ist nur Beratungs- und Bedienoberfläche. Vor A4 wird das aktuelle OpenAPI-Schema der PSM-API gegen die
+    Erläuterungen (Stand März 2024) abgeglichen; die Abverkaufsfrist liefert die API nach heutigem Stand nicht.
+
 ## Rechtelage der Quellen (am 15.12.2026 gelesen)
 
 | Quelle | Zugriff | Nutzung | Stand im Register |
@@ -179,6 +257,20 @@ ERPNext bleibt ein Artikel ohne Vorlage oder ohne Varianten direkt bebuchbar (Nu
 | Hersteller/Lieferanten | Preislisten, Datenblätter | je Lieferbeziehung | mandantenbezogen, Freigabe durch den Mandanten |
 | GS1/GDSN | Mitgliedszugang | lizenzpflichtig | optional |
 
+**Fortschreibung 16.12.2026:**
+
+| Quelle / Datensatz | Nachweis | Rechtestatus |
+|---|---|---|
+| BVL PSM-API | Nutzungsbedingungen PSM-API v1.0 vom 21.03.2024 gelesen (Original-PDF): kommerziell und nichtkommerziell, unentgeltlich nach § 10 DNG, Quellenangabe Pflicht, Datenvorhaltung empfohlen; das BMLEH-Datenportal führt die API als Open Data | `open_data` |
+| BSA Sortenzulassung (`NLI.sgml`, UPOV-Format) | GovData-Metadaten `dct:license` = `dcat-ap.de/def/licenses/officialWork` (amtliches Werk, § 5 Abs. 1 UrhG) | `open_data` |
+| BSA Sortenschutz (`PBR.sgml`, UPOV-Format) | wie oben | `open_data` |
+| BSA Beschreibende Sortenliste | Impressum: Zustimmung erforderlich | `permission_required` |
+| STV-Vertragssortenliste | keine Lizenzangabe | `permission_required` (Anfrage vorbereitet, Versand durch den Betreiber) |
+| LWK-Sortenempfehlungen (Landessortenversuche) | Impressum: Zustimmung erforderlich | `permission_required` (Anfrage je Kammer) |
+| Herstellerportale (Bayer, BASF, Syngenta, Corteva, FMC, ADAMA, Nufarm, Certis Belchim, UPL, KWS, DSV, Limagrain, Pioneer/DEKALB, Saaten-Union, RAGT, Lidea, farmsaat, agaSAAT u. a.) | Website-Bedingungen je Hersteller; Bayer: nur persönlich, nicht kommerziell | `restricted` bzw. `permission_required` je Hersteller; Pflichtdokumente nach Punkt 31 |
+| Raiffeisen-Saatgut-Manager | funktionale Referenz, keine Datenquelle | – |
+| GS1/GDSN | Mitgliedsvertrag | `contract_required` |
+
 Fehlende Rechte blockieren nicht die Entwicklung, sondern nur die produktive Freischaltung der jeweiligen Quelle.
 
 ## Umsetzung (je Punkt ein PR, in dieser Reihenfolge)
@@ -190,10 +282,12 @@ Fehlende Rechte blockieren nicht die Entwicklung, sondern nur die produktive Fre
 | A1 | `artikel_kennungen` (mehrere GTIN, je Verpackung, Hersteller, BVL, STV), Übernahme `ean_code`/`alt_ean_code` | 8 |
 | A2 | Merkmaldefinitionen, Artikelvorlagen, Merkmalwerte, Varianten mit Vererbungsregeln und Eindeutigkeit; `document_items.article_id` und Merkmal-Abbild; Änderungsprotokoll | 1–6, 13, 15 |
 | A3 | Einheiten je Zweck vervollständigen, Umrechnung mit Gültigkeit, Artikelrollen; `article_batches` in `inventory_lots` | 7, 9, 12 |
-| K3 | Sorte als Referenz (externe Kennungen, Schutzinhaber), STV-/BSA-/EU-/LWK-Provider (synthetisch), Gebühren je Wirtschaftsjahr, Lizenz ohne Doppelzählung | 24, 25 |
-| K4 | Lieferantenkatalog-Import (CSV, Excel, XML, JSON, BMEcat, DATANORM) und Importassistent mit Dubletten, Feldzuordnung, Vorschau, Übernahme, Feldherkunft | 21, 22 |
-| K5 | KI-Extraktion aus Datenblättern und Preislisten als Vorschlag im Assistenten | 21 |
-| A4 | `agrar_psm`/`agrar_saatgut` zu Referenzdaten und Vorlagenmerkmalen; Istwerte `analyse_*` vom Artikel zur Charge | 14, 3 |
+| R1 | Rechteklärungs-Register: Rechtestatus, Einzelrechte je Datensatz, Rechteanfragen mit Wiedervorlage, Nachweise im DMS, Verwaltungsübersicht; Quellenkennzeichnung in Katalogwegen und Exporten | 27–29 |
+| K3 | Herstellerkatalog-Framework (Manufacturer Catalog Intelligence): Quellkonfiguration, Feldzuordnung, Feldherkunft und -priorität, Versionen per Prüfsumme, Sortiment je Wirtschaftsjahr, Dubletten, Vorschau und Übernahme, Mandantenpreislisten (CSV, Excel, XML, JSON, BMEcat, DATANORM, HTML) | 21, 22, 30 |
+| K4 | Sorte als Referenz (externe Kennungen, Schutzinhaber), BSA-Provider im UPOV-Format (Sortenzulassung, Sortenschutz), STV-/EU-/LWK-Provider (synthetisch), Gebühren je Wirtschaftsjahr, Lizenz ohne Doppelzählung | 24, 25, 32 |
+| K5 | KI-Extraktion aus Datenblättern, Herstellerlisten (PDF) und Preislisten als Vorschlag im Assistenten | 21, 30 |
+| D1 | Artikeldokumente (Sicherheitsdatenblatt, Gebrauchsanleitung, Kennzeichnung) und ihre Beilage zu Belegen | 31 |
+| A4 | Regulatorischer PSM-Stamm (Domäne `plant_protection`, BVL-Tabellen mit Historisierung je Datenstand), `agrar_psm`/`agrar_saatgut` zu Referenzdaten und Vorlagenmerkmalen; Istwerte `analyse_*` vom Artikel zur Charge | 3, 14, 33 |
 | S1 | Saatgutvorgänge: Aufbereitung, Anerkennung, Aufzeichnungen SaatAufzV, Lizenzabrechnung, Auskunft | 26 |
 | K6 | GS1/GDSN-Konnektor (optional) | 20 |
 
@@ -201,6 +295,10 @@ Fehlende Rechte blockieren nicht die Entwicklung, sondern nur die produktive Fre
 BVL-Kennnummer am Artikel braucht (Kennungstyp `bvl_kennnummer`). A2 ist geteilt: A2a (Merkmale, Vorlagen,
 Varianten, Änderungsprotokoll) und A2b (`document_items.article_id` und Merkmal-Abbild). Tatsächliche Folge:
 K1, A1, K2, A2a, A2b, A3 …
+
+**Nachtrag 16.12.2026:** Nach A3 folgen R1 (Rechteklärung), K3 (Herstellerkatalog-Framework, nimmt den bisherigen
+Lieferantenimport auf), K4 (Sorte und BSA-Provider, bisher K3), K5, D1, A4, S1, K6. Die fachliche Nachprüfung von K2
+(Fristen getrennt, Tag der Abgabe maßgeblich) ging als eigener PR voraus.
 
 Jeder PR: Schema auf dem frischen Prüfstand, Belegabbilder unverändert (Gap-Analyse Abschnitt 6), Abnahmeblatt
 `docs/abnahme/domaenen/stammdaten-artikel.yaml` fortgeschrieben.

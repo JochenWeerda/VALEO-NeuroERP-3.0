@@ -74,7 +74,7 @@ def k(require_db, monkeypatch):
         verbindung.close()
 
 
-def _katalog(k, zul_ende: date, aufbrauch: date | None = None) -> None:
+def _katalog(k, zul_ende: date, aufbrauch: date | None = None, weitere: list[dict] | None = None) -> None:
     """Echter (nicht synthetischer) Lauf mit Freischaltung - der Verkauf liest nur echte Katalogdaten."""
     from app.services.katalog import import_lauf, register
     from app.services.katalog.provider_bvl_psm import BvlPsmProvider
@@ -85,7 +85,7 @@ def _katalog(k, zul_ende: date, aufbrauch: date | None = None) -> None:
     def holen(pfad: str, parameter: dict) -> dict:
         if pfad == "/stand/":
             return {"items": [{"stand": str(T)}]}
-        return {"items": [mittel] if pfad == "/mittel/" else abgelaufen, "hasMore": False}
+        return {"items": [mittel, *(weitere or [])] if pfad == "/mittel/" else abgelaufen, "hasMore": False}
 
     if not register.ist_freigeschaltet(k["db"], k["t"], "bvl_psm"):
         register.freischalten(k["db"], k["t"], "bvl_psm", "test")
@@ -93,12 +93,13 @@ def _katalog(k, zul_ende: date, aufbrauch: date | None = None) -> None:
     assert lauf["status"] == "fertig"
 
 
-def _beleg(k, doc_type: str) -> str:
+def _beleg(k, doc_type: str, datum: date | None = None) -> str:
     from app.api.v1.schemas.docflow_schemas import DocflowCreateRequest
     from app.services.docflow_service import DocflowService
 
+    kopf = {"document_date": f"{datum}T10:00:00+00:00"} if datum else {}
     return DocflowService(k["db"], k["t"], "anna").create_document(DocflowCreateRequest.model_validate({
-        "doc_type": doc_type, "customer_id": k["kunde"], "items": [
+        **kopf, "doc_type": doc_type, "customer_id": k["kunde"], "items": [
             {"article_number": "SYN-DUENGER", "quantity": 10, "unit": "dt", "unit_price": 40},
             {"article_number": "SYN-PSM-1", "quantity": 2, "unit": "Stk", "unit_price": 120}]}))
 
@@ -157,6 +158,74 @@ def test_fristen_wirken_im_beleg(k):
     assert "widerrufen" in psm_fristen.bewertung(db, k["t"], k["artikel"])["meldung"]
     assert [f["kennnummer"] for f in psm_fristen.fristen(db, k["t"])] == ["SYN100-00"]
     assert [(f["artikelnummer"], f["stufe"]) for f in psm_fristen.faellige(db, k["t"])] == [("SYN-PSM-1", "sperre")]
+
+
+def test_rechnung_nach_rechtmaessiger_lieferung_sperrt_nicht(k):
+    """Abgabe ist die Lieferung: die spaetere Rechnung prueft zum Lieferdatum, nicht zum Rechnungsdatum."""
+    from app.api.v1.schemas.docflow_schemas import DocflowConvertRequest
+    from app.core.business_time import business_today
+    from app.core.exceptions import ValidationFailedError
+    from app.services import artikel_kennungen, psm_fristen
+    from app.services.docflow_service import DocflowService
+
+    heute = business_today()
+    db = k["db"]
+    artikel_kennungen.anlegen(db, k["t"], k["artikel"], "bvl_kennnummer", "SYN100-00", "test",
+                              gueltig_ab=heute - timedelta(days=60))
+    _katalog(k, heute - timedelta(days=40), aufbrauch=heute + timedelta(days=300))
+    psm_fristen.frist_erfassen(db, k["t"], "SYN100-00", "test", quelle="manuell",
+                               abverkauf_bis=heute - timedelta(days=10), aufbrauch_bis=heute + timedelta(days=300))
+
+    lieferung = _beleg(k, "sales_delivery", heute - timedelta(days=20))  # in der Abverkaufsfrist geliefert
+    _freigeben(k, lieferung)
+    rechnung = str(DocflowService(db, k["t"], "anna").convert(lieferung, DocflowConvertRequest(
+        target_doc_type="sales_invoice", idempotency_key=f"conv-{uuid.uuid4().hex}"))["target_doc_id"])
+    zeile = [z for z in psm_fristen.beleg_pruefen(db, k["t"], rechnung)][0]
+    assert zeile["stufe"] == "hinweis" and zeile["abgabe_aus"]
+    assert zeile["stichtag"] == heute - timedelta(days=20)
+    assert "Aufbrauch durch Anwender bis" in zeile["meldung"] and "geliefert mit" in zeile["meldung"]
+    # Die Umwandlung ist gelungen und der Folgebeleg offen: nachtraegliche Rechnung ueber rechtmaessige Lieferung.
+
+    auftrag = _beleg(k, "sales_order", heute - timedelta(days=20))
+    _freigeben(k, auftrag)  # in der Abverkaufsfrist bestaetigt
+    with pytest.raises(ValidationFailedError, match="Abverkaufsfrist"), db.begin_nested():
+        DocflowService(db, k["t"], "anna").convert(auftrag, DocflowConvertRequest(
+            target_doc_type="sales_delivery", idempotency_key=f"conv-{uuid.uuid4().hex}"))
+
+    with pytest.raises(ValidationFailedError, match="Abverkaufsfrist"):  # Direktrechnung heute: Abgabe heute
+        _freigeben(k, _beleg(k, "sales_invoice"))
+
+
+def test_bvl_zeitangaben_sind_utc():
+    """PSM-API-Erlaeuterungen 2.3: 2012-03-20T23:00:00Z ist der 21.03.2012 (MEZ), Sommerzeit zwei Stunden."""
+    from app.services.katalog.provider_bvl_psm import bvl_datum
+
+    assert bvl_datum("2012-03-20T23:00:00Z") == date(2012, 3, 21)
+    assert bvl_datum("2009-08-10T22:00:00Z") == date(2009, 8, 11)
+    assert bvl_datum("2031-12-31T00:00:00Z") == date(2031, 12, 31)
+    assert bvl_datum("") is None and bvl_datum("kein Datum") is None
+
+
+def test_erneute_zulassung_ist_kein_klaerfall(k):
+    """Neue Generation derselben Kenn-Nummer: Hinweis zum Aktualisieren statt Klaerfall oder Sperre."""
+    from app.core.business_time import business_today
+    from app.services import artikel_kennungen, psm_fristen
+
+    heute = business_today()
+    artikel_kennungen.anlegen(k["db"], k["t"], k["artikel"], "bvl_kennnummer", "SYN100-00", "test")
+    _katalog(k, heute - timedelta(days=10), weitere=[
+        {"kennr": "SYN100-01", "mittelname": "Probefungizid EC", "zul_ende": f"{heute + timedelta(days=3650)}T00:00:00Z"}])
+    b = psm_fristen.bewertung(k["db"], k["t"], k["artikel"])
+    assert b["stufe"] == "hinweis" and "erneut zugelassen als SYN100-01" in b["meldung"]
+    _freigeben(k, _beleg(k, "sales_delivery"))
+
+
+def test_aufbrauchfrist_sperrt_den_verkauf_nicht_frei():
+    """Die Aufbrauchfrist gilt fuer den Anwender; nach der Abverkaufsfrist bleibt der Verkauf gesperrt."""
+    from app.services.psm_fristen import stufe
+
+    art, _ = stufe(T, T - timedelta(days=200), T - timedelta(days=20), None)
+    assert art == "sperre"
 
 
 def test_frist_erfassen_prueft_eingaben(k):
