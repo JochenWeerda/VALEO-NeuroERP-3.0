@@ -62,12 +62,21 @@ prozesse:
   - id: ST-05
     name: Kennungen - mehrere GTIN je Artikel und Verpackung, Hersteller-, BVL- und STV-Nummern
     l3: Artikel > EAN, Lieferanten-Artikel
-    routen: [artikel/lieferanten-artikel]
+    routen: [artikel/lieferanten-artikel, artikel/:id]
     rolle: Stammdatenpflege (Schreiben)
-    status: fehlt
+    nachweise:
+      - tests/test_artikel_kennungen.py
+      - tests/test_api_gap_lager_pricing_scan.py
+    status: teilweise
+    befund: >-
+      artikel_kennungen mit GTIN-Pruefziffer in Dienst und Datenbank, GTIN je Verpackung, Haupt-GTIN, Beenden statt
+      Loeschen; ean_code/alt_ean_code/barcode uebernommen und entfernt; Scanner, Artikelsuche, Portal-Shop suchen ueber
+      alle aktiven Kennungen; Artikelmaske Register Kennungen (A1).
     luecken:
-      - text: artikel_kennungen, Uebernahme ean_code/alt_ean_code, Suche ueber alle Kennungen (ADR A1)
-        prio: P1
+      - text: Sichtabnahme Register Kennungen in der Artikelmaske
+        prio: P2
+      - text: Lieferanten-Artikelnummer als Kennung mit Aussteller statt eigener Tabelle article_suppliers pruefen (K4)
+        prio: P3
   - id: ST-06
     name: Einheiten je Zweck, Gebinde, Umrechnung mit Gueltigkeit, vergleichbarer Preisbezug
     l3: Mengeneinheiten, Mengeneinheitsgruppe am Artikel

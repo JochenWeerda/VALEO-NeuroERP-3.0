@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from ....core.data_quality_enforcement import build_dq_error_detail, evaluate_article_datensatz
 from ....core.database import get_db
+from ....core.exceptions import ValidationFailedError
 from ....core.tenant import get_tenant_id
 from ....infrastructure.models import Article as ArticleModel
 from ....infrastructure.models import BusinessPartnerDiscountItem, BusinessPartnerPriceAgreement, ArticleSupplier, ArticleDocument
@@ -45,7 +46,7 @@ router = APIRouter()
 @router.get("/", response_model=PaginatedResponse[Article], summary="Articles auflisten")
 async def list_articles(
     tenant_id: str = Depends(get_tenant_id),
-    search: Optional[str] = Query(None, description="Search in name, number or barcode"),
+    search: Optional[str] = Query(None, description="Suche in Name, Nummer, Volltext und Artikelkennungen (GTIN, Herstellernummer ...)"),
     category: Optional[str] = Query(None, description="Filter by category, product group or name"),
     skip: int = Query(0, ge=0, description="Number of records to skip"),
     limit: int = Query(25, ge=1, le=200, description="Maximum number of records"),
@@ -219,8 +220,6 @@ async def create_article(
         analyse_fremdstoffe=article_data.analyse_fremdstoffe,
         analyse_sonstiges=article_data.analyse_sonstiges,
         # New search filter fields
-        ean_code=article_data.ean_code,
-        alt_ean_code=article_data.alt_ean_code,
         kunden_artikelnummer=article_data.kunden_artikelnummer,
         verwendungszweck=article_data.verwendungszweck,
         nachhaltige_biomasse=article_data.nachhaltige_biomasse,
@@ -244,7 +243,6 @@ async def create_article(
         unit=article_data.unit,
         category=article_data.category,
         subcategory=article_data.subcategory,
-        barcode=article_data.barcode,
         customer_article_number=article_data.customer_article_number,
         purchase_price=article_data.purchase_price,
         sales_price=article_data.sales_price,
@@ -260,6 +258,15 @@ async def create_article(
     )
     db.add(article)
     db.flush()
+    if article_data.ean_code:  # Haupt-GTIN: Kennung des Artikels (ADR artikelvarianten-katalogquellen, Punkt 8)
+        from app.services import artikel_kennungen
+
+        try:
+            artikel_kennungen.anlegen(db, effective_tenant, article.id, "gtin", article_data.ean_code,
+                                      str(user.get("sub") or "unbekannt"), hauptkennung=True)
+        except ValidationFailedError as exc:
+            db.rollback()
+            raise HTTPException(status_code=409, detail=exc.detail) from exc
     if article_data.kontenfindungsgruppe:
         from app.services.funktionale_gruppen import KONTENFINDUNG, zuordnen
 
@@ -306,8 +313,7 @@ async def update_article(
         "name": payload.get("name", article.name),
         "unit": payload.get("unit", article.unit),
         "mehrwertsteuer_prozent": payload.get("mehrwertsteuer_prozent", article.mehrwertsteuer_prozent),
-        "ean_code": payload.get("ean_code", getattr(article, "ean_code", None)),
-        "barcode": payload.get("barcode", article.barcode),
+        "ean_code": getattr(article, "ean_code", None),
     }
     dq_result = evaluate_article_datensatz(_build_article_dq_datensatz(effective_payload))
     if not dq_result.bestanden:
@@ -940,7 +946,7 @@ async def _do_enrich(article_ids: list[str], db: Session, tenant_id: str) -> Enr
 
     import asyncio
     for row in rows:
-        ean = getattr(row, 'ean_code', None) or getattr(row, 'barcode', None)
+        ean = getattr(row, 'ean_code', None)
         try:
             url = await resolve_image_for_article(row.name, ean)
             if url:
@@ -971,7 +977,7 @@ async def fetch_article_image(
 
     row = _get_article_or_404(db, article_id, tenant_id)
 
-    ean = getattr(row, 'ean_code', None) or getattr(row, 'barcode', None)
+    ean = getattr(row, 'ean_code', None)
     url = await resolve_image_for_article(row.name, ean)
     if url:
         row.image_url = url

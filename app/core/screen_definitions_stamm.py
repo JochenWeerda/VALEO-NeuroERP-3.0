@@ -156,6 +156,9 @@ ARTIKEL_BEARBEITEN_FELDER = tuple(
 )
 
 
+_KENNUNG_TYPEN = [{"value": "gtin", "label": "GTIN/EAN"}, {"value": "herstellernummer", "label": "Herstellernummer"}, {"value": "bvl_kennnummer", "label": "BVL-Kennnummer"}, {"value": "stv_zahlencode", "label": "STV-Zahlencode"}, {"value": "sonstige", "label": "Sonstige"}]
+
+
 def _register(key: str, label: str, quelle: str, spalten: list[dict[str, Any]]) -> dict[str, Any]:
     from app.core.stamm_object_page_parent import stamm_lazy_table_tab  # noqa: PLC0415
     return stamm_lazy_table_tab(
@@ -193,6 +196,8 @@ def build_artikel_stamm() -> dict[str, Any]:
             stamm_tab_source("nebenkostenvorgaben", "/api/v1/margenkontrolle/artikel/{entity_id}/nebenkostenvorgaben"),
             # Saatgutberatung (Spec PR 5): je ha mit der Aussaatstaerke der Sorte; weitere Flaechen ueber REST/MCP.
             stamm_tab_source("saatgutberatung", "/api/v1/saatgutberatung/{entity_id}/zeilen"),
+            # Kennungen (ADR artikelvarianten-katalogquellen-20261215, Punkt 8): GTIN je Verpackung, BVL, STV ...
+            stamm_tab_source("kennungen", "/api/v1/articles/{entity_id}/kennungen"),
         ],
         tabs=[
             stamm_kopf_tab([*_ARTIKEL_STAMM, _feld("is_active", "Aktiv", "boolean", readOnly=True)]),
@@ -208,6 +213,16 @@ def build_artikel_stamm() -> dict[str, Any]:
                 ],
             ),
             stamm_entity_tab(key="qualitaet", label="Qualitaet und Gefahrgut", fields=_ARTIKEL_QUALITAET),
+            _register("kennungen", "Kennungen", "kennungen", [
+                {"key": "typ", "label": "Art", "width": 140, "sortable": True, "filterable": True},
+                {"key": "code", "label": "Kennung", "width": 170, "sortable": True, "filterable": True},
+                {"key": "hauptkennung", "label": "Haupt-GTIN", "renderKind": "boolean", "width": 100},
+                {"key": "mengeneinheit", "label": "Verpackung", "width": 100},
+                {"key": "aussteller_nr", "label": "Aussteller", "width": 110},
+                {"key": "gueltig_ab", "label": "Gueltig ab", "renderKind": "date"},
+                {"key": "gueltig_bis", "label": "Gueltig bis", "renderKind": "date"},
+                {"key": "bemerkung", "label": "Bemerkung", "width": 220},
+            ]),
             _register("lieferanten", "Lieferanten", "lieferanten", [
                 {"key": "supplier_number", "label": "Lieferant", "width": 140, "sortable": True},
                 {"key": "supplier_article_number", "label": "Lieferanten-Art.-Nr.", "width": 160},
@@ -250,6 +265,25 @@ def build_artikel_stamm() -> dict[str, Any]:
                 {"key": "document_category", "label": "Kategorie", "width": 120, "filterable": True},
                 {"key": "created_at", "label": "Erfasst", "renderKind": "date", "sortable": True},
             ]),
+        ],
+        extra_actions=[
+            {"key": "kennung_anlegen", "label": "Kennung anlegen", "kind": "secondary", "dangerLevel": "safe",
+             "permission": "artikel.kennung.create", "commandEndpoint": "/api/v1/articles/{entity_id}/kennungen",
+             "method": "POST", "inputFields": [
+                 {"key": "typ", "label": "Art", "type": "select", "required": True, "options": _KENNUNG_TYPEN},
+                 {"key": "code", "label": "Kennung", "type": "text", "required": True},
+                 {"key": "mengeneinheit", "label": "Verpackung (bei GTIN)", "type": "text"},
+                 {"key": "aussteller_nr", "label": "Aussteller (Partner-Nr.)", "type": "text"},
+                 {"key": "hauptkennung", "label": "Haupt-GTIN", "type": "checkbox"},
+                 {"key": "gueltig_ab", "label": "Gueltig ab", "type": "date"},
+                 {"key": "bemerkung", "label": "Bemerkung", "type": "textarea"}]},
+            {"key": "kennung_beenden", "label": "Kennung beenden", "kind": "secondary", "dangerLevel": "moderate",
+             "permission": "artikel.kennung.beenden",
+             "commandEndpoint": "/api/v1/articles/{entity_id}/kennungen/actions/beenden", "method": "POST",
+             "requiresConfirmation": True, "inputFields": [
+                 {"key": "code", "label": "Kennung", "type": "text", "required": True},
+                 {"key": "typ", "label": "Art (bei gleicher Kennung)", "type": "select", "options": _KENNUNG_TYPEN},
+                 {"key": "gueltig_bis", "label": "Letzter Gueltigkeitstag", "type": "date"}]},
         ],
         edit_permission="artikel.update",
         edit_action_key="bearbeiten",

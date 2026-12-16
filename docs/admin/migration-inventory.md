@@ -113,6 +113,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `articles_image_url_20260322` | Add image_url to articles |
 | `articles_master_fields_gap_83_20260215` | Close 8.3 article master-data field gaps. |
 | `articles_model_alignment_20260214` | align domain_inventory.articles with Article model |
+| `artikel_kennungen_20261215` | Artikelkennungen als eigene Tabelle (ADR artikelvarianten-katalogquellen-20261215, Punkt 8; Schritt A1). |
 | `artikel_merkmale_einort_20261215` | Artikelmerkmale je an einem Ort (Plan 15.12.2026, Paket 2.1; Coverage-Matrix Artikelmodell Abschnitt 6). |
 | `artikel_redundanzen_20261214` | Redundanzen am Artikel abloesen (Spec preisbezug-saatguteinheiten-20261210, PR 6; Abschnitt 2, letzte Zeile). |
 | `artikel_steuerschluessel_20261013` | Artikel tragen Steuerschluessel statt eines Prozentsatzes. |

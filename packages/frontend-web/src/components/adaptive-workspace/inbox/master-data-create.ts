@@ -43,7 +43,6 @@ export type ArticleCreateBody = {
   category: string
   sales_price: number
   ean_code?: string
-  barcode?: string
 }
 
 export type ArticleProposalRow = NonNullable<InboxMasterDataProposal['articles']>[number]
@@ -148,8 +147,7 @@ export function buildArticleCreateBody(article: ArticleProposalRow): ArticleCrea
     sales_price: ARTICLE_INBOX_DEFAULTS.sales_price,
   }
   if (ean) {
-    body.ean_code = ean
-    body.barcode = ean
+    body.ean_code = ean // Haupt-GTIN: der Server legt sie als Artikelkennung an
   }
   return body
 }

@@ -113,7 +113,6 @@ def _mock_article(
     m.analyse_fremdstoffe = False
     m.analyse_sonstiges = None
     m.ean_code = None
-    m.alt_ean_code = None
     m.kunden_artikelnummer = None
     m.verwendungszweck = None
     m.nachhaltige_biomasse = False

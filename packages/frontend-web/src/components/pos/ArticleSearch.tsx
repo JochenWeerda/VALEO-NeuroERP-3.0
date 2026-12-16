@@ -26,7 +26,8 @@ type ArticleApi = {
   id: string
   article_number: string
   name: string
-  barcode?: string | null
+  /** Haupt-GTIN aus den Artikelkennungen */
+  ean_code?: string | null
   category?: string | null
   sales_price: string | number
   available_stock?: string | number
@@ -48,7 +49,7 @@ function mapArticle(api: ArticleApi): Article {
     id: api.id,
     artikelnr: api.article_number,
     bezeichnung: api.name,
-    ean: api.barcode ?? undefined,
+    ean: api.ean_code ?? undefined,
     preis: Number.isFinite(price) ? price : 0,
     kategorie: api.category ?? undefined,
     lagerbestand: stock !== undefined && Number.isFinite(stock) ? Number(stock) : undefined,

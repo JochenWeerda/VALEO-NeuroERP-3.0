@@ -754,7 +754,6 @@ describe('InboxWidget', () => {
         category: 'Sonstige',
         sales_price: 0,
         ean_code: '4006381333931',
-        barcode: '4006381333931',
       })
     })
     await waitFor(() => {

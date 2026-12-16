@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Optional
 from app.core.uuid7 import uuid7_short_suffix
+from app.services.articles_service import artikel_ids_mit_kennung
 from app.auth.beleg_roles import verlange
 from app.auth.deps import get_current_user
 from app.auth.portal_kunde import KONTRAKTE, VERKAUF, PortalKunde, portal_recht
@@ -99,7 +100,7 @@ async def get_portal_products(
             or_(
                 ArticleModel.name.ilike(like),
                 ArticleModel.article_number.ilike(like),
-                ArticleModel.barcode.ilike(like)
+                ArticleModel.id.in_(artikel_ids_mit_kennung(search)),
             )
         )
     

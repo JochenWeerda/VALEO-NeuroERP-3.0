@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Optional
 
 from fastapi import HTTPException
-from sqlalchemy import func, or_, text
+from sqlalchemy import String, func, or_, text
 from sqlalchemy.orm import Session
 
 from app.auth.bereich_roles import hat_marge_sicht
@@ -44,8 +44,17 @@ def build_article_dq_datensatz(data: dict) -> dict[str, object]:
         "bezeichnung": data.get("name"),
         "einheit": data.get("unit"),
         "mehrwertsteuersatz_pct": float(data["mehrwertsteuer_prozent"]) if data.get("mehrwertsteuer_prozent") is not None else None,
-        "ean_code": data.get("ean_code") or data.get("barcode"),
+        "ean_code": data.get("ean_code"),
     }
+
+
+def artikel_ids_mit_kennung(code: str):
+    """Artikel mit dieser aktiven Kennung (GTIN, Herstellernummer, BVL-Kennnummer ...): Codes stehen nicht mehr in
+    der Volltextsuche des Artikels, sondern in ``artikel_kennungen`` (ADR artikelvarianten-katalogquellen, Punkt 8)."""
+    return text(
+        "SELECT artikel_id FROM domain_inventory.artikel_kennungen WHERE code = :code "
+        "AND (gueltig_bis IS NULL OR gueltig_bis >= current_date)"
+    ).bindparams(code=code.strip()).columns(artikel_id=String)
 
 
 def fulltext_filter(query, search_term: str):
@@ -73,7 +82,7 @@ def fulltext_filter(query, search_term: str):
             ArticleModel.search_vector.op("@@")(ts_query),
             ArticleModel.name.ilike(like),
             ArticleModel.article_number.ilike(like),
-            ArticleModel.barcode.ilike(like),
+            ArticleModel.id.in_(artikel_ids_mit_kennung(search_term)),
         )
     )
     return filtered, rank
@@ -158,7 +167,6 @@ def to_article_schema(row: ArticleModel) -> Article:
             "analyse_fremdstoffe": getattr(row, "analyse_fremdstoffe", None),
             "analyse_sonstiges": getattr(row, "analyse_sonstiges", None),
             "ean_code": getattr(row, "ean_code", None),
-            "alt_ean_code": getattr(row, "alt_ean_code", None),
             "kunden_artikelnummer": getattr(row, "kunden_artikelnummer", None),
             "verwendungszweck": getattr(row, "verwendungszweck", None),
             "nachhaltige_biomasse": _bool_attr(row, "nachhaltige_biomasse"),
@@ -179,7 +187,6 @@ def to_article_schema(row: ArticleModel) -> Article:
             "unit": row.unit,
             "category": row.category,
             "subcategory": row.subcategory,
-            "barcode": row.barcode,
             "customer_article_number": getattr(row, "customer_article_number", None),
             "purchase_price": row.purchase_price,
             "sales_price": row.sales_price,

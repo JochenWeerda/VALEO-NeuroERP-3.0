@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1026,
+    "actions": 1028,
     "screens_with_actions": 489,
     "domains": 52
   },
@@ -4969,6 +4969,55 @@
         "method": "POST",
         "permission": "artikel.update",
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:artikel/stamm:kennung_anlegen",
+      "label": "Kennung anlegen",
+      "description": "Kennung anlegen (artikel/stamm)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "artikel/stamm",
+      "intent_phrases": [
+        "Kennung anlegen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "artikel/stamm",
+        "actionKey": "kennung_anlegen",
+        "commandEndpoint": "/api/v1/articles/{entity_id}/kennungen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "artikel.kennung.create",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:artikel/stamm:kennung_beenden",
+      "label": "Kennung beenden",
+      "description": "Kennung beenden (artikel/stamm)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "artikel/stamm",
+      "intent_phrases": [
+        "Kennung beenden"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "artikel/stamm",
+        "actionKey": "kennung_beenden",
+        "commandEndpoint": "/api/v1/articles/{entity_id}/kennungen/actions/beenden",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "artikel.kennung.beenden",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {
