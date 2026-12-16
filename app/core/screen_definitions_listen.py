@@ -2671,6 +2671,7 @@ _KATALOG_RECHTEANFRAGEN = "einkauf/katalog-rechteanfragen"
 _KATALOG_DATEIQUELLEN = "einkauf/katalog-dateiquellen"
 _KATALOG_ABGLEICH = "einkauf/katalog-abgleich"
 _KATALOG_VORSCHLAEGE = "einkauf/katalog-aenderungsvorschlaege"
+_KATALOG_LIEFERANTENPREISE = "einkauf/katalog-lieferantenpreise"
 _RECHTE_OPTIONEN = [{"value": w, "label": w} for w in ("ja", "nein", "ungeklaert")]
 _RECHTESTATUS_OPTIONEN = [{"value": w, "label": t} for w, t in (
     ("open_data", "Offene Daten"), ("permission_required", "Zustimmung erforderlich"),
@@ -2884,6 +2885,10 @@ def _dateiquelle_felder(neu: bool) -> list[dict[str, Any]]:
                                       '"koerner_je_eh": "Koerner/EH"}; Merkmale als "merkmal:<name>".'},
         {"key": "einstellungen", "label": "Leseeinstellungen (JSON)", "type": "textarea",
          "helpText": "trennzeichen, kodierung, kopfzeile, blatt, datensatzpfad, datensatz, dezimal"},
+        {"key": "partner_id", "label": "Lieferant (nur Preisdateien)", "type": "select",
+         "optionsSource": {"endpoint": "/api/v1/einkauf/lieferanten", "valueKey": "partner_id",
+                           "labelKey": "firmenname"},
+         "helpText": "Preise dieser Datei gehen nach Vorschau in die Einkaufskonditionen dieses Lieferanten."},
         {"key": "wirtschaftsjahr", "label": "Wirtschaftsjahr (JJJJ/JJ)", "type": "text"},
         {"key": "saison_ab", "label": "Saison ab", "type": "date"},
         {"key": "saison_bis", "label": "Saison bis", "type": "date"},
@@ -2918,6 +2923,8 @@ def build_einkauf_katalog_dateiquellen_liste() -> dict[str, Any]:
              "priority": "secondary"},
             {"key": "aktualisierung_faellig", "label": "Aktualisierung faellig", "renderKind": "boolean",
              "filterable": True, "priority": "primary"},
+            {"key": "lieferant", "label": "Lieferant", "filterable": True, "priority": "secondary"},
+            {"key": "preisaenderungen", "label": "Preisaenderungen", "numeric": True, "priority": "primary"},
             {"key": "intervall_tage", "label": "Intervall (Tage)", "numeric": True, "priority": "tertiary"},
             {"key": "aktiv", "label": "Aktiv", "renderKind": "boolean", "priority": "tertiary"},
         ],
@@ -2939,6 +2946,13 @@ def build_einkauf_katalog_dateiquellen_liste() -> dict[str, Any]:
                   "helpText": "UTF-8-CSV; Excel, JSON und XML ueber den Dateiweg der Schnittstelle.",
                   "fileContent": {"encoding": "utf-8", "accept": [".csv", ".txt"], "maxBytes": 1048576}},
                  {"key": "synthetisch", "label": "Nur Testdaten (ohne Freischaltung)", "type": "checkbox"}]},
+            {"key": "preise_uebernehmen", "label": "Preise uebernehmen", "dangerLevel": "moderate",
+             "permission": "stammdaten.katalog.preise", "requiresConfirmation": True, "requiresIdempotencyKey": True,
+             "commandEndpoint": basis + "/{entity_id}/actions/preise-uebernehmen", "method": "POST",
+             "visibleWhen": {"field": "eintragstyp", "values": ["preis"]}, "inputFields": [
+                 {"key": "erwartet", "label": "Preisaenderungen laut Vorschau", "type": "number", "required": True,
+                  "helpText": "Zahl aus der Spalte 'Preisaenderungen'; Einzelheiten in der Liste Lieferantenpreise. "
+                              "Weicht sie ab, wird nichts geschrieben."}]},
         ],
         purpose="Hersteller- und Lieferantenkataloge ohne Programmierung anbinden: Feldzuordnung je Datei, "
                 "Wirtschaftsjahr, Intervall; Importe erkennen neue Versionen und melden fehlerhafte Zeilen.",
@@ -3027,6 +3041,38 @@ def build_einkauf_katalog_aenderungsvorschlaege_liste() -> dict[str, Any]:
                 "gepflegte Merkmale nur nach Pruefung uebernehmen; Abgelehntes wird nicht erneut vorgeschlagen.",
         prompts=["Welche Katalogvorschlaege sind offen?", "Zeige die Vorschlaege zu Artikel K3B-1."],
         no_workflow="Einzelentscheidung je Vorschlag; Uebernahme protokolliert Feld, Quelle und Bearbeiter.",
+    )
+
+
+def build_einkauf_katalog_lieferantenpreise_liste() -> dict[str, Any]:
+    """Lieferantenpreise K3c (ADR Punkte 22, 30): Preisvorschau der Lieferantenpreislisten gegen die
+    Einkaufskonditionen; uebernommen wird in der Maske Katalogdateien mit der bestaetigten Zahl."""
+    return _liste(
+        screen_id=_KATALOG_LIEFERANTENPREISE, domain="einkauf", title="Lieferantenpreise",
+        subtitle="Preisvorschau: Einkaufskondition alt und neu je Eintrag der Lieferantenpreislisten",
+        endpoint=_KATALOG + "/lieferantenpreise", row_route=None, bundle="einkauf",
+        columns=[
+            {"key": "lieferant", "label": "Lieferant", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "dateiquelle", "label": "Preisliste", "filterable": True, "priority": "secondary"},
+            {"key": "externe_id", "label": "Lieferanten-Nr.", "filterable": True, "priority": "primary"},
+            {"key": "bezeichnung", "label": "Bezeichnung", "filterable": True, "priority": "secondary"},
+            {"key": "artikelnummer", "label": "Artikel", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "ek_alt", "label": "EK bisher", "renderKind": "currency", "numeric": True, "priority": "primary"},
+            {"key": "ek_neu", "label": "EK neu", "renderKind": "currency", "numeric": True, "priority": "primary"},
+            {"key": "aenderung_prozent", "label": "Aenderung %", "numeric": True, "priority": "primary"},
+            {"key": "gueltig_ab", "label": "Gueltig ab", "renderKind": "date", "sortable": True,
+             "priority": "secondary"},
+            {"key": "aktion", "label": "Aktion", "renderKind": "status", "filterable": True, "priority": "primary"},
+            {"key": "grund", "label": "Hinweis", "priority": "secondary"},
+            {"key": "synthetisch", "label": "Testdaten", "renderKind": "boolean", "priority": "tertiary"},
+        ],
+        actions=[_EXPORT],
+        row_actions=[],
+        purpose="Preisaenderungen der Lieferanten vor der Uebernahme pruefen: alter und neuer Einkaufspreis, "
+                "Aenderung in Prozent, Hinweise zu Fremdwaehrung, Staffel und kuenftigen Preisen.",
+        prompts=["Welche Lieferantenpreise steigen um mehr als 5 Prozent?",
+                 "Zeige die neuen Einkaufspreise des Duengerlieferanten."],
+        no_workflow="Nur Vorschau; die Uebernahme laeuft je Preisliste in der Maske Katalogdateien.",
     )
 
 
@@ -5257,6 +5303,7 @@ LISTEN_SCREEN_BUILDERS = {
     _KATALOG_DATEIQUELLEN: build_einkauf_katalog_dateiquellen_liste,
     _KATALOG_ABGLEICH: build_einkauf_katalog_abgleich_liste,
     _KATALOG_VORSCHLAEGE: build_einkauf_katalog_aenderungsvorschlaege_liste,
+    _KATALOG_LIEFERANTENPREISE: build_einkauf_katalog_lieferantenpreise_liste,
     _PSM_FRISTEN: build_einkauf_psm_fristen_liste,
     _PSM_FAELLIG: build_einkauf_psm_faellig_liste,
     _MERKMALE: build_lager_merkmale_liste,
@@ -5405,6 +5452,7 @@ LISTEN_ROUTEN = {"einkauf/anfragen": "/einkauf/anfragen", "einkauf/angebote": "/
                 _KATALOG_DATEIQUELLEN: "/" + _KATALOG_DATEIQUELLEN,
                 _KATALOG_ABGLEICH: "/" + _KATALOG_ABGLEICH,
                 _KATALOG_VORSCHLAEGE: "/" + _KATALOG_VORSCHLAEGE,
+                _KATALOG_LIEFERANTENPREISE: "/" + _KATALOG_LIEFERANTENPREISE,
                 _PSM_FRISTEN: "/" + _PSM_FRISTEN,
                 _PSM_FAELLIG: "/" + _PSM_FAELLIG,
                 _MERKMALE: "/" + _MERKMALE,

@@ -971,6 +971,14 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         mcp: { businessDomain: 'procurement', scope: 'procurement:read' },
       },
       {
+        id: 'katalog-lieferantenpreise',
+        label: 'Lieferantenpreise',
+        icon: Package,
+        module: '@/pages/einkauf/katalog-lieferantenpreise',
+        keywords: ['lieferantenpreise', 'preisliste', 'einkaufspreis', 'kondition', 'preisaenderung'],
+        mcp: { businessDomain: 'procurement', scope: 'procurement:read' },
+      },
+      {
         id: 'katalog-rechteanfragen',
         label: 'Rechteanfragen',
         icon: Package,

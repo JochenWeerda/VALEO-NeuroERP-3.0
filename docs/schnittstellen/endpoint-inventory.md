@@ -288,6 +288,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `kasse_tagesabschluss` | Kasse – Tagesabschluss: Aktueller Tag + Buchung |
 | `katalog_abgleich` | Katalogabgleich: Dubletten, Aenderungsvorschau, Uebernahme in Artikel, Pruefkorb (ADR Punkte 21, 22, 30; K3b). |
 | `katalog_dateiquellen` | Dateiquellen des Herstellerkatalog-Frameworks: Konfiguration, Probelesen, Import (ADR Punkte 29-30, Schritt K3a). |
+| `katalog_lieferantenpreise` | Lieferantenpreislisten in die Einkaufskonditionen: Vorschau und Uebernahme (ADR Punkte 22, 28, 30; K3c). |
 | `katalog_quellen` | Externe Katalogquellen: Register, Freischaltung, Importlauf, Katalogeintraege. |
 | `ki_usability` | KI-Usability API. |
 | `knowledge_api` | Knowledge Core API — Wave 69 |

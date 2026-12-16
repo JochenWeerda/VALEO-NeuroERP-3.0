@@ -14861,6 +14861,37 @@
       ]
     },
     {
+      "mask_id": "einkauf/katalog-lieferantenpreise",
+      "title": "Lieferantenpreise",
+      "domain": "einkauf",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/einkauf__katalog-lieferantenpreise/:entityId",
+      "agent_contract_url": "/api/v1/masks/einkauf/katalog-lieferantenpreise/agent-contract",
+      "screen_definition_url": "/api/v1/masks/einkauf/katalog-lieferantenpreise/screen-definition",
+      "readiness_url": "/api/v1/masks/einkauf/katalog-lieferantenpreise/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "einkauf.bestellung.list",
+        "einkauf.bestellung.status",
+        "einkauf.angebot.bestellen",
+        "einkauf.anlieferavis.wareneingang"
+      ]
+    },
+    {
       "mask_id": "einkauf/katalog-rechteanfragen",
       "title": "Rechteanfragen",
       "domain": "einkauf",

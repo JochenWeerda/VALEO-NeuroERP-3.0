@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1056,
-    "screens_with_actions": 498,
+    "actions": 1058,
+    "screens_with_actions": 499,
     "domains": 52
   },
   "actions": [
@@ -12060,6 +12060,31 @@
       }
     },
     {
+      "id": "mask:einkauf/katalog-dateiquellen:preise_uebernehmen",
+      "label": "Preise uebernehmen",
+      "description": "Preise uebernehmen (einkauf/katalog-dateiquellen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-dateiquellen",
+      "intent_phrases": [
+        "Preise uebernehmen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/katalog-dateiquellen",
+        "actionKey": "preise_uebernehmen",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/dateiquellen/{entity_id}/actions/preise-uebernehmen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.katalog.preise",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:einkauf/katalog-eintraege:export",
       "label": "CSV-Export",
       "description": "CSV-Export (einkauf/katalog-eintraege)",
@@ -12093,6 +12118,27 @@
       "required_data": [],
       "source": {
         "screenId": "einkauf/katalog-importlaeufe",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-lieferantenpreise:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (einkauf/katalog-lieferantenpreise)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-lieferantenpreise",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/katalog-lieferantenpreise",
         "actionKey": "export",
         "commandEndpoint": null,
         "navigationRoute": null,

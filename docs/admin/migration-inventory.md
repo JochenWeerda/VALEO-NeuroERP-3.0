@@ -354,6 +354,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `journal_status_pflicht_20261124` | Journalstatus ist Pflicht: Vorgabe draft, NOT NULL, nur die vier Status des Buchungsdienstes (24.11.2026). |
 | `katalog_abgleich_20261216` | Herstellerkatalog-Framework, Teil b: Feldherkunft und Aenderungsvorschlaege (ADR Punkte 21, 22, 28, 30; K3b). |
 | `katalog_dateiquellen_20261216` | Herstellerkatalog-Framework, Teil a: Dateiquellen, Feldzuordnung, Versionserkennung (ADR Punkte 29-30, Schritt K3a). |
+| `katalog_lieferantenpreise_20261216` | Herstellerkatalog-Framework, Teil c: Lieferantenpreislisten in die Einkaufskonditionen (ADR Punkte 22, 28, 30; K3c). |
 | `katalog_register_20261215` | Datenquellen- und Lizenzregister, Importlaeufe und Katalogeintraege (ADR artikelvarianten-katalogquellen-20261215, K1). |
 | `kontenplan_vorlage_20261204` | Branchenvorlage Kontenrahmen, Uebernahme je Mandant und versionierte Berichtszuordnung (Finanz-Wave D4a). |
 | `konto_sperre_20261012` | Kontosperre: ein gesperrtes Konto nimmt keine neue Buchungszeile an. |

@@ -43,6 +43,7 @@ class DateiquelleIn(BaseModel):
     saison_bis: Optional[date] = None
     intervall_tage: Optional[int] = Field(None, ge=1, le=366)
     benachrichtigen: bool = False
+    partner_id: Optional[str] = Field(None, max_length=64, description="Lieferant einer Preisliste")
 
 
 class DateiquelleAendern(BaseModel):
@@ -56,6 +57,7 @@ class DateiquelleAendern(BaseModel):
     saison_bis: Optional[date] = None
     intervall_tage: Optional[int] = Field(None, ge=1, le=366)
     benachrichtigen: Optional[bool] = None
+    partner_id: Optional[str] = Field(None, max_length=64)
     aktiv: Optional[bool] = None
 
 
@@ -78,6 +80,9 @@ class DateiquelleOut(BaseModel):
     letzter_status: Optional[str] = None
     letzter_lauf_am: Optional[datetime] = None
     aktualisierung_faellig: bool
+    partner_id: Optional[str] = None
+    lieferant: Optional[str] = None
+    preisaenderungen: Optional[int] = Field(None, description="Offene Preisaenderungen laut Vorschau (Preisdateien)")
     angelegt_von: str
     angelegt_am: datetime
     geaendert_von: Optional[str] = None

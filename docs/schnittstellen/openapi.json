@@ -50058,6 +50058,18 @@
             ],
             "title": "Intervall Tage"
           },
+          "partner_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Id"
+          },
           "saison_ab": {
             "anyOf": [
               {
@@ -50184,6 +50196,19 @@
               }
             ],
             "title": "Intervall Tage"
+          },
+          "partner_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lieferant einer Preisliste",
+            "title": "Partner Id"
           },
           "quelle": {
             "description": "Registerquelle mit Dateizugriff, z. B. hersteller_liste",
@@ -50368,6 +50393,40 @@
               }
             ],
             "title": "Letzter Status"
+          },
+          "lieferant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferant"
+          },
+          "partner_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Id"
+          },
+          "preisaenderungen": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Offene Preisaenderungen laut Vorschau (Preisdateien)",
+            "title": "Preisaenderungen"
           },
           "quelle": {
             "title": "Quelle",
@@ -135130,6 +135189,205 @@
         "title": "PreisSetzenBody",
         "type": "object"
       },
+      "PreisUebernahmeOut": {
+        "properties": {
+          "anzahl_geaendert": {
+            "title": "Anzahl Geaendert",
+            "type": "integer"
+          },
+          "anzahl_neu": {
+            "title": "Anzahl Neu",
+            "type": "integer"
+          },
+          "dateiquelle_id": {
+            "title": "Dateiquelle Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "dateiquelle_id",
+          "anzahl_geaendert",
+          "anzahl_neu"
+        ],
+        "title": "PreisUebernahmeOut",
+        "type": "object"
+      },
+      "PreisZeileOut": {
+        "properties": {
+          "aenderung_prozent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aenderung Prozent"
+          },
+          "aktion": {
+            "enum": [
+              "aendern",
+              "neu",
+              "gleich",
+              "hinweis"
+            ],
+            "title": "Aktion",
+            "type": "string"
+          },
+          "artikel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikel"
+          },
+          "artikel_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikel Id"
+          },
+          "artikelnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikelnummer"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "dateiquelle": {
+            "title": "Dateiquelle",
+            "type": "string"
+          },
+          "dateiquelle_id": {
+            "title": "Dateiquelle Id",
+            "type": "string"
+          },
+          "ek_alt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ek Alt"
+          },
+          "ek_neu": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ek Neu"
+          },
+          "externe_id": {
+            "title": "Externe Id",
+            "type": "string"
+          },
+          "grund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grund"
+          },
+          "gueltig_ab": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Ab"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lieferant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferant"
+          },
+          "partner_id": {
+            "title": "Partner Id",
+            "type": "string"
+          },
+          "preiseinheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preiseinheit"
+          },
+          "quelle_stand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quelle Stand"
+          },
+          "synthetisch": {
+            "title": "Synthetisch",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "dateiquelle_id",
+          "dateiquelle",
+          "partner_id",
+          "externe_id",
+          "bezeichnung",
+          "synthetisch",
+          "aktion"
+        ],
+        "title": "PreisZeileOut",
+        "type": "object"
+      },
       "PreisabweichungFreigabeIn": {
         "properties": {
           "entscheidung": {
@@ -135225,6 +135483,21 @@
           "error"
         ],
         "title": "PreisansichtNichtVerfuegbar",
+        "type": "object"
+      },
+      "PreiseUebernehmenIn": {
+        "properties": {
+          "erwartet": {
+            "description": "Zahl der Preisaenderungen (aendern + neu) laut Vorschau",
+            "minimum": 0.0,
+            "title": "Erwartet",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "erwartet"
+        ],
+        "title": "PreiseUebernehmenIn",
         "type": "object"
       },
       "PrepListLineOut": {
@@ -412623,6 +412896,63 @@
         ]
       }
     },
+    "/api/v1/stammdaten/katalog/dateiquellen/{dateiquelle_id}/actions/preise-uebernehmen": {
+      "post": {
+        "operationId": "uebernehmen_api_v1_stammdaten_katalog_dateiquellen__dateiquelle_id__actions_preise_uebernehmen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dateiquelle_id",
+            "required": true,
+            "schema": {
+              "title": "Dateiquelle Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreiseUebernehmenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreisUebernahmeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preise einer Lieferantenpreisliste in die Einkaufskonditionen uebernehmen",
+        "tags": [
+          "Stammdaten - Katalogabgleich"
+        ]
+      }
+    },
     "/api/v1/stammdaten/katalog/dateiquellen/{dateiquelle_id}/import": {
       "post": {
         "operationId": "importieren_api_v1_stammdaten_katalog_dateiquellen__dateiquelle_id__import_post",
@@ -413113,6 +413443,65 @@
         "summary": "Importlaeufe",
         "tags": [
           "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/lieferantenpreise": {
+      "get": {
+        "operationId": "vorschau_api_v1_stammdaten_katalog_lieferantenpreise_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "dateiquelle_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 36,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dateiquelle Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PreisZeileOut"
+                  },
+                  "title": "Response Vorschau Api V1 Stammdaten Katalog Lieferantenpreise Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preisvorschau der Lieferantenpreislisten gegen die Einkaufskonditionen (schreibt nichts)",
+        "tags": [
+          "Stammdaten - Katalogabgleich"
         ]
       }
     },
