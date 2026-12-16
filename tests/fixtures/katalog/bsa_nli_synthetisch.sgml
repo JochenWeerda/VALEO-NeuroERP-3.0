@@ -4,8 +4,10 @@
 <500>Hordeum vulgare L.
 <510>Wintergerste
 <511>HORDE_VUL
+<540>20200115 Probegerste
+<541>20200615 Probegerste
 <542>20210301 Probegerste
-<600>Probegerste
+<600>PZ 17-204
 <210>SYN 00001
 <220>20190115
 <111>SYN 00001
@@ -24,7 +26,8 @@
 <500>Trifolium repens L.
 <510>Weißklee
 <511>TRFOL_REP
-<600>Probeklee Süß
+<540>20220510 Probeklee Süß
+<600>PZK 3
 <210>SYN 00002
 <220>20150301
 <111>SYN 00002
