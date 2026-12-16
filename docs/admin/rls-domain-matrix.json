@@ -2397,7 +2397,6 @@
    ],
    "schreiber": [
     "app/api/v1/endpoints/betriebsstaetten.py",
-    "app/api/v1/endpoints/compat.py",
     "services/inventory/app/integration/subscribers.py",
     "services/inventory/app/services/inventory_service.py"
    ],
@@ -2405,18 +2404,12 @@
    "identitaet": {
     "dienst": 6,
     "kopfzeile": 1,
-    "standardmandant": 1,
-    "token": 1
+    "standardmandant": 1
    },
    "standardmandant_stellen": [
     "services/inventory/app/db/models.py:32"
    ],
-   "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1556",
-    "app/api/v1/endpoints/compat.py:1563",
-    "app/api/v1/endpoints/compat.py:1570",
-    "app/api/v1/endpoints/compat.py:1593"
-   ],
+   "null_stellen": [],
    "gemeinsam_stellen": [],
    "daten": {
     "zeilen": 1

@@ -31383,87 +31383,6 @@
             "app/infrastructure/models/__init__.py"
           ]
         },
-        "article_batches": {
-          "columns": [
-            {
-              "name": "id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "article_id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "batch_number",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "warehouse_id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "quantity",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "expiry_date",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            },
-            {
-              "name": "tenant_id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "created_at",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            }
-          ],
-          "foreign_keys": [
-            {
-              "column": "article_id",
-              "references": "domain_inventory.articles.id"
-            },
-            {
-              "column": "tenant_id",
-              "references": "domain_inventory.articles.tenant_id"
-            },
-            {
-              "column": "tenant_id",
-              "references": "domain_inventory.warehouses.tenant_id"
-            },
-            {
-              "column": "tenant_id",
-              "references": "domain_shared.tenants.id"
-            },
-            {
-              "column": "warehouse_id",
-              "references": "domain_inventory.warehouses.id"
-            }
-          ],
-          "owner_domain": "inventory",
-          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
-          "placement": "native",
-          "primary_key": [
-            "id"
-          ],
-          "read_by": [
-            "app/api/v1/endpoints/compat.py",
-            "app/core/database.py",
-            "app/infrastructure/models/l3c_models.py"
-          ],
-          "written_by": [
-            "app/api/v1/endpoints/compat.py",
-            "app/api/v1/endpoints/inventory_operations.py"
-          ]
-        },
         "article_documents": {
           "columns": [
             {
@@ -35203,6 +35122,7 @@
             "id"
           ],
           "read_by": [
+            "app/api/v1/endpoints/article_extensions.py",
             "app/api/v1/schemas/inventory_lot_bundle_schemas.py",
             "app/services/eudr_register_service.py",
             "app/services/inventory_lot_trace_service.py",
@@ -35210,6 +35130,7 @@
             "app/services/saatgut_position.py"
           ],
           "written_by": [
+            "app/api/v1/endpoints/inventory_operations.py",
             "app/services/inventory_lot_trace_service.py",
             "app/services/wf_trigger_service.py"
           ]
@@ -35517,7 +35438,6 @@
             "app/services/spiegel_uebernahme.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/compat.py",
             "app/api/v1/endpoints/inventory_operations.py",
             "app/api/v1/endpoints/pos_retoure.py",
             "app/api/v1/endpoints/warehouse_transfers.py",

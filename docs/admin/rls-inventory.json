@@ -1,16 +1,16 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 834,
+  "tables": 833,
   "by_class": {
-   "A": 764,
+   "A": 763,
    "B": 22,
    "C": 8,
    "D": 40
   },
-  "rls_enabled": 732,
+  "rls_enabled": 731,
   "tenant_types": {
-   "character varying": 332,
+   "character varying": 331,
    "character varying(100)": 9,
    "character varying(120)": 63,
    "character varying(128)": 1,
@@ -58,7 +58,7 @@
   },
   "engine_direct": {
    "app/agents/workflows/system_optimizer.py": 1,
-   "app/core/database.py": 14,
+   "app/core/database.py": 13,
    "app/core/health.py": 1,
    "app/core/rls_guard.py": 1,
    "app/domains/inventory/api/storage_fees.py": 1,
@@ -2960,14 +2960,6 @@
   },
   {
    "table": "domain_inventory.agrar_settlements",
-   "class": "A",
-   "tenant_type": "character varying",
-   "rls": true,
-   "force_rls": false,
-   "policies": 4
-  },
-  {
-   "table": "domain_inventory.article_batches",
    "class": "A",
    "tenant_type": "character varying",
    "rls": true,

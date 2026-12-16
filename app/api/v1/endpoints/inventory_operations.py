@@ -261,18 +261,15 @@ async def create_mhd_abschreibung(
     """
     posting_date = payload.buchungsdatum or date.today()
 
-    # Update batch quantity to 0
-    try:
-        db.execute(
-            text("""
-                UPDATE domain_inventory.article_batches
-                SET quantity = GREATEST(0, quantity - :menge)
-                WHERE tenant_id = :tid AND batch_number = :charge AND article_id = :article_id
-            """),
-            {"menge": payload.menge, "tid": tenant_id, "charge": payload.charge, "article_id": payload.article_id},
-        )
-    except Exception as e:  # noqa: BLE001
-        logger.warning("Chargen-UPDATE fehlgeschlagen (Tabelle evtl. nicht vorhanden): %s", e)
+    # Restmenge der Charge mindern; abgeschriebene Chargen sind abgelaufen (inventory_lots, A3b).
+    db.execute(
+        text("""
+            UPDATE domain_inventory.inventory_lots
+            SET current_qty = GREATEST(0, current_qty - :menge), status = 'ABGELAUFEN'
+            WHERE tenant_id = :tid AND lot_number = :charge AND article_id = :article_id
+        """),
+        {"menge": payload.menge, "tid": tenant_id, "charge": payload.charge, "article_id": payload.article_id},
+    )
 
     korrektur = BestandskorrekturIn(
         article_id=payload.article_id,

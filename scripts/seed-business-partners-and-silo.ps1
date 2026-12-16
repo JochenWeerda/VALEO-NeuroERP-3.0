@@ -148,14 +148,14 @@ VALUES
     ('84e1b47f-4df1-486b-9957-2a9e04c1dc40', '7dd39451-bca6-43ce-9f0c-5e759a3b79d1', 'in', 255.8, 'Demo Erstbefuellung', '00000000-0000-0000-0000-000000000001')
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO domain_inventory.article_batches (id, article_id, batch_number, warehouse_id, quantity, expiry_date, tenant_id)
+INSERT INTO domain_inventory.inventory_lots (id, article_id, lot_number, warehouse_id, initial_qty, current_qty, unit, mhd, tenant_id)
 VALUES
-    ('AB-DEMO-20260214-01', 'ART-WHEAT-A', 'BATCH-2026-001', 'WH-DEMO-01', 250.000, now() + interval '180 days', '00000000-0000-0000-0000-000000000001'),
-    ('AB-DEMO-20260214-02', 'ART-BARLEY-A', 'BATCH-2026-002', 'WH-DEMO-01', 180.000, now() + interval '210 days', '00000000-0000-0000-0000-000000000001'),
-    ('AB-DEMO-20260214-03', 'ART-CORN-A', 'BATCH-2026-003', 'WH-DEMO-02', 320.000, now() + interval '240 days', '00000000-0000-0000-0000-000000000001')
+    ('AB-DEMO-20260214-01', 'ART-WHEAT-A', 'BATCH-2026-001', 'WH-DEMO-01', 250.000, 250.000, 't', current_date + 180, '00000000-0000-0000-0000-000000000001'),
+    ('AB-DEMO-20260214-02', 'ART-BARLEY-A', 'BATCH-2026-002', 'WH-DEMO-01', 180.000, 180.000, 't', current_date + 210, '00000000-0000-0000-0000-000000000001'),
+    ('AB-DEMO-20260214-03', 'ART-CORN-A', 'BATCH-2026-003', 'WH-DEMO-02', 320.000, 320.000, 't', current_date + 240, '00000000-0000-0000-0000-000000000001')
 ON CONFLICT (id) DO NOTHING;
 "@
 
 $sql | docker exec -i $DbContainer psql -U $DbUser -d $DbName -v ON_ERROR_STOP=1
 
-Write-Host "Seed completed: business_partners, silos, lots, movements, article_batches"
+Write-Host "Seed completed: business_partners, silos, lots, movements, inventory_lots"

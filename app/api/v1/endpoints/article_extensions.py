@@ -7,10 +7,11 @@ from typing import Optional
 
 from fastapi import Response, APIRouter, Depends, HTTPException, Query, UploadFile, File
 from pydantic import BaseModel
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from ....core.database import get_db
-from ....infrastructure.models import ArticleBatch, ArticleSelection
+from ....infrastructure.models import ArticleSelection
 from ..schemas.base import PaginatedResponse, BaseSchema
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 from app.core.tenant import get_tenant_id
@@ -51,6 +52,13 @@ class RecipeImportRequest(BaseModel):
     components: list[dict]
 
 
+_CHARGEN_FILTER = "tenant_id = :t AND (CAST(:a AS text) IS NULL OR article_id = :a)"
+_SQL_CHARGEN_ANZAHL = "SELECT count(*) FROM domain_inventory.inventory_lots WHERE " + _CHARGEN_FILTER
+_SQL_CHARGEN = ("SELECT id, article_id, lot_number AS batch_number, warehouse_id, current_qty AS quantity, "
+                "to_char(mhd, 'YYYY-MM-DD') AS expiry_date FROM domain_inventory.inventory_lots WHERE "
+                + _CHARGEN_FILTER + " ORDER BY created_at, id LIMIT :l OFFSET :o")
+
+
 @router.get("/batches", response_model=PaginatedResponse[BatchOut], summary="Article batches auflisten")
 async def list_article_batches(
     article_id: Optional[str] = Query(None),
@@ -59,16 +67,14 @@ async def list_article_batches(
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
-    """GET Artikelbestand (Chargen)"""
-    q = db.query(ArticleBatch).filter(ArticleBatch.tenant_id == tenant_id)
-    if article_id:
-        q = q.filter(ArticleBatch.article_id == article_id)
-    total = q.count()
-    items = q.offset(skip).limit(limit).all()
+    """GET Chargen der Artikel aus ``inventory_lots`` (einzige Chargentabelle seit A3b)."""
+    parameter = {"t": tenant_id, "a": article_id}
+    total = db.execute(text(_SQL_CHARGEN_ANZAHL), parameter).scalar_one()
+    zeilen = db.execute(text(_SQL_CHARGEN), {**parameter, "l": limit, "o": skip}).mappings()
     page = (skip // limit) + 1
     pages = max((total + limit - 1) // limit, 1)
     return PaginatedResponse[BatchOut](
-        items=[BatchOut.model_validate(i) for i in items],
+        items=[BatchOut.model_validate(dict(z)) for z in zeilen],
         total=total, page=page, size=limit, pages=pages,
         has_next=(skip + limit) < total, has_prev=skip > 0,
     )

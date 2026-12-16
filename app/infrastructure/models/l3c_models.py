@@ -1061,23 +1061,6 @@ class WebhookRegistration(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
-# ── Article Batches ──────────────────────────────────────────────
-
-class ArticleBatch(Base):
-    """Chargen-Bestand für Artikel."""
-    __tablename__ = "article_batches"
-    __table_args__ = {"schema": "domain_inventory", "extend_existing": True}
-
-    id = Column(String, primary_key=True, default=uuid7)
-    article_id = Column(String, ForeignKey("domain_inventory.articles.id"), nullable=False)
-    batch_number = Column(String(50), nullable=False)
-    warehouse_id = Column(String, ForeignKey("domain_inventory.warehouses.id"), nullable=False)
-    quantity = Column(DECIMAL(12, 3), default=0)
-    expiry_date = Column(DateTime(timezone=True), nullable=True)
-    tenant_id = Column(String, ForeignKey("domain_shared.tenants.id"), nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-
-
 # ── Internal Messages ────────────────────────────────────────────
 
 class InternalMessage(Base):
