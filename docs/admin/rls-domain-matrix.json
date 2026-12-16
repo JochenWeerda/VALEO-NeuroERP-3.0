@@ -194,6 +194,7 @@
     "app/services/kaeufergruppe.py",
     "app/services/katalog/provider_bvl_psm.py",
     "app/services/milchvieh_crosssell_service.py",
+    "app/services/psm_fristen.py",
     "app/services/sync_scheduler.py",
     "app/services/whatsapp_agent_service.py",
     "app/services/workflow_guards.py",

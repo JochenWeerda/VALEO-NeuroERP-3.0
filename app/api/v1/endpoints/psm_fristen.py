@@ -63,6 +63,7 @@ class BewertungOut(BaseModel):
     widerrufen_am: Optional[date] = None
     frist_quelle: Optional[str] = None
     stichtag: date
+    abgabe_aus: Optional[str] = None
     stufe: Stufe
     meldung: str
 
