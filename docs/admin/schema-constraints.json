@@ -22968,6 +22968,55 @@
     ]
    ]
   },
+  "domain_shared.psm_fristen": {
+   "regeln": [
+    [
+     "check",
+     "ck_psm_fristen_bescheid",
+     "CHECK ((((quelle)::text <> 'bescheid'::text) OR (fundstelle IS NOT NULL)))"
+    ],
+    [
+     "check",
+     "ck_psm_fristen_folge",
+     "CHECK (((abverkauf_bis IS NULL) OR (aufbrauch_bis IS NULL) OR (aufbrauch_bis >= abverkauf_bis)))"
+    ],
+    [
+     "check",
+     "ck_psm_fristen_inhalt",
+     "CHECK (((abverkauf_bis IS NOT NULL) OR (aufbrauch_bis IS NOT NULL) OR (widerrufen_am IS NOT NULL)))"
+    ],
+    [
+     "check",
+     "ck_psm_fristen_kennnummer",
+     "CHECK ((((kennnummer)::text = btrim((kennnummer)::text)) AND (length((kennnummer)::text) > 0)))"
+    ],
+    [
+     "check",
+     "ck_psm_fristen_quelle",
+     "CHECK (((quelle)::text = ANY ((ARRAY['bvl'::character varying, 'bescheid'::character varying, 'manuell'::character varying])::text[])))"
+    ],
+    [
+     "eindeutig",
+     "uq_psm_fristen",
+     "UNIQUE (tenant_id, kennnummer)"
+    ],
+    [
+     "primaerschluessel",
+     "psm_fristen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "psm_fristen_pkey",
+     "CREATE UNIQUE INDEX psm_fristen_pkey ON domain_shared.psm_fristen USING btree (id)"
+    ],
+    [
+     "uq_psm_fristen",
+     "CREATE UNIQUE INDEX uq_psm_fristen ON domain_shared.psm_fristen USING btree (tenant_id, kennnummer)"
+    ]
+   ]
+  },
   "domain_shared.rations_zugang": {
    "regeln": [
     [

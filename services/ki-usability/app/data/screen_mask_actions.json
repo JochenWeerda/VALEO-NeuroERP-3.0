@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1028,
-    "screens_with_actions": 489,
+    "actions": 1031,
+    "screens_with_actions": 491,
     "domains": 52
   },
   "actions": [
@@ -12000,6 +12000,70 @@
         "commandEndpoint": null,
         "navigationRoute": "/einkauf/lieferant/neu",
         "command": null,
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/psm-faellig:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (einkauf/psm-faellig)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/psm-faellig",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/psm-faellig",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/psm-fristen:erfassen",
+      "label": "Frist erfassen",
+      "description": "Frist erfassen (einkauf/psm-fristen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/psm-fristen",
+      "intent_phrases": [
+        "Frist erfassen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/psm-fristen",
+        "actionKey": "erfassen",
+        "commandEndpoint": "/api/v1/stammdaten/psm-fristen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.psm_frist.erfassen",
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:einkauf/psm-fristen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (einkauf/psm-fristen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/psm-fristen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/psm-fristen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
       }

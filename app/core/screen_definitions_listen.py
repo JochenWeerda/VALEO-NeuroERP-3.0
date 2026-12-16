@@ -2766,6 +2766,79 @@ def build_einkauf_katalog_eintraege_liste() -> dict[str, Any]:
     )
 
 
+_PSM_FRISTEN = "einkauf/psm-fristen"
+_PSM_FAELLIG = "einkauf/psm-faellig"
+
+
+def build_einkauf_psm_fristen_liste() -> dict[str, Any]:
+    """Pflanzenschutz-Fristen aus Bescheid (ADR artikelvarianten-katalogquellen-20261215, K2): Abverkaufs- und
+    Aufbrauchfrist, Widerruf je BVL-Kennnummer; die API liefert Abverkaufsfrist und Widerruf nicht."""
+    return _liste(
+        screen_id=_PSM_FRISTEN, domain="einkauf", title="Pflanzenschutz-Fristen",
+        subtitle="Abverkaufs- und Aufbrauchfrist, Widerruf je BVL-Kennnummer",
+        endpoint="/api/v1/stammdaten/psm-fristen", row_route=None, bundle="einkauf",
+        columns=[
+            {"key": "kennnummer", "label": "Kennnummer", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "mittel", "label": "Mittel", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "zulassung_bis", "label": "Zulassung bis", "renderKind": "date", "sortable": True,
+             "priority": "primary"},
+            {"key": "abverkauf_bis", "label": "Abverkauf bis", "renderKind": "date", "sortable": True,
+             "priority": "primary"},
+            {"key": "aufbrauch_bis", "label": "Aufbrauch bis", "renderKind": "date", "priority": "secondary"},
+            {"key": "widerrufen_am", "label": "Widerrufen am", "renderKind": "date", "priority": "secondary"},
+            {"key": "quelle", "label": "Quelle", "filterable": True, "priority": "secondary"},
+            {"key": "fundstelle", "label": "Fundstelle", "priority": "tertiary"},
+            {"key": "erfasst_von", "label": "Erfasst von", "priority": "tertiary"},
+        ],
+        actions=[
+            {"key": "erfassen", "label": "Frist erfassen", "kind": "primary", "dangerLevel": "moderate",
+             "zone": "header", "permission": "stammdaten.psm_frist.erfassen",
+             "commandEndpoint": "/api/v1/stammdaten/psm-fristen", "method": "POST", "inputFields": [
+                 {"key": "kennnummer", "label": "BVL-Kennnummer", "type": "text", "required": True},
+                 {"key": "quelle", "label": "Quelle", "type": "select", "required": True, "options": [
+                     {"value": "bescheid", "label": "Bescheid"}, {"value": "bvl", "label": "BVL"},
+                     {"value": "manuell", "label": "Manuell"}]},
+                 {"key": "abverkauf_bis", "label": "Abverkauf bis", "type": "date"},
+                 {"key": "aufbrauch_bis", "label": "Aufbrauch bis", "type": "date"},
+                 {"key": "widerrufen_am", "label": "Widerrufen am", "type": "date"},
+                 {"key": "fundstelle", "label": "Fundstelle (Aktenzeichen oder Link)", "type": "text"},
+                 {"key": "bemerkung", "label": "Bemerkung", "type": "textarea"}]},
+            _EXPORT,
+        ],
+        row_actions=[],
+        purpose="Fristen aus Widerrufs- oder Ablaufbescheid erfassen; sie steuern Hinweis und Sperre im Verkauf.",
+        prompts=["Bis wann darf das Mittel 024567-00 verkauft werden?", "Welche Mittel sind widerrufen?"],
+        no_workflow="Referenzdaten ohne eigenen Ablauf; die Wirkung tritt bei der Belegfreigabe ein.",
+    )
+
+
+def build_einkauf_psm_faellig_liste() -> dict[str, Any]:
+    """Arbeitsliste: Pflanzenschutz-Artikel mit Hinweis (Frist in 60 Tagen), Klaerfall oder Sperre (K2)."""
+    return _liste(
+        screen_id=_PSM_FAELLIG, domain="einkauf", title="Pflanzenschutz: Fristen faellig",
+        subtitle="Artikel mit Hinweis, Klaerfall oder Sperre zum heutigen Tag",
+        endpoint="/api/v1/stammdaten/psm-fristen/faellig", row_route="/artikel/{id}", bundle="einkauf",
+        columns=[
+            {"key": "stufe", "label": "Stufe", "renderKind": "status", "sortable": True, "filterable": True,
+             "priority": "primary"},
+            {"key": "artikelnummer", "label": "Artikel-Nr.", "sortable": True, "filterable": True,
+             "priority": "primary"},
+            {"key": "artikel", "label": "Artikel", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "kennnummer", "label": "Kennnummer", "filterable": True, "priority": "primary"},
+            {"key": "meldung", "label": "Meldung", "priority": "primary"},
+            {"key": "zulassung_bis", "label": "Zulassung bis", "renderKind": "date", "sortable": True,
+             "priority": "secondary"},
+            {"key": "abverkauf_bis", "label": "Abverkauf bis", "renderKind": "date", "sortable": True,
+             "priority": "secondary"},
+        ],
+        actions=[_EXPORT], row_actions=[],
+        purpose="Pflanzenschutzmittel finden, deren Zulassung oder Abverkaufsfrist endet oder die gesperrt sind.",
+        prompts=["Welche Pflanzenschutzmittel duerfen nicht mehr verkauft werden?",
+                 "Wo fehlt die Abverkaufsfrist?"],
+        no_workflow="Arbeitsliste ohne eigenen Ablauf; Fristen werden in der Fristenliste erfasst.",
+    )
+
+
 def build_einkauf_zahlungsbedingungen_liste() -> dict[str, Any]:
     """Zahlungsbedingungen mit Ziel und zwei Skontostufen: anlegen, bearbeiten, deaktivieren."""
     pfad = "/api/v1/fibu/zahlungsbedingungen/{entity_id}/actions/"
@@ -4781,6 +4854,8 @@ LISTEN_SCREEN_BUILDERS = {
     _KATALOGQUELLEN: build_einkauf_katalogquellen_liste,
     _KATALOG_IMPORTLAEUFE: build_einkauf_katalog_importlaeufe_liste,
     _KATALOG_EINTRAEGE: build_einkauf_katalog_eintraege_liste,
+    _PSM_FRISTEN: build_einkauf_psm_fristen_liste,
+    _PSM_FAELLIG: build_einkauf_psm_faellig_liste,
     "einkauf/zahlungsbedingungen": build_einkauf_zahlungsbedingungen_liste,
     "crm/wiedervorlagen": build_crm_wiedervorlagen_liste,
     "charge/liste": build_chargen_liste,
@@ -4920,6 +4995,8 @@ LISTEN_ROUTEN = {"einkauf/anfragen": "/einkauf/anfragen", "einkauf/angebote": "/
                 _KATALOGQUELLEN: "/" + _KATALOGQUELLEN,
                 _KATALOG_IMPORTLAEUFE: "/" + _KATALOG_IMPORTLAEUFE,
                 _KATALOG_EINTRAEGE: "/" + _KATALOG_EINTRAEGE,
+                _PSM_FRISTEN: "/" + _PSM_FRISTEN,
+                _PSM_FAELLIG: "/" + _PSM_FAELLIG,
                 "einkauf/zahlungsbedingungen": "/einkauf/zahlungsbedingungen",
                 "crm/wiedervorlagen": "/crm/wiedervorlagen",
                 "charge/liste": "/charge/liste",

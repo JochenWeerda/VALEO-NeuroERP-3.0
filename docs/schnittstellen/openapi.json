@@ -24476,6 +24476,160 @@
         "title": "BewerbungOut",
         "type": "object"
       },
+      "BewertungOut": {
+        "properties": {
+          "abverkauf_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abverkauf Bis"
+          },
+          "artikel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikel"
+          },
+          "artikel_id": {
+            "title": "Artikel Id",
+            "type": "string"
+          },
+          "artikelnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikelnummer"
+          },
+          "aufbrauch_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aufbrauch Bis"
+          },
+          "frist_quelle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frist Quelle"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kennnummer": {
+            "title": "Kennnummer",
+            "type": "string"
+          },
+          "meldung": {
+            "title": "Meldung",
+            "type": "string"
+          },
+          "mittel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mittel"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "stichtag": {
+            "format": "date",
+            "title": "Stichtag",
+            "type": "string"
+          },
+          "stufe": {
+            "enum": [
+              "ok",
+              "hinweis",
+              "klaerfall",
+              "sperre"
+            ],
+            "title": "Stufe",
+            "type": "string"
+          },
+          "widerrufen_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Widerrufen Am"
+          },
+          "zulassung_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zulassung Bis"
+          }
+        },
+        "required": [
+          "artikel_id",
+          "kennnummer",
+          "stichtag",
+          "stufe",
+          "meldung"
+        ],
+        "title": "BewertungOut",
+        "type": "object"
+      },
       "BillingConfig": {
         "properties": {
           "account_balance": {
@@ -76743,6 +76897,214 @@
           "einlagerungsdatum"
         ],
         "title": "FremdwarenCreate",
+        "type": "object"
+      },
+      "FristIn": {
+        "properties": {
+          "abverkauf_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abverkauf Bis"
+          },
+          "aufbrauch_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aufbrauch Bis"
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "fundstelle": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Aktenzeichen oder Link des Bescheids",
+            "title": "Fundstelle"
+          },
+          "kennnummer": {
+            "description": "BVL-Kennnummer, z. B. 024567-00",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Kennnummer",
+            "type": "string"
+          },
+          "quelle": {
+            "enum": [
+              "bvl",
+              "bescheid",
+              "manuell"
+            ],
+            "title": "Quelle",
+            "type": "string"
+          },
+          "widerrufen_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Widerrufen Am"
+          }
+        },
+        "required": [
+          "kennnummer",
+          "quelle"
+        ],
+        "title": "FristIn",
+        "type": "object"
+      },
+      "FristOut": {
+        "properties": {
+          "abverkauf_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abverkauf Bis"
+          },
+          "aufbrauch_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aufbrauch Bis"
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "erfasst_am": {
+            "format": "date-time",
+            "title": "Erfasst Am",
+            "type": "string"
+          },
+          "erfasst_von": {
+            "title": "Erfasst Von",
+            "type": "string"
+          },
+          "fundstelle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fundstelle"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kennnummer": {
+            "title": "Kennnummer",
+            "type": "string"
+          },
+          "mittel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mittel"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "widerrufen_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Widerrufen Am"
+          },
+          "zulassung_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zulassung Bis"
+          }
+        },
+        "required": [
+          "kennnummer",
+          "quelle",
+          "erfasst_von",
+          "erfasst_am"
+        ],
+        "title": "FristOut",
         "type": "object"
       },
       "FromLieferscheinCreate": {
@@ -408731,6 +409093,190 @@
         "summary": "Katalogquelle importieren (protokollierter Lauf)",
         "tags": [
           "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/psm-fristen": {
+      "get": {
+        "operationId": "liste_api_v1_stammdaten_psm_fristen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FristOut"
+                  },
+                  "title": "Response Liste Api V1 Stammdaten Psm Fristen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Erfasste Pflanzenschutz-Fristen",
+        "tags": [
+          "Stammdaten - Pflanzenschutz-Fristen"
+        ]
+      },
+      "post": {
+        "operationId": "erfassen_api_v1_stammdaten_psm_fristen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FristIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FristOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Frist erfassen oder ersetzen",
+        "tags": [
+          "Stammdaten - Pflanzenschutz-Fristen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/psm-fristen/belege/{doc_id}": {
+      "get": {
+        "operationId": "beleg_api_v1_stammdaten_psm_fristen_belege__doc_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "doc_id",
+            "required": true,
+            "schema": {
+              "title": "Doc Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BewertungOut"
+                  },
+                  "title": "Response Beleg Api V1 Stammdaten Psm Fristen Belege  Doc Id  Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pflanzenschutz-Pruefung der Positionen eines Verkaufsbelegs",
+        "tags": [
+          "Stammdaten - Pflanzenschutz-Fristen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/psm-fristen/faellig": {
+      "get": {
+        "operationId": "faellig_api_v1_stammdaten_psm_fristen_faellig_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "stichtag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stichtag"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BewertungOut"
+                  },
+                  "title": "Response Faellig Api V1 Stammdaten Psm Fristen Faellig Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Artikel mit Pflanzenschutz-Hinweis, Klaerfall oder Sperre",
+        "tags": [
+          "Stammdaten - Pflanzenschutz-Fristen"
         ]
       }
     },

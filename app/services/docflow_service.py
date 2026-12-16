@@ -808,6 +808,11 @@ class DocflowService:
             raise ValidationFailedError("Nur Dokumente im Status Entwurf (draft) können freigegeben werden")
         now = datetime.now(timezone.utc)
         self._kommando("release")
+        # Pflanzenschutz (ADR artikelvarianten-katalogquellen-20261215, Punkt 23): ein nicht mehr verkehrsfaehiges
+        # Mittel sperrt die Freigabe von Auftrag, Lieferschein, Rechnung und Bon; Hinweise sperren nicht.
+        from app.services.psm_fristen import freigabe_pruefen
+
+        freigabe_pruefen(self.db, self.tenant_id, doc_id)
         # Fremde Waehrung: steuerlichen Kurs und Euro-Betraege festhalten (§ 16 Abs. 6 UStG, beleg_umrechnung); fehlt
         # der BMF-Monatskurs noch, ist die Umrechnung vorlaeufig - die Freigabe wird nicht gesperrt.
         from app.services.beleg_umrechnung import umrechnung

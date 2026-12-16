@@ -1,14 +1,14 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 825,
+  "tables": 826,
   "by_class": {
-   "A": 756,
+   "A": 757,
    "B": 22,
    "C": 8,
    "D": 39
   },
-  "rls_enabled": 724,
+  "rls_enabled": 725,
   "tenant_types": {
    "character varying": 332,
    "character varying(100)": 9,
@@ -17,7 +17,7 @@
    "character varying(255)": 1,
    "character varying(36)": 110,
    "character varying(50)": 1,
-   "character varying(64)": 119,
+   "character varying(64)": 120,
    "character varying(80)": 24,
    "text": 114,
    "uuid": 4
@@ -5742,6 +5742,14 @@
    "table": "domain_shared.process_projection_snapshots",
    "class": "A",
    "tenant_type": "text",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_shared.psm_fristen",
+   "class": "A",
+   "tenant_type": "character varying(64)",
    "rls": true,
    "force_rls": false,
    "policies": 4

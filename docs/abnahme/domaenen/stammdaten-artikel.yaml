@@ -115,18 +115,24 @@ prozesse:
   - id: ST-08
     name: Pflanzenschutz aus der BVL-PSM-API mit Fristen und Verkaufswirkung
     l3: Stammdaten > Artikel > Pflanzenschutz
-    routen: [agrar/psm/stamm, agrar/psm/stamm/:id]
+    routen: [agrar/psm/stamm, agrar/psm/stamm/:id, einkauf/psm-fristen, einkauf/psm-faellig]
     rolle: Stammdatenpflege; Verkauf (Hinweis/Sperre im Beleg)
     nachweise:
       - tests/test_psm_list_screen_binding.py
       - tests/test_katalog_register.py
+      - tests/test_psm_fristen.py
     status: teilweise
     befund: >-
-      BVL-Provider legt Mittel mit Kennnummer und Zulassungsende im Katalog ab (protokollierter Lauf, PR #386); die
-      Zulassungsliste liest noch den lokalen Parallelstamm agrar_psm.
+      BVL-Provider legt Mittel mit Kennnummer, Zulassungsende und Aufbrauchfrist (auch abgelaufene) im Katalog ab
+      (#386). Abverkaufsfrist und Widerruf aus Bescheid je Kennnummer; Stufe ok/hinweis (60 Tage)/klaerfall/sperre;
+      die Freigabe von Auftrag, Lieferschein, Rechnung und Bon sperrt, das Angebot zeigt nur den Hinweis (K2).
     luecken:
-      - text: Aufbrauch-/Abverkaufsfrist, Widerruf; Hinweis und Sperre im Verkauf (ADR K2, braucht die BVL-Kennnummer am Artikel aus A1)
-        prio: P1
+      - text: Sichtabnahme Fristenliste, Arbeitsliste und Sperrmeldung in der Belegfreigabe
+        prio: P2
+      - text: Hinweis im Belegkopf vor der Freigabe (ProcessBand-Blocker)
+        prio: P2
+      - text: Zulassungsliste liest noch den Parallelstamm agrar_psm (A4)
+        prio: P2
   - id: ST-09
     name: Sorte als Referenz, STV-Vertragssortenliste, Lizenz- und Nachbaugebuehren je Wirtschaftsjahr
     l3: Stammdaten > Weitere > Ernte (Sorten)

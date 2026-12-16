@@ -1,14 +1,76 @@
 {
-  "_hinweis": "Synthetische Testdaten im Format der BVL PSM-API (ORDS: items/hasMore/limit/offset). Keine echten Mittel; Kennnummern beginnen mit SYN. ADR artikelvarianten-katalogquellen-20261215, Punkt 19.",
-  "stand": {"items": [{"stand": "2026-12-01"}]},
+  "_hinweis": "Synthetische Testdaten im Format der BVL PSM-API (ORDS: items/hasMore/limit/offset; seiten = /mittel/, abgelaufen = /mittel_abgelaufen/). Keine echten Mittel; Kennnummern beginnen mit SYN. ADR artikelvarianten-katalogquellen-20261215, Punkt 19.",
+  "stand": {
+    "items": [
+      {
+        "stand": "2026-12-01"
+      }
+    ]
+  },
   "seiten": [
-    {"items": [
-      {"kennr": "SYN001-00", "mittelname": "Probefungizid EC", "formulierung_art": "EC", "zul_erstmalig_am": "2019-03-01T00:00:00Z", "zul_ende": "2031-12-31T00:00:00Z", "links": [{"rel": "self"}]},
-      {"kennr": "SYN002-00", "mittelname": "Probeherbizid SC", "formulierung_art": "SC", "zul_erstmalig_am": "2015-06-15T00:00:00Z", "zul_ende": "2025-06-30T00:00:00Z"}
-    ], "hasMore": true, "limit": 2, "offset": 0},
-    {"items": [
-      {"kennr": "SYN003-00", "mittelname": "Probeinsektizid WG", "formulierung_art": "WG", "zul_erstmalig_am": "2021-01-10T00:00:00Z", "zul_ende": "2033-01-31T00:00:00Z"},
-      {"mittelname": "Satz ohne Kennnummer wird uebergangen"}
-    ], "hasMore": false, "limit": 2, "offset": 2}
+    {
+      "items": [
+        {
+          "kennr": "SYN001-00",
+          "mittelname": "Probefungizid EC",
+          "formulierung_art": "EC",
+          "zul_erstmalig_am": "2019-03-01T00:00:00Z",
+          "zul_ende": "2031-12-31T00:00:00Z",
+          "links": [
+            {
+              "rel": "self"
+            }
+          ]
+        },
+        {
+          "kennr": "SYN002-00",
+          "mittelname": "Probeherbizid SC",
+          "formulierung_art": "SC",
+          "zul_erstmalig_am": "2015-06-15T00:00:00Z",
+          "zul_ende": "2025-06-30T00:00:00Z"
+        }
+      ],
+      "hasMore": true,
+      "limit": 2,
+      "offset": 0
+    },
+    {
+      "items": [
+        {
+          "kennr": "SYN003-00",
+          "mittelname": "Probeinsektizid WG",
+          "formulierung_art": "WG",
+          "zul_erstmalig_am": "2021-01-10T00:00:00Z",
+          "zul_ende": "2033-01-31T00:00:00Z"
+        },
+        {
+          "mittelname": "Satz ohne Kennnummer wird uebergangen"
+        }
+      ],
+      "hasMore": false,
+      "limit": 2,
+      "offset": 2
+    }
+  ],
+  "abgelaufen": [
+    {
+      "items": [
+        {
+          "kennr": "SYN002-00",
+          "mittelname": "Probeherbizid SC",
+          "zul_ende": "2025-06-30T00:00:00Z",
+          "aufbrauchfrist": "2026-12-31T00:00:00Z"
+        },
+        {
+          "kennr": "SYN009-00",
+          "mittelname": "Probealtmittel EW",
+          "zul_ende": "2024-03-31T00:00:00Z",
+          "aufbrauchfrist": "2025-09-30T00:00:00Z"
+        }
+      ],
+      "hasMore": false,
+      "limit": 1000,
+      "offset": 0
+    }
   ]
 }

@@ -28,7 +28,9 @@ class _Seitenweise:
         self.aufrufe.append((pfad, dict(parameter)))
         if pfad == "/stand/":
             return self.daten["stand"]
-        return self.daten["seiten"][len([a for a in self.aufrufe if a[0] == "/mittel/"]) - 1]
+        liste = "seiten" if pfad == "/mittel/" else "abgelaufen"
+        seiten = self.daten.get(liste) or [{"items": [], "hasMore": False}]
+        return seiten[len([a for a in self.aufrufe if a[0] == pfad]) - 1]
 
 
 def _provider(daten: dict | None = None):
@@ -52,7 +54,9 @@ def test_bvl_provider_blaettert_und_normalisiert():
         ("SYN001-00", "aktiv", date(2031, 12, 31)),
         ("SYN002-00", "abgelaufen", date(2025, 6, 30)),
         ("SYN003-00", "aktiv", date(2033, 1, 31)),
+        ("SYN009-00", "abgelaufen", date(2024, 3, 31)),  # nur noch in der Abgelaufen-Liste
     ]
+    assert saetze[1].daten["aufbrauchfrist"] == "2026-12-31T00:00:00Z"  # aus /mittel_abgelaufen/ ergaenzt
     assert "links" not in saetze[0].daten and saetze[0].bezeichnung == "Probefungizid EC"
 
 
@@ -153,13 +157,13 @@ def test_synthetischer_lauf_zaehlt_neu_unveraendert_geaendert_entfallen(verbindu
 
     db = _sitzung(verbindung)
     erster = import_lauf.ausfuehren(db, TID, "bvl_psm", "pruefer", provider=_provider(), synthetisch=True, heute=HEUTE)
-    assert (erster["status"], erster["anzahl_neu"], erster["quelle_stand"]) == ("fertig", 3, "2026-12-01")
+    assert (erster["status"], erster["anzahl_neu"], erster["quelle_stand"]) == ("fertig", 4, "2026-12-01")
     assert len(erster["pruefsumme"]) == 64
 
     zweiter = import_lauf.ausfuehren(db, TID, "bvl_psm", "pruefer", provider=_provider(), synthetisch=True,
                                      heute=HEUTE)
     assert (zweiter["anzahl_neu"], zweiter["anzahl_unveraendert"], zweiter["pruefsumme"]) == (
-        0, 3, erster["pruefsumme"])
+        0, 4, erster["pruefsumme"])
 
     neu = copy.deepcopy(FIXTURE)
     neu["seiten"][0]["items"][0]["zul_ende"] = "2032-06-30T00:00:00Z"  # geaendert
@@ -168,14 +172,14 @@ def test_synthetischer_lauf_zaehlt_neu_unveraendert_geaendert_entfallen(verbindu
     dritter = import_lauf.ausfuehren(db, TID, "bvl_psm", "pruefer", provider=_provider(neu), synthetisch=True,
                                      heute=HEUTE)
     assert (dritter["anzahl_neu"], dritter["anzahl_geaendert"], dritter["anzahl_unveraendert"],
-            dritter["anzahl_entfallen"]) == (1, 1, 1, 1)
+            dritter["anzahl_entfallen"]) == (1, 1, 2, 1)
     assert dritter["pruefsumme"] != erster["pruefsumme"]
 
     eintraege = {e["externe_id"]: e for e in import_lauf.eintraege(db, TID, "bvl_psm", limit=200)["items"]
                  if e["externe_id"].startswith("SYN")}
     assert {k: (e["status"], e["synthetisch"]) for k, e in eintraege.items()} == {
         "SYN001-00": ("aktiv", True), "SYN002-00": ("abgelaufen", True),
-        "SYN003-00": ("entfallen", True), "SYN004-00": ("aktiv", True)}
+        "SYN003-00": ("entfallen", True), "SYN004-00": ("aktiv", True), "SYN009-00": ("abgelaufen", True)}
     assert eintraege["SYN001-00"]["gueltig_bis"] == date(2032, 6, 30)
     assert import_lauf.eintraege(db, TID, "bvl_psm", suche="beize")["total"] >= 1
     assert import_lauf.eintraege(db, "fremder-testmandant", "bvl_psm")["total"] == 0
@@ -245,10 +249,10 @@ def test_http_freischalten_importieren_und_rollen(verbindung, monkeypatch):  # n
     assert antwort.status_code == 201, antwort.text
     lauf = antwort.json()
     assert (lauf["status"], lauf["synthetisch"], lauf["anzahl_neu"] + lauf["anzahl_geaendert"]
-            + lauf["anzahl_unveraendert"]) == ("fertig", False, 3)
+            + lauf["anzahl_unveraendert"]) == ("fertig", False, 4)
     assert stammdaten.get(f"{basis}/importlaeufe", params={"quelle": "bvl_psm"}).json()[0]["id"] == lauf["id"]
     liste = stammdaten.get(f"{basis}/eintraege", params={"quelle": "bvl_psm", "q": "SYN00"}).json()
-    assert liste["total"] == 3 and {e["synthetisch"] for e in liste["items"]} == {False}
+    assert liste["total"] == 4 and {e["synthetisch"] for e in liste["items"]} == {False}
 
     def kaputt(pfad: str, parameter: dict) -> dict:
         raise ConnectionError("Wartung")

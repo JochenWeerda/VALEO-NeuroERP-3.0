@@ -10,12 +10,16 @@ vi.mock('@/components/mask-builder/NativeListPage', () => ({
 import KatalogEintraegePage from '@/pages/einkauf/katalog-eintraege'
 import KatalogImportlaeufePage from '@/pages/einkauf/katalog-importlaeufe'
 import KatalogquellenPage from '@/pages/einkauf/katalogquellen'
+import PsmFaelligPage from '@/pages/einkauf/psm-faellig'
+import PsmFristenPage from '@/pages/einkauf/psm-fristen'
 
 describe('Katalogmasken', () => {
   it.each([
     ['einkauf/katalogquellen', KatalogquellenPage],
     ['einkauf/katalog-importlaeufe', KatalogImportlaeufePage],
     ['einkauf/katalog-eintraege', KatalogEintraegePage],
+    ['einkauf/psm-fristen', PsmFristenPage],
+    ['einkauf/psm-faellig', PsmFaelligPage],
   ])('%s rendert die Listenmaske aus der ScreenDefinition', (screenId, Seite) => {
     render(<Seite />)
     expect(screen.getByTestId(`screen-${screenId}`)).toHaveTextContent(screenId)

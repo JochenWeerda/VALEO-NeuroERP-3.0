@@ -397,6 +397,7 @@
   "mask:einkauf/katalogquellen:freischalten",
   "mask:einkauf/katalogquellen:importieren",
   "mask:einkauf/katalogquellen:sperren",
+  "mask:einkauf/psm-fristen:erfassen",
   "mask:einkauf/supplier:bearbeiten",
   "mask:einkauf/supplier:entsperren",
   "mask:einkauf/supplier:sperren",
@@ -599,7 +600,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 754,
+  "kein_endpunkt": 756,
   "pfadparameter": 7
  }
 }

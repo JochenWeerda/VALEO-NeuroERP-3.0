@@ -321,6 +321,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `procurement_service` | Service layer for Einkauf/Procurement domain. |
 | `production_control_service` | Tenant-scoped production control projection over canonical ERP sources. |
 | `prompt_pack_registry` | Prompt Pack Registry -- NC-G5 |
+| `psm_fristen` | Pflanzenschutz-Fristen und ihre Wirkung im Verkaufsbeleg (ADR artikelvarianten-katalogquellen-20261215, 23; K2). |
 | `qs_charge_service` | QS-CHARGE-001: Qualitätsprotokoll → Preisabschlag-Kalkulation. |
 | `query_center_service` | Safe query center over explicitly approved reporting read models. |
 | `rations_controlling_service` | Idempotent daily feeding-control observations and variance read model. |
