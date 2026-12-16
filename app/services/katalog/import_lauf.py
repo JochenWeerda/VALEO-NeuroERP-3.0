@@ -20,10 +20,16 @@ from app.core.business_time import business_today
 from app.core.exceptions import EntityNotFoundError, ValidationFailedError
 from app.services.katalog import register
 from app.services.katalog.provider import KatalogSatz, Provider, kanonisch, pruefsumme, rohdaten_pruefsumme
+from app.services.katalog.provider_bsa_upov import BsaUpovProvider
 from app.services.katalog.provider_bvl_psm import BvlPsmProvider
 
-#: Quellen mit Provider. Weitere Quellen (STV, Bundessortenamt, EU, Lieferantenlisten) folgen mit K3/K4.
-PROVIDER: dict[str, Callable[[], Provider]] = {"bvl_psm": BvlPsmProvider}
+#: Quellen mit Abruf-Provider. Dateiquellen (Hersteller, Lieferanten) laufen ueber ``dateiquellen`` (K3a);
+#: STV, EU-Sortenkatalog und LWK folgen mit K4.
+PROVIDER: dict[str, Callable[[], Provider]] = {
+    "bvl_psm": BvlPsmProvider,
+    "bsa_sortenzulassung": lambda: BsaUpovProvider("bsa_sortenzulassung"),
+    "bsa_sortenschutz": lambda: BsaUpovProvider("bsa_sortenschutz"),
+}
 
 
 def provider_fuer(schluessel: str) -> Provider:

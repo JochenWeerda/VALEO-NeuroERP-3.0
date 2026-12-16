@@ -128,6 +128,7 @@ prozesse:
       - tests/test_katalog_dateiquellen.py
       - tests/test_katalog_abgleich.py
       - tests/test_katalog_lieferantenpreise.py
+      - tests/test_katalog_bsa_upov.py
     status: teilweise
     befund: >-
       Rechteklaerungs-Register mit Status und Einzelrechten je Datensatz, Anfragen mit Wiedervorlage und Nachweis im
@@ -143,7 +144,9 @@ prozesse:
       Lieferantenpreislisten (K3c): Preisdatei traegt den Lieferanten; Preisvorschau gegen die Einkaufskonditionen
       (Lieferanten-Artikelnummer, sonst GTIN; alt, neu, Prozent; Hinweise Fremdwaehrung, Staffel, kuenftiger Preis);
       Uebernahme nur mit bestaetigter Zahl und Margensicht, alter Preis im Aenderungsprotokoll, Herkunft an der
-      Kondition.
+      Kondition. BSA-Provider (K4a): Sortenzulassung und Sortenschutz im UPOV-Format (Latin-1) als Abrufquellen;
+      Zuechter <731> und Vertreter <740> werden beim Lesen verworfen (Punkt 32); Status aus Eintragung, geplantem
+      Ende und Endegrund.
     luecken:
       - text: Sichtabnahme der Listenmasken (Freischalten, Rechteanfragen, Katalogdateien, Importieren, Protokoll)
         prio: P2
