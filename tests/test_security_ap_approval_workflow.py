@@ -143,6 +143,6 @@ async def test_request_approval_rejects_cross_tenant_invoice(monkeypatch):
             db=db,
         )
 
-    # Seit 07.10.2026: fremd ist wie nicht vorhanden (404) â€” die Existenz einer
+    # Seit 07.10.2026: fremd ist wie nicht vorhanden (404) — die Existenz einer
     # fremden Rechnung wird nicht verraten.
     assert exc_info.value.status_code == 404

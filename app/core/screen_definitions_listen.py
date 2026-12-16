@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.core.screen_definitions_admin_ops_thin import ADMIN_OPS_THIN_BUILDERS, ADMIN_OPS_THIN_ROUTEN
 from app.core.screen_definitions_intake_weighing import build_scale_list, build_weighing_tickets
-
 from app.core.stamm_list_parent import (
     build_stamm_list_screen,
     stamm_list_export_action,
@@ -1974,8 +1974,7 @@ def build_crm_kampagnen_liste() -> dict[str, Any]:
 
 
 def build_crm_kampagnenvorlagen_liste() -> dict[str, Any]:
-    """Vorlagen fuer Kampagnen: aktivieren, deaktivieren, duplizieren, loeschen."""
-    pfad = "/api/v1/crm/campaigns/templates/{entity_id}"
+    """Vorlagen fuer Kampagnen; aktivieren, deaktivieren, duplizieren und loeschen in der Detailmaske."""
     return _liste(
         screen_id="crm/kampagnenvorlagen-liste", domain="crm", title="Kampagnenvorlagen",
         subtitle="Vorlagen fuer E-Mail-, Brief- und SMS-Kampagnen", endpoint="/api/v1/crm/campaigns/templates",
@@ -2938,13 +2937,23 @@ def build_einkauf_katalog_dateiquellen_liste() -> dict[str, Any]:
             {"key": "dateiquelle_aendern", "label": "Konfiguration aendern", "dangerLevel": "safe",
              "permission": "stammdaten.katalogdatei.update", "commandEndpoint": basis + "/{entity_id}",
              "method": "PUT", "inputFields": _dateiquelle_felder(False)},
-            {"key": "katalog_importieren", "label": "CSV importieren", "dangerLevel": "moderate",
+            {"key": "katalog_importieren", "label": "Textdatei importieren", "dangerLevel": "moderate",
              "permission": "stammdaten.katalogdatei.import",
              "commandEndpoint": basis + "/{entity_id}/actions/import-text", "method": "POST",
+             "visibleWhen": {"field": "format", "values": ["csv", "json", "xml"]},
              "requiresConfirmation": True, "requiresIdempotencyKey": True, "inputFields": [
                  {"key": "inhalt", "label": "Katalogdatei", "type": "file", "required": True,
-                  "helpText": "UTF-8-CSV; Excel, JSON und XML ueber den Dateiweg der Schnittstelle.",
+                  "helpText": "UTF-8-Text (CSV, JSON oder XML) bis 1 MB; groessere Dateien ueber die Schnittstelle.",
                   "fileContent": {"encoding": "utf-8", "accept": [".csv", ".txt"], "maxBytes": 1048576}},
+                 {"key": "synthetisch", "label": "Nur Testdaten (ohne Freischaltung)", "type": "checkbox"}]},
+            {"key": "katalog_dokument_importieren", "label": "Excel importieren", "dangerLevel": "moderate",
+             "permission": "stammdaten.katalogdatei.import",
+             "commandEndpoint": basis + "/{entity_id}/actions/import-dokument", "method": "POST",
+             "visibleWhen": {"field": "format", "values": ["xlsx"]},
+             "requiresConfirmation": True, "requiresIdempotencyKey": True, "inputFields": [
+                 {"key": "inhalt", "label": "Excel-Datei", "type": "file", "required": True,
+                  "helpText": "Excel-Arbeitsmappe (.xlsx) bis 10 MB; die Feldzuordnung der Konfiguration gilt.",
+                  "fileContent": {"encoding": "base64", "accept": [".xlsx"], "maxBytes": 10485760}},
                  {"key": "synthetisch", "label": "Nur Testdaten (ohne Freischaltung)", "type": "checkbox"}]},
             {"key": "preise_uebernehmen", "label": "Preise uebernehmen", "dangerLevel": "moderate",
              "permission": "stammdaten.katalog.preise", "requiresConfirmation": True, "requiresIdempotencyKey": True,
@@ -4197,22 +4206,6 @@ def build_agrar_feldbuch_schlagkartei_liste() -> dict[str, Any]:
         no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
     )
 
-def build_banken_konten_liste() -> dict[str, Any]:
-    return _liste(
-        screen_id="banken/konten-liste", domain="finance", title="Bankkonten", subtitle="Hausbanken und Konten",
-        endpoint="/api/v1/banken/konten", row_route=None, bundle="finance",
-        columns=[
-            {"key": "id", "label": "ID", "filterable": True, "priority": "secondary"},
-            {"key": "name", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
-            {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
-            {"key": "datum", "label": "Datum", "renderKind": "date", "sortable": True, "priority": "secondary"},
-        ],
-        actions=[_EXPORT],
-        row_actions=[],
-        purpose="Bankkonten: Eintraege finden und Details oeffnen.",
-        prompts=["Welche offenen Bankkonten?", "Zeige aktuelle Bankkonten."],
-        no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
-    )
 
 def build_personal_zeiterfassung_liste() -> dict[str, Any]:
     return _liste(
@@ -4231,22 +4224,6 @@ def build_personal_zeiterfassung_liste() -> dict[str, Any]:
         no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
     )
 
-def build_tankstelle_zapfungen_liste() -> dict[str, Any]:
-    return _liste(
-        screen_id="tankstelle/zapfungen-liste", domain="lager", title="Zapfungen", subtitle="Tankstellen-Zapfvorgaenge",
-        endpoint="/api/v1/tankstelle/zapfungen", row_route=None, bundle="lager",
-        columns=[
-            {"key": "id", "label": "ID", "filterable": True, "priority": "secondary"},
-            {"key": "name", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
-            {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
-            {"key": "datum", "label": "Datum", "renderKind": "date", "sortable": True, "priority": "secondary"},
-        ],
-        actions=[_EXPORT],
-        row_actions=[],
-        purpose="Zapfungen: Eintraege finden und Details oeffnen.",
-        prompts=["Welche offenen Zapfungen?", "Zeige aktuelle Zapfungen."],
-        no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
-    )
 
 def build_verladung_liste() -> dict[str, Any]:
     return _liste(
@@ -5414,10 +5391,51 @@ LISTEN_SCREEN_BUILDERS = {
     "verladung/liste": build_verladung_liste,
     "waage/hofliste": build_waage_hofliste_liste,
     "waage/waagen-liste": build_waage_waagen_liste,
-    "waage/wiegungen-liste": build_waage_wiegungen_liste,    "agrar/bodenproben-liste": build_agrar_bodenproben_liste,    "agrar/ernte-annahme-energiemais-liste": build_agrar_ernte_annahme_energiemais_liste,    "agrar/feldbuch-flurstueck-kataster-liste": build_agrar_feldbuch_flurstueck_kataster_liste,    "agrar/kultur-stamm-liste": build_agrar_kultur_stamm_liste,    "agrar/maschinen-auslastung-liste": build_agrar_maschinen_auslastung_liste,    "agrar/nachhaltigkeit-eudr-liste": build_agrar_nachhaltigkeit_eudr_liste,    "agrar/pflanzenschutz-applikationen-liste": build_agrar_pflanzenschutz_applikationen_liste,    "agrar/psm-abgabedokumentation-liste": build_agrar_psm_abgabedokumentation_liste,    "agrar/psm-beratung-liste": build_agrar_psm_beratung_liste,    "agrar/psm-sachkunde-register-liste": build_agrar_psm_sachkunde_register_liste,    "agrar/psm-wasserschutz-liste": build_agrar_psm_wasserschutz_liste,    "agrar/saatgut-bestellungen-liste": build_agrar_saatgut_bestellungen_liste,    "agrar/saatgut-sortenregister-liste": build_agrar_saatgut_sortenregister_liste,    "agrar/schlaege-liste": build_agrar_schlaege_liste,    "agrar/schlaege-karte-liste": build_agrar_schlaege_karte_liste,    "agrar/schlaege-kulturhistorie-liste": build_agrar_schlaege_kulturhistorie_liste,    "agrar/vertrag-kontingente-liste": build_agrar_vertrag_kontingente_liste,    "charge/wareneingang-liste": build_charge_wareneingang_liste,    "compliance/bvl-umsatzmeldung-liste": build_compliance_bvl_umsatzmeldung_liste,    "compliance/eudr-compliance-liste": build_compliance_eudr_compliance_liste,    "compliance/export-pruefung-liste": build_compliance_export_pruefung_liste,    "compliance/gefahrstoff-doku-liste": build_compliance_gefahrstoff_doku_liste,    "controlling/plan-ist-liste": build_controlling_plan_ist_liste,    "crm/contact-detail-liste": build_crm_contact_detail_liste,    "crm/kontakt-management-liste": build_crm_kontakt_management_liste,    "einkauf/anfragen-create-liste": build_einkauf_anfragen_create_liste,    "einkauf/angebote-vergleich-liste": build_einkauf_angebote_vergleich_liste,    "einkauf/dienstleistungen-haltung-liste": build_einkauf_dienstleistungen_haltung_liste,    "einkauf/einkauf-vorgang-liste": build_einkauf_einkauf_vorgang_liste,    "einkauf/kontrakte-service-liste": build_einkauf_kontrakte_service_liste,    "einkauf/rechnung-abgleich-liste": build_einkauf_rechnung_abgleich_liste,    "einkauf/retouren-liste": build_einkauf_retouren_liste,    "etiketten/druck-liste": build_etiketten_druck_liste,    "export/intrastat-meldung-liste": build_export_intrastat_meldung_liste,    "export/umsatzsteuer-voranmeldung-liste": build_export_umsatzsteuer_voranmeldung_liste,    "fibu/anlagen-liste": build_fibu_anlagen_liste,    "fibu/debitoren-liste": build_fibu_debitoren_liste,    "fibu/hauptbuch-liste": build_fibu_hauptbuch_liste,    "fibu/kassenbuch-liste": build_fibu_kassenbuch_liste,    "fibu/kreditoren-liste": build_fibu_kreditoren_liste,    "fibu/schnittstelle-fibu-liste": build_fibu_schnittstelle_fibu_liste,    "fibu/verbindlichkeiten-liste": build_fibu_verbindlichkeiten_liste,
+    "waage/wiegungen-liste": build_waage_wiegungen_liste,
+    "agrar/bodenproben-liste": build_agrar_bodenproben_liste,
+    "agrar/ernte-annahme-energiemais-liste": build_agrar_ernte_annahme_energiemais_liste,
+    "agrar/feldbuch-flurstueck-kataster-liste": build_agrar_feldbuch_flurstueck_kataster_liste,
+    "agrar/kultur-stamm-liste": build_agrar_kultur_stamm_liste,
+    "agrar/maschinen-auslastung-liste": build_agrar_maschinen_auslastung_liste,
+    "agrar/nachhaltigkeit-eudr-liste": build_agrar_nachhaltigkeit_eudr_liste,
+    "agrar/pflanzenschutz-applikationen-liste": build_agrar_pflanzenschutz_applikationen_liste,
+    "agrar/psm-abgabedokumentation-liste": build_agrar_psm_abgabedokumentation_liste,
+    "agrar/psm-beratung-liste": build_agrar_psm_beratung_liste,
+    "agrar/psm-sachkunde-register-liste": build_agrar_psm_sachkunde_register_liste,
+    "agrar/psm-wasserschutz-liste": build_agrar_psm_wasserschutz_liste,
+    "agrar/saatgut-bestellungen-liste": build_agrar_saatgut_bestellungen_liste,
+    "agrar/saatgut-sortenregister-liste": build_agrar_saatgut_sortenregister_liste,
+    "agrar/schlaege-liste": build_agrar_schlaege_liste,
+    "agrar/schlaege-karte-liste": build_agrar_schlaege_karte_liste,
+    "agrar/schlaege-kulturhistorie-liste": build_agrar_schlaege_kulturhistorie_liste,
+    "agrar/vertrag-kontingente-liste": build_agrar_vertrag_kontingente_liste,
+    "charge/wareneingang-liste": build_charge_wareneingang_liste,
+    "compliance/bvl-umsatzmeldung-liste": build_compliance_bvl_umsatzmeldung_liste,
+    "compliance/eudr-compliance-liste": build_compliance_eudr_compliance_liste,
+    "compliance/export-pruefung-liste": build_compliance_export_pruefung_liste,
+    "compliance/gefahrstoff-doku-liste": build_compliance_gefahrstoff_doku_liste,
+    "controlling/plan-ist-liste": build_controlling_plan_ist_liste,
+    "crm/contact-detail-liste": build_crm_contact_detail_liste,
+    "crm/kontakt-management-liste": build_crm_kontakt_management_liste,
+    "einkauf/anfragen-create-liste": build_einkauf_anfragen_create_liste,
+    "einkauf/angebote-vergleich-liste": build_einkauf_angebote_vergleich_liste,
+    "einkauf/dienstleistungen-haltung-liste": build_einkauf_dienstleistungen_haltung_liste,
+    "einkauf/einkauf-vorgang-liste": build_einkauf_einkauf_vorgang_liste,
+    "einkauf/kontrakte-service-liste": build_einkauf_kontrakte_service_liste,
+    "einkauf/rechnung-abgleich-liste": build_einkauf_rechnung_abgleich_liste,
+    "einkauf/retouren-liste": build_einkauf_retouren_liste,
+    "etiketten/druck-liste": build_etiketten_druck_liste,
+    "export/intrastat-meldung-liste": build_export_intrastat_meldung_liste,
+    "export/umsatzsteuer-voranmeldung-liste": build_export_umsatzsteuer_voranmeldung_liste,
+    "fibu/anlagen-liste": build_fibu_anlagen_liste,
+    "fibu/debitoren-liste": build_fibu_debitoren_liste,
+    "fibu/hauptbuch-liste": build_fibu_hauptbuch_liste,
+    "fibu/kassenbuch-liste": build_fibu_kassenbuch_liste,
+    "fibu/kreditoren-liste": build_fibu_kreditoren_liste,
+    "fibu/schnittstelle-fibu-liste": build_fibu_schnittstelle_fibu_liste,
+    "fibu/verbindlichkeiten-liste": build_fibu_verbindlichkeiten_liste,
 }
 
-from app.core.screen_definitions_admin_ops_thin import ADMIN_OPS_THIN_BUILDERS, ADMIN_OPS_THIN_ROUTEN
 
 LISTEN_SCREEN_BUILDERS.update(ADMIN_OPS_THIN_BUILDERS)
 

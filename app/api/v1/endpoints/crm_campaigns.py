@@ -1,4 +1,4 @@
-﻿"""
+"""
 CRM Campaign Management API
 Full CRUD + State Machine + Templates + Recipients + Analytics
 
@@ -216,7 +216,7 @@ def _assert_transition(current: str, target: str) -> None:
     if target not in allowed:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"StatusÃ¼bergang '{current}' â†’ '{target}' ist nicht erlaubt. Erlaubt: {allowed}",
+            detail=f"Statusübergang '{current}' → '{target}' ist nicht erlaubt. Erlaubt: {allowed}",
         )
 
 
@@ -412,7 +412,7 @@ async def deactivate_template(
     return _row_to_template(row)
 
 
-@router.delete("/templates/{template_id}", status_code=204, response_class=Response, summary="Template lÃ¶schen", dependencies=SCHREIBEN["CRM"])
+@router.delete("/templates/{template_id}", status_code=204, response_class=Response, summary="Template löschen", dependencies=SCHREIBEN["CRM"])
 async def delete_template(
     template_id: str,
     tenant_id: str = Depends(get_tenant_id),
@@ -556,7 +556,7 @@ async def update_campaign(
     return _row_to_campaign(updated)
 
 
-@router.delete("/{campaign_id}", status_code=204, response_class=Response, summary="Campaign lÃ¶schen", dependencies=SCHREIBEN["CRM"])
+@router.delete("/{campaign_id}", status_code=204, response_class=Response, summary="Campaign löschen", dependencies=SCHREIBEN["CRM"])
 async def delete_campaign(
     campaign_id: str,
     tenant_id: str = Depends(get_tenant_id),
@@ -569,7 +569,7 @@ async def delete_campaign(
     if not row:
         raise HTTPException(status_code=404, detail="Kampagne nicht gefunden")
     if row.state not in ("draft", "archived"):
-        raise HTTPException(status_code=422, detail="Nur EntwÃ¼rfe und archivierte Kampagnen kÃ¶nnen gelÃ¶scht werden.")
+        raise HTTPException(status_code=422, detail="Nur Entwürfe und archivierte Kampagnen können gelöscht werden.")
     db.execute(
         text("DELETE FROM domain_crm.crm_campaigns WHERE id = :id AND tenant_id = :tid"),
         {"id": campaign_id, "tid": tenant_id},
@@ -661,7 +661,7 @@ async def list_recipients(
     status_filter: Optional[str] = Query(None, alias="status"),
     db: Session = Depends(get_db),
 ) -> List[dict]:
-    """EmpfÃ¤nger einer Kampagne auflisten"""
+    """Empfänger einer Kampagne auflisten"""
     sql = "SELECT * FROM domain_crm.crm_campaign_recipients WHERE campaign_id = :cid AND tenant_id = :tid"
     params: dict = {"cid": campaign_id, "tid": tenant_id}
     if status_filter:
@@ -681,20 +681,20 @@ async def list_recipients(
     ]
 
 
-@router.post("/{campaign_id}/recipients", response_model=CrmCampaignOut, status_code=201, summary="Recipient hinzufÃ¼gen", dependencies=SCHREIBEN["CRM"])
+@router.post("/{campaign_id}/recipients", response_model=CrmCampaignOut, status_code=201, summary="Recipient hinzufügen", dependencies=SCHREIBEN["CRM"])
 async def add_recipient(
     campaign_id: str,
     payload: RecipientAdd,
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> dict:
-    """EmpfÃ¤nger zu Kampagne hinzufÃ¼gen"""
+    """Empfänger zu Kampagne hinzufügen"""
     existing = db.execute(
         text("SELECT id FROM domain_crm.crm_campaign_recipients WHERE campaign_id = :cid AND recipient_id = :rid"),
         {"cid": campaign_id, "rid": payload.recipient_id},
     ).fetchone()
     if existing:
-        raise HTTPException(status_code=409, detail="EmpfÃ¤nger bereits in dieser Kampagne vorhanden")
+        raise HTTPException(status_code=409, detail="Empfänger bereits in dieser Kampagne vorhanden")
 
     nid = uuid7()
     db.execute(
@@ -721,7 +721,7 @@ async def update_recipient_status(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> dict:
-    """EmpfÃ¤nger-Status aktualisieren (z.B. sent, opened, clicked, converted)"""
+    """Empfänger-Status aktualisieren (z.B. sent, opened, clicked, converted)"""
     ts_field = {"sent": "sent_at", "opened": "opened_at", "clicked": "clicked_at", "converted": "converted_at"}.get(payload.status)
     extra = f", {ts_field} = NOW()" if ts_field else ""
     bounce = ", bounce_reason = :bounce" if payload.bounce_reason else ""
@@ -735,7 +735,7 @@ async def update_recipient_status(
         params,
     )
     if result.rowcount == 0:
-        raise HTTPException(status_code=404, detail="EmpfÃ¤nger nicht gefunden")
+        raise HTTPException(status_code=404, detail="Empfänger nicht gefunden")
     db.commit()
     # Rebuild KPI aggregates
     _rebuild_kpis(campaign_id, tenant_id, db)
@@ -798,7 +798,7 @@ async def get_analytics(
     if not row:
         raise HTTPException(status_code=404, detail="Kampagne nicht gefunden")
 
-    # Zeitverlauf: tÃ¤glich aggregiert
+    # Zeitverlauf: täglich aggregiert
     timeline = db.execute(
         text("""
             SELECT

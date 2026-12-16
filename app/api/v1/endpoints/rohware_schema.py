@@ -1,5 +1,5 @@
-﻿"""
-ROHWARE-SCHEMA-001 â€” Abrechnungsschema-Katalog fÃ¼r Rohwaren (Getreide, Raps, Mais, etc.)
+"""
+ROHWARE-SCHEMA-001 — Abrechnungsschema-Katalog für Rohwaren (Getreide, Raps, Mais, etc.)
 
 Endpoints:
   GET  /rohware/schemata
@@ -19,9 +19,8 @@ Tables (created by Alembic migration, not here):
 """
 
 import uuid
-import json
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from fastapi import Response, APIRouter, Depends, HTTPException, Query
 from sqlalchemy import text
@@ -153,7 +152,7 @@ async def get_schema(schema_id: str, db: Session = Depends(get_db), tenant_id: s
             {"id": schema_id, "tenant_id": tenant_id},
         ).mappings().all()
         result = dict(schema)
-        result["lines"] = [dict(l) for l in lines]
+        result["lines"] = [dict(zeile) for zeile in lines]
         return result
     except HTTPException:
         raise
@@ -169,7 +168,7 @@ async def update_schema(
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
-    """Schema aktualisieren â€” nur im Status ENTWURF erlaubt."""
+    """Schema aktualisieren — nur im Status ENTWURF erlaubt."""
     try:
         _reject_tenant_override(payload, tenant_id)
         schemas.validate_header(payload)
@@ -183,7 +182,7 @@ async def update_schema(
         if row["status"] != "ENTWURF":
             raise HTTPException(
                 status_code=422,
-                detail="Nur Schemata im Status ENTWURF kÃ¶nnen bearbeitet werden",
+                detail="Nur Schemata im Status ENTWURF können bearbeitet werden",
             )
         schemas.validate_header(payload, existing=row)
         mapping = {"schema_code": "schema_nr", "name": "bezeichnung", "gueltig_ab": "gueltig_ab", "gueltig_bis": "gueltig_bis", "version": "version"}
@@ -263,7 +262,7 @@ async def list_lines(schema_id: str, db: Session = Depends(get_db), tenant_id: s
             ),
             {"id": schema_id, "tenant_id": tenant_id},
         ).mappings().all()
-        return [dict(l) for l in lines]
+        return [dict(zeile) for zeile in lines]
     except HTTPException:
         raise
     except Exception:
@@ -271,14 +270,14 @@ async def list_lines(schema_id: str, db: Session = Depends(get_db), tenant_id: s
         raise HTTPException(status_code=503, detail="Datenbank nicht verfügbar")
 
 
-@router.post("/{schema_id}/lines", response_model=RohwareOut, status_code=201, summary="Line hinzufÃ¼gen", dependencies=SCHREIBEN["LAGER"])
+@router.post("/{schema_id}/lines", response_model=RohwareOut, status_code=201, summary="Line hinzufügen", dependencies=SCHREIBEN["LAGER"])
 async def add_line(
     schema_id: str,
     payload: Dict[str, Any],
     db: Session = Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
-    """Position zu einem Schema hinzufÃ¼gen."""
+    """Position zu einem Schema hinzufügen."""
     try:
         _reject_tenant_override(payload, tenant_id)
         _check_tables(db)
@@ -316,7 +315,7 @@ async def add_line(
         raise HTTPException(status_code=503, detail="Datenbank nicht verfügbar")
 
 
-@router.delete("/{schema_id}/lines/{line_id}", status_code=204, response_class=Response, response_model=None, summary="Line lÃ¶schen", dependencies=SCHREIBEN["LAGER"])
+@router.delete("/{schema_id}/lines/{line_id}", status_code=204, response_class=Response, response_model=None, summary="Line löschen", dependencies=SCHREIBEN["LAGER"])
 async def delete_line(
     schema_id: str,
     line_id: str,

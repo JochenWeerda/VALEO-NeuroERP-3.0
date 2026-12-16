@@ -72,7 +72,7 @@ Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 1:
 
 - `einkauf/frachtauftraege-liste` — Frachtauftraege
 
-Aktionen der Domaenenmasken: 206, davon serverwirksam 110; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
+Aktionen der Domaenenmasken: 207, davon serverwirksam 111; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
 
 ## Demo- und Festwerte (Stichwortsuche in den Seitenquellen)
 

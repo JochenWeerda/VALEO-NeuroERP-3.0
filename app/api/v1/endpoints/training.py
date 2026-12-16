@@ -369,7 +369,7 @@ async def update_course(item_id: str, payload: Payload, tenant_id: str = Depends
     return _clean(dict(row))
 
 
-@router.delete("/courses/{item_id}", status_code=204, response_class=Response, response_model=None, summary="Course lÃ¶schen", dependencies=SCHREIBEN["PERSONAL"])
+@router.delete("/courses/{item_id}", status_code=204, response_class=Response, response_model=None, summary="Course löschen", dependencies=SCHREIBEN["PERSONAL"])
 async def delete_course(item_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
     deleted = db.execute(
         text("DELETE FROM domain_hr.training_courses WHERE tenant_id=:tenant_id AND id=:id"),
@@ -574,7 +574,7 @@ async def update_certificate(item_id: str, payload: Payload, tenant_id: str = De
     return _clean(dict(row))
 
 
-@router.delete("/certificates/{item_id}", status_code=204, response_class=Response, response_model=None, summary="Certificate lÃ¶schen", dependencies=SCHREIBEN["PERSONAL"])
+@router.delete("/certificates/{item_id}", status_code=204, response_class=Response, response_model=None, summary="Certificate löschen", dependencies=SCHREIBEN["PERSONAL"])
 async def delete_certificate(item_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
     deleted = db.execute(
         text("DELETE FROM domain_hr.employee_certificates WHERE tenant_id=:tenant_id AND id=:id"),
@@ -753,7 +753,7 @@ async def update_checklist(item_id: str, payload: Payload, tenant_id: str = Depe
     return _clean(dict(row))
 
 
-@router.delete("/onboarding/checklists/{item_id}", status_code=204, response_class=Response, response_model=None, summary="Checklist lÃ¶schen", dependencies=SCHREIBEN["PERSONAL"])
+@router.delete("/onboarding/checklists/{item_id}", status_code=204, response_class=Response, response_model=None, summary="Checklist löschen", dependencies=SCHREIBEN["PERSONAL"])
 async def delete_checklist(item_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)):
     deleted = db.execute(
         text("DELETE FROM domain_hr.onboarding_checklists WHERE tenant_id=:tenant_id AND id=:id"),

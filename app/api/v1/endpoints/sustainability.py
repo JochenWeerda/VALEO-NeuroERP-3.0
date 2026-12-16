@@ -2,7 +2,7 @@
 Sustainability API endpoints.
 
 Runtime-only integrations for external sustainability and compliance sources.
-ESG Report (Gap 046): Aggregierte CO2/NÃ¤hrstoff-Berichte fÃ¼r Agrarkonzerne.
+ESG Report (Gap 046): Aggregierte CO2/Nährstoff-Berichte für Agrarkonzerne.
 """
 
 from __future__ import annotations
@@ -275,12 +275,12 @@ async def get_crop_nutrients(
 
 
 # ---------------------------------------------------------------------------
-# ESG Report (Gap 046: Nachhaltigkeit/CO2 Reporting fÃ¼r Agrarkonzerne)
+# ESG Report (Gap 046: Nachhaltigkeit/CO2 Reporting für Agrarkonzerne)
 # ---------------------------------------------------------------------------
 
 
 def _compute_esg_report(*, year: int, customer_id: Optional[str], db: Session) -> dict[str, Any]:
-    """Aggregiert N, P2O5, CO2e aus Lieferscheinen fÃ¼r ESG-Bericht."""
+    """Aggregiert N, P2O5, CO2e aus Lieferscheinen für ESG-Bericht."""
     repo = get_repository(db)
     listed = list_from_store("sales_delivery", skip=0, limit=10_000, repo=repo)
     deliveries = listed.get("data", [])
@@ -344,7 +344,7 @@ async def get_esg_report(
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     """
-    ESG-Bericht: Aggregierte NÃ¤hrstoff- und CO2-Daten aus Lieferscheinen (Gap 046).
+    ESG-Bericht: Aggregierte Nährstoff- und CO2-Daten aus Lieferscheinen (Gap 046).
     ESG-Berichte in <1 Tag erzeugbar.
     """
     return _compute_esg_report(year=year, customer_id=customer_id, db=db)

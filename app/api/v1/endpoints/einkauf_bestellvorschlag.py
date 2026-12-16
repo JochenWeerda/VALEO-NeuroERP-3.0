@@ -1,17 +1,17 @@
 """
-Einkauf â€” Bestell-Vorschlag Endpoints
+Einkauf — Bestell-Vorschlag Endpoints
 
 Bestellvorschlag-Engines (3 Typen):
   GET /einkauf/bestellvorschlaege/lager    â†’ aus Lagerbestand
-  GET /einkauf/bestellvorschlaege/verkauf  â†’ aus offenen VK-AuftrÃ¤gen
+  GET /einkauf/bestellvorschlaege/verkauf  → aus offenen VK-Aufträgen
   GET /einkauf/bestellvorschlaege/rohware  â†’ aus Rohstoff-Bedarf
 
-CRUD BestellvorschlÃ¤ge:
+CRUD Bestellvorschläge:
   GET    /einkauf/bestellvorschlaege        â†’ Liste
   POST   /einkauf/bestellvorschlaege        â†’ Speichern
   GET    /einkauf/bestellvorschlaege/{id}   â†’ Detail
   PUT    /einkauf/bestellvorschlaege/{id}   â†’ Aktualisieren
-  DELETE /einkauf/bestellvorschlaege/{id}   â†’ LÃ¶schen
+  DELETE /einkauf/bestellvorschlaege/{id}   → Löschen
   POST   /einkauf/bestellvorschlaege/{id}/zu-bestellung â†’ Freigabe â†’ Bestellungen
 
 CRUD ArtikelLagerParameter:
@@ -406,7 +406,7 @@ async def vorschlag_rohware(
 
 
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-# BestellvorschlÃ¤ge CRUD
+# Bestellvorschläge CRUD
 # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 @router.get("/einkauf/bestellvorschlaege", summary="Bestellvorschlaege auflisten",
@@ -461,7 +461,7 @@ async def update_bestellvorschlag(
         raise HTTPException(404, "Vorschlag nicht gefunden")
 
 
-@router.delete("/einkauf/bestellvorschlaege/{vorschlag_id}", status_code=204, response_class=Response, response_model=None, summary="Bestellvorschlag lÃ¶schen", dependencies=SCHREIBEN["EINKAUF"])
+@router.delete("/einkauf/bestellvorschlaege/{vorschlag_id}", status_code=204, response_class=Response, response_model=None, summary="Bestellvorschlag löschen", dependencies=SCHREIBEN["EINKAUF"])
 async def delete_bestellvorschlag(
     vorschlag_id: str,
     db: Session = Depends(get_db),
@@ -533,7 +533,7 @@ async def update_artikel_lager_parameter(
         raise HTTPException(404, "Parameter nicht gefunden")
 
 
-@router.delete("/einkauf/artikel-lager-parameter/{param_id}", status_code=204, response_class=Response, response_model=None, summary="Artikel lager parameter lÃ¶schen", dependencies=SCHREIBEN["EINKAUF"])
+@router.delete("/einkauf/artikel-lager-parameter/{param_id}", status_code=204, response_class=Response, response_model=None, summary="Artikel lager parameter löschen", dependencies=SCHREIBEN["EINKAUF"])
 async def delete_artikel_lager_parameter(
     param_id: str,
     db: Session = Depends(get_db),
@@ -654,7 +654,7 @@ async def update_kontrakt(
         raise HTTPException(404, "Kontrakt nicht gefunden")
 
 
-@router.post("/einkauf/kontrakte/{kontrakt_id}/positionen", status_code=201, summary="Kontrakt position hinzufÃ¼gen",
+@router.post("/einkauf/kontrakte/{kontrakt_id}/positionen", status_code=201, summary="Kontrakt position hinzufügen",
     response_model=BestellvorschlagOut, dependencies=SCHREIBEN["EINKAUF"])
 async def add_kontrakt_position(
     kontrakt_id: str,

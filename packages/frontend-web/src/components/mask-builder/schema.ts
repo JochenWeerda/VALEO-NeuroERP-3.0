@@ -102,11 +102,21 @@ export interface ScreenDataSource {
   createLabel?: string
 }
 
-export interface TextFileContentContract {
+/** Lokale Textdatei: wird als UTF-8-Text gesendet. */
+export interface Utf8FileContentContract {
   encoding: 'utf-8'
   maxBytes: number
   accept: ('.csv' | '.txt')[]
 }
+
+/** Lokale Binaerdatei (PDF, Excel): Signatur geprueft, als Base64 ohne Praefix gesendet. */
+export interface Base64FileContentContract {
+  encoding: 'base64'
+  maxBytes: number
+  accept: ('.pdf' | '.xlsx')[]
+}
+
+export type TextFileContentContract = Utf8FileContentContract | Base64FileContentContract
 
 export interface ScreenFieldDefinition {
   fileContent?: TextFileContentContract

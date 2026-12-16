@@ -5,13 +5,17 @@ gehoert in das oeffentliche Repository.
 """
 from __future__ import annotations
 
+import base64
+import csv
 import io
 import json
 from datetime import date
 
 import pytest
-
-from test_beleg_artikel import TID, verbindung  # noqa: F401 - Pruefstand-Fixture wiederverwenden
+from test_beleg_artikel import (  # noqa: F401 - Pruefstand-Fixture wiederverwenden
+    TID,
+    verbindung,
+)
 from test_katalog_register import HEUTE, _app, _provider, _sitzung
 
 FREMD = "fremder-testmandant"
@@ -45,7 +49,11 @@ def _provider_datei(format_: str, inhalt: bytes, zuordnung=None, einstellungen=N
 # ------------------------------------------------------------------------------------------------ ohne Datenbank
 
 def test_zuordnung_wird_gegen_die_zielfelder_geprueft():
-    from app.services.katalog.datei_provider import ZuordnungUngueltig, zielfelder, zuordnung_pruefen
+    from app.services.katalog.datei_provider import (
+        ZuordnungUngueltig,
+        zielfelder,
+        zuordnung_pruefen,
+    )
 
     assert {"sorte", "koerner_je_eh", "z_lizenzgebuehr"} <= {z["feld"] for z in zielfelder("sorte")}
     assert "zulassungsnummer" not in {z["feld"] for z in zielfelder("sorte")}
@@ -273,4 +281,22 @@ def test_http_dateiquellen(verbindung):  # noqa: F811
     assert kaputt.status_code == 422 and "Keine gueltigen Datensaetze" in kaputt.json()["detail"]
     assert stammdaten.post(f"{basis}/gibt-es-nicht/actions/import-text",
                            json={"inhalt": "x", "synthetisch": True}).status_code == 404
+
+    # Dokumentweg der Maske: Excel als Base64 (Feldvertrag encoding base64)
+    from openpyxl import Workbook
+
+    mappe = Workbook()
+    for zeile in csv.reader(io.StringIO(SAAT_CSV), delimiter=";"):
+        mappe.active.append(zeile)
+    puffer = io.BytesIO()
+    mappe.save(puffer)
+    x = stammdaten.post(basis, json={**rumpf, "bezeichnung": "Excel-Probesaat (synthetisch)", "format": "xlsx"}).json()
+    dokument = f"{basis}/{x['id']}/actions/import-dokument"
+    rumpf_dok = {"inhalt": base64.b64encode(puffer.getvalue()).decode(), "datei_name": "m.xlsx", "synthetisch": True}
+    assert lesen.post(dokument, json=rumpf_dok).status_code == 403
+    excel = stammdaten.post(dokument, json=rumpf_dok)
+    assert excel.status_code == 201 and excel.json()["status"] == "fertig", excel.text
+    assert excel.json()["datei_name"] == "m.xlsx" and excel.json()["anzahl_fehlerhaft"] == 1  # SYN-M3 wie in der CSV
+    for falsch in ("kein base64!", "QUJD=", base64.b64encode(b"ABC").decode()):
+        assert stammdaten.post(dokument, json={**rumpf_dok, "inhalt": falsch}).status_code == 422
     assert d["id"] in {z["id"] for z in lesen.get(basis).json()}

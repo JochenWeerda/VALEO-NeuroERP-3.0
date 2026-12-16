@@ -1,5 +1,5 @@
 """
-Process Kernel API â€” Wave 11
+Process Kernel API — Wave 11
 
 Command-Catalog, Policy-Override-Resolution, Exception-Katalog,
 Prozessreferenz-Kontext und Explainability.
@@ -26,7 +26,7 @@ from ....core.action_execution import (
     ActionExecutionService,
     build_action_conflict_error,
 )
-from ....core.action_idempotency import build_idempotency_overview, get_action_idempotency_store
+from ....core.action_idempotency import get_action_idempotency_store
 from ....core.process_commands import get_process_command_catalog
 from ....core.process_references import build_process_reference_context
 from ....core.policy_decisions import PolicyOverrideLayer, resolve_policy_override_layers
@@ -105,7 +105,6 @@ from ....core.slo_definitions import (
 )
 from ....core.mcp_tool_contracts import get_process_kernel_mcp_tools
 from ....core.data_quality_rules import (
-    DQRuleSet,
     validate_datensatz,
     get_default_dq_rulesets,
     get_dq_ruleset_for_entity,
@@ -171,7 +170,6 @@ from ....core.process_routing_contracts import (
     route_nachricht,
 )
 from ....core.data_lineage_contracts import (
-    LineageKnotenTyp,
     get_default_lineage_graph,
 )
 from ....core.feature_flag_contracts import (
@@ -347,6 +345,155 @@ from app.api.v1.schemas.base import BaseSchema
 from app.api.v1.schemas.workflow_trigger_schemas import TriggerRegelOut
 from pydantic import ConfigDict as _ConfigDict
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
+from ....core.trocknungs_abrechnung import (
+    TrocknungsInput,
+    TrocknungsMethode,
+    TrocknungsRegelParametrierung,
+    compute_trocknungs_abrechnung,
+    get_default_trocknungsregeln,
+    validate_trocknungs_ergebnis,
+)
+from ....core.workflow_migrations_guard import (
+    WorkflowDefinitionSnapshot,
+    WorkflowSchrittSnapshot,
+    validate_workflow_migration,
+)
+# === Wave 51: Process Capacity + Workflow Compensation ===
+from app.core.process_capacity_contracts_wave51 import (  # noqa: F401,F811
+    get_default_kapazitaets_regeln, KapazitaetsRegel, KapazitaetsMessung,
+    KapazitaetsPlan, KapazitaetsStatus, KapazitaetsTyp, SkalierungsStrategie,
+)
+from app.core.workflow_compensation_contracts import (  # noqa: F401,F811
+    get_default_saga_instanzen, erstelle_kompensations_plan,
+    SagaInstanz, KompensationsStatus, SagaStatus, KompensationsTyp,
+)
+# === Wave 52: Circuit Breaker + Event Sourcing ===
+from app.core.process_circuit_breaker_contracts import (
+    get_default_circuit_breaker_konfigurationen,
+    CircuitBreakerKonfiguration, CircuitBreakerZustandsRecord,
+    CircuitBreakerZustand,
+)
+from app.core.workflow_event_sourcing_contracts import (  # noqa: F401,F811
+    get_default_ereignis_streams, rekonstruiere_zustand,
+    EreignisStream, WorkflowEreignis, EreignisTyp, ReplayModus,
+)
+# === Wave 53: Rate Limiting + Idempotency ===
+from app.core.process_rate_limit_contracts import (
+    get_default_rate_limit_regeln,
+    RateLimitRegel, RateLimitZaehler, RateLimitFenster,
+    RateLimitGranularitaet,
+)
+from app.core.workflow_idempotency_contracts import (
+    get_default_idempotenz_eintraege, pruefe_idempotenz,
+    DeduplizierungsStrategie,
+)
+# === Wave 54: Retry Policies + Workflow Checkpoints ===
+from app.core.process_retry_contracts import (  # noqa: F401,F811
+    get_default_retry_regeln, RetryRegel, RetryZustand,
+    RetryStrategie, RetryStatus,
+)
+from app.core.workflow_checkpoint_contracts_wave54 import (  # noqa: F401,F811
+    get_default_checkpoint_sequenzen, WorkflowCheckpoint,
+    CheckpointSequenz, CheckpointTyp, CheckpointStatus,
+)
+# === Wave 55: Priority Queue + Rollback ===
+from app.core.process_priority_contracts import (
+    get_default_warteschlangen, PrioritaetsWarteschlange,
+    PrioritaetsAufgabe, AufgabenPrioritaet,
+)
+from app.core.workflow_rollback_contracts import (
+    get_default_rollback_plaene,
+)
+# === Wave 56: Process Dependencies + Workflow Signals ===
+from app.core.process_dependency_contracts import (  # noqa: F401,F811
+    get_default_prozess_graphen, ProzessGraph, ProzessSchritt,
+    AbhaengigkeitsKante, AbhaengigkeitsTyp, SchrittStatus,
+)
+from app.core.workflow_signal_contracts import (
+    get_default_signale, get_default_signal_regeln, verarbeite_signal,
+)
+# === Wave 57: Observability + Workflow Versioning ===
+from app.core.process_observability_contracts import (
+    get_default_traces, get_default_health_report,
+)
+from app.core.workflow_versioning_contracts_wave57 import (  # noqa: F401,F811
+    get_default_migrations_guards, MigrationsGuard,
+    WorkflowSchemaVersion, MigrationsSchritt,
+    VersionsStatus, KompatibilitaetsTyp, MigrationsTyp,
+)
+# === Wave 58: Cost Allocation + Audit Trail ===
+from app.core.process_cost_allocation_contracts import (  # noqa: F401,F811
+    get_default_kosten_allokationen, verteile_kosten,
+    KostenAllokation, KostenPosition, KostenTyp,
+    AllokationsMethode, KostenStatus,
+)
+from app.core.workflow_audit_trail_contracts import (  # noqa: F401,F811
+    get_default_audit_trail, erstelle_audit_eintrag,
+    AuditTrail, AuditEintrag, AuditAktionsTyp,
+    AuditIntegritaetsStatus,
+)
+# === Wave 59: Consent Management + Workflow Triggers ===
+from app.core.process_consent_contracts import (
+    get_default_einwilligungs_register,
+    EinwilligungsTyp,
+)
+from app.core.workflow_trigger_contracts import (
+    get_default_workflow_trigger,
+)
+# === Wave 60: Process Forecasting + Workflow Handover ===
+from app.core.process_forecast_contracts import (
+    get_default_prognosen, Datenpunkt,
+    berechne_gleitenden_durchschnitt, berechne_gewichteten_durchschnitt,
+)
+from app.core.workflow_handover_contracts import (
+    get_default_uebergabe_protokolle,
+)
+# === Wave 61: Quota Management + Workflow Pause ===
+from app.core.process_quota_contracts import (
+    get_default_quota_uebersicht, QuotaRegel,
+    QuotaTyp,
+)
+from app.core.workflow_pause_contracts import (
+    get_default_pause_verlaeufe,
+)
+# === Wave 62: Process Templates + Workflow Deadlines ===
+from app.core.process_template_contracts import (
+    get_default_templates, instanziere_template,
+)
+from app.core.workflow_deadline_contracts import (  # noqa: F401,F811
+    get_default_deadline_monitor, DeadlineMonitor, WorkflowDeadline,
+    DeadlineTyp, DeadlineStatus, EskalationsStufe,
+)
+# === Wave 63: Process Validation + Workflow Collaboration ===
+from app.core.process_validation_contracts import (
+    get_default_validierungs_regeln, validiere_daten,
+)
+from app.core.workflow_collaboration_contracts import (
+    get_default_entscheidungen,
+)
+# === Wave 64: Data Lineage + Process Simulation ===
+from app.core.process_lineage_contracts import (  # noqa: F401
+    get_default_lineage_graph as get_default_process_lineage_graph,
+    LineageGraph, LineageKnoten,
+    LineageKante, LineageKnotenTyp, LineageOperationTyp,
+)
+from app.core.workflow_simulation_contracts_wave64 import (
+    get_default_simulations_laeufe,
+)
+# === Wave 65: Exception Patterns + Remediation ===
+from app.core.process_exception_pattern_contracts import (
+    get_default_ausnahme_signaturen, klassifiziere_ausnahme,
+)
+from app.core.workflow_remediation_contracts import (
+    get_default_playbooks,
+)
+# === Wave 66: Concurrency + Resource Locks ===
+from app.core.process_concurrency_contracts import (
+    get_default_konkurrenz_waechter, KonkurrenzModus,
+)
+from app.core.workflow_resource_lock_contracts import (
+    get_default_resource_locks, erkenne_deadlock,
+)
 
 router = APIRouter(prefix="/process", tags=["process-kernel", "commands"])
 
@@ -385,7 +532,7 @@ _EXCEPTION_CATALOGS: dict[str, ProcessExceptionCatalog] = {
 
 @router.get("/commands", response_model=ProcessKernelOut, summary="Commands abrufen")
 def get_commands() -> dict[str, Any]:
-    """Liefert den vollstÃ¤ndigen Process-Command-Katalog."""
+    """Liefert den vollständigen Process-Command-Katalog."""
     catalog = get_process_command_catalog()
     return {
         "commands": [cmd.model_dump(mode="json") for cmd in catalog],
@@ -400,7 +547,7 @@ def get_commands() -> dict[str, Any]:
 
 @router.post("/policy/resolve", response_model=ProcessKernelOut, summary="Policy resolve", dependencies=SCHREIBEN["BERECHNEN"])
 def resolve_policy(body: dict) -> dict[str, Any]:
-    """LÃ¶st Policy-Override-Schichten auf und gibt die wirksame Entscheidung zurÃ¼ck."""
+    """Löst Policy-Override-Schichten auf und gibt die wirksame Entscheidung zurück."""
     rule_id: str = body.get("rule_id", "")
     if not rule_id:
         raise HTTPException(status_code=422, detail="rule_id is required")
@@ -417,10 +564,10 @@ def resolve_policy(body: dict) -> dict[str, Any]:
 
 @router.get("/exceptions/{process_key}", response_model=ProcessKernelOut, summary="Exception catalog abrufen")
 def get_exception_catalog(process_key: str) -> dict[str, Any]:
-    """Liefert den Ausnahmekatalog fÃ¼r einen Prozesskern-SchlÃ¼ssel."""
+    """Liefert den Ausnahmekatalog für einen Prozesskern-Schlüssel."""
     catalog = _EXCEPTION_CATALOGS.get(process_key)
     if catalog is None:
-        raise HTTPException(status_code=404, detail=f"Kein Ausnahmekatalog fÃ¼r Prozess '{process_key}'")
+        raise HTTPException(status_code=404, detail=f"Kein Ausnahmekatalog für Prozess '{process_key}'")
     return {
         **catalog.model_dump(mode="json"),
         "rule_count": len(catalog.rules),
@@ -434,7 +581,7 @@ def get_exception_catalog(process_key: str) -> dict[str, Any]:
 
 @router.post("/references", response_model=ProcessKernelOut, summary="Reference build", dependencies=SCHREIBEN["FACHLICH"])
 def build_reference(body: dict) -> dict[str, Any]:
-    """Baut einen Prozessreferenz-Kontext fÃ¼r den Kernprozess."""
+    """Baut einen Prozessreferenz-Kontext für den Kernprozess."""
     process_key: str = body.get("process_key", "")
     anchor_entity: str = body.get("anchor_entity", "")
     anchor_id: str = body.get("anchor_id", "")
@@ -457,7 +604,7 @@ def build_reference(body: dict) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# AP5: Finance Follow-up â€” Agrar Settlement Referenz
+# AP5: Finance Follow-up — Agrar Settlement Referenz
 # ---------------------------------------------------------------------------
 
 @router.post("/references/agrar/settlement", response_model=ProcessKernelOut, summary="Agrar settlement ref build", dependencies=SCHREIBEN["FACHLICH"])
@@ -505,7 +652,7 @@ def build_explainability(body: dict) -> dict[str, Any]:
 # Wave 17: Action Execution Layer
 # ---------------------------------------------------------------------------
 
-@router.post("/actions/execute", response_model=ProcessKernelOut, summary="Action ausfÃ¼hren", dependencies=SCHREIBEN["FACHLICH"])
+@router.post("/actions/execute", response_model=ProcessKernelOut, summary="Action ausführen", dependencies=SCHREIBEN["FACHLICH"])
 def execute_action(
     body: ActionExecutionRequest,
     db: Session = Depends(get_db),
@@ -721,11 +868,11 @@ def evaluate_settlement_completion_contract(
 @router.get("/settlement/audit-chain/{settlement_id}", response_model=ProcessKernelOut, summary="Settlement audit chain abrufen")
 def get_settlement_audit_chain(settlement_id: str) -> dict[str, Any]:
     """
-    Liefert die vollstÃ¤ndige GoBD-konforme Audit-Hash-Kette eines Settlements.
+    Liefert die vollständige GoBD-konforme Audit-Hash-Kette eines Settlements.
 
-    Jedes Glied enthÃ¤lt SHA-256(previous_hash + Payload), sodass nachtrÃ¤gliche
-    Manipulation einzelner EintrÃ¤ge die gesamte Kette invalidiert.
-    Rechtsgrundlage: GoBD Rz. 108-112 (UnverÃ¤nderbarkeit des Buchungsjournals).
+    Jedes Glied enthält SHA-256(previous_hash + Payload), sodass nachträgliche
+    Manipulation einzelner Einträge die gesamte Kette invalidiert.
+    Rechtsgrundlage: GoBD Rz. 108-112 (Unveränderbarkeit des Buchungsjournals).
     """
     # In Produktion: Kette aus DB laden; hier: Demo-Kette mit einem Anker-Link
     chain = build_genesis_chain(
@@ -756,14 +903,14 @@ def create_settlement_audit_chain_anchor(settlement_id: str, payload: dict | Non
 
 
 # ---------------------------------------------------------------------------
-# Wave 20 AP5: GoBD-VollstÃ¤ndigkeitsprÃ¼fung
+# Wave 20 AP5: GoBD-Vollständigkeitsprüfung
 # ---------------------------------------------------------------------------
 
 
 @router.get("/settlement/gobd-check/{settlement_id}", response_model=ProcessKernelOut, summary="Settlement gobd check abrufen")
 def get_settlement_gobd_check(settlement_id: str) -> dict[str, Any]:
     """
-    GoBD-Pflicht-Check fÃ¼r ein Settlement.
+    GoBD-Pflicht-Check für ein Settlement.
 
     Prueft ob alle Pflichtfelder (Belegnummer, Buchungsdatum, Betrag, Gegenkonto,
     Audit-Hash, Prozessreferenz) vorhanden sind. `compliant=True` bedeutet:
@@ -987,19 +1134,6 @@ def get_tenant_prozess_steps(prozess_key: str) -> dict[str, Any]:
 # Wave 26 AP3: Trocknungsabrechnung-Vorschau
 # ---------------------------------------------------------------------------
 
-from ....core.trocknungs_abrechnung import (
-    TrocknungsInput,
-    TrocknungsMethode,
-    TrocknungsRegelParametrierung,
-    compute_trocknungs_abrechnung,
-    get_default_trocknungsregeln,
-    validate_trocknungs_ergebnis,
-)
-from ....core.workflow_migrations_guard import (
-    WorkflowDefinitionSnapshot,
-    WorkflowSchrittSnapshot,
-    validate_workflow_migration,
-)
 
 
 @router.get("/trocknungs-abrechnung/preview/{settlement_id}", response_model=ProcessKernelOut, summary="Trocknungs preview abrufen")
@@ -1092,7 +1226,7 @@ def get_sla_eskalationen(
     """
     Wertet alle Default-SLA-Policies fuer eine gegebene Ist-Dauer aus.
 
-    ?ist_dauer_stunden=  â€” Anzahl vergangener Stunden (fuer Demo-/Test-Zwecke).
+    ?ist_dauer_stunden=  — Anzahl vergangener Stunden (fuer Demo-/Test-Zwecke).
     """
     from decimal import Decimal
     policies = get_default_sla_eskalations_policies()
@@ -1146,7 +1280,7 @@ def get_otel_span_registry(domain: str = "") -> dict[str, Any]:
     """
     Gibt registrierte OpenTelemetry Span-Contracts zurueck.
 
-    ?domain=  â€” Optional: Filtert nach Domain (agrar, finance, workflow, compliance, process).
+    ?domain=  — Optional: Filtert nach Domain (agrar, finance, workflow, compliance, process).
     """
     registry = get_process_kernel_spans()
     if domain:
@@ -1217,7 +1351,7 @@ def get_query_registry(prozess_key: str = "") -> dict[str, Any]:
     """
     Gibt registrierte Query-Contracts zurueck.
 
-    ?prozess_key= â€” Optional: Filtert nach Prozess-Key.
+    ?prozess_key= — Optional: Filtert nach Prozess-Key.
     """
     registry = get_process_kernel_queries()
     if prozess_key:
@@ -1265,7 +1399,7 @@ def get_slo_registry(dienst: str = "") -> dict[str, Any]:
     """
     Gibt registrierte SLO-Definitionen zurueck.
 
-    ?dienst= â€” Optional: Filtert nach Dienst.
+    ?dienst= — Optional: Filtert nach Dienst.
     """
     registry = get_process_kernel_slos()
     if dienst:
@@ -1279,7 +1413,7 @@ def get_slo_registry(dienst: str = "") -> dict[str, Any]:
     return registry.as_dict()
 
 
-@router.post("/slo/check", response_model=ProcessKernelOut, summary="Slo prÃ¼fen",
+@router.post("/slo/check", response_model=ProcessKernelOut, summary="Slo prüfen",
              dependencies=[*SCHREIBEN["BERECHNEN"], Depends(reject_nonfinite_slo_json)])
 def check_slo(body: SloCheckIn) -> dict[str, Any]:
     """Check the explicit measurement; null is unknown and never synthetic zero."""
@@ -1302,10 +1436,10 @@ def get_mcp_tool_registry(domain: str = "") -> dict[str, Any]:
     """
     Gibt MCP/OpenAPI Tool-Contracts fuer externe Agenten zurueck.
 
-    ?domain= â€” Optional: Filtert nach Domain (agrar, finance, workflow, ...).
+    ?domain= — Optional: Filtert nach Domain (agrar, finance, workflow, ...).
     """
     registry = get_process_kernel_mcp_tools()
-    # as_mcp_tool() gibt nur name/description/inputSchema zurueck â€”
+    # as_mcp_tool() gibt nur name/description/inputSchema zurueck —
     # kein api_endpoint oder interne Felder (Informationsminimierung).
     if domain:
         tools = registry.by_domain(domain)
@@ -1372,7 +1506,7 @@ def get_dashboard_snapshots(typ: str = "") -> dict[str, Any]:
     """
     Gibt Dashboard-Snapshot-Definitionen zurueck.
 
-    ?typ= â€” Optional: Filtert nach SnapshotTyp (z.B. FINANCE_KPIS).
+    ?typ= — Optional: Filtert nach SnapshotTyp (z.B. FINANCE_KPIS).
     """
     registry = get_default_dashboard_snapshots()
     if typ:
@@ -1386,7 +1520,7 @@ def get_dashboard_snapshots(typ: str = "") -> dict[str, Any]:
     return registry.as_dict()
 
 
-@router.post("/dashboards/rebuild", response_model=ProcessKernelOut, summary="Dashboard rebuild auslÃ¶sen", dependencies=SCHREIBEN["FACHLICH"])
+@router.post("/dashboards/rebuild", response_model=ProcessKernelOut, summary="Dashboard rebuild auslösen", dependencies=SCHREIBEN["FACHLICH"])
 def trigger_dashboard_rebuild(body: dict) -> dict[str, Any]:
     """
     Loest einen manuellen Snapshot-Rebuild aus.
@@ -1429,7 +1563,7 @@ def get_query_fallbacks(domain: str = "") -> dict[str, Any]:
     """
     Gibt Query-Fallback-Regeln zurueck.
 
-    ?domain= â€” Optional: Filtert nach Domain (finance, agrar, compliance, workflow).
+    ?domain= — Optional: Filtert nach Domain (finance, agrar, compliance, workflow).
     """
     regeln = get_default_fallback_rules()
     if domain:
@@ -1479,7 +1613,7 @@ def evaluate_query_fallback(body: dict) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 33 â€” AP3: GET /process/bulk-limits + POST /process/bulk-operations/validate
+# Wave 33 — AP3: GET /process/bulk-limits + POST /process/bulk-operations/validate
 # ---------------------------------------------------------------------------
 
 @router.get("/bulk-limits", response_model=ProcessKernelOut, summary="Bulk limits abrufen")
@@ -1640,7 +1774,7 @@ def evaluate_bulk_operation_with_dq(body: dict | None = None) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 33 â€” AP6: GET /process/jobs + POST /process/jobs/enqueue
+# Wave 33 — AP6: GET /process/jobs + POST /process/jobs/enqueue
 # ---------------------------------------------------------------------------
 
 @router.get("/jobs", response_model=ProcessKernelOut, summary="Job types auflisten")
@@ -1809,7 +1943,7 @@ def get_jobs_heartbeat_recovery() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 34 â€” AP3: GET /process/rate-limits + POST /process/rate-limits/check
+# Wave 34 — AP3: GET /process/rate-limits + POST /process/rate-limits/check
 # ---------------------------------------------------------------------------
 
 @router.get("/rate-limits", response_model=ProcessKernelOut, summary="Rate limit policies abrufen")
@@ -1844,7 +1978,7 @@ def get_rate_limit_policies(domain: str = "") -> dict[str, Any]:
     }
 
 
-@router.post("/rate-limits/check", response_model=ProcessKernelOut, summary="Rate limit prÃ¼fen", dependencies=SCHREIBEN["BERECHNEN"])
+@router.post("/rate-limits/check", response_model=ProcessKernelOut, summary="Rate limit prüfen", dependencies=SCHREIBEN["BERECHNEN"])
 def check_rate_limit(body: dict = None) -> dict[str, Any]:
     """
     Prueft ob ein Request das Rate-Limit ueberschreitet.
@@ -1890,7 +2024,7 @@ def check_rate_limit(body: dict = None) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 34 â€” AP6: GET /process/security/controls + POST /process/security/rbac-check
+# Wave 34 — AP6: GET /process/security/controls + POST /process/security/rbac-check
 # ---------------------------------------------------------------------------
 
 @router.get("/security/controls", response_model=ProcessKernelOut, summary="Security controls abrufen")
@@ -1928,7 +2062,7 @@ def get_security_controls(kategorie: str = "") -> dict[str, Any]:
     }
 
 
-@router.post("/security/rbac-check", response_model=ProcessKernelOut, summary="Rbac permission prÃ¼fen", dependencies=SCHREIBEN["BERECHNEN"])
+@router.post("/security/rbac-check", response_model=ProcessKernelOut, summary="Rbac permission prüfen", dependencies=SCHREIBEN["BERECHNEN"])
 def check_rbac_permission(body: dict = None) -> dict[str, Any]:
     """
     Prueft eine RBAC-Permission fuer eine Rolle.
@@ -1974,7 +2108,7 @@ def check_rbac_permission(body: dict = None) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 35 â€” AP3: GET /process/inline-validations + POST /process/inline-validations/validate
+# Wave 35 — AP3: GET /process/inline-validations + POST /process/inline-validations/validate
 # ---------------------------------------------------------------------------
 
 @router.get("/inline-validations", response_model=ProcessKernelOut, summary="Inline validations abrufen")
@@ -2007,7 +2141,7 @@ def get_inline_validations(domain: str = "") -> dict[str, Any]:
     }
 
 
-@router.post("/inline-validations/validate", response_model=ProcessKernelOut, summary="Inline validation ausfÃ¼hren", dependencies=SCHREIBEN["BERECHNEN"])
+@router.post("/inline-validations/validate", response_model=ProcessKernelOut, summary="Inline validation ausführen", dependencies=SCHREIBEN["BERECHNEN"])
 def run_inline_validation(body: dict = None) -> dict[str, Any]:
     """
     Validiert einen Eingabewert gegen die Regeln eines Feldes.
@@ -2037,7 +2171,7 @@ def run_inline_validation(body: dict = None) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 35 â€” AP6: GET /process/error-guidance + POST /process/error-guidance/evaluate
+# Wave 35 — AP6: GET /process/error-guidance + POST /process/error-guidance/evaluate
 # ---------------------------------------------------------------------------
 
 @router.get("/error-guidance", response_model=ProcessKernelOut, summary="Error guidance rules abrufen")
@@ -2117,7 +2251,7 @@ def evaluate_error_guidance_endpoint(body: dict = None) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 36 â€” AP1: GET /process/edi/partners
+# Wave 36 — AP1: GET /process/edi/partners
 # ---------------------------------------------------------------------------
 
 @router.get("/edi/partners", response_model=ProcessKernelOut, summary="Edi partners abrufen")
@@ -2126,7 +2260,7 @@ def get_edi_partners(
     standard: str = "",
 ) -> dict[str, Any]:
     """
-    Gibt EDI-Partner zurÃ¼ck.
+    Gibt EDI-Partner zurück.
 
     Query-Parameter:
     - typ:      Filtert nach EDIPartnerTyp (z.B. LIEFERANT, KUNDE)
@@ -2164,12 +2298,12 @@ def get_edi_partners(
 
 
 # ---------------------------------------------------------------------------
-# Wave 36 â€” AP2: GET /process/edi/nachrichtentypen
+# Wave 36 — AP2: GET /process/edi/nachrichtentypen
 # ---------------------------------------------------------------------------
 
 @router.get("/edi/nachrichtentypen", response_model=ProcessKernelOut, summary="Edi nachrichtentypen abrufen")
 def get_edi_nachrichtentypen() -> dict[str, Any]:
-    """Gibt den EDI-Nachrichtentyp-Katalog zurÃ¼ck."""
+    """Gibt den EDI-Nachrichtentyp-Katalog zurück."""
     katalog = get_edi_nachrichtentyp_katalog()
     return {
         "typ_count": len(katalog),
@@ -2179,7 +2313,7 @@ def get_edi_nachrichtentypen() -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 36 â€” AP3: POST /process/supply-chain/eta
+# Wave 36 — AP3: POST /process/supply-chain/eta
 # ---------------------------------------------------------------------------
 
 @router.post("/supply-chain/eta", response_model=ProcessKernelOut, summary="Lieferung eta berechne", dependencies=SCHREIBEN["FACHLICH"])
@@ -2198,7 +2332,7 @@ def berechne_lieferung_eta(body: dict = None) -> dict[str, Any]:
     Optionale Felder:
     - zwischenstopps:    Anzahl Zwischenstopps (default 0)
     - zoll_erforderlich: Boolean (default false)
-    - priorisiert:       Boolean â€” reduzierter Zeitpuffer (default false)
+    - priorisiert:       Boolean — reduzierter Zeitpuffer (default false)
     """
     if body is None:
         body = {}
@@ -2256,7 +2390,7 @@ def berechne_lieferung_eta(body: dict = None) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 36 â€” AP4: POST /process/supply-chain/status
+# Wave 36 — AP4: POST /process/supply-chain/status
 # ---------------------------------------------------------------------------
 
 @router.post("/supply-chain/status", response_model=ProcessKernelOut, summary="Supply chain status bewerte", dependencies=SCHREIBEN["FACHLICH"])
@@ -2269,7 +2403,7 @@ def bewerte_supply_chain_status(body: dict = None) -> dict[str, Any]:
     - aktuelle_phase: LieferkettenPhase (z.B. TRANSPORT_EINGEHEND)
 
     Optionale Felder:
-    - verzoegerung_stunden: Zeitliche VerzÃ¶gerung â†’ erzeugt Abweichungsalarm
+    - verzoegerung_stunden: Zeitliche Verzögerung → erzeugt Abweichungsalarm
     - soll_menge / ist_menge: Mengenangaben â†’ erzeugt Mengenabweichungsalarm
     """
     if body is None:
@@ -2318,7 +2452,7 @@ def bewerte_supply_chain_status(body: dict = None) -> dict[str, Any]:
             soll_f = float(soll)
             ist_f = float(ist)
         except (TypeError, ValueError):
-            raise HTTPException(status_code=422, detail="soll_menge und ist_menge mÃ¼ssen Zahlen sein")
+            raise HTTPException(status_code=422, detail="soll_menge und ist_menge müssen Zahlen sein")
         try:
             alarm = bewerte_mengenabweichung(
                 lieferung_id=lieferung_id,
@@ -2340,13 +2474,13 @@ def bewerte_supply_chain_status(body: dict = None) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 37 â€” AP1: GET /process/dms/erkennungsregeln
+# Wave 37 — AP1: GET /process/dms/erkennungsregeln
 # ---------------------------------------------------------------------------
 
 @router.get("/dms/erkennungsregeln", response_model=ProcessKernelOut, summary="Dms erkennungsregeln abrufen")
 def get_dms_erkennungsregeln(dokument_typ: str = "") -> dict[str, Any]:
     """
-    Gibt DMS-Erkennungsregeln zurÃ¼ck.
+    Gibt DMS-Erkennungsregeln zurück.
 
     Query-Parameter:
     - dokument_typ: Filtert auf einen bestimmten DokumentTyp (z.B. EINGANGSRECHNUNG)
@@ -2372,7 +2506,7 @@ def get_dms_erkennungsregeln(dokument_typ: str = "") -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 37 â€” AP2: POST /process/dms/classify
+# Wave 37 — AP2: POST /process/dms/classify
 # ---------------------------------------------------------------------------
 
 @router.post("/dms/classify", response_model=ProcessKernelOut, summary="Dokument classify", dependencies=SCHREIBEN["BERECHNEN"])
@@ -2384,8 +2518,8 @@ def classify_dokument(body: dict = None) -> dict[str, Any]:
     - dokument_id: DMS-interne Dokument-ID
     - volltext:    OCR-Volltext des Dokuments
 
-    RÃ¼ckgabe: erkannter DokumentTyp, Confidence, gematchte SchlagwÃ¶rter,
-    Alternativen, Hinweis ob manuelle PrÃ¼fung erforderlich.
+    Rückgabe: erkannter DokumentTyp, Confidence, gematchte Schlagwörter,
+    Alternativen, Hinweis ob manuelle Prüfung erforderlich.
     """
     if body is None:
         body = {}
@@ -2404,7 +2538,7 @@ def classify_dokument(body: dict = None) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 37 â€” AP3: GET /process/agent-tools
+# Wave 37 — AP3: GET /process/agent-tools
 # ---------------------------------------------------------------------------
 
 @router.get("/agent-tools", response_model=ProcessKernelOut, summary="Agent tools abrufen")
@@ -2413,7 +2547,7 @@ def get_agent_tools(
     autorisierung: str = "",
 ) -> dict[str, Any]:
     """
-    Gibt registrierte Agent-Tools zurÃ¼ck.
+    Gibt registrierte Agent-Tools zurück.
 
     Query-Parameter:
     - kategorie:    Filtert nach AgentKategorie (z.B. RECHERCHE, TRANSAKTION)
@@ -2455,7 +2589,7 @@ def get_agent_tools(
 
 
 # ---------------------------------------------------------------------------
-# Wave 37 â€” AP4: POST /process/agent-tools/match
+# Wave 37 — AP4: POST /process/agent-tools/match
 # ---------------------------------------------------------------------------
 
 @router.post("/agent-tools/match", response_model=ProcessKernelOut, summary="Agent capabilities match", dependencies=SCHREIBEN["FACHLICH"])
@@ -2482,7 +2616,7 @@ def match_agent_capabilities(body: dict = None) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 38 â€” AP1: GET /process/sustainability/esg-bericht
+# Wave 38 — AP1: GET /process/sustainability/esg-bericht
 # ---------------------------------------------------------------------------
 
 @router.get("/sustainability/esg-bericht", response_model=ProcessKernelOut, summary="Esg bericht abrufen")
@@ -2491,7 +2625,7 @@ def get_esg_bericht(
     jahr: int = 2026,
 ) -> dict[str, Any]:
     """
-    Gibt einen ESG-Bericht mit CO2-Bilanz und Nachhaltigkeitskennzahlen zurÃ¼ck.
+    Gibt einen ESG-Bericht mit CO2-Bilanz und Nachhaltigkeitskennzahlen zurück.
 
     Query-Parameter:
     - tenant_id: Tenant-ID (default: TENANT-001)
@@ -2507,20 +2641,20 @@ def get_esg_bericht(
 
 
 # ---------------------------------------------------------------------------
-# Wave 38 â€” AP2: POST /process/sustainability/co2-berechnen
+# Wave 38 — AP2: POST /process/sustainability/co2-berechnen
 # ---------------------------------------------------------------------------
 
 @router.post("/sustainability/co2-berechnen", response_model=ProcessKernelOut, summary="Co2 position berechne", dependencies=SCHREIBEN["FACHLICH"])
 def berechne_co2_position(body: dict = None) -> dict[str, Any]:
     """
-    Berechnet CO2e fÃ¼r eine einzelne Transport- oder Energieposition.
+    Berechnet CO2e für eine einzelne Transport- oder Energieposition.
 
     Transport-Body:
     - positions_id: ID der Position
     - typ:          "TRANSPORT" | "ENERGIE"
     - kategorie:    EmissionsKategorie (z.B. TRANSPORT_LKW, ENERGIE_STROM)
-    - menge:        Menge (fÃ¼r Transport: Tonnen; fÃ¼r Energie: kWh)
-    - distanz_km:   Nur fÃ¼r Transport: StreckenlÃ¤nge in km
+    - menge:        Menge (für Transport: Tonnen; für Energie: kWh)
+    - distanz_km:   Nur für Transport: Streckenlänge in km
 
     Energie-Body:
     - positions_id, typ="ENERGIE", kategorie, menge (kWh)
@@ -2571,7 +2705,7 @@ def berechne_co2_position(body: dict = None) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 38 â€” AP3: GET /process/benchmark/report
+# Wave 38 — AP3: GET /process/benchmark/report
 # ---------------------------------------------------------------------------
 
 @router.get("/benchmark/report", response_model=ProcessKernelOut, summary="Benchmark report abrufen")
@@ -2580,7 +2714,7 @@ def get_benchmark_report(
     kategorie: str = "",
 ) -> dict[str, Any]:
     """
-    Gibt den Benchmark-Report einer Genossenschaft zurÃ¼ck.
+    Gibt den Benchmark-Report einer Genossenschaft zurück.
 
     Query-Parameter:
     - tenant_id: Tenant-ID (default: TENANT-001)
@@ -2603,7 +2737,7 @@ def get_benchmark_report(
 
 
 # ---------------------------------------------------------------------------
-# Wave 38 â€” AP4: POST /process/benchmark/perzentile
+# Wave 38 — AP4: POST /process/benchmark/perzentile
 # ---------------------------------------------------------------------------
 
 @router.post("/benchmark/perzentile", response_model=ProcessKernelOut, summary="Perzentile berechne", dependencies=SCHREIBEN["FACHLICH"])
@@ -2614,7 +2748,7 @@ def berechne_perzentile(body: dict = None) -> dict[str, Any]:
     Body-Felder:
     - werte:        Liste von Zahlen (Branchenverteilung)
     - eigenwert:    Eigener Wert zum Einordnen (optional)
-    - kennzahl_id:  Bezeichner (optional, fÃ¼r RÃ¼ckgabe)
+    - kennzahl_id:  Bezeichner (optional, für Rückgabe)
     """
     if body is None:
         body = {}
@@ -2629,7 +2763,7 @@ def berechne_perzentile(body: dict = None) -> dict[str, Any]:
     try:
         werte = [float(v) for v in werte_raw]
     except (TypeError, ValueError):
-        raise HTTPException(status_code=422, detail="Alle Werte mÃ¼ssen Zahlen sein")
+        raise HTTPException(status_code=422, detail="Alle Werte müssen Zahlen sein")
 
     try:
         perzentile = berechne_branchenperzentile(werte)
@@ -2648,7 +2782,7 @@ def berechne_perzentile(body: dict = None) -> dict[str, Any]:
             eigenwert = float(eigenwert_raw)
         except (TypeError, ValueError):
             raise HTTPException(status_code=422, detail="eigenwert muss eine Zahl sein")
-        # Trend-Berechnung: prÃ¼fe wo der Eigenwert im Feld steht
+        # Trend-Berechnung: prüfe wo der Eigenwert im Feld steht
         p25 = perzentile["p25"]
         p75 = perzentile["p75"]
         p90 = perzentile["p90"]
@@ -2667,7 +2801,7 @@ def berechne_perzentile(body: dict = None) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 39 â€” AP1: GET /process/surfacing/regeln
+# Wave 39 — AP1: GET /process/surfacing/regeln
 # ---------------------------------------------------------------------------
 
 @router.get("/surfacing/regeln", response_model=ProcessKernelOut, summary="Surfacing regeln abrufen")
@@ -2676,7 +2810,7 @@ def get_surfacing_regeln(
     kontext: str = "",
 ) -> dict[str, Any]:
     """
-    Gibt Command-Surfacing-Regeln zurÃ¼ck.
+    Gibt Command-Surfacing-Regeln zurück.
 
     Query-Parameter:
     - domain:   Filtert nach Domain (z.B. agrar, finance)
@@ -2706,13 +2840,13 @@ def get_surfacing_regeln(
 
 
 # ---------------------------------------------------------------------------
-# Wave 39 â€” AP2: POST /process/surfacing/manifest
+# Wave 39 — AP2: POST /process/surfacing/manifest
 # ---------------------------------------------------------------------------
 
 @router.post("/surfacing/manifest", response_model=ProcessKernelOut, summary="Surfacing manifest berechne", dependencies=SCHREIBEN["FACHLICH"])
 def berechne_surfacing_manifest(body: dict = None) -> dict[str, Any]:
     """
-    Berechnet das Command-Surfacing-Manifest fÃ¼r einen User/Kontext.
+    Berechnet das Command-Surfacing-Manifest für einen User/Kontext.
 
     Pflichtfelder:
     - rolle:    Benutzerrolle (z.B. sachbearbeiter, leiter, admin)
@@ -2721,7 +2855,7 @@ def berechne_surfacing_manifest(body: dict = None) -> dict[str, Any]:
 
     Optionale Felder:
     - domain:      Domain-Filter (z.B. agrar, finance)
-    - command_id:  PrÃ¼ft nur diesen einen Command
+    - command_id:  Prüft nur diesen einen Command
     """
     if body is None:
         body = {}
@@ -2766,7 +2900,7 @@ def berechne_surfacing_manifest(body: dict = None) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 39 â€” AP3: GET /process/notifications/abonnements
+# Wave 39 — AP3: GET /process/notifications/abonnements
 # ---------------------------------------------------------------------------
 
 @router.get("/notifications/abonnements", response_model=ProcessKernelOut, summary="Notification abonnements abrufen")
@@ -2775,10 +2909,10 @@ def get_notification_abonnements(
     ausloeser: str = "",
 ) -> dict[str, Any]:
     """
-    Gibt Benachrichtigungs-Abonnements zurÃ¼ck.
+    Gibt Benachrichtigungs-Abonnements zurück.
 
     Query-Parameter:
-    - rolle:     Filtert nach EmpfÃ¤nger-Rolle
+    - rolle:     Filtert nach Empfänger-Rolle
     - ausloeser: Filtert nach NotifikationsAusloeser (z.B. FREIGABE_ERFORDERLICH)
     """
     abos = get_default_abonnements()
@@ -2793,7 +2927,7 @@ def get_notification_abonnements(
         except ValueError:
             raise HTTPException(
                 status_code=422,
-                detail=f"Unbekannter AuslÃ¶ser '{ausloeser}'. "
+                detail=f"Unbekannter Auslöser '{ausloeser}'. "
                        f"Erlaubt: {[e.value for e in NotifikationsAusloeser]}",
             )
 
@@ -2809,13 +2943,13 @@ def get_notification_abonnements(
 
 
 # ---------------------------------------------------------------------------
-# Wave 39 â€” AP4: POST /process/notifications/route
+# Wave 39 — AP4: POST /process/notifications/route
 # ---------------------------------------------------------------------------
 
 @router.post("/notifications/route", response_model=ProcessKernelOut, summary="Notification route", dependencies=SCHREIBEN["FACHLICH"])
 def route_notification(body: dict = None) -> dict[str, Any]:
     """
-    Berechnet Routing fÃ¼r eine Benachrichtigung (EmpfÃ¤nger + KanÃ¤le).
+    Berechnet Routing für eine Benachrichtigung (Empfänger + Kanäle).
 
     Pflichtfelder:
     - ausloeser: NotifikationsAusloeser (z.B. FREIGABE_ERFORDERLICH)
@@ -2823,7 +2957,7 @@ def route_notification(body: dict = None) -> dict[str, Any]:
     Optionale Felder:
     - domain:       Domain-Filter
     - prozess_typ:  Prozesstyp-Filter
-    - nachricht_id: ID fÃ¼r die erzeugte Nachricht
+    - nachricht_id: ID für die erzeugte Nachricht
     - titel:        Nachrichtentitel
     - inhalt:       Nachrichteninhalt
     """
@@ -2839,7 +2973,7 @@ def route_notification(body: dict = None) -> dict[str, Any]:
     except ValueError:
         raise HTTPException(
             status_code=422,
-            detail=f"Unbekannter AuslÃ¶ser '{ausloeser_str}'. "
+            detail=f"Unbekannter Auslöser '{ausloeser_str}'. "
                    f"Erlaubt: {[e.value for e in NotifikationsAusloeser]}",
         )
 
@@ -2851,7 +2985,7 @@ def route_notification(body: dict = None) -> dict[str, Any]:
 
     result: dict[str, Any] = routing.as_dict()
 
-    # Optional: vollstÃ¤ndige Nachricht erzeugen
+    # Optional: vollständige Nachricht erzeugen
     titel = body.get("titel", "")
     inhalt = body.get("inhalt", "")
     nachricht_id = body.get("nachricht_id", "")
@@ -2870,7 +3004,7 @@ def route_notification(body: dict = None) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 40 â€” AP1: GET /process/workflow-versioning/definitionen
+# Wave 40 — AP1: GET /process/workflow-versioning/definitionen
 # ---------------------------------------------------------------------------
 
 @router.get("/workflow-versioning/definitionen", response_model=ProcessKernelOut, summary="Workflow definitionen abrufen")
@@ -2879,7 +3013,7 @@ def get_workflow_definitionen(
     status: str = "",
 ) -> dict[str, Any]:
     """
-    Gibt Workflow-Definitionen zurÃ¼ck.
+    Gibt Workflow-Definitionen zurück.
 
     Query-Parameter:
     - workflow_typ: Filtert nach Workflow-Typ (z.B. kontrakt_annahme)
@@ -2912,13 +3046,13 @@ def get_workflow_definitionen(
 
 
 # ---------------------------------------------------------------------------
-# Wave 40 â€” AP2: POST /process/workflow-versioning/migration-pruefen
+# Wave 40 — AP2: POST /process/workflow-versioning/migration-pruefen
 # ---------------------------------------------------------------------------
 
 @router.post("/workflow-versioning/migration-pruefen", response_model=ProcessKernelOut, summary="Workflow migration pruefe", dependencies=SCHREIBEN["FACHLICH"])
 def pruefe_workflow_migration(body: dict = None) -> dict[str, Any]:
     """
-    PrÃ¼ft ob eine Workflow-Instanz auf eine Ziel-Definition migriert werden kann.
+    Prüft ob eine Workflow-Instanz auf eine Ziel-Definition migriert werden kann.
 
     Pflichtfelder:
     - instanz_id:       ID der laufenden Instanz
@@ -2964,7 +3098,7 @@ def pruefe_workflow_migration(body: dict = None) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 40 â€” AP3: GET /process/audit-trail/beispiel
+# Wave 40 — AP3: GET /process/audit-trail/beispiel
 # ---------------------------------------------------------------------------
 
 @router.get("/audit-trail/beispiel", response_model=ProcessKernelOut, summary="Audit trail beispiel abrufen")
@@ -2973,7 +3107,7 @@ def get_audit_trail_beispiel(
     kontrakt_id: str = "KT-2026-0042",
 ) -> dict[str, Any]:
     """
-    Gibt eine Beispiel-Audit-Kette mit Hash-Verkettung zurÃ¼ck.
+    Gibt eine Beispiel-Audit-Kette mit Hash-Verkettung zurück.
 
     Query-Parameter:
     - tenant_id:    Tenant-ID (default: TENANT-001)
@@ -2984,18 +3118,18 @@ def get_audit_trail_beispiel(
 
 
 # ---------------------------------------------------------------------------
-# Wave 40 â€” AP4: POST /process/audit-trail/integritaet-pruefen
+# Wave 40 — AP4: POST /process/audit-trail/integritaet-pruefen
 # ---------------------------------------------------------------------------
 
 @router.post("/audit-trail/integritaet-pruefen", response_model=ProcessKernelOut, summary="Audit integritaet pruefe", dependencies=SCHREIBEN["FACHLICH"])
 def pruefe_audit_integritaet(body: dict = None) -> dict[str, Any]:
     """
-    PrÃ¼ft die IntegritÃ¤t einer Audit-Kette (Hash-Verkettung + GoBD-VollstÃ¤ndigkeit).
+    Prüft die Integrität einer Audit-Kette (Hash-Verkettung + GoBD-Vollständigkeit).
 
     Body-Felder:
     - tenant_id:    Tenant-ID
-    - kontrakt_id:  Kontrakt-ID fÃ¼r die Beispielkette (optional)
-    - min_gobd_pflicht: Mindestanzahl GoBD-PflichteintrÃ¤ge (default: 0)
+    - kontrakt_id:  Kontrakt-ID für die Beispielkette (optional)
+    - min_gobd_pflicht: Mindestanzahl GoBD-Pflichteinträge (default: 0)
     """
     if body is None:
         body = {}
@@ -3028,7 +3162,7 @@ def pruefe_audit_integritaet(body: dict = None) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 41 â€” Process Capacity Contracts
+# Wave 41 — Process Capacity Contracts
 # ---------------------------------------------------------------------------
 
 @router.get("/capacity/einheiten", summary="Kapazitaets einheiten abrufen",
@@ -3039,7 +3173,7 @@ def get_kapazitaets_einheiten(
     domain: str = "",
 ):
     """
-    Gibt alle KapazitÃ¤tseinheiten zurÃ¼ck (optional gefiltert nach Domain).
+    Gibt alle Kapazitätseinheiten zurück (optional gefiltert nach Domain).
     """
     einheiten = get_default_kapazitaets_einheiten(tenant_id=tenant_id)
     if domain:
@@ -3056,7 +3190,7 @@ def get_kapazitaets_einheiten(
     response_model=ProcessKernelOut, dependencies=SCHREIBEN["FACHLICH"])
 def pruefe_workflow_kapazitaet_endpoint(body: dict | None = None):
     """
-    PrÃ¼ft ob fÃ¼r eine Workflow-Instanz ausreichend KapazitÃ¤t vorhanden ist.
+    Prüft ob für eine Workflow-Instanz ausreichend Kapazität vorhanden ist.
 
     Body-Parameter:
     - workflow_instanz_id: ID der Instanz
@@ -3080,7 +3214,7 @@ def pruefe_workflow_kapazitaet_endpoint(body: dict | None = None):
 
 
 # ---------------------------------------------------------------------------
-# Wave 41 â€” Event Replay Contracts
+# Wave 41 — Event Replay Contracts
 # ---------------------------------------------------------------------------
 
 @router.get("/event-replay/auftraege", summary="Replay auftraege abrufen",
@@ -3091,7 +3225,7 @@ def get_replay_auftraege(
     status: str = "",
 ):
     """
-    Gibt Replay-AuftrÃ¤ge zurÃ¼ck (optional gefiltert nach Status).
+    Gibt Replay-Aufträge zurück (optional gefiltert nach Status).
     """
     auftraege = get_default_replay_auftraege(tenant_id=tenant_id)
     if status:
@@ -3108,10 +3242,10 @@ def get_replay_auftraege(
     response_model=ProcessKernelOut, dependencies=SCHREIBEN["FACHLICH"])
 def pruefe_event_stream_konsistenz(body: dict | None = None):
     """
-    PrÃ¼ft die Konsistenz eines Event-Streams (LÃ¼cken und Duplikate).
+    Prüft die Konsistenz eines Event-Streams (Lücken und Duplikate).
 
     Body-Parameter:
-    - pruefung_id: ID der PrÃ¼fung
+    - pruefung_id: ID der Prüfung
     - stream_id: Event-Stream-Bezeichner
     - positionen: Liste der vorhandenen Event-Positionen (int)
     """
@@ -3131,7 +3265,7 @@ def pruefe_event_stream_konsistenz(body: dict | None = None):
 
 
 # ---------------------------------------------------------------------------
-# Wave 42 â€” Domain Event Schema Registry
+# Wave 42 — Domain Event Schema Registry
 # ---------------------------------------------------------------------------
 
 @router.get("/event-schema/schemata", summary="Event schemata abrufen",
@@ -3142,7 +3276,7 @@ def get_event_schemata(
     status: str = "",
 ):
     """
-    Gibt alle Event-Schemata zurÃ¼ck (optional gefiltert nach event_typ und status).
+    Gibt alle Event-Schemata zurück (optional gefiltert nach event_typ und status).
     """
     schemata = get_default_event_schemas()
     if event_typ:
@@ -3165,7 +3299,7 @@ def validiere_event_payload(body: dict | None = None):
 
     Body-Parameter:
     - event_typ: Event-Typ (z.B. "kontrakt.erstellt")
-    - payload: dict mit den zu prÃ¼fenden Feldern
+    - payload: dict mit den zu prüfenden Feldern
     - tenant_id: optional
     """
     if body is None:
@@ -3184,7 +3318,7 @@ def validiere_event_payload(body: dict | None = None):
             "schema_gefunden": False,
             "gueltig": False,
             "fehlende_felder": [],
-            "nachricht": f"Kein aktives Schema fÃ¼r Event-Typ '{event_typ}' gefunden.",
+            "nachricht": f"Kein aktives Schema für Event-Typ '{event_typ}' gefunden.",
             "schema_version": 1,
         }
 
@@ -3196,13 +3330,13 @@ def validiere_event_payload(body: dict | None = None):
         "schema_gefunden": True,
         "gueltig": gueltig,
         "fehlende_felder": fehlend,
-        "nachricht": "Payload gÃ¼ltig." if gueltig else f"{len(fehlend)} Pflichtfeld(er) fehlen.",
+        "nachricht": "Payload gültig." if gueltig else f"{len(fehlend)} Pflichtfeld(er) fehlen.",
         "schema_version": 1,
     }
 
 
 # ---------------------------------------------------------------------------
-# Wave 42 â€” Process Compensation Contracts
+# Wave 42 — Process Compensation Contracts
 # ---------------------------------------------------------------------------
 
 @router.get("/compensation/saga-definitionen", summary="Saga definitionen abrufen",
@@ -3210,7 +3344,7 @@ def validiere_event_payload(body: dict | None = None):
 )
 def get_saga_definitionen(workflow_typ: str = ""):
     """
-    Gibt alle Saga-Definitionen zurÃ¼ck (optional gefiltert nach workflow_typ).
+    Gibt alle Saga-Definitionen zurück (optional gefiltert nach workflow_typ).
     """
     sagas = get_default_saga_definitionen()
     if workflow_typ:
@@ -3226,7 +3360,7 @@ def get_saga_definitionen(workflow_typ: str = ""):
     response_model=ProcessKernelOut, dependencies=SCHREIBEN["FACHLICH"])
 def erstelle_kompensationskette_endpoint(body: dict | None = None):
     """
-    Erstellt eine Kompensationskette fÃ¼r eine Workflow-Instanz.
+    Erstellt eine Kompensationskette für eine Workflow-Instanz.
 
     Body-Parameter:
     - workflow_instanz_id: ID der fehlgeschlagenen Instanz
@@ -3252,7 +3386,7 @@ def erstelle_kompensationskette_endpoint(body: dict | None = None):
 
 
 # ---------------------------------------------------------------------------
-# Wave 43 â€” Workflow Checkpoint Contracts
+# Wave 43 — Workflow Checkpoint Contracts
 # ---------------------------------------------------------------------------
 
 @router.get("/checkpoints/regeln", summary="Checkpoint regeln abrufen",
@@ -3260,7 +3394,7 @@ def erstelle_kompensationskette_endpoint(body: dict | None = None):
 )
 def get_checkpoint_regeln(workflow_typ: str = ""):
     """
-    Gibt Checkpoint-Regeln zurÃ¼ck (optional gefiltert nach workflow_typ).
+    Gibt Checkpoint-Regeln zurück (optional gefiltert nach workflow_typ).
     """
     regeln = get_default_checkpoint_regeln()
     if workflow_typ:
@@ -3276,14 +3410,14 @@ def get_checkpoint_regeln(workflow_typ: str = ""):
     response_model=ProcessKernelOut, dependencies=SCHREIBEN["BERECHNEN"])
 def erstelle_workflow_checkpoint(body: dict | None = None):
     """
-    Erstellt einen Checkpoint fÃ¼r eine Workflow-Instanz.
+    Erstellt einen Checkpoint für eine Workflow-Instanz.
 
     Body-Parameter:
     - checkpoint_id: Checkpoint-ID
     - workflow_instanz_id: Instanz-ID
     - schritt_id: Aktueller Schritt
     - tenant_id: Tenant
-    - schritte_ausgefuehrt: Anzahl bisher ausgefÃ¼hrter Schritte
+    - schritte_ausgefuehrt: Anzahl bisher ausgeführter Schritte
     - zustand: dict mit aktuellem Workflow-Zustand
     """
     if body is None:
@@ -3301,7 +3435,7 @@ def erstelle_workflow_checkpoint(body: dict | None = None):
 
 
 # ---------------------------------------------------------------------------
-# Wave 43 â€” Cross-Domain Projection Contracts
+# Wave 43 — Cross-Domain Projection Contracts
 # ---------------------------------------------------------------------------
 
 @router.get("/projections/gesundheit", summary="Projektions gesundheit abrufen",
@@ -3309,7 +3443,7 @@ def erstelle_workflow_checkpoint(body: dict | None = None):
 )
 def get_projektions_gesundheit(tenant_id: str = "TENANT-001"):
     """
-    Gibt den aggregierten Gesundheitsstatus aller Projektionen zurÃ¼ck.
+    Gibt den aggregierten Gesundheitsstatus aller Projektionen zurück.
     """
     from datetime import datetime as _dt
     projektionen = get_default_projektionen(tenant_id=tenant_id)
@@ -3325,11 +3459,11 @@ def get_projektions_gesundheit(tenant_id: str = "TENANT-001"):
     response_model=ProcessKernelOut, dependencies=SCHREIBEN["FACHLICH"])
 def pruefe_projektions_lag(body: dict | None = None):
     """
-    Berechnet die Lag-Stufe fÃ¼r einen gegebenen Lag-Wert in Sekunden.
+    Berechnet die Lag-Stufe für einen gegebenen Lag-Wert in Sekunden.
 
     Body-Parameter:
     - lag_sekunden: Lag-Wert in Sekunden (float)
-    - projection_id: optional, fÃ¼r Kontext
+    - projection_id: optional, für Kontext
     """
     if body is None:
         body = {}
@@ -3348,7 +3482,7 @@ def pruefe_projektions_lag(body: dict | None = None):
 
 
 # ---------------------------------------------------------------------------
-# Wave 44 â€” Process Routing Contracts
+# Wave 44 — Process Routing Contracts
 # ---------------------------------------------------------------------------
 
 @router.get("/routing/regeln", summary="Routing regeln abrufen",
@@ -3356,7 +3490,7 @@ def pruefe_projektions_lag(body: dict | None = None):
 )
 def get_routing_regeln(workflow_typ: str = ""):
     """
-    Gibt Routing-Regeln zurÃ¼ck (optional gefiltert nach workflow_typ).
+    Gibt Routing-Regeln zurück (optional gefiltert nach workflow_typ).
     """
     regeln = get_default_routing_regeln()
     if workflow_typ:
@@ -3396,7 +3530,7 @@ def route_workflow_nachricht(body: dict | None = None):
 
 
 # ---------------------------------------------------------------------------
-# Wave 44 â€” Data Lineage Contracts
+# Wave 44 — Data Lineage Contracts
 # ---------------------------------------------------------------------------
 
 @router.get("/lineage/graph", summary="Lineage graph abrufen",
@@ -3404,7 +3538,7 @@ def route_workflow_nachricht(body: dict | None = None):
 )
 def get_lineage_graph(tenant_id: str = "TENANT-001"):
     """
-    Gibt den Standard-Lineage-Graphen fÃ¼r den Agrar-Settlement-Prozess zurÃ¼ck.
+    Gibt den Standard-Lineage-Graphen für den Agrar-Settlement-Prozess zurück.
     """
     graph = get_default_lineage_graph(tenant_id=tenant_id)
     return graph.as_dict()
@@ -3443,7 +3577,7 @@ def finde_lineage_pfad(body: dict | None = None):
 
 
 # ---------------------------------------------------------------------------
-# Wave 45 â€” Feature Flag Contracts
+# Wave 45 — Feature Flag Contracts
 # ---------------------------------------------------------------------------
 
 @router.get("/feature-flags", summary="Feature flags abrufen",
@@ -3454,7 +3588,7 @@ def get_feature_flags(
     rolle: str = "",
 ):
     """
-    Gibt alle Feature-Flags mit Zugangsauswertung fÃ¼r Tenant/Rolle zurÃ¼ck.
+    Gibt alle Feature-Flags mit Zugangsauswertung für Tenant/Rolle zurück.
     """
     flags = get_default_feature_flags()
     aktive_ids = get_aktive_flag_ids(tenant_id=tenant_id, rolle=rolle, flags=flags)
@@ -3471,7 +3605,7 @@ def get_feature_flags(
     response_model=ProcessKernelOut, dependencies=SCHREIBEN["FACHLICH"])
 def evaluiere_feature_flags(body: dict | None = None):
     """
-    Evaluiert alle Feature-Flags fÃ¼r einen Tenant und eine Rolle.
+    Evaluiert alle Feature-Flags für einen Tenant und eine Rolle.
 
     Body-Parameter:
     - tenant_id: Tenant-ID
@@ -3499,7 +3633,7 @@ def evaluiere_feature_flags(body: dict | None = None):
 
 
 # ---------------------------------------------------------------------------
-# Wave 45 â€” Process Cost Contracts
+# Wave 45 — Process Cost Contracts
 # ---------------------------------------------------------------------------
 
 @router.get("/costs/budget-ueberwachung", summary="Budget ueberwachung abrufen",
@@ -3510,7 +3644,7 @@ def get_budget_ueberwachung(
     domain: str = "",
 ):
     """
-    Gibt Budget-Ãœberwachungsstatus zurÃ¼ck (optional gefiltert nach Domain).
+    Gibt Budget-Überwachungsstatus zurück (optional gefiltert nach Domain).
     """
     budgets = get_default_budget_ueberwachungen(tenant_id=tenant_id)
     if domain:
@@ -3529,7 +3663,7 @@ def get_budget_ueberwachung(
     response_model=ProcessKernelOut, dependencies=SCHREIBEN["FACHLICH"])
 def erstelle_prozess_kostenerfassung(body: dict | None = None):
     """
-    Erstellt eine Kostenerfassung fÃ¼r eine Workflow-Instanz.
+    Erstellt eine Kostenerfassung für eine Workflow-Instanz.
 
     Body-Parameter:
     - erfassung_id: Erfassungs-ID
@@ -3572,7 +3706,7 @@ def erstelle_prozess_kostenerfassung(body: dict | None = None):
 
 
 # ---------------------------------------------------------------------------
-# Wave 46 â€” Process Quarantine Contracts
+# Wave 46 — Process Quarantine Contracts
 # ---------------------------------------------------------------------------
 
 @router.get("/quarantine/eintraege", summary="Quarantaene eintraege abrufen",
@@ -3583,7 +3717,7 @@ def get_quarantaene_eintraege(
     status: str = "",
 ):
     """
-    Gibt QuarantÃ¤ne-EintrÃ¤ge zurÃ¼ck (optional gefiltert nach Status).
+    Gibt Quarantäne-Einträge zurück (optional gefiltert nach Status).
     """
     eintraege = get_default_quarantaene_eintraege(tenant_id=tenant_id)
     if status:
@@ -3603,7 +3737,7 @@ def get_quarantaene_eintraege(
     response_model=ProcessKernelOut, dependencies=SCHREIBEN["FACHLICH"])
 def berechne_retry_zeitpunkt(body: dict | None = None):
     """
-    Berechnet den nÃ¤chsten Retry-Zeitpunkt fÃ¼r einen QuarantÃ¤ne-Eintrag.
+    Berechnet den nächsten Retry-Zeitpunkt für einen Quarantäne-Eintrag.
 
     Body-Parameter:
     - eintrag_id: ID des Eintrags (QE-001 bis QE-005)
@@ -3631,7 +3765,7 @@ def berechne_retry_zeitpunkt(body: dict | None = None):
 
 
 # ---------------------------------------------------------------------------
-# Wave 46 â€” Workflow ACL Contracts
+# Wave 46 — Workflow ACL Contracts
 # ---------------------------------------------------------------------------
 
 @router.get("/acl/regeln", summary="Acl regeln abrufen",
@@ -3639,7 +3773,7 @@ def berechne_retry_zeitpunkt(body: dict | None = None):
 )
 def get_acl_regeln(ressource_id: str = "", subjekt_id: str = ""):
     """
-    Gibt ACL-Regeln zurÃ¼ck (optional gefiltert nach Ressource und Subjekt).
+    Gibt ACL-Regeln zurück (optional gefiltert nach Ressource und Subjekt).
     """
     regeln = get_default_acl_regeln()
     if ressource_id:
@@ -3657,7 +3791,7 @@ def get_acl_regeln(ressource_id: str = "", subjekt_id: str = ""):
     response_model=ProcessKernelOut, dependencies=SCHREIBEN["FACHLICH"])
 def pruefe_acl_zugang(body: dict | None = None):
     """
-    PrÃ¼ft ob ein Subjekt eine Aktion auf einer Ressource ausfÃ¼hren darf.
+    Prüft ob ein Subjekt eine Aktion auf einer Ressource ausführen darf.
 
     Body-Parameter:
     - ressource_id: Ressource (z.B. "workflow:kontrakt_annahme")
@@ -3686,14 +3820,14 @@ def pruefe_acl_zugang(body: dict | None = None):
 
 
 # ---------------------------------------------------------------------------
-# Wave 47 â€” Process State Machine Contracts
+# Wave 47 — Process State Machine Contracts
 # ---------------------------------------------------------------------------
 
 @router.get("/state-machine/definition", summary="State machine definition abrufen",
     response_model=ProcessKernelOut
 )
 def get_state_machine_definition():
-    """Gibt den Standard-Zustandsautomaten fÃ¼r Kontrakt-Freigabe zurÃ¼ck."""
+    """Gibt den Standard-Zustandsautomaten für Kontrakt-Freigabe zurück."""
     automat = get_default_zustandsautomat()
     return automat.as_dict()
 
@@ -3702,7 +3836,7 @@ def get_state_machine_definition():
     response_model=ProcessKernelOut, dependencies=SCHREIBEN["FACHLICH"])
 def fuehre_zustandsuebergang_aus(body: dict | None = None):
     """
-    FÃ¼hrt einen ZustandsÃ¼bergang im Automaten aus.
+    Führt einen Zustandsübergang im Automaten aus.
 
     Body-Parameter:
     - instanz_id: Instanz-ID (default: "WF-INST-TEST")
@@ -3727,14 +3861,14 @@ def fuehre_zustandsuebergang_aus(body: dict | None = None):
 
 
 # ---------------------------------------------------------------------------
-# Wave 47 â€” Workflow Delegation Contracts
+# Wave 47 — Workflow Delegation Contracts
 # ---------------------------------------------------------------------------
 
 @router.get("/delegation/regeln", summary="Delegations regeln abrufen",
     response_model=ProcessKernelOut
 )
 def get_delegations_regeln():
-    """Gibt alle Standard-Delegationsregeln zurÃ¼ck."""
+    """Gibt alle Standard-Delegationsregeln zurück."""
     regeln = get_default_delegations_regeln()
     return {
         "anzahl": len(regeln),
@@ -3747,7 +3881,7 @@ def get_delegations_regeln():
     response_model=ProcessKernelOut, dependencies=SCHREIBEN["FACHLICH"])
 def loeseauf_delegations_verantwortung(body: dict | None = None):
     """
-    LÃ¶st die Delegation fÃ¼r ein Subjekt und einen Aufgabentyp auf.
+    Löst die Delegation für ein Subjekt und einen Aufgabentyp auf.
 
     Body-Parameter:
     - subjekt_id: Subjekt (default: "sachbearbeiter")
@@ -3768,14 +3902,14 @@ def loeseauf_delegations_verantwortung(body: dict | None = None):
 
 
 # ---------------------------------------------------------------------------
-# Wave 48 â€” Process Timeout Contracts
+# Wave 48 — Process Timeout Contracts
 # ---------------------------------------------------------------------------
 
 @router.get("/timeouts/regeln", summary="Timeout regeln abrufen",
     response_model=ProcessKernelOut
 )
 def get_timeout_regeln():
-    """Gibt alle Standard-Timeout-Regeln zurÃ¼ck."""
+    """Gibt alle Standard-Timeout-Regeln zurück."""
     regeln = get_default_timeout_regeln()
     return {
         "anzahl": len(regeln),
@@ -3787,11 +3921,11 @@ def get_timeout_regeln():
     response_model=ProcessKernelOut, dependencies=SCHREIBEN["FACHLICH"])
 def pruefe_timeout_instanz(body: dict | None = None):
     """
-    PrÃ¼ft den Timeout-Status einer Workflow-Instanz.
+    Prüft den Timeout-Status einer Workflow-Instanz.
 
     Body-Parameter:
     - instanz_id: Instanz-ID (default: "WF-INST-TEST")
-    - schritt_id: Schritt-ID â€” wird gegen Standard-Regeln gemappt (default: "kontrakt_freigabe")
+    - schritt_id: Schritt-ID — wird gegen Standard-Regeln gemappt (default: "kontrakt_freigabe")
     - erstellt_vor_minuten: Minuten seit Erstellung (default: 100)
     """
     if body is None:
@@ -3819,14 +3953,14 @@ def pruefe_timeout_instanz(body: dict | None = None):
 
 
 # ---------------------------------------------------------------------------
-# Wave 48 â€” Workflow Batch Processing Contracts
+# Wave 48 — Workflow Batch Processing Contracts
 # ---------------------------------------------------------------------------
 
 @router.get("/batch/jobs", summary="Batch jobs abrufen",
     response_model=ProcessKernelOut
 )
 def get_batch_jobs():
-    """Gibt alle Standard-Batch-Jobs zurÃ¼ck."""
+    """Gibt alle Standard-Batch-Jobs zurück."""
     jobs = get_default_batch_jobs()
     return {
         "anzahl": len(jobs),
@@ -3842,12 +3976,12 @@ def get_batch_jobs():
     response_model=ProcessKernelOut, dependencies=SCHREIBEN["FACHLICH"])
 def erstelle_batch_chunks(body: dict | None = None):
     """
-    Berechnet die Chunk-Aufteilung fÃ¼r einen Batch-Job.
+    Berechnet die Chunk-Aufteilung für einen Batch-Job.
 
     Body-Parameter:
     - batch_id: Batch-ID (default: "BJ-NEW")
-    - gesamt_datensaetze: Gesamtanzahl DatensÃ¤tze (default: 1000)
-    - chunk_groesse: DatensÃ¤tze je Chunk (default: 250)
+    - gesamt_datensaetze: Gesamtanzahl Datensätze (default: 1000)
+    - chunk_groesse: Datensätze je Chunk (default: 250)
     """
     if body is None:
         body = {}
@@ -4091,15 +4225,6 @@ def aggregiere_workflow_messpunkte(body: dict | None = None):
     }
 
 
-# === Wave 51: Process Capacity + Workflow Compensation ===
-from app.core.process_capacity_contracts_wave51 import (  # noqa: F401,F811
-    get_default_kapazitaets_regeln, KapazitaetsRegel, KapazitaetsMessung,
-    KapazitaetsPlan, KapazitaetsStatus, KapazitaetsTyp, SkalierungsStrategie,
-)
-from app.core.workflow_compensation_contracts import (  # noqa: F401,F811
-    get_default_saga_instanzen, erstelle_kompensations_plan,
-    SagaInstanz, KompensationsStatus, SagaStatus, KompensationsTyp,
-)
 
 
 @router.get("/kapazitaet/regeln", tags=["process-kernel"], summary="Kapazitaets regeln abrufen",
@@ -4180,16 +4305,6 @@ def erstelle_kompensations_plan_endpoint(payload: dict):
     }
 
 
-# === Wave 52: Circuit Breaker + Event Sourcing ===
-from app.core.process_circuit_breaker_contracts import (
-    get_default_circuit_breaker_konfigurationen,
-    CircuitBreakerKonfiguration, CircuitBreakerZustandsRecord,
-    CircuitBreakerZustand,
-)
-from app.core.workflow_event_sourcing_contracts import (  # noqa: F401,F811
-    get_default_ereignis_streams, rekonstruiere_zustand,
-    EreignisStream, WorkflowEreignis, EreignisTyp, ReplayModus,
-)
 
 
 @router.get("/circuit-breaker/konfigurationen", tags=["process-kernel"], summary="Circuit breaker konfigurationen abrufen",
@@ -4269,16 +4384,6 @@ def rekonstruiere_workflow_zustand(payload: dict):
     return zustand
 
 
-# === Wave 53: Rate Limiting + Idempotency ===
-from app.core.process_rate_limit_contracts import (
-    get_default_rate_limit_regeln,
-    RateLimitRegel, RateLimitZaehler, RateLimitFenster,
-    RateLimitGranularitaet,
-)
-from app.core.workflow_idempotency_contracts import (
-    get_default_idempotenz_eintraege, pruefe_idempotenz,
-    DeduplizierungsStrategie,
-)
 
 @router.get("/rate-limit/regeln", tags=["process-kernel"], summary="Rate limit regeln abrufen",
     response_model=list[ProcessKernelOut]
@@ -4362,15 +4467,6 @@ def pruefe_idempotenz_endpoint(payload: dict):
         "gespeichertes_ergebnis": pruefung.gespeichertes_ergebnis,
     }
 
-# === Wave 54: Retry Policies + Workflow Checkpoints ===
-from app.core.process_retry_contracts import (  # noqa: F401,F811
-    get_default_retry_regeln, RetryRegel, RetryZustand,
-    RetryStrategie, RetryStatus,
-)
-from app.core.workflow_checkpoint_contracts_wave54 import (  # noqa: F401,F811
-    get_default_checkpoint_sequenzen, WorkflowCheckpoint,
-    CheckpointSequenz, CheckpointTyp, CheckpointStatus,
-)
 
 @router.get("/retry/regeln", tags=["process-kernel"], summary="Retry regeln abrufen",
     response_model=list[ProcessKernelOut]
@@ -4424,14 +4520,6 @@ def get_wiederherstellungspunkt(payload: dict):
         return {"checkpoint": None}
     return {"checkpoint": {"checkpoint_id": cp.checkpoint_id, "schritt_nummer": cp.schritt_nummer, "status": cp.status}}
 
-# === Wave 55: Priority Queue + Rollback ===
-from app.core.process_priority_contracts import (
-    get_default_warteschlangen, PrioritaetsWarteschlange,
-    PrioritaetsAufgabe, AufgabenPrioritaet,
-)
-from app.core.workflow_rollback_contracts import (
-    get_default_rollback_plaene,
-)
 
 @router.get("/prioritaet/warteschlangen", tags=["process-kernel"], summary="Warteschlangen abrufen",
     response_model=list[ProcessKernelOut]
@@ -4505,14 +4593,6 @@ def pruefe_rollback_ausfuehrbarkeit(payload: dict):
         "fortschritt_pct": p.rollback_fortschritt_pct(),
     }
 
-# === Wave 56: Process Dependencies + Workflow Signals ===
-from app.core.process_dependency_contracts import (  # noqa: F401,F811
-    get_default_prozess_graphen, ProzessGraph, ProzessSchritt,
-    AbhaengigkeitsKante, AbhaengigkeitsTyp, SchrittStatus,
-)
-from app.core.workflow_signal_contracts import (
-    get_default_signale, get_default_signal_regeln, verarbeite_signal,
-)
 
 @router.get("/abhaengigkeit/graphen", tags=["process-kernel"], summary="Prozess graphen abrufen",
     response_model=list[ProcessKernelOut]
@@ -4584,15 +4664,6 @@ def verarbeite_signal_endpoint(payload: dict):
     }
 
 
-# === Wave 57: Observability + Workflow Versioning ===
-from app.core.process_observability_contracts import (
-    get_default_traces, get_default_health_report,
-)
-from app.core.workflow_versioning_contracts_wave57 import (  # noqa: F401,F811
-    get_default_migrations_guards, MigrationsGuard,
-    WorkflowSchemaVersion, MigrationsSchritt,
-    VersionsStatus, KompatibilitaetsTyp, MigrationsTyp,
-)
 
 
 @router.get("/observability/traces", tags=["process-kernel"], summary="Traces abrufen",
@@ -4662,17 +4733,6 @@ def pruefe_brechende_aenderung(payload: dict):
     return {"guard_id": guard_id, "hat_brechende_aenderung": hat_brechend}
 
 
-# === Wave 58: Cost Allocation + Audit Trail ===
-from app.core.process_cost_allocation_contracts import (  # noqa: F401,F811
-    get_default_kosten_allokationen, verteile_kosten,
-    KostenAllokation, KostenPosition, KostenTyp,
-    AllokationsMethode, KostenStatus,
-)
-from app.core.workflow_audit_trail_contracts import (  # noqa: F401,F811
-    get_default_audit_trail, erstelle_audit_eintrag,
-    AuditTrail, AuditEintrag, AuditAktionsTyp,
-    AuditIntegritaetsStatus,
-)
 
 
 @router.get("/kosten/allokationen", tags=["process-kernel"], summary="Kosten allokationen abrufen",
@@ -4739,14 +4799,6 @@ def pruefe_audit_integritaet(payload: dict):  # noqa: F401,F811
     }
 
 
-# === Wave 59: Consent Management + Workflow Triggers ===
-from app.core.process_consent_contracts import (
-    get_default_einwilligungs_register,
-    EinwilligungsTyp,
-)
-from app.core.workflow_trigger_contracts import (
-    get_default_workflow_trigger,
-)
 
 
 @router.get("/consent/register", tags=["process-kernel"], summary="Consent register abrufen",
@@ -4822,14 +4874,6 @@ def pruefe_trigger_bedingungen(payload: dict):
     return {"trigger_id": trigger_id, "bedingungen_erfuellt": erfuellt, "status": t.status}
 
 
-# === Wave 60: Process Forecasting + Workflow Handover ===
-from app.core.process_forecast_contracts import (
-    get_default_prognosen, Datenpunkt,
-    berechne_gleitenden_durchschnitt, berechne_gewichteten_durchschnitt,
-)
-from app.core.workflow_handover_contracts import (
-    get_default_uebergabe_protokolle,
-)
 
 
 @router.get("/prognose/ergebnisse", tags=["process-kernel"], summary="Prognose ergebnisse abrufen",
@@ -4903,14 +4947,6 @@ def pruefe_offene_handover(payload: dict):
     }
 
 
-# === Wave 61: Quota Management + Workflow Pause ===
-from app.core.process_quota_contracts import (
-    get_default_quota_uebersicht, QuotaRegel,
-    QuotaTyp,
-)
-from app.core.workflow_pause_contracts import (
-    get_default_pause_verlaeufe,
-)
 
 
 @router.get("/quota/uebersicht", tags=["process-kernel"], summary="Quota uebersicht abrufen",
@@ -4984,14 +5020,6 @@ def pruefe_pause_ueberfaellig(payload: dict):
     }
 
 
-# === Wave 62: Process Templates + Workflow Deadlines ===
-from app.core.process_template_contracts import (
-    get_default_templates, instanziere_template,
-)
-from app.core.workflow_deadline_contracts import (  # noqa: F401,F811
-    get_default_deadline_monitor, DeadlineMonitor, WorkflowDeadline,
-    DeadlineTyp, DeadlineStatus, EskalationsStufe,
-)
 
 
 @router.get("/template/vorlagen", tags=["process-kernel"], summary="Prozess templates abrufen",
@@ -5082,13 +5110,6 @@ def pruefe_deadline_eskalation(payload: dict):
     }
 
 
-# === Wave 63: Process Validation + Workflow Collaboration ===
-from app.core.process_validation_contracts import (
-    get_default_validierungs_regeln, validiere_daten,
-)
-from app.core.workflow_collaboration_contracts import (
-    get_default_entscheidungen,
-)
 
 
 @router.get("/validierung/regeln", tags=["process-kernel"], summary="Validierungs regeln abrufen",
@@ -5154,15 +5175,6 @@ def pruefe_kollaborations_ergebnis(payload: dict):
     }
 
 
-# === Wave 64: Data Lineage + Process Simulation ===
-from app.core.process_lineage_contracts import (  # noqa: F401
-    get_default_lineage_graph as get_default_process_lineage_graph,
-    LineageGraph, LineageKnoten,
-    LineageKante, LineageKnotenTyp, LineageOperationTyp,
-)
-from app.core.workflow_simulation_contracts_wave64 import (
-    get_default_simulations_laeufe,
-)
 
 
 @router.get("/lineage/w64/graph", tags=["process-kernel"], summary="Lineage graph w64 abrufen",
@@ -5231,13 +5243,6 @@ def get_simulations_ergebnis_w64(payload: dict):
     }
 
 
-# === Wave 65: Exception Patterns + Remediation ===
-from app.core.process_exception_pattern_contracts import (
-    get_default_ausnahme_signaturen, klassifiziere_ausnahme,
-)
-from app.core.workflow_remediation_contracts import (
-    get_default_playbooks,
-)
 
 @router.get("/exception/signaturen", tags=["process-kernel"], summary="Ausnahme signaturen abrufen",
     response_model=list[ProcessKernelOut]
@@ -5288,13 +5293,6 @@ def pruefe_remediation_playbook(payload: dict):
         "schritte": [{"schritt_id": s.schritt_id, "aktion": s.aktion, "automatisch": s.automatisch} for s in p.schritte],
     }
 
-# === Wave 66: Concurrency + Resource Locks ===
-from app.core.process_concurrency_contracts import (
-    get_default_konkurrenz_waechter, KonkurrenzModus,
-)
-from app.core.workflow_resource_lock_contracts import (
-    get_default_resource_locks, erkenne_deadlock,
-)
 
 @router.get("/konkurrenz/waechter", tags=["process-kernel"], summary="Konkurrenz waechter abrufen",
     response_model=list[ProcessKernelOut]
@@ -5357,7 +5355,7 @@ def erkenne_deadlock_endpoint(payload: dict):
         "aufloesungs_vorschlag": analyse.aufloesungs_vorschlag,
     }
 
-# Wave 67 â€” Process Cache + Schema Migration
+# Wave 67 — Process Cache + Schema Migration
 @router.get("/cache/konfigurationen", summary="Cache konfigurationen liste",
     response_model=list[ProcessKernelOut]
 )
@@ -5420,7 +5418,7 @@ def pruefe_schema_kompatibilitaet(payload: dict):  # noqa: F401,F811
     return {"kompatibilitaet": compat.value, "hat_brechende_aenderungen": compat == SchemaKompatibilitaet.KEINE}
 
 
-# Wave 68 â€” Health Dashboard + Dependency Visualization
+# Wave 68 — Health Dashboard + Dependency Visualization
 @router.get("/health-dashboard/schwellwerte", summary="Health schwellwerte liste",
     response_model=list[ProcessKernelOut]
 )
@@ -5922,7 +5920,7 @@ def review_knowledge_improvement_proposal(proposal_id: str, payload: dict, db=De
 
 
 # ---------------------------------------------------------------------------
-# Wave 36 Ã¢â‚¬â€ AP3b: POST /process/supply-chain/eta/alarm
+# Wave 36 — AP3b: POST /process/supply-chain/eta/alarm
 # ---------------------------------------------------------------------------
 
 @router.post("/supply-chain/eta/alarm", response_model=ProcessKernelOut, summary="Lieferung eta alarm bewerte", dependencies=SCHREIBEN["FACHLICH"])
@@ -5994,7 +5992,7 @@ def bewerte_lieferung_eta_alarm(body: dict = None) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Wave 37 Ã¢â‚¬â€ AP2b: POST /process/dms/extract
+# Wave 37 — AP2b: POST /process/dms/extract
 # ---------------------------------------------------------------------------
 
 @router.post("/dms/extract", response_model=ProcessKernelOut, summary="Dokument extract", dependencies=SCHREIBEN["FACHLICH"])
@@ -6072,7 +6070,7 @@ async def get_approval_density_overview() -> dict:
             {"type": "GUTSCHRIFT", "pending": 3, "approved": 2, "rejected": 0},
         ],
         "bottlenecks": [
-            "Bestellungen > 10.000 EUR warten auf GeschÃ¤ftsfÃ¼hrer-Freigabe"
+            "Bestellungen > 10.000 EUR warten auf Geschäftsführer-Freigabe"
         ],
     }
 
