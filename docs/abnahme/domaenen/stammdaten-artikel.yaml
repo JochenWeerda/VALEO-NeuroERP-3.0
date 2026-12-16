@@ -145,6 +145,8 @@ prozesse:
       BVL-Provider legt Mittel mit Kennnummer, Zulassungsende und Aufbrauchfrist (auch abgelaufene) im Katalog ab
       (#386). Abverkaufsfrist und Widerruf aus Bescheid je Kennnummer; Stufe ok/hinweis (60 Tage)/klaerfall/sperre;
       die Freigabe von Auftrag, Lieferschein, Rechnung und Bon sperrt, das Angebot zeigt nur den Hinweis (K2).
+      Fristen getrennt (16.12.): Aufbrauchfrist sperrt nie; Rechnung aus Lieferung prueft zum Lieferdatum,
+      Umwandlung Auftrag -> Lieferschein prueft ebenfalls.
     luecken:
       - text: Sichtabnahme Fristenliste, Arbeitsliste und Sperrmeldung in der Belegfreigabe
         prio: P2

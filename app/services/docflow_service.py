@@ -1694,6 +1694,9 @@ class DocflowService:
             )
         schreibe_preisbezug(self.db, self.tenant_id, target_id)
         schreibe_saatgut(self.db, self.tenant_id, target_id)
+        # Der Folgebeleg entsteht offen, ohne Freigabe: die Pflanzenschutz-Pruefung der Freigabe gilt auch hier.
+        from app.services.psm_fristen import freigabe_pruefen
+        freigabe_pruefen(self.db, self.tenant_id, target_id)
         if payload.target_doc_type in POS_TYPES and source_pos:
             correction_type = "storno" if payload.target_doc_type == "pos_storno" else "retoure"
             from app.api.v1.endpoints.docflow import PosComplianceInput
