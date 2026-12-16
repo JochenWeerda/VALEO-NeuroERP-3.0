@@ -17,13 +17,13 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 757 Tabellen, 9866 Spalten.**
+**31 Schemas, 758 Tabellen, 9888 Spalten.**
 
 ## Schemas
 
 | Schema | Domain | Tabellen | Spalten |
 |---|---|---|---|
-| `domain_agrar` | `agrar` | 83 | 1057 |
+| `domain_agrar` | `agrar` | 84 | 1067 |
 | `domain_audit` | `platform` | 1 | 11 |
 | `domain_compliance` | `dms-compliance` | 16 | 200 |
 | `domain_contracts` | `agrar` | 3 | 30 |
@@ -52,7 +52,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_procurement` | `procurement` | 5 | 52 |
 | `domain_reporting` | `finance` | 6 | 80 |
 | `domain_sales` | `crm` | 6 | 56 |
-| `domain_shared` | `platform` | 189 | 2302 |
+| `domain_shared` | `platform` | 189 | 2314 |
 | `domain_workflow` | `platform` | 3 | 37 |
 
 ## Geschwister-Modelle
@@ -85,6 +85,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_agrar.agrar_sachkunde` | `app/infrastructure/models/agrar_models.py` | — | — |
 | `domain_agrar.agrar_selbstabrechnung_status_log` | — | `app/services/agrar_selbstabrechnung_lifecycle_service.py` | — |
 | `domain_agrar.agrar_selbstabrechnungen` | `app/services/agrar_selbstabrechnung_lifecycle_service.py` | `app/services/agrar_selbstabrechnung_lifecycle_service.py` | — |
+| `domain_agrar.agrar_sorten_gebuehren` | `app/services/katalog/sorten.py` | `app/services/katalog/sorten.py` | — |
 | `domain_agrar.agrar_trocknung_abrechnungen` | `app/services/agrar_trocknung_abrechnung_service.py` | `app/services/agrar_trocknung_abrechnung_service.py` | — |
 | `domain_agrar.animal_group_snapshots` | `app/services/feeding_herd_snapshot_service.py` | `app/services/feeding_herd_snapshot_service.py` | — |
 | `domain_agrar.consulting_case_measures` | `app/services/feeding_consulting_report_service.py` | `app/services/feeding_consulting_report_service.py` | — |
@@ -632,7 +633,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_shared.agent_policy_approvals` | `app/services/agent_autonomie.py` | `app/services/agent_autonomie.py` | — |
 | `domain_shared.agent_quality_events` | `app/services/agent_autonomie.py` | `app/services/agent_autonomie.py` | — |
 | `domain_shared.agent_workflow_zwischenstaende` | `app/agents/workflows/zwischenstand.py` | `app/agents/workflows/zwischenstand.py` | — |
-| `domain_shared.agrar_sorten` | `app/api/v1/endpoints/agrar_varieties.py`, `app/infrastructure/models/futtermittel_models.py` | — | — |
+| `domain_shared.agrar_sorten` | `app/api/v1/endpoints/agrar_varieties.py`, `app/infrastructure/models/futtermittel_models.py`, `app/services/katalog/sorten.py` | `app/services/katalog/sorten.py` | — |
 | `domain_shared.amendment_templates` | `app/infrastructure/models/l3c_models.py` | — | — |
 | `domain_shared.api_keys` | `app/services/admin_core_service.py` | `app/services/admin_core_service.py` | — |
 | `domain_shared.artikel_bestandteile_def` | `app/api/v1/endpoints/artikel_bestandteile.py` | `app/api/v1/endpoints/artikel_bestandteile.py` | — |
@@ -812,6 +813,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `agrar_sachkunde` | `agrar` | prefix | `id` | id, person_id, sachkunde_typ, zertifikat_nummer, ausgestellt_am, gueltig_bis, aussteller, ist_gueltig, erinnerung_versendet, tenant_id, created_at |
 | `agrar_selbstabrechnung_status_log` | `agrar` | prefix | `id` | id, rechnung_id, old_status, new_status, operator, reason, tenant_id, created_at |
 | `agrar_selbstabrechnungen` | `agrar` | prefix | `id` | id, tenant_id, status |
+| `agrar_sorten_gebuehren` | `agrar` | prefix | `id` | id, tenant_id, sorte_id, wirtschaftsjahr, lizenzgebuehr_eur_dt, nachbaugebuehr_eur_dt, ust_satz, quelle, angelegt_von, angelegt_am |
 | `agrar_trocknung_abrechnungen` | `agrar` | prefix | `id` | id, partie_id, tenant_id, moisture_in_pct, moisture_out_pct, brutto_kg, trocknungsabzug_kg, trocknungskosten_eur, created_at |
 | `animal_group_snapshots` | `agrar` | native | `id` | id, tenant_id, group_id, snapshot_date, cow_count, kpis, source, source_observation_id, condensed_at |
 | `consulting_case_measures` | `agrar` | native | `id` | id, tenant_id, case_id, measure_id, linked_by, linked_at |
@@ -1529,7 +1531,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `agent_policy_approvals` | `platform` | native | `id` | id, tenant_id, policy_id, version, content_hash, approved_by, approved_at, note, revoked_at, revoked_by, revoke_reason |
 | `agent_quality_events` | `platform` | native | `id` | id, tenant_id, agent_id, capability, kind, subject_id, detail, recorded_by, recorded_at |
 | `agent_workflow_zwischenstaende` | `platform` | native | `tenant_id`, `workflow`, `thread_id` | tenant_id, workflow, thread_id, zustand, aktualisiert_am |
-| `agrar_sorten` | `platform` | legacy | `id` | id, tenant_id, variety_number, name, description, crop_type, zuechter, zulassungsjahr, reifezahl, qualitaetsgruppe, aktiv, created_at, updated_at |
+| `agrar_sorten` | `platform` | legacy | `id` | id, tenant_id, variety_number, name, description, crop_type, zuechter, zulassungsjahr, reifezahl, qualitaetsgruppe, aktiv, created_at, updated_at, bsa_kennung, bsa_nr, upov_code, art_botanisch, eu_katalog_kennung, stv_zahlencode, sortenschutz_art, schutzinhaber, bsa_status, bsa_gueltig_bis, bsa_quelle_stand, katalog_eintrag_id |
 | `amendment_templates` | `platform` | native | `id` | id, code, name, description, body_markdown, sections_schema, is_active, created_at |
 | `api_keys` | `platform` | native | `id` | id, tenant_id, name, key_prefix, key_hash, scopes, ip_allowlist, rate_limit_per_minute, expires_at, last_used_at, status, created_by, revoked_at, created_at, updated_at |
 | `artikel_bestandteile_def` | `platform` | native | `id` | id, tenant_id, bestandteil_nr, bezeichnung, einheit, grenzwert_min, grenzwert_max, nutzung, typ_schad_naehr, waage_qualitaet_nr, aktiv, created_at |

@@ -79895,6 +79895,161 @@
         "title": "GebindeEinstellung",
         "type": "object"
       },
+      "GebuehrNeuIn": {
+        "properties": {
+          "lizenzgebuehr_eur_dt": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lizenzgebuehr Eur Dt"
+          },
+          "nachbaugebuehr_eur_dt": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nachbaugebuehr Eur Dt"
+          },
+          "quelle": {
+            "maxLength": 200,
+            "minLength": 3,
+            "title": "Quelle",
+            "type": "string"
+          },
+          "sorte_id": {
+            "maxLength": 64,
+            "title": "Sorte Id",
+            "type": "string"
+          },
+          "ust_satz": {
+            "anyOf": [
+              {
+                "exclusiveMaximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ust Satz"
+          },
+          "wirtschaftsjahr": {
+            "pattern": "^[0-9]{4}/[0-9]{2}$",
+            "title": "Wirtschaftsjahr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "wirtschaftsjahr",
+          "quelle",
+          "sorte_id"
+        ],
+        "title": "GebuehrNeuIn",
+        "type": "object"
+      },
+      "GebuehrOut": {
+        "properties": {
+          "angelegt_am": {
+            "format": "date-time",
+            "title": "Angelegt Am",
+            "type": "string"
+          },
+          "angelegt_von": {
+            "title": "Angelegt Von",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lizenzgebuehr_eur_dt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lizenzgebuehr Eur Dt"
+          },
+          "nachbaugebuehr_eur_dt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nachbaugebuehr Eur Dt"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "sorte": {
+            "title": "Sorte",
+            "type": "string"
+          },
+          "sorte_id": {
+            "title": "Sorte Id",
+            "type": "string"
+          },
+          "ust_satz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ust Satz"
+          },
+          "variety_number": {
+            "title": "Variety Number",
+            "type": "string"
+          },
+          "wirtschaftsjahr": {
+            "title": "Wirtschaftsjahr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sorte_id",
+          "sorte",
+          "variety_number",
+          "wirtschaftsjahr",
+          "quelle",
+          "angelegt_von",
+          "angelegt_am"
+        ],
+        "title": "GebuehrOut",
+        "type": "object"
+      },
       "GelangensbestaetigungCreate": {
         "properties": {
           "bestimmungsland_code": {
@@ -162416,6 +162571,236 @@
           "lieferant_name"
         ],
         "title": "SorgfaltserklaerungOut",
+        "type": "object"
+      },
+      "SorteOut": {
+        "properties": {
+          "aktiv": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aktiv"
+          },
+          "art_botanisch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Art Botanisch"
+          },
+          "bsa_gueltig_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bsa Gueltig Bis"
+          },
+          "bsa_kennung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bsa Kennung"
+          },
+          "bsa_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bsa Nr"
+          },
+          "bsa_quelle_stand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bsa Quelle Stand"
+          },
+          "bsa_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bsa Status"
+          },
+          "crop_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crop Type"
+          },
+          "eu_katalog_kennung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eu Katalog Kennung"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "katalog_eintrag_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Katalog Eintrag Id"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "qualitaetsgruppe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qualitaetsgruppe"
+          },
+          "reifezahl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reifezahl"
+          },
+          "schutzinhaber": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schutzinhaber"
+          },
+          "sortenschutz_art": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sortenschutz Art"
+          },
+          "stv_zahlencode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stv Zahlencode"
+          },
+          "upov_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Upov Code"
+          },
+          "variety_number": {
+            "title": "Variety Number",
+            "type": "string"
+          },
+          "zulassungsjahr": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zulassungsjahr"
+          }
+        },
+        "required": [
+          "id",
+          "variety_number",
+          "name"
+        ],
+        "title": "SorteOut",
+        "type": "object"
+      },
+      "SorteUebernehmenIn": {
+        "properties": {
+          "sortennummer": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nummer einer neuen Sorte; leer = BSA-Antragsnummer",
+            "title": "Sortennummer"
+          }
+        },
+        "title": "SorteUebernehmenIn",
         "type": "object"
       },
       "SourceProposalRequest": {
@@ -413183,6 +413568,63 @@
         ]
       }
     },
+    "/api/v1/stammdaten/katalog/eintraege/{eintrag_id}/actions/sorte-uebernehmen": {
+      "post": {
+        "operationId": "sorte_uebernehmen_api_v1_stammdaten_katalog_eintraege__eintrag_id__actions_sorte_uebernehmen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "eintrag_id",
+            "required": true,
+            "schema": {
+              "title": "Eintrag Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SorteUebernehmenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SorteOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "BSA-Eintrag als Sorte uebernehmen (amtliche Identitaet anlegen oder fortschreiben)",
+        "tags": [
+          "Stammdaten - Sorten"
+        ]
+      }
+    },
     "/api/v1/stammdaten/katalog/eintraege/{eintrag_id}/actions/uebernehmen": {
       "post": {
         "operationId": "uebernehmen_api_v1_stammdaten_katalog_eintraege__eintrag_id__actions_uebernehmen_post",
@@ -414225,6 +414667,186 @@
         "summary": "Artikel mit Pflanzenschutz-Hinweis, Klaerfall oder Sperre",
         "tags": [
           "Stammdaten - Pflanzenschutz-Fristen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/sorten/gebuehren": {
+      "get": {
+        "operationId": "gebuehren_api_v1_stammdaten_sorten_gebuehren_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sorte_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sorte Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GebuehrOut"
+                  },
+                  "title": "Response Gebuehren Api V1 Stammdaten Sorten Gebuehren Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lizenz- und Nachbaugebuehren je Sorte und Wirtschaftsjahr",
+        "tags": [
+          "Stammdaten - Sorten"
+        ]
+      },
+      "post": {
+        "operationId": "gebuehr_setzen_api_v1_stammdaten_sorten_gebuehren_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GebuehrNeuIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GebuehrOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gebuehren einer Sorte fuer ein Wirtschaftsjahr setzen",
+        "tags": [
+          "Stammdaten - Sorten"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/sorten/{sorte_id}/gebuehr-am": {
+      "get": {
+        "operationId": "gebuehr_am_api_v1_stammdaten_sorten__sorte_id__gebuehr_am_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sorte_id",
+            "required": true,
+            "schema": {
+              "title": "Sorte Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tag",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Tag",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/GebuehrOut"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Gebuehr Am Api V1 Stammdaten Sorten  Sorte Id  Gebuehr Am Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gebuehren, die am Liefertag gelten (Wirtschaftsjahr ab 1. Juli)",
+        "tags": [
+          "Stammdaten - Sorten"
         ]
       }
     },

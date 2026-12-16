@@ -4786,7 +4786,7 @@
       "version": "1.0.0"
     },
     "einkauf/katalog-eintraege": {
-      "definition_hash": "905d64a7e5db89ff7d5152a5e74c609e5f67c026ec46f6b23e2ab30c99f8b4b7",
+      "definition_hash": "d89b625a7d9da5fe0a2d338279bda631b28138a8e2838c8d4e8f3d86394c591d",
       "gates_passed": [
         "A",
         "B",
@@ -4820,6 +4820,17 @@
     },
     "einkauf/katalog-rechteanfragen": {
       "definition_hash": "5cfe7c897086d1ea277d9aaafc0f8e2ed6067e9bb743338275704670a7155680",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "einkauf/katalog-sortengebuehren": {
+      "definition_hash": "b40b9ca3291cc59dee3e47dc1b893afa3474f4842fe6ccb27ce61f3ec91b75a4",
       "gates_passed": [
         "A",
         "B",

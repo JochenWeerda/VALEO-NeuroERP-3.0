@@ -1206,6 +1206,82 @@
             "app/services/agrar_selbstabrechnung_lifecycle_service.py"
           ]
         },
+        "agrar_sorten_gebuehren": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "sorte_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "wirtschaftsjahr",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "lizenzgebuehr_eur_dt",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "nachbaugebuehr_eur_dt",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "ust_satz",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "sorte_id",
+              "references": "domain_shared.agrar_sorten.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.agrar_sorten.tenant_id"
+            }
+          ],
+          "owner_domain": "agrar",
+          "ownership_reason": "Praefix 'agrar_' → domain_agrar.",
+          "placement": "prefix",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/katalog/sorten.py"
+          ],
+          "written_by": [
+            "app/services/katalog/sorten.py"
+          ]
+        },
         "agrar_trocknung_abrechnungen": {
           "columns": [
             {
@@ -52419,6 +52495,66 @@
               "name": "updated_at",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "bsa_kennung",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "bsa_nr",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "upov_code",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "art_botanisch",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "eu_katalog_kennung",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "stv_zahlencode",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "sortenschutz_art",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "schutzinhaber",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "bsa_status",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "bsa_gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "bsa_quelle_stand",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "katalog_eintrag_id",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [],
@@ -52430,7 +52566,11 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/agrar_varieties.py",
-            "app/infrastructure/models/futtermittel_models.py"
+            "app/infrastructure/models/futtermittel_models.py",
+            "app/services/katalog/sorten.py"
+          ],
+          "written_by": [
+            "app/services/katalog/sorten.py"
           ]
         },
         "amendment_templates": {

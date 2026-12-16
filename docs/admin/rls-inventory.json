@@ -1,16 +1,16 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 836,
+  "tables": 837,
   "by_class": {
-   "A": 766,
+   "A": 767,
    "B": 22,
    "C": 8,
    "D": 40
   },
-  "rls_enabled": 734,
+  "rls_enabled": 735,
   "tenant_types": {
-   "character varying": 331,
+   "character varying": 332,
    "character varying(100)": 9,
    "character varying(120)": 63,
    "character varying(128)": 1,
@@ -266,6 +266,14 @@
    "rls": false,
    "force_rls": false,
    "policies": 0
+  },
+  {
+   "table": "domain_agrar.agrar_sorten_gebuehren",
+   "class": "A",
+   "tenant_type": "character varying",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
   },
   {
    "table": "domain_agrar.agrar_trocknung_abrechnungen",

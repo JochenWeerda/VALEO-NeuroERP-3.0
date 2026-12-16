@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1058,
-    "screens_with_actions": 499,
+    "actions": 1061,
+    "screens_with_actions": 500,
     "domains": 52
   },
   "actions": [
@@ -12106,6 +12106,30 @@
       }
     },
     {
+      "id": "mask:einkauf/katalog-eintraege:sorte_uebernehmen",
+      "label": "Als Sorte uebernehmen",
+      "description": "Als Sorte uebernehmen (einkauf/katalog-eintraege)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-eintraege",
+      "intent_phrases": [
+        "Als Sorte uebernehmen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/katalog-eintraege",
+        "actionKey": "sorte_uebernehmen",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/eintraege/{entity_id}/actions/sorte-uebernehmen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "agrar.sorte.uebernehmen",
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:einkauf/katalog-importlaeufe:export",
       "label": "CSV-Export",
       "description": "CSV-Export (einkauf/katalog-importlaeufe)",
@@ -12236,6 +12260,49 @@
         "command": null,
         "method": "POST",
         "permission": "stammdaten.rechteanfrage.versenden",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-sortengebuehren:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (einkauf/katalog-sortengebuehren)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-sortengebuehren",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/katalog-sortengebuehren",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-sortengebuehren:gebuehr_setzen",
+      "label": "Gebuehr erfassen",
+      "description": "Gebuehr erfassen (einkauf/katalog-sortengebuehren)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-sortengebuehren",
+      "intent_phrases": [
+        "Gebuehr erfassen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/katalog-sortengebuehren",
+        "actionKey": "gebuehr_setzen",
+        "commandEndpoint": "/api/v1/stammdaten/sorten/gebuehren",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "agrar.sortengebuehr.create",
         "dangerLevel": "safe"
       }
     },
