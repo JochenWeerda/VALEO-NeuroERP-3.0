@@ -11916,6 +11916,16 @@
   "domain_inventory.article_suppliers": {
    "regeln": [
     [
+     "check",
+     "ck_article_suppliers_preisherkunft",
+     "CHECK (((preis_quelle IS NULL) = (preis_uebernommen_am IS NULL)))"
+    ],
+    [
+     "fremdschluessel",
+     "article_suppliers_preis_quelle_fkey",
+     "FOREIGN KEY (preis_quelle) REFERENCES domain_shared.katalog_quellen(schluessel) ON DELETE RESTRICT"
+    ],
+    [
      "fremdschluessel",
      "fk_article_suppliers_article_id_tenant",
      "FOREIGN KEY (article_id, tenant_id) REFERENCES domain_inventory.articles(id, tenant_id)"
@@ -11935,6 +11945,10 @@
     [
      "article_suppliers_pkey",
      "CREATE UNIQUE INDEX article_suppliers_pkey ON domain_inventory.article_suppliers USING btree (id)"
+    ],
+    [
+     "ix_article_suppliers_partner_nr",
+     "CREATE INDEX ix_article_suppliers_partner_nr ON domain_inventory.article_suppliers USING btree (tenant_id, partner_id, supplier_article_number)"
     ],
     [
      "ix_domain_inventory_article_suppliers_article_id",
@@ -22106,6 +22120,11 @@
     ],
     [
      "check",
+     "ck_dateiquellen_partner_nur_preis",
+     "CHECK (((partner_id IS NULL) OR ((eintragstyp)::text = 'preis'::text)))"
+    ],
+    [
+     "check",
      "ck_dateiquellen_saison",
      "CHECK (((saison_bis IS NULL) OR (saison_ab IS NULL) OR (saison_bis >= saison_ab)))"
     ],
@@ -22133,6 +22152,11 @@
      "eindeutig",
      "uq_katalog_dateiquellen_name",
      "UNIQUE (tenant_id, quelle, bezeichnung)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_dateiquellen_partner",
+     "FOREIGN KEY (partner_id, tenant_id) REFERENCES domain_crm.business_partners(partner_id, tenant_id) ON DELETE RESTRICT"
     ],
     [
      "fremdschluessel",

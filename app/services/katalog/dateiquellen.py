@@ -28,10 +28,11 @@ _EINSTELLUNGEN = {"trennzeichen", "kodierung", "kopfzeile", "blatt", "datensatzp
 _SPALTEN = ("d.id, d.quelle, q.bezeichnung AS quelle_bezeichnung, d.bezeichnung, d.anbieter, d.format, "
             "d.eintragstyp, d.feldzuordnung, d.einstellungen, d.wirtschaftsjahr, d.saison_ab, d.saison_bis, "
             "d.intervall_tage, d.benachrichtigen, d.aktiv, d.angelegt_von, d.angelegt_am, d.geaendert_von, "
-            "d.geaendert_am, l.status AS letzter_status, l.gestartet_am AS letzter_lauf_am, "
+            "d.geaendert_am, d.partner_id, p.name_1 AS lieferant, l.status AS letzter_status, l.gestartet_am AS letzter_lauf_am, "
             "(d.intervall_tage IS NOT NULL AND d.aktiv AND (l.gestartet_am IS NULL "
             " OR l.gestartet_am::date + d.intervall_tage <= :heute)) AS aktualisierung_faellig")
 _VON = ("FROM domain_shared.katalog_dateiquellen d JOIN domain_shared.katalog_quellen q ON q.schluessel = d.quelle "
+        "LEFT JOIN domain_crm.business_partners p ON p.partner_id = d.partner_id AND p.tenant_id = d.tenant_id "
         "LEFT JOIN LATERAL (SELECT status, gestartet_am FROM domain_shared.katalog_importlaeufe x "
         "WHERE x.tenant_id = d.tenant_id AND x.dateiquelle_id = d.id AND NOT x.synthetisch "
         "ORDER BY x.gestartet_am DESC, x.id DESC LIMIT 1) l ON true ")
@@ -40,14 +41,15 @@ _SQL_EINE = "SELECT " + _SPALTEN + " " + _VON + "WHERE d.tenant_id = :t AND d.id
 _SQL_NEU = (
     "INSERT INTO domain_shared.katalog_dateiquellen (tenant_id, quelle, bezeichnung, anbieter, format, eintragstyp, "
     "feldzuordnung, einstellungen, wirtschaftsjahr, saison_ab, saison_bis, intervall_tage, benachrichtigen, "
-    "angelegt_von) VALUES (:t, :quelle, :bezeichnung, :anbieter, :format, :eintragstyp, CAST(:feldzuordnung AS jsonb), "
+    "partner_id, angelegt_von) VALUES (:t, :quelle, :bezeichnung, :anbieter, :format, :eintragstyp, CAST(:feldzuordnung AS jsonb), "
     "CAST(:einstellungen AS jsonb), :wirtschaftsjahr, :saison_ab, :saison_bis, :intervall_tage, :benachrichtigen, "
-    ":von) RETURNING id")
+    ":partner_id, :von) RETURNING id")
 _SQL_AENDERN = (
     "UPDATE domain_shared.katalog_dateiquellen SET bezeichnung = :bezeichnung, anbieter = :anbieter, format = :format, "
     "feldzuordnung = CAST(:feldzuordnung AS jsonb), einstellungen = CAST(:einstellungen AS jsonb), "
     "wirtschaftsjahr = :wirtschaftsjahr, saison_ab = :saison_ab, saison_bis = :saison_bis, "
-    "intervall_tage = :intervall_tage, benachrichtigen = :benachrichtigen, aktiv = :aktiv, geaendert_von = :von, "
+    "intervall_tage = :intervall_tage, benachrichtigen = :benachrichtigen, partner_id = :partner_id, aktiv = :aktiv, "
+    "geaendert_von = :von, "
     "geaendert_am = now() WHERE tenant_id = :t AND id = :id")
 
 
@@ -74,7 +76,14 @@ def _einstellungen(wert: Any) -> dict[str, Any]:
 
 
 def liste(db: Session, tenant_id: str) -> list[dict[str, Any]]:
-    return [dict(z) for z in db.execute(text(_SQL_LISTE), {"t": tenant_id, "heute": business_today()}).mappings()]
+    """Konfigurierte Katalogdateien; Preisdateien mit Lieferant zeigen die Zahl offener Preisaenderungen (K3c)."""
+    from app.services.katalog import lieferantenpreise  # zyklusfrei: lieferantenpreise nutzt dieses Modul
+
+    zeilen = [dict(z) for z in db.execute(text(_SQL_LISTE), {"t": tenant_id, "heute": business_today()}).mappings()]
+    for z in zeilen:
+        z["preisaenderungen"] = (lieferantenpreise.anzahl_aenderungen(db, tenant_id, z["id"])
+                                 if z["eintragstyp"] == "preis" and z["partner_id"] and z["aktiv"] else None)
+    return zeilen
 
 
 def eine(db: Session, tenant_id: str, dateiquelle_id: str) -> dict[str, Any]:
@@ -83,6 +92,21 @@ def eine(db: Session, tenant_id: str, dateiquelle_id: str) -> dict[str, Any]:
     if zeile is None:
         raise EntityNotFoundError("Dateiquelle", dateiquelle_id)
     return dict(zeile)
+
+
+_SQL_PARTNER = "SELECT 1 FROM domain_crm.business_partners WHERE tenant_id = :t AND partner_id = :p"
+
+
+def _lieferant(db: Session, tenant_id: str, partner_id: Optional[str], eintragstyp: str) -> Optional[str]:
+    """Lieferant einer Preisliste (K3c): nur Preisdateien tragen einen, und er muss im Mandanten existieren."""
+    partner_id = (partner_id or "").strip() or None
+    if partner_id is None:
+        return None
+    if eintragstyp != "preis":
+        raise ValidationFailedError("Einen Lieferanten tragen nur Preisdateien (Eintragstyp preis).")
+    if not db.execute(text(_SQL_PARTNER), {"t": tenant_id, "p": partner_id}).first():
+        raise EntityNotFoundError("Lieferant", partner_id)
+    return partner_id
 
 
 def _werte(daten: dict[str, Any], eintragstyp: str) -> dict[str, Any]:
@@ -109,7 +133,8 @@ def anlegen(db: Session, tenant_id: str, daten: dict[str, Any], akteur: str) -> 
     werte = _werte(daten, daten.get("eintragstyp") or "")
     if not werte["bezeichnung"]:
         raise ValidationFailedError("Die Dateiquelle braucht eine Bezeichnung.")
-    neu = db.execute(text(_SQL_NEU), {**werte, "t": tenant_id, "quelle": q["schluessel"],
+    partner_id = _lieferant(db, tenant_id, daten.get("partner_id"), daten.get("eintragstyp") or "")
+    neu = db.execute(text(_SQL_NEU), {**werte, "t": tenant_id, "quelle": q["schluessel"], "partner_id": partner_id,
                                       "eintragstyp": daten["eintragstyp"], "von": akteur}).scalar_one()
     return eine(db, tenant_id, neu)
 
@@ -118,11 +143,12 @@ def aendern(db: Session, tenant_id: str, dateiquelle_id: str, daten: dict[str, A
     alt = eine(db, tenant_id, dateiquelle_id)
     zusammen = {k: alt[k] for k in ("bezeichnung", "anbieter", "format", "feldzuordnung", "einstellungen",
                                     "wirtschaftsjahr", "saison_ab", "saison_bis", "intervall_tage",
-                                    "benachrichtigen", "aktiv")}
+                                    "benachrichtigen", "aktiv", "partner_id")}
     zusammen.update({k: v for k, v in daten.items() if v is not None and k in zusammen})
     werte = _werte(zusammen, alt["eintragstyp"])
-    db.execute(text(_SQL_AENDERN), {**werte, "aktiv": bool(zusammen["aktiv"]), "von": akteur, "t": tenant_id,
-                                    "id": dateiquelle_id})
+    partner_id = _lieferant(db, tenant_id, zusammen["partner_id"], alt["eintragstyp"])
+    db.execute(text(_SQL_AENDERN), {**werte, "aktiv": bool(zusammen["aktiv"]), "partner_id": partner_id,
+                                    "von": akteur, "t": tenant_id, "id": dateiquelle_id})
     return eine(db, tenant_id, dateiquelle_id)
 
 

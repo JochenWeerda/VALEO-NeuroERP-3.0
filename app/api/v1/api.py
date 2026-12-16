@@ -318,6 +318,7 @@ from app.api.v1.endpoints import (
     katalog_quellen,
     katalog_dateiquellen,
     katalog_abgleich,
+    katalog_lieferantenpreise,
     psm_fristen,
     erloeskennziffern,
     zahlungsbedingungen,
@@ -2300,6 +2301,7 @@ api_router.include_router(artikel_rollen.router)  # ADR artikelvarianten-katalog
 api_router.include_router(katalog_quellen.router)  # ADR artikelvarianten-katalogquellen-20261215, K1
 api_router.include_router(katalog_dateiquellen.router)  # ADR artikelvarianten-katalogquellen-20261215, K3a
 api_router.include_router(katalog_abgleich.router)  # ADR artikelvarianten-katalogquellen-20261215, K3b
+api_router.include_router(katalog_lieferantenpreise.router)  # ADR artikelvarianten-katalogquellen-20261215, K3c
 api_router.include_router(psm_fristen.router)  # ADR artikelvarianten-katalogquellen-20261215, K2
 api_router.include_router(erloeskennziffern.router)
 api_router.include_router(zahlungsbedingungen.router)

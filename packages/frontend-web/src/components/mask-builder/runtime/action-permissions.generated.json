@@ -1841,6 +1841,25 @@
           "SALES_BEARBEITEN",
           "admin"
         ]
+      ],
+      "stammdaten.katalog.preise": [
+        [
+          "CONTROLLING",
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "MARGE_LESEN",
+          "admin",
+          "controller"
+        ],
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
       ]
     },
     "einkauf/katalog-rechteanfragen": {

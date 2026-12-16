@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (840 Masken).
+> Generiert aus `app/core/screen_definitions.py` (841 Masken).
 
 ## Übersicht
 
@@ -468,6 +468,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `einkauf/katalog-dateiquellen` | Katalogdateien | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-dateiquellen/agent-contract` |
 | `einkauf/katalog-eintraege` | Katalogeintraege | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-eintraege/agent-contract` |
 | `einkauf/katalog-importlaeufe` | Katalog-Importlaeufe | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-importlaeufe/agent-contract` |
+| `einkauf/katalog-lieferantenpreise` | Lieferantenpreise | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-lieferantenpreise/agent-contract` |
 | `einkauf/katalog-rechteanfragen` | Rechteanfragen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-rechteanfragen/agent-contract` |
 | `einkauf/katalogquellen` | Katalogquellen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalogquellen/agent-contract` |
 | `einkauf/kontrakt-anlage` | Kontrakt-Anlage | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/kontrakt-anlage/agent-contract` |
@@ -14316,6 +14317,42 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Wann wurde die BVL-Liste zuletzt importiert?
 - Welche Importe sind gescheitert?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `einkauf/katalog-lieferantenpreise` — Lieferantenpreise
+
+**Zweck:** Preisaenderungen der Lieferanten vor der Uebernahme pruefen: alter und neuer Einkaufspreis, Aenderung in Prozent, Hinweise zu Fremdwaehrung, Staffel und kuenftigen Preisen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/einkauf/katalog-lieferantenpreise/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/einkauf/katalog-lieferantenpreise/agent-contract` |
+| Readiness | `GET /api/v1/masks/einkauf/katalog-lieferantenpreise/readiness` |
+| Rollout-Route | `/mask-rollout/einkauf__katalog-lieferantenpreise/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/katalog/lieferantenpreise`
+
+**MCP-Tools (Domäne):**
+
+- `einkauf.bestellung.list` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.bestellung.status` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.angebot.bestellen` — scope `einkauf:write`, Risiko mittel
+- `einkauf.anlieferavis.wareneingang` — scope `einkauf:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Lieferantenpreise steigen um mehr als 5 Prozent?
+- Zeige die neuen Einkaufspreise des Duengerlieferanten.
 
 **Actions:**
 

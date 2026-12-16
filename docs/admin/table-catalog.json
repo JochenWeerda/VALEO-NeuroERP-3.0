@@ -12318,6 +12318,8 @@
             "app/services/docflow_creation_context.py",
             "app/services/finance_dunning_service.py",
             "app/services/genossenschaft_rueckverguetung_service.py",
+            "app/services/katalog/dateiquellen.py",
+            "app/services/katalog/lieferantenpreise.py",
             "app/services/kunden_merge.py",
             "app/services/mcp_execution_service.py",
             "app/services/rfq_service.py",
@@ -31769,6 +31771,31 @@
               "name": "tenant_id",
               "nullable": false,
               "type": "character varying"
+            },
+            {
+              "name": "preis_quelle",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "preis_quelle_stand",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "preis_katalog_eintrag_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "preis_uebernommen_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "preis_uebernommen_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
             }
           ],
           "foreign_keys": [
@@ -31779,6 +31806,10 @@
             {
               "column": "partner_id",
               "references": "domain_crm.business_partners.partner_id"
+            },
+            {
+              "column": "preis_quelle",
+              "references": "domain_shared.katalog_quellen.schluessel"
             },
             {
               "column": "tenant_id",
@@ -31799,7 +31830,11 @@
             "app/api/v1/endpoints/einkauf_ab_erfassung.py",
             "app/infrastructure/models/__init__.py",
             "app/services/articles_service.py",
+            "app/services/katalog/lieferantenpreise.py",
             "app/services/rations_readiness_service.py"
+          ],
+          "written_by": [
+            "app/services/katalog/lieferantenpreise.py"
           ]
         },
         "articles": {
@@ -32583,6 +32618,7 @@
             "app/services/inventory_count_sheet_command.py",
             "app/services/ist_aggregation_service.py",
             "app/services/katalog/abgleich.py",
+            "app/services/katalog/lieferantenpreise.py",
             "app/services/margenkontrolle.py",
             "app/services/mask_rollout_summary_service.py",
             "app/services/mcp_execution_service.py",
@@ -33040,6 +33076,7 @@
             "app/services/articles_service.py",
             "app/services/artikel_kennungen.py",
             "app/services/katalog/abgleich.py",
+            "app/services/katalog/lieferantenpreise.py",
             "app/services/psm_fristen.py"
           ],
           "written_by": [
@@ -59511,12 +59548,25 @@
               "name": "geaendert_am",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "partner_id",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
             {
+              "column": "partner_id",
+              "references": "domain_crm.business_partners.partner_id"
+            },
+            {
               "column": "quelle",
               "references": "domain_shared.katalog_quellen.schluessel"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_crm.business_partners.tenant_id"
             }
           ],
           "owner_domain": "platform",
@@ -59526,7 +59576,8 @@
             "id"
           ],
           "read_by": [
-            "app/services/katalog/dateiquellen.py"
+            "app/services/katalog/dateiquellen.py",
+            "app/services/katalog/lieferantenpreise.py"
           ],
           "written_by": [
             "app/services/katalog/dateiquellen.py"
@@ -59649,6 +59700,7 @@
           "read_by": [
             "app/services/katalog/abgleich.py",
             "app/services/katalog/import_lauf.py",
+            "app/services/katalog/lieferantenpreise.py",
             "app/services/psm_fristen.py"
           ],
           "written_by": [
@@ -59777,6 +59829,7 @@
             "app/services/katalog/abgleich.py",
             "app/services/katalog/dateiquellen.py",
             "app/services/katalog/import_lauf.py",
+            "app/services/katalog/lieferantenpreise.py",
             "app/services/katalog/rechte.py"
           ],
           "written_by": [

@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-16
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-16T11:16:08Z'
+generated_at: '2026-12-16T16:11:56Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1792,6 +1792,7 @@ domains:
     - inventory_operations
     - katalog_abgleich
     - katalog_dateiquellen
+    - katalog_lieferantenpreise
     - katalog_quellen
     - margenkontrolle
     - massebilanz
@@ -2426,6 +2427,7 @@ domains:
     - /einkauf/katalog-dateiquellen
     - /einkauf/katalog-eintraege
     - /einkauf/katalog-importlaeufe
+    - /einkauf/katalog-lieferantenpreise
     - /einkauf/katalog-rechteanfragen
     - /einkauf/katalogquellen
     - /einkauf/kontrakt-anlage
@@ -2506,12 +2508,12 @@ domains:
     - docs/adr/adr-artikelvarianten-katalogquellen-20261215.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1169
-  frontend_routes_mapped: 1169
+  frontend_routes_total: 1170
+  frontend_routes_mapped: 1170
   backend_services_total: 394
   backend_services_mapped: 394
-  backend_endpoints_total: 501
-  backend_endpoints_mapped: 501
+  backend_endpoints_total: 502
+  backend_endpoints_mapped: 502
 unmapped:
   frontend_routes: []
   backend_services: []
