@@ -12130,6 +12130,88 @@
     ]
    ]
   },
+  "domain_inventory.artikel_aenderungsvorschlaege": {
+   "regeln": [
+    [
+     "check",
+     "ck_vorschlag_entscheidung",
+     "CHECK ((((status)::text = 'offen'::text) = (entschieden_am IS NULL)))"
+    ],
+    [
+     "check",
+     "ck_vorschlag_feld",
+     "CHECK (((feld)::text ~ '^(merkmal|kennung|feld)\\.[a-z0-9_]+$'::text))"
+    ],
+    [
+     "check",
+     "ck_vorschlag_status",
+     "CHECK (((status)::text = ANY ((ARRAY['offen'::character varying, 'uebernommen'::character varying, 'abgelehnt'::character varying])::text[])))"
+    ],
+    [
+     "fremdschluessel",
+     "artikel_aenderungsvorschlaege_quelle_fkey",
+     "FOREIGN KEY (quelle) REFERENCES domain_shared.katalog_quellen(schluessel) ON DELETE RESTRICT"
+    ],
+    [
+     "fremdschluessel",
+     "fk_vorschlag_artikel",
+     "FOREIGN KEY (artikel_id, tenant_id) REFERENCES domain_inventory.articles(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "primaerschluessel",
+     "artikel_aenderungsvorschlaege_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "artikel_aenderungsvorschlaege_pkey",
+     "CREATE UNIQUE INDEX artikel_aenderungsvorschlaege_pkey ON domain_inventory.artikel_aenderungsvorschlaege USING btree (id)"
+    ],
+    [
+     "ix_vorschlag_status",
+     "CREATE INDEX ix_vorschlag_status ON domain_inventory.artikel_aenderungsvorschlaege USING btree (tenant_id, status)"
+    ],
+    [
+     "uq_vorschlag_offen",
+     "CREATE UNIQUE INDEX uq_vorschlag_offen ON domain_inventory.artikel_aenderungsvorschlaege USING btree (tenant_id, artikel_id, feld, quelle) WHERE ((status)::text = 'offen'::text)"
+    ]
+   ]
+  },
+  "domain_inventory.artikel_feldherkunft": {
+   "regeln": [
+    [
+     "check",
+     "ck_feldherkunft_feld",
+     "CHECK (((feld)::text ~ '^(merkmal|kennung|feld)\\.[a-z0-9_]+$'::text))"
+    ],
+    [
+     "fremdschluessel",
+     "artikel_feldherkunft_quelle_fkey",
+     "FOREIGN KEY (quelle) REFERENCES domain_shared.katalog_quellen(schluessel) ON DELETE RESTRICT"
+    ],
+    [
+     "fremdschluessel",
+     "fk_feldherkunft_artikel",
+     "FOREIGN KEY (artikel_id, tenant_id) REFERENCES domain_inventory.articles(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "primaerschluessel",
+     "pk_artikel_feldherkunft",
+     "PRIMARY KEY (tenant_id, artikel_id, feld)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_feldherkunft_eintrag",
+     "CREATE INDEX ix_feldherkunft_eintrag ON domain_inventory.artikel_feldherkunft USING btree (tenant_id, katalog_eintrag_id)"
+    ],
+    [
+     "pk_artikel_feldherkunft",
+     "CREATE UNIQUE INDEX pk_artikel_feldherkunft ON domain_inventory.artikel_feldherkunft USING btree (tenant_id, artikel_id, feld)"
+    ]
+   ]
+  },
   "domain_inventory.artikel_funktionale_gruppen": {
    "regeln": [
     [

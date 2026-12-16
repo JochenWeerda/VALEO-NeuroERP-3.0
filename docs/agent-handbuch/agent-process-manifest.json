@@ -14695,6 +14695,68 @@
       ]
     },
     {
+      "mask_id": "einkauf/katalog-abgleich",
+      "title": "Katalogabgleich",
+      "domain": "einkauf",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/einkauf__katalog-abgleich/:entityId",
+      "agent_contract_url": "/api/v1/masks/einkauf/katalog-abgleich/agent-contract",
+      "screen_definition_url": "/api/v1/masks/einkauf/katalog-abgleich/screen-definition",
+      "readiness_url": "/api/v1/masks/einkauf/katalog-abgleich/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "einkauf.bestellung.list",
+        "einkauf.bestellung.status",
+        "einkauf.angebot.bestellen",
+        "einkauf.anlieferavis.wareneingang"
+      ]
+    },
+    {
+      "mask_id": "einkauf/katalog-aenderungsvorschlaege",
+      "title": "Katalog-Aenderungsvorschlaege",
+      "domain": "einkauf",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/einkauf__katalog-aenderungsvorschlaege/:entityId",
+      "agent_contract_url": "/api/v1/masks/einkauf/katalog-aenderungsvorschlaege/agent-contract",
+      "screen_definition_url": "/api/v1/masks/einkauf/katalog-aenderungsvorschlaege/screen-definition",
+      "readiness_url": "/api/v1/masks/einkauf/katalog-aenderungsvorschlaege/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "einkauf.bestellung.list",
+        "einkauf.bestellung.status",
+        "einkauf.angebot.bestellen",
+        "einkauf.anlieferavis.wareneingang"
+      ]
+    },
+    {
       "mask_id": "einkauf/katalog-dateiquellen",
       "title": "Katalogdateien",
       "domain": "einkauf",

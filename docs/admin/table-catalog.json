@@ -32582,6 +32582,7 @@
             "app/services/inventory_auxiliary_service.py",
             "app/services/inventory_count_sheet_command.py",
             "app/services/ist_aggregation_service.py",
+            "app/services/katalog/abgleich.py",
             "app/services/margenkontrolle.py",
             "app/services/mask_rollout_summary_service.py",
             "app/services/mcp_execution_service.py",
@@ -32608,6 +32609,7 @@
             "app/services/feed_inventory_link_service.py",
             "app/services/inventory_compat_service.py",
             "app/services/inventory_correction_service.py",
+            "app/services/katalog/abgleich.py",
             "app/services/spiegel_uebernahme.py",
             "app/services/standardartikel.py",
             "app/services/warehouse_service.py"
@@ -32683,6 +32685,208 @@
           ],
           "written_by": [
             "app/services/artikel_protokoll.py"
+          ]
+        },
+        "artikel_aenderungsvorschlaege": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "artikel_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "feld",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "ist",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "soll",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "grund",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "katalog_eintrag_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "externe_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle_stand",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "status",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "entschieden_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "entschieden_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "bemerkung",
+              "nullable": true,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "artikel_id",
+              "references": "domain_inventory.articles.id"
+            },
+            {
+              "column": "quelle",
+              "references": "domain_shared.katalog_quellen.schluessel"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.articles.tenant_id"
+            }
+          ],
+          "owner_domain": "inventory",
+          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/katalog/abgleich.py"
+          ],
+          "written_by": [
+            "app/services/katalog/abgleich.py"
+          ]
+        },
+        "artikel_feldherkunft": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "artikel_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "feld",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "dateiquelle_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "katalog_eintrag_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "externe_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle_stand",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "wert",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "synthetisch",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "uebernommen_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "uebernommen_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "artikel_id",
+              "references": "domain_inventory.articles.id"
+            },
+            {
+              "column": "quelle",
+              "references": "domain_shared.katalog_quellen.schluessel"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.articles.tenant_id"
+            }
+          ],
+          "owner_domain": "inventory",
+          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
+          "placement": "native",
+          "primary_key": [
+            "tenant_id",
+            "artikel_id",
+            "feld"
+          ],
+          "read_by": [
+            "app/services/katalog/abgleich.py"
+          ],
+          "written_by": [
+            "app/services/katalog/abgleich.py"
           ]
         },
         "artikel_funktionale_gruppen": {
@@ -32835,6 +33039,7 @@
             "app/infrastructure/models/__init__.py",
             "app/services/articles_service.py",
             "app/services/artikel_kennungen.py",
+            "app/services/katalog/abgleich.py",
             "app/services/psm_fristen.py"
           ],
           "written_by": [
@@ -59442,6 +59647,7 @@
             "id"
           ],
           "read_by": [
+            "app/services/katalog/abgleich.py",
             "app/services/katalog/import_lauf.py",
             "app/services/psm_fristen.py"
           ],
@@ -59568,6 +59774,7 @@
             "id"
           ],
           "read_by": [
+            "app/services/katalog/abgleich.py",
             "app/services/katalog/dateiquellen.py",
             "app/services/katalog/import_lauf.py",
             "app/services/katalog/rechte.py"
@@ -59687,6 +59894,7 @@
             "schluessel"
           ],
           "read_by": [
+            "app/services/katalog/abgleich.py",
             "app/services/katalog/dateiquellen.py",
             "app/services/katalog/rechte.py",
             "app/services/katalog/register.py"

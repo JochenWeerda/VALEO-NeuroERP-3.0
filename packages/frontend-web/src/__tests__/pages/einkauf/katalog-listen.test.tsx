@@ -7,6 +7,8 @@ vi.mock('@/components/mask-builder/NativeListPage', () => ({
   ),
 }))
 
+import KatalogAbgleichPage from '@/pages/einkauf/katalog-abgleich'
+import KatalogAenderungsvorschlaegePage from '@/pages/einkauf/katalog-aenderungsvorschlaege'
 import KatalogDateiquellenPage from '@/pages/einkauf/katalog-dateiquellen'
 import KatalogEintraegePage from '@/pages/einkauf/katalog-eintraege'
 import KatalogImportlaeufePage from '@/pages/einkauf/katalog-importlaeufe'
@@ -22,6 +24,8 @@ describe('Katalogmasken', () => {
     ['einkauf/katalog-eintraege', KatalogEintraegePage],
     ['einkauf/katalog-rechteanfragen', KatalogRechteanfragenPage],
     ['einkauf/katalog-dateiquellen', KatalogDateiquellenPage],
+    ['einkauf/katalog-abgleich', KatalogAbgleichPage],
+    ['einkauf/katalog-aenderungsvorschlaege', KatalogAenderungsvorschlaegePage],
     ['einkauf/psm-fristen', PsmFristenPage],
     ['einkauf/psm-faellig', PsmFaelligPage],
   ])('%s rendert die Listenmaske aus der ScreenDefinition', (screenId, Seite) => {

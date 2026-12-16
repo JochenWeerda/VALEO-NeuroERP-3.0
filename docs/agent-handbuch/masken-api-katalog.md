@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (838 Masken).
+> Generiert aus `app/core/screen_definitions.py` (840 Masken).
 
 ## Übersicht
 
@@ -463,6 +463,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `einkauf/einkauf-vorgang-liste` | Einkaufsvorgaenge | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/einkauf-vorgang-liste/agent-contract` |
 | `einkauf/frachtauftraege-liste` | Frachtauftraege | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/frachtauftraege-liste/agent-contract` |
 | `einkauf/funktionale-gruppen` | Funktionale Gruppen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/funktionale-gruppen/agent-contract` |
+| `einkauf/katalog-abgleich` | Katalogabgleich | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-abgleich/agent-contract` |
+| `einkauf/katalog-aenderungsvorschlaege` | Katalog-Aenderungsvorschlaege | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-aenderungsvorschlaege/agent-contract` |
 | `einkauf/katalog-dateiquellen` | Katalogdateien | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-dateiquellen/agent-contract` |
 | `einkauf/katalog-eintraege` | Katalogeintraege | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-eintraege/agent-contract` |
 | `einkauf/katalog-importlaeufe` | Katalog-Importlaeufe | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-importlaeufe/agent-contract` |
@@ -14138,6 +14140,78 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `neu` | Gruppe anlegen | safe | nein | `/api/v1/stammdaten/funktionale-gruppen` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `einkauf/katalog-abgleich` — Katalogabgleich
+
+**Zweck:** Katalogdaten kontrolliert in Artikel uebernehmen: Dubletten ueber GTIN, BVL-, STV- und Herstellernummer erkennen, Aenderungen vorab zaehlen, Feldherkunft festhalten.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/einkauf/katalog-abgleich/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/einkauf/katalog-abgleich/agent-contract` |
+| Readiness | `GET /api/v1/masks/einkauf/katalog-abgleich/readiness` |
+| Rollout-Route | `/mask-rollout/einkauf__katalog-abgleich/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/katalog/abgleich`
+
+**MCP-Tools (Domäne):**
+
+- `einkauf.bestellung.list` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.bestellung.status` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.angebot.bestellen` — scope `einkauf:write`, Risiko mittel
+- `einkauf.anlieferavis.wareneingang` — scope `einkauf:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Katalogeintraege haben einen eindeutigen Artikel?
+- Uebernimm die Maisliste in die passenden Artikel.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `einkauf/katalog-aenderungsvorschlaege` — Katalog-Aenderungsvorschlaege
+
+**Zweck:** Gepflegte Artikelfelder schuetzen: Katalogwerte fuer Bezeichnung, Beschreibung und von Hand gepflegte Merkmale nur nach Pruefung uebernehmen; Abgelehntes wird nicht erneut vorgeschlagen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/einkauf/katalog-aenderungsvorschlaege/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/einkauf/katalog-aenderungsvorschlaege/agent-contract` |
+| Readiness | `GET /api/v1/masks/einkauf/katalog-aenderungsvorschlaege/readiness` |
+| Rollout-Route | `/mask-rollout/einkauf__katalog-aenderungsvorschlaege/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/katalog/aenderungsvorschlaege`
+
+**MCP-Tools (Domäne):**
+
+- `einkauf.bestellung.list` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.bestellung.status` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.angebot.bestellen` — scope `einkauf:write`, Risiko mittel
+- `einkauf.anlieferavis.wareneingang` — scope `einkauf:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Katalogvorschlaege sind offen?
+- Zeige die Vorschlaege zu Artikel K3B-1.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---

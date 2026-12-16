@@ -1,14 +1,14 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 834,
+  "tables": 836,
   "by_class": {
-   "A": 764,
+   "A": 766,
    "B": 22,
    "C": 8,
    "D": 40
   },
-  "rls_enabled": 732,
+  "rls_enabled": 734,
   "tenant_types": {
    "character varying": 331,
    "character varying(100)": 9,
@@ -17,7 +17,7 @@
    "character varying(255)": 1,
    "character varying(36)": 110,
    "character varying(50)": 1,
-   "character varying(64)": 128,
+   "character varying(64)": 130,
    "character varying(80)": 24,
    "text": 114,
    "uuid": 4
@@ -3008,6 +3008,22 @@
   },
   {
    "table": "domain_inventory.artikel_aenderungen",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_inventory.artikel_aenderungsvorschlaege",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_inventory.artikel_feldherkunft",
    "class": "A",
    "tenant_type": "character varying(64)",
    "rls": true,

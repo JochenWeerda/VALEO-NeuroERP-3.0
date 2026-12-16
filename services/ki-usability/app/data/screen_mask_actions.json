@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1051,
-    "screens_with_actions": 496,
+    "actions": 1056,
+    "screens_with_actions": 498,
     "domains": 52
   },
   "actions": [
@@ -11849,6 +11849,122 @@
         "method": "POST",
         "permission": "stammdaten.funktionale_gruppe.create",
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-abgleich:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (einkauf/katalog-abgleich)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-abgleich",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/katalog-abgleich",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-abgleich:katalog_uebernehmen",
+      "label": "In Artikel uebernehmen",
+      "description": "In Artikel uebernehmen (einkauf/katalog-abgleich)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-abgleich",
+      "intent_phrases": [
+        "In Artikel uebernehmen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/katalog-abgleich",
+        "actionKey": "katalog_uebernehmen",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/eintraege/{entity_id}/actions/uebernehmen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.katalog.uebernehmen",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-aenderungsvorschlaege:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (einkauf/katalog-aenderungsvorschlaege)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-aenderungsvorschlaege",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/katalog-aenderungsvorschlaege",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-aenderungsvorschlaege:vorschlag_ablehnen",
+      "label": "Ablehnen",
+      "description": "Ablehnen (einkauf/katalog-aenderungsvorschlaege)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-aenderungsvorschlaege",
+      "intent_phrases": [
+        "Ablehnen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/katalog-aenderungsvorschlaege",
+        "actionKey": "vorschlag_ablehnen",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/aenderungsvorschlaege/{entity_id}/actions/ablehnen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.katalog.uebernehmen",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-aenderungsvorschlaege:vorschlag_uebernehmen",
+      "label": "Uebernehmen",
+      "description": "Uebernehmen (einkauf/katalog-aenderungsvorschlaege)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-aenderungsvorschlaege",
+      "intent_phrases": [
+        "Uebernehmen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/katalog-aenderungsvorschlaege",
+        "actionKey": "vorschlag_uebernehmen",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/aenderungsvorschlaege/{entity_id}/actions/uebernehmen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.katalog.uebernehmen",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {

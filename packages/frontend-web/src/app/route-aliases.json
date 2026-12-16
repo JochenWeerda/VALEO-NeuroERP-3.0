@@ -609,6 +609,14 @@
       "path": "einkauf/katalog-dateiquellen"
     },
     {
+      "module": "@/pages/einkauf/katalog-abgleich",
+      "path": "einkauf/katalog-abgleich"
+    },
+    {
+      "module": "@/pages/einkauf/katalog-aenderungsvorschlaege",
+      "path": "einkauf/katalog-aenderungsvorschlaege"
+    },
+    {
       "module": "@/pages/einkauf/katalog-rechteanfragen",
       "path": "einkauf/katalog-rechteanfragen"
     },
