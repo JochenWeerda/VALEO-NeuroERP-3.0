@@ -136,6 +136,8 @@ def _row_to_header_out(svc: DocflowService, header_id: str, snapshot: Optional[d
                 line_number=int(i.get("line_number") or 0),
                 source_line_id=i.get("source_line_id"),
                 article_number=str(i.get("article_number") or ""),
+                article_id=i.get("article_id"),
+                artikel_abbild=i.get("artikel_abbild") if isinstance(i.get("artikel_abbild"), dict) else None,
                 description=i.get("description"),
                 quantity=float(i.get("quantity") or 0),
                 unit=i.get("unit"),

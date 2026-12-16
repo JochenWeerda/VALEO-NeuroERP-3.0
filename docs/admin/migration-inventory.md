@@ -128,6 +128,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `bank_gl_binding_20261001` | Persist an explicit tenant-bound bank-to-ledger link; no inferred backfill. |
 | `bank_legacy_retirement_20261001` | Remove the competing bank model and its development-only legacy records. |
 | `beleg_altspeicher_entfernen_20261117` | Die alten Belegspeicher entfallen - DocFlow ist der einzige Belegspeicher (BELEG-052 S5). |
+| `beleg_artikel_id_20261215` | Belegposition referenziert den Artikel ueber die ID, mit Merkmal-Abbild (ADR artikelvarianten-katalogquellen-20261215, |
 | `beleg_artikel_indizes_20261203` | Indizes fuer Artikelauswahl und letzte Preise in der Belegposition (03.12.2026). |
 | `beleg_vordrucke_20260702` | admin: beleg_vordrucke — Druckvorlagen-Editor für Papier/PDF-Ausdrucke |
 | `belegnummer_reservierung_20261214` | Belegnummern beim Einstieg reservieren (Nutzervorgabe 02.12.2026, lueckenlos nach GoBD). |

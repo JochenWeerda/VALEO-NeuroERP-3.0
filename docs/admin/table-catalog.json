@@ -16293,9 +16293,23 @@
               "name": "saatgut",
               "nullable": true,
               "type": "jsonb"
+            },
+            {
+              "name": "article_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "artikel_abbild",
+              "nullable": true,
+              "type": "jsonb"
             }
           ],
           "foreign_keys": [
+            {
+              "column": "article_id",
+              "references": "domain_inventory.articles.id"
+            },
             {
               "column": "header_id",
               "references": "domain_docflow.document_headers.id"
@@ -16303,6 +16317,10 @@
             {
               "column": "tenant_id",
               "references": "domain_docflow.document_headers.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.articles.tenant_id"
             }
           ],
           "owner_domain": "dms-compliance",
