@@ -2368,7 +2368,7 @@
       "version": "1.0.0"
     },
     "artikel/stamm": {
-      "definition_hash": "3d6cbd1ba0da6c48fbee8b008625c3814dd7d6f72464ecad955f4c6d19700950",
+      "definition_hash": "c4fc3cb673c3e0ed31501af66d41e153d2173d2c5aa6f5b38696ac13bb936be1",
       "gates_passed": [
         "A",
         "B",
@@ -6489,6 +6489,28 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "lager/artikelvorlagen": {
+      "definition_hash": "af88b5014ebf4127698dfdbf8ea9020f63f0b7db915846d02b5d60e2f3093bf6",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "lager/artikelvorlagen-vorschau": {
+      "definition_hash": "192137bd35abec16a992e10d95f29fdd5a02a55c69bbc61dd8218933351bf04a",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "lager/auslagerung": {
       "definition_hash": "7a2f9cfce96819e2f112a5ae589ee21a051e7fc0360020b5e7dfd84d2ea57347",
       "gates_passed": [
@@ -6687,6 +6709,17 @@
     },
     "lager/materialfluss-visualisierung": {
       "definition_hash": "a512e22c83f301e1071823c3cd67faf4efb6549355a0b2357497e88eca4ecba0",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "lager/merkmale": {
+      "definition_hash": "edff11e35c51e3a9ad512b4ec54fbf7bfdcf41f6d5eed1893687fe0013bb231b",
       "gates_passed": [
         "A",
         "B",

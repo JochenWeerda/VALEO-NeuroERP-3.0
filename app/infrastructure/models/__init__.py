@@ -888,6 +888,8 @@ class Article(Base):
     # Kalkulationspreisbezug (Spec preisbezug-saatguteinheiten-20261210): aus der Mengeneinheitengruppe, abweichend
     # am Artikel. Ersetzt den Freitext einheit_preiseinheit (Migration mengeneinheitengruppe_artikel_20261211).
     mengeneinheitengruppe_id = Column(Text, nullable=True, comment='Mengeneinheitengruppe desselben Mandanten (FK mit tenant_id)')
+    vorlage_id = Column(String(36), nullable=True, comment='Variante dieser Artikelvorlage (ADR A2a); ohne Vorlage Hauptartikel')
+    identitaet_schluessel = Column(String(64), nullable=True, comment='SHA-256 der Identitaetsmerkmale, je Vorlage eindeutig')
     preiseinheit_abweichend = Column(String(10), nullable=True, comment='Abweichender Kalkulationspreisbezug (Kuerzel)')
     # Saatgut nach EH (Migration saatgut_eh_20261214): Deklaration, nur zusammen und nur bei Bestand in EH.
     saatgut_koerner_je_eh = Column(Integer, nullable=True, comment='Koerner je EH laut Deklaration des Artikels')

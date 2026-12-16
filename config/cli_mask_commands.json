@@ -144,6 +144,7 @@
   "mask:artikel/stamm:bearbeiten",
   "mask:artikel/stamm:kennung_anlegen",
   "mask:artikel/stamm:kennung_beenden",
+  "mask:artikel/stamm:merkmal_setzen",
   "mask:artikel/texte-medien:bearbeiten",
   "mask:artikel/zoll-intrastat:edit",
   "mask:auswertungen/abfrage-center:create",
@@ -510,6 +511,11 @@
   "mask:kontrakte/mengenzeitraeume:zeitraeume_generieren",
   "mask:kontrakte/mengenzeitraeume:zeitraum_anlegen",
   "mask:lager/article-stock:edit",
+  "mask:lager/artikelvorlagen:anlegen",
+  "mask:lager/artikelvorlagen:anwenden",
+  "mask:lager/artikelvorlagen:merkmal_zuordnen",
+  "mask:lager/artikelvorlagen:variante_anlegen",
+  "mask:lager/artikelvorlagen:vorbelegung_setzen",
   "mask:lager/foreign-goods-queue:complete",
   "mask:lager/foreign-goods-queue:transfer",
   "mask:lager/fremdware:complete",
@@ -527,6 +533,7 @@
   "mask:lager/materialfluss:route_pruefen",
   "mask:lager/materialfluss:transfer",
   "mask:lager/materialfluss:zelle_anlegen",
+  "mask:lager/merkmale:anlegen",
   "mask:lager/stock-movement:stornieren",
   "mask:lager/umlagerung:anlegen",
   "mask:lager/umlagerung:buchen",
@@ -600,7 +607,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 756,
+  "kein_endpunkt": 759,
   "pfadparameter": 7
  }
 }

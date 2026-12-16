@@ -198,6 +198,9 @@ def build_artikel_stamm() -> dict[str, Any]:
             stamm_tab_source("saatgutberatung", "/api/v1/saatgutberatung/{entity_id}/zeilen"),
             # Kennungen (ADR artikelvarianten-katalogquellen-20261215, Punkt 8): GTIN je Verpackung, BVL, STV ...
             stamm_tab_source("kennungen", "/api/v1/articles/{entity_id}/kennungen"),
+            # Merkmale und Aenderungsprotokoll (ADR artikelvarianten-katalogquellen-20261215, A2a).
+            stamm_tab_source("merkmale", "/api/v1/articles/{entity_id}/merkmale"),
+            stamm_tab_source("aenderungen", "/api/v1/articles/{entity_id}/aenderungen"),
         ],
         tabs=[
             stamm_kopf_tab([*_ARTIKEL_STAMM, _feld("is_active", "Aktiv", "boolean", readOnly=True)]),
@@ -222,6 +225,21 @@ def build_artikel_stamm() -> dict[str, Any]:
                 {"key": "gueltig_ab", "label": "Gueltig ab", "renderKind": "date"},
                 {"key": "gueltig_bis", "label": "Gueltig bis", "renderKind": "date"},
                 {"key": "bemerkung", "label": "Bemerkung", "width": 220},
+            ]),
+            _register("merkmale", "Merkmale", "merkmale", [
+                {"key": "bezeichnung", "label": "Merkmal", "width": 180, "sortable": True},
+                {"key": "wert", "label": "Wert", "width": 180},
+                {"key": "merkmalsart", "label": "Art", "width": 120, "filterable": True},
+                {"key": "regel", "label": "Regel der Vorlage", "width": 140},
+            ]),
+            _register("aenderungen", "Aenderungen", "aenderungen", [
+                {"key": "zeitpunkt", "label": "Zeitpunkt", "renderKind": "date", "sortable": True},
+                {"key": "feld", "label": "Feld", "width": 180, "filterable": True},
+                {"key": "alt", "label": "Alt", "width": 160},
+                {"key": "neu", "label": "Neu", "width": 160},
+                {"key": "quelle", "label": "Quelle", "width": 90, "filterable": True},
+                {"key": "akteur", "label": "Akteur", "width": 120},
+                {"key": "grund", "label": "Grund", "width": 220},
             ]),
             _register("lieferanten", "Lieferanten", "lieferanten", [
                 {"key": "supplier_number", "label": "Lieferant", "width": 140, "sortable": True},
@@ -277,6 +295,12 @@ def build_artikel_stamm() -> dict[str, Any]:
                  {"key": "hauptkennung", "label": "Haupt-GTIN", "type": "checkbox"},
                  {"key": "gueltig_ab", "label": "Gueltig ab", "type": "date"},
                  {"key": "bemerkung", "label": "Bemerkung", "type": "textarea"}]},
+            {"key": "merkmal_setzen", "label": "Merkmal setzen", "kind": "secondary", "dangerLevel": "safe",
+             "permission": "artikel.merkmal.setzen", "commandEndpoint": "/api/v1/articles/{entity_id}/merkmale",
+             "method": "POST", "inputFields": [
+                 {"key": "merkmal", "label": "Merkmal (Schluessel)", "type": "text", "required": True},
+                 {"key": "wert", "label": "Wert (leer = entfernen)", "type": "text"},
+                 {"key": "grund", "label": "Grund", "type": "text"}]},
             {"key": "kennung_beenden", "label": "Kennung beenden", "kind": "secondary", "dangerLevel": "moderate",
              "permission": "artikel.kennung.beenden",
              "commandEndpoint": "/api/v1/articles/{entity_id}/kennungen/actions/beenden", "method": "POST",

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15",
+  "generatedAt": "2026-12-16",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -20838,6 +20838,17 @@
           "stubReason": null
         },
         {
+          "key": "merkmal_setzen",
+          "label": "Merkmal setzen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "artikel.merkmal.setzen",
+          "commandEndpoint": "/api/v1/articles/{entity_id}/merkmale",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
           "key": "kennung_beenden",
           "label": "Kennung beenden",
           "dangerLevel": "moderate",
@@ -21125,6 +21136,79 @@
         "mindestbestand",
         "meldebestand"
       ],
+      "mcp_tool_ids": [
+        "lager.bestand.get",
+        "lager.inventur.status",
+        "lager.inventur.propose_opening",
+        "lager.stock_movement.stornieren"
+      ]
+    },
+    {
+      "mask_id": "lager/artikelvorlagen",
+      "title": "Artikelvorlagen",
+      "domain": "lager",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/lager__artikelvorlagen/:entityId",
+      "agent_contract_url": "/api/v1/masks/lager/artikelvorlagen/agent-contract",
+      "screen_definition_url": "/api/v1/masks/lager/artikelvorlagen/screen-definition",
+      "readiness_url": "/api/v1/masks/lager/artikelvorlagen/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "anlegen",
+          "label": "Vorlage anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "stammdaten.artikelvorlage.create",
+          "commandEndpoint": "/api/v1/stammdaten/artikelvorlagen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "lager.bestand.get",
+        "lager.inventur.status",
+        "lager.inventur.propose_opening",
+        "lager.stock_movement.stornieren"
+      ]
+    },
+    {
+      "mask_id": "lager/artikelvorlagen-vorschau",
+      "title": "Vorlagenaenderungen (Vorschau)",
+      "domain": "lager",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/lager__artikelvorlagen-vorschau/:entityId",
+      "agent_contract_url": "/api/v1/masks/lager/artikelvorlagen-vorschau/agent-contract",
+      "screen_definition_url": "/api/v1/masks/lager/artikelvorlagen-vorschau/screen-definition",
+      "readiness_url": "/api/v1/masks/lager/artikelvorlagen-vorschau/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
       "mcp_tool_ids": [
         "lager.bestand.get",
         "lager.inventur.status",
@@ -21639,6 +21723,48 @@
       "readiness_url": "/api/v1/masks/lager/materialfluss-visualisierung/readiness",
       "risk_summary": "low",
       "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "lager.bestand.get",
+        "lager.inventur.status",
+        "lager.inventur.propose_opening",
+        "lager.stock_movement.stornieren"
+      ]
+    },
+    {
+      "mask_id": "lager/merkmale",
+      "title": "Artikelmerkmale",
+      "domain": "lager",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/lager__merkmale/:entityId",
+      "agent_contract_url": "/api/v1/masks/lager/merkmale/agent-contract",
+      "screen_definition_url": "/api/v1/masks/lager/merkmale/screen-definition",
+      "readiness_url": "/api/v1/masks/lager/merkmale/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "anlegen",
+          "label": "Merkmal anlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "stammdaten.merkmal.create",
+          "commandEndpoint": "/api/v1/stammdaten/merkmale",
+          "method": "POST",
+          "stubReason": null
+        },
         {
           "key": "export",
           "label": "CSV-Export",

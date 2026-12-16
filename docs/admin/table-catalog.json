@@ -32545,6 +32545,16 @@
               "name": "saatgut_kornbezug",
               "nullable": true,
               "type": "character varying"
+            },
+            {
+              "name": "vorlage_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "identitaet_schluessel",
+              "nullable": true,
+              "type": "character"
             }
           ],
           "foreign_keys": [
@@ -32562,6 +32572,10 @@
             },
             {
               "column": "tenant_id",
+              "references": "domain_inventory.artikel_vorlagen.tenant_id"
+            },
+            {
+              "column": "tenant_id",
               "references": "domain_shared.artikel_mengeneinheitengruppen.tenant_id"
             },
             {
@@ -32571,6 +32585,10 @@
             {
               "column": "tenant_id",
               "references": "domain_shared.warengruppen.tenant_id"
+            },
+            {
+              "column": "vorlage_id",
+              "references": "domain_inventory.artikel_vorlagen.id"
             },
             {
               "column": "warengruppe_id",
@@ -32612,6 +32630,7 @@
             "app/seeds/inventory_seed.py",
             "app/services/agri_flush_booking.py",
             "app/services/artikel_kennungen.py",
+            "app/services/artikel_vorlagen.py",
             "app/services/beleg_artikel.py",
             "app/services/beleg_positionsauswahl.py",
             "app/services/bestandsbewertung.py",
@@ -32645,6 +32664,7 @@
           ],
           "written_by": [
             "app/seeds/inventory_seed.py",
+            "app/services/artikel_vorlagen.py",
             "app/services/branchenprofil_warengruppen.py",
             "app/services/docflow_lagerzugang.py",
             "app/services/feed_inventory_link_service.py",
@@ -32653,6 +32673,78 @@
             "app/services/spiegel_uebernahme.py",
             "app/services/standardartikel.py",
             "app/services/warehouse_service.py"
+          ]
+        },
+        "artikel_aenderungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "objekt_typ",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "objekt_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "feld",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "alt",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "neu",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "grund",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "akteur",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "zeitpunkt",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "inventory",
+          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/artikel_protokoll.py"
+          ],
+          "written_by": [
+            "app/services/artikel_protokoll.py"
           ]
         },
         "artikel_funktionale_gruppen": {
@@ -32809,6 +32901,132 @@
           ],
           "written_by": [
             "app/services/artikel_kennungen.py"
+          ]
+        },
+        "artikel_merkmalwerte": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "artikel_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "merkmal_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "wert",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "geaendert_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "artikel_id",
+              "references": "domain_inventory.articles.id"
+            },
+            {
+              "column": "merkmal_id",
+              "references": "domain_inventory.merkmal_definitionen.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.articles.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.merkmal_definitionen.tenant_id"
+            }
+          ],
+          "owner_domain": "inventory",
+          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
+          "placement": "native",
+          "primary_key": [
+            "artikel_id",
+            "merkmal_id"
+          ],
+          "read_by": [
+            "app/services/artikel_vorlagen.py"
+          ],
+          "written_by": [
+            "app/services/artikel_vorlagen.py"
+          ]
+        },
+        "artikel_vorlagen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "warengruppe_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "aktiv",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "angelegt_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.warengruppen.tenant_id"
+            },
+            {
+              "column": "warengruppe_id",
+              "references": "domain_shared.warengruppen.id"
+            }
+          ],
+          "owner_domain": "inventory",
+          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/artikel_vorlagen.py"
+          ],
+          "written_by": [
+            "app/services/artikel_vorlagen.py"
           ]
         },
         "bestandsbuchung_schluessel": {
@@ -35587,6 +35805,78 @@
             "app/services/agri_silo_material_flow_service.py"
           ]
         },
+        "merkmal_definitionen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schluessel",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "datentyp",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "einheit",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "auswahlwerte",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "referenz_auf",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "merkmalsart",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "aktiv",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "inventory",
+          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/artikel_vorlagen.py"
+          ],
+          "written_by": [
+            "app/services/artikel_vorlagen.py"
+          ]
+        },
         "nawaro_area_sheet_rows": {
           "columns": [
             {
@@ -38194,6 +38484,128 @@
           ],
           "written_by": [
             "app/services/supply_chain_event_service.py"
+          ]
+        },
+        "vorlage_merkmale": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "vorlage_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "merkmal_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "regel",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "pflicht",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "wert",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "reihenfolge",
+              "nullable": false,
+              "type": "integer"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "merkmal_id",
+              "references": "domain_inventory.merkmal_definitionen.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.artikel_vorlagen.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.merkmal_definitionen.tenant_id"
+            },
+            {
+              "column": "vorlage_id",
+              "references": "domain_inventory.artikel_vorlagen.id"
+            }
+          ],
+          "owner_domain": "inventory",
+          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
+          "placement": "native",
+          "primary_key": [
+            "vorlage_id",
+            "merkmal_id"
+          ],
+          "read_by": [
+            "app/services/artikel_vorlagen.py"
+          ],
+          "written_by": [
+            "app/services/artikel_vorlagen.py"
+          ]
+        },
+        "vorlage_vorbelegungen": {
+          "columns": [
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "vorlage_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "feld",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "wert",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "regel",
+              "nullable": false,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.artikel_vorlagen.tenant_id"
+            },
+            {
+              "column": "vorlage_id",
+              "references": "domain_inventory.artikel_vorlagen.id"
+            }
+          ],
+          "owner_domain": "inventory",
+          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
+          "placement": "native",
+          "primary_key": [
+            "vorlage_id",
+            "feld"
+          ],
+          "read_by": [
+            "app/services/artikel_vorlagen.py"
+          ],
+          "written_by": [
+            "app/services/artikel_vorlagen.py"
           ]
         },
         "warehouse_aisles": {
@@ -64711,6 +65123,7 @@
             "app/api/v1/endpoints/warengruppen.py",
             "app/infrastructure/models/__init__.py",
             "app/services/articles_service.py",
+            "app/services/artikel_vorlagen.py",
             "app/services/branchenprofil_warengruppen.py",
             "app/services/margenkontrolle.py",
             "app/services/spiegel_uebernahme.py"

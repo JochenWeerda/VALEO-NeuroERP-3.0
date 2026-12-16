@@ -42,23 +42,35 @@ prozesse:
   - id: ST-03
     name: Artikelvorlage mit typisiertem Merkmalsprofil und Vererbungsregeln
     l3: Artikelstamm (ARS) mit Bestandteilen
-    routen: []
+    routen: [lager/merkmale, lager/artikelvorlagen, lager/artikelvorlagen-vorschau]
     rolle: Stammdatenpflege (Schreiben)
-    status: fehlt
+    nachweise:
+      - tests/test_artikel_vorlagen.py
+    status: teilweise
+    befund: >-
+      Typisierte Merkmale mit Merkmalsart; Vorlage je Warengruppe mit Regel fest/vorbelegt/je Variante und
+      Feldvorbelegungen; Vorlagenaenderung wirkt erst nach bestaetigter Vorschau; Aenderungsprotokoll nur anfuegen (A2a).
     luecken:
-      - text: Merkmaldefinitionen, Vorlagen je Warengruppe, Regeln fest/vorbelegt/je Variante (ADR A2)
-        prio: P1
+      - text: Sichtabnahme Merkmale, Vorlagen, Vorschau
+        prio: P2
+      - text: Vorlage als Objektmaske mit Registern Merkmalprofil, Vorbelegungen, Varianten (statt Zeilenaktionen)
+        prio: P2
   - id: ST-04
     name: Variante anlegen ohne Vollkombination, Hauptartikel ohne Varianten bebuchbar
     l3: Artikel (AR) aus Artikelstamm
-    routen: [artikel, artikel/:id, artikel/neu]
+    routen: [artikel, artikel/:id, artikel/neu, lager/artikelvorlagen]
     rolle: Stammdatenpflege (Schreiben)
-    status: fehlt
+    nachweise:
+      - tests/test_artikel_vorlagen.py
+    status: teilweise
+    befund: >-
+      Variante = Handelsartikel mit vorlage_id; Identitaetskombination je Vorlage eindeutig, Varianten nur einzeln;
+      Hauptartikel ohne Vorlage unveraendert bebuchbar; Artikelmaske mit Registern Merkmale und Aenderungen (A2a).
     luecken:
-      - text: Variante aus Vorlage mit eindeutiger Identitaetskombination; Vorlagenaenderung nur mit Vorschau (ADR A2)
+      - text: Belegposition referenziert die Artikel-ID und haelt die Identitaetsmerkmale im Abbild (ADR A2b)
         prio: P1
-      - text: Belegposition referenziert die Artikel-ID und haelt die Identitaetsmerkmale im Abbild (ADR A2)
-        prio: P1
+      - text: Sichtabnahme Variante anlegen und Register Merkmale/Aenderungen
+        prio: P2
   - id: ST-05
     name: Kennungen - mehrere GTIN je Artikel und Verpackung, Hersteller-, BVL- und STV-Nummern
     l3: Artikel > EAN, Lieferanten-Artikel

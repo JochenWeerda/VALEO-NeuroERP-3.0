@@ -3,7 +3,7 @@
 Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`stammdaten-artikel.yaml`](stammdaten-artikel.yaml); nicht von Hand bearbeiten.
 
 - Reifematrix: —; L3-Referenz: `l3-stammdaten-referenz`
-- Prozesse: 11 — abgenommen 0, teilweise 8, fehlt 3; hoechste offene Luecke: P1
+- Prozesse: 11 — abgenommen 0, teilweise 10, fehlt 1; hoechste offene Luecke: P1
 - Erhoben: 2026-12-15 von Claude
 
 ## Prozessliste (L3-Referenz)
@@ -12,8 +12,8 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`stammdaten-artikel.yaml`]
 |---|---|---|---|---|---|---|
 | ST-01 | Warengruppenhierarchie und Branchenprofil, Artikel genau einer Warengruppe | Stammdaten > Artikel > Warengruppen | `einkauf/warengruppen` (studio_versioniert) | Stammdatenpflege (Schreiben); Mandant aus dem Token | `tests/test_warengruppe_fremdschluessel.py`<br>`tests/test_branchenprofil_warengruppen.py` | teilweise |
 | ST-02 | Funktionale Gruppen, Kontenfindungsgruppe kontiert | Stammdaten > Artikel > Artikelgruppen | `einkauf/funktionale-gruppen` (studio_versioniert) | Stammdatenpflege (Schreiben) | `tests/test_funktionale_gruppen.py` | teilweise |
-| ST-03 | Artikelvorlage mit typisiertem Merkmalsprofil und Vererbungsregeln | Artikelstamm (ARS) mit Bestandteilen | — | Stammdatenpflege (Schreiben) | — | fehlt |
-| ST-04 | Variante anlegen ohne Vollkombination, Hauptartikel ohne Varianten bebuchbar | Artikel (AR) aus Artikelstamm | `artikel` (studio_versioniert)<br>`artikel/:id` (studio_versioniert)<br>`artikel/neu` (studio_versioniert) | Stammdatenpflege (Schreiben) | — | fehlt |
+| ST-03 | Artikelvorlage mit typisiertem Merkmalsprofil und Vererbungsregeln | Artikelstamm (ARS) mit Bestandteilen | `lager/merkmale` (studio_versioniert)<br>`lager/artikelvorlagen` (studio_versioniert)<br>`lager/artikelvorlagen-vorschau` (studio_versioniert) | Stammdatenpflege (Schreiben) | `tests/test_artikel_vorlagen.py` | teilweise |
+| ST-04 | Variante anlegen ohne Vollkombination, Hauptartikel ohne Varianten bebuchbar | Artikel (AR) aus Artikelstamm | `artikel` (studio_versioniert)<br>`artikel/:id` (studio_versioniert)<br>`artikel/neu` (studio_versioniert)<br>`lager/artikelvorlagen` (studio_versioniert) | Stammdatenpflege (Schreiben) | `tests/test_artikel_vorlagen.py` | teilweise |
 | ST-05 | Kennungen - mehrere GTIN je Artikel und Verpackung, Hersteller-, BVL- und STV-Nummern | Artikel > EAN, Lieferanten-Artikel | `artikel/lieferanten-artikel` (studio_versioniert)<br>`artikel/:id` (studio_versioniert) | Stammdatenpflege (Schreiben) | `tests/test_artikel_kennungen.py`<br>`tests/test_api_gap_lager_pricing_scan.py` | teilweise |
 | ST-06 | Einheiten je Zweck, Gebinde, Umrechnung mit Gueltigkeit, vergleichbarer Preisbezug | Mengeneinheiten, Mengeneinheitsgruppe am Artikel | `artikel/gebinde` (studio_versioniert)<br>`artikel/umrechnungen` (studio_versioniert) | Stammdatenpflege (Schreiben) | `tests/test_mengeneinheiten_aeins.py`<br>`tests/test_mengeneinheitengruppe_artikel.py`<br>`tests/test_gebinde_stamm_beleg.py`<br>`tests/test_preisbezug.py`<br>`tests/test_saatgut_eh_e2e.py` | teilweise |
 | ST-07 | Datenquellen- und Lizenzregister, protokollierte Importlaeufe | — | `einkauf/katalogquellen` (studio_versioniert)<br>`einkauf/katalog-importlaeufe` (studio_versioniert)<br>`einkauf/katalog-eintraege` (studio_versioniert) | Administration (Freischaltung je Mandant) | `tests/test_katalog_register.py` | teilweise |
@@ -26,6 +26,8 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`stammdaten-artikel.yaml`]
 
 - **ST-01 Warengruppenhierarchie und Branchenprofil, Artikel genau einer Warengruppe:** Dreistufige Hierarchie mit Fremdschluessel am Artikel und versioniertem Branchenprofil vorhanden. Maskenabnahme der Hierarchiepflege im Browser steht aus.
 - **ST-02 Funktionale Gruppen, Kontenfindungsgruppe kontiert:** Gruppenart Kontenfindung umgesetzt (#381); Rabatt-, Statistik-, Kalkulations-, Qualitaets- und Dispositionsgruppen fehlen.
+- **ST-03 Artikelvorlage mit typisiertem Merkmalsprofil und Vererbungsregeln:** Typisierte Merkmale mit Merkmalsart; Vorlage je Warengruppe mit Regel fest/vorbelegt/je Variante und Feldvorbelegungen; Vorlagenaenderung wirkt erst nach bestaetigter Vorschau; Aenderungsprotokoll nur anfuegen (A2a).
+- **ST-04 Variante anlegen ohne Vollkombination, Hauptartikel ohne Varianten bebuchbar:** Variante = Handelsartikel mit vorlage_id; Identitaetskombination je Vorlage eindeutig, Varianten nur einzeln; Hauptartikel ohne Vorlage unveraendert bebuchbar; Artikelmaske mit Registern Merkmale und Aenderungen (A2a).
 - **ST-05 Kennungen - mehrere GTIN je Artikel und Verpackung, Hersteller-, BVL- und STV-Nummern:** artikel_kennungen mit GTIN-Pruefziffer in Dienst und Datenbank, GTIN je Verpackung, Haupt-GTIN, Beenden statt Loeschen; ean_code/alt_ean_code/barcode uebernommen und entfernt; Scanner, Artikelsuche, Portal-Shop suchen ueber alle aktiven Kennungen; Artikelmaske Register Kennungen (A1).
 - **ST-06 Einheiten je Zweck, Gebinde, Umrechnung mit Gueltigkeit, vergleichbarer Preisbezug:** Bestand-, EK-, VK- und Preiseinheit in der Gruppe, Gebindefaktoren je Artikel, EH fuer Saatgut, Preisbezug in Beleg und Margenkontrolle vorhanden.
 - **ST-07 Datenquellen- und Lizenzregister, protokollierte Importlaeufe:** Register mit Rechtelage je Quelle (Stand 15.12.2026), Freischaltung nur durch die Plattformverwaltung und nur bei geklaerten Rechten (Dienst und Trigger), Importlaeufe mit SHA-256 und Zaehlern, Katalogeintraege als Referenzdaten (PR #386).
@@ -37,13 +39,14 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`stammdaten-artikel.yaml`]
 
 | Prio | Prozess | Luecke | Eintrag |
 |---|---|---|---|
-| P1 | ST-03 | Merkmaldefinitionen, Vorlagen je Warengruppe, Regeln fest/vorbelegt/je Variante (ADR A2) | — |
-| P1 | ST-04 | Variante aus Vorlage mit eindeutiger Identitaetskombination; Vorlagenaenderung nur mit Vorschau (ADR A2) | — |
-| P1 | ST-04 | Belegposition referenziert die Artikel-ID und haelt die Identitaetsmerkmale im Abbild (ADR A2) | — |
+| P1 | ST-04 | Belegposition referenziert die Artikel-ID und haelt die Identitaetsmerkmale im Abbild (ADR A2b) | — |
 | P1 | ST-09 | STV-Zahlencode, BSA-/EU-Kennung, Schutzinhaber; Gebuehren je Wirtschaftsjahr; Lizenz ohne Doppelzaehlung in der Kalkulation (ADR K3) | — |
 | P1 | ST-10 | CSV, Excel, XML, JSON, BMEcat, DATANORM; Feldherkunft schuetzt gepflegte kaufmaennische Daten (ADR K4) | — |
 | P2 | ST-01 | Browserabnahme Warengruppenpflege und Zuordnung im Artikel | — |
 | P2 | ST-02 | Weitere Gruppenarten (Rabatt an preis_rabattgruppen, Statistik, Kalkulation, Qualitaet, Disposition) | — |
+| P2 | ST-03 | Sichtabnahme Merkmale, Vorlagen, Vorschau | — |
+| P2 | ST-03 | Vorlage als Objektmaske mit Registern Merkmalprofil, Vorbelegungen, Varianten (statt Zeilenaktionen) | — |
+| P2 | ST-04 | Sichtabnahme Variante anlegen und Register Merkmale/Aenderungen | — |
 | P2 | ST-05 | Sichtabnahme Register Kennungen in der Artikelmaske | — |
 | P2 | ST-06 | Abrechnungs-, Verpackungs- und Transporteinheit; Umrechnung mit gueltig_ab/gueltig_bis im Belegabbild (ADR A3) | — |
 | P2 | ST-07 | Sichtabnahme der drei Listenmasken (Freischalten, Importieren, Protokoll) | — |
