@@ -39,7 +39,8 @@ def test_lesen_verwirft_personenbezogene_felder():
     erster = saetze[0]
     assert (erster["antragsteller"], erster["erhalter"], erster["art"]) == (["Probezucht GmbH"], ["Probezucht GmbH"],
                                                                          "Wintergerste")
-    assert saetze[1]["art"] == "Weißklee" and saetze[1]["sorte"] == "Probeklee Süß"
+    assert saetze[1]["art"] == "Weißklee" and saetze[1]["bezeichnung_vorgeschlagen"] == "20220510 Probeklee Süß"
+    assert erster["zuechter_referenz"] == "PZ 17-204"  # <600> ist der Zuchtstamm, nicht die Sortenbezeichnung
     assert lesen(DATEI.replace(b"\r\n", b"\n")) == saetze  # Zeilenende egal
 
 
@@ -54,10 +55,14 @@ def test_normalisieren_status_und_daten():
     assert (gerste.daten["bsa_status"], gerste.daten["eingetragen_am"], gerste.daten["bsa_nr"],
             gerste.daten["bezeichnung_genehmigt_am"], gerste.daten["upov_code"]) == (
         "eingetragen", "2021-04-15", "SYN 00001", "2021-03-01", "HORDE_VUL")
+    assert (gerste.daten["sorte"], gerste.daten["zuechter_referenz"], gerste.daten["bezeichnung_vorgeschlagen_am"]) == (
+        "Probegerste", "PZ 17-204", "2020-01-15")
     klee = saetze["NLI SYN 00002"]
+    assert klee.bezeichnung == "Probeklee Süß"  # nur vorgeschlagen, trotzdem vor dem Zuchtstamm
     assert (klee.status, klee.gueltig_bis, klee.daten["bsa_status"], klee.daten["ende_grund"]) == (
         "widerrufen", date(2024, 1, 31), "beendet (zurueckgezogen)", "zurueckgezogen")
     mais = saetze["NLI SYN 00003"]
+    assert mais.bezeichnung == "SYN-Z 2026"  # ohne Bezeichnung bleibt nur der Zuchtstamm
     assert (mais.status, mais.daten["bsa_status"], mais.gueltig_bis) == ("aktiv", "beantragt", None)
     hafer = saetze["NLI SYN 00004"]
     assert (hafer.status, hafer.daten["bsa_status"]) == ("abgelaufen", "abgelaufen")
