@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1047,
-    "screens_with_actions": 495,
+    "actions": 1051,
+    "screens_with_actions": 496,
     "domains": 52
   },
   "actions": [
@@ -11849,6 +11849,98 @@
         "method": "POST",
         "permission": "stammdaten.funktionale_gruppe.create",
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-dateiquellen:dateiquelle_aendern",
+      "label": "Konfiguration aendern",
+      "description": "Konfiguration aendern (einkauf/katalog-dateiquellen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-dateiquellen",
+      "intent_phrases": [
+        "Konfiguration aendern"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/katalog-dateiquellen",
+        "actionKey": "dateiquelle_aendern",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/dateiquellen/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "stammdaten.katalogdatei.update",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-dateiquellen:dateiquelle_anlegen",
+      "label": "Katalogdatei konfigurieren",
+      "description": "Katalogdatei konfigurieren (einkauf/katalog-dateiquellen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-dateiquellen",
+      "intent_phrases": [
+        "Katalogdatei konfigurieren"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/katalog-dateiquellen",
+        "actionKey": "dateiquelle_anlegen",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/dateiquellen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.katalogdatei.create",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-dateiquellen:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (einkauf/katalog-dateiquellen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-dateiquellen",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "einkauf/katalog-dateiquellen",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-dateiquellen:katalog_importieren",
+      "label": "CSV importieren",
+      "description": "CSV importieren (einkauf/katalog-dateiquellen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-dateiquellen",
+      "intent_phrases": [
+        "CSV importieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/katalog-dateiquellen",
+        "actionKey": "katalog_importieren",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/dateiquellen/{entity_id}/actions/import-text",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.katalogdatei.import",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {

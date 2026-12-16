@@ -947,6 +947,14 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         mcp: { businessDomain: 'procurement', scope: 'procurement:read' },
       },
       {
+        id: 'katalog-dateiquellen',
+        label: 'Katalogdateien',
+        icon: Package,
+        module: '@/pages/einkauf/katalog-dateiquellen',
+        keywords: ['katalogdateien', 'herstellerkatalog', 'feldzuordnung', 'preisliste', 'sortiment'],
+        mcp: { businessDomain: 'procurement', scope: 'procurement:read' },
+      },
+      {
         id: 'katalog-rechteanfragen',
         label: 'Rechteanfragen',
         icon: Package,

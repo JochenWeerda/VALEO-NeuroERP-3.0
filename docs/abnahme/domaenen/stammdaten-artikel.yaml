@@ -116,21 +116,31 @@ prozesse:
       - text: Sichtabnahme Register Rollen und Faktorzeitraeume in der Umrechnungsmaske
         prio: P2
   - id: ST-07
-    name: Datenquellen- und Lizenzregister, protokollierte Importlaeufe
+    name: Datenquellen- und Rechteklaerungs-Register, Katalogdateien, protokollierte Importlaeufe
     l3: —
-    routen: [einkauf/katalogquellen, einkauf/katalog-importlaeufe, einkauf/katalog-eintraege]
-    rolle: Administration (Freischaltung je Mandant)
+    routen: [einkauf/katalogquellen, einkauf/katalog-rechteanfragen, einkauf/katalog-dateiquellen,
+             einkauf/katalog-importlaeufe, einkauf/katalog-eintraege]
+    rolle: Administration (Rechtelage, Freischaltung je Mandant); Stammdatenpflege (Katalogdateien, Import)
     nachweise:
       - tests/test_katalog_register.py
+      - tests/test_katalog_rechteklaerung.py
+      - tests/test_katalog_dateiquellen.py
     status: teilweise
     befund: >-
-      Register mit Rechtelage je Quelle (Stand 15.12.2026), Freischaltung nur durch die Plattformverwaltung und nur bei
-      geklaerten Rechten (Dienst und Trigger), Importlaeufe mit SHA-256 und Zaehlern, Katalogeintraege als Referenzdaten
-      (PR #386).
+      Rechteklaerungs-Register mit Status und Einzelrechten je Datensatz, Anfragen mit Wiedervorlage und Nachweis im
+      DMS, Widerruf beendet Freischaltungen (R1, #396). Freischaltung nur durch die Plattformverwaltung und nur bei
+      geklaerten Rechten (Dienst und Trigger). Katalogdateien je Mandant mit Feldzuordnung (CSV, Excel, JSON, XML),
+      Wirtschaftsjahr, Saison und Intervall; generischer Datei-Provider mit typisierten Zielfeldern und Meldung
+      fehlerhafter Zeilen; Versionserkennung: gleiche Datei bzw. gleicher Stand mit gleichen Rohdaten wird als
+      unveraendert protokolliert und schreibt nichts (K3a). Quellenangabe an jedem Katalogeintrag.
     luecken:
-      - text: Sichtabnahme der drei Listenmasken (Freischalten, Importieren, Protokoll)
+      - text: Sichtabnahme der Listenmasken (Freischalten, Rechteanfragen, Katalogdateien, Importieren, Protokoll)
         prio: P2
-      - text: Rechteklaerung STV, Bundessortenamt, LWK (Anfrage durch den Betreiber); EU-Sortenportal Drittrechte
+      - text: Rechteklaerung STV, Bundessortenamt (Beschreibende Sortenliste), LWK, Hersteller (Anfrage durch den
+          Betreiber); EU-Sortenportal Drittrechte
+        prio: P2
+      - text: K3b Dublettenpruefung, Aenderungsvorschau und Uebernahme mit Feldherkunft; K3c Preislisten,
+          Benachrichtigung, PDF/HTML/KI-Extraktion, Excel-Upload in der Maske
         prio: P2
   - id: ST-08
     name: Pflanzenschutz aus der BVL-PSM-API mit Fristen und Verkaufswirkung

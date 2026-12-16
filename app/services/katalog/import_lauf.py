@@ -38,18 +38,32 @@ def _satz_pruefsumme(satz: KatalogSatz) -> str:
                        "gueltig_bis": satz.gueltig_bis.isoformat() if satz.gueltig_bis else None})
 
 
+_LAUF_SPALTEN = ("id, quelle, synthetisch, status, quelle_stand, pruefsumme, anzahl_neu, anzahl_geaendert, "
+                 "anzahl_unveraendert, anzahl_entfallen, anzahl_fehlerhaft, fehler, gestartet_von, gestartet_am, "
+                 "beendet_am, dateiquelle_id, datei_name, datei_pruefsumme")
+_SQL_LAUF = "SELECT " + _LAUF_SPALTEN + " FROM domain_shared.katalog_importlaeufe WHERE id = :id AND tenant_id = :t"
+#: Letzter vollstaendiger Lauf derselben Quelle, Dateiquelle und Datenart - Grundlage der Versionserkennung (Punkt 29).
+_SQL_LETZTER = (
+    "SELECT quelle_stand, pruefsumme, datei_pruefsumme FROM domain_shared.katalog_importlaeufe "
+    "WHERE tenant_id = :t AND quelle = :q AND dateiquelle_id IS NOT DISTINCT FROM :dq AND synthetisch = :s "
+    "AND status IN ('fertig', 'unveraendert') AND id <> :lauf ORDER BY gestartet_am DESC, id DESC LIMIT 1")
+_SQL_UNVERAENDERT = (
+    "UPDATE domain_shared.katalog_importlaeufe SET status = 'unveraendert', quelle_stand = :stand, pruefsumme = :summe, "
+    "anzahl_unveraendert = :n, anzahl_fehlerhaft = :fehlerhaft, fehler = :fehler, beendet_am = clock_timestamp() "
+    "WHERE id = :id AND tenant_id = :t")
+
+
 def _lauf(db: Session, tenant_id: str, lauf_id: str) -> dict[str, Any]:
-    return dict(db.execute(text(
-        "SELECT id, quelle, synthetisch, status, quelle_stand, pruefsumme, anzahl_neu, anzahl_geaendert, "
-        "anzahl_unveraendert, anzahl_entfallen, fehler, gestartet_von, gestartet_am, beendet_am "
-        "FROM domain_shared.katalog_importlaeufe WHERE id = :id AND tenant_id = :t"),
-        {"id": lauf_id, "t": tenant_id}).mappings().one())
+    return dict(db.execute(text(_SQL_LAUF), {"id": lauf_id, "t": tenant_id}).mappings().one())
 
 
 def ausfuehren(db: Session, tenant_id: str, quelle: str, akteur: str, *, provider: Optional[Provider] = None,
-               synthetisch: bool = False, heute: Optional[date] = None) -> dict[str, Any]:
+               synthetisch: bool = False, heute: Optional[date] = None, dateiquelle_id: Optional[str] = None,
+               datei_name: Optional[str] = None, datei_pruefsumme: Optional[str] = None) -> dict[str, Any]:
     """Fuehrt einen Lauf aus und gibt ihn zurueck; ein Abruffehler endet als Lauf mit Status ``fehler``.
 
+    Versionserkennung (Punkt 29): Gleiche Datei (SHA-256) oder gleicher Stand mit gleichen Rohdaten wie der letzte
+    vollstaendige Lauf ergibt den Status ``unveraendert`` - protokolliert, aber ohne Schreibzugriff auf die Eintraege.
     Der Aufrufer committet - auch im Fehlerfall, damit der gescheiterte Lauf protokolliert bleibt.
     """
     register.quelle(db, quelle)
@@ -59,13 +73,26 @@ def ausfuehren(db: Session, tenant_id: str, quelle: str, akteur: str, *, provide
     provider = provider or provider_fuer(quelle)
     heute = heute or business_today()
     lauf_id = db.execute(text(
-        "INSERT INTO domain_shared.katalog_importlaeufe (tenant_id, quelle, synthetisch, gestartet_von) "
-        "VALUES (:t, :q, :s, :a) RETURNING id"),
-        {"t": tenant_id, "q": quelle, "s": synthetisch, "a": akteur}).scalar_one()
+        "INSERT INTO domain_shared.katalog_importlaeufe (tenant_id, quelle, synthetisch, gestartet_von, "
+        "dateiquelle_id, datei_name, datei_pruefsumme) VALUES (:t, :q, :s, :a, :dq, :dn, :ds) RETURNING id"),
+        {"t": tenant_id, "q": quelle, "s": synthetisch, "a": akteur, "dq": dateiquelle_id, "dn": datei_name,
+         "ds": datei_pruefsumme}).scalar_one()
+    letzter = db.execute(text(_SQL_LETZTER), {"t": tenant_id, "q": quelle, "dq": dateiquelle_id, "s": synthetisch,
+                                              "lauf": lauf_id}).mappings().first()
+    if letzter and datei_pruefsumme and letzter["datei_pruefsumme"] == datei_pruefsumme:
+        anzahl = db.execute(text(
+            "SELECT count(*) FROM domain_shared.katalog_eintraege WHERE tenant_id = :t AND quelle = :q "
+            "AND dateiquelle_id IS NOT DISTINCT FROM :dq AND synthetisch = :s AND status <> 'entfallen'"),
+            {"t": tenant_id, "q": quelle, "dq": dateiquelle_id, "s": synthetisch}).scalar_one()
+        db.execute(text(_SQL_UNVERAENDERT), {"stand": letzter["quelle_stand"], "summe": letzter["pruefsumme"],
+                                             "n": anzahl, "fehlerhaft": 0, "fehler": None, "id": lauf_id,
+                                             "t": tenant_id})
+        return _lauf(db, tenant_id, lauf_id)
 
     try:
         roh = provider.abrufen()
         saetze = [s for s in (provider.normalisieren(r, heute) for r in roh.saetze) if s is not None]
+        roh_summe = rohdaten_pruefsumme(roh.saetze)
     except Exception as exc:  # Quelle nicht erreichbar oder Antwort unbrauchbar: als Fehlerlauf protokollieren
         db.execute(text(
             "UPDATE domain_shared.katalog_importlaeufe SET status = 'fehler', fehler = :f, beendet_am = clock_timestamp() "
@@ -73,10 +100,18 @@ def ausfuehren(db: Session, tenant_id: str, quelle: str, akteur: str, *, provide
             {"f": f"{type(exc).__name__}: {exc}"[:2000], "id": lauf_id, "t": tenant_id})
         return _lauf(db, tenant_id, lauf_id)
 
+    fehlerhaft = getattr(provider, "anzahl_fehlerhaft", 0)
+    meldungen = "\n".join(getattr(provider, "fehlerhaft", []))[:2000] or None
+    if letzter and letzter["pruefsumme"] == roh_summe and letzter["quelle_stand"] == roh.stand:
+        db.execute(text(_SQL_UNVERAENDERT), {"stand": roh.stand, "summe": roh_summe, "n": len(saetze),
+                                             "fehlerhaft": fehlerhaft, "fehler": meldungen, "id": lauf_id,
+                                             "t": tenant_id})
+        return _lauf(db, tenant_id, lauf_id)
+
     vorhanden = {(z["eintragstyp"], z["externe_id"]): (z["pruefsumme"], z["status"]) for z in db.execute(text(
         "SELECT eintragstyp, externe_id, pruefsumme, status FROM domain_shared.katalog_eintraege "
-        "WHERE tenant_id = :t AND quelle = :q AND synthetisch = :s"),
-        {"t": tenant_id, "q": quelle, "s": synthetisch}).mappings()}
+        "WHERE tenant_id = :t AND quelle = :q AND dateiquelle_id IS NOT DISTINCT FROM :dq AND synthetisch = :s"),
+        {"t": tenant_id, "q": quelle, "dq": dateiquelle_id, "s": synthetisch}).mappings()}
     zaehler = {"neu": 0, "geaendert": 0, "unveraendert": 0}
     gesehen: set[tuple[str, str]] = set()
     for satz in saetze:
@@ -90,8 +125,8 @@ def ausfuehren(db: Session, tenant_id: str, quelle: str, akteur: str, *, provide
         zaehler[art] += 1
         db.execute(text(
             "INSERT INTO domain_shared.katalog_eintraege (tenant_id, quelle, eintragstyp, externe_id, bezeichnung, "
-            "daten, pruefsumme, gueltig_bis, status, synthetisch, erster_lauf_id, letzter_lauf_id) "
-            "VALUES (:t, :q, :typ, :ext, :bez, CAST(:daten AS jsonb), :summe, :bis, :status, :s, :lauf, :lauf) "
+            "daten, pruefsumme, gueltig_bis, status, synthetisch, erster_lauf_id, letzter_lauf_id, dateiquelle_id) "
+            "VALUES (:t, :q, :typ, :ext, :bez, CAST(:daten AS jsonb), :summe, :bis, :status, :s, :lauf, :lauf, :dq) "
             "ON CONFLICT ON CONSTRAINT uq_katalog_eintraege DO UPDATE SET bezeichnung = EXCLUDED.bezeichnung, "
             "daten = EXCLUDED.daten, pruefsumme = EXCLUDED.pruefsumme, gueltig_bis = EXCLUDED.gueltig_bis, "
             "status = EXCLUDED.status, synthetisch = EXCLUDED.synthetisch, letzter_lauf_id = EXCLUDED.letzter_lauf_id, "
@@ -99,30 +134,34 @@ def ausfuehren(db: Session, tenant_id: str, quelle: str, akteur: str, *, provide
             "AND katalog_eintraege.status = EXCLUDED.status THEN katalog_eintraege.aktualisiert_am ELSE now() END"),
             {"t": tenant_id, "q": quelle, "typ": satz.eintragstyp, "ext": satz.externe_id, "bez": satz.bezeichnung,
              "daten": kanonisch(satz.daten), "summe": summe, "bis": satz.gueltig_bis, "status": satz.status,
-             "s": synthetisch, "lauf": lauf_id})
+             "s": synthetisch, "lauf": lauf_id, "dq": dateiquelle_id})
 
     entfallen = [k for k, (_, status) in vorhanden.items() if k not in gesehen and status != "entfallen"]
     for typ, ext in entfallen:
         db.execute(text(
             "UPDATE domain_shared.katalog_eintraege SET status = 'entfallen', letzter_lauf_id = :lauf, "
-            "aktualisiert_am = now() WHERE tenant_id = :t AND quelle = :q AND eintragstyp = :typ AND externe_id = :ext"),
-            {"lauf": lauf_id, "t": tenant_id, "q": quelle, "typ": typ, "ext": ext})
+            "aktualisiert_am = now() WHERE tenant_id = :t AND quelle = :q AND eintragstyp = :typ AND externe_id = :ext "
+            "AND dateiquelle_id IS NOT DISTINCT FROM :dq AND synthetisch = :s"),
+            {"lauf": lauf_id, "t": tenant_id, "q": quelle, "typ": typ, "ext": ext, "dq": dateiquelle_id,
+             "s": synthetisch})
 
     db.execute(text(
         "UPDATE domain_shared.katalog_importlaeufe SET status = 'fertig', quelle_stand = :stand, pruefsumme = :summe, "
         "anzahl_neu = :neu, anzahl_geaendert = :geaendert, anzahl_unveraendert = :unveraendert, "
-        "anzahl_entfallen = :entfallen, beendet_am = clock_timestamp() WHERE id = :id AND tenant_id = :t"),
-        {"stand": roh.stand, "summe": rohdaten_pruefsumme(roh.saetze), **zaehler, "entfallen": len(entfallen),
-         "id": lauf_id, "t": tenant_id})
+        "anzahl_entfallen = :entfallen, anzahl_fehlerhaft = :fehlerhaft, fehler = :fehler, "
+        "beendet_am = clock_timestamp() WHERE id = :id AND tenant_id = :t"),
+        {"stand": roh.stand, "summe": roh_summe, **zaehler, "entfallen": len(entfallen), "fehlerhaft": fehlerhaft,
+         "fehler": meldungen, "id": lauf_id, "t": tenant_id})
     return _lauf(db, tenant_id, lauf_id)
 
 
+_SQL_LAEUFE = ("SELECT " + _LAUF_SPALTEN + " FROM domain_shared.katalog_importlaeufe "
+               "WHERE tenant_id = :t AND (CAST(:q AS text) IS NULL OR quelle = :q) "
+               "ORDER BY gestartet_am DESC, id LIMIT :l")
+
+
 def laeufe(db: Session, tenant_id: str, quelle: Optional[str] = None, limit: int = 50) -> list[dict[str, Any]]:
-    return [dict(z) for z in db.execute(text(
-        "SELECT id, quelle, synthetisch, status, quelle_stand, pruefsumme, anzahl_neu, anzahl_geaendert, "
-        "anzahl_unveraendert, anzahl_entfallen, fehler, gestartet_von, gestartet_am, beendet_am "
-        "FROM domain_shared.katalog_importlaeufe WHERE tenant_id = :t AND (CAST(:q AS text) IS NULL OR quelle = :q) "
-        "ORDER BY gestartet_am DESC, id LIMIT :l"), {"t": tenant_id, "q": quelle, "l": limit}).mappings()]
+    return [dict(z) for z in db.execute(text(_SQL_LAEUFE), {"t": tenant_id, "q": quelle, "l": limit}).mappings()]
 
 
 _EINTRAG_FILTER = ("tenant_id = :t AND (CAST(:q AS text) IS NULL OR quelle = :q) "

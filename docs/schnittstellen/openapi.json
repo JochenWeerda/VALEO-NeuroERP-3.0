@@ -22171,6 +22171,47 @@
         "title": "BegriffOut",
         "type": "object"
       },
+      "BeispielOut": {
+        "properties": {
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "daten": {
+            "additionalProperties": true,
+            "title": "Daten",
+            "type": "object"
+          },
+          "externe_id": {
+            "title": "Externe Id",
+            "type": "string"
+          },
+          "gueltig_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Bis"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "externe_id",
+          "bezeichnung",
+          "status",
+          "daten"
+        ],
+        "title": "BeispielOut",
+        "type": "object"
+      },
       "Beleg": {
         "additionalProperties": false,
         "properties": {
@@ -27034,6 +27075,25 @@
         "title": "Body_import_rechnung_pdf_upload_api_v1_einkauf_rechnungseingaenge_import_pdf_upload_post",
         "type": "object"
       },
+      "Body_importieren_api_v1_stammdaten_katalog_dateiquellen__dateiquelle_id__import_post": {
+        "properties": {
+          "datei": {
+            "contentMediaType": "application/octet-stream",
+            "title": "Datei",
+            "type": "string"
+          },
+          "synthetisch": {
+            "default": false,
+            "title": "Synthetisch",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "datei"
+        ],
+        "title": "Body_importieren_api_v1_stammdaten_katalog_dateiquellen__dateiquelle_id__import_post",
+        "type": "object"
+      },
       "Body_lookup_verkauf_kontrakte_api_v1_kontrakte_lookup_verkauf_post": {
         "properties": {
           "limit": {
@@ -27090,6 +27150,20 @@
           "file"
         ],
         "title": "Body_portal_import_api_v1_portal_feldbuch_import_post",
+        "type": "object"
+      },
+      "Body_probe_api_v1_stammdaten_katalog_dateiquellen__dateiquelle_id__probe_post": {
+        "properties": {
+          "datei": {
+            "contentMediaType": "application/octet-stream",
+            "title": "Datei",
+            "type": "string"
+          }
+        },
+        "required": [
+          "datei"
+        ],
+        "title": "Body_probe_api_v1_stammdaten_katalog_dateiquellen__dateiquelle_id__probe_post",
         "type": "object"
       },
       "Body_probelauf_api_v1_finance_kontenplan_vorlagen_probelauf_post": {
@@ -49607,6 +49681,630 @@
         ],
         "title": "DataResidencyZone",
         "type": "string"
+      },
+      "DateiImportlaufOut": {
+        "properties": {
+          "anzahl_entfallen": {
+            "title": "Anzahl Entfallen",
+            "type": "integer"
+          },
+          "anzahl_fehlerhaft": {
+            "title": "Anzahl Fehlerhaft",
+            "type": "integer"
+          },
+          "anzahl_geaendert": {
+            "title": "Anzahl Geaendert",
+            "type": "integer"
+          },
+          "anzahl_neu": {
+            "title": "Anzahl Neu",
+            "type": "integer"
+          },
+          "anzahl_unveraendert": {
+            "title": "Anzahl Unveraendert",
+            "type": "integer"
+          },
+          "beendet_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beendet Am"
+          },
+          "datei_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datei Name"
+          },
+          "datei_pruefsumme": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datei Pruefsumme"
+          },
+          "dateiquelle_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dateiquelle Id"
+          },
+          "fehler": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fehler"
+          },
+          "gestartet_am": {
+            "format": "date-time",
+            "title": "Gestartet Am",
+            "type": "string"
+          },
+          "gestartet_von": {
+            "title": "Gestartet Von",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "pruefsumme": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pruefsumme"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "quelle_stand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quelle Stand"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "synthetisch": {
+            "title": "Synthetisch",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "quelle",
+          "synthetisch",
+          "status",
+          "anzahl_neu",
+          "anzahl_geaendert",
+          "anzahl_unveraendert",
+          "anzahl_entfallen",
+          "anzahl_fehlerhaft",
+          "gestartet_von",
+          "gestartet_am"
+        ],
+        "title": "DateiImportlaufOut",
+        "type": "object"
+      },
+      "DateiquelleAendern": {
+        "properties": {
+          "aktiv": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aktiv"
+          },
+          "anbieter": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anbieter"
+          },
+          "benachrichtigen": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Benachrichtigen"
+          },
+          "bezeichnung": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezeichnung"
+          },
+          "einstellungen": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einstellungen"
+          },
+          "feldzuordnung": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feldzuordnung"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "enum": [
+                  "csv",
+                  "xlsx",
+                  "json",
+                  "xml"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Format"
+          },
+          "intervall_tage": {
+            "anyOf": [
+              {
+                "maximum": 366.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intervall Tage"
+          },
+          "saison_ab": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saison Ab"
+          },
+          "saison_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saison Bis"
+          },
+          "wirtschaftsjahr": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{4}/[0-9]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wirtschaftsjahr"
+          }
+        },
+        "title": "DateiquelleAendern",
+        "type": "object"
+      },
+      "DateiquelleIn": {
+        "properties": {
+          "anbieter": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Hersteller oder Lieferant (Organisation)",
+            "title": "Anbieter"
+          },
+          "benachrichtigen": {
+            "default": false,
+            "title": "Benachrichtigen",
+            "type": "boolean"
+          },
+          "bezeichnung": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "einstellungen": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einstellungen"
+          },
+          "eintragstyp": {
+            "enum": [
+              "psm_mittel",
+              "sorte",
+              "produkt",
+              "preis"
+            ],
+            "title": "Eintragstyp",
+            "type": "string"
+          },
+          "feldzuordnung": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Zielfeld -> Spalte, JSON-Pfad oder XML-Element",
+            "title": "Feldzuordnung"
+          },
+          "format": {
+            "enum": [
+              "csv",
+              "xlsx",
+              "json",
+              "xml"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "intervall_tage": {
+            "anyOf": [
+              {
+                "maximum": 366.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intervall Tage"
+          },
+          "quelle": {
+            "description": "Registerquelle mit Dateizugriff, z. B. hersteller_liste",
+            "maxLength": 40,
+            "title": "Quelle",
+            "type": "string"
+          },
+          "saison_ab": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saison Ab"
+          },
+          "saison_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saison Bis"
+          },
+          "wirtschaftsjahr": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{4}/[0-9]{2}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wirtschaftsjahr"
+          }
+        },
+        "required": [
+          "quelle",
+          "bezeichnung",
+          "format",
+          "eintragstyp",
+          "feldzuordnung"
+        ],
+        "title": "DateiquelleIn",
+        "type": "object"
+      },
+      "DateiquelleOut": {
+        "properties": {
+          "aktiv": {
+            "title": "Aktiv",
+            "type": "boolean"
+          },
+          "aktualisierung_faellig": {
+            "title": "Aktualisierung Faellig",
+            "type": "boolean"
+          },
+          "anbieter": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anbieter"
+          },
+          "angelegt_am": {
+            "format": "date-time",
+            "title": "Angelegt Am",
+            "type": "string"
+          },
+          "angelegt_von": {
+            "title": "Angelegt Von",
+            "type": "string"
+          },
+          "benachrichtigen": {
+            "title": "Benachrichtigen",
+            "type": "boolean"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "einstellungen": {
+            "additionalProperties": true,
+            "title": "Einstellungen",
+            "type": "object"
+          },
+          "eintragstyp": {
+            "enum": [
+              "psm_mittel",
+              "sorte",
+              "produkt",
+              "preis"
+            ],
+            "title": "Eintragstyp",
+            "type": "string"
+          },
+          "feldzuordnung": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Feldzuordnung",
+            "type": "object"
+          },
+          "format": {
+            "enum": [
+              "csv",
+              "xlsx",
+              "json",
+              "xml"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "geaendert_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geaendert Am"
+          },
+          "geaendert_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geaendert Von"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "intervall_tage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Intervall Tage"
+          },
+          "letzter_lauf_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Letzter Lauf Am"
+          },
+          "letzter_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Letzter Status"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "quelle_bezeichnung": {
+            "title": "Quelle Bezeichnung",
+            "type": "string"
+          },
+          "saison_ab": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saison Ab"
+          },
+          "saison_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saison Bis"
+          },
+          "wirtschaftsjahr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wirtschaftsjahr"
+          }
+        },
+        "required": [
+          "id",
+          "quelle",
+          "quelle_bezeichnung",
+          "bezeichnung",
+          "format",
+          "eintragstyp",
+          "feldzuordnung",
+          "einstellungen",
+          "benachrichtigen",
+          "aktiv",
+          "aktualisierung_faellig",
+          "angelegt_von",
+          "angelegt_am"
+        ],
+        "title": "DateiquelleOut",
+        "type": "object"
       },
       "DatevExportRequest": {
         "properties": {
@@ -87629,6 +88327,11 @@
             "title": "Anzahl Entfallen",
             "type": "integer"
           },
+          "anzahl_fehlerhaft": {
+            "default": 0,
+            "title": "Anzahl Fehlerhaft",
+            "type": "integer"
+          },
           "anzahl_geaendert": {
             "title": "Anzahl Geaendert",
             "type": "integer"
@@ -87652,6 +88355,39 @@
               }
             ],
             "title": "Beendet Am"
+          },
+          "datei_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datei Name"
+          },
+          "datei_pruefsumme": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datei Pruefsumme"
+          },
+          "dateiquelle_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dateiquelle Id"
           },
           "fehler": {
             "anyOf": [
@@ -136121,6 +136857,45 @@
         "title": "PricingSourceType",
         "type": "string"
       },
+      "ProbeOut": {
+        "properties": {
+          "anzahl_fehlerhaft": {
+            "title": "Anzahl Fehlerhaft",
+            "type": "integer"
+          },
+          "anzahl_saetze": {
+            "title": "Anzahl Saetze",
+            "type": "integer"
+          },
+          "beispiele": {
+            "items": {
+              "$ref": "#/components/schemas/BeispielOut"
+            },
+            "title": "Beispiele",
+            "type": "array"
+          },
+          "datei_pruefsumme": {
+            "title": "Datei Pruefsumme",
+            "type": "string"
+          },
+          "fehler": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fehler",
+            "type": "array"
+          }
+        },
+        "required": [
+          "anzahl_saetze",
+          "anzahl_fehlerhaft",
+          "fehler",
+          "datei_pruefsumme",
+          "beispiele"
+        ],
+        "title": "ProbeOut",
+        "type": "object"
+      },
       "ProcessDunningRequest": {
         "description": "Request to process dunning for overdue items",
         "properties": {
@@ -169633,6 +170408,38 @@
         "title": "TestmailIn",
         "type": "object"
       },
+      "TextImportIn": {
+        "properties": {
+          "datei_name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datei Name"
+          },
+          "inhalt": {
+            "maxLength": 20971520,
+            "minLength": 1,
+            "title": "Inhalt",
+            "type": "string"
+          },
+          "synthetisch": {
+            "default": false,
+            "title": "Synthetisch",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inhalt"
+        ],
+        "title": "TextImportIn",
+        "type": "object"
+      },
       "TextRequest": {
         "properties": {
           "text": {
@@ -185386,6 +186193,29 @@
         "description": "Response schema for zertifikate endpoints.",
         "properties": {},
         "title": "ZertifikateOut",
+        "type": "object"
+      },
+      "ZielfeldOut": {
+        "properties": {
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "feld": {
+            "title": "Feld",
+            "type": "string"
+          },
+          "typ": {
+            "title": "Typ",
+            "type": "string"
+          }
+        },
+        "required": [
+          "feld",
+          "typ",
+          "bezeichnung"
+        ],
+        "title": "ZielfeldOut",
         "type": "object"
       },
       "ZinsabrechnungCreate": {
@@ -410775,6 +411605,365 @@
         "summary": "Hausbank aktualisieren",
         "tags": [
           "Stammdaten - Hausbankenstamm"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/dateiquellen": {
+      "get": {
+        "operationId": "liste_api_v1_stammdaten_katalog_dateiquellen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DateiquelleOut"
+                  },
+                  "title": "Response Liste Api V1 Stammdaten Katalog Dateiquellen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Konfigurierte Katalogdateien des Mandanten",
+        "tags": [
+          "Stammdaten - Katalogquellen"
+        ]
+      },
+      "post": {
+        "operationId": "anlegen_api_v1_stammdaten_katalog_dateiquellen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DateiquelleIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DateiquelleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Katalogdatei konfigurieren",
+        "tags": [
+          "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/dateiquellen/zielfelder": {
+      "get": {
+        "operationId": "felder_api_v1_stammdaten_katalog_dateiquellen_zielfelder_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "eintragstyp",
+            "required": true,
+            "schema": {
+              "enum": [
+                "psm_mittel",
+                "sorte",
+                "produkt",
+                "preis"
+              ],
+              "title": "Eintragstyp",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ZielfeldOut"
+                  },
+                  "title": "Response Felder Api V1 Stammdaten Katalog Dateiquellen Zielfelder Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zielfelder der Feldzuordnung je Eintragstyp",
+        "tags": [
+          "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/dateiquellen/{dateiquelle_id}": {
+      "put": {
+        "operationId": "aendern_api_v1_stammdaten_katalog_dateiquellen__dateiquelle_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dateiquelle_id",
+            "required": true,
+            "schema": {
+              "title": "Dateiquelle Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DateiquelleAendern"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DateiquelleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Katalogdatei umkonfigurieren",
+        "tags": [
+          "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/dateiquellen/{dateiquelle_id}/actions/import-text": {
+      "post": {
+        "operationId": "importieren_text_api_v1_stammdaten_katalog_dateiquellen__dateiquelle_id__actions_import_text_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dateiquelle_id",
+            "required": true,
+            "schema": {
+              "title": "Dateiquelle Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TextImportIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DateiImportlaufOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Katalogdatei als UTF-8-Text importieren (Maske: CSV, JSON, XML)",
+        "tags": [
+          "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/dateiquellen/{dateiquelle_id}/import": {
+      "post": {
+        "operationId": "importieren_api_v1_stammdaten_katalog_dateiquellen__dateiquelle_id__import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dateiquelle_id",
+            "required": true,
+            "schema": {
+              "title": "Dateiquelle Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_importieren_api_v1_stammdaten_katalog_dateiquellen__dateiquelle_id__import_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DateiImportlaufOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Katalogdatei importieren (protokollierter Lauf, alle Formate)",
+        "tags": [
+          "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/dateiquellen/{dateiquelle_id}/probe": {
+      "post": {
+        "operationId": "probe_api_v1_stammdaten_katalog_dateiquellen__dateiquelle_id__probe_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dateiquelle_id",
+            "required": true,
+            "schema": {
+              "title": "Dateiquelle Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_probe_api_v1_stammdaten_katalog_dateiquellen__dateiquelle_id__probe_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProbeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Datei mit der Zuordnung probelesen (schreibt nichts)",
+        "tags": [
+          "Stammdaten - Katalogquellen"
         ]
       }
     },
