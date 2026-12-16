@@ -1,13 +1,19 @@
 # VALEO NeuroERP 3.0
 
-**Open-Source-ERP für Landhandel und Agrargenossenschaften.**  
-**Open-source ERP for agricultural merchants and cooperatives.**
+**Hybrid Enterprise Intelligence – Open-Source-ERP für Landhandel und Agrargenossenschaften.**  
+**Hybrid Enterprise Intelligence – open-source ERP for agricultural merchants and cooperatives.**
 
 [Deutsch](#deutsch) · [English](#english) · [Dokumentation / Documentation](docs/index.md) · [MIT License](LICENSE)
 
 ## Deutsch
 
 VALEO verbindet die Warenwirtschaft des Agrarhandels mit Finanzbuchhaltung und kontrollierter KI-Automatisierung. Geschäftsbelege, Warenbewegungen und Buchungen sind über gemeinsame Fachprozesse miteinander verbunden.
+
+### Mensch, KI und Automatisierung – eine gemeinsame Handlungsebene
+
+Menschliche Erfahrung, Intuition und Urteilsvermögen ergänzen die Analysefähigkeit von KI-Agenten und die Zuverlässigkeit regelbasierter Automatisierung. Alle greifen auf gemeinsame Fachkommandos zu, soweit integriert. Rollen, Mandantengrenzen und risikobasierte Kontrollen bestimmen die zulässigen Aktionen. Agenten können Vorschläge prüfen und Einwände erheben; formale Pflichtfreigaben bleiben unabhängigen berechtigten Menschen vorbehalten. Autonome Routineaktionen erfordern eine wirksame Mandantenpolitik, menschliche Delegation und Qualitätsnachweise.
+
+[Innovationsprofil, Architektur und Demonstrationskonzept](docs/project-context/hybrid-enterprise-intelligence.md) · [Autonomie-Governance (ADR-086)](docs/adr/adr-086-risk-based-autonomous-erp.md)
 
 ### Anwendungen
 
@@ -41,6 +47,12 @@ VALEO ist in aktiver Entwicklung. Ein integrierter Workflow ist noch keine fachl
 ## English
 
 VALEO connects agricultural trade and inventory operations with accounting and governed AI automation. Business documents, goods movements and financial postings are linked through shared domain processes.
+
+### Human experience, AI and automation – one shared action layer
+
+Human experience, intuition and judgement complement AI analysis and reliable rule-based automation. All use shared domain commands where integrated. Roles, tenant boundaries and risk-based controls govern permitted actions. Agents can review proposals and raise objections; formal mandatory approvals remain with independent authorized humans. Autonomous routine execution requires an effective tenant policy, human delegation and quality evidence.
+
+[Innovation profile, architecture and demonstration plan](docs/project-context/hybrid-enterprise-intelligence.md) · [Autonomy governance (ADR-086)](docs/adr/adr-086-risk-based-autonomous-erp.md)
 
 ### Applications
 
