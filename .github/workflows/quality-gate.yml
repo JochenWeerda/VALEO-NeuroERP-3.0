@@ -183,6 +183,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      - uses: ./.github/actions/docker-hub-spiegel
       - name: Gitleaks (with baseline)
         run: |
           # Use `git archive` to scan a working-tree snapshot without `.git/`.
@@ -230,7 +231,7 @@ jobs:
       API_DEV_TOKEN: dev-token
     services:
       postgres:
-        image: postgres:15
+        image: mirror.gcr.io/library/postgres:15
         env:
           POSTGRES_DB: valeo_probe
           POSTGRES_USER: postgres
@@ -591,6 +592,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: ./.github/actions/docker-hub-spiegel
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -650,13 +652,7 @@ jobs:
 
       # Anonyme Docker-Hub-Abrufe der geteilten Runner-IPs enden zeitweise mit 429 (16.12.2026, zwei Laeufe in Folge).
       # Offizielle Images kommen deshalb ueber den oeffentlichen Spiegel; Docker Hub bleibt Rueckfall des Daemons.
-      - name: Docker Hub mirror for base images
-        run: |
-          sudo mkdir -p /etc/docker
-          if [ -s /etc/docker/daemon.json ]; then base=$(sudo cat /etc/docker/daemon.json); else base='{}'; fi
-          echo "$base" | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' | sudo tee /etc/docker/daemon.json >/dev/null
-          sudo systemctl restart docker
-          docker info --format '{{json .RegistryConfig.Mirrors}}'
+      - uses: ./.github/actions/docker-hub-spiegel
 
       - name: Build backend image
         run: |

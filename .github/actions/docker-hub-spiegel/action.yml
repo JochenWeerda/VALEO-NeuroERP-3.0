@@ -1,0 +1,16 @@
+name: Docker Hub mirror
+description: >-
+  Routes anonymous Docker Hub pulls of the Docker daemon through the public mirror mirror.gcr.io; Docker Hub stays
+  the daemon's fallback. Shared GitHub runner IPs are periodically refused by Docker Hub with 429
+  (16.12.2026: every container job of a PR at once).
+runs:
+  using: composite
+  steps:
+    - name: Configure Docker Hub mirror
+      shell: bash
+      run: |
+        sudo mkdir -p /etc/docker
+        if [ -s /etc/docker/daemon.json ]; then base=$(sudo cat /etc/docker/daemon.json); else base='{}'; fi
+        echo "$base" | jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' | sudo tee /etc/docker/daemon.json >/dev/null
+        sudo systemctl restart docker
+        docker info --format '{{json .RegistryConfig.Mirrors}}'

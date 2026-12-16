@@ -40,6 +40,11 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+        with:
+          buildkitd-config-inline: |
+            # Docker Hub ueber den oeffentlichen Spiegel (429 der geteilten Runner-IPs)
+            [registry."docker.io"]
+              mirrors = ["mirror.gcr.io"]
 
       - name: Build scanner image without publishing
         uses: docker/build-push-action@v6
