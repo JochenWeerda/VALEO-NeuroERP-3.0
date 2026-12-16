@@ -16,6 +16,7 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+      - uses: ./.github/actions/docker-hub-spiegel
 
       - name: Set up Python
         uses: actions/setup-python@v5

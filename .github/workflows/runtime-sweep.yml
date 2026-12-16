@@ -38,7 +38,7 @@ jobs:
       CRM_SERVICE_BASE_URL: http://127.0.0.1:59992
     services:
       redis:
-        image: redis:7-alpine
+        image: mirror.gcr.io/library/redis:7-alpine
         ports:
           - 6379:6379
         options: >-
@@ -47,7 +47,7 @@ jobs:
           --health-timeout 3s
           --health-retries 10
       postgres:
-        image: postgres:15
+        image: mirror.gcr.io/library/postgres:15
         env:
           POSTGRES_DB: valeo_sweep
           POSTGRES_USER: postgres
