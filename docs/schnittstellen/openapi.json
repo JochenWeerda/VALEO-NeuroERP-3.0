@@ -24626,6 +24626,17 @@
       },
       "BewertungOut": {
         "properties": {
+          "abgabe_aus": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abgabe Aus"
+          },
           "abverkauf_bis": {
             "anyOf": [
               {

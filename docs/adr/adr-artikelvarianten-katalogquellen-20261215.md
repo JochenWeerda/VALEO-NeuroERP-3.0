@@ -150,6 +150,12 @@ ERPNext bleibt ein Artikel ohne Vorlage oder ohne Varianten direkt bebuchbar (Nu
     ist sie ein Klärfall. Wirkung im Verkauf: Hinweis ab 60 Tagen vor Fristende, **Sperre** nach Ablauf der
     Abverkaufsfrist bzw. bei Widerruf ohne Abverkaufsfrist (Verkauf eines nicht mehr verkehrsfähigen Mittels ist
     unzulässig).
+    *Präzisiert 16.12.2026:* Die drei Fristen sind getrennt. Zulassungsende und Abverkaufsfrist betreffen den Handel,
+    die **Aufbrauchfrist** nur die Anwendung beim Landwirt: sie sperrt nie einen Verkauf und erscheint als
+    Anwenderhinweis. Maßgeblich ist der **Tag der Abgabe**: Eine Rechnungsposition aus einer freigegebenen
+    Lieferscheinposition wird zum Lieferdatum geprüft – eine nachträgliche Rechnung über eine rechtmäßige Lieferung
+    sperrt nicht. Direktrechnung und Kassenbon prüfen zum Belegdatum. Auch ein durch Umwandlung entstehender Folgebeleg
+    (Auftrag → Lieferschein) wird geprüft, weil er ohne eigene Freigabe offen entsteht.
 24. **Sorte getrennt vom Saatgutartikel.** Die botanische Sorte (`agrar_sorten`) ist Referenz: Fruchtart,
     Bezeichnung, BSA-Kennung, EU-Katalogkennung, STV-Zahlencode, Sortenschutzinhaber/Nutzungsberechtigter,
     Sortenschutzart (EU/D). Der Saatgutartikel ist eine Variante mit dem Merkmal *Sorte* (Referenz) und weiteren
