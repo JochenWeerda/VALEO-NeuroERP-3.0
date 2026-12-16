@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (836 Masken).
+> Generiert aus `app/core/screen_definitions.py` (837 Masken).
 
 ## Übersicht
 
@@ -465,6 +465,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `einkauf/funktionale-gruppen` | Funktionale Gruppen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/funktionale-gruppen/agent-contract` |
 | `einkauf/katalog-eintraege` | Katalogeintraege | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-eintraege/agent-contract` |
 | `einkauf/katalog-importlaeufe` | Katalog-Importlaeufe | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-importlaeufe/agent-contract` |
+| `einkauf/katalog-rechteanfragen` | Rechteanfragen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-rechteanfragen/agent-contract` |
 | `einkauf/katalogquellen` | Katalogquellen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalogquellen/agent-contract` |
 | `einkauf/kontrakt-anlage` | Kontrakt-Anlage | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/kontrakt-anlage/agent-contract` |
 | `einkauf/kontrakte-service-liste` | Kontrakte Service | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/kontrakte-service-liste/agent-contract` |
@@ -14209,6 +14210,43 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `einkauf/katalog-rechteanfragen` — Rechteanfragen
+
+**Zweck:** Rechteklaerung fuer Datenquellen fuehren: Anfragen vorbereiten, Versand festhalten, Wiedervorlagen abarbeiten und Antworten mit Nachweis im DMS ablegen. Erteilt schaltet die Quelle frei schaltbar.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/einkauf/katalog-rechteanfragen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/einkauf/katalog-rechteanfragen/agent-contract` |
+| Readiness | `GET /api/v1/masks/einkauf/katalog-rechteanfragen/readiness` |
+| Rollout-Route | `/mask-rollout/einkauf__katalog-rechteanfragen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/katalog/rechteanfragen`
+
+**MCP-Tools (Domäne):**
+
+- `einkauf.bestellung.list` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.bestellung.status` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.angebot.bestellen` — scope `einkauf:write`, Risiko mittel
+- `einkauf.anlieferavis.wareneingang` — scope `einkauf:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Rechteanfragen sind faellig?
+- Was hat die STV auf unsere Anfrage geantwortet?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+| `anfrage_anlegen` | Anfrage vorbereiten | safe | nein | `/api/v1/stammdaten/katalog/rechteanfragen` |
 
 ---
 

@@ -12518,6 +12518,147 @@
         "title": "AntragCreate",
         "type": "object"
       },
+      "AntwortIn": {
+        "properties": {
+          "abruf_automatisiert": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "nein",
+                  "ungeklaert"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abruf Automatisiert"
+          },
+          "antwort": {
+            "maxLength": 4000,
+            "minLength": 2,
+            "title": "Antwort",
+            "type": "string"
+          },
+          "antwort_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Antwort Am"
+          },
+          "erteilt": {
+            "title": "Erteilt",
+            "type": "boolean"
+          },
+          "kommerziell": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "nein",
+                  "ungeklaert"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kommerziell"
+          },
+          "nachweis_dokument_id": {
+            "anyOf": [
+              {
+                "maxLength": 36,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dokument im DMS (ops_dokumente)",
+            "title": "Nachweis Dokument Id"
+          },
+          "speicherung": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "nein",
+                  "ungeklaert"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speicherung"
+          },
+          "veraenderung": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "nein",
+                  "ungeklaert"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Veraenderung"
+          },
+          "verarbeitung": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "nein",
+                  "ungeklaert"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verarbeitung"
+          },
+          "weitergabe": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "nein",
+                  "ungeklaert"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weitergabe"
+          }
+        },
+        "required": [
+          "erteilt",
+          "antwort"
+        ],
+        "title": "AntwortIn",
+        "type": "object"
+      },
       "AnwendenIn": {
         "properties": {
           "erwartet": {
@@ -85564,6 +85705,68 @@
         "title": "HerdOut",
         "type": "object"
       },
+      "HerkunftOut": {
+        "properties": {
+          "abgerufen_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abgerufen Am"
+          },
+          "datenstand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datenstand"
+          },
+          "lizenz": {
+            "title": "Lizenz",
+            "type": "string"
+          },
+          "lizenz_fundstelle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lizenz Fundstelle"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "quellenangabe": {
+            "title": "Quellenangabe",
+            "type": "string"
+          },
+          "veraenderungshinweis": {
+            "title": "Veraenderungshinweis",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quelle",
+          "quellenangabe",
+          "lizenz",
+          "veraenderungshinweis"
+        ],
+        "title": "HerkunftOut",
+        "type": "object"
+      },
       "Historieneintrag": {
         "additionalProperties": false,
         "properties": {
@@ -92953,12 +93156,19 @@
             ],
             "title": "Gueltig Bis"
           },
+          "herkunft": {
+            "$ref": "#/components/schemas/HerkunftOut"
+          },
           "id": {
             "title": "Id",
             "type": "string"
           },
           "quelle": {
             "title": "Quelle",
+            "type": "string"
+          },
+          "quellenangabe": {
+            "title": "Quellenangabe",
             "type": "string"
           },
           "status": {
@@ -92978,13 +93188,24 @@
           "bezeichnung",
           "status",
           "synthetisch",
-          "aktualisiert_am"
+          "aktualisiert_am",
+          "quellenangabe",
+          "herkunft"
         ],
         "title": "KatalogEintragOut",
         "type": "object"
       },
       "KatalogQuelleOut": {
         "properties": {
+          "abruf_automatisiert": {
+            "enum": [
+              "ja",
+              "nein",
+              "ungeklaert"
+            ],
+            "title": "Abruf Automatisiert",
+            "type": "string"
+          },
           "anbieter": {
             "title": "Anbieter",
             "type": "string"
@@ -92992,6 +93213,17 @@
           "bezeichnung": {
             "title": "Bezeichnung",
             "type": "string"
+          },
+          "datenlizenz_kennung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datenlizenz Kennung"
           },
           "freigegeben_am": {
             "anyOf": [
@@ -93088,6 +93320,19 @@
             ],
             "title": "Quellenangabe"
           },
+          "rechtestatus": {
+            "enum": [
+              "open_data",
+              "permission_required",
+              "permission_requested",
+              "permission_granted",
+              "contract_required",
+              "restricted",
+              "revoked"
+            ],
+            "title": "Rechtestatus",
+            "type": "string"
+          },
           "rechtsklaerung": {
             "anyOf": [
               {
@@ -93110,6 +93355,24 @@
               "ungeklaert"
             ],
             "title": "Speicherung",
+            "type": "string"
+          },
+          "veraenderung": {
+            "enum": [
+              "ja",
+              "nein",
+              "ungeklaert"
+            ],
+            "title": "Veraenderung",
+            "type": "string"
+          },
+          "verarbeitung": {
+            "enum": [
+              "ja",
+              "nein",
+              "ungeklaert"
+            ],
+            "title": "Verarbeitung",
             "type": "string"
           },
           "weitergabe": {
@@ -93137,6 +93400,10 @@
           "kommerziell",
           "speicherung",
           "weitergabe",
+          "rechtestatus",
+          "abruf_automatisiert",
+          "verarbeitung",
+          "veraenderung",
           "mandantenquelle",
           "geprueft_am",
           "freischaltbar",
@@ -145362,6 +145629,366 @@
         "title": "RechnungspruefungOut",
         "type": "object"
       },
+      "RechteIn": {
+        "properties": {
+          "abruf_automatisiert": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "nein",
+                  "ungeklaert"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abruf Automatisiert"
+          },
+          "begruendung": {
+            "description": "Nachweis oder Fundstelle",
+            "maxLength": 2000,
+            "minLength": 5,
+            "title": "Begruendung",
+            "type": "string"
+          },
+          "datenlizenz_kennung": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datenlizenz Kennung"
+          },
+          "kommerziell": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "nein",
+                  "ungeklaert"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kommerziell"
+          },
+          "rechtestatus": {
+            "enum": [
+              "open_data",
+              "permission_required",
+              "permission_requested",
+              "permission_granted",
+              "contract_required",
+              "restricted",
+              "revoked"
+            ],
+            "title": "Rechtestatus",
+            "type": "string"
+          },
+          "speicherung": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "nein",
+                  "ungeklaert"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speicherung"
+          },
+          "veraenderung": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "nein",
+                  "ungeklaert"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Veraenderung"
+          },
+          "verarbeitung": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "nein",
+                  "ungeklaert"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verarbeitung"
+          },
+          "weitergabe": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ja",
+                  "nein",
+                  "ungeklaert"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weitergabe"
+          }
+        },
+        "required": [
+          "rechtestatus",
+          "begruendung"
+        ],
+        "title": "RechteIn",
+        "type": "object"
+      },
+      "RechteanfrageIn": {
+        "properties": {
+          "adressat": {
+            "description": "Organisation, nie eine Person",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Adressat",
+            "type": "string"
+          },
+          "gegenstand": {
+            "maxLength": 4000,
+            "minLength": 5,
+            "title": "Gegenstand",
+            "type": "string"
+          },
+          "kanal": {
+            "enum": [
+              "email",
+              "brief",
+              "formular",
+              "telefon"
+            ],
+            "title": "Kanal",
+            "type": "string"
+          },
+          "quelle": {
+            "maxLength": 40,
+            "title": "Quelle",
+            "type": "string"
+          },
+          "wiedervorlage_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wiedervorlage Am"
+          }
+        },
+        "required": [
+          "quelle",
+          "adressat",
+          "kanal",
+          "gegenstand"
+        ],
+        "title": "RechteanfrageIn",
+        "type": "object"
+      },
+      "RechteanfrageOut": {
+        "properties": {
+          "adressat": {
+            "title": "Adressat",
+            "type": "string"
+          },
+          "anbieter": {
+            "title": "Anbieter",
+            "type": "string"
+          },
+          "angelegt_am": {
+            "format": "date-time",
+            "title": "Angelegt Am",
+            "type": "string"
+          },
+          "angelegt_von": {
+            "title": "Angelegt Von",
+            "type": "string"
+          },
+          "antwort": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Antwort"
+          },
+          "antwort_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Antwort Am"
+          },
+          "faellig": {
+            "title": "Faellig",
+            "type": "boolean"
+          },
+          "geaendert_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geaendert Am"
+          },
+          "geaendert_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geaendert Von"
+          },
+          "gegenstand": {
+            "title": "Gegenstand",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kanal": {
+            "title": "Kanal",
+            "type": "string"
+          },
+          "nachweis_dokument_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nachweis Dokument Id"
+          },
+          "nachweis_mandant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nachweis Mandant"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "quelle_bezeichnung": {
+            "title": "Quelle Bezeichnung",
+            "type": "string"
+          },
+          "rechtestatus": {
+            "enum": [
+              "open_data",
+              "permission_required",
+              "permission_requested",
+              "permission_granted",
+              "contract_required",
+              "restricted",
+              "revoked"
+            ],
+            "title": "Rechtestatus",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "versendet_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versendet Am"
+          },
+          "wiedervorlage_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wiedervorlage Am"
+          }
+        },
+        "required": [
+          "id",
+          "quelle",
+          "quelle_bezeichnung",
+          "anbieter",
+          "rechtestatus",
+          "adressat",
+          "kanal",
+          "gegenstand",
+          "status",
+          "faellig",
+          "angelegt_von",
+          "angelegt_am"
+        ],
+        "title": "RechteanfrageOut",
+        "type": "object"
+      },
       "RecipeApproveIn": {
         "properties": {
           "version_no": {
@@ -175471,6 +176098,36 @@
         "description": "Response schema for versandprofile endpoints.",
         "properties": {},
         "title": "VersandprofileOut",
+        "type": "object"
+      },
+      "VersendetIn": {
+        "properties": {
+          "versendet_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versendet Am"
+          },
+          "wiedervorlage_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wiedervorlage Am"
+          }
+        },
+        "title": "VersendetIn",
         "type": "object"
       },
       "VersicherungIn": {
@@ -410768,6 +411425,290 @@
           }
         ],
         "summary": "Katalogquelle importieren (protokollierter Lauf)",
+        "tags": [
+          "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/quellen/{schluessel}/rechte": {
+      "put": {
+        "operationId": "rechte_setzen_api_v1_stammdaten_katalog_quellen__schluessel__rechte_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "schluessel",
+            "required": true,
+            "schema": {
+              "title": "Schluessel",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RechteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KatalogQuelleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rechtestatus und Einzelrechte einer Quelle setzen (mit Begruendung)",
+        "tags": [
+          "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/rechteanfragen": {
+      "get": {
+        "operationId": "rechteanfragen_api_v1_stammdaten_katalog_rechteanfragen_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "offen",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Offen",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "quelle",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Quelle"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RechteanfrageOut"
+                  },
+                  "title": "Response Rechteanfragen Api V1 Stammdaten Katalog Rechteanfragen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rechteanfragen an Rechteinhaber (offen: vorbereitet oder versendet)",
+        "tags": [
+          "Stammdaten - Katalogquellen"
+        ]
+      },
+      "post": {
+        "operationId": "rechteanfrage_anlegen_api_v1_stammdaten_katalog_rechteanfragen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RechteanfrageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RechteanfrageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rechteanfrage vorbereiten",
+        "tags": [
+          "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/rechteanfragen/{anfrage_id}/actions/beantworten": {
+      "post": {
+        "operationId": "rechteanfrage_beantworten_api_v1_stammdaten_katalog_rechteanfragen__anfrage_id__actions_beantworten_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "anfrage_id",
+            "required": true,
+            "schema": {
+              "title": "Anfrage Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AntwortIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RechteanfrageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Antwort des Rechteinhabers festhalten (Erteilung nur mit Nachweis im DMS)",
+        "tags": [
+          "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/rechteanfragen/{anfrage_id}/actions/versendet": {
+      "post": {
+        "operationId": "rechteanfrage_versendet_api_v1_stammdaten_katalog_rechteanfragen__anfrage_id__actions_versendet_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "anfrage_id",
+            "required": true,
+            "schema": {
+              "title": "Anfrage Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersendetIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RechteanfrageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rechteanfrage als versendet festhalten",
         "tags": [
           "Stammdaten - Katalogquellen"
         ]

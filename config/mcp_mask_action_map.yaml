@@ -5,8 +5,8 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1042
-    screens_with_actions: 494
+    actions: 1047
+    screens_with_actions: 495
     domains: 52
 mcp_write_tools:
 - crm.contact.log
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 529
-  mask_mutations_considered: 469
+  mask_actions_considered: 533
+  mask_mutations_considered: 473
   by_coverage:
     blocked_human_only: 195
-    blocked_unreleased: 229
+    blocked_unreleased: 233
     local_ui: 60
     mapped: 38
     mapped_generic: 1
@@ -3247,6 +3247,36 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einkauf/katalog-rechteanfragen:anfrage_anlegen
+  mask: einkauf/katalog-rechteanfragen
+  domain: einkauf
+  action_key: anfrage_anlegen
+  label: Anfrage vorbereiten
+  command_endpoint: /api/v1/stammdaten/katalog/rechteanfragen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einkauf/katalog-rechteanfragen:beantworten
+  mask: einkauf/katalog-rechteanfragen
+  domain: einkauf
+  action_key: beantworten
+  label: Antwort festhalten
+  command_endpoint: /api/v1/stammdaten/katalog/rechteanfragen/{entity_id}/actions/beantworten
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einkauf/katalog-rechteanfragen:versendet
+  mask: einkauf/katalog-rechteanfragen
+  domain: einkauf
+  action_key: versendet
+  label: Als versendet festhalten
+  command_endpoint: /api/v1/stammdaten/katalog/rechteanfragen/{entity_id}/actions/versendet
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:einkauf/katalogquellen:freischalten
   mask: einkauf/katalogquellen
   domain: einkauf
@@ -3263,6 +3293,16 @@ mappings:
   action_key: importieren
   label: Importieren
   command_endpoint: /api/v1/stammdaten/katalog/quellen/{entity_id}/import
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einkauf/katalogquellen:rechte_setzen
+  mask: einkauf/katalogquellen
+  domain: einkauf
+  action_key: rechte_setzen
+  label: Rechtelage setzen
+  command_endpoint: /api/v1/stammdaten/katalog/quellen/{entity_id}/rechte
   command: null
   mcp_tool_id: null
   coverage: blocked_unreleased

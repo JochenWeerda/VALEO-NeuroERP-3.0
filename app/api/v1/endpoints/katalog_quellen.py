@@ -18,11 +18,13 @@ from app.core.akteur import gepruefter_akteur_aus_request
 from app.core.database import get_db
 from app.core.exceptions import EntityNotFoundError, ValidationFailedError
 from app.core.tenant import get_tenant_id
-from app.services.katalog import import_lauf, register
+from app.services.katalog import import_lauf, rechte, register
 
 router = APIRouter(prefix="/stammdaten/katalog", tags=["Stammdaten - Katalogquellen"])
 
 Recht = Literal["ja", "nein", "ungeklaert"]
+Rechtestatus = Literal["open_data", "permission_required", "permission_requested", "permission_granted",
+                       "contract_required", "restricted", "revoked"]
 
 
 class KatalogQuelleOut(BaseModel):
@@ -37,6 +39,11 @@ class KatalogQuelleOut(BaseModel):
     kommerziell: Recht
     speicherung: Recht
     weitergabe: Recht
+    rechtestatus: Rechtestatus
+    abruf_automatisiert: Recht
+    verarbeitung: Recht
+    veraenderung: Recht
+    datenlizenz_kennung: Optional[str] = None
     quellenangabe: Optional[str] = None
     mandantenquelle: bool
     rechtsklaerung: Optional[str] = None
@@ -70,6 +77,77 @@ class ImportlaufOut(BaseModel):
     beendet_am: Optional[datetime] = None
 
 
+class HerkunftOut(BaseModel):
+    quelle: str
+    quellenangabe: str
+    datenstand: Optional[str] = None
+    abgerufen_am: Optional[date] = None
+    lizenz: str
+    lizenz_fundstelle: Optional[str] = None
+    veraenderungshinweis: str
+
+
+class RechteIn(BaseModel):
+    rechtestatus: Rechtestatus
+    kommerziell: Optional[Recht] = None
+    abruf_automatisiert: Optional[Recht] = None
+    speicherung: Optional[Recht] = None
+    verarbeitung: Optional[Recht] = None
+    veraenderung: Optional[Recht] = None
+    weitergabe: Optional[Recht] = None
+    datenlizenz_kennung: Optional[str] = Field(None, max_length=60)
+    begruendung: str = Field(..., min_length=5, max_length=2000, description="Nachweis oder Fundstelle")
+
+
+class RechteanfrageIn(BaseModel):
+    quelle: str = Field(..., max_length=40)
+    adressat: str = Field(..., min_length=2, max_length=200, description="Organisation, nie eine Person")
+    kanal: Literal["email", "brief", "formular", "telefon"]
+    gegenstand: str = Field(..., min_length=5, max_length=4000)
+    wiedervorlage_am: Optional[date] = None
+
+
+class VersendetIn(BaseModel):
+    versendet_am: Optional[date] = None
+    wiedervorlage_am: Optional[date] = None
+
+
+class AntwortIn(BaseModel):
+    erteilt: bool
+    antwort: str = Field(..., min_length=2, max_length=4000)
+    antwort_am: Optional[date] = None
+    nachweis_dokument_id: Optional[str] = Field(None, max_length=36, description="Dokument im DMS (ops_dokumente)")
+    kommerziell: Optional[Recht] = None
+    abruf_automatisiert: Optional[Recht] = None
+    speicherung: Optional[Recht] = None
+    verarbeitung: Optional[Recht] = None
+    veraenderung: Optional[Recht] = None
+    weitergabe: Optional[Recht] = None
+
+
+class RechteanfrageOut(BaseModel):
+    id: str
+    quelle: str
+    quelle_bezeichnung: str
+    anbieter: str
+    rechtestatus: Rechtestatus
+    adressat: str
+    kanal: str
+    gegenstand: str
+    status: str
+    versendet_am: Optional[date] = None
+    wiedervorlage_am: Optional[date] = None
+    faellig: bool
+    antwort_am: Optional[date] = None
+    antwort: Optional[str] = None
+    nachweis_mandant: Optional[str] = None
+    nachweis_dokument_id: Optional[str] = None
+    angelegt_von: str
+    angelegt_am: datetime
+    geaendert_von: Optional[str] = None
+    geaendert_am: Optional[datetime] = None
+
+
 class KatalogEintragOut(BaseModel):
     id: str
     quelle: str
@@ -80,6 +158,8 @@ class KatalogEintragOut(BaseModel):
     status: str
     synthetisch: bool
     aktualisiert_am: datetime
+    quellenangabe: str
+    herkunft: HerkunftOut
 
 
 class KatalogEintraegeOut(BaseModel):
@@ -154,3 +234,76 @@ def eintraege(quelle: Optional[str] = Query(None), q: Optional[str] = Query(None
               limit: int = Query(50, ge=1, le=200), page: int = Query(1, ge=1),
               tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> dict:
     return import_lauf.eintraege(db, tenant_id, quelle, q, status, limit, (page - 1) * limit)
+
+
+def _rechte(body: BaseModel) -> dict[str, Optional[str]]:
+    return {r: getattr(body, r) for r in rechte.RECHTE if getattr(body, r) is not None}
+
+
+@router.put("/quellen/{schluessel}/rechte", response_model=KatalogQuelleOut,
+            summary="Rechtestatus und Einzelrechte einer Quelle setzen (mit Begruendung)",
+            dependencies=SCHREIBEN["PLATTFORM"])
+def rechte_setzen(schluessel: str, body: RechteIn, request: Request, tenant_id: str = Depends(get_tenant_id),
+                  db: Session = Depends(get_db)) -> dict:
+    akteur = gepruefter_akteur_aus_request(request)
+    try:
+        rechte.rechte_setzen(db, schluessel, body.rechtestatus, _rechte(body), body.begruendung, akteur,
+                             body.datenlizenz_kennung)
+    except (EntityNotFoundError, ValidationFailedError) as exc:
+        db.rollback()
+        raise _fehler(exc) from exc
+    db.commit()
+    return next(z for z in register.quellen(db, tenant_id) if z["schluessel"] == schluessel)
+
+
+@router.get("/rechteanfragen", response_model=list[RechteanfrageOut],
+            summary="Rechteanfragen an Rechteinhaber (offen: vorbereitet oder versendet)")
+def rechteanfragen(offen: bool = Query(False), quelle: Optional[str] = Query(None, max_length=40),
+                   tenant_id: str = Depends(get_tenant_id),
+                   db: Session = Depends(get_db)) -> list[dict]:
+    return rechte.anfragen(db, offen, quelle)
+
+
+@router.post("/rechteanfragen", response_model=RechteanfrageOut, status_code=201,
+             summary="Rechteanfrage vorbereiten", dependencies=SCHREIBEN["PLATTFORM"])
+def rechteanfrage_anlegen(body: RechteanfrageIn, request: Request, db: Session = Depends(get_db)) -> dict:
+    akteur = gepruefter_akteur_aus_request(request)
+    try:
+        zeile = rechte.anfrage_anlegen(db, body.quelle, body.adressat, body.kanal, body.gegenstand, akteur,
+                                       body.wiedervorlage_am)
+    except (EntityNotFoundError, ValidationFailedError) as exc:
+        db.rollback()
+        raise _fehler(exc) from exc
+    db.commit()
+    return zeile
+
+
+@router.post("/rechteanfragen/{anfrage_id}/actions/versendet", response_model=RechteanfrageOut,
+             summary="Rechteanfrage als versendet festhalten", dependencies=SCHREIBEN["PLATTFORM"])
+def rechteanfrage_versendet(anfrage_id: str, body: VersendetIn, request: Request,
+                            db: Session = Depends(get_db)) -> dict:
+    akteur = gepruefter_akteur_aus_request(request)
+    try:
+        zeile = rechte.anfrage_versendet(db, anfrage_id, akteur, body.versendet_am, body.wiedervorlage_am)
+    except (EntityNotFoundError, ValidationFailedError) as exc:
+        db.rollback()
+        raise _fehler(exc) from exc
+    db.commit()
+    return zeile
+
+
+@router.post("/rechteanfragen/{anfrage_id}/actions/beantworten", response_model=RechteanfrageOut,
+             summary="Antwort des Rechteinhabers festhalten (Erteilung nur mit Nachweis im DMS)",
+             dependencies=SCHREIBEN["PLATTFORM"])
+def rechteanfrage_beantworten(anfrage_id: str, body: AntwortIn, request: Request,
+                              tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> dict:
+    akteur = gepruefter_akteur_aus_request(request)
+    try:
+        zeile = rechte.anfrage_beantworten(db, tenant_id, anfrage_id, akteur, erteilt=body.erteilt,
+                                           antwort=body.antwort, antwort_am=body.antwort_am,
+                                           nachweis_dokument_id=body.nachweis_dokument_id, rechte=_rechte(body))
+    except (EntityNotFoundError, ValidationFailedError) as exc:
+        db.rollback()
+        raise _fehler(exc) from exc
+    db.commit()
+    return zeile

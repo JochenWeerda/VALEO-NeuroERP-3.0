@@ -2667,6 +2667,12 @@ _KATALOG = "/api/v1/stammdaten/katalog"
 _KATALOGQUELLEN = "einkauf/katalogquellen"
 _KATALOG_IMPORTLAEUFE = "einkauf/katalog-importlaeufe"
 _KATALOG_EINTRAEGE = "einkauf/katalog-eintraege"
+_KATALOG_RECHTEANFRAGEN = "einkauf/katalog-rechteanfragen"
+_RECHTE_OPTIONEN = [{"value": w, "label": w} for w in ("ja", "nein", "ungeklaert")]
+_RECHTESTATUS_OPTIONEN = [{"value": w, "label": t} for w, t in (
+    ("open_data", "Offene Daten"), ("permission_required", "Zustimmung erforderlich"),
+    ("permission_requested", "Zustimmung angefragt"), ("permission_granted", "Zustimmung erteilt"),
+    ("contract_required", "Vertrag erforderlich"), ("restricted", "Eingeschraenkt"), ("revoked", "Widerrufen"))]
 _RECHT = {"renderKind": "status", "sortable": True, "filterable": True}
 
 
@@ -2681,9 +2687,14 @@ def build_einkauf_katalogquellen_liste() -> dict[str, Any]:
         columns=[
             {"key": "bezeichnung", "label": "Quelle", "sortable": True, "filterable": True, "priority": "primary"},
             {"key": "anbieter", "label": "Anbieter", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "rechtestatus", "label": "Rechtestatus", **_RECHT, "priority": "primary"},
             {"key": "kommerziell", "label": "Kommerzielle Nutzung", **_RECHT, "priority": "primary"},
+            {"key": "abruf_automatisiert", "label": "Automatisierter Abruf", **_RECHT, "priority": "secondary"},
             {"key": "speicherung", "label": "Speicherung", **_RECHT, "priority": "secondary"},
+            {"key": "verarbeitung", "label": "Verarbeitung (auch KI)", **_RECHT, "priority": "secondary"},
+            {"key": "veraenderung", "label": "Veraenderung", **_RECHT, "priority": "tertiary"},
             {"key": "weitergabe", "label": "Weitergabe", **_RECHT, "priority": "secondary"},
+            {"key": "datenlizenz_kennung", "label": "Datenlizenz", "priority": "tertiary"},
             {"key": "freischaltbar", "label": "Freischaltbar", "renderKind": "boolean", "priority": "primary"},
             {"key": "freigeschaltet", "label": "Freigeschaltet", "renderKind": "boolean", "priority": "primary"},
             {"key": "rechtsklaerung", "label": "Rechtsklaerung", "priority": "tertiary"},
@@ -2705,6 +2716,18 @@ def build_einkauf_katalogquellen_liste() -> dict[str, Any]:
             {"key": "importieren", "label": "Importieren", "dangerLevel": "moderate",
              "permission": "stammdaten.katalogquelle.importieren", "commandEndpoint": pfad + "import",
              "method": "POST", "requiresConfirmation": True},
+            {"key": "rechte_setzen", "label": "Rechtelage setzen", "dangerLevel": "moderate",
+             "permission": "stammdaten.katalogquelle.rechte", "commandEndpoint": pfad + "rechte",
+             "method": "PUT", "requiresConfirmation": True, "inputFields": [
+                 {"key": "rechtestatus", "label": "Rechtestatus", "type": "select", "required": True,
+                  "options": _RECHTESTATUS_OPTIONEN},
+                 *({"key": k, "label": t, "type": "select", "options": _RECHTE_OPTIONEN} for k, t in (
+                     ("kommerziell", "Kommerzielle Nutzung"), ("abruf_automatisiert", "Automatisierter Abruf"),
+                     ("speicherung", "Speicherung"), ("verarbeitung", "Verarbeitung (auch KI)"),
+                     ("veraenderung", "Veraenderung"), ("weitergabe", "Weitergabe"))),
+                 {"key": "datenlizenz_kennung", "label": "Datenlizenz (Kennung)", "type": "text"},
+                 {"key": "begruendung", "label": "Begruendung (Nachweis, Fundstelle)", "type": "textarea",
+                  "required": True}]},
         ],
         purpose="Sehen, welche externe Quelle mit welchen Rechten genutzt werden darf, sie freischalten und "
                 "protokolliert importieren. Katalogdaten werden nie automatisch Handelsartikel.",
@@ -2756,6 +2779,7 @@ def build_einkauf_katalog_eintraege_liste() -> dict[str, Any]:
             {"key": "gueltig_bis", "label": "Gueltig bis", "renderKind": "date", "sortable": True,
              "priority": "primary"},
             {"key": "synthetisch", "label": "Testdaten", "renderKind": "boolean", "priority": "tertiary"},
+            {"key": "quellenangabe", "label": "Quellenangabe", "priority": "tertiary"},
             {"key": "aktualisiert_am", "label": "Aktualisiert", "renderKind": "datetime", "sortable": True,
              "priority": "tertiary"},
         ],
@@ -2763,6 +2787,74 @@ def build_einkauf_katalog_eintraege_liste() -> dict[str, Any]:
         purpose="Externe Referenzdaten finden, etwa Zulassungsnummer und Zulassungsende eines Pflanzenschutzmittels.",
         prompts=["Welche Pflanzenschutzmittel laufen dieses Jahr ab?", "Suche das Mittel mit Kennnummer 024567-00."],
         no_workflow="Referenzdaten ohne eigenen Ablauf; uebernommen werden sie erst mit dem Importassistenten (K4).",
+    )
+
+
+def build_einkauf_katalog_rechteanfragen_liste() -> dict[str, Any]:
+    """Rechteanfragen an Rechteinhaber mit Wiedervorlage und Nachweis im DMS (ADR Punkt 27; R1). Der Versand
+    geschieht ausserhalb des Systems; hier wird festgehalten, was angefragt, versendet und beantwortet ist."""
+    pfad = _KATALOG + "/rechteanfragen/{entity_id}/actions/"
+    return _liste(
+        screen_id=_KATALOG_RECHTEANFRAGEN, domain="einkauf", title="Rechteanfragen",
+        subtitle="Offene Anfragen an Rechteinhaber und faellige Wiedervorlagen",
+        endpoint=_KATALOG + "/rechteanfragen", row_route=None, bundle="einkauf",
+        columns=[
+            {"key": "quelle_bezeichnung", "label": "Quelle", "sortable": True, "filterable": True,
+             "priority": "primary"},
+            {"key": "adressat", "label": "Adressat", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
+            {"key": "faellig", "label": "Wiedervorlage faellig", "renderKind": "boolean", "filterable": True,
+             "priority": "primary"},
+            {"key": "wiedervorlage_am", "label": "Wiedervorlage", "renderKind": "date", "sortable": True,
+             "priority": "primary"},
+            {"key": "versendet_am", "label": "Versendet", "renderKind": "date", "sortable": True,
+             "priority": "secondary"},
+            {"key": "kanal", "label": "Kanal", "filterable": True, "priority": "secondary"},
+            {"key": "rechtestatus", "label": "Rechtestatus der Quelle", **_RECHT, "priority": "secondary"},
+            {"key": "antwort_am", "label": "Antwort am", "renderKind": "date", "priority": "tertiary"},
+            {"key": "antwort", "label": "Antwort", "priority": "tertiary"},
+            {"key": "nachweis_dokument_id", "label": "Nachweis (DMS)", "priority": "tertiary"},
+            {"key": "gegenstand", "label": "Gegenstand", "priority": "tertiary"},
+        ],
+        actions=[
+            _EXPORT,
+            {"key": "anfrage_anlegen", "label": "Anfrage vorbereiten", "kind": "primary", "dangerLevel": "safe",
+             "permission": "stammdaten.rechteanfrage.create", "commandEndpoint": _KATALOG + "/rechteanfragen",
+             "method": "POST", "inputFields": [
+                 {"key": "quelle", "label": "Quelle (Schluessel)", "type": "select", "required": True,
+                  "optionsSource": {"endpoint": _KATALOG + "/quellen", "valueKey": "schluessel",
+                                    "labelKey": "bezeichnung"}},
+                 {"key": "adressat", "label": "Adressat (Organisation)", "type": "text", "required": True},
+                 {"key": "kanal", "label": "Kanal", "type": "select", "required": True, "options": [
+                     {"value": k, "label": t} for k, t in (("email", "E-Mail"), ("brief", "Brief"),
+                                                           ("formular", "Kontaktformular"), ("telefon", "Telefon"))]},
+                 {"key": "gegenstand", "label": "Gegenstand (Datensatz, Nutzungsarten)", "type": "textarea",
+                  "required": True},
+                 {"key": "wiedervorlage_am", "label": "Wiedervorlage", "type": "date"}]},
+        ],
+        row_actions=[
+            {"key": "versendet", "label": "Als versendet festhalten", "dangerLevel": "safe",
+             "permission": "stammdaten.rechteanfrage.versenden", "commandEndpoint": pfad + "versendet",
+             "method": "POST", "inputFields": [
+                 {"key": "versendet_am", "label": "Versendet am", "type": "date"},
+                 {"key": "wiedervorlage_am", "label": "Wiedervorlage (Standard 4 Wochen)", "type": "date"}]},
+            {"key": "beantworten", "label": "Antwort festhalten", "dangerLevel": "moderate",
+             "permission": "stammdaten.rechteanfrage.beantworten", "commandEndpoint": pfad + "beantworten",
+             "method": "POST", "requiresConfirmation": True, "inputFields": [
+                 {"key": "erteilt", "label": "Freigabe erteilt", "type": "checkbox"},
+                 {"key": "antwort", "label": "Antwort (Umfang der Freigabe)", "type": "textarea", "required": True},
+                 {"key": "antwort_am", "label": "Antwort am", "type": "date"},
+                 {"key": "nachweis_dokument_id", "label": "Nachweisdokument im DMS (Pflicht bei Erteilung)",
+                  "type": "text"},
+                 *({"key": k, "label": t, "type": "select", "options": _RECHTE_OPTIONEN} for k, t in (
+                     ("kommerziell", "Kommerzielle Nutzung"), ("abruf_automatisiert", "Automatisierter Abruf"),
+                     ("speicherung", "Speicherung"), ("verarbeitung", "Verarbeitung (auch KI)"),
+                     ("veraenderung", "Veraenderung"), ("weitergabe", "Weitergabe")))]},
+        ],
+        purpose="Rechteklaerung fuer Datenquellen fuehren: Anfragen vorbereiten, Versand festhalten, Wiedervorlagen "
+                "abarbeiten und Antworten mit Nachweis im DMS ablegen. Erteilt schaltet die Quelle frei schaltbar.",
+        prompts=["Welche Rechteanfragen sind faellig?", "Was hat die STV auf unsere Anfrage geantwortet?"],
+        no_workflow="Jede Anfrage durchlaeuft vorbereitet, versendet, erteilt oder abgelehnt als Einzelaktionen.",
     )
 
 
@@ -4989,6 +5081,7 @@ LISTEN_SCREEN_BUILDERS = {
     _KATALOGQUELLEN: build_einkauf_katalogquellen_liste,
     _KATALOG_IMPORTLAEUFE: build_einkauf_katalog_importlaeufe_liste,
     _KATALOG_EINTRAEGE: build_einkauf_katalog_eintraege_liste,
+    _KATALOG_RECHTEANFRAGEN: build_einkauf_katalog_rechteanfragen_liste,
     _PSM_FRISTEN: build_einkauf_psm_fristen_liste,
     _PSM_FAELLIG: build_einkauf_psm_faellig_liste,
     _MERKMALE: build_lager_merkmale_liste,
@@ -5133,6 +5226,7 @@ LISTEN_ROUTEN = {"einkauf/anfragen": "/einkauf/anfragen", "einkauf/angebote": "/
                 _KATALOGQUELLEN: "/" + _KATALOGQUELLEN,
                 _KATALOG_IMPORTLAEUFE: "/" + _KATALOG_IMPORTLAEUFE,
                 _KATALOG_EINTRAEGE: "/" + _KATALOG_EINTRAEGE,
+                _KATALOG_RECHTEANFRAGEN: "/" + _KATALOG_RECHTEANFRAGEN,
                 _PSM_FRISTEN: "/" + _PSM_FRISTEN,
                 _PSM_FAELLIG: "/" + _PSM_FAELLIG,
                 _MERKMALE: "/" + _MERKMALE,

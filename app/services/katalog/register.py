@@ -1,7 +1,8 @@
 """Datenquellen- und Lizenzregister mit Freischaltung je Mandant (ADR artikelvarianten-katalogquellen-20261215, 17).
 
 Die Rechtelage einer Quelle ist global (``katalog_quellen``); freigeschaltet wird je Mandant. Freischalten darf nur
-die Plattformverwaltung, und nur wenn die Quelle kommerziell nutzbar und speicherbar ist - bei einer Mandantenquelle
+die Plattformverwaltung, und nur mit Rechtestatus open_data/permission_granted, kommerziell nutzbar, speicherbar und
+automatisiert abrufbar (R1) - bei einer Mandantenquelle
 (Hersteller-, Lieferantenliste) erst mit bestaetigtem Nutzungsrecht. Der Trigger
 ``tr_katalog_freigabe_pruefen`` erzwingt dasselbe in der Datenbank; dieser Dienst meldet es vorher verstaendlich.
 """
@@ -17,13 +18,15 @@ from app.core.exceptions import EntityNotFoundError, ValidationFailedError
 _SPALTEN = ("q.schluessel, q.schluessel AS id, q.bezeichnung, q.anbieter, q.zugriffsart, q.fundstelle, q.lizenz, "
             "q.lizenz_fundstelle, "
             "q.kommerziell, q.speicherung, q.weitergabe, q.quellenangabe, q.mandantenquelle, q.rechtsklaerung, "
-            "q.geprueft_am")
+            "q.geprueft_am, q.rechtestatus, q.abruf_automatisiert, q.verarbeitung, q.veraenderung, "
+            "q.datenlizenz_kennung")
 
 
 _SQL_QUELLEN = (
         "SELECT " + _SPALTEN + ", coalesce(f.aktiv, false) AS freigeschaltet, f.freigegeben_von, f.freigegeben_am, "
         "f.nutzungsrecht_bestaetigt, "
-        "(q.mandantenquelle OR (q.kommerziell = 'ja' AND q.speicherung = 'ja')) AS freischaltbar "
+        "(q.mandantenquelle OR (q.rechtestatus IN ('open_data', 'permission_granted') AND q.kommerziell = 'ja' "
+        "AND q.speicherung = 'ja' AND q.abruf_automatisiert = 'ja')) AS freischaltbar "
         "FROM domain_shared.katalog_quellen q "
         "LEFT JOIN domain_shared.katalog_quellen_freigaben f ON f.quelle = q.schluessel AND f.tenant_id = :t "
         "ORDER BY q.schluessel")
@@ -50,10 +53,12 @@ def freischalten(db: Session, tenant_id: str, schluessel: str, akteur: str, nutz
         if not nutzungsrecht_bestaetigt:
             raise ValidationFailedError(
                 f"{q['bezeichnung']}: Das Nutzungsrecht aus der Lieferbeziehung muss bestaetigt werden.")
-    elif q["kommerziell"] != "ja" or q["speicherung"] != "ja":
+    elif (q["rechtestatus"] not in ("open_data", "permission_granted") or q["kommerziell"] != "ja"
+          or q["speicherung"] != "ja" or q["abruf_automatisiert"] != "ja"):
         raise ValidationFailedError(
-            f"{q['bezeichnung']}: Rechte nicht geklaert (kommerzielle Nutzung {q['kommerziell']}, "
-            f"Speicherung {q['speicherung']}). {q['rechtsklaerung'] or ''}".strip())
+            f"{q['bezeichnung']}: Rechte nicht geklaert (Status {q['rechtestatus']}, kommerzielle Nutzung "
+            f"{q['kommerziell']}, Speicherung {q['speicherung']}, automatisierter Abruf {q['abruf_automatisiert']}). "
+            f"{q['rechtsklaerung'] or ''}".strip())
     db.execute(text(
         "INSERT INTO domain_shared.katalog_quellen_freigaben "
         "(tenant_id, quelle, aktiv, nutzungsrecht_bestaetigt, bemerkung, freigegeben_von) "
@@ -78,5 +83,7 @@ def sperren(db: Session, tenant_id: str, schluessel: str, akteur: str) -> dict[s
 
 def ist_freigeschaltet(db: Session, tenant_id: str, schluessel: str) -> bool:
     return bool(db.execute(text(
-        "SELECT 1 FROM domain_shared.katalog_quellen_freigaben WHERE tenant_id = :t AND quelle = :q AND aktiv"),
+        "SELECT 1 FROM domain_shared.katalog_quellen_freigaben f JOIN domain_shared.katalog_quellen q "
+        "ON q.schluessel = f.quelle WHERE f.tenant_id = :t AND f.quelle = :q AND f.aktiv "
+        "AND (q.mandantenquelle OR q.rechtestatus IN ('open_data', 'permission_granted'))"),
         {"t": tenant_id, "q": schluessel}).first())

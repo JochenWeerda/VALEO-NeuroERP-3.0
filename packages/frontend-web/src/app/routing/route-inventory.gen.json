@@ -2851,6 +2851,11 @@
       "source": "alias"
     },
     {
+      "module": "@/pages/einkauf/katalog-rechteanfragen",
+      "path": "einkauf/katalog-rechteanfragen",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/einkauf/katalogquellen",
       "path": "einkauf/katalogquellen",
       "source": "alias"
