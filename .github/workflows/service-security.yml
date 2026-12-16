@@ -80,6 +80,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.release_sha || github.sha }}
+      - uses: ./.github/actions/docker-hub-spiegel
       - name: Build actual CRM AI image
         run: docker build -t crm-ai-security:${{ inputs.release_sha || github.sha }} services/crm-ai
       - name: Verify real startup and migration failure against disposable PostgreSQL
