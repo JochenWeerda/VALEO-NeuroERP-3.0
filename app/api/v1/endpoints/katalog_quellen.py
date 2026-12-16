@@ -71,7 +71,11 @@ class ImportlaufOut(BaseModel):
     anzahl_geaendert: int
     anzahl_unveraendert: int
     anzahl_entfallen: int
+    anzahl_fehlerhaft: int = 0
     fehler: Optional[str] = None
+    dateiquelle_id: Optional[str] = None
+    datei_name: Optional[str] = None
+    datei_pruefsumme: Optional[str] = None
     gestartet_von: str
     gestartet_am: datetime
     beendet_am: Optional[datetime] = None

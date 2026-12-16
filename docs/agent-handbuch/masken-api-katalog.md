@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (837 Masken).
+> Generiert aus `app/core/screen_definitions.py` (838 Masken).
 
 ## Übersicht
 
@@ -463,6 +463,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `einkauf/einkauf-vorgang-liste` | Einkaufsvorgaenge | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/einkauf-vorgang-liste/agent-contract` |
 | `einkauf/frachtauftraege-liste` | Frachtauftraege | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/frachtauftraege-liste/agent-contract` |
 | `einkauf/funktionale-gruppen` | Funktionale Gruppen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/funktionale-gruppen/agent-contract` |
+| `einkauf/katalog-dateiquellen` | Katalogdateien | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-dateiquellen/agent-contract` |
 | `einkauf/katalog-eintraege` | Katalogeintraege | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-eintraege/agent-contract` |
 | `einkauf/katalog-importlaeufe` | Katalog-Importlaeufe | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-importlaeufe/agent-contract` |
 | `einkauf/katalog-rechteanfragen` | Rechteanfragen | einkauf | niedrig | — | `GET /api/v1/masks/einkauf/katalog-rechteanfragen/agent-contract` |
@@ -14138,6 +14139,43 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 |---|---|---|---|---|
 | `neu` | Gruppe anlegen | safe | nein | `/api/v1/stammdaten/funktionale-gruppen` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `einkauf/katalog-dateiquellen` — Katalogdateien
+
+**Zweck:** Hersteller- und Lieferantenkataloge ohne Programmierung anbinden: Feldzuordnung je Datei, Wirtschaftsjahr, Intervall; Importe erkennen neue Versionen und melden fehlerhafte Zeilen.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/einkauf/katalog-dateiquellen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/einkauf/katalog-dateiquellen/agent-contract` |
+| Readiness | `GET /api/v1/masks/einkauf/katalog-dateiquellen/readiness` |
+| Rollout-Route | `/mask-rollout/einkauf__katalog-dateiquellen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/stammdaten/katalog/dateiquellen`
+
+**MCP-Tools (Domäne):**
+
+- `einkauf.bestellung.list` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.bestellung.status` — scope `einkauf:read`, Risiko niedrig
+- `einkauf.angebot.bestellen` — scope `einkauf:write`, Risiko mittel
+- `einkauf.anlieferavis.wareneingang` — scope `einkauf:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Katalogdateien sind faellig?
+- Lege die Maisliste 2027 eines Herstellers als Katalogdatei an.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+| `dateiquelle_anlegen` | Katalogdatei konfigurieren | safe | nein | `/api/v1/stammdaten/katalog/dateiquellen` |
 
 ---
 

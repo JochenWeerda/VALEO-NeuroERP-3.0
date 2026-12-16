@@ -4752,6 +4752,17 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "einkauf/katalog-dateiquellen": {
+      "definition_hash": "fc5494089c4243f6615ff8d99e0dcfcc9aa2aef33c8739e3053ae63601801b27",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "einkauf/katalog-eintraege": {
       "definition_hash": "905d64a7e5db89ff7d5152a5e74c609e5f67c026ec46f6b23e2ab30c99f8b4b7",
       "gates_passed": [
@@ -4764,7 +4775,7 @@
       "version": "1.0.0"
     },
     "einkauf/katalog-importlaeufe": {
-      "definition_hash": "ae13e730ffd93f73592bad123c524ab864b9e0b43acef982bb3bc251a79a86d5",
+      "definition_hash": "1844553a30c5516bdb0945cf13c19e8b59758cb2add0d56acaeed30ba95963fd",
       "gates_passed": [
         "A",
         "B",

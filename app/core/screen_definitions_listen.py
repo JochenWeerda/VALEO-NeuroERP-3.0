@@ -2668,6 +2668,7 @@ _KATALOGQUELLEN = "einkauf/katalogquellen"
 _KATALOG_IMPORTLAEUFE = "einkauf/katalog-importlaeufe"
 _KATALOG_EINTRAEGE = "einkauf/katalog-eintraege"
 _KATALOG_RECHTEANFRAGEN = "einkauf/katalog-rechteanfragen"
+_KATALOG_DATEIQUELLEN = "einkauf/katalog-dateiquellen"
 _RECHTE_OPTIONEN = [{"value": w, "label": w} for w in ("ja", "nein", "ungeklaert")]
 _RECHTESTATUS_OPTIONEN = [{"value": w, "label": t} for w, t in (
     ("open_data", "Offene Daten"), ("permission_required", "Zustimmung erforderlich"),
@@ -2752,6 +2753,8 @@ def build_einkauf_katalog_importlaeufe_liste() -> dict[str, Any]:
             {"key": "anzahl_geaendert", "label": "Geaendert", "numeric": True, "priority": "primary"},
             {"key": "anzahl_unveraendert", "label": "Unveraendert", "numeric": True, "priority": "secondary"},
             {"key": "anzahl_entfallen", "label": "Entfallen", "numeric": True, "priority": "secondary"},
+            {"key": "anzahl_fehlerhaft", "label": "Fehlerhafte Zeilen", "numeric": True, "priority": "secondary"},
+            {"key": "datei_name", "label": "Datei", "priority": "secondary"},
             {"key": "synthetisch", "label": "Testdaten", "renderKind": "boolean", "priority": "secondary"},
             {"key": "pruefsumme", "label": "SHA-256", "priority": "tertiary"},
             {"key": "fehler", "label": "Fehler", "priority": "tertiary"},
@@ -2855,6 +2858,90 @@ def build_einkauf_katalog_rechteanfragen_liste() -> dict[str, Any]:
                 "abarbeiten und Antworten mit Nachweis im DMS ablegen. Erteilt schaltet die Quelle frei schaltbar.",
         prompts=["Welche Rechteanfragen sind faellig?", "Was hat die STV auf unsere Anfrage geantwortet?"],
         no_workflow="Jede Anfrage durchlaeuft vorbereitet, versendet, erteilt oder abgelehnt als Einzelaktionen.",
+    )
+
+
+def _dateiquelle_felder(neu: bool) -> list[dict[str, Any]]:
+    felder: list[dict[str, Any]] = []
+    if neu:
+        felder += [
+            {"key": "quelle", "label": "Registerquelle", "type": "select", "required": True,
+             "optionsSource": {"endpoint": _KATALOG + "/quellen", "valueKey": "schluessel", "labelKey": "bezeichnung"},
+             "helpText": "Herstellerliste oder Lieferantenpreisliste - Quellen mit Dateizugriff."},
+            {"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True},
+            {"key": "eintragstyp", "label": "Eintragstyp", "type": "select", "required": True, "options": [
+                {"value": "sorte", "label": "Saatgut/Sorte"}, {"value": "psm_mittel", "label": "Pflanzenschutzmittel"},
+                {"value": "produkt", "label": "Produkt"}, {"value": "preis", "label": "Preis"}]}]
+    felder += [
+        {"key": "anbieter", "label": "Hersteller/Lieferant (Organisation)", "type": "text"},
+        {"key": "format", "label": "Format", "type": "select", "required": neu, "options": [
+            {"value": "csv", "label": "CSV"}, {"value": "xlsx", "label": "Excel (xlsx)"},
+            {"value": "json", "label": "JSON"}, {"value": "xml", "label": "XML"}]},
+        {"key": "feldzuordnung", "label": "Feldzuordnung (JSON: Zielfeld -> Spalte)", "type": "textarea",
+         "required": neu, "helpText": 'Beispiel: {"externe_id": "Art.-Nr.", "bezeichnung": "Bezeichnung", '
+                                      '"koerner_je_eh": "Koerner/EH"}; Merkmale als "merkmal:<name>".'},
+        {"key": "einstellungen", "label": "Leseeinstellungen (JSON)", "type": "textarea",
+         "helpText": "trennzeichen, kodierung, kopfzeile, blatt, datensatzpfad, datensatz, dezimal"},
+        {"key": "wirtschaftsjahr", "label": "Wirtschaftsjahr (JJJJ/JJ)", "type": "text"},
+        {"key": "saison_ab", "label": "Saison ab", "type": "date"},
+        {"key": "saison_bis", "label": "Saison bis", "type": "date"},
+        {"key": "intervall_tage", "label": "Aktualisierung alle ... Tage", "type": "number"},
+        {"key": "benachrichtigen", "label": "Bei Aenderung benachrichtigen", "type": "checkbox"},
+    ]
+    if not neu:
+        felder.append({"key": "aktiv", "label": "Aktiv", "type": "checkbox"})
+    return felder
+
+
+def build_einkauf_katalog_dateiquellen_liste() -> dict[str, Any]:
+    """Herstellerkatalog-Framework K3a (ADR Punkt 30): konfigurierte Katalogdateien je Mandant mit Feldzuordnung,
+    Wirtschaftsjahr und Intervall; Import als protokollierter Lauf mit Versionserkennung per SHA-256."""
+    basis = _KATALOG + "/dateiquellen"
+    return _liste(
+        screen_id=_KATALOG_DATEIQUELLEN, domain="einkauf", title="Katalogdateien",
+        subtitle="Hersteller- und Lieferantenlisten mit Feldzuordnung, Wirtschaftsjahr und Aktualisierung",
+        endpoint=basis, row_route=None, bundle="einkauf",
+        columns=[
+            {"key": "bezeichnung", "label": "Katalogdatei", "sortable": True, "filterable": True,
+             "priority": "primary"},
+            {"key": "anbieter", "label": "Hersteller/Lieferant", "sortable": True, "filterable": True,
+             "priority": "primary"},
+            {"key": "quelle_bezeichnung", "label": "Registerquelle", "filterable": True, "priority": "secondary"},
+            {"key": "eintragstyp", "label": "Typ", "filterable": True, "priority": "primary"},
+            {"key": "format", "label": "Format", "filterable": True, "priority": "secondary"},
+            {"key": "wirtschaftsjahr", "label": "Wirtschaftsjahr", "sortable": True, "filterable": True,
+             "priority": "primary"},
+            {"key": "letzter_status", "label": "Letzter Import", "renderKind": "status", "priority": "primary"},
+            {"key": "letzter_lauf_am", "label": "Importiert am", "renderKind": "datetime", "sortable": True,
+             "priority": "secondary"},
+            {"key": "aktualisierung_faellig", "label": "Aktualisierung faellig", "renderKind": "boolean",
+             "filterable": True, "priority": "primary"},
+            {"key": "intervall_tage", "label": "Intervall (Tage)", "numeric": True, "priority": "tertiary"},
+            {"key": "aktiv", "label": "Aktiv", "renderKind": "boolean", "priority": "tertiary"},
+        ],
+        actions=[
+            _EXPORT,
+            {"key": "dateiquelle_anlegen", "label": "Katalogdatei konfigurieren", "kind": "primary",
+             "dangerLevel": "safe", "permission": "stammdaten.katalogdatei.create", "commandEndpoint": basis,
+             "method": "POST", "inputFields": _dateiquelle_felder(True)},
+        ],
+        row_actions=[
+            {"key": "dateiquelle_aendern", "label": "Konfiguration aendern", "dangerLevel": "safe",
+             "permission": "stammdaten.katalogdatei.update", "commandEndpoint": basis + "/{entity_id}",
+             "method": "PUT", "inputFields": _dateiquelle_felder(False)},
+            {"key": "katalog_importieren", "label": "CSV importieren", "dangerLevel": "moderate",
+             "permission": "stammdaten.katalogdatei.import",
+             "commandEndpoint": basis + "/{entity_id}/actions/import-text", "method": "POST",
+             "requiresConfirmation": True, "requiresIdempotencyKey": True, "inputFields": [
+                 {"key": "inhalt", "label": "Katalogdatei", "type": "file", "required": True,
+                  "helpText": "UTF-8-CSV; Excel, JSON und XML ueber den Dateiweg der Schnittstelle.",
+                  "fileContent": {"encoding": "utf-8", "accept": [".csv", ".txt"], "maxBytes": 1048576}},
+                 {"key": "synthetisch", "label": "Nur Testdaten (ohne Freischaltung)", "type": "checkbox"}]},
+        ],
+        purpose="Hersteller- und Lieferantenkataloge ohne Programmierung anbinden: Feldzuordnung je Datei, "
+                "Wirtschaftsjahr, Intervall; Importe erkennen neue Versionen und melden fehlerhafte Zeilen.",
+        prompts=["Welche Katalogdateien sind faellig?", "Lege die Maisliste 2027 eines Herstellers als Katalogdatei an."],
+        no_workflow="Konfiguration ohne eigenen Ablauf; jeder Import ist ein protokollierter Lauf.",
     )
 
 
@@ -5082,6 +5169,7 @@ LISTEN_SCREEN_BUILDERS = {
     _KATALOG_IMPORTLAEUFE: build_einkauf_katalog_importlaeufe_liste,
     _KATALOG_EINTRAEGE: build_einkauf_katalog_eintraege_liste,
     _KATALOG_RECHTEANFRAGEN: build_einkauf_katalog_rechteanfragen_liste,
+    _KATALOG_DATEIQUELLEN: build_einkauf_katalog_dateiquellen_liste,
     _PSM_FRISTEN: build_einkauf_psm_fristen_liste,
     _PSM_FAELLIG: build_einkauf_psm_faellig_liste,
     _MERKMALE: build_lager_merkmale_liste,
@@ -5227,6 +5315,7 @@ LISTEN_ROUTEN = {"einkauf/anfragen": "/einkauf/anfragen", "einkauf/angebote": "/
                 _KATALOG_IMPORTLAEUFE: "/" + _KATALOG_IMPORTLAEUFE,
                 _KATALOG_EINTRAEGE: "/" + _KATALOG_EINTRAEGE,
                 _KATALOG_RECHTEANFRAGEN: "/" + _KATALOG_RECHTEANFRAGEN,
+                _KATALOG_DATEIQUELLEN: "/" + _KATALOG_DATEIQUELLEN,
                 _PSM_FRISTEN: "/" + _PSM_FRISTEN,
                 _PSM_FAELLIG: "/" + _PSM_FAELLIG,
                 _MERKMALE: "/" + _MERKMALE,

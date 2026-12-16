@@ -59210,6 +59210,123 @@
             "app/api/v1/endpoints/job_runner.py"
           ]
         },
+        "katalog_dateiquellen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "anbieter",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "format",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "eintragstyp",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "feldzuordnung",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "einstellungen",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "wirtschaftsjahr",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "saison_ab",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "saison_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "intervall_tage",
+              "nullable": true,
+              "type": "integer"
+            },
+            {
+              "name": "benachrichtigen",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "aktiv",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "angelegt_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "geaendert_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "geaendert_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "quelle",
+              "references": "domain_shared.katalog_quellen.schluessel"
+            }
+          ],
+          "owner_domain": "platform",
+          "ownership_reason": "Custodian domain_shared / Domain platform.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/katalog/dateiquellen.py"
+          ],
+          "written_by": [
+            "app/services/katalog/dateiquellen.py"
+          ]
+        },
         "katalog_eintraege": {
           "columns": [
             {
@@ -59281,9 +59398,18 @@
               "name": "aktualisiert_am",
               "nullable": false,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "dateiquelle_id",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
           "foreign_keys": [
+            {
+              "column": "dateiquelle_id",
+              "references": "domain_shared.katalog_dateiquellen.id"
+            },
             {
               "column": "erster_lauf_id",
               "references": "domain_shared.katalog_importlaeufe.id"
@@ -59295,6 +59421,10 @@
             {
               "column": "quelle",
               "references": "domain_shared.katalog_quellen.schluessel"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.katalog_dateiquellen.tenant_id"
             },
             {
               "column": "tenant_id",
@@ -59395,12 +59525,40 @@
               "name": "beendet_am",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "dateiquelle_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "datei_name",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "datei_pruefsumme",
+              "nullable": true,
+              "type": "character"
+            },
+            {
+              "name": "anzahl_fehlerhaft",
+              "nullable": false,
+              "type": "integer"
             }
           ],
           "foreign_keys": [
             {
+              "column": "dateiquelle_id",
+              "references": "domain_shared.katalog_dateiquellen.id"
+            },
+            {
               "column": "quelle",
               "references": "domain_shared.katalog_quellen.schluessel"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.katalog_dateiquellen.tenant_id"
             }
           ],
           "owner_domain": "platform",
@@ -59410,6 +59568,7 @@
             "id"
           ],
           "read_by": [
+            "app/services/katalog/dateiquellen.py",
             "app/services/katalog/import_lauf.py",
             "app/services/katalog/rechte.py"
           ],
@@ -59528,6 +59687,7 @@
             "schluessel"
           ],
           "read_by": [
+            "app/services/katalog/dateiquellen.py",
             "app/services/katalog/rechte.py",
             "app/services/katalog/register.py"
           ],

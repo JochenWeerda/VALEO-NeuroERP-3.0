@@ -2841,6 +2841,11 @@
       "source": "navigation"
     },
     {
+      "module": "@/pages/einkauf/katalog-dateiquellen",
+      "path": "einkauf/katalog-dateiquellen",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/einkauf/katalog-eintraege",
       "path": "einkauf/katalog-eintraege",
       "source": "alias"

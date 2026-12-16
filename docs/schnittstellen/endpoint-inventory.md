@@ -286,6 +286,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `journal_entries` | Finance Journal Entry management endpoints |
 | `kaeufergruppe` | Käufergruppen-Klassifikation — lesen, vorschlagen, bestätigen, überschreiben. |
 | `kasse_tagesabschluss` | Kasse – Tagesabschluss: Aktueller Tag + Buchung |
+| `katalog_dateiquellen` | Dateiquellen des Herstellerkatalog-Frameworks: Konfiguration, Probelesen, Import (ADR Punkte 29-30, Schritt K3a). |
 | `katalog_quellen` | Externe Katalogquellen: Register, Freischaltung, Importlauf, Katalogeintraege. |
 | `ki_usability` | KI-Usability API. |
 | `knowledge_api` | Knowledge Core API — Wave 69 |

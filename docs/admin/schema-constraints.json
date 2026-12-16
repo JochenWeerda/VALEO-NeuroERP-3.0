@@ -22000,6 +22000,84 @@
     ]
    ]
   },
+  "domain_shared.katalog_dateiquellen": {
+   "regeln": [
+    [
+     "check",
+     "ck_dateiquellen_bezeichnung",
+     "CHECK ((length(btrim((bezeichnung)::text)) > 0))"
+    ],
+    [
+     "check",
+     "ck_dateiquellen_einstellungen",
+     "CHECK ((jsonb_typeof(einstellungen) = 'object'::text))"
+    ],
+    [
+     "check",
+     "ck_dateiquellen_format",
+     "CHECK (((format)::text = ANY ((ARRAY['csv'::character varying, 'xlsx'::character varying, 'json'::character varying, 'xml'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_dateiquellen_intervall",
+     "CHECK (((intervall_tage >= 1) AND (intervall_tage <= 366)))"
+    ],
+    [
+     "check",
+     "ck_dateiquellen_saison",
+     "CHECK (((saison_bis IS NULL) OR (saison_ab IS NULL) OR (saison_bis >= saison_ab)))"
+    ],
+    [
+     "check",
+     "ck_dateiquellen_typ",
+     "CHECK (((eintragstyp)::text = ANY ((ARRAY['psm_mittel'::character varying, 'sorte'::character varying, 'produkt'::character varying, 'preis'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_dateiquellen_wirtschaftsjahr",
+     "CHECK (((wirtschaftsjahr)::text ~ '^[0-9]{4}/[0-9]{2}$'::text))"
+    ],
+    [
+     "check",
+     "ck_dateiquellen_zuordnung",
+     "CHECK (((jsonb_typeof(feldzuordnung) = 'object'::text) AND (feldzuordnung ? 'externe_id'::text) AND (feldzuordnung ? 'bezeichnung'::text)))"
+    ],
+    [
+     "eindeutig",
+     "uq_katalog_dateiquellen_bezug",
+     "UNIQUE (id, tenant_id)"
+    ],
+    [
+     "eindeutig",
+     "uq_katalog_dateiquellen_name",
+     "UNIQUE (tenant_id, quelle, bezeichnung)"
+    ],
+    [
+     "fremdschluessel",
+     "katalog_dateiquellen_quelle_fkey",
+     "FOREIGN KEY (quelle) REFERENCES domain_shared.katalog_quellen(schluessel) ON DELETE RESTRICT"
+    ],
+    [
+     "primaerschluessel",
+     "katalog_dateiquellen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "katalog_dateiquellen_pkey",
+     "CREATE UNIQUE INDEX katalog_dateiquellen_pkey ON domain_shared.katalog_dateiquellen USING btree (id)"
+    ],
+    [
+     "uq_katalog_dateiquellen_bezug",
+     "CREATE UNIQUE INDEX uq_katalog_dateiquellen_bezug ON domain_shared.katalog_dateiquellen USING btree (id, tenant_id)"
+    ],
+    [
+     "uq_katalog_dateiquellen_name",
+     "CREATE UNIQUE INDEX uq_katalog_dateiquellen_name ON domain_shared.katalog_dateiquellen USING btree (tenant_id, quelle, bezeichnung)"
+    ]
+   ]
+  },
   "domain_shared.katalog_eintraege": {
    "regeln": [
     [
@@ -22030,7 +22108,12 @@
     [
      "eindeutig",
      "uq_katalog_eintraege",
-     "UNIQUE (tenant_id, quelle, eintragstyp, externe_id)"
+     "UNIQUE NULLS NOT DISTINCT (tenant_id, quelle, dateiquelle_id, eintragstyp, externe_id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_katalog_eintraege_dateiquelle",
+     "FOREIGN KEY (dateiquelle_id, tenant_id) REFERENCES domain_shared.katalog_dateiquellen(id, tenant_id) ON DELETE RESTRICT"
     ],
     [
      "fremdschluessel",
@@ -22055,6 +22138,10 @@
    ],
    "indizes": [
     [
+     "ix_katalog_eintraege_dateiquelle",
+     "CREATE INDEX ix_katalog_eintraege_dateiquelle ON domain_shared.katalog_eintraege USING btree (dateiquelle_id, tenant_id) WHERE (dateiquelle_id IS NOT NULL)"
+    ],
+    [
      "ix_katalog_eintraege_erster_lauf",
      "CREATE INDEX ix_katalog_eintraege_erster_lauf ON domain_shared.katalog_eintraege USING btree (erster_lauf_id, tenant_id)"
     ],
@@ -22072,12 +22159,17 @@
     ],
     [
      "uq_katalog_eintraege",
-     "CREATE UNIQUE INDEX uq_katalog_eintraege ON domain_shared.katalog_eintraege USING btree (tenant_id, quelle, eintragstyp, externe_id)"
+     "CREATE UNIQUE INDEX uq_katalog_eintraege ON domain_shared.katalog_eintraege USING btree (tenant_id, quelle, dateiquelle_id, eintragstyp, externe_id) NULLS NOT DISTINCT"
     ]
    ]
   },
   "domain_shared.katalog_importlaeufe": {
    "regeln": [
+    [
+     "check",
+     "ck_katalog_importlaeufe_datei_pruefsumme",
+     "CHECK ((datei_pruefsumme ~ '^[0-9a-f]{64}$'::text))"
+    ],
     [
      "check",
      "ck_katalog_importlaeufe_fertig",
@@ -22091,12 +22183,17 @@
     [
      "check",
      "ck_katalog_importlaeufe_status",
-     "CHECK (((status)::text = ANY ((ARRAY['laufend'::character varying, 'fertig'::character varying, 'fehler'::character varying])::text[])))"
+     "CHECK (((status)::text = ANY ((ARRAY['laufend'::character varying, 'fertig'::character varying, 'unveraendert'::character varying, 'fehler'::character varying])::text[])))"
     ],
     [
      "check",
      "katalog_importlaeufe_anzahl_entfallen_check",
      "CHECK ((anzahl_entfallen >= 0))"
+    ],
+    [
+     "check",
+     "katalog_importlaeufe_anzahl_fehlerhaft_check",
+     "CHECK ((anzahl_fehlerhaft >= 0))"
     ],
     [
      "check",
@@ -22120,6 +22217,11 @@
     ],
     [
      "fremdschluessel",
+     "fk_katalog_importlaeufe_dateiquelle",
+     "FOREIGN KEY (dateiquelle_id, tenant_id) REFERENCES domain_shared.katalog_dateiquellen(id, tenant_id) ON DELETE RESTRICT"
+    ],
+    [
+     "fremdschluessel",
      "katalog_importlaeufe_quelle_fkey",
      "FOREIGN KEY (quelle) REFERENCES domain_shared.katalog_quellen(schluessel) ON DELETE RESTRICT"
     ],
@@ -22130,6 +22232,10 @@
     ]
    ],
    "indizes": [
+    [
+     "ix_katalog_importlaeufe_dateiquelle",
+     "CREATE INDEX ix_katalog_importlaeufe_dateiquelle ON domain_shared.katalog_importlaeufe USING btree (dateiquelle_id, tenant_id, gestartet_am DESC) WHERE (dateiquelle_id IS NOT NULL)"
+    ],
     [
      "ix_katalog_importlaeufe_quelle",
      "CREATE INDEX ix_katalog_importlaeufe_quelle ON domain_shared.katalog_importlaeufe USING btree (tenant_id, quelle, gestartet_am DESC)"
