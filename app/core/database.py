@@ -209,7 +209,6 @@ def create_tables(bind=None):
                         l3c_models.SiloLot.__table__,
                         l3c_models.SiloLotMovement.__table__,
                         l3c_models.SiloQualitySnapshot.__table__,
-                        l3c_models.ArticleBatch.__table__,
                     ]
                 )
 
@@ -460,25 +459,6 @@ def create_tables(bind=None):
                                 )
                             )
                         logger.info("Ensured table exists via SQL fallback: domain_inventory.silo_quality_snapshots")
-                    elif table.fullname == "domain_inventory.article_batches":
-                        with engine.begin() as conn:
-                            conn.execute(
-                                text(
-                                    """
-                                    CREATE TABLE IF NOT EXISTS domain_inventory.article_batches (
-                                        id VARCHAR PRIMARY KEY,
-                                        article_id VARCHAR NOT NULL,
-                                        batch_number VARCHAR(50) NOT NULL,
-                                        warehouse_id VARCHAR NOT NULL,
-                                        quantity DECIMAL(12, 3) DEFAULT 0,
-                                        expiry_date TIMESTAMPTZ,
-                                        tenant_id VARCHAR NOT NULL,
-                                        created_at TIMESTAMPTZ DEFAULT now()
-                                    )
-                                    """
-                                )
-                            )
-                        logger.info("Ensured table exists via SQL fallback: domain_inventory.article_batches")
                     elif table.fullname == "domain_ops.ops_dokumente":
                         with engine.begin() as conn:
                             conn.execute(

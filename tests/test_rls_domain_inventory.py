@@ -30,7 +30,7 @@ PARTNERS = "domain_crm.business_partners"
 SELECTIONS, SHIPPING = f"{INV}.article_selections", f"{INV}.shipping_units"
 
 ISOLATED = tuple(f"{INV}.{name}" for name in (
-    "articles", "article_batches", "article_documents", "article_selections", "article_suppliers",
+    "articles", "article_documents", "article_selections", "article_suppliers",
     "warehouses", "warehouse_zones", "warehouse_bins", "bin_stock", "stock_locations",
     "stock_item", "stock_movement", "stock_movements", "inventory_stock_movements",
     "inventory_counts", "inventory_count_lines", "inventory_lots", "inventory_lot_movements",
@@ -63,7 +63,6 @@ LINKS = (
     _l("harvest_acceptance_lines", "harvest_acceptance_id", HARVEST),
     _l("harvest_acceptance_positions", "harvest_acceptance_id", HARVEST),
     _l("harvest_acceptance_positions", "article_id", ARTICLES),
-    _l("article_batches", "article_id", ARTICLES), _l("article_batches", "warehouse_id", WAREHOUSES),
     _l("article_documents", "article_id", ARTICLES), _l("article_selections", "article_id", ARTICLES),
     _l("warehouse_zones", "warehouse_id", WAREHOUSES),
     _l("warehouse_bins", "warehouse_id", WAREHOUSES), _l("warehouse_bins", "zone_id", ZONES),
@@ -267,7 +266,7 @@ def test_fachkette_ruestlisten_nve_selektionen_nur_eigener_mandant(db):
                 run(ext.delete_article_selection(rows[SELECTIONS, B], db=session, tenant_id=A))
             assert exc.value.status_code == 404
             page = run(ext.list_article_batches(article_id=None, skip=0, limit=200, db=session, tenant_id=A))
-            assert {i.id for i in page.items} == {rows[f"{INV}.article_batches", A]}
+            assert {i.id for i in page.items} == {rows[f"{INV}.inventory_lots", A]}  # Chargen seit A3b
     finally:
         session.close()
 

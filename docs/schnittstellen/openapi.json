@@ -18818,107 +18818,6 @@
         "title": "AusfuehrungOut",
         "type": "object"
       },
-      "AuslagerungIn": {
-        "properties": {
-          "artikel": {
-            "description": "Artikel-Bezeichnung",
-            "title": "Artikel",
-            "type": "string"
-          },
-          "chargen_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Charge bei manuell",
-            "title": "Chargen Id"
-          },
-          "menge": {
-            "description": "Menge (z.B. Tonnen)",
-            "exclusiveMinimum": 0.0,
-            "title": "Menge",
-            "type": "number"
-          },
-          "strategie": {
-            "default": "fifo",
-            "description": "fifo | fefo | manuell",
-            "title": "Strategie",
-            "type": "string"
-          },
-          "verwendungszweck": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Verwendungszweck"
-          }
-        },
-        "required": [
-          "artikel",
-          "menge"
-        ],
-        "title": "AuslagerungIn",
-        "type": "object"
-      },
-      "AuslagerungOut": {
-        "properties": {
-          "artikel": {
-            "title": "Artikel",
-            "type": "string"
-          },
-          "chargen_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Chargen Id"
-          },
-          "datum": {
-            "format": "date",
-            "title": "Datum",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "menge": {
-            "title": "Menge",
-            "type": "number"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          },
-          "strategie": {
-            "title": "Strategie",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "artikel",
-          "menge",
-          "strategie",
-          "chargen_id",
-          "datum",
-          "status"
-        ],
-        "title": "AuslagerungOut",
-        "type": "object"
-      },
       "AuslagerungRequest": {
         "properties": {
           "beleg_nr": {
@@ -62150,107 +62049,6 @@
           }
         },
         "title": "EinkaufLieferantOut",
-        "type": "object"
-      },
-      "EinlagerungIn": {
-        "properties": {
-          "artikel": {
-            "description": "Artikel-Bezeichnung",
-            "title": "Artikel",
-            "type": "string"
-          },
-          "chargen_id": {
-            "description": "Chargen-ID der einzulagernden Ware",
-            "title": "Chargen Id",
-            "type": "string"
-          },
-          "lagerort": {
-            "description": "Lagerort-Code (z.B. silo-1, halle-a)",
-            "title": "Lagerort",
-            "type": "string"
-          },
-          "lagerplatz": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optionaler Lagerplatz / Bin-Location",
-            "title": "Lagerplatz"
-          },
-          "menge": {
-            "description": "Menge in Tonnen",
-            "exclusiveMinimum": 0.0,
-            "title": "Menge",
-            "type": "number"
-          }
-        },
-        "required": [
-          "chargen_id",
-          "artikel",
-          "menge",
-          "lagerort"
-        ],
-        "title": "EinlagerungIn",
-        "type": "object"
-      },
-      "EinlagerungOut": {
-        "properties": {
-          "artikel": {
-            "title": "Artikel",
-            "type": "string"
-          },
-          "batch_number": {
-            "title": "Batch Number",
-            "type": "string"
-          },
-          "datum": {
-            "format": "date",
-            "title": "Datum",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "lagerort": {
-            "title": "Lagerort",
-            "type": "string"
-          },
-          "lagerplatz": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Lagerplatz"
-          },
-          "menge": {
-            "title": "Menge",
-            "type": "number"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "batch_number",
-          "artikel",
-          "menge",
-          "lagerort",
-          "lagerplatz",
-          "datum",
-          "status"
-        ],
-        "title": "EinlagerungOut",
         "type": "object"
       },
       "EinlagerungRequest": {
@@ -242997,7 +242795,7 @@
     },
     "/api/v1/articles/batches": {
       "get": {
-        "description": "GET Artikelbestand (Chargen)",
+        "description": "GET Chargen der Artikel aus ``inventory_lots`` (einzige Chargentabelle seit A3b).",
         "operationId": "list_article_batches_api_v1_articles_batches_get",
         "parameters": [
           {
@@ -346918,54 +346716,6 @@
         ]
       }
     },
-    "/api/v1/lager/auslagerung": {
-      "post": {
-        "description": "Auslagerung buchen â€” StockMovement mit Strategie (FIFO/FEFO/Manuell).",
-        "operationId": "create_auslagerung_api_v1_lager_auslagerung_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AuslagerungIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AuslagerungOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Auslagerung anlegen",
-        "tags": [
-          "compat",
-          "lager"
-        ]
-      }
-    },
     "/api/v1/lager/bestaende": {
       "get": {
         "description": "Aggregierte Lagerbestände aus StockMovements (Zugang - Abgang).",
@@ -347215,54 +346965,6 @@
           }
         ],
         "summary": "Dashboard lager",
-        "tags": [
-          "compat",
-          "lager"
-        ]
-      }
-    },
-    "/api/v1/lager/einlagerung": {
-      "post": {
-        "description": "Einlagerung buchen â€” Chargen-Eintrag + StockMovement.",
-        "operationId": "create_einlagerung_api_v1_lager_einlagerung_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EinlagerungIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/EinlagerungOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Einlagerung anlegen",
         "tags": [
           "compat",
           "lager"

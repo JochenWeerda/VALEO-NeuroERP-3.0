@@ -29,7 +29,7 @@
       "date.today": 5
     },
     "app/api/v1/endpoints/compat.py": {
-      "date.today": 3
+      "date.today": 1
     },
     "app/api/v1/endpoints/crm_kim.py": {
       "date.today": 1

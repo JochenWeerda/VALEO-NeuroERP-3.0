@@ -1308,7 +1308,6 @@ from .l3c_models import (  # noqa: F401
     PickListLine,
     ShippingUnit,
     WebhookRegistration,
-    ArticleBatch,
     InternalMessage,
     MasterDataEntry,
     SystemProperty,
