@@ -5,8 +5,8 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1059
-    screens_with_actions: 499
+    actions: 1062
+    screens_with_actions: 500
     domains: 52
 mcp_write_tools:
 - crm.contact.log
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 541
-  mask_mutations_considered: 481
+  mask_actions_considered: 543
+  mask_mutations_considered: 483
   by_coverage:
     blocked_human_only: 195
-    blocked_unreleased: 241
+    blocked_unreleased: 243
     local_ui: 60
     mapped: 38
     mapped_generic: 1
@@ -3327,6 +3327,16 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einkauf/katalog-eintraege:sorte_uebernehmen
+  mask: einkauf/katalog-eintraege
+  domain: einkauf
+  action_key: sorte_uebernehmen
+  label: Als Sorte uebernehmen
+  command_endpoint: /api/v1/stammdaten/katalog/eintraege/{entity_id}/actions/sorte-uebernehmen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:einkauf/katalog-rechteanfragen:anfrage_anlegen
   mask: einkauf/katalog-rechteanfragen
   domain: einkauf
@@ -3353,6 +3363,16 @@ mappings:
   action_key: versendet
   label: Als versendet festhalten
   command_endpoint: /api/v1/stammdaten/katalog/rechteanfragen/{entity_id}/actions/versendet
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:einkauf/katalog-sortengebuehren:gebuehr_setzen
+  mask: einkauf/katalog-sortengebuehren
+  domain: einkauf
+  action_key: gebuehr_setzen
+  label: Gebuehr erfassen
+  command_endpoint: /api/v1/stammdaten/sorten/gebuehren
   command: null
   mcp_tool_id: null
   coverage: blocked_unreleased

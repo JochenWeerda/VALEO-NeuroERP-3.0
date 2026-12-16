@@ -1862,6 +1862,21 @@
         ]
       ]
     },
+    "einkauf/katalog-eintraege": {
+      "agrar.sorte.uebernehmen": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "HARVEST_ADMIN",
+          "HARVEST_BEARBEITEN",
+          "KONTRAKT_ADMIN",
+          "KONTRAKT_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "einkauf/katalog-rechteanfragen": {
       "stammdaten.rechteanfrage.create": [
         [
@@ -1875,6 +1890,21 @@
       ],
       "stammdaten.rechteanfrage.beantworten": [
         [
+          "admin"
+        ]
+      ]
+    },
+    "einkauf/katalog-sortengebuehren": {
+      "agrar.sortengebuehr.create": [
+        [
+          "AGRAR_ADMIN",
+          "AGRAR_BEARBEITEN",
+          "FUTTERMITTEL_ADMIN",
+          "FUTTERMITTEL_BEARBEITEN",
+          "HARVEST_ADMIN",
+          "HARVEST_BEARBEITEN",
+          "KONTRAKT_ADMIN",
+          "KONTRAKT_BEARBEITEN",
           "admin"
         ]
       ]

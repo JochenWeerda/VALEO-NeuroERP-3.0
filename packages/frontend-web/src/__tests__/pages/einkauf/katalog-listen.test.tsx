@@ -11,6 +11,7 @@ import KatalogAbgleichPage from '@/pages/einkauf/katalog-abgleich'
 import KatalogAenderungsvorschlaegePage from '@/pages/einkauf/katalog-aenderungsvorschlaege'
 import KatalogDateiquellenPage from '@/pages/einkauf/katalog-dateiquellen'
 import KatalogLieferantenpreisePage from '@/pages/einkauf/katalog-lieferantenpreise'
+import KatalogSortengebuehrenPage from '@/pages/einkauf/katalog-sortengebuehren'
 import KatalogEintraegePage from '@/pages/einkauf/katalog-eintraege'
 import KatalogImportlaeufePage from '@/pages/einkauf/katalog-importlaeufe'
 import KatalogRechteanfragenPage from '@/pages/einkauf/katalog-rechteanfragen'
@@ -28,6 +29,7 @@ describe('Katalogmasken', () => {
     ['einkauf/katalog-abgleich', KatalogAbgleichPage],
     ['einkauf/katalog-aenderungsvorschlaege', KatalogAenderungsvorschlaegePage],
     ['einkauf/katalog-lieferantenpreise', KatalogLieferantenpreisePage],
+    ['einkauf/katalog-sortengebuehren', KatalogSortengebuehrenPage],
     ['einkauf/psm-fristen', PsmFristenPage],
     ['einkauf/psm-faellig', PsmFaelligPage],
   ])('%s rendert die Listenmaske aus der ScreenDefinition', (screenId, Seite) => {

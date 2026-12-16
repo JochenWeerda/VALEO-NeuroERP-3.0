@@ -2671,6 +2671,7 @@ _KATALOG_DATEIQUELLEN = "einkauf/katalog-dateiquellen"
 _KATALOG_ABGLEICH = "einkauf/katalog-abgleich"
 _KATALOG_VORSCHLAEGE = "einkauf/katalog-aenderungsvorschlaege"
 _KATALOG_LIEFERANTENPREISE = "einkauf/katalog-lieferantenpreise"
+_KATALOG_SORTENGEBUEHREN = "einkauf/katalog-sortengebuehren"
 _RECHTE_OPTIONEN = [{"value": w, "label": w} for w in ("ja", "nein", "ungeklaert")]
 _RECHTESTATUS_OPTIONEN = [{"value": w, "label": t} for w, t in (
     ("open_data", "Offene Daten"), ("permission_required", "Zustimmung erforderlich"),
@@ -2788,7 +2789,17 @@ def build_einkauf_katalog_eintraege_liste() -> dict[str, Any]:
             {"key": "aktualisiert_am", "label": "Aktualisiert", "renderKind": "datetime", "sortable": True,
              "priority": "tertiary"},
         ],
-        actions=[_EXPORT], row_actions=[],
+        actions=[_EXPORT],
+        row_actions=[
+            {"key": "sorte_uebernehmen", "label": "Als Sorte uebernehmen", "dangerLevel": "moderate",
+             "permission": "agrar.sorte.uebernehmen", "requiresIdempotencyKey": True,
+             "commandEndpoint": _KATALOG + "/eintraege/{entity_id}/actions/sorte-uebernehmen", "method": "POST",
+             "visibleWhen": {"field": "quelle", "values": ["bsa_sortenzulassung", "bsa_sortenschutz"]},
+             "inputFields": [
+                 {"key": "sortennummer", "label": "Sortennummer (nur neue Sorte)", "type": "text",
+                  "helpText": "Leer = Antragsnummer des Bundessortenamts. Sortenschutz ergaenzt die schon "
+                              "uebernommene Sorte gleicher Bezeichnung."}]},
+        ],
         purpose="Externe Referenzdaten finden, etwa Zulassungsnummer und Zulassungsende eines Pflanzenschutzmittels.",
         prompts=["Welche Pflanzenschutzmittel laufen dieses Jahr ab?", "Suche das Mittel mit Kennnummer 024567-00."],
         no_workflow="Referenzdaten ohne eigenen Ablauf; uebernommen werden sie erst mit dem Importassistenten (K4).",
@@ -3084,6 +3095,50 @@ def build_einkauf_katalog_lieferantenpreise_liste() -> dict[str, Any]:
         no_workflow="Nur Vorschau; die Uebernahme laeuft je Preisliste in der Maske Katalogdateien.",
     )
 
+
+
+def build_einkauf_katalog_sortengebuehren_liste() -> dict[str, Any]:
+    """Lizenz- und Nachbaugebuehren je Sorte und Wirtschaftsjahr (ADR Punkt 24; K4b). Das Wirtschaftsjahr beginnt am
+    1. Juli; ein Folgejahr bekommt eine eigene Zeile, ein Jahr wird nur berichtigt."""
+    basis = "/api/v1/stammdaten/sorten/gebuehren"
+    return _liste(
+        screen_id=_KATALOG_SORTENGEBUEHREN, domain="einkauf", title="Sortengebuehren",
+        subtitle="Lizenz- und Nachbaugebuehr je Sorte und Wirtschaftsjahr in EUR/dt",
+        endpoint=basis, row_route=None, bundle="einkauf",
+        columns=[
+            {"key": "sorte", "label": "Sorte", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "variety_number", "label": "Sortennummer", "filterable": True, "priority": "secondary"},
+            {"key": "wirtschaftsjahr", "label": "Wirtschaftsjahr", "sortable": True, "filterable": True,
+             "priority": "primary"},
+            {"key": "lizenzgebuehr_eur_dt", "label": "Lizenz EUR/dt", "numeric": True, "priority": "primary"},
+            {"key": "nachbaugebuehr_eur_dt", "label": "Nachbau EUR/dt", "numeric": True, "priority": "primary"},
+            {"key": "ust_satz", "label": "USt %", "numeric": True, "priority": "secondary"},
+            {"key": "quelle", "label": "Quelle", "filterable": True, "priority": "secondary"},
+            {"key": "angelegt_am", "label": "Erfasst", "renderKind": "datetime", "sortable": True,
+             "priority": "tertiary"},
+        ],
+        actions=[
+            _EXPORT,
+            {"key": "gebuehr_setzen", "label": "Gebuehr erfassen", "kind": "primary", "dangerLevel": "safe",
+             "permission": "agrar.sortengebuehr.create", "commandEndpoint": basis, "method": "POST",
+             "inputFields": [
+                 {"key": "sorte_id", "label": "Sorte", "type": "select", "required": True,
+                  "optionsSource": {"endpoint": "/api/v1/agrar/varieties/", "valueKey": "id", "labelKey": "name"}},
+                 {"key": "wirtschaftsjahr", "label": "Wirtschaftsjahr (JJJJ/JJ)", "type": "text", "required": True,
+                  "helpText": "Beginnt am 1. Juli, z. B. 2026/27. Ein vorhandenes Jahr wird berichtigt."},
+                 {"key": "lizenzgebuehr_eur_dt", "label": "Lizenzgebuehr EUR/dt", "type": "number"},
+                 {"key": "nachbaugebuehr_eur_dt", "label": "Nachbaugebuehr EUR/dt", "type": "number"},
+                 {"key": "ust_satz", "label": "USt-Satz %", "type": "number"},
+                 {"key": "quelle", "label": "Quelle", "type": "text", "required": True,
+                  "helpText": "Woher die Gebuehr stammt, z. B. Gebuehrenliste des Rechteinhabers 2026/27."}]},
+        ],
+        row_actions=[],
+        purpose="Lizenz- und Nachbaugebuehren je Sorte und Wirtschaftsjahr fuehren; massgeblich ist das "
+                "Wirtschaftsjahr des Liefertags.",
+        prompts=["Welche Nachbaugebuehr gilt 2026/27 fuer die Wintergerste?",
+                 "Erfasse die Lizenzgebuehr 2027/28 einer Sorte."],
+        no_workflow="Stammdaten ohne eigenen Ablauf; jede Aenderung behaelt Quelle und Erfasser.",
+    )
 
 _PSM_FRISTEN = "einkauf/psm-fristen"
 _PSM_FAELLIG = "einkauf/psm-faellig"
@@ -5281,6 +5336,7 @@ LISTEN_SCREEN_BUILDERS = {
     _KATALOG_ABGLEICH: build_einkauf_katalog_abgleich_liste,
     _KATALOG_VORSCHLAEGE: build_einkauf_katalog_aenderungsvorschlaege_liste,
     _KATALOG_LIEFERANTENPREISE: build_einkauf_katalog_lieferantenpreise_liste,
+    _KATALOG_SORTENGEBUEHREN: build_einkauf_katalog_sortengebuehren_liste,
     _PSM_FRISTEN: build_einkauf_psm_fristen_liste,
     _PSM_FAELLIG: build_einkauf_psm_faellig_liste,
     _MERKMALE: build_lager_merkmale_liste,
@@ -5471,6 +5527,7 @@ LISTEN_ROUTEN = {"einkauf/anfragen": "/einkauf/anfragen", "einkauf/angebote": "/
                 _KATALOG_ABGLEICH: "/" + _KATALOG_ABGLEICH,
                 _KATALOG_VORSCHLAEGE: "/" + _KATALOG_VORSCHLAEGE,
                 _KATALOG_LIEFERANTENPREISE: "/" + _KATALOG_LIEFERANTENPREISE,
+                _KATALOG_SORTENGEBUEHREN: "/" + _KATALOG_SORTENGEBUEHREN,
                 _PSM_FRISTEN: "/" + _PSM_FRISTEN,
                 _PSM_FAELLIG: "/" + _PSM_FAELLIG,
                 _MERKMALE: "/" + _MERKMALE,

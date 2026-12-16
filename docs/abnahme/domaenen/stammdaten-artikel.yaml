@@ -129,6 +129,7 @@ prozesse:
       - tests/test_katalog_abgleich.py
       - tests/test_katalog_lieferantenpreise.py
       - tests/test_katalog_bsa_upov.py
+      - tests/test_sorte_referenz.py
     status: teilweise
     befund: >-
       Rechteklaerungs-Register mit Status und Einzelrechten je Datensatz, Anfragen mit Wiedervorlage und Nachweis im
@@ -146,7 +147,9 @@ prozesse:
       Uebernahme nur mit bestaetigter Zahl und Margensicht, alter Preis im Aenderungsprotokoll, Herkunft an der
       Kondition. BSA-Provider (K4a): Sortenzulassung und Sortenschutz im UPOV-Format (Latin-1) als Abrufquellen;
       Zuechter <731> und Vertreter <740> werden beim Lesen verworfen (Punkt 32); Status aus Eintragung, geplantem
-      Ende und Endegrund.
+      Ende und Endegrund. Sorte als Referenz (K4b): Katalogeintrag "Als Sorte uebernehmen" legt die Sorte
+      mit BSA-Kennung, UPOV-Code und Status an oder verknuepft eine gleichnamige; gepflegte Felder bleiben;
+      Sortenschutz ergaenzt Schutzart und Schutzinhaber; Liste Sortengebuehren je Wirtschaftsjahr (ab 1. Juli).
     luecken:
       - text: Sichtabnahme der Listenmasken (Freischalten, Rechteanfragen, Katalogdateien, Importieren, Protokoll)
         prio: P2

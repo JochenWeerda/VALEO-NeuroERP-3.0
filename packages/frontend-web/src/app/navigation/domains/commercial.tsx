@@ -979,6 +979,14 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         mcp: { businessDomain: 'procurement', scope: 'procurement:read' },
       },
       {
+        id: 'katalog-sortengebuehren',
+        label: 'Sortengebühren',
+        icon: Package,
+        module: '@/pages/einkauf/katalog-sortengebuehren',
+        keywords: ['sortengebuehr', 'lizenzgebuehr', 'nachbaugebuehr', 'sorte', 'wirtschaftsjahr'],
+        mcp: { businessDomain: 'procurement', scope: 'procurement:read' },
+      },
+      {
         id: 'katalog-rechteanfragen',
         label: 'Rechteanfragen',
         icon: Package,

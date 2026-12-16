@@ -14934,6 +14934,48 @@
       ]
     },
     {
+      "mask_id": "einkauf/katalog-sortengebuehren",
+      "title": "Sortengebuehren",
+      "domain": "einkauf",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/einkauf__katalog-sortengebuehren/:entityId",
+      "agent_contract_url": "/api/v1/masks/einkauf/katalog-sortengebuehren/agent-contract",
+      "screen_definition_url": "/api/v1/masks/einkauf/katalog-sortengebuehren/screen-definition",
+      "readiness_url": "/api/v1/masks/einkauf/katalog-sortengebuehren/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        },
+        {
+          "key": "gebuehr_setzen",
+          "label": "Gebuehr erfassen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "agrar.sortengebuehr.create",
+          "commandEndpoint": "/api/v1/stammdaten/sorten/gebuehren",
+          "method": "POST",
+          "stubReason": null
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "einkauf.bestellung.list",
+        "einkauf.bestellung.status",
+        "einkauf.angebot.bestellen",
+        "einkauf.anlieferavis.wareneingang"
+      ]
+    },
+    {
       "mask_id": "einkauf/katalogquellen",
       "title": "Katalogquellen",
       "domain": "einkauf",
