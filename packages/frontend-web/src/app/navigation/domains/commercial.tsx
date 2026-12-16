@@ -955,6 +955,22 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         mcp: { businessDomain: 'procurement', scope: 'procurement:read' },
       },
       {
+        id: 'katalog-abgleich',
+        label: 'Katalogabgleich',
+        icon: Package,
+        module: '@/pages/einkauf/katalog-abgleich',
+        keywords: ['katalogabgleich', 'dubletten', 'uebernahme', 'feldherkunft', 'herstellerkatalog'],
+        mcp: { businessDomain: 'procurement', scope: 'procurement:read' },
+      },
+      {
+        id: 'katalog-aenderungsvorschlaege',
+        label: 'Katalog-Vorschlaege',
+        icon: Package,
+        module: '@/pages/einkauf/katalog-aenderungsvorschlaege',
+        keywords: ['pruefkorb', 'aenderungsvorschlag', 'katalog', 'artikelpflege'],
+        mcp: { businessDomain: 'procurement', scope: 'procurement:read' },
+      },
+      {
         id: 'katalog-rechteanfragen',
         label: 'Rechteanfragen',
         icon: Package,

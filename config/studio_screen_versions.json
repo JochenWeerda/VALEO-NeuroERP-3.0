@@ -4752,6 +4752,28 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "einkauf/katalog-abgleich": {
+      "definition_hash": "37554d6f9b6c4792a2c0c7b84a37f6728f7436b24e728570105813e41c823c8f",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
+    "einkauf/katalog-aenderungsvorschlaege": {
+      "definition_hash": "73c42a90ecafe44df839538cd1a92b3a0886f0718ce2f65320a0b659c1618a4b",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "einkauf/katalog-dateiquellen": {
       "definition_hash": "fc5494089c4243f6615ff8d99e0dcfcc9aa2aef33c8739e3053ae63601801b27",
       "gates_passed": [

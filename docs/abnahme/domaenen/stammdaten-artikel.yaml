@@ -119,12 +119,14 @@ prozesse:
     name: Datenquellen- und Rechteklaerungs-Register, Katalogdateien, protokollierte Importlaeufe
     l3: —
     routen: [einkauf/katalogquellen, einkauf/katalog-rechteanfragen, einkauf/katalog-dateiquellen,
-             einkauf/katalog-importlaeufe, einkauf/katalog-eintraege]
+             einkauf/katalog-importlaeufe, einkauf/katalog-eintraege, einkauf/katalog-abgleich,
+             einkauf/katalog-aenderungsvorschlaege]
     rolle: Administration (Rechtelage, Freischaltung je Mandant); Stammdatenpflege (Katalogdateien, Import)
     nachweise:
       - tests/test_katalog_register.py
       - tests/test_katalog_rechteklaerung.py
       - tests/test_katalog_dateiquellen.py
+      - tests/test_katalog_abgleich.py
     status: teilweise
     befund: >-
       Rechteklaerungs-Register mit Status und Einzelrechten je Datensatz, Anfragen mit Wiedervorlage und Nachweis im
@@ -132,15 +134,19 @@ prozesse:
       geklaerten Rechten (Dienst und Trigger). Katalogdateien je Mandant mit Feldzuordnung (CSV, Excel, JSON, XML),
       Wirtschaftsjahr, Saison und Intervall; generischer Datei-Provider mit typisierten Zielfeldern und Meldung
       fehlerhafter Zeilen; Versionserkennung: gleiche Datei bzw. gleicher Stand mit gleichen Rohdaten wird als
-      unveraendert protokolliert und schreibt nichts (K3a). Quellenangabe an jedem Katalogeintrag.
+      unveraendert protokolliert und schreibt nichts (K3a). Quellenangabe an jedem Katalogeintrag. Katalogabgleich
+      (K3b): Dublettenpruefung ueber GTIN, BVL-Kennnummer, STV-Code, Herstellernummer und normalisierte Bezeichnung;
+      Aenderungsvorschau je Feld (setzen, Vorschlag, Vorrang, gleich, Hinweis); Uebernahme nur mit bestaetigter Zahl
+      der Aenderungen; Feldherkunft je Artikelfeld mit Quelle, Eintrag und Stand; feldbezogener Quellenvorrang;
+      kaufmaennische und von Hand gepflegte Felder nur als Vorschlag im Pruefkorb, Abgelehntes kommt nicht wieder.
     luecken:
       - text: Sichtabnahme der Listenmasken (Freischalten, Rechteanfragen, Katalogdateien, Importieren, Protokoll)
         prio: P2
       - text: Rechteklaerung STV, Bundessortenamt (Beschreibende Sortenliste), LWK, Hersteller (Anfrage durch den
           Betreiber); EU-Sortenportal Drittrechte
         prio: P2
-      - text: K3b Dublettenpruefung, Aenderungsvorschau und Uebernahme mit Feldherkunft; K3c Preislisten,
-          Benachrichtigung, PDF/HTML/KI-Extraktion, Excel-Upload in der Maske
+      - text: K3c Mandantenpreislisten, Benachrichtigung, PDF/HTML/KI-Extraktion, BMEcat/DATANORM, Excel-Upload in
+          der Maske; Neuanlage eines Artikels als Variante aus dem Katalogeintrag
         prio: P2
   - id: ST-08
     name: Pflanzenschutz aus der BVL-PSM-API mit Fristen und Verkaufswirkung

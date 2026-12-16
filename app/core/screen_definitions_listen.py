@@ -2669,6 +2669,8 @@ _KATALOG_IMPORTLAEUFE = "einkauf/katalog-importlaeufe"
 _KATALOG_EINTRAEGE = "einkauf/katalog-eintraege"
 _KATALOG_RECHTEANFRAGEN = "einkauf/katalog-rechteanfragen"
 _KATALOG_DATEIQUELLEN = "einkauf/katalog-dateiquellen"
+_KATALOG_ABGLEICH = "einkauf/katalog-abgleich"
+_KATALOG_VORSCHLAEGE = "einkauf/katalog-aenderungsvorschlaege"
 _RECHTE_OPTIONEN = [{"value": w, "label": w} for w in ("ja", "nein", "ungeklaert")]
 _RECHTESTATUS_OPTIONEN = [{"value": w, "label": t} for w, t in (
     ("open_data", "Offene Daten"), ("permission_required", "Zustimmung erforderlich"),
@@ -2942,6 +2944,89 @@ def build_einkauf_katalog_dateiquellen_liste() -> dict[str, Any]:
                 "Wirtschaftsjahr, Intervall; Importe erkennen neue Versionen und melden fehlerhafte Zeilen.",
         prompts=["Welche Katalogdateien sind faellig?", "Lege die Maisliste 2027 eines Herstellers als Katalogdatei an."],
         no_workflow="Konfiguration ohne eigenen Ablauf; jeder Import ist ein protokollierter Lauf.",
+    )
+
+
+def build_einkauf_katalog_abgleich_liste() -> dict[str, Any]:
+    """Katalogabgleich K3b (ADR Punkte 21, 22, 30): je Katalogeintrag der beste Artikelkandidat aus der
+    Dublettenpruefung und die Zahl der Aenderungen laut Vorschau; Uebernahme nur mit dieser bestaetigten Zahl."""
+    return _liste(
+        screen_id=_KATALOG_ABGLEICH, domain="einkauf", title="Katalogabgleich",
+        subtitle="Katalogeintraege mit Artikelkandidat, Trefferart und Aenderungen laut Vorschau",
+        endpoint=_KATALOG + "/abgleich", row_route=None, bundle="einkauf",
+        columns=[
+            {"key": "bezeichnung", "label": "Katalogeintrag", "sortable": True, "filterable": True,
+             "priority": "primary"},
+            {"key": "externe_id", "label": "Nummer der Quelle", "filterable": True, "priority": "secondary"},
+            {"key": "quelle", "label": "Quelle", "filterable": True, "priority": "secondary"},
+            {"key": "eintragstyp", "label": "Typ", "filterable": True, "priority": "tertiary"},
+            {"key": "sicherheit", "label": "Treffer", "renderKind": "status", "filterable": True,
+             "priority": "primary"},
+            {"key": "artikelnummer", "label": "Artikel", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "artikel", "label": "Artikelbezeichnung", "priority": "secondary"},
+            {"key": "treffer", "label": "Trefferbegruendung", "priority": "secondary"},
+            {"key": "anzahl_kandidaten", "label": "Kandidaten", "numeric": True, "priority": "tertiary"},
+            {"key": "anzahl_aenderungen", "label": "Aenderungen laut Vorschau", "numeric": True,
+             "priority": "primary"},
+            {"key": "offene_vorschlaege", "label": "Offene Vorschlaege", "numeric": True, "priority": "secondary"},
+            {"key": "synthetisch", "label": "Testdaten", "renderKind": "boolean", "priority": "tertiary"},
+        ],
+        actions=[_EXPORT],
+        row_actions=[
+            {"key": "katalog_uebernehmen", "label": "In Artikel uebernehmen", "dangerLevel": "moderate",
+             "permission": "stammdaten.katalog.uebernehmen",
+             "commandEndpoint": _KATALOG + "/eintraege/{entity_id}/actions/uebernehmen", "method": "POST",
+             "requiresConfirmation": True, "requiresIdempotencyKey": True, "inputFields": [
+                 {"key": "artikelnummer", "label": "Artikelnummer (leer = eindeutiger Treffer)", "type": "text"},
+                 {"key": "erwartet", "label": "Aenderungen laut Vorschau", "type": "number", "required": True,
+                  "helpText": "Zahl aus der Spalte 'Aenderungen laut Vorschau'; weicht sie ab, wird nichts "
+                              "geschrieben. Preise und Bezeichnungen gehen nur als Vorschlag in den Pruefkorb."}]},
+        ],
+        purpose="Katalogdaten kontrolliert in Artikel uebernehmen: Dubletten ueber GTIN, BVL-, STV- und "
+                "Herstellernummer erkennen, Aenderungen vorab zaehlen, Feldherkunft festhalten.",
+        prompts=["Welche Katalogeintraege haben einen eindeutigen Artikel?",
+                 "Uebernimm die Maisliste in die passenden Artikel."],
+        no_workflow="Abgleich ohne eigenen Ablauf; kaufmaennische Aenderungen landen im Pruefkorb.",
+    )
+
+
+def build_einkauf_katalog_aenderungsvorschlaege_liste() -> dict[str, Any]:
+    """Pruefkorb des Katalogs (ADR Punkt 22): Aenderungen an kaufmaennischen oder von Hand gepflegten
+    Artikelfeldern, die ein Katalog nie still schreibt."""
+    basis = _KATALOG + "/aenderungsvorschlaege"
+    return _liste(
+        screen_id=_KATALOG_VORSCHLAEGE, domain="einkauf", title="Katalog-Aenderungsvorschlaege",
+        subtitle="Pruefkorb: Katalogwerte fuer gepflegte Artikelfelder uebernehmen oder ablehnen",
+        endpoint=basis, row_route=None, bundle="einkauf",
+        columns=[
+            {"key": "artikelnummer", "label": "Artikel", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "artikel", "label": "Artikelbezeichnung", "priority": "secondary"},
+            {"key": "feld", "label": "Feld", "filterable": True, "priority": "primary"},
+            {"key": "ist", "label": "Ist", "priority": "primary"},
+            {"key": "soll", "label": "Katalogwert", "priority": "primary"},
+            {"key": "grund", "label": "Grund", "filterable": True, "priority": "secondary"},
+            {"key": "quelle_bezeichnung", "label": "Quelle", "filterable": True, "priority": "secondary"},
+            {"key": "quelle_stand", "label": "Stand", "priority": "tertiary"},
+            {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
+            {"key": "angelegt_am", "label": "Vorgeschlagen am", "renderKind": "datetime", "sortable": True,
+             "priority": "secondary"},
+        ],
+        actions=[_EXPORT],
+        row_actions=[
+            {"key": "vorschlag_uebernehmen", "label": "Uebernehmen", "dangerLevel": "moderate",
+             "permission": "stammdaten.katalog.uebernehmen", "commandEndpoint": basis + "/{entity_id}/actions/uebernehmen",
+             "method": "POST", "requiresConfirmation": True, "requiresIdempotencyKey": True,
+             "inputFields": [{"key": "bemerkung", "label": "Bemerkung", "type": "text"}]},
+            {"key": "vorschlag_ablehnen", "label": "Ablehnen", "dangerLevel": "safe",
+             "permission": "stammdaten.katalog.uebernehmen", "commandEndpoint": basis + "/{entity_id}/actions/ablehnen",
+             "method": "POST", "requiresIdempotencyKey": True, "inputFields": [
+                 {"key": "bemerkung", "label": "Warum gilt der Katalogwert nicht?", "type": "text",
+                  "required": True}]},
+        ],
+        purpose="Gepflegte Artikelfelder schuetzen: Katalogwerte fuer Bezeichnung, Beschreibung und von Hand "
+                "gepflegte Merkmale nur nach Pruefung uebernehmen; Abgelehntes wird nicht erneut vorgeschlagen.",
+        prompts=["Welche Katalogvorschlaege sind offen?", "Zeige die Vorschlaege zu Artikel K3B-1."],
+        no_workflow="Einzelentscheidung je Vorschlag; Uebernahme protokolliert Feld, Quelle und Bearbeiter.",
     )
 
 
@@ -5170,6 +5255,8 @@ LISTEN_SCREEN_BUILDERS = {
     _KATALOG_EINTRAEGE: build_einkauf_katalog_eintraege_liste,
     _KATALOG_RECHTEANFRAGEN: build_einkauf_katalog_rechteanfragen_liste,
     _KATALOG_DATEIQUELLEN: build_einkauf_katalog_dateiquellen_liste,
+    _KATALOG_ABGLEICH: build_einkauf_katalog_abgleich_liste,
+    _KATALOG_VORSCHLAEGE: build_einkauf_katalog_aenderungsvorschlaege_liste,
     _PSM_FRISTEN: build_einkauf_psm_fristen_liste,
     _PSM_FAELLIG: build_einkauf_psm_faellig_liste,
     _MERKMALE: build_lager_merkmale_liste,
@@ -5316,6 +5403,8 @@ LISTEN_ROUTEN = {"einkauf/anfragen": "/einkauf/anfragen", "einkauf/angebote": "/
                 _KATALOG_EINTRAEGE: "/" + _KATALOG_EINTRAEGE,
                 _KATALOG_RECHTEANFRAGEN: "/" + _KATALOG_RECHTEANFRAGEN,
                 _KATALOG_DATEIQUELLEN: "/" + _KATALOG_DATEIQUELLEN,
+                _KATALOG_ABGLEICH: "/" + _KATALOG_ABGLEICH,
+                _KATALOG_VORSCHLAEGE: "/" + _KATALOG_VORSCHLAEGE,
                 _PSM_FRISTEN: "/" + _PSM_FRISTEN,
                 _PSM_FAELLIG: "/" + _PSM_FAELLIG,
                 _MERKMALE: "/" + _MERKMALE,

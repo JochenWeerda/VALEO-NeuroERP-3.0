@@ -1782,6 +1782,32 @@
         ]
       ]
     },
+    "einkauf/katalog-abgleich": {
+      "stammdaten.katalog.uebernehmen": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "einkauf/katalog-aenderungsvorschlaege": {
+      "stammdaten.katalog.uebernehmen": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "einkauf/katalog-dateiquellen": {
       "stammdaten.katalogdatei.create": [
         [

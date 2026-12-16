@@ -2841,6 +2841,16 @@
       "source": "navigation"
     },
     {
+      "module": "@/pages/einkauf/katalog-abgleich",
+      "path": "einkauf/katalog-abgleich",
+      "source": "alias"
+    },
+    {
+      "module": "@/pages/einkauf/katalog-aenderungsvorschlaege",
+      "path": "einkauf/katalog-aenderungsvorschlaege",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/einkauf/katalog-dateiquellen",
       "path": "einkauf/katalog-dateiquellen",
       "source": "alias"

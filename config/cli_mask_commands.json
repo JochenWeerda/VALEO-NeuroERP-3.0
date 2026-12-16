@@ -396,6 +396,9 @@
   "mask:einkauf/funktionale-gruppen:bearbeiten",
   "mask:einkauf/funktionale-gruppen:deaktivieren",
   "mask:einkauf/funktionale-gruppen:neu",
+  "mask:einkauf/katalog-abgleich:katalog_uebernehmen",
+  "mask:einkauf/katalog-aenderungsvorschlaege:vorschlag_ablehnen",
+  "mask:einkauf/katalog-aenderungsvorschlaege:vorschlag_uebernehmen",
   "mask:einkauf/katalog-dateiquellen:dateiquelle_aendern",
   "mask:einkauf/katalog-dateiquellen:dateiquelle_anlegen",
   "mask:einkauf/katalog-dateiquellen:katalog_importieren",
@@ -615,7 +618,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 761,
+  "kein_endpunkt": 763,
   "pfadparameter": 7
  }
 }

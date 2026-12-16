@@ -86,6 +86,115 @@
         "title": "APInvoiceTaxPreviewIn",
         "type": "object"
       },
+      "AbgleichZeileOut": {
+        "properties": {
+          "anzahl_aenderungen": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Aenderungen laut Vorschau beim sicheren Kandidaten",
+            "title": "Anzahl Aenderungen"
+          },
+          "anzahl_kandidaten": {
+            "title": "Anzahl Kandidaten",
+            "type": "integer"
+          },
+          "artikel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikel"
+          },
+          "artikelnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikelnummer"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "eintragstyp": {
+            "title": "Eintragstyp",
+            "type": "string"
+          },
+          "externe_id": {
+            "title": "Externe Id",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "offene_vorschlaege": {
+            "title": "Offene Vorschlaege",
+            "type": "integer"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "sicherheit": {
+            "enum": [
+              "zugeordnet",
+              "eindeutig",
+              "moeglich",
+              "neu"
+            ],
+            "title": "Sicherheit",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "synthetisch": {
+            "title": "Synthetisch",
+            "type": "boolean"
+          },
+          "treffer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Treffer"
+          }
+        },
+        "required": [
+          "id",
+          "quelle",
+          "eintragstyp",
+          "externe_id",
+          "bezeichnung",
+          "status",
+          "synthetisch",
+          "sicherheit",
+          "anzahl_kandidaten",
+          "offene_vorschlaege"
+        ],
+        "title": "AbgleichZeileOut",
+        "type": "object"
+      },
       "AblehnenBody": {
         "properties": {
           "abgelehnt_von": {
@@ -102,6 +211,22 @@
           "grund"
         ],
         "title": "AblehnenBody",
+        "type": "object"
+      },
+      "AblehnungIn": {
+        "properties": {
+          "bemerkung": {
+            "description": "Warum der Katalogwert nicht gilt",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Bemerkung",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bemerkung"
+        ],
+        "title": "AblehnungIn",
         "type": "object"
       },
       "AbrechnungOut": {
@@ -64979,6 +65104,24 @@
         "title": "EntitySpec",
         "type": "object"
       },
+      "EntscheidungIn": {
+        "properties": {
+          "bemerkung": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          }
+        },
+        "title": "EntscheidungIn",
+        "type": "object"
+      },
       "EntwurfTreffer": {
         "properties": {
           "doc_number": {
@@ -93382,6 +93525,59 @@
           "bestandteil"
         ],
         "title": "Kalkulationszeile",
+        "type": "object"
+      },
+      "KandidatOut": {
+        "properties": {
+          "artikel_id": {
+            "title": "Artikel Id",
+            "type": "string"
+          },
+          "artikelnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikelnummer"
+          },
+          "bezeichnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezeichnung"
+          },
+          "sicherheit": {
+            "enum": [
+              "zugeordnet",
+              "eindeutig",
+              "moeglich"
+            ],
+            "title": "Sicherheit",
+            "type": "string"
+          },
+          "treffer": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Treffer",
+            "type": "array"
+          }
+        },
+        "required": [
+          "artikel_id",
+          "sicherheit",
+          "treffer"
+        ],
+        "title": "KandidatOut",
         "type": "object"
       },
       "KanonStatusOut": {
@@ -173649,6 +173845,57 @@
         "title": "UebermittlungIn",
         "type": "object"
       },
+      "UebernahmeOut": {
+        "properties": {
+          "aenderungen": {
+            "items": {
+              "$ref": "#/components/schemas/VorschauZeileOut"
+            },
+            "title": "Aenderungen",
+            "type": "array"
+          },
+          "anzahl_gleich": {
+            "title": "Anzahl Gleich",
+            "type": "integer"
+          },
+          "anzahl_hinweis": {
+            "title": "Anzahl Hinweis",
+            "type": "integer"
+          },
+          "anzahl_setzen": {
+            "title": "Anzahl Setzen",
+            "type": "integer"
+          },
+          "anzahl_vorrang": {
+            "title": "Anzahl Vorrang",
+            "type": "integer"
+          },
+          "anzahl_vorschlag": {
+            "title": "Anzahl Vorschlag",
+            "type": "integer"
+          },
+          "artikel_id": {
+            "title": "Artikel Id",
+            "type": "string"
+          },
+          "eintrag_id": {
+            "title": "Eintrag Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artikel_id",
+          "eintrag_id",
+          "anzahl_setzen",
+          "anzahl_vorschlag",
+          "anzahl_gleich",
+          "anzahl_vorrang",
+          "anzahl_hinweis",
+          "aenderungen"
+        ],
+        "title": "UebernahmeOut",
+        "type": "object"
+      },
       "UebernehmenBody": {
         "properties": {
           "kandidaten": {
@@ -173663,6 +173910,46 @@
           "kandidaten"
         ],
         "title": "UebernehmenBody",
+        "type": "object"
+      },
+      "UebernehmenIn": {
+        "properties": {
+          "artikel_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikel Id"
+          },
+          "artikelnummer": {
+            "anyOf": [
+              {
+                "maxLength": 50,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Zielartikel; leer = der eindeutige Kandidat der Dublettenpruefung",
+            "title": "Artikelnummer"
+          },
+          "erwartet": {
+            "description": "Zahl der Aenderungen (setzen + vorschlag) laut bestaetigter Vorschau",
+            "minimum": 0.0,
+            "title": "Erwartet",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "erwartet"
+        ],
+        "title": "UebernehmenIn",
         "type": "object"
       },
       "UeberweisungRequest": {
@@ -179145,6 +179432,196 @@
           "feld"
         ],
         "title": "VorschauOut",
+        "type": "object"
+      },
+      "VorschauZeileOut": {
+        "properties": {
+          "aktion": {
+            "enum": [
+              "setzen",
+              "vorschlag",
+              "vorrang",
+              "gleich",
+              "hinweis"
+            ],
+            "title": "Aktion",
+            "type": "string"
+          },
+          "feld": {
+            "title": "Feld",
+            "type": "string"
+          },
+          "grund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grund"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ist": {
+            "title": "Ist"
+          },
+          "soll": {
+            "title": "Soll"
+          }
+        },
+        "required": [
+          "id",
+          "feld",
+          "aktion"
+        ],
+        "title": "VorschauZeileOut",
+        "type": "object"
+      },
+      "VorschlagOut": {
+        "properties": {
+          "angelegt_am": {
+            "format": "date-time",
+            "title": "Angelegt Am",
+            "type": "string"
+          },
+          "artikel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikel"
+          },
+          "artikel_id": {
+            "title": "Artikel Id",
+            "type": "string"
+          },
+          "artikelnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikelnummer"
+          },
+          "bemerkung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkung"
+          },
+          "entschieden_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entschieden Am"
+          },
+          "entschieden_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entschieden Von"
+          },
+          "externe_id": {
+            "title": "Externe Id",
+            "type": "string"
+          },
+          "feld": {
+            "title": "Feld",
+            "type": "string"
+          },
+          "grund": {
+            "title": "Grund",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "ist": {
+            "title": "Ist"
+          },
+          "katalog_eintrag_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Katalog Eintrag Id"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "quelle_bezeichnung": {
+            "title": "Quelle Bezeichnung",
+            "type": "string"
+          },
+          "quelle_stand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quelle Stand"
+          },
+          "soll": {
+            "title": "Soll"
+          },
+          "status": {
+            "enum": [
+              "offen",
+              "uebernommen",
+              "abgelehnt"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "artikel_id",
+          "feld",
+          "grund",
+          "quelle",
+          "quelle_bezeichnung",
+          "externe_id",
+          "status",
+          "angelegt_am"
+        ],
+        "title": "VorschlagOut",
         "type": "object"
       },
       "VorschlagSaveRequest": {
@@ -411608,6 +412085,299 @@
         ]
       }
     },
+    "/api/v1/stammdaten/katalog/abgleich": {
+      "get": {
+        "operationId": "arbeitsliste_api_v1_stammdaten_katalog_abgleich_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "quelle",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Quelle"
+            }
+          },
+          {
+            "in": "query",
+            "name": "dateiquelle_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dateiquelle Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AbgleichZeileOut"
+                  },
+                  "title": "Response Arbeitsliste Api V1 Stammdaten Katalog Abgleich Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Katalogabgleich: Eintraege mit bestem Artikelkandidaten und Zahl der Aenderungen",
+        "tags": [
+          "Stammdaten - Katalogabgleich"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/aenderungsvorschlaege": {
+      "get": {
+        "operationId": "vorschlaege_api_v1_stammdaten_katalog_aenderungsvorschlaege_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "offen",
+                    "uebernommen",
+                    "abgelehnt"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "offen",
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "artikel_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artikel Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VorschlagOut"
+                  },
+                  "title": "Response Vorschlaege Api V1 Stammdaten Katalog Aenderungsvorschlaege Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pruefkorb des Katalogs: Aenderungsvorschlaege an Artikeln",
+        "tags": [
+          "Stammdaten - Katalogabgleich"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/aenderungsvorschlaege/{vorschlag_id}/actions/ablehnen": {
+      "post": {
+        "operationId": "vorschlag_ablehnen_api_v1_stammdaten_katalog_aenderungsvorschlaege__vorschlag_id__actions_ablehnen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vorschlag_id",
+            "required": true,
+            "schema": {
+              "title": "Vorschlag Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AblehnungIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VorschlagOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Aenderungsvorschlag ablehnen (wird fuer denselben Wert nicht erneut vorgeschlagen)",
+        "tags": [
+          "Stammdaten - Katalogabgleich"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/aenderungsvorschlaege/{vorschlag_id}/actions/uebernehmen": {
+      "post": {
+        "operationId": "vorschlag_uebernehmen_api_v1_stammdaten_katalog_aenderungsvorschlaege__vorschlag_id__actions_uebernehmen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "vorschlag_id",
+            "required": true,
+            "schema": {
+              "title": "Vorschlag Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntscheidungIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VorschlagOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Aenderungsvorschlag uebernehmen",
+        "tags": [
+          "Stammdaten - Katalogabgleich"
+        ]
+      }
+    },
     "/api/v1/stammdaten/katalog/dateiquellen": {
       "get": {
         "operationId": "liste_api_v1_stammdaten_katalog_dateiquellen_get",
@@ -412080,6 +412850,199 @@
         "summary": "Katalogeintraege (Referenzdaten)",
         "tags": [
           "Stammdaten - Katalogquellen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/eintraege/{eintrag_id}/actions/uebernehmen": {
+      "post": {
+        "operationId": "uebernehmen_api_v1_stammdaten_katalog_eintraege__eintrag_id__actions_uebernehmen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "eintrag_id",
+            "required": true,
+            "schema": {
+              "title": "Eintrag Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UebernehmenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UebernahmeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Katalogeintrag in einen Artikel uebernehmen (mit Feldherkunft, Vorschlaege in den Pruefkorb)",
+        "tags": [
+          "Stammdaten - Katalogabgleich"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/eintraege/{eintrag_id}/kandidaten": {
+      "get": {
+        "operationId": "kandidaten_api_v1_stammdaten_katalog_eintraege__eintrag_id__kandidaten_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "eintrag_id",
+            "required": true,
+            "schema": {
+              "title": "Eintrag Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KandidatOut"
+                  },
+                  "title": "Response Kandidaten Api V1 Stammdaten Katalog Eintraege  Eintrag Id  Kandidaten Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dublettenpruefung: vorhandene Artikel zum Katalogeintrag",
+        "tags": [
+          "Stammdaten - Katalogabgleich"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/katalog/eintraege/{eintrag_id}/vorschau": {
+      "get": {
+        "operationId": "vorschau_api_v1_stammdaten_katalog_eintraege__eintrag_id__vorschau_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "eintrag_id",
+            "required": true,
+            "schema": {
+              "title": "Eintrag Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "artikelnummer",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 50,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artikelnummer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "artikel_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artikel Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/VorschauZeileOut"
+                  },
+                  "title": "Response Vorschau Api V1 Stammdaten Katalog Eintraege  Eintrag Id  Vorschau Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Aenderungsvorschau fuer einen Artikel (schreibt nichts)",
+        "tags": [
+          "Stammdaten - Katalogabgleich"
         ]
       }
     },
