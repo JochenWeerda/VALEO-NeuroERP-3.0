@@ -325,6 +325,7 @@ def test_futtermittel_and_artikel_stamm_keep_domain_tabs() -> None:
         "qualitaet",
         "kennungen",
         "merkmale",
+        "rollen",
         "aenderungen",
         "lieferanten",
         "preise",

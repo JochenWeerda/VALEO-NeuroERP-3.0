@@ -201,6 +201,8 @@ def build_artikel_stamm() -> dict[str, Any]:
             # Merkmale und Aenderungsprotokoll (ADR artikelvarianten-katalogquellen-20261215, A2a).
             stamm_tab_source("merkmale", "/api/v1/articles/{entity_id}/merkmale"),
             stamm_tab_source("aenderungen", "/api/v1/articles/{entity_id}/aenderungen"),
+            # Artikelrollen, mehrfach (ADR artikelvarianten-katalogquellen-20261215, Punkt 12; A3).
+            stamm_tab_source("rollen", "/api/v1/articles/{entity_id}/rollen"),
         ],
         tabs=[
             stamm_kopf_tab([*_ARTIKEL_STAMM, _feld("is_active", "Aktiv", "boolean", readOnly=True)]),
@@ -231,6 +233,11 @@ def build_artikel_stamm() -> dict[str, Any]:
                 {"key": "wert", "label": "Wert", "width": 180},
                 {"key": "merkmalsart", "label": "Art", "width": 120, "filterable": True},
                 {"key": "regel", "label": "Regel der Vorlage", "width": 140},
+            ]),
+            _register("rollen", "Rollen", "rollen", [
+                {"key": "bezeichnung", "label": "Rolle", "width": 180, "sortable": True},
+                {"key": "angelegt_von", "label": "Angelegt von", "width": 140},
+                {"key": "angelegt_am", "label": "Angelegt am", "renderKind": "date"},
             ]),
             _register("aenderungen", "Aenderungen", "aenderungen", [
                 {"key": "zeitpunkt", "label": "Zeitpunkt", "renderKind": "date", "sortable": True},
@@ -301,6 +308,14 @@ def build_artikel_stamm() -> dict[str, Any]:
                  {"key": "merkmal", "label": "Merkmal (Schluessel)", "type": "text", "required": True},
                  {"key": "wert", "label": "Wert (leer = entfernen)", "type": "text"},
                  {"key": "grund", "label": "Grund", "type": "text"}]},
+            {"key": "rollen_setzen", "label": "Rollen setzen", "kind": "secondary", "dangerLevel": "safe",
+             "permission": "artikel.rollen.setzen", "commandEndpoint": "/api/v1/articles/{entity_id}/rollen",
+             "method": "PUT", "inputFields": [
+                 {"key": "rollen", "label": "Rollen", "type": "multiselect", "required": True, "options": [
+                     {"value": "handelsware", "label": "Handelsware"}, {"value": "rohstoff", "label": "Rohstoff"},
+                     {"value": "produktionsartikel", "label": "Produktionsartikel"},
+                     {"value": "dienstleistung", "label": "Dienstleistung"},
+                     {"value": "leergut_pfand", "label": "Leergut/Pfand"}]}]},
             {"key": "kennung_beenden", "label": "Kennung beenden", "kind": "secondary", "dangerLevel": "moderate",
              "permission": "artikel.kennung.beenden",
              "commandEndpoint": "/api/v1/articles/{entity_id}/kennungen/actions/beenden", "method": "POST",

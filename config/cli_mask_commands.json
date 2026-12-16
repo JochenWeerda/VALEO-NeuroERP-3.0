@@ -145,6 +145,7 @@
   "mask:artikel/stamm:kennung_anlegen",
   "mask:artikel/stamm:kennung_beenden",
   "mask:artikel/stamm:merkmal_setzen",
+  "mask:artikel/stamm:rollen_setzen",
   "mask:artikel/texte-medien:bearbeiten",
   "mask:artikel/zoll-intrastat:edit",
   "mask:auswertungen/abfrage-center:create",

@@ -102,12 +102,17 @@ prozesse:
       - tests/test_gebinde_stamm_beleg.py
       - tests/test_preisbezug.py
       - tests/test_saatgut_eh_e2e.py
+      - tests/test_artikel_einheiten_rollen.py
     status: teilweise
     befund: >-
-      Bestand-, EK-, VK- und Preiseinheit in der Gruppe, Gebindefaktoren je Artikel, EH fuer Saatgut, Preisbezug in
-      Beleg und Margenkontrolle vorhanden.
+      Bestand-, EK-, VK-, Preis-, Abrechnungs-, Verpackungs- und Transporteinheit in der Gruppe (A3). Gebindefaktoren
+      je Artikel mit gueltig_ab/gueltig_bis, Ueberlappung per Ausschlussbedingung verhindert; Preisbezug und
+      Gebinderechnung des Belegs nutzen den am Belegdatum gueltigen Faktor, das Abbild haelt ihn fest. Jede
+      Faktoraenderung und jede Rollenaenderung steht im Artikelprotokoll. Artikelrollen mehrfach (Register Rollen).
     luecken:
-      - text: Abrechnungs-, Verpackungs- und Transporteinheit; Umrechnung mit gueltig_ab/gueltig_bis im Belegabbild (ADR A3)
+      - text: Sichtabnahme Register Rollen und Faktorzeitraeume in der Umrechnungsmaske
+        prio: P2
+      - text: article_batches in inventory_lots ueberfuehren (A3b)
         prio: P2
   - id: ST-07
     name: Datenquellen- und Lizenzregister, protokollierte Importlaeufe

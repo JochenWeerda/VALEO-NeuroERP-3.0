@@ -19,8 +19,10 @@ Ein fehlender Bezug sperrt nie den Beleg: das Abbild sagt dann, warum nicht norm
 from __future__ import annotations
 
 import json
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Optional
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -46,8 +48,9 @@ _MAX_STUFEN = 6
 class StammUmrechnung:
     """Umrechnung im Kontext eines Artikels nach dem Mengeneinheitenstamm des Mandanten (``faktor(quelle, ziel)``)."""
 
-    def __init__(self, db: Session, tenant_id: str, artikel_id: Optional[str]) -> None:
-        self.db, self.tenant_id, self.artikel_id = db, tenant_id, artikel_id
+    def __init__(self, db: Session, tenant_id: str, artikel_id: Optional[str], stichtag: Optional[date] = None) -> None:
+        """``stichtag``: Tag, dessen Artikelfaktoren gelten (Belegdatum); ohne Angabe heute (ADR Punkt 9)."""
+        self.db, self.tenant_id, self.artikel_id, self.stichtag = db, tenant_id, artikel_id, stichtag
         self._cache: dict[str, Optional[tuple[Decimal, str]]] = {}
 
     def _gebinde(self, einheit: str) -> Optional[str]:
@@ -78,7 +81,8 @@ class StammUmrechnung:
                 ergebnis = (Decimal(1), normalisiere(einheit))
             else:
                 try:
-                    rechnung = berechne_position(self.db, self.tenant_id, kuerzel, Decimal(1), artikel_id=self.artikel_id)
+                    rechnung = berechne_position(self.db, self.tenant_id, kuerzel, Decimal(1),
+                                                 artikel_id=self.artikel_id, stichtag=self.stichtag)
                 except (GebindeNichtRechenbar, MengeneinheitUnbekannt):
                     ergebnis = None
                 else:
@@ -129,7 +133,8 @@ def preis_der_position(pos: dict[str, Any], *, rabatt: bool) -> Optional[Preis]:
     return Preis(betrag, str(pos["unit"]).strip(), Decimal(str(pos.get("price_unit_quantity") or 1)))
 
 
-def abbild_der_position(db: Session, tenant_id: str, pos: dict[str, Any]) -> Optional[dict[str, Any]]:
+def abbild_der_position(db: Session, tenant_id: str, pos: dict[str, Any],
+                        stichtag: Optional[date] = None) -> Optional[dict[str, Any]]:
     """Preisbezugsabbild einer Position (Listenpreis vor Rabatt, wie am Beleg) - ``None`` ohne Artikel."""
     artikel_id, einheit = kalkulationsbezug(db, tenant_id, pos.get("article_number"))
     if artikel_id is None:
@@ -140,9 +145,18 @@ def abbild_der_position(db: Session, tenant_id: str, pos: dict[str, Any]) -> Opt
     if preis is None:
         return _ohne("Position ohne Preis oder Einheit")
     try:
-        return normiere(preis, einheit, StammUmrechnung(db, tenant_id, artikel_id)).abbild()
+        return normiere(preis, einheit, StammUmrechnung(db, tenant_id, artikel_id, stichtag)).abbild()
     except PreisbezugNichtRechenbar as fehler:
         return _ohne(str(fehler))
+
+
+def belegtag(db: Session, tenant_id: str, header_id: str) -> Optional[date]:
+    """Belegdatum als Kalendertag in deutscher Zeit - der Tag, dessen Umrechnungen der Beleg nutzt."""
+    wert = db.execute(text("SELECT document_date FROM domain_docflow.document_headers WHERE id = :h AND tenant_id = :t"),
+                      {"h": header_id, "t": tenant_id}).scalar()
+    if isinstance(wert, datetime):
+        return wert.astimezone(ZoneInfo("Europe/Berlin")).date() if wert.tzinfo else wert.date()
+    return wert if isinstance(wert, date) else None
 
 
 def schreibe_preisbezug(db: Session, tenant_id: str, header_id: str) -> int:
@@ -158,9 +172,10 @@ def schreibe_preisbezug(db: Session, tenant_id: str, header_id: str) -> int:
         "SELECT id, article_number, unit, unit_price, price_unit_quantity, discount_percent, preisbezug "
         "FROM domain_docflow.document_items WHERE tenant_id = :t AND header_id = :h"),
         {"t": tenant_id, "h": header_id}).mappings().all()
+    stichtag = belegtag(db, tenant_id, header_id)
     geaendert = 0
     for zeile in zeilen:
-        neu = abbild_der_position(db, tenant_id, dict(zeile))
+        neu = abbild_der_position(db, tenant_id, dict(zeile), stichtag)
         if neu == zeile["preisbezug"]:
             continue
         db.execute(text("UPDATE domain_docflow.document_items SET preisbezug = CAST(:j AS jsonb) "
@@ -189,7 +204,7 @@ def einstand_der_position(db: Session, tenant_id: str, position_id: str) -> Eins
     preis = preis_der_position(dict(pos), rabatt=True)
     if preis is None:
         raise PreisbezugNichtRechenbar(f"Position {position_id} hat keinen Preis.")
-    profil = StammUmrechnung(db, tenant_id, artikel_id)
+    profil = StammUmrechnung(db, tenant_id, artikel_id, belegtag(db, tenant_id, pos["header_id"]))
     nebenkosten = [
         Nebenkosten(str(z["art"] or "nebenkosten"), Herkunft.TATSAECHLICH, pauschal=Decimal(str(z["betrag"])))
         for z in db.execute(text(

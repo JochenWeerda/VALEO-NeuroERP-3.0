@@ -92,6 +92,7 @@ def _gebinde(db: Session, tenant_id: str, artikel_id: str, bestandseinheit: str)
     for kuerzel, nur_mit_artikelfaktor, hat_artikelfaktor in db.execute(text(
             "SELECT m.einheit_kuerzel, coalesce(m.faktorherkunft, 1) <> 1, EXISTS (SELECT 1 FROM "
             "domain_shared.artikel_gebindefaktoren f WHERE f.tenant_id = m.tenant_id AND f.artikel_id = :a "
+            "AND f.gueltig_ab <= current_date AND (f.gueltig_bis IS NULL OR f.gueltig_bis >= current_date) "
             "AND f.einheit_kuerzel = m.einheit_kuerzel) FROM domain_shared.artikel_mengeneinheiten m "
             "WHERE m.tenant_id = :t AND m.aktiv AND coalesce(m.gebindetyp, 0) <> 0 ORDER BY m.einheit_kuerzel"),
             {"t": tenant_id, "a": artikel_id}).all():

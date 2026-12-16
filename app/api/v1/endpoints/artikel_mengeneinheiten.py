@@ -11,14 +11,15 @@ Fachlicher Hintergrund (Referenz-ERP Wissensbasis, Domain 17 Artikelstamm):
   Die Zuordnung einer Mengeneinheitengruppe im Artikelstamm steuert automatisch
   die Umrechnung bei Vorgangserfassung. Dezimalstellen je Einheit konfigurierbar.
 """
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
+from app.core.akteur import gepruefter_akteur_aus_request
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.core.uuid7 import uuid7
@@ -92,6 +93,9 @@ class MengeneinheitengruppeCreate(BaseModel):
     ek_einheit: Optional[str] = Field(None, max_length=10)
     vk_einheit: Optional[str] = Field(None, max_length=10)
     preis_einheit: Optional[str] = Field(None, max_length=10)
+    abrechnung_einheit: Optional[str] = Field(None, max_length=10)
+    verpackung_einheit: Optional[str] = Field(None, max_length=10)
+    transport_einheit: Optional[str] = Field(None, max_length=10)
 
 
 class MengeneinheitengruppeOut(BaseModel):
@@ -102,6 +106,9 @@ class MengeneinheitengruppeOut(BaseModel):
     ek_einheit: Optional[str]
     vk_einheit: Optional[str]
     preis_einheit: Optional[str]
+    abrechnung_einheit: Optional[str] = None
+    verpackung_einheit: Optional[str] = None
+    transport_einheit: Optional[str] = None
     aktiv: bool
     created_at: datetime
 
@@ -307,13 +314,14 @@ def create_mengeneinheitengruppe(
     db.execute(text("""
         INSERT INTO domain_shared.artikel_mengeneinheitengruppen
             (id, tenant_id, gruppe_nr, bezeichnung, bestand_einheit,
-             ek_einheit, vk_einheit, preis_einheit, aktiv)
-        VALUES (:id, :tid, :nr, :bez, :best, :ek, :vk, :preis, true)
+             ek_einheit, vk_einheit, preis_einheit, abrechnung_einheit, verpackung_einheit, transport_einheit, aktiv)
+        VALUES (:id, :tid, :nr, :bez, :best, :ek, :vk, :preis, :abr, :verp, :trans, true)
     """), {
         "id": new_id, "tid": tenant_id, "nr": payload.gruppe_nr,
         "bez": payload.bezeichnung, "best": payload.bestand_einheit,
         "ek": payload.ek_einheit, "vk": payload.vk_einheit,
-        "preis": payload.preis_einheit,
+        "preis": payload.preis_einheit, "abr": payload.abrechnung_einheit,
+        "verp": payload.verpackung_einheit, "trans": payload.transport_einheit,
     })
     db.commit()
     row = db.execute(text(
@@ -339,12 +347,14 @@ def update_mengeneinheitengruppe(
     db.execute(text("""
         UPDATE domain_shared.artikel_mengeneinheitengruppen
         SET bezeichnung = :bez, bestand_einheit = :best,
-            ek_einheit = :ek, vk_einheit = :vk, preis_einheit = :preis
+            ek_einheit = :ek, vk_einheit = :vk, preis_einheit = :preis,
+            abrechnung_einheit = :abr, verpackung_einheit = :verp, transport_einheit = :trans
         WHERE tenant_id = :tid AND gruppe_nr = :nr
     """), {
         "tid": tenant_id, "nr": gruppe_nr, "bez": payload.bezeichnung,
         "best": payload.bestand_einheit, "ek": payload.ek_einheit,
-        "vk": payload.vk_einheit, "preis": payload.preis_einheit,
+        "vk": payload.vk_einheit, "preis": payload.preis_einheit, "abr": payload.abrechnung_einheit,
+        "verp": payload.verpackung_einheit, "trans": payload.transport_einheit,
     })
     db.commit()
     updated = db.execute(text("""
@@ -406,6 +416,8 @@ class Stufenfaktoren(BaseModel):
     faktor2: Optional[Decimal] = None
     faktor3: Optional[Decimal] = None
     faktor4: Optional[Decimal] = None
+    # Leer: der heute gueltige Faktor wird geaendert. Gesetzt: neuer Zeitraum ab diesem Tag (ADR Punkt 9).
+    gueltig_ab: Optional[date] = None
 
 
 def _gebinde_fehler(fehler: Exception) -> HTTPException:
@@ -467,9 +479,9 @@ def list_gebindefaktoren(
     tenant_id: str = Depends(get_tenant_id),
 ):
     zeilen = db.execute(text(
-        "SELECT stufe, artikel_id, faktor1, faktor2, faktor3, faktor4, geaendert_von, updated_at "
-        "FROM domain_shared.artikel_gebindefaktoren WHERE tenant_id = :t AND einheit_kuerzel = :k "
-        "ORDER BY stufe, artikel_id LIMIT :limit OFFSET :offset"),
+        "SELECT stufe, artikel_id, faktor1, faktor2, faktor3, faktor4, gueltig_ab, gueltig_bis, geaendert_von, "
+        "updated_at FROM domain_shared.artikel_gebindefaktoren WHERE tenant_id = :t AND einheit_kuerzel = :k "
+        "ORDER BY stufe, artikel_id, gueltig_ab LIMIT :limit OFFSET :offset"),
         {"t": tenant_id, "k": einheit_kuerzel, "limit": limit, "offset": offset}).mappings().fetchmany(limit)
     return [dict(z) for z in zeilen]
 
@@ -481,6 +493,7 @@ def setze_gebindefaktoren(
     stufe: int,
     bezug_id: str,
     payload: Stufenfaktoren,
+    request: Request,
     db=Depends(get_db),
     tenant_id: str = Depends(get_tenant_id),
 ):
@@ -494,7 +507,8 @@ def setze_gebindefaktoren(
     try:
         pruefe_stufe_zugeordnet(stufe)
         setze_artikelfaktoren(db, tenant_id, einheit_kuerzel, bezug_id,
-                              [payload.faktor1, payload.faktor2, payload.faktor3, payload.faktor4])
+                              [payload.faktor1, payload.faktor2, payload.faktor3, payload.faktor4],
+                              gepruefter_akteur_aus_request(request), gueltig_ab=payload.gueltig_ab)
     except (GebindeNichtRechenbar, MengeneinheitUnbekannt) as fehler:
         db.rollback()
         raise _gebinde_fehler(fehler) from fehler

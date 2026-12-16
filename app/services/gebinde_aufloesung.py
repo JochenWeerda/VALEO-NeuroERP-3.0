@@ -19,8 +19,9 @@ deshalb nicht pflegbar (``StufeNichtZugeordnet``); ihr Suchpfad laeuft ueber die
 from __future__ import annotations
 
 import json
+from datetime import date, timedelta
 from decimal import Decimal
-from typing import Optional, Sequence
+from typing import Any, Optional, Sequence
 
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
@@ -30,6 +31,7 @@ from app.core.gebinde_rechnung import (
     BENOETIGTE_FAKTOREN, Faktorherkunft, GebindeNichtRechenbar, Gebindeberechnung, Gebindetyp, _faktoren, _typ,
     berechne_gebinde, pruefe_faktorpflege,
 )
+from app.core.business_time import business_today
 from app.core.uuid7 import uuid7
 
 FAKTORSPALTEN = ("faktor1", "faktor2", "faktor3", "faktor4")
@@ -64,6 +66,25 @@ def _einheit(db: Session, tenant_id: str, kuerzel: str):
     return zeile
 
 
+_UNBEGRENZT = date(2000, 1, 1)
+_SQL_FAKTOR_AM = (
+    "SELECT id, faktor1, faktor2, faktor3, faktor4, gueltig_ab, gueltig_bis FROM domain_shared.artikel_gebindefaktoren "
+    "WHERE tenant_id = :t AND einheit_kuerzel = :k AND stufe = 3 AND artikel_id = :a AND gueltig_ab <= :tag "
+    "AND (gueltig_bis IS NULL OR gueltig_bis >= :tag)")
+_SQL_FAKTOR_FOLGEND = (
+    "SELECT min(gueltig_ab) FROM domain_shared.artikel_gebindefaktoren WHERE tenant_id = :t AND einheit_kuerzel = :k "
+    "AND stufe = 3 AND artikel_id = :a AND gueltig_ab > :ab")
+_SQL_FAKTOR_NEU = (
+    "INSERT INTO domain_shared.artikel_gebindefaktoren (id, tenant_id, einheit_kuerzel, stufe, artikel_id, faktor1, "
+    "faktor2, faktor3, faktor4, geaendert_von, gueltig_ab, gueltig_bis) "
+    "VALUES (:id, :t, :k, 3, :a, :f1, :f2, :f3, :f4, :v, :ab, :bis)")
+_SQL_FAKTOR_AENDERN = (
+    "UPDATE domain_shared.artikel_gebindefaktoren SET faktor1 = :f1, faktor2 = :f2, faktor3 = :f3, faktor4 = :f4, "
+    "geaendert_von = :v, updated_at = now() WHERE id = :id")
+_SQL_FAKTOR_BEENDEN = (
+    "UPDATE domain_shared.artikel_gebindefaktoren SET gueltig_bis = :bis, updated_at = now() WHERE id = :id")
+
+
 def _satz(zeile) -> Optional[list[Optional[Decimal]]]:
     werte = [zeile[s] for s in FAKTORSPALTEN]
     return None if all(w is None for w in werte) else werte
@@ -87,8 +108,14 @@ def pruefe_einheit_vollstaendig(gebindetyp: int, faktorherkunft: Optional[int],
 
 
 def setze_artikelfaktoren(db: Session, tenant_id: str, kuerzel: str, artikel_id: str,
-                          faktoren: Sequence[Optional[Decimal]], akteur: Optional[str] = None) -> None:
-    """Faktoren der Stufe 3 (Artikel) pflegen - nur, wenn die Faktorherkunft der Einheit diese Stufe zulaesst."""
+                          faktoren: Sequence[Optional[Decimal]], akteur: Optional[str] = None, *,
+                          gueltig_ab: Optional[date] = None) -> None:
+    """Faktoren der Stufe 3 (Artikel) pflegen - nur, wenn die Faktorherkunft der Einheit diese Stufe zulaesst.
+
+    Ohne ``gueltig_ab`` wird der heute gueltige Faktor geaendert (oder, wenn keiner besteht, einer ab 2000-01-01
+    angelegt). Mit ``gueltig_ab`` entsteht ab diesem Tag ein neuer Zeitraum; der bis dahin offene endet am Vortag
+    (ADR artikelvarianten-katalogquellen-20261215, Punkt 9). Belege behalten ihr Abbild.
+    """
     zeile = _einheit(db, tenant_id, kuerzel)
     gt = _typ(zeile["gebindetyp"])
     if gt == Gebindetyp.KEIN_GEBINDE:
@@ -98,18 +125,44 @@ def setze_artikelfaktoren(db: Session, tenant_id: str, kuerzel: str, artikel_id:
     _faktoren(gt, werte)  # vollstaendig und gueltig fuer den Typ, sonst Fehler
     if any(w is not None for w in werte[BENOETIGTE_FAKTOREN[gt]:]):
         raise GebindeNichtRechenbar(f"Gebindetyp {int(gt)} nutzt nur {BENOETIGTE_FAKTOREN[gt]} Faktor(en).")
+    parameter = {"t": tenant_id, "k": kuerzel, "a": artikel_id, "f1": werte[0], "f2": werte[1], "f3": werte[2],
+                 "f4": werte[3], "v": akteur}
+    vorher = _faktorzeile(db, tenant_id, kuerzel, artikel_id, gueltig_ab or business_today())
     try:
         with db.begin_nested():
-            db.execute(text(
-                "INSERT INTO domain_shared.artikel_gebindefaktoren (id, tenant_id, einheit_kuerzel, stufe, artikel_id, "
-                "faktor1, faktor2, faktor3, faktor4, geaendert_von) VALUES (:id, :t, :k, 3, :a, :f1, :f2, :f3, :f4, :v) "
-                "ON CONFLICT (tenant_id, einheit_kuerzel, stufe, artikel_id) DO UPDATE SET faktor1 = EXCLUDED.faktor1, "
-                "faktor2 = EXCLUDED.faktor2, faktor3 = EXCLUDED.faktor3, faktor4 = EXCLUDED.faktor4, "
-                "geaendert_von = EXCLUDED.geaendert_von, updated_at = now()"),
-                {"id": uuid7(), "t": tenant_id, "k": kuerzel, "a": artikel_id, "f1": werte[0], "f2": werte[1],
-                 "f3": werte[2], "f4": werte[3], "v": akteur})
-    except IntegrityError as fehler:  # Fremdschluessel: Artikel nicht in diesem Mandanten
+            if gueltig_ab is None or (vorher is not None and vorher["gueltig_ab"] == gueltig_ab):
+                if vorher is not None:
+                    db.execute(text(_SQL_FAKTOR_AENDERN), {**parameter, "id": vorher["id"]})
+                else:
+                    db.execute(text(_SQL_FAKTOR_NEU), {**parameter, "id": uuid7(), "ab": _UNBEGRENZT, "bis": None})
+            else:
+                folgend = db.execute(text(_SQL_FAKTOR_FOLGEND), {**parameter, "ab": gueltig_ab}).scalar()
+                if vorher is not None:
+                    if vorher["gueltig_ab"] >= gueltig_ab:
+                        raise GebindeNichtRechenbar("Der neue Zeitraum muss nach dem Beginn des geltenden beginnen.")
+                    db.execute(text(_SQL_FAKTOR_BEENDEN), {"id": vorher["id"], "bis": gueltig_ab - timedelta(days=1)})
+                db.execute(text(_SQL_FAKTOR_NEU), {**parameter, "id": uuid7(), "ab": gueltig_ab,
+                                                   "bis": folgend - timedelta(days=1) if folgend else None})
+    except IntegrityError as fehler:  # Fremdschluessel: Artikel nicht in diesem Mandanten; Ueberlappung
+        if "ex_gebindefaktor_ueberlappung" in str(fehler.orig):
+            raise GebindeNichtRechenbar("Der Zeitraum ueberschneidet einen anderen Faktor dieses Artikels.") from fehler
         raise ArtikelUnbekannt(f"Artikel {artikel_id} ist in diesem Mandanten nicht angelegt.") from fehler
+    from app.services.artikel_protokoll import protokollieren
+    protokollieren(db, tenant_id, "artikel", artikel_id, f"gebindefaktor:{kuerzel}",
+                   None if vorher is None else _faktortext(vorher), _faktortext({"faktor1": werte[0], "faktor2": werte[1],
+                   "faktor3": werte[2], "faktor4": werte[3], "gueltig_ab": gueltig_ab}), akteur or "system",
+                   quelle="hand", grund="Umrechnung gepflegt")
+
+
+def _faktortext(zeile: Any) -> str:
+    faktoren = "/".join(str(zeile[s]) for s in FAKTORSPALTEN if zeile[s] is not None)
+    return f"{faktoren} ab {zeile['gueltig_ab']}" if zeile.get("gueltig_ab") else faktoren
+
+
+def _faktorzeile(db: Session, tenant_id: str, kuerzel: str, artikel_id: str, stichtag: date):
+    """Der am ``stichtag`` gueltige Artikelfaktor (Stufe 3) oder ``None``."""
+    return db.execute(text(_SQL_FAKTOR_AM), {"t": tenant_id, "k": kuerzel, "a": str(artikel_id),
+                                             "tag": stichtag}).mappings().first()
 
 
 def pruefe_stufe_zugeordnet(stufe: int) -> None:
@@ -121,6 +174,7 @@ def pruefe_stufe_zugeordnet(stufe: int) -> None:
 
 
 def entferne_artikelfaktoren(db: Session, tenant_id: str, kuerzel: str, artikel_id: str) -> bool:
+    """Alle Zeitraeume der Artikelfaktoren dieser Einheit entfernen (Belege behalten ihr Abbild)."""
     return bool(db.execute(text(
         "DELETE FROM domain_shared.artikel_gebindefaktoren WHERE tenant_id = :t AND einheit_kuerzel = :k "
         "AND stufe = 3 AND artikel_id = :a"), {"t": tenant_id, "k": kuerzel, "a": artikel_id}).rowcount)
@@ -135,15 +189,14 @@ def stufen_ausserhalb(db: Session, tenant_id: str, kuerzel: str, faktorherkunft:
 
 
 def berechne_position(db: Session, tenant_id: str, kuerzel: str, anzahl: Decimal, *,
-                      artikel_id: Optional[str] = None) -> Gebindeberechnung:
-    """Anzahl in der Gebinde-Mengeneinheit -> Ergebnismenge, Faktoren nach dem Suchpfad der Faktorherkunft."""
+                      artikel_id: Optional[str] = None, stichtag: Optional[date] = None) -> Gebindeberechnung:
+    """Anzahl in der Gebinde-Mengeneinheit -> Ergebnismenge, Faktoren nach dem Suchpfad der Faktorherkunft.
+
+    Der Artikelfaktor ist der am ``stichtag`` (Belegdatum; ohne Angabe heute) gueltige."""
     zeile = _einheit(db, tenant_id, kuerzel)
     stufen: dict[Faktorherkunft, Optional[list]] = {Faktorherkunft.MENGENEINHEIT: _satz(zeile)}
     if artikel_id:
-        satz = db.execute(text(
-            "SELECT faktor1, faktor2, faktor3, faktor4 FROM domain_shared.artikel_gebindefaktoren "
-            "WHERE tenant_id = :t AND einheit_kuerzel = :k AND stufe = 3 AND artikel_id = :a"),
-            {"t": tenant_id, "k": kuerzel, "a": str(artikel_id)}).mappings().first()
+        satz = _faktorzeile(db, tenant_id, kuerzel, artikel_id, stichtag or business_today())
         if satz is not None:
             stufen[Faktorherkunft.ARTIKEL] = _satz(satz)
     herkunft = zeile["faktorherkunft"] or Faktorherkunft.MENGENEINHEIT

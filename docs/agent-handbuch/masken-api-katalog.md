@@ -20505,6 +20505,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `kennungen` → `/api/v1/articles/{entity_id}/kennungen`
 - `merkmale` → `/api/v1/articles/{entity_id}/merkmale`
 - `aenderungen` → `/api/v1/articles/{entity_id}/aenderungen`
+- `rollen` → `/api/v1/articles/{entity_id}/rollen`
 
 **MCP-Tools (Domäne):**
 
@@ -20529,6 +20530,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `bearbeiten` | Bearbeiten | safe | nein | `/api/v1/articles/{entity_id}/actions/bearbeiten` |
 | `kennung_anlegen` | Kennung anlegen | safe | nein | `/api/v1/articles/{entity_id}/kennungen` |
 | `merkmal_setzen` | Merkmal setzen | safe | nein | `/api/v1/articles/{entity_id}/merkmale` |
+| `rollen_setzen` | Rollen setzen | safe | nein | `/api/v1/articles/{entity_id}/rollen` |
 | `kennung_beenden` | Kennung beenden | moderate | nein | `/api/v1/articles/{entity_id}/kennungen/actions/beenden` |
 
 ---

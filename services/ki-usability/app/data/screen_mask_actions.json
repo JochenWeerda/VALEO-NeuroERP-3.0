@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1041,
+    "actions": 1042,
     "screens_with_actions": 494,
     "domains": 52
   },
@@ -5041,6 +5041,30 @@
         "command": null,
         "method": "POST",
         "permission": "artikel.merkmal.setzen",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:artikel/stamm:rollen_setzen",
+      "label": "Rollen setzen",
+      "description": "Rollen setzen (artikel/stamm)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "artikel/stamm",
+      "intent_phrases": [
+        "Rollen setzen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "artikel/stamm",
+        "actionKey": "rollen_setzen",
+        "commandEndpoint": "/api/v1/articles/{entity_id}/rollen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "artikel.rollen.setzen",
         "dangerLevel": "safe"
       }
     },

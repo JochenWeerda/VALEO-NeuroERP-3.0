@@ -20849,6 +20849,17 @@
           "stubReason": null
         },
         {
+          "key": "rollen_setzen",
+          "label": "Rollen setzen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "artikel.rollen.setzen",
+          "commandEndpoint": "/api/v1/articles/{entity_id}/rollen",
+          "method": "PUT",
+          "stubReason": null
+        },
+        {
           "key": "kennung_beenden",
           "label": "Kennung beenden",
           "dangerLevel": "moderate",
