@@ -214,6 +214,23 @@ ERPNext bleibt ein Artikel ohne Vorlage oder ohne Varianten direkt bebuchbar (Nu
     Namen natürlicher Personen (Züchter `<731>`, Vertreter mit Anschrift `<740>`). Übernommen werden nur Art,
     Sortenbezeichnung, Kennungen, Daten, Status sowie Antragsteller, Erhalter und Inhaber (`<730>`, `<732>`, `<733>`)
     ohne Anschrift; `<731>` und `<740>` werden nicht gespeichert (Datenminimierung).
+33. **Regulatorischer PSM-Stamm getrennt vom Handelsartikel.** Die BVL-Daten bilden einen eigenen
+    Referenzbestand (Domäne `plant_protection`, Ausbau des bisherigen `agrar_psm` in A4, kein zweites Artikelmodell):
+    `MITTEL` und `MITTEL_ABGELAUFEN` (Zulassung, Generationen, ruhende Zulassungen), `WIRKSTOFF`/`WIRKSTOFF_GEHALT`,
+    `MITTEL_ABPACKUNG`, `MITTEL_VERTRIEB`, `AWG` mit `AWG_ZULASSUNG`, `AWG_KULTUR`, `AWG_SCHADORG`, `AWG_AUFWAND`,
+    `AWG_WARTEZEIT`, `AWG_ZEITPUNKT`, `AUFLAGEN`/`AUFLAGE_REDU`, `GHS_*`, `PARALLELIMPORT_*`, `KODE*`,
+    `KULTUR_GRUPPE`, `SCHADORG_GRUPPE`. Schlüssel sind die amtlichen: `kennr` (Zulassung, nie der Handelsname –
+    Vertriebserweiterungen stehen beim BVL als eigene Mittel, Generationen überlappen), `awg_id`, `wirknr`. Der
+    Handelsartikel verweist über `artikel_kennungen` (`bvl_kennnummer`) auf die Zulassung; mehrere Gebinde-Varianten
+    teilen sich dieselben Zulassungsdaten ohne Kopie. Weil das BVL für abgelaufene Mittel keine Anwendungsdaten mehr
+    liefert, **historisiert VALEO selbst**: Jeder Importlauf (Punkt 18) ist ein Datenstand (`snapshot`), Änderungen
+    werden versioniert und nie überschrieben, sodass frühere Beratungen, Anwendungen und Belege nachvollziehbar
+    bleiben. Darauf bauen auf: monatlicher Import, Fristüberwachung (Punkt 23) mit Warnung für betroffene
+    Lagerbestände, kultur- und indikationsbezogene Beratung, Gefahrstoffkennzeichnung, Suche nach wirkstoffgleichen
+    Mitteln (ohne Austauschbarkeit zu unterstellen), Prüfung von BBCH-Stadium, Aufwandmenge und
+    Anwendungsbestimmungen. Die regulatorischen Prüfungen sind deterministisch, reproduzierbar und auditierbar; eine
+    KI ist nur Beratungs- und Bedienoberfläche. Vor A4 wird das aktuelle OpenAPI-Schema der PSM-API gegen die
+    Erläuterungen (Stand März 2024) abgeglichen; die Abverkaufsfrist liefert die API nach heutigem Stand nicht.
 
 ## Rechtelage der Quellen (am 15.12.2026 gelesen)
 
@@ -259,7 +276,7 @@ Fehlende Rechte blockieren nicht die Entwicklung, sondern nur die produktive Fre
 | K4 | Sorte als Referenz (externe Kennungen, Schutzinhaber), BSA-Provider im UPOV-Format (Sortenzulassung, Sortenschutz), STV-/EU-/LWK-Provider (synthetisch), Gebühren je Wirtschaftsjahr, Lizenz ohne Doppelzählung | 24, 25, 32 |
 | K5 | KI-Extraktion aus Datenblättern, Herstellerlisten (PDF) und Preislisten als Vorschlag im Assistenten | 21, 30 |
 | D1 | Artikeldokumente (Sicherheitsdatenblatt, Gebrauchsanleitung, Kennzeichnung) und ihre Beilage zu Belegen | 31 |
-| A4 | `agrar_psm`/`agrar_saatgut` zu Referenzdaten und Vorlagenmerkmalen; Istwerte `analyse_*` vom Artikel zur Charge | 14, 3 |
+| A4 | Regulatorischer PSM-Stamm (Domäne `plant_protection`, BVL-Tabellen mit Historisierung je Datenstand), `agrar_psm`/`agrar_saatgut` zu Referenzdaten und Vorlagenmerkmalen; Istwerte `analyse_*` vom Artikel zur Charge | 3, 14, 33 |
 | S1 | Saatgutvorgänge: Aufbereitung, Anerkennung, Aufzeichnungen SaatAufzV, Lizenzabrechnung, Auskunft | 26 |
 | K6 | GS1/GDSN-Konnektor (optional) | 20 |
 
