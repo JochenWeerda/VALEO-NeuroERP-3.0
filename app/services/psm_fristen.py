@@ -30,6 +30,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from typing import Any, Optional
+from zoneinfo import ZoneInfo
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -58,21 +59,24 @@ _SQL_POSITIONEN = (
     "LEFT JOIN domain_docflow.document_items qi ON qi.tenant_id = i.tenant_id AND qi.id = i.source_line_id "
     "LEFT JOIN domain_docflow.document_headers q ON q.tenant_id = qi.tenant_id AND q.id = qi.header_id "
     "WHERE i.header_id = :id AND i.tenant_id = :t ORDER BY i.line_number")
+# Erneute Zulassung (PSM-API-Erlaeuterungen 3.1/3.21): eine neue Generation derselben Kenn-Nummer (Teil vor dem
+# Bindestrich) loest die abgelaufene ab; die alte steht dann mit "Zeitablauf; erneute Zulassung" in MITTEL_ABGELAUFEN.
+_SQL_NACHFOLGER = (
+    "SELECT externe_id, gueltig_bis FROM domain_shared.katalog_eintraege WHERE tenant_id = :t AND quelle = 'bvl_psm' "
+    "AND eintragstyp = 'psm_mittel' AND NOT synthetisch AND externe_id <> :k AND split_part(externe_id, '-', 1) = :basis "
+    "AND (gueltig_bis IS NULL OR gueltig_bis >= :tag) ORDER BY gueltig_bis DESC NULLS FIRST LIMIT 1")
 _SQL_FRIST = ("SELECT kennnummer, abverkauf_bis, aufbrauch_bis, widerrufen_am, quelle, fundstelle, bemerkung, "
               "erfasst_von, erfasst_am FROM domain_shared.psm_fristen WHERE tenant_id = :t AND kennnummer = :k")
 
 
 def _datum(wert: object) -> Optional[date]:
+    from app.services.katalog.provider_bvl_psm import bvl_datum
+
     if isinstance(wert, datetime):
-        return wert.date()
+        return wert.astimezone(ZoneInfo("Europe/Berlin")).date() if wert.tzinfo else wert.date()
     if isinstance(wert, date):
         return wert
-    if isinstance(wert, str) and wert.strip():
-        try:
-            return datetime.fromisoformat(wert.strip().replace("Z", "+00:00")).date()
-        except ValueError:
-            return None
-    return None
+    return bvl_datum(wert)
 
 
 def stufe(stichtag: date, zulassung_bis: Optional[date], abverkauf_bis: Optional[date],
@@ -126,6 +130,15 @@ def bewertung(db: Session, tenant_id: str, artikel_id: str, stichtag: Optional[d
     aufbrauch_bis = (frist["aufbrauch_bis"] if frist and frist["aufbrauch_bis"] else
                      _datum(katalog["aufbrauchfrist"]) if katalog else None)
     art, meldung = stufe(stichtag, zulassung_bis, abverkauf_bis, widerrufen_am, im_katalog=katalog is not None)
+    nachfolger = None
+    if art in ("klaerfall", "sperre") and widerrufen_am is None and "-" in kennr:
+        nachfolger = db.execute(text(_SQL_NACHFOLGER), {"t": tenant_id, "k": kennr, "basis": kennr.split("-", 1)[0],
+                                                         "tag": stichtag}).mappings().first()
+    if nachfolger is not None:
+        art = "hinweis"
+        meldung = (f"erneut zugelassen als {nachfolger['externe_id']}"
+                   + (f" bis {nachfolger['gueltig_bis']:%d.%m.%Y}" if nachfolger["gueltig_bis"] else "")
+                   + "; Kennnummer am Artikel aktualisieren")
     meldung = _aufbrauch_hinweis(meldung, art, aufbrauch_bis)
     return {"artikel_id": artikel_id, "kennnummer": kennr, "mittel": katalog["bezeichnung"] if katalog else None,
             "zulassung_bis": zulassung_bis, "abverkauf_bis": abverkauf_bis, "aufbrauch_bis": aufbrauch_bis,

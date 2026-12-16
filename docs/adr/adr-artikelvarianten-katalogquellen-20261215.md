@@ -156,6 +156,11 @@ ERPNext bleibt ein Artikel ohne Vorlage oder ohne Varianten direkt bebuchbar (Nu
     Lieferscheinposition wird zum Lieferdatum geprüft – eine nachträgliche Rechnung über eine rechtmäßige Lieferung
     sperrt nicht. Direktrechnung und Kassenbon prüfen zum Belegdatum. Auch ein durch Umwandlung entstehender Folgebeleg
     (Auftrag → Lieferschein) wird geprüft, weil er ohne eigene Freigabe offen entsteht.
+    Aus den PSM-API-Erläuterungen des BVL (Stand März 2024): Zeitangaben sind UTC und werden als Kalendertag in
+    deutscher Zeit gelesen (`2012-03-20T23:00:00Z` = 21.03.2012). Eine erneute Zulassung erscheint als neue
+    Generation der Kenn-Nummer; ist sie im Katalog, ist die abgelaufene alte Generation kein Klärfall, sondern ein
+    Hinweis zum Aktualisieren der Kennnummer am Artikel. Offen für A4: Zulassungsende je Anwendung
+    (`AWG_ZULASSUNG`), Parallelimporte, Pflanzenstärkungsmittel und Zusatzstoffe als eigene Eintragstypen.
 24. **Sorte getrennt vom Saatgutartikel.** Die botanische Sorte (`agrar_sorten`) ist Referenz: Fruchtart,
     Bezeichnung, BSA-Kennung, EU-Katalogkennung, STV-Zahlencode, Sortenschutzinhaber/Nutzungsberechtigter,
     Sortenschutzart (EU/D). Der Saatgutartikel ist eine Variante mit dem Merkmal *Sorte* (Referenz) und weiteren

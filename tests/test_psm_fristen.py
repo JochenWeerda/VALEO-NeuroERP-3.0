@@ -74,7 +74,7 @@ def k(require_db, monkeypatch):
         verbindung.close()
 
 
-def _katalog(k, zul_ende: date, aufbrauch: date | None = None) -> None:
+def _katalog(k, zul_ende: date, aufbrauch: date | None = None, weitere: list[dict] | None = None) -> None:
     """Echter (nicht synthetischer) Lauf mit Freischaltung - der Verkauf liest nur echte Katalogdaten."""
     from app.services.katalog import import_lauf, register
     from app.services.katalog.provider_bvl_psm import BvlPsmProvider
@@ -85,7 +85,7 @@ def _katalog(k, zul_ende: date, aufbrauch: date | None = None) -> None:
     def holen(pfad: str, parameter: dict) -> dict:
         if pfad == "/stand/":
             return {"items": [{"stand": str(T)}]}
-        return {"items": [mittel] if pfad == "/mittel/" else abgelaufen, "hasMore": False}
+        return {"items": [mittel, *(weitere or [])] if pfad == "/mittel/" else abgelaufen, "hasMore": False}
 
     if not register.ist_freigeschaltet(k["db"], k["t"], "bvl_psm"):
         register.freischalten(k["db"], k["t"], "bvl_psm", "test")
@@ -194,6 +194,30 @@ def test_rechnung_nach_rechtmaessiger_lieferung_sperrt_nicht(k):
 
     with pytest.raises(ValidationFailedError, match="Abverkaufsfrist"):  # Direktrechnung heute: Abgabe heute
         _freigeben(k, _beleg(k, "sales_invoice"))
+
+
+def test_bvl_zeitangaben_sind_utc():
+    """PSM-API-Erlaeuterungen 2.3: 2012-03-20T23:00:00Z ist der 21.03.2012 (MEZ), Sommerzeit zwei Stunden."""
+    from app.services.katalog.provider_bvl_psm import bvl_datum
+
+    assert bvl_datum("2012-03-20T23:00:00Z") == date(2012, 3, 21)
+    assert bvl_datum("2009-08-10T22:00:00Z") == date(2009, 8, 11)
+    assert bvl_datum("2031-12-31T00:00:00Z") == date(2031, 12, 31)
+    assert bvl_datum("") is None and bvl_datum("kein Datum") is None
+
+
+def test_erneute_zulassung_ist_kein_klaerfall(k):
+    """Neue Generation derselben Kenn-Nummer: Hinweis zum Aktualisieren statt Klaerfall oder Sperre."""
+    from app.core.business_time import business_today
+    from app.services import artikel_kennungen, psm_fristen
+
+    heute = business_today()
+    artikel_kennungen.anlegen(k["db"], k["t"], k["artikel"], "bvl_kennnummer", "SYN100-00", "test")
+    _katalog(k, heute - timedelta(days=10), weitere=[
+        {"kennr": "SYN100-01", "mittelname": "Probefungizid EC", "zul_ende": f"{heute + timedelta(days=3650)}T00:00:00Z"}])
+    b = psm_fristen.bewertung(k["db"], k["t"], k["artikel"])
+    assert b["stufe"] == "hinweis" and "erneut zugelassen als SYN100-01" in b["meldung"]
+    _freigeben(k, _beleg(k, "sales_delivery"))
 
 
 def test_aufbrauchfrist_sperrt_den_verkauf_nicht_frei():
