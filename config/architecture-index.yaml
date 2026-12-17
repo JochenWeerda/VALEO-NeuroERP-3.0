@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-17
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-17T01:06:12Z'
+generated_at: '2026-12-17T01:10:08Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1732,6 +1732,7 @@ domains:
     - article_units_bridge
     - articles_service
     - artikel_kennungen
+    - artikel_pflichtdokumente
     - artikel_protokoll
     - artikel_rollen
     - artikel_vorlagen
@@ -2514,13 +2515,12 @@ mapping_stats:
   frontend_routes_total: 1171
   frontend_routes_mapped: 1171
   backend_services_total: 395
-  backend_services_mapped: 394
+  backend_services_mapped: 395
   backend_endpoints_total: 504
   backend_endpoints_mapped: 504
 unmapped:
   frontend_routes: []
-  backend_services:
-  - artikel_pflichtdokumente
+  backend_services: []
   backend_endpoints: []
 status:
   architecture_os_mvp: active
