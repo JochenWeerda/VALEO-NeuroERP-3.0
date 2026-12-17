@@ -785,6 +785,10 @@
       "path": "agrar/saatgut/liste"
     },
     {
+      "module": "@/pages/agrar/saatgut/aufzeichnungen",
+      "path": "agrar/saatgut/aufzeichnungen"
+    },
+    {
       "module": "@/pages/agrar/saatgut/sortenregister",
       "path": "agrar/saatgut/sortenregister"
     },

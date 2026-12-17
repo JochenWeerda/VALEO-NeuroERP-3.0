@@ -112,6 +112,24 @@ def wert_pruefen(merkmal: dict[str, Any], wert: Any) -> Any:
     raise ValidationFailedError(f"{name}: unbekannter Datentyp {typ}")
 
 
+_SQL_REF_SORTE = "SELECT 1 FROM domain_shared.agrar_sorten WHERE tenant_id = :t AND id = :w"
+_SQL_REF_ZULASSUNG = ("SELECT 1 FROM domain_agrar.psm_saetze WHERE tenant_id = :t AND tabelle IN ('mittel', "
+                      "'mittel_abgelaufen') AND kennr = :w LIMIT 1")
+
+
+def referenz_pruefen(db: Session, tenant_id: str, merkmal: dict[str, Any], wert: Any) -> Any:
+    """Ein Referenzmerkmal zeigt auf einen vorhandenen Satz: Sorte auf das Sortenregister, Zulassung auf den
+    PSM-Stamm. Ohne die Pruefung stand dort beliebiger Text - und die Aufzeichnungen nach SaatAufzV fanden keine
+    Sortenbezeichnung."""
+    if wert is None or merkmal.get("datentyp") != "referenz":
+        return wert
+    sql = {"sorte": _SQL_REF_SORTE, "zulassung": _SQL_REF_ZULASSUNG}.get(merkmal.get("referenz_auf") or "")
+    if sql and db.execute(text(sql), {"t": tenant_id, "w": wert}).first() is None:
+        ziel = "Sortenregister" if merkmal["referenz_auf"] == "sorte" else "PSM-Stamm (Zulassungsnummer)"
+        raise ValidationFailedError(f"{merkmal['bezeichnung']}: {wert!r} steht nicht im {ziel}.")
+    return wert
+
+
 def merkmal_anlegen(db: Session, tenant_id: str, *, schluessel: str, bezeichnung: str, datentyp: str,
                     merkmalsart: str, einheit: Optional[str] = None, auswahlwerte: Optional[list[str]] = None,
                     referenz_auf: Optional[str] = None) -> dict[str, Any]:
@@ -184,7 +202,7 @@ def _vorlage_merkmal_setzen(db: Session, tenant_id: str, vorlage_id: str, eintra
     regel = eintrag.get("regel", "je_variante")
     if regel not in REGELN:
         raise ValidationFailedError(f"Unbekannte Regel {regel!r}. Erlaubt: {', '.join(REGELN)}")
-    wert = wert_pruefen(m, eintrag.get("wert"))
+    wert = referenz_pruefen(db, tenant_id, m, wert_pruefen(m, eintrag.get("wert")))
     if (regel == "je_variante") != (wert is None):
         raise ValidationFailedError(f"{m['bezeichnung']}: Regel {regel} " + (
             "traegt keinen Vorlagenwert." if regel == "je_variante" else "braucht einen Vorlagenwert."))
@@ -298,7 +316,7 @@ def variante_anlegen(db: Session, tenant_id: str, vorlage_id: str, *, artikelnum
         raise ValidationFailedError(f"Merkmale nicht in der Vorlage: {', '.join(sorted(unbekannt))}")
     werte: dict[str, tuple[Any, str]] = {}
     for m in v["merkmale"]:
-        gegeben = wert_pruefen(m, eingabe.get(m["schluessel"]))
+        gegeben = referenz_pruefen(db, tenant_id, m, wert_pruefen(m, eingabe.get(m["schluessel"])))
         if m["regel"] == "fest":
             if gegeben is not None and gegeben != m["wert"]:
                 raise ValidationFailedError(f"{m['bezeichnung']} ist in der Vorlage fest {m['wert']!r}.")
@@ -373,7 +391,7 @@ def merkmalwert_setzen(db: Session, tenant_id: str, artikel_id: str, schluessel:
     Identitaetskombination."""
     art = variante(db, tenant_id, artikel_id)
     m = merkmal(db, tenant_id, schluessel)
-    neu = wert_pruefen(m, wert)
+    neu = referenz_pruefen(db, tenant_id, m, wert_pruefen(m, wert))
     if art["vorlage_id"]:
         profil = {p["schluessel"]: p for p in vorlage(db, tenant_id, art["vorlage_id"])["merkmale"]}
         regel = profil.get(schluessel)
