@@ -6176,6 +6176,172 @@
             "app/services/feeding_requirements_service.py"
           ]
         },
+        "psm_datenstaende": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "stand",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "synthetisch",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "anzahl_neu",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "anzahl_geaendert",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "anzahl_entfallen",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "tabellen",
+              "nullable": false,
+              "type": "ARRAY"
+            },
+            {
+              "name": "angelegt_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "agrar",
+          "ownership_reason": "Custodian domain_agrar / Domain agrar.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/psm_stamm.py"
+          ],
+          "written_by": [
+            "app/services/psm_stamm.py"
+          ]
+        },
+        "psm_saetze": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "bigint"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tabelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schluessel",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "kennr",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "awg_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "wirknr",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "synthetisch",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "daten",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "pruefsumme",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "ab_stand_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bis_stand_id",
+              "nullable": true,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "ab_stand_id",
+              "references": "domain_agrar.psm_datenstaende.id"
+            },
+            {
+              "column": "bis_stand_id",
+              "references": "domain_agrar.psm_datenstaende.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_agrar.psm_datenstaende.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_agrar.psm_datenstaende.tenant_id"
+            }
+          ],
+          "owner_domain": "agrar",
+          "ownership_reason": "Custodian domain_agrar / Domain agrar.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/psm_stamm.py"
+          ],
+          "written_by": [
+            "app/services/psm_stamm.py"
+          ]
+        },
         "ration_audit_events": {
           "columns": [
             {

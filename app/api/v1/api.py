@@ -322,6 +322,7 @@ from app.api.v1.endpoints import (
     katalog_lieferantenpreise,
     agrar_sorten_referenz,
     psm_fristen,
+    psm_stamm,
     erloeskennziffern,
     zahlungsbedingungen,
 )
@@ -2307,6 +2308,7 @@ api_router.include_router(katalog_abgleich.router)  # ADR artikelvarianten-katal
 api_router.include_router(katalog_lieferantenpreise.router)  # ADR artikelvarianten-katalogquellen-20261215, K3c
 api_router.include_router(agrar_sorten_referenz.router)  # ADR artikelvarianten-katalogquellen-20261215, K4b
 api_router.include_router(psm_fristen.router)  # ADR artikelvarianten-katalogquellen-20261215, K2
+api_router.include_router(psm_stamm.router)  # ADR artikelvarianten-katalogquellen-20261215, A4a
 api_router.include_router(erloeskennziffern.router)
 api_router.include_router(zahlungsbedingungen.router)
 

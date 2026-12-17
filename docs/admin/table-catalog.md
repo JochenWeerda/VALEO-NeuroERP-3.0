@@ -17,13 +17,13 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 759 Tabellen, 9905 Spalten.**
+**31 Schemas, 761 Tabellen, 9928 Spalten.**
 
 ## Schemas
 
 | Schema | Domain | Tabellen | Spalten |
 |---|---|---|---|
-| `domain_agrar` | `agrar` | 84 | 1067 |
+| `domain_agrar` | `agrar` | 86 | 1090 |
 | `domain_audit` | `platform` | 1 | 11 |
 | `domain_compliance` | `dms-compliance` | 16 | 200 |
 | `domain_contracts` | `agrar` | 3 | 30 |
@@ -140,6 +140,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_agrar.kontrakt_klassen` | `app/api/v1/endpoints/kontrakt_klassen.py` | `app/api/v1/endpoints/kontrakt_klassen.py` | — |
 | `domain_agrar.nutrient_compositions` | `app/infrastructure/models/__init__.py` | — | — |
 | `domain_agrar.optimization_runs` | `app/services/feeding_requirements_service.py` | `app/services/feeding_ration_editor_service.py`, `app/services/feeding_requirements_service.py` | — |
+| `domain_agrar.psm_datenstaende` | `app/services/psm_stamm.py` | `app/services/psm_stamm.py` | — |
+| `domain_agrar.psm_saetze` | `app/services/psm_stamm.py` | `app/services/psm_stamm.py` | — |
 | `domain_agrar.ration_audit_events` | `app/api/v1/schemas/rations_lifecycle_schemas.py`, `app/services/rations_lifecycle_service.py` | `app/services/rations_lifecycle_service.py` | — |
 | `domain_agrar.ration_evaluations` | `app/services/feeding_ration_editor_service.py`, `app/services/feeding_ration_template_service.py` | `app/services/feeding_ration_editor_service.py` | — |
 | `domain_agrar.ration_templates` | `app/services/feeding_ration_template_service.py` | `app/services/feeding_ration_template_service.py` | — |
@@ -870,6 +872,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `kontrakt_klassen` | `agrar` | native | `id` | id, name, beschreibung, variante, paritaet, incoterm_ort, notiz, is_active, tenant_id, created_at, updated_at |
 | `nutrient_compositions` | `agrar` | native | `id` | id, tenant_id, lfd_nr, bezeichnung, beschreibung, stickstoff_gesamt, ts_gehalt, n_anteil, ammonium_n, phosphat_p2o5, kalium_k2o, magnesium_mgo, calcium_cao, schwefel_s, natrium_na2o, basis, wirtschaftsduenger, composition_type, laborwert_id, laborwert_name, is_active, created_at, updated_at |
 | `optimization_runs` | `agrar` | native | `id` | id, tenant_id, ration_id, ration_version_id, solver_version, objective, status, duration_ms, parameters, created_by, created_at |
+| `psm_datenstaende` | `agrar` | native | `id` | id, tenant_id, quelle, stand, synthetisch, anzahl_neu, anzahl_geaendert, anzahl_entfallen, tabellen, angelegt_von, angelegt_am |
+| `psm_saetze` | `agrar` | native | `id` | id, tenant_id, tabelle, schluessel, kennr, awg_id, wirknr, synthetisch, daten, pruefsumme, ab_stand_id, bis_stand_id |
 | `ration_audit_events` | `agrar` | native | `id` | id, tenant_id, ration_id, version_id, event_type, from_status, to_status, actor, reason, delta, occurred_at |
 | `ration_evaluations` | `agrar` | native | `id` | id, tenant_id, ration_id, ration_version_id, requirement_profile_id, totals, deltas, findings, coverage, evaluated_by, evaluated_at |
 | `ration_templates` | `agrar` | native | `id` | id, tenant_id, business_id, group_id, name, description, source_ration_version_id, created_by, created_at |

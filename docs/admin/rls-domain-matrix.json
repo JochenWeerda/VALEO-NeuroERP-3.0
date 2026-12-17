@@ -181,6 +181,7 @@
    "leser": [
     "app/agents/workflows/compliance_copilot.py",
     "app/agrar/feldbuch/pflanzenschutz.py",
+    "app/api/v1/endpoints/psm_stamm.py",
     "app/api/v1/endpoints/sustainability.py",
     "app/api/v1/schemas/agrar.py",
     "app/core/agrar_units.py",
@@ -213,12 +214,13 @@
     "app/domains/agrar/api/psm.py",
     "app/domains/agrar/api/psm_proplanta.py",
     "app/services/pdf_service.py",
+    "app/services/psm_stamm.py",
     "modules/agrar/services/feldbuch_service.py"
    ],
    "worker": [],
    "identitaet": {
     "standardmandant": 2,
-    "token": 5
+    "token": 6
    },
    "standardmandant_stellen": [
     "app/api/v1/endpoints/compliance.py:727",
