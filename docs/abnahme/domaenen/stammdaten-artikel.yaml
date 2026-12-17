@@ -186,15 +186,19 @@ prozesse:
       GHS_*, KODE ...) je Datenstand historisiert; Aenderungen schliessen die alte Fassung, nichts wird
       ueberschrieben (Trigger); Zulassung zum Stichtag mit Anwendungen, Kulturen, Aufwand, Wartezeit und Auflagen,
       wirkstoffgleiche Mittel ohne Austauschbarkeit, Quellenangabe BVL je Antwort.
+      Masken (A4b-1): Liste "Pflanzenschutzmittel" und Maske "agrar/psm" lesen den Stamm (neuester Datenstand, Suche
+      ueber Mittel, Zulassungsnummer und Wirkstoff) statt des Live-Abrufs; Register Anwendungen, Wirkstoffe,
+      Kennzeichnung und Auflagen; nur lesend, Aenderung nur ueber "Daten vom BVL uebernehmen".
     luecken:
       - text: Sichtabnahme Fristenliste, Arbeitsliste und Sperrmeldung in der Belegfreigabe
         prio: P2
       - text: Hinweis im Belegkopf vor der Freigabe (ProcessBand-Blocker)
         prio: P2
-      - text: Zulassungsliste und PSM-Masken lesen noch den Parallelstamm agrar_psm (A4b)
+      - text: Parallelstamm agrar_psm/agrar_saatgut ohne Preise und Bestaende; Beratung, Tankmischung,
+          Wasserschutz und Anwendungsprotokoll auf den Stamm umstellen (A4b-2)
         prio: P2
-      - text: Maske fuer Datenstaende und Zulassung zum Stichtag; monatlicher Import nach Freischaltung (A4b)
-        prio: P2
+      - text: Stichtag in der Maske waehlbar; monatlicher Import nach Freischaltung
+        prio: P3
   - id: ST-09
     name: Sorte als Referenz, STV-Vertragssortenliste, Lizenz- und Nachbaugebuehren je Wirtschaftsjahr
     l3: Stammdaten > Weitere > Ernte (Sorten)

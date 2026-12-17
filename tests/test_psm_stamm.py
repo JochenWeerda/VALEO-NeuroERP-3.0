@@ -190,3 +190,60 @@ def test_tabellen_ohne_personenbezug():
             "awg_zeitpunkt", "awg_zulassung", "wirkstoff", "wirkstoff_gehalt", "mittel_abpackung", "mittel_vertrieb",
             "auflagen", "auflage_redu", "kode", "kultur_gruppe", "schadorg_gruppe", "ghs_gefahrenhinweise",
             "parallelimport_gueltig", "parallelimport_abgelaufen"} <= set(s.NAMEN)  # ADR Punkt 33
+
+
+def test_liste_kopf_und_register_fuer_die_masken(verbindung):  # noqa: F811
+    from app.api.v1.endpoints.psm_stamm import (AnwendungZeileOut, KennzeichnungZeileOut, MittelKopfOut,
+                                                MittelListeOut, WirkstoffZeileOut)
+    from app.services import psm_stamm as s
+
+    db = _sitzung(verbindung)
+    leer = s.mittel_liste(db, TID, synthetisch=True)
+    assert leer["items"] == [] and "Noch kein BVL-Datenstand" in leer["hinweis"]
+    s.importieren(db, TID, "pruefer", holen=_holen(STAND_1), synthetisch=True)
+    s.importieren(db, TID, "pruefer", holen=_holen(_stand_2()), synthetisch=True)
+
+    liste = s.mittel_liste(db, TID, synthetisch=True)
+    zeilen = {z["kennr"]: z for z in liste["items"]}
+    assert set(zeilen) == {"SYN001-00", "SYN002-00", "SYN003-00"}
+    assert zeilen["SYN001-00"]["wirkstoffe"] == "Synthazol" and zeilen["SYN001-00"]["status"] == "zugelassen"
+    assert zeilen["SYN002-00"]["status"] == "abgelaufen" and zeilen["SYN002-00"]["aufbrauchfrist"] == date(2027, 11, 30)
+    assert [z["kennr"] for z in s.mittel_liste(db, TID, suche="probenat", synthetisch=True)["items"]] == []
+    assert [z["kennr"] for z in s.mittel_liste(db, TID, suche="Synthazol", synthetisch=True)["items"]] == [
+        "SYN001-00", "SYN003-00"]
+    assert [z["kennr"] for z in s.mittel_liste(db, TID, nur_zugelassen=True, synthetisch=True)["items"]] == [
+        "SYN001-00", "SYN003-00"]
+    damals = s.mittel_liste(db, TID, stichtag=date(2026, 11, 15), synthetisch=True)
+    assert {z["kennr"] for z in damals["items"]} == {"SYN001-00", "SYN002-00"}  # SYN002 damals noch zugelassen
+    assert next(z for z in damals["items"] if z["kennr"] == "SYN002-00")["wirkstoffe"] == "Probenat"
+    MittelListeOut.model_validate({**liste, "total": len(liste["items"])})
+
+    daten = s.mittel(db, TID, "SYN001-00", synthetisch=True)
+    kopf = s.kopf(daten)
+    assert (kopf["mittelname"], kopf["status"], kopf["anzahl_anwendungen"]) == ("Synthofungin", "zugelassen", 1)
+    assert kopf["zul_ende"] == date(2030, 12, 31) and kopf["datenstand"] == date(2026, 12, 1)
+    MittelKopfOut.model_validate(kopf)
+    anwendung = s.register_zeilen(daten, "anwendungen")[0]
+    assert anwendung["kulturen"] == "Winterweichweizen" and anwendung["schadorganismen"] == "Septoria-Blattduerre"
+    assert anwendung["aufwand"] == "0.8 l/ha" and anwendung["wartezeit"] == "35 (TRZAW)"
+    assert anwendung["auflagen"] == "NW605"
+    AnwendungZeileOut.model_validate(anwendung)
+    WirkstoffZeileOut.model_validate(s.register_zeilen(daten, "wirkstoffe")[0])
+    kennzeichnung = s.register_zeilen(daten, "kennzeichnung")
+    assert {(z["art"], z["code"]) for z in kennzeichnung} == {("Gefahrenhinweis", "H410"), ("Auflage", "SB001")}
+    for z in kennzeichnung:
+        KennzeichnungZeileOut.model_validate(z)
+
+
+def test_masken_lesen_den_stamm():
+    from app.core.screen_definitions_listen import build_agrar_psm_liste
+    from app.core.screen_definitions_stamm import build_agrar_psm_stamm
+
+    liste = build_agrar_psm_liste()
+    assert liste["dataSources"][0]["endpoint"].startswith("/api/v1/stammdaten/psm-stamm/mittel")
+    assert [a["key"] for a in liste["actions"]][0] == "bvl_importieren"
+    maske = build_agrar_psm_stamm()
+    assert not any(a["key"] == "bearbeiten" or a.get("label") == "Bearbeiten" for a in maske["actions"])
+    quellen = {q["key"]: q["endpoint"] for q in maske["dataSources"]}
+    assert quellen["anwendungen"] == "/api/v1/stammdaten/psm-stamm/mittel/{entity_id}/anwendungen"
+    assert [t["key"] for t in maske["tabs"]] == ["kopf", "anwendungen", "wirkstoffe", "kennzeichnung"]
