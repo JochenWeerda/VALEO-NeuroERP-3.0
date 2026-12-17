@@ -12,6 +12,29 @@ describe('local POI import preview', () => {
     expect(result.layers[0].data.features[0].properties.name).toBe('')
     expect(result.accepted).toBe(1)
   })
+  it('keeps KML Data and inline SimpleData in order and isolated per point', () => {
+    const fields = `<ExtendedData>
+      <Data name="code"><value>001</value></Data>
+      <Data name="empty"><value/></Data>
+      <SchemaData schemaUrl="#local"><SimpleData name="code"> 02 </SimpleData></SchemaData>
+    </ExtendedData>`
+    const source = placemark('7,53').replace('<Point>', `${fields}<Point>`) + placemark('8,54')
+    const { features } = parsePoiImport(kml(source), 'kml').layers[0].data
+    expect(features[0].properties.sourceProperties).toEqual({ code: ['001', ' 02 '], empty: '' })
+    expect(features[1].properties.sourceProperties).toEqual({})
+  })
+
+  it('treats special KML keys as own data and CDATA as text', () => {
+    const fields = `<ExtendedData><Data name="__proto__"><value>x</value></Data>
+      <Data name="name"><value><![CDATA[<b>Test</b>]]></value></Data>
+      <Data><value>ignored</value></Data></ExtendedData>`
+    const source = placemark('7,53').replace('<Point>', `${fields}<Point>`)
+    const { properties } = parsePoiImport(kml(source), 'kml').layers[0].data.features[0]
+    expect(properties.name).toBe('Testpunkt')
+    expect(properties.sourceProperties).toEqual({ ['__proto__']: 'x', name: '<b>Test</b>' })
+    expect(Object.getPrototypeOf(properties.sourceProperties)).toBe(Object.prototype)
+  })
+
   it('preserves all four source layers, including empty layers and duplicate names', () => {
     const result = parsePoiImport(kml(['A', 'B', 'B', 'Leer'].map((name, i) =>
       `<Folder><name>${name}</name>${i < 3 ? placemark('7.2,53.1,0') : ''}</Folder>`).join('')), 'kml')
