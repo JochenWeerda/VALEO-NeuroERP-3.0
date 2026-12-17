@@ -5,6 +5,13 @@ const placemark = (coords: string) => `<Placemark><name>Testpunkt</name><Point><
 const kml = (body: string) => `<kml xmlns="http://www.opengis.net/kml/2.2"><Document>${body}</Document></kml>`
 
 describe('local POI import preview', () => {
+  it('retains nested source properties and typed values without colliding with display fields', () => {
+    const properties = { name: 7, description: null, layer: 'A', enabled: false, details: { values: [0, null, 'x'] }, sourceProperties: 'original' }
+    const result = parsePoiImport(JSON.stringify({ type: 'FeatureCollection', features: [{ type: 'Feature', properties, geometry: { type: 'Point', coordinates: [7, 53] } }] }), 'geojson')
+    expect(result.layers[0].data.features[0].properties.sourceProperties).toEqual(properties)
+    expect(result.layers[0].data.features[0].properties.name).toBe('')
+    expect(result.accepted).toBe(1)
+  })
   it('preserves all four source layers, including empty layers and duplicate names', () => {
     const result = parsePoiImport(kml(['A', 'B', 'B', 'Leer'].map((name, i) =>
       `<Folder><name>${name}</name>${i < 3 ? placemark('7.2,53.1,0') : ''}</Folder>`).join('')), 'kml')

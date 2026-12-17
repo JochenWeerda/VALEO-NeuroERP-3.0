@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-CRM-POI-ATTRIBUTE-20261217 — reserviert, Codex
+
+Teilpaket des offenen OSM-Auftrags. Besitz: lib/maps/poi-import.ts, zugehöriger Parser-Test und eigene Übergabe. Ziel: GeoJSON-Eigenschaften für die spätere Importvorschau verlustfrei erhalten. Abnahme: verschachtelte Werte, Null, Zahlen und kollidierende Namen bleiben erhalten; keine Änderung von Koordinaten oder Quellobjekten. KML-ExtendedData und Kartenoberfläche bleiben separat offen. Kein Echtdatenimport.
+
 ## M4-CRM-INFOKARTE-20261214 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
 
 Nutzerauftrag 14.12.2026: Kachel Info-Karte unter CRM & Außendienst mit der geteilten Karte Futtermittelbetriebe PLZ 26 verbinden. Besitz: Launchpad-Konfiguration, LaunchpadBoard, Karten-Link-Helfer, zugehörige Navigationstests und eigener Handoff. Abnahme: Kachel und App-Suche öffnen die explizite HTTPS-Karte sicher in einem neuen Tab. Folgepaket: POI-Ebenen auf OpenStreetMap mit nachvollziehbarem KML-/GeoJSON-Import; Google My Maps ist die Quelle, kein OSM-Datenfeed. Keine Kundenkoordinaten übertragen, keine automatische Übernahme ungeprüfter Registerdaten von 2018.
