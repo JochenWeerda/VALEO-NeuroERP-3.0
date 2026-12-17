@@ -1,0 +1,58 @@
+import { cleanup, fireEvent, render, screen, act } from '@testing-library/react'
+import { afterEach, expect, it, vi } from 'vitest'
+import { PoiPreview } from '@/components/mask-builder/specialized/poi-preview'
+
+afterEach(cleanup)
+function select(text: () => Promise<string>, size = 100) {
+  fireEvent.change(screen.getByLabelText('Kartendatei auswählen'), {
+    target: { files: [{ name: 'test.KML', size, text }] },
+  })
+}
+const point = '<Placemark><name>&lt;img src=x&gt;</name><Point><coordinates>7,53</coordinates></Point></Placemark>'
+const folder = `<Folder><name>A</name>${point}</Folder>`
+
+it('isolates duplicate layers, counts invalid points and renders markup as text', async () => {
+  const { container } = render(<PoiPreview />)
+  select(async () => `<kml>${folder}${folder}<Placemark/></kml>`)
+  await screen.findByText('2 gültig · 1 verworfen · 2 sichtbar')
+  fireEvent.click(screen.getAllByRole('checkbox')[0])
+  expect(screen.getByRole('status').textContent).toContain('1 sichtbar')
+  expect(screen.getByText('A · <img src=x>')).toBeTruthy()
+  expect(container.querySelector('img')).toBeNull()
+})
+
+it('limits rendered points and returns to the first page after filtering', async () => {
+  render(<PoiPreview />)
+  select(async () => `<kml><Folder>${point.repeat(20)}</Folder>${folder}</kml>`)
+  fireEvent.click(await screen.findByText('Weiter'))
+  expect(screen.getByText('A · <img src=x>')).toBeTruthy()
+  fireEvent.click(screen.getAllByRole('checkbox')[1])
+  expect(screen.getAllByText(/· <img/)).toHaveLength(20)
+})
+
+it('rejects oversized files before reading', () => {
+  render(<PoiPreview />)
+  const read = vi.fn()
+  select(read, 20_000_001)
+  expect(read).not.toHaveBeenCalled()
+  expect(screen.getByRole('status').textContent).toContain('20 MB')
+})
+
+it('does not restore discarded data after a slow read', async () => {
+  render(<PoiPreview />)
+  let finish!: (value: string) => void
+  select(() => new Promise(resolve => { finish = resolve }))
+  fireEvent.click(screen.getByText('Vorschau löschen'))
+  await act(async () => finish(`<kml>${folder}</kml>`))
+  expect(screen.queryByRole('checkbox')).toBeNull()
+})
+
+it('renders GeoJSON without failing on deeply nested attributes', async () => {
+  render(<PoiPreview />)
+  const nested = `${'['.repeat(15000)  }0${  ']'.repeat(15000)}`
+  const text = async () => `{"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Test","data":${nested}},"geometry":{"type":"Point","coordinates":[7,53]}}]}`
+  fireEvent.change(screen.getByLabelText('Kartendatei auswählen'), {
+    target: { files: [{ name: 'test.geojson', size: 30100, text }] },
+  })
+  expect(await screen.findByText(/· Test/)).toBeTruthy()
+})

@@ -10,6 +10,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
+## M4-CRM-POI-VORSCHAU-20261217 — zur CI-Abnahme (32 Tests grün, [Übergabe](handshakes/codex-poi-vorschau-20261217.md)), Codex
+
+Besitz: neue PoiPreview-Komponente im Studio, zugehöriger Test und Übergabe. Abnahme: lokale Dateiauswahl, Bilanz, schaltbare Ebenen und sichere Detailanzeige ohne Netzabruf.
+
 
 ## M4-CRM-KML-20261217 — zur CI-Abnahme (27 Parserfälle grün, siehe [Übergabe](handshakes/codex-kml-20261217.md)), Codex
 

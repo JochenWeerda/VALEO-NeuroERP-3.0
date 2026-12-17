@@ -1,0 +1,88 @@
+import { useRef, useState } from 'react'
+import { parsePoiImport, type PoiImport } from '@/lib/maps/poi-import'
+
+function attributeText(values: Record<string, unknown>): string {
+  try {
+    return JSON.stringify(values)
+  } catch {
+    return 'Attribute sind für die Anzeige zu tief verschachtelt.'
+  }
+}
+
+export function PoiPreview(): JSX.Element {
+  const request = useRef(0)
+  const [data, setData] = useState<PoiImport>()
+  const [message, setMessage] = useState('')
+  const [hidden, setHidden] = useState<Set<string>>(new Set())
+  const [page, setPage] = useState(0)
+
+  async function load(file?: File) {
+    const id = ++request.current
+    setData(undefined)
+    setHidden(new Set())
+    setPage(0)
+    setMessage('')
+    if (!file) return
+    if (file.size > 20_000_000) return setMessage('Die Datei überschreitet 20 MB.')
+    const ext = file.name.split('.').pop()?.toLowerCase()
+    if (ext !== 'kml' && ext !== 'geojson') return setMessage('Bitte KML oder GeoJSON auswählen.')
+    setMessage('Datei wird gelesen …')
+    try {
+      const source = await file.text()
+      if (id !== request.current) return
+      setData(parsePoiImport(source, ext))
+      setMessage('')
+    } catch {
+      if (id === request.current) setMessage('Datei nicht lesbar oder ungültig. Bitte vollständigen KML- oder GeoJSON-Export prüfen.')
+    }
+  }
+
+  const visible = data?.layers.filter(layer => !hidden.has(layer.id)) ?? []
+  const count = visible.reduce((sum, layer) => sum + layer.data.features.length, 0)
+  const start = page * 20
+  let offset = 0
+  return <section aria-label="Lokale Kartenvorschau" className="space-y-3">
+    <label>Kartendatei auswählen
+      <input type="file" accept=".kml,.geojson" onChange={event => {
+        void load(event.currentTarget.files?.[0])
+        event.currentTarget.value = ''
+      }} />
+    </label>
+    <button type="button" onClick={() => void load()}>Vorschau löschen</button>
+    <p role="status">{message || (data
+      ? `${data.accepted} gültig · ${data.rejected} verworfen · ${count} sichtbar`
+      : 'KML oder GeoJSON bis 20 MB. Die Vorschau bleibt lokal.')}</p>
+    {data && <>
+      <fieldset className="grid gap-2 sm:grid-cols-2">
+        <legend>Ebenen</legend>
+        {data.layers.map((layer, index) => <label key={layer.id}>
+          <input type="checkbox" checked={!hidden.has(layer.id)} onChange={() => {
+            const next = new Set(hidden)
+            if (next.has(layer.id)) next.delete(layer.id)
+            else next.add(layer.id)
+            setHidden(next)
+            setPage(0)
+          }} /> {index + 1}. {layer.name} ({layer.data.features.length})
+        </label>)}
+      </fieldset>
+      {visible.map(layer => {
+        const first = offset
+        offset += layer.data.features.length
+        if (offset <= start || first >= start + 20) return null
+        const localStart = Math.max(0, start - first)
+        return layer.data.features.slice(localStart, start + 20 - first).map(({ properties, geometry }, index) =>
+          <details key={`${layer.id}-${localStart + index}`}>
+            <summary>{layer.name} · {properties.name || 'Ohne Namen'}</summary>
+            <p>{geometry.coordinates.join(', ')}</p>
+            <p>{properties.description}</p>
+            <pre className="whitespace-pre-wrap break-words">{attributeText(properties.sourceProperties)}</pre>
+          </details>)
+      })}
+      {count > 20 && <nav aria-label="Kartenpunkte">
+        <button type="button" disabled={!page} onClick={() => setPage(page - 1)}>Zurück</button>
+        <span> Seite {page + 1} von {Math.ceil(count / 20)} </span>
+        <button type="button" disabled={start + 20 >= count} onClick={() => setPage(page + 1)}>Weiter</button>
+      </nav>}
+    </>}
+  </section>
+}
