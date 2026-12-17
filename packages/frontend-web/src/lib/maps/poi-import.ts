@@ -2,7 +2,7 @@
 export type PoiFeature = {
   type: 'Feature'
   geometry: { type: 'Point'; coordinates: [number, number] }
-  properties: { name: string; description: string }
+  properties: { name: string; description: string; sourceProperties: Record<string, unknown> }
 }
 export type PoiLayer = {
   id: string
@@ -43,9 +43,9 @@ function layer(layers: PoiLayer[], name: string): PoiLayer {
   return entry
 }
 
-function feature(coordinates: [number, number], name: unknown, description: unknown): PoiFeature {
+function feature(coordinates: [number, number], name: unknown, description: unknown, sourceProperties: Record<string, unknown> = {}): PoiFeature {
   return { type: 'Feature', geometry: { type: 'Point', coordinates }, properties: {
-    name: text(name), description: text(description),
+    name: text(name), description: text(description), sourceProperties,
   } }
 }
 
@@ -77,7 +77,7 @@ function geojson(source: string, defaultName: string): PoiImport {
     }
     const coordinates = point(entry.geometry.coordinates)
     if (!coordinates) { issues.push({ item, reason: 'coordinates' }); return }
-    target.data.features.push(feature(coordinates, properties.name, properties.description))
+    target.data.features.push(feature(coordinates, properties.name, properties.description, properties))
   })
   return finish(layers, issues)
 }
