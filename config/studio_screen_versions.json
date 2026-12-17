@@ -4775,7 +4775,7 @@
       "version": "1.0.0"
     },
     "einkauf/katalog-dateiquellen": {
-      "definition_hash": "93fed827f7049c6448e0ed42ab389ec67be96314035ab181452ac3048aba6504",
+      "definition_hash": "1347fc6b972395495274436c5735245ed4f1301cce198adb2d8d83590403e4b9",
       "gates_passed": [
         "A",
         "B",

@@ -403,6 +403,7 @@
   "mask:einkauf/katalog-dateiquellen:dateiquelle_anlegen",
   "mask:einkauf/katalog-dateiquellen:katalog_dokument_importieren",
   "mask:einkauf/katalog-dateiquellen:katalog_importieren",
+  "mask:einkauf/katalog-dateiquellen:katalog_pdf_importieren",
   "mask:einkauf/katalog-dateiquellen:preise_uebernehmen",
   "mask:einkauf/katalog-eintraege:sorte_uebernehmen",
   "mask:einkauf/katalog-rechteanfragen:anfrage_anlegen",

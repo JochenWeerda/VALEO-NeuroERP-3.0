@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-17
 version: 3.0.0
 description: Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Beschreibungen sind aus den Datei-Docstrings extrahiert.
 ---
@@ -355,6 +355,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `katalog_abgleich_20261216` | Herstellerkatalog-Framework, Teil b: Feldherkunft und Aenderungsvorschlaege (ADR Punkte 21, 22, 28, 30; K3b). |
 | `katalog_dateiquellen_20261216` | Herstellerkatalog-Framework, Teil a: Dateiquellen, Feldzuordnung, Versionserkennung (ADR Punkte 29-30, Schritt K3a). |
 | `katalog_lieferantenpreise_20261216` | Herstellerkatalog-Framework, Teil c: Lieferantenpreislisten in die Einkaufskonditionen (ADR Punkte 22, 28, 30; K3c). |
+| `katalog_pdf_20261216` | Katalogdateien im Format PDF (ADR artikelvarianten-katalogquellen-20261215, Schritt K5, Teil b). |
 | `katalog_register_20261215` | Datenquellen- und Lizenzregister, Importlaeufe und Katalogeintraege (ADR artikelvarianten-katalogquellen-20261215, K1). |
 | `kontenplan_vorlage_20261204` | Branchenvorlage Kontenrahmen, Uebernahme je Mandant und versionierte Berichtszuordnung (Finanz-Wave D4a). |
 | `konto_sperre_20261012` | Kontosperre: ein gesperrtes Konto nimmt keine neue Buchungszeile an. |

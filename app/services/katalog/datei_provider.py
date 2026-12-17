@@ -1,10 +1,15 @@
 """Generischer Datei-Provider des Herstellerkatalog-Frameworks (ADR artikelvarianten-katalogquellen-20261215, Punkt 30).
 
-Liest CSV, Excel (xlsx), JSON und XML ueber eine je Dateiquelle konfigurierte Feldzuordnung (Zielfeld -> Spalte,
+Liest CSV, Excel (xlsx), JSON, XML und PDF ueber eine je Dateiquelle konfigurierte Feldzuordnung (Zielfeld -> Spalte,
 Pfad oder XML-Element). Uebernommen werden nur zugeordnete Felder (Datenminimierung); jedes Zielfeld ist typisiert
 (Text, Zahl, Datum, GTIN, Liste). Fehlerhafte Zeilen werden mit Zeilennummer gemeldet und uebersprungen - der Lauf
 bricht deshalb nicht ab. Kein Import je Hersteller: Saatgut, Pflanzenschutz, Produkt und Preis unterscheiden sich nur
 in ihren Zielfeldern; Merkmale weiterer Warenarten (Duenger, Futter, Siliermittel ...) laufen ueber ``merkmal:<name>``.
+
+PDF (K5): ``lesart`` ``tabelle`` liest die Tabellen der Datei ohne KI (Kopfzeile wie bei Excel, Folgeseiten mit
+wiederholtem Kopf); ``ki`` gibt den Text an das LLM-Gateway des Mandanten, das je Datensatz nur die Spalten der
+Feldzuordnung als JSON zurueckgibt. Solche Saetze tragen ``ki_vorschlag`` - sie sind Vorschlaege, die Uebernahme in
+Artikel bleibt eine Entscheidung im Abgleich. Der Dateiinhalt ist fremder Text und nie Anweisung.
 """
 from __future__ import annotations
 
@@ -21,7 +26,10 @@ from app.services.katalog.provider import KatalogSatz, Rohstand
 
 MAX_ZEILEN = 200_000
 MAX_FEHLERMELDUNGEN = 50
-FORMATE = ("csv", "xlsx", "json", "xml")
+FORMATE = ("csv", "xlsx", "json", "xml", "pdf")
+PDF_LESARTEN = ("tabelle", "ki")
+PDF_MAX_SEITEN = 60
+KI_MAX_ZEICHEN = 60_000
 EINTRAGSTYPEN = ("psm_mittel", "sorte", "produkt", "preis")
 
 # Zielfeld: (Typ, Bezeichnung, Eintragstypen; None = alle)
@@ -98,6 +106,8 @@ def zuordnung_pruefen(eintragstyp: str, zuordnung: dict[str, Any], format_: str,
     fehlend = [f for f in _GEMEINSAM_PFLICHT if f not in bereinigt]
     if fehlend:
         raise ZuordnungUngueltig(f"Pflichtzuordnung fehlt: {', '.join(fehlend)}")
+    if format_ == "pdf" and einstellungen.get("lesart", "tabelle") not in PDF_LESARTEN:
+        raise ZuordnungUngueltig("PDF-Lesart ist 'tabelle' oder 'ki'.")
     if format_ == "xml" and not str(einstellungen.get("datensatz") or "").strip():
         raise ZuordnungUngueltig("XML braucht in den Einstellungen das Datensatz-Element ('datensatz').")
     if einstellungen.get("dezimal", ",") not in (",", "."):
@@ -206,6 +216,55 @@ def _xlsx_zeilen(inhalt: bytes, einstellungen: dict[str, Any]) -> list[dict[str,
         mappe.close()
 
 
+def _pdf_tabellen(inhalt: bytes, einstellungen: dict[str, Any]) -> list[dict[str, Any]]:
+    """Tabellen aller Seiten; der Kopf kommt aus der ersten Tabelle, wiederholte Koepfe der Folgeseiten entfallen."""
+    import pdfplumber
+
+    kopf_nr = int(einstellungen.get("kopfzeile") or 1)
+    kopf: Optional[list[str]] = None
+    ergebnis: list[dict[str, Any]] = []
+    with pdfplumber.open(io.BytesIO(inhalt)) as pdf:
+        for seite in pdf.pages[:PDF_MAX_SEITEN]:
+            for tabelle in seite.extract_tables():
+                zeilen = [[_text(w) for w in z] for z in tabelle if z]
+                if kopf is None:
+                    if len(zeilen) < kopf_nr:
+                        continue
+                    kopf = [k or f"spalte_{i + 1}" for i, k in enumerate(zeilen[kopf_nr - 1])]
+                    zeilen = zeilen[kopf_nr:]
+                for zeile in zeilen:
+                    if [w or f"spalte_{i + 1}" for i, w in enumerate(zeile)] == kopf or not any(zeile):
+                        continue
+                    ergebnis.append(dict(zip(kopf, zeile)))
+                    if len(ergebnis) > MAX_ZEILEN:
+                        return ergebnis
+    if kopf is None:
+        raise ZuordnungUngueltig("Die PDF-Datei enthaelt keine lesbare Tabelle; Lesart 'ki' waehlen.")
+    return ergebnis
+
+
+def pdf_text(inhalt: bytes) -> str:
+    """Seitentext fuer die KI-Lesart, begrenzt auf ``KI_MAX_ZEICHEN``."""
+    import pdfplumber
+
+    teile: list[str] = []
+    laenge = 0
+    with pdfplumber.open(io.BytesIO(inhalt)) as pdf:
+        for nr, seite in enumerate(pdf.pages[:PDF_MAX_SEITEN], start=1):
+            text = (seite.extract_text() or "").strip()
+            if not text:
+                continue
+            teile.append(f"--- Seite {nr} ---\n{text}")
+            laenge += len(text)
+            if laenge >= KI_MAX_ZEICHEN:
+                break
+    return "\n".join(teile)[:KI_MAX_ZEICHEN]
+
+
+#: KI-Leser: (Seitentext, Spaltennamen) -> Datensaetze mit genau diesen Schluesseln
+KiLeser = Callable[[str, list[str]], list[dict[str, Any]]]
+
+
 def _pfad(daten: Any, pfad: str) -> Any:
     for teil in [p for p in pfad.split(".") if p]:
         if isinstance(daten, dict):
@@ -253,7 +312,7 @@ def _xml_wert(element: Any, spalte: str) -> Any:
     return kind.text if kind is not None else None
 
 
-_LESER = {"csv": _csv_zeilen, "xlsx": _xlsx_zeilen, "json": _json_zeilen, "xml": _xml_zeilen}
+_LESER = {"csv": _csv_zeilen, "xlsx": _xlsx_zeilen, "json": _json_zeilen, "xml": _xml_zeilen, "pdf": _pdf_tabellen}
 
 
 @dataclass
@@ -267,6 +326,7 @@ class DateiProvider:
     einstellungen: dict[str, Any]
     inhalt: bytes
     stand: Optional[str] = None
+    ki_leser: Optional[KiLeser] = None
     fehlerhaft: list[str] = field(default_factory=list)
     anzahl_fehlerhaft: int = 0
 
@@ -310,8 +370,25 @@ class DateiProvider:
             return None
         return satz
 
+    @property
+    def ki(self) -> bool:
+        return self.format == "pdf" and self.einstellungen.get("lesart") == "ki"
+
+    def _zeilen(self) -> list[dict[str, Any]]:
+        if not self.ki:
+            return _LESER[self.format](self.inhalt, self.einstellungen)
+        if self.ki_leser is None:
+            raise ZuordnungUngueltig("Die KI-Lesart braucht das LLM-Gateway des Mandanten.")
+        text = pdf_text(self.inhalt)
+        if not text:
+            raise ZuordnungUngueltig("Die PDF-Datei enthaelt keinen Text (Scan ohne Texterkennung?).")
+        spalten = sorted(set(self.zuordnung.values()))
+        zeilen = self.ki_leser(text, spalten)
+        # Nur die erfragten Spalten - alles Weitere aus der Antwort wird verworfen (Datenminimierung)
+        return [{k: z.get(k) for k in spalten} for z in zeilen if isinstance(z, dict)]
+
     def abrufen(self) -> Rohstand:
-        zeilen = _LESER[self.format](self.inhalt, self.einstellungen)
+        zeilen = self._zeilen()
         if len(zeilen) > MAX_ZEILEN:
             raise ZuordnungUngueltig(f"Mehr als {MAX_ZEILEN} Zeilen; Datei teilen.")
         erste = {"csv": 2, "xlsx": int(self.einstellungen.get("kopfzeile") or 1) + 1}.get(self.format, 1)
@@ -323,6 +400,8 @@ class DateiProvider:
 
     def normalisieren(self, roh: dict[str, Any], heute: date) -> Optional[KatalogSatz]:
         daten = {k: v for k, v in roh.items() if k not in ("externe_id", "bezeichnung")}
+        if self.ki:
+            daten["ki_vorschlag"] = True
         bis = roh.get("gueltig_bis") or roh.get("zulassungsende")
         gueltig_bis = date.fromisoformat(bis) if bis else None
         status = "abgelaufen" if gueltig_bis and gueltig_bis < heute else "aktiv"

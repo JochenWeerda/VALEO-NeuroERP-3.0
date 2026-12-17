@@ -50035,7 +50035,8 @@
                   "csv",
                   "xlsx",
                   "json",
-                  "xml"
+                  "xml",
+                  "pdf"
                 ],
                 "type": "string"
               },
@@ -50179,7 +50180,8 @@
               "csv",
               "xlsx",
               "json",
-              "xml"
+              "xml",
+              "pdf"
             ],
             "title": "Format",
             "type": "string"
@@ -50328,7 +50330,8 @@
               "csv",
               "xlsx",
               "json",
-              "xml"
+              "xml",
+              "pdf"
             ],
             "title": "Format",
             "type": "string"
@@ -413397,7 +413400,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Katalogdatei als Base64-Dokument importieren (Maske: Excel)",
+        "summary": "Katalogdatei als Base64-Dokument importieren (Maske: Excel, PDF)",
         "tags": [
           "Stammdaten - Katalogquellen"
         ]

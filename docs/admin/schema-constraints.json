@@ -22188,7 +22188,7 @@
     [
      "check",
      "ck_dateiquellen_format",
-     "CHECK (((format)::text = ANY ((ARRAY['csv'::character varying, 'xlsx'::character varying, 'json'::character varying, 'xml'::character varying])::text[])))"
+     "CHECK (((format)::text = ANY ((ARRAY['csv'::character varying, 'xlsx'::character varying, 'json'::character varying, 'xml'::character varying, 'pdf'::character varying])::text[])))"
     ],
     [
      "check",
