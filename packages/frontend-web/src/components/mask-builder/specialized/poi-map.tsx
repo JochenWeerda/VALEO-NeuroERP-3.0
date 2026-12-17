@@ -12,7 +12,7 @@ export function PoiMap({ layers }: { layers: PoiLayer[] }): JSX.Element {
     let disposed = false
     let remove: (() => void) | undefined
     setFailed(false)
-    void import('maplibre-gl').then(({ Map, LngLatBounds, Popup }) => {
+    void import('maplibre-gl').then(({ Map: MapLibreMap, LngLatBounds, Popup }) => {
       if (disposed || !host.current) return
       const bounds = new LngLatBounds()
       const points = layers.flatMap(layer => layer.data.features.map(feature => ({
@@ -23,7 +23,7 @@ export function PoiMap({ layers }: { layers: PoiLayer[] }): JSX.Element {
         bounds.extend(feature.geometry.coordinates)
         return { type: 'Feature' as const, geometry: feature.geometry, properties: { index } }
       })
-      const map = new Map({
+      const map = new MapLibreMap({
         container: host.current, style: DISPOSITION_MAP_STYLE,
         bounds, fitBoundsOptions: { padding: 32, maxZoom: 14 },
       })

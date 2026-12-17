@@ -19,3 +19,12 @@ KML- oder GeoJSON-Datei wird lokal benötigt.
 
 47 Vitest-Fälle in fünf Dateien bestanden, darunter simuliertes MapLibre.
 Live-WebGL, fachliche Abnahme und CI stehen aus. Keine Echtdaten verwendet.
+
+## Nachprüfung am 18.12.2026
+
+PR 415 (5be8082c6), 416 (a473c4000) und 417 (af2796348) nach grüner
+PR-CI in main übernommen. Nachgelagerte main-Prüfungen angelaufen.
+PR 418 bleibt offen. Sonar S2137 meldete die Überschattung des globalen
+Map-Konstruktors. Import lokal in MapLibreMap umbenannt. 47 Tests und
+ESLint bestanden. Nächster Schritt ist die erneute Sonar- und CI-Prüfung
+des korrigierten Standes, danach die Live-Abnahme gemäß obiger Anleitung.
