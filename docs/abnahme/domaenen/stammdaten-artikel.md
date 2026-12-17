@@ -59,7 +59,6 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`stammdaten-artikel.yaml`]
 | P2 | ST-08 | Beratung, Tankmischung, Wasserschutz und Anwendungsprotokoll lesen noch agrar_psm statt des PSM-Stamms | — |
 | P2 | ST-09 | STV-Zahlencode und EU-Kennung aus echten Quellen (Rechteklaerung); Lizenz ohne Doppelzaehlung in der Kalkulation pruefen | — |
 | P2 | ST-10 | BMEcat und DATANORM | — |
-| P2 | ST-11 | Lizenzabrechnung je Sorte aus den Gebuehren je Wirtschaftsjahr (S1c) | — |
 | P2 | ST-11 | Lohnaufbereitung und Auskunft nach Paragraf 10a Abs. 6 SortSchG (S1d) - personenbezogen, erst mit dokumentierter Rechtsgrundlage und Freigabe | — |
 | P2 | ST-12 | Sichtabnahme Register Pflichtdokumente und Hinterlegen per Dateifeld | — |
 | P3 | ST-04 | Chargenmaske lager/charge zeigt die Qualitaetswerte der Charge noch nicht (Register Qualitaet) | — |
@@ -67,6 +66,7 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`stammdaten-artikel.yaml`]
 | P3 | ST-08 | Saatgutmaske zeigt das Register Lagerbestaende als leeren Platzhalter; Bestand gehoert zum Artikel | — |
 | P3 | ST-08 | Stichtag in der Maske waehlbar; monatlicher Import nach Freischaltung | — |
 | P3 | ST-11 | Kleinpackungen an Letztverbraucher (Paragraf 1 Abs. 3), Angaben zur Bearbeitung und Mischung (Nr. 8, 9) und die Einfuhrnummer (Paragraf 2) fehlen in der Aufzeichnung | — |
+| P3 | ST-11 | Lizenzabrechnung zeigt nur das zuletzt abgelaufene Wirtschaftsjahr in der Liste (anderes Jahr nur ueber den Weg); Gutschriften und Retouren mindern die Menge noch nicht | — |
 | P3 | ST-12 | Beilage auch beim Belegdruck (Sammel-PDF) und im Kundenportal | — |
 
 ## Maskenabnahme (maschinell)
