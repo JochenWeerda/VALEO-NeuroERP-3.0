@@ -86,6 +86,32 @@ function childText(element: Element, name: string): string {
   return Array.from(element.children).find(child => child.localName === name)?.textContent?.trim() ?? ''
 }
 
+function kmlProperties(entry: Element): Record<string, unknown> {
+  const values = new Map<string, string[]>()
+  function append(field: Element, value: string) {
+    const key = field.getAttribute('name')
+    if (!key?.trim()) return
+    const previous = values.get(key)
+    if (previous) previous.push(value)
+    else values.set(key, [value])
+  }
+  for (const block of Array.from(entry.children)) {
+    if (block.localName !== 'ExtendedData') continue
+    for (const field of Array.from(block.children)) {
+      if (field.localName === 'Data') {
+        const value = Array.from(field.children).find(child => child.localName === 'value')
+        append(field, value?.textContent ?? '')
+      } else if (field.localName === 'SchemaData') {
+        // Read inline values only. Never resolve schemaUrl.
+        for (const item of Array.from(field.children)) {
+          if (item.localName === 'SimpleData') append(item, item.textContent ?? '')
+        }
+      }
+    }
+  }
+  return Object.fromEntries(Array.from(values, ([key, items]) => [key, items.length === 1 ? items[0] : items]))
+}
+
 function kml(source: string, defaultName: string): PoiImport {
   if (/<!\s*(?:DOCTYPE|ENTITY)\b/i.test(source)) throw new Error('XML mit DTD oder Entitäten ist nicht zulässig.')
   const document = new DOMParser().parseFromString(source, 'application/xml')
@@ -123,7 +149,7 @@ function kml(source: string, defaultName: string): PoiImport {
     const tokens = raw.split(',').map(value => value.trim())
     const coordinates = tokens.every(value => value.length > 0) ? point(tokens.map(Number)) : null
     if (!coordinates) { issues.push({ item: index + 1, reason: 'coordinates' }); return }
-    target.data.features.push(feature(coordinates, childText(entry, 'name'), childText(entry, 'description')))
+    target.data.features.push(feature(coordinates, childText(entry, 'name'), childText(entry, 'description'), kmlProperties(entry)))
   })
   return finish(layers, issues)
 }

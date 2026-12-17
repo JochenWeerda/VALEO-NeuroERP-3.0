@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M4-CRM-KML-20261217 — reserviert, Codex
+## M4-CRM-KML-20261217 — zur CI-Abnahme (27 Parserfälle grün, siehe [Übergabe](handshakes/codex-kml-20261217.md)), Codex
 
 Besitz: POI-Parser, Parser-Test und eigene Übergabe. KML Data und SchemaData lokal erhalten. Abnahme durch Tests für doppelte Schlüssel, leere Werte und isolierte Punkte ohne Netzabruf.
 
