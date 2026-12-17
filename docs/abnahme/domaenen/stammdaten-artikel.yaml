@@ -189,14 +189,18 @@ prozesse:
       Masken (A4b-1): Liste "Pflanzenschutzmittel" und Maske "agrar/psm" lesen den Stamm (neuester Datenstand, Suche
       ueber Mittel, Zulassungsnummer und Wirkstoff) statt des Live-Abrufs; Register Anwendungen, Wirkstoffe,
       Kennzeichnung und Auflagen; nur lesend, Aenderung nur ueber "Daten vom BVL uebernehmen".
+      Parallelstamm (A4b-2): agrar_saatgut und agrar_psm fuehren keine Preise, Waehrung, Mindestabnahme und
+      Bestaende mehr; Preis und Bestand kommen aus Artikel, Preisstamm und Lagerbuchungen. Saatgutliste ohne
+      VK-Preis/Verfuegbar, Kennzahlen ohne Parallelbestand.
     luecken:
       - text: Sichtabnahme Fristenliste, Arbeitsliste und Sperrmeldung in der Belegfreigabe
         prio: P2
       - text: Hinweis im Belegkopf vor der Freigabe (ProcessBand-Blocker)
         prio: P2
-      - text: Parallelstamm agrar_psm/agrar_saatgut ohne Preise und Bestaende; Beratung, Tankmischung,
-          Wasserschutz und Anwendungsprotokoll auf den Stamm umstellen (A4b-2)
+      - text: Beratung, Tankmischung, Wasserschutz und Anwendungsprotokoll lesen noch agrar_psm statt des PSM-Stamms
         prio: P2
+      - text: Saatgutmaske zeigt das Register Lagerbestaende als leeren Platzhalter; Bestand gehoert zum Artikel
+        prio: P3
       - text: Stichtag in der Maske waehlbar; monatlicher Import nach Freischaltung
         prio: P3
   - id: ST-09
