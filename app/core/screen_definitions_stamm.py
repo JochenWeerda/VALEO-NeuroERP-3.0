@@ -159,6 +159,10 @@ ARTIKEL_BEARBEITEN_FELDER = tuple(
 _KENNUNG_TYPEN = [{"value": "gtin", "label": "GTIN/EAN"}, {"value": "herstellernummer", "label": "Herstellernummer"}, {"value": "bvl_kennnummer", "label": "BVL-Kennnummer"}, {"value": "stv_zahlencode", "label": "STV-Zahlencode"}, {"value": "sonstige", "label": "Sonstige"}]
 
 
+_PFLICHTDOKUMENT_ARTEN = [{"value": "sicherheitsdatenblatt", "label": "Sicherheitsdatenblatt"}, {"value": "gebrauchsanleitung", "label": "Gebrauchsanleitung"}, {"value": "kennzeichnung", "label": "Kennzeichnung"}, {"value": "anwendungsbestimmungen", "label": "Anwendungsbestimmungen"}, {"value": "gefahrgut", "label": "Gefahrgutangaben"}]
+_BEILAGE_BELEGARTEN = [{"value": "sales_offer", "label": "Angebot"}, {"value": "sales_order", "label": "Auftrag"}, {"value": "sales_delivery", "label": "Lieferschein"}, {"value": "sales_invoice", "label": "Rechnung"}, {"value": "sales_credit_memo", "label": "Gutschrift"}]
+
+
 def _register(key: str, label: str, quelle: str, spalten: list[dict[str, Any]]) -> dict[str, Any]:
     from app.core.stamm_object_page_parent import stamm_lazy_table_tab  # noqa: PLC0415
     return stamm_lazy_table_tab(
@@ -203,6 +207,8 @@ def build_artikel_stamm() -> dict[str, Any]:
             stamm_tab_source("aenderungen", "/api/v1/articles/{entity_id}/aenderungen"),
             # Artikelrollen, mehrfach (ADR artikelvarianten-katalogquellen-20261215, Punkt 12; A3).
             stamm_tab_source("rollen", "/api/v1/articles/{entity_id}/rollen"),
+            # Pflichtdokumente (ADR artikelvarianten-katalogquellen-20261215, Punkt 31; D1): liegen Belegen bei.
+            stamm_tab_source("pflichtdokumente", "/api/v1/articles/{entity_id}/pflichtdokumente"),
         ],
         tabs=[
             stamm_kopf_tab([*_ARTIKEL_STAMM, _feld("is_active", "Aktiv", "boolean", readOnly=True)]),
@@ -284,6 +290,16 @@ def build_artikel_stamm() -> dict[str, Any]:
                 {"key": "einheit", "label": "Einheit", "width": 90},
                 {"key": "rechenweg", "label": "Rechenweg", "width": 360},
             ]),
+            _register("pflichtdokumente", "Pflichtdokumente", "pflichtdokumente", [
+                {"key": "dokumentart_anzeige", "label": "Art", "width": 170, "sortable": True, "filterable": True},
+                {"key": "bezeichnung", "label": "Bezeichnung", "width": 200},
+                {"key": "fassung", "label": "Fassung", "width": 110},
+                {"key": "dateiname", "label": "Datei", "width": 200},
+                {"key": "gueltig_ab", "label": "Gueltig ab", "renderKind": "date", "sortable": True},
+                {"key": "gueltig_bis", "label": "Gueltig bis", "renderKind": "date"},
+                {"key": "beilage_belegarten", "label": "Liegt bei", "width": 180},
+                {"key": "angelegt_von", "label": "Hinterlegt von", "width": 120},
+            ]),
             _register("dokumente", "Dokumente", "dokumente", [
                 {"key": "document_name", "label": "Dokument", "width": 220, "sortable": True},
                 {"key": "document_type", "label": "Typ", "width": 120, "filterable": True},
@@ -316,6 +332,29 @@ def build_artikel_stamm() -> dict[str, Any]:
                      {"value": "produktionsartikel", "label": "Produktionsartikel"},
                      {"value": "dienstleistung", "label": "Dienstleistung"},
                      {"value": "leergut_pfand", "label": "Leergut/Pfand"}]}]},
+            {"key": "pflichtdokument_hinterlegen", "label": "Pflichtdokument hinterlegen", "kind": "secondary",
+             "dangerLevel": "moderate", "permission": "artikel.pflichtdokument.create",
+             "commandEndpoint": "/api/v1/articles/{entity_id}/pflichtdokumente", "method": "POST",
+             "requiresConfirmation": True, "requiresIdempotencyKey": True, "inputFields": [
+                 {"key": "dokumentart", "label": "Art", "type": "select", "required": True,
+                  "options": _PFLICHTDOKUMENT_ARTEN},
+                 {"key": "inhalt", "label": "PDF-Datei", "type": "file", "required": True,
+                  "helpText": "Unveraenderte Datei des Herstellers (.pdf) bis 10 MB; sie liegt Belegen bei, wie "
+                              "sie ist. Logos und Werbematerial gehoeren nicht hierher.",
+                  "fileContent": {"encoding": "base64", "accept": [".pdf"], "maxBytes": 10485760}},
+                 {"key": "dateiname", "label": "Dateiname (Standard: Art.pdf)", "type": "text"},
+                 {"key": "fassung", "label": "Fassung (z. B. Version 4.0)", "type": "text"},
+                 {"key": "gueltig_ab", "label": "Gueltig ab (Standard heute)", "type": "date"},
+                 {"key": "beilage_belegarten", "label": "Liegt bei", "type": "multiselect", "required": True,
+                  "options": _BEILAGE_BELEGARTEN},
+                 {"key": "quelle", "label": "Herkunft (Download-Adresse)", "type": "text"}]},
+            {"key": "pflichtdokument_beenden", "label": "Pflichtdokument beenden", "kind": "secondary",
+             "dangerLevel": "moderate", "permission": "artikel.pflichtdokument.beenden",
+             "commandEndpoint": "/api/v1/articles/{entity_id}/pflichtdokumente/actions/beenden", "method": "POST",
+             "requiresConfirmation": True, "inputFields": [
+                 {"key": "dokumentart", "label": "Art", "type": "select", "required": True,
+                  "options": _PFLICHTDOKUMENT_ARTEN},
+                 {"key": "gueltig_bis", "label": "Letzter Gueltigkeitstag", "type": "date"}]},
             {"key": "kennung_beenden", "label": "Kennung beenden", "kind": "secondary", "dangerLevel": "moderate",
              "permission": "artikel.kennung.beenden",
              "commandEndpoint": "/api/v1/articles/{entity_id}/kennungen/actions/beenden", "method": "POST",

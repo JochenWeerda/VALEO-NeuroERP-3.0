@@ -21079,6 +21079,28 @@
           "stubReason": null
         },
         {
+          "key": "pflichtdokument_hinterlegen",
+          "label": "Pflichtdokument hinterlegen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "artikel.pflichtdokument.create",
+          "commandEndpoint": "/api/v1/articles/{entity_id}/pflichtdokumente",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "pflichtdokument_beenden",
+          "label": "Pflichtdokument beenden",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "artikel.pflichtdokument.beenden",
+          "commandEndpoint": "/api/v1/articles/{entity_id}/pflichtdokumente/actions/beenden",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
           "key": "kennung_beenden",
           "label": "Kennung beenden",
           "dangerLevel": "moderate",

@@ -48,6 +48,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `article_units_bridge` | Bruecke vom Importformat in das Mengenmodell. |
 | `articles_service` | Helper functions for the Articles domain. |
 | `artikel_kennungen` | Kennungen des Artikels (ADR artikelvarianten-katalogquellen-20261215, Punkt 8; Schritt A1). |
+| `artikel_pflichtdokumente` | Pflichtdokumente des Artikels und ihre Beilage zu Belegen (ADR artikelvarianten-katalogquellen-20261215, Punkt 31). |
 | `artikel_protokoll` | Aenderungsprotokoll des Artikelstamms (ADR artikelvarianten-katalogquellen-20261215, Punkt 15; A2a). |
 | `artikel_rollen` | Rollen eines Artikels, mehrfach (ADR artikelvarianten-katalogquellen-20261215, Punkt 12; Schritt A3). |
 | `artikel_vorlagen` | Merkmale, Artikelvorlagen und Varianten (ADR artikelvarianten-katalogquellen-20261215, Punkte 1-6; A2a). |

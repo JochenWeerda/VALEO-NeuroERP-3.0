@@ -332,6 +332,7 @@ def test_futtermittel_and_artikel_stamm_keep_domain_tabs() -> None:
         "kalkulation",
         "nebenkostenvorgaben",
         "saatgutberatung",
+        "pflichtdokumente",
         "dokumente",
     ]
     assert artikel["actions"][0]["commandEndpoint"] == "/api/v1/articles/{entity_id}/actions/bearbeiten"

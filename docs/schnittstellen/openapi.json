@@ -128908,6 +128908,252 @@
         "title": "PfandBuchungCreate",
         "type": "object"
       },
+      "PflichtdokumentBeendenIn": {
+        "properties": {
+          "dokumentart": {
+            "enum": [
+              "sicherheitsdatenblatt",
+              "gebrauchsanleitung",
+              "kennzeichnung",
+              "anwendungsbestimmungen",
+              "gefahrgut"
+            ],
+            "title": "Dokumentart",
+            "type": "string"
+          },
+          "gueltig_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Letzter Gueltigkeitstag; Standard heute",
+            "title": "Gueltig Bis"
+          }
+        },
+        "required": [
+          "dokumentart"
+        ],
+        "title": "PflichtdokumentBeendenIn",
+        "type": "object"
+      },
+      "PflichtdokumentIn": {
+        "properties": {
+          "beilage_belegarten": {
+            "items": {
+              "enum": [
+                "sales_offer",
+                "sales_order",
+                "sales_delivery",
+                "sales_invoice",
+                "sales_credit_memo"
+              ],
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Beilage Belegarten",
+            "type": "array"
+          },
+          "bezeichnung": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezeichnung"
+          },
+          "dateiname": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Standard: <dokumentart>.pdf",
+            "title": "Dateiname"
+          },
+          "dokumentart": {
+            "enum": [
+              "sicherheitsdatenblatt",
+              "gebrauchsanleitung",
+              "kennzeichnung",
+              "anwendungsbestimmungen",
+              "gefahrgut"
+            ],
+            "title": "Dokumentart",
+            "type": "string"
+          },
+          "fassung": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fassung des Herstellers, z. B. Version 4.0",
+            "title": "Fassung"
+          },
+          "gueltig_ab": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Ab"
+          },
+          "inhalt": {
+            "description": "PDF als Base64",
+            "maxLength": 13981016,
+            "minLength": 8,
+            "title": "Inhalt",
+            "type": "string"
+          },
+          "quelle": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Herkunft, z. B. Download-Adresse des Herstellers",
+            "title": "Quelle"
+          }
+        },
+        "required": [
+          "dokumentart",
+          "inhalt"
+        ],
+        "title": "PflichtdokumentIn",
+        "type": "object"
+      },
+      "PflichtdokumentOut": {
+        "properties": {
+          "angelegt_am": {
+            "format": "date-time",
+            "title": "Angelegt Am",
+            "type": "string"
+          },
+          "angelegt_von": {
+            "title": "Angelegt Von",
+            "type": "string"
+          },
+          "artikel_id": {
+            "title": "Artikel Id",
+            "type": "string"
+          },
+          "beilage_belegarten": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Beilage Belegarten",
+            "type": "array"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "dateiname": {
+            "title": "Dateiname",
+            "type": "string"
+          },
+          "dokumentart": {
+            "title": "Dokumentart",
+            "type": "string"
+          },
+          "dokumentart_anzeige": {
+            "title": "Dokumentart Anzeige",
+            "type": "string"
+          },
+          "fassung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fassung"
+          },
+          "groesse": {
+            "title": "Groesse",
+            "type": "integer"
+          },
+          "gueltig_ab": {
+            "format": "date",
+            "title": "Gueltig Ab",
+            "type": "string"
+          },
+          "gueltig_bis": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Bis"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "quelle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quelle"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "artikel_id",
+          "dokumentart",
+          "dokumentart_anzeige",
+          "bezeichnung",
+          "dateiname",
+          "groesse",
+          "sha256",
+          "gueltig_ab",
+          "beilage_belegarten",
+          "angelegt_von",
+          "angelegt_am"
+        ],
+        "title": "PflichtdokumentOut",
+        "type": "object"
+      },
       "PickConfirmIn": {
         "properties": {
           "picked_lines": {
@@ -246366,6 +246612,225 @@
           }
         ],
         "summary": "Merkmalwert setzen",
+        "tags": [
+          "inventory",
+          "articles"
+        ]
+      }
+    },
+    "/api/v1/articles/{artikel_id}/pflichtdokumente": {
+      "get": {
+        "operationId": "liste_api_v1_articles__artikel_id__pflichtdokumente_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artikel_id",
+            "required": true,
+            "schema": {
+              "title": "Artikel Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PflichtdokumentOut"
+                  },
+                  "title": "Response Liste Api V1 Articles  Artikel Id  Pflichtdokumente Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pflichtdokumente des Artikels",
+        "tags": [
+          "inventory",
+          "articles"
+        ]
+      },
+      "post": {
+        "operationId": "hinterlegen_api_v1_articles__artikel_id__pflichtdokumente_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artikel_id",
+            "required": true,
+            "schema": {
+              "title": "Artikel Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PflichtdokumentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PflichtdokumentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pflichtdokument am Artikel hinterlegen",
+        "tags": [
+          "inventory",
+          "articles"
+        ]
+      }
+    },
+    "/api/v1/articles/{artikel_id}/pflichtdokumente/actions/beenden": {
+      "post": {
+        "operationId": "beenden_api_v1_articles__artikel_id__pflichtdokumente_actions_beenden_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artikel_id",
+            "required": true,
+            "schema": {
+              "title": "Artikel Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PflichtdokumentBeendenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PflichtdokumentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Laufende Fassung eines Pflichtdokuments beenden",
+        "tags": [
+          "inventory",
+          "articles"
+        ]
+      }
+    },
+    "/api/v1/articles/{artikel_id}/pflichtdokumente/{dokument_id}/inhalt": {
+      "get": {
+        "operationId": "herunterladen_api_v1_articles__artikel_id__pflichtdokumente__dokument_id__inhalt_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "artikel_id",
+            "required": true,
+            "schema": {
+              "title": "Artikel Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "dokument_id",
+            "required": true,
+            "schema": {
+              "title": "Dokument Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pflichtdokument als PDF",
         "tags": [
           "inventory",
           "articles"
