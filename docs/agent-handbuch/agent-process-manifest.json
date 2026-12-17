@@ -10991,6 +10991,17 @@
           "stubReason": null
         },
         {
+          "key": "psm_sachkunde_hinterlegen",
+          "label": "Sachkundenachweis hinterlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "crm.customer.update",
+          "commandEndpoint": "/api/v1/crm/customers/{entity_id}/psm-sachkunde",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
           "key": "stammdaten_pflegen",
           "label": "Weitere Stammdaten pflegen",
           "dangerLevel": "high",
@@ -11816,6 +11827,17 @@
           "requiresConfirmation": false,
           "permission": "crm.customer.update",
           "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/preis_anlegen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "psm_sachkunde_hinterlegen",
+          "label": "Sachkundenachweis hinterlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "crm.customer.update",
+          "commandEndpoint": "/api/v1/crm/customers/{entity_id}/psm-sachkunde",
           "method": "POST",
           "stubReason": null
         },

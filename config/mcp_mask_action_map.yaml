@@ -5,7 +5,7 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1064
+    actions: 1068
     screens_with_actions: 499
     domains: 52
 mcp_write_tools:
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 545
-  mask_mutations_considered: 486
+  mask_actions_considered: 549
+  mask_mutations_considered: 490
   by_coverage:
-    blocked_human_only: 194
-    blocked_unreleased: 247
+    blocked_human_only: 196
+    blocked_unreleased: 249
     local_ui: 59
     mapped: 38
     mapped_generic: 1
@@ -2244,6 +2244,27 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/customer-360:psm_sachkunde_beenden
+  mask: crm/customer-360
+  domain: crm
+  action_key: psm_sachkunde_beenden
+  label: Beenden
+  command_endpoint: /api/v1/stammdaten/psm-sachkunde/{entity_id}/actions/beenden
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/customer-360:psm_sachkunde_hinterlegen
+  mask: crm/customer-360
+  domain: crm
+  action_key: psm_sachkunde_hinterlegen
+  label: Sachkundenachweis hinterlegen
+  command_endpoint: /api/v1/crm/customers/{entity_id}/psm-sachkunde
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:crm/customer-360:rabatt_anlegen
   mask: crm/customer-360
   domain: crm
@@ -2525,6 +2546,27 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/kunden-cockpit:psm_sachkunde_beenden
+  mask: crm/kunden-cockpit
+  domain: crm
+  action_key: psm_sachkunde_beenden
+  label: Beenden
+  command_endpoint: /api/v1/stammdaten/psm-sachkunde/{entity_id}/actions/beenden
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/kunden-cockpit:psm_sachkunde_hinterlegen
+  mask: crm/kunden-cockpit
+  domain: crm
+  action_key: psm_sachkunde_hinterlegen
+  label: Sachkundenachweis hinterlegen
+  command_endpoint: /api/v1/crm/customers/{entity_id}/psm-sachkunde
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:crm/kunden-cockpit:rabatt_anlegen
   mask: crm/kunden-cockpit
   domain: crm
@@ -5730,5 +5772,5 @@ mappings:
 next_medium_candidates: []
 classification_complete: true
 classification_notes: 'FUHRPARK-TENANT-CE-20261009: Fuhrpark 5× mapped (tenant_id+CE+MCP Isolation); blocked_missing_tenant
-  0. Rest: open_high 4; open_medium 0; blocked_human_only 194; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
+  0. Rest: open_high 4; open_medium 0; blocked_human_only 196; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
   blocked_adr_076.'

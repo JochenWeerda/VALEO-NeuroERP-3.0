@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1064,
+    "actions": 1068,
     "screens_with_actions": 499,
     "domains": 52
   },
@@ -8612,6 +8612,57 @@
       }
     },
     {
+      "id": "mask:crm/customer-360:psm_sachkunde_beenden",
+      "label": "Beenden",
+      "description": "Beenden (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Beenden"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "psm_sachkunde_beenden",
+        "commandEndpoint": "/api/v1/stammdaten/psm-sachkunde/{entity_id}/actions/beenden",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/customer-360:psm_sachkunde_hinterlegen",
+      "label": "Sachkundenachweis hinterlegen",
+      "description": "Sachkundenachweis hinterlegen (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Sachkundenachweis hinterlegen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "psm_sachkunde_hinterlegen",
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/psm-sachkunde",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": false,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:crm/customer-360:rabatt_anlegen",
       "label": "Rabatt anlegen",
       "description": "Rabatt anlegen (crm/customer-360)",
@@ -9493,6 +9544,57 @@
         "command": null,
         "method": "POST",
         "permission": "crm.customer.update",
+        "requiresConfirmation": false,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:psm_sachkunde_beenden",
+      "label": "Beenden",
+      "description": "Beenden (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Beenden"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "psm_sachkunde_beenden",
+        "commandEndpoint": "/api/v1/stammdaten/psm-sachkunde/{entity_id}/actions/beenden",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:psm_sachkunde_hinterlegen",
+      "label": "Sachkundenachweis hinterlegen",
+      "description": "Sachkundenachweis hinterlegen (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Sachkundenachweis hinterlegen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "psm_sachkunde_hinterlegen",
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/psm-sachkunde",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "forbiddenForAgents": true,
         "requiresConfirmation": false,
         "dangerLevel": "safe"
       }

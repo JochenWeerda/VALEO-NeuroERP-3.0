@@ -20,7 +20,6 @@ from app.domains.operations.models import (
     Charge,
     PCNMeldung,
     QSCheckEintrag,
-    SachkundeEintrag,
     SaatgutNachbauEintrag,
     VVVOEintrag,
 )
@@ -115,29 +114,30 @@ async def list_qs_checkliste(tenant_id: str = Depends(get_tenant_id), db: Sessio
 
 
 @router.get("/sachkunde-register", response_model=ComplianceOut, summary="Sachkunde auflisten")
-async def list_sachkunde(status: Optional[str] = Query(None), tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> dict:
-    q = db.query(SachkundeEintrag).filter(SachkundeEintrag.tenant_id == tenant_id)
-    if status:
-        q = q.filter(SachkundeEintrag.status == status)
-    items = q.all()
+async def list_sachkunde(status: Optional[str] = Query(None), tenant_id: str = Depends(get_tenant_id),
+                         db: Session = Depends(get_db)) -> dict:
+    """Sicht auf das PSM-Sachkunderegister je Kunde (Schritt P1, 17.12.2026) in den bisherigen Feldnamen;
+    gefuehrt wird es unter ``/stammdaten/psm-sachkunde`` und in der Kundenakte."""
+    from app.services import psm_sachkunde
+
+    zeilen = [z for z in psm_sachkunde.liste(db, tenant_id) if not status or z["status"] == status]
+
+    def _tag(wert: Optional[date]) -> Optional[str]:
+        return wert.isoformat() if wert else None
+
     return {
         "items": [
             {
-                "id": i.id,
-                "kunde": i.kunde,
-                "kundennr": i.kundennr,
-                "nachweis_nr": i.nachweis_nr,
-                "nachweisNr": i.nachweis_nr,
-                "ausstellungsdatum": _dt(i.ausstellungsdatum),
-                "gueltig_bis": _dt(i.gueltig_bis),
-                "gueltigBis": _dt(i.gueltig_bis),
-                "ausstellende_stelle": i.ausstellende_stelle,
-                "ausstellendeStelle": i.ausstellende_stelle,
-                "status": i.status,
+                "id": z["id"], "kunde": z["kunde"], "kundennr": z["kundennr"], "inhaber": z["inhaber_name"],
+                "nachweis_nr": z["nachweis_nr"], "nachweisNr": z["nachweis_nr"],
+                "ausstellungsdatum": _tag(z["vorgelegt_am"]), "vorgelegt_am": _tag(z["vorgelegt_am"]),
+                "gueltig_bis": _tag(z["wiedervorlage_am"]), "gueltigBis": _tag(z["wiedervorlage_am"]),
+                "ausstellende_stelle": z["ausstellende_stelle"], "ausstellendeStelle": z["ausstellende_stelle"],
+                "status": z["status"],
             }
-            for i in items
+            for z in zeilen
         ],
-        "total": len(items),
+        "total": len(zeilen),
     }
 
 

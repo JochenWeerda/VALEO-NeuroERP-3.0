@@ -460,6 +460,24 @@ def beleg_aktionen(variante: Belegvariante) -> list[dict[str, Any]]:
         ),
         _aktion("freigeben", "Freigeben", BELEGKOMMANDOS["docflow.release"]),
     ]
+    if variante.belegart in {"sales_delivery", "pos_receipt", "sales_invoice"}:
+        # Sachkunde des Erwerbers (Paragraf 23 Abs. 1 PflSchG, P1): Vorlage am Tresen, wenn kein Registereintrag gilt.
+        liste.append({**_aktion("sachkunde_vorlage", "Sachkunde-Vorlage erfassen",
+                                BELEGKOMMANDOS["psm.sachkunde_vorlage"]),
+                      "inputFields": [
+                          {"key": "inhaber_name", "label": "Sachkundige Person", "type": "text", "required": True},
+                          {"key": "nachweis_nr", "label": "Nachweis-Nr.", "type": "text", "required": True},
+                          {"key": "ausstellende_stelle", "label": "Ausstellende Stelle", "type": "text",
+                           "required": True},
+                          {"key": "ausweis_geprueft", "label": "Ausweis geprueft", "type": "boolean",
+                           "required": True},
+                          {"key": "abholer", "label": "Abholer", "type": "select", "required": True, "options": [
+                              {"value": "erwerber", "label": "Erwerber selbst"},
+                              {"value": "angehoerige_mitarbeiter", "label": "Angehoerige/Mitarbeiter des Betriebs"},
+                              {"value": "beauftragter", "label": "Beauftragter mit Vollmacht"},
+                              {"value": "zustellung", "label": "Zustellung (Bote, Paketdienst)"}]},
+                          {"key": "vollmacht_geprueft", "label": "Vollmacht geprueft", "type": "boolean",
+                           "helpText": "Pflicht, wenn ein Beauftragter abholt."}]})
     if variante.belegart == "sales_order":
         liste.append(_aktion("bestaetigen", "Auftrag bestätigen", BELEGKOMMANDOS["docflow.confirm"]))
     if variante.belegart == "goods_receipt":

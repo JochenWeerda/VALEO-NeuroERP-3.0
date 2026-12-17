@@ -859,23 +859,6 @@ class QSCheckEintrag(Base):
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
-class SachkundeEintrag(Base):
-    __tablename__ = "ops_sachkunde_register"
-    __table_args__ = {"schema": "domain_ops", "extend_existing": True}
-
-    id = Column(String, primary_key=True, default=default_prefixed_id("SACH"))
-    tenant_id = Column(String(120), nullable=False, index=True)  # Mandant setzt der Weg aus dem Token
-    kunde = Column(String(255), nullable=False)
-    kundennr = Column(String(80), nullable=False)
-    nachweis_nr = Column(String(120), nullable=False)
-    ausstellungsdatum = Column(DateTime(timezone=True), nullable=True)
-    gueltig_bis = Column(DateTime(timezone=True), nullable=True)
-    ausstellende_stelle = Column(String(255), nullable=True)
-    status = Column(String(30), default="gueltig")
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
-
-
 class SaatgutNachbauEintrag(Base):
     __tablename__ = "ops_saatgut_nachbau"
     __table_args__ = {"schema": "domain_ops", "extend_existing": True}

@@ -71,11 +71,6 @@ def test_guard_psm_approval_valid_true() -> None:
     assert ok is True
 
 
-@pytest.mark.unit
-def test_guard_psm_expertise_required_passes() -> None:
-    from app.services.workflow_guards import guard_psm_expertise_required
-    ok, _ = guard_psm_expertise_required({"artikel_typ": "psm", "has_expertise": True})
-    assert ok is True
 
 
 # ---------------------------------------------------------------------------

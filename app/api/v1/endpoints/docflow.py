@@ -11,6 +11,7 @@ from ....core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.auth.beleg_roles import darf, verlange
 from app.auth.deps import bediener_kuerzel, get_current_user
+from app.api.v1.endpoints import psm_sachkunde as _psm
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
 from app.services.docflow_freigabe import DocflowFreigabe
 from app.services.docflow_service import DocflowService, POS_TYPES
@@ -530,6 +531,38 @@ async def strecke_bestaetigen(
         db.rollback()
         raise HTTPException(status_code=409, detail=exc.detail)
     return DocflowCommandResult(**result)
+
+
+@router.post("/{doc_id}/psm-sachkunde/vorlage", response_model=_psm.PruefungOut, status_code=201,
+             summary="Sachkunde-Vorlage am Abgabebeleg erfassen (Paragraf 23 Abs. 1 PflSchG)",
+             dependencies=SCHREIBEN["BELEGE"])
+async def psm_sachkunde_vorlage(
+    doc_id: str,
+    payload: _psm.VorlageIn,
+    tenant_id: str = Depends(_docflow_tenant),
+    db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+) -> _psm.PruefungOut:
+    """Vorlage am Tresen, wenn fuer den Kunden kein gueltiger Registereintrag besteht (Schritt P1, 17.12.2026)."""
+    from app.services import psm_sachkunde
+
+    _recht(_svc(db, tenant_id), doc_id, nutzer, "bearbeiten")
+    akteur = _akteur(nutzer)
+    if not akteur:
+        raise HTTPException(status_code=403, detail="Die Pruefung braucht eine angemeldete Person.")
+    try:
+        zeile = psm_sachkunde.vorlage_erfassen(
+            db, tenant_id, doc_id, akteur, inhaber_name=payload.inhaber_name, nachweis_nr=payload.nachweis_nr,
+            ausstellende_stelle=payload.ausstellende_stelle, ausweis_geprueft=payload.ausweis_geprueft,
+            abholer=payload.abholer, vollmacht_geprueft=payload.vollmacht_geprueft)
+    except EntityNotFoundError as exc:
+        db.rollback()
+        raise HTTPException(status_code=404, detail=exc.detail)
+    except ValidationFailedError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail=exc.detail)
+    db.commit()
+    return _psm.PruefungOut.model_validate(zeile)
 
 
 @router.post("/{doc_id}/store", response_model=DocflowCommandResult, summary="Wareneingang einlagern", dependencies=SCHREIBEN["BELEGE"])
