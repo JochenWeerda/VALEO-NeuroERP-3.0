@@ -2116,23 +2116,33 @@ def build_crm_opportunities_liste() -> dict[str, Any]:
 
 
 def build_agrar_psm_liste() -> dict[str, Any]:
-    """Pflanzenschutzmittel aus dem BVL-Verzeichnis (wie die bisherige Seite)."""
+    """Pflanzenschutzmittel aus dem regulatorischen PSM-Stamm, neuester BVL-Datenstand (ADR artikelvarianten-
+    katalogquellen-20261215, Punkt 33; A4b). Kein Live-Abruf mehr: der Stamm kommt ueber den Import."""
     return _liste(
         screen_id="agrar/psm-liste", domain="agrar", title="Pflanzenschutzmittel",
-        subtitle="Zugelassene Mittel mit Wirkstoff, Kulturen und Zulassungsende",
-        endpoint="/api/v1/agrar/psm/?source=bvl", row_route="/agrar/psm/stamm/{id}", bundle="agrar", fetch_limit=200,
+        subtitle="Zulassungen des BVL mit Wirkstoffen und Zulassungsende (neuester Datenstand)",
+        endpoint="/api/v1/stammdaten/psm-stamm/mittel", row_route="/agrar/psm/stamm/{id}", bundle="agrar",
+        fetch_limit=1000,
         columns=[
-            {"key": "mittel", "label": "Mittel", "sortable": True, "filterable": True, "priority": "primary"},
-            {"key": "wirkstoff", "label": "Wirkstoff", "filterable": True, "priority": "primary"},
-            {"key": "kulturen", "label": "Kulturen", "filterable": True, "priority": "secondary"},
-            {"key": "zulassungBis", "label": "Zulassung bis", "renderKind": "date", "sortable": True,
+            {"key": "mittelname", "label": "Mittel", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "kennr", "label": "Zulassungsnr.", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "wirkstoffe", "label": "Wirkstoffe", "filterable": True, "priority": "primary"},
+            {"key": "formulierung_art", "label": "Formulierung", "filterable": True, "priority": "tertiary"},
+            {"key": "zul_ende", "label": "Zulassung bis", "renderKind": "date", "sortable": True,
              "priority": "primary"},
+            {"key": "aufbrauchfrist", "label": "Aufbrauchfrist", "renderKind": "date", "sortable": True,
+             "priority": "secondary"},
             {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "secondary"},
-            {"key": "erklaerungLandwirtStatus", "label": "Erklaerung Landwirt", "priority": "tertiary"},
         ],
-        actions=[_neu("Neues Mittel", "/agrar/psm/stamm/neu"), _EXPORT],
+        actions=[
+            {"key": "bvl_importieren", "label": "Daten vom BVL uebernehmen", "kind": "primary",
+             "dangerLevel": "moderate", "permission": "stammdaten.psm_stamm.importieren",
+             "commandEndpoint": "/api/v1/stammdaten/psm-stamm/actions/importieren", "method": "POST",
+             "requiresConfirmation": True},
+            _EXPORT,
+        ],
         row_actions=[],
-        purpose="Pflanzenschutzmittel mit Zulassung und Wirkstoff finden und oeffnen.",
+        purpose="Zugelassene und abgelaufene Pflanzenschutzmittel des BVL-Datenstands finden und oeffnen.",
         prompts=["Welche Mittel laufen dieses Jahr aus?", "Welche Mittel enthalten Glyphosat?"],
         no_workflow="Verzeichnisliste ohne eigenen Ablauf.",
     )

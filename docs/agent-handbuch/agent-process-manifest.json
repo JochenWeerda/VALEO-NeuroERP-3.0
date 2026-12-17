@@ -4274,7 +4274,7 @@
     },
     {
       "mask_id": "agrar/psm",
-      "title": "PSM",
+      "title": "Pflanzenschutzmittel",
       "domain": "agrar",
       "process_keys": [],
       "rollout_route": "/mask-rollout/agrar__psm/:entityId",
@@ -4282,19 +4282,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/psm/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/psm/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.psm.update",
-          "commandEndpoint": "/api/v1/agrar/psm/{entity_id}",
-          "method": "PUT",
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -4383,18 +4371,18 @@
       "agent_contract_url": "/api/v1/masks/agrar/psm-liste/agent-contract",
       "screen_definition_url": "/api/v1/masks/agrar/psm-liste/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/psm-liste/readiness",
-      "risk_summary": "low",
+      "risk_summary": "medium",
       "actions": [
         {
-          "key": "neu",
-          "label": "Neues Mittel",
-          "dangerLevel": "safe",
+          "key": "bvl_importieren",
+          "label": "Daten vom BVL uebernehmen",
+          "dangerLevel": "moderate",
           "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": null,
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": "Oeffnet die Anlage; Rechte prueft deren Anlageweg."
+          "requiresConfirmation": true,
+          "permission": "stammdaten.psm_stamm.importieren",
+          "commandEndpoint": "/api/v1/stammdaten/psm-stamm/actions/importieren",
+          "method": "POST",
+          "stubReason": null
         },
         {
           "key": "export",

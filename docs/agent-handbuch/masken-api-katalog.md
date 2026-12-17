@@ -143,10 +143,10 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `agrar/planung/duengeplanung` | Duengeplanung | agrar | niedrig | — | `GET /api/v1/masks/agrar/planung/duengeplanung/agent-contract` |
 | `agrar/planung/fruchtfolge` | Fruchtfolge | agrar | niedrig | — | `GET /api/v1/masks/agrar/planung/fruchtfolge/agent-contract` |
 | `agrar/probenehmer-stamm` | Probenehmer stamm | agrar | niedrig | — | `GET /api/v1/masks/agrar/probenehmer-stamm/agent-contract` |
-| `agrar/psm` | PSM | agrar | niedrig | — | `GET /api/v1/masks/agrar/psm/agent-contract` |
+| `agrar/psm` | Pflanzenschutzmittel | agrar | niedrig | — | `GET /api/v1/masks/agrar/psm/agent-contract` |
 | `agrar/psm-abgabedokumentation-liste` | PSM Abgabedokumentation | agrar | niedrig | — | `GET /api/v1/masks/agrar/psm-abgabedokumentation-liste/agent-contract` |
 | `agrar/psm-beratung-liste` | PSM Beratung | agrar | niedrig | — | `GET /api/v1/masks/agrar/psm-beratung-liste/agent-contract` |
-| `agrar/psm-liste` | Pflanzenschutzmittel | agrar | niedrig | — | `GET /api/v1/masks/agrar/psm-liste/agent-contract` |
+| `agrar/psm-liste` | Pflanzenschutzmittel | agrar | mittel | — | `GET /api/v1/masks/agrar/psm-liste/agent-contract` |
 | `agrar/psm-sachkunde-register-liste` | PSM Sachkunde | agrar | niedrig | — | `GET /api/v1/masks/agrar/psm-sachkunde-register-liste/agent-contract` |
 | `agrar/psm-wasserschutz-liste` | Wasserschutz | agrar | niedrig | — | `GET /api/v1/masks/agrar/psm-wasserschutz-liste/agent-contract` |
 | `agrar/psm/anwendungsprotokoll` | Anwendungsprotokoll | agrar | niedrig | — | `GET /api/v1/masks/agrar/psm/anwendungsprotokoll/agent-contract` |
@@ -4460,9 +4460,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `agrar/psm` — PSM
+### `agrar/psm` — Pflanzenschutzmittel
 
-**Zweck:** PSM-Stammdaten fuer Agrar.
+**Zweck:** Zulassung eines Pflanzenschutzmittels zum BVL-Datenstand: Wirkstoffe, Anwendungen mit Kulturen, Aufwand und Wartezeit, Auflagen und Kennzeichnung.
 
 | | |
 |---|---|
@@ -4474,7 +4474,10 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `entity` → `/api/v1/agrar/psm/{entity_id}`
+- `entity` → `/api/v1/stammdaten/psm-stamm/mittel/{entity_id}/kopf`
+- `anwendungen` → `/api/v1/stammdaten/psm-stamm/mittel/{entity_id}/anwendungen`
+- `wirkstoffe` → `/api/v1/stammdaten/psm-stamm/mittel/{entity_id}/wirkstoffe`
+- `kennzeichnung` → `/api/v1/stammdaten/psm-stamm/mittel/{entity_id}/kennzeichnung`
 
 **MCP-Tools (Domäne):**
 
@@ -4488,13 +4491,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Welche Zulassung hat PSM {entity_id}?
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `/api/v1/agrar/psm/{entity_id}` |
+- Fuer welche Kulturen ist Mittel {entity_id} zugelassen?
+- Welche Wartezeit hat Mittel {entity_id} in Winterweizen?
 
 ---
 
@@ -4576,7 +4574,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `agrar/psm-liste` — Pflanzenschutzmittel
 
-**Zweck:** Pflanzenschutzmittel mit Zulassung und Wirkstoff finden und oeffnen.
+**Zweck:** Zugelassene und abgelaufene Pflanzenschutzmittel des BVL-Datenstands finden und oeffnen.
 
 | | |
 |---|---|
@@ -4588,7 +4586,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/agrar/psm/?source=bvl`
+- `list` → `/api/v1/stammdaten/psm-stamm/mittel`
 
 **MCP-Tools (Domäne):**
 
@@ -4609,7 +4607,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `neu` | Neues Mittel | safe | nein | `Oeffnet die Anlage; Rechte prueft deren Anlageweg.` |
+| `bvl_importieren` | Daten vom BVL uebernehmen | moderate | nein | `/api/v1/stammdaten/psm-stamm/actions/importieren` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---

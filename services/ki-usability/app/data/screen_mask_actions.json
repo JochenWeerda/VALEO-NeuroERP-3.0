@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1065,
-    "screens_with_actions": 500,
+    "actions": 1064,
+    "screens_with_actions": 499,
     "domains": 52
   },
   "actions": [
@@ -3439,6 +3439,29 @@
       }
     },
     {
+      "id": "mask:agrar/psm-liste:bvl_importieren",
+      "label": "Daten vom BVL uebernehmen",
+      "description": "Daten vom BVL uebernehmen (agrar/psm-liste)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/psm-liste",
+      "intent_phrases": [
+        "Daten vom BVL uebernehmen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "agrar/psm-liste",
+        "actionKey": "bvl_importieren",
+        "commandEndpoint": "/api/v1/stammdaten/psm-stamm/actions/importieren",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.psm_stamm.importieren",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:agrar/psm-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (agrar/psm-liste)",
@@ -3455,27 +3478,6 @@
         "commandEndpoint": null,
         "navigationRoute": null,
         "command": "list.exportCsv",
-        "method": null,
-        "dangerLevel": "safe"
-      }
-    },
-    {
-      "id": "mask:agrar/psm-liste:neu",
-      "label": "Neues Mittel",
-      "description": "Neues Mittel (agrar/psm-liste)",
-      "category": "mask-action",
-      "domain": "agrar",
-      "mask": "agrar/psm-liste",
-      "intent_phrases": [
-        "Neues Mittel"
-      ],
-      "required_data": [],
-      "source": {
-        "screenId": "agrar/psm-liste",
-        "actionKey": "neu",
-        "commandEndpoint": null,
-        "navigationRoute": "/agrar/psm/stamm/neu",
-        "command": null,
         "method": null,
         "dangerLevel": "safe"
       }
@@ -3519,31 +3521,6 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
-        "dangerLevel": "safe"
-      }
-    },
-    {
-      "id": "mask:agrar/psm:edit",
-      "label": "Bearbeiten",
-      "description": "Bearbeiten (agrar/psm)",
-      "category": "mask-action",
-      "domain": "agrar",
-      "mask": "agrar/psm",
-      "intent_phrases": [
-        "Bearbeiten"
-      ],
-      "required_data": [
-        "entity_id"
-      ],
-      "source": {
-        "screenId": "agrar/psm",
-        "actionKey": "edit",
-        "commandEndpoint": "/api/v1/agrar/psm/{entity_id}",
-        "navigationRoute": null,
-        "command": null,
-        "method": "PUT",
-        "permission": "agrar.psm.update",
-        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },

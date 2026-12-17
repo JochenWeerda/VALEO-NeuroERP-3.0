@@ -332,3 +332,111 @@ def wirkstoffgleich(db: Session, tenant_id: str, kennr: str, *, stichtag: Option
                     "abgelaufen": getattr(namen.get(k), "tabelle", None) == "mittel_abgelaufen"}
                    for k in sorted(gleiche)],
     }
+
+
+# ── Masken: Liste und Register (A4b) ──────────────────────────────────────────
+
+_SQL_LISTE = (
+    "WITH g AS (SELECT s.tabelle, s.kennr, s.wirknr, s.daten " + _GILT
+    + "AND s.tabelle IN ('mittel', 'mittel_abgelaufen', 'wirkstoff_gehalt', 'wirkstoff')), "
+    "w AS (SELECT gh.kennr, string_agg(DISTINCT coalesce(ws.daten->>'wirkstoffname', gh.wirknr), ', ') AS namen "
+    "FROM g gh LEFT JOIN g ws ON ws.tabelle = 'wirkstoff' AND ws.wirknr = gh.wirknr "
+    "WHERE gh.tabelle = 'wirkstoff_gehalt' GROUP BY gh.kennr) "
+    "SELECT m.kennr, m.daten->>'mittelname' AS mittelname, m.daten->>'zul_ende' AS zul_ende, "
+    "m.daten->>'aufbrauchfrist' AS aufbrauchfrist, m.daten->>'formulierung_art' AS formulierung_art, "
+    "m.tabelle = 'mittel_abgelaufen' AS abgelaufen, w.namen AS wirkstoffe "
+    "FROM (SELECT DISTINCT ON (kennr) * FROM g WHERE tabelle IN ('mittel', 'mittel_abgelaufen') "
+    "ORDER BY kennr, (tabelle = 'mittel') DESC) m LEFT JOIN w ON w.kennr = m.kennr "
+    "WHERE (CAST(:suche AS text) IS NULL OR m.kennr ILIKE :muster OR m.daten->>'mittelname' ILIKE :muster "
+    "OR w.namen ILIKE :muster) AND (NOT :nur_zugelassen OR m.tabelle = 'mittel') "
+    "ORDER BY m.daten->>'mittelname', m.kennr LIMIT :limit OFFSET :offset")
+
+
+def _tag(wert: Any) -> Optional[date]:
+    return bvl_datum(wert) if isinstance(wert, str) else None
+
+
+def mittel_liste(db: Session, tenant_id: str, *, suche: Optional[str] = None, nur_zugelassen: bool = False,
+                 stichtag: Optional[date] = None, synthetisch: bool = False, limit: int = 200,
+                 offset: int = 0) -> dict[str, Any]:
+    """Mittel des Datenstands fuer die Liste; ohne Datenstand eine leere Liste mit Hinweis."""
+    try:
+        ds = datenstand(db, tenant_id, stichtag, synthetisch)
+    except EntityNotFoundError:
+        return {"items": [], "datenstand": None, "quellenangabe": None,
+                "hinweis": "Noch kein BVL-Datenstand uebernommen (Aktion 'Daten vom BVL uebernehmen')."}
+    text_ = (suche or "").strip() or None
+    zeilen = db.execute(text(_SQL_LISTE), {"t": tenant_id, "s": synthetisch, "stand": ds["stand"],
+                                           "suche": text_, "muster": f"%{text_}%" if text_ else None,
+                                           "nur_zugelassen": nur_zugelassen, "limit": limit,
+                                           "offset": offset}).mappings()
+    heute = ds["stand"]
+    items = []
+    for z in zeilen:
+        ende = _tag(z["zul_ende"])
+        status = "abgelaufen" if z["abgelaufen"] or (ende is not None and ende < heute) else "zugelassen"
+        items.append({"id": z["kennr"], "kennr": z["kennr"], "mittelname": z["mittelname"],
+                      "wirkstoffe": z["wirkstoffe"], "formulierung_art": z["formulierung_art"],
+                      "zul_ende": ende, "aufbrauchfrist": _tag(z["aufbrauchfrist"]), "status": status})
+    return {"items": items, "datenstand": ds, "quellenangabe": quellenangabe(ds), "hinweis": None}
+
+
+def _text(liste: list[dict[str, Any]], feld: str) -> str:
+    teile = []
+    for d in liste:
+        wert = d.get(f"{feld}_text") or d.get(feld)
+        if wert:
+            teile.append(("ausgenommen " if str(d.get("ausgenommen") or "").upper() == "J" else "") + str(wert))
+    return ", ".join(teile)
+
+
+def kopf(daten: dict[str, Any]) -> dict[str, Any]:
+    """Flache Kopfzeile der Maske aus ``mittel()``."""
+    m = daten["mittel"]
+    ende = _tag(m.get("zul_ende"))
+    stand = daten["datenstand"]["stand"]
+    return {
+        "id": daten["kennr"], "kennr": daten["kennr"], "mittelname": m.get("mittelname"),
+        "formulierung_art": m.get("formulierung_art"), "zul_erstmalig_am": _tag(m.get("zul_erstmalig_am")),
+        "zul_ende": ende, "aufbrauchfrist": _tag(daten.get("aufbrauchfrist")),
+        "status": "abgelaufen" if daten["abgelaufen"] or (ende is not None and ende < stand) else "zugelassen",
+        "wirkstoffe": ", ".join(str((w.get("wirkstoff") or {}).get("wirkstoffname") or w.get("wirknr"))
+                                for w in daten["wirkstoffe"]),
+        "signalwort": ", ".join(s for s in daten["kennzeichnung"]["signalwoerter"] if s),
+        "anzahl_anwendungen": len(daten["anwendungen"]),
+        "datenstand": stand, "quellenangabe": daten["quellenangabe"],
+    }
+
+
+def register_zeilen(daten: dict[str, Any], register: str) -> list[dict[str, Any]]:
+    """Zeilen der Register Anwendungen, Wirkstoffe, Kennzeichnung (je Satz eine Zeile, fuer Tabellen)."""
+    if register == "anwendungen":
+        zeilen = []
+        for a in daten["anwendungen"]:
+            aufwand = "; ".join(f"{x.get('m_aufwand')} {x.get('m_aufwand_einheit') or ''}".strip()
+                                for x in a["aufwand"] if x.get("m_aufwand") is not None)
+            wartezeit = "; ".join(f"{x.get('gesetzt_wartezeit') or x.get('gesetzt_wartezeit_bem') or ''}"
+                                  + (f" ({x.get('kultur')})" if x.get("kultur") else "") for x in a["wartezeiten"])
+            zeilen.append({"id": a.get("awg_id"), "awg_id": a.get("awg_id"),
+                           "anwendungsbereich": a.get("anwendungsbereich"),
+                           "kulturen": _text(a["kulturen"], "kultur"),
+                           "schadorganismen": _text(a["schadorganismen"], "schadorg"),
+                           "aufwand": aufwand or a.get("mittelaufwand"), "wartezeit": wartezeit,
+                           "anwendungen_max": a.get("anwendungen_max_je_vegetation"),
+                           "auflagen": ", ".join(str(x.get("auflage")) for x in a["auflagen"] if x.get("auflage")),
+                           "zul_ende": _tag((a.get("zulassung") or {}).get("zul_ende"))})
+        return zeilen
+    if register == "wirkstoffe":
+        return [{"id": f"{w.get('wirknr')}|{w.get('wirkvar')}", "wirknr": w.get("wirknr"),
+                 "wirkstoffname": (w.get("wirkstoff") or {}).get("wirkstoffname"),
+                 "gehalt": w.get("gehalt_rein"), "einheit": w.get("gehalt_einheit"),
+                 "genehmigt": (w.get("wirkstoff") or {}).get("genehmigt")} for w in daten["wirkstoffe"]]
+    if register == "kennzeichnung":
+        k = daten["kennzeichnung"]
+        zeilen = [{"art": art, "code": c} for art, liste in (
+            ("Signalwort", k["signalwoerter"]), ("Gefahrensymbol", k["gefahrensymbole"]),
+            ("Gefahrenhinweis", k["gefahrenhinweise"]), ("Sicherheitshinweis", k["sicherheitshinweise"])) for c in liste]
+        zeilen += [{"art": "Auflage", "code": a.get("auflage")} for a in daten["auflagen"]]
+        zeilen += [{"art": "Hinweis", "code": h} for h in daten["hinweise"]]
+        return [{"id": f"{i}", **z} for i, z in enumerate(zeilen) if z["code"]]
+    raise ValidationFailedError(f"Unbekanntes Register {register!r}.")

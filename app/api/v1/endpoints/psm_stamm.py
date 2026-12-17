@@ -7,7 +7,7 @@ Stichtag liest den Stand, der an diesem Tag galt.
 from __future__ import annotations
 
 from datetime import date, datetime
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
@@ -79,6 +79,69 @@ class WirkstoffgleichOut(BaseModel):
     mittel: list[GleichesMittelOut]
 
 
+class MittelZeileOut(BaseModel):
+    id: str
+    kennr: str
+    mittelname: Optional[str] = None
+    wirkstoffe: Optional[str] = None
+    formulierung_art: Optional[str] = None
+    zul_ende: Optional[date] = None
+    aufbrauchfrist: Optional[date] = None
+    status: Literal["zugelassen", "abgelaufen"]
+
+
+class MittelListeOut(BaseModel):
+    items: list[MittelZeileOut]
+    total: int
+    datenstand: Optional[DatenstandOut] = None
+    quellenangabe: Optional[str] = None
+    hinweis: Optional[str] = None
+
+
+class MittelKopfOut(BaseModel):
+    id: str
+    kennr: str
+    mittelname: Optional[str] = None
+    formulierung_art: Optional[str] = None
+    zul_erstmalig_am: Optional[date] = None
+    zul_ende: Optional[date] = None
+    aufbrauchfrist: Optional[date] = None
+    status: Literal["zugelassen", "abgelaufen"]
+    wirkstoffe: str
+    signalwort: str
+    anzahl_anwendungen: int
+    datenstand: date
+    quellenangabe: str
+
+
+class AnwendungZeileOut(BaseModel):
+    id: Optional[str] = None
+    awg_id: Optional[str] = None
+    anwendungsbereich: Optional[str] = None
+    kulturen: str
+    schadorganismen: str
+    aufwand: Optional[str] = None
+    wartezeit: str
+    anwendungen_max: Optional[Any] = None
+    auflagen: str
+    zul_ende: Optional[date] = None
+
+
+class WirkstoffZeileOut(BaseModel):
+    id: str
+    wirknr: Optional[str] = None
+    wirkstoffname: Optional[str] = None
+    gehalt: Optional[Any] = None
+    einheit: Optional[str] = None
+    genehmigt: Optional[str] = None
+
+
+class KennzeichnungZeileOut(BaseModel):
+    id: str
+    art: str
+    code: str
+
+
 def _fehler(exc: Exception) -> HTTPException:
     if isinstance(exc, EntityNotFoundError):
         return HTTPException(status_code=404, detail=str(exc))
@@ -89,6 +152,45 @@ def _fehler(exc: Exception) -> HTTPException:
 def datenstaende(synthetisch: bool = Query(False), tenant_id: str = Depends(get_tenant_id),
                  db: Session = Depends(get_db)) -> list[dict]:
     return psm_stamm.datenstaende(db, tenant_id, synthetisch)
+
+
+@router.get("/mittel", response_model=MittelListeOut, summary="Mittel des Datenstands (Liste)")
+def mittel_liste(suche: Optional[str] = Query(None, max_length=120),
+                 nur_zugelassen: bool = Query(False), stichtag: Optional[date] = Query(None),
+                 synthetisch: bool = Query(False), limit: int = Query(200, ge=1, le=1000),
+                 offset: int = Query(0, ge=0), tenant_id: str = Depends(get_tenant_id),
+                 db: Session = Depends(get_db)) -> dict:
+    ergebnis = psm_stamm.mittel_liste(db, tenant_id, suche=suche, nur_zugelassen=nur_zugelassen,
+                                      stichtag=stichtag, synthetisch=synthetisch, limit=limit, offset=offset)
+    return {**ergebnis, "total": len(ergebnis["items"])}
+
+
+@router.get("/mittel/{kennr}/kopf", response_model=MittelKopfOut, summary="Kopf der PSM-Maske")
+def mittel_kopf(kennr: str, stichtag: Optional[date] = Query(None), synthetisch: bool = Query(False),
+                tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> dict:
+    try:
+        return psm_stamm.kopf(psm_stamm.mittel(db, tenant_id, kennr, stichtag=stichtag, synthetisch=synthetisch))
+    except EntityNotFoundError as exc:
+        raise _fehler(exc) from exc
+
+
+def _register(register: str):
+    def lesen(kennr: str, stichtag: Optional[date] = Query(None), synthetisch: bool = Query(False),
+              tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> list[dict]:
+        try:
+            daten = psm_stamm.mittel(db, tenant_id, kennr, stichtag=stichtag, synthetisch=synthetisch)
+        except EntityNotFoundError as exc:
+            raise _fehler(exc) from exc
+        return psm_stamm.register_zeilen(daten, register)
+    return lesen
+
+
+router.add_api_route("/mittel/{kennr}/anwendungen", _register("anwendungen"), methods=["GET"],
+                     response_model=list[AnwendungZeileOut], summary="Anwendungen des Mittels (Register)")
+router.add_api_route("/mittel/{kennr}/wirkstoffe", _register("wirkstoffe"), methods=["GET"],
+                     response_model=list[WirkstoffZeileOut], summary="Wirkstoffe des Mittels (Register)")
+router.add_api_route("/mittel/{kennr}/kennzeichnung", _register("kennzeichnung"), methods=["GET"],
+                     response_model=list[KennzeichnungZeileOut], summary="Kennzeichnung und Auflagen (Register)")
 
 
 @router.get("/mittel/{kennr}", response_model=MittelOut, summary="Zulassung eines Mittels zum Datenstand")

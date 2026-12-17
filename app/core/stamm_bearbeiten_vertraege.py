@@ -35,7 +35,6 @@ FREMDER_DIENST = ("Die Felder der Maske passen nicht zum Aenderungsweg der Resso
 BEARBEITEN_WEGE: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "agrar/duenger": ("PATCH", "/api/v1/agrar/duenger/{entity_id}",
                       ("name", "typ", "n_gehalt", "p_gehalt", "k_gehalt")),
-    "agrar/psm": ("PUT", "/api/v1/agrar/psm/{entity_id}", ("wirkstoff",)),
     "agrar/saatgut": ("PATCH", "/api/v1/agrar/saatgut/{entity_id}",
                       ("name", "sorte", "art", "zulassungsnummer", "tkm")),
     "crm/betriebsprofil": ("PUT", "/api/v1/crm/betriebsprofile/{entity_id}",
@@ -103,6 +102,8 @@ NUR_LESEN: dict[str, str] = {
     "futter/einzel": VOLLERSATZ,
     "futter/misch": VOLLERSATZ,
     "agrar/kontrakt-detail": FREMDER_DIENST,
+    # Amtlicher BVL-Stamm (A4b): aendert sich nur durch den Import eines Datenstands.
+    "agrar/psm": "Amtlicher Referenzbestand des BVL; aendert sich nur durch den Import eines Datenstands.",
     "crm/lieferant": FREMDER_DIENST,
     "verkauf/kunde": FREMDER_DIENST,
     # futtermittel/einzelfuttermittel deklariert seinen Weg im Builder (gefuehrte Revision mit Begruendung).

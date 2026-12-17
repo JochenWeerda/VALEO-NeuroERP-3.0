@@ -559,17 +559,15 @@
         ]
       ]
     },
-    "agrar/psm": {
-      "agrar.psm.update": [
+    "agrar/psm-liste": {
+      "stammdaten.psm_stamm.importieren": [
         [
-          "AGRAR_ADMIN",
-          "AGRAR_BEARBEITEN",
-          "FUTTERMITTEL_ADMIN",
-          "FUTTERMITTEL_BEARBEITEN",
-          "HARVEST_ADMIN",
-          "HARVEST_BEARBEITEN",
-          "KONTRAKT_ADMIN",
-          "KONTRAKT_BEARBEITEN",
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
           "admin"
         ]
       ]

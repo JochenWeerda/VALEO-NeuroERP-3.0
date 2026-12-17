@@ -12811,6 +12811,99 @@
         "title": "AnwendenIn",
         "type": "object"
       },
+      "AnwendungZeileOut": {
+        "properties": {
+          "anwendungen_max": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anwendungen Max"
+          },
+          "anwendungsbereich": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anwendungsbereich"
+          },
+          "auflagen": {
+            "title": "Auflagen",
+            "type": "string"
+          },
+          "aufwand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aufwand"
+          },
+          "awg_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Awg Id"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kulturen": {
+            "title": "Kulturen",
+            "type": "string"
+          },
+          "schadorganismen": {
+            "title": "Schadorganismen",
+            "type": "string"
+          },
+          "wartezeit": {
+            "title": "Wartezeit",
+            "type": "string"
+          },
+          "zul_ende": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zul Ende"
+          }
+        },
+        "required": [
+          "kulturen",
+          "schadorganismen",
+          "wartezeit",
+          "auflagen"
+        ],
+        "title": "AnwendungZeileOut",
+        "type": "object"
+      },
       "ApInvoicesOut": {
         "additionalProperties": true,
         "description": "Response schema for ap invoices endpoints.",
@@ -94984,6 +95077,29 @@
         "title": "Kennzahlzeile",
         "type": "object"
       },
+      "KennzeichnungZeileOut": {
+        "properties": {
+          "art": {
+            "title": "Art",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "art",
+          "code"
+        ],
+        "title": "KennzeichnungZeileOut",
+        "type": "object"
+      },
       "Kettenglied": {
         "additionalProperties": false,
         "properties": {
@@ -116879,6 +116995,170 @@
         "title": "MitgliedskontoZeileOut",
         "type": "object"
       },
+      "MittelKopfOut": {
+        "properties": {
+          "anzahl_anwendungen": {
+            "title": "Anzahl Anwendungen",
+            "type": "integer"
+          },
+          "aufbrauchfrist": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aufbrauchfrist"
+          },
+          "datenstand": {
+            "format": "date",
+            "title": "Datenstand",
+            "type": "string"
+          },
+          "formulierung_art": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formulierung Art"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kennr": {
+            "title": "Kennr",
+            "type": "string"
+          },
+          "mittelname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mittelname"
+          },
+          "quellenangabe": {
+            "title": "Quellenangabe",
+            "type": "string"
+          },
+          "signalwort": {
+            "title": "Signalwort",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "zugelassen",
+              "abgelaufen"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "wirkstoffe": {
+            "title": "Wirkstoffe",
+            "type": "string"
+          },
+          "zul_ende": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zul Ende"
+          },
+          "zul_erstmalig_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zul Erstmalig Am"
+          }
+        },
+        "required": [
+          "id",
+          "kennr",
+          "status",
+          "wirkstoffe",
+          "signalwort",
+          "anzahl_anwendungen",
+          "datenstand",
+          "quellenangabe"
+        ],
+        "title": "MittelKopfOut",
+        "type": "object"
+      },
+      "MittelListeOut": {
+        "properties": {
+          "datenstand": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DatenstandOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hinweis"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MittelZeileOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "quellenangabe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quellenangabe"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "MittelListeOut",
+        "type": "object"
+      },
       "MittelOut": {
         "properties": {
           "abgelaufen": {
@@ -117014,6 +117294,90 @@
           "anwendungen"
         ],
         "title": "MittelOut",
+        "type": "object"
+      },
+      "MittelZeileOut": {
+        "properties": {
+          "aufbrauchfrist": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aufbrauchfrist"
+          },
+          "formulierung_art": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Formulierung Art"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kennr": {
+            "title": "Kennr",
+            "type": "string"
+          },
+          "mittelname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mittelname"
+          },
+          "status": {
+            "enum": [
+              "zugelassen",
+              "abgelaufen"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "wirkstoffe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wirkstoffe"
+          },
+          "zul_ende": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zul Ende"
+          }
+        },
+        "required": [
+          "id",
+          "kennr",
+          "status"
+        ],
+        "title": "MittelZeileOut",
         "type": "object"
       },
       "MixerExportOut": {
@@ -185232,6 +185596,72 @@
           "end"
         ],
         "title": "Window",
+        "type": "object"
+      },
+      "WirkstoffZeileOut": {
+        "properties": {
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "gehalt": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gehalt"
+          },
+          "genehmigt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Genehmigt"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "wirknr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wirknr"
+          },
+          "wirkstoffname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wirkstoffname"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "WirkstoffZeileOut",
         "type": "object"
       },
       "WirkstoffgleichOut": {
@@ -415355,6 +415785,121 @@
         ]
       }
     },
+    "/api/v1/stammdaten/psm-stamm/mittel": {
+      "get": {
+        "operationId": "mittel_liste_api_v1_stammdaten_psm_stamm_mittel_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "suche",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Suche"
+            }
+          },
+          {
+            "in": "query",
+            "name": "nur_zugelassen",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Nur Zugelassen",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stichtag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stichtag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "synthetisch",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Synthetisch",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 1000,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MittelListeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mittel des Datenstands (Liste)",
+        "tags": [
+          "Stammdaten - Pflanzenschutz-Stamm"
+        ]
+      }
+    },
     "/api/v1/stammdaten/psm-stamm/mittel/{kennr}": {
       "get": {
         "operationId": "mittel_api_v1_stammdaten_psm_stamm_mittel__kennr__get",
@@ -415426,6 +415971,314 @@
           }
         ],
         "summary": "Zulassung eines Mittels zum Datenstand",
+        "tags": [
+          "Stammdaten - Pflanzenschutz-Stamm"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/psm-stamm/mittel/{kennr}/anwendungen": {
+      "get": {
+        "operationId": "lesen_api_v1_stammdaten_psm_stamm_mittel__kennr__anwendungen_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kennr",
+            "required": true,
+            "schema": {
+              "title": "Kennr",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stichtag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stichtag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "synthetisch",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Synthetisch",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AnwendungZeileOut"
+                  },
+                  "title": "Response Lesen Api V1 Stammdaten Psm Stamm Mittel  Kennr  Anwendungen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Anwendungen des Mittels (Register)",
+        "tags": [
+          "Stammdaten - Pflanzenschutz-Stamm"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/psm-stamm/mittel/{kennr}/kennzeichnung": {
+      "get": {
+        "operationId": "lesen_api_v1_stammdaten_psm_stamm_mittel__kennr__kennzeichnung_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kennr",
+            "required": true,
+            "schema": {
+              "title": "Kennr",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stichtag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stichtag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "synthetisch",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Synthetisch",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KennzeichnungZeileOut"
+                  },
+                  "title": "Response Lesen Api V1 Stammdaten Psm Stamm Mittel  Kennr  Kennzeichnung Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kennzeichnung und Auflagen (Register)",
+        "tags": [
+          "Stammdaten - Pflanzenschutz-Stamm"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/psm-stamm/mittel/{kennr}/kopf": {
+      "get": {
+        "operationId": "mittel_kopf_api_v1_stammdaten_psm_stamm_mittel__kennr__kopf_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kennr",
+            "required": true,
+            "schema": {
+              "title": "Kennr",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stichtag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stichtag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "synthetisch",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Synthetisch",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MittelKopfOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kopf der PSM-Maske",
+        "tags": [
+          "Stammdaten - Pflanzenschutz-Stamm"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/psm-stamm/mittel/{kennr}/wirkstoffe": {
+      "get": {
+        "operationId": "lesen_api_v1_stammdaten_psm_stamm_mittel__kennr__wirkstoffe_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kennr",
+            "required": true,
+            "schema": {
+              "title": "Kennr",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stichtag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stichtag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "synthetisch",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Synthetisch",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WirkstoffZeileOut"
+                  },
+                  "title": "Response Lesen Api V1 Stammdaten Psm Stamm Mittel  Kennr  Wirkstoffe Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Wirkstoffe des Mittels (Register)",
         "tags": [
           "Stammdaten - Pflanzenschutz-Stamm"
         ]

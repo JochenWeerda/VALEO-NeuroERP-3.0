@@ -97,7 +97,7 @@
   "mask:agrar/kunden-schlagkartei:lohn_spritz",
   "mask:agrar/kunden-schlagkartei:mahl_misch",
   "mask:agrar/probenehmer-stamm:bearbeiten",
-  "mask:agrar/psm:edit",
+  "mask:agrar/psm-liste:bvl_importieren",
   "mask:agrar/ration:activate",
   "mask:agrar/ration:approve",
   "mask:agrar/ration:archive",
@@ -625,7 +625,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 765,
+  "kein_endpunkt": 764,
   "pfadparameter": 7
  }
 }

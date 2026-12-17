@@ -146,6 +146,7 @@ _IDENTITAET = {
     "verkauf/dauerauftraege": "da_nr",
     "transporte/fahrer-detail": "name",
     "agrar/duenger": "artikelnummer",
+    "agrar/psm": "mittelname",  # A4b-1 (17.12.2026): Kopf aus dem PSM-Stamm, vorher Altlast "mittel"
     "artikel/stamm": "article_number",
     "agrar/feeding-business": "name",
     "agrar/feeding-group": "name",
