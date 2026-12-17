@@ -148,9 +148,5 @@ def map_bvl_mittel_to_psm_payload(item: dict[str, Any], tenant_id: str) -> dict[
         "erklaerung_landwirt_status": None,
         "wirkstoff_gruppe": None,
         "rotations_empfehlung": None,
-        "ek_preis": None,
-        "vk_preis": None,
-        "waehrung": None,
-        "lagerbestand": None,
         "ist_aktiv": item.get("is_active") if isinstance(item.get("is_active"), bool) else None,
     }

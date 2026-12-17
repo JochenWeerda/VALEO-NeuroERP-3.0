@@ -1565,7 +1565,7 @@
       "version": "1.0.0"
     },
     "agrar/saatgut-liste": {
-      "definition_hash": "b60654defa37f5f604fedc4a073dfbe3a4dc5e72f45425194454211c2429f9a4",
+      "definition_hash": "051a237d54797c2279c771007cc3f568cfe2ef1e5c8acb296dd5f570d20d8276",
       "gates_passed": [
         "A",
         "B",

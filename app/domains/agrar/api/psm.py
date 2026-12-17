@@ -672,15 +672,6 @@ async def get_psm_stats(
         PSMModel.zulassung_ablauf < today
     ).count()
 
-    # Stock stats
-    stock_stats = db.query(
-        func.sum(PSMModel.lagerbestand),
-        func.avg(PSMModel.vk_preis)
-    ).filter(
-        PSMModel.tenant_id == effective_tenant,
-        PSMModel.ist_aktiv == True
-    ).first()
-
     # Farmer declaration stats
     erklaerung_stats = {}
     erklaerung = db.query(
@@ -704,10 +695,6 @@ async def get_psm_stats(
             "expiring_soon": expiring_count,
             "already_expired": expired_count
         },
-        "stock_summary": {
-            "total_stock": float(stock_stats[0] or 0),
-            "avg_price": float(stock_stats[1] or 0)
-        }
     }
 
 

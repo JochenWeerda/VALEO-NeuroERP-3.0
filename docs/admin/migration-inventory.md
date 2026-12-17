@@ -94,6 +94,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `agrar_harvest_acceptances_sammel_20260911` | Add domain_agrar.harvest_acceptances columns used by Sammelabrechnung. |
 | `agrar_kontierung_20261205` | Freigegebene mandantenspezifische AGRAR-Kontierungsregeln, Wave D4d. |
 | `agrar_maschinen_wetter_20260301` | Agrar Maschinenpark — Tabelle agrar_maschinen in domain_agrar |
+| `agrar_parallelstamm_ohne_preise_20261217` | Parallelstamm Saatgut/PSM ohne Preise und Bestaende (ADR artikelvarianten-katalogquellen-20261215, Punkt 33; A4b-2). |
 | `agrar_partie_settlement_20260623` | DOM-AGRAR-004: agrar_partien, agrar_partie_links, agrar_trocknung_abrechnungen, agrar_selbstabrechnung_status_log |
 | `agrar_sammelabrechnungen_20260911` | Create domain_agrar.sammelabrechnungen for Rohware-Sammelabrechnung. |
 | `agrar_settlement_campaign_reference_20260327` | AgrarSettlement campaign reference |

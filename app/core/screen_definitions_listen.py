@@ -1762,7 +1762,7 @@ def build_einkauf_lieferanten_liste() -> dict[str, Any]:
 def build_agrar_saatgut_liste() -> dict[str, Any]:
     """Saatgut-Stammdaten; Zeile oeffnet die native Objektmaske ``agrar/saatgut``."""
     return _liste(
-        screen_id="agrar/saatgut-liste", domain="agrar", title="Saatgut", subtitle="Sorten, Zulassungen und Bestand",
+        screen_id="agrar/saatgut-liste", domain="agrar", title="Saatgut", subtitle="Sorten, Zulassungen und Zuechter",
         endpoint="/api/v1/agrar/saatgut/", row_route="/agrar/saatgut/{id}", bundle="agrar", fetch_limit=200,
         columns=[
             {"key": "name", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
@@ -1773,13 +1773,11 @@ def build_agrar_saatgut_liste() -> dict[str, Any]:
             {"key": "zuechter", "label": "Zuechter", "filterable": True, "priority": "secondary"},
             {"key": "bsa_zulassung", "label": "BSA", "renderKind": "boolean", "priority": "tertiary"},
             {"key": "eu_zulassung", "label": "EU", "renderKind": "boolean", "priority": "tertiary"},
-            {"key": "vk_preis", "label": "VK-Preis", "numeric": True, "renderKind": "currency", "priority": "secondary"},
-            {"key": "verfuegbar", "label": "Verfuegbar", "numeric": True, "sortable": True, "priority": "secondary"},
         ],
         actions=[_neu("Neues Saatgut", "/agrar/saatgut-stamm"), _EXPORT],
         row_actions=[],
-        purpose="Saatgut-Sorten mit Zulassung, Preis und verfuegbarem Bestand finden.",
-        prompts=["Welche Weizensorten haben BSA-Zulassung?", "Welches Saatgut ist knapp?"],
+        purpose="Saatgut-Sorten mit Zulassung und Zuechter finden; Preis und Bestand fuehrt der Artikel.",
+        prompts=["Welche Weizensorten haben BSA-Zulassung?", "Welche Sorten sind von Zuechter X?"],
         no_workflow="Stammdatenliste ohne eigenen Ablauf.",
     )
 

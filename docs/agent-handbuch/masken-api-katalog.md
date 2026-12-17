@@ -5065,7 +5065,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `agrar/saatgut-liste` — Saatgut
 
-**Zweck:** Saatgut-Sorten mit Zulassung, Preis und verfuegbarem Bestand finden.
+**Zweck:** Saatgut-Sorten mit Zulassung und Zuechter finden; Preis und Bestand fuehrt der Artikel.
 
 | | |
 |---|---|
@@ -5092,7 +5092,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Welche Weizensorten haben BSA-Zulassung?
-- Welches Saatgut ist knapp?
+- Welche Sorten sind von Zuechter X?
 
 **Actions:**
 
