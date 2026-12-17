@@ -3,7 +3,7 @@
 Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`stammdaten-artikel.yaml`](stammdaten-artikel.yaml); nicht von Hand bearbeiten.
 
 - Reifematrix: —; L3-Referenz: `l3-stammdaten-referenz`
-- Prozesse: 12 — abgenommen 0, teilweise 12, fehlt 0; hoechste offene Luecke: P2
+- Prozesse: 12 — abgenommen 0, teilweise 12, fehlt 0; hoechste offene Luecke: P1
 - Erhoben: 2026-12-15 von Claude
 
 ## Prozessliste (L3-Referenz)
@@ -42,6 +42,7 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`stammdaten-artikel.yaml`]
 
 | Prio | Prozess | Luecke | Eintrag |
 |---|---|---|---|
+| P1 | ST-08 | Abgabe von Mitteln nur fuer berufliche Anwendung prueft den Sachkundenachweis des Erwerbers nicht (Paragraf 23 Abs. 1 PflSchG; guard_psm_expertise_required unverdrahtet, Register ohne Kundenbezug). Schritt P1: Nachweis je Kunde mit Wiedervorlage 3 Jahre, Sperre bei Freigabe von Lieferschein, Auftrag und Kasse, Pruefentscheidung im Beleg; Versand nur mit Kopie von Nachweis und Ausweis (Leitlinie der Laender 11/2015). | — |
 | P2 | ST-01 | Browserabnahme Warengruppenpflege und Zuordnung im Artikel | — |
 | P2 | ST-02 | Weitere Gruppenarten (Rabatt an preis_rabattgruppen, Statistik, Kalkulation, Qualitaet, Disposition) | — |
 | P2 | ST-03 | Sichtabnahme Merkmale, Vorlagen, Vorschau | — |
