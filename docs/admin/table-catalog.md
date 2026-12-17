@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 758 Tabellen, 9888 Spalten.**
+**31 Schemas, 759 Tabellen, 9905 Spalten.**
 
 ## Schemas
 
@@ -39,7 +39,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_hr` | `hr` | 30 | 361 |
 | `domain_hrm` | `hr` | 3 | 32 |
 | `domain_integration` | `platform` | 6 | 67 |
-| `domain_inventory` | `inventory` | 89 | 1233 |
+| `domain_inventory` | `inventory` | 90 | 1250 |
 | `domain_log` | `platform` | 4 | 60 |
 | `domain_logistics` | `logistics` | 8 | 92 |
 | `domain_meldewesen` | `finance` | 2 | 21 |
@@ -425,6 +425,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_inventory.artikel_funktionale_gruppen` | `app/infrastructure/models/__init__.py`, `app/services/funktionale_gruppen.py` | `app/services/funktionale_gruppen.py` | — |
 | `domain_inventory.artikel_kennungen` | `app/api/v1/endpoints/scan.py`, `app/infrastructure/models/__init__.py`, `app/services/articles_service.py`, `app/services/artikel_kennungen.py`, `app/services/katalog/abgleich.py`, `app/services/katalog/lieferantenpreise.py`, `app/services/psm_fristen.py` | `app/services/artikel_kennungen.py` | — |
 | `domain_inventory.artikel_merkmalwerte` | `app/services/artikel_vorlagen.py` | `app/services/artikel_vorlagen.py` | — |
+| `domain_inventory.artikel_pflichtdokumente` | `app/services/artikel_pflichtdokumente.py` | `app/services/artikel_pflichtdokumente.py` | — |
 | `domain_inventory.artikel_rollen` | `app/services/artikel_rollen.py` | `app/services/artikel_rollen.py` | — |
 | `domain_inventory.artikel_vorlagen` | `app/services/artikel_vorlagen.py` | `app/services/artikel_vorlagen.py` | — |
 | `domain_inventory.bestandsbuchung_schluessel` | `app/services/bestandsbuchung_schluessel.py` | `app/services/bestandsbuchung_schluessel.py` | — |
@@ -1245,6 +1246,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `artikel_funktionale_gruppen` | `inventory` | native | `tenant_id`, `artikel_id`, `gruppenart` | tenant_id, artikel_id, gruppenart, gruppe_id |
 | `artikel_kennungen` | `inventory` | native | `id` | id, tenant_id, artikel_id, typ, code, mengeneinheit, aussteller_nr, hauptkennung, gueltig_ab, gueltig_bis, bemerkung, angelegt_von, angelegt_am |
 | `artikel_merkmalwerte` | `inventory` | native | `artikel_id`, `merkmal_id` | tenant_id, artikel_id, merkmal_id, wert, quelle, geaendert_am |
+| `artikel_pflichtdokumente` | `inventory` | native | `id` | id, tenant_id, artikel_id, dokumentart, bezeichnung, fassung, dateiname, mime_type, inhalt, groesse, sha256, gueltig_ab, gueltig_bis, beilage_belegarten, quelle, angelegt_von, angelegt_am |
 | `artikel_rollen` | `inventory` | native | `tenant_id`, `artikel_id`, `rolle` | tenant_id, artikel_id, rolle, angelegt_von, angelegt_am |
 | `artikel_vorlagen` | `inventory` | native | `id` | id, tenant_id, warengruppe_id, bezeichnung, aktiv, angelegt_von, angelegt_am |
 | `bestandsbuchung_schluessel` | `inventory` | native | `tenant_id`, `schluessel` | tenant_id, schluessel, bewegung_id, erstellt_am |
