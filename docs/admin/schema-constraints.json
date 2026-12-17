@@ -12413,6 +12413,83 @@
     ]
    ]
   },
+  "domain_inventory.artikel_pflichtdokumente": {
+   "regeln": [
+    [
+     "check",
+     "ck_pflichtdokumente_art",
+     "CHECK (((dokumentart)::text = ANY ((ARRAY['sicherheitsdatenblatt'::character varying, 'gebrauchsanleitung'::character varying, 'kennzeichnung'::character varying, 'anwendungsbestimmungen'::character varying, 'gefahrgut'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_pflichtdokumente_belegarten",
+     "CHECK ((beilage_belegarten <@ ARRAY['sales_offer'::text, 'sales_order'::text, 'sales_delivery'::text, 'sales_invoice'::text, 'sales_credit_memo'::text]))"
+    ],
+    [
+     "check",
+     "ck_pflichtdokumente_bezeichnung",
+     "CHECK ((length(btrim((bezeichnung)::text)) > 0))"
+    ],
+    [
+     "check",
+     "ck_pflichtdokumente_dateiname",
+     "CHECK (((dateiname)::text ~* '^[^/\\\\]+\\.pdf$'::text))"
+    ],
+    [
+     "check",
+     "ck_pflichtdokumente_groesse",
+     "CHECK (((groesse = octet_length(inhalt)) AND ((groesse >= 5) AND (groesse <= 10485760))))"
+    ],
+    [
+     "check",
+     "ck_pflichtdokumente_gueltigkeit",
+     "CHECK (((gueltig_bis IS NULL) OR (gueltig_bis >= gueltig_ab)))"
+    ],
+    [
+     "check",
+     "ck_pflichtdokumente_mime",
+     "CHECK (((mime_type)::text = 'application/pdf'::text))"
+    ],
+    [
+     "check",
+     "ck_pflichtdokumente_pdf",
+     "CHECK ((SUBSTRING(inhalt FROM 1 FOR 5) = '\\x255044462d'::bytea))"
+    ],
+    [
+     "check",
+     "ck_pflichtdokumente_sha256",
+     "CHECK (((sha256)::text = encode(sha256(inhalt), 'hex'::text)))"
+    ],
+    [
+     "fremdschluessel",
+     "fk_pflichtdokumente_artikel",
+     "FOREIGN KEY (artikel_id, tenant_id) REFERENCES domain_inventory.articles(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "primaerschluessel",
+     "artikel_pflichtdokumente_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "artikel_pflichtdokumente_pkey",
+     "CREATE UNIQUE INDEX artikel_pflichtdokumente_pkey ON domain_inventory.artikel_pflichtdokumente USING btree (id)"
+    ],
+    [
+     "ix_pflichtdokumente_artikel",
+     "CREATE INDEX ix_pflichtdokumente_artikel ON domain_inventory.artikel_pflichtdokumente USING btree (artikel_id, tenant_id)"
+    ],
+    [
+     "uq_pflichtdokumente_inhalt",
+     "CREATE UNIQUE INDEX uq_pflichtdokumente_inhalt ON domain_inventory.artikel_pflichtdokumente USING btree (tenant_id, artikel_id, dokumentart, sha256)"
+    ],
+    [
+     "uq_pflichtdokumente_laufend",
+     "CREATE UNIQUE INDEX uq_pflichtdokumente_laufend ON domain_inventory.artikel_pflichtdokumente USING btree (tenant_id, artikel_id, dokumentart) WHERE (gueltig_bis IS NULL)"
+    ]
+   ]
+  },
   "domain_inventory.artikel_rollen": {
    "regeln": [
     [

@@ -8,6 +8,9 @@ Rechnung, Gutschrift, Bestellung, Wareneingang, Eingangsrechnung, Einkaufsgutsch
 * Versand ueber den einen Mailweg ``mail_versand.sende_mail`` (Postfach des Mandanten je Verwendung ``verkauf`` bzw.
   ``einkauf``, Freigaben des Postfachs); das PDF ist dasselbe wie beim Belegdruck.
 * Kein Erfolg ohne Versand: Scheitert die Mail, scheitert die Aktion.
+* Pflichtdokumente der Positionsartikel (Sicherheitsdatenblatt, Gebrauchsanleitung ...) liegen unveraendert bei,
+  wenn sie am Belegdatum gelten und der Belegart beiliegen sollen (ADR artikelvarianten-katalogquellen-20261215,
+  Punkt 31); sind sie zusammen zu gross, wird nicht ohne sie versandt.
 """
 from __future__ import annotations
 
@@ -23,6 +26,7 @@ from app.auth.deps import get_current_user
 from app.core.belegvertrag import BELEGARTEN
 from app.core.database import get_db
 from app.core.tenant import get_tenant_id
+from app.services import artikel_pflichtdokumente as pflicht
 from app.services.mask_action_runtime_service import MaskActionResult, run_delegated_mask_action
 
 router = APIRouter(tags=["belege", "mask-actions"])
@@ -84,6 +88,11 @@ async def beleg_versenden(belegart: str, entity_id: str, body: dict[str, Any] = 
             return eigen
         return partner_email(session, tid, variante.partnerrolle, beleg.partner.nummer if beleg.partner else None)
 
+    def _beilagen(session: Session, beleg, tid: str) -> list[pflicht.Beilage]:
+        """Pflichtdokumente der Positionsartikel am Belegdatum (ADR Punkt 31): sie gehen unveraendert mit."""
+        return pflicht.beilagen(session, tid, belegart, beleg.belegdatum,
+                                (p.artikel_nr for p in beleg.positionen))
+
     def _kanal(payload: dict) -> str:
         return str(payload.get("kanal") or "email").strip().lower()
 
@@ -106,6 +115,9 @@ async def beleg_versenden(belegart: str, entity_id: str, body: dict[str, Any] = 
         if not empfaenger or "@" not in empfaenger:
             return [{"field": "empfaenger", "message": "Keine E-Mail-Adresse beim Partner hinterlegt.",
                      "severity": "blocking"}]
+        zu_gross = pflicht.beilagen_pruefen(_beilagen(session, beleg, tid))
+        if zu_gross:
+            return [{"field": "_entity", "message": zu_gross, "severity": "blocking"}]
         return []
 
     def ausfuehren(session: Session, payload: dict, eid: str, tid: str) -> str:
@@ -118,16 +130,22 @@ async def beleg_versenden(belegart: str, entity_id: str, body: dict[str, Any] = 
             return _versand_bestellung(session, tid, eid, titel, payload, nutzer)
         empfaenger = _empfaenger(session, beleg, payload, tid) or ""
         nachricht = str(payload.get("nachricht") or "").strip() or f"Anbei {titel}."
+        beilagen = _beilagen(session, beleg, tid)
+        if beilagen:
+            nachricht += "\n\nBeigefuegt: " + ", ".join(
+                f"{pflicht.ARTEN[b.dokumentart]} zu Artikel {b.artikel_nr}" for b in beilagen) + "."
         sende_mail(empfaenger, titel, nachricht, db=session, tenant_id=tid,
                    verwendung="einkauf" if variante.richtung == "einkauf" else "verkauf", nutzer=nutzer,
                    anhaenge=[(f"{belegart}_{beleg.beleg_nr}.pdf".replace("/", "-"), beleg_pdf(beleg),
-                              "application/pdf")])
+                              "application/pdf"), *pflicht.anhaenge(session, tid, beilagen)])
         if belegart == "purchase_order":
             from modules.einkauf.services.versand_service import _kommunikation_eintragen, bestellung_aus_docflow
 
             _kommunikation_eintragen(session, bestellung_aus_docflow(session, tid, eid),
                                      {"status": "gesendet", "versand_art": "email", "empfaenger": empfaenger,
                                       "betreff": titel}, nutzer if isinstance(nutzer, dict) else None)
+        if beilagen:
+            return f"{titel} an {empfaenger} versandt, {len(beilagen)} Pflichtdokument(e) beigelegt."
         return f"{titel} an {empfaenger} versandt."
 
     return await run_delegated_mask_action(

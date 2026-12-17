@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1063,
+    "actions": 1065,
     "screens_with_actions": 500,
     "domains": 52
   },
@@ -5042,6 +5042,56 @@
         "method": "POST",
         "permission": "artikel.merkmal.setzen",
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:artikel/stamm:pflichtdokument_beenden",
+      "label": "Pflichtdokument beenden",
+      "description": "Pflichtdokument beenden (artikel/stamm)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "artikel/stamm",
+      "intent_phrases": [
+        "Pflichtdokument beenden"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "artikel/stamm",
+        "actionKey": "pflichtdokument_beenden",
+        "commandEndpoint": "/api/v1/articles/{entity_id}/pflichtdokumente/actions/beenden",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "artikel.pflichtdokument.beenden",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:artikel/stamm:pflichtdokument_hinterlegen",
+      "label": "Pflichtdokument hinterlegen",
+      "description": "Pflichtdokument hinterlegen (artikel/stamm)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "artikel/stamm",
+      "intent_phrases": [
+        "Pflichtdokument hinterlegen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "artikel/stamm",
+        "actionKey": "pflichtdokument_hinterlegen",
+        "commandEndpoint": "/api/v1/articles/{entity_id}/pflichtdokumente",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "artikel.pflichtdokument.create",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {

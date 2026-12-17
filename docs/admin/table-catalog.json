@@ -32679,6 +32679,7 @@
             "app/seeds/inventory_seed.py",
             "app/services/agri_flush_booking.py",
             "app/services/artikel_kennungen.py",
+            "app/services/artikel_pflichtdokumente.py",
             "app/services/artikel_vorlagen.py",
             "app/services/beleg_artikel.py",
             "app/services/beleg_positionsauswahl.py",
@@ -33222,6 +33223,117 @@
           ],
           "written_by": [
             "app/services/artikel_vorlagen.py"
+          ]
+        },
+        "artikel_pflichtdokumente": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "artikel_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "dokumentart",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "fassung",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "dateiname",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "mime_type",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "inhalt",
+              "nullable": false,
+              "type": "bytea"
+            },
+            {
+              "name": "groesse",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "sha256",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "gueltig_ab",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "beilage_belegarten",
+              "nullable": false,
+              "type": "ARRAY"
+            },
+            {
+              "name": "quelle",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "artikel_id",
+              "references": "domain_inventory.articles.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.articles.tenant_id"
+            }
+          ],
+          "owner_domain": "inventory",
+          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/artikel_pflichtdokumente.py"
+          ],
+          "written_by": [
+            "app/services/artikel_pflichtdokumente.py"
           ]
         },
         "artikel_rollen": {
