@@ -119,10 +119,10 @@
     "app/seeds/inventory_seed.py:20"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1556",
-    "app/api/v1/endpoints/compat.py:1563",
-    "app/api/v1/endpoints/compat.py:1570",
-    "app/api/v1/endpoints/compat.py:1593"
+    "app/api/v1/endpoints/compat.py:1555",
+    "app/api/v1/endpoints/compat.py:1562",
+    "app/api/v1/endpoints/compat.py:1569",
+    "app/api/v1/endpoints/compat.py:1592"
    ],
    "gemeinsam_stellen": [],
    "daten": {
@@ -318,10 +318,10 @@
     "app/seeds/inventory_seed.py:20"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1556",
-    "app/api/v1/endpoints/compat.py:1563",
-    "app/api/v1/endpoints/compat.py:1570",
-    "app/api/v1/endpoints/compat.py:1593"
+    "app/api/v1/endpoints/compat.py:1555",
+    "app/api/v1/endpoints/compat.py:1562",
+    "app/api/v1/endpoints/compat.py:1569",
+    "app/api/v1/endpoints/compat.py:1592"
    ],
    "gemeinsam_stellen": [],
    "daten": {
@@ -1228,10 +1228,10 @@
     "services/crm-core/app/api/v1/endpoints/leads.py:127"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1556",
-    "app/api/v1/endpoints/compat.py:1563",
-    "app/api/v1/endpoints/compat.py:1570",
-    "app/api/v1/endpoints/compat.py:1593",
+    "app/api/v1/endpoints/compat.py:1555",
+    "app/api/v1/endpoints/compat.py:1562",
+    "app/api/v1/endpoints/compat.py:1569",
+    "app/api/v1/endpoints/compat.py:1592",
     "app/services/mcp_execution_service.py:3138",
     "modules/agrar/services/tax_profile_service.py:159",
     "modules/agrar/services/tax_profile_service.py:175"
@@ -1390,10 +1390,10 @@
     "services/crm-core/app/api/v1/endpoints/leads.py:127"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1556",
-    "app/api/v1/endpoints/compat.py:1563",
-    "app/api/v1/endpoints/compat.py:1570",
-    "app/api/v1/endpoints/compat.py:1593",
+    "app/api/v1/endpoints/compat.py:1555",
+    "app/api/v1/endpoints/compat.py:1562",
+    "app/api/v1/endpoints/compat.py:1569",
+    "app/api/v1/endpoints/compat.py:1592",
     "app/services/mcp_execution_service.py:3138"
    ],
    "gemeinsam_stellen": [
@@ -1497,10 +1497,10 @@
     "services/crm-core/app/api/v1/endpoints/leads.py:127"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1556",
-    "app/api/v1/endpoints/compat.py:1563",
-    "app/api/v1/endpoints/compat.py:1570",
-    "app/api/v1/endpoints/compat.py:1593",
+    "app/api/v1/endpoints/compat.py:1555",
+    "app/api/v1/endpoints/compat.py:1562",
+    "app/api/v1/endpoints/compat.py:1569",
+    "app/api/v1/endpoints/compat.py:1592",
     "app/services/mcp_execution_service.py:3138"
    ],
    "gemeinsam_stellen": [
@@ -1729,10 +1729,10 @@
     "app/finance/router.py:431"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1556",
-    "app/api/v1/endpoints/compat.py:1563",
-    "app/api/v1/endpoints/compat.py:1570",
-    "app/api/v1/endpoints/compat.py:1593",
+    "app/api/v1/endpoints/compat.py:1555",
+    "app/api/v1/endpoints/compat.py:1562",
+    "app/api/v1/endpoints/compat.py:1569",
+    "app/api/v1/endpoints/compat.py:1592",
     "app/services/mcp_execution_service.py:3138"
    ],
    "gemeinsam_stellen": [
@@ -2863,10 +2863,10 @@
     "app/infrastructure/models/futtermittel_models.py:92"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1556",
-    "app/api/v1/endpoints/compat.py:1563",
-    "app/api/v1/endpoints/compat.py:1570",
-    "app/api/v1/endpoints/compat.py:1593"
+    "app/api/v1/endpoints/compat.py:1555",
+    "app/api/v1/endpoints/compat.py:1562",
+    "app/api/v1/endpoints/compat.py:1569",
+    "app/api/v1/endpoints/compat.py:1592"
    ],
    "gemeinsam_stellen": [
     "app/finance/steuerschluessel.py:293"
