@@ -2368,7 +2368,7 @@
       "version": "1.0.0"
     },
     "artikel/stamm": {
-      "definition_hash": "57e04dedd92c4580fe289848674bdabad23c4ba55c25ffffab1e918a334dbe88",
+      "definition_hash": "fb461477b16bc9e1769bf9a967855ef22418bf2995d72f6f2b0270cb3ca23a3a",
       "gates_passed": [
         "A",
         "B",

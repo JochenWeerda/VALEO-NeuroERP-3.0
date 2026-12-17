@@ -68,11 +68,16 @@ prozesse:
       Variante = Handelsartikel mit vorlage_id; Identitaetskombination je Vorlage eindeutig, Varianten nur einzeln;
       Hauptartikel ohne Vorlage unveraendert bebuchbar; Artikelmaske mit Registern Merkmale und Aenderungen (A2a).
       Belegposition traegt article_id und Merkmal-Abbild, nach Buchung festgeschrieben (A2b).
+      Analyse-Istwerte (A4c): Protein, Feuchte, Schadex, Fremdstoffe und Sonstiges stehen nicht mehr am Artikel
+      (Register Qualitaet), sondern an der Charge (quality_lot_profiles) und im Qualitaetsprotokoll der Annahme;
+      Rationsvorschlag rechnet Rohasche nicht mehr aus dem Schadindex.
     luecken:
       - text: Lagerbewegungen referenzieren die Artikel-ID; Artikel-ID Pflicht fuer Artikelzeilen
         prio: P2
       - text: Sichtabnahme Variante anlegen und Register Merkmale/Aenderungen
         prio: P2
+      - text: Chargenmaske lager/charge zeigt die Qualitaetswerte der Charge noch nicht (Register Qualitaet)
+        prio: P3
   - id: ST-05
     name: Kennungen - mehrere GTIN je Artikel und Verpackung, Hersteller-, BVL- und STV-Nummern
     l3: Artikel > EAN, Lieferanten-Artikel

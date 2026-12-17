@@ -214,11 +214,6 @@ async def create_article(
         lager_lagerdauer_tage=article_data.lager_lagerdauer_tage,
         lager_zentral=article_data.lager_zentral,
         lager_silo=article_data.lager_silo,
-        analyse_protein=article_data.analyse_protein,
-        analyse_feuchtigkeit=article_data.analyse_feuchtigkeit,
-        analyse_schadex=article_data.analyse_schadex,
-        analyse_fremdstoffe=article_data.analyse_fremdstoffe,
-        analyse_sonstiges=article_data.analyse_sonstiges,
         # New search filter fields
         kunden_artikelnummer=article_data.kunden_artikelnummer,
         verwendungszweck=article_data.verwendungszweck,

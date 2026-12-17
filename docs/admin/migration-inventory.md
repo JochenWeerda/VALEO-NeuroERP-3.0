@@ -117,6 +117,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `artikel_einheiten_rollen_20261216` | Einheiten je Zweck, Umrechnung mit Gueltigkeit, Artikelrollen (ADR artikelvarianten-katalogquellen-20261215, A3). |
 | `artikel_kennungen_20261215` | Artikelkennungen als eigene Tabelle (ADR artikelvarianten-katalogquellen-20261215, Punkt 8; Schritt A1). |
 | `artikel_merkmale_einort_20261215` | Artikelmerkmale je an einem Ort (Plan 15.12.2026, Paket 2.1; Coverage-Matrix Artikelmodell Abschnitt 6). |
+| `artikel_ohne_analyse_istwerte_20261217` | Artikel ohne Analyse-Istwerte (ADR artikelvarianten-katalogquellen-20261215, Punkt 14; A4c). |
 | `artikel_pflichtdokumente_20261217` | Artikelbezogene Pflichtdokumente (ADR artikelvarianten-katalogquellen-20261215, Punkt 31; Schritt D1). |
 | `artikel_redundanzen_20261214` | Redundanzen am Artikel abloesen (Spec preisbezug-saatguteinheiten-20261210, PR 6; Abschnitt 2, letzte Zeile). |
 | `artikel_steuerschluessel_20261013` | Artikel tragen Steuerschluessel statt eines Prozentsatzes. |

@@ -861,10 +861,9 @@ async def berechne_naehrwerte(
                 props = json.loads(artikel.custom_properties)
             except Exception:
                 props = {}
-        # Protein aus Analyse-Feld (analyse_protein) oder custom_properties
-        w_cp += float(artikel.analyse_protein or props.get("rohprotein", 180)) * w
+        w_cp += float(props.get("rohprotein", 180)) * w
         w_cl += float(props.get("rohfett", 30)) * w
-        w_ca += float(props.get("rohasche", artikel.analyse_schadex or 70)) * w
+        w_ca += float(props.get("rohasche", 70)) * w  # Schadex ist ein Schadindex, keine Rohasche
         w_zucker += float(props.get("zucker", 50)) * w
         w_staerke += float(props.get("staerke", 0)) * w
         if props.get("adfom"):

@@ -32841,31 +32841,6 @@
               "type": "boolean"
             },
             {
-              "name": "analyse_protein",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "analyse_feuchtigkeit",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "analyse_schadex",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "analyse_fremdstoffe",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "analyse_sonstiges",
-              "nullable": true,
-              "type": "text"
-            },
-            {
               "name": "steuerschluessel_verkauf",
               "nullable": true,
               "type": "character varying"

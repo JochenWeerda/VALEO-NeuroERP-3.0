@@ -30,11 +30,6 @@ ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS lager_max_tempera
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS lager_lagerdauer_tage INTEGER;
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS lager_zentral BOOLEAN DEFAULT false;
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS lager_silo BOOLEAN DEFAULT false;
-ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS analyse_protein DECIMAL(5,2);
-ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS analyse_feuchtigkeit DECIMAL(5,2);
-ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS analyse_schadex DECIMAL(5,2);
-ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS analyse_fremdstoffe DECIMAL(5,2);
-ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS analyse_sonstiges TEXT;
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS ean_code VARCHAR(50);
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS alt_ean_code VARCHAR(50);
 ALTER TABLE domain_inventory.articles ADD COLUMN IF NOT EXISTS kunden_artikelnummer VARCHAR(50);

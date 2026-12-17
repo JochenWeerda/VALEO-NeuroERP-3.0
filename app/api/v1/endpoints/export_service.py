@@ -211,7 +211,7 @@ def _export_futtermittel_einzel(db: Session, tenant_id: str, filt: Optional[Expo
     q = text("""
         SELECT id, article_number, name, category, unit,
                sales_price, purchase_price, hersteller,
-               analyse_protein, analyse_feuchtigkeit, naehrwertangaben,
+               naehrwertangaben,
                chargenpflicht, gmp_plus_relevanz, created_at
         FROM domain_inventory.articles
         WHERE tenant_id = :tenant_id AND is_active = true
@@ -229,12 +229,10 @@ def _export_futtermittel_einzel(db: Session, tenant_id: str, filt: Optional[Expo
             "vk_preis": _safe_str(row[5]),
             "ek_preis": _safe_str(row[6]),
             "hersteller": _safe_str(row[7]),
-            "protein_pct": _safe_str(row[8]),
-            "feuchtigkeit_pct": _safe_str(row[9]),
-            "naehrwertangaben": _safe_str(row[10]),
-            "chargenpflicht": _safe_str(row[11]),
-            "gmp_plus": _safe_str(row[12]),
-            "erstellt_am": _safe_str(row[13]),
+            "naehrwertangaben": _safe_str(row[8]),
+            "chargenpflicht": _safe_str(row[9]),
+            "gmp_plus": _safe_str(row[10]),
+            "erstellt_am": _safe_str(row[11]),
         })
     return out
 

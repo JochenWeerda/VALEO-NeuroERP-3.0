@@ -107,11 +107,6 @@ def _mock_article(
     m.lager_lagerdauer_tage = None
     m.lager_zentral = False
     m.lager_silo = True
-    m.analyse_protein = True
-    m.analyse_feuchtigkeit = True
-    m.analyse_schadex = False
-    m.analyse_fremdstoffe = False
-    m.analyse_sonstiges = None
     m.ean_code = None
     m.kunden_artikelnummer = None
     m.verwendungszweck = None
