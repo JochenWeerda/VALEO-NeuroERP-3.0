@@ -438,25 +438,67 @@ def build_personal_mitarbeiter_stamm() -> dict[str, Any]:
 
 
 def build_agrar_psm_stamm() -> dict[str, Any]:
-    return _stamm(
-        screen_id="agrar/psm",
-        domain="agrar",
-        title="PSM",
-        subtitle="Pflanzenschutzmittel",
-        endpoint="/api/v1/agrar/psm/{entity_id}",
-        identity="mittel",
-        felder=[
-        _feld("mittel", "Mittel"),
-        _feld("wirkstoff", "Wirkstoff"),
-        _feld("zulassungsnummer", "Zulassung"),
-        _feld("status", "Status"),
+    """Zulassung eines Pflanzenschutzmittels aus dem regulatorischen PSM-Stamm (ADR artikelvarianten-katalogquellen-
+    20261215, Punkt 33; A4b): neuester BVL-Datenstand, nur lesend - geaendert wird der Stamm nur durch den Import."""
+    from app.core.stamm_object_page_parent import stamm_lazy_table_tab  # noqa: PLC0415
+
+    basis = "/api/v1/stammdaten/psm-stamm/mittel/{entity_id}"
+    felder = [
+        _feld("kennr", "Zulassungsnummer", readOnly=True), _feld("mittelname", "Mittel", readOnly=True),
+        _feld("wirkstoffe", "Wirkstoffe", readOnly=True), _feld("formulierung_art", "Formulierung", readOnly=True),
+        _feld("status", "Status", readOnly=True), _feld("zul_erstmalig_am", "Zugelassen seit", "date", readOnly=True),
+        _feld("zul_ende", "Zulassung bis", "date", readOnly=True),
+        _feld("aufbrauchfrist", "Aufbrauchfrist", "date", readOnly=True),
+        _feld("signalwort", "Signalwort", readOnly=True),
+        _feld("anzahl_anwendungen", "Anwendungen", "number", readOnly=True),
+        _feld("datenstand", "BVL-Datenstand", "date", readOnly=True),
+        _feld("quellenangabe", "Quelle", readOnly=True),
+    ]
+    return build_stamm_object_page(
+        screen_id="agrar/psm", domain="agrar", title="Pflanzenschutzmittel", subtitle="Zulassung (BVL)",
+        table_profile="standard", identity_field="mittelname",
+        data_sources=[
+            stamm_entity_source(basis + "/kopf"),
+            stamm_tab_source("anwendungen", basis + "/anwendungen", page_size=500),
+            stamm_tab_source("wirkstoffe", basis + "/wirkstoffe"),
+            stamm_tab_source("kennzeichnung", basis + "/kennzeichnung", page_size=500),
+        ],
+        tabs=[
+            stamm_kopf_tab(felder),
+            stamm_lazy_table_tab(key="anwendungen", label="Anwendungen", data_source_key="anwendungen",
+                                 server_pagination=False, columns=[
+                {"key": "awg_id", "label": "Anwendung", "width": 150, "sortable": True},
+                {"key": "anwendungsbereich", "label": "Bereich", "width": 120, "filterable": True},
+                {"key": "kulturen", "label": "Kulturen", "width": 240, "filterable": True},
+                {"key": "schadorganismen", "label": "Schadorganismen", "width": 240, "filterable": True},
+                {"key": "aufwand", "label": "Aufwand", "width": 130},
+                {"key": "wartezeit", "label": "Wartezeit (Tage)", "width": 130},
+                {"key": "anwendungen_max", "label": "Anw. je Vegetation", "width": 110},
+                {"key": "auflagen", "label": "Auflagen", "width": 200},
+                {"key": "zul_ende", "label": "Gilt bis", "renderKind": "date"},
+            ]),
+            stamm_lazy_table_tab(key="wirkstoffe", label="Wirkstoffe", data_source_key="wirkstoffe",
+                                 server_pagination=False, columns=[
+                {"key": "wirkstoffname", "label": "Wirkstoff", "width": 220, "sortable": True},
+                {"key": "gehalt", "label": "Gehalt", "numeric": True, "width": 100},
+                {"key": "einheit", "label": "Einheit", "width": 90},
+                {"key": "wirknr", "label": "Wirkstoff-Nr.", "width": 110},
+                {"key": "genehmigt", "label": "Genehmigt", "width": 90},
+            ]),
+            stamm_lazy_table_tab(key="kennzeichnung", label="Kennzeichnung und Auflagen",
+                                 data_source_key="kennzeichnung", server_pagination=False, columns=[
+                {"key": "art", "label": "Art", "width": 160, "filterable": True},
+                {"key": "code", "label": "Kode / Text", "width": 420},
+            ]),
         ],
         edit_permission="agrar.psm.update",
-        test_id="agrar-psm-stamm",
-        purpose="PSM-Stammdaten fuer Agrar.",
-        prompts=['Welche Zulassung hat PSM {entity_id}?'],
+        no_workflow_reason="Amtlicher Referenzbestand ohne eigenen Ablauf.",
+        business_purpose=("Zulassung eines Pflanzenschutzmittels zum BVL-Datenstand: Wirkstoffe, Anwendungen mit "
+                          "Kulturen, Aufwand und Wartezeit, Auflagen und Kennzeichnung."),
+        example_prompts=["Fuer welche Kulturen ist Mittel {entity_id} zugelassen?",
+                         "Welche Wartezeit hat Mittel {entity_id} in Winterweizen?"],
+        test_id="agrar-psm-stamm", bundle_group="agrar",
     )
-
 
 
 def build_crm_aktivitaet_stamm() -> dict[str, Any]:
