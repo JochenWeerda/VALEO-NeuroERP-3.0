@@ -5,7 +5,7 @@
     "domain": "agrar",
     "mode": "list",
     "title": "Saatgut",
-    "subtitle": "Sorten, Zulassungen und Bestand",
+    "subtitle": "Sorten, Zulassungen und Zuechter",
     "adapter": {
       "type": "native",
       "sourceId": "agrar/saatgut-liste",
@@ -94,20 +94,6 @@
             "label": "EU",
             "renderKind": "boolean",
             "priority": "tertiary"
-          },
-          {
-            "key": "vk_preis",
-            "label": "VK-Preis",
-            "numeric": true,
-            "renderKind": "currency",
-            "priority": "secondary"
-          },
-          {
-            "key": "verfuegbar",
-            "label": "Verfuegbar",
-            "numeric": true,
-            "sortable": true,
-            "priority": "secondary"
           }
         ],
         "rowActions": [],
@@ -116,10 +102,10 @@
     ],
     "noWorkflowReason": "Stammdatenliste ohne eigenen Ablauf.",
     "agentContract": {
-      "businessPurpose": "Saatgut-Sorten mit Zulassung, Preis und verfuegbarem Bestand finden.",
+      "businessPurpose": "Saatgut-Sorten mit Zulassung und Zuechter finden; Preis und Bestand fuehrt der Artikel.",
       "examplePrompts": [
         "Welche Weizensorten haben BSA-Zulassung?",
-        "Welches Saatgut ist knapp?"
+        "Welche Sorten sind von Zuechter X?"
       ],
       "sensitiveFields": [],
       "testSelectors": {

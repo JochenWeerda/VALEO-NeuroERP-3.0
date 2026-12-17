@@ -301,23 +301,8 @@ async def get_saatgut_stats(
     for approval_type, count in approvals:
         approval_stats[approval_type or "Keine Zulassung"] = count
 
-    # Stock stats
-    stock_stats = db.query(
-        func.sum(SaatgutModel.lagerbestand),
-        func.sum(SaatgutModel.verfuegbar),
-        func.avg(SaatgutModel.vk_preis)
-    ).filter(
-        SaatgutModel.tenant_id == effective_tenant,
-        SaatgutModel.ist_aktiv == True
-    ).first()
-
     return {
         "total_saatgut": sum(type_stats.values()),
         "by_type": type_stats,
         "by_approval": approval_stats,
-        "stock_summary": {
-            "total_stock": float(stock_stats[0] or 0),
-            "available_stock": float(stock_stats[1] or 0),
-            "avg_price": float(stock_stats[2] or 0)
-        }
     }

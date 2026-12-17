@@ -124743,18 +124743,6 @@
             "description": "Min dosage",
             "title": "Dosierung Min"
           },
-          "ek_preis": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Purchase price",
-            "title": "Ek Preis"
-          },
           "erklaerung_landwirt_erforderlich": {
             "anyOf": [
               {
@@ -124899,18 +124887,6 @@
             ],
             "description": "Last update timestamp",
             "title": "Updated At"
-          },
-          "vk_preis": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Sales price",
-            "title": "Vk Preis"
           },
           "waehrung": {
             "anyOf": [
@@ -125087,22 +125063,6 @@
             "description": "Min dosage",
             "title": "Dosierung Min"
           },
-          "ek_preis": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Purchase price",
-            "title": "Ek Preis"
-          },
           "erklaerung_landwirt_erforderlich": {
             "default": false,
             "description": "Farmer's declaration required",
@@ -125144,20 +125104,6 @@
             "title": "Kulturen",
             "type": "array"
           },
-          "lagerbestand": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "default": 0,
-            "description": "Stock quantity",
-            "title": "Lagerbestand"
-          },
           "mittel_typ": {
             "description": "Product type",
             "maxLength": 50,
@@ -125187,29 +125133,6 @@
           "tenant_id": {
             "description": "Tenant ID",
             "title": "Tenant Id",
-            "type": "string"
-          },
-          "vk_preis": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Sales price",
-            "title": "Vk Preis"
-          },
-          "waehrung": {
-            "default": "EUR",
-            "description": "Currency",
-            "maxLength": 3,
-            "title": "Waehrung",
             "type": "string"
           },
           "wartezeit": {
@@ -125389,21 +125312,6 @@
             ],
             "title": "Dosierung Min"
           },
-          "ek_preis": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ek Preis"
-          },
           "erklaerung_landwirt_erforderlich": {
             "anyOf": [
               {
@@ -125477,21 +125385,6 @@
             ],
             "title": "Kulturen"
           },
-          "lagerbestand": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Lagerbestand"
-          },
           "mittel_typ": {
             "anyOf": [
               {
@@ -125528,33 +125421,6 @@
               }
             ],
             "title": "Rotations Empfehlung"
-          },
-          "vk_preis": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Vk Preis"
-          },
-          "waehrung": {
-            "anyOf": [
-              {
-                "maxLength": 3,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Waehrung"
           },
           "wartezeit": {
             "anyOf": [
@@ -154302,18 +154168,6 @@
             "description": "Deletion timestamp",
             "title": "Deleted At"
           },
-          "ek_preis": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Purchase price",
-            "title": "Ek Preis"
-          },
           "eu_zulassung": {
             "default": false,
             "description": "EU approval",
@@ -154343,48 +154197,11 @@
             "description": "Germination capacity %",
             "title": "Keimfaehigkeit"
           },
-          "lagerbestand": {
-            "default": 0,
-            "description": "Stock quantity",
-            "title": "Lagerbestand",
-            "type": "string"
-          },
-          "lagerort": {
-            "anyOf": [
-              {
-                "maxLength": 100,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Storage location",
-            "title": "Lagerort"
-          },
-          "mindestabnahme": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Minimum order quantity",
-            "title": "Mindestabnahme"
-          },
           "name": {
             "description": "Product name",
             "maxLength": 200,
             "minLength": 1,
             "title": "Name",
-            "type": "string"
-          },
-          "reserviert": {
-            "default": 0,
-            "description": "Reserved quantity",
-            "title": "Reserviert",
             "type": "string"
           },
           "sorte": {
@@ -154423,31 +154240,6 @@
             ],
             "description": "Last update timestamp",
             "title": "Updated At"
-          },
-          "verfuegbar": {
-            "default": 0,
-            "description": "Available quantity",
-            "title": "Verfuegbar",
-            "type": "string"
-          },
-          "vk_preis": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Sales price",
-            "title": "Vk Preis"
-          },
-          "waehrung": {
-            "default": "EUR",
-            "description": "Currency",
-            "maxLength": 3,
-            "title": "Waehrung",
-            "type": "string"
           },
           "zuechter": {
             "anyOf": [
@@ -154649,22 +154441,6 @@
             "title": "Bsa Zulassung",
             "type": "boolean"
           },
-          "ek_preis": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Purchase price",
-            "title": "Ek Preis"
-          },
           "eu_zulassung": {
             "default": false,
             "description": "EU approval",
@@ -154688,69 +154464,12 @@
             "description": "Germination capacity %",
             "title": "Keimfaehigkeit"
           },
-          "lagerbestand": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "default": 0,
-            "description": "Stock quantity",
-            "title": "Lagerbestand"
-          },
-          "lagerort": {
-            "anyOf": [
-              {
-                "maxLength": 100,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Storage location",
-            "title": "Lagerort"
-          },
-          "mindestabnahme": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Minimum order quantity",
-            "title": "Mindestabnahme"
-          },
           "name": {
             "description": "Product name",
             "maxLength": 200,
             "minLength": 1,
             "title": "Name",
             "type": "string"
-          },
-          "reserviert": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "default": 0,
-            "description": "Reserved quantity",
-            "title": "Reserviert"
           },
           "sorte": {
             "description": "Variety",
@@ -154786,43 +154505,6 @@
             ],
             "description": "Thousand grain mass",
             "title": "Tkm"
-          },
-          "verfuegbar": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "default": 0,
-            "description": "Available quantity",
-            "title": "Verfuegbar"
-          },
-          "vk_preis": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Sales price",
-            "title": "Vk Preis"
-          },
-          "waehrung": {
-            "default": "EUR",
-            "description": "Currency",
-            "maxLength": 3,
-            "title": "Waehrung",
-            "type": "string"
           },
           "zuechter": {
             "anyOf": [
@@ -155299,21 +154981,6 @@
             ],
             "title": "Bsa Zulassung"
           },
-          "ek_preis": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ek Preis"
-          },
           "eu_zulassung": {
             "anyOf": [
               {
@@ -155352,48 +155019,6 @@
             ],
             "title": "Keimfaehigkeit"
           },
-          "lagerbestand": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Lagerbestand"
-          },
-          "lagerort": {
-            "anyOf": [
-              {
-                "maxLength": 100,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Lagerort"
-          },
-          "mindestabnahme": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mindestabnahme"
-          },
           "name": {
             "anyOf": [
               {
@@ -155406,21 +155031,6 @@
               }
             ],
             "title": "Name"
-          },
-          "reserviert": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reserviert"
           },
           "sorte": {
             "anyOf": [
@@ -155449,48 +155059,6 @@
               }
             ],
             "title": "Tkm"
-          },
-          "verfuegbar": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Verfuegbar"
-          },
-          "vk_preis": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Vk Preis"
-          },
-          "waehrung": {
-            "anyOf": [
-              {
-                "maxLength": 3,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Waehrung"
           },
           "zuechter": {
             "anyOf": [

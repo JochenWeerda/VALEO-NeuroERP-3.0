@@ -29,18 +29,6 @@ class SaatgutBase(BaseSchema):
     keimfaehigkeit: Optional[Decimal] = Field(None, ge=0, le=100, description="Germination capacity %")
     aussaatstaerke: Optional[Decimal] = Field(None, ge=0, description="Sowing strength kg/ha")
 
-    # Preise und Konditionen
-    ek_preis: Optional[Decimal] = Field(None, ge=0, description="Purchase price")
-    vk_preis: Optional[Decimal] = Field(None, ge=0, description="Sales price")
-    waehrung: str = Field(default="EUR", max_length=3, description="Currency")
-    mindestabnahme: Optional[Decimal] = Field(None, ge=0, description="Minimum order quantity")
-
-    # Lager
-    lagerbestand: Decimal = Field(default=0, ge=0, description="Stock quantity")
-    reserviert: Decimal = Field(default=0, ge=0, description="Reserved quantity")
-    verfuegbar: Decimal = Field(default=0, ge=0, description="Available quantity")
-    lagerort: Optional[str] = Field(None, max_length=100, description="Storage location")
-
 
 class SaatgutCreate(SaatgutBase):
     """Schema for creating Saatgut"""
@@ -61,14 +49,6 @@ class SaatgutUpdate(BaseSchema):
     tkm: Optional[Decimal] = Field(None, ge=0)
     keimfaehigkeit: Optional[Decimal] = Field(None, ge=0, le=100)
     aussaatstaerke: Optional[Decimal] = Field(None, ge=0)
-    ek_preis: Optional[Decimal] = Field(None, ge=0)
-    vk_preis: Optional[Decimal] = Field(None, ge=0)
-    waehrung: Optional[str] = Field(None, max_length=3)
-    mindestabnahme: Optional[Decimal] = Field(None, ge=0)
-    lagerbestand: Optional[Decimal] = Field(None, ge=0)
-    reserviert: Optional[Decimal] = Field(None, ge=0)
-    verfuegbar: Optional[Decimal] = Field(None, ge=0)
-    lagerort: Optional[str] = Field(None, max_length=100)
     ist_aktiv: Optional[bool] = Field(None)
 
 
@@ -249,12 +229,6 @@ class PSMBase(BaseSchema):
     wirkstoff_gruppe: Optional[str] = Field(None, max_length=50, description="Active ingredient group")
     rotations_empfehlung: Optional[str] = Field(None, description="Rotation recommendation")
 
-    # Preise und Lager
-    ek_preis: Optional[Decimal] = Field(None, ge=0, description="Purchase price")
-    vk_preis: Optional[Decimal] = Field(None, ge=0, description="Sales price")
-    waehrung: str = Field(default="EUR", max_length=3, description="Currency")
-    lagerbestand: Decimal = Field(default=0, ge=0, description="Stock quantity")
-
 
 class PSMCreate(PSMBase):
     """Schema for creating PSM"""
@@ -285,10 +259,6 @@ class PSMUpdate(BaseSchema):
     erklaerung_landwirt_status: Optional[str] = Field(None, max_length=20)
     wirkstoff_gruppe: Optional[str] = Field(None, max_length=50)
     rotations_empfehlung: Optional[str] = Field(None)
-    ek_preis: Optional[Decimal] = Field(None, ge=0)
-    vk_preis: Optional[Decimal] = Field(None, ge=0)
-    waehrung: Optional[str] = Field(None, max_length=3)
-    lagerbestand: Optional[Decimal] = Field(None, ge=0)
     ist_aktiv: Optional[bool] = Field(None)
 
 

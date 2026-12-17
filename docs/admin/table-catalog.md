@@ -17,13 +17,13 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 761 Tabellen, 9928 Spalten.**
+**31 Schemas, 761 Tabellen, 9916 Spalten.**
 
 ## Schemas
 
 | Schema | Domain | Tabellen | Spalten |
 |---|---|---|---|
-| `domain_agrar` | `agrar` | 86 | 1090 |
+| `domain_agrar` | `agrar` | 86 | 1078 |
 | `domain_audit` | `platform` | 1 | 11 |
 | `domain_compliance` | `dms-compliance` | 16 | 200 |
 | `domain_contracts` | `agrar` | 3 | 30 |
@@ -810,8 +810,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `agrar_maschinen` | `agrar` | prefix | `id` | id, tenant_id, customer_id, name, typ, hersteller, modell, baujahr, kennzeichen, fahrgestellnummer, leistung_kw, betriebsstunden, naechste_wartung_stunden, naechste_wartung_datum, status, standort, notiz, ist_aktiv, created_at, updated_at |
 | `agrar_partie_links` | `agrar` | prefix | `id` | id, partie_id, acceptance_id, gross_kg, net_kg, tenant_id |
 | `agrar_partien` | `agrar` | prefix | `id` | id, tenant_id, partie_number, article_id, campaign_id, total_gross_kg, total_net_kg, avg_moisture_pct, avg_impurity_pct, status, created_at |
-| `agrar_psm` | `agrar` | prefix | `id` | id, artikelnummer, name, wirkstoff, mittel_typ, bvl_nummer, zulassung_ablauf, eu_zulassung, kulturen, indikationen, dosierung_min, dosierung_max, wartezeit, bienenschutz, wasserschutz_gebiet, abstand_wohngebaeude, abstand_gewaesser, auflagen, wirkstoff_gruppe, rotations_empfehlung, ek_preis, vk_preis, waehrung, lagerbestand, ist_aktiv, tenant_id, created_at, updated_at, ausgangsstoff_explosivstoffe, erklaerung_landwirt_erforderlich, erklaerung_landwirt_status |
-| `agrar_saatgut` | `agrar` | prefix | `id` | id, artikelnummer, name, sorte, art, zuechter, zulassungsnummer, bsa_zulassung, eu_zulassung, ablauf_zulassung, tkm, keimfaehigkeit, aussaatstaerke, ek_preis, vk_preis, waehrung, mindestabnahme, lagerbestand, reserviert, verfuegbar, lagerort, ist_aktiv, tenant_id, created_at, updated_at |
+| `agrar_psm` | `agrar` | prefix | `id` | id, artikelnummer, name, wirkstoff, mittel_typ, bvl_nummer, zulassung_ablauf, eu_zulassung, kulturen, indikationen, dosierung_min, dosierung_max, wartezeit, bienenschutz, wasserschutz_gebiet, abstand_wohngebaeude, abstand_gewaesser, auflagen, wirkstoff_gruppe, rotations_empfehlung, ist_aktiv, tenant_id, created_at, updated_at, ausgangsstoff_explosivstoffe, erklaerung_landwirt_erforderlich, erklaerung_landwirt_status |
+| `agrar_saatgut` | `agrar` | prefix | `id` | id, artikelnummer, name, sorte, art, zuechter, zulassungsnummer, bsa_zulassung, eu_zulassung, ablauf_zulassung, tkm, keimfaehigkeit, aussaatstaerke, ist_aktiv, tenant_id, created_at, updated_at |
 | `agrar_saatgut_lizenzen` | `agrar` | prefix | `id` | id, saatgut_id, typ, saison, gebuehr_pro_tonne, gesamt_gebuehr, bezahlt, bezahlt_am, tenant_id, created_at |
 | `agrar_sachkunde` | `agrar` | prefix | `id` | id, person_id, sachkunde_typ, zertifikat_nummer, ausgestellt_am, gueltig_bis, aussteller, ist_gueltig, erinnerung_versendet, tenant_id, created_at |
 | `agrar_selbstabrechnung_status_log` | `agrar` | prefix | `id` | id, rechnung_id, old_status, new_status, operator, reason, tenant_id, created_at |

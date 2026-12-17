@@ -757,26 +757,6 @@
               "type": "text"
             },
             {
-              "name": "ek_preis",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "vk_preis",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "waehrung",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "lagerbestand",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
               "name": "ist_aktiv",
               "nullable": true,
               "type": "boolean"
@@ -894,46 +874,6 @@
               "name": "aussaatstaerke",
               "nullable": true,
               "type": "numeric"
-            },
-            {
-              "name": "ek_preis",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "vk_preis",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "waehrung",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "mindestabnahme",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "lagerbestand",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "reserviert",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "verfuegbar",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "lagerort",
-              "nullable": true,
-              "type": "character varying"
             },
             {
               "name": "ist_aktiv",
