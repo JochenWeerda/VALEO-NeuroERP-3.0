@@ -439,7 +439,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `runtime_operations` | Runtime Operations API — Wave 4 AP6 |
 | `saatgut_aufzeichnungen` | Aufzeichnungen nach der Saatgutaufzeichnungsverordnung (SaatAufzV): Ein- und Ausgaenge von Saatgut (S1a). |
 | `saatgutberatung` | Saatgutberatung (Spec preisbezug-saatguteinheiten-20261210, PR 5): EH/ha, Bedarf, Kosten/ha, Gewicht/ha. |
-| `saatzucht` | Saatzucht-Modul — certified seed / seed breeding management stub. |
+| `saatzucht` | Saatzucht: Saatgutpartien mit Aufbereitung, Anerkennung und Etikett (Schritt S1b, 17.12.2026). |
 | `sales_blanket_orders` | Rahmenaufträge / Abrufe (Blanket Orders) — thin-router, sqlalchemy.text(). |
 | `sales_credit` | Kreditlimit-Prüfung & Billing-Status im O2C-Kontext (DOM-SALES-004.3) — read-only. |
 | `sales_credit_notes` | Retouren (SALES-DLV-02/03/04). Gutschriften liegen seit BELEG-052 in DocFlow. |

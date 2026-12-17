@@ -59,7 +59,7 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`stammdaten-artikel.yaml`]
 | P2 | ST-08 | Beratung, Tankmischung, Wasserschutz und Anwendungsprotokoll lesen noch agrar_psm statt des PSM-Stamms | — |
 | P2 | ST-09 | STV-Zahlencode und EU-Kennung aus echten Quellen (Rechteklaerung); Lizenz ohne Doppelzaehlung in der Kalkulation pruefen | — |
 | P2 | ST-10 | BMEcat und DATANORM | — |
-| P2 | ST-11 | Anerkennung der Partie (S1b), Lizenzabrechnung je Sorte aus den Gebuehren je Wirtschaftsjahr (S1c) | — |
+| P2 | ST-11 | Lizenzabrechnung je Sorte aus den Gebuehren je Wirtschaftsjahr (S1c) | — |
 | P2 | ST-11 | Lohnaufbereitung und Auskunft nach Paragraf 10a Abs. 6 SortSchG (S1d) - personenbezogen, erst mit dokumentierter Rechtsgrundlage und Freigabe | — |
 | P2 | ST-12 | Sichtabnahme Register Pflichtdokumente und Hinterlegen per Dateifeld | — |
 | P3 | ST-04 | Chargenmaske lager/charge zeigt die Qualitaetswerte der Charge noch nicht (Register Qualitaet) | — |

@@ -286,6 +286,7 @@
     "app/services/portal_intelligence_service.py",
     "app/services/portal_interessent_service.py",
     "app/services/saatgut_aufzeichnungen.py",
+    "app/services/saatgut_partien.py",
     "app/services/saatgut_position.py",
     "app/services/saatgutberatung.py",
     "app/services/whatsapp_agent_service.py",

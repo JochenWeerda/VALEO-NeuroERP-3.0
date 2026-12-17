@@ -1312,7 +1312,7 @@
       "version": "1.0.0"
     },
     "agrar/partie-historie": {
-      "definition_hash": "ddcaa7e949a8452c1f0e39d4163df6a8d3a688de4eb2a9b2a32b3d01a3cfc0d6",
+      "definition_hash": "f481b579eac8a8a32a1f912f6900f62e01b9fdfc44a87db57b57e5e73553d2eb",
       "gates_passed": [
         "A",
         "B",
@@ -1664,7 +1664,7 @@
       "version": "1.0.0"
     },
     "agrar/saatzucht-partien-liste": {
-      "definition_hash": "cdcaf602533020e4f84621129089fe4484ba2ead25a8657ceec26eb578cc03b2",
+      "definition_hash": "ea2fe8954b2c6855a7b0b355818407147858f14925f8d5c7b7f4954bb111e3c7",
       "gates_passed": [
         "A",
         "B",

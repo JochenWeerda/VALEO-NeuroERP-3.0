@@ -4214,20 +4214,62 @@ def build_finance_skonto_optimizer_liste() -> dict[str, Any]:
     )
 
 def build_agrar_saatzucht_partien_liste() -> dict[str, Any]:
+    """Saatgutpartien von der Anlage bis zur Anerkennung (S1b); die Anerkennung bleibt, wie sie erteilt wurde."""
+    kategorien = [{"value": k, "label": k} for k in ("BS", "VS", "Z1", "Z2", "Z3", "ZA", "Z", "ST", "HS", "BH")]
+    status = [{"value": k, "label": k.capitalize()} for k in ("ANBAU", "ERNTE", "AUFBEREITUNG", "ABGELEHNT",
+                                                              "VERKAUFT", "GESPERRT")]
+    prozent = {"type": "number", "min": 0, "max": 100}
     return _liste(
-        screen_id="agrar/saatzucht-partien-liste", domain="agrar", title="Saatzucht-Partien", subtitle="Partien in der Saatzucht",
-        endpoint="/api/v1/saatzucht/partien", row_route=None, bundle="agrar",
+        screen_id="agrar/saatzucht-partien-liste", domain="agrar", title="Saatgutpartien",
+        subtitle="Vermehrung, Aufbereitung und Anerkennung", endpoint="/api/v1/saatzucht/partien", row_route=None,
+        bundle="agrar",
         columns=[
-            {"key": "id", "label": "ID", "filterable": True, "priority": "secondary"},
-            {"key": "name", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "partie_nr", "label": "Partie", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "sorte_bezeichnung", "label": "Sorte", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "art_code", "label": "Art", "filterable": True, "priority": "secondary"},
+            {"key": "z_stufe", "label": "Kategorie", "filterable": True, "priority": "primary"},
+            {"key": "vermehrungsbetrieb", "label": "Vermehrer", "filterable": True, "priority": "secondary"},
+            {"key": "saatgutmenge_kg", "label": "Menge kg", "renderKind": "number", "priority": "secondary"},
+            {"key": "keimfaehigkeit_prozent", "label": "Keimf. %", "renderKind": "number", "priority": "tertiary"},
+            {"key": "anerkennungsnr", "label": "Anerkennungs-Nr.", "filterable": True, "priority": "primary"},
+            {"key": "anerkennungsdatum", "label": "Anerkannt am", "renderKind": "date", "priority": "secondary"},
             {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
-            {"key": "datum", "label": "Datum", "renderKind": "date", "sortable": True, "priority": "secondary"},
         ],
-        actions=[_EXPORT],
-        row_actions=[],
-        purpose="Saatzucht-Partien: Eintraege finden und Details oeffnen.",
-        prompts=["Welche offenen Saatzucht-Partien?", "Zeige aktuelle Saatzucht-Partien."],
-        no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
+        actions=[
+            {"key": "anlegen", "label": "Partie anlegen", "kind": "primary", "dangerLevel": "moderate",
+             "zone": "header", "permission": "agrar.saatgut_partie.anlegen",
+             "commandEndpoint": "/api/v1/saatzucht/partien", "method": "POST", "inputFields": [
+                 {"key": "sorte_bezeichnung", "label": "Sorte", "type": "text", "required": True},
+                 {"key": "art_code", "label": "Art", "type": "text", "required": True},
+                 {"key": "z_stufe", "label": "Kategorie", "type": "select", "required": True, "options": kategorien},
+                 {"key": "vermehrungsbetrieb", "label": "Vermehrungsbetrieb", "type": "text", "required": True},
+                 {"key": "anbauflaeche_ha", "label": "Anbauflaeche ha", "type": "number", "required": True, "min": 0},
+                 {"key": "saatgutmenge_kg", "label": "Saatgutmenge kg", "type": "number", "required": True, "min": 0},
+                 {"key": "partie_nr", "label": "Partie-Nr. (leer = fortlaufend)", "type": "text"}]},
+            _EXPORT,
+        ],
+        row_actions=[
+            {"key": "werte", "label": "Status und Laborwerte", "dangerLevel": "moderate",
+             "permission": "agrar.saatgut_partie.aendern",
+             "commandEndpoint": "/api/v1/saatzucht/partien/{entity_id}", "method": "PATCH", "inputFields": [
+                 {"key": "status", "label": "Status", "type": "select", "options": status},
+                 {"key": "keimfaehigkeit_prozent", "label": "Keimfaehigkeit %", **prozent},
+                 {"key": "sortenreinheit_prozent", "label": "Sortenreinheit %", **prozent},
+                 {"key": "tkg_gramm", "label": "TKG g", "type": "number", "min": 0},
+                 {"key": "saatgutmenge_kg", "label": "Saatgutmenge kg", "type": "number", "min": 0}],
+             "visibleWhen": {"field": "status", "values": ["ANBAU", "ERNTE", "AUFBEREITUNG", "ANERKANNT"]}},
+            {"key": "anerkennen", "label": "Anerkennung festhalten", "dangerLevel": "moderate",
+             "permission": "agrar.saatgut_partie.anerkennen", "requiresConfirmation": True,
+             "commandEndpoint": "/api/v1/saatzucht/partien/{entity_id}/anerkennung", "method": "POST",
+             "inputFields": [
+                 {"key": "anerkennungsnr", "label": "Anerkennungsnummer", "type": "text", "required": True},
+                 {"key": "anerkennungsdatum", "label": "Anerkannt am", "type": "date"}],
+             "visibleWhen": {"field": "status", "values": ["ANBAU", "ERNTE", "AUFBEREITUNG"]}},
+        ],
+        purpose="Saatgutpartien anlegen, Laborwerte und Status pflegen und die erteilte Anerkennung festhalten; "
+                "die Anerkennungsnummer fuehrt die Aufzeichnung nach SaatAufzV.",
+        prompts=["Welche Partien warten auf die Anerkennung?", "Welche Partien sind gesperrt?"],
+        no_workflow="Der Status steht an der Partie; Anerkennung einmalig ueber die Zeilenaktion.",
     )
 
 def build_agrar_vermehrungsvertraege_liste() -> dict[str, Any]:

@@ -5,7 +5,7 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1068
+    actions: 1071
     screens_with_actions: 499
     domains: 52
 mcp_write_tools:
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 549
-  mask_mutations_considered: 490
+  mask_actions_considered: 552
+  mask_mutations_considered: 493
   by_coverage:
     blocked_human_only: 196
-    blocked_unreleased: 249
+    blocked_unreleased: 252
     local_ui: 59
     mapped: 38
     mapped_generic: 1
@@ -1175,6 +1175,36 @@ mappings:
   coverage: blocked_human_only
   notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
     Endpunkt.
+- mask_action_id: mask:agrar/saatzucht-partien-liste:anerkennen
+  mask: agrar/saatzucht-partien-liste
+  domain: agrar
+  action_key: anerkennen
+  label: Anerkennung festhalten
+  command_endpoint: /api/v1/saatzucht/partien/{entity_id}/anerkennung
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:agrar/saatzucht-partien-liste:anlegen
+  mask: agrar/saatzucht-partien-liste
+  domain: agrar
+  action_key: anlegen
+  label: Partie anlegen
+  command_endpoint: /api/v1/saatzucht/partien
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:agrar/saatzucht-partien-liste:werte
+  mask: agrar/saatzucht-partien-liste
+  domain: agrar
+  action_key: werte
+  label: Status und Laborwerte
+  command_endpoint: /api/v1/saatzucht/partien/{entity_id}
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:agrar/sammelabrechnung:anlegen
   mask: agrar/sammelabrechnung
   domain: agrar

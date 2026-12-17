@@ -168,7 +168,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `agrar/saatgut/royalties` | Royalties | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut/royalties/agent-contract` |
 | `agrar/saatgut/sorte` | Sorte | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut/sorte/agent-contract` |
 | `agrar/saatgut/vermehrung` | Vermehrung | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut/vermehrung/agent-contract` |
-| `agrar/saatzucht-partien-liste` | Saatzucht-Partien | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatzucht-partien-liste/agent-contract` |
+| `agrar/saatzucht-partien-liste` | Saatgutpartien | agrar | mittel | — | `GET /api/v1/masks/agrar/saatzucht-partien-liste/agent-contract` |
 | `agrar/sammelabrechnung` | Rohware-Sammelabrechnung | agrar | niedrig | — | `GET /api/v1/masks/agrar/sammelabrechnung/agent-contract` |
 | `agrar/schlaege-karte-liste` | Schlagkarte | agrar | niedrig | — | `GET /api/v1/masks/agrar/schlaege-karte-liste/agent-contract` |
 | `agrar/schlaege-kulturhistorie-liste` | Kulturhistorie | agrar | niedrig | — | `GET /api/v1/masks/agrar/schlaege-kulturhistorie-liste/agent-contract` |
@@ -5381,9 +5381,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `agrar/saatzucht-partien-liste` — Saatzucht-Partien
+### `agrar/saatzucht-partien-liste` — Saatgutpartien
 
-**Zweck:** Saatzucht-Partien: Eintraege finden und Details oeffnen.
+**Zweck:** Saatgutpartien anlegen, Laborwerte und Status pflegen und die erteilte Anerkennung festhalten; die Anerkennungsnummer fuehrt die Aufzeichnung nach SaatAufzV.
 
 | | |
 |---|---|
@@ -5409,13 +5409,14 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Welche offenen Saatzucht-Partien?
-- Zeige aktuelle Saatzucht-Partien.
+- Welche Partien warten auf die Anerkennung?
+- Welche Partien sind gesperrt?
 
 **Actions:**
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
+| `anlegen` | Partie anlegen | moderate | nein | `/api/v1/saatzucht/partien` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1068,
+    "actions": 1071,
     "screens_with_actions": 499,
     "domains": 52
   },
@@ -3860,6 +3860,53 @@
       }
     },
     {
+      "id": "mask:agrar/saatzucht-partien-liste:anerkennen",
+      "label": "Anerkennung festhalten",
+      "description": "Anerkennung festhalten (agrar/saatzucht-partien-liste)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/saatzucht-partien-liste",
+      "intent_phrases": [
+        "Anerkennung festhalten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "agrar/saatzucht-partien-liste",
+        "actionKey": "anerkennen",
+        "commandEndpoint": "/api/v1/saatzucht/partien/{entity_id}/anerkennung",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "agrar.saatgut_partie.anerkennen",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:agrar/saatzucht-partien-liste:anlegen",
+      "label": "Partie anlegen",
+      "description": "Partie anlegen (agrar/saatzucht-partien-liste)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/saatzucht-partien-liste",
+      "intent_phrases": [
+        "Partie anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "agrar/saatzucht-partien-liste",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/saatzucht/partien",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "agrar.saatgut_partie.anlegen",
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:agrar/saatzucht-partien-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (agrar/saatzucht-partien-liste)",
@@ -3878,6 +3925,30 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:agrar/saatzucht-partien-liste:werte",
+      "label": "Status und Laborwerte",
+      "description": "Status und Laborwerte (agrar/saatzucht-partien-liste)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/saatzucht-partien-liste",
+      "intent_phrases": [
+        "Status und Laborwerte"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "agrar/saatzucht-partien-liste",
+        "actionKey": "werte",
+        "commandEndpoint": "/api/v1/saatzucht/partien/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "agrar.saatgut_partie.aendern",
+        "dangerLevel": "moderate"
       }
     },
     {
