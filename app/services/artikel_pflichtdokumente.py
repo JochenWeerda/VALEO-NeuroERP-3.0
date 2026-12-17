@@ -40,6 +40,12 @@ _SQL_LISTE = ("SELECT " + _SPALTEN + " FROM domain_inventory.artikel_pflichtdoku
               "AND artikel_id = :a ORDER BY dokumentart, gueltig_ab DESC")
 _SQL_LAUFEND = ("SELECT id, gueltig_ab FROM domain_inventory.artikel_pflichtdokumente WHERE tenant_id = :t "
                 "AND artikel_id = :a AND dokumentart = :art AND gueltig_bis IS NULL FOR UPDATE")
+_SQL_EINFUEGEN = (
+    "INSERT INTO domain_inventory.artikel_pflichtdokumente (tenant_id, artikel_id, dokumentart, bezeichnung, fassung, "
+    "dateiname, inhalt, groesse, sha256, gueltig_ab, beilage_belegarten, quelle, angelegt_von) VALUES (:t, :a, :art, "
+    ":bez, :fassung, :name, :inhalt, :groesse, :s, :ab, :arten, :quelle, :akteur) RETURNING " + _SPALTEN)
+_SQL_BEENDEN = ("UPDATE domain_inventory.artikel_pflichtdokumente SET gueltig_bis = :bis WHERE tenant_id = :t "
+                "AND id = :id RETURNING " + _SPALTEN)
 _SQL_BEILAGEN = (
     "SELECT d.id, a.article_number, d.dokumentart, d.dateiname, d.groesse, d.sha256 "
     "FROM domain_inventory.artikel_pflichtdokumente d JOIN domain_inventory.articles a "
@@ -123,11 +129,7 @@ def hinterlegen(db: Session, tenant_id: str, artikel_id: str, dokumentart: str, 
                    {"t": tenant_id, "id": laufend.id, "bis": beginn - timedelta(days=1)})
     try:
         with db.begin_nested():
-            neu = db.execute(text(
-                "INSERT INTO domain_inventory.artikel_pflichtdokumente (tenant_id, artikel_id, dokumentart, "
-                "bezeichnung, fassung, dateiname, inhalt, groesse, sha256, gueltig_ab, beilage_belegarten, quelle, "
-                "angelegt_von) VALUES (:t, :a, :art, :bez, :fassung, :name, :inhalt, :groesse, :s, :ab, :arten, "
-                ":quelle, :akteur) RETURNING " + _SPALTEN),
+            neu = db.execute(text(_SQL_EINFUEGEN),
                 {"t": tenant_id, "a": artikel_id, "art": dokumentart,
                  "bez": (bezeichnung or "").strip() or ARTEN[dokumentart], "fassung": (fassung or "").strip() or None,
                  "name": name, "inhalt": inhalt, "groesse": len(inhalt), "s": pruefsumme, "ab": beginn,
@@ -147,8 +149,7 @@ def beenden(db: Session, tenant_id: str, artikel_id: str, dokumentart: str,
     ende = gueltig_bis or business_today()
     if ende < laufend.gueltig_ab:
         raise ValidationFailedError(f"Die Fassung beginnt erst am {laufend.gueltig_ab:%d.%m.%Y}.")
-    zeile = db.execute(text("UPDATE domain_inventory.artikel_pflichtdokumente SET gueltig_bis = :bis "
-                            "WHERE tenant_id = :t AND id = :id RETURNING " + _SPALTEN),
+    zeile = db.execute(text(_SQL_BEENDEN),
                        {"t": tenant_id, "id": laufend.id, "bis": ende}).mappings().one()
     return _zeile(zeile)
 
