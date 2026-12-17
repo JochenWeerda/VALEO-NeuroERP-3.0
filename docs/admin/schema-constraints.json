@@ -2638,6 +2638,109 @@
     ]
    ]
   },
+  "domain_agrar.psm_datenstaende": {
+   "regeln": [
+    [
+     "check",
+     "psm_datenstaende_anzahl_entfallen_check",
+     "CHECK ((anzahl_entfallen >= 0))"
+    ],
+    [
+     "check",
+     "psm_datenstaende_anzahl_geaendert_check",
+     "CHECK ((anzahl_geaendert >= 0))"
+    ],
+    [
+     "check",
+     "psm_datenstaende_anzahl_neu_check",
+     "CHECK ((anzahl_neu >= 0))"
+    ],
+    [
+     "eindeutig",
+     "uq_psm_datenstaende",
+     "UNIQUE (tenant_id, quelle, synthetisch, stand)"
+    ],
+    [
+     "eindeutig",
+     "uq_psm_datenstaende_id_tenant",
+     "UNIQUE (id, tenant_id)"
+    ],
+    [
+     "primaerschluessel",
+     "psm_datenstaende_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "psm_datenstaende_pkey",
+     "CREATE UNIQUE INDEX psm_datenstaende_pkey ON domain_agrar.psm_datenstaende USING btree (id)"
+    ],
+    [
+     "uq_psm_datenstaende",
+     "CREATE UNIQUE INDEX uq_psm_datenstaende ON domain_agrar.psm_datenstaende USING btree (tenant_id, quelle, synthetisch, stand)"
+    ],
+    [
+     "uq_psm_datenstaende_id_tenant",
+     "CREATE UNIQUE INDEX uq_psm_datenstaende_id_tenant ON domain_agrar.psm_datenstaende USING btree (id, tenant_id)"
+    ]
+   ]
+  },
+  "domain_agrar.psm_saetze": {
+   "regeln": [
+    [
+     "check",
+     "ck_psm_saetze_stand",
+     "CHECK (((bis_stand_id IS NULL) OR ((bis_stand_id)::text <> (ab_stand_id)::text)))"
+    ],
+    [
+     "check",
+     "ck_psm_saetze_tabelle",
+     "CHECK (((tabelle)::text ~ '^[a-z_]+$'::text))"
+    ],
+    [
+     "fremdschluessel",
+     "fk_psm_saetze_ab",
+     "FOREIGN KEY (ab_stand_id, tenant_id) REFERENCES domain_agrar.psm_datenstaende(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "fremdschluessel",
+     "fk_psm_saetze_bis",
+     "FOREIGN KEY (bis_stand_id, tenant_id) REFERENCES domain_agrar.psm_datenstaende(id, tenant_id)"
+    ],
+    [
+     "primaerschluessel",
+     "psm_saetze_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_psm_saetze_ab",
+     "CREATE INDEX ix_psm_saetze_ab ON domain_agrar.psm_saetze USING btree (ab_stand_id)"
+    ],
+    [
+     "ix_psm_saetze_awg",
+     "CREATE INDEX ix_psm_saetze_awg ON domain_agrar.psm_saetze USING btree (tenant_id, awg_id, tabelle) WHERE (awg_id IS NOT NULL)"
+    ],
+    [
+     "ix_psm_saetze_kennr",
+     "CREATE INDEX ix_psm_saetze_kennr ON domain_agrar.psm_saetze USING btree (tenant_id, kennr, tabelle) WHERE (kennr IS NOT NULL)"
+    ],
+    [
+     "ix_psm_saetze_wirknr",
+     "CREATE INDEX ix_psm_saetze_wirknr ON domain_agrar.psm_saetze USING btree (tenant_id, wirknr) WHERE (wirknr IS NOT NULL)"
+    ],
+    [
+     "psm_saetze_pkey",
+     "CREATE UNIQUE INDEX psm_saetze_pkey ON domain_agrar.psm_saetze USING btree (id)"
+    ],
+    [
+     "uq_psm_saetze_laufend",
+     "CREATE UNIQUE INDEX uq_psm_saetze_laufend ON domain_agrar.psm_saetze USING btree (tenant_id, synthetisch, tabelle, schluessel) WHERE (bis_stand_id IS NULL)"
+    ]
+   ]
+  },
   "domain_agrar.ration_audit_events": {
    "regeln": [
     [

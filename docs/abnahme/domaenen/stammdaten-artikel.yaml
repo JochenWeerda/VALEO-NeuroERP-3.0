@@ -174,6 +174,7 @@ prozesse:
       - tests/test_psm_list_screen_binding.py
       - tests/test_katalog_register.py
       - tests/test_psm_fristen.py
+      - tests/test_psm_stamm.py
     status: teilweise
     befund: >-
       BVL-Provider legt Mittel mit Kennnummer, Zulassungsende und Aufbrauchfrist (auch abgelaufene) im Katalog ab
@@ -181,12 +182,18 @@ prozesse:
       die Freigabe von Auftrag, Lieferschein, Rechnung und Bon sperrt, das Angebot zeigt nur den Hinweis (K2).
       Fristen getrennt (16.12.): Aufbrauchfrist sperrt nie; Rechnung aus Lieferung prueft zum Lieferdatum,
       Umwandlung Auftrag -> Lieferschein prueft ebenfalls.
+      Regulatorischer PSM-Stamm (A4a): alle BVL-Tabellen ohne Personenbezug (MITTEL, AWG_*, WIRKSTOFF*, AUFLAGEN,
+      GHS_*, KODE ...) je Datenstand historisiert; Aenderungen schliessen die alte Fassung, nichts wird
+      ueberschrieben (Trigger); Zulassung zum Stichtag mit Anwendungen, Kulturen, Aufwand, Wartezeit und Auflagen,
+      wirkstoffgleiche Mittel ohne Austauschbarkeit, Quellenangabe BVL je Antwort.
     luecken:
       - text: Sichtabnahme Fristenliste, Arbeitsliste und Sperrmeldung in der Belegfreigabe
         prio: P2
       - text: Hinweis im Belegkopf vor der Freigabe (ProcessBand-Blocker)
         prio: P2
-      - text: Zulassungsliste liest noch den Parallelstamm agrar_psm (A4)
+      - text: Zulassungsliste und PSM-Masken lesen noch den Parallelstamm agrar_psm (A4b)
+        prio: P2
+      - text: Maske fuer Datenstaende und Zulassung zum Stichtag; monatlicher Import nach Freischaltung (A4b)
         prio: P2
   - id: ST-09
     name: Sorte als Referenz, STV-Vertragssortenliste, Lizenz- und Nachbaugebuehren je Wirtschaftsjahr

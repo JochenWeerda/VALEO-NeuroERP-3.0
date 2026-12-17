@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-17
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-17T01:10:08Z'
+generated_at: '2026-12-17T02:18:27Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -391,6 +391,7 @@ domains:
     - kontrakte_adapters
     - kontrakte_service
     - production_control_service
+    - psm_stamm
     - qs_charge_service
     - rations_controlling_service
     - rations_herd_data_sync_service
@@ -482,6 +483,7 @@ domains:
     - production_control
     - produktion_mischfutter
     - produktion_rezepturgruppen
+    - psm_stamm
     - rations_controlling
     - rations_integrations
     - rations_lifecycle
@@ -2514,10 +2516,10 @@ domains:
 mapping_stats:
   frontend_routes_total: 1171
   frontend_routes_mapped: 1171
-  backend_services_total: 395
-  backend_services_mapped: 395
-  backend_endpoints_total: 504
-  backend_endpoints_mapped: 504
+  backend_services_total: 396
+  backend_services_mapped: 396
+  backend_endpoints_total: 505
+  backend_endpoints_mapped: 505
 unmapped:
   frontend_routes: []
   backend_services: []

@@ -50493,6 +50493,69 @@
         "title": "DateiquelleOut",
         "type": "object"
       },
+      "DatenstandOut": {
+        "properties": {
+          "angelegt_am": {
+            "format": "date-time",
+            "title": "Angelegt Am",
+            "type": "string"
+          },
+          "angelegt_von": {
+            "title": "Angelegt Von",
+            "type": "string"
+          },
+          "anzahl_entfallen": {
+            "title": "Anzahl Entfallen",
+            "type": "integer"
+          },
+          "anzahl_geaendert": {
+            "title": "Anzahl Geaendert",
+            "type": "integer"
+          },
+          "anzahl_neu": {
+            "title": "Anzahl Neu",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "stand": {
+            "format": "date",
+            "title": "Stand",
+            "type": "string"
+          },
+          "synthetisch": {
+            "title": "Synthetisch",
+            "type": "boolean"
+          },
+          "tabellen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tabellen",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "quelle",
+          "stand",
+          "synthetisch",
+          "anzahl_neu",
+          "anzahl_geaendert",
+          "anzahl_entfallen",
+          "tabellen",
+          "angelegt_von",
+          "angelegt_am"
+        ],
+        "title": "DatenstandOut",
+        "type": "object"
+      },
       "DatevExportRequest": {
         "properties": {
           "mandant_nr": {
@@ -81417,6 +81480,46 @@
         "title": "GiftOut",
         "type": "object"
       },
+      "GleichesMittelOut": {
+        "properties": {
+          "abgelaufen": {
+            "title": "Abgelaufen",
+            "type": "boolean"
+          },
+          "kennr": {
+            "title": "Kennr",
+            "type": "string"
+          },
+          "mittelname": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mittelname"
+          },
+          "zul_ende": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zul Ende"
+          }
+        },
+        "required": [
+          "kennr",
+          "abgelaufen"
+        ],
+        "title": "GleichesMittelOut",
+        "type": "object"
+      },
       "GoBDBereich": {
         "enum": [
           "ordnungsgemaessigkeit",
@@ -88289,27 +88392,6 @@
         "title": "ImportFormat",
         "type": "string"
       },
-      "ImportIn": {
-        "properties": {
-          "bundle": {
-            "additionalProperties": true,
-            "title": "Bundle",
-            "type": "object"
-          },
-          "reason": {
-            "maxLength": 500,
-            "minLength": 5,
-            "title": "Reason",
-            "type": "string"
-          }
-        },
-        "required": [
-          "bundle",
-          "reason"
-        ],
-        "title": "ImportIn",
-        "type": "object"
-      },
       "ImportJobOut": {
         "properties": {
           "adapter": {
@@ -88418,6 +88500,74 @@
           "created_at"
         ],
         "title": "ImportJobOut",
+        "type": "object"
+      },
+      "ImportOut": {
+        "properties": {
+          "angelegt_am": {
+            "format": "date-time",
+            "title": "Angelegt Am",
+            "type": "string"
+          },
+          "angelegt_von": {
+            "title": "Angelegt Von",
+            "type": "string"
+          },
+          "anzahl_entfallen": {
+            "title": "Anzahl Entfallen",
+            "type": "integer"
+          },
+          "anzahl_geaendert": {
+            "title": "Anzahl Geaendert",
+            "type": "integer"
+          },
+          "anzahl_neu": {
+            "title": "Anzahl Neu",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "stand": {
+            "format": "date",
+            "title": "Stand",
+            "type": "string"
+          },
+          "synthetisch": {
+            "title": "Synthetisch",
+            "type": "boolean"
+          },
+          "tabellen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tabellen",
+            "type": "array"
+          },
+          "unveraendert": {
+            "title": "Unveraendert",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "quelle",
+          "stand",
+          "synthetisch",
+          "anzahl_neu",
+          "anzahl_geaendert",
+          "anzahl_entfallen",
+          "tabellen",
+          "angelegt_von",
+          "angelegt_am",
+          "unveraendert"
+        ],
+        "title": "ImportOut",
         "type": "object"
       },
       "ImportPipelineConfig": {
@@ -116727,6 +116877,143 @@
           "id"
         ],
         "title": "MitgliedskontoZeileOut",
+        "type": "object"
+      },
+      "MittelOut": {
+        "properties": {
+          "abgelaufen": {
+            "title": "Abgelaufen",
+            "type": "boolean"
+          },
+          "abpackungen": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Abpackungen",
+            "type": "array"
+          },
+          "anwendungen": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Anwendungen",
+            "type": "array"
+          },
+          "aufbrauchfrist": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aufbrauchfrist"
+          },
+          "auflagen": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Auflagen",
+            "type": "array"
+          },
+          "datenstand": {
+            "$ref": "#/components/schemas/DatenstandOut"
+          },
+          "hinweise": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Hinweise",
+            "type": "array"
+          },
+          "kennr": {
+            "title": "Kennr",
+            "type": "string"
+          },
+          "kennzeichnung": {
+            "additionalProperties": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "title": "Kennzeichnung",
+            "type": "object"
+          },
+          "mittel": {
+            "additionalProperties": true,
+            "title": "Mittel",
+            "type": "object"
+          },
+          "quellenangabe": {
+            "title": "Quellenangabe",
+            "type": "string"
+          },
+          "vertrieb": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Vertrieb",
+            "type": "array"
+          },
+          "wirkstoffe": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Wirkstoffe",
+            "type": "array"
+          },
+          "wirkungsbereiche": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Wirkungsbereiche",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kennr",
+          "datenstand",
+          "quellenangabe",
+          "mittel",
+          "abgelaufen",
+          "wirkstoffe",
+          "abpackungen",
+          "vertrieb",
+          "wirkungsbereiche",
+          "kennzeichnung",
+          "auflagen",
+          "hinweise",
+          "anwendungen"
+        ],
+        "title": "MittelOut",
         "type": "object"
       },
       "MixerExportOut": {
@@ -185379,6 +185666,49 @@
         "title": "Window",
         "type": "object"
       },
+      "WirkstoffgleichOut": {
+        "properties": {
+          "datenstand": {
+            "$ref": "#/components/schemas/DatenstandOut"
+          },
+          "hinweis": {
+            "title": "Hinweis",
+            "type": "string"
+          },
+          "kennr": {
+            "title": "Kennr",
+            "type": "string"
+          },
+          "mittel": {
+            "items": {
+              "$ref": "#/components/schemas/GleichesMittelOut"
+            },
+            "title": "Mittel",
+            "type": "array"
+          },
+          "quellenangabe": {
+            "title": "Quellenangabe",
+            "type": "string"
+          },
+          "wirknr": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Wirknr",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kennr",
+          "wirknr",
+          "datenstand",
+          "quellenangabe",
+          "hinweis",
+          "mittel"
+        ],
+        "title": "WirkstoffgleichOut",
+        "type": "object"
+      },
       "WorkPlanAssignmentIn": {
         "properties": {
           "datum": {
@@ -194996,6 +195326,28 @@
         "title": "RezeptOut",
         "type": "object"
       },
+      "app__api__v1__endpoints__psm_stamm__ImportIn": {
+        "description": "Echter Abruf beim BVL; nur mit freigeschalteter Quelle bvl_psm (synthetische Laeufe gibt es nur im Test).",
+        "properties": {
+          "tabellen": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Teilmenge der BVL-Tabellen; Standard alle",
+            "title": "Tabellen"
+          }
+        },
+        "title": "ImportIn",
+        "type": "object"
+      },
       "app__api__v1__endpoints__purchase_invoice_verification__ApproveRequest": {
         "properties": {
           "comment": {
@@ -195224,6 +195576,27 @@
           "is_final"
         ],
         "title": "QualityProtocolOut",
+        "type": "object"
+      },
+      "app__api__v1__endpoints__query_center__ImportIn": {
+        "properties": {
+          "bundle": {
+            "additionalProperties": true,
+            "title": "Bundle",
+            "type": "object"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bundle",
+          "reason"
+        ],
+        "title": "ImportIn",
         "type": "object"
       },
       "app__api__v1__endpoints__steuerzuordnungen___Freigabe": {
@@ -402418,7 +402791,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ImportIn"
+                "$ref": "#/components/schemas/app__api__v1__endpoints__query_center__ImportIn"
               }
             }
           },
@@ -415314,6 +415687,253 @@
         "summary": "Artikel mit Pflanzenschutz-Hinweis, Klaerfall oder Sperre",
         "tags": [
           "Stammdaten - Pflanzenschutz-Fristen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/psm-stamm/actions/importieren": {
+      "post": {
+        "operationId": "importieren_api_v1_stammdaten_psm_stamm_actions_importieren_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__v1__endpoints__psm_stamm__ImportIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "BVL-Datenstand uebernehmen",
+        "tags": [
+          "Stammdaten - Pflanzenschutz-Stamm"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/psm-stamm/datenstaende": {
+      "get": {
+        "operationId": "datenstaende_api_v1_stammdaten_psm_stamm_datenstaende_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "synthetisch",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Synthetisch",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DatenstandOut"
+                  },
+                  "title": "Response Datenstaende Api V1 Stammdaten Psm Stamm Datenstaende Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Datenstaende des PSM-Stamms",
+        "tags": [
+          "Stammdaten - Pflanzenschutz-Stamm"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/psm-stamm/mittel/{kennr}": {
+      "get": {
+        "operationId": "mittel_api_v1_stammdaten_psm_stamm_mittel__kennr__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kennr",
+            "required": true,
+            "schema": {
+              "title": "Kennr",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Stand, der an diesem Tag galt",
+            "in": "query",
+            "name": "stichtag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Stand, der an diesem Tag galt",
+              "title": "Stichtag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "synthetisch",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Synthetisch",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MittelOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zulassung eines Mittels zum Datenstand",
+        "tags": [
+          "Stammdaten - Pflanzenschutz-Stamm"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/psm-stamm/mittel/{kennr}/wirkstoffgleich": {
+      "get": {
+        "operationId": "wirkstoffgleich_api_v1_stammdaten_psm_stamm_mittel__kennr__wirkstoffgleich_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kennr",
+            "required": true,
+            "schema": {
+              "title": "Kennr",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "stichtag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stichtag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "synthetisch",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Synthetisch",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WirkstoffgleichOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mittel mit denselben Wirkstoffen (ohne Austauschbarkeit)",
+        "tags": [
+          "Stammdaten - Pflanzenschutz-Stamm"
         ]
       }
     },
