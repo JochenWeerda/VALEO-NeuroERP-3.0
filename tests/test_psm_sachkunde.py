@@ -241,3 +241,86 @@ def test_masken_kundenakte_listen_und_beleg():
         keys = [a["key"] for a in build_beleg_screen_definition(art)["actions"]]
         assert ("sachkunde_vorlage" in keys) is erwartet, art
     assert BELEGKOMMANDOS["psm.sachkunde_vorlage"].pfad == "/docflow/{doc_id}/psm-sachkunde/vorlage"
+
+
+def test_rest_wege_register_kopie_und_beendigung(k, monkeypatch):
+    import base64
+
+    from fastapi import HTTPException
+
+    from app.api.v1.endpoints import psm_sachkunde as wege
+
+    monkeypatch.setattr(wege, "gepruefter_akteur_aus_request", lambda request: "verkauf")
+    db, t = k["db"], k["t"]
+    # Die Ablehnungen fallen vor jedem Schreiben; ein echtes rollback wuerfe die Testdaten der Hilfstransaktion weg.
+    monkeypatch.setattr(db, "rollback", lambda: None)
+    angaben = {"rolle": "dienstleister", "inhaber_name": "Lohn Probe", "dienstleister_firma": "SYN Lohnbetrieb",
+               "nachweis_nr": "SYN-SK-L", "ausstellende_stelle": "Pflanzenschutzdienst Probeland",
+               "vorgelegt_am": "2026-12-01", "ausweis_geprueft": True}
+    with pytest.raises(HTTPException) as fehler:
+        wege.hinterlegen(k["kunde"], wege.NachweisIn(**angaben, kopie="kein base64!"), None, t, db)
+    assert fehler.value.status_code == 422
+    with pytest.raises(HTTPException) as fehler:
+        wege.hinterlegen(k["kunde"], wege.NachweisIn(**{**angaben, "ausweis_geprueft": False}), None, t, db)
+    assert fehler.value.status_code == 409
+    with pytest.raises(HTTPException) as fehler:
+        wege.hinterlegen(str(uuid.uuid4()), wege.NachweisIn(**angaben), None, t, db)
+    assert fehler.value.status_code == 404
+
+    neu = wege.hinterlegen(k["kunde"], wege.NachweisIn(**angaben, kopie=base64.b64encode(PDF).decode()), None, t, db)
+    assert neu["dienstleister_firma"] == "SYN Lohnbetrieb"
+    assert [z["id"] for z in wege.je_kunde(k["kunde"], t, db)] == [neu["id"]]
+    assert wege.alle(t, db)["total"] == 1
+    antwort = wege.kopie(neu["id"], t, db)
+    assert antwort.body == PDF
+    assert antwort.media_type == "application/pdf"
+    with pytest.raises(HTTPException) as fehler:
+        wege.kopie(str(uuid.uuid4()), t, db)
+    assert fehler.value.status_code == 404
+
+    beendet = wege.beenden(neu["id"], wege.BeendenIn(grund="Nachweis entzogen"), None, t, db)
+    assert beendet["status"] == "beendet"
+    with pytest.raises(HTTPException) as fehler:
+        wege.beenden(str(uuid.uuid4()), wege.BeendenIn(grund="x"), None, t, db)
+    assert fehler.value.status_code == 404
+
+
+def test_rest_wege_am_beleg(k, monkeypatch):
+    import asyncio
+
+    from fastapi import HTTPException
+
+    from app.api.v1.endpoints import docflow, psm_sachkunde as wege
+
+    _bvl(k)
+    db, t = k["db"], k["t"]
+    monkeypatch.setattr(db, "rollback", lambda: None)  # Ablehnungen fallen vor jedem Schreiben
+    lieferung = _beleg(k, "sales_delivery", "SYN-PROFI")
+    stand = wege.beleg_status(lieferung, t, db)
+    assert stand["sperrt"] is True
+    assert stand["nachweis"] is None
+    with pytest.raises(HTTPException) as fehler:
+        wege.beleg_status(str(uuid.uuid4()), t, db)
+    assert fehler.value.status_code == 404
+
+    def vorlage(nutzer, **mehr):
+        body = wege.VorlageIn(**{"inhaber_name": "Max Probe", "nachweis_nr": "SYN-SK-T",
+                                 "ausstellende_stelle": "LWK Probe", "ausweis_geprueft": True,
+                                 "abholer": "erwerber", **mehr})
+        return asyncio.run(docflow.psm_sachkunde_vorlage(lieferung, body, tenant_id=t, db=db, nutzer=nutzer))
+
+    verkauf = {"sub": "anna", "roles": ["SALES_BEARBEITEN"]}
+    with pytest.raises(HTTPException) as fehler:
+        vorlage({"sub": "gast", "roles": []})
+    assert fehler.value.status_code == 403
+    with pytest.raises(HTTPException) as fehler:
+        vorlage({"roles": ["SALES_BEARBEITEN"]})
+    assert fehler.value.status_code == 403
+    with pytest.raises(HTTPException) as fehler:
+        vorlage(verkauf, abholer="beauftragter")
+    assert fehler.value.status_code == 409
+    pruefung = vorlage(verkauf)
+    assert pruefung.grundlage == "vorlage"
+    assert pruefung.geprueft_von == "anna"
+    assert wege.beleg_status(lieferung, t, db)["pruefung"]["nachweis_nr"] == "SYN-SK-T"
+    _freigeben(k, lieferung)

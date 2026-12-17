@@ -113,13 +113,37 @@ def profi_positionen(db: Session, tenant_id: str, doc_id: str) -> tuple[Optional
 
 # ── Register ──────────────────────────────────────────────────────────────────
 
+def _status(zeile: dict[str, Any], heute: date) -> str:
+    if zeile["beendet_am"]:
+        return "beendet"
+    if zeile["wiedervorlage_am"] < heute:
+        return "wiedervorlage"
+    return "gueltig"
+
+
+def _vorlage_pruefen(rolle: str, vorgelegt_am: date, ausweis_geprueft: bool, dienstleister_firma: Optional[str],
+                     kopie: Optional[bytes]) -> Optional[str]:
+    """Fachliche Pruefung einer Vorlage; liefert die bereinigte Firma des Dienstleisters."""
+    if rolle not in ROLLEN:
+        raise ValidationFailedError(f"Unbekannte Rolle {rolle!r}. Erlaubt: {', '.join(ROLLEN)}")
+    if vorgelegt_am > business_today():
+        raise ValidationFailedError("Die Vorlage liegt in der Zukunft.")
+    if not ausweis_geprueft:
+        raise ValidationFailedError("Bei der Vorlage ist der Ausweis zu pruefen (Identitaet des Inhabers).")
+    firma = (dienstleister_firma or "").strip() or None
+    if (rolle == "dienstleister") != (firma is not None):
+        raise ValidationFailedError("Die Firma des Dienstleisters gehoert genau zur Rolle Dienstleister.")
+    if kopie is not None and (not kopie.startswith(b"%PDF-") or not 5 <= len(kopie) <= MAX_KOPIE):
+        raise ValidationFailedError("Die Kopie muss ein PDF bis 10 MB sein.")
+    return firma
+
+
 def liste(db: Session, tenant_id: str, customer_id: Optional[str] = None) -> list[dict[str, Any]]:
     heute = business_today()
     zeilen = []
     for z in db.execute(text(_SQL_LISTE), {"t": tenant_id, "kunde": customer_id}).mappings():
         z = dict(z)
-        z["status"] = ("beendet" if z["beendet_am"] else
-                       "wiedervorlage" if z["wiedervorlage_am"] < heute else "gueltig")
+        z["status"] = _status(z, heute)
         zeilen.append(z)
     return zeilen
 
@@ -128,20 +152,9 @@ def hinterlegen(db: Session, tenant_id: str, customer_id: str, akteur: str, *, r
                 nachweis_nr: str, ausstellende_stelle: str, vorgelegt_am: date, ausweis_geprueft: bool,
                 dienstleister_firma: Optional[str] = None, kopie: Optional[bytes] = None) -> dict[str, Any]:
     """Neue Vorlage eines Sachkundenachweises; eine laufende Vorlage derselben Nummer wird damit abgeloest."""
-    if rolle not in ROLLEN:
-        raise ValidationFailedError(f"Unbekannte Rolle {rolle!r}. Erlaubt: {', '.join(ROLLEN)}")
+    firma = _vorlage_pruefen(rolle, vorgelegt_am, ausweis_geprueft, dienstleister_firma, kopie)
     if db.execute(text(_SQL_KUNDE), {"kunde": customer_id, "t": tenant_id}).first() is None:
         raise EntityNotFoundError("Kunde", customer_id)
-    if vorgelegt_am > business_today():
-        raise ValidationFailedError("Die Vorlage liegt in der Zukunft.")
-    if not ausweis_geprueft:
-        raise ValidationFailedError("Bei der Vorlage ist der Ausweis zu pruefen (Identitaet des Inhabers).")
-    firma = (dienstleister_firma or "").strip() or None
-    if (rolle == "dienstleister") != (firma is not None):
-        raise ValidationFailedError("Die Firma des Dienstleisters gehoert genau zur Rolle Dienstleister.")
-    if kopie is not None:
-        if not kopie.startswith(b"%PDF-") or not 5 <= len(kopie) <= MAX_KOPIE:
-            raise ValidationFailedError("Die Kopie muss ein PDF bis 10 MB sein.")
     nr = _text(nachweis_nr, "Nachweisnummer", 60)
     for alt in liste(db, tenant_id, customer_id):
         if alt["nachweis_nr"] == nr and alt["beendet_am"] is None:

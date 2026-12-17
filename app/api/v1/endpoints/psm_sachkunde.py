@@ -6,7 +6,6 @@ Zugaenge zum Dienst ``app.services.psm_sachkunde``; Maske Kundenakte (Register "
 from __future__ import annotations
 
 import base64
-import binascii
 from datetime import date, datetime
 from typing import Literal, Optional
 from urllib.parse import quote
@@ -135,7 +134,9 @@ def je_kunde(customer_id: str, tenant_id: str = Depends(get_tenant_id), db: Sess
 
 
 @router.post("/crm/customers/{customer_id}/psm-sachkunde", response_model=NachweisOut, status_code=201,
-             summary="Vorlage eines Sachkundenachweises hinterlegen", dependencies=SCHREIBEN["VERKAUF"])
+             summary="Vorlage eines Sachkundenachweises hinterlegen", dependencies=SCHREIBEN["VERKAUF"],
+             responses={404: {"description": "Kunde unbekannt"}, 409: {"description": "Vorlage abgelehnt"},
+                        422: {"description": "Kopie kein gueltiges Base64"}})
 def hinterlegen(customer_id: str, body: NachweisIn, request: Request, tenant_id: str = Depends(get_tenant_id),
                 db: Session = Depends(get_db)) -> dict:
     akteur = gepruefter_akteur_aus_request(request)
@@ -143,7 +144,7 @@ def hinterlegen(customer_id: str, body: NachweisIn, request: Request, tenant_id:
     if body.kopie:
         try:
             daten = base64.b64decode(body.kopie, validate=True)
-        except (binascii.Error, ValueError) as exc:
+        except ValueError as exc:  # binascii.Error ist ein ValueError
             raise HTTPException(status_code=422, detail="Kopie ist kein gueltiges Base64.") from exc
     try:
         zeile = psm_sachkunde.hinterlegen(

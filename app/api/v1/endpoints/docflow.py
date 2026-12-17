@@ -533,8 +533,10 @@ async def strecke_bestaetigen(
     return DocflowCommandResult(**result)
 
 
-@router.post("/{doc_id}/psm-sachkunde/vorlage", response_model=_psm.PruefungOut, status_code=201,
+@router.post("/{doc_id}/psm-sachkunde/vorlage", status_code=201,
              summary="Sachkunde-Vorlage am Abgabebeleg erfassen (Paragraf 23 Abs. 1 PflSchG)",
+             responses={403: {"description": "Recht oder Anmeldung fehlt"}, 404: {"description": "Beleg unbekannt"},
+                        409: {"description": "Vorlage abgelehnt"}},
              dependencies=SCHREIBEN["BELEGE"])
 async def psm_sachkunde_vorlage(
     doc_id: str,

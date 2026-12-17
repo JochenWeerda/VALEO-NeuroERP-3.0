@@ -273738,15 +273738,14 @@
             },
             "description": "Successful Response"
           },
+          "404": {
+            "description": "Kunde unbekannt"
+          },
+          "409": {
+            "description": "Vorlage abgelehnt"
+          },
           "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
+            "description": "Kopie kein gueltiges Base64"
           }
         },
         "security": [
@@ -289683,6 +289682,15 @@
               }
             },
             "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Beleg unbekannt"
+          },
+          "409": {
+            "description": "Vorlage abgelehnt"
           },
           "422": {
             "content": {
