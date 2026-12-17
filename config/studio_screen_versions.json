@@ -1631,7 +1631,7 @@
       "version": "1.0.0"
     },
     "agrar/saatgut/sorte": {
-      "definition_hash": "dbbeb451d375446edb0f9625c9a26dbfbff206b624bfda163dfe1d15a552a46b",
+      "definition_hash": "b8c017981cde6fc54ea93df866a8133dfb67e72f86addb1feee4bad766e7269c",
       "gates_passed": [
         "A",
         "B",
