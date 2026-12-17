@@ -1619,6 +1619,17 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "agrar/saatgut/lizenzabrechnung": {
+      "definition_hash": "ee3e363273e71ac7feb75c287c682127f798777ea9e58ce57f08105c2013b856",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "agrar/saatgut/prognose": {
       "definition_hash": "9d3267e502b85870b0051e26d5cf449e22781d9198c806b72fd7c053759d176e",
       "gates_passed": [

@@ -5,8 +5,8 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1071
-    screens_with_actions: 499
+    actions: 1075
+    screens_with_actions: 500
     domains: 52
 mcp_write_tools:
 - crm.contact.log
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 552
-  mask_mutations_considered: 493
+  mask_actions_considered: 555
+  mask_mutations_considered: 496
   by_coverage:
-    blocked_human_only: 196
-    blocked_unreleased: 252
+    blocked_human_only: 198
+    blocked_unreleased: 253
     local_ui: 59
     mapped: 38
     mapped_generic: 1
@@ -1153,6 +1153,38 @@ mappings:
   coverage: local_ui
   mcp_tool_id: null
   notes: Reine Oberflaechenwirkung (localEffect/navigationRoute) ohne Serverwirkung.
+- mask_action_id: mask:agrar/saatgut/lizenzabrechnung:bezahlt
+  mask: agrar/saatgut/lizenzabrechnung
+  domain: agrar
+  action_key: bezahlt
+  label: Zahlung vermerken
+  command_endpoint: /api/v1/saatgut/lizenzabrechnung/{abrechnung_id}/bezahlt
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (pfadparameter_nur_adapter); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:agrar/saatgut/lizenzabrechnung:festschreiben
+  mask: agrar/saatgut/lizenzabrechnung
+  domain: agrar
+  action_key: festschreiben
+  label: Wirtschaftsjahr festschreiben
+  command_endpoint: /api/v1/saatgut/lizenzabrechnung/festschreiben
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:agrar/saatgut/lizenzabrechnung:verwerfen
+  mask: agrar/saatgut/lizenzabrechnung
+  domain: agrar
+  action_key: verwerfen
+  label: Verwerfen und neu berechnen
+  command_endpoint: /api/v1/saatgut/lizenzabrechnung/{abrechnung_id}/verwerfen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (pfadparameter_nur_adapter); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:agrar/saatgut/sorte:edit
   mask: agrar/saatgut/sorte
   domain: agrar
@@ -5802,5 +5834,5 @@ mappings:
 next_medium_candidates: []
 classification_complete: true
 classification_notes: 'FUHRPARK-TENANT-CE-20261009: Fuhrpark 5× mapped (tenant_id+CE+MCP Isolation); blocked_missing_tenant
-  0. Rest: open_high 4; open_medium 0; blocked_human_only 196; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
+  0. Rest: open_high 4; open_medium 0; blocked_human_only 198; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
   blocked_adr_076.'

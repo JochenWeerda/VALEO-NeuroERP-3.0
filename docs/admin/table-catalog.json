@@ -921,33 +921,23 @@
               "type": "character varying"
             },
             {
-              "name": "saatgut_id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
               "name": "typ",
               "nullable": false,
               "type": "character varying"
             },
             {
-              "name": "saison",
+              "name": "wirtschaftsjahr",
               "nullable": false,
               "type": "character varying"
             },
             {
-              "name": "gebuehr_pro_tonne",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
               "name": "gesamt_gebuehr",
-              "nullable": true,
+              "nullable": false,
               "type": "numeric"
             },
             {
               "name": "bezahlt",
-              "nullable": true,
+              "nullable": false,
               "type": "boolean"
             },
             {
@@ -962,14 +952,48 @@
             },
             {
               "name": "created_at",
-              "nullable": true,
+              "nullable": false,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "sorte_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "menge_kg",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "positionen",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "gebuehr_eur_dt",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "gebuehr_quelle",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "festgeschrieben_von",
+              "nullable": false,
+              "type": "text"
             }
           ],
           "foreign_keys": [
             {
-              "column": "saatgut_id",
-              "references": "domain_agrar.agrar_saatgut.id"
+              "column": "sorte_id",
+              "references": "domain_shared.agrar_sorten.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_shared.agrar_sorten.tenant_id"
             },
             {
               "column": "tenant_id",
@@ -983,7 +1007,10 @@
             "id"
           ],
           "read_by": [
-            "app/infrastructure/models/agrar_models.py"
+            "app/services/saatgut_lizenzabrechnung.py"
+          ],
+          "written_by": [
+            "app/services/saatgut_lizenzabrechnung.py"
           ]
         },
         "agrar_sachkunde": {
@@ -1216,7 +1243,8 @@
             "id"
           ],
           "read_by": [
-            "app/services/katalog/sorten.py"
+            "app/services/katalog/sorten.py",
+            "app/services/saatgut_lizenzabrechnung.py"
           ],
           "written_by": [
             "app/services/katalog/sorten.py"
@@ -7279,12 +7307,12 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/saatzucht.py",
             "app/services/saatgut_aufzeichnungen.py",
+            "app/services/saatgut_partien.py",
             "app/services/saatgut_position.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/saatzucht.py"
+            "app/services/saatgut_partien.py"
           ]
         },
         "sammelabrechnungen": {
@@ -52922,7 +52950,8 @@
             "app/infrastructure/models/futtermittel_models.py",
             "app/services/artikel_vorlagen.py",
             "app/services/katalog/sorten.py",
-            "app/services/saatgut_aufzeichnungen.py"
+            "app/services/saatgut_aufzeichnungen.py",
+            "app/services/saatgut_lizenzabrechnung.py"
           ],
           "written_by": [
             "app/services/katalog/sorten.py"

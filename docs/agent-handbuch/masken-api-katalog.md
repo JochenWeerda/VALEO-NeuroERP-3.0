@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (843 Masken).
+> Generiert aus `app/core/screen_definitions.py` (844 Masken).
 
 ## Übersicht
 
@@ -164,6 +164,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `agrar/saatgut/abrechnung` | Abrechnung | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut/abrechnung/agent-contract` |
 | `agrar/saatgut/aufzeichnungen` | Saatgut-Aufzeichnungen | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut/aufzeichnungen/agent-contract` |
 | `agrar/saatgut/formular` | Formular | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut/formular/agent-contract` |
+| `agrar/saatgut/lizenzabrechnung` | Saatgut-Lizenzabrechnung | agrar | mittel | — | `GET /api/v1/masks/agrar/saatgut/lizenzabrechnung/agent-contract` |
 | `agrar/saatgut/prognose` | Prognose | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut/prognose/agent-contract` |
 | `agrar/saatgut/royalties` | Royalties | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut/royalties/agent-contract` |
 | `agrar/saatgut/sorte` | Sorte | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut/sorte/agent-contract` |
@@ -5239,6 +5240,46 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Formular {entity_id}.
+
+---
+
+### `agrar/saatgut/lizenzabrechnung` — Saatgut-Lizenzabrechnung
+
+**Zweck:** Lizenzgebuehren fuer abgegebenes Z-Saatgut je Sorte berechnen, festschreiben und die Zahlung vermerken; Menge aus der Aufzeichnung nach SaatAufzV, Satz aus den Sortengebuehren.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/agrar/saatgut/lizenzabrechnung/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/agrar/saatgut/lizenzabrechnung/agent-contract` |
+| Readiness | `GET /api/v1/masks/agrar/saatgut/lizenzabrechnung/readiness` |
+| Rollout-Route | `/mask-rollout/agrar__saatgut__lizenzabrechnung/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/saatgut/lizenzabrechnung`
+
+**MCP-Tools (Domäne):**
+
+- `agrar.contract.get` — scope `agrar:read`, Risiko niedrig
+- `agrar.weighing_ticket.list` — scope `agrar:read`, Risiko niedrig
+- `agrar.ration.transition` — scope `agrar:write`, Risiko mittel
+- `agrar.feeding.supply_handoff` — scope `agrar:write`, Risiko mittel
+- `agrar.feeding.actual_measure` — scope `agrar:write`, Risiko mittel
+- `agrar.feeding.configure_threshold` — scope `agrar:write`, Risiko mittel
+- `agrar.feed_analysis.transition` — scope `agrar:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Sorten haben noch keine Lizenzgebuehr?
+- Welche Lizenzabrechnungen sind unbezahlt?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `festschreiben` | Wirtschaftsjahr festschreiben | moderate | nein | `/api/v1/saatgut/lizenzabrechnung/festschreiben` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
 

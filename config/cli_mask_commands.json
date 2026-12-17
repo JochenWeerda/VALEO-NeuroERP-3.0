@@ -105,6 +105,7 @@
   "mask:agrar/ration:schedule",
   "mask:agrar/ration:submit_review",
   "mask:agrar/rations-lifecycle:create_group",
+  "mask:agrar/saatgut/lizenzabrechnung:festschreiben",
   "mask:agrar/saatgut/sorte:edit",
   "mask:agrar/saatgut:edit",
   "mask:agrar/saatzucht-partien-liste:anerkennen",
@@ -634,7 +635,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 765,
-  "pfadparameter": 7
+  "kein_endpunkt": 766,
+  "pfadparameter": 9
  }
 }

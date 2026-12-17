@@ -1247,7 +1247,6 @@ class AuditLog(Base):
 # Import Agrar models
 from .agrar_models import (  # noqa: F401
     Saatgut,
-    SaatgutLizenz,
     Duenger,
     DuengerMischung,
     PSM,

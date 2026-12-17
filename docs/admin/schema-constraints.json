@@ -328,14 +328,39 @@
   "domain_agrar.agrar_saatgut_lizenzen": {
    "regeln": [
     [
-     "fremdschluessel",
-     "agrar_saatgut_lizenzen_saatgut_id_fkey",
-     "FOREIGN KEY (saatgut_id) REFERENCES domain_agrar.agrar_saatgut(id)"
+     "check",
+     "ck_saatgut_lizenz_bezahlt",
+     "CHECK ((bezahlt = (bezahlt_am IS NOT NULL)))"
+    ],
+    [
+     "check",
+     "ck_saatgut_lizenz_typ",
+     "CHECK (((typ)::text = ANY ((ARRAY['lizenz'::character varying, 'nachbau'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_saatgut_lizenz_werte",
+     "CHECK (((menge_kg >= (0)::numeric) AND (positionen > 0) AND (gebuehr_eur_dt >= (0)::numeric) AND (gesamt_gebuehr >= (0)::numeric) AND (length(btrim(gebuehr_quelle)) > 0) AND (length(btrim(festgeschrieben_von)) > 0)))"
+    ],
+    [
+     "check",
+     "ck_saatgut_lizenz_wj",
+     "CHECK (((wirtschaftsjahr)::text ~ '^[0-9]{4}/[0-9]{2}$'::text))"
+    ],
+    [
+     "eindeutig",
+     "uq_saatgut_lizenz",
+     "UNIQUE (tenant_id, sorte_id, wirtschaftsjahr, typ)"
     ],
     [
      "fremdschluessel",
      "agrar_saatgut_lizenzen_tenant_id_fkey",
      "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_saatgut_lizenz_sorte",
+     "FOREIGN KEY (sorte_id, tenant_id) REFERENCES domain_shared.agrar_sorten(id, tenant_id)"
     ],
     [
      "primaerschluessel",
@@ -347,6 +372,10 @@
     [
      "agrar_saatgut_lizenzen_pkey",
      "CREATE UNIQUE INDEX agrar_saatgut_lizenzen_pkey ON domain_agrar.agrar_saatgut_lizenzen USING btree (id)"
+    ],
+    [
+     "uq_saatgut_lizenz",
+     "CREATE UNIQUE INDEX uq_saatgut_lizenz ON domain_agrar.agrar_saatgut_lizenzen USING btree (tenant_id, sorte_id, wirtschaftsjahr, typ)"
     ]
    ]
   },
