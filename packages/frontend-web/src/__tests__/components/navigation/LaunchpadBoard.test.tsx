@@ -95,6 +95,9 @@ describe('LaunchpadBoard', () => {
       onSpaceIdChange={() => undefined} pageBySpace={{}} onPageBySpaceChange={() => undefined} /></MemoryRouter>)
     expect(screen.getByRole('link', { name: 'Info-Karte' })).toHaveAttribute('href', target)
     expect(screen.getByRole('link', { name: 'Info-Karte' })).toHaveAttribute('target', '_blank')
+    await user.click(screen.getByRole('button', { name: 'POI-Karte' }))
+    expect(await screen.findByLabelText('Kartendatei auswählen')).toBeTruthy()
+    await user.keyboard('{Escape}')
     const open = vi.spyOn(window, 'open').mockImplementation(() => null)
     try {
       await user.click(screen.getByRole('button', { name: 'App-Katalog öffnen' }))

@@ -10,7 +10,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
-## M4-CRM-OSM-20261217 — reserviert, Codex
+## M4-CRM-OSM-20261217 — zur CI-Abnahme (47 Tests grün, [Übergabe](handshakes/codex-poi-osm-20261217.md)), Codex
 
 Besitz: LaunchpadBoard, PoiPreview, neue POI-Karte, Tests und Übergabe. Abnahme: CRM-Dialog neben externer Karte, OSM nur auf Wunsch, schaltbare lokale Punkte ohne Weitergabe von Attributen.
 

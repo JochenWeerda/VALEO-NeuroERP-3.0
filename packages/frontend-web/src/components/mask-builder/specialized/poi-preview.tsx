@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { PoiMap } from './poi-map'
+import { useMemo, useRef, useState } from 'react'
 import { parsePoiImport, type PoiImport } from '@/lib/maps/poi-import'
 
 function attributeText(values: Record<string, unknown>): string {
@@ -37,7 +38,7 @@ export function PoiPreview(): JSX.Element {
     }
   }
 
-  const visible = data?.layers.filter(layer => !hidden.has(layer.id)) ?? []
+  const visible = useMemo(() => data?.layers.filter(layer => !hidden.has(layer.id)) ?? [], [data, hidden])
   const count = visible.reduce((sum, layer) => sum + layer.data.features.length, 0)
   const start = page * 20
   let offset = 0
@@ -65,6 +66,7 @@ export function PoiPreview(): JSX.Element {
           }} /> {index + 1}. {layer.name} ({layer.data.features.length})
         </label>)}
       </fieldset>
+      {count > 0 && <PoiMap layers={visible} />}
       {visible.map(layer => {
         const first = offset
         offset += layer.data.features.length
