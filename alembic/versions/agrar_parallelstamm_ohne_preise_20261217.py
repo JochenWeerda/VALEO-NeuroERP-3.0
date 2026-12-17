@@ -27,6 +27,8 @@ _SPALTEN = {
 
 
 def upgrade() -> None:
+    # destruktiv: Preise/Bestaende des Parallelstamms sind eine zweite Wahrheit neben Artikel, Preisstamm und
+    # Lagerbuchung; Entwicklungsphase ohne Produktivdaten, keine Werteuebernahme (ADR Punkt 33, A4b-2).
     for tabelle, spalten in _SPALTEN.items():
         weg = ", ".join(f"DROP COLUMN IF EXISTS {name}" for name, _ in spalten)
         op.execute(f"ALTER TABLE domain_agrar.{tabelle} {weg}")  # nosec B608 - feste Bezeichner
