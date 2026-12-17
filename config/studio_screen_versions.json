@@ -1433,7 +1433,7 @@
       "version": "1.0.0"
     },
     "agrar/psm-sachkunde-register-liste": {
-      "definition_hash": "8ebc54c854f2347f13308c1592ac9aac74a3a63344119937b6fe6e4a28d8efc8",
+      "definition_hash": "71b1ce8c10f042434aafb38fc5a2034a14d8badf6d1d802ada26960196c33192",
       "gates_passed": [
         "A",
         "B",
@@ -3258,7 +3258,7 @@
       "version": "1.0.0"
     },
     "compliance/sachkunde-liste": {
-      "definition_hash": "563d689c06aa22b90ce4d7eab60c7d92d362b8a946fdf4d6c86b43298ae95778",
+      "definition_hash": "5a22d392696af7c5edc5c1f1b8440ab487519c970d7da10be5c72b9cadd09b98",
       "gates_passed": [
         "A",
         "B",
@@ -3819,7 +3819,7 @@
       "version": "1.0.0"
     },
     "crm/customer-360": {
-      "definition_hash": "8ae292e54cde54b73bd0ea19e46eca40f2431246b9dd62f18ad21200ef3da753",
+      "definition_hash": "df77a5afd65c5b5997e4daa78adada2d51fcab7ebc02fed90f5eba3138eccf88",
       "gates_passed": [
         "A",
         "B",
@@ -4006,7 +4006,7 @@
       "version": "1.0.0"
     },
     "crm/kunden-cockpit": {
-      "definition_hash": "45b0e81a4589d14fe401fe5a8c26294d17696e5eb9ff4e18174f5fc84b0c92fa",
+      "definition_hash": "3015b17cce4271fc8bf4d79fcd32485a7ec1d3c732f0be357b449b7e366fcafb",
       "gates_passed": [
         "A",
         "B",

@@ -62,6 +62,12 @@ def k(require_db, monkeypatch):
         s.execute(sa.text("INSERT INTO domain_shared.tenants (id, name, is_active) VALUES (:t, :t, true)"), {"t": t})
         kunde = str(uuid.uuid4())
         lege_kunden_an(s, t, kunde)
+        # Sachkunde des Erwerbers (Schritt P1) liegt vor - hier werden die Fristen geprueft, nicht die Sachkunde.
+        from app.services import psm_sachkunde
+
+        psm_sachkunde.hinterlegen(s, t, kunde, "test", rolle="betrieb", inhaber_name="Erika Probe",
+                                  nachweis_nr="SYN-SK-F", ausstellende_stelle="Pflanzenschutzdienst Probeland",
+                                  vorgelegt_am=date(2025, 1, 2), ausweis_geprueft=True)
         s.execute(sa.text(
             "INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, sales_price, "
             "is_active) VALUES (:a, :t, 'SYN-PSM-1', 'Probefungizid EC 5 l', 'Stk', 120, TRUE), "

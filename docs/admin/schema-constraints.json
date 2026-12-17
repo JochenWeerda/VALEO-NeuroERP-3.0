@@ -2638,6 +2638,70 @@
     ]
    ]
   },
+  "domain_agrar.psm_abgabepruefungen": {
+   "regeln": [
+    [
+     "check",
+     "ck_psm_abgabe_abholer",
+     "CHECK (((abholer)::text = ANY ((ARRAY['erwerber'::character varying, 'angehoerige_mitarbeiter'::character varying, 'beauftragter'::character varying, 'zustellung'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_psm_abgabe_grundlage",
+     "CHECK (((grundlage)::text = ANY ((ARRAY['register'::character varying, 'vorlage'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_psm_abgabe_mittel",
+     "CHECK ((cardinality(kennnummern) > 0))"
+    ],
+    [
+     "check",
+     "ck_psm_abgabe_register",
+     "CHECK ((((grundlage)::text = 'register'::text) = (nachweis_id IS NOT NULL)))"
+    ],
+    [
+     "check",
+     "ck_psm_abgabe_vollmacht",
+     "CHECK ((((abholer)::text IS DISTINCT FROM 'beauftragter'::text) OR vollmacht_geprueft))"
+    ],
+    [
+     "check",
+     "ck_psm_abgabe_vorlage",
+     "CHECK ((((grundlage)::text = 'register'::text) OR (abholer IS NOT NULL)))"
+    ],
+    [
+     "eindeutig",
+     "uq_psm_abgabe_beleg",
+     "UNIQUE (tenant_id, header_id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_psm_abgabe_beleg",
+     "FOREIGN KEY (header_id, tenant_id) REFERENCES domain_docflow.document_headers(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "fremdschluessel",
+     "fk_psm_abgabe_nachweis",
+     "FOREIGN KEY (nachweis_id, tenant_id) REFERENCES domain_agrar.psm_sachkundenachweise(id, tenant_id)"
+    ],
+    [
+     "primaerschluessel",
+     "psm_abgabepruefungen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "psm_abgabepruefungen_pkey",
+     "CREATE UNIQUE INDEX psm_abgabepruefungen_pkey ON domain_agrar.psm_abgabepruefungen USING btree (id)"
+    ],
+    [
+     "uq_psm_abgabe_beleg",
+     "CREATE UNIQUE INDEX uq_psm_abgabe_beleg ON domain_agrar.psm_abgabepruefungen USING btree (tenant_id, header_id)"
+    ]
+   ]
+  },
   "domain_agrar.psm_datenstaende": {
    "regeln": [
     [
@@ -2683,6 +2747,78 @@
     [
      "uq_psm_datenstaende_id_tenant",
      "CREATE UNIQUE INDEX uq_psm_datenstaende_id_tenant ON domain_agrar.psm_datenstaende USING btree (id, tenant_id)"
+    ]
+   ]
+  },
+  "domain_agrar.psm_sachkundenachweise": {
+   "regeln": [
+    [
+     "check",
+     "ck_psm_sachkunde_dienstleister",
+     "CHECK ((((rolle)::text = 'dienstleister'::text) = (dienstleister_firma IS NOT NULL)))"
+    ],
+    [
+     "check",
+     "ck_psm_sachkunde_ende",
+     "CHECK ((((beendet_am IS NULL) = (beendet_grund IS NULL)) AND ((beendet_am IS NULL) OR (beendet_am >= vorgelegt_am))))"
+    ],
+    [
+     "check",
+     "ck_psm_sachkunde_kopie",
+     "CHECK ((((kopie IS NULL) AND (kopie_sha256 IS NULL)) OR ((kopie IS NOT NULL) AND ((octet_length(kopie) >= 5) AND (octet_length(kopie) <= 10485760)) AND (SUBSTRING(kopie FROM 1 FOR 5) = '\\x255044462d'::bytea) AND ((kopie_sha256)::text = encode(sha256(kopie), 'hex'::text)))))"
+    ],
+    [
+     "check",
+     "ck_psm_sachkunde_name",
+     "CHECK ((btrim((inhaber_name)::text) <> ''::text))"
+    ],
+    [
+     "check",
+     "ck_psm_sachkunde_nr",
+     "CHECK ((btrim((nachweis_nr)::text) <> ''::text))"
+    ],
+    [
+     "check",
+     "ck_psm_sachkunde_rolle",
+     "CHECK (((rolle)::text = ANY ((ARRAY['betrieb'::character varying, 'dienstleister'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_psm_sachkunde_stelle",
+     "CHECK ((btrim((ausstellende_stelle)::text) <> ''::text))"
+    ],
+    [
+     "eindeutig",
+     "uq_psm_sachkunde_id_tenant",
+     "UNIQUE (id, tenant_id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_psm_sachkunde_kunde",
+     "FOREIGN KEY (customer_id, tenant_id) REFERENCES domain_crm.customers(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "primaerschluessel",
+     "psm_sachkundenachweise_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_psm_sachkunde_kunde",
+     "CREATE INDEX ix_psm_sachkunde_kunde ON domain_agrar.psm_sachkundenachweise USING btree (tenant_id, customer_id)"
+    ],
+    [
+     "psm_sachkundenachweise_pkey",
+     "CREATE UNIQUE INDEX psm_sachkundenachweise_pkey ON domain_agrar.psm_sachkundenachweise USING btree (id)"
+    ],
+    [
+     "uq_psm_sachkunde_id_tenant",
+     "CREATE UNIQUE INDEX uq_psm_sachkunde_id_tenant ON domain_agrar.psm_sachkundenachweise USING btree (id, tenant_id)"
+    ],
+    [
+     "uq_psm_sachkunde_laufend",
+     "CREATE UNIQUE INDEX uq_psm_sachkunde_laufend ON domain_agrar.psm_sachkundenachweise USING btree (tenant_id, customer_id, nachweis_nr) WHERE (beendet_am IS NULL)"
     ]
    ]
   },
@@ -17120,29 +17256,6 @@
     [
      "pk_ops_saatgut_nachbau",
      "CREATE UNIQUE INDEX pk_ops_saatgut_nachbau ON domain_ops.ops_saatgut_nachbau USING btree (id)"
-    ]
-   ]
-  },
-  "domain_ops.ops_sachkunde_register": {
-   "regeln": [
-    [
-     "primaerschluessel",
-     "pk_ops_sachkunde_register",
-     "PRIMARY KEY (id)"
-    ]
-   ],
-   "indizes": [
-    [
-     "ix_ops_sachkunde_register_created_at",
-     "CREATE INDEX ix_ops_sachkunde_register_created_at ON domain_ops.ops_sachkunde_register USING btree (created_at)"
-    ],
-    [
-     "ix_ops_sachkunde_register_tenant_id",
-     "CREATE INDEX ix_ops_sachkunde_register_tenant_id ON domain_ops.ops_sachkunde_register USING btree (tenant_id)"
-    ],
-    [
-     "pk_ops_sachkunde_register",
-     "CREATE UNIQUE INDEX pk_ops_sachkunde_register ON domain_ops.ops_sachkunde_register USING btree (id)"
     ]
    ]
   },

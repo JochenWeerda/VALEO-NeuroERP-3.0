@@ -1,23 +1,23 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 840,
+  "tables": 841,
   "by_class": {
-   "A": 770,
+   "A": 771,
    "B": 22,
    "C": 8,
    "D": 40
   },
-  "rls_enabled": 738,
+  "rls_enabled": 739,
   "tenant_types": {
    "character varying": 332,
    "character varying(100)": 9,
-   "character varying(120)": 63,
+   "character varying(120)": 62,
    "character varying(128)": 1,
    "character varying(255)": 1,
    "character varying(36)": 110,
    "character varying(50)": 1,
-   "character varying(64)": 133,
+   "character varying(64)": 135,
    "character varying(80)": 24,
    "text": 114,
    "uuid": 4
@@ -716,7 +716,23 @@
    "policies": 4
   },
   {
+   "table": "domain_agrar.psm_abgabepruefungen",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
    "table": "domain_agrar.psm_datenstaende",
+   "class": "A",
+   "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_agrar.psm_sachkundenachweise",
    "class": "A",
    "tenant_type": "character varying(64)",
    "rls": true,
@@ -4145,14 +4161,6 @@
   },
   {
    "table": "domain_ops.ops_saatgut_nachbau",
-   "class": "A",
-   "tenant_type": "character varying(120)",
-   "rls": true,
-   "force_rls": false,
-   "policies": 4
-  },
-  {
-   "table": "domain_ops.ops_sachkunde_register",
    "class": "A",
    "tenant_type": "character varying(120)",
    "rls": true,

@@ -121,6 +121,8 @@ def test_aktionen_kommen_aus_dem_verzeichnis_und_der_variante(belegart):
     if belegart == "goods_receipt":
         erwartet.add("einlagern")  # Zugang ins Lager, Wareneingang abgeschlossen (BELEG-052 Phase 3b)
         erwartet.add("strecke_bestaetigen")  # Direktlieferung: Wareneinsatz an WE/RE statt Lagerzugang (Z2d)
+    if belegart in ("sales_delivery", "sales_invoice"):
+        erwartet.add("sachkunde_vorlage")  # Sachkunde des Erwerbers am Abgabebeleg (Paragraf 23 PflSchG, P1)
     if belegart in ("purchase_invoice", "sales_invoice"):
         erwartet.add("quelle_uebernehmen")  # Sammelrechnung ueber mehrere Vorgaengerbelege (Z2d)
     if belegart in ("purchase_invoice", "purchase_credit_memo"):

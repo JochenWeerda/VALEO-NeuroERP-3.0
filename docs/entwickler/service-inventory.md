@@ -326,6 +326,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `production_control_service` | Tenant-scoped production control projection over canonical ERP sources. |
 | `prompt_pack_registry` | Prompt Pack Registry -- NC-G5 |
 | `psm_fristen` | Pflanzenschutz-Fristen und ihre Wirkung im Verkaufsbeleg (ADR artikelvarianten-katalogquellen-20261215, 23; K2). |
+| `psm_sachkunde` | PSM-Abgabe mit Sachkundepruefung (Paragraf 23 Abs. 1 PflSchG; Schritt P1, Auftrag 17.12.2026). |
 | `psm_stamm` | Regulatorischer PSM-Stamm aus der BVL PSM-API, historisiert je Datenstand (ADR artikelvarianten-katalogquellen- |
 | `qs_charge_service` | QS-CHARGE-001: Qualitätsprotokoll → Preisabschlag-Kalkulation. |
 | `query_center_service` | Safe query center over explicitly approved reporting read models. |

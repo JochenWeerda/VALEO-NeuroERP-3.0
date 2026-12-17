@@ -4614,7 +4614,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `agrar/psm-sachkunde-register-liste` — PSM Sachkunde
 
-**Zweck:** Sachkundenachweise fuer PSM-Abgabe pruefen.
+**Zweck:** Sachkundenachweise der Erwerber fuer die PSM-Abgabe pruefen; erfasst wird in der Kundenakte.
 
 | | |
 |---|---|
@@ -4626,7 +4626,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/compliance/sachkunde-register`
+- `list` → `/api/v1/stammdaten/psm-sachkunde`
 
 **MCP-Tools (Domäne):**
 
@@ -9256,7 +9256,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/compliance/sachkunde-register`
+- `list` → `/api/v1/stammdaten/psm-sachkunde`
 
 **MCP-Tools (Domäne):**
 
@@ -10993,6 +10993,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `cpd` → `/api/v1/crm/customers/{entity_id}/tabs/cpd`
 - `rabatte` → `/api/v1/crm/customers/{entity_id}/tabs/rabatte`
 - `preise` → `/api/v1/crm/customers/{entity_id}/tabs/preise`
+- `psm_sachkunde` → `/api/v1/crm/customers/{entity_id}/psm-sachkunde`
 
 **MCP-Tools (Domäne):**
 
@@ -11027,6 +11028,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `cpd_anlegen` | CPD-Konto anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/cpd_anlegen` |
 | `rabatt_anlegen` | Rabatt anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/rabatt_anlegen` |
 | `preis_anlegen` | Preisvereinbarung anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/preis_anlegen` |
+| `psm_sachkunde_hinterlegen` | Sachkundenachweis hinterlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/psm-sachkunde` |
 | `stammdaten_pflegen` | Weitere Stammdaten pflegen | high | ja | `/api/v1/crm/customers/{entity_id}/master-profile/actions/bearbeiten` |
 
 ---
@@ -11701,6 +11703,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `cpd` → `/api/v1/crm/customers/{entity_id}/tabs/cpd`
 - `rabatte` → `/api/v1/crm/customers/{entity_id}/tabs/rabatte`
 - `preise` → `/api/v1/crm/customers/{entity_id}/tabs/preise`
+- `psm_sachkunde` → `/api/v1/crm/customers/{entity_id}/psm-sachkunde`
 
 **MCP-Tools (Domäne):**
 
@@ -11735,6 +11738,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `cpd_anlegen` | CPD-Konto anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/cpd_anlegen` |
 | `rabatt_anlegen` | Rabatt anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/rabatt_anlegen` |
 | `preis_anlegen` | Preisvereinbarung anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/preis_anlegen` |
+| `psm_sachkunde_hinterlegen` | Sachkundenachweis hinterlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/psm-sachkunde` |
 | `stammdaten_pflegen` | Weitere Stammdaten pflegen | high | ja | `/api/v1/crm/customers/{entity_id}/master-profile/actions/bearbeiten` |
 
 ---

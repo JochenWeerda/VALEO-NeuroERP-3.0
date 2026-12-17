@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import inspect
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 import pytest
@@ -24,13 +24,13 @@ from sqlalchemy.orm import Session
 import rls_domain_support as support
 from app.api.v1.endpoints import compliance, zertifikate
 from app.core.tenant import get_tenant_id
-from app.domains.operations.models import SachkundeEintrag, VVVOEintrag, ZertifikatEintrag
+from app.domains.operations.models import VVVOEintrag, ZertifikatEintrag
 from rls_domain_support import A, B, SYSTEM
 
 ROOT = Path(__file__).resolve().parents[1]
 OPS = "domain_ops"
 TABELLEN = tuple(f"{OPS}.{t}" for t in (
-    "ops_compliance_items", "ops_enni_meldungen", "ops_qs_checks", "ops_sachkunde_register",
+    "ops_compliance_items", "ops_enni_meldungen", "ops_qs_checks",
     "ops_saatgut_nachbau", "ops_vvvo_register", "ops_zertifikate"))
 REGISTERWEGE = ("list_cross_compliance", "list_enni_meldungen", "list_qs_checkliste",
                 "list_sachkunde", "list_saatgut_nachbau", "list_vvvo", "get_compliance_stats", "get_compliance_report_pdf",
@@ -124,11 +124,16 @@ def fach(db):
 
 def test_register_lesen_nur_den_eigenen_mandanten(fach):
     db, _ = fach
-    db.add_all([
-        SachkundeEintrag(tenant_id=A, kunde="Hof A", kundennr="K-A1", nachweis_nr="SK-A", status="gueltig",
-                         gueltig_bis=datetime(2027, 1, 1)),
-        VVVOEintrag(tenant_id=B, betriebsname="Hof B", vvvo="03-000-000001", status="aktiv"),
-    ])
+    # Sachkunde liest seit Schritt P1 (17.12.2026) das PSM-Sachkunderegister je Kunde.
+    from stammsaetze import lege_kunden_an
+
+    from app.services import psm_sachkunde
+
+    lege_kunden_an(db, A, "kunde-sk-a")
+    psm_sachkunde.hinterlegen(db, A, "kunde-sk-a", "test", rolle="betrieb", inhaber_name="Person A",
+                              nachweis_nr="SK-A", ausstellende_stelle="Stelle A", vorgelegt_am=date(2026, 1, 1),
+                              ausweis_geprueft=True)
+    db.add(VVVOEintrag(tenant_id=B, betriebsname="Hof B", vvvo="03-000-000001", status="aktiv"))
     db.flush()
     eigene = asyncio.run(compliance.list_sachkunde(status=None, tenant_id=A, db=db))["items"]
     assert "SK-A" in {i["nachweis_nr"] for i in eigene}

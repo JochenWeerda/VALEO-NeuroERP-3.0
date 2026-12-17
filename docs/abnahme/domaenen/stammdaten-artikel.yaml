@@ -175,6 +175,7 @@ prozesse:
       - tests/test_katalog_register.py
       - tests/test_psm_fristen.py
       - tests/test_psm_stamm.py
+      - tests/test_psm_sachkunde.py
     status: teilweise
     befund: >-
       BVL-Provider legt Mittel mit Kennnummer, Zulassungsende und Aufbrauchfrist (auch abgelaufene) im Katalog ab
@@ -192,18 +193,23 @@ prozesse:
       Parallelstamm (A4b-2): agrar_saatgut und agrar_psm fuehren keine Preise, Waehrung, Mindestabnahme und
       Bestaende mehr; Preis und Bestand kommen aus Artikel, Preisstamm und Lagerbuchungen. Saatgutliste ohne
       VK-Preis/Verfuegbar, Kennzahlen ohne Parallelbestand.
+      Sachkunde des Erwerbers (P1, Paragraf 23 Abs. 1 PflSchG, Leitlinie der Laender 11/2015): Register je Kunde in
+      der Kundenakte (Betrieb oder Dienstleister, Nachweis-Nr., ausstellende Stelle, Vorlage mit Ausweispruefung,
+      Wiedervorlage nach drei Jahren, optional PDF-Kopie; keine Ausweiskopie); Mittel ohne Abpackung fuer
+      nichtberufliche Anwender (BVL-Stamm) sperren die Freigabe von Lieferschein, Bon und Rechnung ohne
+      vorausgehende Lieferung, Angebot/Auftrag zeigen den Bedarf; ohne Registereintrag Vorlage am Beleg mit Abholer
+      und Vollmacht; Pruefentscheidung je Beleg unveraenderlich. Ersetzt ops_sachkunde_register (Freitext).
     luecken:
       - text: Sichtabnahme Fristenliste, Arbeitsliste und Sperrmeldung in der Belegfreigabe
         prio: P2
       - text: Hinweis im Belegkopf vor der Freigabe (ProcessBand-Blocker)
         prio: P2
       - text: >-
-          Abgabe von Mitteln nur fuer berufliche Anwendung prueft den Sachkundenachweis des Erwerbers nicht
-          (Paragraf 23 Abs. 1 PflSchG; guard_psm_expertise_required unverdrahtet, Register ohne Kundenbezug).
-          Schritt P1: Nachweis je Kunde mit Wiedervorlage 3 Jahre, Sperre bei Freigabe von Lieferschein, Auftrag
-          und Kasse, Pruefentscheidung im Beleg; Versand nur mit Kopie von Nachweis und Ausweis (Leitlinie der
-          Laender 11/2015).
-        prio: P1
+          Sachkunde (P1) offen: Knopf "Sachkunde-Vorlage erfassen" in der Kassenmaske; Versand (Kopie von Nachweis
+          und Ausweis vor Auslieferung) als eigene Belegart/Kennzeichen; Zuordnung Artikel zu BVL-Abpackung (heute
+          genuegt eine Haus-und-Garten-Abpackung des Mittels); Auslegung Lohnunternehmer mit dem
+          Pflanzenschutzdienst bestaetigen
+        prio: P2
       - text: Beratung, Tankmischung, Wasserschutz und Anwendungsprotokoll lesen noch agrar_psm statt des PSM-Stamms
         prio: P2
       - text: Saatgutmaske zeigt das Register Lagerbestaende als leeren Platzhalter; Bestand gehoert zum Artikel

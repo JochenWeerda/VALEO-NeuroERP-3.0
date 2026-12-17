@@ -322,6 +322,9 @@ def _freigabe_einrechnen(engine: DocflowFreigabe, header: dict[str, Any], aktion
     return rechte
 
 
+_SACHKUNDE_BELEGE = ("sales_delivery", "pos_receipt", "sales_invoice")  # = psm_sachkunde.SPERRENDE_BELEGE
+
+
 def _aktion(key: str, bezeichnung: str, kommando: str, *, grund: Optional[str] = None,
             folgebelegart: Optional[str] = None) -> Belegaktion:
     """Eine Aktion des Belegs. Ob sie eine zweite Person braucht, rechnet ``_freigabe_einrechnen`` je Beleg ein."""
@@ -377,6 +380,13 @@ def _aktionen_im_zustand(svc: DocflowService, doc_id: str, variante: Belegvarian
     if status == "draft":
         aktionen.append(_aktion("bearbeiten", "Bearbeiten", "docflow.update"))
         aktionen.append(_aktion("freigeben", "Freigeben", "docflow.release"))
+    if status == "draft" and variante.belegart in _SACHKUNDE_BELEGE:
+        from app.services import psm_sachkunde
+
+        # Sachkunde (Paragraf 23 PflSchG, P1): nur bei Profi-Mitteln ohne Nachweis und ohne erfasste Pruefung.
+        sachkunde = psm_sachkunde.beleg_status(svc.db, svc.tenant_id, doc_id)
+        if sachkunde["sperrt"] and not sachkunde["erfuellt"]:
+            aktionen.append(_aktion("sachkunde_vorlage", "Sachkunde-Vorlage erfassen", "psm.sachkunde_vorlage"))
     if status not in _ENDE | {"draft"}:
         # Druckvermerk (GoBD); ein Entwurf ist noch kein Beleg, ein stornierter bietet nichts mehr an.
         aktionen.append(_aktion("drucken", "Drucken", "docflow.record_print"))

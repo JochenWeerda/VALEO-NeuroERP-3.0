@@ -485,6 +485,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `produktgruppen_kaeufer_20260604` | Käuferlogik je Produktgruppe + echte Signal-Herkunft. |
 | `projektion_cursor_20260930` | Die Projektionsbuchhaltung bekommt eine Migration. |
 | `psm_fristen_20261215` | Pflanzenschutz-Fristen je Kennnummer (ADR artikelvarianten-katalogquellen-20261215, Punkt 23; Schritt K2). |
+| `psm_sachkunde_abgabe_20261217` | PSM-Abgabe mit Sachkundepruefung (Paragraf 23 Abs. 1 PflSchG; Schritt P1, Auftrag 17.12.2026). |
 | `psm_stamm_20261217` | Regulatorischer PSM-Stamm mit Datenstaenden (ADR artikelvarianten-katalogquellen-20261215, Punkt 33; Schritt A4a). |
 | `psm_zulassungen_register_entfernen_20261104` | Entfernt das ersetzte Zulassungsregister einschliesslich Testdaten. |
 | `query_center_20260821` | Safe query-center definitions and audit. |

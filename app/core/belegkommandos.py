@@ -87,6 +87,9 @@ BELEGKOMMANDOS: dict[str, Belegkommando] = {
                       "/docflow/{doc_id}/approvals/{approval_id}/decision", "R2", "freigeben"),
         Belegkommando("docflow.post", "Beleg buchen", "POST", "/docflow/{doc_id}/post", "R3", "buchen", idempotent=True),
         Belegkommando("docflow.reverse", "Beleg stornieren", "POST", "/docflow/{doc_id}/reverse", "R4", "stornieren", idempotent=True),
+        # Sachkunde des Erwerbers am Abgabebeleg (Paragraf 23 Abs. 1 PflSchG, P1): Vorlage am Tresen festhalten.
+        Belegkommando("psm.sachkunde_vorlage", "Sachkunde-Vorlage erfassen", "POST",
+                      "/docflow/{doc_id}/psm-sachkunde/vorlage", "R2", "bearbeiten"),
         # Einwaende gegen eine Gutschrift (Selbstfakturierung, 15.12.2026) - ueber den Aktionsweg der Belegmaske.
         Belegkommando("gutschrift.widerspruch", "Widerspruch gegen Gutschrift erfassen", "POST", GUTSCHRIFT_AKTION,
                       "R2", "bearbeiten"),

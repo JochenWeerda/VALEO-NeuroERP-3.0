@@ -22330,6 +22330,20 @@
         "title": "BedarfsVorschlagOut",
         "type": "object"
       },
+      "BeendenIn": {
+        "properties": {
+          "grund": {
+            "maxLength": 300,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "BeendenIn",
+        "type": "object"
+      },
       "Befundpruefung": {
         "properties": {
           "note": {
@@ -22899,6 +22913,67 @@
           "vollstaendig"
         ],
         "title": "BelegMargeSumme",
+        "type": "object"
+      },
+      "BelegStatusOut": {
+        "properties": {
+          "doc_type": {
+            "title": "Doc Type",
+            "type": "string"
+          },
+          "erforderlich": {
+            "title": "Erforderlich",
+            "type": "boolean"
+          },
+          "erfuellt": {
+            "title": "Erfuellt",
+            "type": "boolean"
+          },
+          "nachweis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NachweisOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/PositionOut"
+            },
+            "title": "Positionen",
+            "type": "array"
+          },
+          "pruefung": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PruefungOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sperrt": {
+            "title": "Sperrt",
+            "type": "boolean"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "doc_type",
+          "status",
+          "erforderlich",
+          "sperrt",
+          "erfuellt",
+          "positionen"
+        ],
+        "title": "BelegStatusOut",
         "type": "object"
       },
       "Belegaktion": {
@@ -118643,6 +118718,238 @@
         "title": "NachweisDokumentOut",
         "type": "object"
       },
+      "NachweisIn": {
+        "properties": {
+          "ausstellende_stelle": {
+            "maxLength": 200,
+            "title": "Ausstellende Stelle",
+            "type": "string"
+          },
+          "ausweis_geprueft": {
+            "title": "Ausweis Geprueft",
+            "type": "boolean"
+          },
+          "dienstleister_firma": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dienstleister Firma"
+          },
+          "inhaber_name": {
+            "maxLength": 200,
+            "title": "Inhaber Name",
+            "type": "string"
+          },
+          "kopie": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kopie des Nachweises als PDF, Base64 (optional)",
+            "title": "Kopie"
+          },
+          "nachweis_nr": {
+            "maxLength": 60,
+            "title": "Nachweis Nr",
+            "type": "string"
+          },
+          "rolle": {
+            "default": "betrieb",
+            "enum": [
+              "betrieb",
+              "dienstleister"
+            ],
+            "title": "Rolle",
+            "type": "string"
+          },
+          "vorgelegt_am": {
+            "format": "date",
+            "title": "Vorgelegt Am",
+            "type": "string"
+          }
+        },
+        "required": [
+          "inhaber_name",
+          "nachweis_nr",
+          "ausstellende_stelle",
+          "vorgelegt_am",
+          "ausweis_geprueft"
+        ],
+        "title": "NachweisIn",
+        "type": "object"
+      },
+      "NachweisListeOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NachweisOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "NachweisListeOut",
+        "type": "object"
+      },
+      "NachweisOut": {
+        "properties": {
+          "angelegt_am": {
+            "format": "date-time",
+            "title": "Angelegt Am",
+            "type": "string"
+          },
+          "ausstellende_stelle": {
+            "title": "Ausstellende Stelle",
+            "type": "string"
+          },
+          "ausweis_geprueft": {
+            "title": "Ausweis Geprueft",
+            "type": "boolean"
+          },
+          "beendet_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beendet Am"
+          },
+          "beendet_grund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beendet Grund"
+          },
+          "customer_id": {
+            "title": "Customer Id",
+            "type": "string"
+          },
+          "dienstleister_firma": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dienstleister Firma"
+          },
+          "geprueft_von": {
+            "title": "Geprueft Von",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "inhaber_name": {
+            "title": "Inhaber Name",
+            "type": "string"
+          },
+          "kopie_vorhanden": {
+            "title": "Kopie Vorhanden",
+            "type": "boolean"
+          },
+          "kunde": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kunde"
+          },
+          "kundennr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kundennr"
+          },
+          "nachweis_nr": {
+            "title": "Nachweis Nr",
+            "type": "string"
+          },
+          "rolle": {
+            "enum": [
+              "betrieb",
+              "dienstleister"
+            ],
+            "title": "Rolle",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "gueltig",
+              "wiedervorlage",
+              "beendet"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "vorgelegt_am": {
+            "format": "date",
+            "title": "Vorgelegt Am",
+            "type": "string"
+          },
+          "wiedervorlage_am": {
+            "format": "date",
+            "title": "Wiedervorlage Am",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "customer_id",
+          "rolle",
+          "inhaber_name",
+          "nachweis_nr",
+          "ausstellende_stelle",
+          "vorgelegt_am",
+          "ausweis_geprueft",
+          "geprueft_von",
+          "wiedervorlage_am",
+          "kopie_vorhanden",
+          "angelegt_am",
+          "status"
+        ],
+        "title": "NachweisOut",
+        "type": "object"
+      },
       "NaehrwertBerechnungRequest": {
         "properties": {
           "fan": {
@@ -135182,6 +135489,35 @@
         "title": "PosTseDeviceOut",
         "type": "object"
       },
+      "PositionOut": {
+        "properties": {
+          "artikelnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikelnummer"
+          },
+          "kennnummer": {
+            "title": "Kennnummer",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "position",
+          "kennnummer"
+        ],
+        "title": "PositionOut",
+        "type": "object"
+      },
       "PositionRuleIn": {
         "properties": {
           "active_from": {
@@ -142246,6 +142582,100 @@
           "quelle"
         ],
         "title": "PruefungIn",
+        "type": "object"
+      },
+      "PruefungOut": {
+        "properties": {
+          "abholer": {
+            "anyOf": [
+              {
+                "enum": [
+                  "erwerber",
+                  "angehoerige_mitarbeiter",
+                  "beauftragter",
+                  "zustellung"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abholer"
+          },
+          "ausstellende_stelle": {
+            "title": "Ausstellende Stelle",
+            "type": "string"
+          },
+          "ausweis_geprueft": {
+            "title": "Ausweis Geprueft",
+            "type": "boolean"
+          },
+          "geprueft_am": {
+            "format": "date-time",
+            "title": "Geprueft Am",
+            "type": "string"
+          },
+          "geprueft_von": {
+            "title": "Geprueft Von",
+            "type": "string"
+          },
+          "grundlage": {
+            "enum": [
+              "register",
+              "vorlage"
+            ],
+            "title": "Grundlage",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "inhaber_name": {
+            "title": "Inhaber Name",
+            "type": "string"
+          },
+          "kennnummern": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Kennnummern",
+            "type": "array"
+          },
+          "nachweis_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nachweis Id"
+          },
+          "nachweis_nr": {
+            "title": "Nachweis Nr",
+            "type": "string"
+          },
+          "vollmacht_geprueft": {
+            "title": "Vollmacht Geprueft",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "grundlage",
+          "inhaber_name",
+          "nachweis_nr",
+          "ausstellende_stelle",
+          "ausweis_geprueft",
+          "vollmacht_geprueft",
+          "kennnummern",
+          "geprueft_von",
+          "geprueft_am"
+        ],
+        "title": "PruefungOut",
         "type": "object"
       },
       "PsmProtokolleintragRequest": {
@@ -180458,41 +180888,6 @@
         "title": "VorgelagertePruefungOut",
         "type": "object"
       },
-      "VorlageIn": {
-        "properties": {
-          "bezeichnung": {
-            "maxLength": 120,
-            "minLength": 1,
-            "title": "Bezeichnung",
-            "type": "string"
-          },
-          "merkmale": {
-            "items": {
-              "$ref": "#/components/schemas/VorlageMerkmalIn"
-            },
-            "title": "Merkmale",
-            "type": "array"
-          },
-          "vorbelegungen": {
-            "items": {
-              "$ref": "#/components/schemas/VorbelegungIn"
-            },
-            "title": "Vorbelegungen",
-            "type": "array"
-          },
-          "warengruppe_id": {
-            "minLength": 1,
-            "title": "Warengruppe Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "warengruppe_id",
-          "bezeichnung"
-        ],
-        "title": "VorlageIn",
-        "type": "object"
-      },
       "VorlageMerkmalIn": {
         "properties": {
           "grund": {
@@ -191921,6 +192316,41 @@
         "title": "BatchOut",
         "type": "object"
       },
+      "app__api__v1__endpoints__artikel_vorlagen__VorlageIn": {
+        "properties": {
+          "bezeichnung": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "merkmale": {
+            "items": {
+              "$ref": "#/components/schemas/VorlageMerkmalIn"
+            },
+            "title": "Merkmale",
+            "type": "array"
+          },
+          "vorbelegungen": {
+            "items": {
+              "$ref": "#/components/schemas/VorbelegungIn"
+            },
+            "title": "Vorbelegungen",
+            "type": "array"
+          },
+          "warengruppe_id": {
+            "minLength": 1,
+            "title": "Warengruppe Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "warengruppe_id",
+          "bezeichnung"
+        ],
+        "title": "VorlageIn",
+        "type": "object"
+      },
       "app__api__v1__endpoints__auto_matching__MatchResult": {
         "description": "Result of matching operation",
         "properties": {
@@ -195322,6 +195752,53 @@
           "tierart"
         ],
         "title": "RezeptOut",
+        "type": "object"
+      },
+      "app__api__v1__endpoints__psm_sachkunde__VorlageIn": {
+        "properties": {
+          "abholer": {
+            "default": "erwerber",
+            "enum": [
+              "erwerber",
+              "angehoerige_mitarbeiter",
+              "beauftragter",
+              "zustellung"
+            ],
+            "title": "Abholer",
+            "type": "string"
+          },
+          "ausstellende_stelle": {
+            "maxLength": 200,
+            "title": "Ausstellende Stelle",
+            "type": "string"
+          },
+          "ausweis_geprueft": {
+            "title": "Ausweis Geprueft",
+            "type": "boolean"
+          },
+          "inhaber_name": {
+            "maxLength": 200,
+            "title": "Inhaber Name",
+            "type": "string"
+          },
+          "nachweis_nr": {
+            "maxLength": 60,
+            "title": "Nachweis Nr",
+            "type": "string"
+          },
+          "vollmacht_geprueft": {
+            "default": false,
+            "title": "Vollmacht Geprueft",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "inhaber_name",
+          "nachweis_nr",
+          "ausstellende_stelle",
+          "ausweis_geprueft"
+        ],
+        "title": "VorlageIn",
         "type": "object"
       },
       "app__api__v1__endpoints__psm_stamm__ImportIn": {
@@ -258016,6 +258493,7 @@
     },
     "/api/v1/compliance/sachkunde-register": {
       "get": {
+        "description": "Sicht auf das PSM-Sachkunderegister je Kunde (Schritt P1, 17.12.2026) in den bisherigen Feldnamen;\ngefuehrt wird es unter ``/stammdaten/psm-sachkunde`` und in der Kundenakte.",
         "operationId": "list_sachkunde_api_v1_compliance_sachkunde_register_get",
         "parameters": [
           {
@@ -273173,6 +273651,111 @@
         "summary": "Kundenstammdaten versionsgebunden pflegen",
         "tags": [
           "customer-master-profile"
+        ]
+      }
+    },
+    "/api/v1/crm/customers/{customer_id}/psm-sachkunde": {
+      "get": {
+        "operationId": "je_kunde_api_v1_crm_customers__customer_id__psm_sachkunde_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NachweisOut"
+                  },
+                  "title": "Response Je Kunde Api V1 Crm Customers  Customer Id  Psm Sachkunde Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sachkundenachweise des Kunden",
+        "tags": [
+          "PSM-Sachkunde"
+        ]
+      },
+      "post": {
+        "operationId": "hinterlegen_api_v1_crm_customers__customer_id__psm_sachkunde_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NachweisIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NachweisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Kunde unbekannt"
+          },
+          "409": {
+            "description": "Vorlage abgelehnt"
+          },
+          "422": {
+            "description": "Kopie kein gueltiges Base64"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Vorlage eines Sachkundenachweises hinterlegen",
+        "tags": [
+          "PSM-Sachkunde"
         ]
       }
     },
@@ -288996,6 +289579,136 @@
           }
         ],
         "summary": "Document erstellen",
+        "tags": [
+          "docflow"
+        ]
+      }
+    },
+    "/api/v1/docflow/{doc_id}/psm-sachkunde": {
+      "get": {
+        "operationId": "beleg_status_api_v1_docflow__doc_id__psm_sachkunde_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "doc_id",
+            "required": true,
+            "schema": {
+              "title": "Doc Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BelegStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sachkundepruefung des Belegs: erforderlich, Nachweis, Pruefung",
+        "tags": [
+          "PSM-Sachkunde"
+        ]
+      }
+    },
+    "/api/v1/docflow/{doc_id}/psm-sachkunde/vorlage": {
+      "post": {
+        "description": "Vorlage am Tresen, wenn fuer den Kunden kein gueltiger Registereintrag besteht (Schritt P1, 17.12.2026).",
+        "operationId": "psm_sachkunde_vorlage_api_v1_docflow__doc_id__psm_sachkunde_vorlage_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "doc_id",
+            "required": true,
+            "schema": {
+              "title": "Doc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tenant_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tenant Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__v1__endpoints__psm_sachkunde__VorlageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PruefungOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Beleg unbekannt"
+          },
+          "409": {
+            "description": "Vorlage abgelehnt"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sachkunde-Vorlage am Abgabebeleg erfassen (Paragraf 23 Abs. 1 PflSchG)",
         "tags": [
           "docflow"
         ]
@@ -412037,7 +412750,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/VorlageIn"
+                "$ref": "#/components/schemas/app__api__v1__endpoints__artikel_vorlagen__VorlageIn"
               }
             }
           },
@@ -415685,6 +416398,132 @@
         "summary": "Artikel mit Pflanzenschutz-Hinweis, Klaerfall oder Sperre",
         "tags": [
           "Stammdaten - Pflanzenschutz-Fristen"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/psm-sachkunde": {
+      "get": {
+        "operationId": "alle_api_v1_stammdaten_psm_sachkunde_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NachweisListeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sachkundenachweise aller Kunden",
+        "tags": [
+          "PSM-Sachkunde"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/psm-sachkunde/{nachweis_id}/actions/beenden": {
+      "post": {
+        "operationId": "beenden_api_v1_stammdaten_psm_sachkunde__nachweis_id__actions_beenden_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nachweis_id",
+            "required": true,
+            "schema": {
+              "title": "Nachweis Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeendenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NachweisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Sachkundenachweis beenden (entzogen, ausgeschieden)",
+        "tags": [
+          "PSM-Sachkunde"
+        ]
+      }
+    },
+    "/api/v1/stammdaten/psm-sachkunde/{nachweis_id}/kopie": {
+      "get": {
+        "operationId": "kopie_api_v1_stammdaten_psm_sachkunde__nachweis_id__kopie_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nachweis_id",
+            "required": true,
+            "schema": {
+              "title": "Nachweis Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/pdf": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kopie des Sachkundenachweises (PDF)",
+        "tags": [
+          "PSM-Sachkunde"
         ]
       }
     },
