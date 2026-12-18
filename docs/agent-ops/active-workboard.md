@@ -10,6 +10,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
+## M4-KML-ZAHLEN-20261218 — reserviert, Codex
+
+Besitz: POI-Parser, Koordinatentests und Übergabe. KML-Zahlen mit fremden Zahlensystemen nicht als Standorte übernehmen.
+
 ## M4-CRM-OSM-20261217 — zur CI-Abnahme (47 Tests grün, [Übergabe](handshakes/codex-poi-osm-20261217.md)), Codex
 
 Besitz: LaunchpadBoard, PoiPreview, neue POI-Karte, Tests und Übergabe. Abnahme: CRM-Dialog neben externer Karte, OSM nur auf Wunsch, schaltbare lokale Punkte ohne Weitergabe von Attributen.
