@@ -10,7 +10,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
-## M4-CRM-OSM-20261217 — zur CI-Abnahme (47 Tests grün, [Übergabe](handshakes/codex-poi-osm-20261217.md)), Codex
+## M4-CRM-WEBGL-20261218 — zur CI-Abnahme, Codex
+
+Besitz: isolierter Browser-Test im Frontend, poi-map.tsx samt Test und Übergabe. Ziel: Karte mit echten MapLibre-Modulen, synthetischen Punkten und lokal beantworteten Rasteranfragen prüfen.
+
+## M4-CRM-OSM-20261217 — PR 418 in main 40849d39, WebGL-Nachzug offen (47 Tests grün, [Übergabe](handshakes/codex-poi-osm-20261217.md)), Codex
 
 Besitz: LaunchpadBoard, PoiPreview, neue POI-Karte, Tests und Übergabe. Abnahme: CRM-Dialog neben externer Karte, OSM nur auf Wunsch, schaltbare lokale Punkte ohne Weitergabe von Attributen.
 
