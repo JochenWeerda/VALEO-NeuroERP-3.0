@@ -147,7 +147,7 @@ function kml(source: string, defaultName: string): PoiImport {
     if (!target || points.length !== 1 || unsupported) { issues.push({ item: index + 1, reason: 'geometry' }); return }
     const raw = childText(points[0], 'coordinates')
     const tokens = raw.split(',').map(value => value.trim())
-    const coordinates = tokens.every(value => value.length > 0) ? point(tokens.map(Number)) : null
+    const coordinates = tokens.every(value => value.length > 0 && !/^0[box]/i.test(value)) ? point(tokens.map(Number)) : null
     if (!coordinates) { issues.push({ item: index + 1, reason: 'coordinates' }); return }
     target.data.features.push(feature(coordinates, childText(entry, 'name'), childText(entry, 'description'), kmlProperties(entry)))
   })

@@ -50,7 +50,7 @@ describe('local POI import preview', () => {
     expect(result.layers.map(layer => [layer.name, layer.data.features.length])).toEqual([['A', 0], ['A / B', 1], ['Datei', 1]])
   })
 
-  it.each(['', ',53', '7,', '7,91', '181,53', 'NaN,53', '7,53 8,54', '7,53,Infinity'])('reports invalid KML coordinates %s without inventing a position', coords => {
+  it.each(['', ',53', '7,', '7,91', '181,53', 'NaN,53', '7,53 8,54', '7,53,Infinity', '0x10,53', '7,0B11', '7,53,0o10'])('reports invalid KML coordinates %s without inventing a position', coords => {
     const result = parsePoiImport(kml(placemark(coords)), 'kml')
     expect(result.accepted).toBe(0)
     expect(result.issues).toEqual([{ item: 1, reason: 'coordinates' }])
