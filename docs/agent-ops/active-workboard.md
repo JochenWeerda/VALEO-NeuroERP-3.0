@@ -1939,3 +1939,7 @@ Besitz: WarehouseService.confirm_pick_list, WMS- und DocFlow-Tests, generierte R
 ## M0-STATUSLISTE-20261218 — zur CI-Abnahme, Codex
 
 Besitz: Workboard-Supervisor, Tests und Übergabe. Statuszusätze nur in der Liste auswerten, ohne Claims zu erweitern.
+
+## M4-POI-DIALOG-20261218 — in Arbeit, Codex
+
+Besitz: CRM-Info-Karte im LaunchpadBoard-Test und eigene Übergabe. Lokale Daten beim erneuten Öffnen prüfen.
