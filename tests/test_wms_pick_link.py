@@ -222,6 +222,25 @@ def test_invalid_second_line_blocks_entire_pick_before_booking(second, reason):
         assert params["plid"] == "PL" and params["tid"] == TENANT
 
 
+@pytest.mark.parametrize("quantity", ["-0.01", "NaN", "Infinity", "-Infinity", "1.001"])
+def test_invalid_cumulative_quantity_prevents_all_bookings(quantity):
+    db = MagicMock()
+    svc = _svc(db)
+    svc.book_stock_movement = MagicMock()
+    db.execute.return_value.fetchone.side_effect = [
+        _row(status="IN_PROGRESS"),
+        _row(id="L1", bin_id="B1", quantity_required=1, quantity_picked=0),
+        _row(id="L2", bin_id="B2", quantity_required=1, quantity_picked=Decimal("0.5")),
+    ]
+    with pytest.raises(ValueError, match="Pickmenge"):
+        svc.confirm_pick_list("PL", [
+            {"line_id": "L1", "quantity_picked": 1},
+            {"line_id": "L2", "quantity_picked": Decimal(quantity)},
+        ])
+    svc.book_stock_movement.assert_not_called()
+    db.commit.assert_not_called()
+
+
 def test_empty_confirmation_does_not_start_pick():
     db = MagicMock()
     db.execute.return_value.fetchone.return_value = _row(status="OPEN")
