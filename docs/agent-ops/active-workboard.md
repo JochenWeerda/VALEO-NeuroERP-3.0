@@ -1923,3 +1923,7 @@ VITE-646-DOCKER-SPIEGEL-20261216 (Claude, Branch `claude/vite-646-20261216`): vi
 ## M0-ABSCHNITT-20261218 — zur CI-Abnahme, Codex
 
 Besitz: agent_workboard_supervisor.py, zugehöriger Test und Übergabe. Ziel: keine Übernahme fremder Claims oder Prüfkommandos über Abschnittsgrenzen.
+
+## M4-GEOJSON-WEBGL-20261218 — zur CI-Abnahme, Codex
+
+Besitz: check-poi-webgl.mjs und Übergabe. GeoJSON mit Nullkoordinaten, Dateiaustausch und erneuter Zustimmung im Browser prüfen.
