@@ -4,6 +4,7 @@ import { PoiPreview } from '@/components/mask-builder/specialized/poi-preview'
 
 const calls = vi.hoisted(() => ({ source: vi.fn(), remove: vi.fn(), text: vi.fn() }))
 vi.mock('maplibre-gl', () => ({
+  setWorkerUrl: vi.fn(),
   LngLatBounds: class { extend() {} },
   Map: class {
     addSource = calls.source
