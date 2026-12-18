@@ -1931,3 +1931,7 @@ Besitz: agent_workboard_supervisor.py, zugehöriger Test und Übergabe. Ziel: ke
 ## M4-GEOJSON-WEBGL-20261218 — zur CI-Abnahme, Codex
 
 Besitz: check-poi-webgl.mjs und Übergabe. GeoJSON mit Nullkoordinaten, Dateiaustausch und erneuter Zustimmung im Browser prüfen.
+
+## M2-PICK-20261218 — zur CI-Abnahme, Codex
+
+Besitz: WarehouseService.confirm_pick_list, WMS- und DocFlow-Tests, generierte RLS-Matrix und Übergabe. Fehlenden Lagerplatz vor Buchung ablehnen und Positionen an Mandant und Pickliste binden.

@@ -152,3 +152,22 @@ def test_abschluss_ist_wiederholbar_und_nur_fuer_freigegebene_lieferscheine(lage
         svc.lieferung_abschliessen(lager["ls"], "PL-2")
     with pytest.raises(EntityNotFoundError):
         svc.lieferung_abschliessen(str(uuid.uuid4()), "PL-3")
+
+
+def test_fremde_pickposition_stoppt_vor_bestandsbuchung(lager):
+    from app.services.warehouse_service import WarehouseService
+
+    wms = WarehouseService(db=lager["db"], tenant_id=lager["t"])
+    items = [{"article_id": lager["artikel"], "quantity_required": 1}]
+    first = wms.create_pick_list(lager["lager"], items)
+    other = wms.create_pick_list(lager["lager"], items)
+    before = _bestand(lager)
+    with pytest.raises(ValueError, match="gehört nicht"):
+        wms.confirm_pick_list(first["id"], [
+            {"line_id": entry["lines"][0]["id"], "quantity_picked": 1}
+            for entry in (first, other)
+        ])
+    assert _bestand(lager) == before
+    assert lager["db"].execute(sa.text(
+        "SELECT status FROM domain_inventory.pick_lists WHERE id = :id AND tenant_id = :tenant"),
+        {"id": first["id"], "tenant": lager["t"]}).scalar_one() == "OPEN"
