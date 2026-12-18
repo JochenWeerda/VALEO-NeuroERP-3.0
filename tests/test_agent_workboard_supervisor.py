@@ -253,3 +253,31 @@ def test_validate_returns_nonzero_exit_on_error(tmp_path):
     args.json = False
 
     assert cmd_validate(args) == 1
+
+
+@pytest.mark.parametrize("heading", ["## Arbeitsregel", "## CRM-002 — reserviert", "# Archiv"])
+def test_foreign_section_cannot_supply_owner_or_checks(heading):
+    board = f"""## M0-001
+**Stand:** offen
+### Details
+**Ziel des Slices:** Eigenes Ziel
+{heading}
+**Owner:** Fremd
+**Checks:** `pytest fremd.py`
+## M0-003
+**Stand:** reserviert
+"""
+    first, following = parse_workboard(board)
+    assert first.goal == "Eigenes Ziel"
+    assert first.owner is None
+    assert not first.checks
+    assert first.end_line == 4
+    assert following.start_line == 8
+
+
+def test_decorated_heading_is_visible_only_in_inventory():
+    board = "## M4-CRM-001 — reserviert, Codex\n**Stand:** offen"
+    assert parse_workboard(board) == []
+    item, = parse_workboard(board, inventory=True)
+    assert item.slice_id == "M4-CRM-001"
+    assert item.status_class == "reserved"

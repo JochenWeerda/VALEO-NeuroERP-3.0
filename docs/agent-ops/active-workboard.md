@@ -1919,3 +1919,7 @@ VITE-646-DOCKER-SPIEGEL-20261216 (Claude, Branch `claude/vite-646-20261216`): vi
 ## M0-ARCHIV-20261218 — zur CI-Abnahme, Codex
 
 18 Abschnitte ins [Archiv](archive/workboard-abgeschlossen-2026-12-18.md) verschoben. Volltextvergleich und relative Links geprüft. Nächster Schritt ist der Abgleich der offenen Meilenstein-IDs.
+
+## M0-ABSCHNITT-20261218 — zur CI-Abnahme, Codex
+
+Besitz: agent_workboard_supervisor.py, zugehöriger Test und Übergabe. Ziel: keine Übernahme fremder Claims oder Prüfkommandos über Abschnittsgrenzen.
