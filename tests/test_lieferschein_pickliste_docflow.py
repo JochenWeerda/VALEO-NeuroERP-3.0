@@ -84,6 +84,17 @@ def _bestand(l) -> float:
                                  {"id": l["bestand"]}).scalar())
 
 
+def _teilstand(lager, liste, zeile):
+    row = lager["db"].execute(sa.text("""
+        SELECT l.quantity_picked, l.status, p.status,
+               (SELECT status FROM domain_docflow.document_headers WHERE id = :ls)
+        FROM domain_inventory.pick_list_lines l
+        JOIN domain_inventory.pick_lists p ON p.id = l.pick_list_id
+        WHERE l.id = :zeile AND p.id = :liste
+    """), {"ls": lager["ls"], "zeile": zeile, "liste": liste["id"]}).one()
+    return (*row, _bestand(lager))
+
+
 def test_lieferschein_wird_genau_einmal_ausgebucht(lager):
     from app.services.warehouse_service import WarehouseService
 
@@ -99,6 +110,15 @@ def test_lieferschein_wird_genau_einmal_ausgebucht(lager):
     # Teilmenge, dann der Rest: ausgebucht wird nur der Zuwachs
     assert wms.confirm_pick_list(liste["id"], [{"line_id": zeile, "quantity_picked": 1000}])["status"] == "IN_PROGRESS"
     assert _bestand(lager) == 4000.0
+    vorher = _teilstand(lager, liste, zeile)
+    assert vorher[:3] == (1000, "PARTIAL", "IN_PROGRESS")
+    assert vorher[3] != "completed"
+    with pytest.raises(ValueError, match="Sollmenge"):
+        wms.confirm_pick_list(liste["id"], [{"line_id": zeile, "quantity_picked": 3001}])
+    assert _teilstand(lager, liste, zeile) == vorher
+    assert wms.confirm_pick_list(liste["id"], [{"line_id": zeile, "quantity_picked": 1000}])["status"] == "IN_PROGRESS"
+    assert _teilstand(lager, liste, zeile) == vorher
+
     assert wms.confirm_pick_list(liste["id"], [{"line_id": zeile, "quantity_picked": 3000}])["status"] == "COMPLETED"
     assert _bestand(lager) == 2000.0
 

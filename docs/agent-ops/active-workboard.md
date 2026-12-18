@@ -1956,6 +1956,6 @@ Besitz: CRM-Info-Karte im LaunchpadBoard-Test und eigene Übergabe. Lokale Daten
 
 Besitz: Mengenprüfung in confirm_pick_list, test_wms_pick_link, RLS-Matrix und Übergabe. Ungültige Mengen vor Bestandsbewegungen abweisen.
 
-## M4-PICK-DOCFLOW-20261218 — in Arbeit, Codex
+## M4-PICK-DOCFLOW-20261218 — zur CI-Abnahme, Codex
 
 Besitz: test_lieferschein_pickliste_docflow und Übergabe. Übermenge nach Teilbuchung abdecken.
