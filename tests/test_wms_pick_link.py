@@ -188,3 +188,43 @@ class TestConfirmPickListShipsDeliveryNote:
         assert not any("delivery_notes" in s and "shipped" in s for s in update_calls), (
             "MANUAL-PickList darf keine Delivery-Note updaten"
         )
+
+
+@pytest.mark.parametrize(("second", "reason"), [
+    (None, "gehört nicht"),
+    (_row(id="L2", bin_id=None), "Lagerplatz"),
+    (_row(id="L1", bin_id="B1"), "doppelt"),
+])
+def test_invalid_second_line_blocks_entire_pick_before_booking(second, reason):
+    db = MagicMock()
+    svc = _svc(db)
+    svc.book_stock_movement = MagicMock()
+    first = _row(id="L1", bin_id="B1", quantity_picked=0, quantity_required=1,
+                 article_id="A", batch_number=None, best_before_date=None)
+    rows = iter([_row(status="OPEN"), first, second])
+
+    def execute(sql, params):
+        result = MagicMock()
+        result.fetchone.return_value = next(rows)
+        return result
+
+    db.execute.side_effect = execute
+    with pytest.raises(ValueError, match=reason):
+        svc.confirm_pick_list("PL", [
+            {"line_id": "L1", "quantity_picked": 1},
+            {"line_id": second.id if second is not None else "L2", "quantity_picked": 1},
+        ])
+    svc.book_stock_movement.assert_not_called()
+    db.commit.assert_not_called()
+    for query in db.execute.call_args_list[1:]:
+        sql, params = query.args
+        assert "pick_list_id = :plid" in str(sql) and "tenant_id = :tid" in str(sql)
+        assert params["plid"] == "PL" and params["tid"] == TENANT
+
+
+def test_empty_confirmation_does_not_start_pick():
+    db = MagicMock()
+    db.execute.return_value.fetchone.return_value = _row(status="OPEN")
+    with pytest.raises(ValueError, match="Keine Pickpositionen"):
+        _svc(db).confirm_pick_list("PL", [])
+    db.commit.assert_not_called()
