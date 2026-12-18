@@ -1939,3 +1939,7 @@ Besitz: WarehouseService.confirm_pick_list, WMS- und DocFlow-Tests, generierte R
 ## M0-STATUSLISTE-20261218 — zur CI-Abnahme, Codex
 
 Besitz: Workboard-Supervisor, Tests und Übergabe. Statuszusätze nur in der Liste auswerten, ohne Claims zu erweitern.
+
+## M4-POI-RASTER-20261218 — in Arbeit, Codex
+
+Besitz: check-poi-webgl.mjs und Übergabe. Opt-in-Test echter OSM-Antworten mit synthetischen Punkten.
