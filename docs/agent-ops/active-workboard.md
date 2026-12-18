@@ -43,7 +43,7 @@ Besitz: POI-Parser, Parser-Test und eigene Übergabe. KML Data und SchemaData lo
 
 Teilpaket des offenen OSM-Auftrags. Besitz: lib/maps/poi-import.ts, zugehöriger Parser-Test und eigene Übergabe. Ziel: GeoJSON-Eigenschaften für die spätere Importvorschau verlustfrei erhalten. Abnahme: verschachtelte Werte, Null, Zahlen und kollidierende Namen bleiben erhalten; keine Änderung von Koordinaten oder Quellobjekten. KML-ExtendedData und Kartenoberfläche bleiben separat offen. Kein Echtdatenimport.
 
-## M4-POI-LAUNCH-20261218 — in Arbeit, Codex
+## M4-POI-LAUNCH-20261218 — zur CI-Abnahme, Codex
 
 Besitz: Einstieg des WebGL-Tests über die CRM-Kachel und Übergabe.
 
