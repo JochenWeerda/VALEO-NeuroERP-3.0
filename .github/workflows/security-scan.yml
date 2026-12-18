@@ -64,8 +64,9 @@ jobs:
       - name: OWASP ZAP Full Scan
         id: zap_full
         continue-on-error: true
-        uses: zaproxy/action-full-scan@v0.10.0
+        uses: zaproxy/action-full-scan@3c58388149901b9a03b7718852c5ba889646c27c # v0.13.0
         with:
+          artifact_name: zap-full-${{ github.run_id }}-${{ github.run_attempt }}
           target: 'http://localhost:8000'
           rules_file_name: '.zap/rules.tsv'
           cmd_options: '-a -j -I'
@@ -74,12 +75,23 @@ jobs:
           issue_title: 'OWASP ZAP Full Scan Report'
 
       - name: Enforce ZAP medium/high gate
+        env:
+          SCAN_OUTCOME: ${{ steps.zap_full.outcome }}
         run: |
-          test -f report_json.json || {
-            echo "::error::ZAP did not produce report_json.json"
+          if [ "$SCAN_OUTCOME" != success ]; then
+            echo "::error::ZAP Full Scan failed. Check the scanner step before evaluating findings."
+            exit 1
+          fi
+          count=$(jq -es '
+            if length == 1 and (.[0].site | type == "array" and length > 0)
+              and all(.[0].site[]; (.alerts | type == "array") and
+                all(.alerts[]; (.riskcode | tostring | IN("0","1","2","3"))))
+            then [.[0].site[].alerts[] | select((.riskcode | tonumber) >= 2)] | length
+            else error("invalid report") end
+          ' report_json.json) || {
+            echo "::error::Missing, empty or invalid ZAP Full Scan report"
             exit 1
           }
-          count=$(jq '[.site[]?.alerts[]? | select((.riskcode | tonumber) >= 2)] | length' report_json.json)
           echo "ZAP medium/high findings: $count"
           test "$count" -eq 0
       
