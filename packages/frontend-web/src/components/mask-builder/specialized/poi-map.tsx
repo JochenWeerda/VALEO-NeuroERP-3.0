@@ -1,3 +1,4 @@
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { useEffect, useRef, useState } from 'react'
 import type { PoiLayer } from '@/lib/maps/poi-import'
 import { DISPOSITION_MAP_STYLE } from './stop-map'
@@ -12,8 +13,9 @@ export function PoiMap({ layers }: { layers: PoiLayer[] }): JSX.Element {
     let disposed = false
     let remove: (() => void) | undefined
     setFailed(false)
-    void import('maplibre-gl').then(({ Map: MapLibreMap, LngLatBounds, Popup }) => {
+    void import('maplibre-gl').then(({ Map: MapLibreMap, LngLatBounds, Popup, setWorkerUrl }) => {
       if (disposed || !host.current) return
+      setWorkerUrl(workerUrl)
       const bounds = new LngLatBounds()
       const points = layers.flatMap(layer => layer.data.features.map(feature => ({
         feature, layer: layer.name,

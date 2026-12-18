@@ -1,0 +1,76 @@
+// Run from packages/frontend-web with Playwright Chromium installed.
+import assert from 'node:assert/strict'
+import { resolve } from 'node:path'
+import { chromium } from '@playwright/test'
+import { build } from 'vite'
+
+const result = await build({
+  configFile: false, publicDir: false,
+  resolve: { alias: { '@': resolve('src') } },
+  esbuild: { jsx: 'automatic' },
+  plugins: [{
+    name: 'poi-preview-test',
+    resolveId(id) { return id === 'poi-entry' ? id : null },
+    load(id) {
+      if (id === 'poi-entry') return `
+        import {createElement} from 'react'
+        import {createRoot} from 'react-dom/client'
+        import {PoiPreview} from '@/components/mask-builder/specialized/poi-preview'
+        createRoot(document.body).render(createElement(PoiPreview))
+      `
+    },
+  }],
+  build: { write: false, cssCodeSplit: false, rollupOptions: { input: 'poi-entry' } },
+})
+const assets = new Map(result.output.map(file => ['/' + file.fileName, file]))
+const entry = result.output.find(file => file.isEntry)
+const css = result.output.find(file => file.fileName.endsWith('.css'))
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || undefined,
+  args: ['--enable-unsafe-swiftshader'],
+})
+try {
+  const page = await browser.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  let tiles = 0
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url())
+    if (url.origin === 'https://tile.openstreetmap.org' && /^\/\d+\/\d+\/\d+\.png$/.test(url.pathname) && !url.search) {
+      tiles++
+      return route.fulfill({ contentType: 'image/png', body: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64') })
+    }
+    if (url.origin === 'http://localhost') {
+      if (url.pathname === '/') return route.fulfill({ contentType: 'text/html',
+        body: `<!doctype html><link rel="stylesheet" href="/${css.fileName}"><style>.h-80{height:320px}</style><body><script type="module" src="/${entry.fileName}"></script></body>` })
+      const file = assets.get(url.pathname)
+      if (file) return route.fulfill({ contentType: file === css ? 'text/css' : 'text/javascript', body: file.code ?? file.source })
+    }
+    errors.push('Unexpected request')
+    return route.abort()
+  })
+  await page.goto('http://localhost/')
+  const folder = x => `<Folder><name>A</name><Placemark><name>&lt;b&gt;Test&lt;/b&gt;</name><Point><coordinates>${x},53</coordinates></Point></Placemark></Folder>`
+  await page.locator('input[type=file]').setInputFiles({ name: 'test.kml', mimeType: 'application/xml',
+    buffer: Buffer.from(`<kml>${folder(7)}${folder(8)}</kml>`) })
+  await page.getByText('OpenStreetMap laden').waitFor()
+  assert.equal(tiles, 0)
+  await page.getByText('OpenStreetMap laden').click()
+  await page.locator('canvas').waitFor()
+  await page.getByRole('checkbox').first().uncheck()
+  await page.getByText(/1 sichtbar/).waitFor()
+  const popup = page.locator('.maplibregl-popup-content')
+  for (let attempt = 0; attempt < 20 && !await popup.count(); attempt++) {
+    await page.locator('canvas').click()
+    await popup.waitFor({ timeout: 300 }).catch(() => {})
+  }
+  assert.deepEqual(errors, [])
+  assert.ok(tiles > 0)
+  assert.match(await popup.innerText(), /A · <b>Test<\/b>/)
+  await page.getByText('Vorschau löschen').click()
+  assert.equal(await page.locator('canvas').count(), 0)
+  console.log('POI WebGL OK')
+} finally {
+  await browser.close()
+}
