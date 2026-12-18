@@ -693,12 +693,23 @@ class WarehouseService:
                              article_id: str, batch_number: str | None,
                              quantity_kg: Decimal, best_before_date: date | None = None) -> dict:
         """Umlagerung zwischen zwei Lagerplaetzen."""
-        mv_out = self.book_stock_movement(
-            from_bin_id, article_id, batch_number, best_before_date, -quantity_kg, None, "transfer_out"
-        )
-        mv_in = self.book_stock_movement(
-            to_bin_id, article_id, batch_number, best_before_date, quantity_kg, None, "transfer_in"
-        )
+        if from_bin_id == to_bin_id:
+            raise ValueError("Quell- und Ziellagerplatz müssen verschieden sein")
+        if not quantity_kg.is_finite() or quantity_kg <= 0:
+            raise ValueError("Umlagerungsmenge muss endlich und positiv sein")
+        try:
+            mv_out = self.book_stock_movement(
+                from_bin_id, article_id, batch_number, best_before_date,
+                -quantity_kg, None, "transfer_out", commit=False,
+            )
+            mv_in = self.book_stock_movement(
+                to_bin_id, article_id, batch_number, best_before_date,
+                quantity_kg, None, "transfer_in", commit=False,
+            )
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
         return {"from_movement_id": mv_out, "to_movement_id": mv_in, "quantity_kg": float(quantity_kg)}
 
     # ── FIFO-Bestandsbewertung ─────────────────────────────────
