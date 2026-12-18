@@ -1924,6 +1924,6 @@ VITE-646-DOCKER-SPIEGEL-20261216 (Claude, Branch `claude/vite-646-20261216`): vi
 
 Besitz: agent_workboard_supervisor.py, zugehöriger Test und Übergabe. Ziel: keine Übernahme fremder Claims oder Prüfkommandos über Abschnittsgrenzen.
 
-## M0-STATUSLISTE-20261218 — reserviert, Codex
+## M0-STATUSLISTE-20261218 — zur CI-Abnahme, Codex
 
 Besitz: Workboard-Supervisor, Tests und Übergabe. Statuszusätze nur in der Liste auswerten, ohne Claims zu erweitern.
