@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { PoiLayer } from '@/lib/maps/poi-import'
 import { DISPOSITION_MAP_STYLE } from './stop-map'
 
-export function PoiMap({ layers }: { layers: PoiLayer[] }): JSX.Element {
+export function PoiMap({ layers }: { readonly layers: readonly PoiLayer[] }): JSX.Element {
   const host = useRef<HTMLDivElement>(null)
   const [enabled, setEnabled] = useState(false)
   const [failed, setFailed] = useState(false)

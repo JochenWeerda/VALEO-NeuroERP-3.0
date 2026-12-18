@@ -11,3 +11,10 @@ Vor der Korrektur fehlte der Worker, danach bestand der Browser-Test
 mit zwei gleichnamigen Ebenen, Einwilligung, Filter, Klartext-Popup und
 Löschen. 47 Vitest-Fälle bestanden. Synthetische KML, Raster lokal simuliert.
 Nächster Schritt ist der Test im vollständigen CRM mit realen Rasterkacheln.
+
+## Sonar-Nachprüfung für PR 420
+
+S6759 betraf die Parameter von PoiMap. Die Ebenenliste und ihre Bindung
+sind jetzt schreibgeschützt. Typprüfung und 47 Tests bestanden.
+Der getrennte main-Job 154949984973 scheiterte beim Upload an SonarCloud.
+Wiederholung angefordert. Beide CI-Ergebnisse getrennt prüfen.
