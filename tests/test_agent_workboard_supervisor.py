@@ -300,3 +300,17 @@ def test_inventory_distinguishes_review_from_acceptance(title, expected):
     assert item.status_class == expected
     assert item.status == title
     assert not parse_workboard(board)
+
+
+@pytest.mark.parametrize(("title", "stand", "expected"), [
+    ("Adressmodell", "in Arbeit 2026-07-05 — Teil implementiert", "in_progress"),
+    ("Repo-Hygiene", "reserviert 2026-07-02", "reserved"),
+    ("Hinweis, Claude Code (M2)", "offen", "note"),
+    ("API-Vertrag", "unbekannt", "unknown"),
+    ("zur Abnahme, Codex", "reserviert", "review"),
+])
+def test_inventory_uses_explicit_stand_only_for_descriptive_headings(title, stand, expected):
+    board = f"## M4-CRM-001 — {title}\n**Stand:** {stand}"
+    item, = parse_workboard(board, inventory=True)
+    assert item.status_class == expected
+    assert not parse_workboard(board)

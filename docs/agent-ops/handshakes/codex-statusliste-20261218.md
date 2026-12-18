@@ -9,3 +9,11 @@ Die Zuordnung gibt den dokumentierten Stand wieder. Sie prüft keine
 GitHub-Commits und erteilt keine Claim-Freigaben. Sechs Überschriften
 bleiben unklar. Als Nächstes deren Handoffs abgleichen. Sieben Fälle
 vor der Änderung rot, anschließend 27 isolierte Tests grün.
+
+## Abgleich der sechs verbleibenden Überschriften
+
+Vier Abschnitte nennen im Stand „in Arbeit“, einer „reserviert“. Der
+sechste ist ein Übergabehinweis (note). Diese historischen Angaben belegen
+keine heutige Bearbeitung. Die Liste wertet bei beschreibenden Titeln nur
+den führenden Status aus. Keine Umwidmung fremder Claims. 32 isolierte
+Tests grün. Nächster Schritt ist der Abgleich mit den Fachabnahmen.
