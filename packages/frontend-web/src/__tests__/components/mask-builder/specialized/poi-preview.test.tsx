@@ -56,3 +56,18 @@ it('renders GeoJSON without failing on deeply nested attributes', async () => {
   })
   expect(await screen.findByText(/· Test/)).toBeTruthy()
 })
+
+it('does not parse a pending file after the preview is closed', async () => {
+  const { unmount } = render(<PoiPreview />)
+  let finish!: (value: string) => void
+  const pending = new Promise<string>(resolve => { finish = resolve })
+  select(() => pending)
+  unmount()
+  const parse = vi.spyOn(DOMParser.prototype, 'parseFromString')
+  try {
+    await act(async () => finish(`<kml>${folder}</kml>`))
+    expect(parse).not.toHaveBeenCalled()
+  } finally {
+    parse.mockRestore()
+  }
+})

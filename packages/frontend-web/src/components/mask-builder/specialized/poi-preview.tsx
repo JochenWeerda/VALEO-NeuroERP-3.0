@@ -1,5 +1,5 @@
 import { PoiMap } from './poi-map'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { parsePoiImport, type PoiImport } from '@/lib/maps/poi-import'
 
 function attributeText(values: Record<string, unknown>): string {
@@ -12,6 +12,8 @@ function attributeText(values: Record<string, unknown>): string {
 
 export function PoiPreview(): JSX.Element {
   const request = useRef(0)
+  // File.text() cannot be aborted. Ignore its result after the dialog closes.
+  useEffect(() => () => { request.current += 1 }, [])
   const [data, setData] = useState<PoiImport>()
   const [message, setMessage] = useState('')
   const [hidden, setHidden] = useState<Set<string>>(new Set())
