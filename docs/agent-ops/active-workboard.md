@@ -1960,6 +1960,6 @@ Besitz: Mengenprüfung in confirm_pick_list, test_wms_pick_link, RLS-Matrix und 
 
 Besitz: test_lieferschein_pickliste_docflow und Übergabe. Übermenge nach Teilbuchung abdecken.
 
-## M0-ZAP-FULL-20261218 — in Arbeit, Codex
+## M0-ZAP-FULL-20261218 — zur CI-Abnahme, Codex
 
 Besitz: Full-Scan-Berichtsprüfung in security-scan.yml, eigener Test und Übergabe. Leere oder unvollständige Berichte blockieren.
