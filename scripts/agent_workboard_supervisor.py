@@ -102,20 +102,29 @@ def _checks_from_text(value: str | None) -> list[str]:
     return [match.strip() for match in CHECK_RE.findall(value) if match.strip()]
 
 
-def parse_workboard(text: str) -> list[WorkboardSlice]:
+def parse_workboard(text: str, *, inventory: bool = False) -> list[WorkboardSlice]:
     lines = text.splitlines()
-    headings: list[tuple[int, str]] = []
+    headings: list[tuple[int, str | None]] = []
     for index, line in enumerate(lines):
-        match = SLICE_HEADING_RE.match(line.strip())
+        title = line.strip()
+        if inventory:
+            title = title.partition(" — ")[0]
+        match = SLICE_HEADING_RE.match(title)
         if match:
             headings.append((index, match.group(1)))
+        elif re.match(r"^#{1,2}(?:\s|$)", line.strip()):
+            # Non-slice sections still terminate the preceding claim.
+            headings.append((index, None))
 
     slices: list[WorkboardSlice] = []
     for pos, (start, slice_id) in enumerate(headings):
+        if slice_id is None:
+            continue
         end = headings[pos + 1][0] if pos + 1 < len(headings) else len(lines)
         block = lines[start + 1 : end]
         fields = _extract_fields(block)
-        status = fields.get("stand", "unknown")
+        suffix = lines[start].partition(" — ")[2].strip()
+        status = suffix or fields.get("stand", "unknown")
         checks = _checks_from_text(fields.get("checks"))
         slices.append(
             WorkboardSlice(
@@ -264,7 +273,9 @@ def _print_json(items: object) -> None:
 
 
 def cmd_list(args: argparse.Namespace) -> int:
-    items = _filter_slices(load_slices(args.workboard), args.status, args.slice_id)
+    # Descriptive headings are visible only in list, never actionable.
+    board = parse_workboard(args.workboard.read_text(encoding="utf-8"), inventory=True)
+    items = _filter_slices(board, args.status, args.slice_id)
     if args.json:
         _print_json([asdict(item) for item in items])
         return 0
