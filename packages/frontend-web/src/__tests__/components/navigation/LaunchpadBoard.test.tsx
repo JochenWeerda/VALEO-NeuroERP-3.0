@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from '@/app/routing/test-router'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -96,7 +96,15 @@ describe('LaunchpadBoard', () => {
     expect(screen.getByRole('link', { name: 'Info-Karte' })).toHaveAttribute('href', target)
     expect(screen.getByRole('link', { name: 'Info-Karte' })).toHaveAttribute('target', '_blank')
     await user.click(screen.getByRole('button', { name: 'POI-Karte' }))
-    expect(await screen.findByLabelText('Kartendatei auswählen')).toBeTruthy()
+    const input = await screen.findByLabelText('Kartendatei auswählen')
+    const kml = '<kml><Placemark><name>Testpunkt</name><Point><coordinates>7,53</coordinates></Point></Placemark></kml>'
+    fireEvent.change(input, { target: { files: [{ name: 'test.kml', size: kml.length, text: async () => kml }] } })
+    expect(await screen.findByText(/· Testpunkt/)).toBeTruthy()
+    await user.keyboard('{Escape}')
+    expect(input).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'POI-Karte' }))
+    expect(await screen.findByLabelText('Kartendatei auswählen')).toHaveValue('')
+    expect(screen.queryByText(/Testpunkt/)).toBeNull()
     await user.keyboard('{Escape}')
     const open = vi.spyOn(window, 'open').mockImplementation(() => null)
     try {
