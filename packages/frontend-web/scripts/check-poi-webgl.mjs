@@ -30,14 +30,33 @@ const browser = await chromium.launch({
   args: ['--enable-unsafe-swiftshader'],
 })
 try {
-  const page = await browser.newPage()
+  const proxy = process.env.POI_LIVE_TILE === '1' ? process.env.HTTPS_PROXY : undefined
+  const page = await browser.newPage(proxy ? { proxy: { server: proxy } } : {})
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
+  // Explicit opt-in only. Limit external traffic to the first synthetic tile.
+  const live = process.env.POI_LIVE_TILE === '1'
+  let raster
   let tiles = 0
   await page.route('**/*', route => {
     const url = new URL(route.request().url())
     if (url.origin === 'https://tile.openstreetmap.org' && /^\/\d+\/\d+\/\d+\.png$/.test(url.pathname) && !url.search) {
       tiles++
+      if (live && tiles === 1) {
+        raster = route.fetch({ maxRedirects: 0, timeout: 15000 }).then(async response => {
+          assert.equal(response.status(), 200)
+          assert.match(response.headers()['content-type'], /^image\/png\b/)
+          const body = await response.body()
+          assert.equal(body.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+          assert.equal(body.readUInt32BE(16), 256)
+          assert.equal(body.readUInt32BE(20), 256)
+          await route.fulfill({ response, body })
+        }).catch(async error => {
+          errors.push(error.message)
+          await route.abort()
+        })
+        return raster
+      }
       return route.fulfill({ contentType: 'image/png', body: Buffer.from(
         'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64') })
     }
@@ -66,6 +85,7 @@ try {
       await page.locator('canvas').click()
       await popup.waitFor({ timeout: 300 }).catch(() => {})
     }
+    await raster
     assert.deepEqual(errors, [])
     assert.ok(tiles > 0)
     assert.match(await popup.innerText(), expected)
