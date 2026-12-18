@@ -1952,6 +1952,6 @@ Besitz: Workboard-Supervisor, Tests und Übergabe. Statuszusätze nur in der Lis
 
 Besitz: CRM-Info-Karte im LaunchpadBoard-Test und eigene Übergabe. Lokale Daten beim erneuten Öffnen prüfen.
 
-## M4-PICK-MENGEN-20261218 — in Arbeit, Codex
+## M4-PICK-MENGEN-20261218 — zur CI-Abnahme, Codex
 
 Besitz: Mengenprüfung in confirm_pick_list, test_wms_pick_link, RLS-Matrix und Übergabe. Ungültige Mengen vor Bestandsbewegungen abweisen.

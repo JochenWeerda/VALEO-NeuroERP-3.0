@@ -512,7 +512,12 @@ class WarehouseService:
             if line.id in seen:
                 raise ValueError("Pickposition doppelt übermittelt")
             seen.add(line.id)
-            validated.append((line, Decimal(str(pl_line["quantity_picked"]))))
+            qty = Decimal(str(pl_line["quantity_picked"]))
+            if not qty.is_finite() or qty < 0:
+                raise ValueError("Pickmenge muss endlich und nicht negativ sein")
+            if qty > Decimal(str(line.quantity_required)):
+                raise ValueError("Pickmenge überschreitet die Sollmenge")
+            validated.append((line, qty))
 
         for line, qty in validated:
             # Ausgebucht wird nur, was ueber die schon gepickte Menge hinausgeht: Eine wiederholte oder nachgereichte
