@@ -281,3 +281,36 @@ def test_decorated_heading_is_visible_only_in_inventory():
     item, = parse_workboard(board, inventory=True)
     assert item.slice_id == "M4-CRM-001"
     assert item.status_class == "reserved"
+
+
+@pytest.mark.parametrize(("title", "expected"), [
+    ("zur Abnahme, Claude Code", "review"),
+    ("zur CI-Abnahme (47 Tests grün)", "ci_review"),
+    ("lokal abgenommen, Integration offen", "local_accepted"),
+    ("abgenommen 15.12.2026", "accepted"),
+    ("offen (Reservierung aufgehoben)", "open"),
+    ("PR 420 in main 62cd5514e", "merged"),
+    ("PR 419 mit 10 grünen Prüfungen in main (c547ec483)", "merged"),
+    ("PR 421 noch nicht in main", "unknown"),
+    ("nicht abgenommen", "unknown"),
+])
+def test_inventory_distinguishes_review_from_acceptance(title, expected):
+    board = f"## M4-CRM-001 — {title}"
+    item, = parse_workboard(board, inventory=True)
+    assert item.status_class == expected
+    assert item.status == title
+    assert not parse_workboard(board)
+
+
+@pytest.mark.parametrize(("title", "stand", "expected"), [
+    ("Adressmodell", "in Arbeit 2026-07-05 — Teil implementiert", "in_progress"),
+    ("Repo-Hygiene", "reserviert 2026-07-02", "reserved"),
+    ("Hinweis, Claude Code (M2)", "offen", "note"),
+    ("API-Vertrag", "unbekannt", "unknown"),
+    ("zur Abnahme, Codex", "reserviert", "review"),
+])
+def test_inventory_uses_explicit_stand_only_for_descriptive_headings(title, stand, expected):
+    board = f"## M4-CRM-001 — {title}\n**Stand:** {stand}"
+    item, = parse_workboard(board, inventory=True)
+    assert item.status_class == expected
+    assert not parse_workboard(board)

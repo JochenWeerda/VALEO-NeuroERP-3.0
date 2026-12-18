@@ -81,6 +81,28 @@ def _status_class(status: str) -> str:
     return "unknown"
 
 
+INVENTORY_STATES = {
+    "hinweis": "note",
+    "zur abnahme": "review",
+    "zur ci-abnahme": "ci_review",
+    "lokal abgenommen": "local_accepted",
+    "abgenommen": "accepted",
+    "offen": "open",
+}
+
+
+def _inventory_status(status: str) -> str:
+    value = status.strip().casefold()
+    for prefix, state in INVENTORY_STATES.items():
+        if value == prefix or value.startswith((prefix + ",", prefix + " (")):
+            return state
+    if re.match(r"^abgenommen \d{2}\.\d{2}\.\d{4}\b", value):
+        return "accepted"
+    if re.match(r"^pr #?\d+ (?:mit \d+ grünen prüfungen )?in main \(?[a-f0-9]{7,40}\b", value):
+        return "merged"
+    return _status_class(status)
+
+
 def _extract_fields(block_lines: list[str]) -> dict[str, str]:
     fields: dict[str, str] = {}
     current: str | None = None
@@ -125,13 +147,20 @@ def parse_workboard(text: str, *, inventory: bool = False) -> list[WorkboardSlic
         fields = _extract_fields(block)
         suffix = lines[start].partition(" — ")[2].strip()
         status = suffix or fields.get("stand", "unknown")
+        status_class = _inventory_status(status) if inventory else _status_class(status)
+        if inventory and suffix and status_class == "unknown":
+            # Use only the explicit leading state, never infer completion from prose.
+            match = re.match(r"^(in arbeit|reserviert)\b", fields.get("stand", ""), re.I)
+            if match:
+                status = match.group(1)
+                status_class = _status_class(status)
         checks = _checks_from_text(fields.get("checks"))
         slices.append(
             WorkboardSlice(
                 slice_id=slice_id,
                 heading=slice_id,
                 status=status,
-                status_class=_status_class(status),
+                status_class=status_class,
                 owner=fields.get("owner") or fields.get("von"),
                 goal=fields.get("ziel des slices"),
                 file_ownership=fields.get("dateibesitz"),
@@ -362,7 +391,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     list_parser = sub.add_parser("list", help="List detected workboard slices.")
-    list_parser.add_argument("--status", choices=["open", "reserved", "in_progress", "done", "unknown"])
+    list_parser.add_argument("--status", choices=["open", "reserved", "in_progress", "done", "unknown", "review", "ci_review", "local_accepted", "accepted", "merged", "note"])
     list_parser.add_argument("--slice-id")
     list_parser.add_argument("--json", action="store_true")
     list_parser.set_defaults(func=cmd_list)

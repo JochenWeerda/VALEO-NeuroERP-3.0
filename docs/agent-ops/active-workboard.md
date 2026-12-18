@@ -1935,3 +1935,7 @@ Besitz: check-poi-webgl.mjs und Übergabe. GeoJSON mit Nullkoordinaten, Dateiaus
 ## M2-PICK-20261218 — zur CI-Abnahme, Codex
 
 Besitz: WarehouseService.confirm_pick_list, WMS- und DocFlow-Tests, generierte RLS-Matrix und Übergabe. Fehlenden Lagerplatz vor Buchung ablehnen und Positionen an Mandant und Pickliste binden.
+
+## M0-STATUSLISTE-20261218 — zur CI-Abnahme, Codex
+
+Besitz: Workboard-Supervisor, Tests und Übergabe. Statuszusätze nur in der Liste auswerten, ohne Claims zu erweitern.
