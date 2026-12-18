@@ -10,7 +10,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
-## M0-GESCHAEFTSTAG-20261218 — reserviert, Codex
+## M0-GESCHAEFTSTAG-20261218 — zur CI-Abnahme, Codex
 
 Besitz: tests/test_psm_sachkunde.py und tests/test_artikel_pflichtdokumente.py, eigene Übergabe. Ziel: UTC-Tageswechsel ohne Änderung der produktiven Validierungen prüfen.
 

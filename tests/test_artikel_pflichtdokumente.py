@@ -134,7 +134,7 @@ def test_datenbank_haelt_pruefsumme_und_unveraenderlichkeit(verbindung):  # noqa
               "'x', 'x.pdf', :x, :n, :s, current_date, 't')", x=b"kein pdf", n=8,
               s=hashlib.sha256(b"kein pdf").hexdigest())
     # erlaubt: Fassung beenden und Belegarten aendern
-    verbindung.execute(text("UPDATE domain_inventory.artikel_pflichtdokumente SET gueltig_bis = current_date, "
+    verbindung.execute(text("UPDATE domain_inventory.artikel_pflichtdokumente SET gueltig_bis = gueltig_ab, "
                             "beilage_belegarten = ARRAY['sales_invoice'] WHERE id = :id"), {"id": dok["id"]})
 
 
