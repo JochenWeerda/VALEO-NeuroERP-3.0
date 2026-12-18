@@ -60,14 +60,35 @@ try {
   await page.locator('canvas').waitFor()
   await page.getByRole('checkbox').first().uncheck()
   await page.getByText(/1 sichtbar/).waitFor()
-  const popup = page.locator('.maplibregl-popup-content')
-  for (let attempt = 0; attempt < 20 && !await popup.count(); attempt++) {
-    await page.locator('canvas').click()
-    await popup.waitFor({ timeout: 300 }).catch(() => {})
+  async function checkPopup(expected) {
+    const popup = page.locator('.maplibregl-popup-content')
+    for (let attempt = 0; attempt < 20 && !await popup.count(); attempt++) {
+      await page.locator('canvas').click()
+      await popup.waitFor({ timeout: 300 }).catch(() => {})
+    }
+    assert.deepEqual(errors, [])
+    assert.ok(tiles > 0)
+    assert.match(await popup.innerText(), expected)
   }
-  assert.deepEqual(errors, [])
-  assert.ok(tiles > 0)
-  assert.match(await popup.innerText(), /A · <b>Test<\/b>/)
+  await checkPopup(/A · <b>Test<\/b>/)
+
+  const replacement = {
+    type: 'FeatureCollection',
+    features: [{
+      type: 'Feature', geometry: { type: 'Point', coordinates: [0, 0] },
+      properties: { name: 'Nullpunkt', layer: 'GeoJSON', description: '<i>Text</i>' },
+    }],
+  }
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'test.geojson', mimeType: 'application/geo+json',
+    buffer: Buffer.from(JSON.stringify(replacement)),
+  })
+  await page.locator('summary').filter({ hasText: 'Nullpunkt' }).waitFor()
+  assert.equal(await page.locator('canvas').count(), 0)
+  assert.equal(await page.locator('.maplibregl-popup-content').count(), 0)
+  await page.getByText('OpenStreetMap laden').click()
+  await checkPopup(/GeoJSON · Nullpunkt · <i>Text<\/i>/)
+  assert.equal(await page.locator('.maplibregl-popup-content i').count(), 0)
   await page.getByText('Vorschau löschen').click()
   assert.equal(await page.locator('canvas').count(), 0)
   console.log('POI WebGL OK')

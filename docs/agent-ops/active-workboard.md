@@ -10,6 +10,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
+## M0-FEUCHTE-20261218 — zur CI-Abnahme, Codex
+
+Besitz: test_rls_domain_inventory.py und Übergabe. Kollision im Mandantenvererbungstest ausschließen.
+
 ## M4-KML-ZAHLEN-20261218 — zur CI-Abnahme, Codex
 
 Besitz: POI-Parser, Koordinatentests und Übergabe. KML-Zahlen mit fremden Zahlensystemen nicht als Standorte übernehmen.
@@ -1923,6 +1927,14 @@ VITE-646-DOCKER-SPIEGEL-20261216 (Claude, Branch `claude/vite-646-20261216`): vi
 ## M0-ABSCHNITT-20261218 — zur CI-Abnahme, Codex
 
 Besitz: agent_workboard_supervisor.py, zugehöriger Test und Übergabe. Ziel: keine Übernahme fremder Claims oder Prüfkommandos über Abschnittsgrenzen.
+
+## M4-GEOJSON-WEBGL-20261218 — zur CI-Abnahme, Codex
+
+Besitz: check-poi-webgl.mjs und Übergabe. GeoJSON mit Nullkoordinaten, Dateiaustausch und erneuter Zustimmung im Browser prüfen.
+
+## M2-PICK-20261218 — zur CI-Abnahme, Codex
+
+Besitz: WarehouseService.confirm_pick_list, WMS- und DocFlow-Tests, generierte RLS-Matrix und Übergabe. Fehlenden Lagerplatz vor Buchung ablehnen und Positionen an Mandant und Pickliste binden.
 
 ## M0-STATUSLISTE-20261218 — zur CI-Abnahme, Codex
 

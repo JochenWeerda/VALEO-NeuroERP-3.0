@@ -489,20 +489,32 @@ class WarehouseService:
         """
         pl = self.db.execute(text("""
             SELECT id, status, warehouse_id FROM domain_inventory.pick_lists
-            WHERE id = :plid AND tenant_id = :tid
+            WHERE id = :plid AND tenant_id = :tid FOR UPDATE
         """), {"plid": pick_list_id, "tid": self.tenant_id}).fetchone()
         if not pl:
             raise ValueError(f"PickList {pick_list_id} not found")
         if pl.status == "COMPLETED":
             raise ValueError("Pick-Liste bereits abgeschlossen")
 
+        if not picked_lines:
+            raise ValueError("Keine Pickpositionen übermittelt")
+        validated = []
+        seen = set()
         for pl_line in picked_lines:
             line = self.db.execute(text("""
                 SELECT * FROM domain_inventory.pick_list_lines WHERE id = :lid
-            """), {"lid": pl_line["line_id"]}).fetchone()
-            if not line or not line.bin_id:
-                continue
-            qty = Decimal(str(pl_line["quantity_picked"]))
+                  AND pick_list_id = :plid AND tenant_id = :tid FOR UPDATE
+            """), {"lid": pl_line["line_id"], "plid": pick_list_id, "tid": self.tenant_id}).fetchone()
+            if not line:
+                raise ValueError("Position gehört nicht zur Pickliste")
+            if not line.bin_id:
+                raise ValueError("Pickposition ohne Lagerplatz: vor Bestätigung Lagerplatz zuweisen")
+            if line.id in seen:
+                raise ValueError("Pickposition doppelt übermittelt")
+            seen.add(line.id)
+            validated.append((line, Decimal(str(pl_line["quantity_picked"]))))
+
+        for line, qty in validated:
             # Ausgebucht wird nur, was ueber die schon gepickte Menge hinausgeht: Eine wiederholte oder nachgereichte
             # Bestaetigung bucht den Bestand nicht ein zweites Mal (bis 09.11.2026 je Aufruf die volle Menge).
             zusaetzlich = qty - Decimal(str(line.quantity_picked or 0))
@@ -518,32 +530,32 @@ class WarehouseService:
                 movement_type="pick_out",
                 reference=pick_list_id,
                 commit=False,
-                buchungsschluessel=f"pick:{pl_line['line_id']}:{qty}",
+                buchungsschluessel=f"pick:{line.id}:{qty}",
             )
             new_status = "DONE" if qty >= Decimal(str(line.quantity_required)) else "PARTIAL"
             self.db.execute(text("""
                 UPDATE domain_inventory.pick_list_lines
                 SET quantity_picked = :qty, status = :status
-                WHERE id = :lid
-            """), {"qty": qty, "status": new_status, "lid": line.id})
+                WHERE id = :lid AND pick_list_id = :plid AND tenant_id = :tid
+            """), {"plid": pick_list_id, "tid": self.tenant_id, "qty": qty, "status": new_status, "lid": line.id})
 
         # Pick-Liste abschliessen wenn alle Linien DONE/SKIPPED
         all_lines = self.db.execute(text("""
-            SELECT status FROM domain_inventory.pick_list_lines WHERE pick_list_id = :plid
-        """), {"plid": pick_list_id}).fetchall()
+            SELECT status FROM domain_inventory.pick_list_lines WHERE pick_list_id = :plid AND tenant_id = :tid
+        """), {"plid": pick_list_id, "tid": self.tenant_id}).fetchall()
         all_done = all(r.status in ("DONE", "SKIPPED") for r in all_lines)
         new_pl_status = "COMPLETED" if all_done else "IN_PROGRESS"
         self.db.execute(text("""
             UPDATE domain_inventory.pick_lists SET status = :st,
               completed_at = CASE WHEN :st = 'COMPLETED' THEN NOW() ELSE completed_at END
-            WHERE id = :plid
-        """), {"st": new_pl_status, "plid": pick_list_id})
+            WHERE id = :plid AND tenant_id = :tid
+        """), {"st": new_pl_status, "tid": self.tenant_id, "plid": pick_list_id})
         # Lieferschein → versandt wenn Pick-Liste komplett (Belegkette schließen)
         if new_pl_status == "COMPLETED":
             pl_meta = self.db.execute(text("""
                 SELECT source_doc_ref, source_doc_type FROM domain_inventory.pick_lists
-                WHERE id = :plid
-            """), {"plid": pick_list_id}).fetchone()
+                WHERE id = :plid AND tenant_id = :tid
+            """), {"plid": pick_list_id, "tid": self.tenant_id}).fetchone()
             if pl_meta and pl_meta.source_doc_type == "DELIVERY_NOTE" and pl_meta.source_doc_ref \
                     and self._docflow_lieferschein(pl_meta.source_doc_ref):
                 # BELEG-052: Der Lieferschein ist DocFlow-Beleg; ausgeliefert setzt sein Kommando, nicht ein UPDATE.
