@@ -15,8 +15,17 @@ const result = await build({
       if (id === 'poi-entry') return `
         import {createElement} from 'react'
         import {createRoot} from 'react-dom/client'
-        import {PoiPreview} from '@/components/mask-builder/specialized/poi-preview'
-        createRoot(document.body).render(createElement(PoiPreview))
+        import {LaunchpadBoard} from '@/components/navigation/LaunchpadBoard'
+        import {MemoryRouter} from '@/app/routing/test-router'
+        import {resolveLaunchpadSpaces} from '@/app/navigation/launchpad-spaces'
+        const catalogSpaces = resolveLaunchpadSpaces([
+          { id: 'aktivitaeten', label: 'Aktivitäten', path: '/crm/aktivitaeten' },
+        ], 'de')
+        createRoot(document.body).render(createElement(MemoryRouter, null,
+          createElement(LaunchpadBoard, {
+            catalogSpaces, spaceId: 'handel', pageBySpace: { handel: 'aussendienst' },
+            onSpaceIdChange() {}, onPageBySpaceChange() {},
+          })))
       `
     },
   }],
@@ -70,6 +79,9 @@ try {
     return route.abort()
   })
   await page.goto('http://localhost/')
+  await page.getByRole('link', { name: 'Info-Karte' }).waitFor()
+  await page.getByRole('button', { name: 'POI-Karte' }).click()
+  await page.getByRole('dialog', { name: /OpenStreetMap/ }).waitFor()
   const folder = x => `<Folder><name>A</name><Placemark><name>&lt;b&gt;Test&lt;/b&gt;</name><Point><coordinates>${x},53</coordinates></Point></Placemark></Folder>`
   await page.locator('input[type=file]').setInputFiles({ name: 'test.kml', mimeType: 'application/xml',
     buffer: Buffer.from(`<kml>${folder(7)}${folder(8)}</kml>`) })
@@ -111,6 +123,8 @@ try {
   assert.equal(await page.locator('.maplibregl-popup-content i').count(), 0)
   await page.getByText('Vorschau löschen').click()
   assert.equal(await page.locator('canvas').count(), 0)
+  await page.keyboard.press('Escape')
+  await page.getByRole('dialog').waitFor({ state: 'hidden' })
   console.log('POI WebGL OK')
 } finally {
   await browser.close()
