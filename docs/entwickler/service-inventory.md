@@ -340,6 +340,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `rfq_service` | RFQ-Service (Anfrage → Angebot → Zuschlag → Bestellung). |
 | `rohware_formula` | Bounded arithmetic for Rohware preview formulas; never executes Python code. |
 | `rohware_schema_service` | Rohware settlement schema: one tenant-bound catalog and lifecycle. |
+| `saatgut_aufzeichnungen` | Aufzeichnungen ueber Ein- und Ausgaenge von Saatgut nach der Saatgutaufzeichnungsverordnung (Schritt S1a, 17.12.2026). |
 | `saatgut_position` | Saatgut nach EH an Artikel, Partie und Belegposition (Spec preisbezug-saatguteinheiten-20261210, PR 4). |
 | `saatgutberatung` | Saatgutberatung: EH/ha, Bedarf, Kosten/ha und Gewicht/ha (Spec preisbezug-saatguteinheiten-20261210, PR 5). |
 | `sales_credit_service` | Kreditlimit-Prüfung & Rechnungs-/Billing-Status im O2C-Kontext (DOM-SALES-004.3). |

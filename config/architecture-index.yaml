@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-17
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-17T06:46:22Z'
+generated_at: '2026-12-17T09:32:43Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -168,6 +168,7 @@ domains:
     - /agrar/saatgut-stamm
     - /agrar/saatgut-stamm/:id
     - /agrar/saatgut/:id
+    - /agrar/saatgut/aufzeichnungen
     - /agrar/saatgut/bestellung
     - /agrar/saatgut/liste
     - /agrar/saatgut/royalties
@@ -401,6 +402,7 @@ domains:
     - rations_reference_data_service
     - rohware_formula
     - rohware_schema_service
+    - saatgut_aufzeichnungen
     - saatgutberatung
     - settlement_approval_service
     - settlement_document_archive_service
@@ -497,6 +499,7 @@ domains:
     - rohware_sammelabrechnung
     - rohware_schema
     - rohwarengruppen
+    - saatgut_aufzeichnungen
     - saatgutberatung
     - saatzucht
     - silo
@@ -2516,12 +2519,12 @@ domains:
     - docs/adr/adr-artikelvarianten-katalogquellen-20261215.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1171
-  frontend_routes_mapped: 1171
-  backend_services_total: 397
-  backend_services_mapped: 397
-  backend_endpoints_total: 506
-  backend_endpoints_mapped: 506
+  frontend_routes_total: 1172
+  frontend_routes_mapped: 1172
+  backend_services_total: 398
+  backend_services_mapped: 398
+  backend_endpoints_total: 507
+  backend_endpoints_mapped: 507
 unmapped:
   frontend_routes: []
   backend_services: []

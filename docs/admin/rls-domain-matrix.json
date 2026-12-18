@@ -193,6 +193,7 @@
     "app/integrations/bvl_psm_client.py",
     "app/integrations/proplanta_psm_client.py",
     "app/seeds/inventory_seed.py",
+    "app/services/artikel_vorlagen.py",
     "app/services/bedarfsdeckung_service.py",
     "app/services/gap_pipeline.py",
     "app/services/kaeufergruppe.py",
@@ -256,6 +257,7 @@
    ],
    "leser": [
     "app/api/v1/endpoints/crm_kim.py",
+    "app/api/v1/endpoints/saatgut_aufzeichnungen.py",
     "app/api/v1/endpoints/saatgutberatung.py",
     "app/api/v1/endpoints/vermehrungsvertrag.py",
     "app/api/v1/schemas/agrar.py",
@@ -283,6 +285,7 @@
     "app/services/notification_service.py",
     "app/services/portal_intelligence_service.py",
     "app/services/portal_interessent_service.py",
+    "app/services/saatgut_aufzeichnungen.py",
     "app/services/saatgut_position.py",
     "app/services/saatgutberatung.py",
     "app/services/whatsapp_agent_service.py",
@@ -311,7 +314,7 @@
     "dienst": 2,
     "kopfzeile": 1,
     "standardmandant": 2,
-    "token": 8
+    "token": 9
    },
    "standardmandant_stellen": [
     "app/api/v1/endpoints/compliance.py:727",
@@ -1138,6 +1141,7 @@
     "app/services/portal_lohndienst_service.py",
     "app/services/portal_tenant_directory.py",
     "app/services/psm_sachkunde.py",
+    "app/services/saatgut_aufzeichnungen.py",
     "app/services/sales_credit_service.py",
     "app/services/sales_match_service.py",
     "app/services/sales_posting_service.py",
@@ -2814,6 +2818,7 @@
     "app/services/feed_produktion_lifecycle_service.py",
     "app/services/lagergeld_rechnung.py",
     "app/services/report_print_service.py",
+    "app/services/saatgut_aufzeichnungen.py",
     "app/services/saatgut_position.py",
     "app/services/saatgutberatung.py",
     "app/services/warehouse_service.py",

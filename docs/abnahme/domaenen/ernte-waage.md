@@ -85,7 +85,7 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`ernte-waage.yaml`](ernte-
 
 ## Maskenabnahme (maschinell)
 
-Bereiche im Inventar: agrar, annahme, silo, waage, weighing. Routen: 120 — screen_definition 8, studio_versioniert 110, weiterleitung 2.
+Bereiche im Inventar: agrar, annahme, silo, waage, weighing. Routen: 121 — screen_definition 8, studio_versioniert 111, weiterleitung 2.
 
 Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 38:
 
@@ -128,7 +128,7 @@ Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 38:
 - `waage/vorlagen` — Vorlagen
 - `waage/wiegeschein-detail` — Wiegeschein detail
 
-Aktionen der Domaenenmasken: 262, davon serverwirksam 108; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
+Aktionen der Domaenenmasken: 263, davon serverwirksam 108; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
 
 ## Demo- und Festwerte (Stichwortsuche in den Seitenquellen)
 

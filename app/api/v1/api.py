@@ -324,6 +324,7 @@ from app.api.v1.endpoints import (
     psm_fristen,
     psm_stamm,
     psm_sachkunde,
+    saatgut_aufzeichnungen,
     erloeskennziffern,
     zahlungsbedingungen,
 )
@@ -2311,6 +2312,7 @@ api_router.include_router(agrar_sorten_referenz.router)  # ADR artikelvarianten-
 api_router.include_router(psm_fristen.router)  # ADR artikelvarianten-katalogquellen-20261215, K2
 api_router.include_router(psm_stamm.router)  # ADR artikelvarianten-katalogquellen-20261215, A4a
 api_router.include_router(psm_sachkunde.router)  # Paragraf 23 PflSchG, Schritt P1 (17.12.2026)
+api_router.include_router(saatgut_aufzeichnungen.router)  # SaatAufzV, Schritt S1a (17.12.2026)
 api_router.include_router(erloeskennziffern.router)
 api_router.include_router(zahlungsbedingungen.router)
 
