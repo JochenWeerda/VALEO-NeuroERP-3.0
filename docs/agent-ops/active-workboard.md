@@ -10,7 +10,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
-## M0-FEUCHTE-20261218 — reserviert, Codex
+## M0-FEUCHTE-20261218 — zur CI-Abnahme, Codex
 
 Besitz: test_rls_domain_inventory.py und Übergabe. Kollision im Mandantenvererbungstest ausschließen.
 
