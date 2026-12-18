@@ -64,8 +64,9 @@ jobs:
       - name: OWASP ZAP Full Scan
         id: zap_full
         continue-on-error: true
-        uses: zaproxy/action-full-scan@v0.10.0
+        uses: zaproxy/action-full-scan@3c58388149901b9a03b7718852c5ba889646c27c # v0.13.0
         with:
+          artifact_name: zap-full-${{ github.run_id }}-${{ github.run_attempt }}
           target: 'http://localhost:8000'
           rules_file_name: '.zap/rules.tsv'
           cmd_options: '-a -j -I'

@@ -15,6 +15,10 @@ class FullScanReportTest(unittest.TestCase):
     def test_gate(self):
         path = Path(__file__).resolve().parents[1] / ".github/workflows/security-scan.yml"
         steps = yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"]["owasp-zap-full-scan"]["steps"]
+        scanner = next(step for step in steps if step.get("id") == "zap_full")
+        self.assertRegex(scanner["uses"], r"^zaproxy/action-full-scan@[0-9a-f]{40}$")
+        self.assertEqual(scanner["with"]["artifact_name"], "zap-full-${{ github.run_id }}-${{ github.run_attempt }}")
+        self.assertIs(scanner["with"]["allow_issue_writing"], False)
         gate = next(step for step in steps if step.get("name") == "Enforce ZAP medium/high gate")
         self.assertIn("steps.zap_full.outcome", gate["env"]["SCAN_OUTCOME"])
         clean = '{"site":[{"alerts":[]}]}'
