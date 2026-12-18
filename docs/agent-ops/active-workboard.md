@@ -14,6 +14,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 Besitz: LaunchpadBoard, PoiPreview, neue POI-Karte, Tests und Übergabe. Abnahme: CRM-Dialog neben externer Karte, OSM nur auf Wunsch, schaltbare lokale Punkte ohne Weitergabe von Attributen.
 
+## M0-GESCHAEFTSTAG-20261218 — PR 419 mit 10 grünen Prüfungen in main (c547ec483), main-CI läuft, Codex
+
+Besitz: tests/test_psm_sachkunde.py und tests/test_artikel_pflichtdokumente.py, eigene Übergabe. Ziel: UTC-Tageswechsel ohne Änderung der produktiven Validierungen prüfen.
+
 ## M4-CRM-POI-VORSCHAU-20261217 — zur CI-Abnahme (32 Tests grün, [Übergabe](handshakes/codex-poi-vorschau-20261217.md)), Codex
 
 Besitz: neue PoiPreview-Komponente im Studio, zugehöriger Test und Übergabe. Abnahme: lokale Dateiauswahl, Bilanz, schaltbare Ebenen und sichere Detailanzeige ohne Netzabruf.

@@ -28,3 +28,11 @@ PR 418 bleibt offen. Sonar S2137 meldete die Überschattung des globalen
 Map-Konstruktors. Import lokal in MapLibreMap umbenannt. 47 Tests und
 ESLint bestanden. Nächster Schritt ist die erneute Sonar- und CI-Prüfung
 des korrigierten Standes, danach die Live-Abnahme gemäß obiger Anleitung.
+
+## Zusammenführung am 18.12.2026
+
+Die PostgreSQL-Fehler aus main und PR 418 betrafen den Geschäftstag.
+PR 419 wurde nach zehn erfolgreichen Prüfungen als c547ec483 übernommen.
+Beide Workboard-Einträge bleiben beim Abgleich erhalten. Nächster Schritt
+ist der erneute Nachweis der Datenbank- und Sonar-Prüfungen auf PR 418.
+Die WebGL-Abnahme bleibt separat offen.
