@@ -156,7 +156,7 @@ class TestConfirmPickListShipsDeliveryNote:
             elif "FROM domain_inventory.pick_list_lines WHERE pick_list_id" in sql_str:
                 mock_result.fetchall.return_value = [_row(status="DONE")]
             elif "FROM domain_inventory.bin_stock" in sql_str:
-                mock_result.fetchone.return_value = _row(id="STOCK-1", quantity_kg=Decimal("100"))
+                mock_result.fetchone.return_value = _row(id="STOCK-1", quantity_kg=Decimal("100"), expired=False)
                 mock_result.fetchall.return_value = [_row(quantity_kg=Decimal("100"))]
             elif "FROM domain_inventory.warehouse_bins" in sql_str:
                 mock_result.fetchone.return_value = _row(warehouse_id="WH-1")
@@ -247,3 +247,21 @@ def test_empty_confirmation_does_not_start_pick():
     with pytest.raises(ValueError, match="Keine Pickpositionen"):
         _svc(db).confirm_pick_list("PL", [])
     db.commit.assert_not_called()
+
+
+def test_expired_second_stock_blocks_first_pick_before_booking():
+    db = MagicMock()
+    svc = _svc(db)
+    svc.book_stock_movement = MagicMock()
+    lines = [_row(id=key, bin_id=key, article_id="A", batch_number=key, best_before_date=None,
+                  quantity_required=1, quantity_picked=0) for key in ("B1", "B2")]
+    db.execute.return_value.fetchone.side_effect = [
+        _row(status="OPEN"), *lines, _row(expired=False), _row(expired=True),
+    ]
+    with pytest.raises(ValueError, match="MHD"):
+        svc.confirm_pick_list("PL", [{"line_id": line.id, "quantity_picked": 1} for line in lines])
+    svc.book_stock_movement.assert_not_called()
+    db.commit.assert_not_called()
+    sql, params = db.execute.call_args.args
+    assert "FOR UPDATE" in str(sql)
+    assert params["tid"] == TENANT and params["batch"] == "B2"
