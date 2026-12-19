@@ -449,3 +449,16 @@ def test_stock_valuation_aggregates_correctly():
     assert len(result) == 1
     assert result[0]["total_value_eur"] == 120.0
     assert result[0]["avg_cost_per_kg"] == 1.20
+
+
+def test_fefo_partial_stock_keeps_unassigned_remainder():
+    svc = make_service()
+    svc.db.execute.return_value.scalar.return_value = 1
+    svc.db.execute.return_value.fetchall.return_value = [
+        _row(bin_id="b1", bin_code="A", batch_number="CH1",
+             best_before_date=None, quantity_kg=Decimal("1.2")),
+    ]
+    result = svc.create_pick_list("wh", [{"article_id": "a", "quantity_required": Decimal("1.3")}])
+    assert [(line["bin_id"], Decimal(str(line["pick_kg"]))) for line in result["lines"]] == [
+        ("b1", Decimal("1.2")), (None, Decimal("0.1")),
+    ]

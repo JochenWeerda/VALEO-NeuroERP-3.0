@@ -410,6 +410,7 @@ class WarehouseService:
               AND bs.article_id = :aid
               AND bs.tenant_id = :tid
               AND bs.quantity_kg > 0
+              AND (bs.best_before_date IS NULL OR bs.best_before_date >= CURRENT_DATE)
               AND wb.is_active = true
               AND wb.is_blocked = false
             ORDER BY bs.best_before_date NULLS LAST, bs.batch_number, bs.quantity_kg DESC
@@ -466,7 +467,13 @@ class WarehouseService:
                 warehouse_id, item["article_id"], Decimal(str(item["quantity_required"]))
             ) if strategy == "FEFO" else []
 
-            for sug in suggestion or [{"bin_id": None, "batch_number": None, "best_before_date": None, "pick_kg": item["quantity_required"]}]:
+            remaining = Decimal(str(item["quantity_required"])) - sum(
+                Decimal(str(entry["pick_kg"])) for entry in suggestion
+            )
+            if not suggestion or remaining > 0:
+                suggestion.append({"bin_id": None, "batch_number": None,
+                                   "best_before_date": None, "pick_kg": float(remaining)})
+            for sug in suggestion:
                 line_id = str(uuid4())
                 self.db.execute(text("""
                     INSERT INTO domain_inventory.pick_list_lines
