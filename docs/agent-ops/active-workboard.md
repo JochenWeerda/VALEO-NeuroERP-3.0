@@ -1992,6 +1992,6 @@ Besitz: FEFO-Vorschlag und offene Restmenge in WarehouseService, WMS-Tests, Post
 
 Besitz: MHD vor Pickbestätigung in WarehouseService, WMS- und PostgreSQL-Test, Übergabe.
 
-## M4-LOT-ATOMIC-20261219 — in Arbeit, Codex
+## M4-LOT-ATOMIC-20261219 — zur CI-Abnahme, Codex
 
 Besitz: FEFO-Buchung im inventory_lot_trace_service, SPEC-P1-08-Test und Übergabe. Keine Teilbuchung bei Unterdeckung.
