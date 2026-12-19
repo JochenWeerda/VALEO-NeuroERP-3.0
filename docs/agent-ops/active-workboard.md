@@ -1996,7 +1996,7 @@ Besitz: MHD vor Pickbestätigung in WarehouseService, WMS- und PostgreSQL-Test, 
 
 Besitz: FEFO-Buchung im inventory_lot_trace_service, SPEC-P1-08-Test und Übergabe. Keine Teilbuchung bei Unterdeckung.
 
-## M4-LOT-HOLD-DB-20261219 — in Arbeit, Codex
+## M4-LOT-HOLD-DB-20261219 — zur CI-Abnahme, Codex
 
 Besitz: PostgreSQL-Sperrtest in test_lieferschein_pickliste_docflow.py und Übergabe. Abhängig von #443.
 
