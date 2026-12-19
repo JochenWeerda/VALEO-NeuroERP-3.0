@@ -2016,6 +2016,6 @@ Besitz: check-poi-webgl.mjs und Übergabe. Fehlerhaften Dateiwechsel im Browser 
 
 Besitz: Chargendienst, zugehörige Eingabe und Tests. Eröffnungsmenge vor Journal und Bestand prüfen.
 
-## M4-LOT-HTTP-20261219 — in Arbeit, Codex
+## M4-LOT-HTTP-20261219 — zur CI-Abnahme, Codex
 
 Besitz: HTTP-Regression für Chargeneingang und Entnahme, Übergabe.
