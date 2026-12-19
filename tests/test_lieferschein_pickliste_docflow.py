@@ -310,3 +310,56 @@ def test_mhd_nach_pickplanung_abgelaufen(lager, table):
     assert db.execute(sa.text("SELECT count(*) FROM domain_inventory.inventory_stock_movements "
                               "WHERE tenant_id=:t AND article_id=:a"),
                       {"t": lager["t"], "a": lager["artikel"]}).scalar_one() == 0
+
+
+def test_lot_fefo_unterdeckung_rollback_und_wiederholung(lager, monkeypatch):
+    from datetime import timedelta
+    from app.services import inventory_lot_trace_service as lots
+
+    db = lager["db"]
+    tenant, article, warehouse = lager["t"], lager["artikel"], lager["lager"]
+    today = db.execute(sa.text("SELECT CURRENT_DATE")).scalar_one()
+
+    def create(number, days, qty):
+        expiry = None if days is None else today + timedelta(days=days)
+        return lots.create_lot(db, tenant, article, warehouse, number, qty, mhd=expiry)["id"]
+
+    expired = create("ALT", -1, 100)
+    undated = create("OHNE", None, 2)
+    later = create("A", 60, 10)
+    first = create("Z", 30, 5)
+
+    def state():
+        balances = db.execute(sa.text("""
+            SELECT id, current_qty FROM domain_inventory.inventory_lots
+            WHERE tenant_id=:t AND article_id=:a AND warehouse_id=:w
+        """), {"t": tenant, "a": article, "w": warehouse}).all()
+        movements = db.execute(sa.text("""
+            SELECT lot_id, quantity FROM domain_inventory.inventory_lot_movements
+            WHERE tenant_id=:t AND movement_type='OUT'
+        """), {"t": tenant}).all()
+        return dict(balances), sorted(tuple(row) for row in movements)
+
+    before = ({expired: 100, undated: 2, later: 10, first: 5}, [])
+    assert state() == before
+    with pytest.raises(lots.LotTraceError, match="Unterdeckung"):
+        lots.pick_lots_fefo(db, tenant, article, warehouse, 18)
+    assert state() == before
+
+    consume = lots.consume_lot
+
+    def fail_second(session, lot_id, *args, **kwargs):
+        if lot_id == later:
+            assert state()[1] == [(first, 5)]
+            raise RuntimeError("zweite Charge")
+        return consume(session, lot_id, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(lots, "consume_lot", fail_second)
+        with pytest.raises(RuntimeError, match="zweite Charge"):
+            lots.pick_lots_fefo(db, tenant, article, warehouse, 8)
+    assert state() == before
+
+    result = lots.pick_lots_fefo(db, tenant, article, warehouse, 8)
+    assert [entry["lot_id"] for entry in result] == [first, later]
+    assert state() == ({expired: 100, undated: 2, later: 7, first: 0}, sorted([(first, 5), (later, 3)]))
