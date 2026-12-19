@@ -2024,6 +2024,6 @@ Besitz: HTTP-Regression für Chargeneingang und Entnahme, Übergabe.
 
 Besitz: drei Chargenrouten in inventory_operations, HTTP-Tests und Übergabe. Technische Fehler ohne interne Details zurückgeben.
 
-## M4-LOT-503-FOLLOWUP-20261220 — in Arbeit, Codex
+## M4-LOT-503-FOLLOWUP-20261220 — zur CI-Abnahme, Codex
 
 Besitz: PR #448, gemeinsame Chargenmeldung sowie Inventurdifferenz und Storno in inventory_operations, HTTP-Tests und Übergabe.

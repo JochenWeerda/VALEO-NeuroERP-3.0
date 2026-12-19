@@ -62,3 +62,39 @@ def test_lot_failure_rolls_back_without_disclosing_internal_details(lot_http, op
     db.commit.assert_not_called()
     db.rollback.assert_called_once_with()
     db.close.assert_called_once_with()
+
+
+@pytest.mark.parametrize("path", ["/inventur/C/differenz-buchen", "/korrekturen/K/storno"])
+def test_inventory_read_failure_is_not_exposed(lot_http, path):
+    client, db = lot_http
+    db.execute.side_effect = RuntimeError("internal-read-detail")
+    response = client.post(path, json={})
+    assert response.status_code == 503
+    assert "internal-read-detail" not in response.text
+    db.rollback.assert_called_once_with()
+    db.commit.assert_not_called()
+
+
+def test_difference_insert_failure_is_not_a_business_rejection(lot_http, monkeypatch, caplog):
+    client, db = lot_http
+    monkeypatch.setattr("app.services.inventory_count_close_service.current_stock", lambda *a, **kw: 8)
+    header, lines, existing = Mock(), Mock(), Mock()
+    header.mappings.return_value.first.return_value = {"status": "posted", "tenant_id": "test-tenant"}
+    lines.mappings.return_value.all.return_value = [{"id": "L", "expected_qty": 8, "counted_qty": 9}]
+    existing.mappings.return_value.first.return_value = None
+    db.execute.side_effect = [header, lines, existing, RuntimeError("internal-write-detail")]
+    response = client.post("/inventur/C/differenz-buchen")
+    assert "INSERT INTO domain_inventory.inventory_stock_movements" in str(db.execute.call_args.args[0])
+    assert response.status_code == 503
+    assert "internal-write-detail" not in response.text + caplog.text
+    db.rollback.assert_called()
+    db.commit.assert_not_called()
+
+
+def test_unposted_count_remains_business_rejection(lot_http):
+    client, db = lot_http
+    db.execute.return_value.mappings.return_value.first.return_value = {"status": "draft"}
+    response = client.post("/inventur/C/differenz-buchen")
+    assert response.status_code == 422
+    assert "posted" in response.json()["detail"]
+    db.commit.assert_not_called()

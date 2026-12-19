@@ -119,10 +119,9 @@ def differenz_buchen(
                 },
             )
             created.append(line_id)
-        except Exception as exc:
-            logger.warning("differenz_buchen: Fehler bei Zeile %s: %s", line_id, exc)
+        except Exception:
             db.rollback()
-            raise CountCloseError(f"Fehler beim Anlegen des Differenzbelegs für Zeile {line_id}: {exc}") from exc
+            raise
 
     db.commit()
     logger.info(

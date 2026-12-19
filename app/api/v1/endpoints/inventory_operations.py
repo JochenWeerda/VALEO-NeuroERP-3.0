@@ -34,6 +34,7 @@ from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-R
 
 
 router = APIRouter()
+_LOT_UNAVAILABLE = "Chargendienst vorübergehend nicht verfügbar"
 
 
 # ── Reason Codes ────────────────────────────────────────────────
@@ -429,7 +430,7 @@ async def create_inventory_lot(
     except LotTraceError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail="Chargendienst vorübergehend nicht verfügbar") from exc
+        raise HTTPException(status_code=503, detail=_LOT_UNAVAILABLE) from exc
 
 
 @router.get(
@@ -456,7 +457,7 @@ async def list_inventory_lots(
             include_exhausted=include_exhausted,
         )
     except Exception as exc:
-        raise HTTPException(status_code=503, detail="Chargendienst vorübergehend nicht verfügbar") from exc
+        raise HTTPException(status_code=503, detail=_LOT_UNAVAILABLE) from exc
 
 
 @router.post(
@@ -484,7 +485,7 @@ async def consume_inventory_lot(
     except LotTraceError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail="Chargendienst vorübergehend nicht verfügbar") from exc
+        raise HTTPException(status_code=503, detail=_LOT_UNAVAILABLE) from exc
 
 
 # ---------------------------------------------------------------------------
@@ -512,7 +513,7 @@ async def inventur_differenz_buchen(
     except CountCloseError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(status_code=503, detail="Inventurbuchung vorübergehend nicht verfügbar") from exc
 
 
 # ---------------------------------------------------------------------------
@@ -550,7 +551,7 @@ async def storno_bestandskorrektur(
     except CorrectionError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(status_code=503, detail="Korrekturstorno vorübergehend nicht verfügbar") from exc
 
 
 # ---------------------------------------------------------------------------
