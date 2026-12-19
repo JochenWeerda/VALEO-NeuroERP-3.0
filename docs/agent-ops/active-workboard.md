@@ -1976,6 +1976,6 @@ Besitz: WarehouseService.transfer_bin_to_bin, WMS-Test und Übergabe. Beide Bewe
 
 Besitz: PostgreSQL-Transferfälle im bestehenden Lager-Fixture von test_lieferschein_pickliste_docflow und Übergabe.
 
-## M4-WMS-MHD-20261219 — in Arbeit, Codex
+## M4-WMS-MHD-20261219 — zur CI-Abnahme, Codex
 
 Besitz: MHD-Validierung in warehouse_wms.py, eigener Test und Übergabe. Ungültige Datumsangaben vor der Verarbeitung ablehnen.
