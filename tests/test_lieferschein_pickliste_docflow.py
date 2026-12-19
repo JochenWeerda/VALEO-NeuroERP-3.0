@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import uuid
+from decimal import Decimal
 
 import pytest
 import sqlalchemy as sa
@@ -191,3 +192,43 @@ def test_fremde_pickposition_stoppt_vor_bestandsbuchung(lager):
     assert lager["db"].execute(sa.text(
         "SELECT status FROM domain_inventory.pick_lists WHERE id = :id AND tenant_id = :tenant"),
         {"id": first["id"], "tenant": lager["t"]}).scalar_one() == "OPEN"
+
+
+def test_umlagerung_fehlendes_ziel_und_wiederholung(lager):
+    from app.services.warehouse_service import WarehouseService
+
+    db = lager["db"]
+    wms = WarehouseService(db=db, tenant_id=lager["t"])
+    ziel = str(uuid.uuid4())
+    params = {"t": lager["t"], "a": lager["artikel"], "ziel": ziel}
+    artikel = sa.text("SELECT current_stock FROM domain_inventory.articles WHERE tenant_id=:t AND id=:a")
+    journal = sa.text("""
+        SELECT id, movement_type, bin_id, quantity
+        FROM domain_inventory.inventory_stock_movements
+        WHERE tenant_id=:t AND article_id=:a
+    """)
+    # Nur den Fixture-Savepoint abschließen. Die äußere Testtransaktion bleibt offen.
+    db.commit()
+    with pytest.raises(ValueError, match=ziel):
+        wms.transfer_bin_to_bin(lager["platz"], ziel, lager["artikel"], None, Decimal("25"))
+    assert _bestand(lager) == 5000
+    assert db.execute(artikel, params).scalar_one() == 5000
+    assert db.execute(journal, params).all() == []
+
+    db.execute(sa.text("""
+        INSERT INTO domain_inventory.warehouse_bins (id, zone_id, warehouse_id, bin_code, tenant_id)
+        VALUES (:ziel, :zone, :lager, 'F2', :t)
+    """), {**params, "zone": lager["zone"], "lager": lager["lager"]})
+    result = wms.transfer_bin_to_bin(lager["platz"], ziel, lager["artikel"], None, Decimal("25"))
+    assert _bestand(lager) == 4975
+    assert db.execute(sa.text("""
+        SELECT quantity_kg FROM domain_inventory.bin_stock
+        WHERE tenant_id=:t AND article_id=:a AND bin_id=:ziel
+    """), params).scalar_one() == 25
+    assert db.execute(artikel, params).scalar_one() == 5000
+    rows = db.execute(journal, params).all()
+    assert len(rows) == 2
+    assert {(str(r.id), r.movement_type, str(r.bin_id), r.quantity) for r in rows} == {
+        (result["from_movement_id"], "umbuchung_ausgang", lager["platz"], 25),
+        (result["to_movement_id"], "umbuchung_eingang", ziel, 25),
+    }
