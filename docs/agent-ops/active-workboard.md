@@ -1987,3 +1987,7 @@ Besitz: FEFO-Regressionen mit mehreren Chargen im PostgreSQL-Lagertest, Übergab
 ## M4-FEFO-ABLAUF-20261219 — zur CI-Abnahme, Codex
 
 Besitz: FEFO-Vorschlag und offene Restmenge in WarehouseService, WMS-Tests, PostgreSQL-Test und Übergabe.
+
+## M4-PICK-MHD-20261219 — in Arbeit, Codex
+
+Besitz: MHD vor Pickbestätigung in WarehouseService, WMS- und PostgreSQL-Test, Übergabe.
