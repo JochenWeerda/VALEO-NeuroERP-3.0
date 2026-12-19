@@ -1995,3 +1995,7 @@ Besitz: MHD vor Pickbestätigung in WarehouseService, WMS- und PostgreSQL-Test, 
 ## M4-LOT-ATOMIC-20261219 — zur CI-Abnahme, Codex
 
 Besitz: FEFO-Buchung im inventory_lot_trace_service, SPEC-P1-08-Test und Übergabe. Keine Teilbuchung bei Unterdeckung.
+
+## M4-LOT-DB-20261219 — zur CI-Abnahme, Codex
+
+Besitz: PostgreSQL-Regression für inventory_lots im Lager-Fixture und Übergabe. FEFO, Unterdeckung und Journal prüfen.
