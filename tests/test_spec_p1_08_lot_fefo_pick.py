@@ -168,3 +168,35 @@ def test_second_lot_failure_rolls_back_without_intermediate_commit(monkeypatch):
         service.pick_lots_fefo(db, "t1", "art", "wh", 3)
     db.commit.assert_not_called()
     db.rollback.assert_called_once_with()
+
+
+@pytest.mark.parametrize("quantity", [0, -1, float("inf"), float("nan"), 0.0001, 1.0001, 100_000_000_000])
+def test_invalid_consumption_before_lock(quantity):
+    from app.services.inventory_lot_trace_service import LotTraceError, consume_lot, pick_lots_fefo
+
+    db = MagicMock()
+    with pytest.raises(LotTraceError):
+        consume_lot(db, "a", "t", quantity)
+    with pytest.raises(LotTraceError):
+        pick_lots_fefo(db, "t", "art", "wh", quantity)
+    db.execute.assert_not_called()
+
+
+@pytest.mark.parametrize("status,reason", [("GESPERRT", None), ("AKTIV", "QS"), (None, None)])
+def test_direct_consumption_respects_hold(status, reason):
+    from app.services.inventory_lot_trace_service import LotTraceError, consume_lot
+
+    db, store = _mock_db_fefo([dict(id="a", tenant_id="t", status=status, sperrgrund=reason, current_qty=1)])
+    with pytest.raises(LotTraceError, match="gesperrt"):
+        consume_lot(db, "a", "t", 1)
+    assert db.execute.call_count == 1
+    assert store["a"]["current_qty"] == 1
+    db.commit.assert_not_called()
+
+
+def test_smallest_consumption():
+    from app.services.inventory_lot_trace_service import consume_lot
+
+    db, store = _mock_db_fefo([dict(id="a", tenant_id="t", status="AKTIV", current_qty=0.001)])
+    consume_lot(db, "a", "t", 0.001)
+    assert store["a"]["current_qty"] == 0

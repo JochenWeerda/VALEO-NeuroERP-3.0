@@ -111,6 +111,14 @@ def list_lots_fefo(
     return [dict(r) for r in rows]
 
 
+def _validate_consumption(quantity: float) -> None:
+    if not math.isfinite(quantity) or quantity <= 0:
+        raise LotTraceError("Pick-Menge muss endlich und > 0 sein")
+    amount = Decimal(str(quantity))
+    if amount >= 100_000_000_000 or amount != round(amount, 3):
+        raise LotTraceError("Menge außerhalb NUMERIC(14,3)")
+
+
 def pick_lots_fefo(
     db: Session,
     tenant_id: str,
@@ -121,14 +129,14 @@ def pick_lots_fefo(
     reference_type: str | None = None,
 ) -> list[dict[str, Any]]:
     """Allocate quantity across lots using FEFO (MHD ascending, then created_at)."""
-    if not math.isfinite(quantity) or quantity <= 0:
-        raise LotTraceError("Pick-Menge muss endlich und > 0 sein")
+    _validate_consumption(quantity)
 
     try:
         lots = db.execute(text("""
             SELECT id, current_qty FROM domain_inventory.inventory_lots
             WHERE tenant_id = :tenant_id AND article_id = :article_id
               AND warehouse_id = :warehouse_id AND status = 'AKTIV'
+              AND NULLIF(BTRIM(sperrgrund), '') IS NULL
               AND current_qty > 0 AND (mhd IS NULL OR mhd >= CURRENT_DATE)
             ORDER BY mhd ASC NULLS LAST, created_at ASC, id ASC
             FOR UPDATE
@@ -170,6 +178,7 @@ def consume_lot(
 
     Raises LotTraceError for: lot not found, wrong tenant, expired, insufficient stock.
     """
+    _validate_consumption(quantity)
     row = db.execute(
         text("SELECT * FROM domain_inventory.inventory_lots WHERE id = :id AND tenant_id = :tid FOR UPDATE"),
         {"id": lot_id, "tid": tenant_id},
@@ -180,6 +189,9 @@ def consume_lot(
 
     if lot.get("tenant_id") and lot["tenant_id"] != tenant_id:
         raise LotTraceError(f"Lot {lot_id} gehört nicht zu Tenant {tenant_id}")
+
+    if lot.get("status") != "AKTIV" or (lot.get("sperrgrund") or "").strip(" "):
+        raise LotTraceError(f"Lot {lot_id} gesperrt oder inaktiv")
 
     # expiry check (fail-closed)
     mhd = lot.get("mhd")
