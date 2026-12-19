@@ -1984,6 +1984,6 @@ Besitz: MHD-Validierung in warehouse_wms.py, eigener Test und Übergabe. Ungült
 
 Besitz: FEFO-Regressionen mit mehreren Chargen im PostgreSQL-Lagertest, Übergabe.
 
-## M4-FEFO-ABLAUF-20261219 — in Arbeit, Codex
+## M4-FEFO-ABLAUF-20261219 — zur CI-Abnahme, Codex
 
 Besitz: FEFO-Vorschlag und offene Restmenge in WarehouseService, WMS-Tests, PostgreSQL-Test und Übergabe.

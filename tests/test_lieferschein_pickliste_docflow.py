@@ -263,3 +263,27 @@ def test_fefo_teilentnahme_nach_mhd_ueber_mehrere_chargen(lager):
     assert dict(rows) == {"Z": 0, "A": 1500, None: 2000}
     assert db.execute(sa.text("SELECT current_stock FROM domain_inventory.articles "
                               "WHERE tenant_id=:t AND id=:a"), params).scalar_one() == 3500
+
+
+def test_fefo_abgelaufene_charge_bleibt_unberuehrt(lager):
+    from app.services.warehouse_service import WarehouseService
+
+    db = lager["db"]
+    wms = WarehouseService(db=db, tenant_id=lager["t"])
+    db.execute(sa.text("""
+        UPDATE domain_inventory.bin_stock
+        SET batch_number='ALT', best_before_date=CURRENT_DATE - 1, quantity_kg=4900
+        WHERE id=:id AND tenant_id=:t
+    """), {"id": lager["bestand"], "t": lager["t"]})
+    db.execute(sa.text("""
+        INSERT INTO domain_inventory.bin_stock
+            (id, bin_id, article_id, batch_number, best_before_date, quantity_kg, tenant_id)
+        VALUES (:id, :b, :a, 'HEUTE', CURRENT_DATE, 100, :t)
+    """), {"id": str(uuid.uuid4()), "b": lager["platz"], "a": lager["artikel"], "t": lager["t"]})
+    liste = wms.create_pick_list(lager["lager"], [{"article_id": lager["artikel"], "quantity_required": 150}])
+    heute, rest = liste["lines"]
+    assert (heute["batch_number"], heute["pick_kg"]) == ("HEUTE", 100)
+    assert (rest["bin_id"], rest["batch_number"], rest["pick_kg"]) == (None, None, 50)
+    result = wms.confirm_pick_list(liste["id"], [{"line_id": heute["id"], "quantity_picked": 100}])
+    assert result["status"] == "IN_PROGRESS"
+    assert _bestand(lager) == 4900
