@@ -35,6 +35,26 @@ def _mock_db(sql_map: dict):
 # ---------------------------------------------------------------------------
 
 class TestLotTraceService:
+    @pytest.mark.parametrize("quantity", [0, -1, float("inf"), float("nan"), 0.0001, 1.0001, 100_000_000_000])
+    def test_invalid_receipt_never_writes_lot_or_journal(self, quantity):
+        from app.services.inventory_lot_trace_service import LotTraceError, create_lot
+
+        db = _mock_db({})
+        with pytest.raises(LotTraceError):
+            create_lot(db, "t1", "article-1", "wh-1", "LOT-001", quantity)
+        db.execute.assert_not_called()
+        db.commit.assert_not_called()
+
+    @pytest.mark.parametrize("quantity", [0.001, 99_999_999_999.999])
+    def test_receipt_limits_match_journal(self, quantity):
+        from app.services.inventory_lot_trace_service import create_lot
+
+        db = _mock_db({})
+        result = create_lot(db, "t1", "article-1", "wh-1", "LOT-001", quantity)
+        lot, movement = db.execute.call_args_list
+        assert lot.args[1]["initial_qty"] == movement.args[1]["quantity"] == result["current_qty"] == quantity
+        db.commit.assert_called_once()
+
     def test_create_lot_returns_id(self):
         from app.services.inventory_lot_trace_service import create_lot
         db = _mock_db({})

@@ -33,6 +33,7 @@ def create_lot(
     received_at: Optional[date] = None,
 ) -> Dict[str, Any]:
     """Register a new inventory lot."""
+    _validate_lot_quantity(initial_qty)
     lot_id = str(uuid.uuid4())
     db.execute(
         text("""
@@ -111,9 +112,9 @@ def list_lots_fefo(
     return [dict(r) for r in rows]
 
 
-def _validate_consumption(quantity: float) -> None:
+def _validate_lot_quantity(quantity: float) -> None:
     if not math.isfinite(quantity) or quantity <= 0:
-        raise LotTraceError("Pick-Menge muss endlich und > 0 sein")
+        raise LotTraceError("Menge muss endlich und > 0 sein")
     amount = Decimal(str(quantity))
     if amount >= 100_000_000_000 or amount != round(amount, 3):
         raise LotTraceError("Menge außerhalb NUMERIC(14,3)")
@@ -129,7 +130,7 @@ def pick_lots_fefo(
     reference_type: str | None = None,
 ) -> list[dict[str, Any]]:
     """Allocate quantity across lots using FEFO (MHD ascending, then created_at)."""
-    _validate_consumption(quantity)
+    _validate_lot_quantity(quantity)
 
     try:
         lots = db.execute(text("""
@@ -178,7 +179,7 @@ def consume_lot(
 
     Raises LotTraceError for: lot not found, wrong tenant, expired, insufficient stock.
     """
-    _validate_consumption(quantity)
+    _validate_lot_quantity(quantity)
     row = db.execute(
         text("SELECT * FROM domain_inventory.inventory_lots WHERE id = :id AND tenant_id = :tid FOR UPDATE"),
         {"id": lot_id, "tid": tenant_id},
