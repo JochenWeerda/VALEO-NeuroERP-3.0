@@ -232,3 +232,34 @@ def test_umlagerung_fehlendes_ziel_und_wiederholung(lager):
         (result["from_movement_id"], "umbuchung_ausgang", lager["platz"], 25),
         (result["to_movement_id"], "umbuchung_eingang", ziel, 25),
     }
+
+
+def test_fefo_teilentnahme_nach_mhd_ueber_mehrere_chargen(lager):
+    from app.services.warehouse_service import WarehouseService
+
+    db = lager["db"]
+    wms = WarehouseService(db=db, tenant_id=lager["t"])
+    params = {"t": lager["t"], "a": lager["artikel"], "b": lager["platz"]}
+    # 5000 kg aufteilen. Die alphabetisch erste Charge hat das spätere MHD.
+    db.execute(sa.text("UPDATE domain_inventory.bin_stock SET quantity_kg = 2000 "
+                       "WHERE id = :id AND tenant_id = :t"), {"id": lager["bestand"], "t": lager["t"]})
+    for charge, tage, menge in [("A", 60, 2000), ("Z", 30, 1000)]:
+        db.execute(sa.text("""
+            INSERT INTO domain_inventory.bin_stock
+                (id, bin_id, article_id, batch_number, best_before_date, quantity_kg, tenant_id)
+            VALUES (:id, :b, :a, :charge, CURRENT_DATE + :tage, :menge, :t)
+        """), {**params, "id": str(uuid.uuid4()), "charge": charge, "tage": tage, "menge": menge})
+
+    liste = wms.create_pick_list(lager["lager"], [{"article_id": lager["artikel"], "quantity_required": 1500}])
+    assert [(z["batch_number"], z["pick_kg"]) for z in liste["lines"]] == [("Z", 1000), ("A", 500)]
+    assert liste["lines"][0]["best_before_date"] < liste["lines"][1]["best_before_date"]
+    picked = [{"line_id": z["id"], "quantity_picked": z["pick_kg"]} for z in liste["lines"]]
+    assert wms.confirm_pick_list(liste["id"], picked)["status"] == "COMPLETED"
+
+    rows = db.execute(sa.text("""
+        SELECT batch_number, quantity_kg FROM domain_inventory.bin_stock
+        WHERE tenant_id=:t AND article_id=:a AND bin_id=:b
+    """), params).all()
+    assert dict(rows) == {"Z": 0, "A": 1500, None: 2000}
+    assert db.execute(sa.text("SELECT current_stock FROM domain_inventory.articles "
+                              "WHERE tenant_id=:t AND id=:a"), params).scalar_one() == 3500
