@@ -2000,6 +2000,6 @@ Besitz: FEFO-Buchung im inventory_lot_trace_service, SPEC-P1-08-Test und Überga
 
 Besitz: PostgreSQL-Regression für inventory_lots im Lager-Fixture und Übergabe. FEFO, Unterdeckung und Journal prüfen.
 
-## M4-LOT-SPERRE-20261219 — in Arbeit, Codex
+## M4-LOT-SPERRE-20261219 — zur CI-Abnahme, Codex
 
 Besitz: Chargendienst und SPEC-P1-08-Test plus Übergabe. Sperren und Mengenpräzision vor Entnahme prüfen.
