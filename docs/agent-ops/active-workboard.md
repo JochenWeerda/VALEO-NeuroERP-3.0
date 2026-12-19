@@ -2011,3 +2011,7 @@ Besitz: Chargendienst und SPEC-P1-08-Test plus Übergabe. Sperren und Mengenprä
 ## CRM-POI-INVALID-20261219 — zur CI-Abnahme, Codex
 
 Besitz: check-poi-webgl.mjs und Übergabe. Fehlerhaften Dateiwechsel im Browser prüfen.
+
+## M4-LOT-INPUT-20261219 — zur CI-Abnahme, Codex
+
+Besitz: Chargendienst, zugehörige Eingabe und Tests. Eröffnungsmenge vor Journal und Bestand prüfen.
