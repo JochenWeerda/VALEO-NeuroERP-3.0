@@ -104,6 +104,16 @@ try {
   }
   await checkPopup(/A · <b>Test<\/b>/)
 
+  // A malformed replacement must remove the old map and details before retry.
+  await page.locator('input[type=file]').setInputFiles({
+    name: 'broken.geojson', mimeType: 'application/geo+json', buffer: Buffer.from('{"features":'),
+  })
+  await page.getByText(/Datei nicht lesbar oder ungültig/).waitFor()
+  assert.equal(await page.locator('canvas, .maplibregl-popup-content, summary').count(), 0)
+  assert.equal(await page.getByText('OpenStreetMap laden').count(), 0)
+  assert.equal(await page.getByRole('checkbox').count(), 0)
+  assert.deepEqual(errors, [])
+
   const replacement = {
     type: 'FeatureCollection',
     features: [{

@@ -2008,6 +2008,6 @@ Besitz: PostgreSQL-Regression für inventory_lots im Lager-Fixture und Übergabe
 
 Besitz: Chargendienst und SPEC-P1-08-Test plus Übergabe. Sperren und Mengenpräzision vor Entnahme prüfen.
 
-## CRM-POI-INVALID-20261219 — in Arbeit, Codex
+## CRM-POI-INVALID-20261219 — zur CI-Abnahme, Codex
 
 Besitz: check-poi-webgl.mjs und Übergabe. Fehlerhaften Dateiwechsel im Browser prüfen.
