@@ -429,7 +429,7 @@ async def create_inventory_lot(
     except LotTraceError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(status_code=503, detail="Chargendienst vorübergehend nicht verfügbar") from exc
 
 
 @router.get(
@@ -456,7 +456,7 @@ async def list_inventory_lots(
             include_exhausted=include_exhausted,
         )
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(status_code=503, detail="Chargendienst vorübergehend nicht verfügbar") from exc
 
 
 @router.post(
@@ -484,7 +484,7 @@ async def consume_inventory_lot(
     except LotTraceError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(status_code=503, detail="Chargendienst vorübergehend nicht verfügbar") from exc
 
 
 # ---------------------------------------------------------------------------
