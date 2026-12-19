@@ -1980,6 +1980,6 @@ Besitz: PostgreSQL-Transferfälle im bestehenden Lager-Fixture von test_liefersc
 
 Besitz: MHD-Validierung in warehouse_wms.py, eigener Test und Übergabe. Ungültige Datumsangaben vor der Verarbeitung ablehnen.
 
-## M4-FEFO-DB-20261219 — in Arbeit, Codex
+## M4-FEFO-DB-20261219 — zur CI-Abnahme, Codex
 
 Besitz: FEFO-Regressionen mit mehreren Chargen im PostgreSQL-Lagertest, Übergabe.
