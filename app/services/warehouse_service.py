@@ -489,6 +489,21 @@ class WarehouseService:
         self.db.commit()
         return {"id": pl_id, "status": "OPEN", "lines": lines_created}
 
+    def _check_pick_expiry(self, line) -> None:
+        stock = self.db.execute(text("""
+            SELECT (best_before_date < CURRENT_DATE OR CAST(:planned AS DATE) < CURRENT_DATE)
+                   IS TRUE AS expired
+            FROM domain_inventory.bin_stock
+            WHERE tenant_id = :tid AND bin_id = :bid AND article_id = :aid
+              AND COALESCE(batch_number, '') = COALESCE(:batch, '')
+            FOR UPDATE
+        """), {"tid": self.tenant_id, "bid": line.bin_id, "aid": line.article_id,
+               "batch": line.batch_number, "planned": line.best_before_date}).fetchone()
+        if not stock:
+            raise ValueError("Auslagerung ohne vorhandenen Bestand")
+        if stock.expired:
+            raise ValueError("MHD der Pickposition abgelaufen. Bitte neu planen.")
+
     def confirm_pick_list(self, pick_list_id: str, picked_lines: list[dict]) -> dict:
         """
         Bestätigt gescannte/gepickte Mengen und bucht Lagerbestand aus.
@@ -525,6 +540,13 @@ class WarehouseService:
             if qty > Decimal(str(line.quantity_required)):
                 raise ValueError("Pickmenge überschreitet die Sollmenge")
             validated.append((line, qty))
+
+        # Alle betroffenen Bestände vor der ersten Bewegung in stabiler Reihenfolge sperren.
+        for line, qty in sorted(validated, key=lambda pair: (
+            str(pair[0].bin_id), str(pair[0].article_id), pair[0].batch_number or ""
+        )):
+            if qty > Decimal(str(line.quantity_picked or 0)):
+                self._check_pick_expiry(line)
 
         for line, qty in validated:
             # Ausgebucht wird nur, was ueber die schon gepickte Menge hinausgeht: Eine wiederholte oder nachgereichte

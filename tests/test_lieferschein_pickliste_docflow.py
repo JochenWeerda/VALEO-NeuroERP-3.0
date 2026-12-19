@@ -287,3 +287,26 @@ def test_fefo_abgelaufene_charge_bleibt_unberuehrt(lager):
     result = wms.confirm_pick_list(liste["id"], [{"line_id": heute["id"], "quantity_picked": 100}])
     assert result["status"] == "IN_PROGRESS"
     assert _bestand(lager) == 4900
+
+
+@pytest.mark.parametrize("table", ["bin_stock", "pick_list_lines"])
+def test_mhd_nach_pickplanung_abgelaufen(lager, table):
+    from app.services.warehouse_service import WarehouseService
+
+    db = lager["db"]
+    wms = WarehouseService(db=db, tenant_id=lager["t"])
+    liste = wms.create_pick_list(lager["lager"], [{"article_id": lager["artikel"], "quantity_required": 100}])
+    line = liste["lines"][0]["id"]
+    if table == "bin_stock":
+        db.execute(sa.text("UPDATE domain_inventory.bin_stock SET best_before_date=CURRENT_DATE - 1 "
+                           "WHERE tenant_id=:t AND id=:id"), {"t": lager["t"], "id": lager["bestand"]})
+    else:
+        db.execute(sa.text("UPDATE domain_inventory.pick_list_lines SET best_before_date=CURRENT_DATE - 1 "
+                           "WHERE tenant_id=:t AND id=:id"), {"t": lager["t"], "id": line})
+    vorher = _teilstand(lager, liste, line)
+    with pytest.raises(ValueError, match="MHD"):
+        wms.confirm_pick_list(liste["id"], [{"line_id": line, "quantity_picked": 100}])
+    assert _teilstand(lager, liste, line) == vorher
+    assert db.execute(sa.text("SELECT count(*) FROM domain_inventory.inventory_stock_movements "
+                              "WHERE tenant_id=:t AND article_id=:a"),
+                      {"t": lager["t"], "a": lager["artikel"]}).scalar_one() == 0
