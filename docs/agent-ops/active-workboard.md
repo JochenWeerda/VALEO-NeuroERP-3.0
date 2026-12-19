@@ -2019,3 +2019,7 @@ Besitz: Chargendienst, zugehörige Eingabe und Tests. Eröffnungsmenge vor Journ
 ## M4-LOT-HTTP-20261219 — zur CI-Abnahme, Codex
 
 Besitz: HTTP-Regression für Chargeneingang und Entnahme, Übergabe.
+
+## M4-LOT-503-20261219 — in Arbeit, Codex
+
+Besitz: drei Chargenrouten in inventory_operations, HTTP-Tests und Übergabe. Technische Fehler ohne interne Details zurückgeben.
