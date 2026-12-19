@@ -112,6 +112,9 @@ class TestSpecP108FefoPick:
 
         assert [a["lot_id"] for a in allocations] == ["lot-a", "lot-b"]
         assert sum(a["consumed_qty"] for a in allocations) == pytest.approx(50.0)
+        db.commit.assert_called_once_with()
+        sql = str(db.execute.call_args_list[0].args[0])
+        assert "mhd >= CURRENT_DATE" in sql and "FOR UPDATE" in sql
 
     def test_list_lots_fefo_sql_orders_mhd_before_created_at(self):
         from app.services.inventory_lot_trace_service import list_lots_fefo
@@ -135,3 +138,33 @@ class TestSpecP108FefoPick:
         db.execute.side_effect = side_effect
         result = list_lots_fefo(db, "t1", article_id="art-1")
         assert [r["id"] for r in result] == ["2", "1"]
+
+
+def test_shortage_does_not_consume_first_lot():
+    from app.services.inventory_lot_trace_service import LotTraceError, pick_lots_fefo
+
+    db, store = _mock_db_fefo([{"id": "a", "tenant_id": "t1", "status": "AKTIV", "current_qty": 3}])
+    with pytest.raises(LotTraceError, match="Unterdeckung"):
+        pick_lots_fefo(db, "t1", "art", "wh", 4)
+    assert store["a"]["current_qty"] == 3
+    db.commit.assert_not_called()
+    db.rollback.assert_called_once_with()
+
+
+def test_second_lot_failure_rolls_back_without_intermediate_commit(monkeypatch):
+    from app.services import inventory_lot_trace_service as service
+
+    db, _ = _mock_db_fefo([{"id": key, "tenant_id": "t1", "status": "AKTIV", "current_qty": 2}
+                           for key in ("a", "b")])
+    original = service.consume_lot
+
+    def consume(session, lot_id, *args, **kwargs):
+        if lot_id == "b":
+            raise RuntimeError("journal failed")
+        return original(session, lot_id, *args, **kwargs)
+
+    monkeypatch.setattr(service, "consume_lot", consume)
+    with pytest.raises(RuntimeError, match="journal failed"):
+        service.pick_lots_fefo(db, "t1", "art", "wh", 3)
+    db.commit.assert_not_called()
+    db.rollback.assert_called_once_with()
