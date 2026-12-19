@@ -363,3 +363,33 @@ def test_lot_fefo_unterdeckung_rollback_und_wiederholung(lager, monkeypatch):
     result = lots.pick_lots_fefo(db, tenant, article, warehouse, 8)
     assert [entry["lot_id"] for entry in result] == [first, later]
     assert state() == ({expired: 100, undated: 2, later: 7, first: 0}, sorted([(first, 5), (later, 3)]))
+
+
+def test_sperrgrund_blockiert_einzelentnahme_und_fefo(lager):
+    from datetime import timedelta
+    from app.services import inventory_lot_trace_service as lots
+
+    db = lager["db"]
+    scope = (db, lager["t"], lager["artikel"], lager["lager"])
+    today = db.execute(sa.text("SELECT CURRENT_DATE")).scalar_one()
+    held = lots.create_lot(*scope, "HOLD", 10, mhd=today + timedelta(days=1), sperrgrund="QS")["id"]
+    free = lots.create_lot(*scope, "FREE", 2, mhd=today + timedelta(days=2))["id"]
+
+    with pytest.raises(lots.LotTraceError, match="gesperrt"):
+        lots.consume_lot(db, held, lager["t"], 1)
+    with pytest.raises(lots.LotTraceError, match="Unterdeckung"):
+        lots.pick_lots_fefo(*scope, 3)
+    result = lots.pick_lots_fefo(*scope, 2)
+    assert [entry["lot_id"] for entry in result] == [free]
+
+    params = {"t": lager["t"], "held": held, "free": free}
+    row = db.execute(sa.text("""
+        SELECT current_qty, status, sperrgrund FROM domain_inventory.inventory_lots
+        WHERE tenant_id=:t AND id=:held
+    """), params).one()
+    assert tuple(row) == (10, "AKTIV", "QS")
+    movements = db.execute(sa.text("""
+        SELECT lot_id, quantity FROM domain_inventory.inventory_lot_movements
+        WHERE tenant_id=:t AND lot_id IN (:held, :free) AND movement_type='OUT'
+    """), params).all()
+    assert [tuple(row) for row in movements] == [(free, 2)]
