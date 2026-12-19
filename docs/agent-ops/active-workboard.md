@@ -1971,3 +1971,7 @@ Besitz: Full-Scan-Berichtsprüfung in security-scan.yml, eigener Test und Überg
 ## M4-WMS-TRANSFER-20261219 — zur CI-Abnahme, Codex
 
 Besitz: WarehouseService.transfer_bin_to_bin, WMS-Test und Übergabe. Beide Bewegungen gemeinsam buchen oder zurückrollen.
+
+## M4-TRANSFER-DB-20261219 — in Arbeit, Codex
+
+Besitz: PostgreSQL-Transferfälle im bestehenden Lager-Fixture von test_lieferschein_pickliste_docflow und Übergabe.
