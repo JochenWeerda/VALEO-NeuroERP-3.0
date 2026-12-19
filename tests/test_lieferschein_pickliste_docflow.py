@@ -393,3 +393,22 @@ def test_sperrgrund_blockiert_einzelentnahme_und_fefo(lager):
         WHERE tenant_id=:t AND lot_id IN (:held, :free) AND movement_type='OUT'
     """), params).all()
     assert [tuple(row) for row in movements] == [(free, 2)]
+
+
+def test_chargeneingang_praezision_und_journal(lager):
+    from app.services import inventory_lot_trace_service as lots
+
+    db, tenant = lager["db"], lager["t"]
+    scope = (db, tenant, lager["artikel"], lager["lager"])
+    with pytest.raises(lots.LotTraceError, match="NUMERIC"):
+        lots.create_lot(*scope, "ZU-KLEIN", 0.0001)
+    created = lots.create_lot(*scope, "MINIMUM", 0.001)
+    rows = db.execute(sa.text("""
+        SELECT l.id, l.initial_qty, l.current_qty, m.movement_type, m.quantity
+        FROM domain_inventory.inventory_lots l
+        LEFT JOIN domain_inventory.inventory_lot_movements m
+          ON m.tenant_id=l.tenant_id AND m.lot_id=l.id
+        WHERE l.tenant_id=:t AND l.article_id=:a AND l.warehouse_id=:w
+    """), {"t": tenant, "a": lager["artikel"], "w": lager["lager"]}).all()
+    minimum = Decimal("0.001")
+    assert [tuple(row) for row in rows] == [(created["id"], minimum, minimum, "IN", minimum)]
