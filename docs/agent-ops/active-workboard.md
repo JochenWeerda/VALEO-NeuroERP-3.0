@@ -1967,3 +1967,7 @@ Besitz: test_lieferschein_pickliste_docflow und Übergabe. Übermenge nach Teilb
 ## M0-ZAP-FULL-20261218 — zur CI-Abnahme, Codex
 
 Besitz: Full-Scan-Berichtsprüfung in security-scan.yml, eigener Test und Übergabe. Leere oder unvollständige Berichte blockieren.
+
+## M4-WMS-TRANSFER-20261219 — zur CI-Abnahme, Codex
+
+Besitz: WarehouseService.transfer_bin_to_bin, WMS-Test und Übergabe. Beide Bewegungen gemeinsam buchen oder zurückrollen.

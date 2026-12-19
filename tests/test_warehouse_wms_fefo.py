@@ -398,7 +398,39 @@ def test_transfer_bin_to_bin_calls_both_movements():
     assert result["from_movement_id"] == "mv-out-1"
     assert result["to_movement_id"] == "mv-in-1"
     assert result["quantity_kg"] == 25.0
-    assert svc.book_stock_movement.call_count == 2
+    assert svc.book_stock_movement.call_args_list == [
+        call("b1", "art-1", None, None, Decimal("-25"), None, "transfer_out", commit=False),
+        call("b2", "art-1", None, None, Decimal("25"), None, "transfer_in", commit=False),
+    ]
+    svc.db.commit.assert_called_once_with()
+    svc.db.rollback.assert_not_called()
+
+
+@pytest.mark.parametrize("stage", ["out", "in", "commit"])
+def test_transfer_rolls_back_on_failure(stage):
+    svc = make_service()
+    failure = RuntimeError("transfer failed")
+    svc.book_stock_movement = MagicMock(side_effect={
+        "out": [failure], "in": ["out", failure], "commit": ["out", "in"],
+    }[stage])
+    if stage == "commit":
+        svc.db.commit.side_effect = failure
+    with pytest.raises(RuntimeError, match="transfer failed"):
+        svc.transfer_bin_to_bin("b1", "b2", "art-1", None, Decimal("25"))
+    svc.db.rollback.assert_called_once_with()
+    assert svc.db.commit.call_count == int(stage == "commit")
+
+
+@pytest.mark.parametrize(("target", "qty"), [
+    ("b1", "1"), ("b2", "0"), ("b2", "-1"), ("b2", "NaN"), ("b2", "Infinity"),
+])
+def test_invalid_transfer_does_not_book(target, qty):
+    svc = make_service()
+    svc.book_stock_movement = MagicMock()
+    with pytest.raises(ValueError):
+        svc.transfer_bin_to_bin("b1", target, "art-1", None, Decimal(qty))
+    svc.book_stock_movement.assert_not_called()
+    svc.db.commit.assert_not_called()
 
 
 # ── Stock Valuation ────────────────────────────────────────────────────────
