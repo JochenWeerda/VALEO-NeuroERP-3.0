@@ -2027,3 +2027,7 @@ Besitz: drei Chargenrouten in inventory_operations, HTTP-Tests und Übergabe. Te
 ## M4-LOT-503-FOLLOWUP-20261220 — zur CI-Abnahme, Codex
 
 Besitz: PR #448, gemeinsame Chargenmeldung sowie Inventurdifferenz und Storno in inventory_operations, HTTP-Tests und Übergabe.
+
+## M4-LOT-CONTRACT-20261220 — in Arbeit, Codex
+
+Besitz: #448, fünf 503-Antworten in inventory_operations, OpenAPI-Snapshot, HTTP-Tests, Inventur-Mandantenfilter und Übergabe.
