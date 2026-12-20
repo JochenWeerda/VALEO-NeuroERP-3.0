@@ -2075,3 +2075,7 @@ Besitz: POI-Vorschau und Komponententest, alle Ebenen gemeinsam schalten.
 ## M4-COUNT-DIALOG-20261220 — zur CI-Abnahme, Codex
 
 Besitz: native-read-view.test.tsx, Inventurmengen und Lagereinheiten im Lesedialog.
+
+## M4-COUNT-RECEIPT-20261221 — reserviert, Codex
+
+Teil von MCP-INVENTUR-COUNT-RELEASE-20261107. Besitz: inventur-nebenlaeufe.tsx und Seitentest, Zähllistenbestätigung.
