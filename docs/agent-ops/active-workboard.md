@@ -2039,3 +2039,7 @@ Besitz: PostgreSQL-Mandantentest in test_inventory_count_sheet_postgres.py und �
 ## M4-COUNT-BALANCE-20261220 — zur CI-Abnahme, Codex
 
 Besitz: inventory_count_close_service, Inventur- und Stornotests, Übergabe. Artikelbestand mit Journal abgleichen.
+
+## M4-COUNT-UNIT-20261220 — in Arbeit, Codex
+
+Besitz: inventory_counts, inventory_count_close_service, InventoryService und zugehörige Inventurtests. Artikel-Einheit für beide Wege.
