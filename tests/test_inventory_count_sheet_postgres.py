@@ -48,8 +48,8 @@ def seed(connection, tenant):
                             'VALUES (:user,:user,:user,:email)'), ids)
     connection.execute(text('INSERT INTO domain_inventory.warehouses (id,tenant_id,warehouse_code,name) '
                             "VALUES (:warehouse,:tenant,:warehouse_code,'Probe')"), ids)
-    connection.execute(text('INSERT INTO domain_inventory.articles (id,tenant_id,article_number,name,purchase_price) '
-                            "VALUES (:article,:tenant,:article_number,'Probe',2)"), ids)
+    connection.execute(text('INSERT INTO domain_inventory.articles (id,tenant_id,article_number,name,purchase_price,unit) '
+                            "VALUES (:article,:tenant,:article_number,'Probe',2,'t')"), ids)
     connection.execute(text('INSERT INTO domain_inventory.inventory_counts '
                             '(id,tenant_id,warehouse_id,counted_by,status) '
                             "VALUES (:count,:tenant,:warehouse,:user,'open')"), ids)
@@ -147,12 +147,12 @@ def test_posted_difference_is_tenant_scoped_and_replay_safe(probe):
     # Inspect both synthetic lines outside the app role so RLS cannot hide a stray write.
     connection.exec_driver_sql('RESET ROLE')
     movements = connection.execute(text(
-        "SELECT tenant_id, source_document_id, article_id, warehouse_id, quantity, previous_stock, new_stock "
+        "SELECT tenant_id, source_document_id, article_id, warehouse_id, quantity, previous_stock, new_stock, unit "
         "FROM domain_inventory.inventory_stock_movements "
         "WHERE source_document_id IN (:own, :foreign)"
     ), {'own': own['line'], 'foreign': foreign['line']}).all()
     assert [tuple(row) for row in movements] == [
-        (TENANT, own['line'], own['article'], own['warehouse'], 5, 0, 5)
+        (TENANT, own['line'], own['article'], own['warehouse'], 5, 0, 5, 't')
     ]
 
 

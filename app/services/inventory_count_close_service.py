@@ -4,17 +4,30 @@ from __future__ import annotations
 import logging
 from decimal import Decimal
 from typing import Any, Dict, List
+from collections.abc import Iterable
 
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
 from app.domains.inventory.application.services.inventory_service import InventoryService
+from app.infrastructure.models import Article
 
 logger = logging.getLogger(__name__)
 
 
 class CountCloseError(Exception):
     """Raised when count close constraints are violated."""
+
+
+def count_units(db: Session, tenant_id: str, article_ids: Iterable[str]) -> dict[str, str]:
+    """Zählmengen sind bereits in der Lagereinheit des Artikels erfasst."""
+    ids = set(article_ids)
+    if not ids:
+        return {}
+    rows = db.query(Article.id, Article.unit).filter(
+        Article.tenant_id == tenant_id, Article.id.in_(ids)
+    ).all()
+    return {str(key): unit.strip() for key, unit in rows if unit and unit.strip()}
 
 
 def differenz_buchen(
@@ -53,6 +66,7 @@ def differenz_buchen(
         {"cid": count_id, "tenant_id": tenant_id},
     ).mappings().all()
 
+    units = count_units(db, tenant_id, (str(row["article_id"]) for row in lines))
     created: List[str] = []
     skipped: List[str] = []
 
@@ -85,10 +99,13 @@ def differenz_buchen(
             continue
 
         try:
+            unit = units.get(str(line_dict["article_id"]))
+            if not unit:
+                raise ValueError("Lagereinheit fehlt")
             InventoryService(db).process_stock_movement(
                 article_id=str(line_dict.get("article_id") or ""),
                 warehouse_id=str(line_dict.get("warehouse_id") or count.get("warehouse_id") or ""),
-                movement_type="adjustment", quantity=delta, unit="kg",
+                movement_type="adjustment", quantity=delta, unit=unit,
                 charge=line_dict.get("batch_number"), booking_user="inventur", auto_created=True,
                 source_document_type="INVENTUR_DIFFERENZ", source_document_id=line_id,
                 notes=f"Inventur-Differenzbeleg {count_id}: delta={delta}",
