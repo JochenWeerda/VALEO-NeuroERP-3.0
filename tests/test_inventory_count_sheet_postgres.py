@@ -154,3 +154,68 @@ def test_posted_difference_is_tenant_scoped_and_replay_safe(probe):
     assert [tuple(row) for row in movements] == [
         (TENANT, own['line'], own['article'], own['warehouse'], 5, 0, 5)
     ]
+
+
+def test_difference_and_repeated_reversal_restore_article_and_journal(probe):
+    from app.services.inventory_correction_service import CorrectionError, storno_korrektur
+    from app.services.inventory_count_close_service import differenz_buchen
+    from app.services.inventory_stock_balance import current_stock
+
+    connection, _ = probe
+    own = seed(connection, TENANT)
+    connection.execute(text("UPDATE domain_inventory.inventory_counts SET status='posted' "
+                            "WHERE tenant_id=:tenant AND id=:count"), own)
+    connection.execute(text("UPDATE domain_inventory.inventory_count_lines SET expected_qty=0 "
+                            "WHERE tenant_id=:tenant AND id=:line"), own)
+    set_app(connection, TENANT)
+    with Session(bind=connection, join_transaction_mode='create_savepoint') as db:
+        def check_balance(expected):
+            article = db.execute(text(
+                "SELECT current_stock, available_stock FROM domain_inventory.articles "
+                "WHERE tenant_id=:tenant AND id=:article"
+            ), own).one()
+            assert tuple(article) == (expected, expected)
+            assert current_stock(db, tenant_id=TENANT, article_id=own['article'],
+                                 warehouse_id=own['warehouse']) == expected
+
+        differenz_buchen(db, own['count'], TENANT)
+        check_balance(5)
+        movement = db.execute(text(
+            "SELECT id FROM domain_inventory.inventory_stock_movements "
+            "WHERE tenant_id=:tenant AND source_document_id=:line"
+        ), own).scalar_one()
+        reversal = storno_korrektur(db, movement, TENANT)
+        assert not reversal['idempotent']
+        repeated = storno_korrektur(db, movement, TENANT)
+        assert repeated['idempotent'] and repeated['id'] == reversal['id']
+        with pytest.raises(CorrectionError, match='selbst ein Storno'):
+            storno_korrektur(db, reversal['id'], TENANT)
+        assert differenz_buchen(db, own['count'], TENANT)['corrections_created'] == 0
+        check_balance(0)
+
+
+def test_regular_adjustment_and_difference_share_booking_key(probe):
+    from decimal import Decimal
+    from app.domains.inventory.application.services.inventory_service import InventoryService
+    from app.services.inventory_count_close_service import differenz_buchen
+
+    connection, _ = probe
+    own = seed(connection, TENANT)
+    connection.execute(text("UPDATE domain_inventory.inventory_counts SET status='posted' "
+                            "WHERE tenant_id=:tenant AND id=:count"), own)
+    connection.execute(text("UPDATE domain_inventory.inventory_count_lines SET expected_qty=0 "
+                            "WHERE tenant_id=:tenant AND id=:line"), own)
+    set_app(connection, TENANT)
+    with Session(bind=connection, join_transaction_mode='create_savepoint') as db:
+        InventoryService(db).process_stock_movement(
+            own['article'], own['warehouse'], 'adjustment', Decimal('5'), unit='kg',
+            tenant_id=TENANT, buchungsschluessel=f"inventur:{own['count']}:{own['line']}", commit=False,
+        )
+        db.commit()
+        result = differenz_buchen(db, own['count'], TENANT)
+        assert result['corrections_created'] == 0
+        assert result['lines_skipped_idempotent'] == 1
+        assert db.execute(text(
+            "SELECT count(*), sum(quantity) FROM domain_inventory.inventory_stock_movements "
+            "WHERE tenant_id=:tenant AND article_id=:article"
+        ), own).one() == (1, 5)
