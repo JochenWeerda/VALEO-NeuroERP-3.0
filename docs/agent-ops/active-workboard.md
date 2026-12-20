@@ -2047,3 +2047,7 @@ Besitz: inventory_counts, inventory_count_close_service, InventoryService und zu
 ## M4-COUNT-UNIT-PROOF-20261220 — zur CI-Abnahme, Codex
 
 Besitz: #451, Buchungsfixture und Prüffälle für Einheit und Zählblattrevision.
+
+## M4-COUNT-LINE-UNIT-20261220 — in Arbeit, Codex
+
+Besitz: Positionsantworten inventory_counts, OpenAPI, HTTP-Tests und Übergabe. Lagereinheit bei Erfassung bereitstellen.
