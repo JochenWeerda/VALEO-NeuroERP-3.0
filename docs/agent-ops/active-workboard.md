@@ -2068,10 +2068,10 @@ Besitz: #452, MCP-Aktionsregister und Prüfung des Inventur-Lesedialogs.
 
 Besitz: #452 Inventurposition PATCH und generierte Lagerabnahme.
 
-## CRM-POI-ALL-20261220 — zur CI-Abnahme, Codex
+## CRM-POI-ALL-20261220 — in main #453, Codex
 
 Besitz: POI-Vorschau und Komponententest, alle Ebenen gemeinsam schalten.
 
-## M4-COUNT-DIALOG-20261220 — reserviert, Codex
+## M4-COUNT-DIALOG-20261220 — zur CI-Abnahme, Codex
 
 Besitz: native-read-view.test.tsx, Inventurmengen und Lagereinheiten im Lesedialog.
