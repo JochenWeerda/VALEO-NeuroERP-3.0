@@ -2063,3 +2063,7 @@ Besitz: #452, Inventur-Lesedialog, Maskenprüfung und Testdaten in test_dom_inv_
 ## M4-COUNT-MAP-20261220 — zur CI-Abnahme, Codex
 
 Besitz: #452, MCP-Aktionsregister und Prüfung des Inventur-Lesedialogs.
+
+## M4-COUNT-PATCH-20261220 — in Arbeit, Codex
+
+Besitz: #452 Inventurposition PATCH und generierte Lagerabnahme.
