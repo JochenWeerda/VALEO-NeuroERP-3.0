@@ -2056,6 +2056,6 @@ Besitz: Positionsantworten inventory_counts, OpenAPI, HTTP-Tests und Übergabe. 
 
 Besitz: Mandantengrenze der drei Inventurmethoden im InventoryCompatService und zugehörige Tests.
 
-## M4-COUNT-VIEW-20261220 — in Arbeit, Codex
+## M4-COUNT-VIEW-20261220 — zur CI-Abnahme, Codex
 
 Besitz: #452, Inventur-Lesedialog, Maskenprüfung und Testdaten in test_dom_inv_004.py.

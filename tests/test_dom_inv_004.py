@@ -311,7 +311,8 @@ def test_count_lines_load_units_in_one_query_and_leave_unknown_unit_empty():
     header, lines, articles = MagicMock(), MagicMock(), MagicMock()
     db.query.side_effect = [header, lines, articles]
     lines.filter.return_value.all.return_value = [
-        SimpleNamespace(id=key, article_id=key, inventory_count_id="C") for key in ("A", "B", "D")
+        SimpleNamespace(id=article_id, article_id=article_id, inventory_count_id="C")
+        for article_id in ("A", "B", "D")
     ]
     articles.filter.return_value.all.return_value = [("A", "kg"), ("B", "t")]
     result = asyncio.run(get_count_lines("C", "T", db))
