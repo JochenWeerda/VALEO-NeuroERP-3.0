@@ -117,3 +117,40 @@ def test_outbox_failure_rolls_back_business_audit_and_replay(probe):
             db.rollback()
     assert connection.execute(text('SELECT count(*) FROM domain_inventory.inventory_auxiliary_batches '
                                    'WHERE tenant_id=:tenant AND inventory_count_id=:count'), own).scalar_one() == 0
+
+
+def test_posted_difference_is_tenant_scoped_and_replay_safe(probe):
+    from app.services.inventory_count_close_service import CountCloseError, differenz_buchen
+
+    connection, _ = probe
+    own, foreign = seed(connection, TENANT), seed(connection, OTHER)
+    for count in (own, foreign):
+        connection.execute(text(
+            "UPDATE domain_inventory.inventory_counts SET status='posted' "
+            "WHERE tenant_id=:tenant AND id=:count"
+        ), count)
+        connection.execute(text(
+            "UPDATE domain_inventory.inventory_count_lines SET expected_qty=0, counted_qty=5 "
+            "WHERE tenant_id=:tenant AND id=:line"
+        ), count)
+
+    set_app(connection, TENANT)
+    with Session(bind=connection, join_transaction_mode='create_savepoint') as db:
+        with pytest.raises(CountCloseError, match='nicht gefunden'):
+            differenz_buchen(db, foreign['count'], TENANT)
+        first = differenz_buchen(db, own['count'], TENANT)
+        assert first['correction_line_ids'] == [own['line']]
+        replay = differenz_buchen(db, own['count'], TENANT)
+        assert replay['corrections_created'] == 0
+        assert replay['lines_skipped_idempotent'] == 1
+
+    # Inspect both synthetic lines outside the app role so RLS cannot hide a stray write.
+    connection.exec_driver_sql('RESET ROLE')
+    movements = connection.execute(text(
+        "SELECT tenant_id, source_document_id, article_id, warehouse_id, quantity, previous_stock, new_stock "
+        "FROM domain_inventory.inventory_stock_movements "
+        "WHERE source_document_id IN (:own, :foreign)"
+    ), {'own': own['line'], 'foreign': foreign['line']}).all()
+    assert [tuple(row) for row in movements] == [
+        (TENANT, own['line'], own['article'], own['warehouse'], 5, 0, 5)
+    ]
