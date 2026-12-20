@@ -2060,6 +2060,6 @@ Besitz: Mandantengrenze der drei Inventurmethoden im InventoryCompatService und 
 
 Besitz: #452, Inventur-Lesedialog, Maskenprüfung und Testdaten in test_dom_inv_004.py.
 
-## M4-COUNT-MAP-20261220 — in Arbeit, Codex
+## M4-COUNT-MAP-20261220 — zur CI-Abnahme, Codex
 
 Besitz: #452, MCP-Aktionsregister und Prüfung des Inventur-Lesedialogs.
