@@ -58,6 +58,16 @@ export function PoiPreview(): JSX.Element {
     {data && <>
       <fieldset className="grid gap-2 sm:grid-cols-2">
         <legend>Ebenen</legend>
+        {data.layers.length > 1 && <div className="flex gap-3 sm:col-span-2">
+          <button type="button" disabled={!hidden.size} onClick={() => {
+            setHidden(new Set())
+            setPage(0)
+          }}>Alle Ebenen einblenden</button>
+          <button type="button" disabled={!visible.length} onClick={() => {
+            setHidden(new Set(data.layers.map(layer => layer.id)))
+            setPage(0)
+          }}>Alle Ebenen ausblenden</button>
+        </div>}
         {data.layers.map((layer, index) => <label key={layer.id}>
           <input type="checkbox" checked={!hidden.has(layer.id)} onChange={() => {
             const next = new Set(hidden)

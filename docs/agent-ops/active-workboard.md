@@ -2067,3 +2067,7 @@ Besitz: #452, MCP-Aktionsregister und Prüfung des Inventur-Lesedialogs.
 ## M4-COUNT-PATCH-20261220 — zur CI-Abnahme, Codex
 
 Besitz: #452 Inventurposition PATCH und generierte Lagerabnahme.
+
+## CRM-POI-ALL-20261220 — zur CI-Abnahme, Codex
+
+Besitz: POI-Vorschau und Komponententest, alle Ebenen gemeinsam schalten.
