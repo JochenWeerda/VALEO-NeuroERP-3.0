@@ -13,9 +13,11 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from ....core.database import get_db
+from ....services.inventory_count_close_service import count_units
 from ....core.tenant import get_tenant_id
 from ....infrastructure.models import InventoryCount, InventoryCountLine
 from ..schemas.base import PaginatedResponse, BaseSchema
+from ..schemas.inventory_counts_schemas import InventoryCountLineOut
 import logging
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
 
@@ -26,14 +28,10 @@ router = APIRouter()
 
 # ── Schemas ──────────────────────────────────────────────────────
 
-class InventoryCountLineOut(BaseSchema):
-    id: str
-    inventory_count_id: str
-    article_id: str
-    expected_qty: float = 0
-    counted_qty: float = 0
-    difference: float = 0
-    batch_number: Optional[str] = None
+def _line_response(line: InventoryCountLine, units: dict[str, str]) -> InventoryCountLineOut:
+    result = InventoryCountLineOut.model_validate(line)
+    result.unit = units.get(str(line.article_id))
+    return result
 
 
 class InventoryCountLineCreate(BaseModel):
@@ -155,9 +153,10 @@ async def get_count_lines(
     if not _inventur(db, tenant_id, count_id):
         raise HTTPException(404, "Inventory count not found")
     lines = db.query(InventoryCountLine).filter(
-        InventoryCountLine.inventory_count_id == count_id
+        InventoryCountLine.inventory_count_id == count_id, InventoryCountLine.tenant_id == tenant_id
     ).all()
-    return [InventoryCountLineOut.model_validate(line_item) for line_item in lines]
+    units = count_units(db, tenant_id, (str(line.article_id) for line in lines))
+    return [_line_response(line, units) for line in lines]
 
 
 @router.post("/lines", response_model=InventoryCountLineOut, status_code=201, summary="Count line anlegen", dependencies=SCHREIBEN["LAGER"])
@@ -184,10 +183,11 @@ async def create_count_line(
         bin_location_id=payload.bin_location_id,
         tenant_id=tid,
     )
+    units = count_units(db, tenant_id, [str(line.article_id)])
     db.add(line)
     db.commit()
     db.refresh(line)
-    return InventoryCountLineOut.model_validate(line)
+    return _line_response(line, units)
 
 
 @router.patch("/lines/{line_id}", response_model=InventoryCountLineOut, summary="Count line aktualisieren", dependencies=SCHREIBEN["LAGER"])
@@ -203,6 +203,7 @@ async def update_count_line(
     ).first()
     if not line:
         raise HTTPException(404, "Inventory count line not found")
+    units = count_units(db, tenant_id, [str(line.article_id)])
     if payload.counted_qty is not None:
         line.counted_qty = payload.counted_qty
     if payload.expected_qty is not None:
@@ -210,7 +211,7 @@ async def update_count_line(
     line.difference = (line.counted_qty or 0) - (line.expected_qty or 0)
     db.commit()
     db.refresh(line)
-    return InventoryCountLineOut.model_validate(line)
+    return _line_response(line, units)
 
 
 @router.delete("/lines/{line_id}", status_code=204, response_class=Response, response_model=None, summary="Count line löschen", dependencies=SCHREIBEN["LAGER"])
@@ -274,8 +275,6 @@ async def post_inventory_count(
     from app.services.bestandsbewertung import BuchungNichtMoeglich, entwerfe_bestandsbuchung
 
     from .inventory_operations import melde_fehlende_bewertung
-
-    from app.services.inventory_count_close_service import count_units
 
     changes = [(line, (line.counted_qty or 0) - (line.expected_qty or 0)) for line in lines]
     changes = [(line, diff) for line, diff in changes if abs(diff) >= Decimal("0.001")]

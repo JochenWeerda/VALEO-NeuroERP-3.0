@@ -14,6 +14,7 @@ class InventoryCountLineOut(BaseSchema):
     counted_qty: float = 0
     difference: float = 0
     batch_number: Optional[str] = None
+    unit: Optional[str] = Field(default=None, description="Lagereinheit des Artikels im aktuellen Mandanten")
 
 
 class InventoryCountLineCreate(BaseModel):

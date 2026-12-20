@@ -181,3 +181,30 @@ def test_fremde_inventur_gibt_es_nicht(inventur):
     assert client.get("/inventur/", params={"tenant_id": inventur["mandant"]}).json()["total"] == 0
     assert _zahl("SELECT count(*) FROM domain_inventory.inventory_counts WHERE id = :id AND status = 'draft'",
                  id=inventur["id"]) == 1
+
+
+def test_inventurpositionen_zeigen_einheit_des_artikels(inventur):
+    client = inventur["client"]
+    count = inventur["id"]
+    article = f"bs-{inventur['lauf']}-extra"
+    with SessionLocal() as db:
+        db.execute(text("INSERT INTO domain_inventory.articles (id, article_number, name, tenant_id, unit) "
+                        "VALUES (:id, :id, 'Zusatzartikel', :t, 't')"),
+                   {"id": article, "t": inventur["mandant"]})
+        db.commit()
+
+    created = client.post("/inventur/lines", params={"count_id": count}, json={
+        "article_id": article, "warehouse_id": f"bs-{inventur['lauf']}-lag",
+        "expected_qty": 3, "counted_qty": 4,
+    })
+    assert created.status_code == 201, created.text
+    assert created.json()["unit"] == "t"
+    changed = client.patch(f"/inventur/lines/{created.json()['id']}", json={"counted_qty": 5})
+    assert changed.status_code == 200, changed.text
+    assert changed.json()["unit"] == "t"
+    assert changed.json()["difference"] == 2
+    listed = client.get(f"/inventur/{count}/lines")
+    assert listed.status_code == 200, listed.text
+    assert {row["article_id"]: row["unit"] for row in listed.json()} == {
+        f"bs-{inventur['lauf']}-art": "kg", article: "t",
+    }

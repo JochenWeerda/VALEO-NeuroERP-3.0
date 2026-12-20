@@ -240,3 +240,22 @@ def test_regular_adjustment_and_difference_share_booking_key(probe):
             "SELECT count(*), sum(quantity) FROM domain_inventory.inventory_stock_movements "
             "WHERE tenant_id=:tenant AND article_id=:article"
         ), own).one() == (1, 5)
+
+
+def test_compat_inventory_scopes_list_completion_and_delete(probe):
+    from app.core.exceptions import EntityNotFoundError
+    from app.services.inventory_compat_service import InventoryCompatService
+
+    connection, _ = probe
+    own, foreign = seed(connection, TENANT), seed(connection, OTHER)
+    with Session(bind=connection, join_transaction_mode='create_savepoint') as db:
+        inventory = InventoryCompatService(db, TENANT)
+        visible = {item['id'] for item in inventory.list_inventur_counts()['items']}
+        assert own['count'] in visible
+        assert foreign['count'] not in visible
+        assert inventory.complete_inventur_counts([own['count'], foreign['count']])['updated'] == 1
+        with pytest.raises(EntityNotFoundError):
+            inventory.delete_inventur_count(foreign['count'])
+        assert connection.execute(text(
+            "SELECT status FROM domain_inventory.inventory_counts WHERE tenant_id=:tenant AND id=:count"
+        ), foreign).scalar_one() == 'open'

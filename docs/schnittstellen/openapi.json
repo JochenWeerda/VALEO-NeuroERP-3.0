@@ -91652,6 +91652,18 @@
           "inventory_count_id": {
             "title": "Inventory Count Id",
             "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lagereinheit des Artikels im aktuellen Mandanten",
+            "title": "Unit"
           }
         },
         "required": [
