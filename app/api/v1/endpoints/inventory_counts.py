@@ -205,9 +205,9 @@ async def update_count_line(
         raise HTTPException(404, "Inventory count line not found")
     units = count_units(db, tenant_id, [str(line.article_id)])
     if payload.counted_qty is not None:
-        line.counted_qty = payload.counted_qty
+        line.counted_qty = Decimal(str(payload.counted_qty))
     if payload.expected_qty is not None:
-        line.expected_qty = payload.expected_qty
+        line.expected_qty = Decimal(str(payload.expected_qty))
     line.difference = (line.counted_qty or 0) - (line.expected_qty or 0)
     db.commit()
     db.refresh(line)
