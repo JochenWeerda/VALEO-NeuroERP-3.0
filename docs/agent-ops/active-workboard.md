@@ -2051,3 +2051,7 @@ Besitz: #451, Buchungsfixture und Prüffälle für Einheit und Zählblattrevisio
 ## M4-COUNT-LINE-UNIT-20261220 — in Arbeit, Codex
 
 Besitz: Positionsantworten inventory_counts, OpenAPI, HTTP-Tests und Übergabe. Lagereinheit bei Erfassung bereitstellen.
+
+## M4-COUNT-COMPAT-20261220 — in Arbeit, Codex
+
+Besitz: Mandantengrenze der drei Inventurmethoden im InventoryCompatService und zugehörige Tests.
