@@ -2047,3 +2047,23 @@ Besitz: inventory_counts, inventory_count_close_service, InventoryService und zu
 ## M4-COUNT-UNIT-PROOF-20261220 — zur CI-Abnahme, Codex
 
 Besitz: #451, Buchungsfixture und Prüffälle für Einheit und Zählblattrevision.
+
+## M4-COUNT-LINE-UNIT-20261220 — zur CI-Abnahme, Codex
+
+Besitz: Positionsantworten inventory_counts, OpenAPI, HTTP-Tests und Übergabe. Lagereinheit bei Erfassung bereitstellen.
+
+## M4-COUNT-COMPAT-20261220 — zur CI-Abnahme, Codex
+
+Besitz: Mandantengrenze der drei Inventurmethoden im InventoryCompatService und zugehörige Tests.
+
+## M4-COUNT-VIEW-20261220 — zur CI-Abnahme, Codex
+
+Besitz: #452, Inventur-Lesedialog, Maskenprüfung und Testdaten in test_dom_inv_004.py.
+
+## M4-COUNT-MAP-20261220 — zur CI-Abnahme, Codex
+
+Besitz: #452, MCP-Aktionsregister und Prüfung des Inventur-Lesedialogs.
+
+## M4-COUNT-PATCH-20261220 — zur CI-Abnahme, Codex
+
+Besitz: #452 Inventurposition PATCH und generierte Lagerabnahme.

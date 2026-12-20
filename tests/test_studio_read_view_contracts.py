@@ -46,3 +46,17 @@ def test_native_studio_import_preserves_and_pins_read_view():
     history = next(a for a in draft["tables"][0]["rowActions"] if a["key"] == "history")
     history["readView"]["columns"] = [{"key": "erfolgreich", "label": "Geaendert"}]
     assert any("readView" in error for error in validate_studio_draft(draft, native_screen_ids=set(SCREEN_DEFINITION_BUILDERS)))
+
+
+def test_inventory_count_details_show_lagereinheit_without_write_action():
+    from app.core.screen_definitions_listen import build_lager_inventur_liste
+
+    table = build_lager_inventur_liste()["tables"][0]
+    assert {col["key"] for col in table["columns"]} == {"id", "lager", "status", "differenz"}
+    action = next(item for item in table["rowActions"] if item["key"] == "positionen")
+    assert validate_read_view(action) == []
+    view = action["readView"]
+    assert view["endpoint"] == "/api/v1/inventory/counts/{entity_id}/lines"
+    assert [col["key"] for col in view["columns"]] == [
+        "article_id", "batch_number", "expected_qty", "counted_qty", "difference", "unit",
+    ]

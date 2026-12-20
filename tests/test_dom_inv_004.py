@@ -300,3 +300,45 @@ def test_difference_without_article_unit_rolls_back(monkeypatch):
     book.assert_not_called()
     db.rollback.assert_called_once_with()
     db.commit.assert_not_called()
+
+
+def test_count_lines_load_units_in_one_query_and_leave_unknown_unit_empty():
+    import asyncio
+    from types import SimpleNamespace
+    from app.api.v1.endpoints.inventory_counts import get_count_lines
+
+    db = MagicMock()
+    header, lines, articles = MagicMock(), MagicMock(), MagicMock()
+    db.query.side_effect = [header, lines, articles]
+    lines.filter.return_value.all.return_value = [
+        SimpleNamespace(id=article_id, article_id=article_id, inventory_count_id="C")
+        for article_id in ("A", "B", "D")
+    ]
+    articles.filter.return_value.all.return_value = [("A", "kg"), ("B", "t")]
+    result = asyncio.run(get_count_lines("C", "T", db))
+    assert [line.unit for line in result] == ["kg", "t", None]
+    assert db.query.call_count == 3
+    assert "tenant_id" in str(lines.filter.call_args.args[1])
+    assert "tenant_id" in str(articles.filter.call_args.args[0])
+
+
+def test_compat_inventory_queries_start_with_tenant_filter():
+    from app.core.exceptions import EntityNotFoundError
+    from app.infrastructure.models import InventoryCount
+    from app.services.inventory_compat_service import InventoryCompatService
+
+    db = MagicMock()
+    query = db.query.return_value
+    scoped = query.filter.return_value
+    scoped.order_by.return_value.limit.return_value.all.return_value = []
+    scoped.filter.return_value.update.return_value = 0
+    scoped.filter.return_value.first.return_value = None
+    inventory = InventoryCompatService(db, "T")
+    assert inventory.list_inventur_counts()["total"] == 0
+    assert inventory.complete_inventur_counts(["other"])["updated"] == 0
+    with pytest.raises(EntityNotFoundError):
+        inventory.delete_inventur_count("other")
+    db.delete.assert_not_called()
+    assert query.filter.call_count == 3
+    for call in query.filter.call_args_list:
+        assert call.args[0].compare(InventoryCount.tenant_id == "T")

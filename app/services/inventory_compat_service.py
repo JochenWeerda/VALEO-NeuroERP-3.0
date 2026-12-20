@@ -91,8 +91,11 @@ class InventoryCompatService:
 
     # ── InventoryCount (DB-backed) ────────────────────────────────────────────
 
+    def _tenant_counts(self):
+        return self.db.query(InventoryCount).filter(InventoryCount.tenant_id == self.tenant_id)
+
     def list_inventur_counts(self) -> dict:
-        items = self.db.query(InventoryCount).order_by(InventoryCount.created_at.desc()).limit(500).all()
+        items = self._tenant_counts().order_by(InventoryCount.created_at.desc()).limit(500).all()
         return {
             "items": [
                 {
@@ -112,7 +115,7 @@ class InventoryCompatService:
         if not ids:
             return {"ok": True, "updated": 0}
         updated = (
-            self.db.query(InventoryCount)
+            self._tenant_counts()
             .filter(InventoryCount.id.in_(ids))
             .update({InventoryCount.status: "completed"}, synchronize_session=False)
         )
@@ -120,7 +123,7 @@ class InventoryCompatService:
         return {"ok": True, "updated": int(updated)}
 
     def delete_inventur_count(self, item_id: str) -> None:
-        row = self.db.query(InventoryCount).filter(InventoryCount.id == item_id).first()
+        row = self._tenant_counts().filter(InventoryCount.id == item_id).first()
         if not row:
             raise EntityNotFoundError("Inventur-Eintrag", item_id)
         self.db.delete(row)

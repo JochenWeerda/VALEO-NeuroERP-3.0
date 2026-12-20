@@ -178,6 +178,7 @@ classes:
     checks_dbfree:
       - "python scripts/generate_cli_mask_commands.py --check"
       - "python scripts/generate_screen_action_catalog.py --check"
+      - "python scripts/generate_mcp_mask_action_map.py --check"
       - "python scripts/mask_studio_inventory.py --check"
       - "python scripts/generate_mask_family_versions.py --check"
       - "python scripts/generate_document_screen_versions.py --check"
