@@ -71,3 +71,19 @@ it('does not parse a pending file after the preview is closed', async () => {
     parse.mockRestore()
   }
 })
+
+it('hides all layers, allows an isolated selection and restores page one', async () => {
+  const { container } = render(<PoiPreview />)
+  select(async () => `<kml>${folder.repeat(21)}</kml>`)
+  fireEvent.click(await screen.findByText('Weiter'))
+  fireEvent.click(screen.getByText('Alle Ebenen ausblenden'))
+  expect(screen.getByRole('status').textContent).toContain('· 0 sichtbar')
+  expect(container.querySelector('details')).toBeNull()
+  expect(screen.getByText('Alle Ebenen ausblenden').hasAttribute('disabled')).toBe(true)
+  fireEvent.click(screen.getAllByRole('checkbox')[20])
+  expect(container.querySelectorAll('details')).toHaveLength(1)
+  fireEvent.click(screen.getByText('Alle Ebenen einblenden'))
+  expect(screen.getByText('Seite 1 von 2')).toBeTruthy()
+  expect(container.querySelectorAll('details')).toHaveLength(20)
+  expect(screen.getByText('Alle Ebenen einblenden').hasAttribute('disabled')).toBe(true)
+})
