@@ -407,6 +407,7 @@ class LotConsumeIn(BaseModel):
     "/lots",
     status_code=201,
     response_model=InventoryLotOut,
+    responses={503: {"description": "Chargeneingang vorübergehend nicht verfügbar"}},
     tags=["lager", "inventory", "lots"],
     summary="Inventory-Lot anlegen (DOM-INV-004.2)", dependencies=SCHREIBEN["LAGER"])
 async def create_inventory_lot(
@@ -436,6 +437,7 @@ async def create_inventory_lot(
 @router.get(
     "/lots",
     response_model=list[InventoryLotOut],
+    responses={503: {"description": "Chargenliste vorübergehend nicht verfügbar"}},
     tags=["lager", "inventory", "lots"],
     summary="Inventory-Lots (FEFO) auflisten (DOM-INV-004.2)",
 )
@@ -463,6 +465,7 @@ async def list_inventory_lots(
 @router.post(
     "/lots/{lot_id}/consume",
     response_model=LotConsumeOut,
+    responses={503: {"description": "Chargenentnahme vorübergehend nicht verfügbar"}},
     tags=["lager", "inventory", "lots"],
     summary="Lot-Verbrauch (FEFO, fail-closed) (DOM-INV-004.2)", dependencies=SCHREIBEN["LAGER"])
 async def consume_inventory_lot(
@@ -495,6 +498,7 @@ async def consume_inventory_lot(
 @router.post(
     "/inventur/{count_id}/differenz-buchen",
     response_model=InventurDifferenzOut,
+    responses={503: {"description": "Inventurbuchung vorübergehend nicht verfügbar"}},
     status_code=201,
     tags=["lager", "inventory", "inventur"],
     summary="Inventur-Differenzbeleg automatisch erzeugen (DOM-INV-004.3)", dependencies=SCHREIBEN["LAGER"])
@@ -527,6 +531,7 @@ class StornoIn(BaseModel):
 @router.post(
     "/korrekturen/{korrektur_id}/storno",
     response_model=StornoKorrekturOut,
+    responses={503: {"description": "Korrekturstorno vorübergehend nicht verfügbar"}},
     status_code=201,
     tags=["lager", "inventory", "korrekturen"],
     summary="Bestandskorrektur stornieren (idempotent) (DOM-INV-004.4)", dependencies=SCHREIBEN["LAGER"])

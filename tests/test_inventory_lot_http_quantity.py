@@ -98,3 +98,31 @@ def test_unposted_count_remains_business_rejection(lot_http):
     assert response.status_code == 422
     assert "posted" in response.json()["detail"]
     db.commit.assert_not_called()
+
+
+def test_inventory_technical_failures_documented(lot_http):
+    client, _ = lot_http
+    paths = client.get("/openapi.json").json()["paths"]
+    for path, method in [
+        ("/lots", "get"),
+        ("/lots", "post"),
+        ("/lots/{lot_id}/consume", "post"),
+        ("/inventur/{count_id}/differenz-buchen", "post"),
+        ("/korrekturen/{korrektur_id}/storno", "post"),
+    ]:
+        assert paths[path][method]["responses"]["503"]["description"]
+
+
+def test_inventory_tenant_scope_on_header_and_lines(lot_http):
+    client, db = lot_http
+    header, lines = Mock(), Mock()
+    header.mappings.return_value.first.return_value = {"status": "posted", "tenant_id": "test-tenant"}
+    lines.mappings.return_value.all.return_value = []
+    db.execute.side_effect = [header, lines]
+    response = client.post("/inventur/C/differenz-buchen")
+    assert response.status_code == 201
+    assert db.execute.call_count == 2
+    for call in db.execute.call_args_list:
+        statement, params = call.args
+        assert "tenant_id = :tenant_id" in str(statement)
+        assert params["tenant_id"] == "test-tenant"

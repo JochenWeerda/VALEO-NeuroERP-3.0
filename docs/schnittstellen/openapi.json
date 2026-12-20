@@ -350425,6 +350425,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Inventurbuchung vorübergehend nicht verfügbar"
           }
         },
         "security": [
@@ -350633,6 +350636,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Korrekturstorno vorübergehend nicht verfügbar"
           }
         },
         "security": [
@@ -350722,6 +350728,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Chargenliste vorübergehend nicht verfügbar"
           }
         },
         "security": [
@@ -350771,6 +350780,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Chargeneingang vorübergehend nicht verfügbar"
           }
         },
         "security": [
@@ -350833,6 +350845,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Chargenentnahme vorübergehend nicht verfügbar"
           }
         },
         "security": [

@@ -29,8 +29,8 @@ def differenz_buchen(
     Idempotent: Zeilen mit bestehendem Korrektur-Ref werden übersprungen.
     """
     count_row = db.execute(
-        text("SELECT * FROM domain_inventory.inventory_counts WHERE id = :id"),
-        {"id": count_id},
+        text("SELECT * FROM domain_inventory.inventory_counts WHERE id = :id AND tenant_id = :tenant_id"),
+        {"id": count_id, "tenant_id": tenant_id},
     ).mappings().first()
     if not count_row:
         raise CountCloseError(f"Inventur {count_id} nicht gefunden")
@@ -48,9 +48,9 @@ def differenz_buchen(
     lines = db.execute(
         text(
             "SELECT * FROM domain_inventory.inventory_count_lines "
-            "WHERE inventory_count_id = :cid"
+            "WHERE inventory_count_id = :cid AND tenant_id = :tenant_id"
         ),
-        {"cid": count_id},
+        {"cid": count_id, "tenant_id": tenant_id},
     ).mappings().all()
 
     created: List[str] = []
