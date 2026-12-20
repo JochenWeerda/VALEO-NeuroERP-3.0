@@ -44,7 +44,7 @@ it.each(['.', '..', '', Number.NaN, undefined])('rejects invalid object identity
   expect(() => readViewEndpoint(action, { id })).toThrow()
 })
 it.each(['/api/v1/x/{tenant_id}', '/api/v1/x/{mandant}', 'https://foreign.test/x', '/api/v1/x?tenant_id=b'])('rejects unsafe template %s', endpoint => {
-  expect(() => readViewEndpoint({ ...action, readView: { ...action.readView!, endpoint } }, { id: 'wh-1', tenant_id: 'b', mandant: 'b' })).toThrow()
+  expect(() => readViewEndpoint({ ...action, readView: { columns: [], endpoint } }, { id: 'wh-1', tenant_id: 'b', mandant: 'b' })).toThrow()
 })
 
 it('hides previously loaded rows when permission is withdrawn', async () => {
@@ -56,4 +56,33 @@ it('hides previously loaded rows when permission is withdrawn', async () => {
   expect(screen.queryByText('revoked-row')).not.toBeInTheDocument()
   expect(screen.getByRole('alert')).toBeVisible()
   expect(get).toHaveBeenCalledTimes(1)
+})
+
+it('keeps inventory quantities, signed differences and units on their own rows', async () => {
+  const positions: ScreenActionDefinition = {
+    key: 'positionen', label: 'Positionen anzeigen', localEffect: 'view',
+    readView: {
+      endpoint: '/api/v1/inventory/counts/{entity_id}/lines',
+      columns: [
+        { key: 'article_id', label: 'Artikel-ID' },
+        { key: 'batch_number', label: 'Charge' },
+        { key: 'expected_qty', label: 'Soll', renderKind: 'quantity' },
+        { key: 'counted_qty', label: 'Gezählt', renderKind: 'quantity' },
+        { key: 'difference', label: 'Differenz', renderKind: 'quantity' },
+        { key: 'unit', label: 'Lagereinheit' },
+      ],
+    },
+  }
+  get.mockResolvedValue({ data: [
+    { id: 'a', article_id: 'Korn', batch_number: 'C1', expected_qty: 2, counted_qty: 1.875, difference: -0.125, unit: 't' },
+    { id: 'b', article_id: 'Mehl', batch_number: 'C2', expected_qty: 0, counted_qty: 4, difference: 4, unit: 'kg' },
+  ] })
+  render(<QueryClientProvider client={new QueryClient()}>
+    <ReadViewDialog screenId="lager/inventur-liste" action={positions} row={{ id: 'count-7' }}
+      identity={JSON.stringify(['tenant-a', 'actor-a'])} allowed onClose={() => {}} />
+  </QueryClientProvider>)
+  expect(await screen.findByRole('row', { name: /Korn\s+C1\s+2\s+1,875\s+-0,125\s+t$/ })).toBeVisible()
+  expect(screen.getByRole('row', { name: /Mehl\s+C2\s+0\s+4\s+4\s+kg$/ })).toBeVisible()
+  expect(get).toHaveBeenCalledTimes(1)
+  expect(get.mock.calls[0][0].split('?')[0]).toBe('/api/v1/inventory/counts/count-7/lines')
 })
