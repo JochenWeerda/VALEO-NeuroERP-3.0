@@ -2071,3 +2071,7 @@ Besitz: #452 Inventurposition PATCH und generierte Lagerabnahme.
 ## CRM-POI-ALL-20261220 — zur CI-Abnahme, Codex
 
 Besitz: POI-Vorschau und Komponententest, alle Ebenen gemeinsam schalten.
+
+## M4-COUNT-DIALOG-20261220 — reserviert, Codex
+
+Besitz: native-read-view.test.tsx, Inventurmengen und Lagereinheiten im Lesedialog.
