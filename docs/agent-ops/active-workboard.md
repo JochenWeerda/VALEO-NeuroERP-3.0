@@ -2032,6 +2032,6 @@ Besitz: PR #448, gemeinsame Chargenmeldung sowie Inventurdifferenz und Storno in
 
 Besitz: #448, fünf 503-Antworten in inventory_operations, OpenAPI-Snapshot, HTTP-Tests, Inventur-Mandantenfilter und Übergabe.
 
-## M4-COUNT-TENANT-20261220 — in Arbeit, Codex
+## M4-COUNT-TENANT-20261220 — zur CI-Abnahme, Codex
 
 Besitz: PostgreSQL-Mandantentest in test_inventory_count_sheet_postgres.py und Übergabe.
