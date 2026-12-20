@@ -259,7 +259,7 @@ async def post_inventory_count(
         raise HTTPException(400, "Inventur bereits verbucht")
 
     lines = db.query(InventoryCountLine).filter(
-        InventoryCountLine.inventory_count_id == count_id
+        InventoryCountLine.inventory_count_id == count_id, InventoryCountLine.tenant_id == tid
     ).all()
 
     if not lines:
@@ -275,8 +275,15 @@ async def post_inventory_count(
 
     from .inventory_operations import melde_fehlende_bewertung
 
-    differenzen = [(str(z.article_id), Decimal(str((z.counted_qty or 0) - (z.expected_qty or 0))), "t")
-                   for z in lines if abs((z.counted_qty or 0) - (z.expected_qty or 0)) >= 0.001]
+    from app.services.inventory_count_close_service import count_units
+
+    changes = [(line, (line.counted_qty or 0) - (line.expected_qty or 0)) for line in lines]
+    changes = [(line, diff) for line, diff in changes if abs(diff) >= Decimal("0.001")]
+    units = count_units(db, tid, (str(line.article_id) for line, _ in changes))
+    if any(str(line.article_id) not in units for line, _ in changes):
+        raise HTTPException(422, "Lagereinheit für Inventurposition fehlt")
+    differenzen = [(str(line.article_id), Decimal(str(diff)), units[str(line.article_id)])
+                   for line, diff in changes]
     journal_entry_id = None
     if differenzen:
         try:
@@ -286,11 +293,7 @@ async def post_inventory_count(
         except BuchungNichtMoeglich as grund:
             melde_fehlende_bewertung("inventory_counts_gl", f"INVENTUR-{count_id[:8].upper()} ({grund})")
 
-    for line in lines:
-        diff = (line.counted_qty or 0) - (line.expected_qty or 0)
-        if abs(diff) < 0.001:
-            continue
-
+    for line, diff in changes:
         adjustments += 1
         ref = f"INV-{count_id[:8].upper()}-{adjustments}"
         lager = line.warehouse_id or count.warehouse_id  # inventory_counts.warehouse_id ist NOT NULL
@@ -301,7 +304,7 @@ async def post_inventory_count(
 
         try:
             InventoryService(db).process_stock_movement(
-                str(line.article_id), str(lager), "adjustment", Decimal(str(diff)), unit="t",
+                str(line.article_id), str(lager), "adjustment", Decimal(str(diff)), unit=units[str(line.article_id)],
                 movement_date=posting_date, reference_number=ref, charge=line.batch_number, booking_user="inventur",
                 auto_created=True, notes=f"Inventur-Differenz: Soll={line.expected_qty}, Ist={line.counted_qty}",
                 tenant_id=tid, buchungsschluessel=f"inventur:{count_id}:{line.id}", commit=False)

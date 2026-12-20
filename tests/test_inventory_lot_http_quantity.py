@@ -81,7 +81,8 @@ def test_difference_insert_failure_is_not_a_business_rejection(lot_http, monkeyp
     monkeypatch.setattr("app.services.inventory_count_close_service.InventoryService.process_stock_movement", book)
     header, lines, existing = Mock(), Mock(), Mock()
     header.mappings.return_value.first.return_value = {"status": "posted", "tenant_id": "test-tenant"}
-    lines.mappings.return_value.all.return_value = [{"id": "L", "expected_qty": 8, "counted_qty": 9}]
+    db.query.return_value.filter.return_value.all.return_value = [("a", "kg")]
+    lines.mappings.return_value.all.return_value = [{"id": "L", "article_id": "a", "expected_qty": 8, "counted_qty": 9}]
     existing.mappings.return_value.first.return_value = None
     db.execute.side_effect = [header, lines, existing]
     response = client.post("/inventur/C/differenz-buchen")

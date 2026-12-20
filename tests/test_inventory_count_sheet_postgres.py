@@ -48,8 +48,8 @@ def seed(connection, tenant):
                             'VALUES (:user,:user,:user,:email)'), ids)
     connection.execute(text('INSERT INTO domain_inventory.warehouses (id,tenant_id,warehouse_code,name) '
                             "VALUES (:warehouse,:tenant,:warehouse_code,'Probe')"), ids)
-    connection.execute(text('INSERT INTO domain_inventory.articles (id,tenant_id,article_number,name,purchase_price) '
-                            "VALUES (:article,:tenant,:article_number,'Probe',2)"), ids)
+    connection.execute(text('INSERT INTO domain_inventory.articles (id,tenant_id,article_number,name,purchase_price,unit) '
+                            "VALUES (:article,:tenant,:article_number,'Probe',2,'t')"), ids)
     connection.execute(text('INSERT INTO domain_inventory.inventory_counts '
                             '(id,tenant_id,warehouse_id,counted_by,status) '
                             "VALUES (:count,:tenant,:warehouse,:user,'open')"), ids)
@@ -90,6 +90,27 @@ def test_real_rls_snapshot_and_replay(probe):
     assert connection.execute(text('SELECT count(*) FROM domain_inventory.inventory_auxiliary_audit '
                                    'WHERE tenant_id=:tenant AND batch_id=:id'),
                               {'tenant': TENANT, 'id': first['id']}).scalar_one() == 1
+
+
+def test_changed_unit_invalidates_count_sheet_and_is_saved_on_refresh(probe):
+    connection, _ = probe
+    own = seed(connection, TENANT)
+    with Session(bind=connection, join_transaction_mode='create_savepoint') as db:
+        before = service.snapshot(db, TENANT, own['count'])['revision']
+        db.execute(text("UPDATE domain_inventory.articles SET unit='kg' "
+                        "WHERE id=:article AND tenant_id=:tenant"), own)
+        db.commit()
+        with pytest.raises(HTTPException) as exc:
+            service.create_count_sheet(db, TENANT, cmd(own['count'], before))
+        assert exc.value.status_code == 409
+        db.rollback()
+        after = service.snapshot(db, TENANT, own['count'])['revision']
+        assert after != before
+        sheet = service.create_count_sheet(db, TENANT, cmd(own['count'], after))
+        saved = db.execute(text("SELECT payload FROM domain_inventory.inventory_auxiliary_batches "
+                                "WHERE tenant_id=:tenant AND id=:id"),
+                           {"tenant": TENANT, "id": sheet["id"]}).scalar_one()
+        assert saved[0]["unit"] == "kg"
 
 
 def test_stale_line_or_article_value_is_rejected(probe):
@@ -147,12 +168,12 @@ def test_posted_difference_is_tenant_scoped_and_replay_safe(probe):
     # Inspect both synthetic lines outside the app role so RLS cannot hide a stray write.
     connection.exec_driver_sql('RESET ROLE')
     movements = connection.execute(text(
-        "SELECT tenant_id, source_document_id, article_id, warehouse_id, quantity, previous_stock, new_stock "
+        "SELECT tenant_id, source_document_id, article_id, warehouse_id, quantity, previous_stock, new_stock, unit "
         "FROM domain_inventory.inventory_stock_movements "
         "WHERE source_document_id IN (:own, :foreign)"
     ), {'own': own['line'], 'foreign': foreign['line']}).all()
     assert [tuple(row) for row in movements] == [
-        (TENANT, own['line'], own['article'], own['warehouse'], 5, 0, 5)
+        (TENANT, own['line'], own['article'], own['warehouse'], 5, 0, 5, 't')
     ]
 
 

@@ -128,7 +128,9 @@ class TestCountCloseService:
             {"id": "line-2", "article_id": "art-2", "expected_qty": 50.0, "counted_qty": 50.0},
         ]
         db = _mock_db({"inventory_counts": count_data, "inventory_count_lines": lines})
+        db.query.return_value.filter.return_value.all.return_value = [("art-1", "t")]
         result = differenz_buchen(db, "cnt-1", "t1")
+        assert book.call_args.kwargs["unit"] == "t"
         book.assert_called_once()
         assert book.call_args.kwargs["buchungsschluessel"] == "inventur:cnt-1:line-1"
         assert book.call_args.kwargs["quantity"] == -10
@@ -237,10 +239,64 @@ def test_regular_inventory_posting_prevents_second_difference(monkeypatch):
     monkeypatch.setattr("app.services.inventory_count_close_service.InventoryService.process_stock_movement", book)
     db = _mock_db({
         "inventory_counts": {"tenant_id": "t1", "status": "posted"},
-        "inventory_count_lines": [{"id": "L", "counted_qty": 5, "expected_qty": 0}],
+        "inventory_count_lines": [{"id": "L", "article_id": "a", "counted_qty": 5, "expected_qty": 0}],
         "bestandsbuchung_schluessel": {"bewegung_id": "M"},
     })
     result = differenz_buchen(db, "C", "t1")
     assert result["lines_skipped_idempotent"] == 1
     assert db.execute.call_args.args[1] == {"ref": "L", "tid": "t1", "key": "inventur:C:L"}
     book.assert_not_called()
+
+
+@pytest.mark.parametrize("unit", ["kg", "t", "Stk", "  ", None])
+def test_count_valuation_and_movement_use_same_article_unit(monkeypatch, unit):
+    import asyncio
+    from types import SimpleNamespace
+    from fastapi import HTTPException
+    from app.api.v1.endpoints.inventory_counts import post_inventory_count
+
+    header, lines, articles = MagicMock(), MagicMock(), MagicMock()
+    header.filter.return_value.first.return_value = SimpleNamespace(status="counted", warehouse_id="W")
+    lines.filter.return_value.all.return_value = [
+        SimpleNamespace(id="L", article_id="A", counted_qty=8, expected_qty=5,
+                        warehouse_id=None, batch_number=None)
+    ]
+    articles.filter.return_value.all.return_value = [("A", unit)]
+    db = MagicMock()
+    db.query.side_effect = [header, lines, articles]
+    valuation = MagicMock(return_value="draft")
+    movement = MagicMock()
+    monkeypatch.setattr("app.services.bestandsbewertung.entwerfe_bestandsbuchung", valuation)
+    monkeypatch.setattr("app.domains.inventory.application.services.inventory_service."
+                        "InventoryService.process_stock_movement", movement)
+    if not (unit or "").strip():
+        with pytest.raises(HTTPException) as failure:
+            asyncio.run(post_inventory_count("C", "T", db))
+        assert failure.value.status_code == 422
+        valuation.assert_not_called()
+        movement.assert_not_called()
+        db.commit.assert_not_called()
+        return
+
+    asyncio.run(post_inventory_count("C", "T", db))
+    assert valuation.call_args.args[-1] == [("A", 3, unit)]
+    assert movement.call_args.args[3] == 3
+    assert movement.call_args.kwargs["unit"] == unit
+    db.commit.assert_called_once_with()
+
+
+def test_difference_without_article_unit_rolls_back(monkeypatch):
+    from app.services.inventory_count_close_service import CountCloseError, differenz_buchen
+
+    db = _mock_db({
+        "inventory_counts": {"tenant_id": "t1", "status": "posted"},
+        "inventory_count_lines": [{"id": "L", "article_id": "A", "counted_qty": 3, "expected_qty": 0}],
+    })
+    db.query.return_value.filter.return_value.all.return_value = []
+    book = MagicMock()
+    monkeypatch.setattr("app.services.inventory_count_close_service.InventoryService.process_stock_movement", book)
+    with pytest.raises(CountCloseError):
+        differenz_buchen(db, "C", "t1")
+    book.assert_not_called()
+    db.rollback.assert_called_once_with()
+    db.commit.assert_not_called()
