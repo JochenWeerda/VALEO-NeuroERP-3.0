@@ -92,6 +92,27 @@ def test_real_rls_snapshot_and_replay(probe):
                               {'tenant': TENANT, 'id': first['id']}).scalar_one() == 1
 
 
+def test_changed_unit_invalidates_count_sheet_and_is_saved_on_refresh(probe):
+    connection, _ = probe
+    own = seed(connection, TENANT)
+    with Session(bind=connection, join_transaction_mode='create_savepoint') as db:
+        before = service.snapshot(db, TENANT, own['count'])['revision']
+        db.execute(text("UPDATE domain_inventory.articles SET unit='kg' "
+                        "WHERE id=:article AND tenant_id=:tenant"), own)
+        db.commit()
+        with pytest.raises(HTTPException) as exc:
+            service.create_count_sheet(db, TENANT, cmd(own['count'], before))
+        assert exc.value.status_code == 409
+        db.rollback()
+        after = service.snapshot(db, TENANT, own['count'])['revision']
+        assert after != before
+        sheet = service.create_count_sheet(db, TENANT, cmd(own['count'], after))
+        saved = db.execute(text("SELECT payload FROM domain_inventory.inventory_auxiliary_batches "
+                                "WHERE tenant_id=:tenant AND id=:id"),
+                           {"tenant": TENANT, "id": sheet["id"]}).scalar_one()
+        assert saved[0]["unit"] == "kg"
+
+
 def test_stale_line_or_article_value_is_rejected(probe):
     connection, _ = probe
     own = seed(connection, TENANT)

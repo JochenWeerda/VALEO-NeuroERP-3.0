@@ -2044,6 +2044,6 @@ Besitz: inventory_count_close_service, Inventur- und Stornotests, Übergabe. Art
 
 Besitz: inventory_counts, inventory_count_close_service, InventoryService und zugehörige Inventurtests. Artikel-Einheit für beide Wege.
 
-## M4-COUNT-UNIT-PROOF-20261220 — in Arbeit, Codex
+## M4-COUNT-UNIT-PROOF-20261220 — zur CI-Abnahme, Codex
 
 Besitz: #451, Buchungsfixture und Prüffälle für Einheit und Zählblattrevision.
