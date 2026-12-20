@@ -2035,3 +2035,7 @@ Besitz: #448, fünf 503-Antworten in inventory_operations, OpenAPI-Snapshot, HTT
 ## M4-COUNT-TENANT-20261220 — zur CI-Abnahme, Codex
 
 Besitz: PostgreSQL-Mandantentest in test_inventory_count_sheet_postgres.py und Übergabe.
+
+## M4-COUNT-BALANCE-20261220 — in Arbeit, Codex
+
+Besitz: inventory_count_close_service, Inventur- und Stornotests, Übergabe. Artikelbestand mit Journal abgleichen.
