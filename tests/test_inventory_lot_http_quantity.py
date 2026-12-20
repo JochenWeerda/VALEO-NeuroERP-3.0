@@ -77,14 +77,15 @@ def test_inventory_read_failure_is_not_exposed(lot_http, path):
 
 def test_difference_insert_failure_is_not_a_business_rejection(lot_http, monkeypatch, caplog):
     client, db = lot_http
-    monkeypatch.setattr("app.services.inventory_count_close_service.current_stock", lambda *a, **kw: 8)
+    book = Mock(side_effect=RuntimeError("internal-write-detail"))
+    monkeypatch.setattr("app.services.inventory_count_close_service.InventoryService.process_stock_movement", book)
     header, lines, existing = Mock(), Mock(), Mock()
     header.mappings.return_value.first.return_value = {"status": "posted", "tenant_id": "test-tenant"}
     lines.mappings.return_value.all.return_value = [{"id": "L", "expected_qty": 8, "counted_qty": 9}]
     existing.mappings.return_value.first.return_value = None
-    db.execute.side_effect = [header, lines, existing, RuntimeError("internal-write-detail")]
+    db.execute.side_effect = [header, lines, existing]
     response = client.post("/inventur/C/differenz-buchen")
-    assert "INSERT INTO domain_inventory.inventory_stock_movements" in str(db.execute.call_args.args[0])
+    book.assert_called_once()
     assert response.status_code == 503
     assert "internal-write-detail" not in response.text + caplog.text
     db.rollback.assert_called()

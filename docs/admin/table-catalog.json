@@ -33792,7 +33792,8 @@
             "schluessel"
           ],
           "read_by": [
-            "app/services/bestandsbuchung_schluessel.py"
+            "app/services/bestandsbuchung_schluessel.py",
+            "app/services/inventory_count_close_service.py"
           ],
           "written_by": [
             "app/services/bestandsbuchung_schluessel.py"
@@ -36178,7 +36179,6 @@
             "app/services/agri_silo_material_flow_service.py",
             "app/services/docflow_lagerzugang.py",
             "app/services/inventory_correction_service.py",
-            "app/services/inventory_count_close_service.py",
             "app/services/mobile_sync_service.py",
             "app/services/warehouse_service.py"
           ]

@@ -118,7 +118,9 @@ class TestLotTraceService:
 # ---------------------------------------------------------------------------
 
 class TestCountCloseService:
-    def test_differenz_buchen_creates_corrections(self):
+    def test_differenz_buchen_creates_corrections(self, monkeypatch):
+        book = MagicMock()
+        monkeypatch.setattr("app.services.inventory_count_close_service.InventoryService.process_stock_movement", book)
         from app.services.inventory_count_close_service import differenz_buchen
         count_data = {"id": "cnt-1", "tenant_id": "t1", "status": "posted", "warehouse_id": "wh-1"}
         lines = [
@@ -127,6 +129,10 @@ class TestCountCloseService:
         ]
         db = _mock_db({"inventory_counts": count_data, "inventory_count_lines": lines})
         result = differenz_buchen(db, "cnt-1", "t1")
+        book.assert_called_once()
+        assert book.call_args.kwargs["buchungsschluessel"] == "inventur:cnt-1:line-1"
+        assert book.call_args.kwargs["quantity"] == -10
+        assert book.call_args.kwargs["commit"] is False
         assert result["corrections_created"] == 1
         assert result["lines_skipped_idempotent"] == 0
 
@@ -222,3 +228,19 @@ class TestCorrectionStornoService:
         db = _mock_db({"inventory_stock_movements": storno_data})
         with pytest.raises(CorrectionError, match="selbst ein Storno"):
             storno_korrektur(db, "storno-1", "t1")
+
+
+def test_regular_inventory_posting_prevents_second_difference(monkeypatch):
+    from app.services.inventory_count_close_service import differenz_buchen
+
+    book = MagicMock()
+    monkeypatch.setattr("app.services.inventory_count_close_service.InventoryService.process_stock_movement", book)
+    db = _mock_db({
+        "inventory_counts": {"tenant_id": "t1", "status": "posted"},
+        "inventory_count_lines": [{"id": "L", "counted_qty": 5, "expected_qty": 0}],
+        "bestandsbuchung_schluessel": {"bewegung_id": "M"},
+    })
+    result = differenz_buchen(db, "C", "t1")
+    assert result["lines_skipped_idempotent"] == 1
+    assert db.execute.call_args.args[1] == {"ref": "L", "tid": "t1", "key": "inventur:C:L"}
+    book.assert_not_called()
