@@ -1,3 +1,4 @@
+import { resolveScrollPolicy } from "../scroll-policy"
 import {
   resolveContextRailSections,
   validateScreenDefinition,
@@ -363,6 +364,7 @@ export function compileRenderPlan(
     screenId: schema.id,
     schemaVersion: context.schemaVersion,
     shell: {
+      scrollPolicy: resolveScrollPolicy(schema),
       title: context.summary?.title ?? schema.title,
       subtitle: context.summary?.subtitle ?? schema.subtitle,
       identityField: schema.identityField,

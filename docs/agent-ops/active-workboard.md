@@ -2088,6 +2088,6 @@ Besitz: check-poi-webgl.mjs, Sammelauswahl und erneute Kartenfreigabe.
 
 Besitz: scripts/audit_service_dependencies.py und dessen Skripttest, PyPI-Zeitlimit.
 
-## M2-ONE-SCROLL-20261221 — reserviert, Codex
+## M2-ONE-SCROLL-20261221 — zur CI-Abnahme, Codex
 
 P0 Scrollvertrag, UniversalMaskRenderer, Compiler, Tabellen und Browser-Audit.

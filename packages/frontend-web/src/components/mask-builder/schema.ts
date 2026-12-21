@@ -698,6 +698,7 @@ export interface ScreenDefinition {
   noWorkflowReason?: string
   noProcessChainReason?: string
   layout?: {
+    scrollPolicy?: import("./scroll-policy").ScrollPolicy
     preferredMode?: ScreenLayoutMode
     mobileMode?: ScreenLayoutMode
     touchTargetPx?: number
@@ -747,6 +748,15 @@ export function validateMaskVariantBinding(screen: Pick<ScreenDefinition, 'maskV
 
 export function validateScreenDefinition(screen: ScreenDefinition): string[] {
   const errors: string[] = []
+  const scroll = screen.layout?.scrollPolicy
+  if (scroll !== undefined && (!scroll || !["page", "table", "content", "dialog", "activeTab"].includes(scroll.verticalOwner)
+    || scroll.preventNestedScroll !== true || scroll.fallback !== "page"
+    || !["none", "tableOnly"].includes(scroll.horizontalScroll)
+    || typeof scroll.preserveScrollPosition !== "boolean" || typeof scroll.stickyTableHeader !== "boolean"
+    || (scroll.ownerKey !== undefined && (typeof scroll.ownerKey !== "string" || !scroll.ownerKey.trim()))
+    || (scroll.verticalOwner === "table" && !screen.tables?.some(t => !scroll.ownerKey || t.key === scroll.ownerKey)))) {
+    errors.push("layout.scrollPolicy is invalid")
+  }
   if (!validTextFileDefinitions(screen)) errors.push('fileContent is invalid')
 
   if (screen.schemaVersion !== 1) errors.push('schemaVersion must be 1')

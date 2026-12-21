@@ -329,7 +329,7 @@ export const FastTableRenderer = memo(function FastTableRenderer({
 
   return (
     <div ref={frameRef}>
-    <Card data-table-profile={table.tableProfile} data-testid={`table-${table.key}`}>
+    <Card data-scroll-table={table.key} data-table-profile={table.tableProfile} data-testid={`table-${table.key}`}>
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
           {suppressHeading ? null : <CardTitle className="text-base">{table.label}</CardTitle>}

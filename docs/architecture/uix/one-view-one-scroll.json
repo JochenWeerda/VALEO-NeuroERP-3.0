@@ -1,0 +1,35 @@
+{
+  "scrollPolicy": {
+    "principle": "One View - One Scroll",
+    "priority": "P0",
+    "mandatory": true,
+    "maxActiveVerticalScrollContainers": 1,
+    "nestedVerticalScrollAllowed": false,
+    "pageHorizontalScrollAllowed": false,
+    "tableHorizontalScrollAllowed": true,
+    "preserveScrollPosition": true,
+    "ensureFocusedFieldVisible": true,
+    "preventStickyOverlap": true,
+    "lockModalBackground": true,
+    "fallbackOnInsufficientHeight": "page",
+    "validationSeverity": "blocking"
+  },
+  "owners": {
+    "salesDocument": "table",
+    "purchaseDocument": "table",
+    "article": "activeTab",
+    "customer": "activeTab",
+    "financialAccounting": "table",
+    "openItems": "table",
+    "inventory": "table",
+    "contracts": "content",
+    "reports": "content",
+    "mobile": "page",
+    "dashboard": "page",
+    "modal": "dialog"
+  },
+  "checks": [
+    "single_vertical_scroll_owner", "no_nested_scroll", "no_page_horizontal_overflow",
+    "focused_field_visible", "sticky_regions_no_overlap", "scroll_fallback_available", "modal_background_locked"
+  ]
+}

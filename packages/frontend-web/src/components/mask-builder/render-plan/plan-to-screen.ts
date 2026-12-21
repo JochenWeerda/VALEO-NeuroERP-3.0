@@ -100,6 +100,7 @@ export function renderPlanToScreenDefinition(plan: RenderPlan): ScreenDefinition
       contextRailSections: plan.shell.contextRailSections,
       tableProfile: plan.shell.tableProfile,
       summaryPlacement: plan.shell.summaryPlacement,
+      scrollPolicy: plan.shell.scrollPolicy,
       stickyHeader: plan.shell.stickyHeader,
       stickyFooter: plan.shell.stickyFooter,
       statusPlacement: plan.shell.statusPlacement,
