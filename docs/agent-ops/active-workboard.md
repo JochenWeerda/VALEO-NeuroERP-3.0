@@ -10,6 +10,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
+## M4-POI-ISSUES-20261221 — zur CI-Abnahme, Codex
+
+Codex: poi-preview.tsx und Test. Claude: lokaler Rebuild und Saatgut #414, S1b, S1c. Kein gemeinsamer Prüfstand. [Handshake](handshakes/codex-claude-poi-20261221.md)
+
 ## M0-FEUCHTE-20261218 — zur CI-Abnahme, Codex
 
 Besitz: test_rls_domain_inventory.py und Übergabe. Kollision im Mandantenvererbungstest ausschließen.
@@ -50,6 +54,12 @@ Besitz: POI-Vorschau, Komponententest und Übergabe. Nach Schließen ausstehende
 ## M4-POI-LAUNCH-20261218 — zur CI-Abnahme, Codex
 
 Besitz: Einstieg des WebGL-Tests über die CRM-Kachel und Übergabe.
+
+## M0-HYBRID-INTELLIGENCE-20261216 — zur Abnahme
+
+**Owner:** ChatGPT (Dokumentation, 16.12.2026). **Ziel:** Zweisprachige öffentliche Positionierung mit nachvollziehbaren Nachweisen, ohne Produktreife oder Freigabestatus zu überzeichnen. **Dateibesitz:** Root-README, docs/project-context/hybrid-enterprise-intelligence.md, dieser Workboard-Eintrag. **Abnahme:** Links zu ADR-086 und datierten Nachweisen, synthetischer Demo-Fall mit negativen Kontrollfällen, menschliche Freigabe bei Pflichtfreigaben, keine Code-/DB-/Runtime-Änderung. Branch: `docs/hybrid-intelligence-sponsoring-20261216`; Review über PR.
+
+Stand 16.12.2026: README DE/EN und [Innovationsprofil](../project-context/hybrid-enterprise-intelligence.md) erstellt; ADR-086 als normative Grenze verlinkt, Diagramm, Demo-Abnahmeplan und negative Kontrollfälle dokumentiert. Keine laufenden Systeme geändert. Keine neue Testausführung, Screenshots oder Ressourcenmessung; diese bleiben offene Evidenz. Sponsoring-Aufruf auf Wunsch des Projektinhabers entfernt (21.12.2026).
 
 ## M4-CRM-INFOKARTE-20261214 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
 
@@ -2089,6 +2099,6 @@ Teil von MCP-INVENTUR-COUNT-RELEASE-20261107. Besitz: inventur-nebenlaeufe.tsx u
 
 Besitz: check-poi-webgl.mjs, Sammelauswahl und erneute Kartenfreigabe.
 
-## M0-SERVICE-AUDIT-TIMEOUT-20261221 — zur CI-Abnahme, Codex
+## M0-SERVICE-AUDIT-TIMEOUT-20261221 — in main #457, Codex
 
 Besitz: scripts/audit_service_dependencies.py und dessen Skripttest, PyPI-Zeitlimit.
