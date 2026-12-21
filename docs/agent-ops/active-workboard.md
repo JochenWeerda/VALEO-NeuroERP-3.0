@@ -10,6 +10,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
+## M4-POI-ISSUES-20261221 — zur CI-Abnahme, Codex
+
+Codex: poi-preview.tsx und Test. Claude: lokaler Rebuild und Saatgut #414, S1b, S1c. Kein gemeinsamer Prüfstand. [Handshake](handshakes/codex-claude-poi-20261221.md)
+
 ## M0-FEUCHTE-20261218 — zur CI-Abnahme, Codex
 
 Besitz: test_rls_domain_inventory.py und Übergabe. Kollision im Mandantenvererbungstest ausschließen.
@@ -2084,6 +2088,6 @@ Teil von MCP-INVENTUR-COUNT-RELEASE-20261107. Besitz: inventur-nebenlaeufe.tsx u
 
 Besitz: check-poi-webgl.mjs, Sammelauswahl und erneute Kartenfreigabe.
 
-## M0-SERVICE-AUDIT-TIMEOUT-20261221 — zur CI-Abnahme, Codex
+## M0-SERVICE-AUDIT-TIMEOUT-20261221 — in main #457, Codex
 
 Besitz: scripts/audit_service_dependencies.py und dessen Skripttest, PyPI-Zeitlimit.
