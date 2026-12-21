@@ -2079,3 +2079,7 @@ Besitz: native-read-view.test.tsx, Inventurmengen und Lagereinheiten im Lesedial
 ## M4-COUNT-RECEIPT-20261221 — zur CI-Abnahme, Codex
 
 Teil von MCP-INVENTUR-COUNT-RELEASE-20261107. Besitz: inventur-nebenlaeufe.tsx und Seitentest, Zähllistenbestätigung.
+
+## M4-POI-LAYER-BROWSER-20261221 — reserviert, Codex
+
+Besitz: check-poi-webgl.mjs, Sammelauswahl und erneute Kartenfreigabe.
