@@ -43,24 +43,6 @@ class Saatgut(Base):
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
 
-class SaatgutLizenz(Base):
-    """Saatgut-Lizenzen und Gebühren"""
-    __tablename__ = "agrar_saatgut_lizenzen"
-    __table_args__ = {"schema": "domain_agrar", "extend_existing": True}
-
-    id = Column(String, primary_key=True, default=uuid7)
-    saatgut_id = Column(String, ForeignKey("domain_agrar.agrar_saatgut.id"), nullable=False)
-    typ = Column(String(50), nullable=False)  # Nachbaugebühr, Z-Saatgut, etc.
-    saison = Column(String(9), nullable=False)  # 2024/2025
-    gebuehr_pro_tonne = Column(DECIMAL(8, 2), nullable=True)
-    gesamt_gebuehr = Column(DECIMAL(10, 2), nullable=True)
-    bezahlt = Column(Boolean, default=False)
-    bezahlt_am = Column(DateTime(timezone=True), nullable=True)
-
-    tenant_id = Column(String, ForeignKey("domain_shared.tenants.id"), nullable=False)
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-
-
 # Dünger Models
 class Duenger(Base):
     """Dünger-Stammdaten"""

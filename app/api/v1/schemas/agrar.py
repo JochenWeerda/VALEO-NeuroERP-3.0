@@ -58,28 +58,6 @@ class Saatgut(SaatgutBase, TimestampMixin, SoftDeleteMixin):
     tenant_id: str = Field(..., description="Tenant ID")
 
 
-class SaatgutLizenzBase(BaseSchema):
-    """Base Saatgut-Lizenz schema"""
-    saatgut_id: str = Field(..., description="Saatgut ID")
-    typ: str = Field(..., min_length=1, max_length=50, description="License type")
-    saison: str = Field(..., min_length=9, max_length=9, description="Season (YYYY/YYYY)")
-    gebuehr_pro_tonne: Optional[Decimal] = Field(None, ge=0, description="Fee per tonne")
-    gesamt_gebuehr: Optional[Decimal] = Field(None, ge=0, description="Total fee")
-
-
-class SaatgutLizenzCreate(SaatgutLizenzBase):
-    """Schema for creating Saatgut-Lizenz"""
-    tenant_id: str = Field(..., description="Tenant ID")
-
-
-class SaatgutLizenz(SaatgutLizenzBase, TimestampMixin):
-    """Full Saatgut-Lizenz schema"""
-    id: str = Field(..., description="License ID")
-    tenant_id: str = Field(..., description="Tenant ID")
-    bezahlt: bool = Field(default=False, description="Payment status")
-    bezahlt_am: Optional[datetime] = Field(None, description="Payment date")
-
-
 # Dünger Schemas
 class DuengerBase(BaseSchema):
     """Base Dünger schema"""

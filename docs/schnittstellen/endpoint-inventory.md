@@ -438,6 +438,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `ruestliste` | Rüstliste (Kommissioniervorbereitung) |
 | `runtime_operations` | Runtime Operations API — Wave 4 AP6 |
 | `saatgut_aufzeichnungen` | Aufzeichnungen nach der Saatgutaufzeichnungsverordnung (SaatAufzV): Ein- und Ausgaenge von Saatgut (S1a). |
+| `saatgut_lizenzabrechnung` | Lizenzabrechnung fuer Z-Saatgut je Sorte und Wirtschaftsjahr (S1c). |
 | `saatgutberatung` | Saatgutberatung (Spec preisbezug-saatguteinheiten-20261210, PR 5): EH/ha, Bedarf, Kosten/ha, Gewicht/ha. |
 | `saatzucht` | Saatzucht: Saatgutpartien mit Aufbereitung, Anerkennung und Etikett (Schritt S1b, 17.12.2026). |
 | `sales_blanket_orders` | Rahmenaufträge / Abrufe (Blanket Orders) — thin-router, sqlalchemy.text(). |

@@ -901,6 +901,11 @@
       "source": "auto"
     },
     {
+      "module": "@/pages/agrar/saatgut/lizenzabrechnung",
+      "path": "agrar/saatgut/lizenzabrechnung",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/agrar/saatgut/royalties",
       "path": "agrar/saatgut/royalties",
       "source": "alias"

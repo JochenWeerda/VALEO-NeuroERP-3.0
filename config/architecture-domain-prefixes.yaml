@@ -648,6 +648,7 @@ exact_service_stems:
   psm_sachkunde: agrar
   saatgut_aufzeichnungen: agrar
   saatgut_partien: agrar
+  saatgut_lizenzabrechnung: agrar
   artikel_kennungen: inventory
   artikel_pflichtdokumente: inventory
   preisbezug_position: inventory
@@ -773,6 +774,7 @@ exact_endpoint_stems:
   psm_stamm: agrar
   psm_sachkunde: agrar
   saatgut_aufzeichnungen: agrar
+  saatgut_lizenzabrechnung: agrar
   artikel_vorlagen: inventory
   artikel_rollen: inventory
   katalog_dateiquellen: inventory

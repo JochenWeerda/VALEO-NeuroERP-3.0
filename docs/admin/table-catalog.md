@@ -17,13 +17,13 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 762 Tabellen, 9931 Spalten.**
+**31 Schemas, 762 Tabellen, 9935 Spalten.**
 
 ## Schemas
 
 | Schema | Domain | Tabellen | Spalten |
 |---|---|---|---|
-| `domain_agrar` | `agrar` | 88 | 1109 |
+| `domain_agrar` | `agrar` | 88 | 1113 |
 | `domain_audit` | `platform` | 1 | 11 |
 | `domain_compliance` | `dms-compliance` | 16 | 200 |
 | `domain_contracts` | `agrar` | 3 | 30 |
@@ -81,11 +81,11 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_agrar.agrar_partien` | `app/services/agrar_partie_aggregate_service.py`, `app/services/agrar_trocknung_abrechnung_service.py` | `app/services/agrar_partie_aggregate_service.py` | — |
 | `domain_agrar.agrar_psm` | `app/infrastructure/models/agrar_models.py` | — | — |
 | `domain_agrar.agrar_saatgut` | `app/infrastructure/models/agrar_models.py`, `app/services/saatgutberatung.py` | — | — |
-| `domain_agrar.agrar_saatgut_lizenzen` | `app/infrastructure/models/agrar_models.py` | — | — |
+| `domain_agrar.agrar_saatgut_lizenzen` | `app/services/saatgut_lizenzabrechnung.py` | `app/services/saatgut_lizenzabrechnung.py` | — |
 | `domain_agrar.agrar_sachkunde` | `app/infrastructure/models/agrar_models.py` | — | — |
 | `domain_agrar.agrar_selbstabrechnung_status_log` | — | `app/services/agrar_selbstabrechnung_lifecycle_service.py` | — |
 | `domain_agrar.agrar_selbstabrechnungen` | `app/services/agrar_selbstabrechnung_lifecycle_service.py` | `app/services/agrar_selbstabrechnung_lifecycle_service.py` | — |
-| `domain_agrar.agrar_sorten_gebuehren` | `app/services/katalog/sorten.py` | `app/services/katalog/sorten.py` | — |
+| `domain_agrar.agrar_sorten_gebuehren` | `app/services/katalog/sorten.py`, `app/services/saatgut_lizenzabrechnung.py` | `app/services/katalog/sorten.py` | — |
 | `domain_agrar.agrar_trocknung_abrechnungen` | `app/services/agrar_trocknung_abrechnung_service.py` | `app/services/agrar_trocknung_abrechnung_service.py` | — |
 | `domain_agrar.animal_group_snapshots` | `app/services/feeding_herd_snapshot_service.py` | `app/services/feeding_herd_snapshot_service.py` | — |
 | `domain_agrar.consulting_case_measures` | `app/services/feeding_consulting_report_service.py` | `app/services/feeding_consulting_report_service.py` | — |
@@ -637,7 +637,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_shared.agent_policy_approvals` | `app/services/agent_autonomie.py` | `app/services/agent_autonomie.py` | — |
 | `domain_shared.agent_quality_events` | `app/services/agent_autonomie.py` | `app/services/agent_autonomie.py` | — |
 | `domain_shared.agent_workflow_zwischenstaende` | `app/agents/workflows/zwischenstand.py` | `app/agents/workflows/zwischenstand.py` | — |
-| `domain_shared.agrar_sorten` | `app/api/v1/endpoints/agrar_varieties.py`, `app/infrastructure/models/futtermittel_models.py`, `app/services/artikel_vorlagen.py`, `app/services/katalog/sorten.py`, `app/services/saatgut_aufzeichnungen.py` | `app/services/katalog/sorten.py` | — |
+| `domain_shared.agrar_sorten` | `app/api/v1/endpoints/agrar_varieties.py`, `app/infrastructure/models/futtermittel_models.py`, `app/services/artikel_vorlagen.py`, `app/services/katalog/sorten.py`, `app/services/saatgut_aufzeichnungen.py`, `app/services/saatgut_lizenzabrechnung.py` | `app/services/katalog/sorten.py` | — |
 | `domain_shared.amendment_templates` | `app/infrastructure/models/l3c_models.py` | — | — |
 | `domain_shared.api_keys` | `app/services/admin_core_service.py` | `app/services/admin_core_service.py` | — |
 | `domain_shared.artikel_bestandteile_def` | `app/api/v1/endpoints/artikel_bestandteile.py` | `app/api/v1/endpoints/artikel_bestandteile.py` | — |
@@ -813,7 +813,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `agrar_partien` | `agrar` | prefix | `id` | id, tenant_id, partie_number, article_id, campaign_id, total_gross_kg, total_net_kg, avg_moisture_pct, avg_impurity_pct, status, created_at |
 | `agrar_psm` | `agrar` | prefix | `id` | id, artikelnummer, name, wirkstoff, mittel_typ, bvl_nummer, zulassung_ablauf, eu_zulassung, kulturen, indikationen, dosierung_min, dosierung_max, wartezeit, bienenschutz, wasserschutz_gebiet, abstand_wohngebaeude, abstand_gewaesser, auflagen, wirkstoff_gruppe, rotations_empfehlung, ist_aktiv, tenant_id, created_at, updated_at, ausgangsstoff_explosivstoffe, erklaerung_landwirt_erforderlich, erklaerung_landwirt_status |
 | `agrar_saatgut` | `agrar` | prefix | `id` | id, artikelnummer, name, sorte, art, zuechter, zulassungsnummer, bsa_zulassung, eu_zulassung, ablauf_zulassung, tkm, keimfaehigkeit, aussaatstaerke, ist_aktiv, tenant_id, created_at, updated_at |
-| `agrar_saatgut_lizenzen` | `agrar` | prefix | `id` | id, saatgut_id, typ, saison, gebuehr_pro_tonne, gesamt_gebuehr, bezahlt, bezahlt_am, tenant_id, created_at |
+| `agrar_saatgut_lizenzen` | `agrar` | prefix | `id` | id, typ, wirtschaftsjahr, gesamt_gebuehr, bezahlt, bezahlt_am, tenant_id, created_at, sorte_id, menge_kg, positionen, gebuehr_eur_dt, gebuehr_quelle, festgeschrieben_von |
 | `agrar_sachkunde` | `agrar` | prefix | `id` | id, person_id, sachkunde_typ, zertifikat_nummer, ausgestellt_am, gueltig_bis, aussteller, ist_gueltig, erinnerung_versendet, tenant_id, created_at |
 | `agrar_selbstabrechnung_status_log` | `agrar` | prefix | `id` | id, rechnung_id, old_status, new_status, operator, reason, tenant_id, created_at |
 | `agrar_selbstabrechnungen` | `agrar` | prefix | `id` | id, tenant_id, status |

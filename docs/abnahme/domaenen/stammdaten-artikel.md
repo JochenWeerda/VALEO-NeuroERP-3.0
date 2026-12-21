@@ -20,7 +20,7 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`stammdaten-artikel.yaml`]
 | ST-08 | Pflanzenschutz aus der BVL-PSM-API mit Fristen und Verkaufswirkung | Stammdaten > Artikel > Pflanzenschutz | `agrar/psm/stamm` (studio_versioniert)<br>`agrar/psm/stamm/:id` (studio_versioniert)<br>`einkauf/psm-fristen` (studio_versioniert)<br>`einkauf/psm-faellig` (studio_versioniert) | Stammdatenpflege; Verkauf (Hinweis/Sperre im Beleg) | `tests/test_psm_list_screen_binding.py`<br>`tests/test_katalog_register.py`<br>`tests/test_psm_fristen.py`<br>`tests/test_psm_stamm.py`<br>`tests/test_psm_sachkunde.py` | teilweise |
 | ST-09 | Sorte als Referenz, STV-Vertragssortenliste, Lizenz- und Nachbaugebuehren je Wirtschaftsjahr | Stammdaten > Weitere > Ernte (Sorten) | `agrar/saatgut/sortenregister` (studio_versioniert)<br>`agrar/saatgut/royalties` (studio_versioniert) | Stammdatenpflege (Schreiben) | `tests/test_studio_sorte_detail.py` | teilweise |
 | ST-10 | Lieferantenkatalog- und Preislistenimport mit Assistent (Dubletten, Feldzuordnung, Vorschau, Uebernahme) | Artikelimport | — | Stammdatenpflege; Einkauf (Preise) | — | teilweise |
-| ST-11 | Saatgutvorgaenge - Vermehrung, Aufbereitung, Anerkennung, Aufzeichnung SaatAufzV, Lizenzabrechnung, Auskunft | Stammdaten > Weitere > Ernte | `agrar/sorten-vermehrung` (studio_versioniert)<br>`compliance/saatgut-nachbau` (studio_versioniert)<br>`agrar/saatgut/aufzeichnungen` (studio_versioniert) | Saatgut/Agrar | `tests/test_saatgut_aufzeichnungen.py` | teilweise |
+| ST-11 | Saatgutvorgaenge - Vermehrung, Aufbereitung, Anerkennung, Aufzeichnung SaatAufzV, Lizenzabrechnung, Auskunft | Stammdaten > Weitere > Ernte | `agrar/sorten-vermehrung` (studio_versioniert)<br>`compliance/saatgut-nachbau` (studio_versioniert)<br>`agrar/saatgut/aufzeichnungen` (studio_versioniert)<br>`agrar/saatzucht` (studio_versioniert)<br>`agrar/saatgut/lizenzabrechnung` (studio_versioniert) | Saatgut/Agrar | `tests/test_saatgut_aufzeichnungen.py` | teilweise |
 | ST-12 | Pflichtdokumente je Artikel (SDB, Gebrauchsanleitung, Kennzeichnung) und Beilage zu Belegen | Artikel > Dokumente | `artikel/:id` (studio_versioniert) | Stammdatenpflege (Schreiben); Verkauf (Versand) | `tests/test_artikel_pflichtdokumente.py`<br>`tests/test_beleg_liste.py` | teilweise |
 
 ## Befunde je Prozess
@@ -59,7 +59,6 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`stammdaten-artikel.yaml`]
 | P2 | ST-08 | Beratung, Tankmischung, Wasserschutz und Anwendungsprotokoll lesen noch agrar_psm statt des PSM-Stamms | — |
 | P2 | ST-09 | STV-Zahlencode und EU-Kennung aus echten Quellen (Rechteklaerung); Lizenz ohne Doppelzaehlung in der Kalkulation pruefen | — |
 | P2 | ST-10 | BMEcat und DATANORM | — |
-| P2 | ST-11 | Lizenzabrechnung je Sorte aus den Gebuehren je Wirtschaftsjahr (S1c) | — |
 | P2 | ST-11 | Lohnaufbereitung und Auskunft nach Paragraf 10a Abs. 6 SortSchG (S1d) - personenbezogen, erst mit dokumentierter Rechtsgrundlage und Freigabe | — |
 | P2 | ST-12 | Sichtabnahme Register Pflichtdokumente und Hinterlegen per Dateifeld | — |
 | P3 | ST-04 | Chargenmaske lager/charge zeigt die Qualitaetswerte der Charge noch nicht (Register Qualitaet) | — |
@@ -67,6 +66,7 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`stammdaten-artikel.yaml`]
 | P3 | ST-08 | Saatgutmaske zeigt das Register Lagerbestaende als leeren Platzhalter; Bestand gehoert zum Artikel | — |
 | P3 | ST-08 | Stichtag in der Maske waehlbar; monatlicher Import nach Freischaltung | — |
 | P3 | ST-11 | Kleinpackungen an Letztverbraucher (Paragraf 1 Abs. 3), Angaben zur Bearbeitung und Mischung (Nr. 8, 9) und die Einfuhrnummer (Paragraf 2) fehlen in der Aufzeichnung | — |
+| P3 | ST-11 | Lizenzabrechnung zeigt nur das zuletzt abgelaufene Wirtschaftsjahr in der Liste (anderes Jahr nur ueber den Weg); Gutschriften und Retouren mindern die Menge noch nicht | — |
 | P3 | ST-12 | Beilage auch beim Belegdruck (Sammel-PDF) und im Kundenportal | — |
 
 ## Maskenabnahme (maschinell)

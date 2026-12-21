@@ -444,6 +444,15 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
             keywords: ['saataufzv', 'saatgutaufzeichnung', 'eingang', 'ausgang', 'anerkennungsnummer', 'saatgutverkehrskontrolle'],
             mcp: { businessDomain: 'agrar', scope: 'agrar:read' },
           },
+          {
+            id: 'saatgut-lizenzabrechnung',
+            label: 'Lizenzabrechnung',
+            icon: FileText,
+            module: '@/pages/agrar/saatgut/lizenzabrechnung',
+            preferredPath: 'agrar/saatgut/lizenzabrechnung',
+            keywords: ['lizenzgebuehr', 'lizenzabrechnung', 'z-saatgut', 'sortenschutz', 'stv', 'wirtschaftsjahr'],
+            mcp: { businessDomain: 'agrar', scope: 'agrar:read' },
+          },
         ],
       },
       {

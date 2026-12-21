@@ -4884,6 +4884,58 @@ def build_agrar_saatgut_aufzeichnungen_liste() -> dict[str, Any]:
     )
 
 
+_SAATGUT_LIZENZABRECHNUNG = "agrar/saatgut/lizenzabrechnung"
+
+
+def build_agrar_saatgut_lizenzabrechnung_liste() -> dict[str, Any]:
+    """Lizenzgebuehren fuer Z-Saatgut je Sorte und Wirtschaftsjahr aus der SaatAufzV-Aufzeichnung (S1c)."""
+    festgeschrieben = {"field": "stand", "values": ["festgeschrieben", "abweichend"]}
+    return _liste(
+        screen_id=_SAATGUT_LIZENZABRECHNUNG, domain="agrar", title="Saatgut-Lizenzabrechnung",
+        subtitle="Lizenzgebuehren je Sorte im zuletzt abgelaufenen Wirtschaftsjahr",
+        endpoint="/api/v1/saatgut/lizenzabrechnung", row_route=None, bundle="agrar",
+        columns=[
+            {"key": "sorte", "label": "Sorte", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "wirtschaftsjahr", "label": "WJ", "priority": "secondary"},
+            {"key": "menge_dt", "label": "Menge dt", "renderKind": "number", "sortable": True, "priority": "primary"},
+            {"key": "positionen", "label": "Positionen", "renderKind": "number", "priority": "tertiary"},
+            {"key": "ohne_gewicht", "label": "Ohne Gewicht", "renderKind": "number", "priority": "secondary"},
+            {"key": "gebuehr_eur_dt", "label": "EUR/dt", "renderKind": "number", "priority": "primary"},
+            {"key": "betrag", "label": "Betrag", "renderKind": "currency", "sortable": True, "priority": "primary"},
+            {"key": "festgeschrieben_betrag", "label": "Festgeschrieben", "renderKind": "currency",
+             "priority": "secondary"},
+            {"key": "stand", "label": "Stand", "renderKind": "status", "filterable": True, "priority": "primary"},
+            {"key": "gebuehr_quelle", "label": "Quelle des Satzes", "priority": "tertiary"},
+            {"key": "bezahlt_am", "label": "Bezahlt am", "renderKind": "date", "priority": "secondary"},
+        ],
+        actions=[
+            {"key": "festschreiben", "label": "Wirtschaftsjahr festschreiben", "kind": "primary",
+             "dangerLevel": "moderate", "zone": "header", "permission": "agrar.saatgut.lizenz.festschreiben",
+             "requiresConfirmation": True, "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/festschreiben",
+             "method": "POST", "inputFields": [
+                 {"key": "wirtschaftsjahr", "label": "Wirtschaftsjahr (JJJJ/JJ)", "type": "text", "required": True},
+                 {"key": "anzahl", "label": "Offene Sorten laut Liste", "type": "number", "required": True,
+                  "min": 1}]},
+            _EXPORT,
+        ],
+        row_actions=[
+            {"key": "bezahlt", "label": "Zahlung vermerken", "dangerLevel": "moderate",
+             "permission": "agrar.saatgut.lizenz.bezahlt",
+             "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/{entity_id}/bezahlt", "method": "POST",
+             "inputFields": [{"key": "bezahlt_am", "label": "Bezahlt am", "type": "date"}],
+             "visibleWhen": festgeschrieben},
+            {"key": "verwerfen", "label": "Verwerfen und neu berechnen", "dangerLevel": "critical",
+             "permission": "agrar.saatgut.lizenz.verwerfen", "requiresConfirmation": True,
+             "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/{entity_id}/verwerfen", "method": "POST",
+             "visibleWhen": festgeschrieben},
+        ],
+        purpose="Lizenzgebuehren fuer abgegebenes Z-Saatgut je Sorte berechnen, festschreiben und die Zahlung "
+                "vermerken; Menge aus der Aufzeichnung nach SaatAufzV, Satz aus den Sortengebuehren.",
+        prompts=["Welche Sorten haben noch keine Lizenzgebuehr?", "Welche Lizenzabrechnungen sind unbezahlt?"],
+        no_workflow="Stand je Sorte: offen, festgeschrieben, abweichend, bezahlt; Satz in den Sortengebuehren.",
+    )
+
+
 def build_agrar_psm_sachkunde_register_liste() -> dict[str, Any]:
     return _liste(
         screen_id="agrar/psm-sachkunde-register-liste", domain="agrar", title="PSM Sachkunde",
@@ -5588,6 +5640,7 @@ LISTEN_SCREEN_BUILDERS = {
     "agrar/psm-beratung-liste": build_agrar_psm_beratung_liste,
     "agrar/psm-sachkunde-register-liste": build_agrar_psm_sachkunde_register_liste,
     _SAATGUT_AUFZEICHNUNGEN: build_agrar_saatgut_aufzeichnungen_liste,
+    _SAATGUT_LIZENZABRECHNUNG: build_agrar_saatgut_lizenzabrechnung_liste,
     "agrar/psm-wasserschutz-liste": build_agrar_psm_wasserschutz_liste,
     "agrar/saatgut-bestellungen-liste": build_agrar_saatgut_bestellungen_liste,
     "agrar/saatgut-sortenregister-liste": build_agrar_saatgut_sortenregister_liste,

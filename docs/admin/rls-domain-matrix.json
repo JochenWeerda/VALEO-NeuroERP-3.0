@@ -258,6 +258,7 @@
    "leser": [
     "app/api/v1/endpoints/crm_kim.py",
     "app/api/v1/endpoints/saatgut_aufzeichnungen.py",
+    "app/api/v1/endpoints/saatgut_lizenzabrechnung.py",
     "app/api/v1/endpoints/saatgutberatung.py",
     "app/api/v1/endpoints/vermehrungsvertrag.py",
     "app/api/v1/schemas/agrar.py",
@@ -308,6 +309,7 @@
     "app/domains/agrar/api/saatgut.py",
     "app/services/ist_aggregation_service.py",
     "app/services/katalog/dateiquellen.py",
+    "app/services/saatgut_lizenzabrechnung.py",
     "app/services/whatsapp_intake_service.py"
    ],
    "worker": [],
@@ -315,7 +317,7 @@
     "dienst": 2,
     "kopfzeile": 1,
     "standardmandant": 2,
-    "token": 9
+    "token": 10
    },
    "standardmandant_stellen": [
     "app/api/v1/endpoints/compliance.py:727",

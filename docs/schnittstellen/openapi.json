@@ -25197,6 +25197,25 @@
         "title": "BewertungOut",
         "type": "object"
       },
+      "BezahltIn": {
+        "properties": {
+          "bezahlt_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ohne Angabe heute; nie in der Zukunft",
+            "title": "Bezahlt Am"
+          }
+        },
+        "title": "BezahltIn",
+        "type": "object"
+      },
       "BillingConfig": {
         "properties": {
           "account_balance": {
@@ -65898,6 +65917,24 @@
         "title": "ErasureRequestIn",
         "type": "object"
       },
+      "ErgebnisOut": {
+        "properties": {
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary"
+        ],
+        "title": "ErgebnisOut",
+        "type": "object"
+      },
       "EricReadinessOut": {
         "properties": {
           "external_gates": {
@@ -71870,6 +71907,27 @@
           "quantity_needed"
         ],
         "title": "FefoSuggestionIn",
+        "type": "object"
+      },
+      "FestschreibenIn": {
+        "properties": {
+          "anzahl": {
+            "description": "Zahl der offenen Sorten aus der Vorschau (Bestaetigung)",
+            "minimum": 1.0,
+            "title": "Anzahl",
+            "type": "integer"
+          },
+          "wirtschaftsjahr": {
+            "pattern": "^\\d{4}/\\d{2}$",
+            "title": "Wirtschaftsjahr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "wirtschaftsjahr",
+          "anzahl"
+        ],
+        "title": "FestschreibenIn",
         "type": "object"
       },
       "FibuGeschaeftsjahreOut": {
@@ -107877,6 +107935,187 @@
           "count"
         ],
         "title": "LivestockItem",
+        "type": "object"
+      },
+      "LizenzZeileOut": {
+        "properties": {
+          "abrechnung_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abrechnung Id"
+          },
+          "betrag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betrag"
+          },
+          "bezahlt_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezahlt Am"
+          },
+          "festgeschrieben_betrag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Festgeschrieben Betrag"
+          },
+          "gebuehr_eur_dt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gebuehr Eur Dt"
+          },
+          "gebuehr_quelle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gebuehr Quelle"
+          },
+          "id": {
+            "description": "Zeilenschluessel: Abrechnung, vor dem Festschreiben die Sorte",
+            "title": "Id",
+            "type": "string"
+          },
+          "menge_dt": {
+            "title": "Menge Dt",
+            "type": "string"
+          },
+          "menge_kg": {
+            "title": "Menge Kg",
+            "type": "string"
+          },
+          "ohne_gewicht": {
+            "title": "Ohne Gewicht",
+            "type": "integer"
+          },
+          "positionen": {
+            "title": "Positionen",
+            "type": "integer"
+          },
+          "sorte": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sorte"
+          },
+          "sorte_id": {
+            "title": "Sorte Id",
+            "type": "string"
+          },
+          "stand": {
+            "enum": [
+              "offen",
+              "ohne_gebuehr",
+              "ohne_menge",
+              "festgeschrieben",
+              "abweichend",
+              "bezahlt"
+            ],
+            "title": "Stand",
+            "type": "string"
+          },
+          "wirtschaftsjahr": {
+            "title": "Wirtschaftsjahr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sorte_id",
+          "wirtschaftsjahr",
+          "menge_kg",
+          "menge_dt",
+          "positionen",
+          "ohne_gewicht",
+          "stand"
+        ],
+        "title": "LizenzZeileOut",
+        "type": "object"
+      },
+      "LizenzabrechnungOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LizenzZeileOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "offen": {
+            "title": "Offen",
+            "type": "integer"
+          },
+          "ohne_gewicht": {
+            "title": "Ohne Gewicht",
+            "type": "integer"
+          },
+          "ohne_sorte": {
+            "title": "Ohne Sorte",
+            "type": "integer"
+          },
+          "summe_eur": {
+            "title": "Summe Eur",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "wirtschaftsjahr": {
+            "title": "Wirtschaftsjahr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "wirtschaftsjahr",
+          "items",
+          "total",
+          "summe_eur",
+          "offen",
+          "ohne_sorte",
+          "ohne_gewicht"
+        ],
+        "title": "LizenzabrechnungOut",
         "type": "object"
       },
       "LksgRiskAssessmentIn": {
@@ -407643,6 +407882,231 @@
           }
         ],
         "summary": "Aufzeichnungen als CSV (Saatgutverkehrskontrolle)",
+        "tags": [
+          "Saatgut"
+        ]
+      }
+    },
+    "/api/v1/saatgut/lizenzabrechnung": {
+      "get": {
+        "operationId": "lizenzabrechnung_api_v1_saatgut_lizenzabrechnung_get",
+        "parameters": [
+          {
+            "description": "Ohne Angabe das zuletzt abgelaufene",
+            "in": "query",
+            "name": "wirtschaftsjahr",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}/\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Ohne Angabe das zuletzt abgelaufene",
+              "title": "Wirtschaftsjahr"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LizenzabrechnungOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "Fachlich abgelehnt"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lizenzabrechnung je Sorte (Vorschau und festgeschriebener Stand)",
+        "tags": [
+          "Saatgut"
+        ]
+      }
+    },
+    "/api/v1/saatgut/lizenzabrechnung/festschreiben": {
+      "post": {
+        "operationId": "festschreiben_api_v1_saatgut_lizenzabrechnung_festschreiben_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FestschreibenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LizenzabrechnungOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "Fachlich abgelehnt"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Offene Sorten eines abgelaufenen Wirtschaftsjahres festschreiben",
+        "tags": [
+          "Saatgut"
+        ]
+      }
+    },
+    "/api/v1/saatgut/lizenzabrechnung/{abrechnung_id}/bezahlt": {
+      "post": {
+        "operationId": "bezahlt_api_v1_saatgut_lizenzabrechnung__abrechnung_id__bezahlt_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "abrechnung_id",
+            "required": true,
+            "schema": {
+              "title": "Abrechnung Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BezahltIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErgebnisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Abrechnung unbekannt"
+          },
+          "409": {
+            "description": "Fachlich abgelehnt"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zahlung der Lizenzabrechnung vermerken",
+        "tags": [
+          "Saatgut"
+        ]
+      }
+    },
+    "/api/v1/saatgut/lizenzabrechnung/{abrechnung_id}/verwerfen": {
+      "post": {
+        "operationId": "verwerfen_api_v1_saatgut_lizenzabrechnung__abrechnung_id__verwerfen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "abrechnung_id",
+            "required": true,
+            "schema": {
+              "title": "Abrechnung Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErgebnisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Abrechnung unbekannt"
+          },
+          "409": {
+            "description": "Fachlich abgelehnt"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unbezahlte Lizenzabrechnung verwerfen (Neuberechnung)",
         "tags": [
           "Saatgut"
         ]
