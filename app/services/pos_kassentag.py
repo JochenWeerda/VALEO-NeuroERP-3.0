@@ -87,6 +87,9 @@ _SQL_JOURNAL = (
     "FROM domain_docflow.pos_fiscal_transactions f LEFT JOIN domain_docflow.document_headers h "
     "ON h.tenant_id = f.tenant_id AND h.id::text = f.transaction_id WHERE f.tenant_id = :t "
     "AND (CAST(:tag AS date) IS NULL OR f.business_date = :tag) ORDER BY f.started_at DESC LIMIT :grenze")
+_SQL_BEWEGUNGEN_DES_TAGS = _SQL_BEWEGUNGEN + "AND b.kassentag_id = CAST(:tag AS uuid) ORDER BY b.erstellt_am"
+_SQL_BEWEGUNG_ZUM_VORGANG = _SQL_BEWEGUNGEN + "AND b.vorgang = :vorgang"
+_SQL_BEWEGUNG_NACH_ID = _SQL_BEWEGUNGEN + "AND b.id = CAST(:id AS uuid)"
 
 
 def _deutsch(betrag: Decimal) -> str:
@@ -185,7 +188,7 @@ class Kassentage:
     def bewegen(self, *, art: str, zweck: str, betrag: Decimal, grund: str, vorgang: str) -> dict[str, Any]:
         """Einlage oder Entnahme; dieselbe Vorgangskennung bucht nur einmal."""
         tag = self.fuer_verkauf()
-        vorhanden = self._bewegung("AND b.vorgang = :vorgang", vorgang=vorgang)
+        vorhanden = self._bewegung(_SQL_BEWEGUNG_ZUM_VORGANG, vorgang=vorgang)
         if vorhanden:
             self._signieren(vorhanden)
             return self.stand()
@@ -203,7 +206,7 @@ class Kassentage:
 
     def nachsignieren(self, bewegung_id: str) -> dict[str, Any]:
         """Nach einem Ausfall der TSE: die begonnene Transaktion der Bewegung abschliessen."""
-        bewegung = self._bewegung("AND b.id = CAST(:id AS uuid)", id=bewegung_id) if _ist_uuid(bewegung_id) else None
+        bewegung = self._bewegung(_SQL_BEWEGUNG_NACH_ID, id=bewegung_id) if _ist_uuid(bewegung_id) else None
         if bewegung is None:
             raise EntityNotFoundError("Kassenbewegung", bewegung_id)
         self._signieren(bewegung)
@@ -375,12 +378,13 @@ class Kassentage:
                 "karte": Decimal(str(umsatz["card_total"]))}
 
     def _bewegungen(self, tag_id: str) -> list[dict[str, Any]]:
-        zeilen = self.db.execute(text(_SQL_BEWEGUNGEN + "AND b.kassentag_id = CAST(:tag AS uuid) ORDER BY b.erstellt_am"),
+        zeilen = self.db.execute(text(_SQL_BEWEGUNGEN_DES_TAGS),
                                  {"t": self.tenant_id, "tag": tag_id}).mappings()
         return [dict(z) for z in zeilen]
 
-    def _bewegung(self, bedingung: str, **werte: Any) -> Optional[dict[str, Any]]:
-        zeile = self.db.execute(text(_SQL_BEWEGUNGEN + bedingung), {"t": self.tenant_id, **werte}).mappings().first()
+    def _bewegung(self, abfrage: str, **werte: Any) -> Optional[dict[str, Any]]:
+        """Eine Kassenbewegung; ``abfrage`` ist eine der festen Abfragen ``_SQL_BEWEGUNG_*``."""
+        zeile = self.db.execute(text(abfrage), {"t": self.tenant_id, **werte}).mappings().first()
         return dict(zeile) if zeile else None
 
     @staticmethod

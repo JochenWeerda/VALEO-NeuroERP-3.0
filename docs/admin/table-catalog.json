@@ -16501,6 +16501,7 @@
             "app/services/mask_rollout_summary_service.py",
             "app/services/mcp_execution_service.py",
             "app/services/o2c_chain_service.py",
+            "app/services/pos_kassentag.py",
             "app/services/pos_ruecknahme.py",
             "app/services/pos_verkauf.py",
             "app/services/preisbezug_position.py",
