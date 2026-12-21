@@ -167,7 +167,7 @@ class FiskalyProvider(_HttpProvider):
             amounts[key] = str(line.gross_amount + type(line.gross_amount)(amounts.get(key, "0")))
         return {
             "client_id": command.client_id,
-            "type": command.transaction_type,
+            "type": "RECEIPT",  # auch Geldbewegungen; ihre Art steht im eigenen Journal
             "state": state,
             "schema": {
                 "standard_v1": {
