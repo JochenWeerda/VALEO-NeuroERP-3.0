@@ -2083,3 +2083,7 @@ Teil von MCP-INVENTUR-COUNT-RELEASE-20261107. Besitz: inventur-nebenlaeufe.tsx u
 ## M4-POI-LAYER-BROWSER-20261221 — zur CI-Abnahme, Codex
 
 Besitz: check-poi-webgl.mjs, Sammelauswahl und erneute Kartenfreigabe.
+
+## M0-SERVICE-AUDIT-TIMEOUT-20261221 — reserviert, Codex
+
+Besitz: scripts/audit_service_dependencies.py und dessen Skripttest, PyPI-Zeitlimit.
