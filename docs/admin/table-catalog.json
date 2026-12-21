@@ -16292,7 +16292,8 @@
           ],
           "written_by": [
             "app/services/docflow_service.py",
-            "app/services/gutschrift_docflow.py"
+            "app/services/gutschrift_docflow.py",
+            "app/services/pos_ruecknahme.py"
           ]
         },
         "document_headers": {
@@ -16500,6 +16501,7 @@
             "app/services/mask_rollout_summary_service.py",
             "app/services/mcp_execution_service.py",
             "app/services/o2c_chain_service.py",
+            "app/services/pos_ruecknahme.py",
             "app/services/pos_verkauf.py",
             "app/services/preisbezug_position.py",
             "app/services/procurement_match_service.py",
@@ -16796,6 +16798,7 @@
             "app/services/margenkontrolle.py",
             "app/services/mcp_execution_service.py",
             "app/services/o2c_chain_service.py",
+            "app/services/pos_ruecknahme.py",
             "app/services/pos_verkauf.py",
             "app/services/preisbezug_position.py",
             "app/services/procurement_match_service.py",
@@ -16812,6 +16815,7 @@
             "app/services/docflow_update_command.py",
             "app/services/ers_ernte.py",
             "app/services/gebinde_aufloesung.py",
+            "app/services/pos_ruecknahme.py",
             "app/services/pos_verkauf.py",
             "app/services/preisbezug_position.py",
             "app/services/saatgut_position.py"
@@ -16925,7 +16929,8 @@
             "app/services/sales_match_service.py"
           ],
           "written_by": [
-            "app/services/docflow_service.py"
+            "app/services/docflow_service.py",
+            "app/services/pos_ruecknahme.py"
           ]
         },
         "document_postings": {
@@ -18036,7 +18041,6 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/pos_payments.py",
-            "app/api/v1/endpoints/pos_retoure.py",
             "app/services/fiscalization/service.py",
             "app/services/pos_verkauf.py"
           ],
@@ -33983,7 +33987,6 @@
             "app/services/warehouse_service.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/pos_retoure.py",
             "app/services/warehouse_service.py"
           ]
         },
@@ -36193,7 +36196,6 @@
             "app/api/v1/endpoints/inventory_counts.py",
             "app/api/v1/endpoints/inventory_operations.py",
             "app/api/v1/endpoints/mask_actions.py",
-            "app/api/v1/endpoints/pos_retoure.py",
             "app/api/v1/endpoints/warehouse_transfers.py",
             "app/domains/inventory/api/storage_fees.py",
             "app/infrastructure/models/__init__.py",
@@ -36214,7 +36216,6 @@
           ],
           "written_by": [
             "app/api/v1/endpoints/inventory_operations.py",
-            "app/api/v1/endpoints/pos_retoure.py",
             "app/api/v1/endpoints/warehouse_transfers.py",
             "app/domains/inventory/api/storage_fees.py",
             "app/services/agri_flush_booking.py",
@@ -39551,7 +39552,6 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/pos_retoure.py",
             "app/infrastructure/models/wms_models.py",
             "app/services/mask_rollout_summary_service.py",
             "app/services/warehouse_service.py"
@@ -39771,7 +39771,6 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/pos_retoure.py",
             "app/infrastructure/models/wms_models.py",
             "app/services/mask_rollout_summary_service.py",
             "app/services/warehouse_service.py"
@@ -39887,7 +39886,6 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/inventory_operations.py",
-            "app/api/v1/endpoints/pos_retoure.py",
             "app/api/v1/endpoints/warehouse_transfers.py",
             "app/api/v1/schemas/docflow_schemas.py",
             "app/infrastructure/models/__init__.py",

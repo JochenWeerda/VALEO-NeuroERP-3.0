@@ -12,10 +12,11 @@ import { bonDrucker } from '@/lib/services/bon-druck'
 import type { RenderPlan } from '../../render-plan/types'
 import { canDomainAction } from '../intake/domain-runtime'
 import { BezahlDialog, OffeneDialog, PositionDialog, SachkundeDialog, TextDialog } from './dialoge'
-import { euro, posApi, zahl, type BonPosition, type Kachel, type Zahlung } from './pos-api'
+import { ausCent, cent, euro, posApi, zahl, type BonPosition, type Kachel, type Zahlung } from './pos-api'
+import { BonsDialog } from './ruecknahme'
 import { useKasse, type Kasse } from './use-kasse'
 
-type Fenster = { art: 'bezahlen' | 'sachkunde' | 'parken' | 'abbrechen' | 'offene' } | { art: 'position'; position: BonPosition }
+type Fenster = { art: 'bezahlen' | 'sachkunde' | 'parken' | 'abbrechen' | 'offene' | 'bons' } | { art: 'position'; position: BonPosition }
 
 const DIALOG = '[role="dialog"], [role="alertdialog"]'
 
@@ -144,6 +145,9 @@ function Fertig({ kasse }: { kasse: Kasse }): JSX.Element {
   const { bon } = kasse
   const beleg = useQuery({ queryKey: ['pos', 'beleg', bon?.id], enabled: Boolean(bon), queryFn: () => posApi.beleg(bon?.id ?? '') })
   const [druckt, setDruckt] = useState(false)
+  const ruecknahme = bon?.art !== 'verkauf'
+  const zurueck = (art: string): number => -(bon?.zahlungen.filter((z) => z.art === art).reduce((s, z) => s + cent(z.betrag), 0) ?? 0)
+  const [barZurueck, karteZurueck] = [zurueck('bar'), zurueck('karte')]
 
   const drucken = async (): Promise<void> => {
     if (!beleg.data || druckt) return
@@ -168,11 +172,23 @@ function Fertig({ kasse }: { kasse: Kasse }): JSX.Element {
   return (
     <div className="space-y-4">
       <div role="status" className="space-y-1 text-center">
-        <p className="font-medium text-status-success">Bon {bon?.nummer} bezahlt</p>
-        <p className="text-sm text-muted-foreground">Rückgeld</p>
-        <p className="text-4xl font-semibold tabular-nums">{euro(bon?.rueckgeld ?? 0)}</p>
-        <p className="text-sm text-muted-foreground">
-          Bonsumme {euro(bon?.gesamt ?? 0)}{bon?.gegeben ? `, bar erhalten ${euro(bon.gegeben)}` : ''}</p>
+        {ruecknahme ? (
+          <>
+            <p className="font-medium text-status-success">{bon?.art === 'storno' ? 'Storno' : 'Rückgabe'} {bon?.nummer} gebucht</p>
+            <p className="text-sm text-muted-foreground">Bar auszahlen</p>
+            <p className="text-4xl font-semibold tabular-nums">{euro(ausCent(barZurueck))}</p>
+            <p className="text-sm text-muted-foreground">
+              Zu Bon {bon?.original_nummer}{karteZurueck > 0 ? `, auf die Karte ${euro(ausCent(karteZurueck))}` : ''}</p>
+          </>
+        ) : (
+          <>
+            <p className="font-medium text-status-success">Bon {bon?.nummer} bezahlt</p>
+            <p className="text-sm text-muted-foreground">Rückgeld</p>
+            <p className="text-4xl font-semibold tabular-nums">{euro(bon?.rueckgeld ?? 0)}</p>
+            <p className="text-sm text-muted-foreground">
+              Bonsumme {euro(bon?.gesamt ?? 0)}{bon?.gegeben ? `, bar erhalten ${euro(bon.gegeben)}` : ''}</p>
+          </>
+        )}
       </div>
       {bon?.tse?.simuliert ? <Callout variant="warning">Testbetrieb: Die TSE ist simuliert. Dieser Bon ist kein gültiger Kassenbeleg.</Callout> : null}
       {beleg.data && beleg.data.fehlende_angaben.length > 0 ? (
@@ -201,6 +217,7 @@ export default function KasseSurface({ plan }: { plan: RenderPlan }): JSX.Elemen
   const darf = canDomainAction(plan, 'positionen_setzen')
   const { bon } = kasse
   const signiert = bon?.status === 'draft' && bon.tse?.zustand === 'FINISHED'
+  const ruecknahme = Boolean(bon && bon.art !== 'verkauf')
   const sachkundeFehlt = Boolean(bon?.sachkunde.erforderlich && !bon.sachkunde.erfuellt)
   const andereOffene = offene.data?.filter((o) => o.id !== bon?.id) ?? []
   const gesperrt = !bon || !darf || kasse.laeuft
@@ -215,13 +232,14 @@ export default function KasseSurface({ plan }: { plan: RenderPlan }): JSX.Elemen
       <Artikelbereich kasse={kasse} darf={darf && !signiert} />
       <section id="kasse-bon" aria-label="Bon" aria-busy={kasse.laeuft} className="min-w-0 rounded-md border bg-card md:sticky md:top-2">
         <header className="space-y-3 border-b p-4">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold">{bon ? `Bon ${bon.nummer}` : 'Neuer Bon'}</h2>
+          <h2 className="text-lg font-semibold">{bon ? `${ruecknahme ? 'Rücknahme' : 'Bon'} ${bon.nummer}` : 'Neuer Bon'}</h2>
+          <div className="grid grid-cols-2 gap-2">
             <Button type="button" variant="outline" size="sm" onClick={() => setFenster({ art: 'offene' })}>
               Offene Bons <Badge variant="secondary" className="ml-2">{andereOffene.length}</Badge></Button>
+            <Button type="button" variant="outline" size="sm" onClick={() => setFenster({ art: 'bons' })}>Rückgabe</Button>
           </div>
           {offene.isError ? <p role="alert" className="text-sm text-status-error">Offene Bons nicht geladen: {errorMessage(offene.error)}</p> : null}
-          {bon?.status === 'completed' ? null : (
+          {bon?.status === 'completed' || ruecknahme ? null : (
             <CustomerCombobox id="pos-kunde" placeholder="Ohne Kunde (Barverkauf)" disabled={!darf || kasse.laeuft || signiert}
               value={kasse.kunde ? { id: kasse.kunde.id, customer_number: '', company_name: kasse.kunde.name } : null}
               onChange={(wahl) => void kasse.kundeWaehlen(wahl ? { id: wahl.id, name: wahl.company_name } : null)} />
@@ -230,10 +248,12 @@ export default function KasseSurface({ plan }: { plan: RenderPlan }): JSX.Elemen
         {bon?.status === 'completed' ? <div className="p-4"><Fertig key={bon.id} kasse={kasse} /></div> : (
           <>
             <div className="px-4">
-              {bon ? <Positionen kasse={kasse} bearbeiten={darf && !signiert ? (position) => setFenster({ art: 'position', position }) : undefined} />
+              {bon ? <Positionen kasse={kasse} bearbeiten={darf && !signiert && !ruecknahme ? (position) => setFenster({ art: 'position', position }) : undefined} />
                 : <p className="py-8 text-center text-sm text-muted-foreground">Artikel scannen oder antippen.</p>}
             </div>
-            {signiert ? <div className="p-4"><Callout variant="warning">Dieser Bon ist bezahlt und signiert, der Abschluss fehlt noch.</Callout></div> : null}
+            {ruecknahme ? <div className="p-4"><Callout variant="warning">
+              Diese Rücknahme zu Bon {bon?.original_nummer} ist noch nicht abgeschlossen. Erst danach auszahlen.</Callout></div> : null}
+            {signiert && !ruecknahme ? <div className="p-4"><Callout variant="warning">Dieser Bon ist bezahlt und signiert, der Abschluss fehlt noch.</Callout></div> : null}
             {/* Summe und Bezahlen bleiben bei langen Bons am unteren Rand sichtbar; es scrollt nur die Seite. */}
             <footer className="sticky bottom-0 space-y-3 rounded-b-md border-t bg-card p-4">
               {bon?.steuern.map((s) => (
@@ -242,7 +262,16 @@ export default function KasseSurface({ plan }: { plan: RenderPlan }): JSX.Elemen
               ))}
               <p className="flex items-baseline justify-between"><span className="font-medium">Summe</span>
                 <span className="text-3xl font-semibold tabular-nums" aria-live="polite">{euro(bon?.gesamt ?? 0)}</span></p>
-              {signiert ? (
+              {ruecknahme ? (
+                <>
+                  <Button type="button" size="touch-xl" className="w-full" disabled={gesperrt}
+                    onClick={() => void kasse.ruecknahmeFortsetzen()}>Rücknahme abschließen</Button>
+                  {signiert ? null : (
+                    <Button type="button" size="touch" variant="outline" className="w-full" disabled={gesperrt}
+                      onClick={() => setFenster({ art: 'abbrechen' })}>Abbrechen</Button>
+                  )}
+                </>
+              ) : signiert ? (
                 <Button type="button" size="touch-xl" className="w-full" disabled={gesperrt} onClick={abschlussWiederholen}>Abschluss wiederholen</Button>
               ) : (
                 <>
@@ -277,6 +306,7 @@ export default function KasseSurface({ plan }: { plan: RenderPlan }): JSX.Elemen
       {fenster?.art === 'bezahlen' ? <BezahlDialog kasse={kasse} zu={zu} /> : null}
       {fenster?.art === 'sachkunde' ? <SachkundeDialog kasse={kasse} zu={zu} /> : null}
       {fenster?.art === 'parken' || fenster?.art === 'abbrechen' ? <TextDialog kasse={kasse} art={fenster.art} zu={zu} /> : null}
+      {fenster?.art === 'bons' ? <BonsDialog kasse={kasse} darf={darf} zu={zu} /> : null}
       {fenster?.art === 'offene' ? <OffeneDialog kasse={kasse} offene={andereOffene} zu={zu} /> : null}
     </section>
   )

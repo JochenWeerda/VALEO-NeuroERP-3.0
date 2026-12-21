@@ -69,7 +69,13 @@ Steuerberatung und echter TSE bleibt Freigabekriterium.
 7. **Erloes bucht der Tagesabschluss**, nicht der einzelne Bon (keine Doppelbuchung).
 8. **Zahlarten zuerst bar und Karte.** Kauf auf Rechnung laeuft ueber Lieferschein und Rechnung.
 9. **Storno und Retoure brauchen eine eigene Signatur.** Die Umwandlung `pos_receipt` -> `pos_storno`/`pos_retoure`
-   uebernahm bisher die Signatur des Originals; sie ist gesperrt, bis K3 den eigenen Weg baut.
+   uebernahm frueher die Signatur des Originals. Seit K3 laeuft beides ueber `app/services/pos_ruecknahme.py`; ein
+   Kassenbon laesst sich gar nicht mehr umwandeln (auch nicht in Rechnung oder Gutschrift, siehe 7).
+10. **Grundlage jeder Ruecknahme ist der Originalbon.** Preis, Rabatt, Steuersatz und Charge kommen von dort. Storno
+    nur fuer den ganzen Bon und nur, solange nichts zurueckgegeben ist; sonst Rueckgabe bis zur Restmenge. Die letzte
+    Teilrueckgabe nimmt den Restbetrag, damit kein Cent stehen bleibt. Auf die Karte geht hoechstens zurueck, was mit
+    Karte bezahlt wurde. Nicht wieder verkaeufliche Ware geht nicht ins Lager.
+11. **DocFlow fuehrt Ruecknahmen positiv**, wie die Gutschrift. Negativ werden Betraege nur in Signatur und auf dem Bon.
 
 ## Schritte
 
@@ -84,6 +90,7 @@ Steuerberatung und echter TSE bleibt Freigabekriterium.
 
 ## Konsequenzen
 
+- `/pos/retoure` (Preise aus der Anfrage) und die alten Wege fuer pausierte Verkaeufe sind entfernt.
 - `/pos/checkout` bleibt der Weg fuer bereits offline kassierte Bons bis K5; es prueft keine Sachkunde.
 - Rabatt von Hand: Grenze je Kasse (`rabatt_max_prozent` der Kasseneinstellung, ohne Eintrag 0 %); darueber nur die Verkaufsleitung. Artikel mit Rabattsperre bekommen nie Rabatt.
 - Der Maskengenerator bekommt nur den neuen Bausteintyp `pos_workbench` (je ein Eintrag in `registry.ts`, `schema.ts` und `UniversalMaskRenderer.tsx`).

@@ -40,8 +40,10 @@ const zeit = (wert: string | null): string => (wert ? new Date(wert).toLocaleStr
 
 export type BonZeile = { art: 'mitte' | 'zeile' | 'paar' | 'summe' | 'klein' | 'trenner'; links: string; rechts?: string }
 
+export type Druckart = { nachdruck?: boolean }
+
 /** Inhalt des Bons, unabhängig vom Drucker: Browser und Bondrucker zeigen dieselben Angaben. */
-export function bonZeilen(b: BonBeleg): BonZeile[] {
+export function bonZeilen(b: BonBeleg, { nachdruck = false }: Druckart = {}): BonZeile[] {
   const zeilen: BonZeile[] = []
   const paar = (links: string, rechts: string): void => { zeilen.push({ art: 'paar', links, rechts }) }
   const trenner = (): void => { zeilen.push({ art: 'trenner', links: '' }) }
@@ -51,9 +53,13 @@ export function bonZeilen(b: BonBeleg): BonZeile[] {
     if (text) zeilen.push({ art: 'mitte', links: text })
   }
   trenner()
+  if (nachdruck) zeilen.push({ art: 'mitte', links: '*** NACHDRUCK ***' })
+  if (b.art !== 'verkauf') zeilen.push({ art: 'mitte', links: b.art === 'storno' ? 'STORNO' : 'RÜCKGABE' })
   paar('Bon', b.nummer)
   paar('Datum', zeit(b.tse?.ende ?? null))
   if (b.kunde) paar('Kunde', b.kunde)
+  if (b.original_nummer) paar('Zu Bon', b.original_nummer)
+  if (b.grund) paar('Grund', b.grund)
   trenner()
   for (const p of b.positionen) {
     zeilen.push({ art: 'zeile', links: p.bezeichnung ?? p.artikelnummer })
@@ -113,10 +119,10 @@ function qrBefehl(inhalt: string): number[] {
   ]
 }
 
-export function bonBytes(b: BonBeleg): Uint8Array {
+export function bonBytes(b: BonBeleg, art?: Druckart): Uint8Array {
   const aus: number[] = [ESC, 0x40, ESC, 0x74, 16] // Grundstellung, Zeichensatz WPC1252
   const schreibe = (text: string): void => { aus.push(...bytes(text), 0x0a) }
-  for (const z of bonZeilen(b)) {
+  for (const z of bonZeilen(b, art)) {
     if (z.art === 'trenner') schreibe('-'.repeat(BREITE))
     else if (z.art === 'paar' || z.art === 'summe') {
       const rechts = z.rechts ?? ''
@@ -144,8 +150,8 @@ async function qrSvg(inhalt: string): Promise<string> {
   return renderToStaticMarkup(createElement(QRCodeSVG, { value: inhalt, size: 140, level: 'L' }))
 }
 
-export async function bonHtml(b: BonBeleg): Promise<string> {
-  const inhalt = bonZeilen(b).map((z) => {
+export async function bonHtml(b: BonBeleg, art?: Druckart): Promise<string> {
+  const inhalt = bonZeilen(b, art).map((z) => {
     if (z.art === 'trenner') return '<hr>'
     const rechts = z.rechts === undefined ? '' : `<span>${escapeHtml(z.rechts)}</span>`
     return `<div class="${z.art}"><span>${escapeHtml(z.links)}</span>${rechts}</div>`
@@ -162,8 +168,8 @@ export async function bonHtml(b: BonBeleg): Promise<string> {
 }
 
 /** Eigener Rahmen statt neuem Fenster: kein Popup-Blocker, die Kasse bleibt im Vordergrund. */
-async function browserDruck(b: BonBeleg): Promise<void> {
-  const html = await bonHtml(b)
+async function browserDruck(b: BonBeleg, art?: Druckart): Promise<void> {
+  const html = await bonHtml(b, art)
   const rahmen = document.createElement('iframe')
   rahmen.title = `Bon ${b.nummer}`
   rahmen.setAttribute('aria-hidden', 'true')
@@ -233,10 +239,10 @@ export class BonDrucker {
   }
 
   /** Bon drucken: am verbundenen Bondrucker, sonst über den Druckdialog des Browsers. */
-  async drucken(b: BonBeleg): Promise<void> {
-    if (!this.sende) return browserDruck(b)
+  async drucken(b: BonBeleg, art?: Druckart): Promise<void> {
+    if (!this.sende) return browserDruck(b, art)
     try {
-      await this.sende(bonBytes(b))
+      await this.sende(bonBytes(b, art))
     } catch (fehler) {
       this.sende = null // Gerät weg: der nächste Versuch druckt über den Browser
       throw fehler

@@ -1,17 +1,13 @@
-"""POS: Retoure und Abgleich offline kassierter Bons.
+"""POS: Abgleich offline kassierter Bons.
 
-Beide Wege sind Geschaeftsvorfaelle an der Kasse und werden deshalb ueber den Fiskalisierungsdienst
-signiert (§ 146a AO) — derselbe Dienst, ueber den das Terminal online kassiert
-(``/pos/fiscalization/transactions/*``, ``domain_docflow.pos_fiscal_transactions``).
+Der Bon wird ueber den Fiskalisierungsdienst signiert (§ 146a AO) - derselbe Dienst wie beim Barverkauf
+(``app/services/pos_verkauf.py``). Rueckgabe und Storno laufen seit K3 ueber den Originalbon
+(``app/services/pos_ruecknahme.py``); der fruehere Weg ``/pos/retoure`` nahm Artikel und Preise aus der Anfrage.
 
-Bis zum 27.10.2026 antwortete ``/pos/checkout`` mit ``completed``, ohne irgendetwas zu speichern. Die
-Offline-Warteschlange des Terminals loeschte den Bon daraufhin lokal: Jeder offline kassierte Bon ging
-verloren. Die Retoure nahm den Mandanten aus dem Rumpf (Rueckfall Standardmandant), verschluckte
-Buchungsfehler und meldete trotzdem ``erfolgreich gebucht``.
-
-Jetzt gilt: Mandant aus dem Token; Erfolg nur, wenn signiert und gespeichert ist; sonst 422 (der Bon ist
-fachlich nicht buchbar und bleibt in der Warteschlange sichtbar) oder 503 (spaeter erneut versuchen).
-Beide Wege sind ueber eine Vorgangskennung idempotent — ein wiederholter Abgleich signiert nicht doppelt.
+Bis zum 27.10.2026 antwortete ``/pos/checkout`` mit ``completed``, ohne irgendetwas zu speichern. Jetzt gilt: Mandant
+aus dem Token; Erfolg nur, wenn signiert und gespeichert ist; sonst 422 (der Bon ist fachlich nicht buchbar und bleibt
+in der Warteschlange sichtbar) oder 503 (spaeter erneut versuchen). Die Kennung der Offline-Transaktion macht den Weg
+idempotent - ein wiederholter Abgleich signiert nicht doppelt.
 """
 from __future__ import annotations
 
@@ -21,7 +17,6 @@ from typing import Any, List, Optional
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
-from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
@@ -43,35 +38,6 @@ CENT = Decimal("0.01")
 #: Zahlarten der Kasse -> Zahlart der Fiskalisierung (wie ``payMap`` im Terminal).
 ZAHLART = {"bar": "CASH", "ec": "NON_CASH", "paypal": "NON_CASH", "b2b": "INTERNAL", "gift_card": "INTERNAL"}
 
-
-
-class RetourPosition(BaseModel):
-    artikelnr: str = Field(min_length=1)
-    bezeichnung: str
-    ean: Optional[str] = None
-    einzelpreis: Decimal = Field(ge=0)
-    menge: int = Field(gt=0)
-    grund: Optional[str] = None
-
-
-class RetourRequest(BaseModel):
-    #: Vom Client je Retoure einmal erzeugt; eine Wiederholung mit derselben Kennung bucht nicht doppelt.
-    vorgang_id: str = Field(min_length=8, max_length=100)
-    original_bon_nr: Optional[str] = None
-    kassierer: Optional[str] = None  # Anzeigename an der Kasse; zurechenbar ist der angemeldete Nutzer
-    positionen: List[RetourPosition] = Field(min_length=1)
-    zahlungsrueckerstattung: str = "bar"  # bar | ec | gift_card
-    gesamt: Decimal = Field(gt=0)
-
-
-class RetourResponse(BaseModel):
-    retoure_id: str
-    retoure_bon_nr: str
-    gesamt: float
-    status: str
-    signatur_zaehler: Optional[int] = None
-    simuliert: bool = False
-    message: str
 
 
 class KassenPosition(BaseModel):
@@ -170,117 +136,6 @@ def _signiere(service: FiscalizationService, command: FinishTransactionCommand):
     if ergebnis.state != "FINISHED":
         raise HTTPException(503, f"Signatur nicht abgeschlossen (Status {ergebnis.state}).")
     return ergebnis
-
-
-@router.post("/retoure", response_model=RetourResponse, summary="Retoure anlegen", dependencies=SCHREIBEN["VERKAUF"])
-async def create_retoure(
-    data: RetourRequest,
-    tenant_id: str = Depends(get_tenant_id),
-    db: Session = Depends(get_db),
-):
-    """Warenrueckgabe: signierter Kassenbeleg mit negativen Betraegen, danach Bestandszugang je Position."""
-    erstattung = _zahlart(data.zahlungsrueckerstattung)
-    zeilen: list[FiscalLine] = []
-    summe = Decimal("0")
-    for pos in data.positionen:
-        satz = _steuersatz_aus_stamm(db, tenant_id, pos.artikelnr)
-        brutto = (pos.einzelpreis * pos.menge).quantize(CENT)
-        summe += brutto
-        zeilen.append(FiscalLine(text=pos.bezeichnung, quantity=Decimal(pos.menge), gross_amount=-brutto, vat_rate=satz))
-    if not _gleich(summe, data.gesamt):
-        raise HTTPException(422, f"Summe der Positionen {summe:.2f} weicht vom Gesamtbetrag {data.gesamt:.2f} ab.")
-
-    lager = db.execute(
-        text("SELECT id FROM domain_inventory.warehouses WHERE tenant_id = :tid ORDER BY warehouse_code LIMIT 1"),
-        {"tid": tenant_id},
-    ).scalar()
-    if lager is None:
-        raise HTTPException(422, "Fuer diesen Mandanten ist kein Lager angelegt; die Retoure kann nicht eingelagert werden.")
-
-    service = FiscalizationService(db, tenant_id)
-    kasse = _kasse(service)
-    bon_nr = f"RET-{data.vorgang_id[-12:].upper()}"
-    signiert = _signiere(service, FinishTransactionCommand(
-        terminal_id=(kasse.get("settings") or {}).get("terminal_id") or kasse["client_id"],
-        cash_register_id=kasse["cash_register_id"],
-        client_id=kasse["client_id"],
-        transaction_id=data.vorgang_id,
-        transaction_type="RECEIPT",
-        lines=zeilen,
-        payments=[PaymentLine(method=erstattung, amount=-summe)],
-        receipt_number=bon_nr,
-    ))
-
-    try:
-        schon_gebucht = db.execute(
-            text(
-                "SELECT 1 FROM domain_inventory.inventory_stock_movements WHERE tenant_id = :tid "
-                "AND source_document_type = 'pos_retoure' AND source_document_id = :vorgang LIMIT 1"
-            ),
-            {"tid": tenant_id, "vorgang": data.vorgang_id},
-        ).first()
-        if schon_gebucht is None:
-            for pos in data.positionen:
-                eingefuegt = db.execute(
-                    text("""
-                        INSERT INTO domain_inventory.inventory_stock_movements
-                            (id, tenant_id, article_id, warehouse_id, movement_type, quantity, unit,
-                             reference_number, source_document_id, source_document_type, notes,
-                             previous_stock, new_stock, auto_created, ownership_type, created_at)
-                        SELECT
-                            gen_random_uuid()::text, :tenant_id, a.id, :lager, 'RETOURE', :qty,
-                            COALESCE(a.unit, 'ST'), :bon_nr, :vorgang, 'pos_retoure', :notes,
-                            COALESCE(a.current_stock, 0), COALESCE(a.current_stock, 0) + :qty,
-                            false, 'owned', NOW()
-                        FROM domain_inventory.articles a
-                        WHERE a.article_number = :artikelnr AND a.tenant_id = :tenant_id
-                        LIMIT 1
-                    """),
-                    {
-                        "tenant_id": tenant_id, "lager": lager, "qty": pos.menge, "vorgang": data.vorgang_id,
-                        "bon_nr": bon_nr, "notes": f"POS Retoure {bon_nr}: {pos.grund or 'Rückgabe'}",
-                        "artikelnr": pos.artikelnr,
-                    },
-                ).rowcount
-                if eingefuegt != 1:
-                    raise HTTPException(422, f"Artikel {pos.artikelnr} ist nicht bekannt.")
-                # Bestandsfortschreibung: erster freier Lagerplatz des Lagers, sofern dort Bestand gefuehrt wird.
-                db.execute(
-                    text("""
-                        UPDATE domain_inventory.bin_stock bs
-                        SET quantity_kg = bs.quantity_kg + :qty, last_movement_at = NOW()
-                        WHERE bs.article_id = (
-                            SELECT a.id FROM domain_inventory.articles a
-                            WHERE a.article_number = :artikelnr AND a.tenant_id = :tenant_id LIMIT 1
-                        )
-                        AND bs.tenant_id = :tenant_id
-                        AND bs.bin_id = (
-                            SELECT wb.id FROM domain_inventory.warehouse_bins wb
-                            JOIN domain_inventory.warehouse_zones wz ON wz.id = wb.zone_id
-                            WHERE wz.warehouse_id = :lager AND wb.is_blocked = false
-                            ORDER BY wb.bin_code
-                            LIMIT 1
-                        )
-                    """),
-                    {"qty": pos.menge, "artikelnr": pos.artikelnr, "tenant_id": tenant_id, "lager": lager},
-                )
-        db.commit()
-    except HTTPException:
-        db.rollback()
-        raise
-    except SQLAlchemyError as exc:
-        db.rollback()
-        raise HTTPException(503, "Retoure ist signiert, der Bestand konnte nicht gebucht werden; bitte erneut senden.") from exc
-
-    return RetourResponse(
-        retoure_id=data.vorgang_id,
-        retoure_bon_nr=bon_nr,
-        gesamt=float(summe),
-        status="completed",
-        signatur_zaehler=signiert.signature_counter,
-        simuliert=signiert.simulated,
-        message=f"Retoure {bon_nr} signiert und eingelagert. Rückerstattung via {data.zahlungsrueckerstattung}.",
-    )
 
 
 @router.post("/checkout", summary="Offline kassierten Bon nachtraeglich signieren",

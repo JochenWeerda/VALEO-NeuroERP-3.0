@@ -49,7 +49,6 @@ from app.services.inventory_movement_direction import (
     inbound_sql,
     outbound_sql,
 )
-from app.services.pos_compat_service import PosCompatService
 from app.services.inventory_compat_service import InventoryCompatService, FutterCompatService
 from app.services.annahme_service import AnnahmeService
 
@@ -2048,47 +2047,6 @@ async def lager_dashboard(
         "reorder_soon": int(low_stock_row * 1.5),
         "optimal_count": max(0, total_articles - low_stock_row),
     }
-
-
-# ---------------------------------------------------------------------------
-# POS Pausierte Verkäufe (Suspended Sales)
-# ---------------------------------------------------------------------------
-
-@router.get("/pos/suspended-sales", response_model=list[CompatBridgeOut], tags=["pos"], summary="Suspended sales auflisten")
-async def list_suspended_sales(
-    tenant_id: str = Depends(get_tenant_id),
-    db: Session = Depends(get_db),
-) -> list:
-    """Liste pausierter Verkauefe aus dem Document-Store (Typ pos_suspended_sale)."""
-    try:
-        docs = PosCompatService(db, tenant_id).list_suspended_sales()
-        return [
-            {
-                "id": d.get("id"),
-                "customer_name": d.get("customerName", ""),
-                "items": d.get("items", []),
-                "total": d.get("total", 0),
-                "suspended_at": d.get("suspendedAt") or d.get("createdAt"),
-                "status": d.get("status", "suspended"),
-            }
-            for d in docs
-        ]
-    except Exception:
-        return []
-
-
-@router.delete("/pos/suspended-sales/{sale_id}", status_code=204, tags=["pos"], response_class=Response, response_model=None, summary="Suspended sale löschen", dependencies=SCHREIBEN["VERKAUF"])
-async def delete_suspended_sale(
-    sale_id: str,
-    tenant_id: str = Depends(get_tenant_id),
-    db: Session = Depends(get_db),
-):
-    """Pausierten Verkauf loeschen — entfernt aus Document-Store."""
-    try:
-        PosCompatService(db, tenant_id).delete_suspended_sale(sale_id)
-    except Exception:  # noqa: BLE001 — POS-Pausierten-Verkauf-Löschung fehlgeschlagen; 204 wird trotzdem zurückgegeben (idempotent)
-        pass
-    return Response(status_code=204)
 
 
 # ---------------------------------------------------------------------------

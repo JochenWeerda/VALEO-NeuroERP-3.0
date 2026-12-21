@@ -388,6 +388,16 @@ class DocflowService:
             {"t": self.tenant_id, "f": doc_id, "r": relation_type},
         ).scalar() or 0)
 
+    @staticmethod
+    def _kein_kassenbon(source: dict[str, Any]) -> None:
+        """Bons der Kasse werden nicht umgewandelt: Den Erloes bucht der Tagesabschluss - eine Rechnung oder Gutschrift
+        daraus buchte ihn ein zweites Mal, und zwar als Forderung, obwohl bezahlt ist. Storno und Rueckgabe sind eigene
+        Vorgaenge mit eigener TSE-Signatur (§ 2 KassenSichV, ADR kasse-neuaufbau-20261221)."""
+        if source.get("source_system") == "kasse":
+            raise ValidationFailedError(
+                "Ein Kassenbon wird nicht umgewandelt: Seinen Erlös bucht der Tagesabschluss. Storno und Rückgabe "
+                "brauchen eine eigene TSE-Signatur und laufen über die Kasse.")
+
     def _pruefe_rechnungsweg(self, doc_id: str, source_type: str, relation_type: str) -> None:
         """Ein Auftrag wird direkt fakturiert oder ueber seine Lieferungen — nicht beides.
 
@@ -1495,6 +1505,7 @@ class DocflowService:
         relation = TRANSITIONS.get(source_type, {}).get(target_doc_type)
         if not relation:
             raise ValidationFailedError(f"Transition not allowed: {source_type} -> {target_doc_type}")
+        self._kein_kassenbon(source)
         self._pruefe_rechnungsweg(doc_id, source_type, relation)
         schon = self.umgewandelte_mengen(doc_id, relation)
         items = []
@@ -1532,6 +1543,7 @@ class DocflowService:
         relation_type = TRANSITIONS.get(source_type, {}).get(payload.target_doc_type)
         if not relation_type:
             raise ValidationFailedError(f"Transition not allowed: {source_type} -> {payload.target_doc_type}")
+        self._kein_kassenbon(source)
         self._pruefe_rechnungsweg(doc_id, source_type, relation_type)
         # Ein Auftrag kann mehrere Teillieferscheine und mehrere Rechnungen haben.
         schon = self.umgewandelte_mengen(doc_id, relation_type)

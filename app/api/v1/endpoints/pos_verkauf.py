@@ -19,6 +19,7 @@ from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFa
 from app.core.tenant import get_tenant_id
 from app.services.fiscalization.providers import FiscalProviderError
 from app.services.fiscalization.service import FiscalNotConfiguredError, FiscalTaxRateError
+from app.services.pos_ruecknahme import KassenRuecknahme
 from app.services.pos_verkauf import KassenVerkauf
 
 FEHLER: dict[Union[int, str], dict[str, Any]] = {
@@ -71,6 +72,25 @@ class ZahlungIn(BaseModel):
 class AbschlussIn(BaseModel):
     zahlungen: list[ZahlungIn] = Field(min_length=1, max_length=10)
     gegeben: Optional[Decimal] = Field(default=None, ge=0, description="Bar erhalten, fuer das Rueckgeld")
+
+
+class RueckgabePositionIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # Preis und Steuersatz stehen auf dem Originalbon
+
+    position: int = Field(ge=1, description="Position des Originalbons")
+    menge: Decimal = Field(gt=0, le=Decimal("1000000"))
+    einlagern: bool = Field(default=True, description="Ware ist wieder verkaeuflich und geht ins Lager")
+
+
+class RuecknahmeIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    art: Literal["retoure", "storno"]
+    vorgang: str = Field(min_length=8, max_length=100, description="Je Ruecknahme einmal erzeugt; bucht nur einmal")
+    grund: str = Field(min_length=3, max_length=300)
+    positionen: list[RueckgabePositionIn] = Field(
+        default_factory=list, max_length=200, description="Fuer die Rueckgabe; ein Storno nimmt den ganzen Bon zurueck")
+    erstattung: Literal["bar", "karte"] = Field(default="bar", description="Ein Storno geht auf die Zahlwege des Bons")
 
 
 class KassenartikelOut(BaseModel):
@@ -161,7 +181,11 @@ class BonTseOut(BaseModel):
 class BonOut(BaseModel):
     id: str
     nummer: str
+    art: Literal["verkauf", "storno", "retoure"]
     status: str
+    grund: Optional[str] = Field(default=None, description="Grund der Ruecknahme")
+    original_id: Optional[str] = None
+    original_nummer: Optional[str] = None
     version: int
     kunde_id: Optional[str] = None
     kunde: Optional[str] = None
@@ -192,8 +216,56 @@ class BonBelegOut(BonOut):
     fehlende_angaben: list[str] = Field(description="Pflichtangaben nach § 6 KassenSichV, die nicht gepflegt sind")
 
 
+class BonZeileOut(BaseModel):
+    id: str
+    nummer: str
+    art: Literal["verkauf", "storno", "retoure"]
+    status: str
+    datum: datetime
+    gesamt: Decimal
+    kunde: Optional[str] = None
+    kassiert_von: Optional[str] = None
+    original_nummer: Optional[str] = None
+    grund: Optional[str] = None
+
+
+class RestPositionOut(BaseModel):
+    position: int
+    artikelnummer: str
+    bezeichnung: Optional[str] = None
+    einheit: Optional[str] = None
+    charge: Optional[str] = None
+    menge: Decimal
+    gesamt_brutto: Decimal
+    rest_menge: Decimal
+    rest_brutto: Decimal
+
+
+class RuecknahmeZeileOut(BaseModel):
+    id: str
+    nummer: str
+    art: Literal["storno", "retoure"]
+    status: str
+    gesamt: Decimal
+
+
+class RuecknahmeStandOut(BaseModel):
+    id: str
+    nummer: str
+    status: str
+    kunde: Optional[str] = None
+    gesamt: Decimal
+    bezahlt_am: datetime
+    positionen: list[RestPositionOut]
+    hinderung: Optional[str] = Field(default=None, description="Grund, warum keine Ruecknahme moeglich ist")
+    storno_moeglich: bool
+    karte_offen: Decimal = Field(description="Betrag, der auf die Karte zurueckgehen kann")
+    ruecknahmen: list[RuecknahmeZeileOut]
+
+
 class OffenerBonOut(BaseModel):
     id: str
+    art: Literal["verkauf", "storno", "retoure"]
     doc_number: str
     total_gross: Decimal
     created_by: Optional[str] = None
@@ -212,6 +284,10 @@ def _kasse(tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db
         raise HTTPException(status_code=403, detail="Kassiert wird nur mit angemeldeter Person.")
     rollen = nutzer.get("roles") if isinstance(nutzer, dict) else getattr(nutzer, "roles", None)
     return KassenVerkauf(db, tenant_id, akteur, rabatt_frei=bool(effective_roles(rollen) & RABATT_FREI))
+
+
+def _ruecknahme(kasse: KassenVerkauf = Depends(_kasse)) -> KassenRuecknahme:
+    return KassenRuecknahme(kasse.db, kasse.tenant_id, kasse.akteur)
 
 
 @contextmanager
@@ -262,6 +338,14 @@ def warengruppen(kasse: KassenVerkauf = Depends(_kasse)) -> list[dict[str, Any]]
             dependencies=SCHREIBRECHT)
 def offene(kasse: KassenVerkauf = Depends(_kasse)) -> list[dict[str, Any]]:
     return kasse.offene()
+
+
+@router.get("/bons", response_model=list[BonZeileOut], summary="Abgeschlossene Bons (Nachdruck, Ruecknahme)",
+            dependencies=SCHREIBRECHT)
+def bons(suche: Optional[str] = Query(None, max_length=80, description="Bonnummer oder Kunde"),
+         art: Optional[Literal["verkauf", "ruecknahme"]] = Query(None), limit: int = Query(50, ge=1, le=200),
+         kasse: KassenVerkauf = Depends(_kasse)) -> list[dict[str, Any]]:
+    return kasse.bons(suche, art, limit)
 
 
 @router.post("", response_model=BonOut, status_code=201, summary="Bon mit der ersten Position beginnen",
@@ -323,3 +407,25 @@ def abbrechen(bon_id: str, body: AbbruchIn, kasse: KassenVerkauf = Depends(_kass
 def abschliessen(bon_id: str, body: AbschlussIn, kasse: KassenVerkauf = Depends(_kasse)) -> dict[str, Any]:
     with _fehlerweg(kasse):
         return kasse.abschliessen(bon_id, [z.model_dump() for z in body.zahlungen], body.gegeben)
+
+
+@router.get("/{bon_id}/ruecknahme", response_model=RuecknahmeStandOut,
+            summary="Restmengen des Bons fuer Rueckgabe oder Storno", dependencies=SCHREIBRECHT)
+def ruecknahme_stand(bon_id: str, kasse: KassenRuecknahme = Depends(_ruecknahme)) -> dict[str, Any]:
+    with _fehlerweg(kasse):
+        return kasse.stand(bon_id)
+
+
+@router.post("/{bon_id}/ruecknahme", response_model=BonOut,
+             summary="Ware zuruecknehmen oder Bon stornieren (eigene TSE-Signatur)", dependencies=SCHREIBRECHT)
+def zuruecknehmen(bon_id: str, body: RuecknahmeIn, kasse: KassenRuecknahme = Depends(_ruecknahme)) -> dict[str, Any]:
+    with _fehlerweg(kasse):
+        return kasse.zuruecknehmen(bon_id, art=body.art, grund=body.grund, vorgang=body.vorgang,
+                                   erstattung=body.erstattung, positionen=[p.model_dump() for p in body.positionen])
+
+
+@router.post("/{bon_id}/ruecknahme-fortsetzen", response_model=BonOut,
+             summary="Angefangene Ruecknahme signieren und buchen", dependencies=SCHREIBRECHT)
+def ruecknahme_fortsetzen(bon_id: str, kasse: KassenRuecknahme = Depends(_ruecknahme)) -> dict[str, Any]:
+    with _fehlerweg(kasse):
+        return kasse.fortsetzen(bon_id)

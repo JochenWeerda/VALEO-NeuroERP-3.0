@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1082,
+    "actions": 1084,
     "screens_with_actions": 500,
     "domains": 52
   },
@@ -22387,6 +22387,52 @@
         "navigationRoute": null,
         "command": null,
         "method": "PUT",
+        "permission": "pos.verkauf.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:pos/terminal:ruecknahme_buchen",
+      "label": "Rückgabe oder Storno buchen",
+      "description": "Rückgabe oder Storno buchen (pos/terminal)",
+      "category": "mask-action",
+      "domain": "pos",
+      "mask": "pos/terminal",
+      "intent_phrases": [
+        "Rückgabe oder Storno buchen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "pos/terminal",
+        "actionKey": "ruecknahme_buchen",
+        "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/ruecknahme",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "pos.verkauf.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:pos/terminal:ruecknahme_fortsetzen",
+      "label": "Rücknahme abschließen",
+      "description": "Rücknahme abschließen (pos/terminal)",
+      "category": "mask-action",
+      "domain": "pos",
+      "mask": "pos/terminal",
+      "intent_phrases": [
+        "Rücknahme abschließen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "pos/terminal",
+        "actionKey": "ruecknahme_fortsetzen",
+        "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/ruecknahme-fortsetzen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
         "permission": "pos.verkauf.write",
         "forbiddenForAgents": true,
         "dangerLevel": "moderate"

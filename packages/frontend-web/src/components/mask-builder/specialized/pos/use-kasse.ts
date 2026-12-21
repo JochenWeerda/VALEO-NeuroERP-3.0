@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { errorMessage } from '@/lib/record-utils'
-import { alsEingabe, posApi, type Bon, type PositionEingabe, type SachkundeVorlage, type Zahlung } from './pos-api'
+import { alsEingabe, posApi, type Bon, type PositionEingabe, type RuecknahmeEingabe, type SachkundeVorlage, type Zahlung } from './pos-api'
 
 const statusVon = (fehler: unknown): number | undefined =>
   (fehler as { response?: { status?: number } } | null)?.response?.status
@@ -65,7 +65,7 @@ export function useKasse() {
   const hinzu = async (artikelnummer: string): Promise<Bon> => {
     const stand = aktuell.current
     const neu: PositionEingabe = { artikelnummer, menge: '1', rabatt_prozent: null, charge: null }
-    if (!stand || stand.status !== 'draft') return posApi.beginnen([neu], stand ? null : vorgemerkt.current)
+    if (!stand || stand.status !== 'draft' || stand.art !== 'verkauf') return posApi.beginnen([neu], stand ? null : vorgemerkt.current)
     const zeilen = stand.positionen.map(alsEingabe)
     const gleich = zeilen.find((z) => z.artikelnummer === artikelnummer && z.rabatt_prozent === null && z.charge === null)
     if (gleich) gleich.menge = String(Math.round((Number(gleich.menge) + 1) * 1000) / 1000)
@@ -108,6 +108,9 @@ export function useKasse() {
     abbrechen: (grund: string) => einreihen(async () => { await posApi.abbrechen(offenerBon().id, grund); return null }),
     bezahlen: (zahlungen: Zahlung[], gegeben: string | null) =>
       einreihen(() => posApi.abschliessen(offenerBon().id, zahlungen, gegeben)),
+    /** Rückgabe oder Storno zu einem bezahlten Bon; angezeigt wird danach der neue Beleg. */
+    zuruecknehmen: (id: string, angaben: RuecknahmeEingabe) => einreihen(() => posApi.zuruecknehmen(id, angaben)),
+    ruecknahmeFortsetzen: () => einreihen(() => posApi.ruecknahmeFortsetzen(offenerBon().id)),
     /** Nach Signatur ohne Abschluss: der Server holt nur den Rest nach, die Zahlung steht schon im Bon. */
     oeffnen: (id: string) => einreihen(() => posApi.bon(id)),
     neu: () => zeige(null),
