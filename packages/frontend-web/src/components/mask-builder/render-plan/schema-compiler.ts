@@ -36,6 +36,7 @@ function compileField(
   return {
     key: field.key,
     label: field.label,
+    fieldSize: field.fieldSize,
     componentKind: fieldTypeToComponentKind(field.type, field.rowFields !== undefined || field.tableEditing !== undefined),
     dataPath: field.key,
     tabKey,
@@ -251,17 +252,20 @@ export function compileRenderPlan(
   schema: ScreenDefinition,
   context: CompileContext,
 ): RenderPlan {
+  const definitionErrors = validateScreenDefinition(schema)
+  const fieldSizeError = definitionErrors.find((error) => error.includes('invalid fieldSize'))
+  if (fieldSizeError) throw new Error(fieldSizeError)
   if (validateMaskVariantBinding(schema).length) {
     throw new Error('Invalid mask family binding')
   }
   if (!validTextFileDefinitions(schema)) throw new Error('Invalid text file content contract')
-  if (schema.listExperience !== undefined && validateScreenDefinition(schema).includes('listExperience is invalid')) {
+  if (schema.listExperience !== undefined && definitionErrors.includes('listExperience is invalid')) {
     throw new Error('Invalid declarative list experience')
   }
-  if (validateScreenDefinition(schema).includes('fileContent is invalid')) throw new Error('Invalid text file contract')
-  if (schema.specialized && validateScreenDefinition(schema).some(error => error.startsWith('specialized'))) throw new Error('Invalid native specialized contract')
-  if (schema.flowSpineWorkspace !== undefined && validateScreenDefinition(schema).includes('flowSpineWorkspace is invalid')) throw new Error('Invalid process workspace contract')
-  if (schema.flowSpineCatalog !== undefined && validateScreenDefinition(schema).includes('flowSpineCatalog is invalid')) throw new Error('Invalid process catalog contract')
+  if (definitionErrors.includes('fileContent is invalid')) throw new Error('Invalid text file contract')
+  if (schema.specialized && definitionErrors.some(error => error.startsWith('specialized'))) throw new Error('Invalid native specialized contract')
+  if (schema.flowSpineWorkspace !== undefined && definitionErrors.includes('flowSpineWorkspace is invalid')) throw new Error('Invalid process workspace contract')
+  if (schema.flowSpineCatalog !== undefined && definitionErrors.includes('flowSpineCatalog is invalid')) throw new Error('Invalid process catalog contract')
   const cacheKey = `${buildRenderPlanCacheKey(context)}::${schemaVolatility(schema)}`
   const cached = globalRenderPlanCache.get(cacheKey)
   if (cached && cached.screenId === schema.id) {

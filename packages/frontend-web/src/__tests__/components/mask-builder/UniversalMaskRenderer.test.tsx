@@ -120,6 +120,26 @@ describe('UniversalMaskRenderer', () => {
     expect(screen.queryByRole('button', { name: 'Audit' })).not.toBeInTheDocument()
   })
 
+  it('projects semantic field sizes without changing the entered value', () => {
+    const definition: ScreenDefinition = {
+      schemaVersion: 1,
+      id: 'inventory/semantic-field-sizes',
+      domain: 'inventory',
+      mode: 'detail',
+      title: 'Semantische Feldgroessen',
+      fields: [
+        { key: 'unit', label: 'Einheit', type: 'text', fieldSize: 'micro' },
+        { key: 'description', label: 'Beschreibung', type: 'text', fieldSize: 'full' },
+      ],
+    }
+
+    render(<UniversalMaskRenderer screen={definition} data={{ unit: 'kg', description: 'Ungekuerzte Fachinformation' }} />)
+
+    expect(screen.getByLabelText('Einheit').closest('[data-meridian-field]')).toHaveAttribute('data-field-size', 'micro')
+    expect(screen.getByLabelText('Beschreibung').closest('[data-meridian-field]')).toHaveAttribute('data-field-size', 'full')
+    expect(screen.getByLabelText('Beschreibung')).toHaveValue('Ungekuerzte Fachinformation')
+  })
+
   it('emits user overlay patches from the shared table column picker', () => {
     const definition: ScreenDefinition = {
       schemaVersion: 1,

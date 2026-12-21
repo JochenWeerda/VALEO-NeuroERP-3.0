@@ -1,0 +1,21 @@
+/*
+ * Semantische Feldbreiten des VALEO-Maskengenerators.
+ * Die Klasse steuert nur die Darstellung. maxLength und Fachvalidierung bleiben
+ * davon unberuehrt. Unter 640px nutzt jedes Feld die verfuegbare Breite.
+ */
+[data-meridian-field][data-field-size] {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+@media (min-width: 640px) {
+  [data-meridian-field][data-field-size="micro"] { max-inline-size: 9ch; }
+  [data-meridian-field][data-field-size="xs"] { max-inline-size: 12ch; }
+  [data-meridian-field][data-field-size="sm"] { max-inline-size: 17ch; }
+  [data-meridian-field][data-field-size="md"] { max-inline-size: 24ch; }
+  [data-meridian-field][data-field-size="lg"] { max-inline-size: 34ch; }
+  [data-meridian-field][data-field-size="xl"] { max-inline-size: 52ch; }
+  [data-meridian-field][data-field-size="wide"] { max-inline-size: 82ch; }
+  [data-meridian-field][data-field-size="full"] { max-inline-size: none; }
+  [data-meridian-field][data-field-size="adaptive"] { max-inline-size: max-content; }
+}

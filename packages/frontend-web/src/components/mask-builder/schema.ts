@@ -28,6 +28,7 @@ export type ScreenColumnNavigation = 'single' | 'listDetail' | 'listDetailDetail
 /** `tabs`: Register, eines sichtbar. `anchors`: alle Abschnitte untereinander, Register als Sprungmarken. */
 export type ScreenSectionNavigation = 'tabs' | 'anchors'
 export type ScreenDensity = 'comfortable' | 'compact' | 'expertDense'
+export type ScreenFieldSize = 'micro' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'wide' | 'full' | 'adaptive'
 export type ScreenContextRail = 'none' | 'audit' | 'copilot' | 'workflow' | 'combined'
 export type ScreenContextRailSection = 'audit' | 'workflow' | 'copilot' | 'collab'
 export type ScreenTableProfile = 'standard' | 'financial' | 'inventory' | 'audit'
@@ -131,6 +132,8 @@ export interface ScreenFieldDefinition {
   key: string
   label: string
   type: ScreenFieldType
+  /** Semantische Darstellungsbreite; begrenzt niemals die fachliche Eingabelaenge. */
+  fieldSize?: ScreenFieldSize
   required?: boolean
   readOnly?: boolean
   placeholder?: string
@@ -758,6 +761,22 @@ export function validateScreenDefinition(screen: ScreenDefinition): string[] {
     errors.push("layout.scrollPolicy is invalid")
   }
   if (!validTextFileDefinitions(screen)) errors.push('fileContent is invalid')
+
+  const validFieldSizes = new Set<ScreenFieldSize>(['micro', 'xs', 'sm', 'md', 'lg', 'xl', 'wide', 'full', 'adaptive'])
+  const validateFieldSizes = (fields: ScreenFieldDefinition[]): void => {
+    for (const field of fields) {
+      if (field.fieldSize !== undefined && !validFieldSizes.has(field.fieldSize)) {
+        errors.push(`field ${field.key} has invalid fieldSize: ${String(field.fieldSize)}`)
+      }
+      validateFieldSizes(field.rowFields ?? [])
+      validateFieldSizes(field.createFields ?? [])
+    }
+  }
+  validateFieldSizes([
+    ...(screen.fields ?? []),
+    ...(screen.tabs ?? []).flatMap((tab) => tab.fields ?? []),
+    ...(screen.actions ?? []).flatMap((action) => action.inputFields ?? []),
+  ])
 
   if (screen.schemaVersion !== 1) errors.push('schemaVersion must be 1')
   if (!screen.id) errors.push('id is required')

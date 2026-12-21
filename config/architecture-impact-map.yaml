@@ -151,6 +151,13 @@ classes:
     description: "Frontend-Routen, Masken, ScreenDefinitions, Navigation."
     globs:
       - "packages/frontend-web/src/pages/**"
+      - "packages/frontend-web/src/components/mask-builder/**"
+      - "packages/frontend-web/src/__tests__/components/mask-builder/**"
+      - "packages/frontend-web/src/__tests__/render-plan/**"
+      - "packages/frontend-web/src/styles/density.css"
+      - "packages/frontend-web/src/styles/field-sizes.css"
+      - "packages/frontend-web/src/index.css"
+      - "packages/frontend-web/scripts/check-mask-*.mjs"
       - "**/screen_definitions*"
       - "**/mask*"
       - "packages/frontend-web/src/app/navigation/**"

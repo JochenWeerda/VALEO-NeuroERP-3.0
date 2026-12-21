@@ -10,6 +10,12 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
+## M2-SEMANTISCHE-FELDGROESSEN-20261221 — zur CI-Abnahme, Codex
+
+Meilenstein M2. Ziel: Die im Forschungsbericht definierten semantischen Feldgrößen `micro` bis `full` und `adaptive` als typisierten ScreenDefinition-Vertrag durch Compiler und UniversalMaskRenderer führen. Dateibesitz: `schema.ts`, Renderplan-Feldabbildung, `FastFormRenderer`, eigene Feldgrößen-CSS, der eng begrenzte Chromium-Schritt in `e2e-critical.yml`, die fehlenden Maskenpfade der Architecture-Impact-Map, das vom Preflight verlangte generierte Belegvertrag-Schema und fokussierte Frontendtests sowie zugehörige Dokumentation. Abnahme: unbekannte Größen stoppen in der Validierung, Compiler erhält die Größe, Desktop begrenzt kurze Fachfelder ohne Eingabelängenbegrenzung und kleine Viewports fallen auf volle verfügbare Breite zurück. Keine Maskenmigration, Datenbank-, Laufzeit- oder Containeränderung. Claudes PR #465 bleibt unberührt.
+
+Stand 21.12.2026: 30 fokussierte Vitest-Fälle, TypeScript und ESLint grün. Architecture-Impact vollständig gemappt, alle neun DB-freien Generatorchecks grün. Der lokale Chromium-Download ist in der Cloud gesperrt; deshalb ist die Geometrieprüfung als blockierender Schritt der PR-CI verdrahtet und noch nicht als bestanden gewertet.
+
 ## M2-ERGONOMIE-DICHTE-20261221 — gemergt (#460, c444123b9), Codex
 
 Forschungsbericht, density.css und Dichteprüfung. Scrollvertrag separat in #459.
