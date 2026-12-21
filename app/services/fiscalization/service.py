@@ -9,6 +9,7 @@ from uuid import uuid4
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.business_time import business_date_at
 from app.finance.steuerschluessel import schluessel_auswahl
 
 from .contracts import (
@@ -236,6 +237,19 @@ class FiscalizationService:
         self.db.commit()
         return result
 
+    def cancel(self, command: FinishTransactionCommand) -> FiscalTransactionResult:
+        """Belegabbruch: Transaktion ohne Umsatz beenden. Ein abgeschlossener Bon wird nicht abgebrochen."""
+        existing = self.stored_transaction(command.transaction_id)
+        if existing and existing["state"] == "CANCELLED":
+            return self._stored_result(existing)
+        if existing and existing["state"] == "FINISHED":
+            raise ValueError("Der Bon ist bereits signiert und kann nur storniert werden.")
+        leer = command.model_copy(update={"lines": [], "payments": []})
+        result = self.provider().cancel(leer)
+        self._persist_transaction(leer, result)
+        self.db.commit()
+        return result
+
     def close_cash_point(self, command: CashPointClosingCommand) -> ProviderResult:
         row = self.db.execute(
             text(
@@ -350,7 +364,7 @@ class FiscalizationService:
                          THEN (payment_breakdown->>'BAR')::numeric ELSE 0 END), 0) AS cash_total,
                        COALESCE(SUM(CASE WHEN payment_breakdown ? 'KARTE'
                          THEN (payment_breakdown->>'KARTE')::numeric ELSE 0 END), 0) AS card_total,
-                       COUNT(*) FILTER (WHERE state <> 'FINISHED') AS incomplete_count
+                       COUNT(*) FILTER (WHERE state NOT IN ('FINISHED', 'CANCELLED')) AS incomplete_count
                 FROM domain_docflow.pos_fiscal_transactions
                 WHERE tenant_id = :tenant_id
                   AND business_date = :business_date
@@ -447,6 +461,10 @@ class FiscalizationService:
                  CAST(:provider_response AS jsonb), :simulated, NOW(), NOW())
                 ON CONFLICT (tenant_id, transaction_id) DO UPDATE SET
                   state = EXCLUDED.state,
+                  -- Der Bon beginnt mit der ersten Position; Betrag, Zahlung und Nummer stehen erst am Ende fest.
+                  gross_total = EXCLUDED.gross_total,
+                  payment_breakdown = EXCLUDED.payment_breakdown,
+                  receipt_number = COALESCE(EXCLUDED.receipt_number, pos_fiscal_transactions.receipt_number),
                   vat_breakdown = EXCLUDED.vat_breakdown,
                   provider_reference = EXCLUDED.provider_reference,
                   signature = EXCLUDED.signature,
@@ -467,7 +485,7 @@ class FiscalizationService:
                 "terminal_id": command.terminal_id,
                 "cash_register_id": command.cash_register_id,
                 "client_id": command.client_id,
-                "business_date": (result.started_at or now).date(),
+                "business_date": business_date_at(result.started_at or now),  # Betriebszeitzone, nicht UTC
                 "transaction_type": command.transaction_type,
                 "state": result.state,
                 "receipt_number": command.receipt_number,

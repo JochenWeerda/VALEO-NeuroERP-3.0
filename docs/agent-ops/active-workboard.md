@@ -10,7 +10,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
-## M2-SEMANTISCHE-FELDGROESSEN-20261221 — zur CI-Abnahme, Codex
+## KASSE-NEUAUFBAU-20261221 — in Arbeit, Claude
+
+Nutzerauftrag 21.12.2026. [ADR](../adr/adr-kasse-neuaufbau-20261221.md) mit den Schritten K1 bis K6. K1 (Zweig `claude/kasse-k1-20261221`): Verkaufsdienst und API. Dateibesitz: `app/services/pos_verkauf.py`, `app/api/v1/endpoints/pos_verkauf.py`, `app/services/fiscalization/`, `tests/test_pos_verkauf.py`; in K2 `components/mask-builder/specialized/pos/` und ein Eintrag in `specialized/registry.ts`. Codex: Der Maskengenerator (Compiler, Renderplan, Renderer, Feldgrößen, Dichte) bleibt unberührt.
+
+## M2-SEMANTISCHE-FELDGROESSEN-20261221 — gemergt (#467, 7f032aae4), Codex
 
 Meilenstein M2. Ziel: Die im Forschungsbericht definierten semantischen Feldgrößen `micro` bis `full` und `adaptive` als typisierten ScreenDefinition-Vertrag durch Compiler und UniversalMaskRenderer führen. Dateibesitz: `schema.ts`, Renderplan-Feldabbildung, `FastFormRenderer`, eigene Feldgrößen-CSS, der eng begrenzte Chromium-Schritt in `e2e-critical.yml`, die fehlenden Maskenpfade der Architecture-Impact-Map, das vom Preflight verlangte generierte Belegvertrag-Schema und fokussierte Frontendtests sowie zugehörige Dokumentation. Abnahme: unbekannte Größen stoppen in der Validierung, Compiler erhält die Größe, Desktop begrenzt kurze Fachfelder ohne Eingabelängenbegrenzung und kleine Viewports fallen auf volle verfügbare Breite zurück. Keine Maskenmigration, Datenbank-, Laufzeit- oder Containeränderung. Claudes PR #465 bleibt unberührt.
 
