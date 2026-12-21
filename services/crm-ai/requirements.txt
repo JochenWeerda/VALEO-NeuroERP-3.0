@@ -28,7 +28,8 @@ numpy==1.24.3
 matplotlib==3.8.0
 seaborn==0.12.2
 xgboost==1.7.6
-lightgbm==4.6.0
+# LightGBM war ungenutzt und wurde wegen CVE-2026-92786 entfernt. Ein
+# Vertragstest verhindert, dass Pin und Import unbemerkt auseinanderlaufen.
 spacy==3.7.2
 # transformers und torch waren CVE-Pins (5.10.0 / 2.13.0), werden im Dienst
 # aber nicht importiert. Die HTTP-Endpunkte sind Simulation. ADR-071:
