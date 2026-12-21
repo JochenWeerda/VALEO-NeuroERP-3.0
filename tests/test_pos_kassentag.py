@@ -16,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from test_pos_ruecknahme import _verkauft, _zurueck
 from test_pos_verkauf import _beginnen, _setzen, k  # noqa: F401 - k ist die Fixture
 
+from app.core.business_time import business_today
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
 from app.services.fiscalization.providers import FiscalProviderError, SimulationProvider
 from app.services.fiscalization.service import FiscalizationService
@@ -65,7 +66,7 @@ def _bewegen(tage, art, betrag, zweck="bank", vorgang=None):
 
 def _gestern(k):  # noqa: F811
     k["sql"]("UPDATE domain_pos.pos_tagesabschluesse SET datum = :d WHERE tenant_id = :t AND status <> 'ABGESCHLOSSEN'",
-             d=(date.today() - timedelta(days=1)).isoformat())
+             d=(business_today() - timedelta(days=1)).isoformat())
     k["sql"]("UPDATE domain_docflow.pos_fiscal_transactions SET business_date = business_date - 1 WHERE tenant_id = :t")
 
 
