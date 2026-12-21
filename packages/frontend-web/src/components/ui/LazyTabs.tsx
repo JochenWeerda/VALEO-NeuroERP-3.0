@@ -64,7 +64,7 @@ export function LazyTabs({ value, tabs, defaultValue, onValueChange, className, 
       {tabs.map((tab) => {
         const shouldRender = tab.lazy === false || tab.key === activeTab || (tab.keepAlive === true && visited.has(tab.key))
         return (
-          <TabsContent key={tab.key} value={tab.key} forceMount={tab.keepAlive && shouldRender ? true : undefined} hidden={tab.key !== activeTab} className="mt-4">
+          <TabsContent data-scroll-tab={tab.key} key={tab.key} value={tab.key} forceMount={tab.keepAlive && shouldRender ? true : undefined} hidden={tab.key !== activeTab} className="mt-4">
             {shouldRender ? (typeof tab.content === 'function' ? tab.content() : tab.content) : null}
           </TabsContent>
         )

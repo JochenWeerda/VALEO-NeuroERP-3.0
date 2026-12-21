@@ -124,7 +124,7 @@ export function VirtualDataTable<T extends Record<string, unknown>>({
   if (isTouch) {
     return (
       <div className="rounded-md border border-border" data-testid="virtual-data-table">
-        <div ref={parentRef} className="relative overflow-auto p-2" style={{ height: bodyHeight }}>
+        <div data-scroll-body="" ref={parentRef} className="relative overflow-auto p-2" style={{ height: bodyHeight }}>
           <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
             {renderedItems.map((virtualRow) => {
               const row = data[virtualRow.index]
@@ -171,10 +171,10 @@ export function VirtualDataTable<T extends Record<string, unknown>>({
             Klickbare Zeilen machen daraus ein Raster (grid), damit Zeilen fokussierbar und auswaehlbar sind. */}
         <div
           className="min-w-full"
-          style={{ width: 'max-content' }}
           role={onRowClick ? 'grid' : 'table'}
           aria-rowcount={data.length + 1}
           aria-colcount={columns.length}
+          style={{ width: "max-content", "--mask-column-count": columns.length } as React.CSSProperties}
         >
           {/* Header and body reserve the same scrollbar gutter: columns stay aligned and the
               body's vertical scrollbar cannot push the rows into a second horizontal scrollbar. */}
@@ -217,6 +217,7 @@ export function VirtualDataTable<T extends Record<string, unknown>>({
             })}
           </div>
           <div
+            data-scroll-body=""
             ref={parentRef}
             className="relative overflow-y-auto overflow-x-hidden"
             style={{ height: bodyHeight, scrollbarGutter: 'stable' }}

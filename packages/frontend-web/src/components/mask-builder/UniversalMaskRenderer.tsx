@@ -1,3 +1,5 @@
+import { resolveScrollPolicy } from "./scroll-policy"
+import { useMaskScroll } from "./runtime/useMaskScroll"
 import { lazy, Suspense, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 const FlowSpineWorkspaceSurface = lazy(() => import('./runtime/FlowSpineWorkspaceSurface'))
 import { FlowSpineCatalogRenderer } from './renderers/FlowSpineCatalogRenderer'
@@ -258,6 +260,7 @@ function RenderFromPlan({
     }),
   ]))
   const [activeTab, setActiveTab] = useState<string | undefined>(requestedSectionKey)
+  useMaskScroll(container, plan.screenId, plan.shell.scrollPolicy)
   const [locateField, setLocateField] = useState<string | undefined>(undefined)
   useEffect(() => {
     setActiveTab(requestedSectionKey)
@@ -538,12 +541,12 @@ function RenderFromPlan({
           requestedSectionKey={activeTab}
           onRequestHandled={() => setActiveTab(undefined)}
         >
-          {pageBody}
+          {plan.shell.scrollPolicy?.verticalOwner === "content" ? <div data-scroll-content="" className={classes.root}>{pageBody}</div> : pageBody}
         </SectionPageRenderer>
       ) : (
         <>
           {renderHeader(false, plan.shell.stickyHeader)}
-          {pageBody}
+          {plan.shell.scrollPolicy?.verticalOwner === "content" ? <div data-scroll-content="" className={classes.root}>{pageBody}</div> : pageBody}
           {statusAfterFields ? null : registerTabs}
         </>
       )}
@@ -620,6 +623,8 @@ function RenderFromScreen({
   onAction?: (_actionKey: string, _payload: Record<string, unknown>) => void | Promise<void>
   screenContext?: ScreenContext
 }): JSX.Element {
+  const scrollRoot = useRef<HTMLDivElement>(null)
+  useMaskScroll(scrollRoot, screen.id, resolveScrollPolicy(screen))
   const classes = layoutClasses(screen.layout?.preferredMode ?? 'desktopDense', screen.layout?.density ?? 'compact')
   const boundRoot = conditionRoot(screenContext)
   const dispatchAction = (key: string, actionPayload: Record<string, unknown>) => {
@@ -637,6 +642,7 @@ function RenderFromScreen({
   return (
     <div
       className={classes.root}
+      ref={scrollRoot}
       data-screen-definition={screen.id}
       data-mask-family={screen.maskVariant?.family}
       data-mask-base-version={screen.maskVariant?.baseVersion}

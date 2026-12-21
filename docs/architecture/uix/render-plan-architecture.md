@@ -72,6 +72,7 @@ Invalidierung bei Logout oder `schemaVersion`-Wechsel.
 - Tabs: Schnittmenge Schema ∩ `summary.available_tabs`
 - Tabellen: `virtualized: true`, `pageSize ≤ 50`, `serverPagination: true`
 - Lookups: min 2 Zeichen, max 25 Treffer, Cache 15min, Debounce 300ms
+- P0: [One View – One Scroll](one-view-one-scroll.md) gilt für neue und bestehende Masken. Der Compiler übernimmt `layout.scrollPolicy` in `RenderPlan.shell`.
 - Meridian: `ScreenDefinition.layout.floorplan`, `density`, `contextRail`,
   `tableProfile`, `summaryPlacement` und Sticky-Regionen werden in
   `RenderPlan.shell` uebernommen. `actions[].zone`/`keyboardShortcut` und

@@ -63,6 +63,7 @@ export interface RenderShellPlan {
   tableProfile: ScreenTableProfile
   summaryPlacement: ScreenSummaryPlacement
   statusPlacement: 'beforeFields' | 'afterFields'
+  scrollPolicy?: import("../scroll-policy").ScrollPolicy
   stickyHeader: boolean
   stickyFooter: boolean
   summaryEndpoint?: string

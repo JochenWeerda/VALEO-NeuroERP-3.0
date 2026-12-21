@@ -88,7 +88,7 @@ export function ColumnLayoutRenderer({ pattern, columns, source }: {
       <div className="grid gap-3" style={{ gridTemplateColumns: grid }}>
         {columns.map((column, index) => <section key={column.key} id={`${id}-${index}`}
           aria-label={column.title} hidden={!visible.includes(column)}
-          className="min-w-0 overflow-auto" tabIndex={-1}>
+          data-scroll-column="" className="min-w-0 overflow-auto" tabIndex={-1}>
           {column.content}
         </section>)}
       </div>
