@@ -82,7 +82,7 @@ try {
   await page.getByRole('link', { name: 'Info-Karte' }).waitFor()
   await page.getByRole('button', { name: 'POI-Karte' }).click()
   await page.getByRole('dialog', { name: /OpenStreetMap/ }).waitFor()
-  const folder = x => `<Folder><name>A</name><Placemark><name>&lt;b&gt;Test&lt;/b&gt;</name><Point><coordinates>${x},53</coordinates></Point></Placemark></Folder>`
+  const folder = x => `<Folder><name>A</name><Placemark><name>&lt;b&gt;Test ${x}&lt;/b&gt;</name><Point><coordinates>${x},53</coordinates></Point></Placemark></Folder>`
   await page.locator('input[type=file]').setInputFiles({ name: 'test.kml', mimeType: 'application/xml',
     buffer: Buffer.from(`<kml>${folder(7)}${folder(8)}</kml>`) })
   await page.getByText('OpenStreetMap laden').waitFor()
@@ -102,7 +102,24 @@ try {
     assert.ok(tiles > 0)
     assert.match(await popup.innerText(), expected)
   }
-  await checkPopup(/A · <b>Test<\/b>/)
+  await checkPopup(/A · <b>Test 8<\/b>/)
+
+  // Hiding the last visible layer must also discard the open popup and map consent.
+  await page.getByRole('button', { name: 'Alle Ebenen ausblenden' }).click()
+  await page.getByText(/0 sichtbar/).waitFor()
+  assert.equal(await page.locator('canvas, .maplibregl-popup-content, summary').count(), 0)
+  assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 0)
+  const beforeRestore = tiles
+  await page.getByRole('button', { name: 'Alle Ebenen einblenden' }).click()
+  await page.getByText(/2 sichtbar/).waitFor()
+  await page.getByText('OpenStreetMap laden').waitFor()
+  assert.equal(await page.getByRole('checkbox', { checked: true }).count(), 2)
+  assert.equal(await page.locator('summary').count(), 2)
+  assert.equal(await page.locator('canvas').count(), 0)
+  assert.equal(tiles, beforeRestore)
+  await page.getByRole('checkbox').last().uncheck()
+  await page.getByText('OpenStreetMap laden').click()
+  await checkPopup(/A · <b>Test 7<\/b>/)
 
   // A malformed replacement must remove the old map and details before retry.
   await page.locator('input[type=file]').setInputFiles({
