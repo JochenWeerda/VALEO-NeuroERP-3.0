@@ -1,3 +1,4 @@
+import { lengthHints, suggestField } from './layout-optimizer'
 import { resolveScrollPolicy } from "../scroll-policy"
 import {
   resolveContextRailSections,
@@ -32,11 +33,13 @@ function compileField(
   order: number,
   tabKey?: string,
   performanceLookupMinChars = DEFAULT_LOOKUP_MIN_CHARS,
+  hints?: ReadonlyMap<string, number>,
 ): RenderFieldPlan {
   return {
     key: field.key,
     label: field.label,
     fieldSize: field.fieldSize,
+    ...(hints ? suggestField(field, hints.get(field.key)) : {}),
     componentKind: fieldTypeToComponentKind(field.type, field.rowFields !== undefined || field.tableEditing !== undefined),
     dataPath: field.key,
     tabKey,
@@ -266,7 +269,8 @@ export function compileRenderPlan(
   if (schema.specialized && definitionErrors.some(error => error.startsWith('specialized'))) throw new Error('Invalid native specialized contract')
   if (schema.flowSpineWorkspace !== undefined && definitionErrors.includes('flowSpineWorkspace is invalid')) throw new Error('Invalid process workspace contract')
   if (schema.flowSpineCatalog !== undefined && definitionErrors.includes('flowSpineCatalog is invalid')) throw new Error('Invalid process catalog contract')
-  const cacheKey = `${buildRenderPlanCacheKey(context)}::${schemaVolatility(schema)}`
+  const hints = context.featureFlags?.flags?.semanticLayout === true ? lengthHints(schema) : undefined
+  const cacheKey = `${buildRenderPlanCacheKey(context)}::${schemaVolatility(schema)}${hints ? JSON.stringify([...hints]) : ''}`
   const cached = globalRenderPlanCache.get(cacheKey)
   if (cached && cached.screenId === schema.id) {
     return cached
@@ -307,7 +311,7 @@ export function compileRenderPlan(
   const tabContent: Record<string, RenderTabContentPlan> = {}
 
   const rootFields = (schema.fields ?? []).map((field, index) =>
-    compileField(field, index, undefined, lookupMinChars),
+    compileField(field, index, undefined, lookupMinChars, hints),
   )
   for (const field of rootFields) {
     fieldsByKey[field.key] = field
@@ -336,7 +340,7 @@ export function compileRenderPlan(
 
   for (const tab of visibleTabDefs) {
     const tabFields = (tab.fields ?? []).map((field, index) =>
-      compileField(field, index, tab.key, lookupMinChars),
+      compileField(field, index, tab.key, lookupMinChars, hints),
     )
     fieldsByTab[tab.key] = tabFields
     for (const field of tabFields) {

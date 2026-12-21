@@ -81,7 +81,9 @@ jobs:
 
       - name: Verify semantic mask field sizes in Chromium
         working-directory: packages/frontend-web
-        run: node scripts/check-mask-field-sizes.mjs
+        run: |
+          node scripts/check-mask-field-sizes.mjs
+          node scripts/check-mask-layout.mjs
 
       - name: Start Test-Keycloak und Testkennungen
         run: bash scripts/ci/e2e_keycloak.sh

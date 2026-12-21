@@ -170,6 +170,7 @@ export interface RenderFieldPlan {
   createFields?: ScreenFieldDefinition[]
   key: string
   label: string
+  group?: import('./layout-optimizer').FieldGroup
   fieldSize?: ScreenFieldDefinition['fieldSize']
   componentKind: RenderComponentKind
   dataPath: string

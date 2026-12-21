@@ -1,0 +1,22 @@
+slice_id: M2-LAYOUT-HINTS
+title: Optionale Feldgrößen und Layoutvorschläge nach PR 467
+owner: Codex Cloud
+status: zur Abnahme
+created_at: 2026-12-21
+goal: Breiten und Gruppen anhand vorhandener Metadaten ableiten, Bedienfolge beibehalten.
+file_ownership:
+  - packages/frontend-web/src/components/mask-builder/render-plan/layout-optimizer.ts
+  - packages/frontend-web/src/components/mask-builder/render-plan/schema-compiler.ts
+  - packages/frontend-web/src/components/mask-builder/render-plan/types.ts
+  - packages/frontend-web/src/components/mask-builder/renderers/FastFormRenderer.tsx
+  - packages/frontend-web/src/__tests__/render-plan/layout-optimizer.test.ts
+  - packages/frontend-web/tests/e2e/field-audit.ts
+  - packages/frontend-web/tests/e2e/meridian-visual-audit.spec.ts
+  - packages/frontend-web/scripts/check-mask-layout.mjs
+  - packages/frontend-web/scripts/semantic-layout-fixture.jsx
+  - .github/workflows/e2e-critical.yml
+  - config/architecture-impact-map.yaml
+acceptance:
+  - Standardplan und explizite Größen bleiben erhalten.
+  - Größen, Gruppen, Aktionsrechte und Tabellenhöhe per Vitest prüfen.
+  - Browserfixture für 1, 5, 12 und 150 Positionen mit Gegenproben.

@@ -10,9 +10,9 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
-## M2-LAYOUT-HINTS — reserviert, Codex Cloud (codex/m2-layout-hints)
+## M2-LAYOUT-HINTS — zur Abnahme, Codex Cloud (codex/m2-layout-hints)
 
-Offener Folgeauftrag aus #467. Besitz: Renderplan-Helfer, Compiler, FastFormRenderer, Meridian-Prüfung, eigene Tests und Übergabe. Abnahme: optionale automatische Breiten und Gruppen, stabile Layoutvorschläge, unveränderte Standardmaske, Geometrie im Browser. Risiko: kurze Felder mit Bedienicons. Keine DB oder lokale Laufzeit.
+Offener Folgeauftrag aus #467. Besitz: Renderplan-Helfer, Compiler, FastFormRenderer, Meridian-Prüfung, eigene Tests und Übergabe. Abnahme: optionale automatische Breiten und Gruppen, stabile Layoutvorschläge, unveränderte Standardmaske, Geometrie im Browser. Risiko: kurze Felder mit Bedienicons. Keine DB oder lokale Laufzeit. [Übergabe](handshakes/codex-layout-hints-20261221.md)
 
 ## M2-SEMANTISCHE-FELDGROESSEN-20261221 — zur CI-Abnahme, Codex
 

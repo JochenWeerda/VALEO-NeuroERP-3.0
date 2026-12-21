@@ -1,3 +1,4 @@
+import { auditFields } from './field-audit'
 import { auditScroll } from "./scroll-audit"
 /**
  * Meridian Visual-Audit fuer repraesentative native Masken.
@@ -332,6 +333,9 @@ async function assertNoViewportOverflow(page: Page): Promise<void> {
 
 async function captureAuditedSurface(page: Page, c: MeridianCase, viewport: ViewportCase, testInfo: TestInfo): Promise<void> {
   const findings = await page.getByTestId(`screen-${c.screenId}`).evaluate(auditScroll)
+  const fields = await page.getByTestId(`screen-${c.screenId}`).evaluate(auditFields)
+  await testInfo.attach("field-audit", { body: JSON.stringify(fields), contentType: "application/json" })
+  if (process.env.VALEO_FIELDS_CALIBRATED === "1") expect(fields).toEqual([])
   await testInfo.attach("scroll-audit", { body: JSON.stringify(findings), contentType: "application/json" })
   if (process.env.VALEO_SCROLL_CALIBRATED === "1") expect(findings).toEqual([])
   const qc = await assessContentQuality(page)
