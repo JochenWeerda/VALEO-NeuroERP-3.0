@@ -65522,6 +65522,7 @@
             "app/services/llm_gateway.py",
             "app/services/mandantenantrag.py",
             "app/services/portal_tenant_directory.py",
+            "app/services/pos_verkauf.py",
             "app/services/studio_entity_commands.py",
             "app/services/studio_entity_simulation.py",
             "app/services/studio_migration.py",

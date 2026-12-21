@@ -16,7 +16,8 @@ describe('UIX zentrale Runtime und Restmasken', () => {
     expect(page).toContain('Verwerfen')
     expect(page).not.toMatch(/size="sm"/)
     expect(read('../../components/list/AdvancedFilters.tsx')).not.toMatch(/size="sm"/)
-    expect(read('../../components/mask-builder/ListReport.tsx')).toContain('data-global-button-handler="ignore"')
+    // Der globale Klick-Abfang hielt Export-, Druck- und Loeschknoepfe vor ihrer eigenen Funktion auf (entfernt 21.12.2026).
+    expect(read('../../layouts/DashboardLayout.tsx')).not.toContain('GlobalButtonHandler')
   })
 
   // Runtime46-Altlast (STUDIO-UMBAU-RUNTIME46): prueft die fruehere handgebaute Seite; it.fails wird rot, sobald sie wieder passt.
@@ -28,7 +29,6 @@ describe('UIX zentrale Runtime und Restmasken', () => {
     expect(ablage).toContain('useTouchDevice')
     expect(ablage).toContain('{!isTouch ? (')
     expect(ablage).toContain('handleExport')
-    expect(ablage).toContain('data-global-button-handler="ignore"')
     expect(ablage).toContain('handleDownload')
     expect(ablage).toContain('min-h-touch')
     expect(ablage).not.toMatch(/size="sm"/)

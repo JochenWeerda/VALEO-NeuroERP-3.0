@@ -292,7 +292,6 @@ const ListReport = <TItem extends object = Record<string, unknown>>({
               variant="outline"
               onClick={onExport}
               className="min-h-touch gap-2 touch-manipulation"
-              data-global-button-handler="ignore"
             >
               <Download className="h-4 w-4" />
               {t('crud.actions.export')}

@@ -8,6 +8,7 @@ from app.core.screen_definitions_finance_capture import build_debtor_capture
 from app.core.screen_definitions_feed_workbench import build_feed_workbench
 from app.core.screen_definitions_stamm import build_feed_einzel_create, build_feed_misch_create
 
+from app.core.screen_definitions_pos_workbench import build_pos_terminal
 from app.core.screen_definitions_intake_weighing import build_scale_create, build_weighing_tickets
 
 from app.core.cockpit_overview_parent import (
@@ -1709,25 +1710,6 @@ def build_pos_tagesabschluss_enhanced_screen_definition() -> dict[str, Any]:
     )
 
 
-def build_pos_terminal_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
-    return build_stamm_list_screen(
-        screen_id="pos/terminal",
-        domain="pos",
-        title="Terminal",
-        subtitle="pos",
-        endpoint="/api/v1/pos/dsfinvk/export",
-        row_route=None,
-        columns=columns,
-        actions=[stamm_list_export_action()],
-        row_actions=[],
-        purpose="Terminal im pos-Bereich finden und auswerten.",
-        prompts=["Zeige Terminal.", _FILTER_LIST_PROMPT],
-        bundle="pos",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
-    )
-
-
 def build_pos_tse_journal_screen_definition() -> dict[str, Any]:
     columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
     return build_stamm_list_screen(
@@ -3349,7 +3331,7 @@ BATCH15_SCREEN_BUILDERS: dict[str, Any] = {
     "pos/retoure": build_pos_retoure_screen_definition,
     "pos/suspended-sales": build_pos_suspended_sales_screen_definition,
     "pos/tagesabschluss-enhanced": build_pos_tagesabschluss_enhanced_screen_definition,
-    "pos/terminal": build_pos_terminal_screen_definition,
+    "pos/terminal": build_pos_terminal,
     "pos/tse-journal": build_pos_tse_journal_screen_definition,
     "pos/uebernahme-kasse": build_pos_uebernahme_kasse_screen_definition,
     "preise/historie": build_preise_historie_screen_definition,

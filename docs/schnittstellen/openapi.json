@@ -27821,6 +27821,155 @@
         "title": "Body_upload_pdf_api_v1_agrar_grundfutter_analysen_upload_pdf_post",
         "type": "object"
       },
+      "BonBelegOut": {
+        "properties": {
+          "fehlende_angaben": {
+            "description": "Pflichtangaben nach § 6 KassenSichV, die nicht gepflegt sind",
+            "items": {
+              "type": "string"
+            },
+            "title": "Fehlende Angaben",
+            "type": "array"
+          },
+          "gegeben": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gegeben"
+          },
+          "gesamt": {
+            "title": "Gesamt",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kunde": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kunde"
+          },
+          "kunde_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kunde Id"
+          },
+          "netto": {
+            "title": "Netto",
+            "type": "string"
+          },
+          "notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notiz"
+          },
+          "nummer": {
+            "title": "Nummer",
+            "type": "string"
+          },
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/BonPositionOut"
+            },
+            "title": "Positionen",
+            "type": "array"
+          },
+          "rueckgeld": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rueckgeld"
+          },
+          "sachkunde": {
+            "$ref": "#/components/schemas/BonSachkundeOut"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "steuer": {
+            "title": "Steuer",
+            "type": "string"
+          },
+          "steuern": {
+            "items": {
+              "$ref": "#/components/schemas/BonSteuerOut"
+            },
+            "title": "Steuern",
+            "type": "array"
+          },
+          "tse": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BonTseOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verkaeufer": {
+            "$ref": "#/components/schemas/VerkaeuferOut"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "zahlungen": {
+            "items": {
+              "$ref": "#/components/schemas/BonZahlungOut"
+            },
+            "title": "Zahlungen",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "nummer",
+          "status",
+          "version",
+          "positionen",
+          "steuern",
+          "netto",
+          "steuer",
+          "gesamt",
+          "zahlungen",
+          "sachkunde",
+          "verkaeufer",
+          "fehlende_angaben"
+        ],
+        "title": "BonBelegOut",
+        "type": "object"
+      },
       "BonOut": {
         "properties": {
           "gegeben": {
@@ -27841,6 +27990,17 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "kunde": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kunde"
           },
           "kunde_id": {
             "anyOf": [
@@ -28005,6 +28165,18 @@
             "title": "Preis Brutto",
             "type": "string"
           },
+          "rabatt_gewaehlt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Handrabatt; leer: Preisfindung",
+            "title": "Rabatt Gewaehlt"
+          },
           "rabatt_prozent": {
             "title": "Rabatt Prozent",
             "type": "string"
@@ -28156,6 +28328,10 @@
             "title": "Transaktion",
             "type": "string"
           },
+          "transaktionsnummer": {
+            "title": "Transaktionsnummer",
+            "type": "string"
+          },
           "zustand": {
             "title": "Zustand",
             "type": "string"
@@ -28164,6 +28340,7 @@
         "required": [
           "zustand",
           "transaktion",
+          "transaktionsnummer",
           "kasse",
           "beginn",
           "simuliert"
@@ -94692,6 +94869,96 @@
         "title": "KSTAbschlussRequest",
         "type": "object"
       },
+      "KachelOut": {
+        "properties": {
+          "artikelnummer": {
+            "title": "Artikelnummer",
+            "type": "string"
+          },
+          "bestand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestand"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "bild": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bild"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "hinderung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Grund, warum der Artikel nicht verkaeuflich ist",
+            "title": "Hinderung"
+          },
+          "preis_brutto": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preis Brutto"
+          },
+          "sachkunde_noetig": {
+            "title": "Sachkunde Noetig",
+            "type": "boolean"
+          },
+          "warengruppe": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warengruppe"
+          }
+        },
+        "required": [
+          "artikelnummer",
+          "bezeichnung",
+          "sachkunde_noetig"
+        ],
+        "title": "KachelOut",
+        "type": "object"
+      },
       "KalkulationsSchritt": {
         "properties": {
           "bezeichnung": {
@@ -95164,6 +95431,17 @@
           "rabatt_prozent": {
             "title": "Rabatt Prozent",
             "type": "string"
+          },
+          "rabatt_sperrgrund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rabatt Sperrgrund"
           },
           "sachkunde_noetig": {
             "title": "Sachkunde Noetig",
@@ -178853,6 +179131,74 @@
         "title": "VerifyPlanResponse",
         "type": "object"
       },
+      "VerkaeuferOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ort": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ort"
+          },
+          "plz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Plz"
+          },
+          "steuernummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Steuernummer"
+          },
+          "strasse": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strasse"
+          },
+          "ust_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ust Id"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "VerkaeuferOut",
+        "type": "object"
+      },
       "Verkaufseinheit": {
         "properties": {
           "anzahl": {
@@ -184188,7 +184534,7 @@
             "$ref": "#/components/schemas/OberwarengruppeOut"
           },
           "warengruppe": {
-            "$ref": "#/components/schemas/WarengruppeOut"
+            "$ref": "#/components/schemas/app__api__v1__endpoints__warengruppen__WarengruppeOut"
           }
         },
         "required": [
@@ -184197,67 +184543,6 @@
           "hauptwarengruppe"
         ],
         "title": "WarengruppeHierarchieOut",
-        "type": "object"
-      },
-      "WarengruppeOut": {
-        "properties": {
-          "aktiv": {
-            "title": "Aktiv",
-            "type": "boolean"
-          },
-          "bezeichnung": {
-            "title": "Bezeichnung",
-            "type": "string"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "gruppe_nr": {
-            "title": "Gruppe Nr",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "mengeneinheitengruppe_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mengeneinheitengruppe Id"
-          },
-          "mengeneinheitengruppe_nr": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mengeneinheitengruppe Nr"
-          },
-          "ober_id": {
-            "title": "Ober Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "gruppe_nr",
-          "bezeichnung",
-          "ober_id",
-          "aktiv",
-          "created_at"
-        ],
-        "title": "WarengruppeOut",
         "type": "object"
       },
       "WarengruppenProfilAuswahl": {
@@ -196925,6 +197210,24 @@
         "title": "PaymentLine",
         "type": "object"
       },
+      "app__api__v1__endpoints__pos_verkauf__WarengruppeOut": {
+        "properties": {
+          "artikel": {
+            "title": "Artikel",
+            "type": "integer"
+          },
+          "warengruppe": {
+            "title": "Warengruppe",
+            "type": "string"
+          }
+        },
+        "required": [
+          "warengruppe",
+          "artikel"
+        ],
+        "title": "WarengruppeOut",
+        "type": "object"
+      },
       "app__api__v1__endpoints__production_control__TransitionIn": {
         "properties": {
           "reason": {
@@ -197469,6 +197772,67 @@
           "payload"
         ],
         "title": "IntakeIn",
+        "type": "object"
+      },
+      "app__api__v1__endpoints__warengruppen__WarengruppeOut": {
+        "properties": {
+          "aktiv": {
+            "title": "Aktiv",
+            "type": "boolean"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "gruppe_nr": {
+            "title": "Gruppe Nr",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mengeneinheitengruppe_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mengeneinheitengruppe Id"
+          },
+          "mengeneinheitengruppe_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mengeneinheitengruppe Nr"
+          },
+          "ober_id": {
+            "title": "Ober Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "gruppe_nr",
+          "bezeichnung",
+          "ober_id",
+          "aktiv",
+          "created_at"
+        ],
+        "title": "WarengruppeOut",
         "type": "object"
       },
       "app__api__v1__endpoints__webhook_system__WebhookCreate": {
@@ -383568,6 +383932,104 @@
         ]
       }
     },
+    "/api/v1/pos/verkauf/kacheln": {
+      "get": {
+        "operationId": "kacheln_api_v1_pos_verkauf_kacheln_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "suche",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Suche"
+            }
+          },
+          {
+            "in": "query",
+            "name": "warengruppe",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Warengruppe"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kunde_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kunde Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KachelOut"
+                  },
+                  "title": "Response Kacheln Api V1 Pos Verkauf Kacheln Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Artikelkacheln mit Kassenpreis",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
     "/api/v1/pos/verkauf/offene": {
       "get": {
         "operationId": "offene_api_v1_pos_verkauf_offene_get",
@@ -383608,6 +384070,51 @@
           }
         ],
         "summary": "Offene und geparkte Bons",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/verkauf/warengruppen": {
+      "get": {
+        "operationId": "warengruppen_api_v1_pos_verkauf_warengruppen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/app__api__v1__endpoints__pos_verkauf__WarengruppeOut"
+                  },
+                  "title": "Response Warengruppen Api V1 Pos Verkauf Warengruppen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Warengruppen der Kasse",
         "tags": [
           "pos"
         ]
@@ -383784,6 +384291,58 @@
           }
         ],
         "summary": "Bon bezahlen, signieren und ausbuchen",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/verkauf/{bon_id}/beleg": {
+      "get": {
+        "operationId": "beleg_api_v1_pos_verkauf__bon_id__beleg_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bon_id",
+            "required": true,
+            "schema": {
+              "title": "Bon Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BonBelegOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Druckdaten des bezahlten Bons (§ 6 KassenSichV)",
         "tags": [
           "pos"
         ]
@@ -420097,7 +420656,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/WarengruppeOut"
+                    "$ref": "#/components/schemas/app__api__v1__endpoints__warengruppen__WarengruppeOut"
                   },
                   "title": "Response List Warengruppen Api V1 Stammdaten Warengruppen Get",
                   "type": "array"
@@ -420144,7 +420703,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WarengruppeOut"
+                  "$ref": "#/components/schemas/app__api__v1__endpoints__warengruppen__WarengruppeOut"
                 }
               }
             },
@@ -420781,7 +421340,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WarengruppeOut"
+                  "$ref": "#/components/schemas/app__api__v1__endpoints__warengruppen__WarengruppeOut"
                 }
               }
             },
@@ -420836,7 +421395,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WarengruppeOut"
+                  "$ref": "#/components/schemas/app__api__v1__endpoints__warengruppen__WarengruppeOut"
                 }
               }
             },

@@ -723,7 +723,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `pos/retoure` | Retoure | pos | niedrig | — | `GET /api/v1/masks/pos/retoure/agent-contract` |
 | `pos/suspended-sales` | Suspended sales | pos | niedrig | — | `GET /api/v1/masks/pos/suspended-sales/agent-contract` |
 | `pos/tagesabschluss-enhanced` | Tagesabschluss enhanced | pos | niedrig | — | `GET /api/v1/masks/pos/tagesabschluss-enhanced/agent-contract` |
-| `pos/terminal` | Terminal | pos | niedrig | — | `GET /api/v1/masks/pos/terminal/agent-contract` |
+| `pos/terminal` | Kasse | pos | mittel | — | `GET /api/v1/masks/pos/terminal/agent-contract` |
 | `pos/tse-journal` | Tse journal | pos | niedrig | — | `GET /api/v1/masks/pos/tse-journal/agent-contract` |
 | `pos/uebernahme-kasse` | Uebernahme kasse | pos | niedrig | — | `GET /api/v1/masks/pos/uebernahme-kasse/agent-contract` |
 | `preise/historie` | Historie | preise | niedrig | — | `GET /api/v1/masks/preise/historie/agent-contract` |
@@ -25451,9 +25451,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `pos/terminal` — Terminal
+### `pos/terminal` — Kasse
 
-**Zweck:** Terminal im pos-Bereich finden und auswerten.
+**Zweck:** Ware am Tresen bar oder mit Karte verkaufen, signierten Bon ausgeben.
 
 | | |
 |---|---|
@@ -25465,18 +25465,25 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/pos/dsfinvk/export`
+- `offene` → `/api/v1/pos/verkauf/offene`
+- `kacheln` → `/api/v1/pos/verkauf/kacheln`
 
 **Beispiel-Prompts:**
 
-- Zeige Terminal.
-- Filtere die Liste.
+- Öffne die Kasse.
+- Zeige geparkte Bons.
 
 **Actions:**
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+| `bon_beginnen` | Bon beginnen | moderate | nein | `/api/v1/pos/verkauf` |
+| `positionen_setzen` | Positionen ändern | moderate | nein | `/api/v1/pos/verkauf/{bon_id}/positionen` |
+| `kunde_setzen` | Kunde zuordnen | moderate | nein | `/api/v1/pos/verkauf/{bon_id}/kunde` |
+| `sachkunde_vorlage` | Sachkundenachweis erfassen | moderate | nein | `/api/v1/pos/verkauf/{bon_id}/sachkunde-vorlage` |
+| `bon_parken` | Bon parken | moderate | nein | `/api/v1/pos/verkauf/{bon_id}/parken` |
+| `bon_abbrechen` | Bon abbrechen | moderate | nein | `/api/v1/pos/verkauf/{bon_id}/abbrechen` |
+| `bon_abschliessen` | Bezahlen | moderate | nein | `/api/v1/pos/verkauf/{bon_id}/abschliessen` |
 
 ---
 

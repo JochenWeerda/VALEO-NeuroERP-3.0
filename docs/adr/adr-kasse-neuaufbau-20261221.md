@@ -85,5 +85,5 @@ Steuerberatung und echter TSE bleibt Freigabekriterium.
 ## Konsequenzen
 
 - `/pos/checkout` bleibt der Weg fuer bereits offline kassierte Bons bis K5; es prueft keine Sachkunde.
-- Rabatt je Position ist in K1 nur auf 0 bis 100 % begrenzt; Rabattsperre des Artikels und Grenze je Rolle folgen in K2.
-- Codex: Der Maskengenerator wird nicht geaendert; K2 bringt nur einen Eintrag in `specialized/registry.ts`.
+- Rabatt von Hand: Grenze je Kasse (`rabatt_max_prozent` der Kasseneinstellung, ohne Eintrag 0 %); darueber nur die Verkaufsleitung. Artikel mit Rabattsperre bekommen nie Rabatt.
+- Der Maskengenerator bekommt nur den neuen Bausteintyp `pos_workbench` (je ein Eintrag in `registry.ts`, `schema.ts` und `UniversalMaskRenderer.tsx`).

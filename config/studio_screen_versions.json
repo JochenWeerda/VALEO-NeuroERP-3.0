@@ -7489,11 +7489,9 @@
       "version": "1.0.0"
     },
     "pos/terminal": {
-      "definition_hash": "b5ea358fe370f7926f646bb007183458f7ed3e1188db2bfc5187990fa2c143d9",
+      "definition_hash": "66ae1f59f65fa0724d757b9010c93a09bc7cc9a8babfd3575eab932ff8388722",
       "gates_passed": [
-        "A",
         "B",
-        "C",
         "E"
       ],
       "studio_draft_clean": true,

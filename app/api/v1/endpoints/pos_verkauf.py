@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from app.api.v1.endpoints.docflow import _akteur, get_current_user
 from app.api.v1.endpoints.psm_sachkunde import VorlageIn
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
+from app.auth.deps import effective_roles
 from app.core.database import get_db
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
 from app.core.tenant import get_tenant_id
@@ -26,6 +27,8 @@ FEHLER: dict[Union[int, str], dict[str, Any]] = {
     503: {"description": "TSE nicht erreichbar oder nicht eingerichtet"}}
 router = APIRouter(prefix="/pos/verkauf", tags=["pos"], responses=FEHLER)
 SCHREIBRECHT = SCHREIBEN["VERKAUF"]
+#: Verkaufsleitung: Rabatte ohne die Grenze der Kassenkonfiguration.
+RABATT_FREI = frozenset({"SALES_ADMIN", "admin"})
 
 
 class PositionIn(BaseModel):
@@ -82,6 +85,24 @@ class KassenartikelOut(BaseModel):
     chargenpflicht: bool
     charge: Optional[str] = None
     sachkunde_noetig: bool
+    rabatt_sperrgrund: Optional[str] = None
+
+
+class KachelOut(BaseModel):
+    artikelnummer: str
+    bezeichnung: str
+    einheit: Optional[str] = None
+    warengruppe: Optional[str] = None
+    bild: Optional[str] = None
+    bestand: Optional[Decimal] = None
+    preis_brutto: Optional[Decimal] = None
+    sachkunde_noetig: bool
+    hinderung: Optional[str] = Field(default=None, description="Grund, warum der Artikel nicht verkaeuflich ist")
+
+
+class WarengruppeOut(BaseModel):
+    warengruppe: str
+    artikel: int
 
 
 class BonPositionOut(BaseModel):
@@ -92,6 +113,7 @@ class BonPositionOut(BaseModel):
     einheit: Optional[str] = None
     preis_brutto: Decimal
     rabatt_prozent: Decimal
+    rabatt_gewaehlt: Optional[Decimal] = Field(default=None, description="Handrabatt; leer: Preisfindung")
     steuersatz: Decimal
     gesamt_brutto: Decimal
     charge: Optional[str] = None
@@ -125,6 +147,7 @@ class BonSachkundeOut(BaseModel):
 class BonTseOut(BaseModel):
     zustand: str
     transaktion: str
+    transaktionsnummer: str
     kasse: str
     seriennummer: Optional[str] = None
     signatur: Optional[str] = None
@@ -141,6 +164,7 @@ class BonOut(BaseModel):
     status: str
     version: int
     kunde_id: Optional[str] = None
+    kunde: Optional[str] = None
     notiz: Optional[str] = None
     positionen: list[BonPositionOut]
     steuern: list[BonSteuerOut]
@@ -152,6 +176,20 @@ class BonOut(BaseModel):
     rueckgeld: Optional[Decimal] = None
     sachkunde: BonSachkundeOut
     tse: Optional[BonTseOut] = None
+
+
+class VerkaeuferOut(BaseModel):
+    name: str
+    strasse: Optional[str] = None
+    plz: Optional[str] = None
+    ort: Optional[str] = None
+    ust_id: Optional[str] = None
+    steuernummer: Optional[str] = None
+
+
+class BonBelegOut(BonOut):
+    verkaeufer: VerkaeuferOut
+    fehlende_angaben: list[str] = Field(description="Pflichtangaben nach § 6 KassenSichV, die nicht gepflegt sind")
 
 
 class OffenerBonOut(BaseModel):
@@ -172,7 +210,8 @@ def _kasse(tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db
     akteur = _akteur(nutzer)
     if not akteur:
         raise HTTPException(status_code=403, detail="Kassiert wird nur mit angemeldeter Person.")
-    return KassenVerkauf(db, tenant_id, akteur)
+    rollen = nutzer.get("roles") if isinstance(nutzer, dict) else getattr(nutzer, "roles", None)
+    return KassenVerkauf(db, tenant_id, akteur, rabatt_frei=bool(effective_roles(rollen) & RABATT_FREI))
 
 
 @contextmanager
@@ -204,6 +243,21 @@ async def artikel(code: str = Query(..., min_length=1, max_length=80), menge: De
         return await kasse.artikel(code, menge, kunde_id)
 
 
+@router.get("/kacheln", response_model=list[KachelOut], summary="Artikelkacheln mit Kassenpreis",
+            dependencies=SCHREIBRECHT)
+async def kacheln(suche: Optional[str] = Query(None, max_length=80), warengruppe: Optional[str] = Query(None, max_length=200),
+                  kunde_id: Optional[str] = Query(None, max_length=64),
+                  kasse: KassenVerkauf = Depends(_kasse)) -> list[dict[str, Any]]:
+    with _fehlerweg(kasse):
+        return await kasse.kacheln(suche, warengruppe, kunde_id)
+
+
+@router.get("/warengruppen", response_model=list[WarengruppeOut], summary="Warengruppen der Kasse",
+            dependencies=SCHREIBRECHT)
+def warengruppen(kasse: KassenVerkauf = Depends(_kasse)) -> list[dict[str, Any]]:
+    return kasse.warengruppen()
+
+
 @router.get("/offene", response_model=list[OffenerBonOut], summary="Offene und geparkte Bons",
             dependencies=SCHREIBRECHT)
 def offene(kasse: KassenVerkauf = Depends(_kasse)) -> list[dict[str, Any]]:
@@ -221,6 +275,13 @@ async def beginnen(body: BeginnIn, kasse: KassenVerkauf = Depends(_kasse)) -> di
 def bon(bon_id: str, kasse: KassenVerkauf = Depends(_kasse)) -> dict[str, Any]:
     with _fehlerweg(kasse):
         return kasse.bon(bon_id)
+
+
+@router.get("/{bon_id}/beleg", response_model=BonBelegOut, summary="Druckdaten des bezahlten Bons (§ 6 KassenSichV)",
+            dependencies=SCHREIBRECHT)
+def beleg(bon_id: str, kasse: KassenVerkauf = Depends(_kasse)) -> dict[str, Any]:
+    with _fehlerweg(kasse):
+        return kasse.beleg(bon_id)
 
 
 @router.put("/{bon_id}/positionen", response_model=BonOut, summary="Positionen des offenen Bons ersetzen",

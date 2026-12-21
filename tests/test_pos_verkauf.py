@@ -251,6 +251,8 @@ def test_artikel_ueber_strichcode_kunde_rabatt_und_version(k):
     with pytest.raises(ValidationFailedError, match="Steuerschlüssel"):
         _beginnen(k, ("SYN-OHNE", 1))
     k["db"].rollback()
+    k["sql"]("UPDATE domain_docflow.pos_fiscal_provider_configs SET settings = '{\"rabatt_max_prozent\": 10}' "
+             "WHERE tenant_id = :t")
     bon = _beginnen(k, ("4006381333931", 1, {"rabatt_prozent": D("10")}))
     assert bon["positionen"][0]["gesamt_brutto"] == D("9.62")
     mit_kunde = asyncio.run(k["kasse"].kunde_setzen(bon["id"], k["kunde"]))
@@ -324,11 +326,85 @@ def test_schnittstelle_uebersetzt_fehler_und_nimmt_keinen_preis_an(k):
     assert client.put(f"{bon}/positionen", json={"positionen": [position], "version": 1}).status_code == 409
     assert client.post(f"{bon}/parken", json={"notiz": "Hof"}).json()["notiz"] == "Hof"
     assert client.get("/pos/verkauf/offene").json()[0]["notiz"] == "Hof"
+    assert client.get("/pos/verkauf/kacheln", params={"suche": "zange"}).json()[0]["preis_brutto"] == "9.98"
+    assert client.get("/pos/verkauf/warengruppen").status_code == 200
+    assert client.get(f"{bon}/beleg").status_code == 409
     assert client.put(f"{bon}/kunde", json={"kunde_id": k["kunde"]}).json()["kunde_id"] == k["kunde"]
     fertig = client.post(f"{bon}/abschliessen", json=zahlen)
     assert fertig.status_code == 200 and D(fertig.json()["rueckgeld"]) == 1
     assert client.get(bon).json()["status"] == "completed"
+    assert client.get(f"{bon}/beleg").json()["verkaeufer"]["name"] == k["t"]
     assert client.post(f"{bon}/abbrechen", json={"grund": "zu spät"}).status_code == 409
     k["sql"]("DELETE FROM domain_docflow.pos_fiscal_provider_configs WHERE tenant_id = :t")
     assert client.post("/pos/verkauf", json={"positionen": [{**position, "artikelnummer": "SYN-ZANGE"}]}
                        ).status_code == 503
+
+
+# ── K2: Kacheln, Rabattgrenze, Bondruck ───────────────────────────────────────
+
+def _rabatt(k, bon, prozent, kasse=None, nr="SYN-ZANGE"):
+    return asyncio.run((kasse or k["kasse"]).positionen_setzen(
+        bon["id"], [{"artikelnummer": nr, "menge": D("1"), "rabatt_prozent": D(str(prozent))}]))
+
+
+def test_kacheln_zeigen_den_kassenpreis_oder_den_grund(k):
+    k["sql"]("UPDATE domain_inventory.articles SET warengruppe = 'Werkzeug' WHERE tenant_id = :t "
+             "AND article_number = 'SYN-ZANGE'")
+    alle = {z["artikelnummer"]: z for z in asyncio.run(k["kasse"].kacheln())}
+    assert len(alle) == 5
+    assert (alle["SYN-ZANGE"]["preis_brutto"], alle["SYN-ZANGE"]["bestand"]) == (D("9.98"), 10)
+    assert alle["SYN-PROFI"]["sachkunde_noetig"] and not alle["SYN-FUTTER"]["sachkunde_noetig"]
+    assert alle["SYN-OHNE"]["preis_brutto"] is None and "Steuerschlüssel" in alle["SYN-OHNE"]["hinderung"]
+    assert [z["artikelnummer"] for z in asyncio.run(k["kasse"].kacheln("drahtz"))] == ["SYN-ZANGE"]
+    assert asyncio.run(k["kasse"].kacheln("%")) == []  # Platzhalter sucht woertlich
+    assert [z["artikelnummer"] for z in asyncio.run(k["kasse"].kacheln(warengruppe="Werkzeug"))] == ["SYN-ZANGE"]
+    assert {"warengruppe": "Werkzeug", "artikel": 1} in k["kasse"].warengruppen()
+
+    bon = _beginnen(k, ("SYN-ZANGE", 1))
+    k["kasse"].abschliessen(bon["id"], _bar("9.98"))
+    assert asyncio.run(k["kasse"].kacheln())[0]["artikelnummer"] == "SYN-ZANGE"  # oft verkauft steht vorn
+
+
+def test_handrabatt_nur_bis_zur_grenze_der_kasse(k):
+    bon = _beginnen(k, ("SYN-ZANGE", 1))
+    with pytest.raises(ValidationFailedError, match="über der Grenze dieser Kasse"):
+        _rabatt(k, bon, 5)
+    k["db"].rollback()
+    k["sql"]("UPDATE domain_docflow.pos_fiscal_provider_configs SET settings = '{\"rabatt_max_prozent\": 5}' "
+             "WHERE tenant_id = :t")
+    assert _rabatt(k, bon, 5)["positionen"][0]["rabatt_gewaehlt"] == 5
+    with pytest.raises(ValidationFailedError, match="Verkaufsleitung"):
+        _rabatt(k, bon, "5.5")
+    k["db"].rollback()
+    leitung = KassenVerkauf(k["db"], k["t"], "chefin", rabatt_frei=True)
+    assert _rabatt(k, bon, 20, leitung)["gesamt"] == D("7.98")
+    # Den Rabatt der Verkaufsleitung behaelt die Kassenkraft beim Weiterkassieren, mehr gibt sie nicht.
+    assert _rabatt(k, bon, 20)["gesamt"] == D("7.98")
+    assert asyncio.run(k["kasse"].kunde_setzen(bon["id"], k["kunde"]))["gesamt"] == D("7.98")
+    with pytest.raises(ValidationFailedError):
+        _rabatt(k, bon, 21)
+    k["db"].rollback()
+
+
+def test_gesperrter_artikel_bekommt_auch_von_der_leitung_keinen_rabatt(k):
+    k["sql"]("UPDATE domain_inventory.articles SET rabattfaehig = FALSE WHERE tenant_id = :t "
+             "AND article_number = 'SYN-ZANGE'")
+    leitung = KassenVerkauf(k["db"], k["t"], "chefin", rabatt_frei=True)
+    bon = _beginnen(k, ("SYN-ZANGE", 1))
+    with pytest.raises(ValidationFailedError, match="nicht rabattfaehig"):
+        _rabatt(k, bon, 1, leitung)
+
+
+def test_bondruck_nennt_pflichtangaben_und_luecken(k):
+    bon = _beginnen(k, ("SYN-ZANGE", 1), kunde=k["kunde"])
+    with pytest.raises(ConflictError, match="bezahlte"):
+        k["kasse"].beleg(bon["id"])
+    k["kasse"].abschliessen(bon["id"], _bar("9.98"))
+    beleg = k["kasse"].beleg(bon["id"])
+    assert beleg["kunde"] and beleg["fehlende_angaben"] == [
+        "Straße des Unternehmens", "PLZ des Unternehmens", "Ort des Unternehmens"]
+    k["sql"]("UPDATE domain_shared.tenants SET settings = CAST(:s AS jsonb) WHERE id = :t",
+             s='{"anschrift": {"strasse": "Hofweg 1", "plz": "26000", "ort": "Probedorf"}, "steuernummer": "SYN-1"}')
+    beleg = k["kasse"].beleg(bon["id"])
+    assert beleg["fehlende_angaben"] == [] and beleg["verkaeufer"]["ort"] == "Probedorf"
+    assert beleg["tse"]["beginn"] <= beleg["tse"]["ende"] and beleg["tse"]["signatur"]
