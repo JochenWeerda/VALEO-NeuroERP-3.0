@@ -6,7 +6,7 @@ owner: Projektleitung
 status: aktiv
 last_reviewed: 2026-12-16
 version: 1.0.0
-description: Zweisprachiges öffentliches Projektprofil, Governance und überprüfbare Infrastrukturziele.
+description: Zweisprachiges öffentliches Projektprofil, Governance und Demonstrationskonzept.
 ---
 
 # Hybrid Enterprise Intelligence
@@ -54,12 +54,6 @@ Negativfälle: fehlende Delegation, nicht freigegebene Mandantenpolitik, fremder
 - Aktuelle CI-Läufe: [GitHub Actions](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions). Ein grüner Einzelworkflow ersetzt keine fachliche Gesamtfreigabe.
 - Offene Nachweise: frische Installation mit reproduzierbarer Anleitung, aktuelle Vollsuite mit Revision und Umfang, Browser-Screenshots mit synthetischen Daten, ausgeführter Demo-Fall samt Negativfällen, Ressourcenmessung und Betriebsabnahme.
 
-### Infrastruktur und vorgeschlagene Förderziele
-
-Gesucht wird eine zwölfmonatige Infrastrukturpartnerschaft für offene Entwicklung, Tests und Demo: bevorzugt 16 vCPU, 64 GB RAM und 500 GB Speicher, Linux/Docker, optional bedarfsgerechte Erweiterung. Dies ist eine beantragte Zielgröße, keine gemessene Mindestanforderung und keine Zusage. Kleinere Einstiegskonfigurationen sind willkommen.
-
-Vorgeschlagene Ergebnisse nach Bereitstellung: dokumentiertes Setup (30 Tage), reproduzierbare Integrationstests (60 Tage), öffentliche Demo und technischer Erfahrungsbericht (90 Tage), Qualitäts- und Ressourcenbericht (180 Tage), Jahresbericht (365 Tage). Termine sind Zielwerte, keine verbindliche Zusage. Nur synthetische Daten in der öffentlichen Demo; kommerzielle Kundenworkloads bleiben getrennt. CI-Runner für öffentliche PRs werden nicht auf persistenten Demo-Systemen mit Secrets betrieben. Der gemeinsame Prüfstand und die Ressourcenregeln aus [AGENTS.md](../../AGENTS.md) bleiben verbindlich. Sponsorennennung nur nach Vereinbarung, kein bestehendes Sponsoring behauptet.
-
 ## English
 
 VALEO is an MIT-licensed, self-hostable ERP in active development. Its architectural innovation is a shared business-action layer for human users, AI agents and deterministic automation through UI, REST, CLI and MCP where integrated. Human experience, intuition and judgement complement AI analysis and predictable rule-based execution.
@@ -67,7 +61,5 @@ VALEO is an MIT-licensed, self-hostable ERP in active development. Its architect
 The same risk policy governs business actions irrespective of interface. Under [ADR-086](../adr/adr-086-risk-based-autonomous-erp.md), agents may propose, review and object, but never formally approve. Autonomous routine execution requires explicit tenant policy approval, human delegation, quality evidence and deterministic checks. Mandatory independent approval remains human. This is a governed architecture, not a claim of full production readiness.
 
 The proposed public demonstration uses a synthetic 500-tonne grain contract, partial deliveries, weighing, quality assessment, settlement, ledger posting and correction. Negative cases cover unauthorized actions, cross-tenant access, missing policy/delegation, self-approval, reviewer objection/failure and duplicate execution. The demonstration remains an acceptance plan until evidenced by versioned test results and browser validation.
-
-We seek a twelve-month infrastructure partnership for open development, reproducible testing and a public synthetic-data demo, preferably 16 vCPUs, 64 GB RAM and 500 GB storage with a smaller starting configuration acceptable. This is a requested configuration rather than a measured minimum. Commercial customer workloads remain separate. Proposed public outcomes include installation documentation, test evidence, a demonstration and periodic resource/quality reports. Any sponsor acknowledgement is subject to agreement.
 
 Evidence: [MIT license](../../LICENSE), [development overview](../README.md), [roadmap](../roadmap/fahrplan-verkaufsprodukt.md), [ADR-086](../adr/adr-086-risk-based-autonomous-erp.md), [CI](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions). Historical test counts must not be represented as current measurements.
