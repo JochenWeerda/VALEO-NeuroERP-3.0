@@ -328,14 +328,39 @@
   "domain_agrar.agrar_saatgut_lizenzen": {
    "regeln": [
     [
-     "fremdschluessel",
-     "agrar_saatgut_lizenzen_saatgut_id_fkey",
-     "FOREIGN KEY (saatgut_id) REFERENCES domain_agrar.agrar_saatgut(id)"
+     "check",
+     "ck_saatgut_lizenz_bezahlt",
+     "CHECK ((bezahlt = (bezahlt_am IS NOT NULL)))"
+    ],
+    [
+     "check",
+     "ck_saatgut_lizenz_typ",
+     "CHECK (((typ)::text = ANY ((ARRAY['lizenz'::character varying, 'nachbau'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_saatgut_lizenz_werte",
+     "CHECK (((menge_kg >= (0)::numeric) AND (positionen > 0) AND (gebuehr_eur_dt >= (0)::numeric) AND (gesamt_gebuehr >= (0)::numeric) AND (length(btrim(gebuehr_quelle)) > 0) AND (length(btrim(festgeschrieben_von)) > 0)))"
+    ],
+    [
+     "check",
+     "ck_saatgut_lizenz_wj",
+     "CHECK (((wirtschaftsjahr)::text ~ '^[0-9]{4}/[0-9]{2}$'::text))"
+    ],
+    [
+     "eindeutig",
+     "uq_saatgut_lizenz",
+     "UNIQUE (tenant_id, sorte_id, wirtschaftsjahr, typ)"
     ],
     [
      "fremdschluessel",
      "agrar_saatgut_lizenzen_tenant_id_fkey",
      "FOREIGN KEY (tenant_id) REFERENCES domain_shared.tenants(id)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_saatgut_lizenz_sorte",
+     "FOREIGN KEY (sorte_id, tenant_id) REFERENCES domain_shared.agrar_sorten(id, tenant_id)"
     ],
     [
      "primaerschluessel",
@@ -347,6 +372,10 @@
     [
      "agrar_saatgut_lizenzen_pkey",
      "CREATE UNIQUE INDEX agrar_saatgut_lizenzen_pkey ON domain_agrar.agrar_saatgut_lizenzen USING btree (id)"
+    ],
+    [
+     "uq_saatgut_lizenz",
+     "CREATE UNIQUE INDEX uq_saatgut_lizenz ON domain_agrar.agrar_saatgut_lizenzen USING btree (tenant_id, sorte_id, wirtschaftsjahr, typ)"
     ]
    ]
   },
@@ -3198,6 +3227,41 @@
   "domain_agrar.saatgut_partien": {
    "regeln": [
     [
+     "check",
+     "ck_saatgut_partie_anerkannt",
+     "CHECK (((status <> 'ANERKANNT'::text) OR (anerkennungsnr IS NOT NULL)))"
+    ],
+    [
+     "check",
+     "ck_saatgut_partie_anerkennung",
+     "CHECK ((((anerkennungsnr IS NULL) = (anerkennungsdatum IS NULL)) AND ((anerkennungsnr IS NULL) OR (length(btrim(anerkennungsnr)) > 0))))"
+    ],
+    [
+     "check",
+     "ck_saatgut_partie_kategorie",
+     "CHECK ((z_stufe = ANY (ARRAY['BS'::text, 'VS'::text, 'Z1'::text, 'Z2'::text, 'Z3'::text, 'ZA'::text, 'Z'::text, 'ST'::text, 'HS'::text, 'BH'::text])))"
+    ],
+    [
+     "check",
+     "ck_saatgut_partie_mengen",
+     "CHECK (((anbauflaeche_ha >= (0)::numeric) AND (saatgutmenge_kg >= (0)::numeric) AND ((tkg_gramm IS NULL) OR (tkg_gramm > (0)::numeric))))"
+    ],
+    [
+     "check",
+     "ck_saatgut_partie_prozent",
+     "CHECK ((((keimfaehigkeit_prozent IS NULL) OR ((keimfaehigkeit_prozent >= (0)::numeric) AND (keimfaehigkeit_prozent <= (100)::numeric))) AND ((sortenreinheit_prozent IS NULL) OR ((sortenreinheit_prozent >= (0)::numeric) AND (sortenreinheit_prozent <= (100)::numeric)))))"
+    ],
+    [
+     "check",
+     "ck_saatgut_partie_status",
+     "CHECK ((status = ANY (ARRAY['ANBAU'::text, 'ERNTE'::text, 'AUFBEREITUNG'::text, 'ANERKANNT'::text, 'ABGELEHNT'::text, 'VERKAUFT'::text, 'GESPERRT'::text])))"
+    ],
+    [
+     "check",
+     "ck_saatgut_partie_text",
+     "CHECK (((length(btrim(partie_nr)) > 0) AND (length(btrim(sorte_bezeichnung)) > 0) AND (length(btrim(art_code)) > 0) AND (length(btrim(vermehrungsbetrieb)) > 0)))"
+    ],
+    [
      "primaerschluessel",
      "saatgut_partien_pkey",
      "PRIMARY KEY (id)"
@@ -3211,6 +3275,10 @@
     [
      "saatgut_partien_pkey",
      "CREATE UNIQUE INDEX saatgut_partien_pkey ON domain_agrar.saatgut_partien USING btree (id)"
+    ],
+    [
+     "uq_saatgut_partie_nr",
+     "CREATE UNIQUE INDEX uq_saatgut_partie_nr ON domain_agrar.saatgut_partien USING btree (tenant_id, partie_nr)"
     ]
    ]
   },

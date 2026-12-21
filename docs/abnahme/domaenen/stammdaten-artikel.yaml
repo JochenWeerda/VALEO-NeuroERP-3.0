@@ -252,12 +252,31 @@ prozesse:
   - id: ST-11
     name: Saatgutvorgaenge - Vermehrung, Aufbereitung, Anerkennung, Aufzeichnung SaatAufzV, Lizenzabrechnung, Auskunft
     l3: Stammdaten > Weitere > Ernte
-    routen: [agrar/sorten-vermehrung, compliance/saatgut-nachbau]
+    routen: [agrar/sorten-vermehrung, compliance/saatgut-nachbau, agrar/saatgut/aufzeichnungen, agrar/saatzucht,
+      agrar/saatgut/lizenzabrechnung]
     rolle: Saatgut/Agrar
+    nachweise:
+      - tests/test_saatgut_aufzeichnungen.py
     status: teilweise
-    befund: Vermehrungsvertraege, Partien und Nachbau als Einzelmasken vorhanden, nicht zu einer Kette verbunden.
+    befund: >-
+      Vermehrungsvertraege, Partien und Nachbau als Einzelmasken vorhanden, nicht zu einer Kette verbunden.
+      Aufzeichnung nach Paragraf 1 SaatAufzV (S1a): Liste "Saatgut-Aufzeichnungen" liest Ein- (Wareneingang) und
+      Ausgaenge (Lieferschein, Bon, Rechnung ohne Lieferung) aus den freigegebenen Belegen - Tag, Lieferant bzw.
+      Empfaenger, Menge, Art, Kategorie, Sortenbezeichnung, Anerkennungs- bzw. Partienummer; fehlende Pflichtangaben
+      je Zeile, Storno sichtbar, CSV fuer die Saatgutverkehrskontrolle. Sorte aus dem Referenzmerkmal des Artikels
+      (jetzt gegen das Sortenregister geprueft), Kategorie und Anerkennungsnummer aus der Saatgutpartie der Charge.
     luecken:
-      - text: Ein-/Ausgangsaufzeichnung mit Sortenbezeichnung, Lohnaufbereitung, Lizenzabrechnung je Sorte, Auskunft nach SortSchG (ADR S1)
+      - text: >-
+          Kleinpackungen an Letztverbraucher (Paragraf 1 Abs. 3), Angaben zur Bearbeitung und Mischung (Nr. 8, 9) und
+          die Einfuhrnummer (Paragraf 2) fehlen in der Aufzeichnung
+        prio: P3
+      - text: >-
+          Lizenzabrechnung zeigt nur das zuletzt abgelaufene Wirtschaftsjahr in der Liste (anderes Jahr nur ueber
+          den Weg); Gutschriften und Retouren mindern die Menge noch nicht
+        prio: P3
+      - text: >-
+          Lohnaufbereitung und Auskunft nach Paragraf 10a Abs. 6 SortSchG (S1d) - personenbezogen, erst mit
+          dokumentierter Rechtsgrundlage und Freigabe
         prio: P2
   - id: ST-12
     name: Pflichtdokumente je Artikel (SDB, Gebrauchsanleitung, Kennzeichnung) und Beilage zu Belegen

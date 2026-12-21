@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1069,
-    "screens_with_actions": 499,
+    "actions": 1076,
+    "screens_with_actions": 500,
     "domains": 52
   },
   "actions": [
@@ -3810,6 +3810,99 @@
       }
     },
     {
+      "id": "mask:agrar/saatgut/lizenzabrechnung:bezahlt",
+      "label": "Zahlung vermerken",
+      "description": "Zahlung vermerken (agrar/saatgut/lizenzabrechnung)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/saatgut/lizenzabrechnung",
+      "intent_phrases": [
+        "Zahlung vermerken"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "agrar/saatgut/lizenzabrechnung",
+        "actionKey": "bezahlt",
+        "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/{entity_id}/bezahlt",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "agrar.saatgut.lizenz.bezahlt",
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:agrar/saatgut/lizenzabrechnung:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (agrar/saatgut/lizenzabrechnung)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/saatgut/lizenzabrechnung",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "agrar/saatgut/lizenzabrechnung",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:agrar/saatgut/lizenzabrechnung:festschreiben",
+      "label": "Wirtschaftsjahr festschreiben",
+      "description": "Wirtschaftsjahr festschreiben (agrar/saatgut/lizenzabrechnung)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/saatgut/lizenzabrechnung",
+      "intent_phrases": [
+        "Wirtschaftsjahr festschreiben"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "agrar/saatgut/lizenzabrechnung",
+        "actionKey": "festschreiben",
+        "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/festschreiben",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "agrar.saatgut.lizenz.festschreiben",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:agrar/saatgut/lizenzabrechnung:verwerfen",
+      "label": "Verwerfen und neu berechnen",
+      "description": "Verwerfen und neu berechnen (agrar/saatgut/lizenzabrechnung)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/saatgut/lizenzabrechnung",
+      "intent_phrases": [
+        "Verwerfen und neu berechnen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "agrar/saatgut/lizenzabrechnung",
+        "actionKey": "verwerfen",
+        "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/{entity_id}/verwerfen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "agrar.saatgut.lizenz.verwerfen",
+        "requiresConfirmation": true,
+        "dangerLevel": "critical"
+      }
+    },
+    {
       "id": "mask:agrar/saatgut/sorte:edit",
       "label": "Bearbeiten",
       "description": "Bearbeiten (agrar/saatgut/sorte)",
@@ -3860,6 +3953,53 @@
       }
     },
     {
+      "id": "mask:agrar/saatzucht-partien-liste:anerkennen",
+      "label": "Anerkennung festhalten",
+      "description": "Anerkennung festhalten (agrar/saatzucht-partien-liste)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/saatzucht-partien-liste",
+      "intent_phrases": [
+        "Anerkennung festhalten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "agrar/saatzucht-partien-liste",
+        "actionKey": "anerkennen",
+        "commandEndpoint": "/api/v1/saatzucht/partien/{entity_id}/anerkennung",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "agrar.saatgut_partie.anerkennen",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:agrar/saatzucht-partien-liste:anlegen",
+      "label": "Partie anlegen",
+      "description": "Partie anlegen (agrar/saatzucht-partien-liste)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/saatzucht-partien-liste",
+      "intent_phrases": [
+        "Partie anlegen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "agrar/saatzucht-partien-liste",
+        "actionKey": "anlegen",
+        "commandEndpoint": "/api/v1/saatzucht/partien",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "agrar.saatgut_partie.anlegen",
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:agrar/saatzucht-partien-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (agrar/saatzucht-partien-liste)",
@@ -3878,6 +4018,30 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:agrar/saatzucht-partien-liste:werte",
+      "label": "Status und Laborwerte",
+      "description": "Status und Laborwerte (agrar/saatzucht-partien-liste)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/saatzucht-partien-liste",
+      "intent_phrases": [
+        "Status und Laborwerte"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "agrar/saatzucht-partien-liste",
+        "actionKey": "werte",
+        "commandEndpoint": "/api/v1/saatzucht/partien/{entity_id}",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PATCH",
+        "permission": "agrar.saatgut_partie.aendern",
+        "dangerLevel": "moderate"
       }
     },
     {
