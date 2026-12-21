@@ -312,7 +312,7 @@ jobs:
       # gegen den KoSIT-Validator (XRechnung 3.0.2, EN 16931 CII), ZUGFeRD-PDF gegen Mustang (PDF/A-3 per veraPDF).
       # Versionen und Pruefsummen stehen im Skript.
       - name: Cache Referenzvalidatoren (KoSIT, Mustang)
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/valeo-einvoice-validator
           key: einvoice-validatoren-kosit-1.6.3-xrechnung-2026-08-31-mustang-2.26.0
