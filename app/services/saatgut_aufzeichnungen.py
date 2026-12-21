@@ -100,23 +100,22 @@ def aufzeichnungen(db: Session, tenant_id: str, von: date, bis: date, richtung: 
     return zeilen
 
 
+def _csv_wert(spalte: str, wert: Any) -> str:
+    if spalte == "fehlt":
+        return ", ".join(wert or [])
+    if spalte == "storniert":
+        return "ja" if wert else ""
+    if wert is None:
+        return ""
+    return _ohne_formel(wert.isoformat() if isinstance(wert, date) else str(wert))
+
+
 def als_csv(zeilen: list[dict[str, Any]]) -> str:
     """Aufzeichnung fuer die Saatgutverkehrskontrolle: Semikolon, deutsche Spaltennamen wie in der Maske."""
     puffer = io.StringIO()
     schreiber = csv.writer(puffer, delimiter=";", lineterminator="\r\n")
     schreiber.writerow(_CSV_SPALTEN)
-    for z in zeilen:
-        werte = []
-        for spalte in _CSV_SPALTEN:
-            wert = z.get(spalte)
-            if spalte == "fehlt":
-                wert = ", ".join(wert or [])
-            elif spalte == "storniert":
-                wert = "ja" if wert else ""
-            elif isinstance(wert, date):
-                wert = wert.isoformat()
-            werte.append("" if wert is None else _ohne_formel(str(wert)))
-        schreiber.writerow(werte)
+    schreiber.writerows([_csv_wert(spalte, z.get(spalte)) for spalte in _CSV_SPALTEN] for z in zeilen)
     return puffer.getvalue()
 
 
