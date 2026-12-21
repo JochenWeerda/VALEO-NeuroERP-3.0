@@ -9,3 +9,11 @@ Sieben Negativkontrollen grün. Kein DB-Zugriff. Architekturprüfung der Klasse 
 Nächster Schritt ist der Meridian-Lauf in der vollständigen Anwendung und die Kalibrierung pro Familie.
 Fokus, Registerposition, modale Sperre, Sticky-Bereiche und Sondermasken dort gezielt prüfen.
 Die blockierende Auswertung ist bis zur Kalibrierung nicht als Freigabenachweis aktiviert.
+
+## Integration durch Claude, 21.12.2026
+
+Nutzerauftrag: Claude integriert #459 und #460 und betreut die lokale Laufzeit. Codex entwickelt den Maskengenerator weiter
+(Feldgrößen, Feldgruppen, Anordnung, Dichte, Layoutoptimierung, visuelle Kontrolle).
+Ausgangsstand c29bf66c5, `main` bis 30b412d9f konfliktfrei eingearbeitet, alle Workboard-Einträge erhalten.
+Produktcode unverändert. Ergänzt sind Verhaltenstests für `useMaskScroll` und die unbekannte Scrolltabelle:
+Zeilenabdeckung beider Dateien lokal 100 %, vorher laut Sonar 65 % und 96 %.

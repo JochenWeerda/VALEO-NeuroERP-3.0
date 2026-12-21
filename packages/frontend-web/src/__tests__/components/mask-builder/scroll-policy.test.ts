@@ -34,3 +34,8 @@ it.each([{ ownerKey: 'missing' }, { preventNestedScroll: false }, { fallback: 't
       .toContain('layout.scrollPolicy is invalid')
   },
 )
+
+it('names the unknown table when the owner does not exist', () => {
+  const scrollPolicy = { ...resolveScrollPolicy(screen), ownerKey: 'missing' }
+  expect(() => resolveScrollPolicy({ ...screen, layout: { scrollPolicy } })).toThrow('Unbekannte Scrolltabelle: missing')
+})
