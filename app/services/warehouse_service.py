@@ -410,6 +410,7 @@ class WarehouseService:
               AND bs.article_id = :aid
               AND bs.tenant_id = :tid
               AND bs.quantity_kg > 0
+              AND (bs.best_before_date IS NULL OR bs.best_before_date >= CURRENT_DATE)
               AND wb.is_active = true
               AND wb.is_blocked = false
             ORDER BY bs.best_before_date NULLS LAST, bs.batch_number, bs.quantity_kg DESC
@@ -466,7 +467,13 @@ class WarehouseService:
                 warehouse_id, item["article_id"], Decimal(str(item["quantity_required"]))
             ) if strategy == "FEFO" else []
 
-            for sug in suggestion or [{"bin_id": None, "batch_number": None, "best_before_date": None, "pick_kg": item["quantity_required"]}]:
+            remaining = Decimal(str(item["quantity_required"])) - sum(
+                Decimal(str(entry["pick_kg"])) for entry in suggestion
+            )
+            if not suggestion or remaining > 0:
+                suggestion.append({"bin_id": None, "batch_number": None,
+                                   "best_before_date": None, "pick_kg": float(remaining)})
+            for sug in suggestion:
                 line_id = str(uuid4())
                 self.db.execute(text("""
                     INSERT INTO domain_inventory.pick_list_lines
@@ -482,6 +489,21 @@ class WarehouseService:
         self.db.commit()
         return {"id": pl_id, "status": "OPEN", "lines": lines_created}
 
+    def _check_pick_expiry(self, line) -> None:
+        stock = self.db.execute(text("""
+            SELECT (best_before_date < CURRENT_DATE OR CAST(:planned AS DATE) < CURRENT_DATE)
+                   IS TRUE AS expired
+            FROM domain_inventory.bin_stock
+            WHERE tenant_id = :tid AND bin_id = :bid AND article_id = :aid
+              AND COALESCE(batch_number, '') = COALESCE(:batch, '')
+            FOR UPDATE
+        """), {"tid": self.tenant_id, "bid": line.bin_id, "aid": line.article_id,
+               "batch": line.batch_number, "planned": line.best_before_date}).fetchone()
+        if not stock:
+            raise ValueError("Auslagerung ohne vorhandenen Bestand")
+        if stock.expired:
+            raise ValueError("MHD der Pickposition abgelaufen. Bitte neu planen.")
+
     def confirm_pick_list(self, pick_list_id: str, picked_lines: list[dict]) -> dict:
         """
         Bestätigt gescannte/gepickte Mengen und bucht Lagerbestand aus.
@@ -489,20 +511,44 @@ class WarehouseService:
         """
         pl = self.db.execute(text("""
             SELECT id, status, warehouse_id FROM domain_inventory.pick_lists
-            WHERE id = :plid AND tenant_id = :tid
+            WHERE id = :plid AND tenant_id = :tid FOR UPDATE
         """), {"plid": pick_list_id, "tid": self.tenant_id}).fetchone()
         if not pl:
             raise ValueError(f"PickList {pick_list_id} not found")
         if pl.status == "COMPLETED":
             raise ValueError("Pick-Liste bereits abgeschlossen")
 
+        if not picked_lines:
+            raise ValueError("Keine Pickpositionen übermittelt")
+        validated = []
+        seen = set()
         for pl_line in picked_lines:
             line = self.db.execute(text("""
                 SELECT * FROM domain_inventory.pick_list_lines WHERE id = :lid
-            """), {"lid": pl_line["line_id"]}).fetchone()
-            if not line or not line.bin_id:
-                continue
+                  AND pick_list_id = :plid AND tenant_id = :tid FOR UPDATE
+            """), {"lid": pl_line["line_id"], "plid": pick_list_id, "tid": self.tenant_id}).fetchone()
+            if not line:
+                raise ValueError("Position gehört nicht zur Pickliste")
+            if not line.bin_id:
+                raise ValueError("Pickposition ohne Lagerplatz: vor Bestätigung Lagerplatz zuweisen")
+            if line.id in seen:
+                raise ValueError("Pickposition doppelt übermittelt")
+            seen.add(line.id)
             qty = Decimal(str(pl_line["quantity_picked"]))
+            if not qty.is_finite() or qty < 0:
+                raise ValueError("Pickmenge muss endlich und nicht negativ sein")
+            if qty > Decimal(str(line.quantity_required)):
+                raise ValueError("Pickmenge überschreitet die Sollmenge")
+            validated.append((line, qty))
+
+        # Alle betroffenen Bestände vor der ersten Bewegung in stabiler Reihenfolge sperren.
+        for line, qty in sorted(validated, key=lambda pair: (
+            str(pair[0].bin_id), str(pair[0].article_id), pair[0].batch_number or ""
+        )):
+            if qty > Decimal(str(line.quantity_picked or 0)):
+                self._check_pick_expiry(line)
+
+        for line, qty in validated:
             # Ausgebucht wird nur, was ueber die schon gepickte Menge hinausgeht: Eine wiederholte oder nachgereichte
             # Bestaetigung bucht den Bestand nicht ein zweites Mal (bis 09.11.2026 je Aufruf die volle Menge).
             zusaetzlich = qty - Decimal(str(line.quantity_picked or 0))
@@ -518,32 +564,32 @@ class WarehouseService:
                 movement_type="pick_out",
                 reference=pick_list_id,
                 commit=False,
-                buchungsschluessel=f"pick:{pl_line['line_id']}:{qty}",
+                buchungsschluessel=f"pick:{line.id}:{qty}",
             )
             new_status = "DONE" if qty >= Decimal(str(line.quantity_required)) else "PARTIAL"
             self.db.execute(text("""
                 UPDATE domain_inventory.pick_list_lines
                 SET quantity_picked = :qty, status = :status
-                WHERE id = :lid
-            """), {"qty": qty, "status": new_status, "lid": line.id})
+                WHERE id = :lid AND pick_list_id = :plid AND tenant_id = :tid
+            """), {"plid": pick_list_id, "tid": self.tenant_id, "qty": qty, "status": new_status, "lid": line.id})
 
         # Pick-Liste abschliessen wenn alle Linien DONE/SKIPPED
         all_lines = self.db.execute(text("""
-            SELECT status FROM domain_inventory.pick_list_lines WHERE pick_list_id = :plid
-        """), {"plid": pick_list_id}).fetchall()
+            SELECT status FROM domain_inventory.pick_list_lines WHERE pick_list_id = :plid AND tenant_id = :tid
+        """), {"plid": pick_list_id, "tid": self.tenant_id}).fetchall()
         all_done = all(r.status in ("DONE", "SKIPPED") for r in all_lines)
         new_pl_status = "COMPLETED" if all_done else "IN_PROGRESS"
         self.db.execute(text("""
             UPDATE domain_inventory.pick_lists SET status = :st,
               completed_at = CASE WHEN :st = 'COMPLETED' THEN NOW() ELSE completed_at END
-            WHERE id = :plid
-        """), {"st": new_pl_status, "plid": pick_list_id})
+            WHERE id = :plid AND tenant_id = :tid
+        """), {"st": new_pl_status, "tid": self.tenant_id, "plid": pick_list_id})
         # Lieferschein → versandt wenn Pick-Liste komplett (Belegkette schließen)
         if new_pl_status == "COMPLETED":
             pl_meta = self.db.execute(text("""
                 SELECT source_doc_ref, source_doc_type FROM domain_inventory.pick_lists
-                WHERE id = :plid
-            """), {"plid": pick_list_id}).fetchone()
+                WHERE id = :plid AND tenant_id = :tid
+            """), {"plid": pick_list_id, "tid": self.tenant_id}).fetchone()
             if pl_meta and pl_meta.source_doc_type == "DELIVERY_NOTE" and pl_meta.source_doc_ref \
                     and self._docflow_lieferschein(pl_meta.source_doc_ref):
                 # BELEG-052: Der Lieferschein ist DocFlow-Beleg; ausgeliefert setzt sein Kommando, nicht ein UPDATE.
@@ -676,12 +722,23 @@ class WarehouseService:
                              article_id: str, batch_number: str | None,
                              quantity_kg: Decimal, best_before_date: date | None = None) -> dict:
         """Umlagerung zwischen zwei Lagerplaetzen."""
-        mv_out = self.book_stock_movement(
-            from_bin_id, article_id, batch_number, best_before_date, -quantity_kg, None, "transfer_out"
-        )
-        mv_in = self.book_stock_movement(
-            to_bin_id, article_id, batch_number, best_before_date, quantity_kg, None, "transfer_in"
-        )
+        if from_bin_id == to_bin_id:
+            raise ValueError("Quell- und Ziellagerplatz müssen verschieden sein")
+        if not quantity_kg.is_finite() or quantity_kg <= 0:
+            raise ValueError("Umlagerungsmenge muss endlich und positiv sein")
+        try:
+            mv_out = self.book_stock_movement(
+                from_bin_id, article_id, batch_number, best_before_date,
+                -quantity_kg, None, "transfer_out", commit=False,
+            )
+            mv_in = self.book_stock_movement(
+                to_bin_id, article_id, batch_number, best_before_date,
+                quantity_kg, None, "transfer_in", commit=False,
+            )
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
         return {"from_movement_id": mv_out, "to_movement_id": mv_in, "quantity_kg": float(quantity_kg)}
 
     # ── FIFO-Bestandsbewertung ─────────────────────────────────

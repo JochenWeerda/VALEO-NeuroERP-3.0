@@ -2,19 +2,32 @@
 from __future__ import annotations
 
 import logging
-import uuid
+from decimal import Decimal
 from typing import Any, Dict, List
+from collections.abc import Iterable
 
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 
-from app.services.inventory_stock_balance import current_stock, signed_delta
+from app.domains.inventory.application.services.inventory_service import InventoryService
+from app.infrastructure.models import Article
 
 logger = logging.getLogger(__name__)
 
 
 class CountCloseError(Exception):
     """Raised when count close constraints are violated."""
+
+
+def count_units(db: Session, tenant_id: str, article_ids: Iterable[str]) -> dict[str, str]:
+    """Zählmengen sind bereits in der Lagereinheit des Artikels erfasst."""
+    ids = set(article_ids)
+    if not ids:
+        return {}
+    rows = db.query(Article.id, Article.unit).filter(
+        Article.tenant_id == tenant_id, Article.id.in_(ids)
+    ).all()
+    return {str(key): unit.strip() for key, unit in rows if unit and unit.strip()}
 
 
 def differenz_buchen(
@@ -29,8 +42,8 @@ def differenz_buchen(
     Idempotent: Zeilen mit bestehendem Korrektur-Ref werden übersprungen.
     """
     count_row = db.execute(
-        text("SELECT * FROM domain_inventory.inventory_counts WHERE id = :id"),
-        {"id": count_id},
+        text("SELECT * FROM domain_inventory.inventory_counts WHERE id = :id AND tenant_id = :tenant_id FOR UPDATE"),
+        {"id": count_id, "tenant_id": tenant_id},
     ).mappings().first()
     if not count_row:
         raise CountCloseError(f"Inventur {count_id} nicht gefunden")
@@ -48,81 +61,63 @@ def differenz_buchen(
     lines = db.execute(
         text(
             "SELECT * FROM domain_inventory.inventory_count_lines "
-            "WHERE inventory_count_id = :cid"
+            "WHERE inventory_count_id = :cid AND tenant_id = :tenant_id"
         ),
-        {"cid": count_id},
+        {"cid": count_id, "tenant_id": tenant_id},
     ).mappings().all()
 
+    units = count_units(db, tenant_id, (str(row["article_id"]) for row in lines))
     created: List[str] = []
     skipped: List[str] = []
 
     for line in lines:
         line_dict = dict(line)
-        expected = float(line_dict.get("expected_qty") or 0)
-        counted = float(line_dict.get("counted_qty") or 0)
-        delta = round(counted - expected, 3)
-        if delta == 0:
+        expected = Decimal(str(line_dict.get("expected_qty") or 0))
+        counted = Decimal(str(line_dict.get("counted_qty") or 0))
+        delta = counted - expected
+        if not delta:
             continue
 
-        line_id = str(line_dict.get("id", ""))
-
-        # idempotency: check if correction already exists for this line
+        line_id = str(line_dict["id"])
+        key = f"inventur:{count_id}:{line_id}"
+        # Older corrections have only a document reference. The regular count
+        # posting route uses the shared booking key instead.
         existing = db.execute(
-            text(
-                "SELECT id FROM domain_inventory.inventory_stock_movements "
-                "WHERE source_document_id = :ref "
-                "AND source_document_type = 'INVENTUR_DIFFERENZ' "
-                "AND tenant_id = :tid LIMIT 1"
-            ),
-            {"ref": line_id, "tid": tenant_id},
+            text("""
+                SELECT 1 FROM domain_inventory.inventory_stock_movements
+                WHERE source_document_id = :ref AND source_document_type = 'INVENTUR_DIFFERENZ'
+                  AND tenant_id = :tid
+                UNION ALL
+                SELECT 1 FROM domain_inventory.bestandsbuchung_schluessel
+                WHERE tenant_id = :tid AND schluessel = :key AND bewegung_id IS NOT NULL
+                LIMIT 1
+            """),
+            {"ref": line_id, "tid": tenant_id, "key": key},
         ).mappings().first()
         if existing:
             skipped.append(line_id)
             continue
 
-        corr_id = str(uuid.uuid4())
-        article_id = str(line_dict.get("article_id") or "")
-        warehouse_id = str(count.get("warehouse_id") or "")
-        movement_type = "ZUGANG" if delta > 0 else "ABGANG"
-        # previous_stock/new_stock, auto_created, ownership_type und
-        # storage_fee_relevant sind NOT NULL ohne Default.
-        prev_stock = current_stock(
-            db,
-            tenant_id=tenant_id,
-            article_id=article_id,
-            warehouse_id=warehouse_id,
-        )
         try:
-            db.execute(
-                text("""
-                    INSERT INTO domain_inventory.inventory_stock_movements
-                        (id, tenant_id, article_id, warehouse_id, movement_type,
-                         quantity, unit, source_document_id, source_document_type,
-                         notes, previous_stock, new_stock,
-                         auto_created, ownership_type, storage_fee_relevant)
-                    VALUES (:id, :tenant_id, :article_id, :warehouse_id, :movement_type,
-                            :quantity, 'kg', :ref_id, 'INVENTUR_DIFFERENZ',
-                            :notes, :previous_stock, :new_stock,
-                            true, 'owned', false)
-                """),
-                {
-                    "id": corr_id,
-                    "tenant_id": tenant_id,
-                    "article_id": article_id,
-                    "warehouse_id": warehouse_id,
-                    "movement_type": movement_type,
-                    "quantity": abs(delta),
-                    "ref_id": line_id,
-                    "notes": f"Inventur-Differenzbeleg {count_id}: delta={delta}",
-                    "previous_stock": prev_stock,
-                    "new_stock": prev_stock + signed_delta(movement_type, abs(delta)),
-                },
+            unit = units.get(str(line_dict["article_id"]))
+            if not unit:
+                raise ValueError("Lagereinheit fehlt")
+            InventoryService(db).process_stock_movement(
+                article_id=str(line_dict.get("article_id") or ""),
+                warehouse_id=str(line_dict.get("warehouse_id") or count.get("warehouse_id") or ""),
+                movement_type="adjustment", quantity=delta, unit=unit,
+                charge=line_dict.get("batch_number"), booking_user="inventur", auto_created=True,
+                source_document_type="INVENTUR_DIFFERENZ", source_document_id=line_id,
+                notes=f"Inventur-Differenzbeleg {count_id}: delta={delta}",
+                tenant_id=tenant_id, buchungsschluessel=key, commit=False,
             )
             created.append(line_id)
-        except Exception as exc:
-            logger.warning("differenz_buchen: Fehler bei Zeile %s: %s", line_id, exc)
+        except ValueError as exc:
             db.rollback()
-            raise CountCloseError(f"Fehler beim Anlegen des Differenzbelegs für Zeile {line_id}: {exc}") from exc
+            raise CountCloseError("Inventurdifferenz nicht buchbar. Bestand und Stammdaten prüfen.") from exc
+        except Exception:
+            db.rollback()
+            raise
 
     db.commit()
     logger.info(

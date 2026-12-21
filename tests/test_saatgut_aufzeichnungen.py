@@ -156,11 +156,13 @@ def test_csv_rest_und_maske(s):
     assert (antwort["total"], antwort["unvollstaendig"]) == (1, 1)
     wege.AufzeichnungListeOut.model_validate(antwort)
     datei = wege.export(None, None, "ausgang", s["t"], s["db"])
-    assert datei["filename"].startswith("saatgut-aufzeichnungen-") and datei["filename"].endswith(".csv")
+    assert datei["filename"].startswith("saatgut-aufzeichnungen-")
+    assert datei["filename"].endswith(".csv")
     inhalt = datei["csv"]
     kopf, zeile = inhalt.strip().split("\r\n")
     assert kopf.startswith("datum;richtung;beleg_nr;partner")
-    assert ";Synthetica;" in zeile and zeile.endswith("Kategorie, Anerkennungsnummer")
+    assert ";Synthetica;" in zeile
+    assert zeile.endswith("Kategorie, Anerkennungsnummer")
     with pytest.raises(HTTPException) as fehler:
         wege.liste(HEUTE, date(HEUTE.year - 1, 1, 1), None, s["t"], s["db"])
     assert fehler.value.status_code == 422

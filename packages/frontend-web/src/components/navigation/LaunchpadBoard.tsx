@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from '@/app/routing/typed-router'
 import {
   Eye,
@@ -573,6 +573,26 @@ export function LaunchpadBoard({
   )
 }
 
+const Preview = lazy(async () => ({
+  default: (await import('@/components/mask-builder/specialized/poi-preview')).PoiPreview,
+}))
+
+function InfoMapDialog(): JSX.Element {
+  const [open, setOpen] = useState(false)
+  return <>
+    <Button type="button" variant="outline" className="mt-1 w-full text-xs" onClick={() => setOpen(true)}>POI-Karte</Button>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Info-Karte · OpenStreetMap</DialogTitle>
+          <DialogDescription>Eigene Ebenen aus KML oder GeoJSON anzeigen. Beim Schließen wird die Vorschau gelöscht.</DialogDescription>
+        </DialogHeader>
+        {open && <Suspense fallback={<p>Vorschau wird geladen …</p>}><Preview /></Suspense>}
+      </DialogContent>
+    </Dialog>
+  </>
+}
+
 function LauncherOverview({ spaces, query, onQueryChange, onOpenCatalog, onPersonalize }: {
   spaces: LaunchpadSpace[]
   query: string
@@ -616,7 +636,7 @@ function LauncherOverview({ spaces, query, onQueryChange, onOpenCatalog, onPerso
           <div className="mt-3 grid grid-cols-3 gap-x-2 gap-y-4 sm:grid-cols-4 md:grid-cols-3 xl:grid-cols-4">
             {tiles.map((tile) => {
               const Icon = tile.icon ?? LayoutGrid
-              return (
+              const link = (
                 <LaunchpadLink key={tile.id} to={tile.path} className="flex min-w-0 flex-col items-center gap-2 rounded-md p-1 text-center text-sm font-medium text-foreground hover:bg-muted focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
                   <span className="flex h-16 w-16 items-center justify-center rounded-xl border text-foreground" style={launchpadTileSurface(tile.id, tile.kind ?? launchpadTileKind(tile.id))}>
                     <Icon className="h-7 w-7" aria-hidden="true" />
@@ -624,6 +644,9 @@ function LauncherOverview({ spaces, query, onQueryChange, onOpenCatalog, onPerso
                   <span className="w-full break-words">{tile.label}</span>
                 </LaunchpadLink>
               )
+              return tile.id === 'info-karte'
+                ? <div key={tile.id} className="min-w-0">{link}<InfoMapDialog /></div>
+                : link
             })}
           </div>
         </section>
@@ -794,11 +817,12 @@ function LaunchpadTile({
   )
 
   if (!personalize) {
-    return (
+    const link = (
       <LaunchpadLink to={tile.path} aria-label={tile.label} className={className} style={surface}>
         {body}
       </LaunchpadLink>
     )
+    return tile.id === 'info-karte' ? <div className="w-full max-w-52 shrink-0">{link}<InfoMapDialog /></div> : link
   }
 
   return (

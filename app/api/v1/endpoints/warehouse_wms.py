@@ -1,4 +1,5 @@
 from __future__ import annotations
+from datetime import date
 from decimal import Decimal
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status, Request
@@ -242,11 +243,19 @@ def patch_bin_stock_line(
 
 # ── Stock Movements ────────────────────────────────────────────────────────
 
+def _parse_mhd(value: str | None) -> date | None:
+    if not value:
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        raise HTTPException(status_code=422, detail="Ungültiges Mindesthaltbarkeitsdatum (JJJJ-MM-TT)") from None
+
+
 @router.post("/stock-movements", status_code=status.HTTP_201_CREATED, summary="Stock movement book",
     response_model=WarehouseWmsOut, dependencies=SCHREIBEN["LAGER"])
 def book_stock_movement(payload: StockMovementIn, svc: WarehouseService = Depends(_svc)):
-    from datetime import date as date_type
-    bbd = date_type.fromisoformat(payload.best_before_date) if payload.best_before_date else None
+    bbd = _parse_mhd(payload.best_before_date)
     try:
         mv_id = svc.book_stock_movement(
             bin_id=payload.bin_id,
@@ -387,8 +396,7 @@ def confirm_pick_list(
 @router.post("/bin-transfers", status_code=status.HTTP_201_CREATED, summary="Transfer bin",
     response_model=WarehouseWmsOut, dependencies=SCHREIBEN["LAGER"])
 def bin_transfer(payload: BinTransferIn, svc: WarehouseService = Depends(_svc)):
-    from datetime import date as date_type
-    bbd = date_type.fromisoformat(payload.best_before_date) if payload.best_before_date else None
+    bbd = _parse_mhd(payload.best_before_date)
     try:
         return svc.transfer_bin_to_bin(
             from_bin_id=payload.from_bin_id,
@@ -444,13 +452,7 @@ def suggest_putaway(
     svc: WarehouseService = Depends(_svc),
 ):
     from decimal import Decimal as _D
-    from datetime import date as _date
-    bbd = None
-    if payload.best_before_date:
-        try:
-            bbd = _date.fromisoformat(payload.best_before_date)
-        except ValueError:
-            pass
+    bbd = _parse_mhd(payload.best_before_date)
     return svc.suggest_putaway_bin(
         warehouse_id=warehouse_id,
         article_id=payload.article_id,

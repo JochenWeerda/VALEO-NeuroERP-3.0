@@ -34,6 +34,7 @@ from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-R
 
 
 router = APIRouter()
+_LOT_UNAVAILABLE = "Chargendienst vorübergehend nicht verfügbar"
 
 
 # ── Reason Codes ────────────────────────────────────────────────
@@ -406,6 +407,7 @@ class LotConsumeIn(BaseModel):
     "/lots",
     status_code=201,
     response_model=InventoryLotOut,
+    responses={503: {"description": "Chargeneingang vorübergehend nicht verfügbar"}},
     tags=["lager", "inventory", "lots"],
     summary="Inventory-Lot anlegen (DOM-INV-004.2)", dependencies=SCHREIBEN["LAGER"])
 async def create_inventory_lot(
@@ -429,12 +431,13 @@ async def create_inventory_lot(
     except LotTraceError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(status_code=503, detail=_LOT_UNAVAILABLE) from exc
 
 
 @router.get(
     "/lots",
     response_model=list[InventoryLotOut],
+    responses={503: {"description": "Chargenliste vorübergehend nicht verfügbar"}},
     tags=["lager", "inventory", "lots"],
     summary="Inventory-Lots (FEFO) auflisten (DOM-INV-004.2)",
 )
@@ -456,12 +459,13 @@ async def list_inventory_lots(
             include_exhausted=include_exhausted,
         )
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(status_code=503, detail=_LOT_UNAVAILABLE) from exc
 
 
 @router.post(
     "/lots/{lot_id}/consume",
     response_model=LotConsumeOut,
+    responses={503: {"description": "Chargenentnahme vorübergehend nicht verfügbar"}},
     tags=["lager", "inventory", "lots"],
     summary="Lot-Verbrauch (FEFO, fail-closed) (DOM-INV-004.2)", dependencies=SCHREIBEN["LAGER"])
 async def consume_inventory_lot(
@@ -484,7 +488,7 @@ async def consume_inventory_lot(
     except LotTraceError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(status_code=503, detail=_LOT_UNAVAILABLE) from exc
 
 
 # ---------------------------------------------------------------------------
@@ -494,6 +498,7 @@ async def consume_inventory_lot(
 @router.post(
     "/inventur/{count_id}/differenz-buchen",
     response_model=InventurDifferenzOut,
+    responses={503: {"description": "Inventurbuchung vorübergehend nicht verfügbar"}},
     status_code=201,
     tags=["lager", "inventory", "inventur"],
     summary="Inventur-Differenzbeleg automatisch erzeugen (DOM-INV-004.3)", dependencies=SCHREIBEN["LAGER"])
@@ -512,7 +517,7 @@ async def inventur_differenz_buchen(
     except CountCloseError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(status_code=503, detail="Inventurbuchung vorübergehend nicht verfügbar") from exc
 
 
 # ---------------------------------------------------------------------------
@@ -526,6 +531,7 @@ class StornoIn(BaseModel):
 @router.post(
     "/korrekturen/{korrektur_id}/storno",
     response_model=StornoKorrekturOut,
+    responses={503: {"description": "Korrekturstorno vorübergehend nicht verfügbar"}},
     status_code=201,
     tags=["lager", "inventory", "korrekturen"],
     summary="Bestandskorrektur stornieren (idempotent) (DOM-INV-004.4)", dependencies=SCHREIBEN["LAGER"])
@@ -550,7 +556,7 @@ async def storno_bestandskorrektur(
     except CorrectionError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(status_code=503, detail="Korrekturstorno vorübergehend nicht verfügbar") from exc
 
 
 # ---------------------------------------------------------------------------

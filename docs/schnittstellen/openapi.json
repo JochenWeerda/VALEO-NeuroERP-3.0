@@ -91982,6 +91982,18 @@
           "inventory_count_id": {
             "title": "Inventory Count Id",
             "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Lagereinheit des Artikels im aktuellen Mandanten",
+            "title": "Unit"
           }
         },
         "required": [
@@ -351062,6 +351074,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Inventurbuchung vorübergehend nicht verfügbar"
           }
         },
         "security": [
@@ -351270,6 +351285,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Korrekturstorno vorübergehend nicht verfügbar"
           }
         },
         "security": [
@@ -351359,6 +351377,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Chargenliste vorübergehend nicht verfügbar"
           }
         },
         "security": [
@@ -351408,6 +351429,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Chargeneingang vorübergehend nicht verfügbar"
           }
         },
         "security": [
@@ -351470,6 +351494,9 @@
               }
             },
             "description": "Validation Error"
+          },
+          "503": {
+            "description": "Chargenentnahme vorübergehend nicht verfügbar"
           }
         },
         "security": [

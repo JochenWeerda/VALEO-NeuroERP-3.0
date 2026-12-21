@@ -6709,7 +6709,7 @@
       "version": "1.0.0"
     },
     "lager/inventur-liste": {
-      "definition_hash": "8612650368c7e8dc91c836119910787d500003bfd3a70240ed4a100713d39bfe",
+      "definition_hash": "274934b84c0d5d603ffb969309b95b6b10bf9c35c317bb503a40703d5bfbfeaa",
       "gates_passed": [
         "A",
         "B",
