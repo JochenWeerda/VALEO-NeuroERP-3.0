@@ -10,6 +10,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
+## M2-LAYOUT-HINTS — reserviert, Codex Cloud (codex/m2-layout-hints)
+
+Offener Folgeauftrag aus #467. Besitz: Renderplan-Helfer, Compiler, FastFormRenderer, Meridian-Prüfung, eigene Tests und Übergabe. Abnahme: optionale automatische Breiten und Gruppen, stabile Layoutvorschläge, unveränderte Standardmaske, Geometrie im Browser. Risiko: kurze Felder mit Bedienicons. Keine DB oder lokale Laufzeit.
+
 ## M2-SEMANTISCHE-FELDGROESSEN-20261221 — zur CI-Abnahme, Codex
 
 Meilenstein M2. Ziel: Die im Forschungsbericht definierten semantischen Feldgrößen `micro` bis `full` und `adaptive` als typisierten ScreenDefinition-Vertrag durch Compiler und UniversalMaskRenderer führen. Dateibesitz: `schema.ts`, Renderplan-Feldabbildung, `FastFormRenderer`, eigene Feldgrößen-CSS, der eng begrenzte Chromium-Schritt in `e2e-critical.yml`, die fehlenden Maskenpfade der Architecture-Impact-Map, das vom Preflight verlangte generierte Belegvertrag-Schema und fokussierte Frontendtests sowie zugehörige Dokumentation. Abnahme: unbekannte Größen stoppen in der Validierung, Compiler erhält die Größe, Desktop begrenzt kurze Fachfelder ohne Eingabelängenbegrenzung und kleine Viewports fallen auf volle verfügbare Breite zurück. Keine Maskenmigration, Datenbank-, Laufzeit- oder Containeränderung. Claudes PR #465 bleibt unberührt.
