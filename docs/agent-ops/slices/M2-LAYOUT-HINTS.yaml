@@ -20,3 +20,20 @@ acceptance:
   - Standardplan und explizite Größen bleiben erhalten.
   - Größen, Gruppen, Aktionsrechte und Tabellenhöhe per Vitest prüfen.
   - Browserfixture für 1, 5, 12 und 150 Positionen mit Gegenproben.
+tests:
+  - vitest run src/__tests__/render-plan src/__tests__/components/mask-builder
+  - node scripts/check-mask-layout.mjs
+risks:
+  - Lange Lookup-Texte und Icons sind pro Familie zu kalibrieren.
+  - Synthetische Leserechte ersetzen keine angemeldete Rollenprüfung.
+ai_harness:
+  fachlicher_vertrag: Keine Änderung an Geschäftsregeln, Eingabelänge oder Belegablauf.
+  architektur_vertrag: Vorhandener Compiler mit optionalem semanticLayout und getrennten Cache-Einträgen.
+  daten_vertrag: Nur darstellende Ableitung ohne Persistenz, API- oder Schemaänderung im Backend.
+  test_vertrag: Vitest, Chromium, axe und negative Geometrieproben für Breiten und Gruppen.
+  security_vertrag: Vorschläge nutzen ausschließlich die vom Compiler freigegebenen Aktionen.
+  betriebs_vertrag: Standardmäßig aus, Rückkehr zum Standardplan durch Entfernen des Schalters.
+  dokumentations_vertrag: docs/architecture/uix/semantic-field-sizes.md und Übergabe im Workboard.
+external_gates:
+  - PR-CI einschließlich PostgreSQL und E2E Critical
+  - Kalibrierung angemeldeter Belegmasken vor Rollout
