@@ -56,8 +56,8 @@ def s(require_db, monkeypatch):
         partie = str(uuid.uuid4())
         db.execute(sa.text(
             "INSERT INTO domain_agrar.saatgut_partien (id, tenant_id, partie_nr, sorte_bezeichnung, art_code, z_stufe, "
-            "anerkennungsnr, status, vermehrungsbetrieb, anbauflaeche_ha, saatgutmenge_kg) VALUES (:id, :t, 'SYN-P-1', 'Synthegerste', 'Hordeum vulgare L.', 'Z', "
-            "'SYN-AN-0001', 'anerkannt', 'SYN-Vermehrer', 5, 20000)"), {"id": partie, "t": t})
+            "anerkennungsnr, anerkennungsdatum, status, vermehrungsbetrieb, anbauflaeche_ha, saatgutmenge_kg) VALUES (:id, :t, 'SYN-P-1', 'Synthegerste', 'Hordeum vulgare L.', 'Z', "
+            "'SYN-AN-0001', DATE '2026-08-01', 'ANERKANNT', 'SYN-Vermehrer', 5, 20000)"), {"id": partie, "t": t})
         db.execute(sa.text(
             "INSERT INTO domain_inventory.inventory_lots (id, tenant_id, article_id, warehouse_id, lot_number, "
             "initial_qty, current_qty, unit, saatgut_partie_id) VALUES (:id, :t, :a, 'LAGER-1', 'SYN-CH-1', 100, 100, "

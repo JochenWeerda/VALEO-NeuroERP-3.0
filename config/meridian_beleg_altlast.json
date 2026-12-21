@@ -12,7 +12,7 @@
     "agrar/kontrakte/formular": "bezeichnung",
     "agrar/lieferschein-erstellen": "bezeichnung",
     "agrar/maschinen/formular": "bezeichnung",
-    "agrar/partie-historie": "bezeichnung",
+    "agrar/partie-historie": "partie_nr",
     "agrar/pflanzenschutz-rechner": "bezeichnung",
     "agrar/probenehmer-stamm": "bezeichnung",
     "agrar/rohwarengruppen": "id",

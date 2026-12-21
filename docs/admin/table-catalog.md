@@ -152,7 +152,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_agrar.rations` | `app/api/v1/endpoints/feeding_plans.py`, `app/api/v1/endpoints/feeding_ration_templates.py`, `app/api/v1/schemas/rations_lifecycle_schemas.py`, `app/services/feeding_plan_service.py`, `app/services/feeding_ration_editor_service.py`, `app/services/feeding_ration_template_service.py`, `app/services/rations_lifecycle_service.py` | `app/services/rations_lifecycle_service.py` | — |
 | `domain_agrar.rations_integration_imports` | `app/api/v1/endpoints/rations_integrations.py`, `app/api/v1/schemas/rations_integrations_schemas.py`, `app/services/feeding_import_monitor_service.py` | `app/api/v1/endpoints/rations_integrations.py`, `app/services/feeding_import_monitor_service.py` | — |
 | `domain_agrar.requirement_profiles` | `app/services/feeding_ration_editor_service.py`, `app/services/feeding_requirements_service.py` | `app/services/feeding_requirements_service.py` | — |
-| `domain_agrar.saatgut_partien` | `app/api/v1/endpoints/saatzucht.py`, `app/services/saatgut_aufzeichnungen.py`, `app/services/saatgut_position.py` | `app/api/v1/endpoints/saatzucht.py` | — |
+| `domain_agrar.saatgut_partien` | `app/services/saatgut_aufzeichnungen.py`, `app/services/saatgut_partien.py`, `app/services/saatgut_position.py` | `app/services/saatgut_partien.py` | — |
 | `domain_agrar.sammelabrechnungen` | `app/api/v1/endpoints/rohware_sammelabrechnung.py` | `app/api/v1/endpoints/rohware_sammelabrechnung.py` | — |
 | `domain_agrar.seed_orders` | — | `app/api/v1/endpoints/mask_frontend_bridges.py` | — |
 | `domain_agrar.silo_bewegungen` | `app/domains/operations/models.py` | — | — |

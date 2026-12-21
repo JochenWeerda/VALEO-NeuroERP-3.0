@@ -269,7 +269,7 @@ prozesse:
           Kleinpackungen an Letztverbraucher (Paragraf 1 Abs. 3), Angaben zur Bearbeitung und Mischung (Nr. 8, 9) und
           die Einfuhrnummer (Paragraf 2) fehlen in der Aufzeichnung
         prio: P3
-      - text: Anerkennung der Partie (S1b), Lizenzabrechnung je Sorte aus den Gebuehren je Wirtschaftsjahr (S1c)
+      - text: Lizenzabrechnung je Sorte aus den Gebuehren je Wirtschaftsjahr (S1c)
         prio: P2
       - text: >-
           Lohnaufbereitung und Auskunft nach Paragraf 10a Abs. 6 SortSchG (S1d) - personenbezogen, erst mit

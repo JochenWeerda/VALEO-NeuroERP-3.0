@@ -5073,15 +5073,26 @@
     },
     {
       "mask_id": "agrar/saatzucht-partien-liste",
-      "title": "Saatzucht-Partien",
+      "title": "Saatgutpartien",
       "domain": "agrar",
       "process_keys": [],
       "rollout_route": "/mask-rollout/agrar__saatzucht-partien-liste/:entityId",
       "agent_contract_url": "/api/v1/masks/agrar/saatzucht-partien-liste/agent-contract",
       "screen_definition_url": "/api/v1/masks/agrar/saatzucht-partien-liste/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/saatzucht-partien-liste/readiness",
-      "risk_summary": "low",
+      "risk_summary": "medium",
       "actions": [
+        {
+          "key": "anlegen",
+          "label": "Partie anlegen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "agrar.saatgut_partie.anlegen",
+          "commandEndpoint": "/api/v1/saatzucht/partien",
+          "method": "POST",
+          "stubReason": null
+        },
         {
           "key": "export",
           "label": "CSV-Export",
