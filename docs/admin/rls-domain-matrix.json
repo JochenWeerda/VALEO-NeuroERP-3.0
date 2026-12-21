@@ -363,7 +363,8 @@
     "app/infrastructure/models/__init__.py",
     "app/infrastructure/models/agrar_models.py",
     "app/services/compliance_vvvo_sachkunde_service.py",
-    "app/services/docflow_belegadapter.py"
+    "app/services/docflow_belegadapter.py",
+    "app/services/pos_verkauf.py"
    ],
    "schreiber": [
     "app/api/v1/endpoints/compliance.py",
@@ -1143,6 +1144,7 @@
     "app/services/portal_intelligence_service.py",
     "app/services/portal_lohndienst_service.py",
     "app/services/portal_tenant_directory.py",
+    "app/services/pos_verkauf.py",
     "app/services/psm_sachkunde.py",
     "app/services/saatgut_aufzeichnungen.py",
     "app/services/sales_credit_service.py",

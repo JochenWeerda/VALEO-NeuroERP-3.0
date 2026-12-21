@@ -14282,6 +14282,7 @@
             "app/services/portal_intelligence_service.py",
             "app/services/portal_lohndienst_service.py",
             "app/services/portal_tenant_directory.py",
+            "app/services/pos_verkauf.py",
             "app/services/psm_sachkunde.py",
             "app/services/saatgut_aufzeichnungen.py",
             "app/services/sales_credit_service.py",
@@ -16499,6 +16500,7 @@
             "app/services/mask_rollout_summary_service.py",
             "app/services/mcp_execution_service.py",
             "app/services/o2c_chain_service.py",
+            "app/services/pos_verkauf.py",
             "app/services/preisbezug_position.py",
             "app/services/procurement_match_service.py",
             "app/services/procurement_service.py",
@@ -16528,6 +16530,7 @@
             "app/services/governance_beschluss_service.py",
             "app/services/loeschlauf.py",
             "app/services/mcp_execution_service.py",
+            "app/services/pos_verkauf.py",
             "app/services/settlement_document_archive_service.py",
             "app/services/wareneingang_avis_service.py"
           ]
@@ -16793,6 +16796,7 @@
             "app/services/margenkontrolle.py",
             "app/services/mcp_execution_service.py",
             "app/services/o2c_chain_service.py",
+            "app/services/pos_verkauf.py",
             "app/services/preisbezug_position.py",
             "app/services/procurement_match_service.py",
             "app/services/procurement_service.py",
@@ -16808,6 +16812,7 @@
             "app/services/docflow_update_command.py",
             "app/services/ers_ernte.py",
             "app/services/gebinde_aufloesung.py",
+            "app/services/pos_verkauf.py",
             "app/services/preisbezug_position.py",
             "app/services/saatgut_position.py"
           ]
@@ -18032,7 +18037,8 @@
           "read_by": [
             "app/api/v1/endpoints/pos_payments.py",
             "app/api/v1/endpoints/pos_retoure.py",
-            "app/services/fiscalization/service.py"
+            "app/services/fiscalization/service.py",
+            "app/services/pos_verkauf.py"
           ],
           "written_by": [
             "app/services/fiscalization/service.py"
@@ -33034,6 +33040,7 @@
             "app/services/margenkontrolle.py",
             "app/services/mask_rollout_summary_service.py",
             "app/services/mcp_execution_service.py",
+            "app/services/pos_verkauf.py",
             "app/services/preisbezug_position.py",
             "app/services/preisfindung_service.py",
             "app/services/procurement_service.py",
@@ -39895,6 +39902,7 @@
             "app/services/docflow_lagerzugang.py",
             "app/services/feed_inventory_link_service.py",
             "app/services/mask_rollout_summary_service.py",
+            "app/services/pos_verkauf.py",
             "app/services/spiegel_uebernahme.py"
           ],
           "written_by": [

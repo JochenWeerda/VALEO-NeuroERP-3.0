@@ -36,6 +36,10 @@ class FiscalProvider(ABC):
     def finish(self, command: FinishTransactionCommand) -> FiscalTransactionResult: ...
 
     @abstractmethod
+    def cancel(self, command: FinishTransactionCommand) -> FiscalTransactionResult:
+        """Belegabbruch: beendet die begonnene Transaktion ohne Umsatz (AEAO zu § 146a)."""
+
+    @abstractmethod
     def close_cash_point(self, command: CashPointClosingCommand) -> ProviderResult: ...
 
     @abstractmethod
@@ -217,6 +221,15 @@ class FiskalyProvider(_HttpProvider):
         )
         return self._result(command.transaction_id, "FINISHED", data)
 
+    def cancel(self, command: FinishTransactionCommand) -> FiscalTransactionResult:
+        data = self._request(
+            "PUT",
+            f"{self.sign_base}/tss/{command.cash_register_id}/tx/{command.transaction_id}",
+            headers=self._headers(),
+            json=self._receipt_payload(command, "CANCELLED"),
+        )
+        return self._result(command.transaction_id, "CANCELLED", data)
+
     def close_cash_point(self, command: CashPointClosingCommand) -> ProviderResult:
         data = self._request(
             "PUT",
@@ -341,6 +354,9 @@ class SwissbitProvider(_HttpProvider):
     def finish(self, command: FinishTransactionCommand) -> FiscalTransactionResult:
         return self._transaction(command, "FINISHED")
 
+    def cancel(self, command: FinishTransactionCommand) -> FiscalTransactionResult:
+        return self._transaction(command, "CANCELLED")
+
     def close_cash_point(self, command: CashPointClosingCommand) -> ProviderResult:
         raise FiscalProviderError(
             "Swissbit TSE stellt keinen DSFinV-K-Cash-Point-Closing-Service bereit; "
@@ -397,7 +413,7 @@ class SimulationProvider(FiscalProvider):
             serial_number="VALEO-EXPLICIT-SIMULATION",
             qr_code_data=f"V0;SIMULATION;{command.transaction_id};{digest[:24]}",
             started_at=now,
-            finished_at=now if state == "FINISHED" else None,
+            finished_at=now if state in {"FINISHED", "CANCELLED"} else None,
             provider_reference=command.transaction_id,
             raw={"explicit_simulation": True},
             simulated=True,
@@ -408,6 +424,9 @@ class SimulationProvider(FiscalProvider):
 
     def finish(self, command: FinishTransactionCommand) -> FiscalTransactionResult:
         return self._tx(command, "FINISHED")
+
+    def cancel(self, command: FinishTransactionCommand) -> FiscalTransactionResult:
+        return self._tx(command, "CANCELLED")
 
     def close_cash_point(self, command: CashPointClosingCommand) -> ProviderResult:
         if not self.readiness().ready:

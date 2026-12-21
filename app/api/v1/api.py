@@ -181,6 +181,7 @@ from app.api.v1.endpoints import (
     batch,
     agents,
     pos_retoure,
+    pos_verkauf,
     pos_dsfinvk,
     pos_fiscalization,
     service_anfragen,
@@ -1655,6 +1656,9 @@ api_router.include_router(
 api_router.include_router(position_rules.router)
 api_router.include_router(position_overrides.router)
 api_router.include_router(commodity_positions.router)
+
+# Kasse: Barverkauf (ADR kasse-neuaufbau-20261221)
+api_router.include_router(pos_verkauf.router)
 
 # POS Retoure & Checkout
 api_router.include_router(

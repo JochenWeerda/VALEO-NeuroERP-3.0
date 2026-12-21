@@ -124,7 +124,7 @@ def storniere_lagerzugang(db: Session, tenant_id: str, header: dict[str, Any], g
 def _bewegung(db: Session, tenant_id: str, artikel: Any, lager: str, art: str, menge: Decimal, datum: Any,
               beleg_nr: str, header_id: str, charge: Any, akteur: Optional[str], notiz: str,
               storno_ref: Optional[str] = None, einstand: Optional[Decimal] = None,
-              schluessel: Optional[str] = None) -> str:
+              schluessel: Optional[str] = None, quelle: str = QUELLE) -> str:
     """Eine Bewegung; mit ``schluessel`` hoechstens einmal je Vorgang (bestandsbuchung_schluessel)."""
     from app.services.bestandsbuchung_schluessel import beanspruche, verknuepfe
 
@@ -143,7 +143,7 @@ def _bewegung(db: Session, tenant_id: str, artikel: Any, lager: str, art: str, m
         VALUES (:id, :t, :a, :w, :art, :m, :e, :d, :nr, :q, :h, :notiz, :vorher, :nachher, :wer, true,
                 'owned', false, :charge, :storno, :kosten, :gesamt)
     """), {"id": bewegung_id, "t": tenant_id, "a": artikel["id"], "w": lager, "art": art, "m": menge,
-           "e": artikel.get("unit"), "d": datum, "nr": beleg_nr, "q": QUELLE, "h": header_id, "notiz": notiz,
+           "e": artikel.get("unit"), "d": datum, "nr": beleg_nr, "q": quelle, "h": header_id, "notiz": notiz,
            "vorher": vorher, "nachher": vorher + delta, "wer": akteur, "charge": charge, "storno": storno_ref,
            "kosten": einstand, "gesamt": (einstand * menge).quantize(Decimal("0.01")) if einstand is not None else None})
     # Der Artikelbestand laeuft mit, wie im Buchungsdienst (InventoryService).

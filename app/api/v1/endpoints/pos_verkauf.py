@@ -1,0 +1,264 @@
+"""Barverkauf an der Kasse (ADR kasse-neuaufbau-20261221): Bon anlegen, fuehren, bezahlen, abbrechen."""
+from __future__ import annotations
+
+from contextlib import contextmanager
+from datetime import datetime
+from decimal import Decimal
+from typing import Any, Iterator, Literal, Optional, Union
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy.orm import Session
+
+from app.api.v1.endpoints.docflow import _akteur, get_current_user
+from app.api.v1.endpoints.psm_sachkunde import VorlageIn
+from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
+from app.core.database import get_db
+from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
+from app.core.tenant import get_tenant_id
+from app.services.fiscalization.providers import FiscalProviderError
+from app.services.fiscalization.service import FiscalNotConfiguredError, FiscalTaxRateError
+from app.services.pos_verkauf import KassenVerkauf
+
+FEHLER: dict[Union[int, str], dict[str, Any]] = {
+    403: {"description": "Recht oder Anmeldung fehlt"}, 404: {"description": "Bon, Artikel oder Kunde unbekannt"},
+    409: {"description": "Bon in diesem Stand nicht aenderbar"}, 422: {"description": "Fachlich abgelehnt"},
+    503: {"description": "TSE nicht erreichbar oder nicht eingerichtet"}}
+router = APIRouter(prefix="/pos/verkauf", tags=["pos"], responses=FEHLER)
+SCHREIBRECHT = SCHREIBEN["VERKAUF"]
+
+
+class PositionIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")  # Preis und Steuersatz bestimmt der Server
+
+    artikelnummer: str = Field(min_length=1, max_length=80, description="Artikelnummer oder Strichcode")
+    menge: Decimal = Field(gt=0, le=Decimal("1000000"))
+    rabatt_prozent: Optional[Decimal] = Field(default=None, ge=0, le=100, description="Leer: Rabatt der Preisfindung")
+    charge: Optional[str] = Field(default=None, max_length=64)
+
+
+class BeginnIn(BaseModel):
+    positionen: list[PositionIn] = Field(min_length=1, max_length=200)
+    kunde_id: Optional[str] = Field(default=None, max_length=64)
+
+
+class PositionenIn(BaseModel):
+    positionen: list[PositionIn] = Field(min_length=1, max_length=200)
+    version: Optional[int] = Field(default=None, ge=1)
+
+
+class KundeIn(BaseModel):
+    kunde_id: Optional[str] = Field(default=None, max_length=64)
+    version: Optional[int] = Field(default=None, ge=1)
+
+
+class ParkenIn(BaseModel):
+    notiz: Optional[str] = Field(default=None, max_length=200)
+
+
+class AbbruchIn(BaseModel):
+    grund: str = Field(min_length=3, max_length=300)
+
+
+class ZahlungIn(BaseModel):
+    art: Literal["bar", "karte"]
+    betrag: Decimal = Field(ge=0)
+
+
+class AbschlussIn(BaseModel):
+    zahlungen: list[ZahlungIn] = Field(min_length=1, max_length=10)
+    gegeben: Optional[Decimal] = Field(default=None, ge=0, description="Bar erhalten, fuer das Rueckgeld")
+
+
+class KassenartikelOut(BaseModel):
+    artikelnummer: str
+    bezeichnung: Optional[str] = None
+    einheit: Optional[str] = None
+    code_einheit: Optional[str] = None
+    steuersatz: Decimal
+    preis_brutto: Decimal
+    rabatt_prozent: Decimal
+    preisquelle: str
+    chargenpflicht: bool
+    charge: Optional[str] = None
+    sachkunde_noetig: bool
+
+
+class BonPositionOut(BaseModel):
+    position: int
+    artikelnummer: str
+    bezeichnung: Optional[str] = None
+    menge: Decimal
+    einheit: Optional[str] = None
+    preis_brutto: Decimal
+    rabatt_prozent: Decimal
+    steuersatz: Decimal
+    gesamt_brutto: Decimal
+    charge: Optional[str] = None
+    charge_fehlt: bool
+
+
+class BonSteuerOut(BaseModel):
+    steuersatz: Decimal
+    netto: Decimal
+    steuer: Decimal
+    brutto: Decimal
+
+
+class BonZahlungOut(BaseModel):
+    art: str
+    betrag: Decimal
+
+
+class SachkundePositionOut(BaseModel):
+    position: int
+    artikelnummer: str
+    kennnummer: str
+
+
+class BonSachkundeOut(BaseModel):
+    erforderlich: bool
+    erfuellt: bool
+    positionen: list[SachkundePositionOut]
+
+
+class BonTseOut(BaseModel):
+    zustand: str
+    transaktion: str
+    kasse: str
+    seriennummer: Optional[str] = None
+    signatur: Optional[str] = None
+    signaturzaehler: Optional[int] = None
+    qr_code: Optional[str] = None
+    beginn: datetime
+    ende: Optional[datetime] = None
+    simuliert: bool
+
+
+class BonOut(BaseModel):
+    id: str
+    nummer: str
+    status: str
+    version: int
+    kunde_id: Optional[str] = None
+    notiz: Optional[str] = None
+    positionen: list[BonPositionOut]
+    steuern: list[BonSteuerOut]
+    netto: Decimal
+    steuer: Decimal
+    gesamt: Decimal
+    zahlungen: list[BonZahlungOut]
+    gegeben: Optional[Decimal] = None
+    rueckgeld: Optional[Decimal] = None
+    sachkunde: BonSachkundeOut
+    tse: Optional[BonTseOut] = None
+
+
+class OffenerBonOut(BaseModel):
+    id: str
+    doc_number: str
+    total_gross: Decimal
+    created_by: Optional[str] = None
+    created_at: datetime
+    customer_id: Optional[str] = None
+    kunde: Optional[str] = None
+    notiz: Optional[str] = None
+    positionen: int
+    signiert: bool
+
+
+def _kasse(tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db),
+           nutzer: Any = Depends(get_current_user)) -> KassenVerkauf:
+    akteur = _akteur(nutzer)
+    if not akteur:
+        raise HTTPException(status_code=403, detail="Kassiert wird nur mit angemeldeter Person.")
+    return KassenVerkauf(db, tenant_id, akteur)
+
+
+@contextmanager
+def _fehlerweg(kasse: KassenVerkauf) -> Iterator[None]:
+    """Fachliche Ablehnung 422, Stand 409, TSE 503 - in jedem Fall ohne halb gespeicherten Bon."""
+    try:
+        yield
+    except Exception as exc:
+        kasse.db.rollback()
+        if isinstance(exc, EntityNotFoundError):
+            raise HTTPException(status_code=404, detail=exc.detail) from exc
+        if isinstance(exc, ConflictError):
+            raise HTTPException(status_code=409, detail=exc.detail) from exc
+        if isinstance(exc, ValidationFailedError):
+            raise HTTPException(status_code=422, detail=exc.detail) from exc
+        if isinstance(exc, FiscalTaxRateError):
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        if isinstance(exc, (FiscalNotConfiguredError, FiscalProviderError)):
+            raise HTTPException(status_code=503, detail=f"TSE: {exc}") from exc
+        raise
+
+
+@router.get("/artikel", response_model=KassenartikelOut, summary="Kassenartikel zu Nummer oder Strichcode",
+            dependencies=SCHREIBRECHT)
+async def artikel(code: str = Query(..., min_length=1, max_length=80), menge: Decimal = Query(Decimal("1"), gt=0),
+                  kunde_id: Optional[str] = Query(None, max_length=64),
+                  kasse: KassenVerkauf = Depends(_kasse)) -> dict[str, Any]:
+    with _fehlerweg(kasse):
+        return await kasse.artikel(code, menge, kunde_id)
+
+
+@router.get("/offene", response_model=list[OffenerBonOut], summary="Offene und geparkte Bons",
+            dependencies=SCHREIBRECHT)
+def offene(kasse: KassenVerkauf = Depends(_kasse)) -> list[dict[str, Any]]:
+    return kasse.offene()
+
+
+@router.post("", response_model=BonOut, status_code=201, summary="Bon mit der ersten Position beginnen",
+             dependencies=SCHREIBRECHT)
+async def beginnen(body: BeginnIn, kasse: KassenVerkauf = Depends(_kasse)) -> dict[str, Any]:
+    with _fehlerweg(kasse):
+        return await kasse.beginnen([p.model_dump() for p in body.positionen], body.kunde_id)
+
+
+@router.get("/{bon_id}", response_model=BonOut, summary="Bon mit Steuer- und TSE-Angaben", dependencies=SCHREIBRECHT)
+def bon(bon_id: str, kasse: KassenVerkauf = Depends(_kasse)) -> dict[str, Any]:
+    with _fehlerweg(kasse):
+        return kasse.bon(bon_id)
+
+
+@router.put("/{bon_id}/positionen", response_model=BonOut, summary="Positionen des offenen Bons ersetzen",
+            dependencies=SCHREIBRECHT)
+async def positionen(bon_id: str, body: PositionenIn, kasse: KassenVerkauf = Depends(_kasse)) -> dict[str, Any]:
+    with _fehlerweg(kasse):
+        return await kasse.positionen_setzen(bon_id, [p.model_dump() for p in body.positionen], body.version)
+
+
+@router.put("/{bon_id}/kunde", response_model=BonOut, summary="Kunden des offenen Bons setzen",
+            dependencies=SCHREIBRECHT)
+async def kunde(bon_id: str, body: KundeIn, kasse: KassenVerkauf = Depends(_kasse)) -> dict[str, Any]:
+    with _fehlerweg(kasse):
+        return await kasse.kunde_setzen(bon_id, body.kunde_id, body.version)
+
+
+@router.post("/{bon_id}/sachkunde-vorlage", response_model=BonOut,
+             summary="Vorgelegten Sachkundenachweis am Bon erfassen", dependencies=SCHREIBRECHT)
+def sachkunde_vorlage(bon_id: str, body: VorlageIn, kasse: KassenVerkauf = Depends(_kasse)) -> dict[str, Any]:
+    with _fehlerweg(kasse):
+        return kasse.sachkunde_vorlage(bon_id, **body.model_dump())
+
+
+@router.post("/{bon_id}/parken", response_model=BonOut, summary="Bon zuruecklegen", dependencies=SCHREIBRECHT)
+def parken(bon_id: str, body: ParkenIn, kasse: KassenVerkauf = Depends(_kasse)) -> dict[str, Any]:
+    with _fehlerweg(kasse):
+        return kasse.parken(bon_id, body.notiz)
+
+
+@router.post("/{bon_id}/abbrechen", response_model=BonOut, summary="Bon abbrechen (signierter Belegabbruch)",
+             dependencies=SCHREIBRECHT)
+def abbrechen(bon_id: str, body: AbbruchIn, kasse: KassenVerkauf = Depends(_kasse)) -> dict[str, Any]:
+    with _fehlerweg(kasse):
+        return kasse.abbrechen(bon_id, body.grund)
+
+
+@router.post("/{bon_id}/abschliessen", response_model=BonOut, summary="Bon bezahlen, signieren und ausbuchen",
+             dependencies=SCHREIBRECHT)
+def abschliessen(bon_id: str, body: AbschlussIn, kasse: KassenVerkauf = Depends(_kasse)) -> dict[str, Any]:
+    with _fehlerweg(kasse):
+        return kasse.abschliessen(bon_id, [z.model_dump() for z in body.zahlungen], body.gegeben)

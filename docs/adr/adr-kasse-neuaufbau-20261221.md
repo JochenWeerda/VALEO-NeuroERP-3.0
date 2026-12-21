@@ -1,0 +1,89 @@
+---
+title: Neuaufbau der Kasse (Barverkauf)
+status: accepted
+owner: Claude Code
+type: adr
+last_reviewed: 2026-12-21
+---
+
+# Neuaufbau der Kasse (Barverkauf)
+
+**Status:** Accepted (Nutzerauftrag 21.12.2026: "POS neu aufbauen", Vorlage: Historie und bekannte Open-Source-Kassen)
+**Datum:** 2026-12-21
+
+## Kontext
+
+Das Kassenterminal wurde am 22.10.2026 (`deeb707b4`) durch eine Platzhalterliste ersetzt; seitdem kann niemand an der
+Kasse verkaufen. Fiskaldienst, Tagesabschluss, Retoure und die Bausteine unter `components/pos` blieben.
+
+### Was das alte Terminal konnte - und was nicht wiederkommt
+
+Wieder aufzunehmen: Artikelkacheln mit Favoriten, Suche, Scanner ohne Fokusfeld, Menge vorab, Rabatt je Position,
+Wechselgeld, geteilte Zahlung, geparkte Bons, Touch-Bedienfeld, Kundendisplay, Offline-Warteschlange.
+
+Fehler, die nicht zurueckkommen duerfen:
+
+| Altes Verhalten | Folge |
+|---|---|
+| Bon wies den ganzen Betrag mit 19 % aus | falscher Steuerausweis bei 7 % und 0 % |
+| Preise und Steuersaetze kamen aus dem Browser | manipulierbar, neben der Preisfindung |
+| Netto-Verkaufspreis wurde als Bruttopreis kassiert | Umsatzsteuer nicht eingenommen |
+| Positionen ueber die EAN verknuepft | Artikel ohne EAN fielen zu einer Position zusammen |
+| Jeder Fehler landete in der Offline-Warteschlange | fachliche Ablehnungen wurden als "gespeichert" gemeldet |
+| Tara, Schublade, Einlage meldeten Erfolg ohne Wirkung | Anzeige ohne Vorgang |
+| Bon war kein Beleg | kein Bestandsabgang, keine Fristen- und Sachkundepruefung |
+
+### Vergleich (21.12.2026; Lizenz an der Quelle gelesen)
+
+| System | Lizenz | Uebernommenes Prinzip |
+|---|---|---|
+| [Odoo `point_of_sale`](https://github.com/odoo/odoo/tree/master/addons/point_of_sale) | LGPL-3 | mehrere Bons gleichzeitig offen, Kassensitzung mit Anfangs- und Endbestand, Abgleich nach Offline-Betrieb |
+| [Open Source POS](https://github.com/opensourcepos/opensourcepos) | MIT mit Hinweispflicht | Verkauf parken, Rueckgabe, Kassensturz (Cash up) |
+| [logicPOS](https://github.com/logicpulse/logicPOS) | GPL-3.0 | Touch-Kacheln je Warengruppe |
+| [Posnic](https://github.com/Posnic/POS) | AGPL-3.0 | keine Uebernahme |
+| uniCenta oPOS | GPL-3.0 (laut [SourceForge](https://sourceforge.net/projects/unicentaopos/)) | keine Uebernahme; amtliches Quellarchiv nicht geprueft |
+
+Uebernommen werden Ablaeufe, kein Quelltext, keine Texte, keine Bilder. Keines der Systeme wird eingebunden.
+Einzelhandel ist der Fall; Gastronomie (Tische, Kueche) ist nicht Ziel.
+
+### Recht
+
+[AEAO zu § 146a AO und KassenSichV](https://ao.bundesfinanzministerium.de/ao/2026/Abgabenordnung/Vierter-Teil/Zweiter-Abschnitt/Erster-Unterabschnitt/Paragraf-146a/inhalt.html),
+gelesen am 21.12.2026: Fuer jeden Vorgang wird unmittelbar eine Transaktion gestartet (§ 2 KassenSichV); abzusichern
+sind auch Belegabbrueche und nicht abgeschlossene Geschaeftsvorfaelle; vor Belegausgabe und Kassenabschluss ist der
+Vorgang zu beenden. Die Mindestangaben des Bons stehen in § 6 KassenSichV. Keine Rechtsberatung; die Abnahme mit
+Steuerberatung und echter TSE bleibt Freigabekriterium.
+
+## Entscheidungen
+
+1. **Der Bon ist ein DocFlow-Beleg `pos_receipt`.** Mit der ersten Position entsteht der Entwurf samt Nummer; Fristen-
+   und Sachkundepruefung laufen ueber die gemeinsame Freigabe. Kein eigenes Verkaufsmodell.
+2. **Die TSE-Transaktion beginnt mit der ersten Position**, nicht mit der Zahlung. Kennung = Belegkennung.
+3. **Parken = der Entwurf bleibt offen.** Der Tagesabschluss sperrt, solange Bons offen sind.
+4. **Abbruch wird signiert** und der Beleg `cancelled`. Kein Loeschen, Nummer bleibt erhalten.
+5. **Preis, Steuersatz und Summen rechnet nur der Server.** An der Kasse gilt der Bruttopreis je Einheit auf den Cent;
+   Netto und Steuer werden je Position herausgerechnet.
+6. **Reihenfolge beim Bezahlen:** Probelauf aller Pruefungen und Buchungen (wird zurueckgerollt), dann Signatur, dann
+   Freigabe, Lagerabgang, TSE-Nachweis und `completed`. Scheitert der letzte Schritt, ist der Bon signiert und nicht
+   mehr aenderbar; erneutes Abschliessen holt ihn nach, ohne zweite Signatur.
+7. **Erloes bucht der Tagesabschluss**, nicht der einzelne Bon (keine Doppelbuchung).
+8. **Zahlarten zuerst bar und Karte.** Kauf auf Rechnung laeuft ueber Lieferschein und Rechnung.
+9. **Storno und Retoure brauchen eine eigene Signatur.** Die Umwandlung `pos_receipt` -> `pos_storno`/`pos_retoure`
+   uebernahm bisher die Signatur des Originals; sie ist gesperrt, bis K3 den eigenen Weg baut.
+
+## Schritte
+
+| Schritt | Inhalt |
+|---|---|
+| K1 | Verkaufsdienst und API: anlegen, Positionen, Kunde, Sachkunde-Vorlage, parken, abbrechen, bezahlen, Bondaten |
+| K2 | Verkaufsmaske (ScreenDefinition mit Spezialbaustein), Scanner, Touch, Bondruck; Browserabnahme |
+| K3 | Storno und Retoure zum Originalbon mit eigener Signatur und Lagerzugang |
+| K4 | Kassensitzung: Anfangsbestand, Einlage, Entnahme, Kassensturz, Tagesabschluss |
+| K5 | TSE-Ausfall und Offline-Betrieb; nachtraegliche Bons mit Klaerliste fuer Pflanzenschutzverstoesse |
+| K6 | Gutschein, Kundendisplay, Schublade, Kartenterminal |
+
+## Konsequenzen
+
+- `/pos/checkout` bleibt der Weg fuer bereits offline kassierte Bons bis K5; es prueft keine Sachkunde.
+- Rabatt je Position ist in K1 nur auf 0 bis 100 % begrenzt; Rabattsperre des Artikels und Grenze je Rolle folgen in K2.
+- Codex: Der Maskengenerator wird nicht geaendert; K2 bringt nur einen Eintrag in `specialized/registry.ts`.

@@ -86,6 +86,21 @@
         "title": "APInvoiceTaxPreviewIn",
         "type": "object"
       },
+      "AbbruchIn": {
+        "properties": {
+          "grund": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "AbbruchIn",
+        "type": "object"
+      },
       "AbgleichZeileOut": {
         "properties": {
           "anzahl_aenderungen": {
@@ -477,6 +492,40 @@
           "anfrage_id"
         ],
         "title": "AbschlussCreate",
+        "type": "object"
+      },
+      "AbschlussIn": {
+        "properties": {
+          "gegeben": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bar erhalten, fuer das Rueckgeld",
+            "title": "Gegeben"
+          },
+          "zahlungen": {
+            "items": {
+              "$ref": "#/components/schemas/ZahlungIn"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Zahlungen",
+            "type": "array"
+          }
+        },
+        "required": [
+          "zahlungen"
+        ],
+        "title": "AbschlussIn",
         "type": "object"
       },
       "AbsenceImportIn": {
@@ -22421,6 +22470,36 @@
         "title": "Befundpruefung",
         "type": "object"
       },
+      "BeginnIn": {
+        "properties": {
+          "kunde_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kunde Id"
+          },
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/PositionIn"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Positionen",
+            "type": "array"
+          }
+        },
+        "required": [
+          "positionen"
+        ],
+        "title": "BeginnIn",
+        "type": "object"
+      },
       "BegriffOut": {
         "description": "Eine Zeile der Studio-Liste ``admin/terminologie`` (Listen flach, Synonyme als Text).",
         "properties": {
@@ -27740,6 +27819,374 @@
           "file"
         ],
         "title": "Body_upload_pdf_api_v1_agrar_grundfutter_analysen_upload_pdf_post",
+        "type": "object"
+      },
+      "BonOut": {
+        "properties": {
+          "gegeben": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gegeben"
+          },
+          "gesamt": {
+            "title": "Gesamt",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kunde_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kunde Id"
+          },
+          "netto": {
+            "title": "Netto",
+            "type": "string"
+          },
+          "notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notiz"
+          },
+          "nummer": {
+            "title": "Nummer",
+            "type": "string"
+          },
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/BonPositionOut"
+            },
+            "title": "Positionen",
+            "type": "array"
+          },
+          "rueckgeld": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rueckgeld"
+          },
+          "sachkunde": {
+            "$ref": "#/components/schemas/BonSachkundeOut"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "steuer": {
+            "title": "Steuer",
+            "type": "string"
+          },
+          "steuern": {
+            "items": {
+              "$ref": "#/components/schemas/BonSteuerOut"
+            },
+            "title": "Steuern",
+            "type": "array"
+          },
+          "tse": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BonTseOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "zahlungen": {
+            "items": {
+              "$ref": "#/components/schemas/BonZahlungOut"
+            },
+            "title": "Zahlungen",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "nummer",
+          "status",
+          "version",
+          "positionen",
+          "steuern",
+          "netto",
+          "steuer",
+          "gesamt",
+          "zahlungen",
+          "sachkunde"
+        ],
+        "title": "BonOut",
+        "type": "object"
+      },
+      "BonPositionOut": {
+        "properties": {
+          "artikelnummer": {
+            "title": "Artikelnummer",
+            "type": "string"
+          },
+          "bezeichnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezeichnung"
+          },
+          "charge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge"
+          },
+          "charge_fehlt": {
+            "title": "Charge Fehlt",
+            "type": "boolean"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "gesamt_brutto": {
+            "title": "Gesamt Brutto",
+            "type": "string"
+          },
+          "menge": {
+            "title": "Menge",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "preis_brutto": {
+            "title": "Preis Brutto",
+            "type": "string"
+          },
+          "rabatt_prozent": {
+            "title": "Rabatt Prozent",
+            "type": "string"
+          },
+          "steuersatz": {
+            "title": "Steuersatz",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position",
+          "artikelnummer",
+          "menge",
+          "preis_brutto",
+          "rabatt_prozent",
+          "steuersatz",
+          "gesamt_brutto",
+          "charge_fehlt"
+        ],
+        "title": "BonPositionOut",
+        "type": "object"
+      },
+      "BonSachkundeOut": {
+        "properties": {
+          "erforderlich": {
+            "title": "Erforderlich",
+            "type": "boolean"
+          },
+          "erfuellt": {
+            "title": "Erfuellt",
+            "type": "boolean"
+          },
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/SachkundePositionOut"
+            },
+            "title": "Positionen",
+            "type": "array"
+          }
+        },
+        "required": [
+          "erforderlich",
+          "erfuellt",
+          "positionen"
+        ],
+        "title": "BonSachkundeOut",
+        "type": "object"
+      },
+      "BonSteuerOut": {
+        "properties": {
+          "brutto": {
+            "title": "Brutto",
+            "type": "string"
+          },
+          "netto": {
+            "title": "Netto",
+            "type": "string"
+          },
+          "steuer": {
+            "title": "Steuer",
+            "type": "string"
+          },
+          "steuersatz": {
+            "title": "Steuersatz",
+            "type": "string"
+          }
+        },
+        "required": [
+          "steuersatz",
+          "netto",
+          "steuer",
+          "brutto"
+        ],
+        "title": "BonSteuerOut",
+        "type": "object"
+      },
+      "BonTseOut": {
+        "properties": {
+          "beginn": {
+            "format": "date-time",
+            "title": "Beginn",
+            "type": "string"
+          },
+          "ende": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ende"
+          },
+          "kasse": {
+            "title": "Kasse",
+            "type": "string"
+          },
+          "qr_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qr Code"
+          },
+          "seriennummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seriennummer"
+          },
+          "signatur": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signatur"
+          },
+          "signaturzaehler": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signaturzaehler"
+          },
+          "simuliert": {
+            "title": "Simuliert",
+            "type": "boolean"
+          },
+          "transaktion": {
+            "title": "Transaktion",
+            "type": "string"
+          },
+          "zustand": {
+            "title": "Zustand",
+            "type": "string"
+          }
+        },
+        "required": [
+          "zustand",
+          "transaktion",
+          "kasse",
+          "beginn",
+          "simuliert"
+        ],
+        "title": "BonTseOut",
+        "type": "object"
+      },
+      "BonZahlungOut": {
+        "properties": {
+          "art": {
+            "title": "Art",
+            "type": "string"
+          },
+          "betrag": {
+            "title": "Betrag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "art",
+          "betrag"
+        ],
+        "title": "BonZahlungOut",
         "type": "object"
       },
       "BonusCorrectionIn": {
@@ -94652,6 +95099,93 @@
         "title": "KassenZahlung",
         "type": "object"
       },
+      "KassenartikelOut": {
+        "properties": {
+          "artikelnummer": {
+            "title": "Artikelnummer",
+            "type": "string"
+          },
+          "bezeichnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezeichnung"
+          },
+          "charge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge"
+          },
+          "chargenpflicht": {
+            "title": "Chargenpflicht",
+            "type": "boolean"
+          },
+          "code_einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code Einheit"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "preis_brutto": {
+            "title": "Preis Brutto",
+            "type": "string"
+          },
+          "preisquelle": {
+            "title": "Preisquelle",
+            "type": "string"
+          },
+          "rabatt_prozent": {
+            "title": "Rabatt Prozent",
+            "type": "string"
+          },
+          "sachkunde_noetig": {
+            "title": "Sachkunde Noetig",
+            "type": "boolean"
+          },
+          "steuersatz": {
+            "title": "Steuersatz",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artikelnummer",
+          "steuersatz",
+          "preis_brutto",
+          "rabatt_prozent",
+          "preisquelle",
+          "chargenpflicht",
+          "sachkunde_noetig"
+        ],
+        "title": "KassenartikelOut",
+        "type": "object"
+      },
       "KatalogEintraegeOut": {
         "properties": {
           "items": {
@@ -99495,6 +100029,36 @@
           "name1"
         ],
         "title": "KundeCreate",
+        "type": "object"
+      },
+      "KundeIn": {
+        "properties": {
+          "kunde_id": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kunde Id"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "title": "KundeIn",
         "type": "object"
       },
       "KundeResponse": {
@@ -122266,6 +122830,89 @@
         "title": "ObservationOut",
         "type": "object"
       },
+      "OffenerBonOut": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By"
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Id"
+          },
+          "doc_number": {
+            "title": "Doc Number",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kunde": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kunde"
+          },
+          "notiz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notiz"
+          },
+          "positionen": {
+            "title": "Positionen",
+            "type": "integer"
+          },
+          "signiert": {
+            "title": "Signiert",
+            "type": "boolean"
+          },
+          "total_gross": {
+            "title": "Total Gross",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "doc_number",
+          "total_gross",
+          "created_at",
+          "positionen",
+          "signiert"
+        ],
+        "title": "OffenerBonOut",
+        "type": "object"
+      },
       "OmniboxActionFieldOut": {
         "description": "Formularfeld einer draftbaren Aktion (Slot-Filling, UIX-070).",
         "properties": {
@@ -127986,6 +128633,24 @@
           "menge"
         ],
         "title": "PalettenBuchungCreate",
+        "type": "object"
+      },
+      "ParkenIn": {
+        "properties": {
+          "notiz": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notiz"
+          }
+        },
+        "title": "ParkenIn",
         "type": "object"
       },
       "ParsedFields": {
@@ -135842,6 +136507,66 @@
         "title": "PosTseDeviceOut",
         "type": "object"
       },
+      "PositionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "artikelnummer": {
+            "description": "Artikelnummer oder Strichcode",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Artikelnummer",
+            "type": "string"
+          },
+          "charge": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge"
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Menge"
+          },
+          "rabatt_prozent": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Leer: Rabatt der Preisfindung",
+            "title": "Rabatt Prozent"
+          }
+        },
+        "required": [
+          "artikelnummer",
+          "menge"
+        ],
+        "title": "PositionIn",
+        "type": "object"
+      },
       "PositionOut": {
         "properties": {
           "artikelnummer": {
@@ -136095,6 +136820,36 @@
         "description": "Response schema for position rules endpoints.",
         "properties": {},
         "title": "PositionRulesOut",
+        "type": "object"
+      },
+      "PositionenIn": {
+        "properties": {
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/PositionIn"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Positionen",
+            "type": "array"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          }
+        },
+        "required": [
+          "positionen"
+        ],
+        "title": "PositionenIn",
         "type": "object"
       },
       "PositionsMarge": {
@@ -156091,6 +156846,29 @@
         "description": "Response schema for saatzucht endpoints.",
         "properties": {},
         "title": "SaatzuchtOut",
+        "type": "object"
+      },
+      "SachkundePositionOut": {
+        "properties": {
+          "artikelnummer": {
+            "title": "Artikelnummer",
+            "type": "string"
+          },
+          "kennnummer": {
+            "title": "Kennnummer",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "position",
+          "artikelnummer",
+          "kennnummer"
+        ],
+        "title": "SachkundePositionOut",
         "type": "object"
       },
       "SaldenvortragIn": {
@@ -188037,6 +188815,36 @@
           "created_at"
         ],
         "title": "ZaStaffelOut",
+        "type": "object"
+      },
+      "ZahlungIn": {
+        "properties": {
+          "art": {
+            "enum": [
+              "bar",
+              "karte"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
+          "betrag": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Betrag"
+          }
+        },
+        "required": [
+          "art",
+          "betrag"
+        ],
+        "title": "ZahlungIn",
         "type": "object"
       },
       "ZahlungsbedingungCreate": {
@@ -382617,6 +383425,615 @@
         "summary": "TSE-Journal auflisten",
         "tags": [
           "mask-frontend-bridges"
+        ]
+      }
+    },
+    "/api/v1/pos/verkauf": {
+      "post": {
+        "operationId": "beginnen_api_v1_pos_verkauf_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeginnIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bon mit der ersten Position beginnen",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/verkauf/artikel": {
+      "get": {
+        "operationId": "artikel_api_v1_pos_verkauf_artikel_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Code",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "menge",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0.0,
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "default": "1",
+              "title": "Menge"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kunde_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kunde Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KassenartikelOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kassenartikel zu Nummer oder Strichcode",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/verkauf/offene": {
+      "get": {
+        "operationId": "offene_api_v1_pos_verkauf_offene_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OffenerBonOut"
+                  },
+                  "title": "Response Offene Api V1 Pos Verkauf Offene Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Offene und geparkte Bons",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/verkauf/{bon_id}": {
+      "get": {
+        "operationId": "bon_api_v1_pos_verkauf__bon_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bon_id",
+            "required": true,
+            "schema": {
+              "title": "Bon Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bon mit Steuer- und TSE-Angaben",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/verkauf/{bon_id}/abbrechen": {
+      "post": {
+        "operationId": "abbrechen_api_v1_pos_verkauf__bon_id__abbrechen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bon_id",
+            "required": true,
+            "schema": {
+              "title": "Bon Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbbruchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bon abbrechen (signierter Belegabbruch)",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/verkauf/{bon_id}/abschliessen": {
+      "post": {
+        "operationId": "abschliessen_api_v1_pos_verkauf__bon_id__abschliessen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bon_id",
+            "required": true,
+            "schema": {
+              "title": "Bon Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbschlussIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bon bezahlen, signieren und ausbuchen",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/verkauf/{bon_id}/kunde": {
+      "put": {
+        "operationId": "kunde_api_v1_pos_verkauf__bon_id__kunde_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bon_id",
+            "required": true,
+            "schema": {
+              "title": "Bon Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KundeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kunden des offenen Bons setzen",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/verkauf/{bon_id}/parken": {
+      "post": {
+        "operationId": "parken_api_v1_pos_verkauf__bon_id__parken_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bon_id",
+            "required": true,
+            "schema": {
+              "title": "Bon Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParkenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bon zuruecklegen",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/verkauf/{bon_id}/positionen": {
+      "put": {
+        "operationId": "positionen_api_v1_pos_verkauf__bon_id__positionen_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bon_id",
+            "required": true,
+            "schema": {
+              "title": "Bon Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PositionenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Positionen des offenen Bons ersetzen",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/verkauf/{bon_id}/sachkunde-vorlage": {
+      "post": {
+        "operationId": "sachkunde_vorlage_api_v1_pos_verkauf__bon_id__sachkunde_vorlage_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bon_id",
+            "required": true,
+            "schema": {
+              "title": "Bon Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__api__v1__endpoints__psm_sachkunde__VorlageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Vorgelegten Sachkundenachweis am Bon erfassen",
+        "tags": [
+          "pos"
         ]
       }
     },
