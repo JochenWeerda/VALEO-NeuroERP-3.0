@@ -10,6 +10,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
+## M2-ERGONOMIE-DICHTE-20261221 — reserviert, Codex
+
+Forschungsbericht, density.css und Dichteprüfung. Scrollvertrag separat in #459.
+
 ## M4-POI-ISSUES-20261221 — zur CI-Abnahme, Codex
 
 Codex: poi-preview.tsx und Test. Claude: lokaler Rebuild und Saatgut #414, S1b, S1c. Kein gemeinsamer Prüfstand. [Handshake](handshakes/codex-claude-poi-20261221.md)
