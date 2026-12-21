@@ -13627,7 +13627,7 @@
         "type": "object"
       },
       "Article": {
-        "description": "Full article schema.\n\nLesemodell: Einheit, Kategorie und Preis sind in der Datenbank optional (Varianten aus einer Vorlage haben oft noch\nkeinen Preis), Nummer und Bezeichnung duerfen laenger sein als bei der Anlage ueber die Maske. Eine Pflicht hier\nliesse die ganze Artikelliste an einem einzigen unvollstaendigen Artikel scheitern.",
+        "description": "Full article schema.\n\nLesemodell: Einheit, Kategorie und Preis sind in der Datenbank optional (Varianten aus einer Vorlage haben oft noch\nkeinen Preis), Nummer und Bezeichnung duerfen laenger sein als bei der Anlage ueber die Maske. Eine Pflicht hier\nliesse die ganze Artikelliste an einem einzigen unvollstaendigen Artikel scheitern. Bestaende duerfen negativ sein:\nVerkauf vor Wareneingang kommt vor und muss sichtbar bleiben.",
         "properties": {
           "article_number": {
             "description": "Unique article number",

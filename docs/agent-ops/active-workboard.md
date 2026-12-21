@@ -10,7 +10,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
-## M2-ERGONOMIE-DICHTE-20261221 — zur CI-Abnahme, Codex
+## M2-ERGONOMIE-DICHTE-20261221 — gemergt (#460, c444123b9), Codex
 
 Forschungsbericht, density.css und Dichteprüfung. Scrollvertrag separat in #459.
 
@@ -1905,6 +1905,8 @@ A4B-PSM-MASKEN-20261217 (Claude, Branch `claude/a4b-psm-masken-20261217`, ADR ar
 A4B2-PARALLELSTAMM-20261217 (Claude, Branch `claude/a4b2-parallelstamm-20261217`, ADR artikelvarianten-katalogquellen Schritt A4, Teil b-2): Migration `agrar_parallelstamm_ohne_preise_20261217` entfernt Preise/Waehrung/Mindestabnahme/Bestaende aus `agrar_saatgut` (8 Spalten) und `agrar_psm` (4); ORM, Schemas, BVL-Client, Kennzahlen (`stock_summary`) und Saatgutliste nachgezogen.
 P1-PSM-SACHKUNDE-20261217 (Claude, Branch `claude/p1-psm-sachkunde-20261217`, Auftrag 17.12.2026, Paragraf 23 Abs. 1 PflSchG): Register `domain_agrar.psm_sachkundenachweise` je Kunde (Kundenakte, Wiedervorlage 3 Jahre) und `psm_abgabepruefungen` je Beleg; Freigabe von Lieferschein/Bon/Rechnung sperrt Profi-Mittel ohne Nachweis; Belegaktion "Sachkunde-Vorlage erfassen" (`psm.sachkunde_vorlage`); ersetzt `ops_sachkunde_register`, Listen lesen `/stammdaten/psm-sachkunde`.
 A4C-ANALYSE-ZUR-CHARGE-20261217 (Claude, Branch `claude/a4c-analyse-zur-charge-20261217`, ADR artikelvarianten-katalogquellen Punkt 14): `articles.analyse_*` (leer) entfallen samt Schema, Maske, Export, Rationsvorschlag (Rohasche fiel auf Schadex zurueck); Istwerte an der Charge (`quality_lot_profiles`) und im Qualitaetsprotokoll.
+INTEGRATION-CODEX-20261221 (Claude): #462 (30b412d9f), #464 samt #463 (009cde916), #460 (c444123b9) und #459 (f3657507b) in `main`. Sonar-Abdeckung #459 von 75,7 auf 98,2 Prozent, kein Gate gesenkt, kein Workboard-Eintrag verloren. Lokale Vorschau auf f3657507b, Datenbank auf saatgut_lizenzabrechnung_20261217. Aufteilung und Hinweise: `docs/agent-ops/handshakes/claude-integration-codex-20261221.md`. Dabei gefunden: Artikelroute zeigte negativen Bestand als 0 (40 Artikel der gewachsenen DB), jetzt der gebuchte Wert.
+
 ABNAHME-STAMMDATEN-20261221 (Claude, Branch `claude/abnahme-stammdaten-20261221`): Sichtabnahme ST-03/04/05/12 am laufenden System. Behoben: Detailrouten ohne ID (artikel, charge, Einsatzaufgabe; Ratsche `navigation-detailrouten.test.ts`), Artikelliste 500 bei Artikel ohne Preis/Kategorie, Portal-Shop ohne Artikel ohne Preis, Ladehinweis statt "Keine Eintraege", Kopfkennzahlen aus dem Datensatz, Breite der Aktionsspalte, Feldtyp `checkbox` -> `boolean`. Offen: Altrouten fibu/sachkonto/:id, personal/stundenzettel/:id, vertrag/:id zeigen eine Liste ohne ID (kein Verweis in der Oberflaeche); ST-08 mit Daten.
 
 S1C-LIZENZABRECHNUNG-20261217 (Claude, Branch `claude/s1c-lizenzabrechnung-20261217`, ADR artikelvarianten-katalogquellen Punkt 26): Lizenzabrechnung fuer Z-Saatgut je Sorte und Wirtschaftsjahr (`app/services/saatgut_lizenzabrechnung.py`, `/api/v1/saatgut/lizenzabrechnung`, Liste `agrar/saatgut/lizenzabrechnung`). Menge aus der SaatAufzV-Aufzeichnung (S1a, ohne Storno, kg aus Saatgutabbild oder Einheit kg/dt/t), Satz aus `agrar_sorten_gebuehren` (EUR/dt). Festschreiben nur abgelaufener Wirtschaftsjahre mit bestaetigter Zahl; `agrar_saatgut_lizenzen` neu geschnitten (Sorte statt alter Saatgutstamm, EUR/dt, Menge, Quelle; Trigger: festgeschrieben bleibt, nur Zahlung einmal; bezahlte nicht loeschbar). Ungenutztes ORM-Modell/Schemas `SaatgutLizenz` entfernt. Ohne Personenbezug (Summe je Sorte).
@@ -2111,6 +2113,6 @@ Besitz: check-poi-webgl.mjs, Sammelauswahl und erneute Kartenfreigabe.
 
 Besitz: scripts/audit_service_dependencies.py und dessen Skripttest, PyPI-Zeitlimit.
 
-## M2-ONE-SCROLL-20261221 — zur CI-Abnahme, Codex
+## M2-ONE-SCROLL-20261221 — gemergt (#459, f3657507b), Codex
 
 P0 Scrollvertrag, UniversalMaskRenderer, Compiler, Tabellen und Browser-Audit.
