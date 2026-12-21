@@ -30,6 +30,8 @@ ARTEN = {"sicherheitsdatenblatt": "Sicherheitsdatenblatt", "gebrauchsanleitung":
          "gefahrgut": "Gefahrgutangaben"}
 #: Belegarten, denen ein Pflichtdokument beiliegen kann - die Ware geht an den Kunden.
 BELEGARTEN = ("sales_offer", "sales_order", "sales_delivery", "sales_invoice", "sales_credit_memo")
+_BELEGART_ANZEIGE = {"sales_offer": "Angebot", "sales_order": "Auftrag", "sales_delivery": "Lieferschein",
+                     "sales_invoice": "Rechnung", "sales_credit_memo": "Gutschrift"}
 MAX_BYTES = 10 * 1024 * 1024
 #: Hoechstsumme der Beilagen je Mail (Belegdruck kommt hinzu); darueber wird nicht versandt statt gekuerzt.
 MAX_BEILAGEN_BYTES = 20 * 1024 * 1024
@@ -79,6 +81,7 @@ def _zeile(z: Any) -> dict[str, Any]:
     zeile = dict(z)
     zeile["dokumentart_anzeige"] = ARTEN.get(zeile["dokumentart"], zeile["dokumentart"])
     zeile["beilage_belegarten"] = list(zeile.get("beilage_belegarten") or [])
+    zeile["beilage_anzeige"] = ", ".join(_BELEGART_ANZEIGE.get(b, b) for b in zeile["beilage_belegarten"])
     return zeile
 
 

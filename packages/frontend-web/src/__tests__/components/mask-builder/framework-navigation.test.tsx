@@ -3,7 +3,7 @@ import { MemoryRouter } from '@/app/routing/test-router'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ColumnLayoutRenderer, type NavigationColumn } from '@/components/mask-builder/renderers/ColumnLayoutRenderer'
-import { FastTableRenderer } from '@/components/mask-builder/renderers/FastTableRenderer'
+import { FastTableRenderer, actionColumnWidth, formatCellValue } from '@/components/mask-builder/renderers/FastTableRenderer'
 import { UniversalMaskRenderer } from '@/components/mask-builder/UniversalMaskRenderer'
 import { compileRenderPlanFromScreenDefinition } from '@/components/mask-builder/render-plan/schema-compiler'
 import { validateScreenDefinition, type ScreenDefinition } from '@/components/mask-builder/schema'
@@ -121,6 +121,21 @@ describe('Table load errors', () => {
     expect(screen.queryByText('Keine Eintraege vorhanden.')).not.toBeInTheDocument()
     rerender(<FastTableRenderer table={table} rows={[]} />)
     expect(screen.getByText('Keine Eintraege vorhanden.')).toBeInTheDocument()
+  })
+
+  it('does not present a pending request as an empty result list', () => {
+    render(<FastTableRenderer table={table} rows={[]} loading />)
+    expect(screen.getByText('Daten werden geladen…')).toBeInTheDocument()
+    expect(screen.queryByText('Keine Eintraege vorhanden.')).not.toBeInTheDocument()
+  })
+
+  it('widens the action column with its labels', () => {
+    expect(actionColumnWidth(['Öffnen'])).toBe(170)
+    expect(actionColumnWidth(['Merkmal zuordnen', 'Vorbelegung setzen', 'Variante anlegen', 'Vorlage anwenden'])).toBeGreaterThan(500)
+  })
+
+  it('renders composite values readable', () => {
+    expect(formatCellValue({ sorte: 'Asory', beizung: null, tkg: [48, 51] }, undefined)).toBe('sorte: Asory, tkg: 48, 51')
   })
 })
 

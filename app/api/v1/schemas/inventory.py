@@ -196,7 +196,16 @@ class ArticleUpdate(BaseSchema):
 
 
 class Article(ArticleBase, TimestampMixin, SoftDeleteMixin):
-    """Full article schema"""
+    """Full article schema.
+
+    Lesemodell: Einheit, Kategorie und Preis sind in der Datenbank optional (Varianten aus einer Vorlage haben oft noch
+    keinen Preis), Nummer und Bezeichnung duerfen laenger sein als bei der Anlage ueber die Maske. Eine Pflicht hier
+    liesse die ganze Artikelliste an einem einzigen unvollstaendigen Artikel scheitern."""
+    article_number: str = Field(..., description="Unique article number")
+    name: str = Field(..., description="Article name")
+    unit: Optional[str] = Field(None, description="Unit of measure")
+    category: Optional[str] = Field(None, description="Article category")
+    sales_price: Optional[Decimal] = Field(None, description="Sales price per unit; leer = noch kein Preis")
     id: str = Field(..., description="Article ID")
     tenant_id: str = Field(..., description="Tenant ID")
     current_stock: Decimal = Field(default=0, ge=0, description="Current stock quantity")

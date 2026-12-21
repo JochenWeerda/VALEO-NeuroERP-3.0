@@ -5,7 +5,6 @@
     "agrar/duenger/mischungen.tsx": "agrar/duenger/mischungen",
     "agrar/psm/auflagen-manager.tsx": "agrar/psm/auflagen-manager",
     "agrar/psm/resistenz.tsx": "agrar/psm/resistenz",
-    "agribusiness/field-service-task-edit.tsx": "agribusiness/field-service-task-edit",
     "agribusiness/field-service-tasks.tsx": "agribusiness/field-service-tasks",
     "analytics/AnalyticsDashboardCharts.tsx": "analytics/AnalyticsDashboardCharts",
     "analytics/charts/InventoryBarChart.tsx": "analytics/charts/InventoryBarChart",

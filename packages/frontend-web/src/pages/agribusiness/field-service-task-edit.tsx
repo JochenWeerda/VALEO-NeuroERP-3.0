@@ -1,7 +1,8 @@
-import { NativeListPage } from '@/components/mask-builder/NativeListPage'
+import { useParams } from '@/app/routing/typed-router'
+import { UniversalNativeDetailPage } from '@/components/mask-builder/UniversalNativeDetailPage'
 
-export default function Page(): JSX.Element {
-  return (
-    <NativeListPage screenId="agribusiness/field-service-task-edit" testId="screen-agribusiness/field-service-task-edit" />
-  )
+/** Einsatzaufgabe bearbeiten: Objektmaske zur Aufgabe aus der Route. */
+export default function FieldServiceTaskEditPage(): JSX.Element {
+  const { taskId } = useParams<{ taskId?: string }>()
+  return <UniversalNativeDetailPage screenId="agribusiness/field-service-tasks/neu" entityId={taskId} testId="screen-agribusiness/field-service-task-edit" />
 }

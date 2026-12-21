@@ -64,7 +64,7 @@ KENNUNGEN = {"gtin": "gtin", "zulassungsnummer": "bvl_kennnummer", "stv_code": "
 EINMALIG = {"bvl_kennnummer", "stv_zahlencode"}  # eine aktive je Artikel; ein Wechsel ist ein Vorschlag
 OHNE_ZIEL = {"externe_id", "gueltig_bis", "warengruppe", "wirtschaftsjahr", "sdb_url", "gebinde", "preis",
              "waehrung", "preiseinheit", "gueltig_ab", "staffel_ab", "z_lizenzgebuehr", "handelsbezeichnung",
-             "abgelaufen", "merkmale"}
+             "abgelaufen", "merkmale", "gdsn"}
 AENDERND = ("setzen", "vorschlag")
 
 _SQL_EINTRAG = (

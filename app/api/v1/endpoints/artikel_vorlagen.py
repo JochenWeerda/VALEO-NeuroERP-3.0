@@ -26,6 +26,9 @@ router = APIRouter(tags=["inventory", "articles"])
 Datentyp = Literal["text", "zahl", "zahl_einheit", "auswahl", "janein", "datum", "referenz"]
 Merkmalsart = Literal["identitaet", "spezifikation", "information", "regulatorik"]
 Regel = Literal["fest", "vorbelegt", "je_variante"]
+_MERKMALSART_ANZEIGE = {"identitaet": "Identitaet", "spezifikation": "Spezifikation", "information": "Information",
+                        "regulatorik": "Regulatorik"}
+_REGEL_ANZEIGE = {"fest": "fest", "vorbelegt": "vorbelegt", "je_variante": "je Variante"}
 
 
 class MerkmalIn(BaseModel):
@@ -121,8 +124,10 @@ class ArtikelMerkmalOut(BaseModel):
     merkmal: str
     bezeichnung: str
     merkmalsart: str
+    merkmalsart_anzeige: str
     wert: Optional[Any] = None
     regel: Optional[str] = None
+    regel_anzeige: Optional[str] = None
 
 
 class AnwendenIn(BaseModel):
@@ -284,6 +289,8 @@ def artikel_merkmale(artikel_id: str, tenant_id: str = Depends(get_tenant_id),
     namen = {m["schluessel"]: m for m in av.merkmale(db, tenant_id)}
     schluessel = list(profil) + [s for s in art["merkmale"] if s not in profil]
     return [{"id": s, "merkmal": s, "bezeichnung": namen[s]["bezeichnung"], "merkmalsart": namen[s]["merkmalsart"],
+             "merkmalsart_anzeige": _MERKMALSART_ANZEIGE.get(namen[s]["merkmalsart"], namen[s]["merkmalsart"]),
+             "regel_anzeige": _REGEL_ANZEIGE.get(profil[s]["regel"]) if s in profil else None,
              "wert": art["merkmale"].get(s), "regel": profil[s]["regel"] if s in profil else None}
             for s in schluessel if s in namen]
 

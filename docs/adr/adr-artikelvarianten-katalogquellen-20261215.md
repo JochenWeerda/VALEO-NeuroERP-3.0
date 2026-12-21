@@ -300,6 +300,11 @@ K1, A1, K2, A2a, A2b, A3 …
 Lieferantenimport auf), K4 (Sorte und BSA-Provider, bisher K3), K5, D1, A4, S1, K6. Die fachliche Nachprüfung von K2
 (Fristen getrennt, Tag der Abgabe maßgeblich) ging als eigener PR voraus.
 
+**Nachtrag 21.12.2026 (K6):** Der GS1/GDSN-Provider liest die Catalogue Item Notification (GS1 XML 3.1) und ist mit
+synthetischen Daten geprüft. Die Quelle bleibt `contract_required`: Ein echter Lauf braucht den Mitgliedsvertrag, die
+Rechteklärung im Register und den Zugang aus der Umgebung (`GS1_GDSN_URL`, `GS1_GDSN_TOKEN`). Der Übertragungsweg des
+gewählten Datenpools ist erst mit dem Vertrag zu bestätigen.
+
 Jeder PR: Schema auf dem frischen Prüfstand, Belegabbilder unverändert (Gap-Analyse Abschnitt 6), Abnahmeblatt
 `docs/abnahme/domaenen/stammdaten-artikel.yaml` fortgeschrieben.
 

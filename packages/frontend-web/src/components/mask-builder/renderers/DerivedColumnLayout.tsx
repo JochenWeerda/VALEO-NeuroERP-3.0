@@ -55,6 +55,7 @@ export function DerivedColumnLayout({
   tables,
   tableQueryStates,
   tableTotals,
+  loadingTables,
   onTableQueryChange,
   onOverlayChange,
   onOverlayReset,
@@ -70,6 +71,7 @@ export function DerivedColumnLayout({
   tables: Record<string, Record<string, unknown>[]>
   tableQueryStates?: Record<string, TableQueryState>
   tableTotals?: Record<string, number>
+  loadingTables?: string[]
   onTableQueryChange?: (_tableKey: string, _patch: Partial<TableQueryState>) => void
   onOverlayChange?: (_patch: ScreenOverlay) => void | Promise<void>
   onOverlayReset?: () => void | Promise<void>
@@ -138,6 +140,7 @@ export function DerivedColumnLayout({
         q={tableQueryStates?.[tableKey]?.q}
         filterPlan={tableQueryStates?.[tableKey]?.filterPlan}
         total={tableTotals?.[tableKey]}
+        loading={loadingTables?.includes(tableKey)}
         onQueryChange={onTableQueryChange ? (patch) => onTableQueryChange(tableKey, patch) : undefined}
         onVisibleColumnsChange={onOverlayChange ? (visibleColumns) => onOverlayChange({ tables: { [tableKey]: { visibleColumns } } }) : undefined}
         onResetOverlay={onOverlayReset}
@@ -215,6 +218,7 @@ export function DerivedColumnLayout({
                     tables={tables}
                     tableQueryStates={tableQueryStates}
                     tableTotals={tableTotals}
+                    loadingTables={loadingTables}
                     onQueryChange={onTableQueryChange}
                     onVisibleColumnsChange={onOverlayChange}
                     onResetOverlay={onOverlayReset}

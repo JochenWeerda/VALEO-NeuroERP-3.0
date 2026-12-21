@@ -222,7 +222,7 @@ def build_artikel_stamm() -> dict[str, Any]:
             ),
             stamm_entity_tab(key="qualitaet", label="Qualitaet und Gefahrgut", fields=_ARTIKEL_QUALITAET),
             _register("kennungen", "Kennungen", "kennungen", [
-                {"key": "typ", "label": "Art", "width": 140, "sortable": True, "filterable": True},
+                {"key": "typ_anzeige", "label": "Art", "width": 140, "sortable": True, "filterable": True},
                 {"key": "code", "label": "Kennung", "width": 170, "sortable": True, "filterable": True},
                 {"key": "hauptkennung", "label": "Haupt-GTIN", "renderKind": "boolean", "width": 100},
                 {"key": "mengeneinheit", "label": "Verpackung", "width": 100},
@@ -234,8 +234,8 @@ def build_artikel_stamm() -> dict[str, Any]:
             _register("merkmale", "Merkmale", "merkmale", [
                 {"key": "bezeichnung", "label": "Merkmal", "width": 180, "sortable": True},
                 {"key": "wert", "label": "Wert", "width": 180},
-                {"key": "merkmalsart", "label": "Art", "width": 120, "filterable": True},
-                {"key": "regel", "label": "Regel der Vorlage", "width": 140},
+                {"key": "merkmalsart_anzeige", "label": "Art", "width": 120, "filterable": True},
+                {"key": "regel_anzeige", "label": "Regel der Vorlage", "width": 140},
             ]),
             _register("rollen", "Rollen", "rollen", [
                 {"key": "bezeichnung", "label": "Rolle", "width": 180, "sortable": True},
@@ -294,7 +294,7 @@ def build_artikel_stamm() -> dict[str, Any]:
                 {"key": "dateiname", "label": "Datei", "width": 200},
                 {"key": "gueltig_ab", "label": "Gueltig ab", "renderKind": "date", "sortable": True},
                 {"key": "gueltig_bis", "label": "Gueltig bis", "renderKind": "date"},
-                {"key": "beilage_belegarten", "label": "Liegt bei", "width": 180},
+                {"key": "beilage_anzeige", "label": "Liegt bei", "width": 180},
                 {"key": "angelegt_von", "label": "Hinterlegt von", "width": 120},
             ]),
             _register("dokumente", "Dokumente", "dokumente", [
@@ -312,7 +312,7 @@ def build_artikel_stamm() -> dict[str, Any]:
                  {"key": "code", "label": "Kennung", "type": "text", "required": True},
                  {"key": "mengeneinheit", "label": "Verpackung (bei GTIN)", "type": "text"},
                  {"key": "aussteller_nr", "label": "Aussteller (Partner-Nr.)", "type": "text"},
-                 {"key": "hauptkennung", "label": "Haupt-GTIN", "type": "checkbox"},
+                 {"key": "hauptkennung", "label": "Haupt-GTIN", "type": "boolean"},
                  {"key": "gueltig_ab", "label": "Gueltig ab", "type": "date"},
                  {"key": "bemerkung", "label": "Bemerkung", "type": "textarea"}]},
             {"key": "merkmal_setzen", "label": "Merkmal setzen", "kind": "secondary", "dangerLevel": "safe",
