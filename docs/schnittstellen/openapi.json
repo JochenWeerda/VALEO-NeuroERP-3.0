@@ -11551,6 +11551,34 @@
         "title": "AnalyticsOut",
         "type": "object"
       },
+      "AnerkennungIn": {
+        "properties": {
+          "anerkennungsdatum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ohne Angabe heute; nie in der Zukunft",
+            "title": "Anerkennungsdatum"
+          },
+          "anerkennungsnr": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Anerkennungsnr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "anerkennungsnr"
+        ],
+        "title": "AnerkennungIn",
+        "type": "object"
+      },
       "AnfrageCreate": {
         "properties": {
           "abteilung": {
@@ -18769,6 +18797,232 @@
         "title": "AuftragsbestaetigungAnlage",
         "type": "object"
       },
+      "AufzeichnungListeOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AufzeichnungOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "unvollstaendig": {
+            "title": "Unvollstaendig",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "unvollstaendig"
+        ],
+        "title": "AufzeichnungListeOut",
+        "type": "object"
+      },
+      "AufzeichnungOut": {
+        "properties": {
+          "art": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Art"
+          },
+          "artikelnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikelnummer"
+          },
+          "beleg_id": {
+            "title": "Beleg Id",
+            "type": "string"
+          },
+          "beleg_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beleg Nr"
+          },
+          "bezeichnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezeichnung"
+          },
+          "charge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge"
+          },
+          "datum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datum"
+          },
+          "doc_type": {
+            "title": "Doc Type",
+            "type": "string"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "fehlt": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fehlt",
+            "type": "array"
+          },
+          "kategorie": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kategorie"
+          },
+          "kg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kg"
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Menge"
+          },
+          "nummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nummer"
+          },
+          "partner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner"
+          },
+          "partner_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Nr"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "richtung": {
+            "enum": [
+              "eingang",
+              "ausgang"
+            ],
+            "title": "Richtung",
+            "type": "string"
+          },
+          "sortenbezeichnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sortenbezeichnung"
+          },
+          "storniert": {
+            "title": "Storniert",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "beleg_id",
+          "doc_type",
+          "richtung",
+          "position",
+          "storniert",
+          "fehlt"
+        ],
+        "title": "AufzeichnungOut",
+        "type": "object"
+      },
       "AusfuehrungOut": {
         "properties": {
           "ausfuehrungs_datum": {
@@ -24941,6 +25195,25 @@
           "meldung"
         ],
         "title": "BewertungOut",
+        "type": "object"
+      },
+      "BezahltIn": {
+        "properties": {
+          "bezahlt_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ohne Angabe heute; nie in der Zukunft",
+            "title": "Bezahlt Am"
+          }
+        },
+        "title": "BezahltIn",
         "type": "object"
       },
       "BillingConfig": {
@@ -65644,6 +65917,24 @@
         "title": "ErasureRequestIn",
         "type": "object"
       },
+      "ErgebnisOut": {
+        "properties": {
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary"
+        ],
+        "title": "ErgebnisOut",
+        "type": "object"
+      },
       "EricReadinessOut": {
         "properties": {
           "external_gates": {
@@ -67650,6 +67941,24 @@
           "entity"
         ],
         "title": "ExportListRequest",
+        "type": "object"
+      },
+      "ExportOut": {
+        "properties": {
+          "csv": {
+            "title": "Csv",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "csv",
+          "filename"
+        ],
+        "title": "ExportOut",
         "type": "object"
       },
       "ExportServiceOut": {
@@ -71598,6 +71907,27 @@
           "quantity_needed"
         ],
         "title": "FefoSuggestionIn",
+        "type": "object"
+      },
+      "FestschreibenIn": {
+        "properties": {
+          "anzahl": {
+            "description": "Zahl der offenen Sorten aus der Vorschau (Bestaetigung)",
+            "minimum": 1.0,
+            "title": "Anzahl",
+            "type": "integer"
+          },
+          "wirtschaftsjahr": {
+            "pattern": "^\\d{4}/\\d{2}$",
+            "title": "Wirtschaftsjahr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "wirtschaftsjahr",
+          "anzahl"
+        ],
+        "title": "FestschreibenIn",
         "type": "object"
       },
       "FibuGeschaeftsjahreOut": {
@@ -107605,6 +107935,187 @@
           "count"
         ],
         "title": "LivestockItem",
+        "type": "object"
+      },
+      "LizenzZeileOut": {
+        "properties": {
+          "abrechnung_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abrechnung Id"
+          },
+          "betrag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Betrag"
+          },
+          "bezahlt_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezahlt Am"
+          },
+          "festgeschrieben_betrag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Festgeschrieben Betrag"
+          },
+          "gebuehr_eur_dt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gebuehr Eur Dt"
+          },
+          "gebuehr_quelle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gebuehr Quelle"
+          },
+          "id": {
+            "description": "Zeilenschluessel: Abrechnung, vor dem Festschreiben die Sorte",
+            "title": "Id",
+            "type": "string"
+          },
+          "menge_dt": {
+            "title": "Menge Dt",
+            "type": "string"
+          },
+          "menge_kg": {
+            "title": "Menge Kg",
+            "type": "string"
+          },
+          "ohne_gewicht": {
+            "title": "Ohne Gewicht",
+            "type": "integer"
+          },
+          "positionen": {
+            "title": "Positionen",
+            "type": "integer"
+          },
+          "sorte": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sorte"
+          },
+          "sorte_id": {
+            "title": "Sorte Id",
+            "type": "string"
+          },
+          "stand": {
+            "enum": [
+              "offen",
+              "ohne_gebuehr",
+              "ohne_menge",
+              "festgeschrieben",
+              "abweichend",
+              "bezahlt"
+            ],
+            "title": "Stand",
+            "type": "string"
+          },
+          "wirtschaftsjahr": {
+            "title": "Wirtschaftsjahr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sorte_id",
+          "wirtschaftsjahr",
+          "menge_kg",
+          "menge_dt",
+          "positionen",
+          "ohne_gewicht",
+          "stand"
+        ],
+        "title": "LizenzZeileOut",
+        "type": "object"
+      },
+      "LizenzabrechnungOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LizenzZeileOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "offen": {
+            "title": "Offen",
+            "type": "integer"
+          },
+          "ohne_gewicht": {
+            "title": "Ohne Gewicht",
+            "type": "integer"
+          },
+          "ohne_sorte": {
+            "title": "Ohne Sorte",
+            "type": "integer"
+          },
+          "summe_eur": {
+            "title": "Summe Eur",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "wirtschaftsjahr": {
+            "title": "Wirtschaftsjahr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "wirtschaftsjahr",
+          "items",
+          "total",
+          "summe_eur",
+          "offen",
+          "ohne_sorte",
+          "ohne_gewicht"
+        ],
+        "title": "LizenzabrechnungOut",
         "type": "object"
       },
       "LksgRiskAssessmentIn": {
@@ -154782,6 +155293,7 @@
             "type": "string"
           },
           "druckdatum": {
+            "format": "date",
             "title": "Druckdatum",
             "type": "string"
           },
@@ -154791,7 +155303,7 @@
           },
           "netto_kg": {
             "title": "Netto Kg",
-            "type": "number"
+            "type": "string"
           },
           "partie_nr": {
             "title": "Partie Nr",
@@ -154911,39 +155423,32 @@
       "SaatgutPartieCreate": {
         "properties": {
           "anbauflaeche_ha": {
-            "title": "Anbauflaeche Ha",
-            "type": "number"
-          },
-          "anerkennungsdatum": {
             "anyOf": [
               {
-                "type": "string"
+                "minimum": 0.0,
+                "type": "number"
               },
               {
-                "type": "null"
-              }
-            ],
-            "title": "Anerkennungsdatum"
-          },
-          "anerkennungsnr": {
-            "anyOf": [
-              {
                 "type": "string"
-              },
-              {
-                "type": "null"
               }
             ],
-            "title": "Anerkennungsnr"
+            "title": "Anbauflaeche Ha"
           },
           "art_code": {
+            "description": "z. B. WW, WG, Triticum aestivum L.",
+            "maxLength": 60,
             "title": "Art Code",
             "type": "string"
           },
           "keimfaehigkeit_prozent": {
             "anyOf": [
               {
+                "maximum": 100.0,
+                "minimum": 0.0,
                 "type": "number"
+              },
+              {
+                "type": "string"
               },
               {
                 "type": "null"
@@ -154954,26 +155459,42 @@
           "partie_nr": {
             "anyOf": [
               {
+                "maxLength": 60,
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
+            "description": "Ohne Angabe SZ-JJJJ-NNNNN",
             "title": "Partie Nr"
           },
           "saatgutmenge_kg": {
-            "title": "Saatgutmenge Kg",
-            "type": "number"
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Saatgutmenge Kg"
           },
           "sorte_bezeichnung": {
+            "maxLength": 120,
             "title": "Sorte Bezeichnung",
             "type": "string"
           },
           "sortenreinheit_prozent": {
             "anyOf": [
               {
+                "maximum": 100.0,
+                "minimum": 0.0,
                 "type": "number"
+              },
+              {
+                "type": "string"
               },
               {
                 "type": "null"
@@ -154983,13 +155504,26 @@
           },
           "status": {
             "default": "ANBAU",
+            "enum": [
+              "ANBAU",
+              "ERNTE",
+              "AUFBEREITUNG",
+              "ANERKANNT",
+              "ABGELEHNT",
+              "VERKAUFT",
+              "GESPERRT"
+            ],
             "title": "Status",
             "type": "string"
           },
           "tkg_gramm": {
             "anyOf": [
               {
+                "exclusiveMinimum": 0.0,
                 "type": "number"
+              },
+              {
+                "type": "string"
               },
               {
                 "type": "null"
@@ -154998,10 +155532,23 @@
             "title": "Tkg Gramm"
           },
           "vermehrungsbetrieb": {
+            "maxLength": 200,
             "title": "Vermehrungsbetrieb",
             "type": "string"
           },
           "z_stufe": {
+            "enum": [
+              "BS",
+              "VS",
+              "Z1",
+              "Z2",
+              "Z3",
+              "ZA",
+              "Z",
+              "ST",
+              "HS",
+              "BH"
+            ],
             "title": "Z Stufe",
             "type": "string"
           }
@@ -155021,11 +155568,12 @@
         "properties": {
           "anbauflaeche_ha": {
             "title": "Anbauflaeche Ha",
-            "type": "number"
+            "type": "string"
           },
           "anerkennungsdatum": {
             "anyOf": [
               {
+                "format": "date",
                 "type": "string"
               },
               {
@@ -155050,8 +155598,16 @@
             "type": "string"
           },
           "erstellt_am": {
-            "title": "Erstellt Am",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erstellt Am"
           },
           "id": {
             "title": "Id",
@@ -155060,7 +155616,7 @@
           "keimfaehigkeit_prozent": {
             "anyOf": [
               {
-                "type": "number"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -155069,19 +155625,12 @@
             "title": "Keimfaehigkeit Prozent"
           },
           "partie_nr": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Partie Nr"
+            "title": "Partie Nr",
+            "type": "string"
           },
           "saatgutmenge_kg": {
             "title": "Saatgutmenge Kg",
-            "type": "number"
+            "type": "string"
           },
           "sorte_bezeichnung": {
             "title": "Sorte Bezeichnung",
@@ -155090,7 +155639,7 @@
           "sortenreinheit_prozent": {
             "anyOf": [
               {
-                "type": "number"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -155099,14 +155648,13 @@
             "title": "Sortenreinheit Prozent"
           },
           "status": {
-            "default": "ANBAU",
             "title": "Status",
             "type": "string"
           },
           "tkg_gramm": {
             "anyOf": [
               {
-                "type": "number"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -155124,16 +155672,105 @@
           }
         },
         "required": [
+          "id",
+          "partie_nr",
           "sorte_bezeichnung",
           "art_code",
           "z_stufe",
           "vermehrungsbetrieb",
           "anbauflaeche_ha",
           "saatgutmenge_kg",
-          "id",
-          "erstellt_am"
+          "status"
         ],
         "title": "SaatgutPartieOut",
+        "type": "object"
+      },
+      "SaatgutPartieUpdate": {
+        "properties": {
+          "keimfaehigkeit_prozent": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keimfaehigkeit Prozent"
+          },
+          "saatgutmenge_kg": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saatgutmenge Kg"
+          },
+          "sortenreinheit_prozent": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sortenreinheit Prozent"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ANBAU",
+                  "ERNTE",
+                  "AUFBEREITUNG",
+                  "ANERKANNT",
+                  "ABGELEHNT",
+                  "VERKAUFT",
+                  "GESPERRT"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "tkg_gramm": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tkg Gramm"
+          }
+        },
+        "title": "SaatgutPartieUpdate",
         "type": "object"
       },
       "SaatgutUpdate": {
@@ -407076,6 +407713,405 @@
         ]
       }
     },
+    "/api/v1/saatgut/aufzeichnungen": {
+      "get": {
+        "operationId": "liste_api_v1_saatgut_aufzeichnungen_get",
+        "parameters": [
+          {
+            "description": "Beginn, Vorgabe 1. Januar",
+            "in": "query",
+            "name": "von",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Beginn, Vorgabe 1. Januar",
+              "title": "Von"
+            }
+          },
+          {
+            "description": "Ende, Vorgabe heute",
+            "in": "query",
+            "name": "bis",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Ende, Vorgabe heute",
+              "title": "Bis"
+            }
+          },
+          {
+            "in": "query",
+            "name": "richtung",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "eingang",
+                    "ausgang"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Richtung"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AufzeichnungListeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Zeitraum oder Richtung ungueltig"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ein- und Ausgaenge von Saatgut (SaatAufzV)",
+        "tags": [
+          "Saatgut"
+        ]
+      }
+    },
+    "/api/v1/saatgut/aufzeichnungen/export": {
+      "get": {
+        "operationId": "export_api_v1_saatgut_aufzeichnungen_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "von",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Von"
+            }
+          },
+          {
+            "in": "query",
+            "name": "bis",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bis"
+            }
+          },
+          {
+            "in": "query",
+            "name": "richtung",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "eingang",
+                    "ausgang"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Richtung"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Zeitraum oder Richtung ungueltig"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Aufzeichnungen als CSV (Saatgutverkehrskontrolle)",
+        "tags": [
+          "Saatgut"
+        ]
+      }
+    },
+    "/api/v1/saatgut/lizenzabrechnung": {
+      "get": {
+        "operationId": "lizenzabrechnung_api_v1_saatgut_lizenzabrechnung_get",
+        "parameters": [
+          {
+            "description": "Ohne Angabe das zuletzt abgelaufene",
+            "in": "query",
+            "name": "wirtschaftsjahr",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^\\d{4}/\\d{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Ohne Angabe das zuletzt abgelaufene",
+              "title": "Wirtschaftsjahr"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LizenzabrechnungOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "Fachlich abgelehnt"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Lizenzabrechnung je Sorte (Vorschau und festgeschriebener Stand)",
+        "tags": [
+          "Saatgut"
+        ]
+      }
+    },
+    "/api/v1/saatgut/lizenzabrechnung/festschreiben": {
+      "post": {
+        "operationId": "festschreiben_api_v1_saatgut_lizenzabrechnung_festschreiben_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FestschreibenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LizenzabrechnungOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "Fachlich abgelehnt"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Offene Sorten eines abgelaufenen Wirtschaftsjahres festschreiben",
+        "tags": [
+          "Saatgut"
+        ]
+      }
+    },
+    "/api/v1/saatgut/lizenzabrechnung/{abrechnung_id}/bezahlt": {
+      "post": {
+        "operationId": "bezahlt_api_v1_saatgut_lizenzabrechnung__abrechnung_id__bezahlt_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "abrechnung_id",
+            "required": true,
+            "schema": {
+              "title": "Abrechnung Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BezahltIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErgebnisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Abrechnung unbekannt"
+          },
+          "409": {
+            "description": "Fachlich abgelehnt"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zahlung der Lizenzabrechnung vermerken",
+        "tags": [
+          "Saatgut"
+        ]
+      }
+    },
+    "/api/v1/saatgut/lizenzabrechnung/{abrechnung_id}/verwerfen": {
+      "post": {
+        "operationId": "verwerfen_api_v1_saatgut_lizenzabrechnung__abrechnung_id__verwerfen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "abrechnung_id",
+            "required": true,
+            "schema": {
+              "title": "Abrechnung Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErgebnisOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Abrechnung unbekannt"
+          },
+          "409": {
+            "description": "Fachlich abgelehnt"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unbezahlte Lizenzabrechnung verwerfen (Neuberechnung)",
+        "tags": [
+          "Saatgut"
+        ]
+      }
+    },
     "/api/v1/saatgutberatung/{artikel}": {
       "get": {
         "operationId": "berate_api_v1_saatgutberatung__artikel__get",
@@ -407455,6 +408491,9 @@
             },
             "description": "Successful Response"
           },
+          "409": {
+            "description": "Fachlich abgelehnt"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -407507,6 +408546,9 @@
             },
             "description": "Successful Response"
           },
+          "404": {
+            "description": "Partie unbekannt"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -407534,7 +408576,6 @@
         ]
       },
       "patch": {
-        "description": "Partial update (status, Qualitätswerte).",
         "operationId": "update_partie_api_v1_saatzucht_partien__id__patch",
         "parameters": [
           {
@@ -407551,9 +408592,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Payload",
-                "type": "object"
+                "$ref": "#/components/schemas/SaatgutPartieUpdate"
               }
             }
           },
@@ -407569,6 +408608,12 @@
               }
             },
             "description": "Successful Response"
+          },
+          "404": {
+            "description": "Partie unbekannt"
+          },
+          "409": {
+            "description": "Fachlich abgelehnt"
           },
           "422": {
             "content": {
@@ -407586,7 +408631,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Partie aktualisieren",
+        "summary": "Status und Laborwerte aendern",
         "tags": [
           "saatzucht",
           "agrar",
@@ -407599,7 +408644,6 @@
     },
     "/api/v1/saatzucht/partien/{id}/anerkennung": {
       "post": {
-        "description": "Record official certification.",
         "operationId": "anerkennung_api_v1_saatzucht_partien__id__anerkennung_post",
         "parameters": [
           {
@@ -407616,9 +408660,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "additionalProperties": true,
-                "title": "Body",
-                "type": "object"
+                "$ref": "#/components/schemas/AnerkennungIn"
               }
             }
           },
@@ -407634,6 +408676,12 @@
               }
             },
             "description": "Successful Response"
+          },
+          "404": {
+            "description": "Partie unbekannt"
+          },
+          "409": {
+            "description": "Fachlich abgelehnt"
           },
           "422": {
             "content": {
@@ -407651,7 +408699,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Anerkennung",
+        "summary": "Anerkennung festhalten",
         "tags": [
           "saatzucht",
           "agrar",
@@ -407664,7 +408712,6 @@
     },
     "/api/v1/saatzucht/partien/{id}/etikett": {
       "post": {
-        "description": "Generate label data for a seed lot.",
         "operationId": "etikett_api_v1_saatzucht_partien__id__etikett_post",
         "parameters": [
           {
@@ -407688,6 +408735,9 @@
             },
             "description": "Successful Response"
           },
+          "404": {
+            "description": "Partie unbekannt"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -407704,7 +408754,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Etikett",
+        "summary": "Etikettdaten der Partie",
         "tags": [
           "saatzucht",
           "agrar",
@@ -407717,7 +408767,7 @@
     },
     "/api/v1/saatzucht/partien/{id}/kontrollprotokoll": {
       "get": {
-        "description": "QC protocol for a seed lot.",
+        "description": "Interne Vorpruefung gegen den Richtwert 85 % Keimfaehigkeit; die Anerkennung entscheidet die Behoerde.",
         "operationId": "kontrollprotokoll_api_v1_saatzucht_partien__id__kontrollprotokoll_get",
         "parameters": [
           {
@@ -407740,6 +408790,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "404": {
+            "description": "Partie unbekannt"
           },
           "422": {
             "content": {
@@ -407770,7 +408823,6 @@
     },
     "/api/v1/saatzucht/statistik": {
       "get": {
-        "description": "Summary statistics — graceful fallback to zeros.",
         "operationId": "statistik_api_v1_saatzucht_statistik_get",
         "responses": {
           "200": {

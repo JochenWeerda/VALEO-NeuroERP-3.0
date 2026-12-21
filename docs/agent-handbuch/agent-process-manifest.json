@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17",
+  "generatedAt": "2026-12-21",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -4916,6 +4916,40 @@
       ]
     },
     {
+      "mask_id": "agrar/saatgut/aufzeichnungen",
+      "title": "Saatgut-Aufzeichnungen",
+      "domain": "agrar",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/agrar__saatgut__aufzeichnungen/:entityId",
+      "agent_contract_url": "/api/v1/masks/agrar/saatgut/aufzeichnungen/agent-contract",
+      "screen_definition_url": "/api/v1/masks/agrar/saatgut/aufzeichnungen/screen-definition",
+      "readiness_url": "/api/v1/masks/agrar/saatgut/aufzeichnungen/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "csv",
+          "label": "CSV fuer die Saatgutverkehrskontrolle",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "agrar.saatgut.aufzeichnung.export",
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": null
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "agrar.contract.get",
+        "agrar.weighing_ticket.list",
+        "agrar.ration.transition",
+        "agrar.feeding.supply_handoff",
+        "agrar.feeding.actual_measure",
+        "agrar.feeding.configure_threshold",
+        "agrar.feed_analysis.transition"
+      ]
+    },
+    {
       "mask_id": "agrar/saatgut/formular",
       "title": "Formular",
       "domain": "agrar",
@@ -4926,6 +4960,51 @@
       "readiness_url": "/api/v1/masks/agrar/saatgut/formular/readiness",
       "risk_summary": "low",
       "actions": [],
+      "sensitive_fields": [],
+      "mcp_tool_ids": [
+        "agrar.contract.get",
+        "agrar.weighing_ticket.list",
+        "agrar.ration.transition",
+        "agrar.feeding.supply_handoff",
+        "agrar.feeding.actual_measure",
+        "agrar.feeding.configure_threshold",
+        "agrar.feed_analysis.transition"
+      ]
+    },
+    {
+      "mask_id": "agrar/saatgut/lizenzabrechnung",
+      "title": "Saatgut-Lizenzabrechnung",
+      "domain": "agrar",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/agrar__saatgut__lizenzabrechnung/:entityId",
+      "agent_contract_url": "/api/v1/masks/agrar/saatgut/lizenzabrechnung/agent-contract",
+      "screen_definition_url": "/api/v1/masks/agrar/saatgut/lizenzabrechnung/screen-definition",
+      "readiness_url": "/api/v1/masks/agrar/saatgut/lizenzabrechnung/readiness",
+      "risk_summary": "medium",
+      "actions": [
+        {
+          "key": "festschreiben",
+          "label": "Wirtschaftsjahr festschreiben",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "agrar.saatgut.lizenz.festschreiben",
+          "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/festschreiben",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -5039,15 +5118,26 @@
     },
     {
       "mask_id": "agrar/saatzucht-partien-liste",
-      "title": "Saatzucht-Partien",
+      "title": "Saatgutpartien",
       "domain": "agrar",
       "process_keys": [],
       "rollout_route": "/mask-rollout/agrar__saatzucht-partien-liste/:entityId",
       "agent_contract_url": "/api/v1/masks/agrar/saatzucht-partien-liste/agent-contract",
       "screen_definition_url": "/api/v1/masks/agrar/saatzucht-partien-liste/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/saatzucht-partien-liste/readiness",
-      "risk_summary": "low",
+      "risk_summary": "medium",
       "actions": [
+        {
+          "key": "anlegen",
+          "label": "Partie anlegen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "agrar.saatgut_partie.anlegen",
+          "commandEndpoint": "/api/v1/saatzucht/partien",
+          "method": "POST",
+          "stubReason": null
+        },
         {
           "key": "export",
           "label": "CSV-Export",

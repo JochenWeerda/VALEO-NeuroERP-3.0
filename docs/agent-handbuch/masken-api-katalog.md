@@ -4,14 +4,14 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-17
+last_reviewed: 2026-12-21
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (842 Masken).
+> Generiert aus `app/core/screen_definitions.py` (844 Masken).
 
 ## Übersicht
 
@@ -162,12 +162,14 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `agrar/saatgut-liste` | Saatgut | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut-liste/agent-contract` |
 | `agrar/saatgut-sortenregister-liste` | Sortenregister | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut-sortenregister-liste/agent-contract` |
 | `agrar/saatgut/abrechnung` | Abrechnung | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut/abrechnung/agent-contract` |
+| `agrar/saatgut/aufzeichnungen` | Saatgut-Aufzeichnungen | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut/aufzeichnungen/agent-contract` |
 | `agrar/saatgut/formular` | Formular | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut/formular/agent-contract` |
+| `agrar/saatgut/lizenzabrechnung` | Saatgut-Lizenzabrechnung | agrar | mittel | — | `GET /api/v1/masks/agrar/saatgut/lizenzabrechnung/agent-contract` |
 | `agrar/saatgut/prognose` | Prognose | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut/prognose/agent-contract` |
 | `agrar/saatgut/royalties` | Royalties | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut/royalties/agent-contract` |
 | `agrar/saatgut/sorte` | Sorte | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut/sorte/agent-contract` |
 | `agrar/saatgut/vermehrung` | Vermehrung | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatgut/vermehrung/agent-contract` |
-| `agrar/saatzucht-partien-liste` | Saatzucht-Partien | agrar | niedrig | — | `GET /api/v1/masks/agrar/saatzucht-partien-liste/agent-contract` |
+| `agrar/saatzucht-partien-liste` | Saatgutpartien | agrar | mittel | — | `GET /api/v1/masks/agrar/saatzucht-partien-liste/agent-contract` |
 | `agrar/sammelabrechnung` | Rohware-Sammelabrechnung | agrar | niedrig | — | `GET /api/v1/masks/agrar/sammelabrechnung/agent-contract` |
 | `agrar/schlaege-karte-liste` | Schlagkarte | agrar | niedrig | — | `GET /api/v1/masks/agrar/schlaege-karte-liste/agent-contract` |
 | `agrar/schlaege-kulturhistorie-liste` | Kulturhistorie | agrar | niedrig | — | `GET /api/v1/masks/agrar/schlaege-kulturhistorie-liste/agent-contract` |
@@ -5171,6 +5173,44 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
+### `agrar/saatgut/aufzeichnungen` — Saatgut-Aufzeichnungen
+
+**Zweck:** Aufzeichnungen ueber Ein- und Ausgaenge von Saatgut (Paragraf 1 SaatAufzV) pruefen und fuer die Kontrolle ausgeben; gefuehrt wird ueber die Belege.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/agrar/saatgut/aufzeichnungen/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/agrar/saatgut/aufzeichnungen/agent-contract` |
+| Readiness | `GET /api/v1/masks/agrar/saatgut/aufzeichnungen/readiness` |
+| Rollout-Route | `/mask-rollout/agrar__saatgut__aufzeichnungen/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/saatgut/aufzeichnungen`
+
+**MCP-Tools (Domäne):**
+
+- `agrar.contract.get` — scope `agrar:read`, Risiko niedrig
+- `agrar.weighing_ticket.list` — scope `agrar:read`, Risiko niedrig
+- `agrar.ration.transition` — scope `agrar:write`, Risiko mittel
+- `agrar.feeding.supply_handoff` — scope `agrar:write`, Risiko mittel
+- `agrar.feeding.actual_measure` — scope `agrar:write`, Risiko mittel
+- `agrar.feeding.configure_threshold` — scope `agrar:write`, Risiko mittel
+- `agrar.feed_analysis.transition` — scope `agrar:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Saatgutausgaenge haben keine Anerkennungsnummer?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `csv` | CSV fuer die Saatgutverkehrskontrolle | safe | nein | `—` |
+
+---
+
 ### `agrar/saatgut/formular` — Formular
 
 **Zweck:** Stamm- und Fachmaske fuer Formular (agrar/saatgut/formular).
@@ -5200,6 +5240,46 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Stammdaten fuer Formular {entity_id}.
+
+---
+
+### `agrar/saatgut/lizenzabrechnung` — Saatgut-Lizenzabrechnung
+
+**Zweck:** Lizenzgebuehren fuer abgegebenes Z-Saatgut je Sorte berechnen, festschreiben und die Zahlung vermerken; Menge aus der Aufzeichnung nach SaatAufzV, Satz aus den Sortengebuehren.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/agrar/saatgut/lizenzabrechnung/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/agrar/saatgut/lizenzabrechnung/agent-contract` |
+| Readiness | `GET /api/v1/masks/agrar/saatgut/lizenzabrechnung/readiness` |
+| Rollout-Route | `/mask-rollout/agrar__saatgut__lizenzabrechnung/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/saatgut/lizenzabrechnung`
+
+**MCP-Tools (Domäne):**
+
+- `agrar.contract.get` — scope `agrar:read`, Risiko niedrig
+- `agrar.weighing_ticket.list` — scope `agrar:read`, Risiko niedrig
+- `agrar.ration.transition` — scope `agrar:write`, Risiko mittel
+- `agrar.feeding.supply_handoff` — scope `agrar:write`, Risiko mittel
+- `agrar.feeding.actual_measure` — scope `agrar:write`, Risiko mittel
+- `agrar.feeding.configure_threshold` — scope `agrar:write`, Risiko mittel
+- `agrar.feed_analysis.transition` — scope `agrar:write`, Risiko mittel
+
+**Beispiel-Prompts:**
+
+- Welche Sorten haben noch keine Lizenzgebuehr?
+- Welche Lizenzabrechnungen sind unbezahlt?
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `festschreiben` | Wirtschaftsjahr festschreiben | moderate | nein | `/api/v1/saatgut/lizenzabrechnung/festschreiben` |
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
 
@@ -5342,9 +5422,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `agrar/saatzucht-partien-liste` — Saatzucht-Partien
+### `agrar/saatzucht-partien-liste` — Saatgutpartien
 
-**Zweck:** Saatzucht-Partien: Eintraege finden und Details oeffnen.
+**Zweck:** Saatgutpartien anlegen, Laborwerte und Status pflegen und die erteilte Anerkennung festhalten; die Anerkennungsnummer fuehrt die Aufzeichnung nach SaatAufzV.
 
 | | |
 |---|---|
@@ -5370,13 +5450,14 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Welche offenen Saatzucht-Partien?
-- Zeige aktuelle Saatzucht-Partien.
+- Welche Partien warten auf die Anerkennung?
+- Welche Partien sind gesperrt?
 
 **Actions:**
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
+| `anlegen` | Partie anlegen | moderate | nein | `/api/v1/saatzucht/partien` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---

@@ -886,6 +886,11 @@
       "source": "alias"
     },
     {
+      "module": "@/pages/agrar/saatgut/aufzeichnungen",
+      "path": "agrar/saatgut/aufzeichnungen",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/agrar/saatgut/bestellung",
       "path": "agrar/saatgut/bestellung",
       "source": "auto"
@@ -894,6 +899,11 @@
       "module": "@/pages/agrar/saatgut/liste",
       "path": "agrar/saatgut/liste",
       "source": "auto"
+    },
+    {
+      "module": "@/pages/agrar/saatgut/lizenzabrechnung",
+      "path": "agrar/saatgut/lizenzabrechnung",
+      "source": "alias"
     },
     {
       "module": "@/pages/agrar/saatgut/royalties",

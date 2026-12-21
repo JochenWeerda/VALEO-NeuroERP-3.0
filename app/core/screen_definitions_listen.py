@@ -4224,20 +4224,62 @@ def build_finance_skonto_optimizer_liste() -> dict[str, Any]:
     )
 
 def build_agrar_saatzucht_partien_liste() -> dict[str, Any]:
+    """Saatgutpartien von der Anlage bis zur Anerkennung (S1b); die Anerkennung bleibt, wie sie erteilt wurde."""
+    kategorien = [{"value": k, "label": k} for k in ("BS", "VS", "Z1", "Z2", "Z3", "ZA", "Z", "ST", "HS", "BH")]
+    status = [{"value": k, "label": k.capitalize()} for k in ("ANBAU", "ERNTE", "AUFBEREITUNG", "ABGELEHNT",
+                                                              "VERKAUFT", "GESPERRT")]
+    prozent = {"type": "number", "min": 0, "max": 100}
     return _liste(
-        screen_id="agrar/saatzucht-partien-liste", domain="agrar", title="Saatzucht-Partien", subtitle="Partien in der Saatzucht",
-        endpoint="/api/v1/saatzucht/partien", row_route=None, bundle="agrar",
+        screen_id="agrar/saatzucht-partien-liste", domain="agrar", title="Saatgutpartien",
+        subtitle="Vermehrung, Aufbereitung und Anerkennung", endpoint="/api/v1/saatzucht/partien", row_route=None,
+        bundle="agrar",
         columns=[
-            {"key": "id", "label": "ID", "filterable": True, "priority": "secondary"},
-            {"key": "name", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "partie_nr", "label": "Partie", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "sorte_bezeichnung", "label": "Sorte", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "art_code", "label": "Art", "filterable": True, "priority": "secondary"},
+            {"key": "z_stufe", "label": "Kategorie", "filterable": True, "priority": "primary"},
+            {"key": "vermehrungsbetrieb", "label": "Vermehrer", "filterable": True, "priority": "secondary"},
+            {"key": "saatgutmenge_kg", "label": "Menge kg", "renderKind": "number", "priority": "secondary"},
+            {"key": "keimfaehigkeit_prozent", "label": "Keimf. %", "renderKind": "number", "priority": "tertiary"},
+            {"key": "anerkennungsnr", "label": "Anerkennungs-Nr.", "filterable": True, "priority": "primary"},
+            {"key": "anerkennungsdatum", "label": "Anerkannt am", "renderKind": "date", "priority": "secondary"},
             {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
-            {"key": "datum", "label": "Datum", "renderKind": "date", "sortable": True, "priority": "secondary"},
         ],
-        actions=[_EXPORT],
-        row_actions=[],
-        purpose="Saatzucht-Partien: Eintraege finden und Details oeffnen.",
-        prompts=["Welche offenen Saatzucht-Partien?", "Zeige aktuelle Saatzucht-Partien."],
-        no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
+        actions=[
+            {"key": "anlegen", "label": "Partie anlegen", "kind": "primary", "dangerLevel": "moderate",
+             "zone": "header", "permission": "agrar.saatgut_partie.anlegen",
+             "commandEndpoint": "/api/v1/saatzucht/partien", "method": "POST", "inputFields": [
+                 {"key": "sorte_bezeichnung", "label": "Sorte", "type": "text", "required": True},
+                 {"key": "art_code", "label": "Art", "type": "text", "required": True},
+                 {"key": "z_stufe", "label": "Kategorie", "type": "select", "required": True, "options": kategorien},
+                 {"key": "vermehrungsbetrieb", "label": "Vermehrungsbetrieb", "type": "text", "required": True},
+                 {"key": "anbauflaeche_ha", "label": "Anbauflaeche ha", "type": "number", "required": True, "min": 0},
+                 {"key": "saatgutmenge_kg", "label": "Saatgutmenge kg", "type": "number", "required": True, "min": 0},
+                 {"key": "partie_nr", "label": "Partie-Nr. (leer = fortlaufend)", "type": "text"}]},
+            _EXPORT,
+        ],
+        row_actions=[
+            {"key": "werte", "label": "Status und Laborwerte", "dangerLevel": "moderate",
+             "permission": "agrar.saatgut_partie.aendern",
+             "commandEndpoint": "/api/v1/saatzucht/partien/{entity_id}", "method": "PATCH", "inputFields": [
+                 {"key": "status", "label": "Status", "type": "select", "options": status},
+                 {"key": "keimfaehigkeit_prozent", "label": "Keimfaehigkeit %", **prozent},
+                 {"key": "sortenreinheit_prozent", "label": "Sortenreinheit %", **prozent},
+                 {"key": "tkg_gramm", "label": "TKG g", "type": "number", "min": 0},
+                 {"key": "saatgutmenge_kg", "label": "Saatgutmenge kg", "type": "number", "min": 0}],
+             "visibleWhen": {"field": "status", "values": ["ANBAU", "ERNTE", "AUFBEREITUNG", "ANERKANNT"]}},
+            {"key": "anerkennen", "label": "Anerkennung festhalten", "dangerLevel": "moderate",
+             "permission": "agrar.saatgut_partie.anerkennen", "requiresConfirmation": True,
+             "commandEndpoint": "/api/v1/saatzucht/partien/{entity_id}/anerkennung", "method": "POST",
+             "inputFields": [
+                 {"key": "anerkennungsnr", "label": "Anerkennungsnummer", "type": "text", "required": True},
+                 {"key": "anerkennungsdatum", "label": "Anerkannt am", "type": "date"}],
+             "visibleWhen": {"field": "status", "values": ["ANBAU", "ERNTE", "AUFBEREITUNG"]}},
+        ],
+        purpose="Saatgutpartien anlegen, Laborwerte und Status pflegen und die erteilte Anerkennung festhalten; "
+                "die Anerkennungsnummer fuehrt die Aufzeichnung nach SaatAufzV.",
+        prompts=["Welche Partien warten auf die Anerkennung?", "Welche Partien sind gesperrt?"],
+        no_workflow="Der Status steht an der Partie; Anerkennung einmalig ueber die Zeilenaktion.",
     )
 
 def build_agrar_vermehrungsvertraege_liste() -> dict[str, Any]:
@@ -4798,6 +4840,102 @@ def build_agrar_psm_beratung_liste() -> dict[str, Any]:
         prompts=['Welche Mittel fuer Weizen?'],
         no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
     )
+_SAATGUT_AUFZEICHNUNGEN = "agrar/saatgut/aufzeichnungen"
+
+
+def build_agrar_saatgut_aufzeichnungen_liste() -> dict[str, Any]:
+    """Ein- und Ausgaenge von Saatgut nach SaatAufzV aus den freigegebenen Belegen (S1a); Zeile fuehrt zum Beleg."""
+    return _liste(
+        screen_id=_SAATGUT_AUFZEICHNUNGEN, domain="agrar", title="Saatgut-Aufzeichnungen",
+        subtitle="Ein- und Ausgaenge nach SaatAufzV", endpoint="/api/v1/saatgut/aufzeichnungen",
+        row_route="/belege/{doc_type}/{beleg_id}", bundle="agrar",
+        columns=[
+            {"key": "datum", "label": "Tag", "renderKind": "date", "sortable": True, "priority": "primary"},
+            {"key": "richtung", "label": "Richtung", "renderKind": "status", "filterable": True, "priority": "primary"},
+            {"key": "beleg_nr", "label": "Beleg", "filterable": True, "priority": "secondary"},
+            {"key": "partner", "label": "Lieferant / Empfaenger", "filterable": True, "priority": "primary"},
+            {"key": "sortenbezeichnung", "label": "Sorte", "filterable": True, "priority": "primary"},
+            {"key": "art", "label": "Art", "filterable": True, "priority": "secondary"},
+            {"key": "kategorie", "label": "Kategorie", "filterable": True, "priority": "secondary"},
+            {"key": "nummer", "label": "Anerkennungs-/Partie-Nr.", "filterable": True, "priority": "primary"},
+            {"key": "menge", "label": "Menge", "renderKind": "number", "priority": "primary"},
+            {"key": "einheit", "label": "Einheit", "priority": "secondary"},
+            {"key": "kg", "label": "kg", "renderKind": "number", "priority": "tertiary"},
+            {"key": "charge", "label": "Charge", "filterable": True, "priority": "tertiary"},
+            {"key": "fehlt", "label": "Fehlende Angaben", "filterable": True, "priority": "primary"},
+        ],
+        actions=[{
+            "key": "csv", "label": "CSV fuer die Saatgutverkehrskontrolle", "kind": "secondary", "dangerLevel": "safe",
+            "permission": "agrar.saatgut.aufzeichnung.export",
+            "localEffect": "download",
+            "download": {"endpoint": "/api/v1/saatgut/aufzeichnungen/export", "contentField": "csv",
+                         "filenameField": "filename", "mediaType": "text/csv;charset=utf-8"},
+            "inputFields": [
+                {"key": "von", "label": "Von", "type": "date"},
+                {"key": "bis", "label": "Bis", "type": "date"},
+                {"key": "richtung", "label": "Richtung", "type": "select",
+                 "options": [{"value": "eingang", "label": "Eingaenge"}, {"value": "ausgang", "label": "Ausgaenge"}]}],
+        }],
+        row_actions=[],
+        purpose="Aufzeichnungen ueber Ein- und Ausgaenge von Saatgut (Paragraf 1 SaatAufzV) pruefen und fuer die "
+                "Kontrolle ausgeben; gefuehrt wird ueber die Belege.",
+        prompts=["Welche Saatgutausgaenge haben keine Anerkennungsnummer?"],
+        no_workflow="Auswertung der freigegebenen Belege; geaendert wird am Beleg.",
+    )
+
+
+_SAATGUT_LIZENZABRECHNUNG = "agrar/saatgut/lizenzabrechnung"
+
+
+def build_agrar_saatgut_lizenzabrechnung_liste() -> dict[str, Any]:
+    """Lizenzgebuehren fuer Z-Saatgut je Sorte und Wirtschaftsjahr aus der SaatAufzV-Aufzeichnung (S1c)."""
+    festgeschrieben = {"field": "stand", "values": ["festgeschrieben", "abweichend"]}
+    return _liste(
+        screen_id=_SAATGUT_LIZENZABRECHNUNG, domain="agrar", title="Saatgut-Lizenzabrechnung",
+        subtitle="Lizenzgebuehren je Sorte im zuletzt abgelaufenen Wirtschaftsjahr",
+        endpoint="/api/v1/saatgut/lizenzabrechnung", row_route=None, bundle="agrar",
+        columns=[
+            {"key": "sorte", "label": "Sorte", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "wirtschaftsjahr", "label": "WJ", "priority": "secondary"},
+            {"key": "menge_dt", "label": "Menge dt", "renderKind": "number", "sortable": True, "priority": "primary"},
+            {"key": "positionen", "label": "Positionen", "renderKind": "number", "priority": "tertiary"},
+            {"key": "ohne_gewicht", "label": "Ohne Gewicht", "renderKind": "number", "priority": "secondary"},
+            {"key": "gebuehr_eur_dt", "label": "EUR/dt", "renderKind": "number", "priority": "primary"},
+            {"key": "betrag", "label": "Betrag", "renderKind": "currency", "sortable": True, "priority": "primary"},
+            {"key": "festgeschrieben_betrag", "label": "Festgeschrieben", "renderKind": "currency",
+             "priority": "secondary"},
+            {"key": "stand", "label": "Stand", "renderKind": "status", "filterable": True, "priority": "primary"},
+            {"key": "gebuehr_quelle", "label": "Quelle des Satzes", "priority": "tertiary"},
+            {"key": "bezahlt_am", "label": "Bezahlt am", "renderKind": "date", "priority": "secondary"},
+        ],
+        actions=[
+            {"key": "festschreiben", "label": "Wirtschaftsjahr festschreiben", "kind": "primary",
+             "dangerLevel": "moderate", "zone": "header", "permission": "agrar.saatgut.lizenz.festschreiben",
+             "requiresConfirmation": True, "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/festschreiben",
+             "method": "POST", "inputFields": [
+                 {"key": "wirtschaftsjahr", "label": "Wirtschaftsjahr (JJJJ/JJ)", "type": "text", "required": True},
+                 {"key": "anzahl", "label": "Offene Sorten laut Liste", "type": "number", "required": True,
+                  "min": 1}]},
+            _EXPORT,
+        ],
+        row_actions=[
+            {"key": "bezahlt", "label": "Zahlung vermerken", "dangerLevel": "moderate",
+             "permission": "agrar.saatgut.lizenz.bezahlt",
+             "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/{entity_id}/bezahlt", "method": "POST",
+             "inputFields": [{"key": "bezahlt_am", "label": "Bezahlt am", "type": "date"}],
+             "visibleWhen": festgeschrieben},
+            {"key": "verwerfen", "label": "Verwerfen und neu berechnen", "dangerLevel": "critical",
+             "permission": "agrar.saatgut.lizenz.verwerfen", "requiresConfirmation": True,
+             "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/{entity_id}/verwerfen", "method": "POST",
+             "visibleWhen": festgeschrieben},
+        ],
+        purpose="Lizenzgebuehren fuer abgegebenes Z-Saatgut je Sorte berechnen, festschreiben und die Zahlung "
+                "vermerken; Menge aus der Aufzeichnung nach SaatAufzV, Satz aus den Sortengebuehren.",
+        prompts=["Welche Sorten haben noch keine Lizenzgebuehr?", "Welche Lizenzabrechnungen sind unbezahlt?"],
+        no_workflow="Stand je Sorte: offen, festgeschrieben, abweichend, bezahlt; Satz in den Sortengebuehren.",
+    )
+
+
 def build_agrar_psm_sachkunde_register_liste() -> dict[str, Any]:
     return _liste(
         screen_id="agrar/psm-sachkunde-register-liste", domain="agrar", title="PSM Sachkunde",
@@ -5501,6 +5639,8 @@ LISTEN_SCREEN_BUILDERS = {
     "agrar/psm-abgabedokumentation-liste": build_agrar_psm_abgabedokumentation_liste,
     "agrar/psm-beratung-liste": build_agrar_psm_beratung_liste,
     "agrar/psm-sachkunde-register-liste": build_agrar_psm_sachkunde_register_liste,
+    _SAATGUT_AUFZEICHNUNGEN: build_agrar_saatgut_aufzeichnungen_liste,
+    _SAATGUT_LIZENZABRECHNUNG: build_agrar_saatgut_lizenzabrechnung_liste,
     "agrar/psm-wasserschutz-liste": build_agrar_psm_wasserschutz_liste,
     "agrar/saatgut-bestellungen-liste": build_agrar_saatgut_bestellungen_liste,
     "agrar/saatgut-sortenregister-liste": build_agrar_saatgut_sortenregister_liste,

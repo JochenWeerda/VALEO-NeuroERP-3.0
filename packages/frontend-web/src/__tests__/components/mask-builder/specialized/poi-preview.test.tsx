@@ -87,3 +87,25 @@ it('hides all layers, allows an isolated selection and restores page one', async
   expect(container.querySelectorAll('details')).toHaveLength(20)
   expect(screen.getByText('Alle Ebenen einblenden').hasAttribute('disabled')).toBe(true)
 })
+
+it('reports KML positions in file order and clears diagnostics with the preview', async () => {
+  render(<PoiPreview />)
+  select(async () => `<kml>${folder}<Placemark/>${point.replace('7,53', '7,91')}</kml>`)
+  await screen.findByText('Eintrag 2 – Genau ein Punkt erforderlich')
+  expect(screen.getByText('Eintrag 3 – Ungültige Koordinaten')).toBeTruthy()
+  fireEvent.click(screen.getByText('Vorschau löschen'))
+  expect(screen.queryByLabelText('Verworfene Einträge')).toBeNull()
+})
+
+it('bounds GeoJSON diagnostics and omits rejected source values', async () => {
+  render(<PoiPreview />)
+  const text = async () => JSON.stringify({
+    type: 'FeatureCollection', features: Array(12).fill({ name: 'Nicht anzeigen' }),
+  })
+  fireEvent.change(screen.getByLabelText('Kartendatei auswählen'), {
+    target: { files: [{ name: 'test.geojson', size: 500, text }] },
+  })
+  await screen.findByText('Weitere verworfene Einträge: 2')
+  expect(screen.getAllByText(/Ungültiger GeoJSON-Eintrag/)).toHaveLength(10)
+  expect(screen.queryByText(/Nicht anzeigen/)).toBeNull()
+})

@@ -105,8 +105,14 @@
   "mask:agrar/ration:schedule",
   "mask:agrar/ration:submit_review",
   "mask:agrar/rations-lifecycle:create_group",
+  "mask:agrar/saatgut/lizenzabrechnung:bezahlt",
+  "mask:agrar/saatgut/lizenzabrechnung:festschreiben",
+  "mask:agrar/saatgut/lizenzabrechnung:verwerfen",
   "mask:agrar/saatgut/sorte:edit",
   "mask:agrar/saatgut:edit",
+  "mask:agrar/saatzucht-partien-liste:anerkennen",
+  "mask:agrar/saatzucht-partien-liste:anlegen",
+  "mask:agrar/saatzucht-partien-liste:werte",
   "mask:agrar/sammelabrechnung:anlegen",
   "mask:agrar/sammelabrechnung:berechnen",
   "mask:agrar/sammelabrechnung:buchen",
@@ -632,7 +638,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 764,
+  "kein_endpunkt": 766,
   "pfadparameter": 7
  }
 }

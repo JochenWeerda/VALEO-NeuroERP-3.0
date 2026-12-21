@@ -374,7 +374,7 @@ def build_agrar_maschinen_formular() -> dict[str, Any]:
 
 def build_agrar_partie_historie() -> dict[str, Any]:
     return _batch13_stamm("agrar/partie-historie", domain="agrar", title="Partie historie",
-        entity_endpoint="/api/v1/saatzucht/partien/{entity_id}", identity_field="bezeichnung",
+        entity_endpoint="/api/v1/saatzucht/partien/{entity_id}", identity_field="partie_nr",
         edit_permission="agrar.partie-historie.update", bearbeiten_endpoint=None)
 
 def build_agrar_pflanzenschutz_rechner() -> dict[str, Any]:

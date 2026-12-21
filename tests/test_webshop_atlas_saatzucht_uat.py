@@ -4,11 +4,10 @@ from __future__ import annotations
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 from app.api.v1.endpoints import (
     atlas_zollausfuhr,
-    saatzucht,
     o2c_uat_scaffold,
 )
 from testgrenze import ALLE_FACHROLLEN, ersetze_nutzer
@@ -31,16 +30,6 @@ def _atlas_client() -> TestClient:
     app.dependency_overrides[atlas_zollausfuhr.get_db] = lambda: db
     app.dependency_overrides[atlas_zollausfuhr.get_tenant_id] = lambda: "test-tenant"
     app.include_router(atlas_zollausfuhr.router)
-    ersetze_nutzer(app, *ALLE_FACHROLLEN)  # Schreibwege pruefen die Bereichsrolle (19.10.2026)
-    return TestClient(app)
-
-
-def _saatzucht_client() -> TestClient:
-    app = FastAPI()
-    db = _mock_db()
-    app.dependency_overrides[saatzucht.get_db] = lambda: db
-    app.dependency_overrides[saatzucht.get_tenant_id] = lambda: "test-tenant"
-    app.include_router(saatzucht.router)
     ersetze_nutzer(app, *ALLE_FACHROLLEN)  # Schreibwege pruefen die Bereichsrolle (19.10.2026)
     return TestClient(app)
 
@@ -142,105 +131,7 @@ def test_atlas_warennummern_suche_weizen():
     assert "10019900" in hs_codes
 
 
-# ── Saatzucht tests ───────────────────────────────────────────────────────────
-
-@pytest.mark.unit
-def test_saatzucht_partie_auto_nr():
-    saatzucht._store.clear()
-    saatzucht._seq.clear()
-    client = _saatzucht_client()
-    payload = {
-        "sorte_bezeichnung": "Akteur",
-        "art_code": "WW",
-        "z_stufe": "Z1",
-        "vermehrungsbetrieb": "Betrieb Müller",
-        "anbauflaeche_ha": 10.5,
-        "saatgutmenge_kg": 5000.0,
-        "status": "ANBAU",
-    }
-    resp = client.post("/saatzucht/partien", json=payload)
-    assert resp.status_code == 201
-    body = resp.json()
-    assert body["partie_nr"].startswith("SZ-")
-
-
-@pytest.mark.unit
-def test_saatzucht_etikett_felder():
-    saatzucht._store.clear()
-    saatzucht._seq.clear()
-    client = _saatzucht_client()
-    # Create a partie first
-    payload = {
-        "sorte_bezeichnung": "Tobak",
-        "art_code": "WR",
-        "z_stufe": "Z2",
-        "vermehrungsbetrieb": "Betrieb Schulz",
-        "anbauflaeche_ha": 8.0,
-        "saatgutmenge_kg": 4000.0,
-        "keimfaehigkeit_prozent": 92.0,
-        "status": "ANERKANNT",
-        "anerkennungsnr": "ANK-2026-001",
-    }
-    create_resp = client.post("/saatzucht/partien", json=payload)
-    assert create_resp.status_code == 201
-    partie_id = create_resp.json()["id"]
-
-    resp = client.post(f"/saatzucht/partien/{partie_id}/etikett")
-    assert resp.status_code == 200
-    body = resp.json()
-    assert "partie_nr" in body
-    assert "sorte" in body
-    assert "z_stufe" in body
-    assert body["netto_kg"] == 4000.0
-
-
-@pytest.mark.unit
-def test_saatzucht_kontrollprotokoll_bestanden():
-    saatzucht._store.clear()
-    saatzucht._seq.clear()
-    client = _saatzucht_client()
-    payload = {
-        "sorte_bezeichnung": "Gourmet",
-        "art_code": "WG",
-        "z_stufe": "Z1",
-        "vermehrungsbetrieb": "Betrieb Koch",
-        "anbauflaeche_ha": 5.0,
-        "saatgutmenge_kg": 2500.0,
-        "keimfaehigkeit_prozent": 90.0,
-        "status": "ANERKANNT",
-    }
-    create_resp = client.post("/saatzucht/partien", json=payload)
-    partie_id = create_resp.json()["id"]
-
-    resp = client.get(f"/saatzucht/partien/{partie_id}/kontrollprotokoll")
-    assert resp.status_code == 200
-    body = resp.json()
-    assert body["bewertung"] == "BESTANDEN"
-
-
-@pytest.mark.unit
-def test_saatzucht_kontrollprotokoll_nicht_bestanden():
-    saatzucht._store.clear()
-    saatzucht._seq.clear()
-    client = _saatzucht_client()
-    payload = {
-        "sorte_bezeichnung": "Batis",
-        "art_code": "WW",
-        "z_stufe": "Z2",
-        "vermehrungsbetrieb": "Betrieb Weber",
-        "anbauflaeche_ha": 3.0,
-        "saatgutmenge_kg": 1500.0,
-        "keimfaehigkeit_prozent": 80.0,
-        "status": "AUFBEREITUNG",
-    }
-    create_resp = client.post("/saatzucht/partien", json=payload)
-    partie_id = create_resp.json()["id"]
-
-    resp = client.get(f"/saatzucht/partien/{partie_id}/kontrollprotokoll")
-    assert resp.status_code == 200
-    body = resp.json()
-    assert body["bewertung"] == "NICHT BESTANDEN"
-
+# Saatzucht: Saatgutpartien gegen den Pruefstand in tests/test_saatgut_partien.py (S1b, ohne Speicher-Rueckfall).
 
 # ── O2C UAT tests ─────────────────────────────────────────────────────────────
 
