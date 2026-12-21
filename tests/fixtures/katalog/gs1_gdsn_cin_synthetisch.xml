@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetisch: GTIN und GLN mit dem fuer interne Verwendung reservierten Praefix 2; kein echter Hersteller. -->
+<cin:catalogueItemNotificationMessage xmlns:cin="urn:gs1:gdsn:catalogue_item_notification:xsd:3"
+    xmlns:desc="urn:gs1:gdsn:trade_item_description:xsd:3" xmlns:mass="urn:gs1:gdsn:trade_item_measurements:xsd:3">
+  <transaction><documentCommand><cin:catalogueItemNotification><catalogueItem>
+    <tradeItem>
+      <gtin>12000000000012</gtin>
+      <additionalTradeItemIdentification additionalTradeItemIdentificationTypeCode="SUPPLIER_ASSIGNED">SYN-100-K</additionalTradeItemIdentification>
+      <tradeItemUnitDescriptorCode>CASE</tradeItemUnitDescriptorCode>
+      <gdsnTradeItemClassification><gpcCategoryCode>10000001</gpcCategoryCode></gdsnTradeItemClassification>
+      <informationProviderOfTradeItem><gln>2000000999012</gln><partyName>SYN Naehrstoff GmbH</partyName></informationProviderOfTradeItem>
+      <nextLowerLevelTradeItemInformation><childTradeItem><gtin>02000000000015</gtin><quantityOfNextLowerLevelTradeItem>10</quantityOfNextLowerLevelTradeItem></childTradeItem></nextLowerLevelTradeItemInformation>
+      <targetMarket><targetMarketCountryCode>276</targetMarketCountryCode></targetMarket>
+      <tradeItemContactInformation><contactName>Erika Beispielperson</contactName></tradeItemContactInformation>
+      <tradeItemInformation><extension>
+        <desc:tradeItemDescriptionModule><tradeItemDescriptionInformation><descriptionShort languageCode="de">SYN Blattduenger 10 x 5 l</descriptionShort></tradeItemDescriptionInformation></desc:tradeItemDescriptionModule>
+      </extension></tradeItemInformation>
+    </tradeItem>
+    <catalogueItemChildItemLink><quantity>10</quantity><catalogueItem>
+      <tradeItem>
+        <gtin>02000000000015</gtin>
+        <additionalTradeItemIdentification additionalTradeItemIdentificationTypeCode="SUPPLIER_ASSIGNED">SYN-100</additionalTradeItemIdentification>
+        <tradeItemUnitDescriptorCode>BASE_UNIT_OR_EACH</tradeItemUnitDescriptorCode>
+        <informationProviderOfTradeItem><gln>2000000999012</gln><partyName>SYN Naehrstoff GmbH</partyName></informationProviderOfTradeItem>
+        <targetMarket><targetMarketCountryCode>276</targetMarketCountryCode></targetMarket>
+        <tradeItemInformation><extension>
+          <desc:tradeItemDescriptionModule><tradeItemDescriptionInformation>
+            <brandNameInformation><brandName>SYNBLATT</brandName></brandNameInformation>
+            <descriptionShort languageCode="en">SYN leaf feed 5 l</descriptionShort>
+            <descriptionShort languageCode="de">SYN Blattduenger 5 l</descriptionShort>
+            <tradeItemDescription languageCode="de">Synthetischer Blattduenger im Kanister</tradeItemDescription>
+          </tradeItemDescriptionInformation></desc:tradeItemDescriptionModule>
+          <mass:tradeItemMeasurementsModule><tradeItemMeasurements>
+            <netContent measurementUnitCode="LTR">5.000</netContent>
+            <tradeItemWeight><grossWeight measurementUnitCode="KGM">6.4</grossWeight></tradeItemWeight>
+          </tradeItemMeasurements></mass:tradeItemMeasurementsModule>
+        </extension></tradeItemInformation>
+      </tradeItem>
+    </catalogueItem></catalogueItemChildItemLink>
+  </catalogueItem></cin:catalogueItemNotification></documentCommand></transaction>
+  <transaction><documentCommand><cin:catalogueItemNotification><catalogueItem>
+    <tradeItem>
+      <gtin>02000000000022</gtin>
+      <tradeItemUnitDescriptorCode>BASE_UNIT_OR_EACH</tradeItemUnitDescriptorCode>
+      <informationProviderOfTradeItem><gln>2000000999012</gln><partyName>SYN Naehrstoff GmbH</partyName></informationProviderOfTradeItem>
+      <targetMarket><targetMarketCountryCode>276</targetMarketCountryCode></targetMarket>
+      <tradeItemInformation><extension>
+        <desc:tradeItemDescriptionModule><tradeItemDescriptionInformation><descriptionShort languageCode="de">SYN Altartikel</descriptionShort></tradeItemDescriptionInformation></desc:tradeItemDescriptionModule>
+      </extension></tradeItemInformation>
+      <tradeItemSynchronisationDates><discontinuedDateTime>2026-06-30T00:00:00Z</discontinuedDateTime></tradeItemSynchronisationDates>
+    </tradeItem>
+  </catalogueItem></cin:catalogueItemNotification></documentCommand></transaction>
+  <transaction><documentCommand><cin:catalogueItemNotification><catalogueItem>
+    <tradeItem><gtin>02000000000038</gtin></tradeItem>
+  </catalogueItem></cin:catalogueItemNotification></documentCommand></transaction>
+</cin:catalogueItemNotificationMessage>
