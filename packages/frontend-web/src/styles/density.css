@@ -6,7 +6,7 @@
  *
  *   comfortable  CRM, Dashboards, Touch
  *   compact      normale ERP-Stammdaten (Default der Mask Runtime)
- *   dense        Disposition, Buchhaltung, Operator-Masken
+ *   expertDense  Disposition, Buchhaltung, Operator-Masken
  *
  * --table-row-height wird nur innerhalb eines data-density-Scopes gesetzt und
  * überschreibt damit gezielt den globalen Theme-Wert (Meridian/Terra) im Masken-
@@ -34,6 +34,7 @@
   --field-gap: 8px;
 }
 
+[data-density="expertDense"],
 [data-density="dense"] {
   --control-height: 30px;
   --control-height-sm: 26px;

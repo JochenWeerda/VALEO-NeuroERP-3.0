@@ -1,0 +1,258 @@
+{
+  "research": {
+    "project": "VALEO-NeuroERP-3.0",
+    "date": "2026-12-21",
+    "repository_commit": "99ad371e1",
+    "principle": "Form follows Function",
+    "mode": "read_only",
+    "sources": [
+      "L3 local screenshots",
+      "VALEO repository",
+      "SAP Mobile Start",
+      "SAP Joule Work"
+    ]
+  },
+  "inventory": {
+    "capture_directories": 8,
+    "png_files": 1022,
+    "additional_jpg_files": 10,
+    "total_images": 1032,
+    "full_masks_directory_files": 373,
+    "full_masks_large_images": 351,
+    "pixel_unique_images": 600,
+    "large_visual_representatives": 303,
+    "other_visual_representatives": 86,
+    "ocr_images": 389,
+    "recognized_workspaces": 292,
+    "visual_workspace_clusters": {
+      "threshold_1_percent": 151,
+      "threshold_2_5_percent": 107,
+      "threshold_5_percent": 81
+    },
+    "enhanced_ocr_images": 49,
+    "normalized_comparison_views": 36
+  },
+  "measured": {
+    "reference_workspace_px": {
+      "screen_width": 1920,
+      "screen_height": 1080,
+      "offset_x": 74,
+      "offset_y": 137,
+      "width": 1846,
+      "height": 924
+    },
+    "field_inner_height_px": {
+      "n": 477,
+      "min": 17,
+      "p25": 21,
+      "median": 21,
+      "mean": 21.1,
+      "p75": 21,
+      "p90": 21,
+      "max": 25,
+      "exact_21px_count": 450
+    },
+    "field_inner_width_px": {
+      "n": 477,
+      "min": 28,
+      "p25": 63,
+      "median": 73,
+      "mean": 88.2,
+      "p75": 86,
+      "p90": 159.8,
+      "max": 501
+    },
+    "vertical_field_pitch_px": {
+      "n": 166,
+      "min": 24,
+      "p25": 24,
+      "median": 24,
+      "mean": 24.38,
+      "p75": 24,
+      "p90": 25,
+      "max": 36
+    },
+    "vertical_field_gap_px": {
+      "n": 166,
+      "min": 1,
+      "p25": 3,
+      "median": 3,
+      "mean": 3.34,
+      "p75": 3,
+      "p90": 4,
+      "max": 15
+    },
+    "visible_text_height_median_px": {
+      "navigation": 8,
+      "toolbar": 9,
+      "field_label": 9,
+      "recognized_title": 11,
+      "table_header": 9,
+      "action_label": 11
+    },
+    "document_table_area_percent": {
+      "n": 6,
+      "min": 46.09,
+      "p25": 47.47,
+      "median": 54.44,
+      "mean": 55.13,
+      "p75": 61.17,
+      "p90": 64.22,
+      "max": 67.28,
+      "deduplicated_template_median": 47.7
+    },
+    "other_table_area_percent": {
+      "n": 13,
+      "min": 55.12,
+      "p25": 65.8,
+      "median": 67.1,
+      "mean": 69.36,
+      "p75": 72,
+      "p90": 80.51,
+      "max": 83.79
+    },
+    "document_layouts": {
+      "sales_quote": {
+        "table_y": 113,
+        "table_width": 1837,
+        "table_height": 568,
+        "area_percent": 61.2
+      },
+      "sales_order": {
+        "table_y": 113,
+        "table_width": 1837,
+        "table_height": 568,
+        "area_percent": 61.2
+      },
+      "sales_delivery": {
+        "table_y": 251,
+        "table_width": 1837,
+        "table_height": 440,
+        "area_percent": 47.4
+      },
+      "purchase_order": {
+        "table_y": 231,
+        "table_width": 1839,
+        "table_height": 624,
+        "area_percent": 67.3
+      },
+      "purchase_delivery": {
+        "table_y": 272,
+        "table_width": 1837,
+        "table_height": 428,
+        "area_percent": 46.1
+      },
+      "purchase_invoice": {
+        "table_y": 278,
+        "table_width": 1845,
+        "table_height": 441,
+        "area_percent": 47.7
+      },
+      "sales_invoice": {
+        "table_area_percent": null,
+        "reason": "No reliably comparable table detected"
+      }
+    },
+    "observed_text_row_pitch_px": {
+      "control_list": 18,
+      "report_view": 18,
+      "weighing": 23
+    }
+  },
+  "repository_findings": {
+    "schema_density_values": [
+      "comfortable",
+      "compact",
+      "expertDense"
+    ],
+    "css_density_values": [
+      "comfortable",
+      "compact",
+      "dense"
+    ],
+    "density_selector_mismatch": true,
+    "runtime_visual_effect_verified": false,
+    "compiler_default_row_height_px": {
+      "comfortable": 52,
+      "compact": 44,
+      "expertDense": 36
+    },
+    "css_table_row_height_px": {
+      "comfortable": 44,
+      "compact": 36,
+      "dense": 32
+    },
+    "row_action_minimum_height_px": 52,
+    "existing_document_variant_binding": true,
+    "existing_visual_audit": true,
+    "existing_semantic_field_size_class": false
+  },
+  "derived_principles": {
+    "consistent_vertical_grid": true,
+    "shared_quote_order_geometry": true,
+    "variable_document_header_height": true,
+    "stable_primary_action_zones": true,
+    "prefer_functional_groups": true,
+    "separate_mobile_entry_and_business_form": true,
+    "confidence": {
+      "field_height": "high",
+      "field_pitch": "high",
+      "table_geometry": "high_within_sample",
+      "field_semantics": "medium",
+      "font_size": "low",
+      "keyboard_behavior": "limited"
+    }
+  },
+  "recommended_design_rules": {
+    "status": "proposal_not_implemented",
+    "field_size_classes": [
+      "micro",
+      "xs",
+      "sm",
+      "md",
+      "lg",
+      "xl",
+      "wide",
+      "full",
+      "adaptive"
+    ],
+    "desktop_expert": {
+      "control_height_px": [30, 32],
+      "field_gap_px": [4, 6],
+      "group_gap_px": 12,
+      "field_label_font_px": 12,
+      "field_value_font_px": 14
+    },
+    "desktop_standard": {
+      "control_height_px": [34, 36],
+      "field_gap_px": 8,
+      "group_gap_px": 16
+    },
+    "touch": {
+      "control_height_px": [44, 48],
+      "field_gap_px": [10, 12],
+      "group_gap_px": 20,
+      "field_value_font_px": 16
+    },
+    "document_table_target_percent": [45, 70],
+    "list_table_target_percent": [60, 85],
+    "mobile_navigation": [
+      "start",
+      "tasks",
+      "assistant",
+      "workspaces",
+      "more"
+    ],
+    "layout_optimizer": {
+      "deterministic": true,
+      "optional_activation": true,
+      "preserve_existing_defaults": true,
+      "preserve_permissions": true,
+      "preserve_business_logic": true,
+      "preserve_api_contracts": true,
+      "preserve_action_runtime": true,
+      "preserve_required_fields": true,
+      "preserve_focus_order": true
+    }
+  }
+}
