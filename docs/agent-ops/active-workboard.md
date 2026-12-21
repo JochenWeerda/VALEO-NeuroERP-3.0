@@ -2076,10 +2076,10 @@ Besitz: POI-Vorschau und Komponententest, alle Ebenen gemeinsam schalten.
 
 Besitz: native-read-view.test.tsx, Inventurmengen und Lagereinheiten im Lesedialog.
 
-## M4-COUNT-RECEIPT-20261221 — zur CI-Abnahme, Codex
+## M4-COUNT-RECEIPT-20261221 — in main #455, Codex
 
 Teil von MCP-INVENTUR-COUNT-RELEASE-20261107. Besitz: inventur-nebenlaeufe.tsx und Seitentest, Zähllistenbestätigung.
 
-## M4-POI-LAYER-BROWSER-20261221 — reserviert, Codex
+## M4-POI-LAYER-BROWSER-20261221 — zur CI-Abnahme, Codex
 
 Besitz: check-poi-webgl.mjs, Sammelauswahl und erneute Kartenfreigabe.
