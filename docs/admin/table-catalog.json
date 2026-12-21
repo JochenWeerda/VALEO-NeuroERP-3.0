@@ -16502,6 +16502,7 @@
             "app/services/mcp_execution_service.py",
             "app/services/o2c_chain_service.py",
             "app/services/pos_kassentag.py",
+            "app/services/pos_notbetrieb.py",
             "app/services/pos_ruecknahme.py",
             "app/services/pos_verkauf.py",
             "app/services/preisbezug_position.py",
@@ -33009,7 +33010,6 @@
             "app/api/v1/endpoints/inventory_counts.py",
             "app/api/v1/endpoints/inventory_operations.py",
             "app/api/v1/endpoints/mask_frontend_bridges.py",
-            "app/api/v1/endpoints/pos_retoure.py",
             "app/api/v1/endpoints/preis_kalkulation_bridge.py",
             "app/api/v1/endpoints/scan.py",
             "app/api/v1/endpoints/stammdaten_bearbeiten.py",
@@ -49563,6 +49563,73 @@
             "app/services/pos_kassentag.py"
           ]
         },
+        "pos_klaerfaelle": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "beleg_id",
+              "nullable": true,
+              "type": "uuid"
+            },
+            {
+              "name": "offline_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "anlass",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "text",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erstellt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "erledigt_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "erledigt_von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "erledigung",
+              "nullable": true,
+              "type": "text"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_pos / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/pos_notbetrieb.py"
+          ],
+          "written_by": [
+            "app/services/pos_notbetrieb.py"
+          ]
+        },
         "pos_tagesabschluesse": {
           "columns": [
             {
@@ -49787,6 +49854,58 @@
           "placement": "native",
           "primary_key": [
             "id"
+          ]
+        },
+        "pos_tse_ausfaelle": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "kasse",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "beginn",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "ende",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "grund",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "vorgaenge",
+              "nullable": false,
+              "type": "integer"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_pos / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/fiscalization/service.py"
+          ],
+          "written_by": [
+            "app/services/fiscalization/service.py"
           ]
         },
         "promotions": {
