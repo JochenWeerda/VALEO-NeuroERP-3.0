@@ -10,6 +10,8 @@ const paths = {
   confirm: '/confirm', store: '/store',
   // Z2d (08.12.2026): Strecke bestaetigen, Sammelrechnung, Positionen laut Rechnung
   strecke_bestaetigen: '/strecke-bestaetigen', quelle_uebernehmen: '/quellen', position_korrigieren: '/items',
+  // P1: Vorlage des Sachkundenachweises am Abgabebeleg
+  'psm.sachkunde_vorlage': '/psm-sachkunde/vorlage',
 } as const
 const fields = {
   update: ['currency', 'document_date', 'source_ref', 'items'],
@@ -17,6 +19,7 @@ const fields = {
   approval_request: ['reason'], approval_decide: ['note'],
   confirm: [], store: ['lager'],
   strecke_bestaetigen: ['liefer_datum'], quelle_uebernehmen: ['quelle'], position_korrigieren: ['positionen', 'grund'],
+  'psm.sachkunde_vorlage': ['inhaber_name', 'nachweis_nr', 'ausstellende_stelle', 'ausweis_geprueft', 'abholer', 'vollmacht_geprueft'],
 } as const
 const methods: Partial<Record<keyof typeof paths, 'PUT' | 'PATCH'>> = { update: 'PUT', position_korrigieren: 'PATCH' }
 
@@ -68,6 +71,10 @@ export function prepareDocflowCommand(action: ScreenActionDefinition, req: Actio
     }
     url = url.replace('{approval_id}', encodeURIComponent(approvalId))
     body.granted = binding.defaults.granted
+  } else if (command === 'psm.sachkunde_vorlage') {
+    // Haelt eine Vorlage fest und aendert den Beleg nicht: ohne Belegversion, einmalig je Beleg (Server prueft).
+    body.ausweis_geprueft = payload.ausweis_geprueft === true
+    body.vollmacht_geprueft = payload.vollmacht_geprueft === true
   } else {
     if (idempotencyKey.length < 8 || idempotencyKey.length > 120) throw new Error('Idempotenzschluessel fehlt oder ist ungueltig.')
     body.expected_version = version
@@ -121,6 +128,11 @@ export function docflowCommandResult(action: ScreenActionDefinition, req: Action
     }
     return { ...base, success: true, summary: command === 'approval_request' ? 'Freigabe angefragt.' :
       action.commandBinding?.defaults?.granted ? 'Freigabe erteilt.' : 'Freigabe abgelehnt.' }
+  }
+  if (command === 'psm.sachkunde_vorlage') {
+    return typeof data?.id === 'string' && data.grundlage === 'vorlage'
+      ? { ...base, success: true, summary: 'Sachkunde-Vorlage erfasst.', affectedIds: opts.entityId ? [opts.entityId] : [] }
+      : { ...base, success: false, error: 'Antwort zur Sachkunde-Vorlage entspricht nicht dem Aufrufvertrag.' }
   }
   const expectedStatus = req.mode === 'dryRun' ? 'dry_run' : 'ok'
   if (data?.command !== command || data?.status !== expectedStatus || data?.source_doc_id !== opts.entityId) {

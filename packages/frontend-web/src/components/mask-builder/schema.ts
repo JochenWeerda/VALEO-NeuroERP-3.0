@@ -319,7 +319,7 @@ export interface ScreenActionDefinition {
   commandBinding?: {
     adapter: 'docflow.v1'
     command: 'update' | 'release' | 'post' | 'reverse' | 'convert' | 'approval_request' | 'approval_decide' | 'confirm' | 'store'
-      | 'strecke_bestaetigen' | 'quelle_uebernehmen' | 'position_korrigieren'
+      | 'strecke_bestaetigen' | 'quelle_uebernehmen' | 'position_korrigieren' | 'psm.sachkunde_vorlage'
     preview: boolean
     defaults?: Record<string, unknown>
     stateAction?: string

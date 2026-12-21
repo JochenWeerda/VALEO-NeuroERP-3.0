@@ -79,6 +79,22 @@ app.dependency_overrides[get_tenant_id] = lambda: T
 # Token; app.main nicht, und die Maskendelegation reicht nur Authorization weiter - ohne Override 422.
 app.dependency_overrides[get_tenant_id_kopf] = lambda: T
 
+
+
+class SynthetischerPsmStamm:
+    """Leserouten des PSM-Stamms mit ``synthetisch=true``: Testdaten bleiben als synthetisch gekennzeichnet, die
+    Masken zeigen sie trotzdem. Nur in diesem Abnahme-Prozess; das Produkt zeigt weiter nur echte Datenstaende."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if (scope["type"] == "http" and scope["method"] == "GET" and "/stammdaten/psm-stamm" in scope["path"]
+                and b"synthetisch=" not in scope["query_string"]):
+            scope = {**scope, "query_string": b"&".join(filter(None, (scope["query_string"], b"synthetisch=true")))}
+        await self.app(scope, receive, send)
+
+
 if __name__ == "__main__":
     print(f"Abnahme-Server: http://127.0.0.1:{PORT}  Mandant {T}", flush=True)
-    uvicorn.run(app, host="127.0.0.1", port=PORT, workers=1, log_level="warning")
+    uvicorn.run(SynthetischerPsmStamm(app), host="127.0.0.1", port=PORT, workers=1, log_level="warning")

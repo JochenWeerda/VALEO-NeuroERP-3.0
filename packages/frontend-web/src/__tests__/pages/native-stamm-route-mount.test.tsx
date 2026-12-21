@@ -41,8 +41,10 @@ it('mounts an existing Saatgut entity through its canonical detail builder and r
   expect(transport.get).toHaveBeenCalledWith('/api/v1/masks/agrar__saatgut/screen-definition', expect.anything())
   expect(transport.get).toHaveBeenCalledWith('/api/v1/agrar/saatgut/synthetic-seed')
   expect(transport.post).toHaveBeenCalledWith('/api/v1/recent-documents/touch', expect.objectContaining({
-    screen_id: 'agrar/saatgut', document_id: 'synthetic-seed',
+    screen_id: 'agrar/saatgut', document_id: 'synthetic-seed', partner_name: 'SYNTHETIC-SEED',
   }))
+  // Genau einmal, mit dem geladenen Datensatz - nicht vorab mit dem leeren Platzhalter.
+  expect(transport.post.mock.calls.filter(([url]) => url === '/api/v1/recent-documents/touch')).toHaveLength(1)
   expect(transport.post).not.toHaveBeenCalledWith('/api/v1/agrar/saatgut', expect.anything())
 })
 

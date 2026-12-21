@@ -7,6 +7,7 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.belegvertrag import BELEGARTEN
 from app.core.uuid7 import uuid7
 
 ROLE_BY_SCREEN_PREFIX = {
@@ -22,13 +23,23 @@ ROLE_BY_SCREEN_PREFIX = {
     "qualitaet/": "QUALITAET_LESEN",
 }
 PRIVILEGED_ROLES = frozenset({"admin"})
+_ROLLE_JE_RICHTUNG = {"verkauf": "SALES_LESEN", "einkauf": "EINKAUF_LESEN"}
 
 
 class RecentDocumentError(ValueError):
     pass
 
 
+def _mit_leserecht(roles: list[str]) -> set[str]:
+    """Bearbeiten und Leitung schliessen das Lesen ein (wie ``beleg_roles``)."""
+    return set(roles) | {f"{r.rsplit('_', 1)[0]}_LESEN" for r in roles if r.endswith(("_BEARBEITEN", "_ADMIN"))}
+
+
 def required_role(screen_id: str) -> str:
+    # Belegmasken heissen beleg/<belegart>; die Richtung im Belegvertrag bestimmt das Leserecht.
+    belegart = screen_id.removeprefix("beleg/").replace("-", "_")
+    if screen_id.startswith("beleg/") and belegart in BELEGARTEN:
+        return _ROLLE_JE_RICHTUNG[BELEGARTEN[belegart].richtung]
     for prefix, role in ROLE_BY_SCREEN_PREFIX.items():
         if screen_id.startswith(prefix):
             return role
@@ -42,7 +53,7 @@ class RecentDocumentsService:
         self.db = db
         self.tenant_id = tenant_id
         self.user_id = user_id
-        self.roles = set(roles)
+        self.roles = _mit_leserecht(roles)
         if not user_id:
             raise RecentDocumentError("Authentifizierter Benutzer fehlt")
 
