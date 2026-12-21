@@ -2087,3 +2087,7 @@ Besitz: check-poi-webgl.mjs, Sammelauswahl und erneute Kartenfreigabe.
 ## M0-SERVICE-AUDIT-TIMEOUT-20261221 — zur CI-Abnahme, Codex
 
 Besitz: scripts/audit_service_dependencies.py und dessen Skripttest, PyPI-Zeitlimit.
+
+## M2-ONE-SCROLL-20261221 — reserviert, Codex
+
+P0 Scrollvertrag, UniversalMaskRenderer, Compiler, Tabellen und Browser-Audit.
