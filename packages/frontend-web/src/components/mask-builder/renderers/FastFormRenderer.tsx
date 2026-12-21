@@ -16,6 +16,7 @@ function toScreenField(field: RenderFieldPlan): ScreenFieldDefinition {
     key: field.key,
     label: field.label,
     type: field.componentKind,
+    fieldSize: field.fieldSize,
     required: field.required,
     readOnly: field.readOnly,
     placeholder: field.placeholder,
@@ -55,6 +56,7 @@ const FastFieldItem = memo(function FastFieldItem({
   const fieldErrors = (formState?.visibleFieldErrors ?? formState?.fieldErrors)?.[field.key] ?? []
   const hasBlockingError = fieldErrors.some((e) => e.severity === 'blocking')
   const isEditable = formState !== undefined && !field.readOnly
+  const fieldSize = field.componentKind === 'table' ? 'full' : field.fieldSize
 
   function handleChange(newValue: unknown) {
     formState?.setValue(field.key, newValue)
@@ -64,12 +66,12 @@ const FastFieldItem = memo(function FastFieldItem({
     const binding = lookupBindings[field.key]
     if (!binding && field.lookupEndpoint) {
       // Eigener Suchweg ohne Bindung der Seite (z. B. Abladestelle des Belegpartners).
-      return <div data-meridian-field={field.key}>
+      return <div data-meridian-field={field.key} data-field-size={fieldSize}>
         <BezugsSuchfeld field={toScreenField(field)} value={value} onChange={isEditable ? handleChange : undefined} />
       </div>
     }
     return (
-      <div data-meridian-field={field.key}>
+      <div data-meridian-field={field.key} data-field-size={fieldSize}>
         <LookupField
           field={field}
           value={value}
@@ -94,7 +96,8 @@ const FastFieldItem = memo(function FastFieldItem({
   }
 
   return (
-    <div data-meridian-field={field.key} className={field.componentKind === 'table' ? 'col-span-full min-w-0' : undefined}>
+    <div data-meridian-field={field.key} data-field-size={fieldSize}
+      className={field.componentKind === 'table' || fieldSize === 'full' ? 'col-span-full min-w-0' : undefined}>
       <FieldRenderer
         field={toScreenField(field)}
         value={value}

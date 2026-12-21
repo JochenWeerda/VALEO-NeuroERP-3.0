@@ -167,6 +167,7 @@ function renderLegacyFields(
           {
             key: field.key,
             label: field.label,
+            fieldSize: field.fieldSize,
             componentKind: field.type === 'table' && field.rowFields === undefined && field.tableEditing === undefined ? 'text' : field.type,
             dataPath: field.key,
             order: index,

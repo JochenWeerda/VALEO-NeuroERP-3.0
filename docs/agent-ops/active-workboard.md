@@ -1,5 +1,5 @@
-Warning: truncated output (original token count: 76049)
-Total output lines: 2120
+Warning: truncated output (original token count: 76178)
+Total output lines: 2122
 
 ---
 title: Active Workboard
@@ -13,9 +13,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
-## M2-SEMANTISCHE-FELDGROESSEN-20261221 — reserviert, Codex
+## M2-SEMANTISCHE-FELDGROESSEN-20261221 — zur CI-Abnahme, Codex
 
-Meilenstein M2. Ziel: Die im Forschungsbericht definierten semantischen Feldgrößen `micro` bis `full` und `adaptive` als typisierten ScreenDefinition-Vertrag durch Compiler und UniversalMaskRenderer führen. Dateibesitz: `schema.ts`, Renderplan-Feldabbildung, `FastFormRenderer`, eigene Feldgrößen-CSS und fokussierte Frontendtests sowie zugehörige Dokumentation. Abnahme: unbekannte Größen stoppen in der Validierung, Compiler erhält die Größe, Desktop begrenzt kurze Fachfelder ohne Eingabelängenbegrenzung und kleine Viewports fallen auf volle verfügbare Breite zurück. Keine Maskenmigration, Datenbank-, Laufzeit- oder Containeränderung. Claudes PR #465 bleibt unberührt.
+Meilenstein M2. Ziel: Die im Forschungsbericht definierten semantischen Feldgrößen `micro` bis `full` und `adaptive` als typisierten ScreenDefinition-Vertrag durch Compiler und UniversalMaskRenderer führen. Dateibesitz: `schema.ts`, Renderplan-Feldabbildung, `FastFormRenderer`, eigene Feldgrößen-CSS, der eng begrenzte Chromium-Schritt in `e2e-critical.yml`, die fehlenden Maskenpfade der Architecture-Impact-Map, das vom Preflight verlangte generierte Belegvertrag-Schema und fokussierte Frontendtests sowie zugehörige Dokumentation. Abnahme: unbekannte Größen stoppen in der Validierung, Compiler erhält die Größe, Desktop begrenzt kurze Fachfelder ohne Eingabelängenbegrenzung und kleine Viewports fallen auf volle verfügbare Breite zurück. Keine Maskenmigration, Datenbank-, Laufzeit- oder Containeränderung. Claudes PR #465 bleibt unberührt.
+
+Stand 21.12.2026: 30 fokussierte Vitest-Fälle, TypeScript und ESLint grün. Architecture-Impact vollständig gemappt, alle neun DB-freien Generatorchecks grün. Der lokale Chromium-Download ist in der Cloud gesperrt; deshalb ist die Geometrieprüfung als blockierender Schritt der PR-CI verdrahtet und noch nicht als bestanden gewertet.
 
 ## M2-ERGONOMIE-DICHTE-20261221 — zur CI-Abnahme, Codex
 
@@ -823,9 +825,7 @@ VVVO-FAELLIGKEIT Recherche-Nachtrag: Nutzer fragt nach Einsatzpflicht der VVVO-N
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in Arbeit, Codex Lead“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
-Nutzerauftrag: restliche Masken auf Studio-made, fehlende Funktionen zentral im Designer ergaenzen, CLI/MCP nutzen. Erste Familie Webhooks: echte native Worklist statt Intake-Spezialhost; Anlage, Suche, Abmeldung, Zustellprotokoll und Rollen-/Mandantengrenzen erhalten. Zentrale neue Deklaration readView fuer rein lesende zeilenbezogene Tabellen im Dialog; kein seitenspezifisches Formular. Lead besitzt schema.ts, NativeListPage, neuen zentralen Renderer/Frontendtests, Admin-Builder/Webhook-Seite, Ratschen und Generatoren/QA. Unterclaim readView-Vertrag besitzt nur neue enge Backendvalidierung samt Anbindung in studio_validation.py, CLI-Leseadapter und eigene Tests; keine anderen Dateien oder DB. Agentenwrites bleiben ausdruecklich gesperrt. Abnahme: gleicher GET fuer UI/CLI/MCP, keine Identitaets-/Fremd-URLs, stale Antworten verwerfen, Aktionenrechte vor Aufruf, Geheimnis als Passwort, … (gekuerzt; Volltext unter STUDIO-WEBHOOKS-NATIVE-20261105 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
-
-## MCP-…26049 tokens truncated…ssel` (klein, Umlaute aufgeloest) an Partnern und Artikeln mit Praefix-Index `(tenant_id, suchschluessel text_pattern_ops)`, Nummern-Praefix- und Trigramm-Indizes fuer Lieferanten/Kunden. Belegsuche `search_partners` ueber drei indizierte Teilabfragen, Anzeige "Suchbegriff · Nr · Name"; Plan-Test prueft den Index-Bereich (`tests/test_suchbegriff.py`). Folgt: Suchdialog mit Neuanlage und Ruecksprung, Nummernreservierung, Belegauswahl ueber das Nummernfeld.
+Nutzerauftrag: restliche Masken auf Studio-made, fehlende Funktionen zentral im Designer ergaenzen, CLI/MCP nutzen. Erste Familie Webhooks: echte native Worklist statt Intake-Spezialhost; Anlage, Suche, Abmeldung, Zustellprotokoll und Rollen-/Mandantengrenzen erhalten. Zentrale neue Deklaration readView fuer rein lesende zeilenbezogene Tabellen im Dialog; kein seitenspezifisches Formular. Lead besitzt schema.ts, NativeListPage, neuen zentralen Renderer/Frontendtests, Admin-Builder/Webhook-Seite, Ratschen und Generatoren/QA. U…26178 tokens truncated…ssel` (klein, Umlaute aufgeloest) an Partnern und Artikeln mit Praefix-Index `(tenant_id, suchschluessel text_pattern_ops)`, Nummern-Praefix- und Trigramm-Indizes fuer Lieferanten/Kunden. Belegsuche `search_partners` ueber drei indizierte Teilabfragen, Anzeige "Suchbegriff · Nr · Name"; Plan-Test prueft den Index-Bereich (`tests/test_suchbegriff.py`). Folgt: Suchdialog mit Neuanlage und Ruecksprung, Nummernreservierung, Belegauswahl ueber das Nummernfeld.
 
 ## BELEGMASKE-PARTNER-NEUANLAGE-20261202 — zur Abnahme, Claude Code
 

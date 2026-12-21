@@ -96,6 +96,25 @@ describe('schema-compiler', () => {
     expect(plan.performance.lookupCacheTtlMs).toBe(900_000)
   })
 
+  it('carries semantic field sizes into the render plan and rejects unknown sizes', () => {
+    const definition = {
+      ...crmSchema(),
+      fields: [
+        { key: 'unit', label: 'Einheit', type: 'text' as const, fieldSize: 'micro' as const },
+        { key: 'article', label: 'Artikelbezeichnung', type: 'text' as const, fieldSize: 'xl' as const },
+      ],
+      tabs: [],
+    }
+
+    const plan = compileRenderPlanFromScreenDefinition(definition)
+    expect(plan.fieldsByKey.unit?.fieldSize).toBe('micro')
+    expect(plan.fieldsByKey.article?.fieldSize).toBe('xl')
+
+    const invalid = structuredClone(definition) as unknown as typeof definition
+    ;(invalid.fields[0] as { fieldSize: string }).fieldSize = 'gigantic'
+    expect(() => compileRenderPlanFromScreenDefinition(invalid)).toThrow('field unit has invalid fieldSize: gigantic')
+  })
+
   it('filters actions by permission in the compiler', () => {
     const schema = {
       ...crmSchema(),
