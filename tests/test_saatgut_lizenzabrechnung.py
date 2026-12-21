@@ -176,6 +176,7 @@ def test_rest_wege(s, monkeypatch):
     assert fehler.value.status_code == 409
     fest = wege.festschreiben(wege.FestschreibenIn(wirtschaftsjahr=WJ, anzahl=1), None, t, db)
     abrechnung_id = fest["items"][0]["abrechnung_id"]
+    assert fest["items"][0]["id"] == abrechnung_id  # Zeilenaktionen adressieren die Abrechnung
     assert wege.bezahlt(abrechnung_id, wege.BezahltIn(), t, db)["summary"] == "Zahlung vermerkt."
     with pytest.raises(HTTPException) as fehler:
         wege.verwerfen(abrechnung_id, t, db)

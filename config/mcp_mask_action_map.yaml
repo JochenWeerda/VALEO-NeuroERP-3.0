@@ -96,8 +96,8 @@ stats:
   mask_actions_considered: 555
   mask_mutations_considered: 496
   by_coverage:
-    blocked_human_only: 198
-    blocked_unreleased: 253
+    blocked_human_only: 196
+    blocked_unreleased: 255
     local_ui: 59
     mapped: 38
     mapped_generic: 1
@@ -1158,12 +1158,11 @@ mappings:
   domain: agrar
   action_key: bezahlt
   label: Zahlung vermerken
-  command_endpoint: /api/v1/saatgut/lizenzabrechnung/{abrechnung_id}/bezahlt
+  command_endpoint: /api/v1/saatgut/lizenzabrechnung/{entity_id}/bezahlt
   command: null
   mcp_tool_id: null
-  coverage: blocked_human_only
-  notes: Maske behaelt die Aktion Menschen vor (pfadparameter_nur_adapter); CLI und Maske nutzen denselben
-    Endpunkt.
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:agrar/saatgut/lizenzabrechnung:festschreiben
   mask: agrar/saatgut/lizenzabrechnung
   domain: agrar
@@ -1179,12 +1178,11 @@ mappings:
   domain: agrar
   action_key: verwerfen
   label: Verwerfen und neu berechnen
-  command_endpoint: /api/v1/saatgut/lizenzabrechnung/{abrechnung_id}/verwerfen
+  command_endpoint: /api/v1/saatgut/lizenzabrechnung/{entity_id}/verwerfen
   command: null
   mcp_tool_id: null
-  coverage: blocked_human_only
-  notes: Maske behaelt die Aktion Menschen vor (pfadparameter_nur_adapter); CLI und Maske nutzen denselben
-    Endpunkt.
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:agrar/saatgut/sorte:edit
   mask: agrar/saatgut/sorte
   domain: agrar
@@ -5834,5 +5832,5 @@ mappings:
 next_medium_candidates: []
 classification_complete: true
 classification_notes: 'FUHRPARK-TENANT-CE-20261009: Fuhrpark 5× mapped (tenant_id+CE+MCP Isolation); blocked_missing_tenant
-  0. Rest: open_high 4; open_medium 0; blocked_human_only 198; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
+  0. Rest: open_high 4; open_medium 0; blocked_human_only 196; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
   blocked_adr_076.'

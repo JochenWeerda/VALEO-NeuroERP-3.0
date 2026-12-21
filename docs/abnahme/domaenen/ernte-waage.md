@@ -127,7 +127,7 @@ Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 37:
 - `waage/vorlagen` — Vorlagen
 - `waage/wiegeschein-detail` — Wiegeschein detail
 
-Aktionen der Domaenenmasken: 270, davon serverwirksam 114; ohne CLI 2; nicht verfuegbar 0; nicht deklariert 0.
+Aktionen der Domaenenmasken: 270, davon serverwirksam 114; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
 
 ## Demo- und Festwerte (Stichwortsuche in den Seitenquellen)
 

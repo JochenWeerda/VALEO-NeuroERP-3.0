@@ -252,7 +252,7 @@ prozesse:
   - id: ST-11
     name: Saatgutvorgaenge - Vermehrung, Aufbereitung, Anerkennung, Aufzeichnung SaatAufzV, Lizenzabrechnung, Auskunft
     l3: Stammdaten > Weitere > Ernte
-    routen: [agrar/sorten-vermehrung, compliance/saatgut-nachbau, agrar/saatgut/aufzeichnungen, agrar/saatzucht-partien-liste,
+    routen: [agrar/sorten-vermehrung, compliance/saatgut-nachbau, agrar/saatgut/aufzeichnungen, agrar/saatzucht,
       agrar/saatgut/lizenzabrechnung]
     rolle: Saatgut/Agrar
     nachweise:

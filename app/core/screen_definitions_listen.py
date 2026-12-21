@@ -4921,12 +4921,12 @@ def build_agrar_saatgut_lizenzabrechnung_liste() -> dict[str, Any]:
         row_actions=[
             {"key": "bezahlt", "label": "Zahlung vermerken", "dangerLevel": "moderate",
              "permission": "agrar.saatgut.lizenz.bezahlt",
-             "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/{abrechnung_id}/bezahlt", "method": "POST",
+             "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/{entity_id}/bezahlt", "method": "POST",
              "inputFields": [{"key": "bezahlt_am", "label": "Bezahlt am", "type": "date"}],
              "visibleWhen": festgeschrieben},
             {"key": "verwerfen", "label": "Verwerfen und neu berechnen", "dangerLevel": "critical",
              "permission": "agrar.saatgut.lizenz.verwerfen", "requiresConfirmation": True,
-             "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/{abrechnung_id}/verwerfen", "method": "POST",
+             "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/{entity_id}/verwerfen", "method": "POST",
              "visibleWhen": festgeschrieben},
         ],
         purpose="Lizenzgebuehren fuer abgegebenes Z-Saatgut je Sorte berechnen, festschreiben und die Zahlung "

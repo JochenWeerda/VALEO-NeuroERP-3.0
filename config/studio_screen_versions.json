@@ -1620,7 +1620,7 @@
       "version": "1.0.0"
     },
     "agrar/saatgut/lizenzabrechnung": {
-      "definition_hash": "ee3e363273e71ac7feb75c287c682127f798777ea9e58ce57f08105c2013b856",
+      "definition_hash": "5cb196344365ef85289ae8ce7d2d51c4aa41fbda0efff7064b1d2514d58a8dd3",
       "gates_passed": [
         "A",
         "B",

@@ -28,7 +28,7 @@ _FEHLER: dict[int | str, dict[str, Any]] = {404: {"description": "Abrechnung unb
 
 
 class LizenzZeileOut(BaseModel):
-    id: str = Field(..., description="Zeilenschluessel = Sorte")
+    id: str = Field(..., description="Zeilenschluessel: Abrechnung, vor dem Festschreiben die Sorte")
     sorte_id: str
     sorte: Optional[str] = None
     wirtschaftsjahr: str

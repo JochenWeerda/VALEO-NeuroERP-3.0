@@ -3825,7 +3825,7 @@
       "source": {
         "screenId": "agrar/saatgut/lizenzabrechnung",
         "actionKey": "bezahlt",
-        "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/{abrechnung_id}/bezahlt",
+        "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/{entity_id}/bezahlt",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
@@ -3893,7 +3893,7 @@
       "source": {
         "screenId": "agrar/saatgut/lizenzabrechnung",
         "actionKey": "verwerfen",
-        "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/{abrechnung_id}/verwerfen",
+        "commandEndpoint": "/api/v1/saatgut/lizenzabrechnung/{entity_id}/verwerfen",
         "navigationRoute": null,
         "command": null,
         "method": "POST",

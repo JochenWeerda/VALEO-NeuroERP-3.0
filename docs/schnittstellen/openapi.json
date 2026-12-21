@@ -108007,7 +108007,7 @@
             "title": "Gebuehr Quelle"
           },
           "id": {
-            "description": "Zeilenschluessel = Sorte",
+            "description": "Zeilenschluessel: Abrechnung, vor dem Festschreiben die Sorte",
             "title": "Id",
             "type": "string"
           },

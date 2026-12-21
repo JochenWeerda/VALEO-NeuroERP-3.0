@@ -123,7 +123,7 @@ def abrechnung(db: Session, tenant_id: str, wirtschaftsjahr: str) -> dict[str, A
         }
         gespeichert = fest.get(sorte_id)
         if gespeichert:
-            zeile.update(abrechnung_id=gespeichert["id"], bezahlt_am=gespeichert["bezahlt_am"],
+            zeile.update(id=gespeichert["id"], abrechnung_id=gespeichert["id"], bezahlt_am=gespeichert["bezahlt_am"],
                          festgeschrieben_betrag=gespeichert["gesamt_gebuehr"])
             gleich = (gespeichert["menge_kg"] == abgabe["menge_kg"]
                       and gespeichert["gebuehr_eur_dt"] == zeile["gebuehr_eur_dt"])
