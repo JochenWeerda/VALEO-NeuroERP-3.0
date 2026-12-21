@@ -2080,6 +2080,10 @@ Besitz: native-read-view.test.tsx, Inventurmengen und Lagereinheiten im Lesedial
 
 Teil von MCP-INVENTUR-COUNT-RELEASE-20261107. Besitz: inventur-nebenlaeufe.tsx und Seitentest, Zähllistenbestätigung.
 
-## M4-POI-LAYER-BROWSER-20261221 — zur CI-Abnahme, Codex
+## M4-POI-LAYER-BROWSER-20261221 — in main #456, Codex
 
 Besitz: check-poi-webgl.mjs, Sammelauswahl und erneute Kartenfreigabe.
+
+## M0-SERVICE-AUDIT-TIMEOUT-20261221 — zur CI-Abnahme, Codex
+
+Besitz: scripts/audit_service_dependencies.py und dessen Skripttest, PyPI-Zeitlimit.

@@ -83,6 +83,8 @@ def audit(manifest: Path, output: Path, timeout: int = 1800) -> int:
         try:
             requirements = audit_input(manifest, output)
             command = [sys.executable, "-m", "pip_audit", "-r", str(requirements.resolve()),
+                       # Allow slow PyPI reads while retaining the overall subprocess deadline.
+                       "--timeout", "45",
                        "--strict", "--format", "json", "--progress-spinner", "off",
                        "--output", str(report)]
             result = subprocess.run(command, cwd=manifest.parent, stdout=log,
