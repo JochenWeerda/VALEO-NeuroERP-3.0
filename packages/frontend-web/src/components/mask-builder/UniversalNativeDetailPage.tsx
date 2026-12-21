@@ -155,12 +155,13 @@ function NativeExistingDetailPage({
   const trackedRecentKey = useRef<string | null>(null)
 
   useEffect(() => {
-    if (!entityId || !schemaQuery.data || !runtime.entityData) return
+    // Vor dem Laden ist entityData ein leeres Objekt: erst mit dem Datensatz melden, sonst fehlen Nummer und Partner.
+    if (!entityId || !schemaQuery.data || Object.keys(runtime.entityData ?? {}).length === 0) return
     const key = `${screenId}:${entityId}`
     if (trackedRecentKey.current === key) return
     const entity = runtime.entityData as Record<string, unknown>
     const documentNumber = String(
-      entity.document_number ?? entity.number ?? entity.nr ?? entity.belegnummer ?? entityId,
+      entity.document_number ?? entity.beleg_nr ?? entity.number ?? entity.nr ?? entity.belegnummer ?? entityId,
     )
     const partnerName = entity.partner_name ?? entity.customer_name ?? entity.supplier_name ?? entity.name
     trackedRecentKey.current = key

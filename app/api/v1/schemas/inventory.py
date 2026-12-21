@@ -4,8 +4,8 @@ Schemas for articles, warehouses, stock movements, and inventory management
 """
 
 from datetime import datetime, date, time
-from typing import Any, Optional, Union
-from pydantic import Field, field_validator
+from typing import Any, Optional
+from pydantic import Field, field_validator, model_validator
 from decimal import Decimal
 
 from .base import BaseSchema, TimestampMixin, SoftDeleteMixin
@@ -200,7 +200,8 @@ class Article(ArticleBase, TimestampMixin, SoftDeleteMixin):
 
     Lesemodell: Einheit, Kategorie und Preis sind in der Datenbank optional (Varianten aus einer Vorlage haben oft noch
     keinen Preis), Nummer und Bezeichnung duerfen laenger sein als bei der Anlage ueber die Maske. Eine Pflicht hier
-    liesse die ganze Artikelliste an einem einzigen unvollstaendigen Artikel scheitern."""
+    liesse die ganze Artikelliste an einem einzigen unvollstaendigen Artikel scheitern. Bestaende duerfen negativ sein:
+    Verkauf vor Wareneingang kommt vor und muss sichtbar bleiben."""
     article_number: str = Field(..., description="Unique article number")
     name: str = Field(..., description="Article name")
     unit: Optional[str] = Field(None, description="Unit of measure")
@@ -208,15 +209,30 @@ class Article(ArticleBase, TimestampMixin, SoftDeleteMixin):
     sales_price: Optional[Decimal] = Field(None, description="Sales price per unit; leer = noch kein Preis")
     id: str = Field(..., description="Article ID")
     tenant_id: str = Field(..., description="Tenant ID")
-    current_stock: Decimal = Field(default=0, ge=0, description="Current stock quantity")
-    reserved_stock: Decimal = Field(default=0, ge=0, description="Reserved stock quantity")
-    available_stock: Decimal = Field(default=0, ge=0, description="Available stock quantity")
+    current_stock: Decimal = Field(default=0, description="Current stock quantity")
+    reserved_stock: Decimal = Field(default=0, description="Reserved stock quantity")
+    available_stock: Decimal = Field(default=0, description="Available stock quantity")
     warengruppe_id: Optional[str] = Field(None, description="Warengruppe (FK)")
     warengruppe_bezeichnung: Optional[str] = Field(None, description="Bezeichnung der Warengruppe")
     mengeneinheitengruppe_id: Optional[str] = Field(None, description="Mengeneinheitengruppe (FK)")
     mengeneinheitengruppe_bezeichnung: Optional[str] = Field(None, description="Bezeichnung der Mengeneinheitengruppe")
     kalkulation_preiseinheit: Optional[str] = Field(
         None, description="Kalkulationspreisbezug fuer EK und VK: abweichend am Artikel, sonst aus der Gruppe")
+
+    @model_validator(mode="before")
+    @classmethod
+    def _leere_altfelder(cls, daten: Any) -> dict[str, Any]:
+        """Altbestand: leere Spalten mit Vorgabewert (Ja/Nein, Waehrung, Bestand) lesen sich wie die Vorgabe.
+        Ein leeres ``is_active`` gilt als inaktiv, wie es auch die Listen filtern."""
+        werte = daten if isinstance(daten, dict) else {
+            name: getattr(daten, name) for name in cls.model_fields if hasattr(daten, name)}
+        leer = {name for name, feld in cls.model_fields.items()
+                if name in werte and werte[name] is None and feld.get_default(call_default_factory=True) is not None
+                and not feld.is_required()}
+        bereinigt = {name: wert for name, wert in werte.items() if name not in leer}
+        if "is_active" in leer:
+            bereinigt["is_active"] = False
+        return bereinigt
 
 
 # Warehouse Schemas

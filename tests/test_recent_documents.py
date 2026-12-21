@@ -33,6 +33,18 @@ def test_touch_requires_matching_document_role() -> None:
         )
 
 
+@pytest.mark.parametrize(("screen_id", "rolle"), [
+    ("beleg/sales-delivery", "SALES_LESEN"), ("beleg/sales-delivery", "SALES_BEARBEITEN"),
+    ("beleg/purchase-invoice", "EINKAUF_LESEN")])
+def test_belegmasken_werden_gemerkt(screen_id: str, rolle: str) -> None:
+    """Abnahme ST-08 (21.12.2026): ``beleg/...`` fehlte, kein Beleg kam in "Letzte Dokumente"."""
+    db = MagicMock()
+    RecentDocumentsService(db, "tenant-1", "user-1", [rolle]).touch(payload(screen_id=screen_id, route="/x/1"))
+    assert db.commit.called
+    with pytest.raises(RecentDocumentError, match="berechtigt"):
+        RecentDocumentsService(db, "tenant-1", "user-1", ["FINANCE_LESEN"]).touch(payload(screen_id=screen_id))
+
+
 def test_touch_rejects_external_route() -> None:
     with pytest.raises(RecentDocumentError, match="intern"):
         RecentDocumentsService(

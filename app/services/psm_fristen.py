@@ -92,6 +92,11 @@ def stufe(stichtag: date, zulassung_bis: Optional[date], abverkauf_bis: Optional
             return "sperre", f"widerrufen; Abverkaufsfrist am {abverkauf_bis:%d.%m.%Y} abgelaufen"
         return "hinweis", f"widerrufen; Abverkauf nur noch bis {abverkauf_bis:%d.%m.%Y}"
     if zulassung_bis is None:
+        # Eine erfasste Abverkaufsfrist gilt auch ohne Zulassungsende aus dem Katalog - der Bescheid geht vor.
+        if abverkauf_bis is not None and stichtag > abverkauf_bis:
+            return "sperre", f"Abverkaufsfrist am {abverkauf_bis:%d.%m.%Y} abgelaufen"
+        if abverkauf_bis is not None:
+            return "hinweis", f"Abverkauf nur noch bis {abverkauf_bis:%d.%m.%Y}; Zulassungsende nicht im BVL-Katalog"
         if not im_katalog:
             return "klaerfall", "BVL-Kennnummer nicht im BVL-Katalog (Import pruefen)"
         return "ok", "zugelassen (ohne Zulassungsende)"

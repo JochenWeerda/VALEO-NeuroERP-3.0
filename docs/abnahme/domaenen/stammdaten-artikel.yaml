@@ -204,9 +204,10 @@ prozesse:
       nichtberufliche Anwender (BVL-Stamm) sperren die Freigabe von Lieferschein, Bon und Rechnung ohne
       vorausgehende Lieferung, Angebot/Auftrag zeigen den Bedarf; ohne Registereintrag Vorlage am Beleg mit Abholer
       und Vollmacht; Pruefentscheidung je Beleg unveraenderlich. Ersetzt ops_sachkunde_register (Freitext).
+      Sichtabnahme 21.12.2026 mit synthetischen Mitteln: Liste, Mittelmaske, Fristen, Arbeitsliste, Sperrmeldung und
+      Vorlage am Lieferschein. Behoben: "Sachkunde-Vorlage erfassen" war in der Maske wirkungslos (Adapter kannte das
+      Kommando nicht); eine erfasste, abgelaufene Abverkaufsfrist sperrte ohne Katalogeintrag nicht.
     luecken:
-      - text: Sichtabnahme Fristenliste, Arbeitsliste und Sperrmeldung in der Belegfreigabe
-        prio: P2
       - text: Hinweis im Belegkopf vor der Freigabe (ProcessBand-Blocker)
         prio: P2
       - text: >-

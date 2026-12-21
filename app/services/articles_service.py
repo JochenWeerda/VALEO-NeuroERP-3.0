@@ -93,9 +93,9 @@ def _bool_attr(row: ArticleModel, name: str, default: bool = False) -> bool:
     return default if value is None else bool(value)
 
 
-def _non_negative_attr(row: ArticleModel, name: str):
-    value = getattr(row, name, 0) or 0
-    return value if value >= 0 else 0
+def _bestand(row: ArticleModel, name: str):
+    """Bestand wie gebucht: ein Minus (Verkauf vor Wareneingang) bleibt sichtbar und wird nicht zu 0."""
+    return getattr(row, name, 0) or 0
 
 
 def _storage_locations(row: ArticleModel) -> list[str]:
@@ -198,9 +198,9 @@ def to_article_schema(row: ArticleModel) -> Article:
             "saatgut_kornbezug": getattr(row, "saatgut_kornbezug", None),
             "kalkulation_preiseinheit": (getattr(row, "preiseinheit_abweichend", None)
                                          or getattr(row, "gruppe_preiseinheit", None)),
-            "current_stock": _non_negative_attr(row, "current_stock"),
-            "reserved_stock": _non_negative_attr(row, "reserved_stock"),
-            "available_stock": _non_negative_attr(row, "available_stock"),
+            "current_stock": _bestand(row, "current_stock"),
+            "reserved_stock": _bestand(row, "reserved_stock"),
+            "available_stock": _bestand(row, "available_stock"),
             "is_active": row.is_active,
             "image_url": getattr(row, "image_url", None),
             "created_at": row.created_at,
