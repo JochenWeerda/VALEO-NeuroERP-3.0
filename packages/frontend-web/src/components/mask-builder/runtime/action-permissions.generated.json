@@ -3177,6 +3177,15 @@
         ]
       ]
     },
+    "pos/terminal": {
+      "pos.verkauf.write": [
+        [
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "preise/individualpreise": {
       "preise.individualpreis.create": [
         [

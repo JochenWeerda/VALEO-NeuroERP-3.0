@@ -595,6 +595,7 @@
   "mask:personal/schulungen:loeschen",
   "mask:personal/schulungen:speichern",
   "mask:planung/kalender:reproject",
+  "mask:pos/terminal:bon_beginnen",
   "mask:produktion/chargen-bearbeiten:edit_metadata",
   "mask:produktion/produktionsleitstand:complete",
   "mask:produktion/produktionsleitstand:mark_rework",
@@ -638,7 +639,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 766,
-  "pfadparameter": 7
+  "kein_endpunkt": 765,
+  "pfadparameter": 13
  }
 }

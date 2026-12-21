@@ -1,0 +1,95 @@
+import { apiClient } from '@/lib/api-client'
+
+/** Betraege und Mengen kommen als Dezimaltext; gerechnet wird nur auf dem Server. */
+export type Dezimal = string | number
+
+export type Kachel = {
+  artikelnummer: string; bezeichnung: string; einheit: string | null; warengruppe: string | null; bild: string | null
+  bestand: Dezimal | null; preis_brutto: Dezimal | null; sachkunde_noetig: boolean; hinderung: string | null
+}
+export type Warengruppe = { warengruppe: string; artikel: number }
+export type Kassenartikel = { artikelnummer: string; bezeichnung: string | null; einheit: string | null; code_einheit: string | null }
+export type PositionEingabe = { artikelnummer: string; menge: string; rabatt_prozent: string | null; charge: string | null }
+export type BonPosition = {
+  position: number; artikelnummer: string; bezeichnung: string | null; menge: Dezimal; einheit: string | null
+  preis_brutto: Dezimal; rabatt_prozent: Dezimal; rabatt_gewaehlt: Dezimal | null; steuersatz: Dezimal
+  gesamt_brutto: Dezimal; charge: string | null; charge_fehlt: boolean
+}
+export type Zahlung = { art: 'bar' | 'karte'; betrag: string }
+export type Bon = {
+  id: string; nummer: string; status: string; version: number; kunde_id: string | null; kunde: string | null
+  notiz: string | null; positionen: BonPosition[]
+  steuern: { steuersatz: Dezimal; netto: Dezimal; steuer: Dezimal; brutto: Dezimal }[]
+  netto: Dezimal; steuer: Dezimal; gesamt: Dezimal; zahlungen: { art: string; betrag: Dezimal }[]
+  gegeben: Dezimal | null; rueckgeld: Dezimal | null
+  sachkunde: { erforderlich: boolean; erfuellt: boolean; positionen: { position: number; artikelnummer: string }[] }
+  tse: {
+    zustand: string; transaktion: string; transaktionsnummer: string; kasse: string; seriennummer: string | null; signatur: string | null
+    signaturzaehler: number | null; qr_code: string | null; beginn: string; ende: string | null; simuliert: boolean
+  } | null
+}
+export type BonBeleg = Bon & {
+  verkaeufer: { name: string; strasse: string | null; plz: string | null; ort: string | null; ust_id: string | null; steuernummer: string | null }
+  fehlende_angaben: string[]
+}
+export type OffenerBon = {
+  id: string; doc_number: string; total_gross: Dezimal; created_at: string; kunde: string | null; notiz: string | null
+  positionen: number; signiert: boolean
+}
+export type SachkundeVorlage = {
+  inhaber_name: string; nachweis_nr: string; ausstellende_stelle: string; ausweis_geprueft: boolean
+  abholer: 'erwerber' | 'angehoerige_mitarbeiter' | 'beauftragter' | 'zustellung'; vollmacht_geprueft: boolean
+}
+
+const WEG = '/api/v1/pos/verkauf'
+const bonWeg = (id: string): string => `${WEG}/${encodeURIComponent(id)}`
+
+export const posApi = {
+  kacheln: async (suche: string, warengruppe: string, kunde: string | null, signal?: AbortSignal): Promise<Kachel[]> =>
+    (await apiClient.get<Kachel[]>(`${WEG}/kacheln`, {
+      params: { suche: suche || undefined, warengruppe: warengruppe || undefined, kunde_id: kunde ?? undefined }, signal,
+    })).data,
+  warengruppen: async (): Promise<Warengruppe[]> => (await apiClient.get<Warengruppe[]>(`${WEG}/warengruppen`)).data,
+  artikel: async (code: string): Promise<Kassenartikel> =>
+    (await apiClient.get<Kassenartikel>(`${WEG}/artikel`, { params: { code } })).data,
+  offene: async (): Promise<OffenerBon[]> => (await apiClient.get<OffenerBon[]>(`${WEG}/offene`)).data,
+  bon: async (id: string): Promise<Bon> => (await apiClient.get<Bon>(bonWeg(id))).data,
+  beleg: async (id: string): Promise<BonBeleg> => (await apiClient.get<BonBeleg>(`${bonWeg(id)}/beleg`)).data,
+  beginnen: async (positionen: PositionEingabe[], kunde: string | null): Promise<Bon> =>
+    (await apiClient.post<Bon>(WEG, { positionen, kunde_id: kunde })).data,
+  positionen: async (bon: Bon, positionen: PositionEingabe[]): Promise<Bon> =>
+    (await apiClient.put<Bon>(`${bonWeg(bon.id)}/positionen`, { positionen, version: bon.version })).data,
+  kunde: async (bon: Bon, kunde: string | null): Promise<Bon> =>
+    (await apiClient.put<Bon>(`${bonWeg(bon.id)}/kunde`, { kunde_id: kunde, version: bon.version })).data,
+  sachkunde: async (id: string, vorlage: SachkundeVorlage): Promise<Bon> =>
+    (await apiClient.post<Bon>(`${bonWeg(id)}/sachkunde-vorlage`, vorlage)).data,
+  parken: async (id: string, notiz: string): Promise<Bon> => (await apiClient.post<Bon>(`${bonWeg(id)}/parken`, { notiz })).data,
+  abbrechen: async (id: string, grund: string): Promise<Bon> =>
+    (await apiClient.post<Bon>(`${bonWeg(id)}/abbrechen`, { grund })).data,
+  abschliessen: async (id: string, zahlungen: Zahlung[], gegeben: string | null): Promise<Bon> =>
+    (await apiClient.post<Bon>(`${bonWeg(id)}/abschliessen`, { zahlungen, gegeben })).data,
+}
+
+// ── Anzeige und Eingabe ───────────────────────────────────────────────────────
+
+const EURO = new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' })
+const ZAHL = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 3 })
+
+export const euro = (wert: Dezimal | null): string => EURO.format(Number(wert ?? 0))
+export const zahl = (wert: Dezimal | null): string => ZAHL.format(Number(wert ?? 0))
+export const cent = (wert: Dezimal | null): number => Math.round(Number(wert ?? 0) * 100)
+export const ausCent = (wert: number): string => (wert / 100).toFixed(2)
+
+/** Deutsche Eingabe ("1.234,50" oder "12,5") als Dezimaltext; unlesbar oder zu genau: null. */
+export function eingabe(text: string, stellen: number): string | null {
+  const roh = text.trim()
+  const wert = roh.includes(',') ? roh.replace(/\./g, '').replace(',', '.') : roh
+  return new RegExp(`^\\d{1,9}(\\.\\d{1,${stellen}})?$`).test(wert) ? wert : null
+}
+
+export function alsEingabe(position: BonPosition): PositionEingabe {
+  return {
+    artikelnummer: position.artikelnummer, menge: String(position.menge), charge: position.charge,
+    rabatt_prozent: position.rabatt_gewaehlt === null ? null : String(position.rabatt_gewaehlt),
+  }
+}

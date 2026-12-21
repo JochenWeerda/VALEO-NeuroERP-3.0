@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1076,
+    "actions": 1082,
     "screens_with_actions": 500,
     "domains": 52
   },
@@ -22255,24 +22255,164 @@
       }
     },
     {
-      "id": "mask:pos/terminal:export",
-      "label": "CSV-Export",
-      "description": "CSV-Export (pos/terminal)",
+      "id": "mask:pos/terminal:bon_abbrechen",
+      "label": "Bon abbrechen",
+      "description": "Bon abbrechen (pos/terminal)",
       "category": "mask-action",
       "domain": "pos",
       "mask": "pos/terminal",
       "intent_phrases": [
-        "CSV-Export"
+        "Bon abbrechen"
       ],
       "required_data": [],
       "source": {
         "screenId": "pos/terminal",
-        "actionKey": "export",
-        "commandEndpoint": null,
+        "actionKey": "bon_abbrechen",
+        "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/abbrechen",
         "navigationRoute": null,
-        "command": "list.exportCsv",
-        "method": null,
-        "dangerLevel": "safe"
+        "command": null,
+        "method": "POST",
+        "permission": "pos.verkauf.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:pos/terminal:bon_abschliessen",
+      "label": "Bezahlen",
+      "description": "Bezahlen (pos/terminal)",
+      "category": "mask-action",
+      "domain": "pos",
+      "mask": "pos/terminal",
+      "intent_phrases": [
+        "Bezahlen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "pos/terminal",
+        "actionKey": "bon_abschliessen",
+        "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/abschliessen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "pos.verkauf.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:pos/terminal:bon_beginnen",
+      "label": "Bon beginnen",
+      "description": "Bon beginnen (pos/terminal)",
+      "category": "mask-action",
+      "domain": "pos",
+      "mask": "pos/terminal",
+      "intent_phrases": [
+        "Bon beginnen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "pos/terminal",
+        "actionKey": "bon_beginnen",
+        "commandEndpoint": "/api/v1/pos/verkauf",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "pos.verkauf.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:pos/terminal:bon_parken",
+      "label": "Bon parken",
+      "description": "Bon parken (pos/terminal)",
+      "category": "mask-action",
+      "domain": "pos",
+      "mask": "pos/terminal",
+      "intent_phrases": [
+        "Bon parken"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "pos/terminal",
+        "actionKey": "bon_parken",
+        "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/parken",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "pos.verkauf.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:pos/terminal:kunde_setzen",
+      "label": "Kunde zuordnen",
+      "description": "Kunde zuordnen (pos/terminal)",
+      "category": "mask-action",
+      "domain": "pos",
+      "mask": "pos/terminal",
+      "intent_phrases": [
+        "Kunde zuordnen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "pos/terminal",
+        "actionKey": "kunde_setzen",
+        "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/kunde",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "pos.verkauf.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:pos/terminal:positionen_setzen",
+      "label": "Positionen ändern",
+      "description": "Positionen ändern (pos/terminal)",
+      "category": "mask-action",
+      "domain": "pos",
+      "mask": "pos/terminal",
+      "intent_phrases": [
+        "Positionen ändern"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "pos/terminal",
+        "actionKey": "positionen_setzen",
+        "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/positionen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "PUT",
+        "permission": "pos.verkauf.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:pos/terminal:sachkunde_vorlage",
+      "label": "Sachkundenachweis erfassen",
+      "description": "Sachkundenachweis erfassen (pos/terminal)",
+      "category": "mask-action",
+      "domain": "pos",
+      "mask": "pos/terminal",
+      "intent_phrases": [
+        "Sachkundenachweis erfassen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "pos/terminal",
+        "actionKey": "sachkunde_vorlage",
+        "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/sachkunde-vorlage",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "pos.verkauf.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "moderate"
       }
     },
     {

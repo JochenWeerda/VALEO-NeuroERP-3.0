@@ -14,10 +14,6 @@ const Breadcrumbs = lazy(() =>
   import("@/components/navigation/Breadcrumbs").then((module) => ({ default: module.Breadcrumbs })),
 )
 
-const GlobalButtonHandler = lazy(() =>
-  import("@/components/GlobalButtonHandler").then((module) => ({ default: module.GlobalButtonHandler })),
-)
-
 const CallWidget = lazy(() =>
   import("@/components/cti/CallWidget").then((module) => ({ default: module.CallWidget })),
 )
@@ -89,9 +85,6 @@ export default function AppLayout(): JSX.Element {
           </footer>
         ) : null}
       </div>
-      <Suspense fallback={null}>
-        <GlobalButtonHandler />
-      </Suspense>
       <AdvisorDock />
       {telephonyEnabled ? (
         <Suspense fallback={null}>

@@ -35,6 +35,9 @@ HUNDERT = Decimal("100")
 #: Zahlarten der Kasse -> Zahlart der Fiskalisierung. Kauf auf Rechnung laeuft ueber Lieferschein und Rechnung.
 ZAHLARTEN = {"bar": "CASH", "karte": "NON_CASH"}
 MAX_POSITIONEN = 200
+MAX_KACHELN = 24
+#: Pflichtangaben des Verkaeufers auf dem Bon (§ 6 Satz 1 Nr. 1 KassenSichV), gepflegt am Mandanten.
+VERKAEUFER_PFLICHT = {"strasse": "Straße", "plz": "PLZ", "ort": "Ort"}
 
 _SQL_OFFEN = (
     "SELECT h.id, h.doc_number, h.total_gross, h.created_by, h.created_at, h.customer_id, c.company_name AS kunde, "
@@ -64,6 +67,27 @@ _SQL_LAGER = ("SELECT id::text AS id FROM domain_inventory.warehouses "
               "WHERE tenant_id = :t AND deleted_at IS NULL LIMIT 2")
 
 
+#: Kacheln: was an dieser Kasse zuletzt oft verkauft wurde, steht vorn.
+_SQL_KACHELN = (
+    "SELECT a.article_number, a.name, a.unit, a.image_url, a.current_stock, "
+    "COALESCE(NULLIF(a.warengruppe, ''), a.category) AS warengruppe, COALESCE(v.anzahl, 0) AS anzahl "
+    "FROM domain_inventory.articles a LEFT JOIN ("
+    "  SELECT i.article_number, count(*) AS anzahl FROM domain_docflow.document_items i "
+    "  JOIN domain_docflow.document_headers h ON h.id = i.header_id AND h.tenant_id = i.tenant_id "
+    "  WHERE h.tenant_id = :t AND h.doc_type = 'pos_receipt' AND h.status = 'completed' "
+    "  AND h.created_at > NOW() - INTERVAL '90 days' GROUP BY i.article_number) v "
+    "ON v.article_number = a.article_number "
+    "WHERE a.tenant_id = :t AND a.deleted_at IS NULL AND COALESCE(a.is_active, TRUE) "
+    "AND (CAST(:gruppe AS text) IS NULL OR COALESCE(NULLIF(a.warengruppe, ''), a.category) = :gruppe) "
+    "AND (CAST(:suche AS text) IS NULL OR a.name ILIKE :suche OR a.article_number ILIKE :suche "
+    "     OR a.suchbegriff ILIKE :suche) "
+    "ORDER BY COALESCE(v.anzahl, 0) DESC, a.name, a.article_number LIMIT :grenze")
+_SQL_WARENGRUPPEN = (
+    "SELECT COALESCE(NULLIF(warengruppe, ''), category) AS warengruppe, count(*) AS artikel "
+    "FROM domain_inventory.articles WHERE tenant_id = :t AND deleted_at IS NULL AND COALESCE(is_active, TRUE) "
+    "AND COALESCE(NULLIF(warengruppe, ''), category) <> '' GROUP BY 1 ORDER BY 1 LIMIT 100")
+
+
 def brutto_je_einheit(netto: Decimal, satz: Decimal) -> Decimal:
     """Auszeichnungspreis der Kasse: Nettopreis der Preisfindung zuzueglich Umsatzsteuer, auf den Cent."""
     return geld(netto * (HUNDERT + satz) / HUNDERT)
@@ -80,10 +104,12 @@ def position_aus_brutto(menge: Decimal, brutto_preis: Decimal, rabatt: Decimal, 
 class KassenVerkauf:
     """Ein Barverkauf von der ersten Position bis zum Bon."""
 
-    def __init__(self, db: Session, tenant_id: str, akteur: str) -> None:
+    def __init__(self, db: Session, tenant_id: str, akteur: str, *, rabatt_frei: bool = False) -> None:
         self.db = db
         self.tenant_id = tenant_id
         self.akteur = akteur
+        #: Verkaufsleitung: Rabatt ohne die Grenze der Kassenkonfiguration.
+        self.rabatt_frei = rabatt_frei
         self.belege = DocflowService(db, tenant_id, akteur)
         self.fiskal = FiscalizationService(db, tenant_id)
 
@@ -128,7 +154,32 @@ class KassenVerkauf:
             "preis_brutto": brutto_je_einheit(netto, satz), "rabatt_prozent": Decimal(str(preis.discount or 0)),
             "preisquelle": preis.source, "chargenpflicht": daten["chargenpflicht"], "charge": daten["charge"],
             "sachkunde_noetig": bool(kennr) and psm_sachkunde.nur_beruflich(self.db, self.tenant_id, str(kennr)),
+            "rabatt_sperrgrund": preis.rabatt_sperrgrund if preis.rabatt_gesperrt else None,
         }
+
+    async def kacheln(self, suche: Optional[str] = None, warengruppe: Optional[str] = None,
+                      kunde: Optional[str] = None) -> list[dict[str, Any]]:
+        """Verkaufskacheln mit demselben Preis wie auf dem Bon; was nicht verkaeuflich ist, nennt den Grund."""
+        begriff = (suche or "").strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        zeilen = self.db.execute(text(_SQL_KACHELN), {
+            "t": self.tenant_id, "gruppe": warengruppe or None, "suche": f"%{begriff}%" if begriff else None,
+            "grenze": MAX_KACHELN}).mappings().all()
+        kacheln = []
+        for z in zeilen:
+            kachel = {"artikelnummer": z["article_number"], "bezeichnung": z["name"], "einheit": z["unit"],
+                      "warengruppe": z["warengruppe"], "bild": z["image_url"], "bestand": z["current_stock"],
+                      "preis_brutto": None, "sachkunde_noetig": False, "hinderung": None}
+            try:
+                artikel = await self.artikel(str(z["article_number"]), kunde=kunde)
+                kachel.update(preis_brutto=artikel["preis_brutto"], einheit=artikel["einheit"],
+                              sachkunde_noetig=artikel["sachkunde_noetig"])
+            except (ValidationFailedError, EntityNotFoundError) as grund:
+                kachel["hinderung"] = str(grund.detail)
+            kacheln.append(kachel)
+        return sorted(kacheln, key=lambda kachel: kachel["hinderung"] is not None)  # Verkaeufliches zuerst
+
+    def warengruppen(self) -> list[dict[str, Any]]:
+        return [dict(z) for z in self.db.execute(text(_SQL_WARENGRUPPEN), {"t": self.tenant_id}).mappings()]
 
     # ── Bon ───────────────────────────────────────────────────────────────────
 
@@ -154,8 +205,9 @@ class KassenVerkauf:
         if not positionen:
             raise ValidationFailedError("Ein Bon ohne Position wird abgebrochen, nicht geleert.")
         self._nur_geprueftes_profimittel(doc_id, positionen)
+        erteilt = self._erteilte_rabatte(self.belege.fetch_items(doc_id))
         self.db.execute(text(_SQL_POSITIONEN_WEG), {"h": doc_id, "t": self.tenant_id})
-        await self._positionen_schreiben(doc_id, positionen, kopf["customer_id"])
+        await self._positionen_schreiben(doc_id, positionen, kopf["customer_id"], erteilt)
         self.db.commit()
         return self.bon(doc_id)
 
@@ -163,13 +215,13 @@ class KassenVerkauf:
         """Kunde zuordnen oder entfernen; Preise werden fuer ihn neu ermittelt, gewaehlte Rabatte bleiben."""
         self._offen(doc_id, version)
         self._kunde_pruefen(kunde)
+        bisher = self.belege.fetch_items(doc_id)
         zeilen = [{"artikelnummer": i["article_number"], "menge": Decimal(str(i["quantity"])),
-                   "rabatt_prozent": ((i.get("metadata") or {}).get("kasse") or {}).get("rabatt_gewaehlt"),
-                   "charge": i.get("charge")} for i in self.belege.fetch_items(doc_id)]
+                   "rabatt_prozent": self._rabatt_gewaehlt(i), "charge": i.get("charge")} for i in bisher]
         self.db.execute(text("UPDATE domain_docflow.document_headers SET customer_id = :k WHERE id = :h "
                              "AND tenant_id = :t"), {"k": kunde, "h": doc_id, "t": self.tenant_id})
         self.db.execute(text(_SQL_POSITIONEN_WEG), {"h": doc_id, "t": self.tenant_id})
-        await self._positionen_schreiben(doc_id, zeilen, kunde)
+        await self._positionen_schreiben(doc_id, zeilen, kunde, self._erteilte_rabatte(bisher))
         self.db.commit()
         return self.bon(doc_id)
 
@@ -237,7 +289,8 @@ class KassenVerkauf:
                 "position": i["line_number"], "artikelnummer": i["article_number"], "bezeichnung": i["description"],
                 "menge": Decimal(str(i["quantity"])), "einheit": i["unit"],
                 "preis_brutto": Decimal(str(merkmale.get("preis_brutto") or 0)),
-                "rabatt_prozent": Decimal(str(i["discount_percent"])), "steuersatz": satz,
+                "rabatt_prozent": Decimal(str(i["discount_percent"])), "rabatt_gewaehlt": self._rabatt_gewaehlt(i),
+                "steuersatz": satz,
                 "gesamt_brutto": Decimal(str(i["line_total_gross"])), "charge": i.get("charge"),
                 "charge_fehlt": bool(merkmale.get("chargenpflicht")) and not i.get("charge")})
             summe = je_satz.setdefault(satz, {"steuersatz": satz, "netto": Decimal("0"), "steuer": Decimal("0"),
@@ -247,9 +300,10 @@ class KassenVerkauf:
                 summe[feld] += Decimal(str(i[spalte]))
         tse = self.fiskal.stored_transaction(doc_id)
         sachkunde = psm_sachkunde.beleg_status(self.db, self.tenant_id, doc_id)
+        antwort = (tse["provider_response"] or {}) if tse else {}
         return {
             "id": doc_id, "nummer": kopf["doc_number"], "status": kopf["status"], "version": int(kopf["version"]),
-            "kunde_id": kopf["customer_id"], "notiz": kasse.get("notiz"), "positionen": positionen,
+            "kunde_id": kopf["customer_id"], "kunde": self._kundenname(kopf["customer_id"]), "notiz": kasse.get("notiz"), "positionen": positionen,
             "steuern": [je_satz[s] for s in sorted(je_satz, reverse=True)],
             "netto": Decimal(str(kopf["total_net"] or 0)), "steuer": Decimal(str(kopf["total_tax"] or 0)),
             "gesamt": Decimal(str(kopf["total_gross"] or 0)), "zahlungen": kasse.get("zahlungen") or [],
@@ -257,13 +311,69 @@ class KassenVerkauf:
             "sachkunde": {"erforderlich": sachkunde["erforderlich"], "erfuellt": sachkunde["erfuellt"],
                           "positionen": sachkunde["positionen"]},
             "tse": None if tse is None else {
-                "zustand": tse["state"], "transaktion": tse["transaction_id"], "kasse": tse["client_id"],
+                "zustand": tse["state"], "transaktion": tse["transaction_id"],
+                # Die TSE vergibt eine eigene Transaktionsnummer; ohne sie steht die Kennung des Vorgangs auf dem Bon.
+                "transaktionsnummer": str(antwort.get("number") or antwort.get("transaction_number")
+                                          or tse["transaction_id"]), "kasse": tse["client_id"],
                 "seriennummer": tse["serial_number"], "signatur": tse["signature"],
                 "signaturzaehler": tse["signature_counter"], "qr_code": tse["qr_code_data"],
                 "beginn": tse["started_at"], "ende": tse["finished_at"], "simuliert": bool(tse["simulated"])},
         }
 
+    def beleg(self, doc_id: str) -> dict[str, Any]:
+        """Druckdaten des bezahlten Bons nach § 6 KassenSichV; fehlende Pflichtangaben werden benannt."""
+        bon = self.bon(doc_id)
+        if bon["status"] != "completed":
+            raise ConflictError("Gedruckt wird der bezahlte Bon.")
+        name, einstellungen = self.db.execute(text(
+            "SELECT name, COALESCE(settings, '{}'::jsonb) FROM domain_shared.tenants WHERE id = :t"),
+            {"t": self.tenant_id}).one()
+        anschrift = einstellungen.get("anschrift") or einstellungen.get("standort") or {}
+        verkaeufer = {"name": name, "strasse": anschrift.get("strasse") or None, "plz": anschrift.get("plz") or None,
+                      "ort": anschrift.get("ort") or None, "ust_id": einstellungen.get("ust_id") or None,
+                      "steuernummer": einstellungen.get("steuernummer") or None}
+        fehlend = [f"{titel} des Unternehmens" for feld, titel in VERKAEUFER_PFLICHT.items() if not verkaeufer[feld]]
+        for feld, titel in (("seriennummer", "Seriennummer der TSE"), ("signatur", "Prüfwert"),
+                            ("signaturzaehler", "Signaturzähler"), ("ende", "Ende des Vorgangs")):
+            if bon["tse"][feld] is None:
+                fehlend.append(titel)
+        return {**bon, "verkaeufer": verkaeufer, "fehlende_angaben": fehlend}
+
     # ── intern ────────────────────────────────────────────────────────────────
+
+    @staticmethod
+    def _rabatt_gewaehlt(position: dict[str, Any]) -> Optional[Decimal]:
+        wert = ((position.get("metadata") or {}).get("kasse") or {}).get("rabatt_gewaehlt")
+        return None if wert is None else Decimal(str(wert))
+
+    def _erteilte_rabatte(self, positionen: list[dict[str, Any]]) -> dict[str, Decimal]:
+        """Schon gewaehrte Rabatte des Bons: was die Verkaufsleitung gab, bleibt beim Weiterkassieren erhalten."""
+        erteilt: dict[str, Decimal] = {}
+        for i in positionen:
+            wert = self._rabatt_gewaehlt(i)
+            if wert is not None:
+                erteilt[i["article_number"]] = max(wert, erteilt.get(i["article_number"], Decimal("0")))
+        return erteilt
+
+    def _rabatt_pruefen(self, nr: int, artikel: dict[str, Any], rabatt: Decimal, erteilt: Decimal) -> None:
+        """Handrabatt: nie auf gesperrte Artikel, sonst bis zur Grenze der Kasse (Verkaufsleitung ohne Grenze)."""
+        if not Decimal("0") <= rabatt <= HUNDERT:
+            raise ValidationFailedError(f"Position {nr}: Rabatt zwischen 0 und 100 %.")
+        if rabatt <= artikel["rabatt_prozent"]:
+            return
+        if artikel["rabatt_sperrgrund"]:
+            raise ValidationFailedError(f"Position {nr}: {artikel['rabatt_sperrgrund']}")
+        if self.rabatt_frei or rabatt <= erteilt:
+            return
+        grenze = Decimal(str((self._kasse().get("settings") or {}).get("rabatt_max_prozent") or 0))
+        if rabatt > grenze:
+            raise ValidationFailedError(
+                f"Position {nr}: {rabatt.normalize():f} % Rabatt liegt über der Grenze dieser Kasse "
+                f"({grenze.normalize():f} %). Höhere Rabatte gibt die Verkaufsleitung.")
+
+    def _kundenname(self, kunde: Optional[str]) -> Optional[str]:
+        return self.db.execute(text("SELECT company_name FROM domain_crm.customers WHERE id = :k AND tenant_id = :t"),
+                               {"k": kunde, "t": self.tenant_id}).scalar() if kunde else None
 
     def _kasse(self) -> dict[str, Any]:
         return self.fiskal.require_config("cash_register_id", "client_id")
@@ -317,7 +427,7 @@ class KassenVerkauf:
                                             f"{pos['artikelnummer']} braucht einen eigenen Bon.")
 
     async def _positionen_schreiben(self, doc_id: str, positionen: list[dict[str, Any]],
-                                    kunde: Optional[str]) -> None:
+                                    kunde: Optional[str], erteilt: Optional[dict[str, Decimal]] = None) -> None:
         from app.api.v1.schemas.docflow_schemas import DocflowLineInput
 
         if len(positionen) > MAX_POSITIONEN:
@@ -330,8 +440,7 @@ class KassenVerkauf:
             artikel = await self.artikel(str(pos["artikelnummer"]), menge, kunde)
             gewaehlt = pos.get("rabatt_prozent")
             rabatt = artikel["rabatt_prozent"] if gewaehlt is None else Decimal(str(gewaehlt))
-            if not Decimal("0") <= rabatt <= HUNDERT:
-                raise ValidationFailedError(f"Position {nr}: Rabatt zwischen 0 und 100 %.")
+            self._rabatt_pruefen(nr, artikel, rabatt, (erteilt or {}).get(artikel["artikelnummer"], Decimal("0")))
             zeilen.append(DocflowLineInput(
                 article_number=artikel["artikelnummer"], description=artikel["bezeichnung"], quantity=float(menge),
                 unit=artikel["einheit"], unit_price=float(artikel["preis_netto"]), discount_percent=float(rabatt),

@@ -1,7 +1,12 @@
-import { NativeListPage } from '@/components/mask-builder/NativeListPage'
+import { UniversalNativeCockpitPage } from '@/components/mask-builder/UniversalNativeCockpitPage'
+import { useScreenDefinition } from '@/lib/api/masks'
+import { useScreenPermissions } from '@/components/mask-builder/runtime/screen-permissions'
 
-export default function Page(): JSX.Element {
+/** Kasse: ScreenDefinition pos/terminal mit der Fachoberflaeche pos_workbench. */
+export default function KassePage(): JSX.Element {
+  const schema = useScreenDefinition('pos/terminal')
+  const permissions = useScreenPermissions(schema.data)
   return (
-    <NativeListPage screenId="pos/terminal" testId="screen-pos/terminal" />
+    <UniversalNativeCockpitPage screenId="pos/terminal" testId="screen-pos/terminal" permissions={permissions} />
   )
 }
