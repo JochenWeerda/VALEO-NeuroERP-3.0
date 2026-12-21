@@ -12,11 +12,12 @@ import { bonDrucker } from '@/lib/services/bon-druck'
 import type { RenderPlan } from '../../render-plan/types'
 import { canDomainAction } from '../intake/domain-runtime'
 import { BezahlDialog, OffeneDialog, PositionDialog, SachkundeDialog, TextDialog } from './dialoge'
+import { KassentagDialog, KassentagHinweis, useKassentag } from './kassentag'
 import { ausCent, cent, euro, posApi, zahl, type BonPosition, type Kachel, type Zahlung } from './pos-api'
 import { BonsDialog } from './ruecknahme'
 import { useKasse, type Kasse } from './use-kasse'
 
-type Fenster = { art: 'bezahlen' | 'sachkunde' | 'parken' | 'abbrechen' | 'offene' | 'bons' } | { art: 'position'; position: BonPosition }
+type Fenster = { art: 'bezahlen' | 'sachkunde' | 'parken' | 'abbrechen' | 'offene' | 'bons' | 'kassentag' | 'tagesabschluss' } | { art: 'position'; position: BonPosition }
 
 const DIALOG = '[role="dialog"], [role="alertdialog"]'
 
@@ -211,6 +212,7 @@ function Fertig({ kasse }: { kasse: Kasse }): JSX.Element {
 
 export default function KasseSurface({ plan }: { plan: RenderPlan }): JSX.Element {
   const kasse = useKasse()
+  const kassentag = useKassentag()
   const [fenster, setFenster] = useState<Fenster | null>(null)
   const offene = useQuery({ queryKey: ['pos', 'offene'], queryFn: posApi.offene, staleTime: 5_000 })
   const zu = (): void => setFenster(null)
@@ -229,10 +231,19 @@ export default function KasseSurface({ plan }: { plan: RenderPlan }): JSX.Elemen
 
   return (
     <section aria-label="Kasse Arbeitsbereich" className="grid items-start gap-6 px-4 py-3 md:grid-cols-[minmax(0,1fr)_21rem] xl:grid-cols-[minmax(0,1fr)_26rem] md:px-8">
-      <Artikelbereich kasse={kasse} darf={darf && !signiert} />
+      {kassentag.gesperrt || kassentag.stand.isError ? (
+        <div className="md:col-span-2">
+          <KassentagHinweis kassentag={kassentag} darf={darf} abschliessen={() => setFenster({ art: 'tagesabschluss' })} /></div>
+      ) : null}
+      {/* Ein angefangener Bon laesst sich auch nach Mitternacht noch zu Ende bringen. */}
+      <Artikelbereich kasse={kasse} darf={darf && !signiert && (!kassentag.gesperrt || bon?.status === 'draft')} />
       <section id="kasse-bon" aria-label="Bon" aria-busy={kasse.laeuft} className="min-w-0 rounded-md border bg-card md:sticky md:top-2">
         <header className="space-y-3 border-b p-4">
-          <h2 className="text-lg font-semibold">{bon ? `${ruecknahme ? 'Rücknahme' : 'Bon'} ${bon.nummer}` : 'Neuer Bon'}</h2>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold">{bon ? `${ruecknahme ? 'Rücknahme' : 'Bon'} ${bon.nummer}` : 'Neuer Bon'}</h2>
+            <Button type="button" variant="ghost" size="sm" disabled={!kassentag.stand.data?.tag}
+              onClick={() => setFenster({ art: 'kassentag' })}>Kassentag</Button>
+          </div>
           <div className="grid grid-cols-2 gap-2">
             <Button type="button" variant="outline" size="sm" onClick={() => setFenster({ art: 'offene' })}>
               Offene Bons <Badge variant="secondary" className="ml-2">{andereOffene.length}</Badge></Button>
@@ -307,6 +318,9 @@ export default function KasseSurface({ plan }: { plan: RenderPlan }): JSX.Elemen
       {fenster?.art === 'sachkunde' ? <SachkundeDialog kasse={kasse} zu={zu} /> : null}
       {fenster?.art === 'parken' || fenster?.art === 'abbrechen' ? <TextDialog kasse={kasse} art={fenster.art} zu={zu} /> : null}
       {fenster?.art === 'bons' ? <BonsDialog kasse={kasse} darf={darf} zu={zu} /> : null}
+      {fenster?.art === 'kassentag' || fenster?.art === 'tagesabschluss' ? (
+        <KassentagDialog kassentag={kassentag} darf={darf} abschluss={fenster.art === 'tagesabschluss'} zu={zu} />
+      ) : null}
       {fenster?.art === 'offene' ? <OffeneDialog kasse={kasse} offene={andereOffene} zu={zu} /> : null}
     </section>
   )

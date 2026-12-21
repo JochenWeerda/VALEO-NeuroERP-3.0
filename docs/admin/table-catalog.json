@@ -18042,6 +18042,7 @@
           "read_by": [
             "app/api/v1/endpoints/pos_payments.py",
             "app/services/fiscalization/service.py",
+            "app/services/pos_kassentag.py",
             "app/services/pos_verkauf.py"
           ],
           "written_by": [
@@ -49566,11 +49567,13 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/kasse_tagesabschluss.py",
-            "app/api/v1/endpoints/pos_payments.py"
+            "app/api/v1/endpoints/pos_payments.py",
+            "app/services/finance_read_model_service.py",
+            "app/services/fiscalization/service.py",
+            "app/services/pos_kassentag.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/kasse_tagesabschluss.py"
+            "app/services/pos_kassentag.py"
           ]
         },
         "pos_tagesabschluss_log": {

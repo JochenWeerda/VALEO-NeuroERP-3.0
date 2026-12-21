@@ -785,24 +785,22 @@ def project_process_observation(
 # ── Cash Closing projection ────────────────────────────────────────────────────
 
 def _fetch_cash_closing_rows(db: Session, tenant_id: str) -> list[dict[str, Any]]:
-    try:
-        return db.execute(
-            text("""
-                SELECT id::text AS id, datum AS periode, CASE WHEN simuliert THEN 'simuliert' ELSE 'gebucht' END AS status,
-                       abgeschlossen_von AS verantwortlicher, CAST(datum AS date) AS abschluss_datum, created_at,
-                       jsonb_build_object(
-                         'belegnummer', z_bon_nr, 'umsatz_bar', umsatz_bar, 'umsatz_ec', umsatz_karte,
-                         'umsatz_gesamt', umsatz_brutto_eur, 'kassenbestand_soll', soll_bestand,
-                         'bargeld_gezaehlt', gezaehlt, 'differenz_bar', differenz,
-                         'ec_abrechnung', COALESCE(karte_abgerechnet, umsatz_karte)) AS items
-                FROM domain_pos.pos_tagesabschluesse
-                WHERE tenant_id = :tenant_id AND status = 'ABGESCHLOSSEN'
-                ORDER BY datum DESC
-            """),
-            {"tenant_id": tenant_id},
-        ).mappings().all()
-    except Exception:
-        return []
+    # Ohne Fehlerfang: ein Lesefehler darf nicht wie "keine Abschluesse" aussehen.
+    return db.execute(
+        text("""
+            SELECT id::text AS id, datum AS periode, CASE WHEN simuliert THEN 'simuliert' ELSE 'gebucht' END AS status,
+                   abgeschlossen_von AS verantwortlicher, CAST(datum AS date) AS abschluss_datum, created_at,
+                   jsonb_build_object(
+                     'belegnummer', z_bon_nr, 'umsatz_bar', umsatz_bar, 'umsatz_ec', umsatz_karte,
+                     'umsatz_gesamt', umsatz_brutto_eur, 'kassenbestand_soll', soll_bestand,
+                     'bargeld_gezaehlt', gezaehlt, 'differenz_bar', differenz,
+                     'ec_abrechnung', COALESCE(karte_abgerechnet, umsatz_karte)) AS items
+            FROM domain_pos.pos_tagesabschluesse
+            WHERE tenant_id = :tenant_id AND status = 'ABGESCHLOSSEN'
+            ORDER BY datum DESC
+        """),
+        {"tenant_id": tenant_id},
+    ).mappings().all()
 
 
 def _fetch_cash_movement_count(db: Session, tenant_id: str) -> int:

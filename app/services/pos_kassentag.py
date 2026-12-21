@@ -37,6 +37,9 @@ from app.services.pos_accounting_service import (
 
 NULL = Decimal("0.00")
 CENT = Decimal("0.01")
+VORGANG = {"ANFANGSBESTAND": "Anfangsbestand", "EINLAGE": "Einlage", "ENTNAHME": "Entnahme"}
+SIGNATURSTAND = {"ACTIVE": "Begonnen", "FINISHED": "Signiert", "CANCELLED": "Abgebrochen"}
+ZAHLART = {"BAR": "Bar", "KARTE": "Karte"}
 
 _TAG = (
     "SELECT id::text AS id, kasse_id, datum, status, z_nr, z_bon_nr, simuliert, anfangsbestand, umsatz_brutto_eur, "
@@ -62,7 +65,7 @@ _SQL_ZAEHLUNG = (
     "abgeschlossen_von = :wer, updated_at = NOW() WHERE id = CAST(:id AS uuid) AND tenant_id = :t")
 _SQL_WIEDER_OFFEN = (
     "UPDATE domain_pos.pos_tagesabschluesse SET status = 'OFFEN', updated_at = NOW() "
-    "WHERE id = CAST(:id AS uuid) AND tenant_id = :t")
+    "WHERE id = CAST(:id AS uuid) AND tenant_id = :t AND status = 'IN_ABSCHLUSS'")
 _SQL_ABGESCHLOSSEN = (
     "UPDATE domain_pos.pos_tagesabschluesse SET status = 'ABGESCHLOSSEN', z_bon_nr = :beleg, tse_signatur = :referenz, "
     "journal_id = :journal, abgeschlossen_am = NOW(), updated_at = NOW(), "
@@ -77,9 +80,12 @@ _SQL_BEWEGUNG_NEU = (
     "INSERT INTO domain_pos.pos_kassenbewegungen (id, tenant_id, kassentag_id, vorgang, art, zweck, betrag, grund, "
     "erstellt_von) VALUES (CAST(:id AS uuid), :t, CAST(:tag AS uuid), :vorgang, :art, :zweck, :betrag, :grund, :wer)")
 _SQL_JOURNAL = (
-    "SELECT f.transaction_id AS id, f.started_at, f.finished_at, f.transaction_type, f.state, f.receipt_number, "
+    # Ein abgebrochener Bon hat keine signierte Bonnummer; seine Belegnummer steht am Kassenbeleg.
+    "SELECT f.transaction_id AS id, f.started_at, f.finished_at, f.transaction_type, f.state, "
+    "COALESCE(f.receipt_number, h.doc_number) AS receipt_number, "
     "f.gross_total, f.payment_breakdown, f.signature_counter, f.serial_number, f.simulated "
-    "FROM domain_docflow.pos_fiscal_transactions f WHERE f.tenant_id = :t "
+    "FROM domain_docflow.pos_fiscal_transactions f LEFT JOIN domain_docflow.document_headers h "
+    "ON h.tenant_id = f.tenant_id AND h.id::text = f.transaction_id WHERE f.tenant_id = :t "
     "AND (CAST(:tag AS date) IS NULL OR f.business_date = :tag) ORDER BY f.started_at DESC LIMIT :grenze")
 
 
@@ -127,7 +133,10 @@ class Kassentage:
     def journal(self, tag: Optional[date] = None, grenze: int = 200) -> list[dict[str, Any]]:
         """Signierte Vorgaenge der Kasse, neueste zuerst."""
         zeilen = self.db.execute(text(_SQL_JOURNAL), {"t": self.tenant_id, "tag": tag, "grenze": grenze}).mappings()
-        return [{**z, "zahlarten": ", ".join(sorted(z["payment_breakdown"] or {}))} for z in zeilen]
+        return [{**z, "zahlarten": ", ".join(ZAHLART.get(art, art) for art in sorted(z["payment_breakdown"] or {})),
+                 "vorgang": VORGANG.get(z["transaction_type"]) or ("Abbruch" if z["state"] == "CANCELLED" else
+                                                                   "Rücknahme" if z["gross_total"] < 0 else "Verkauf"),
+                 "signatur": SIGNATURSTAND.get(z["state"], z["state"])} for z in zeilen]
 
     def fuer_verkauf(self) -> dict[str, Any]:
         """Der offene Kassentag von heute. Die geteilte Sperre haelt den Abschluss auf, bis der neue Vorgang
@@ -231,6 +240,8 @@ class Kassentage:
             raise
         if abschluss.simulated and not tag["simuliert"]:
             raise ConflictError("Der Tagesabschluss ist nur simuliert übermittelt; gebucht wird er so nicht.")
+        if self._tag(_SQL_TAG_SPERREN, k=tag["kasse_id"]) is None:
+            return self.bericht(tag["id"])  # ein zweiter Aufruf war schneller; gebucht wird nur einmal
         journal = None if tag["simuliert"] else self._buchen(tag, umsatz, kasse, beleg)
         self.db.execute(text(_SQL_ABGESCHLOSSEN), {
             "id": tag["id"], "t": self.tenant_id, "k": tag["kasse_id"], "beleg": beleg, "journal": journal,

@@ -4,14 +4,15 @@ from __future__ import annotations
 from typing import Any
 
 _WEG = "/api/v1/pos/verkauf"
+_KASSENTAG = "/api/v1/pos/kassentag"
 _RECHT = "pos.verkauf.write"
 
 
 def _befehl(key: str, label: str, weg: str, felder: list[tuple[str, str, bool]], *, method: str = "POST",
-            primary: bool = False) -> dict[str, Any]:
+            primary: bool = False, basis: str = _WEG) -> dict[str, Any]:
     return {
         "key": key, "label": label, "kind": "primary" if primary else "secondary", "zone": "header",
-        "dangerLevel": "moderate", "permission": _RECHT, "commandEndpoint": f"{_WEG}{weg}", "method": method,
+        "dangerLevel": "moderate", "permission": _RECHT, "commandEndpoint": f"{basis}{weg}", "method": method,
         # Kassiert wird nur von einer angemeldeten Person; die TSE-Signatur ist nicht zuruecknehmbar.
         "forbiddenForAgents": True, "surfaceOnly": True,
         "inputFields": [{"key": k, "label": titel, "type": "text", "required": pflicht} for k, titel, pflicht in felder],
@@ -31,6 +32,7 @@ def build_pos_terminal() -> dict[str, Any]:
         "layout": {"floorplan": "cockpit", "density": "touch", "contextRail": "workflow", "tableProfile": "document"},
         "dataSources": [
             {"key": "offene", "endpoint": f"{_WEG}/offene", "pageSize": 100, "staleTimeMs": 5_000},
+            {"key": "kassentag", "endpoint": _KASSENTAG, "pageSize": 1, "staleTimeMs": 15_000},
             {"key": "kacheln", "endpoint": f"{_WEG}/kacheln", "pageSize": 24, "staleTimeMs": 15_000},
         ],
         "fields": [
@@ -54,6 +56,16 @@ def build_pos_terminal() -> dict[str, Any]:
                 bon, ("art", "Art", True), ("grund", "Grund", True), ("positionen", "Positionen", False),
                 ("erstattung", "Erstattung", False)]),
             _befehl("ruecknahme_fortsetzen", "Rücknahme abschließen", "/{bon_id}/ruecknahme-fortsetzen", [bon]),
+            _befehl("kasse_oeffnen", "Kasse öffnen", "/oeffnen", [("anfangsbestand", "Anfangsbestand", False)],
+                    basis=_KASSENTAG),
+            _befehl("kassenbewegung_buchen", "Einlage oder Entnahme buchen", "/bewegungen", [
+                ("art", "Art", True), ("zweck", "Zweck", True), ("betrag", "Betrag", True), ("grund", "Grund", True)],
+                    basis=_KASSENTAG),
+            _befehl("kassenbewegung_signieren", "Signatur nachholen", "/bewegungen/{bewegung_id}/signieren",
+                    [("bewegung_id", "Kassenbewegung", True)], basis=_KASSENTAG),
+            _befehl("kassentag_abschliessen", "Tagesabschluss", "/abschliessen", [
+                ("gezaehlt", "Gezähltes Bargeld", True), ("karte_abgerechnet", "Kassenschnitt Karte", False),
+                ("begruendung", "Begründung der Differenz", False)], basis=_KASSENTAG),
         ],
         "specialized": {"type": "pos_workbench", "id": "pos/terminal"},
         "noWorkflowReason": "Der Bon wird in einem Zug kassiert; Parken und Abbruch sind Zustände des Bons.",

@@ -1048,22 +1048,42 @@ def build_inventory_epcis_screen_definition() -> dict[str, Any]:
     )
 
 
+def _kassenspalten(*felder: tuple[str, str, int, str | None]) -> list[dict[str, Any]]:
+    return [{"key": key, "label": label, "sortable": True, "filterable": True, "width": breite,
+             **({"renderKind": art} if art else {})} for key, label, breite, art in felder]
+
+
+_ABSCHLUSSSPALTEN = _kassenspalten(
+    ("datum", "Kassentag", 120, "date"), ("z_nr", "Z-Nr.", 90, "number"), ("z_bon_nr", "Beleg", 150, None),
+    ("umsatz_brutto_eur", "Umsatz", 120, "currency"), ("umsatz_bar", "Davon bar", 120, "currency"),
+    ("umsatz_karte", "Davon Karte", 120, "currency"), ("soll_bestand", "Bestand Soll", 120, "currency"),
+    ("gezaehlt", "Gezählt", 120, "currency"), ("differenz", "Differenz", 110, "currency"),
+    ("begruendung", "Begründung", 220, None), ("abgeschlossen_von", "Abgeschlossen von", 170, None),
+    ("abgeschlossen_am", "Abgeschlossen am", 170, "datetime"))
+_JOURNALSPALTEN = _kassenspalten(
+    ("started_at", "Beginn", 170, "datetime"), ("receipt_number", "Bon", 160, None),
+    ("vorgang", "Vorgang", 140, None), ("signatur", "Signatur", 130, None),
+    ("gross_total", "Betrag", 120, "currency"), ("zahlarten", "Zahlart", 130, None),
+    ("signature_counter", "Signaturzähler", 140, "number"), ("serial_number", "Seriennummer TSE", 240, None),
+    ("finished_at", "Ende", 170, "datetime"))
+
+
 def build_kasse_tagesabschluss_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
     return build_stamm_list_screen(
         screen_id="kasse/tagesabschluss",
         domain="kasse",
-        title="Tagesabschluss",
-        subtitle="kasse",
-        endpoint="/api/v1/kasse/tagesabschluss/aktuell",
+        title="Tagesabschlüsse",
+        subtitle="Abgeschlossene Kassentage mit Kassensturz",
+        endpoint="/api/v1/pos/kassentag/abschluesse",
         row_route=None,
-        columns=columns,
+        columns=_ABSCHLUSSSPALTEN,
         actions=[stamm_list_export_action()],
         row_actions=[],
-        purpose="Tagesabschluss im kasse-Bereich finden und auswerten.",
-        prompts=["Zeige Tagesabschluss.", _FILTER_LIST_PROMPT],
+        purpose="Tagesabschlüsse der Kasse mit Umsatz, Zählung und Differenz nachvollziehen.",
+        prompts=["Zeige die Tagesabschlüsse mit Kassendifferenz.", _FILTER_LIST_PROMPT],
         bundle="kasse",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Geöffnet, gezählt und abgeschlossen wird an der Kasse; diese Liste ist nur lesend.",
+        table_profile="financial",
     )
 
 
@@ -1709,40 +1729,39 @@ def build_pos_suspended_sales_screen_definition() -> dict[str, Any]:
 
 
 def build_pos_tagesabschluss_enhanced_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
     return build_stamm_list_screen(
         screen_id="pos/tagesabschluss-enhanced",
         domain="pos",
-        title="Tagesabschluss enhanced",
-        subtitle="pos",
-        endpoint="/api/v1/pos/dsfinvk/status",
+        title="Tagesabschlüsse",
+        subtitle="Abgeschlossene Kassentage mit Kassensturz",
+        endpoint="/api/v1/pos/kassentag/abschluesse",
         row_route=None,
-        columns=columns,
+        columns=_ABSCHLUSSSPALTEN,
         actions=[stamm_list_export_action()],
         row_actions=[],
-        purpose="Tagesabschluss enhanced im pos-Bereich finden und auswerten.",
-        prompts=["Zeige Tagesabschluss enhanced.", _FILTER_LIST_PROMPT],
+        purpose="Tagesabschlüsse der Kasse mit Umsatz, Zählung und Differenz nachvollziehen.",
+        prompts=["Zeige die Tagesabschlüsse mit Kassendifferenz.", _FILTER_LIST_PROMPT],
         bundle="pos",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Geöffnet, gezählt und abgeschlossen wird an der Kasse; diese Liste ist nur lesend.",
+        table_profile="financial",
     )
 
 
 def build_pos_tse_journal_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
     return build_stamm_list_screen(
         screen_id="pos/tse-journal",
         domain="pos",
-        title="Tse journal",
-        subtitle="pos",
-        endpoint="/api/v1/pos/dsfinvk/export",
+        title="TSE-Journal",
+        subtitle="Signierte Vorgänge der Kasse, neueste zuerst",
+        endpoint="/api/v1/pos/kassentag/journal?limit=500",
         row_route=None,
-        columns=columns,
+        columns=_JOURNALSPALTEN,
         actions=[stamm_list_export_action()],
         row_actions=[],
-        purpose="Tse journal im pos-Bereich finden und auswerten.",
-        prompts=["Zeige Tse journal.", _FILTER_LIST_PROMPT],
+        purpose="Signierte Kassenvorgänge mit Signaturzähler und Seriennummer der TSE prüfen.",
+        prompts=["Zeige Vorgänge ohne abgeschlossene Signatur.", _FILTER_LIST_PROMPT],
         bundle="pos",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Geöffnet, gezählt und abgeschlossen wird an der Kasse; diese Liste ist nur lesend.",
         table_profile="financial",
     )
 

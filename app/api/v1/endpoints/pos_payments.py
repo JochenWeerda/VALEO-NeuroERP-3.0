@@ -236,14 +236,14 @@ _UMSATZ_JE_ZAHLART = """
 _TAGESKENNZAHLEN = """
     SELECT COALESCE(SUM(gross_total) FILTER (WHERE transaction_type NOT IN
                ('ANFANGSBESTAND', 'EINLAGE', 'ENTNAHME')), 0) AS brutto,
-           COUNT(*)                      AS vorgaenge,
+           COUNT(*) FILTER (WHERE transaction_type NOT IN ('ANFANGSBESTAND', 'EINLAGE', 'ENTNAHME')) AS vorgaenge,
            COUNT(*) FILTER (WHERE state NOT IN ('FINISHED', 'CANCELLED')) AS unfertig
     FROM domain_docflow.pos_fiscal_transactions
     WHERE tenant_id = :tid AND business_date = :tag
 """
 
 #: Ob der Tag abgeschlossen ist, weiss der Tagesabschluss
-#: (``POST /pos/tagesabschluss`` schreibt ``domain_pos.pos_tagesabschluesse``) —
+#: (``app/services/pos_kassentag.py`` schreibt ``domain_pos.pos_tagesabschluesse``) —
 #: nicht der Bericht, der ihn anzeigt. Vorher stand im Z-Bon ``closed: True``
 #: als Zuweisung.
 _ABSCHLUSS_STAND = """

@@ -11,7 +11,6 @@ from typing import Annotated, Any, Literal, Optional
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
-from sqlalchemy.orm import Session
 
 from app.api.v1.endpoints.pos_verkauf import SCHREIBRECHT, _fehlerweg, _kasse
 from app.services.pos_kassentag import Kassentage
@@ -116,8 +115,8 @@ class JournalZeileOut(BaseModel):
     id: str
     started_at: datetime
     finished_at: Optional[datetime] = None
-    transaction_type: str
-    state: str
+    vorgang: str
+    signatur: str
     receipt_number: Optional[str] = None
     gross_total: Decimal
     zahlarten: str

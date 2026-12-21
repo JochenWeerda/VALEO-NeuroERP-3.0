@@ -34,7 +34,7 @@ def bank():
 
             richte_skr03_ein(db, t)
             konten = {}
-            for nr, art in (("1200", "asset"), ("1400", "asset"), ("1360", "asset")):
+            for nr, art in (("1200", "asset"), ("1400", "asset")):
                 konten[nr] = str(uuid.uuid4())
                 db.execute(text("INSERT INTO domain_erp.chart_of_accounts (id, tenant_id, account_number, account_name, "
                                 "account_type, category, is_active, posting_blocked) VALUES (:id, :t, :nr, :nr, :a, "

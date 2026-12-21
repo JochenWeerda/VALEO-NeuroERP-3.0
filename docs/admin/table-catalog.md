@@ -257,7 +257,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_docflow.pos_fiscal_closings` | `app/services/fiscalization/service.py` | `app/services/fiscalization/service.py` | — |
 | `domain_docflow.pos_fiscal_exports` | `app/api/v1/endpoints/pos_dsfinvk.py` | `app/services/fiscalization/service.py` | — |
 | `domain_docflow.pos_fiscal_provider_configs` | `app/services/fiscalization/service.py` | `app/services/fiscalization/service.py` | — |
-| `domain_docflow.pos_fiscal_transactions` | `app/api/v1/endpoints/pos_payments.py`, `app/services/fiscalization/service.py`, `app/services/pos_verkauf.py` | `app/services/fiscalization/service.py` | — |
+| `domain_docflow.pos_fiscal_transactions` | `app/api/v1/endpoints/pos_payments.py`, `app/services/fiscalization/service.py`, `app/services/pos_kassentag.py`, `app/services/pos_verkauf.py` | `app/services/fiscalization/service.py` | — |
 | `domain_docflow.pos_receipt_compliance` | `app/api/v1/endpoints/admin_pos.py`, `app/api/v1/endpoints/finance_followup.py`, `app/services/docflow_service.py` | `app/services/docflow_service.py` | — |
 | `domain_docflow.pos_regulatory_notices` | `app/api/v1/endpoints/admin_pos.py` | `app/api/v1/endpoints/admin_pos.py` | — |
 | `domain_docflow.pos_terminals` | `app/api/v1/endpoints/admin_pos.py` | `app/api/v1/endpoints/admin_pos.py` | — |
@@ -597,7 +597,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_portal.lohndienst_auftraege` | `app/services/portal_lohndienst_service.py` | `app/services/portal_lohndienst_service.py` | — |
 | `domain_portal.lohndienst_ereignisse` | `app/services/portal_lohndienst_service.py` | `app/services/portal_lohndienst_service.py` | — |
 | `domain_pos.payment_methods` | `app/api/v1/endpoints/pos_payments.py` | — | — |
-| `domain_pos.pos_tagesabschluesse` | `app/api/v1/endpoints/kasse_tagesabschluss.py`, `app/api/v1/endpoints/pos_payments.py` | `app/api/v1/endpoints/kasse_tagesabschluss.py` | — |
+| `domain_pos.pos_tagesabschluesse` | `app/api/v1/endpoints/pos_payments.py`, `app/services/finance_read_model_service.py`, `app/services/fiscalization/service.py`, `app/services/pos_kassentag.py` | `app/services/pos_kassentag.py` | — |
 | `domain_pos.promotions` | `app/api/v1/endpoints/pos_payments.py` | `app/api/v1/endpoints/pos_payments.py` | — |
 | `domain_pricing.discount_rules` | `app/services/preisfindung_service.py` | — | — |
 | `domain_pricing.price_list_items` | `app/api/v1/endpoints/price_lists.py`, `app/services/preisfindung_service.py`, `app/services/spiegel_preise.py` | `app/api/v1/endpoints/price_lists.py`, `app/services/spiegel_preise.py` | — |

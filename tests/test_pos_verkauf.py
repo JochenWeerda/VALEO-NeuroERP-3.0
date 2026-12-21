@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
 from app.services.fiscalization.providers import FiscalProviderError, SimulationProvider
+from app.services.pos_kassentag import Kassentage
 from app.services.pos_verkauf import KassenVerkauf, brutto_je_einheit, position_aus_brutto
 
 VORLAGE = {"inhaber_name": "Max Probe", "nachweis_nr": "SYN-SK-9", "ausstellende_stelle": "LWK Probe",
@@ -65,6 +66,7 @@ def k(require_db):
             "cash_register_id, client_id, simulation_allowed) "
             "VALUES (:t, 'simulation', 'simulation', 'KASSE-1', 'CLIENT-1', true)")
         s.commit()
+        Kassentage(s, t, "anna").oeffnen(D("100"))
         yield {"db": s, "t": t, "kunde": kunde, "sql": sql, "kasse": KassenVerkauf(s, t, "anna")}
     finally:
         s.close()
