@@ -122,7 +122,7 @@ def test_closing_pdf_and_accounting_cover_all_requested_pos_transactions(tmp_pat
         "Gutscheinausgaben: 100.00 EUR",
         "Gutscheinannahmen: 50.00 EUR",
         "1000 Kasseneinnahmen Bar: Soll 219.00 EUR",
-        "1200 EC- und Kartenzahlungen: Soll 238.00 EUR",
+        "1360 EC- und Kartenzahlungen: Soll 238.00 EUR",
         "1700 Ausgegebene Gutscheine: Soll 0.00 EUR / Haben 100.00 EUR",
         "8400 Umsatzerloese POS: Soll 0.00 EUR / Haben 407.00 EUR",
         "MOCK-TSE-DE-0004711",
