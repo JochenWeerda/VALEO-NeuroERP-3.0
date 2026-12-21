@@ -28,7 +28,7 @@ def build_pos_terminal() -> dict[str, Any]:
         "title": "Kasse",
         "subtitle": "Barverkauf mit TSE-Signatur",
         "adapter": {"type": "native", "sourceId": "pos/terminal", "temporary": False},
-        "layout": {"floorplan": "cockpit", "density": "touch", "contextRail": "none", "tableProfile": "document"},
+        "layout": {"floorplan": "cockpit", "density": "touch", "contextRail": "workflow", "tableProfile": "document"},
         "dataSources": [
             {"key": "offene", "endpoint": f"{_WEG}/offene", "pageSize": 100, "staleTimeMs": 5_000},
             {"key": "kacheln", "endpoint": f"{_WEG}/kacheln", "pageSize": 24, "staleTimeMs": 15_000},
