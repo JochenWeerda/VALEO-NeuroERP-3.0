@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MARKE = "// Runtime46-Altlast (STUDIO-UMBAU-RUNTIME46)"
-HOECHSTENS = 129  # Stand 21.12.2026 (Artikelstamm oeffnet die Objektmaske); nur senken
+HOECHSTENS = 128  # Stand 21.12.2026 (Kasse als Fachoberflaeche); nur senken
 # E2E-Smoke: Faelle ohne echte Maske (fehlende Maske oder batch15-Platzhalter) laufen als test.fixme.
 HOECHSTENS_SMOKE = 9  # Stand 03.11.2026 (Lagerbestand repariert); nur senken
 

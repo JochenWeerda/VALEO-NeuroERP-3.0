@@ -6,7 +6,6 @@ const SRC_ROOT = resolve(__dirname, '../..')
 const ALLOWED_DOCUMENT_WRITE_FILES = new Set([
   'lib/export-utils.ts',
   'lib/nawaro-communication.ts',
-  'lib/services/bon-druck.ts',
 ])
 
 const DANGEROUS_PATTERNS: Array<{ name: string; regex: RegExp }> = [

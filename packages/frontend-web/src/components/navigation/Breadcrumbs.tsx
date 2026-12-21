@@ -80,6 +80,11 @@ export function findLabelInManifest(
   return best ? { sectionLabel: best.sectionLabel, itemLabel: best.itemLabel } : {}
 }
 
+/** Steht genau dieser Pfad im Menü? Dann gilt der Menüname, nicht der aus der Adresse abgeleitete. */
+export function istMenuepunkt(items: NavItem[], pfad: string): boolean {
+  return items.some((item) => item.path?.replace(/^\/+|\/+$/g, '') === pfad || istMenuepunkt(item.children ?? [], pfad))
+}
+
 export function Breadcrumbs() {
   const matches = useRouterState({ select: (state) => state.matches })
   const navSections = useNavSections()
@@ -104,7 +109,7 @@ export function Breadcrumbs() {
   }
 
   if (routeLabel || itemLabel) {
-    crumbs.push({ label: routeLabel ?? itemLabel ?? humanise(segments.at(-1) ?? '') })
+    crumbs.push({ label: (istMenuepunkt(navSections, pathname) ? itemLabel : routeLabel) ?? itemLabel ?? humanise(segments.at(-1) ?? '') })
   } else {
     // Fallback: build from URL segments
     let currentPath = ''

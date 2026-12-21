@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-21
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-21T12:28:14Z'
+generated_at: '2026-12-21T20:09:42Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -960,6 +960,7 @@ domains:
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
     - docs/adr/adr-crm-activity-canonical-20261029.md
     - docs/adr/adr-customer-master-profile-20261117.md
+    - docs/adr/adr-kasse-neuaufbau-20261221.md
     - docs/adr/adr-steuerfindung-20261203.md
     - docs/adr/adr-vk05-kontrolle-20261213.md
     status: pilot
@@ -1454,8 +1455,9 @@ domains:
     - open_item_read_source
     - payment_run_freigabe
     - pos_accounting_service
-    - pos_compat_service
     - pos_fiscal_document_service
+    - pos_ruecknahme
+    - pos_verkauf
     - preisfindung_service
     - pricing_condition_read
     - query_center_service
@@ -1537,6 +1539,7 @@ domains:
     - pos_payments
     - pos_payments_promotions
     - pos_retoure
+    - pos_verkauf
     - preis_rabattgruppen
     - pricing
     - pricing_governance
@@ -1855,6 +1858,7 @@ domains:
     - docs/adr/adr-085-studio-generated-master-data.md
     - docs/adr/adr-artikelmodell-20261210.md
     - docs/adr/adr-artikelvarianten-katalogquellen-20261215.md
+    - docs/adr/adr-kasse-neuaufbau-20261221.md
     - docs/adr/adr-waage-tenant-import-20261030.md
     status: active
   logistics:
@@ -2525,10 +2529,10 @@ domains:
 mapping_stats:
   frontend_routes_total: 1173
   frontend_routes_mapped: 1173
-  backend_services_total: 400
-  backend_services_mapped: 400
-  backend_endpoints_total: 508
-  backend_endpoints_mapped: 508
+  backend_services_total: 401
+  backend_services_mapped: 401
+  backend_endpoints_total: 509
+  backend_endpoints_mapped: 509
 unmapped:
   frontend_routes: []
   backend_services: []

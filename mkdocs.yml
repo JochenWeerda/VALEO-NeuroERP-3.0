@@ -476,6 +476,7 @@ nav:
           - Kundenkopf als Studio-Projektion: adr/adr-customer-master-profile-20261117.md
           - Entwicklungsphase ohne Produktivdaten: adr/adr-entwicklungsphase-ohne-produktivdaten-20261208.md
           - Explizite Ernte-Abrechnungsregeln statt impliziter Freigrenze: adr/adr-harvest-deduction-resolver.md
+          - Neuaufbau der Kasse (Barverkauf): adr/adr-kasse-neuaufbau-20261221.md
           - Steuerfindung als eigene Kerndomaene: adr/adr-steuerfindung-20261203.md
           - "ADR Studio: Fachvertraege und kontingentierte Modellinterpretation": adr/adr-studio-semantic-contracts.md
           - VK-05 – Mengenkontrolle vor der Sammelfakturierung: adr/adr-vk05-kontrolle-20261213.md

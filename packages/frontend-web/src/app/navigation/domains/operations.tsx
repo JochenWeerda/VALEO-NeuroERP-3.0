@@ -1464,6 +1464,20 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         mcp: { businessDomain: 'pos', scope: 'pos:read' },
       },
       {
+        id: 'pos-offene-bons',
+        label: 'Offene Bons',
+        icon: FileText,
+        module: '@/pages/pos/suspended-sales',
+        mcp: { businessDomain: 'pos', scope: 'pos:read' },
+      },
+      {
+        id: 'pos-ruecknahmen',
+        label: 'Rückgaben und Stornos',
+        icon: FileText,
+        module: '@/pages/pos/retoure',
+        mcp: { businessDomain: 'pos', scope: 'pos:read' },
+      },
+      {
         id: 'tse-journal',
         label: 'TSE-Journal',
         icon: FileText,

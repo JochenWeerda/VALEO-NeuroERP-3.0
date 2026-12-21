@@ -309,8 +309,9 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `portal_preisspiegel_service` | — |
 | `portal_tenant_directory` | Read-only directory of the authenticated person's own portal trade partners. |
 | `pos_accounting_service` | — |
-| `pos_compat_service` | Service layer for compat POS domain routes. |
 | `pos_fiscal_document_service` | — |
+| `pos_ruecknahme` | Rueckgabe und Storno an der Kasse (ADR kasse-neuaufbau-20261221, Schritt K3). |
+| `pos_verkauf` | Barverkauf an der Kasse (ADR kasse-neuaufbau-20261221, Schritt K1). |
 | `position_guard_service` | No-Speculation Guard Service for Commodity Positions. |
 | `position_service` | Commodity Position Calculation Service. |
 | `position_snapshot_service` | Commodity Position Snapshot Service (optional cache for matrix performance). |

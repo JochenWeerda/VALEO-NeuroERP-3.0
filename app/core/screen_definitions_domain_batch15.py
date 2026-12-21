@@ -8,6 +8,7 @@ from app.core.screen_definitions_finance_capture import build_debtor_capture
 from app.core.screen_definitions_feed_workbench import build_feed_workbench
 from app.core.screen_definitions_stamm import build_feed_einzel_create, build_feed_misch_create
 
+from app.core.screen_definitions_pos_workbench import build_pos_terminal
 from app.core.screen_definitions_intake_weighing import build_scale_create, build_weighing_tickets
 
 from app.core.cockpit_overview_parent import (
@@ -1653,40 +1654,57 @@ def build_pos_rabatte_screen_definition() -> dict[str, Any]:
 
 
 def build_pos_retoure_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
+    columns = [
+        {"key": "nummer", "label": "Beleg", "sortable": True, "filterable": True, "width": 160},
+        {"key": "art", "label": "Art", "sortable": True, "filterable": True, "width": 110, "renderKind": "status"},
+        {"key": "datum", "label": "Zeitpunkt", "sortable": True, "filterable": True, "width": 170, "renderKind": "datetime"},
+        {"key": "original_nummer", "label": "Originalbon", "sortable": True, "filterable": True, "width": 160},
+        {"key": "kunde", "label": "Kunde", "sortable": True, "filterable": True, "width": 200},
+        {"key": "gesamt", "label": "Betrag", "sortable": True, "filterable": True, "width": 120, "renderKind": "currency"},
+        {"key": "grund", "label": "Grund", "sortable": True, "filterable": True, "width": 220},
+        {"key": "kassiert_von", "label": "Kassiert von", "sortable": True, "filterable": True, "width": 160},
+    ]
     return build_stamm_list_screen(
         screen_id="pos/retoure",
         domain="pos",
-        title="Retoure",
-        subtitle="pos",
-        endpoint="/api/v1/pos/dsfinvk/export",
+        title="Rückgaben und Stornos",
+        subtitle="Zurückgenommene Ware zu Kassenbons",
+        endpoint="/api/v1/pos/verkauf/bons?art=ruecknahme&limit=200",
         row_route=None,
         columns=columns,
         actions=[stamm_list_export_action()],
         row_actions=[],
-        purpose="Retoure im pos-Bereich finden und auswerten.",
-        prompts=["Zeige Retoure.", _FILTER_LIST_PROMPT],
+        purpose="Rückgaben und Stornos der Kasse mit Grund und Originalbon nachvollziehen.",
+        prompts=["Zeige die Rückgaben von heute.", _FILTER_LIST_PROMPT],
         bundle="pos",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Zurückgenommen wird an der Kasse; diese Liste zeigt die signierten Belege.",
     )
 
 
 def build_pos_suspended_sales_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
+    columns = [
+        {"key": "doc_number", "label": "Bon", "sortable": True, "filterable": True, "width": 160},
+        {"key": "notiz", "label": "Notiz", "sortable": True, "filterable": True, "width": 220},
+        {"key": "kunde", "label": "Kunde", "sortable": True, "filterable": True, "width": 200},
+        {"key": "created_at", "label": "Begonnen", "sortable": True, "filterable": True, "width": 170, "renderKind": "datetime"},
+        {"key": "positionen", "label": "Positionen", "sortable": True, "filterable": True, "width": 110},
+        {"key": "total_gross", "label": "Betrag", "sortable": True, "filterable": True, "width": 120, "renderKind": "currency"},
+        {"key": "created_by", "label": "Kassiert von", "sortable": True, "filterable": True, "width": 160},
+    ]
     return build_stamm_list_screen(
         screen_id="pos/suspended-sales",
         domain="pos",
-        title="Suspended sales",
-        subtitle="pos",
-        endpoint="/api/v1/pos/dsfinvk/export",
+        title="Offene Bons",
+        subtitle="Geparkte und nicht abgeschlossene Bons",
+        endpoint="/api/v1/pos/verkauf/offene",
         row_route=None,
         columns=columns,
         actions=[stamm_list_export_action()],
         row_actions=[],
-        purpose="Suspended sales im pos-Bereich finden und auswerten.",
-        prompts=["Zeige Suspended sales.", _FILTER_LIST_PROMPT],
+        purpose="Offene Bons vor dem Tagesabschluss finden.",
+        prompts=["Welche Bons sind noch offen?", _FILTER_LIST_PROMPT],
         bundle="pos",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Fortgesetzt oder abgebrochen wird der Bon an der Kasse; diese Liste zeigt nur den Stand.",
     )
 
 
@@ -1704,25 +1722,6 @@ def build_pos_tagesabschluss_enhanced_screen_definition() -> dict[str, Any]:
         row_actions=[],
         purpose="Tagesabschluss enhanced im pos-Bereich finden und auswerten.",
         prompts=["Zeige Tagesabschluss enhanced.", _FILTER_LIST_PROMPT],
-        bundle="pos",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
-    )
-
-
-def build_pos_terminal_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
-    return build_stamm_list_screen(
-        screen_id="pos/terminal",
-        domain="pos",
-        title="Terminal",
-        subtitle="pos",
-        endpoint="/api/v1/pos/dsfinvk/export",
-        row_route=None,
-        columns=columns,
-        actions=[stamm_list_export_action()],
-        row_actions=[],
-        purpose="Terminal im pos-Bereich finden und auswerten.",
-        prompts=["Zeige Terminal.", _FILTER_LIST_PROMPT],
         bundle="pos",
         no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
     )
@@ -3349,7 +3348,7 @@ BATCH15_SCREEN_BUILDERS: dict[str, Any] = {
     "pos/retoure": build_pos_retoure_screen_definition,
     "pos/suspended-sales": build_pos_suspended_sales_screen_definition,
     "pos/tagesabschluss-enhanced": build_pos_tagesabschluss_enhanced_screen_definition,
-    "pos/terminal": build_pos_terminal_screen_definition,
+    "pos/terminal": build_pos_terminal,
     "pos/tse-journal": build_pos_tse_journal_screen_definition,
     "pos/uebernahme-kasse": build_pos_uebernahme_kasse_screen_definition,
     "preise/historie": build_preise_historie_screen_definition,

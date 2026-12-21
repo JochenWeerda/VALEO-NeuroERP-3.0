@@ -595,8 +595,8 @@ const BASE_COMMANDS: PaletteCommand[] = [
   },
   {
     id: 'nav-suspended-sales',
-    label: 'Pausierte Verkäufe',
-    keywords: ['pausiert', 'verkäufe', 'park', 'suspended', 'pos'],
+    label: 'Offene Bons',
+    keywords: ['offen', 'bon', 'pausiert', 'verkäufe', 'park', 'suspended', 'pos'],
     icon: ShoppingCart,
     category: 'POS',
     actionId: 'nav-suspended-sales',

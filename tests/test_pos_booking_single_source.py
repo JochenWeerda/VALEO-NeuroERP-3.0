@@ -35,26 +35,6 @@ ZERO = Decimal("0.00")
 # ═══════════════════════════════════════════════════════════════════════════
 
 class TestEineBuchungsstelle:
-    def test_pos_compat_service_bucht_nicht_mehr(self):
-        from app.services.pos_compat_service import PosCompatService
-
-        assert not hasattr(PosCompatService, "_write_fibu_entries")
-        assert not hasattr(PosCompatService, "create_tagesabschluss")
-
-    def test_pos_compat_service_behaelt_seine_genutzten_methoden(self):
-        """Die vom Endpunkt tatsaechlich verwendeten Methoden bleiben."""
-        from app.services.pos_compat_service import PosCompatService
-
-        for name in (
-            "list_suspended_sales",
-            "get_suspended_sale",
-            "suspend_sale",
-            "resume_sale",
-            "delete_suspended_sale",
-            "list_tagesabschluesse",
-        ):
-            assert hasattr(PosCompatService, name), name
-
     def test_nur_der_tagesabschluss_bucht_pos(self):
         """Ein zweiter POS-Schreiber waere wieder eine Buchungsquelle ohne
         Fiskalisierungs-Gate. Seit 19.11.2026 bucht der Tagesabschluss ueber den

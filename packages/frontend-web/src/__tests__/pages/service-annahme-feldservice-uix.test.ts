@@ -487,17 +487,10 @@ describe('Service/Annahme/Feldservice UIX', () => {
   })
 
 
-  // Runtime46-Altlast (STUDIO-UMBAU-RUNTIME46): prueft die fruehere handgebaute Seite; it.fails wird rot, sobald sie wieder passt.
-  it.fails('stellt POS-Terminal beschriftet 44 px ohne SAP-Grau', () => {
+  it('stellt die Kasse als Studio-Maske mit Fachoberflaeche dar', () => {
     const src = read('../../pages/pos/terminal.tsx')
-    expect(src).toContain('min-h-touch')
-    expect(src).toContain('Einstellungen')
-    expect(src).toContain('Leeren')
-    expect(src).toContain('Rabatt')
-    expect(src).toContain('useTouchDevice')
-    expect(src).not.toContain('size="sm"')
-    expect(src).not.toContain('bg-gray-50')
-    expect(src).not.toContain('bg-green-50')
+    expect(src).toContain('UniversalNativeCockpitPage')
+    expect(src).toContain('screenId="pos/terminal"')
   })
 
 

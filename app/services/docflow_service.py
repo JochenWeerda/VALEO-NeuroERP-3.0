@@ -388,6 +388,16 @@ class DocflowService:
             {"t": self.tenant_id, "f": doc_id, "r": relation_type},
         ).scalar() or 0)
 
+    @staticmethod
+    def _kein_kassenbon(source: dict[str, Any]) -> None:
+        """Bons der Kasse werden nicht umgewandelt: Den Erloes bucht der Tagesabschluss - eine Rechnung oder Gutschrift
+        daraus buchte ihn ein zweites Mal, und zwar als Forderung, obwohl bezahlt ist. Storno und Rueckgabe sind eigene
+        Vorgaenge mit eigener TSE-Signatur (§ 2 KassenSichV, ADR kasse-neuaufbau-20261221)."""
+        if source.get("source_system") == "kasse":
+            raise ValidationFailedError(
+                "Ein Kassenbon wird nicht umgewandelt: Seinen Erlös bucht der Tagesabschluss. Storno und Rückgabe "
+                "brauchen eine eigene TSE-Signatur und laufen über die Kasse.")
+
     def _pruefe_rechnungsweg(self, doc_id: str, source_type: str, relation_type: str) -> None:
         """Ein Auftrag wird direkt fakturiert oder ueber seine Lieferungen — nicht beides.
 
@@ -1495,6 +1505,7 @@ class DocflowService:
         relation = TRANSITIONS.get(source_type, {}).get(target_doc_type)
         if not relation:
             raise ValidationFailedError(f"Transition not allowed: {source_type} -> {target_doc_type}")
+        self._kein_kassenbon(source)
         self._pruefe_rechnungsweg(doc_id, source_type, relation)
         schon = self.umgewandelte_mengen(doc_id, relation)
         items = []
@@ -1532,6 +1543,7 @@ class DocflowService:
         relation_type = TRANSITIONS.get(source_type, {}).get(payload.target_doc_type)
         if not relation_type:
             raise ValidationFailedError(f"Transition not allowed: {source_type} -> {payload.target_doc_type}")
+        self._kein_kassenbon(source)
         self._pruefe_rechnungsweg(doc_id, source_type, relation_type)
         # Ein Auftrag kann mehrere Teillieferscheine und mehrere Rechnungen haben.
         schon = self.umgewandelte_mengen(doc_id, relation_type)
@@ -1541,9 +1553,11 @@ class DocflowService:
                 f"Der Beleg ist für {payload.target_doc_type} bereits (teilweise) umgewandelt. Für einen weiteren "
                 "Folgebeleg die Mengen je Position ausdrücklich angeben."
             )
-        source_pos = self.fetch_pos_compliance(doc_id)
-        if payload.target_doc_type in POS_TYPES and not source_pos:
-            raise ValidationFailedError("POS conversion requires source POS compliance")
+        if payload.target_doc_type in POS_TYPES:
+            # Bis 21.12.2026 uebernahm der Folgebon die TSE-Signatur des Originals. Storno und Retoure sind eigene
+            # Vorgaenge mit eigener Signatur (§ 2 KassenSichV) - ADR kasse-neuaufbau-20261221, Schritt K3.
+            raise ValidationFailedError(
+                "Storno und Rückgabe eines Kassenbons brauchen eine eigene TSE-Signatur und laufen über die Kasse.")
         source_items = self.fetch_items(doc_id)
         unbekannt = set(payload.quantities_by_source_item_id) - {str(item["id"]) for item in source_items}
         if unbekannt:
@@ -1703,21 +1717,6 @@ class DocflowService:
         # Der Folgebeleg entsteht offen, ohne Freigabe: die Pflanzenschutz-Pruefung der Freigabe gilt auch hier.
         from app.services.psm_fristen import freigabe_pruefen
         freigabe_pruefen(self.db, self.tenant_id, target_id)
-        if payload.target_doc_type in POS_TYPES and source_pos:
-            correction_type = "storno" if payload.target_doc_type == "pos_storno" else "retoure"
-            from app.api.v1.endpoints.docflow import PosComplianceInput
-            self.upsert_pos_compliance(target_id, PosComplianceInput(
-                terminal_id=str(source_pos.get("terminal_id") or ""),
-                cash_register_id=source_pos.get("cash_register_id"),
-                transaction_type="storno" if correction_type == "storno" else "retoure",
-                payment_breakdown=source_pos.get("payment_breakdown") or {},
-                tse_transaction_id=f"{source_pos.get('tse_transaction_id')}-R",
-                tse_signature=str(source_pos.get("tse_signature") or ""),
-                tse_signature_counter=source_pos.get("tse_signature_counter"),
-                transaction_started_at=now, transaction_ended_at=now, receipt_issued_at=now,
-                dsfinvk_export_batch_id=source_pos.get("dsfinvk_export_batch_id"),
-                correction_type=correction_type, original_header_id=doc_id,
-            ))
         event_id = self.upsert_outbox_event("docflow.document.converted", target_id, {
             "source_doc_id": doc_id, "target_doc_id": target_id, "source_doc_type": source_type,
             "target_doc_type": payload.target_doc_type, "relation_type": relation_type,
