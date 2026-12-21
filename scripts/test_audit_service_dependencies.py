@@ -57,6 +57,8 @@ class AuditTests(unittest.TestCase):
         def fake(command, **kwargs):
             self.assertEqual(kwargs["cwd"], self.manifest.parent)
             self.assertIn("--strict", command)
+            self.assertEqual(command[command.index("--timeout") + 1], "45")
+            self.assertEqual(kwargs["timeout"], 1800)
             self.assertNotIn("--no-deps", command)
             self.assertNotIn("--ignore-vuln", command)
             if data is not None:
@@ -82,6 +84,17 @@ class AuditTests(unittest.TestCase):
         for dependencies in ([], [{"skip_reason": "unknown package"}], [{"vulns": [{"id": "TEST"}]}]):
             with self.subTest(dependencies=dependencies):
                 self.assertNotEqual(self.run_fake(data={"dependencies": dependencies}), 0)
+
+    def test_scanner_error_without_report_cannot_release(self):
+        # A PyPI read timeout can exit 1 without writing the scanner report.
+        with patch("audit_service_dependencies.ROOT", self.root), patch(
+            "audit_service_dependencies.subprocess.run", return_value=subprocess.CompletedProcess([], 1)
+        ):
+            self.assertEqual(audit(self.manifest, self.out), 2)
+        status = json.loads((self.out / "status.json").read_text())
+        self.assertEqual(status["scanner_exit_code"], 1)
+        self.assertEqual(status["exit_code"], 2)
+        self.assertFalse((self.out / "dependency-decision.json").exists())
 
     def test_timeout_and_launch_error_fail(self):
         for error in (subprocess.TimeoutExpired("audit", 1), OSError("not found")):

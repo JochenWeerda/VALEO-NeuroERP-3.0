@@ -48,8 +48,8 @@ def haus(monkeypatch):
         db.execute(text(
             "INSERT INTO domain_shared.tenants (id, name, is_active) VALUES (:id, :id, true)"), {"id": mandant})
         db.execute(text(
-            "INSERT INTO domain_inventory.articles (id, article_number, name, tenant_id) "
-            "VALUES (:id, :nr, 'Testware', :t)"), {"id": f"bs-{lauf}-art", "nr": f"BS-{lauf}", "t": mandant})
+            "INSERT INTO domain_inventory.articles (id, article_number, name, tenant_id, unit) "
+            "VALUES (:id, :nr, 'Testware', :t, 'kg')"), {"id": f"bs-{lauf}-art", "nr": f"BS-{lauf}", "t": mandant})
         db.execute(text(
             "INSERT INTO domain_inventory.warehouses (id, warehouse_code, name, tenant_id) "
             "VALUES (:id, :nr, 'Testlager', :t)"), {"id": f"bs-{lauf}-lag", "nr": f"BS-{lauf}", "t": mandant})
@@ -137,10 +137,27 @@ def test_inventur_wird_verbucht_ohne_menge_als_betrag(inventur, monkeypatch):
     assert antwort.json()["journal_entry_id"] is None
     assert _zahl("SELECT count(*) FROM domain_inventory.inventory_stock_movements WHERE tenant_id = :t",
                  t=inventur["mandant"]) == 1
+    assert _zahl("SELECT count(*) FROM domain_inventory.inventory_stock_movements "
+                 "WHERE tenant_id = :t AND unit = 'kg' AND quantity = 2", t=inventur["mandant"]) == 1
     assert _journalzeilen(inventur["mandant"]) == 0
     assert _zahl("SELECT count(*) FROM domain_inventory.inventory_counts WHERE id = :id AND status = 'posted'",
                  id=inventur["id"]) == 1
     assert [vorgang for vorgang, _ in gemeldet] == ["inventory_counts_gl"]
+
+
+def test_inventur_ohne_lagereinheit_bleibt_ungebucht(inventur):
+    with SessionLocal() as db:
+        db.execute(text("UPDATE domain_inventory.articles SET unit = ' ' WHERE tenant_id = :t"),
+                   {"t": inventur["mandant"]})
+        db.commit()
+    antwort = inventur["client"].post(f"/inventur/{inventur['id']}/post")
+    assert antwort.status_code == 422
+    assert "Lagereinheit" in antwort.json()["detail"]
+    assert _zahl("SELECT count(*) FROM domain_inventory.inventory_stock_movements WHERE tenant_id = :t",
+                 t=inventur["mandant"]) == 0
+    assert _journalzeilen(inventur["mandant"]) == 0
+    assert _zahl("SELECT count(*) FROM domain_inventory.inventory_counts WHERE id = :id AND status = 'draft'",
+                 id=inventur["id"]) == 1
 
 
 # --- Inventur: Mandant aus der Anmeldung -------------------------------------------------------
@@ -164,3 +181,30 @@ def test_fremde_inventur_gibt_es_nicht(inventur):
     assert client.get("/inventur/", params={"tenant_id": inventur["mandant"]}).json()["total"] == 0
     assert _zahl("SELECT count(*) FROM domain_inventory.inventory_counts WHERE id = :id AND status = 'draft'",
                  id=inventur["id"]) == 1
+
+
+def test_inventurpositionen_zeigen_einheit_des_artikels(inventur):
+    client = inventur["client"]
+    count = inventur["id"]
+    article = f"bs-{inventur['lauf']}-extra"
+    with SessionLocal() as db:
+        db.execute(text("INSERT INTO domain_inventory.articles (id, article_number, name, tenant_id, unit) "
+                        "VALUES (:id, :id, 'Zusatzartikel', :t, 't')"),
+                   {"id": article, "t": inventur["mandant"]})
+        db.commit()
+
+    created = client.post("/inventur/lines", params={"count_id": count}, json={
+        "article_id": article, "warehouse_id": f"bs-{inventur['lauf']}-lag",
+        "expected_qty": 3, "counted_qty": 4,
+    })
+    assert created.status_code == 201, created.text
+    assert created.json()["unit"] == "t"
+    changed = client.patch(f"/inventur/lines/{created.json()['id']}", json={"counted_qty": 5})
+    assert changed.status_code == 200, changed.text
+    assert changed.json()["unit"] == "t"
+    assert changed.json()["difference"] == 2
+    listed = client.get(f"/inventur/{count}/lines")
+    assert listed.status_code == 200, listed.text
+    assert {row["article_id"]: row["unit"] for row in listed.json()} == {
+        f"bs-{inventur['lauf']}-art": "kg", article: "t",
+    }

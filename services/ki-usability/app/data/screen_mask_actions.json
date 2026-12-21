@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1071,
+    "actions": 1072,
     "screens_with_actions": 499,
     "domains": 52
   },
@@ -19847,6 +19847,61 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/inventur-liste:positionen",
+      "label": "Positionen anzeigen",
+      "description": "Positionen anzeigen (lager/inventur-liste)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/inventur-liste",
+      "intent_phrases": [
+        "Positionen anzeigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/inventur-liste",
+        "actionKey": "positionen",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": null,
+        "method": "GET",
+        "readView": {
+          "endpoint": "/api/v1/inventory/counts/{entity_id}/lines",
+          "columns": [
+            {
+              "key": "article_id",
+              "label": "Artikel-ID"
+            },
+            {
+              "key": "batch_number",
+              "label": "Charge"
+            },
+            {
+              "key": "expected_qty",
+              "label": "Soll",
+              "renderKind": "quantity"
+            },
+            {
+              "key": "counted_qty",
+              "label": "Gezählt",
+              "renderKind": "quantity"
+            },
+            {
+              "key": "difference",
+              "label": "Differenz",
+              "renderKind": "quantity"
+            },
+            {
+              "key": "unit",
+              "label": "Lagereinheit"
+            }
+          ]
+        },
         "dangerLevel": "safe"
       }
     },

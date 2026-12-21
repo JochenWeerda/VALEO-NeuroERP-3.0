@@ -547,6 +547,7 @@
   "mask:lager/foreign-goods-queue:transfer",
   "mask:lager/fremdware:complete",
   "mask:lager/fremdware:transfer",
+  "mask:lager/inventur-liste:positionen",
   "mask:lager/inventur-nebenlaeufe:apply",
   "mask:lager/inventur-nebenlaeufe:approve",
   "mask:lager/inventur-nebenlaeufe:create_control",

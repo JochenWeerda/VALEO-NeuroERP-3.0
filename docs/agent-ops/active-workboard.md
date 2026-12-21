@@ -10,6 +10,46 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
+## M0-FEUCHTE-20261218 — zur CI-Abnahme, Codex
+
+Besitz: test_rls_domain_inventory.py und Übergabe. Kollision im Mandantenvererbungstest ausschließen.
+
+## M4-KML-ZAHLEN-20261218 — zur CI-Abnahme, Codex
+
+Besitz: POI-Parser, Koordinatentests und Übergabe. KML-Zahlen mit fremden Zahlensystemen nicht als Standorte übernehmen.
+
+## M4-CRM-WEBGL-20261218 — PR 420 in main 62cd5514e, Codex
+
+Besitz: isolierter Browser-Test im Frontend, poi-map.tsx samt Test und Übergabe. Ziel: Karte mit echten MapLibre-Modulen, synthetischen Punkten und lokal beantworteten Rasteranfragen prüfen.
+
+## M4-CRM-OSM-20261217 — PR 418 in main 40849d39, WebGL über PR 420 integriert (47 Tests grün, [Übergabe](handshakes/codex-poi-osm-20261217.md)), Codex
+
+Besitz: LaunchpadBoard, PoiPreview, neue POI-Karte, Tests und Übergabe. Abnahme: CRM-Dialog neben externer Karte, OSM nur auf Wunsch, schaltbare lokale Punkte ohne Weitergabe von Attributen.
+
+## M0-GESCHAEFTSTAG-20261218 — PR 419 mit 10 grünen Prüfungen in main (c547ec483), main-CI läuft, Codex
+
+Besitz: tests/test_psm_sachkunde.py und tests/test_artikel_pflichtdokumente.py, eigene Übergabe. Ziel: UTC-Tageswechsel ohne Änderung der produktiven Validierungen prüfen.
+
+## M4-CRM-POI-VORSCHAU-20261217 — zur CI-Abnahme (32 Tests grün, [Übergabe](handshakes/codex-poi-vorschau-20261217.md)), Codex
+
+Besitz: neue PoiPreview-Komponente im Studio, zugehöriger Test und Übergabe. Abnahme: lokale Dateiauswahl, Bilanz, schaltbare Ebenen und sichere Detailanzeige ohne Netzabruf.
+
+
+## M4-CRM-KML-20261217 — zur CI-Abnahme (27 Parserfälle grün, siehe [Übergabe](handshakes/codex-kml-20261217.md)), Codex
+
+Besitz: POI-Parser, Parser-Test und eigene Übergabe. KML Data und SchemaData lokal erhalten. Abnahme durch Tests für doppelte Schlüssel, leere Werte und isolierte Punkte ohne Netzabruf.
+
+## M4-CRM-POI-ATTRIBUTE-20261217 — zur Abnahme (PR #415, 25 Parserfälle grün), Codex
+
+Teilpaket des offenen OSM-Auftrags. Besitz: lib/maps/poi-import.ts, zugehöriger Parser-Test und eigene Übergabe. Ziel: GeoJSON-Eigenschaften für die spätere Importvorschau verlustfrei erhalten. Abnahme: verschachtelte Werte, Null, Zahlen und kollidierende Namen bleiben erhalten; keine Änderung von Koordinaten oder Quellobjekten. KML-ExtendedData und Kartenoberfläche bleiben separat offen. Kein Echtdatenimport.
+
+## M4-POI-UNMOUNT-20261218 — zur CI-Abnahme, Codex
+
+Besitz: POI-Vorschau, Komponententest und Übergabe. Nach Schließen ausstehende Dateiinhalte nicht parsen.
+
+## M4-POI-LAUNCH-20261218 — zur CI-Abnahme, Codex
+
+Besitz: Einstieg des WebGL-Tests über die CRM-Kachel und Übergabe.
 
 ## M4-CRM-INFOKARTE-20261214 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
 
@@ -27,15 +67,6 @@ Teilpaket aus M4-CRM-POI-OSM. Besitz: `packages/frontend-web/src/lib/maps/poi-im
 
 Stand 14.12.2026: Parser erhält getrennte KML-Ordner einschließlich leerer und gleichnamiger Ebenen sowie verschachtelte Pfade. GeoJSON gruppiert über properties.layer. Akzeptierte und abgewiesene Datensätze werden gezählt; ungültige Koordinaten und nicht unterstützte Geometrien erhalten Positionsnummer und Fehlergrund. DTD, externe NetworkLinks, übergroße Dateien und übertiefe Ordner werden abgewiesen. [Import-Übergabe](handshakes/codex-crm-poi-import-20261214.md). 24 synthetische Parserfälle, strenge Typprüfung und ESLint grün. Keine Echtdaten importiert; OSM-Oberfläche und fachliche Abnahme bleiben offen.
 
-## M2-EINKAUF-FACHVERTRAEGE-20261204 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
-
-Zweig `codex/m2-einkauf-fachvertraege-20261204`. Dateibesitz umfasst Aktionsverträge für Einkaufsangebot und Anlieferavis sowie ihre Tests und Register. Abnahme durch Claude nach Übergabe. Steuer, Fibu und laufende Belegkopf-Waves sind außerhalb des Claims.
-
-Detailmasken und Listen verwenden dieselben Statuskommandos. 6 Backend- und 14 Frontend-Tests bestanden. [Übergabe](handshakes/codex-einkauf-fachvertraege-20261204.md)
-
-Nachlieferung zum Referenz-Audit. Der gespeicherte Drei-Wege-Abgleich übernimmt Belegbezug und Urheber serverseitig. Die Studio-Maske zeigt die Prüfdetails zur ausgewählten Bestellung und speichert das Ergebnis mit den eingegebenen Toleranzen. Browserabnahme und dauerhaftes Abbild mehrerer Teilbelege bleiben offen.
-
-Uebernahme Claude Code 05.12.: auf main nachgezogen (konfliktfrei), Projektionen und Ratschen unveraendert gruen; Backend gegen den Pruefstand 213 gruen (Drei-Wege-Abgleich, Feldparitaet, Listenkommandos), Frontend 13 gruen, Typpruefung und ESLint gruen.
 ## M2-LAGER-FACHVERTRAEGE-20261204 — zur Abnahme, Codex
 
 Zweig `codex/m2-lager-fachvertraege-20261204`. Dateibesitz umfasst Aktionsverträge der Lager-Masken und ihre fokussierten Tests. Abnahme durch Claude nach Übergabe. Keine Prüfstandsmigration.
@@ -63,34 +94,6 @@ Fachlich offen bleiben Fahrzeugdruck, Druckereinrichtung und Unfallanzeige (Plat
 
 > M0-Bereinigung 23.11.2026: Hier stehen nur offene Eintraege (offen, reserviert, in Arbeit, zur Abnahme), jeder mit Meilenstein-ID nach docs/roadmap/fahrplan-verkaufsprodukt.md. Abgeschlossene und Altabschnitte ohne Status stehen woertlich in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md). Statuswoerter: offen, reserviert, in Arbeit, zur Abnahme, abgeschlossen, verworfen. Abgeschlossenes wandert beim naechsten Aufraeumen ins Archiv.
 
-## M1-DOCFLOW-POSTGRES-NACHWEIS — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
-
-Owner: Codex. M1-Fachreste (Bestellversand, Drei-Wege-Abgleich und Beleg-E-Rechnung) im strikten PostgreSQL-Lauf pruefen. Dateibesitz: die drei zugehoerigen Testsuiten, Slice-YAML und dieser Eintrag. Abnahme: Auswahl mit needs_live_db, echte Transaktionspruefungen, kein stiller Fallback.
-
-Die drei Suiten verwenden die gemeinsame `require_db`-Fixture. PostgreSQL-Abnahme 29.11. (Claude): Prüfstand `valeo_probe` von `mandantenantrag_20261126` (ungemergt, wt-m6t) zurückgerollt und auf main-Kopf `self_billing_m3_konsolidierung_20261127` gehoben; die drei Suiten dort 13 passed, 0 skipped, 0 deselected.
-
-## ARCH-IMPACT-PREFLIGHT-MAP — abgeschlossen (PR #234 gemergt 29.11.), Cursor Cloud Agent
-
-Meilenstein: M0 / Architecture OS Qualitaet (Generator-Drift-Praevention).
-**Owner:** Cursor Cloud Agent (bc-bf6a9f4b). **Stand:** in Arbeit 2026-11-27 (Europe/Berlin).
-**Ziel:** deklarative Impact-Map + Matcher. Pfadlisten werden auf Architekturvertraege und Generatorpflichten abgebildet; Ausgabe deterministisch aus der Map.
-**Dateibesitz (exklusiv):** `config/architecture-impact-map.yaml`, `scripts/architecture_impact_map.py`, `tests/test_architecture_impact_map.py`, `tests/fixtures/architecture_impact/**`, `docs/architecture/quality-gates/architecture-impact-preflight.md`, `docs/agent-ops/slices/ARCH-IMPACT-PREFLIGHT-MAP.yaml`, Workboard-Zeile.
-**Nicht anfassen:** CLI (`architecture_impact_preflight.py`), `vor_push.py`, Generatoren (`generate_*.py` / `rls_*.py` / `check_all_doc_generators.sh`), `AGENTS.md`, `architecture-index.yaml`, Process Kernel, PR-232-Fachcode.
-**Abnahme:** zehn Pflichtklassen inkl. PR-232-Refs R1b/R2b/R3b/R4a/R5; Schema-Validierung; Fixtures gruen ohne DB; Quality-Gate-Doku.
-**Blocked_by:** — (P1). **Gibt frei:** ARCH-IMPACT-PREFLIGHT-CLI.
-
-## ARCH-IMPACT-PREFLIGHT-CLI — abgeschlossen (PR #239 gemergt 29.11.), Cursor Cloud Agent
-
-Meilenstein: M0 / Architecture OS Qualitaet.
-**Owner:** Cursor Cloud Agent (bc-1a18d8b2). **Stand:** abgeschlossen 2026-11-29 (Europe/Berlin) — PR #239 gemergt (`5ce64bf64`, Head `9ba56119`). Kein eigener Closeout-PR.
-**Ziel:** CLI `--print/--json/--check-dbfree`. Diff gegen die Merge-Basis lesen, Impact drucken oder als JSON ausgeben, nur DB-freie Checks der getroffenen Klassen ausfuehren.
-**Dateibesitz (exklusiv):** `scripts/architecture_impact_preflight.py`, `tests/test_architecture_impact_preflight.py`, CLI-Abschnitt in `docs/architecture/quality-gates/architecture-impact-preflight.md`, `docs/agent-ops/slices/ARCH-IMPACT-PREFLIGHT-CLI.yaml`, Workboard-Zeile.
-**Reuse:** `vor_push._geaenderte_dateien` und `_base_gueltig`, `architecture_impact_map.match_paths`. Generatoren nur als Subprocess bei `--check-dbfree`.
-**Nicht anfassen:** `vor_push.py`-Wire (P3), Generator-Umbau, `AGENTS.md`-Anti-Loop, Evidence-Vertrag, CLOUD-AGENT-PG-DISPATCH, Closeout von CLOUD-AGENT-PG-SOP.
-**Abnahme:** leerer Diff Exit 0; Fixture-Diff gleiche Klassen wie die Map; `--check-dbfree` rot → Exit 1; `migration-schema` mit `requires_db` ohne `generate_table_catalog`; `vor_push.REGISTER` beim CLI-Import unveraendert. Tests: `tests/test_architecture_impact_preflight.py` 26 passed, ohne Postgres.
-**Handoff:** CLI liegt unter `scripts/architecture_impact_preflight.py`. DB-Pflichten werden gelistet und nicht ausgefuehrt. Timeout je Check 600s; kein automatisches `check_all`.
-**Blocked_by:** ARCH-IMPACT-PREFLIGHT-MAP — erfuellt, PR #234 ist auf main. **Gibt frei:** ARCH-IMPACT-PREFLIGHT-WIRE.
-
 ## ARCH-IMPACT-PREFLIGHT-WIRE — zur Abnahme, Cursor Cloud Agent
 
 Meilenstein: M0 / Architecture OS Qualitaet.
@@ -101,12 +104,6 @@ Meilenstein: M0 / Architecture OS Qualitaet.
 **Dateibesitz:** `scripts/vor_push.py`, `tests/test_vor_push.py`, `AGENTS.md` (Absatz), `docs/architecture/agents/architecture-protocol.md`, `docs/architecture/agents/architecture-os-rollout-prompt.md`, `docs/architecture/quality-gates/architecture-drift-checks.md`, Wire-Abschnitt in `docs/architecture/quality-gates/architecture-impact-preflight.md`, `docs/agent-ops/slices/ARCH-IMPACT-PREFLIGHT-WIRE.yaml`, Workboard-Zeile.
 **Nicht:** Generator-Umbau, Evidence-Vertrag, CLOUD-AGENT-PG-DISPATCH, CLI-Neufassung, externes Hook-Home, Auftrag C, Selective default-on. MAP-Eintrag bleibt unveraendert.
 **Blocked_by:** ARCH-IMPACT-PREFLIGHT-CLI — erfuellt, PR #239 ist auf main.
-
-## CLOUD-AGENT-PG-SOP — abgeschlossen (PR #233 gemergt 29.11.), Cursor Cloud (bc-e6058277)
-
-Meilenstein: M0 (CI-/Agent-Betrieb).
-**Owner:** Cursor Cloud `bc-e6058277-d007-5f6b-a9b0-a58684d8ce0c`. **Stand:** abgeschlossen 2026-11-29 (Europe/Berlin) — PR #233 gemergt (`ab4b2630d`). **Ergebnis:** Alternative A (CI-only Evidence) dokumentiert; SOP + Querverweise in `AGENTS.md` / Session-Checklist / Host-Runbooks; Slice-YAML + Handshake. REQUEST CHANGES (P0-Evidence, PR-Trigger, Artifact-SHA, Probe-Erkennung) in Head `68cce3daf` enthalten. **Abgrenzung unverändert:** kein Workflow-/Compose-/ENV; DISPATCH optional nach Lead-Freigabe.
-
 
 ## M3-M7-ABNAHMESIMULATION — reserviert, Codex
 
@@ -1323,13 +1320,6 @@ Mandanteneinstieg als Studio-Liste umgesetzt. Der bestehende Lifecycle-Dienst be
 
 Ziel: Architekturindex nach aktuellen Routen abgleichen und den beschaedigten Vorspann der L3-Zuordnung entfernen. Abnahme: CI-Validatoren.
 
-## M0-I18NEXT-GHSA-6JCC-20261123 — abgeschlossen, Cursor (M0)
-Meilenstein: M0 (main ohne rote Laeufe). Owner: Cursor.
-Befund: Advisory GHSA-6jcc-5g8w-32mx (i18next deepExtend, DoS, moderate, veroeffentlicht 23.11.2026 20:53 UTC) sperrt den Node-Dependency-Gate aller PRs (i18next 25.5.3, behoben ab 26.3.4).
-Ziel: Herstellerfix statt Backport (ADR-080): i18next auf ^26.3.4 im Frontend, Lockfile; react-i18next 16 erlaubt i18next >= 25.10.9. Code nutzt keine in 26.0.0 entfernte Option (initImmediate, interpolation.format, simplifyPluralSuffix).
-Dateibesitz: packages/frontend-web/package.json (nur i18next), pnpm-lock.yaml, QA docs/quality-assurance/i18next-ghsa-6jcc-20261123.md.
-Abnahme: Dependency Scan, Python and Node Dependency Audit, Frontend-Tests und -Build gruen.
-
 ## M3-BESTANDSBEWERTUNG-BUCHUNG-20261124 — zur Abnahme, Claude Code (M3)
 Meilenstein: M3 (Bestandsbewertung Schnitt 2, gestapelt auf PR #184). Bestandskorrektur, Schwund, MHD-Abschreibung und Inventurdifferenzen erzeugen einen Buchungsentwurf (draft) zum gleitenden Durchschnitt: Zugang Soll Bestand an Gegenkonto Zugang, Abgang Soll Gegenkonto Abgang an Bestand, Konten nur aus domain_einkauf.lager_kontenzuordnung (keine Ersatzkonten). Gebucht wird ueber den Freigabeweg des Hauptbuchs (APPROVAL-001). Fehlt Bewertung oder Zuordnung: Bestand operativ gebucht, Luecke gemeldet (melde_fehlende_bewertung). Fix: positive adjustment zaehlte im Durchschnitt als Abgang.
 Befund: Advisory GHSA-6jcc-5g8w-32mx (i18next deepExtend, DoS, moderate, veroeffentlicht 23.11.2026 20:53 UTC) sperrte den Node-Dependency-Gate aller PRs (i18next 25.5.3, behoben ab 26.3.4).
@@ -1481,9 +1471,6 @@ Meilenstein: M6 Spiegelbetrieb L3 (Nutzerauftrag 25.11.2026). Auf der vorhandene
 ## M5-UMGEBUNG-AGENTENMATRIX-20261125 — zur Abnahme, Claude Code (M5)
 Meilenstein: M5 (Nutzerentscheid 25.11.2026). app/core/umgebung.py: VALEO_UMGEBUNG local|ci|staging|production, nicht gesetzt = production (geschlossen). Agenten schreiben autonom nur in LOCAL/CI ueber alle deklarierten Kommandowege; STAGING/PRODUCTION Freigabe je Aktion; Fachregeln der Maske gelten ueberall. docker-compose.yml setzt local. Fiskaly-Werte aus .env.example entfernt (Werte nicht ausgegeben). Bestand der Umgebungen: docs/security/umgebungen-und-agentenrechte.md (nur LOCAL und CI in Betrieb).
 
-## STUDIO-MADE-OPEN-ROUTES-20261125 — abgeschlossen, Cursor Cloud (PR #213)
-Nutzerziel 25.11.2026 / Goal Bahn 1 (M2 Masken-Routen). **Gemergt 27.11.2026 07:39 Europe/Berlin** von JochenWeerda (Merge-Commit `aa0b8829e`, Head `e949b97be`). Inventar: `handgebaut_routen` **0**, `altmuster_routen` **0**; Migration `hand_built` **0**. Goal-Audit auf `main` 27.11.2026: `mask_studio_inventory.py --check` OK. **Nicht dieser Slice:** Gate D Live-SSO + Image-CI → Codex `STUDIO-ENTITY-RELEASE`. Handshake: `docs/agent-ops/handshakes/studio-made-open-routes-20261126.md`.
-
 ## M2-UEBERNAHME-CODEX-CLAIMS-FREI-20261125 — Hinweis, Claude Code (M2)
 Nutzer 25.11.2026: Codex arbeitet nicht mehr, M2 uebernimmt Claude Code. Alle offenen Codex-Claims dieses Workboards (STUDIO-*, QUALITY-GATE-MASK-CONTRACT, Runtime46 u. a.) gelten als freigegeben; offene Codex-PRs (#163, #178, #179) fuehrt Claude Code weiter.
 
@@ -1529,12 +1516,6 @@ Nutzerentscheid 26.11.: guenstigerer Preis gilt. Kaskadenstufe aktion (Preislist
 
 ## M6-SALDENABGLEICH-20261126 — zur Abnahme, Claude Code (M6)
 Monatlicher Saldenabgleich L3 (DEBITOREN/KREDITOREN, Saldo zum Monatsende) gegen personenkonto.saldenliste je Personenkonto: gleich/abweichend/fehlt in VALEO, fehlt in L3, Zeilen ohne Personenkonto; liest nur. Gestapelt auf #223.
-
-## M4-DOMAENEN-ABNAHME-BLAETTER-20261126 — abgeschlossen, Cursor Cloud (PR #225)
-Meilenstein: M4. PR #225 gemergt. Goal-Audit auf `main` 27.11.2026 Europe/Berlin: `python scripts/domaenen_abnahme.py --check` → **8 Blaetter OK**. Dokumentierte Domänen-P0 geschlossen (CRM, LO-02, PM-11, PM-06); P1/P2 bleiben offen.
-
-## M7-INSTALL-DEMO-A11Y-20261126 — abgeschlossen, Cursor Cloud (PR #226)
-Meilenstein: M7 (ohne M6). PR #226 gemergt. Goal-Audit auf `main` 27.11.2026 Europe/Berlin: `docs-governance-check.cjs` OK (116 Dateien); `demo_mandant.py --anlegen/--loeschen` auf `valeo_probe` OK (synthetisch). Handshake: `docs/agent-ops/handshakes/m7-install-demo-a11y-20261126.md`. Abgrenzung: Claude-Claim `M7-M8-VORARBEITEN-20261125` unangetastet.
 
 ## M3-PERSONENKONTEN-WEGE-20261126 — zur Abnahme, Claude Code (M3)
 Personenkonto auch in Verkaufs-/Einkaufsgutschrift und Ernte-Abrechnung; Storno kopiert es. Ernte-Abrechnung: Verbindlichkeitskonto ohne Angabe = Kreditorenkonto des Kontenrahmens (vorher fest 3300 = im SKR03 Wareneingang); Aufwandskonto-Vorgabe 5000/5490 (SKR04-Stil) bleibt offene Fachfrage. BEFUND Selbstfakturierung (self_billing.py Buchungsweg): importiert nicht vorhandenes Modell Buchung -> Weg bricht ab (500); inhaltlich zudem falsch (Soll Kreditor an Erloes 4200, USt auf 1400 = Forderungen). Neubau ueber Finance braucht Entscheid zur USt-Pauschalierung (§ 24 UStG). Offen: Genossenschaft, Fracht.
@@ -1808,33 +1789,11 @@ Stand 13.12.2026 auf main f3d344c. PostgreSQL-Job 150840085270 auf 32e0745 best�
 
 Parallel liefert #345 den PDF-Probedruck mit eigener Rechteprüfung. Vor der Anbindung an die Maske beide Pfade auf dieselben Berechtigungen und Positionsgrenzen prüfen. Die Kontrollliste ist eine interne Datenaufbereitung ohne externe Route.
 
-## M4-SAATGUT-EH-KERN-20261212 — abgeschlossen, Codex
-
-Ziel und Dateibesitz: app/core/saatgut_einheiten.py und tests/test_saatgut_einheiten.py. Gewicht je Partie, Garantie und Gebindemengen über vorhandene Einheitenprofile prüfen. Abnahme an 25-kg-Sack, 500-kg-Big-Bag und zwei Hybridpartien. Fehlende Partiedaten lassen das Logistikgewicht offen. Gemessenes Nettogewicht je EH hat Vorrang vor der Berechnung aus TKG und gegebenenfalls Keimfähigkeit. Lokal 25 neue und 33 bestehende Tests grün, Ruff grün. Rechenkern in #341 über zehn grüne Workflows nach main übernommen (Merge 8ab9bea). Persistenz, Masken- und Belegintegration bleiben eigenständige Folgepakete.
-
-### M0-SAATGUT-RLS-341-20261212 — zur Abnahme, Codex
-
-Besitz im eigenen PR #341: Modulbeschreibung in app/core/saatgut_einheiten.py und dieser Abschnitt. Den falschen Lesebefund für domain_agrar.agrar_saatgut aufklären, Matrix und Lineage ohne DB sowie Rechentests prüfen. Keine Änderung an RLS, Generatoren oder Schema.
-
-### M4-SAATGUT-QUALITAET-341-20261212 — zur Abnahme, Codex
-
-Besitz: app/core/saatgut_einheiten.py, tests/test_saatgut_einheiten.py. Auch bei kg-Ware übergebene unplausible Qualitätsdaten ablehnen, die Umrechnung von gültigen Werten unabhängig halten. Typ und Wert des Kornbezugs prüfen.
-
-Stand 12.12.2026 auf #341 (41b0f9d56): Das einzelne Wort im Modulkommentar traf den ORM-Klassennamen. Fachlich präzisiert, kein Tabellenzugriff und keine Änderung an den Generatoren. Ungültige TKG- und Keimfähigkeitsangaben bei Gewichtsware führen zu ValueError, ein untypisierter Kornbezug zu TypeError. Gültige Angaben ändern das Nettogewicht nicht. 32 Saatgut- und 33 Einheitenfälle isoliert grün, Ruff, SQL-, Mandanten- und DB-freier Architekturcheck einschließlich Matrix und Lineage grün. Kein TEST_DATABASE_URL, vor_push stoppt vor DB-Prüfung. Nächster Schritt: erneute PR-CI einschließlich Backend auswerten, danach Belegintegration mit #338 abstimmen. #340 ist auf dem Zweig von #338 integriert (f327e5a), die Übernahme in main steht aus.
-
 ## M4-VK05-LIEFERSCHEINAUSWAHL-20261212 — zur Abnahme, Codex
 
 Ziel: lesende Auswahl ausgelieferter, noch fakturierbarer Positionen im bestehenden O2C-Dienst. Besitz: app/services/o2c_chain_service.py, tests/test_o2c_kette_docflow.py, tests/test_vk05_auswahl.py und Abnahmeblatt Verkauf mit generierter Übersicht. Abnahme: Zeitraum, Niederlassung, Kunde, Mandant, Teilrechnung, Storno und Direktrechnung. Keine Buchung oder neue Route. Live-Nachweis über PostgreSQL-CI.
 
 Stand 12.12.2026 auf main 8ab9bea nach #341. Die Auswahl nutzt das Belegdatum in Betriebszeit und den Status completed (Auslieferung). Geschäftstage mit 23/25 Stunden, Eingabegrenzen und Parameterbindung lokal geprüft. Zehn neue Unit-Tests, 65 Regressionstests und acht Abnahmeblätter grün. Der O2C-Test verwendet einen eigenen Kunden, die vorhandene Transaktion und require_db ohne fest hinterlegte Zugangsdaten. Kein lokaler Prüfstand. In der PR-CI beide test_vk05_* in tests/test_o2c_kette_docflow.py mit Fixture k auf Ausführung prüfen. Danach geschützte Auswahl in der Verkaufsmaske und Probedruck vorbereiten. P1 bleibt offen, keine Buchungsfreigabe.
-
-## M4-VK05-KONTROLLDRUCK-20261213 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
-
-Besitz: app/services/o2c_chain_service.py, app/core/vk05_kontrolldruck.py, tests/test_vk05_kontrolldruck.py und Abnahmeblatt Verkauf. Ziel: lesender PDF-Probedruck der offenen Mengen pro Niederlassung und Kunde, getrennt nach Währung und Einheit. Abnahme: Rechte vor Datenzugriff, Teilmengen, Währungstrennung, sichere Textausgabe, Seitenwechsel. Keine neue Route oder Buchung.
-
-Stand 13.12.2026: #344 in main (32e0745a4). [PostgreSQL-Lauf](https://github.com/JochenWeerda/VALEO-NeuroERP-3.0/actions/runs/49029026957/job/150808327125) auf e8d517789: alle sechs Fälle in tests/test_o2c_kette_docflow.py bestanden, darunter test_vk05_auslieferung_teilrechnung_und_mandant und test_vk05_storno_und_direktrechnung mit k/require_db. Die drei Skips der Gesamtsuite betreffen andere Dateien.
-
-Auf codex/vk05-kontrolle-20261213 erstellt invoice_control_pdf die unverbindliche Mengenkontrolle im Speicher. Ohne Lieferschein-Leserecht und Bearbeitungsrecht für Verkaufsrechnungen kein Datenzugriff. Fehlende Einheiten, inkonsistente Restmengen und doppelte Positionen führen zum Abbruch. Kein Rechnungsdruck, keine Buchung, keine Reservierung. 19 neue und 75 bestehende Tests lokal bestanden. Fünf Seiten mit synthetischen Mengen auf Summen, Währungstrennung, Seitenränder und Kennzeichnung geprüft. Nächster Schritt: geschützte Auswahl und PDF-Abruf als API mit Mandant aus der Anmeldung und Browsernachweis. P1 bleibt offen.
 
 ## M4-VK05-PRUEFREGELN-20261213 — zur Abnahme, Codex
 
@@ -1843,12 +1802,6 @@ Offener Abgleich nach #345 und #346. Besitz: app/services/o2c_chain_service.py, 
 Stand 13.12.2026 auf main 73fc2b8 nach #345 und #346. Beide Ausgaben verlangen vor der Abfrage Leserecht für Lieferungen und Bearbeitungsrecht für Rechnungen. Die gemeinsame Prüfung weist doppelte Positions-IDs auch über Lieferscheine hinweg, fehlende Artikel und widersprüchliche Mengen zurück. 61 VK-05- und 32 Saatguttests lokal grün, darunter 22 neue Fälle. Ruff grün. Kein lokaler PostgreSQL-Prüfstand, vor_push stoppt vor DB-Zugriff. Nächster Schritt für P1 ist die API mit Benutzer und Mandant aus der Anmeldung, danach Masken- und Browserabnahme. Keine Reservierung, vor Übernahme Mengen unter Sperre neu prüfen.
 
 \#338 enthält #340. Vor Übernahme den Umgang mit nicht zuordenbaren Freitexten vor DROP COLUMN einheit_preiseinheit klären. Der manuelle Doc Drift Report nach #343 und der Bot-PR bleiben unbelegt.
-
-## M4-VK05-MENGENKONTROLLE-UI-20261213 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
-
-Offener Maskenteil aus VK-05, abhängig von #349. Besitz unter packages/frontend-web/src: components/sales/InvoiceControl.tsx, pages/verkauf/rechnungen-worklist.tsx, pages/sales/rechnungen-liste.tsx und __tests__/pages/belege/invoice-control.test.tsx. Lesende Vorschau und PDF mit der bestehenden Belegliste, ohne Buchung. Dazu eigener Handoff.
-
-[Übergabe und Abnahmegrenzen](handshakes/codex-vk05-mengenkontrolle-ui-20261213.md). Vorschau und PDF in beiden Listen. Sechs Komponententests, fokussierte Typprüfung, sieben Maskenprüfungen und zwei isolierte Chromium-Fälle mit simuliertem Transport bestanden. Erst nach #349 integrieren. Nächster Schritt ist der angemeldete Browsernachweis samt Kundenwahl. P1 bleibt offen.
 
 ## M0-PREISEINHEIT-VORPRUEFUNG-20261213 — zur Abnahme, Codex
 
@@ -1870,33 +1823,6 @@ Offen aus Docs Governance in #349, Job 150947167121. Besitz: docs/adr/adr-vk05-k
 
 Die vier Fehler des Governance-Jobs wurden lokal reproduziert. Status bleibt Proposed, Datum und Abschnitte sind jetzt maschinenlesbar. Alle fünf Dokumentationsprüfungen und der datenbankfreie Preflight für die Nachlieferung bestanden. vor_push ohne TEST_DATABASE_URL gestoppt. Nächster Schritt ist der neue CI-Lauf für #349 vor Übernahme in main. Browserabnahme bleibt offen.
 
-## M4-VK05-KUNDENSUCHE-20261213 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
-
-Offen nach #350. Besitz unter packages/frontend-web/src: components/sales/InvoiceControl.tsx, components/mask-builder/hooks/useLookupSearch.ts und renderers/LookupField.tsx im Mask Builder sowie __tests__/pages/belege/invoice-control.test.tsx. Bestehende Beleg-Partnerauswahl für Rechnungen nutzen, alte Treffer und fremde Kontexte ausschließen. VK-05-Abnahmeblatt und Handoff aktualisieren. Keine Buchung oder API-Änderung.
-
-Stand 13.12.2026 nach #349 und #350 auf main 1ce810a. [Übergabe](handshakes/codex-vk05-mengenkontrolle-ui-20261213.md). DocFlow-Partnerauswahl mit isolierter Suche, Anzeige der Kundennummer und Übernahme der internen ID. Neun VK-05- und sechs Lookup-Tests sowie fokussierte Typprüfung grün. Chromium mit echtem API-Client und FastAPI-Routern bei 1280 und 390 Pixeln bestanden, Identität und DB simuliert. Sieben Maskenprüfungen einzeln grün, da der Preflight die vier geänderten Frontend-Pfade nicht klassifiziert. vor_push stoppte ohne TEST_DATABASE_URL. Nächster Schritt ist der Abgleich der zusätzlichen Routerseite sales/rechnungen-liste mit route-aliases.json und der Browsernachweis im angemeldeten System. P1 für den Sammellauf bleibt offen.
-
-## M2-VK05-ROUTEN-20261213 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
-
-Offen laut Übergabe zur Kundensuche. Besitz für VK-05 an packages/frontend-web/src/app/route-aliases.json, tests/test_vk05_routen.py, Abnahmeblatt Verkauf mit generierter Übersicht und VK-05-Handshake. Vorhandene Rechnungslisten gegen Router und Inventar prüfen. Keine Änderung der Buchung.
-
-Stand 13.12.2026 auf main 501dbef nach #351. [Übergabe](handshakes/codex-vk05-mengenkontrolle-ui-20261213.md). Alle drei Einstiege abgeglichen, Router unverändert, Verkaufsinventar 49 Studio-Routen. Drei Unit-Tests, Ruff, Routing-Integrität, acht Domänenblätter und sieben Maskenprüfungen grün. Aliasregister im Impact-Preflight unklassifiziert, deshalb die sieben Prüfungen einzeln ausgeführt. vor_push stoppte ohne TEST_DATABASE_URL, PostgreSQL-Nachweis über CI offen. Nächster Schritt ist der Test der Quellsperre bei Belegnummer und paralleler Versionsänderung. VK-05 bleibt teilweise.
-
-## M4-VK05-QUELLSPERRE-20261213 — abgeschlossen, Codex
-
-Offen laut Übergabe nach #352. Besitz: app/services/docflow_service.py, tests/test_vk05_quellsperre.py, VK-05-Handshake und dieser Eintrag. Abnahme: Sperre der internen Lieferschein-ID auch bei Belegnummer und Versionsprüfung nach konkurrierender Änderung. Risiko: parallele Übernahme derselben Restmenge. Keine API- oder Schemaänderung und keine Sammelbuchung.
-
-Stand 13.12.2026: #353 nach zehn grünen Workflows in main übernommen (Merge dd564ce). [Übergabe](handshakes/codex-vk05-mengenkontrolle-ui-20261213.md). Quellabfrage mit Zeilensperre, Versionsprüfung nach Sperrerhalt. Alle sieben neuen Fälle im vollständigen Backend-Lauf grün; PostgreSQL-Lauf 755 bestanden, vollständiger Lauf 29.870 bestanden. VK-05 bleibt P1, angemeldeter Browserlauf und Sammelbuchung stehen aus.
-
-
-## M0-INTEGRATIONSNACHWEIS-20261213 — abgeschlossen, Codex
-
-Ziel: die priorisierten Integrationen #340 bis #343 und #353 gegen main, CI und Folgeaufgaben belegen. Besitz: nur dieser Workboard-Eintrag und die bereits zugehörigen Statusabschnitte im Workboard. Abnahme: Zielzweig von #340 ausdrücklich festhalten, #341 bis #343 und #353 mit Merge-Commit und Prüfstatus unterscheiden, Doc-Drift-Restblocker belegen. Keine Code-, Workflow- oder Schemaänderung.
-
-
-Stand 13.12.2026: #340 wurde mit Zielzweig claude/mengeneinheitengruppe-artikel-20261211 in #338 übernommen (f327e5a), nicht in main. #338 hat zehn grüne historische Workflows, ist gegen aktuelles main jedoch nicht zusammenführbar; Bestandsprüfung und Konfliktauflösung bleiben offen. #341 ist in main (8ab9bea), #342 in main (f3d344c), #343 in main (093122d) und #353 in main (dd564ce). Der erneute Doc-Drift-Lauf nach #343 bleibt der dokumentierte M0-Blocker. Keine fremde PR ungeprüft übernommen.
-
-
 ## M4-VK05-ZIELVERSION-20261213 — zur Abnahme, Codex
 
 Ziel: Die bereits im HTTP-Vertrag vorhandene expected_version bei der Übernahme weiterer Lieferscheine bis zum gesperrten Zielbeleg durchreichen und veraltete Maskenstände vor dem Schreiben ablehnen. Besitz: app/services/docflow_service.py, app/api/v1/endpoints/docflow.py, tests/test_vk05_quellsperre.py, VK-05-Handshake und dieser Eintrag. Abnahme: Wiederholung bleibt idempotent; aktuelle Zielversion übernimmt; abweichende Zielversion stoppt vor Quellabfrage und Positionen. Keine Migration und keine Buchungsfreigabe.
@@ -1904,18 +1830,6 @@ Ziel: Die bereits im HTTP-Vertrag vorhandene expected_version bei der Übernahme
 
 Stand 13.12.2026 auf main 5e3a446: expected_version wird vom HTTP-Endpunkt an DocflowService durchgereicht und nach der Zielsperre geprüft. Veraltete Zielversion stoppt vor Quellabfrage und Positionslesen; idempotente Wiederholung bleibt unverändert. Zwei neue Unit-Verträge sowie die drei PostgreSQL-Parallelfälle sind für CI eingereicht. Lokal kein Prüfstand und kein Windows-Arbeitsbereich. Nächster Schritt: PR-CI einschließlich vollständigem Backend und PostgreSQL auswerten, danach angemeldeter Browserlauf und bediente Mehrfachauswahl.
 
-
-## M4-VK05-LIEFERSCHEINAUSWAHL-UI-20261213 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
-
-Ziel: In der lesenden Mengenkontrolle Lieferscheine je Währungsgruppe ausdrücklich aus- und abwählen, ausgewählte Lieferungen und Mengen anzeigen und eine spätere Entwurfserstellung nur bei mindestens einer Auswahl ermöglichen. Besitz: packages/frontend-web/src/components/sales/InvoiceControl.tsx, packages/frontend-web/src/__tests__/pages/belege/invoice-control.test.tsx, VK-05-Handshake und dieser Eintrag. Abnahme: Auswahl pro Lieferschein statt pro Position, doppelte Positionen zählen einmal, Filterwechsel und neue Vorschau verwerfen alte Auswahl, keine Schreibanforderung. Keine Buchung oder API-Änderung.
-
-Stand 13.12.2026: Implementiert sind eine Auswahl je Lieferschein, gemeinsame Markierung mehrerer Positionen, exakte Dezimalsummen je Einheit und das Zurücksetzen bei Filterwechsel oder neuer Vorschau. Der neue Komponententest prüft zwei Positionen desselben Lieferscheins, eine zweite Einheit und ausschließlich Vorschau-POSTs. Arbeitszweig codex/vk05-lieferscheinauswahl-ui-20261213; PR und CI folgen.
-
-## M4-VK05-BROWSER-20261213 — abgenommen 15.12.2026 (Claude, laufendes System; siehe ABNAHME-CODEX-20261215)
-
-Offen laut VK-05-Übergabe und #356. Besitz: playwright-tests/specs/verkauf/vk05-mengenkontrolle.spec.ts, eigener Browser-Handoff und dieser Eintrag. Ziel: angemeldeter Test aller drei Einstiege mit Kundensuche, Mehrfachauswahl, Probedruck und Filterwechsel. Risiko: fehlende Testkennung oder ungeeignete Prüfdaten. Keine Buchung, kein Eingriff in #356.
-
-Stand 13.12.2026: Drei Chromium-Fälle mit isolierter Komponente und FastAPI-Testfixture bestanden. Projekt full erkennt alle drei. Echte Anmeldung und beide Listen bleiben offen. [Übergabe](handshakes/codex-vk05-browser-20261213.md).
 
 ## M4-VK05-QUELLSPERRE-RLS-20261213 — zur Abnahme, Codex
 
@@ -2016,3 +1930,163 @@ ACTIONS-BUMPS-20261215 (Claude, Branch `claude/actions-bumps-20261215`, Plan 15.
 ADR-ARTIKELVARIANTEN-KATALOGQUELLEN-20261215 (Claude, Branch `claude/adr-artikelvarianten-20261215`, Plan 15.12. Pakete 2.3/2.4, Nutzerentscheidung 15.12.): ADR `docs/adr/adr-artikelvarianten-katalogquellen-20261215.md` (Vorlage/Variante in der vorhandenen Artikeltabelle, Kennungen, Einheiten je Zweck, Datenquellen-/Lizenzregister, Provider BVL/STV/BSA/EU/LWK/Hersteller/Lieferanten/KI/GS1), Abnahmeblatt `stammdaten-artikel`, Fahrplan Strang B. Naechste Schritte K1 (Register + BVL-Provider) und folgende in eigener Bahn.
 
 VITE-646-DOCKER-SPIEGEL-20261216 (Claude, Branch `claude/vite-646-20261216`): vite 6.4.6 gegen GHSA-p4f5-76q4-ffq7 (kritisch, Codeausfuehrung ueber den Entwicklungsserver; Override und Mindestversionen, Lockfile). Docker-Build-Smoke in `quality-gate.yml`: Basis-Images ueber den Spiegel `mirror.gcr.io` (Docker Hub bleibt Rueckfall), drei Build-Versuche mit Wartezeit - der anonyme Docker-Hub-Abruf der geteilten Runner endete am 16.12. zweimal in Folge mit 429, im dritten Lauf fielen alle Containerjobs. Deshalb systemweit: Service-Container (postgres, redis, nats; 19 Stellen) direkt von `mirror.gcr.io/library/...`, gemeinsame Aktion `.github/actions/docker-hub-spiegel` (Daemon-Spiegel) in 16 Jobs mit docker build/run/compose/Scannern, Buildx-Jobs mit `buildkitd-config-inline` (Spiegel fuer docker.io). Docker Hub bleibt Rueckfall.
+
+## M0-ARCHIV-20261218 — zur CI-Abnahme, Codex
+
+18 Abschnitte ins [Archiv](archive/workboard-abgeschlossen-2026-12-18.md) verschoben. Volltextvergleich und relative Links geprüft. Nächster Schritt ist der Abgleich der offenen Meilenstein-IDs.
+
+## M0-ABSCHNITT-20261218 — zur CI-Abnahme, Codex
+
+Besitz: agent_workboard_supervisor.py, zugehöriger Test und Übergabe. Ziel: keine Übernahme fremder Claims oder Prüfkommandos über Abschnittsgrenzen.
+
+## M4-GEOJSON-WEBGL-20261218 — zur CI-Abnahme, Codex
+
+Besitz: check-poi-webgl.mjs und Übergabe. GeoJSON mit Nullkoordinaten, Dateiaustausch und erneuter Zustimmung im Browser prüfen.
+
+## M2-PICK-20261218 — zur CI-Abnahme, Codex
+
+Besitz: WarehouseService.confirm_pick_list, WMS- und DocFlow-Tests, generierte RLS-Matrix und Übergabe. Fehlenden Lagerplatz vor Buchung ablehnen und Positionen an Mandant und Pickliste binden.
+
+## M4-POI-RASTER-20261218 — zur CI-Abnahme, Codex
+
+Besitz: check-poi-webgl.mjs und Übergabe. Opt-in-Test echter OSM-Antworten mit synthetischen Punkten.
+
+## M0-STATUSLISTE-20261218 — zur CI-Abnahme, Codex
+
+Besitz: Workboard-Supervisor, Tests und Übergabe. Statuszusätze nur in der Liste auswerten, ohne Claims zu erweitern.
+
+## M4-POI-DIALOG-20261218 — zur CI-Abnahme, Codex
+
+Besitz: CRM-Info-Karte im LaunchpadBoard-Test und eigene Übergabe. Lokale Daten beim erneuten Öffnen prüfen.
+
+## M4-PICK-MENGEN-20261218 — zur CI-Abnahme, Codex
+
+Besitz: Mengenprüfung in confirm_pick_list, test_wms_pick_link, RLS-Matrix und Übergabe. Ungültige Mengen vor Bestandsbewegungen abweisen.
+
+## M4-PICK-DOCFLOW-20261218 — zur CI-Abnahme, Codex
+
+Besitz: test_lieferschein_pickliste_docflow und Übergabe. Übermenge nach Teilbuchung abdecken.
+
+## M0-ZAP-FULL-20261218 — zur CI-Abnahme, Codex
+
+Besitz: Full-Scan-Berichtsprüfung in security-scan.yml, eigener Test und Übergabe. Leere oder unvollständige Berichte blockieren.
+
+## M4-WMS-TRANSFER-20261219 — zur CI-Abnahme, Codex
+
+Besitz: WarehouseService.transfer_bin_to_bin, WMS-Test und Übergabe. Beide Bewegungen gemeinsam buchen oder zurückrollen.
+
+## M4-TRANSFER-DB-20261219 — zur CI-Abnahme, Codex
+
+Besitz: PostgreSQL-Transferfälle im bestehenden Lager-Fixture von test_lieferschein_pickliste_docflow und Übergabe.
+
+## M4-WMS-MHD-20261219 — zur CI-Abnahme, Codex
+
+Besitz: MHD-Validierung in warehouse_wms.py, eigener Test und Übergabe. Ungültige Datumsangaben vor der Verarbeitung ablehnen.
+
+## M4-FEFO-DB-20261219 — zur CI-Abnahme, Codex
+
+Besitz: FEFO-Regressionen mit mehreren Chargen im PostgreSQL-Lagertest, Übergabe.
+
+## M4-FEFO-ABLAUF-20261219 — zur CI-Abnahme, Codex
+
+Besitz: FEFO-Vorschlag und offene Restmenge in WarehouseService, WMS-Tests, PostgreSQL-Test und Übergabe.
+
+## M4-PICK-MHD-20261219 — zur CI-Abnahme, Codex
+
+Besitz: MHD vor Pickbestätigung in WarehouseService, WMS- und PostgreSQL-Test, Übergabe.
+
+## M4-LOT-ATOMIC-20261219 — zur CI-Abnahme, Codex
+
+Besitz: FEFO-Buchung im inventory_lot_trace_service, SPEC-P1-08-Test und Übergabe. Keine Teilbuchung bei Unterdeckung.
+
+## M4-LOT-HOLD-DB-20261219 — zur CI-Abnahme, Codex
+
+Besitz: PostgreSQL-Sperrtest in test_lieferschein_pickliste_docflow.py und Übergabe. Abhängig von #443.
+
+## M4-LOT-DB-20261219 — zur CI-Abnahme, Codex
+
+Besitz: PostgreSQL-Regression für inventory_lots im Lager-Fixture und Übergabe. FEFO, Unterdeckung und Journal prüfen.
+
+## M4-LOT-SPERRE-20261219 — zur CI-Abnahme, Codex
+
+Besitz: Chargendienst und SPEC-P1-08-Test plus Übergabe. Sperren und Mengenpräzision vor Entnahme prüfen.
+
+## CRM-POI-INVALID-20261219 — zur CI-Abnahme, Codex
+
+Besitz: check-poi-webgl.mjs und Übergabe. Fehlerhaften Dateiwechsel im Browser prüfen.
+
+## M4-LOT-INPUT-20261219 — zur CI-Abnahme, Codex
+
+Besitz: Chargendienst, zugehörige Eingabe und Tests. Eröffnungsmenge vor Journal und Bestand prüfen.
+
+## M4-LOT-HTTP-20261219 — zur CI-Abnahme, Codex
+
+Besitz: HTTP-Regression für Chargeneingang und Entnahme, Übergabe.
+
+## M4-LOT-503-20261219 — zur CI-Abnahme, Codex
+
+Besitz: drei Chargenrouten in inventory_operations, HTTP-Tests und Übergabe. Technische Fehler ohne interne Details zurückgeben.
+
+## M4-LOT-503-FOLLOWUP-20261220 — zur CI-Abnahme, Codex
+
+Besitz: PR #448, gemeinsame Chargenmeldung sowie Inventurdifferenz und Storno in inventory_operations, HTTP-Tests und Übergabe.
+
+## M4-LOT-CONTRACT-20261220 — zur CI-Abnahme, Codex
+
+Besitz: #448, fünf 503-Antworten in inventory_operations, OpenAPI-Snapshot, HTTP-Tests, Inventur-Mandantenfilter und Übergabe.
+
+## M4-COUNT-TENANT-20261220 — zur CI-Abnahme, Codex
+
+Besitz: PostgreSQL-Mandantentest in test_inventory_count_sheet_postgres.py und Übergabe.
+
+## M4-COUNT-BALANCE-20261220 — zur CI-Abnahme, Codex
+
+Besitz: inventory_count_close_service, Inventur- und Stornotests, Übergabe. Artikelbestand mit Journal abgleichen.
+
+## M4-COUNT-UNIT-20261220 — zur CI-Abnahme, Codex
+
+Besitz: inventory_counts, inventory_count_close_service, InventoryService und zugehörige Inventurtests. Artikel-Einheit für beide Wege.
+
+## M4-COUNT-UNIT-PROOF-20261220 — zur CI-Abnahme, Codex
+
+Besitz: #451, Buchungsfixture und Prüffälle für Einheit und Zählblattrevision.
+
+## M4-COUNT-LINE-UNIT-20261220 — zur CI-Abnahme, Codex
+
+Besitz: Positionsantworten inventory_counts, OpenAPI, HTTP-Tests und Übergabe. Lagereinheit bei Erfassung bereitstellen.
+
+## M4-COUNT-COMPAT-20261220 — zur CI-Abnahme, Codex
+
+Besitz: Mandantengrenze der drei Inventurmethoden im InventoryCompatService und zugehörige Tests.
+
+## M4-COUNT-VIEW-20261220 — zur CI-Abnahme, Codex
+
+Besitz: #452, Inventur-Lesedialog, Maskenprüfung und Testdaten in test_dom_inv_004.py.
+
+## M4-COUNT-MAP-20261220 — zur CI-Abnahme, Codex
+
+Besitz: #452, MCP-Aktionsregister und Prüfung des Inventur-Lesedialogs.
+
+## M4-COUNT-PATCH-20261220 — zur CI-Abnahme, Codex
+
+Besitz: #452 Inventurposition PATCH und generierte Lagerabnahme.
+
+## CRM-POI-ALL-20261220 — in main #453, Codex
+
+Besitz: POI-Vorschau und Komponententest, alle Ebenen gemeinsam schalten.
+
+## M4-COUNT-DIALOG-20261220 — in main #454, Codex
+
+Besitz: native-read-view.test.tsx, Inventurmengen und Lagereinheiten im Lesedialog.
+
+## M4-COUNT-RECEIPT-20261221 — in main #455, Codex
+
+Teil von MCP-INVENTUR-COUNT-RELEASE-20261107. Besitz: inventur-nebenlaeufe.tsx und Seitentest, Zähllistenbestätigung.
+
+## M4-POI-LAYER-BROWSER-20261221 — in main #456, Codex
+
+Besitz: check-poi-webgl.mjs, Sammelauswahl und erneute Kartenfreigabe.
+
+## M0-SERVICE-AUDIT-TIMEOUT-20261221 — zur CI-Abnahme, Codex
+
+Besitz: scripts/audit_service_dependencies.py und dessen Skripttest, PyPI-Zeitlimit.

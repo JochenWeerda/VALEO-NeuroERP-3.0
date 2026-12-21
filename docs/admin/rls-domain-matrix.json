@@ -2822,7 +2822,6 @@
     "app/services/saatgut_aufzeichnungen.py",
     "app/services/saatgut_position.py",
     "app/services/saatgutberatung.py",
-    "app/services/warehouse_service.py",
     "services/ai/app/api/v1/endpoints/agents.py",
     "services/ki-usability/app/services/action_registry.py"
    ],
@@ -2852,6 +2851,7 @@
     "app/services/harvest_acceptance_service.py",
     "app/services/inventory_compat_service.py",
     "app/services/l3_report_catalog_service.py",
+    "app/services/warehouse_service.py",
     "modules/agrar/services/partie_service.py",
     "services/ki-usability/app/services/intent_resolver.py"
    ],
