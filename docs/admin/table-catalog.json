@@ -7279,12 +7279,12 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/saatzucht.py",
             "app/services/saatgut_aufzeichnungen.py",
+            "app/services/saatgut_partien.py",
             "app/services/saatgut_position.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/saatzucht.py"
+            "app/services/saatgut_partien.py"
           ]
         },
         "sammelabrechnungen": {
