@@ -25466,6 +25466,32 @@
       "mcp_tool_ids": []
     },
     {
+      "mask_id": "pos/klaerfaelle",
+      "title": "Klärliste Kasse",
+      "domain": "pos",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/pos__klaerfaelle/:entityId",
+      "agent_contract_url": "/api/v1/masks/pos/klaerfaelle/agent-contract",
+      "screen_definition_url": "/api/v1/masks/pos/klaerfaelle/screen-definition",
+      "readiness_url": "/api/v1/masks/pos/klaerfaelle/readiness",
+      "risk_summary": "low",
+      "actions": [
+        {
+          "key": "export",
+          "label": "CSV-Export",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": null,
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+        }
+      ],
+      "sensitive_fields": [],
+      "mcp_tool_ids": []
+    },
+    {
       "mask_id": "pos/promotionen",
       "title": "Promotionen",
       "domain": "pos",

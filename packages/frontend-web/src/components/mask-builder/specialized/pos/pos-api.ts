@@ -27,6 +27,8 @@ export type Bon = {
   tse: {
     zustand: string; transaktion: string; transaktionsnummer: string; kasse: string; seriennummer: string | null; signatur: string | null
     signaturzaehler: number | null; qr_code: string | null; beginn: string; ende: string | null; simuliert: boolean
+    /** Ohne Signatur: TSE ausgefallen oder Notbetrieb */
+    ausfall?: boolean
   } | null
 }
 export type BonBeleg = Bon & {
@@ -66,6 +68,7 @@ export type Kassenbewegung = {
 export type KassentagStand = {
   kasse: string; heute: string; simuliert: boolean; heute_abgeschlossen: boolean; vortag_bestand: Dezimal | null; hinderung: string | null
   tag: { id: string; datum: string; status: string; anfangsbestand: Dezimal; bestand: Dezimal; karte: Dezimal; bewegungen: Kassenbewegung[] } | null
+  tse_ausfall?: { beginn: string; grund: string; vorgaenge: number } | null
 }
 export type AbschlussZeile = {
   id: string; datum: string; z_nr: number | null; z_bon_nr: string | null; kasse_id: string; simuliert: boolean; vorgaenge: number | null
@@ -75,7 +78,21 @@ export type AbschlussZeile = {
 }
 export type Tagesabschluss = AbschlussZeile & {
   steuern: Record<string, Dezimal> | null; bewegungen: Kassenbewegung[]; verkaeufer: BonBeleg['verkaeufer']
+  /** Vorgaenge des Tages ohne Signatur (TSE-Ausfall, Notbetrieb) */
+  ohne_tse?: number
 }
+
+/** Bon aus dem Notbetrieb ohne Netz: bleibt im Browser, bis der Server ihn angenommen hat. */
+export type Notbon = {
+  kennung: string; zeit: string
+  positionen: { artikelnummer: string; bezeichnung: string; einheit: string | null; menge: string; preis_brutto: string }[]
+  zahlungen: Zahlung[]; gegeben: string | null
+}
+export type Klaerfall = {
+  id: string; beleg_id: string | null; beleg: string | null; offline_id: string | null; anlass: string; anlass_text: string; text: string
+  erstellt_am: string; erledigt: boolean; erledigt_am: string | null; erledigt_von: string | null; erledigung: string | null
+}
+export type NotbonErgebnis = { kennung: string; bon: Bon | null; klaerfaelle: { id: string; anlass: string; text: string }[] }
 
 const WEG = '/api/v1/pos/verkauf'
 const TAG = '/api/v1/pos/kassentag'
@@ -125,6 +142,10 @@ export const posApi = {
     (await apiClient.get<AbschlussZeile[]>(`${TAG}/abschluesse`, { params: { limit } })).data,
   abschluss: async (id: string): Promise<Tagesabschluss> =>
     (await apiClient.get<Tagesabschluss>(`${TAG}/abschluesse/${encodeURIComponent(id)}`)).data,
+  notbon: async (n: Notbon): Promise<NotbonErgebnis> => (await apiClient.post<NotbonErgebnis>('/api/v1/pos/notbons', {
+    kennung: n.kennung, zeit: n.zeit, gegeben: n.gegeben, zahlungen: n.zahlungen,
+    positionen: n.positionen.map(({ artikelnummer, menge, preis_brutto }) => ({ artikelnummer, menge, preis_brutto })),
+  })).data,
 }
 
 // ── Anzeige und Eingabe ───────────────────────────────────────────────────────

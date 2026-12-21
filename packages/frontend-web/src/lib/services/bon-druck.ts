@@ -6,7 +6,7 @@
  */
 import { createElement } from 'react'
 import { escapeHtml } from '@/lib/export-utils'
-import type { BonBeleg, Dezimal, Tagesabschluss } from '@/components/mask-builder/specialized/pos/pos-api'
+import type { BonBeleg, Dezimal, Notbon, Tagesabschluss } from '@/components/mask-builder/specialized/pos/pos-api'
 
 type Endpunkt = { direction?: string; endpointNumber: number }
 type UsbGeraet = {
@@ -81,12 +81,39 @@ export function bonZeilen(b: BonBeleg, { nachdruck = false }: Druckart = {}): Bo
   if (b.tse) {
     trenner()
     if (b.tse.simuliert) zeilen.push({ art: 'mitte', links: 'TESTBETRIEB - simulierte TSE, kein Kassenbeleg' })
+    if (b.tse.ausfall) {
+      zeilen.push({ art: 'mitte', links: 'TSE AUSGEFALLEN - Beleg ohne Signatur' })
+      for (const [titel, wert] of [['Beginn', zeit(b.tse.beginn)], ['Ende', zeit(b.tse.ende)], ['Kasse', b.tse.kasse]] as const) {
+        zeilen.push({ art: 'klein', links: `${titel}: ${wert}` })
+      }
+      return zeilen
+    }
     for (const [titel, wert] of [
       ['Beginn', zeit(b.tse.beginn)], ['Ende', zeit(b.tse.ende)], ['Transaktion', b.tse.transaktionsnummer], ['Kasse', b.tse.kasse],
       ['Seriennummer TSE', b.tse.seriennummer], ['Signaturzähler', b.tse.signaturzaehler], ['Prüfwert', b.tse.signatur],
     ] as const) {
       zeilen.push({ art: 'klein', links: `${titel}: ${wert ?? '–'}` })
     }
+  }
+  return zeilen
+}
+
+/** Notbon ohne Netz: was der Kunde bezahlt hat; der Server bucht ihn später nach (ohne TSE). */
+export function notbonZeilen(n: Notbon): BonZeile[] {
+  const zeilen: BonZeile[] = [{ art: 'mitte', links: 'NOTBON - Netzausfall' }, { art: 'mitte', links: 'ohne TSE, wird nachgebucht' },
+    { art: 'trenner', links: '' }, { art: 'paar', links: 'Datum', rechts: zeit(n.zeit) }, { art: 'paar', links: 'Kennung', rechts: n.kennung.slice(0, 13) },
+    { art: 'trenner', links: '' }]
+  let summe = 0
+  for (const p of n.positionen) {
+    const gesamt = Math.round(Number(p.menge) * Number(p.preis_brutto) * 100)
+    summe += gesamt
+    zeilen.push({ art: 'zeile', links: p.bezeichnung }, { art: 'paar', links: `  ${menge(p.menge)} ${p.einheit ?? ''} x ${betrag(p.preis_brutto)}`, rechts: betrag(gesamt / 100) })
+  }
+  zeilen.push({ art: 'trenner', links: '' }, { art: 'summe', links: 'Summe EUR', rechts: betrag(summe / 100) })
+  for (const z of n.zahlungen) zeilen.push({ art: 'paar', links: ZAHLART[z.art] ?? z.art, rechts: betrag(z.betrag) })
+  if (n.gegeben !== null) {
+    zeilen.push({ art: 'paar', links: 'Bar erhalten', rechts: betrag(n.gegeben) },
+      { art: 'paar', links: 'Rückgeld', rechts: betrag(Number(n.gegeben) - summe / 100) })
   }
   return zeilen
 }
@@ -102,7 +129,8 @@ export function zBonZeilen(z: Tagesabschluss): BonZeile[] {
     { art: 'mitte', links: `TAGESABSCHLUSS Z-NR. ${z.z_nr ?? '–'}` },
     ...(z.simuliert ? [{ art: 'mitte', links: 'TESTBETRIEB - simulierte TSE, nicht gebucht' } as const] : []),
     ...paare([['Kassentag', new Date(`${z.datum}T12:00:00`).toLocaleDateString('de-DE')], ['Kasse', z.kasse_id],
-      ['Beleg', z.z_bon_nr ?? '–'], ['Vorgänge', String(z.vorgaenge ?? 0)]]), trenner,
+      ['Beleg', z.z_bon_nr ?? '–'], ['Vorgänge', String(z.vorgaenge ?? 0)]]),
+    ...(z.ohne_tse ? paare([['davon ohne TSE', String(z.ohne_tse)]]) : []), trenner,
     { art: 'summe', links: 'Umsatz EUR', rechts: betrag(z.umsatz_brutto_eur) },
     ...paare([['davon bar', betrag(z.umsatz_bar)], ['davon Karte', betrag(z.umsatz_karte)]]),
     ...paare(Object.entries(z.steuern ?? {}).map(([satz, brutto]) => [`brutto zu ${menge(satz)} % USt`, betrag(brutto)] as const)), trenner,
@@ -118,6 +146,7 @@ export function zBonZeilen(z: Tagesabschluss): BonZeile[] {
 const bonStueck = (b: BonBeleg, art?: Druckart): Druckstueck =>
   ({ titel: `Bon ${b.nummer}`, zeilen: bonZeilen(b, art), qr: b.tse?.qr_code ?? null })
 const zBonStueck = (z: Tagesabschluss): Druckstueck => ({ titel: `Z-Bon ${z.z_bon_nr ?? z.datum}`, zeilen: zBonZeilen(z), qr: null })
+const notbonStueck = (n: Notbon): Druckstueck => ({ titel: 'Notbon', zeilen: notbonZeilen(n), qr: null })
 
 // ── ESC/POS ───────────────────────────────────────────────────────────────────
 
@@ -278,6 +307,10 @@ export class BonDrucker {
 
   druckeZBon(z: Tagesabschluss): Promise<void> {
     return this.ausgeben(zBonStueck(z))
+  }
+
+  druckeNotbon(n: Notbon): Promise<void> {
+    return this.ausgeben(notbonStueck(n))
   }
 
   private async ausgeben(stueck: Druckstueck): Promise<void> {

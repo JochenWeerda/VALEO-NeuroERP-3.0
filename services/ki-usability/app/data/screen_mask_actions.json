@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1088,
-    "screens_with_actions": 500,
+    "actions": 1090,
+    "screens_with_actions": 501,
     "domains": 52
   },
   "actions": [
@@ -22147,6 +22147,53 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:pos/klaerfaelle:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (pos/klaerfaelle)",
+      "category": "mask-action",
+      "domain": "pos",
+      "mask": "pos/klaerfaelle",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "pos/klaerfaelle",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:pos/klaerfaelle:klaerfall_erledigen",
+      "label": "Erledigen",
+      "description": "Erledigen (pos/klaerfaelle)",
+      "category": "mask-action",
+      "domain": "pos",
+      "mask": "pos/klaerfaelle",
+      "intent_phrases": [
+        "Erledigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "pos/klaerfaelle",
+        "actionKey": "klaerfall_erledigen",
+        "commandEndpoint": "/api/v1/pos/klaerfaelle/{entity_id}/erledigen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "pos.verkauf.write",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": false,
+        "dangerLevel": "moderate"
       }
     },
     {

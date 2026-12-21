@@ -70,6 +70,12 @@ class OffenerTagOut(BaseModel):
     bewegungen: list[BewegungOut]
 
 
+class TseAusfallOut(BaseModel):
+    beginn: datetime
+    grund: str
+    vorgaenge: int = Field(description="Vorgaenge ohne Signatur seit Beginn des Ausfalls")
+
+
 class KassentagStandOut(BaseModel):
     kasse: str
     heute: date
@@ -78,6 +84,7 @@ class KassentagStandOut(BaseModel):
     heute_abgeschlossen: bool
     vortag_bestand: Optional[Decimal] = Field(default=None, description="Anfangsbestand beim naechsten Oeffnen")
     hinderung: Optional[str] = Field(default=None, description="Grund, warum kein neuer Vorgang beginnt")
+    tse_ausfall: Optional[TseAusfallOut] = Field(default=None, description="Laufender TSE-Ausfall der Kasse")
 
 
 class AbschlussZeileOut(BaseModel):
@@ -108,6 +115,7 @@ class AbschlussOut(AbschlussZeileOut):
     steuern: Optional[dict[str, Decimal]] = Field(default=None, description="Bruttoumsatz je Steuersatz")
     zaehlung: Optional[dict[str, int]] = None
     bewegungen: list[BewegungOut]
+    ohne_tse: int = Field(default=0, description="Vorgaenge des Tages ohne Signatur (TSE-Ausfall)")
     verkaeufer: dict[str, Optional[str]]
 
 

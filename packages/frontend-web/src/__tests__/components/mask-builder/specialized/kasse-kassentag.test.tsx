@@ -134,7 +134,7 @@ describe('Kassentag', () => {
     const druck = vi.spyOn(bonDrucker, 'druckeZBon').mockResolvedValueOnce()
     fireEvent.click(d.getByRole('button', { name: 'Z-Bon drucken' }))
     await waitFor(() => expect(druck).toHaveBeenCalledWith(abschluss))
-    fireEvent.click(d.getByRole('button', { name: 'Schließen' }))
+    fireEvent.click(d.getByRole('button', { name: 'Fertig' }))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
