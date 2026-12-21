@@ -86,3 +86,9 @@ return plan ? (
 - Lazy Tabs only
 - `serverPagination: true` in ScreenDefinition + `onTableQueryChange` in Renderer (kein client-seitiges Slice)
 - Lookup min 2 Zeichen; `lookupEndpoint` kommt aus `dataSources` via `compileDataBindingPlan`
+
+## Funktionale Maskenergonomie
+
+[Bericht und Einführungsplan](maskenergonomie-20261221.md) sowie [Messwerte](maskenergonomie-20261221.json).
+Für neue Masken die fachliche Nutzung, Dichte, Tastaturfolge, Register und Aktionsrechte prüfen.
+Kurze Belege mit 1, 5 und 12 Positionen sowie 150 Positionen als Belastungstest unterscheiden.

@@ -10,7 +10,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
-## M2-ERGONOMIE-DICHTE-20261221 — reserviert, Codex
+## M2-ERGONOMIE-DICHTE-20261221 — zur CI-Abnahme, Codex
 
 Forschungsbericht, density.css und Dichteprüfung. Scrollvertrag separat in #459.
 
