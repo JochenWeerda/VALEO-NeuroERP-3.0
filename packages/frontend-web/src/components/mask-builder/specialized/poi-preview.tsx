@@ -2,6 +2,13 @@ import { PoiMap } from './poi-map'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { parsePoiImport, type PoiImport } from '@/lib/maps/poi-import'
 
+const issueLimit = 10
+const issueLabels = {
+  feature: 'Ungültiger GeoJSON-Eintrag',
+  geometry: 'Genau ein Punkt erforderlich',
+  coordinates: 'Ungültige Koordinaten',
+}
+
 function attributeText(values: Record<string, unknown>): string {
   try {
     return JSON.stringify(values)
@@ -56,6 +63,14 @@ export function PoiPreview(): JSX.Element {
       ? `${data.accepted} gültig · ${data.rejected} verworfen · ${count} sichtbar`
       : 'KML oder GeoJSON bis 20 MB. Die Vorschau bleibt lokal.')}</p>
     {data && <>
+      {data.issues.length > 0 && <section aria-label="Verworfene Einträge">
+        <h3>Verworfene Einträge in Dateireihenfolge</h3>
+        <ul>
+          {data.issues.slice(0, issueLimit).map(issue =>
+            <li key={issue.item}>Eintrag {issue.item} – {issueLabels[issue.reason]}</li>)}
+        </ul>
+        {data.issues.length > issueLimit && <p>Weitere verworfene Einträge: {data.issues.length - issueLimit}</p>}
+      </section>}
       <fieldset className="grid gap-2 sm:grid-cols-2">
         <legend>Ebenen</legend>
         {data.layers.length > 1 && <div className="flex gap-3 sm:col-span-2">
