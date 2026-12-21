@@ -18769,6 +18769,232 @@
         "title": "AuftragsbestaetigungAnlage",
         "type": "object"
       },
+      "AufzeichnungListeOut": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AufzeichnungOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "unvollstaendig": {
+            "title": "Unvollstaendig",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "unvollstaendig"
+        ],
+        "title": "AufzeichnungListeOut",
+        "type": "object"
+      },
+      "AufzeichnungOut": {
+        "properties": {
+          "art": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Art"
+          },
+          "artikelnummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artikelnummer"
+          },
+          "beleg_id": {
+            "title": "Beleg Id",
+            "type": "string"
+          },
+          "beleg_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beleg Nr"
+          },
+          "bezeichnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezeichnung"
+          },
+          "charge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge"
+          },
+          "datum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datum"
+          },
+          "doc_type": {
+            "title": "Doc Type",
+            "type": "string"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "fehlt": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fehlt",
+            "type": "array"
+          },
+          "kategorie": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kategorie"
+          },
+          "kg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kg"
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Menge"
+          },
+          "nummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nummer"
+          },
+          "partner": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner"
+          },
+          "partner_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Nr"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "richtung": {
+            "enum": [
+              "eingang",
+              "ausgang"
+            ],
+            "title": "Richtung",
+            "type": "string"
+          },
+          "sortenbezeichnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sortenbezeichnung"
+          },
+          "storniert": {
+            "title": "Storniert",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "beleg_id",
+          "doc_type",
+          "richtung",
+          "position",
+          "storniert",
+          "fehlt"
+        ],
+        "title": "AufzeichnungOut",
+        "type": "object"
+      },
       "AusfuehrungOut": {
         "properties": {
           "ausfuehrungs_datum": {
@@ -67650,6 +67876,24 @@
           "entity"
         ],
         "title": "ExportListRequest",
+        "type": "object"
+      },
+      "ExportOut": {
+        "properties": {
+          "csv": {
+            "title": "Csv",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          }
+        },
+        "required": [
+          "csv",
+          "filename"
+        ],
+        "title": "ExportOut",
         "type": "object"
       },
       "ExportServiceOut": {
@@ -407073,6 +407317,180 @@
         "tags": [
           "runtime",
           "operations"
+        ]
+      }
+    },
+    "/api/v1/saatgut/aufzeichnungen": {
+      "get": {
+        "operationId": "liste_api_v1_saatgut_aufzeichnungen_get",
+        "parameters": [
+          {
+            "description": "Beginn, Vorgabe 1. Januar",
+            "in": "query",
+            "name": "von",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Beginn, Vorgabe 1. Januar",
+              "title": "Von"
+            }
+          },
+          {
+            "description": "Ende, Vorgabe heute",
+            "in": "query",
+            "name": "bis",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Ende, Vorgabe heute",
+              "title": "Bis"
+            }
+          },
+          {
+            "in": "query",
+            "name": "richtung",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "eingang",
+                    "ausgang"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Richtung"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AufzeichnungListeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Zeitraum oder Richtung ungueltig"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ein- und Ausgaenge von Saatgut (SaatAufzV)",
+        "tags": [
+          "Saatgut"
+        ]
+      }
+    },
+    "/api/v1/saatgut/aufzeichnungen/export": {
+      "get": {
+        "operationId": "export_api_v1_saatgut_aufzeichnungen_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "von",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Von"
+            }
+          },
+          {
+            "in": "query",
+            "name": "bis",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bis"
+            }
+          },
+          {
+            "in": "query",
+            "name": "richtung",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "eingang",
+                    "ausgang"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Richtung"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Zeitraum oder Richtung ungueltig"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Aufzeichnungen als CSV (Saatgutverkehrskontrolle)",
+        "tags": [
+          "Saatgut"
         ]
       }
     },

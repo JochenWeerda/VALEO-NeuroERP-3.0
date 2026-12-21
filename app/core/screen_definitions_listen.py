@@ -4798,6 +4798,50 @@ def build_agrar_psm_beratung_liste() -> dict[str, Any]:
         prompts=['Welche Mittel fuer Weizen?'],
         no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
     )
+_SAATGUT_AUFZEICHNUNGEN = "agrar/saatgut/aufzeichnungen"
+
+
+def build_agrar_saatgut_aufzeichnungen_liste() -> dict[str, Any]:
+    """Ein- und Ausgaenge von Saatgut nach SaatAufzV aus den freigegebenen Belegen (S1a); Zeile fuehrt zum Beleg."""
+    return _liste(
+        screen_id=_SAATGUT_AUFZEICHNUNGEN, domain="agrar", title="Saatgut-Aufzeichnungen",
+        subtitle="Ein- und Ausgaenge nach SaatAufzV", endpoint="/api/v1/saatgut/aufzeichnungen",
+        row_route="/belege/{doc_type}/{beleg_id}", bundle="agrar",
+        columns=[
+            {"key": "datum", "label": "Tag", "renderKind": "date", "sortable": True, "priority": "primary"},
+            {"key": "richtung", "label": "Richtung", "renderKind": "status", "filterable": True, "priority": "primary"},
+            {"key": "beleg_nr", "label": "Beleg", "filterable": True, "priority": "secondary"},
+            {"key": "partner", "label": "Lieferant / Empfaenger", "filterable": True, "priority": "primary"},
+            {"key": "sortenbezeichnung", "label": "Sorte", "filterable": True, "priority": "primary"},
+            {"key": "art", "label": "Art", "filterable": True, "priority": "secondary"},
+            {"key": "kategorie", "label": "Kategorie", "filterable": True, "priority": "secondary"},
+            {"key": "nummer", "label": "Anerkennungs-/Partie-Nr.", "filterable": True, "priority": "primary"},
+            {"key": "menge", "label": "Menge", "renderKind": "number", "priority": "primary"},
+            {"key": "einheit", "label": "Einheit", "priority": "secondary"},
+            {"key": "kg", "label": "kg", "renderKind": "number", "priority": "tertiary"},
+            {"key": "charge", "label": "Charge", "filterable": True, "priority": "tertiary"},
+            {"key": "fehlt", "label": "Fehlende Angaben", "filterable": True, "priority": "primary"},
+        ],
+        actions=[{
+            "key": "csv", "label": "CSV fuer die Saatgutverkehrskontrolle", "kind": "secondary", "dangerLevel": "safe",
+            "permission": "agrar.saatgut.aufzeichnung.export",
+            "localEffect": "download",
+            "download": {"endpoint": "/api/v1/saatgut/aufzeichnungen/export", "contentField": "csv",
+                         "filenameField": "filename", "mediaType": "text/csv;charset=utf-8"},
+            "inputFields": [
+                {"key": "von", "label": "Von", "type": "date"},
+                {"key": "bis", "label": "Bis", "type": "date"},
+                {"key": "richtung", "label": "Richtung", "type": "select",
+                 "options": [{"value": "eingang", "label": "Eingaenge"}, {"value": "ausgang", "label": "Ausgaenge"}]}],
+        }],
+        row_actions=[],
+        purpose="Aufzeichnungen ueber Ein- und Ausgaenge von Saatgut (Paragraf 1 SaatAufzV) pruefen und fuer die "
+                "Kontrolle ausgeben; gefuehrt wird ueber die Belege.",
+        prompts=["Welche Saatgutausgaenge haben keine Anerkennungsnummer?"],
+        no_workflow="Auswertung der freigegebenen Belege; geaendert wird am Beleg.",
+    )
+
+
 def build_agrar_psm_sachkunde_register_liste() -> dict[str, Any]:
     return _liste(
         screen_id="agrar/psm-sachkunde-register-liste", domain="agrar", title="PSM Sachkunde",
@@ -5501,6 +5545,7 @@ LISTEN_SCREEN_BUILDERS = {
     "agrar/psm-abgabedokumentation-liste": build_agrar_psm_abgabedokumentation_liste,
     "agrar/psm-beratung-liste": build_agrar_psm_beratung_liste,
     "agrar/psm-sachkunde-register-liste": build_agrar_psm_sachkunde_register_liste,
+    _SAATGUT_AUFZEICHNUNGEN: build_agrar_saatgut_aufzeichnungen_liste,
     "agrar/psm-wasserschutz-liste": build_agrar_psm_wasserschutz_liste,
     "agrar/saatgut-bestellungen-liste": build_agrar_saatgut_bestellungen_liste,
     "agrar/saatgut-sortenregister-liste": build_agrar_saatgut_sortenregister_liste,

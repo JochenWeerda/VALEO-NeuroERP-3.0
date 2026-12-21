@@ -239,7 +239,7 @@ def _merkmal_aktion(db: Session, tenant_id: str, art: dict[str, Any], profil: di
     if isinstance(soll, list) and m["datentyp"] == "text":
         soll = "; ".join(map(str, soll))
     try:
-        soll = artikel_vorlagen.wert_pruefen(m, soll)
+        soll = artikel_vorlagen.referenz_pruefen(db, tenant_id, m, artikel_vorlagen.wert_pruefen(m, soll))
     except ValidationFailedError as exc:
         return soll, str(exc), None
     if art["vorlage_id"]:

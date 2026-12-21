@@ -81,6 +81,8 @@ SCHREIBEN = {name: _liste(rollen) for name, rollen in {
 }.items()}
 #: Lesewege mit Einkaufspreis oder Marge haengen diese Liste an (kein Schreibrecht).
 MARGE_LESEN = _liste(MARGE_SICHT)
+#: Aufzeichnungen nach SaatAufzV (S1a): Agrarhandel, Lager, Einkauf und Verkauf - sie nennen Lieferanten und Empfaenger.
+SAATGUT_AUFZEICHNUNG = _liste((*AGRAR, *LAGER, *EINKAUF, *VERKAUF, "AGRAR_LESEN", "LAGER_LESEN"))
 
 
 def hat_marge_sicht(user: dict | None) -> bool:

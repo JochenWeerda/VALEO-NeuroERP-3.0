@@ -886,6 +886,11 @@
       "source": "alias"
     },
     {
+      "module": "@/pages/agrar/saatgut/aufzeichnungen",
+      "path": "agrar/saatgut/aufzeichnungen",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/agrar/saatgut/bestellung",
       "path": "agrar/saatgut/bestellung",
       "source": "auto"

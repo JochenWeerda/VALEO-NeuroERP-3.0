@@ -435,6 +435,15 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
             preferredPath: 'agrar/saatgut/sortenregister',
             mcp: { businessDomain: 'agrar', scope: 'agrar:read' },
           },
+          {
+            id: 'saatgut-aufzeichnungen',
+            label: 'Aufzeichnungen (SaatAufzV)',
+            icon: FileText,
+            module: '@/pages/agrar/saatgut/aufzeichnungen',
+            preferredPath: 'agrar/saatgut/aufzeichnungen',
+            keywords: ['saataufzv', 'saatgutaufzeichnung', 'eingang', 'ausgang', 'anerkennungsnummer', 'saatgutverkehrskontrolle'],
+            mcp: { businessDomain: 'agrar', scope: 'agrar:read' },
+          },
         ],
       },
       {

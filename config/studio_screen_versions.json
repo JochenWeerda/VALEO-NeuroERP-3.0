@@ -1597,6 +1597,17 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "agrar/saatgut/aufzeichnungen": {
+      "definition_hash": "55170d845ad26e97f0bd58c3281983d010564f70bd073510af0717154e668589",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "agrar/saatgut/formular": {
       "definition_hash": "c71eb5378a5db02bc0261e7795b1dd9835230dd9780e99965cd62197147e9902",
       "gates_passed": [
