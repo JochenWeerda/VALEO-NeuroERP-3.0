@@ -16,8 +16,9 @@ export type BonPosition = {
   gesamt_brutto: Dezimal; charge: string | null; charge_fehlt: boolean
 }
 export type Zahlung = { art: 'bar' | 'karte'; betrag: string }
+export type BonArt = 'verkauf' | 'storno' | 'retoure'
 export type Bon = {
-  id: string; nummer: string; status: string; version: number; kunde_id: string | null; kunde: string | null
+  id: string; nummer: string; art: BonArt; grund: string | null; original_nummer: string | null; status: string; version: number; kunde_id: string | null; kunde: string | null
   notiz: string | null; positionen: BonPosition[]
   steuern: { steuersatz: Dezimal; netto: Dezimal; steuer: Dezimal; brutto: Dezimal }[]
   netto: Dezimal; steuer: Dezimal; gesamt: Dezimal; zahlungen: { art: string; betrag: Dezimal }[]
@@ -32,8 +33,25 @@ export type BonBeleg = Bon & {
   verkaeufer: { name: string; strasse: string | null; plz: string | null; ort: string | null; ust_id: string | null; steuernummer: string | null }
   fehlende_angaben: string[]
 }
+export type BonZeile = {
+  id: string; nummer: string; art: BonArt; status: string; datum: string; gesamt: Dezimal; kunde: string | null
+  original_nummer: string | null
+}
+export type RestPosition = {
+  position: number; artikelnummer: string; bezeichnung: string | null; einheit: string | null; charge: string | null
+  menge: Dezimal; gesamt_brutto: Dezimal; rest_menge: Dezimal; rest_brutto: Dezimal
+}
+export type RuecknahmeStand = {
+  id: string; nummer: string; status: string; gesamt: Dezimal; positionen: RestPosition[]; hinderung: string | null
+  storno_moeglich: boolean; karte_offen: Dezimal
+  ruecknahmen: { id: string; nummer: string; art: 'storno' | 'retoure'; status: string; gesamt: Dezimal }[]
+}
+export type RuecknahmeEingabe = {
+  art: 'storno' | 'retoure'; vorgang: string; grund: string; erstattung: 'bar' | 'karte'
+  positionen: { position: number; menge: string; einlagern: boolean }[]
+}
 export type OffenerBon = {
-  id: string; doc_number: string; total_gross: Dezimal; created_at: string; kunde: string | null; notiz: string | null
+  id: string; art: BonArt; doc_number: string; total_gross: Dezimal; created_at: string; kunde: string | null; notiz: string | null
   positionen: number; signiert: boolean
 }
 export type SachkundeVorlage = {
@@ -55,6 +73,12 @@ export const posApi = {
   offene: async (): Promise<OffenerBon[]> => (await apiClient.get<OffenerBon[]>(`${WEG}/offene`)).data,
   bon: async (id: string): Promise<Bon> => (await apiClient.get<Bon>(bonWeg(id))).data,
   beleg: async (id: string): Promise<BonBeleg> => (await apiClient.get<BonBeleg>(`${bonWeg(id)}/beleg`)).data,
+  bons: async (suche: string, signal?: AbortSignal): Promise<BonZeile[]> =>
+    (await apiClient.get<BonZeile[]>(`${WEG}/bons`, { params: { suche: suche || undefined }, signal })).data,
+  ruecknahmeStand: async (id: string): Promise<RuecknahmeStand> => (await apiClient.get<RuecknahmeStand>(`${bonWeg(id)}/ruecknahme`)).data,
+  zuruecknehmen: async (id: string, angaben: RuecknahmeEingabe): Promise<Bon> =>
+    (await apiClient.post<Bon>(`${bonWeg(id)}/ruecknahme`, angaben)).data,
+  ruecknahmeFortsetzen: async (id: string): Promise<Bon> => (await apiClient.post<Bon>(`${bonWeg(id)}/ruecknahme-fortsetzen`)).data,
   beginnen: async (positionen: PositionEingabe[], kunde: string | null): Promise<Bon> =>
     (await apiClient.post<Bon>(WEG, { positionen, kunde_id: kunde })).data,
   positionen: async (bon: Bon, positionen: PositionEingabe[]): Promise<Bon> =>

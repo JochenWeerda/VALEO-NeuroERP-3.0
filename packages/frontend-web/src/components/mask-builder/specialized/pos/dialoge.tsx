@@ -8,7 +8,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import type { Kasse } from './use-kasse'
 import { ausCent, cent, eingabe, euro, zahl, type BonPosition, type OffenerBon, type SachkundeVorlage, type Zahlung } from './pos-api'
 
-function Feld({ id, titel, hinweis, children }: { id: string; titel: string; hinweis?: string; children: ReactNode }): JSX.Element {
+export function Feld({ id, titel, hinweis, children }: { id: string; titel: string; hinweis?: string; children: ReactNode }): JSX.Element {
   return (
     <div className="space-y-1">
       <Label htmlFor={id}>{titel}</Label>
@@ -39,7 +39,7 @@ function Rahmen({ titel, text, zu, senden, children, knoepfe }: {
 }
 
 /** Schließt nach Erfolg; bei Ablehnung bleibt die Eingabe stehen (die Meldung zeigt der Ablauf). */
-const danach = async (ergebnis: Promise<boolean>, zu: () => void): Promise<void> => { if (await ergebnis) zu() }
+export const danach = async (ergebnis: Promise<boolean>, zu: () => void): Promise<void> => { if (await ergebnis) zu() }
 
 export function PositionDialog({ kasse, position, zu }: { kasse: Kasse; position: BonPosition; zu: () => void }): JSX.Element {
   const [menge, setMenge] = useState(zahl(position.menge).replace(/\./g, ''))
@@ -239,7 +239,8 @@ export function OffeneDialog({ kasse, offene, zu }: { kasse: Kasse; offene: Offe
                   <span className="block font-semibold">{o.notiz ?? o.kunde ?? o.doc_number}</span>
                   <span className="block text-sm text-muted-foreground">
                     {o.doc_number} · {new Date(o.created_at).toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' })} · {o.positionen} Pos.
-                    {o.signiert ? ' · bezahlt, Abschluss fehlt' : ''}
+                    {o.art === 'verkauf' ? '' : ' · Rücknahme nicht abgeschlossen'}
+                    {o.signiert && o.art === 'verkauf' ? ' · bezahlt, Abschluss fehlt' : ''}
                   </span>
                 </span>
                 <span className="tabular-nums">{euro(o.total_gross)}</span>

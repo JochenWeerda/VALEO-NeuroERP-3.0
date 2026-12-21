@@ -97,6 +97,8 @@ const STATUS_LABELS: Record<string, string> = {
   auslaufend: 'Laeuft aus',
   stillgelegt: 'Stillgelegt',
   storniert: 'Storniert',
+  storno: 'Storno',
+  retoure: 'Rückgabe',
 }
 
 export function statusLabel(value: string): string {

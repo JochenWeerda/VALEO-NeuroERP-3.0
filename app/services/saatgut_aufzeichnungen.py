@@ -25,7 +25,8 @@ from typing import Any, Optional
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-EINGANG = ("goods_receipt",)
+#: Eine Rueckgabe an der Kasse ist ein Eingang; ein stornierter Bon bleibt als storniert stehen.
+EINGANG = ("goods_receipt", "pos_retoure")
 AUSGANG = ("sales_delivery", "pos_receipt", "sales_invoice")
 RICHTUNGEN = ("eingang", "ausgang")
 MAX_ZEILEN = 5000
@@ -33,7 +34,7 @@ MAX_ZEILEN = 5000
 _SQL = (
     "SELECT h.id AS beleg_id, h.doc_type, h.doc_number AS beleg_nr, h.status, "
     "       (h.document_date AT TIME ZONE 'Europe/Berlin')::date AS datum, "
-    "       CASE WHEN h.doc_type = 'goods_receipt' THEN 'eingang' ELSE 'ausgang' END AS richtung, "
+    "       CASE WHEN h.doc_type IN ('goods_receipt', 'pos_retoure') THEN 'eingang' ELSE 'ausgang' END AS richtung, "
     "       COALESCE(l.firmenname, NULLIF(bps.name_1, ''), NULLIF(bp.name_1, ''), c.company_name) AS partner, "
     "       COALESCE(l.lieferantennummer, bps.partner_number, c.customer_number, h.supplier_id, h.customer_id) "
     "       AS partner_nr, "
@@ -63,10 +64,12 @@ _SQL = (
     "     ORDER BY (lot.id = i.batch_id) DESC LIMIT 1) p ON TRUE "
     "LEFT JOIN domain_docflow.document_items qi ON qi.tenant_id = i.tenant_id AND qi.id = i.source_line_id "
     "LEFT JOIN domain_docflow.document_headers q ON q.tenant_id = qi.tenant_id AND q.id = qi.header_id "
-    "WHERE i.tenant_id = :t AND h.doc_type IN ('goods_receipt', 'sales_delivery', 'pos_receipt', 'sales_invoice') "
+    "WHERE i.tenant_id = :t AND h.doc_type IN ('goods_receipt', 'pos_retoure', 'sales_delivery', 'pos_receipt', "
+    "      'sales_invoice') "
     "  AND h.status NOT IN ('draft', 'cancelled') AND h.deleted_at IS NULL "
     "  AND (h.document_date AT TIME ZONE 'Europe/Berlin')::date BETWEEN :von AND :bis "
-    "  AND (CAST(:richtung AS text) IS NULL OR (h.doc_type = 'goods_receipt') = (CAST(:richtung AS text) = 'eingang')) "
+    "  AND (CAST(:richtung AS text) IS NULL "
+    "       OR (h.doc_type IN ('goods_receipt', 'pos_retoure')) = (CAST(:richtung AS text) = 'eingang')) "
     # Rechnung aus einem Lieferschein oder Bon: der Ausgang steht schon beim Vorgaenger.
     # COALESCE: ohne Vorgaenger ist q NULL - NOT (... AND NULL) waere NULL und striche die Zeile.
     "  AND NOT COALESCE(h.doc_type = 'sales_invoice' AND q.doc_type IN ('sales_delivery', 'pos_receipt') "

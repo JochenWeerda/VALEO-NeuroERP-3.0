@@ -25519,7 +25519,7 @@
     },
     {
       "mask_id": "pos/retoure",
-      "title": "Retoure",
+      "title": "Rückgaben und Stornos",
       "domain": "pos",
       "process_keys": [],
       "rollout_route": "/mask-rollout/pos__retoure/:entityId",
@@ -25545,7 +25545,7 @@
     },
     {
       "mask_id": "pos/suspended-sales",
-      "title": "Suspended sales",
+      "title": "Offene Bons",
       "domain": "pos",
       "process_keys": [],
       "rollout_route": "/mask-rollout/pos__suspended-sales/:entityId",
@@ -25680,6 +25680,28 @@
           "requiresConfirmation": false,
           "permission": "pos.verkauf.write",
           "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/abschliessen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "ruecknahme_buchen",
+          "label": "Rückgabe oder Storno buchen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/ruecknahme",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "ruecknahme_fortsetzen",
+          "label": "Rücknahme abschließen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/ruecknahme-fortsetzen",
           "method": "POST",
           "stubReason": null
         }

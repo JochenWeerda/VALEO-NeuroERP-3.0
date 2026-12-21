@@ -27823,6 +27823,15 @@
       },
       "BonBelegOut": {
         "properties": {
+          "art": {
+            "enum": [
+              "verkauf",
+              "storno",
+              "retoure"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
           "fehlende_angaben": {
             "description": "Pflichtangaben nach § 6 KassenSichV, die nicht gepflegt sind",
             "items": {
@@ -27845,6 +27854,18 @@
           "gesamt": {
             "title": "Gesamt",
             "type": "string"
+          },
+          "grund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Grund der Ruecknahme",
+            "title": "Grund"
           },
           "id": {
             "title": "Id",
@@ -27890,6 +27911,28 @@
           "nummer": {
             "title": "Nummer",
             "type": "string"
+          },
+          "original_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Id"
+          },
+          "original_nummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Nummer"
           },
           "positionen": {
             "items": {
@@ -27955,6 +27998,7 @@
         "required": [
           "id",
           "nummer",
+          "art",
           "status",
           "version",
           "positionen",
@@ -27972,6 +28016,15 @@
       },
       "BonOut": {
         "properties": {
+          "art": {
+            "enum": [
+              "verkauf",
+              "storno",
+              "retoure"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
           "gegeben": {
             "anyOf": [
               {
@@ -27986,6 +28039,18 @@
           "gesamt": {
             "title": "Gesamt",
             "type": "string"
+          },
+          "grund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Grund der Ruecknahme",
+            "title": "Grund"
           },
           "id": {
             "title": "Id",
@@ -28031,6 +28096,28 @@
           "nummer": {
             "title": "Nummer",
             "type": "string"
+          },
+          "original_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Id"
+          },
+          "original_nummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Nummer"
           },
           "positionen": {
             "items": {
@@ -28093,6 +28180,7 @@
         "required": [
           "id",
           "nummer",
+          "art",
           "status",
           "version",
           "positionen",
@@ -28364,6 +28452,94 @@
           "betrag"
         ],
         "title": "BonZahlungOut",
+        "type": "object"
+      },
+      "BonZeileOut": {
+        "properties": {
+          "art": {
+            "enum": [
+              "verkauf",
+              "storno",
+              "retoure"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
+          "datum": {
+            "format": "date-time",
+            "title": "Datum",
+            "type": "string"
+          },
+          "gesamt": {
+            "title": "Gesamt",
+            "type": "string"
+          },
+          "grund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grund"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kassiert_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kassiert Von"
+          },
+          "kunde": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kunde"
+          },
+          "nummer": {
+            "title": "Nummer",
+            "type": "string"
+          },
+          "original_nummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Nummer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nummer",
+          "art",
+          "status",
+          "datum",
+          "gesamt"
+        ],
+        "title": "BonZeileOut",
         "type": "object"
       },
       "BonusCorrectionIn": {
@@ -123110,6 +123286,15 @@
       },
       "OffenerBonOut": {
         "properties": {
+          "art": {
+            "enum": [
+              "verkauf",
+              "storno",
+              "retoure"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -123182,6 +123367,7 @@
         },
         "required": [
           "id",
+          "art",
           "doc_number",
           "total_gross",
           "created_at",
@@ -152352,6 +152538,77 @@
         "title": "RequirementProfileOut",
         "type": "object"
       },
+      "RestPositionOut": {
+        "properties": {
+          "artikelnummer": {
+            "title": "Artikelnummer",
+            "type": "string"
+          },
+          "bezeichnung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bezeichnung"
+          },
+          "charge": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
+          },
+          "gesamt_brutto": {
+            "title": "Gesamt Brutto",
+            "type": "string"
+          },
+          "menge": {
+            "title": "Menge",
+            "type": "string"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "rest_brutto": {
+            "title": "Rest Brutto",
+            "type": "string"
+          },
+          "rest_menge": {
+            "title": "Rest Menge",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position",
+          "artikelnummer",
+          "menge",
+          "gesamt_brutto",
+          "rest_menge",
+          "rest_brutto"
+        ],
+        "title": "RestPositionOut",
+        "type": "object"
+      },
       "RestoreRequest": {
         "description": "Restore-Request (JSON-String der wiederherzustellenden Policies).",
         "properties": {
@@ -152393,179 +152650,6 @@
           }
         },
         "title": "ResumeRequest",
-        "type": "object"
-      },
-      "RetourPosition": {
-        "properties": {
-          "artikelnr": {
-            "minLength": 1,
-            "title": "Artikelnr",
-            "type": "string"
-          },
-          "bezeichnung": {
-            "title": "Bezeichnung",
-            "type": "string"
-          },
-          "ean": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ean"
-          },
-          "einzelpreis": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Einzelpreis"
-          },
-          "grund": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Grund"
-          },
-          "menge": {
-            "exclusiveMinimum": 0.0,
-            "title": "Menge",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "artikelnr",
-          "bezeichnung",
-          "einzelpreis",
-          "menge"
-        ],
-        "title": "RetourPosition",
-        "type": "object"
-      },
-      "RetourRequest": {
-        "properties": {
-          "gesamt": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Gesamt"
-          },
-          "kassierer": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Kassierer"
-          },
-          "original_bon_nr": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Original Bon Nr"
-          },
-          "positionen": {
-            "items": {
-              "$ref": "#/components/schemas/RetourPosition"
-            },
-            "minItems": 1,
-            "title": "Positionen",
-            "type": "array"
-          },
-          "vorgang_id": {
-            "maxLength": 100,
-            "minLength": 8,
-            "title": "Vorgang Id",
-            "type": "string"
-          },
-          "zahlungsrueckerstattung": {
-            "default": "bar",
-            "title": "Zahlungsrueckerstattung",
-            "type": "string"
-          }
-        },
-        "required": [
-          "vorgang_id",
-          "positionen",
-          "gesamt"
-        ],
-        "title": "RetourRequest",
-        "type": "object"
-      },
-      "RetourResponse": {
-        "properties": {
-          "gesamt": {
-            "title": "Gesamt",
-            "type": "number"
-          },
-          "message": {
-            "title": "Message",
-            "type": "string"
-          },
-          "retoure_bon_nr": {
-            "title": "Retoure Bon Nr",
-            "type": "string"
-          },
-          "retoure_id": {
-            "title": "Retoure Id",
-            "type": "string"
-          },
-          "signatur_zaehler": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Signatur Zaehler"
-          },
-          "simuliert": {
-            "default": false,
-            "title": "Simuliert",
-            "type": "boolean"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "retoure_id",
-          "retoure_bon_nr",
-          "gesamt",
-          "status",
-          "message"
-        ],
-        "title": "RetourResponse",
         "type": "object"
       },
       "RetryEventIn": {
@@ -155011,6 +155095,42 @@
         "title": "RoundingMode",
         "type": "string"
       },
+      "RueckgabePositionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "einlagern": {
+            "default": true,
+            "description": "Ware ist wieder verkaeuflich und geht ins Lager",
+            "title": "Einlagern",
+            "type": "boolean"
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 1000000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Menge"
+          },
+          "position": {
+            "description": "Position des Originalbons",
+            "minimum": 1.0,
+            "title": "Position",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "position",
+          "menge"
+        ],
+        "title": "RueckgabePositionIn",
+        "type": "object"
+      },
       "RuecklagenzeileOut": {
         "properties": {
           "anfang": {
@@ -155116,6 +155236,179 @@
           "text"
         ],
         "title": "RueckmeldungCreate",
+        "type": "object"
+      },
+      "RuecknahmeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "art": {
+            "enum": [
+              "retoure",
+              "storno"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
+          "erstattung": {
+            "default": "bar",
+            "description": "Ein Storno geht auf die Zahlwege des Bons",
+            "enum": [
+              "bar",
+              "karte"
+            ],
+            "title": "Erstattung",
+            "type": "string"
+          },
+          "grund": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Grund",
+            "type": "string"
+          },
+          "positionen": {
+            "description": "Fuer die Rueckgabe; ein Storno nimmt den ganzen Bon zurueck",
+            "items": {
+              "$ref": "#/components/schemas/RueckgabePositionIn"
+            },
+            "maxItems": 200,
+            "title": "Positionen",
+            "type": "array"
+          },
+          "vorgang": {
+            "description": "Je Ruecknahme einmal erzeugt; bucht nur einmal",
+            "maxLength": 100,
+            "minLength": 8,
+            "title": "Vorgang",
+            "type": "string"
+          }
+        },
+        "required": [
+          "art",
+          "vorgang",
+          "grund"
+        ],
+        "title": "RuecknahmeIn",
+        "type": "object"
+      },
+      "RuecknahmeStandOut": {
+        "properties": {
+          "bezahlt_am": {
+            "format": "date-time",
+            "title": "Bezahlt Am",
+            "type": "string"
+          },
+          "gesamt": {
+            "title": "Gesamt",
+            "type": "string"
+          },
+          "hinderung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Grund, warum keine Ruecknahme moeglich ist",
+            "title": "Hinderung"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "karte_offen": {
+            "description": "Betrag, der auf die Karte zurueckgehen kann",
+            "title": "Karte Offen",
+            "type": "string"
+          },
+          "kunde": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kunde"
+          },
+          "nummer": {
+            "title": "Nummer",
+            "type": "string"
+          },
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/RestPositionOut"
+            },
+            "title": "Positionen",
+            "type": "array"
+          },
+          "ruecknahmen": {
+            "items": {
+              "$ref": "#/components/schemas/RuecknahmeZeileOut"
+            },
+            "title": "Ruecknahmen",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "storno_moeglich": {
+            "title": "Storno Moeglich",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "nummer",
+          "status",
+          "gesamt",
+          "bezahlt_am",
+          "positionen",
+          "storno_moeglich",
+          "karte_offen",
+          "ruecknahmen"
+        ],
+        "title": "RuecknahmeStandOut",
+        "type": "object"
+      },
+      "RuecknahmeZeileOut": {
+        "properties": {
+          "art": {
+            "enum": [
+              "storno",
+              "retoure"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
+          "gesamt": {
+            "title": "Gesamt",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "nummer": {
+            "title": "Nummer",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nummer",
+          "art",
+          "status",
+          "gesamt"
+        ],
+        "title": "RuecknahmeZeileOut",
         "type": "object"
       },
       "RuestlisteBearbeiten": {
@@ -383592,128 +383885,6 @@
         ]
       }
     },
-    "/api/v1/pos/retoure": {
-      "post": {
-        "description": "Warenrueckgabe: signierter Kassenbeleg mit negativen Betraegen, danach Bestandszugang je Position.",
-        "operationId": "create_retoure_api_v1_pos_retoure_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RetourRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RetourResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Retoure anlegen",
-        "tags": [
-          "pos",
-          "retoure"
-        ]
-      }
-    },
-    "/api/v1/pos/suspended-sales": {
-      "get": {
-        "description": "Liste pausierter Verkauefe aus dem Document-Store (Typ pos_suspended_sale).",
-        "operationId": "list_suspended_sales_api_v1_pos_suspended_sales_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/CompatBridgeOut"
-                  },
-                  "title": "Response List Suspended Sales Api V1 Pos Suspended Sales Get",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Suspended sales auflisten",
-        "tags": [
-          "compat",
-          "pos"
-        ]
-      }
-    },
-    "/api/v1/pos/suspended-sales/{sale_id}": {
-      "delete": {
-        "description": "Pausierten Verkauf loeschen — entfernt aus Document-Store.",
-        "operationId": "delete_suspended_sale_api_v1_pos_suspended_sales__sale_id__delete",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "sale_id",
-            "required": true,
-            "schema": {
-              "title": "Sale Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Suspended sale löschen",
-        "tags": [
-          "compat",
-          "pos"
-        ]
-      }
-    },
     "/api/v1/pos/tagesabschluss": {
       "post": {
         "description": "POS Tagesabschluss buchen — schreibt in abschluss_checklisten UND erzeugt FiBu-Journal-Einträge.",
@@ -383927,6 +384098,104 @@
           }
         ],
         "summary": "Kassenartikel zu Nummer oder Strichcode",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/verkauf/bons": {
+      "get": {
+        "operationId": "bons_api_v1_pos_verkauf_bons_get",
+        "parameters": [
+          {
+            "description": "Bonnummer oder Kunde",
+            "in": "query",
+            "name": "suche",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Bonnummer oder Kunde",
+              "title": "Suche"
+            }
+          },
+          {
+            "in": "query",
+            "name": "art",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "verkauf",
+                    "ruecknahme"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Art"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BonZeileOut"
+                  },
+                  "title": "Response Bons Api V1 Pos Verkauf Bons Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Abgeschlossene Bons (Nachdruck, Ruecknahme)",
         "tags": [
           "pos"
         ]
@@ -384529,6 +384798,170 @@
           }
         ],
         "summary": "Positionen des offenen Bons ersetzen",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/verkauf/{bon_id}/ruecknahme": {
+      "get": {
+        "operationId": "ruecknahme_stand_api_v1_pos_verkauf__bon_id__ruecknahme_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bon_id",
+            "required": true,
+            "schema": {
+              "title": "Bon Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RuecknahmeStandOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Restmengen des Bons fuer Rueckgabe oder Storno",
+        "tags": [
+          "pos"
+        ]
+      },
+      "post": {
+        "operationId": "zuruecknehmen_api_v1_pos_verkauf__bon_id__ruecknahme_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bon_id",
+            "required": true,
+            "schema": {
+              "title": "Bon Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RuecknahmeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ware zuruecknehmen oder Bon stornieren (eigene TSE-Signatur)",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/verkauf/{bon_id}/ruecknahme-fortsetzen": {
+      "post": {
+        "operationId": "ruecknahme_fortsetzen_api_v1_pos_verkauf__bon_id__ruecknahme_fortsetzen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bon_id",
+            "required": true,
+            "schema": {
+              "title": "Bon Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Angefangene Ruecknahme signieren und buchen",
         "tags": [
           "pos"
         ]

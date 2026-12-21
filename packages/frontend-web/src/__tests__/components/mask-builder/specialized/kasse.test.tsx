@@ -26,7 +26,7 @@ const KACHELN = [
 function bon(positionen: PositionEingabe[], mehr: Partial<Bon> = {}): Bon {
   const gesamt = positionen.reduce((s, p) => s + Number(p.menge) * 9.98, 0).toFixed(2)
   return {
-    id: 'b1', nummer: 'POS-1', status: 'draft', version: 1, kunde_id: null, kunde: null, notiz: null,
+    id: 'b1', nummer: 'POS-1', art: 'verkauf', grund: null, original_nummer: null, status: 'draft', version: 1, kunde_id: null, kunde: null, notiz: null,
     positionen: positionen.map((p, i) => ({
       position: i + 1, artikelnummer: p.artikelnummer, bezeichnung: 'Drahtzange', menge: p.menge, einheit: 'Stk', preis_brutto: '9.98',
       rabatt_prozent: p.rabatt_prozent ?? '0', rabatt_gewaehlt: p.rabatt_prozent, steuersatz: '19', gesamt_brutto: gesamt, charge: p.charge, charge_fehlt: false,
@@ -47,6 +47,17 @@ const beleg: BonBeleg = {
   fehlende_angaben: ['Straße des Unternehmens'],
 }
 
+const rueckgabe: Bon = {
+  ...bon([{ artikelnummer: 'A1', menge: '-2', rabatt_prozent: null, charge: null }]), id: 'r1', nummer: 'PRT-1', art: 'retoure',
+  status: 'completed', grund: 'Ware defekt', original_nummer: 'POS-1', gesamt: '-19.95', zahlungen: [{ art: 'bar', betrag: '-19.95' }],
+}
+const position = { artikelnummer: 'A1', bezeichnung: 'Drahtzange', einheit: 'Stk', charge: null }
+const stand = {
+  id: 'b1', nummer: 'POS-1', status: 'completed', kunde: null, gesamt: '29.93', bezahlt_am: '2026-12-21T10:02:00Z', hinderung: null,
+  storno_moeglich: true, karte_offen: '0', ruecknahmen: [],
+  positionen: [{ ...position, position: 1, menge: '3.000', gesamt_brutto: '29.93', rest_menge: '3.000', rest_brutto: '29.93' }],
+}
+
 let offene: unknown[]
 
 beforeEach(() => {
@@ -58,6 +69,10 @@ beforeEach(() => {
     if (url === `${WEG}/offene`) return Promise.resolve({ data: offene })
     if (url === `${WEG}/artikel`) return Promise.resolve({ data: { artikelnummer: 'A1', bezeichnung: 'Drahtzange', einheit: 'Stk', code_einheit: null } })
     if (url === `${WEG}/b1/beleg`) return Promise.resolve({ data: beleg })
+    if (url === `${WEG}/r1/beleg`) return Promise.resolve({ data: { ...beleg, ...rueckgabe } })
+    if (url === `${WEG}/bons`) return Promise.resolve({ data: [
+      { id: 'b1', nummer: 'POS-1', art: 'verkauf', status: 'completed', datum: '2026-12-21T10:02:00Z', gesamt: '29.93', kunde: null, original_nummer: null }] })
+    if (url === `${WEG}/b1/ruecknahme`) return Promise.resolve({ data: stand })
     return Promise.reject(new Error(`unerwartet: ${url}`))
   })
   post.mockImplementation((url: string, rumpf: { positionen: PositionEingabe[] }) => {
@@ -198,5 +213,64 @@ describe('Kasseneingabe und Bondruck', () => {
     expect(druck).toContain('Söhne')
     expect(druck).toContain('V0;Kasse;77')
     expect(druck.split('\n').filter((z) => /^[ -~]+$/.test(z)).every((z) => z.length <= 42)).toBe(true)
+  })
+})
+
+describe('Rückgabe und Storno', () => {
+  const oeffneBon = async (): Promise<HTMLElement> => {
+    oeffne()
+    fireEvent.click(screen.getByRole('button', { name: 'Rückgabe' }))
+    const dialog = await screen.findByRole('dialog')
+    fireEvent.click(await within(dialog).findByRole('button', { name: /POS-1/ }))
+    await within(dialog).findByText('Was kommt zurück?')
+    return dialog
+  }
+
+  it('erstattet die gewählte Menge und wiederholt nach einem Ausfall denselben Vorgang', async () => {
+    const dialog = await oeffneBon()
+    expect(within(dialog).getByRole('button', { name: /erstatten$/ })).toBeDisabled()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Drahtzange: mehr' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Drahtzange: mehr' }))
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Ware defekt' }))
+    const buchen = within(dialog).getByRole('button', { name: /19,95.*erstatten$/ })
+
+    post.mockRejectedValueOnce({ response: { status: 503, data: { detail: 'TSE: aus' } } })
+    fireEvent.click(buchen)
+    await waitFor(() => expect(meldung.error).toHaveBeenCalled())
+    post.mockResolvedValueOnce({ data: rueckgabe })
+    await waitFor(() => expect(buchen).toBeEnabled())
+    fireEvent.click(buchen)
+    expect(await screen.findByText('Rückgabe PRT-1 gebucht')).toBeInTheDocument()
+
+    const [erster, zweiter] = post.mock.calls
+    expect(erster[0]).toBe(`${WEG}/b1/ruecknahme`)
+    expect(erster[1]).toMatchObject({ art: 'retoure', grund: 'Ware defekt', erstattung: 'bar', positionen: [{ position: 1, menge: '2', einlagern: true }] })
+    expect(zweiter[1]).toEqual(erster[1]) // gleiche Vorgangskennung: der Server bucht nur einmal
+    expect(screen.getByText('Bar auszahlen').nextSibling).toHaveTextContent('19,95')
+  })
+
+  it('nimmt nicht mehr zurück, als auf dem Bon steht', async () => {
+    const dialog = await oeffneBon()
+    fireEvent.change(within(dialog).getByLabelText('Rückgabemenge Drahtzange'), { target: { value: '4' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Ware defekt' }))
+    expect(within(dialog).getByText('Menge zwischen 0 und 3.')).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: /erstatten$/ })).toBeDisabled()
+  })
+
+  it('storniert den ganzen Bon nur mit Grund', async () => {
+    const dialog = await oeffneBon()
+    const storno = within(dialog).getByRole('button', { name: /Ganzen Bon stornieren/ })
+    expect(storno).toBeDisabled()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Falsch kassiert' }))
+    post.mockResolvedValueOnce({ data: { ...rueckgabe, art: 'storno' } })
+    fireEvent.click(storno)
+    await waitFor(() => expect(post.mock.lastCall?.[1]).toMatchObject({ art: 'storno', grund: 'Falsch kassiert', positionen: [] }))
+    expect(await screen.findByText('Storno PRT-1 gebucht')).toBeInTheDocument()
+  })
+
+  it('kennzeichnet Rückgabe und Nachdruck auf dem Bon', async () => {
+    const html = await bonHtml({ ...beleg, ...rueckgabe }, { nachdruck: true })
+    for (const text of ['NACHDRUCK', 'RÜCKGABE', 'POS-1', 'Ware defekt', '-19,95']) expect(html).toContain(text)
+    expect(await bonHtml(beleg)).not.toContain('NACHDRUCK')
   })
 })

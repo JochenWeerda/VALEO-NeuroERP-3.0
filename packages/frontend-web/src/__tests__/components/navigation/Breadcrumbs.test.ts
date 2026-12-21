@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { NAV_SECTIONS, type NavItem } from '@/app/navigation/manifest'
-import { findLabelInManifest } from '@/components/navigation/Breadcrumbs'
+import { findLabelInManifest, istMenuepunkt } from '@/components/navigation/Breadcrumbs'
 
 describe('Breadcrumb manifest matching', () => {
   it('prefers the Artikel-Stammdaten entry for article maintenance routes', () => {
@@ -13,6 +13,12 @@ describe('Breadcrumb manifest matching', () => {
       sectionLabel: 'Artikel-Stammdaten',
       itemLabel: 'Artikel neu anlegen',
     })
+  })
+
+  it('nennt Menüpunkte beim Menünamen, Unterseiten beim Routennamen', () => {
+    expect(istMenuepunkt(NAV_SECTIONS, 'pos/suspended-sales')).toBe(true)
+    expect(findLabelInManifest(NAV_SECTIONS, 'pos/suspended-sales').itemLabel).toBe('Offene Bons')
+    expect(istMenuepunkt(NAV_SECTIONS, 'pos/suspended-sales/1')).toBe(false)
   })
 
   it('keeps falling back when the manifest has no matching route', () => {

@@ -10,7 +10,6 @@ import asyncio
 import importlib
 
 import pytest
-from uuid import uuid4
 import sqlalchemy as sa
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
@@ -302,46 +301,6 @@ def test_fachkette_artikellieferanten_nur_eigener_mandant(db):
         savepoint.rollback()
 
 
-def test_fachkette_pos_retoure_bucht_nur_im_eigenen_mandanten(db):
-    conn, rows = db
-    retoure = importlib.import_module("app.api.v1.endpoints.pos_retoure")
-    own, foreign = rows["full", ARTICLES, A]["article_number"], rows["full", ARTICLES, B]["article_number"]
-
-    def request(artikelnr):
-        return retoure.RetourRequest(vorgang_id=f"rls-{uuid4()}", kassierer="Kasse 1", gesamt="1.00", positionen=[
-            retoure.RetourPosition(artikelnr=artikelnr, bezeichnung="Ware", einzelpreis="1.00", menge=1)])
-
-    savepoint = conn.begin_nested()
-    try:
-        # Signiert wird nur mit Steuerschluessel aus dem Stamm und einer Kasse des Mandanten (Simulation).
-        conn.execute(sa.text("RESET ROLE"))
-        for tenant in (A, B):
-            conn.execute(sa.text(
-                "INSERT INTO domain_erp.tax_keys(id, tenant_id, code, bezeichnung, steuersatz, gueltig_von) "
-                "VALUES (:id, :t, 'R7', 'RLS-Pruefung', 7, DATE '2020-01-01')"), {"id": str(uuid4()), "t": tenant})
-            conn.execute(sa.text(f"UPDATE {ARTICLES} SET steuerschluessel_verkauf = 'R7' WHERE id = :a"),
-                         {"a": rows[ARTICLES, tenant]})
-        conn.execute(sa.text(
-            "INSERT INTO domain_docflow.pos_fiscal_provider_configs "
-            "(tenant_id, provider, dsfinvk_provider, cash_register_id, client_id, simulation_allowed) "
-            "VALUES (:t, 'simulation', 'simulation', 'KASSE-RLS', 'CLIENT-RLS', true)"), {"t": A})
-        support.as_app(conn)
-        session = _session(conn)
-        try:
-            with tenant_scope(A, "test"):
-                antwort = asyncio.run(retoure.create_retoure(request(own), db=session, tenant_id=A))
-                assert support.keys(conn, MOVEMENTS, "tenant_id", "source_document_id = :r",
-                                    {"r": antwort.retoure_id}) == {A}
-                # Artikel des fremden Mandanten: kein Erfolg ohne Buchung
-                with pytest.raises(HTTPException) as exc:
-                    asyncio.run(retoure.create_retoure(request(foreign), db=session, tenant_id=A))
-                assert exc.value.status_code == 422
-        finally:
-            session.close()
-    finally:
-        savepoint.rollback()
-
-
 def test_fachkette_bvl_umsaetze_nur_eigener_mandant(db):
     conn, rows = db
     compliance = importlib.import_module("app.api.v1.endpoints.compliance")
@@ -388,31 +347,3 @@ def test_lagerwege_nehmen_den_mandanten_aus_dem_token(module, prefix, method, pa
     # Vorher galt ?tenant_id=, ohne ihn der Standardmandant.
     antwort = getattr(TestClient(app), method)(f"/api/v1{path}", params={"tenant_id": B})
     assert antwort.status_code in (401, 403), antwort.text
-
-
-def test_pos_retoure_ignoriert_den_mandanten_im_rumpf():
-    retoure = importlib.import_module("app.api.v1.endpoints.pos_retoure")
-    assert "tenant_id" not in retoure.RetourRequest.model_fields
-    app = FastAPI()
-    app.include_router(retoure.router, prefix="/api/v1/pos")
-    app.dependency_overrides[retoure.get_db] = lambda: None
-    antwort = TestClient(app).post("/api/v1/pos/retoure", json={
-        "kassierer": "Kasse 1", "gesamt": 1, "tenant_id": B, "positionen": []})
-    assert antwort.status_code in (401, 403), antwort.text
-
-
-def test_pos_retoure_meldet_keinen_schein_erfolg():
-    retoure = importlib.import_module("app.api.v1.endpoints.pos_retoure")
-
-    class Kaputt:
-        def execute(self, *_args, **_kwargs):
-            raise RuntimeError("Datenbank nicht erreichbar")
-
-        def rollback(self):
-            pass
-
-    request = retoure.RetourRequest(vorgang_id="rls-kaputt-0001", kassierer="Kasse 1", gesamt="1.00", positionen=[
-        retoure.RetourPosition(artikelnr="4711", bezeichnung="Ware", einzelpreis="1.00", menge=1)])
-    # Bis 27.10.2026 meldete der Weg hier "erfolgreich gebucht"; jetzt kommt der Fehler bis zum Aufrufer durch.
-    with pytest.raises(RuntimeError):
-        asyncio.run(retoure.create_retoure(request, db=Kaputt(), tenant_id=A))

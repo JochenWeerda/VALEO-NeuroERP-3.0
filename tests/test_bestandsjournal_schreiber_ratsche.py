@@ -16,7 +16,6 @@ DIREKT = re.compile(r"INSERT\s+INTO\s+domain_inventory\.inventory_stock_movement
 #: Datei -> Anzahl direkter INSERTs (Stand 24.11.2026). Nur senken.
 BASELINE = {
     "app/api/v1/endpoints/inventory_operations.py": 1,
-    "app/api/v1/endpoints/pos_retoure.py": 1,
     "app/api/v1/endpoints/warehouse_transfers.py": 1,
     "app/services/agri_flush_booking.py": 1,
     "app/services/agri_lot_link_booking_service.py": 1,

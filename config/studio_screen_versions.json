@@ -7456,7 +7456,7 @@
       "version": "1.0.0"
     },
     "pos/retoure": {
-      "definition_hash": "0aa34d855d340f595d25d3abc3f4fa75e897dcb17f9eb72b992b2283e640e5ab",
+      "definition_hash": "5085540445ed24c5bb4caa5c2e3f93466f5e5f579445d46ea93642f5bd35027c",
       "gates_passed": [
         "A",
         "B",
@@ -7467,7 +7467,7 @@
       "version": "1.0.0"
     },
     "pos/suspended-sales": {
-      "definition_hash": "de34294114fcb64a5fba52511e67c210e52ae2882b014e43e4efe8f36004f1bb",
+      "definition_hash": "a37361ddd7901ac8a6d9f9e7b068d5093aa66f047eb517a5eb8cabfc3379dd5a",
       "gates_passed": [
         "A",
         "B",
@@ -7489,7 +7489,7 @@
       "version": "1.0.0"
     },
     "pos/terminal": {
-      "definition_hash": "cf0d42045cda6a2d3edb0758ff06e7783414d2838ce67cb9c1914776632255a9",
+      "definition_hash": "735bf173f455dbb112387b248c2fab906fc4aee3483a51ffdb16723ef0540cbc",
       "gates_passed": [
         "A",
         "B",

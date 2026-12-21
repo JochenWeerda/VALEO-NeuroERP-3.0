@@ -1,8 +1,7 @@
 """Kasse: Erfolg nur, wenn signiert und gespeichert ist.
 
 Bis 27.10.2026 antwortete ``POST /pos/checkout`` mit ``completed``, ohne etwas zu speichern; die
-Offline-Warteschlange des Terminals loeschte den Bon daraufhin lokal. ``POST /pos/retoure`` nahm den
-Mandanten aus dem Rumpf (Rueckfall Standardmandant) und meldete Erfolg, auch wenn die Buchung scheiterte.
+Offline-Warteschlange des Terminals loeschte den Bon daraufhin lokal. Rueckgabe und Storno: ``test_pos_ruecknahme``.
 
 Geprueft auf dem Pruefstand ``valeo_probe`` mit eigenen, zurueckgerollten Zeilen; der Fiskalisierungsdienst
 laeuft mit dem ausdruecklich erlaubten Simulationsprovider.
@@ -70,11 +69,6 @@ def pruefstand():
 def _checkout(session, tenant, **daten):
     body = {"offline_id": f"offline-{uuid4()}", "cart": [], "zahlungen": [], "gesamt": "0"} | daten
     return asyncio.run(kasse.pos_checkout(kasse.CheckoutRequest(**body), tenant_id=tenant, db=session))
-
-
-def _retoure(session, tenant, **daten):
-    body = {"vorgang_id": str(uuid4()), "kassierer": "Anzeige", "zahlungsrueckerstattung": "bar"} | daten
-    return asyncio.run(kasse.create_retoure(kasse.RetourRequest(**body), tenant_id=tenant, db=session))
 
 
 def _fehler(aufruf) -> HTTPException:
@@ -167,58 +161,10 @@ def test_wiederholung_mit_anderen_betraegen_wird_abgewiesen(pruefstand):
     assert fehler.status_code == 409
 
 
-def _bewegungen(sql, tenant, vorgang):
-    return sql("SELECT article_id, quantity, warehouse_id FROM domain_inventory.inventory_stock_movements "
-               "WHERE tenant_id = :t AND source_document_type = 'pos_retoure' AND source_document_id = :v",
-               t=tenant, v=vorgang).fetchall()
-
-
-def test_retoure_signiert_negativ_bucht_bestand_und_nur_einmal(pruefstand):
-    session, sql, ids = pruefstand
-    vorgang = str(uuid4())
-    daten = dict(vorgang_id=vorgang, gesamt="25.00",
-                 positionen=[{"artikelnr": ids["art7"], "bezeichnung": "Saatgut", "einzelpreis": "12.5", "menge": 2}])
-    antwort = _retoure(session, ids["a"], **daten)
-    assert antwort.status == "completed" and antwort.retoure_id == vorgang
-    [(brutto, zustand, zahlarten)] = _fiskal(sql, ids["a"], vorgang)
-    assert (Decimal(brutto), zustand) == (Decimal("-25.00"), "FINISHED")
-    assert {k: Decimal(v) for k, v in zahlarten.items()} == {"BAR": Decimal("-25.00")}
-    assert _bewegungen(sql, ids["a"], vorgang) == [(ids["art7"], Decimal("2.00"), ids["lager"])]
-
-    _retoure(session, ids["a"], **daten)
-    assert len(_bewegungen(sql, ids["a"], vorgang)) == 1
-    assert len(_fiskal(sql, ids["a"], vorgang)) == 1
-
-
-@pytest.mark.parametrize("tenant, artikel, status", [
-    ("a", "unbekannt", 422),   # unbekannter Artikel: frueher 0 Zeilen und trotzdem "erfolgreich gebucht"
-    ("a", "ohne", 422),        # ohne Steuerschluessel nicht signierbar
-    ("a", "fremd", 422),       # Artikel eines anderen Mandanten
-    ("b", "fremd", 422),       # Mandant b hat kein Lager
-])
-def test_retoure_ohne_grundlage_bucht_nichts(pruefstand, tenant, artikel, status):
-    session, sql, ids = pruefstand
-    vorgang = str(uuid4())
-    nummer = ids.get(artikel, "gibt-es-nicht")
-    fehler = _fehler(lambda: _retoure(session, ids[tenant], vorgang_id=vorgang, gesamt="5",
-                                      positionen=[{"artikelnr": nummer, "bezeichnung": "x", "einzelpreis": "5", "menge": 1}]))
-    assert fehler.status_code == status
-    assert _fiskal(sql, ids[tenant], vorgang) == [] and _bewegungen(sql, ids[tenant], vorgang) == []
-
-
-def test_retoure_summe_muss_stimmen(pruefstand):
-    session, sql, ids = pruefstand
-    fehler = _fehler(lambda: _retoure(session, ids["a"], gesamt="99",
-                                      positionen=[{"artikelnr": ids["art7"], "bezeichnung": "x", "einzelpreis": "5", "menge": 1}]))
-    assert fehler.status_code == 422
-
-
 def test_mandant_kommt_aus_dem_token_nicht_aus_dem_rumpf():
     from app.core.tenant import get_tenant_id
 
-    for weg in (kasse.create_retoure, kasse.pos_checkout):
-        assert inspect.signature(weg).parameters["tenant_id"].default.dependency is get_tenant_id
-    assert "tenant_id" not in kasse.RetourRequest.model_fields
+    assert inspect.signature(kasse.pos_checkout).parameters["tenant_id"].default.dependency is get_tenant_id
     assert "tenant_id" not in kasse.CheckoutRequest.model_fields
     quelle = Path(kasse.__file__).read_text(encoding="utf-8")
     assert "DEFAULT_TENANT" not in quelle and "except Exception" not in quelle

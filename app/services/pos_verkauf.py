@@ -31,6 +31,10 @@ from app.services.fiscalization.contracts import FinishTransactionCommand, Fisca
 from app.services.fiscalization.service import FiscalizationService
 
 BELEGART = "pos_receipt"
+STORNO, RETOURE = "pos_storno", "pos_retoure"
+#: Belegart -> Name an der Kasse; Storno und Rueckgabe (``pos_ruecknahme``) stehen auf dem Bon mit negativen Betraegen.
+ART = {BELEGART: "verkauf", STORNO: "storno", RETOURE: "retoure"}
+KASSENBELEGE = tuple(ART)
 HUNDERT = Decimal("100")
 #: Zahlarten der Kasse -> Zahlart der Fiskalisierung. Kauf auf Rechnung laeuft ueber Lieferschein und Rechnung.
 ZAHLARTEN = {"bar": "CASH", "karte": "NON_CASH"}
@@ -40,15 +44,25 @@ MAX_KACHELN = 24
 VERKAEUFER_PFLICHT = {"strasse": "Straße", "plz": "PLZ", "ort": "Ort"}
 
 _SQL_OFFEN = (
-    "SELECT h.id, h.doc_number, h.total_gross, h.created_by, h.created_at, h.customer_id, c.company_name AS kunde, "
+    "SELECT h.id, h.doc_type, h.doc_number, h.total_gross, h.created_by, h.created_at, h.customer_id, c.company_name AS kunde, "
     "h.bausteine->'kasse'->>'notiz' AS notiz, "
     "(SELECT count(*) FROM domain_docflow.document_items i WHERE i.header_id = h.id AND i.tenant_id = h.tenant_id) "
     "AS positionen, f.state = 'FINISHED' AS signiert "
     "FROM domain_docflow.document_headers h "
     "JOIN domain_docflow.pos_fiscal_transactions f ON f.tenant_id = h.tenant_id AND f.transaction_id = h.id "
     "LEFT JOIN domain_crm.customers c ON c.id = h.customer_id AND c.tenant_id = h.tenant_id "
-    "WHERE h.tenant_id = :t AND h.doc_type = 'pos_receipt' AND h.status = 'draft' AND h.deleted_at IS NULL "
-    "ORDER BY h.created_at LIMIT 200")
+    "WHERE h.tenant_id = :t AND h.doc_type IN ('pos_receipt', 'pos_storno', 'pos_retoure') "
+    "AND h.source_system = 'kasse' AND h.status = 'draft' AND h.deleted_at IS NULL ORDER BY h.created_at LIMIT 200")
+_SQL_BONS = (
+    "SELECT h.id, h.doc_number AS nummer, h.doc_type, h.status, h.total_gross, h.document_date AS datum, "
+    "h.created_by AS kassiert_von, c.company_name AS kunde, o.doc_number AS original_nummer, "
+    "h.bausteine->'kasse'->>'grund' AS grund FROM domain_docflow.document_headers h "
+    "LEFT JOIN domain_crm.customers c ON c.id = h.customer_id AND c.tenant_id = h.tenant_id "
+    "LEFT JOIN domain_docflow.document_headers o ON o.id = h.source_ref AND o.tenant_id = h.tenant_id "
+    "WHERE h.tenant_id = :t AND h.source_system = 'kasse' AND h.doc_type = ANY(:arten) "
+    "AND h.status IN ('completed', 'reversed') AND h.deleted_at IS NULL "
+    "AND (CAST(:suche AS text) IS NULL OR h.doc_number ILIKE :suche OR c.company_name ILIKE :suche) "
+    "ORDER BY h.document_date DESC, h.doc_number DESC LIMIT :grenze")
 _SQL_POSITION_BRUTTO = (
     "UPDATE domain_docflow.document_items SET line_total_net = :netto, line_total_tax = :steuer, "
     "line_total_gross = :brutto, metadata = COALESCE(metadata, '{}'::jsonb) || CAST(:kasse AS jsonb) "
@@ -99,6 +113,15 @@ def position_aus_brutto(menge: Decimal, brutto_preis: Decimal, rabatt: Decimal, 
     brutto = geld(menge * brutto_preis * (HUNDERT - rabatt) / HUNDERT)
     netto = geld(brutto * HUNDERT / (HUNDERT + satz))
     return netto, brutto - netto, brutto
+
+
+def _vorzeichen(doc_type: str) -> int:
+    return 1 if doc_type == BELEGART else -1
+
+
+def _woertlich(suche: Optional[str]) -> str:
+    """Suchbegriff fuer ILIKE; Platzhalterzeichen suchen sich selbst."""
+    return (suche or "").strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 class KassenVerkauf:
@@ -160,7 +183,7 @@ class KassenVerkauf:
     async def kacheln(self, suche: Optional[str] = None, warengruppe: Optional[str] = None,
                       kunde: Optional[str] = None) -> list[dict[str, Any]]:
         """Verkaufskacheln mit demselben Preis wie auf dem Bon; was nicht verkaeuflich ist, nennt den Grund."""
-        begriff = (suche or "").strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        begriff = _woertlich(suche)
         zeilen = self.db.execute(text(_SQL_KACHELN), {
             "t": self.tenant_id, "gruppe": warengruppe or None, "suche": f"%{begriff}%" if begriff else None,
             "grenze": MAX_KACHELN}).mappings().all()
@@ -243,7 +266,7 @@ class KassenVerkauf:
         """Belegabbruch: signiert, Beleg ``cancelled``; Nummer und Positionen bleiben erhalten."""
         if self._kopf(doc_id, sperren=True)["status"] == "cancelled":
             return self.bon(doc_id)
-        self._offen(doc_id)
+        self._offen(doc_id, arten=KASSENBELEGE)  # auch eine angefangene Ruecknahme laesst sich abbrechen
         grund = (grund or "").strip()[:300]
         if len(grund) < 3:
             raise ValidationFailedError("Der Abbruch braucht einen Grund.")
@@ -255,7 +278,7 @@ class KassenVerkauf:
     def abschliessen(self, doc_id: str, zahlungen: list[dict[str, Any]], gegeben: Optional[Decimal] = None
                      ) -> dict[str, Any]:
         """Bezahlen: Probelauf, Signatur, Freigabe mit Lagerabgang. Wiederholbar ohne zweite Signatur."""
-        kopf = self._kopf(doc_id, sperren=True)
+        kopf = self._kopf(doc_id, sperren=True, arten=(BELEGART,))
         if kopf["status"] == "completed":
             return self.bon(doc_id)
         if kopf["status"] != "draft":
@@ -274,11 +297,22 @@ class KassenVerkauf:
 
     def offene(self) -> list[dict[str, Any]]:
         """Offene und geparkte Bons; ein signierter Bon hier wartet nur auf seinen Abschluss."""
-        return [dict(z) for z in self.db.execute(text(_SQL_OFFEN), {"t": self.tenant_id}).mappings()]
+        return [{**z, "art": ART[z["doc_type"]]}
+                for z in self.db.execute(text(_SQL_OFFEN), {"t": self.tenant_id}).mappings()]
+
+    def bons(self, suche: Optional[str] = None, art: Optional[str] = None, grenze: int = 50) -> list[dict[str, Any]]:
+        """Abgeschlossene Bons, neueste zuerst: zum Nachdrucken und als Grundlage der Ruecknahme."""
+        begriff = _woertlich(suche)
+        arten = {"verkauf": [BELEGART], "ruecknahme": [STORNO, RETOURE]}.get(art or "", list(KASSENBELEGE))
+        zeilen = self.db.execute(text(_SQL_BONS), {"t": self.tenant_id, "arten": arten, "grenze": grenze,
+                                                   "suche": f"%{begriff}%" if begriff else None}).mappings()
+        return [{**z, "art": ART[z["doc_type"]], "gesamt": _vorzeichen(z["doc_type"]) * Decimal(str(z["total_gross"]))}
+                for z in zeilen]
 
     def bon(self, doc_id: str) -> dict[str, Any]:
         """Stand des Bons mit Steuer je Satz und den TSE-Angaben nach § 6 KassenSichV."""
         kopf = self._kopf(doc_id)
+        v = _vorzeichen(kopf["doc_type"])
         kasse = (kopf.get("bausteine") or {}).get("kasse") or {}
         positionen: list[dict[str, Any]] = []
         je_satz: dict[Decimal, dict[str, Decimal]] = {}
@@ -287,26 +321,30 @@ class KassenVerkauf:
             satz = Decimal(str(i["tax_rate"]))
             positionen.append({
                 "position": i["line_number"], "artikelnummer": i["article_number"], "bezeichnung": i["description"],
-                "menge": Decimal(str(i["quantity"])), "einheit": i["unit"],
+                "menge": v * Decimal(str(i["quantity"])), "einheit": i["unit"],
                 "preis_brutto": Decimal(str(merkmale.get("preis_brutto") or 0)),
                 "rabatt_prozent": Decimal(str(i["discount_percent"])), "rabatt_gewaehlt": self._rabatt_gewaehlt(i),
                 "steuersatz": satz,
-                "gesamt_brutto": Decimal(str(i["line_total_gross"])), "charge": i.get("charge"),
+                "gesamt_brutto": v * Decimal(str(i["line_total_gross"])), "charge": i.get("charge"),
                 "charge_fehlt": bool(merkmale.get("chargenpflicht")) and not i.get("charge")})
             summe = je_satz.setdefault(satz, {"steuersatz": satz, "netto": Decimal("0"), "steuer": Decimal("0"),
                                               "brutto": Decimal("0")})
             for feld, spalte in (("netto", "line_total_net"), ("steuer", "line_total_tax"),
                                  ("brutto", "line_total_gross")):
-                summe[feld] += Decimal(str(i[spalte]))
+                summe[feld] += v * Decimal(str(i[spalte]))
         tse = self.fiskal.stored_transaction(doc_id)
         sachkunde = psm_sachkunde.beleg_status(self.db, self.tenant_id, doc_id)
         antwort = (tse["provider_response"] or {}) if tse else {}
         return {
             "id": doc_id, "nummer": kopf["doc_number"], "status": kopf["status"], "version": int(kopf["version"]),
-            "kunde_id": kopf["customer_id"], "kunde": self._kundenname(kopf["customer_id"]), "notiz": kasse.get("notiz"), "positionen": positionen,
+            "art": ART[kopf["doc_type"]], "grund": kasse.get("grund"), "original_id": kopf["source_ref"],
+            "original_nummer": kasse.get("original_nummer"),
+            "kunde_id": kopf["customer_id"], "kunde": self._kundenname(kopf["customer_id"]),
+            "notiz": kasse.get("notiz"), "positionen": positionen,
             "steuern": [je_satz[s] for s in sorted(je_satz, reverse=True)],
-            "netto": Decimal(str(kopf["total_net"] or 0)), "steuer": Decimal(str(kopf["total_tax"] or 0)),
-            "gesamt": Decimal(str(kopf["total_gross"] or 0)), "zahlungen": kasse.get("zahlungen") or [],
+            "netto": v * Decimal(str(kopf["total_net"] or 0)), "steuer": v * Decimal(str(kopf["total_tax"] or 0)),
+            "gesamt": v * Decimal(str(kopf["total_gross"] or 0)),
+            "zahlungen": [{"art": z["art"], "betrag": v * Decimal(z["betrag"])} for z in kasse.get("zahlungen") or []],
             "gegeben": kasse.get("gegeben"), "rueckgeld": kasse.get("rueckgeld"),
             "sachkunde": {"erforderlich": sachkunde["erforderlich"], "erfuellt": sachkunde["erfuellt"],
                           "positionen": sachkunde["positionen"]},
@@ -323,7 +361,7 @@ class KassenVerkauf:
     def beleg(self, doc_id: str) -> dict[str, Any]:
         """Druckdaten des bezahlten Bons nach § 6 KassenSichV; fehlende Pflichtangaben werden benannt."""
         bon = self.bon(doc_id)
-        if bon["status"] != "completed":
+        if bon["status"] not in ("completed", "reversed"):  # auch der stornierte Bon bleibt nachdruckbar
             raise ConflictError("Gedruckt wird der bezahlte Bon.")
         name, einstellungen = self.db.execute(text(
             "SELECT name, COALESCE(settings, '{}'::jsonb) FROM domain_shared.tenants WHERE id = :t"),
@@ -378,12 +416,12 @@ class KassenVerkauf:
     def _kasse(self) -> dict[str, Any]:
         return self.fiskal.require_config("cash_register_id", "client_id")
 
-    def _kopf(self, doc_id: str, *, sperren: bool = False) -> dict[str, Any]:
+    def _kopf(self, doc_id: str, *, sperren: bool = False, arten: tuple[str, ...] = KASSENBELEGE) -> dict[str, Any]:
         if sperren:
             self.belege._sperre(doc_id)
         kopf = self.belege.fetch_header(doc_id)
         # Nur Bons dieser Kasse: importierte Kassenbelege tragen ihre Signatur schon mit.
-        if kopf is None or kopf["doc_type"] != BELEGART or kopf["source_system"] != "kasse":
+        if kopf is None or kopf["doc_type"] not in arten or kopf["source_system"] != "kasse":
             raise EntityNotFoundError("Kassenbon", doc_id)
         return kopf
 
@@ -391,8 +429,9 @@ class KassenVerkauf:
         zeile = self.fiskal.stored_transaction(doc_id)
         return zeile["state"] if zeile else None
 
-    def _offen(self, doc_id: str, version: Optional[int] = None) -> dict[str, Any]:
-        kopf = self._kopf(doc_id, sperren=True)
+    def _offen(self, doc_id: str, version: Optional[int] = None,
+               arten: tuple[str, ...] = (BELEGART,)) -> dict[str, Any]:
+        kopf = self._kopf(doc_id, sperren=True, arten=arten)
         if kopf["status"] != "draft":
             raise ConflictError("Der Bon ist nicht mehr offen.")
         if self._zustand(doc_id) == "FINISHED":
@@ -454,21 +493,23 @@ class KassenVerkauf:
             self.db.execute(text(_SQL_POSITION_BRUTTO), {
                 "netto": netto, "steuer": steuer, "brutto": brutto, "kasse": json.dumps({"kasse": merkmale}),
                 "h": doc_id, "t": self.tenant_id, "nr": nr})
-        self.db.execute(text(_SQL_KOPF), {
-            "netto": sum((b[0] for b in betraege), Decimal("0")),
-            "steuer": sum((b[1] for b in betraege), Decimal("0")),
-            "brutto": sum((b[2] for b in betraege), Decimal("0")),
-            "wer": self.akteur, "h": doc_id, "t": self.tenant_id})
+        self._summen_schreiben(doc_id, sum((b[0] for b in betraege), Decimal("0")),
+                               sum((b[1] for b in betraege), Decimal("0")),
+                               sum((b[2] for b in betraege), Decimal("0")))
+
+    def _summen_schreiben(self, doc_id: str, netto: Decimal, steuer: Decimal, brutto: Decimal) -> None:
+        self.db.execute(text(_SQL_KOPF), {"netto": netto, "steuer": steuer, "brutto": brutto,
+                                          "wer": self.akteur, "h": doc_id, "t": self.tenant_id})
 
     def _kommando(self, doc_id: str, zahlungen: list[tuple[str, Decimal]],
                   nummer: Optional[str] = None) -> FinishTransactionCommand:
-        kasse = self._kasse()
+        kasse, v = self._kasse(), _vorzeichen(self._kopf(doc_id)["doc_type"])
         return FinishTransactionCommand(
             terminal_id=(kasse.get("settings") or {}).get("terminal_id") or kasse["client_id"],
             cash_register_id=kasse["cash_register_id"], client_id=kasse["client_id"], transaction_id=doc_id,
             transaction_type="RECEIPT", receipt_number=nummer,
-            lines=[FiscalLine(text=i["description"] or i["article_number"], quantity=Decimal(str(i["quantity"])),
-                              gross_amount=Decimal(str(i["line_total_gross"])), vat_rate=Decimal(str(i["tax_rate"])))
+            lines=[FiscalLine(text=i["description"] or i["article_number"], quantity=v * Decimal(str(i["quantity"])),
+                              gross_amount=v * Decimal(str(i["line_total_gross"])), vat_rate=Decimal(str(i["tax_rate"])))
                    for i in self.belege.fetch_items(doc_id)],
             payments=[PaymentLine(method=ZAHLARTEN[art], amount=betrag) for art, betrag in zahlungen])
 
@@ -543,10 +584,12 @@ class KassenVerkauf:
     def _tse_nachweis(self, doc_id: str) -> None:
         from app.api.v1.schemas.docflow_schemas import PosComplianceInput
 
-        tse = self.fiskal.stored_transaction(doc_id)
+        tse, kopf = self.fiskal.stored_transaction(doc_id), self._kopf(doc_id)
+        korrektur = None if kopf["doc_type"] == BELEGART else ART[kopf["doc_type"]]
         self.belege.upsert_pos_compliance(doc_id, PosComplianceInput(
             terminal_id=str(tse["terminal_id"])[:60], cash_register_id=str(tse["cash_register_id"])[:60],
-            transaction_type="sale", payment_breakdown=tse["payment_breakdown"],
+            transaction_type=korrektur or "sale", correction_type=korrektur,
+            original_header_id=kopf["source_ref"] if korrektur else None, payment_breakdown=tse["payment_breakdown"],
             tse_transaction_id=tse["transaction_id"], tse_signature=tse["signature"],
             tse_signature_counter=tse["signature_counter"], transaction_started_at=tse["started_at"],
             transaction_ended_at=tse["finished_at"], receipt_issued_at=tse["finished_at"]))

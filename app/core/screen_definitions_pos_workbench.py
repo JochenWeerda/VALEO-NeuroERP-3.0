@@ -50,6 +50,10 @@ def build_pos_terminal() -> dict[str, Any]:
             _befehl("bon_abbrechen", "Bon abbrechen", "/{bon_id}/abbrechen", [bon, ("grund", "Grund", True)]),
             _befehl("bon_abschliessen", "Bezahlen", "/{bon_id}/abschliessen",
                     [bon, ("zahlungen", "Zahlungen", True), ("gegeben", "Bar erhalten", False)], primary=True),
+            _befehl("ruecknahme_buchen", "Rückgabe oder Storno buchen", "/{bon_id}/ruecknahme", [
+                bon, ("art", "Art", True), ("grund", "Grund", True), ("positionen", "Positionen", False),
+                ("erstattung", "Erstattung", False)]),
+            _befehl("ruecknahme_fortsetzen", "Rücknahme abschließen", "/{bon_id}/ruecknahme-fortsetzen", [bon]),
         ],
         "specialized": {"type": "pos_workbench", "id": "pos/terminal"},
         "noWorkflowReason": "Der Bon wird in einem Zug kassiert; Parken und Abbruch sind Zustände des Bons.",
@@ -60,7 +64,7 @@ def build_pos_terminal() -> dict[str, Any]:
             "businessPurpose": "Ware am Tresen bar oder mit Karte verkaufen, signierten Bon ausgeben.",
             "examplePrompts": ["Öffne die Kasse.", "Zeige geparkte Bons."],
             "sensitiveFields": [],
-            "forbiddenAgentTasks": ["Kassieren oder Bon abbrechen ohne angemeldete Person"],
+            "forbiddenAgentTasks": ["Kassieren, zurücknehmen oder Bon abbrechen ohne angemeldete Person"],
             "testSelectors": {"screenRoot": "[data-testid='screen-pos/terminal']"},
         },
     }

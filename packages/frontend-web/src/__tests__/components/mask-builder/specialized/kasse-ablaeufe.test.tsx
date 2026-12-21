@@ -36,7 +36,7 @@ let stand: Bon
 function bon(zeilen: PositionEingabe[], mehr: Partial<Bon> = {}): Bon {
   const gesamt = zeilen.reduce((s, z) => s + Number(z.menge) * 9.98, 0).toFixed(2)
   return {
-    id: 'b1', nummer: 'POS-1', status: 'draft', version: 1, kunde_id: null, kunde: null, notiz: null,
+    id: 'b1', nummer: 'POS-1', art: 'verkauf', grund: null, original_nummer: null, status: 'draft', version: 1, kunde_id: null, kunde: null, notiz: null,
     positionen: zeilen.map((z, i) => ({
       position: i + 1, artikelnummer: z.artikelnummer, bezeichnung: `Ware ${z.artikelnummer}`, menge: z.menge, einheit: 'Stk', preis_brutto: '9.98',
       rabatt_prozent: z.rabatt_prozent ?? '0', rabatt_gewaehlt: z.rabatt_prozent, steuersatz: '19', gesamt_brutto: '9.98', charge: z.charge,
@@ -321,5 +321,72 @@ describe('Bondrucker', () => {
     await waitFor(() => expect(meldung.info).toHaveBeenCalled())
     fireEvent.click(verbinden)
     await waitFor(() => expect(meldung.error).toHaveBeenCalledWith('Bondrucker nicht verbunden: belegt'))
+  })
+})
+
+describe('Rückgabe: Karte und Nachdruck', () => {
+  const rest = {
+    id: 'b1', nummer: 'POS-1', gesamt: '19.96', karte_offen: '9.98', storno_moeglich: true, hinderung: null, ruecknahmen: [],
+    positionen: [{ position: 1, artikelnummer: 'A1', bezeichnung: 'Drahtzange', einheit: 'Stk', menge: '2', rest_menge: '2', gesamt_brutto: '19.96', rest_brutto: '19.96', charge: 'CH-1' }],
+  }
+  const zeile = { id: 'b1', nummer: 'POS-1', art: 'verkauf', status: 'completed', datum: '2026-12-21T10:02:00Z', gesamt: '19.96', kunde: 'Hof Probe', original_nummer: null }
+  const mitBons = (bons: unknown[], stand_: unknown): void => {
+    const lesen = get.getMockImplementation()
+    get.mockImplementation(async (url: string) => {
+      if (url === `${WEG}/bons`) return { data: bons }
+      if (url === `${WEG}/b1/ruecknahme`) return { data: stand_ }
+      return lesen?.(url)
+    })
+  }
+  const waehle = async (): Promise<ReturnType<typeof within>> => {
+    oeffne()
+    fireEvent.click(screen.getByRole('button', { name: 'Rückgabe' }))
+    const d = await dialog()
+    fireEvent.click(await d.findByRole('button', { name: /POS-1/ }))
+    return d
+  }
+
+  it('erstattet auf die Karte höchstens den Kartenteil und erst nach der Gutschrift', async () => {
+    mitBons([zeile], rest)
+    const d = await waehle()
+    fireEvent.click(await d.findByRole('button', { name: 'Alles' }))
+    fireEvent.click(d.getByRole('button', { name: 'Ware defekt' }))
+    fireEvent.click(d.getByRole('button', { name: 'Auf die Karte' }))
+    expect(d.getByText(/Auf die Karte gehen höchstens/)).toBeInTheDocument()
+    fireEvent.click(d.getByRole('button', { name: 'Drahtzange: weniger' }))
+    const erstatten = d.getByRole('button', { name: /€ erstatten$/ })
+    expect(erstatten).toBeDisabled()
+    fireEvent.click(d.getByRole('checkbox', { name: /Wieder verkäuflich/ }))
+    fireEvent.click(d.getByRole('checkbox', { name: /Kartenterminal/ }))
+    fireEvent.click(erstatten)
+    await waitFor(() => expect(post).toHaveBeenCalledWith(`${WEG}/b1/ruecknahme`, expect.objectContaining({
+      art: 'retoure', erstattung: 'karte', positionen: [{ position: 1, menge: '1', einlagern: false }] })))
+  })
+
+  it('druckt nach und nennt die Hinderung eines vollständig zurückgegebenen Bons', async () => {
+    mitBons([zeile], { ...rest, hinderung: 'Der Bon ist vollständig zurückgegeben.', ruecknahmen: [
+      { id: 'r1', nummer: 'PRT-1', art: 'retoure', status: 'draft', gesamt: '-19.96' }] })
+    const d = await waehle()
+    expect(await d.findByText('Der Bon ist vollständig zurückgegeben.')).toBeInTheDocument()
+    expect(d.getByText(/PRT-1 \(nicht abgeschlossen\)/)).toBeInTheDocument()
+    const druck = vi.spyOn(bonDrucker, 'drucken').mockResolvedValueOnce().mockRejectedValueOnce(new Error('Papier leer'))
+    fireEvent.click(d.getByRole('button', { name: 'Nachdrucken' }))
+    await waitFor(() => expect(druck).toHaveBeenCalledWith(expect.anything(), { nachdruck: true }))
+    fireEvent.click(await d.findByRole('button', { name: 'Nachdrucken' }))
+    await waitFor(() => expect(meldung.error).toHaveBeenCalledWith('Der Bon wurde nicht gedruckt: Papier leer'))
+    druck.mockRestore()
+    fireEvent.click(d.getByRole('button', { name: 'Anderer Bon' }))
+    expect(d.getByRole('searchbox', { name: 'Bon suchen' })).toBeInTheDocument()
+  })
+
+  it('meldet eine leere und eine gescheiterte Bonsuche', async () => {
+    mitBons([], rest)
+    oeffne()
+    fireEvent.click(screen.getByRole('button', { name: 'Rückgabe' }))
+    const d = await dialog()
+    expect(await d.findByText('Kein Bon gefunden.')).toBeInTheDocument()
+    get.mockRejectedValue(new Error('Netz weg'))
+    fireEvent.change(d.getByRole('searchbox', { name: 'Bon suchen' }), { target: { value: 'POS-9' } })
+    expect(await d.findByText(/Bons nicht geladen/)).toBeInTheDocument()
   })
 })
