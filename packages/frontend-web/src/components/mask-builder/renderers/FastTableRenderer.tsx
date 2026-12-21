@@ -28,11 +28,30 @@ interface FastTableRendererProps {
   onResetOverlay?: () => void | Promise<void>
   onRowAction?: (_actionKey: string, _row: Record<string, unknown>) => void | Promise<void>
   errorMessage?: string
+  /** Erste Antwort steht aus: Ladehinweis statt "Keine Eintraege vorhanden." */
+  loading?: boolean
   onRetry?: () => void
   selectedRowKey?: string
   onRowSelect?: (_row: Record<string, unknown>) => void
   /** Die Seitenüberschrift trägt den Namen schon. Keine zweite Überschrift darüber. */
   suppressHeading?: boolean
+}
+
+/** Breite der Aktionsspalte aus den Beschriftungen: eine feste Breite schob die Knoepfe uebereinander (Fehlklick). */
+export function actionColumnWidth(labels: string[]): number {
+  const knoepfe = labels.reduce((summe, label) => summe + Math.max(44, label.length * 7 + 20) + 4, 0)
+  return Math.max(170, knoepfe + 24)
+}
+
+/** Zusammengesetzte Werte lesbar statt "[object Object]": "sorte: Asory, beizung: ungebeizt". */
+function textwert(value: unknown): string {
+  if (value == null) return '–'
+  if (Array.isArray(value)) return value.map(textwert).join(', ')
+  if (typeof value === 'object') {
+    return Object.entries(value).filter(([, wert]) => wert != null && wert !== '')
+      .map(([key, wert]) => `${key}: ${textwert(wert)}`).join(', ')
+  }
+  return String(value)
 }
 
 export function formatCellValue(value: unknown, renderKind: RenderColumnKind | undefined, currency = 'EUR', unit?: string): ReactNode {
@@ -68,7 +87,7 @@ export function formatCellValue(value: unknown, renderKind: RenderColumnKind | u
         </span>
       )
     default:
-      return String(value)
+      return textwert(value)
   }
 }
 
@@ -177,6 +196,7 @@ export const FastTableRenderer = memo(function FastTableRenderer({
   onResetOverlay,
   onRowAction,
   errorMessage,
+  loading = false,
   onRetry,
   selectedRowKey,
   onRowSelect,
@@ -263,22 +283,27 @@ export const FastTableRenderer = memo(function FastTableRenderer({
         },
       }, ...dataColumns]
     : dataColumns
+  // Breiteste sichtbare Zeile bestimmt die Spalte.
+  const aktionsspalte = visibleRows.reduce<string[]>((breiteste, row) => {
+    const labels = (table.rowActions ?? []).filter((action) => matchesValueList(row, action.visibleWhen)).map((action) => action.label)
+    return actionColumnWidth(labels) > actionColumnWidth(breiteste) ? labels : breiteste
+  }, [])
   const renderedColumns = table.rowActions?.length && onRowAction
     ? [
         ...selectableColumns,
         {
           key: '__actions',
           label: 'Aktionen',
-          width: 170,
+          width: actionColumnWidth(aktionsspalte),
           sortable: false,
           render: (_value: unknown, row: Record<string, unknown>) => (
-            <span className="flex gap-1">
+            <span className="-my-2 flex gap-1">
               {table.rowActions?.filter((action) => matchesValueList(row, action.visibleWhen)).map((action) => (
                 <Button
                   key={action.key}
                   type="button"
                   variant={['high', 'critical', 'destructive'].includes(action.dangerLevel ?? '') ? 'destructive' : 'outline'}
-                  className="min-h-touch px-2 text-xs"
+                  className="min-h-touch shrink-0 px-2 text-xs"
                   data-testid={`row-action-${action.key}`}
                   disabled={Boolean(action.disabledWhen && matchesValueList(row, action.disabledWhen)) || Boolean(action.enabledWhen && !evaluateCondition(action.enabledWhen, row))}
                   onClick={(event) => {
@@ -485,6 +510,7 @@ export const FastTableRenderer = memo(function FastTableRenderer({
         {errorMessage && visibleRows.length === 0 ? null : (
           <VirtualDataTable
             data={visibleRows}
+            emptyMessage={loading ? 'Daten werden geladen…' : undefined}
             rowHeight={table.rowHeight}
             fitToContent
             sortColumn={sort}

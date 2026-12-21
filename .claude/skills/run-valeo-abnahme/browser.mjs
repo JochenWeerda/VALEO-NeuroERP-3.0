@@ -50,7 +50,7 @@ page.on('response', r => {
 
 // Vite uebersetzt eine Route beim ersten Aufruf; Masken zeigen solange "Wird geladen...". Danach Ruhezeit fuer Daten.
 async function bereit() {
-  await page.getByText(/^Wird geladen/).first().waitFor({ state: 'hidden', timeout: 60000 }).catch(() => {
+  await page.getByText(/(?:^|Workspace )[Ww]ird geladen|^Daten werden geladen/).first().waitFor({ state: 'hidden', timeout: 60000 }).catch(() => {
     console.log('  ! nach 60 s noch "Wird geladen"')
   })
   await page.waitForTimeout(warte)

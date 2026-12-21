@@ -119,7 +119,8 @@ Dieselben zwei Starts; im Browser `http://127.0.0.1:3011` und in der Konsole
 - **Server laedt Code nicht nach.** Nach Code- oder Branchwechsel neu starten; Vite laedt Frontend-Aenderungen selbst.
 - **Gebuchte Belege sind unveraenderbar** (Trigger). Daten des Abnahme-Mandanten bleiben auf dem Pruefstand liegen; fuer
   einen sauberen Stand einen neuen Mandanten nehmen, nie Trigger abschalten.
-- `/artikel/:id` oeffnet die Artikelmaske ohne Datensatz (bekannte Altlast) - Saatgutberatung per API pruefen.
+- **Port 3011 belegt?** Anderen Port nehmen und `ABNAHME_UI=http://127.0.0.1:<port>` fuer `browser.mjs` setzen.
+- Rueckfragen vor dem Ausfuehren sind `role="alertdialog"`, Eingabedialoge `role="dialog"` - eigene Skripte brauchen beide.
 
 ## Fehlerbilder
 

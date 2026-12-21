@@ -38,6 +38,15 @@ function asSummaryItems(value: unknown): ScreenSummaryItem[] | undefined {
   )
 }
 
+/** Fuellt offene Kopfkennzahlen aus dem Datensatz; ein vom Server gelieferter Wert bleibt. */
+export function fillSummaryFromEntity(items: ScreenSummaryItem[], entity: Record<string, unknown> | undefined): ScreenSummaryItem[] {
+  return items.map((item) => {
+    const wert = entity?.[item.key]
+    return item.value == null && ['string', 'number', 'boolean'].includes(typeof wert)
+      ? { ...item, value: wert as string | number | boolean } : item
+  })
+}
+
 function resolveSummaryItems(
   schemaItems: ScreenSummaryItem[] | undefined,
   payload: Record<string, unknown> | undefined,
@@ -89,6 +98,8 @@ export interface UseUniversalMaskRuntimeResult {
   lookupBindings: Record<string, LookupBinding>
   isEntityLoading: boolean
   isTableLoading: boolean
+  /** Tabellen, deren erste Antwort noch aussteht: leer heisst dort "noch nicht geladen", nicht "keine Eintraege". */
+  loadingTables: string[]
   isOverlayLoading: boolean
   entityError: unknown
   refetch: () => Promise<void>
@@ -346,10 +357,16 @@ export function useUniversalMaskRuntime({
     }] : []),
   ]
 
+  // Kopfkennzahlen ohne eigenen Summenweg kommen aus dem geladenen Datensatz (gleicher Schluessel), sonst stuende dort "–".
+  const planMitKennzahlen = useMemo(
+    () => plan && { ...plan, summaryItems: fillSummaryFromEntity(plan.summaryItems, entityQuery.data) },
+    [plan, entityQuery.data],
+  )
+
   return {
     flowSpineCatalog,
     messages,
-    plan,
+    plan: planMitKennzahlen,
     binding,
     entityData: (entityQuery.data as Record<string, unknown>) ?? {},
     tableRows,
@@ -364,6 +381,7 @@ export function useUniversalMaskRuntime({
     lookupBindings: binding?.lookupBindings ?? {},
     isEntityLoading: entityQuery.isLoading,
     isTableLoading: tableResults.some(result => result.isLoading),
+    loadingTables: tableEntries.filter((_, i) => tableResults[i]?.isLoading).map(([key]) => key),
     isOverlayLoading: overlayQuery.isLoading,
     entityError: entityQuery.error,
     refetch: async () => {

@@ -32,7 +32,7 @@ beforeEach(() => {
 
 it('laedt den Sortenstamm und speichert eine Aenderung ueber den echten PUT-Vertrag', async () => {
   mount()
-  expect(await screen.findByText('Weizen A')).toBeVisible()
+  expect((await screen.findAllByText('Weizen A'))[0]).toBeVisible() // Feld und Kopfkennzahl
   fireEvent.click(await screen.findByRole('button', { name: 'Bearbeiten' }))
   const dialog = await screen.findByRole('dialog')
   expect(within(dialog).getByLabelText(/Sortennummer/)).toHaveValue('W-1')
@@ -44,7 +44,7 @@ it('laedt den Sortenstamm und speichert eine Aenderung ueber den echten PUT-Vert
 it('bietet ohne Schreibrecht keine Bearbeitung an', async () => {
   state.permissions = []
   mount()
-  expect(await screen.findByText('Weizen A')).toBeVisible()
+  expect((await screen.findAllByText('Weizen A'))[0]).toBeVisible() // Feld und Kopfkennzahl
   expect(screen.queryByRole('button', { name: 'Bearbeiten' })).not.toBeInTheDocument()
   expect(state.request).not.toHaveBeenCalled()
 })

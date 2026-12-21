@@ -2720,7 +2720,7 @@ def build_einkauf_katalogquellen_liste() -> dict[str, Any]:
              "permission": "stammdaten.katalogquelle.freischalten", "commandEndpoint": pfad + "freischaltung",
              "method": "POST", "requiresConfirmation": True, "inputFields": [
                  {"key": "nutzungsrecht_bestaetigt", "label": "Nutzungsrecht aus der Lieferbeziehung bestaetigt",
-                  "type": "checkbox"},
+                  "type": "boolean"},
                  {"key": "bemerkung", "label": "Bemerkung (Rechtsgrundlage)", "type": "textarea"}]},
             {"key": "sperren", "label": "Freischaltung aufheben", "dangerLevel": "moderate",
              "permission": "stammdaten.katalogquelle.sperren", "commandEndpoint": pfad + "freischaltung",
@@ -2865,7 +2865,7 @@ def build_einkauf_katalog_rechteanfragen_liste() -> dict[str, Any]:
             {"key": "beantworten", "label": "Antwort festhalten", "dangerLevel": "moderate",
              "permission": "stammdaten.rechteanfrage.beantworten", "commandEndpoint": pfad + "beantworten",
              "method": "POST", "requiresConfirmation": True, "inputFields": [
-                 {"key": "erteilt", "label": "Freigabe erteilt", "type": "checkbox"},
+                 {"key": "erteilt", "label": "Freigabe erteilt", "type": "boolean"},
                  {"key": "antwort", "label": "Antwort (Umfang der Freigabe)", "type": "textarea", "required": True},
                  {"key": "antwort_am", "label": "Antwort am", "type": "date"},
                  {"key": "nachweis_dokument_id", "label": "Nachweisdokument im DMS (Pflicht bei Erteilung)",
@@ -2913,10 +2913,10 @@ def _dateiquelle_felder(neu: bool) -> list[dict[str, Any]]:
         {"key": "saison_ab", "label": "Saison ab", "type": "date"},
         {"key": "saison_bis", "label": "Saison bis", "type": "date"},
         {"key": "intervall_tage", "label": "Aktualisierung alle ... Tage", "type": "number"},
-        {"key": "benachrichtigen", "label": "Bei Aenderung benachrichtigen", "type": "checkbox"},
+        {"key": "benachrichtigen", "label": "Bei Aenderung benachrichtigen", "type": "boolean"},
     ]
     if not neu:
-        felder.append({"key": "aktiv", "label": "Aktiv", "type": "checkbox"})
+        felder.append({"key": "aktiv", "label": "Aktiv", "type": "boolean"})
     return felder
 
 
@@ -2966,7 +2966,7 @@ def build_einkauf_katalog_dateiquellen_liste() -> dict[str, Any]:
                  {"key": "inhalt", "label": "Katalogdatei", "type": "file", "required": True,
                   "helpText": "UTF-8-Text (CSV, JSON oder XML) bis 1 MB; groessere Dateien ueber die Schnittstelle.",
                   "fileContent": {"encoding": "utf-8", "accept": [".csv", ".txt"], "maxBytes": 1048576}},
-                 {"key": "synthetisch", "label": "Nur Testdaten (ohne Freischaltung)", "type": "checkbox"}]},
+                 {"key": "synthetisch", "label": "Nur Testdaten (ohne Freischaltung)", "type": "boolean"}]},
             {"key": "katalog_dokument_importieren", "label": "Excel importieren", "dangerLevel": "moderate",
              "permission": "stammdaten.katalogdatei.import",
              "commandEndpoint": basis + "/{entity_id}/actions/import-dokument", "method": "POST",
@@ -2975,7 +2975,7 @@ def build_einkauf_katalog_dateiquellen_liste() -> dict[str, Any]:
                  {"key": "inhalt", "label": "Excel-Datei", "type": "file", "required": True,
                   "helpText": "Excel-Arbeitsmappe (.xlsx) bis 10 MB; die Feldzuordnung der Konfiguration gilt.",
                   "fileContent": {"encoding": "base64", "accept": [".xlsx"], "maxBytes": 10485760}},
-                 {"key": "synthetisch", "label": "Nur Testdaten (ohne Freischaltung)", "type": "checkbox"}]},
+                 {"key": "synthetisch", "label": "Nur Testdaten (ohne Freischaltung)", "type": "boolean"}]},
             {"key": "katalog_pdf_importieren", "label": "PDF importieren", "dangerLevel": "moderate",
              "permission": "stammdaten.katalogdatei.import",
              "commandEndpoint": basis + "/{entity_id}/actions/import-dokument", "method": "POST",
@@ -2985,7 +2985,7 @@ def build_einkauf_katalog_dateiquellen_liste() -> dict[str, Any]:
                   "helpText": "Preisliste oder Datenblatt (.pdf) bis 10 MB; Tabellen werden direkt gelesen, mit "
                               "Lesart ki schlaegt das Sprachmodell die Datensaetze vor.",
                   "fileContent": {"encoding": "base64", "accept": [".pdf"], "maxBytes": 10485760}},
-                 {"key": "synthetisch", "label": "Nur Testdaten (ohne Freischaltung)", "type": "checkbox"}]},
+                 {"key": "synthetisch", "label": "Nur Testdaten (ohne Freischaltung)", "type": "boolean"}]},
             {"key": "preise_uebernehmen", "label": "Preise uebernehmen", "dangerLevel": "moderate",
              "permission": "stammdaten.katalog.preise", "requiresConfirmation": True, "requiresIdempotencyKey": True,
              "commandEndpoint": basis + "/{entity_id}/actions/preise-uebernehmen", "method": "POST",
@@ -3311,7 +3311,7 @@ def build_lager_artikelvorlagen_liste() -> dict[str, Any]:
                      {"value": "je_variante", "label": "je Variante"}, {"value": "vorbelegt", "label": "vorbelegt"},
                      {"value": "fest", "label": "fest"}]},
                  {"key": "wert", "label": "Vorlagenwert (bei fest/vorbelegt)", "type": "text"},
-                 {"key": "pflicht", "label": "Pflicht", "type": "checkbox"},
+                 {"key": "pflicht", "label": "Pflicht", "type": "boolean"},
                  {"key": "grund", "label": "Grund", "type": "text"}]},
             {"key": "vorbelegung_setzen", "label": "Vorbelegung setzen", "kind": "secondary", "dangerLevel": "safe",
              "permission": "stammdaten.artikelvorlage.update",

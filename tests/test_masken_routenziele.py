@@ -32,7 +32,6 @@ ALTBESTAND = {
     "agrar/schlaege-kulturhistorie-liste rowRouteTemplate=/agrar/schlag/{id}",
     "agrar/schlaege-liste rowRouteTemplate=/agrar/schlag/{id}",
     "agrar/vermehrungsvertraege detailRoute=/agrar/vermehrungsvertraege/{entity_id}",
-    "agribusiness/field-service-tasks/neu detailRoute=/agribusiness/field-service-tasks/{entity_id}",
     "crm/betriebsprofil detailRoute=/crm/betriebsprofile/{entity_id}",
     "crm/betriebsprofile-liste rowRouteTemplate=/crm/betriebsprofile/{id}",
     "crm/leads-liste rowRouteTemplate=/crm/leads/{id}",

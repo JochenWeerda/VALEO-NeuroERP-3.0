@@ -80,9 +80,9 @@ export function ActionBarRenderer({
       data-context-rail={contextRail}
       data-condensed={condensed ? 'true' : 'false'}
     >
-      <div className={cn('min-w-0', identity && condensed && 'flex items-baseline gap-2')}>
+      <div className={cn('min-w-0', identity && 'md:min-w-64', identity && condensed && 'flex items-baseline gap-2')}>
         {identity ? (
-          <p className="text-2xs font-medium uppercase tracking-wide text-muted-foreground" data-testid="mask-kicker">
+          <p className="shrink-0 text-2xs font-medium uppercase tracking-wide text-muted-foreground" data-testid="mask-kicker">
             {title}
           </p>
         ) : null}

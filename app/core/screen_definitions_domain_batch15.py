@@ -3231,7 +3231,7 @@ def build_agribusiness_field_service_tasks_neu_screen_definition() -> dict[str, 
         creation={
             "endpoint": "/api/v1/agribusiness/field-service-tasks",
             "permission": "agribusiness.field_service.create",
-            "detailRoute": "/agribusiness/field-service-tasks/{entity_id}",
+            "detailRoute": "/agribusiness/field-service-tasks/{entity_id}/bearbeiten",
             "defaults": {"taskType": "FIELD_SERVICE", "priority": "MEDIUM"},
             "fields": [
                 {"key": "title", "label": "Titel", "type": "text", "required": True},

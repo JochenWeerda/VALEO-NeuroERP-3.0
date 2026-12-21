@@ -1994,7 +1994,7 @@
       "version": "1.0.0"
     },
     "agribusiness/field-service-tasks/neu": {
-      "definition_hash": "9ca2fb636fd6d423b76810d9a43b2ab0074e56e0be8580208f6ef02f4f7664b2",
+      "definition_hash": "d22fa0359f1a63c2a20e5f15c566f6373bd325f0f1fedaa1faadb59f7ab10090",
       "gates_passed": [
         "A",
         "B",
@@ -2390,7 +2390,7 @@
       "version": "1.0.0"
     },
     "artikel/stamm": {
-      "definition_hash": "fb461477b16bc9e1769bf9a967855ef22418bf2995d72f6f2b0270cb3ca23a3a",
+      "definition_hash": "08adf09d175006aecf1ec22d4d9d3fd22205bf51b68aade0c335c843eb17d626",
       "gates_passed": [
         "A",
         "B",
@@ -4797,7 +4797,7 @@
       "version": "1.0.0"
     },
     "einkauf/katalog-dateiquellen": {
-      "definition_hash": "1347fc6b972395495274436c5735245ed4f1301cce198adb2d8d83590403e4b9",
+      "definition_hash": "06846839e8b3cd118c50d6a95c6f6134c57a3c18df520cd163671f52ebdcc33a",
       "gates_passed": [
         "A",
         "B",
@@ -4841,7 +4841,7 @@
       "version": "1.0.0"
     },
     "einkauf/katalog-rechteanfragen": {
-      "definition_hash": "5cfe7c897086d1ea277d9aaafc0f8e2ed6067e9bb743338275704670a7155680",
+      "definition_hash": "4553013fde397907d5ece60e72998349e674e7011d921648f288b84d5fbfba46",
       "gates_passed": [
         "A",
         "B",
@@ -4863,7 +4863,7 @@
       "version": "1.0.0"
     },
     "einkauf/katalogquellen": {
-      "definition_hash": "148404cffd092134a7980b786dfce11bd5f0a26720a53286465801cdf92ae57e",
+      "definition_hash": "11168b9ab9ccfbd38c30c25588c02a09a4e2b5e9489619fa6d953f10657f9ab0",
       "gates_passed": [
         "A",
         "B",
@@ -6413,7 +6413,7 @@
       "version": "1.0.0"
     },
     "genossenschaft/nebenbuch": {
-      "definition_hash": "0e891e6b7117a049713d7de5a7102fcdf87164e23248efcf3d36b4df0057d02e",
+      "definition_hash": "5effe213472896bd0b8aa28681dc99104a610b1ecbdfc03b71eba33c9dfd1018",
       "gates_passed": [
         "A",
         "B",
@@ -6435,7 +6435,7 @@
       "version": "1.0.0"
     },
     "genossenschaft/satzungsprofile": {
-      "definition_hash": "b8294412ce033396963826038e5dab8c65e9b977574a133b46b83e8a10b1ecc5",
+      "definition_hash": "2d1c32457872cda106d5a8294eb350ffc364d383eda7259ba5da1be72e003fda",
       "gates_passed": [
         "A",
         "B",
@@ -6578,7 +6578,7 @@
       "version": "1.0.0"
     },
     "lager/artikelvorlagen": {
-      "definition_hash": "af88b5014ebf4127698dfdbf8ea9020f63f0b7db915846d02b5d60e2f3093bf6",
+      "definition_hash": "f039580012475c3750f41a69495ff04385bb9a48f1442f66daf03e4845e9a3b4",
       "gates_passed": [
         "A",
         "B",

@@ -15,6 +15,7 @@ export const FastTabRenderer = memo(function FastTabRenderer({
   tables,
   tableQueryStates,
   tableTotals,
+  loadingTables,
   onQueryChange,
   onVisibleColumnsChange,
   onResetOverlay,
@@ -30,6 +31,7 @@ export const FastTabRenderer = memo(function FastTabRenderer({
   tables: Record<string, Record<string, unknown>[]>
   tableQueryStates?: Record<string, TableQueryState>
   tableTotals?: Record<string, number>
+  loadingTables?: string[]
   onQueryChange?: (tableKey: string, patch: Partial<TableQueryState>) => void
   onVisibleColumnsChange?: (patch: ScreenOverlay) => void | Promise<void>
   onResetOverlay?: () => void | Promise<void>
@@ -85,6 +87,7 @@ export const FastTabRenderer = memo(function FastTabRenderer({
               q={tableQueryStates?.[tableKey]?.q}
               filterPlan={tableQueryStates?.[tableKey]?.filterPlan}
               total={tableTotals?.[tableKey]}
+        loading={loadingTables?.includes(tableKey)}
               onQueryChange={onQueryChange ? (patch) => onQueryChange(tableKey, patch) : undefined}
               onVisibleColumnsChange={onVisibleColumnsChange ? (visibleColumns) => onVisibleColumnsChange({ tables: { [tableKey]: { visibleColumns } } }) : undefined}
               onResetOverlay={onResetOverlay}

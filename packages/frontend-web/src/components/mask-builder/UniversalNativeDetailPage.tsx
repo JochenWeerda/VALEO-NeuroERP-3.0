@@ -552,6 +552,7 @@ function NativeExistingDetailPage({
           onRetry={() => { void runtime.refetch() }}
           tableQueryStates={runtime.tableQueryStates}
           tableTotals={runtime.tableTotals}
+        loadingTables={runtime.loadingTables}
           lookupBindings={runtime.lookupBindings}
           onTabChange={onTabChange}
           onTableQueryChange={runtime.setTableQuery}

@@ -60,6 +60,7 @@ class PflichtdokumentOut(BaseModel):
     gueltig_ab: date
     gueltig_bis: Optional[date] = None
     beilage_belegarten: list[str]
+    beilage_anzeige: Optional[str] = None
     quelle: Optional[str] = None
     angelegt_von: str
     angelegt_am: datetime

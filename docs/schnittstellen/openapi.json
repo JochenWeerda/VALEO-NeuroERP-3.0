@@ -13627,12 +13627,10 @@
         "type": "object"
       },
       "Article": {
-        "description": "Full article schema",
+        "description": "Full article schema.\n\nLesemodell: Einheit, Kategorie und Preis sind in der Datenbank optional (Varianten aus einer Vorlage haben oft noch\nkeinen Preis), Nummer und Bezeichnung duerfen laenger sein als bei der Anlage ueber die Maske. Eine Pflicht hier\nliesse die ganze Artikelliste an einem einzigen unvollstaendigen Artikel scheitern.",
         "properties": {
           "article_number": {
             "description": "Unique article number",
-            "maxLength": 50,
-            "minLength": 1,
             "title": "Article Number",
             "type": "string"
           },
@@ -13661,10 +13659,16 @@
             "type": "boolean"
           },
           "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "description": "Article category",
-            "maxLength": 50,
-            "title": "Category",
-            "type": "string"
+            "title": "Category"
           },
           "chargenpflicht": {
             "default": false,
@@ -14159,8 +14163,6 @@
           },
           "name": {
             "description": "Article name",
-            "maxLength": 100,
-            "minLength": 1,
             "title": "Name",
             "type": "string"
           },
@@ -14276,9 +14278,16 @@
             "title": "Saatgut Kornbezug"
           },
           "sales_price": {
-            "description": "Sales price per unit",
-            "title": "Sales Price",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sales price per unit; leer = noch kein Preis",
+            "title": "Sales Price"
           },
           "short_description": {
             "anyOf": [
@@ -14357,10 +14366,16 @@
             "type": "string"
           },
           "unit": {
-            "description": "Unit of measure (e.g., kg, pcs, l)",
-            "maxLength": 10,
-            "title": "Unit",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Unit of measure",
+            "title": "Unit"
           },
           "updated_at": {
             "anyOf": [
@@ -14529,9 +14544,6 @@
         "required": [
           "article_number",
           "name",
-          "unit",
-          "category",
-          "sales_price",
           "id",
           "tenant_id"
         ],
@@ -17390,6 +17402,10 @@
             "title": "Merkmalsart",
             "type": "string"
           },
+          "merkmalsart_anzeige": {
+            "title": "Merkmalsart Anzeige",
+            "type": "string"
+          },
           "regel": {
             "anyOf": [
               {
@@ -17400,6 +17416,17 @@
               }
             ],
             "title": "Regel"
+          },
+          "regel_anzeige": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regel Anzeige"
           },
           "wert": {
             "anyOf": [
@@ -17415,7 +17442,8 @@
           "id",
           "merkmal",
           "bezeichnung",
-          "merkmalsart"
+          "merkmalsart",
+          "merkmalsart_anzeige"
         ],
         "title": "ArtikelMerkmalOut",
         "type": "object"
@@ -95160,6 +95188,17 @@
           "typ": {
             "title": "Typ",
             "type": "string"
+          },
+          "typ_anzeige": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Typ Anzeige"
           }
         },
         "required": [
@@ -130188,6 +130227,17 @@
           "artikel_id": {
             "title": "Artikel Id",
             "type": "string"
+          },
+          "beilage_anzeige": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beilage Anzeige"
           },
           "beilage_belegarten": {
             "items": {

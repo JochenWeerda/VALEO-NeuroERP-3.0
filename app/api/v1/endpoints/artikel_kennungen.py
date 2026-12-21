@@ -45,6 +45,7 @@ class KennungOut(BaseModel):
     id: str
     artikel_id: str
     typ: str
+    typ_anzeige: Optional[str] = None
     code: str
     mengeneinheit: Optional[str] = None
     aussteller_nr: Optional[str] = None
@@ -65,9 +66,10 @@ def _fehler(exc: Exception) -> HTTPException:
 @router.get("/{artikel_id}/kennungen", response_model=list[KennungOut], summary="Kennungen des Artikels")
 def liste(artikel_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)) -> list[dict]:
     try:
-        return kennungen.liste(db, tenant_id, artikel_id)
+        zeilen = kennungen.liste(db, tenant_id, artikel_id)
     except EntityNotFoundError as exc:
         raise _fehler(exc) from exc
+    return [{**z, "typ_anzeige": kennungen.TYP_ANZEIGE.get(z["typ"], z["typ"])} for z in zeilen]
 
 
 @router.post("/{artikel_id}/kennungen", response_model=KennungOut, status_code=201,

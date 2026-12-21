@@ -121,6 +121,7 @@ export function UniversalNativeCockpitPage({
           onRetry={() => { void runtime.refetch() }}
         tableQueryStates={runtime.tableQueryStates}
         tableTotals={runtime.tableTotals}
+        loadingTables={runtime.loadingTables}
         onTableQueryChange={runtime.setTableQuery}
         onOverlayChange={runtime.updateUserOverlay}
         onOverlayReset={runtime.resetUserOverlay}

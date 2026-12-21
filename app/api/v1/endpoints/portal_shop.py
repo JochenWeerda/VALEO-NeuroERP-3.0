@@ -85,7 +85,8 @@ async def get_portal_products(
     query = db.query(ArticleModel).filter(
         and_(
             ArticleModel.tenant_id == tenant_id,
-            ArticleModel.is_active == True
+            ArticleModel.is_active == True,
+            ArticleModel.sales_price.isnot(None),  # ohne Preis nicht bestellbar
         )
     )
     
@@ -362,6 +363,9 @@ async def create_order(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Artikel {item_data.article_id} nicht gefunden"
             )
+        if article.sales_price is None:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                                detail=f"Artikel {article.article_number} hat noch keinen Verkaufspreis.")
         
         # Prüfe Vorkauf
         pre_purchase = db.query(CustomerPrePurchase).filter(

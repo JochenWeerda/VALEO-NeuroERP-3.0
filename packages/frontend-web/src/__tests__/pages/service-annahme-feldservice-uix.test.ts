@@ -479,8 +479,7 @@ describe('Service/Annahme/Feldservice UIX', () => {
     expect(src).not.toContain('size="sm"')
   })
 
-  // Runtime46-Altlast (STUDIO-UMBAU-RUNTIME46): prueft die fruehere handgebaute Seite; it.fails wird rot, sobald sie wieder passt.
-  it.fails('stellt Artikel-Stamm als Studio-Maske dar', () => {
+  it('stellt Artikel-Stamm als Studio-Maske dar', () => {
     // Seit 20.10.2026 ScreenDefinition artikel/stamm: beschriftete Aktionen und 44-px-Ziele aus dem Renderer.
     const src = read('../../pages/artikel/stamm.tsx')
     expect(src).toContain('UniversalNativeDetailPage')

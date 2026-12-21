@@ -209,7 +209,7 @@ def build_genossenschaft_satzungsprofile() -> dict[str, Any]:
                  "options": [{"value": "GENERAL_ASSEMBLY", "label": "Generalversammlung"},
                              {"value": "BOARD_AND_SUPERVISORY_BOARD", "label": "Vorstand und Aufsichtsrat"}]},
                 {"key": "referenzprofil_uebernehmen", "label": "Referenzprofil Agrar-eG ausdrücklich übernehmen",
-                 "type": "checkbox", "required": True},
+                 "type": "boolean", "required": True},
             ],
         }],
         purpose="Pruefen, welche Satzungsregeln ab wann gelten; eine neue Fassung ist eine neue Version.",
@@ -257,7 +257,7 @@ def build_genossenschaft_nebenbuch() -> dict[str, Any]:
                 {"key": "freistellungsauftrag", "label": "Freistellungsauftrag (EUR)", "type": "number"},
                 {"key": "nv_bescheinigung_bis", "label": "NV-Bescheinigung bis", "type": "date"},
                 {"key": "kirchensteuermerkmal_abgefragt", "label": "Kirchensteuermerkmal abgefragt",
-                 "type": "checkbox"},
+                 "type": "boolean"},
             ],
         }],
         purpose="Geschaeftsguthaben, offene Einzahlungen und Verlustminderungen je Mitglied pruefen; Steuerprofile "

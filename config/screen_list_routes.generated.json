@@ -83,7 +83,7 @@
     "agrar/wetterwarnung": "/agrar/wetterwarnung",
     "agrar/wiegeschein-detail": "/agrar/wiegeschein-detail",
     "agribusiness/farmers": "/agribusiness/farmers",
-    "agribusiness/field-service-tasks/neu": "/agribusiness/field-service-tasks/neu",
+    "agribusiness/field-service-tasks/neu": "/agribusiness/field-service-tasks/:taskId/bearbeiten",
     "aktien/dividenden": "/aktien/dividenden",
     "aktien/hauptversammlung": "/aktien/hauptversammlung",
     "aktien/mitglieder": "/aktien/mitglieder",
