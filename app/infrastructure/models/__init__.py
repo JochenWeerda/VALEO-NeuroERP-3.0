@@ -858,12 +858,6 @@ class Article(Base):
     lager_lagerdauer_tage = Column(Integer, nullable=True, comment='Storage duration in days')
     lager_zentral = Column(Boolean, default=False, comment='Central warehouse')
     lager_silo = Column(Boolean, default=False, comment='Silo storage')
-    # Extended analysis
-    analyse_protein = Column(DECIMAL(5, 2), nullable=True, comment='Protein content %')
-    analyse_feuchtigkeit = Column(DECIMAL(5, 2), nullable=True, comment='Moisture content %')
-    analyse_schadex = Column(DECIMAL(5, 2), nullable=True, comment='Schadex (damage index) %')
-    analyse_fremdstoffe = Column(DECIMAL(5, 2), nullable=True, comment='Foreign substances %')
-    analyse_sonstiges = Column(Text, nullable=True, comment='Other analysis results')
     # Search filter fields
     kunden_artikelnummer = Column(String(50), nullable=True, comment='Customer article number')
     verwendungszweck = Column(String(255), nullable=True, comment='Intended use/purpose')

@@ -1389,7 +1389,7 @@
       "version": "1.0.0"
     },
     "agrar/psm": {
-      "definition_hash": "2deb8f1f5330e19b3a02a5b653c1c8466ea03a39d73d6c225243a2a877ca7943",
+      "definition_hash": "1b134c6a5ff56fd38641e7c9565285bf29d62814a09201695e1f5210b3dfc233",
       "gates_passed": [
         "A",
         "B",
@@ -1422,7 +1422,7 @@
       "version": "1.0.0"
     },
     "agrar/psm-liste": {
-      "definition_hash": "7eac2bd9e286ab4b45fea2bbc106a3f13bb10e7f8073c3a8a5c9047d00fccc79",
+      "definition_hash": "9b0f6c4e391808e19910b9d806e4fea75799045f7f57cd945ffc671dc0a8aa55",
       "gates_passed": [
         "A",
         "B",
@@ -1433,7 +1433,7 @@
       "version": "1.0.0"
     },
     "agrar/psm-sachkunde-register-liste": {
-      "definition_hash": "8ebc54c854f2347f13308c1592ac9aac74a3a63344119937b6fe6e4a28d8efc8",
+      "definition_hash": "71b1ce8c10f042434aafb38fc5a2034a14d8badf6d1d802ada26960196c33192",
       "gates_passed": [
         "A",
         "B",
@@ -1565,7 +1565,7 @@
       "version": "1.0.0"
     },
     "agrar/saatgut-liste": {
-      "definition_hash": "b60654defa37f5f604fedc4a073dfbe3a4dc5e72f45425194454211c2429f9a4",
+      "definition_hash": "051a237d54797c2279c771007cc3f568cfe2ef1e5c8acb296dd5f570d20d8276",
       "gates_passed": [
         "A",
         "B",
@@ -1631,7 +1631,7 @@
       "version": "1.0.0"
     },
     "agrar/saatgut/sorte": {
-      "definition_hash": "dbbeb451d375446edb0f9625c9a26dbfbff206b624bfda163dfe1d15a552a46b",
+      "definition_hash": "b8c017981cde6fc54ea93df866a8133dfb67e72f86addb1feee4bad766e7269c",
       "gates_passed": [
         "A",
         "B",
@@ -2368,7 +2368,7 @@
       "version": "1.0.0"
     },
     "artikel/stamm": {
-      "definition_hash": "85a2d88c9dfaf9fdf3252f925693225ded640e1178e0da01896d8ea0b4e99b1a",
+      "definition_hash": "fb461477b16bc9e1769bf9a967855ef22418bf2995d72f6f2b0270cb3ca23a3a",
       "gates_passed": [
         "A",
         "B",
@@ -3258,7 +3258,7 @@
       "version": "1.0.0"
     },
     "compliance/sachkunde-liste": {
-      "definition_hash": "563d689c06aa22b90ce4d7eab60c7d92d362b8a946fdf4d6c86b43298ae95778",
+      "definition_hash": "5a22d392696af7c5edc5c1f1b8440ab487519c970d7da10be5c72b9cadd09b98",
       "gates_passed": [
         "A",
         "B",
@@ -3819,7 +3819,7 @@
       "version": "1.0.0"
     },
     "crm/customer-360": {
-      "definition_hash": "8ae292e54cde54b73bd0ea19e46eca40f2431246b9dd62f18ad21200ef3da753",
+      "definition_hash": "df77a5afd65c5b5997e4daa78adada2d51fcab7ebc02fed90f5eba3138eccf88",
       "gates_passed": [
         "A",
         "B",
@@ -4006,7 +4006,7 @@
       "version": "1.0.0"
     },
     "crm/kunden-cockpit": {
-      "definition_hash": "45b0e81a4589d14fe401fe5a8c26294d17696e5eb9ff4e18174f5fc84b0c92fa",
+      "definition_hash": "3015b17cce4271fc8bf4d79fcd32485a7ec1d3c732f0be357b449b7e366fcafb",
       "gates_passed": [
         "A",
         "B",
@@ -4775,7 +4775,7 @@
       "version": "1.0.0"
     },
     "einkauf/katalog-dateiquellen": {
-      "definition_hash": "7de30c719ddfb752fa2d76ed74b56a72e5bf6a822b196ab33745609f7de8d19f",
+      "definition_hash": "1347fc6b972395495274436c5735245ed4f1301cce198adb2d8d83590403e4b9",
       "gates_passed": [
         "A",
         "B",
@@ -6687,7 +6687,7 @@
       "version": "1.0.0"
     },
     "lager/inventur-liste": {
-      "definition_hash": "8612650368c7e8dc91c836119910787d500003bfd3a70240ed4a100713d39bfe",
+      "definition_hash": "274934b84c0d5d603ffb969309b95b6b10bf9c35c317bb503a40703d5bfbfeaa",
       "gates_passed": [
         "A",
         "B",

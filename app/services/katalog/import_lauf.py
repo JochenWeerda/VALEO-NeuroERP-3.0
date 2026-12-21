@@ -21,6 +21,8 @@ from app.core.exceptions import EntityNotFoundError, ValidationFailedError
 from app.services.katalog import register
 from app.services.katalog.provider import KatalogSatz, Provider, kanonisch, pruefsumme, rohdaten_pruefsumme
 from app.services.katalog.provider_bsa_upov import BsaUpovProvider
+from app.services.katalog.provider_bsl import BslProvider
+from app.services.katalog.provider_lwk_lsv import LwkLsvProvider
 from app.services.katalog.provider_bvl_psm import BvlPsmProvider
 
 #: Quellen mit Abruf-Provider. Dateiquellen (Hersteller, Lieferanten) laufen ueber ``dateiquellen`` (K3a);
@@ -28,6 +30,8 @@ from app.services.katalog.provider_bvl_psm import BvlPsmProvider
 PROVIDER: dict[str, Callable[[], Provider]] = {
     "bvl_psm": BvlPsmProvider,
     "bsa_sortenzulassung": lambda: BsaUpovProvider("bsa_sortenzulassung"),
+    "bsa_sorten": lambda: BslProvider(),
+    "lwk_sortenempfehlung": lambda: LwkLsvProvider(),
     "bsa_sortenschutz": lambda: BsaUpovProvider("bsa_sortenschutz"),
 }
 

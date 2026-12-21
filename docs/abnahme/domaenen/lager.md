@@ -16,7 +16,7 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`lager.yaml`](lager.yaml);
 | LG-04 | Bestandskorrektur erfassen und buchen | LAGER > Bestands-Buchungen > Korrektur — Kopf Beleg-Nr., Datum, Lagerhalle, Gegenkonto Aufwand/Ertrag, Bediener; Zeilen Soll-/Ist-/Differenzmenge und -wert, Lagerfach, Charge, NVE, Korrekturgrund, Nachh. Biomasse; Buchen | `lager/bestandskorrektur` (studio_versioniert, **Platzhalter**)<br>`inventory/adjust` (studio_versioniert, **Platzhalter**) | LAGER (Buchen), Gegenkonto Buchhaltung | `tests/test_buchung_nicht_still.py::test_bestandskorrektur_bucht_keine_menge_als_betrag`<br>`tests/test_kontosperre_meldung.py::test_bestandskorrektur_speichert_den_bestand_ohne_buchung`<br>`tests/test_lagerbewegung_storno.py::test_der_storno_hebt_die_bewegung_genau_auf` | teilweise |
 | LG-05 | Umlagerung Lager zu Lager | LAGER > Bestands-Buchungen > Lager zu Lager — Beleg von Niederlassung an Niederlassung, Lkw-Nr., Positionen mit von/an Lager, Lagerfach, Charge, Summe Gefahrgutpunkte | `lager/umlagerung` (studio_versioniert) | LAGER (SCHREIBEN LAGER) | `tests/test_bestandsbuch_mandant_richtung.py::test_eine_umlagerung_steht_in_der_richtungstabelle`<br>`tests/test_warehouse_transfer_booking.py::test_transfer_bucht_chargenpaar_hoechstens_einmal`<br>`tests/test_warehouse_transfer_booking.py::test_parallele_transferbuchung_hat_genau_einen_schreiber`<br>`tests/test_warehouse_transfer_booking.py::test_transfer_lehnt_fremden_und_deaktivierten_artikel_ab` | teilweise |
 | LG-06 | Fremdware einlagern, umlagern und abschliessen (Empfangsschein Fremdeinlagerung) | LAGER > Module > Fremdware — Empfangsschein-Nr., Anlieferungsdatum, Niederlassung, Debitor, Kunden-Nr., Positionen mit Artikel, Menge, Lagerhalle; Druck | — | LAGER (LAGER_BEARBEITEN); ohne Lagerrolle 403 | `tests/test_lager_mask_commands.py::test_fremdware_umlagern_und_abschliessen`<br>`tests/test_lager_mask_commands.py::test_fremdware_ohne_lagerrolle_und_fremder_mandant` | teilweise |
-| LG-07 | Inventur erfassen, pruefen und verbuchen | LAGER > Module > Inventur — Beleg-Nr., Datum, Niederlassung, Lagerhalle; Zeilen mit Artikel, Menge, Charge/Serie, NVE, Einh.-Preis, Abschlag %, Bewertungspreis, Betrag; Pruefen, Drucken | `lager/inventur` (studio_versioniert, **Platzhalter**)<br>`lager/permanente-inventur` (studio_versioniert) | LAGER (SCHREIBEN LAGER) | `tests/test_buchung_nicht_still.py::test_inventur_wird_verbucht_ohne_menge_als_betrag`<br>`tests/test_buchung_nicht_still.py::test_fremde_inventur_gibt_es_nicht`<br>`tests/test_inventory_mobile_count_booking.py::test_abweichung_wird_als_differenz_gebucht`<br>`tests/test_inventory_mobile_count_booking.py::test_zaehlung_ohne_abweichung_bucht_nicht` | teilweise |
+| LG-07 | Inventur erfassen, pruefen und verbuchen | LAGER > Module > Inventur — Beleg-Nr., Datum, Niederlassung, Lagerhalle; Zeilen mit Artikel, Menge, Charge/Serie, NVE, Einh.-Preis, Abschlag %, Bewertungspreis, Betrag; Pruefen, Drucken | `lager/inventur` (studio_versioniert)<br>`lager/permanente-inventur` (studio_versioniert) | LAGER (SCHREIBEN LAGER) | `tests/test_buchung_nicht_still.py::test_inventur_wird_verbucht_ohne_menge_als_betrag`<br>`tests/test_buchung_nicht_still.py::test_fremde_inventur_gibt_es_nicht`<br>`tests/test_inventory_mobile_count_booking.py::test_abweichung_wird_als_differenz_gebucht`<br>`tests/test_inventory_mobile_count_booking.py::test_zaehlung_ohne_abweichung_bucht_nicht` | teilweise |
 | LG-08 | Inventur-Nebenlaeufe (Zaehllisten, Kontrolllauf, Bewertung, Eroeffnung) mit Vier-Augen | Inventur — Zaehllisten drucken, Kontrolle, Bewertung; Freigabe durch zweite Person | — | LAGER (Pruefen), Lagerleitung LAGER_ADMIN (Freigeben, nicht als Ersteller) | `tests/test_lager_mask_commands.py::test_inventur_vier_augen_gegen_den_token`<br>`tests/test_lager_mask_commands.py::test_inventur_erzeugen_prueft_die_inventur`<br>`tests/test_inventory_count_sheet_postgres.py::test_real_rls_snapshot_and_replay`<br>`tests/test_inventory_count_sheet_postgres.py::test_stale_line_or_article_value_is_rejected` | teilweise |
 | LG-09 | Chargen verwalten und nach FEFO entnehmen | Chargen-/Serien-Nr. auf allen Bewegungsarten; Lagerfach/Charge in Korrektur, Umlagerung, Inventur; MHD-gefuehrte Entnahme | `charge/liste` (studio_versioniert)<br>`charge/stamm` (studio_versioniert, **Platzhalter**)<br>`charge/stamm/:id` (studio_versioniert, **Platzhalter**)<br>`charge/sperrlager` (studio_versioniert)<br>`charge/zusammenfuehrung` (studio_versioniert)<br>`charge/wareneingang` (studio_versioniert)<br>`lager/partiestamm` (studio_versioniert, **Platzhalter**) | LAGER (SCHREIBEN LAGER) | `tests/test_eudr_chargenkennzeichnung_vertrag.py::test_charge_wird_an_eine_eingereichte_erklaerung_gebunden`<br>`tests/test_eudr_chargenkennzeichnung_vertrag.py::test_fremde_charge_ist_nicht_sichtbar_und_nicht_bindbar`<br>`playwright-tests/specs/inventory/inv-lifecycle-smoke.spec.ts` | teilweise |
 | LG-10 | Rueckverfolgbarkeit Charge bis Lieferant und Kunde | Chargen-/Serien-Nr.-Rueckverfolgbarkeit auf allen Bewegungsarten; NVE-Verfolgung | `lager/rueckverfolgbarkeit` (studio_versioniert)<br>`charge/chargen-verfolgung` (studio_versioniert, **Platzhalter**)<br>`charge/rueckverfolgung` (studio_versioniert, **Platzhalter**)<br>`charge/rueckruf` (studio_versioniert, **Platzhalter**)<br>`inventory/epcis` (studio_versioniert, **Platzhalter**) | LAGER und QS lesen | — | teilweise |
@@ -83,7 +83,7 @@ Erzeugt mit `python scripts/domaenen_abnahme.py` aus [`lager.yaml`](lager.yaml);
 
 Bereiche im Inventar: charge, inventory, lager. Routen: 40 — studio_versioniert 40.
 
-Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 16:
+Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 15:
 
 - `charge/chargen-verfolgung` — Chargen verfolgung
 - `charge/qualitaets-freigabe` — Qualitaets freigabe
@@ -94,7 +94,6 @@ Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 16:
 - `lager/bestandskorrektur` — Bestandskorrektur
 - `lager/einlagerung` — Einlagerung
 - `lager/gs1-scanner` — Gs1 scanner
-- `lager/inventur-liste` — Inventur
 - `lager/lagerbewegungen-liste` — Lagerbewegungen
 - `lager/lagerplaetze` — Lagerplaetze
 - `lager/materialfluss-visualisierung` — Materialfluss visualisierung
@@ -102,7 +101,7 @@ Generische Platzhaltermasken (nur Kennung/Name/Status/Datum, nur Export): 16:
 - `lager/silo-uebersicht-liste` — Silo-Uebersicht
 - `lager/terminal` — Terminal
 
-Aktionen der Domaenenmasken: 100, davon serverwirksam 55; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
+Aktionen der Domaenenmasken: 103, davon serverwirksam 57; ohne CLI 0; nicht verfuegbar 0; nicht deklariert 0.
 
 ## Demo- und Festwerte (Stichwortsuche in den Seitenquellen)
 

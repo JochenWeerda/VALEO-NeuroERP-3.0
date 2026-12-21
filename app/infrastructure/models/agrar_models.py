@@ -34,17 +34,7 @@ class Saatgut(Base):
     keimfaehigkeit = Column(DECIMAL(5, 2), nullable=True)  # in %
     aussaatstaerke = Column(DECIMAL(8, 2), nullable=True)  # kg/ha
 
-    # Preise und Konditionen
-    ek_preis = Column(DECIMAL(8, 2), nullable=True)
-    vk_preis = Column(DECIMAL(8, 2), nullable=True)
-    waehrung = Column(String(3), default="EUR")
-    mindestabnahme = Column(DECIMAL(8, 2), nullable=True)
-
-    # Lager und Verfügbarkeit
-    lagerbestand = Column(DECIMAL(10, 2), default=0)
-    reserviert = Column(DECIMAL(10, 2), default=0)
-    verfuegbar = Column(DECIMAL(10, 2), default=0)
-    lagerort = Column(String(100), nullable=True)
+    # Preise und Bestaende fuehrt der Artikel (A4b-2), nicht dieser Parallelstamm.
 
     # Status und Meta
     ist_aktiv = Column(Boolean, default=True)
@@ -195,11 +185,7 @@ class PSM(Base):
     wirkstoff_gruppe = Column(String(50), nullable=True)
     rotations_empfehlung = Column(Text, nullable=True)
 
-    # Preise und Lager
-    ek_preis = Column(DECIMAL(8, 2), nullable=True)
-    vk_preis = Column(DECIMAL(8, 2), nullable=True)
-    waehrung = Column(String(3), default="EUR")
-    lagerbestand = Column(DECIMAL(10, 2), default=0)
+    # Preise und Bestaende fuehrt der Artikel (A4b-2), nicht dieser Parallelstamm.
 
     # Status und Meta
     ist_aktiv = Column(Boolean, default=True)

@@ -232,3 +232,47 @@ def test_ohne_adresse_kein_versand(versand_app, satz):
     beleg = next(b for b in satz["belege"] if b["doc_type"] == "sales_offer")
     antwort = client.post(f"/belege/sales_offer/{beleg['id']}/actions/versenden", json={}).json()
     assert antwort["success"] is False
+
+
+def test_versand_legt_die_pflichtdokumente_der_positionsartikel_bei(versand_app, satz):
+    """ADR artikelvarianten-katalogquellen-20261215, Punkt 31 (D1): das SDB geht unveraendert mit der Rechnung."""
+    from datetime import date
+
+    from app.services import artikel_pflichtdokumente as pflicht
+
+    client, gesendet = versand_app
+    beleg = next(b for b in satz["belege"] if b["doc_type"] == "sales_invoice"
+                 and b["rolle"] not in ("vk-rechnung-storno",))
+    sdb = b"%PDF-1.4\n% synthetisches Sicherheitsdatenblatt\n%%EOF\n"
+    with SessionLocal() as db:
+        nummer = db.execute(text(
+            "SELECT article_number FROM domain_docflow.document_items WHERE tenant_id = :t AND header_id = :h "
+            "AND article_number IS NOT NULL ORDER BY line_number LIMIT 1"),
+            {"t": satz["mandant"], "h": beleg["id"]}).scalar()
+        assert nummer, "Referenzrechnung ohne Artikelnummer in den Positionen"
+        artikel = db.execute(text("SELECT id, article_number FROM domain_inventory.articles "
+                                  "WHERE tenant_id = :t AND article_number = :n"),
+                             {"t": satz["mandant"], "n": nummer}).first()
+        if artikel is None:  # die Referenzbelege tragen Artikelnummern ohne Stammsatz; der Aufraeumweg loescht ihn
+            artikel = db.execute(text(
+                "INSERT INTO domain_inventory.articles (id, tenant_id, article_number, name, unit, is_active) "
+                "VALUES (:id, :t, :n, 'Pflichtdokument-Testartikel', 'Stk', TRUE) RETURNING id, article_number"),
+                {"id": f"pd-{uuid.uuid4().hex[:12]}", "t": satz["mandant"], "n": nummer}).first()
+        dok = pflicht.hinterlegen(db, satz["mandant"], artikel.id, "sicherheitsdatenblatt", sdb, "sdb.pdf", "pruefer",
+                                  gueltig_ab=date(2000, 1, 1), beilage_belegarten=["sales_invoice"])
+        db.commit()
+    try:
+        antwort = client.post(f"/belege/sales_invoice/{beleg['id']}/actions/versenden",
+                              json={"empfaenger": "buchhaltung@hof.example",
+                                    "_idempotencyKey": str(uuid.uuid4())}).json()
+        if not antwort["success"] and "Stand" in (antwort.get("error") or ""):
+            pytest.skip(f"Referenzbeleg nicht versendbar: {antwort['error']}")
+        assert antwort["success"] is True and "1 Pflichtdokument" in antwort["summary"], antwort
+        anhaenge = gesendet[-1][2]["anhaenge"]
+        assert anhaenge[0][1].startswith(b"%PDF")  # der Beleg selbst bleibt der erste Anhang
+        assert anhaenge[1] == (f"{artikel.article_number}_sdb.pdf", sdb, "application/pdf")
+    finally:
+        with SessionLocal() as db:
+            db.execute(text("DELETE FROM domain_inventory.artikel_pflichtdokumente WHERE tenant_id = :t AND id = :id"),
+                       {"t": satz["mandant"], "id": dok["id"]})
+            db.commit()

@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, betrieb]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-17
 version: 3.0.0
 description: Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Beschreibungen sind aus den Datei-Docstrings extrahiert.
 ---
@@ -94,6 +94,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `agrar_harvest_acceptances_sammel_20260911` | Add domain_agrar.harvest_acceptances columns used by Sammelabrechnung. |
 | `agrar_kontierung_20261205` | Freigegebene mandantenspezifische AGRAR-Kontierungsregeln, Wave D4d. |
 | `agrar_maschinen_wetter_20260301` | Agrar Maschinenpark — Tabelle agrar_maschinen in domain_agrar |
+| `agrar_parallelstamm_ohne_preise_20261217` | Parallelstamm Saatgut/PSM ohne Preise und Bestaende (ADR artikelvarianten-katalogquellen-20261215, Punkt 33; A4b-2). |
 | `agrar_partie_settlement_20260623` | DOM-AGRAR-004: agrar_partien, agrar_partie_links, agrar_trocknung_abrechnungen, agrar_selbstabrechnung_status_log |
 | `agrar_sammelabrechnungen_20260911` | Create domain_agrar.sammelabrechnungen for Rohware-Sammelabrechnung. |
 | `agrar_settlement_campaign_reference_20260327` | AgrarSettlement campaign reference |
@@ -116,6 +117,8 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `artikel_einheiten_rollen_20261216` | Einheiten je Zweck, Umrechnung mit Gueltigkeit, Artikelrollen (ADR artikelvarianten-katalogquellen-20261215, A3). |
 | `artikel_kennungen_20261215` | Artikelkennungen als eigene Tabelle (ADR artikelvarianten-katalogquellen-20261215, Punkt 8; Schritt A1). |
 | `artikel_merkmale_einort_20261215` | Artikelmerkmale je an einem Ort (Plan 15.12.2026, Paket 2.1; Coverage-Matrix Artikelmodell Abschnitt 6). |
+| `artikel_ohne_analyse_istwerte_20261217` | Artikel ohne Analyse-Istwerte (ADR artikelvarianten-katalogquellen-20261215, Punkt 14; A4c). |
+| `artikel_pflichtdokumente_20261217` | Artikelbezogene Pflichtdokumente (ADR artikelvarianten-katalogquellen-20261215, Punkt 31; Schritt D1). |
 | `artikel_redundanzen_20261214` | Redundanzen am Artikel abloesen (Spec preisbezug-saatguteinheiten-20261210, PR 6; Abschnitt 2, letzte Zeile). |
 | `artikel_steuerschluessel_20261013` | Artikel tragen Steuerschluessel statt eines Prozentsatzes. |
 | `artikelnummer_mandant_20261008` | Artikelnummer je Mandant eindeutig statt systemweit. |
@@ -355,6 +358,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `katalog_abgleich_20261216` | Herstellerkatalog-Framework, Teil b: Feldherkunft und Aenderungsvorschlaege (ADR Punkte 21, 22, 28, 30; K3b). |
 | `katalog_dateiquellen_20261216` | Herstellerkatalog-Framework, Teil a: Dateiquellen, Feldzuordnung, Versionserkennung (ADR Punkte 29-30, Schritt K3a). |
 | `katalog_lieferantenpreise_20261216` | Herstellerkatalog-Framework, Teil c: Lieferantenpreislisten in die Einkaufskonditionen (ADR Punkte 22, 28, 30; K3c). |
+| `katalog_pdf_20261216` | Katalogdateien im Format PDF (ADR artikelvarianten-katalogquellen-20261215, Schritt K5, Teil b). |
 | `katalog_register_20261215` | Datenquellen- und Lizenzregister, Importlaeufe und Katalogeintraege (ADR artikelvarianten-katalogquellen-20261215, K1). |
 | `kontenplan_vorlage_20261204` | Branchenvorlage Kontenrahmen, Uebernahme je Mandant und versionierte Berichtszuordnung (Finanz-Wave D4a). |
 | `konto_sperre_20261012` | Kontosperre: ein gesperrtes Konto nimmt keine neue Buchungszeile an. |
@@ -482,6 +486,8 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `produktgruppen_kaeufer_20260604` | Käuferlogik je Produktgruppe + echte Signal-Herkunft. |
 | `projektion_cursor_20260930` | Die Projektionsbuchhaltung bekommt eine Migration. |
 | `psm_fristen_20261215` | Pflanzenschutz-Fristen je Kennnummer (ADR artikelvarianten-katalogquellen-20261215, Punkt 23; Schritt K2). |
+| `psm_sachkunde_abgabe_20261217` | PSM-Abgabe mit Sachkundepruefung (Paragraf 23 Abs. 1 PflSchG; Schritt P1, Auftrag 17.12.2026). |
+| `psm_stamm_20261217` | Regulatorischer PSM-Stamm mit Datenstaenden (ADR artikelvarianten-katalogquellen-20261215, Punkt 33; Schritt A4a). |
 | `psm_zulassungen_register_entfernen_20261104` | Entfernt das ersetzte Zulassungsregister einschliesslich Testdaten. |
 | `query_center_20260821` | Safe query-center definitions and audit. |
 | `quittung_ohne_vorgang_20261006` | Vier Tabellen fuer drei Wege, die bisher nur quittiert haben. |
@@ -545,6 +551,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `self_billing_m3_konsolidierung_20261127` | Self-Billing M3: Agrar-Erweiterung an DocFlow + Idempotenz. |
 | `service_anfragen_20261027` | Service-Anfragen und ihre Rueckmeldungen liegen in der Datenbank. |
 | `sorte_referenz_20261216` | Sorte als Referenz und Gebuehren je Wirtschaftsjahr (ADR artikelvarianten-katalogquellen-20261215, Punkte 24, 32; |
+| `sorteneigenschaften_20261216` | Sorteneigenschaften als Katalogeintraege (ADR artikelvarianten-katalogquellen-20261215, Punkte 24, 27; K4c). |
 | `spiegel_quellreferenz_20261125` | Spiegelbetrieb L3: Quellreferenz je uebernommenem Datensatz und Uebernahmeprotokoll (M6, 25.11.2026). |
 | `standardartikel_rolle_20261210` | Standardrolle am Artikel: fester Bezug der Fachlogik auf Standardartikel (10.12.2026). |
 | `standardrollen_umbenennen_20261210` | Standardrollen umbenennen: gespeicherte Rollen aus #331 auf die Systemfunktionen aus #332 (10.12.2026). |

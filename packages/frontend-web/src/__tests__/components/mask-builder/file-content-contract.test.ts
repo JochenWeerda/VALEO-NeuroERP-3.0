@@ -71,3 +71,29 @@ describe('text-file contents', () => {
   ]) { await expect(readTextFile(file, contract)).rejects.toThrow() }
   })
 })
+
+describe('binary document metadata and contents', () => {
+  const pdf = { encoding: 'base64' as const, maxBytes: 12, accept: ['.pdf' as const, '.xlsx' as const] }
+  const pdfField: ScreenFieldDefinition = { key: 'pdf', label: 'Dokument', type: 'file', required: true, fileContent: pdf }
+  it('accepts base64 only for document extensions within 10 MiB', () => {
+    expect(validTextFileContract(pdf, 'file')).toBe(true)
+    expect(validTextFileContract({ ...pdf, maxBytes: 10485760 }, 'file')).toBe(true)
+    for (const value of [{ ...pdf, maxBytes: 10485761 }, { ...pdf, accept: ['.csv'] }, { ...contract, accept: ['.pdf'] },
+      { ...contract, maxBytes: 2000000 }, { ...pdf, encoding: 'binary' }, { ...pdf, accept: ['.pdf', '.pdf'] }, { ...pdf, encoding: ['base64'] }]) {
+      expect(validTextFileContract(value, 'file')).toBe(false)
+    }
+  })
+  it('encodes documents with matching signature and decoded byte limit', async () => {
+    const bytes = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37, 0x00, 0xff])
+    const value = await readTextFile(new File([bytes], 'Liste.PDF'), pdf)
+    expect(value).toBe(btoa(String.fromCharCode(...bytes)))
+    expect(validTextFileValue(pdfField, value)).toBe(true)
+    expect(await readTextFile(new File([new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1])], 'a.xlsx'), pdf)).toBe('UEsDBAE=')
+  })
+  it('rejects wrong signatures, sizes and malformed base64 values', async () => {
+    for (const file of [new File(['%PDX-1'], 'a.pdf'), new File(['PK..'], 'a.pdf'), new File(['%PDF-1.7 overlong'], 'a.pdf'), new File(['%PDF-'], 'a.txt')]) {
+      await expect(readTextFile(file, pdf)).rejects.toThrow()
+    }
+    for (const value of ['JVBER', 'JVBERi0=x', '****', 'A'.repeat(20), null, 12]) expect(validTextFileValue(pdfField, value)).toBe(false)
+  })
+})

@@ -73,11 +73,6 @@ CREATE TABLE IF NOT EXISTS domain_inventory.articles (
     lager_silo BOOLEAN DEFAULT FALSE,
 
     -- Extended analysis
-    analyse_protein NUMERIC(5, 2),
-    analyse_feuchtigkeit NUMERIC(5, 2),
-    analyse_schadex NUMERIC(5, 2),
-    analyse_fremdstoffe NUMERIC(5, 2),
-    analyse_sonstiges TEXT,
 
     -- Search filter fields
     ean_code VARCHAR(50),

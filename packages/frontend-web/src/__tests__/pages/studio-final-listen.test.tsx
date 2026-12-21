@@ -13,7 +13,7 @@ import Zertifikate from '@/pages/zertifikate/liste'
 
 const cases = [
   { page: <Biostimulanzien />, id: 'agrar/biostimulanzien-liste', title: 'Biostimulanzien', row: { id: 'synthetic', name: 'SYNTHETIC-BIO' }, label: 'SYNTHETIC-BIO', path: '/agrar/biostimulanzien-stamm/synthetic' },
-  { page: <Sachkunde />, id: 'agrar/psm-sachkunde-register-liste', title: 'PSM Sachkunde', row: { id: 'synthetic', kunde: 'SYNTHETIC-KUNDE', nachweisNr: 'N-1' }, label: 'SYNTHETIC-KUNDE', path: '/agrar/psm/sachkunde/synthetic/edit' },
+  { page: <Sachkunde />, id: 'agrar/psm-sachkunde-register-liste', title: 'PSM Sachkunde', row: { id: 'synthetic', customer_id: 'synthetic-kunde', kunde: 'SYNTHETIC-KUNDE', nachweis_nr: 'N-1' }, label: 'SYNTHETIC-KUNDE', path: '/crm/kunden/synthetic-kunde' },
   { page: <Sorten />, id: 'agrar/saatgut-sortenregister-liste', title: 'Sortenregister', row: { id: 'synthetic', name: 'SYNTHETIC-SORTE', crop_type: 'Weizen' }, label: 'SYNTHETIC-SORTE', path: '/agrar/saatgut/sorte/synthetic' },
   { page: <Einzel />, id: 'futter/einzel/liste', title: 'Einzelfuttermittel', row: { id: 'synthetic', name: 'SYNTHETIC-EINZEL', verfuegbar_t: 2 }, label: 'SYNTHETIC-EINZEL', path: '/futter/einzel/synthetic' },
   { page: <Misch />, id: 'futtermittel/mischfuttermittel-liste', title: 'Mischfuttermittel', row: { id: 'synthetic', name: 'SYNTHETIC-MISCH', tierart: 'Rind', aktiv: true }, label: 'SYNTHETIC-MISCH', path: '/futtermittel/mischfuttermittel/synthetic' },

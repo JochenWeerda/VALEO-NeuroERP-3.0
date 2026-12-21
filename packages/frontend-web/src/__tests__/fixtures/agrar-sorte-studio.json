@@ -14,6 +14,11 @@
     {
       "key": "entity",
       "endpoint": "/api/v1/agrar/varieties/{entity_id}"
+    },
+    {
+      "key": "eigenschaften",
+      "endpoint": "/api/v1/stammdaten/sorten/{entity_id}/eigenschaften",
+      "pageSize": 200
     }
   ],
   "tabs": [
@@ -71,6 +76,78 @@
           "label": "Aktiv",
           "type": "boolean",
           "readOnly": true
+        }
+      ]
+    },
+    {
+      "key": "eigenschaften",
+      "label": "Sorteneigenschaften",
+      "lazy": true,
+      "keepAlive": false,
+      "tables": [
+        {
+          "key": "eigenschaften",
+          "label": "Sorteneigenschaften",
+          "dataSourceKey": "eigenschaften",
+          "serverPagination": false,
+          "pageSize": 25,
+          "virtualized": true,
+          "rowHeight": 52,
+          "columns": [
+            {
+              "key": "merkmal",
+              "label": "Merkmal",
+              "width": 240,
+              "sortable": true,
+              "filterable": true
+            },
+            {
+              "key": "wert",
+              "label": "Note",
+              "width": 80
+            },
+            {
+              "key": "skala",
+              "label": "Skala",
+              "width": 70
+            },
+            {
+              "key": "art",
+              "label": "Art / Nutzung",
+              "width": 200,
+              "filterable": true
+            },
+            {
+              "key": "region",
+              "label": "Region",
+              "width": 120,
+              "filterable": true
+            },
+            {
+              "key": "jahr",
+              "label": "Liste",
+              "width": 70,
+              "sortable": true
+            },
+            {
+              "key": "quelle",
+              "label": "Quelle",
+              "width": 140,
+              "filterable": true
+            },
+            {
+              "key": "neu",
+              "label": "Neu/vorlaeufig",
+              "renderKind": "boolean",
+              "width": 110
+            },
+            {
+              "key": "synthetisch",
+              "label": "Testdaten",
+              "renderKind": "boolean",
+              "width": 90
+            }
+          ]
         }
       ]
     }
@@ -166,7 +243,8 @@
     "contextRail": "combined",
     "summaryPlacement": "header",
     "stickyHeader": true,
-    "stickyFooter": true
+    "stickyFooter": true,
+    "tableProfile": "standard"
   },
   "performance": {
     "initialPayloadBudgetKb": 36,

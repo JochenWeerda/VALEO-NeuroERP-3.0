@@ -81,6 +81,28 @@ def _status_class(status: str) -> str:
     return "unknown"
 
 
+INVENTORY_STATES = {
+    "hinweis": "note",
+    "zur abnahme": "review",
+    "zur ci-abnahme": "ci_review",
+    "lokal abgenommen": "local_accepted",
+    "abgenommen": "accepted",
+    "offen": "open",
+}
+
+
+def _inventory_status(status: str) -> str:
+    value = status.strip().casefold()
+    for prefix, state in INVENTORY_STATES.items():
+        if value == prefix or value.startswith((prefix + ",", prefix + " (")):
+            return state
+    if re.match(r"^abgenommen \d{2}\.\d{2}\.\d{4}\b", value):
+        return "accepted"
+    if re.match(r"^pr #?\d+ (?:mit \d+ grünen prüfungen )?in main \(?[a-f0-9]{7,40}\b", value):
+        return "merged"
+    return _status_class(status)
+
+
 def _extract_fields(block_lines: list[str]) -> dict[str, str]:
     fields: dict[str, str] = {}
     current: str | None = None
@@ -102,27 +124,43 @@ def _checks_from_text(value: str | None) -> list[str]:
     return [match.strip() for match in CHECK_RE.findall(value) if match.strip()]
 
 
-def parse_workboard(text: str) -> list[WorkboardSlice]:
+def parse_workboard(text: str, *, inventory: bool = False) -> list[WorkboardSlice]:
     lines = text.splitlines()
-    headings: list[tuple[int, str]] = []
+    headings: list[tuple[int, str | None]] = []
     for index, line in enumerate(lines):
-        match = SLICE_HEADING_RE.match(line.strip())
+        title = line.strip()
+        if inventory:
+            title = title.partition(" — ")[0]
+        match = SLICE_HEADING_RE.match(title)
         if match:
             headings.append((index, match.group(1)))
+        elif re.match(r"^#{1,2}(?:\s|$)", line.strip()):
+            # Non-slice sections still terminate the preceding claim.
+            headings.append((index, None))
 
     slices: list[WorkboardSlice] = []
     for pos, (start, slice_id) in enumerate(headings):
+        if slice_id is None:
+            continue
         end = headings[pos + 1][0] if pos + 1 < len(headings) else len(lines)
         block = lines[start + 1 : end]
         fields = _extract_fields(block)
-        status = fields.get("stand", "unknown")
+        suffix = lines[start].partition(" — ")[2].strip()
+        status = suffix or fields.get("stand", "unknown")
+        status_class = _inventory_status(status) if inventory else _status_class(status)
+        if inventory and suffix and status_class == "unknown":
+            # Use only the explicit leading state, never infer completion from prose.
+            match = re.match(r"^(in arbeit|reserviert)\b", fields.get("stand", ""), re.I)
+            if match:
+                status = match.group(1)
+                status_class = _status_class(status)
         checks = _checks_from_text(fields.get("checks"))
         slices.append(
             WorkboardSlice(
                 slice_id=slice_id,
                 heading=slice_id,
                 status=status,
-                status_class=_status_class(status),
+                status_class=status_class,
                 owner=fields.get("owner") or fields.get("von"),
                 goal=fields.get("ziel des slices"),
                 file_ownership=fields.get("dateibesitz"),
@@ -264,7 +302,9 @@ def _print_json(items: object) -> None:
 
 
 def cmd_list(args: argparse.Namespace) -> int:
-    items = _filter_slices(load_slices(args.workboard), args.status, args.slice_id)
+    # Descriptive headings are visible only in list, never actionable.
+    board = parse_workboard(args.workboard.read_text(encoding="utf-8"), inventory=True)
+    items = _filter_slices(board, args.status, args.slice_id)
     if args.json:
         _print_json([asdict(item) for item in items])
         return 0
@@ -351,7 +391,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     list_parser = sub.add_parser("list", help="List detected workboard slices.")
-    list_parser.add_argument("--status", choices=["open", "reserved", "in_progress", "done", "unknown"])
+    list_parser.add_argument("--status", choices=["open", "reserved", "in_progress", "done", "unknown", "review", "ci_review", "local_accepted", "accepted", "merged", "note"])
     list_parser.add_argument("--slice-id")
     list_parser.add_argument("--json", action="store_true")
     list_parser.set_defaults(func=cmd_list)

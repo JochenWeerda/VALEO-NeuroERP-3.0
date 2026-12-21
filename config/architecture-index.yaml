@@ -1,7 +1,7 @@
-# Architecture Index — generiert 2026-12-16
+# Architecture Index — generiert 2026-12-17
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-16T17:05:50Z'
+generated_at: '2026-12-17T06:46:22Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -391,6 +391,8 @@ domains:
     - kontrakte_adapters
     - kontrakte_service
     - production_control_service
+    - psm_sachkunde
+    - psm_stamm
     - qs_charge_service
     - rations_controlling_service
     - rations_herd_data_sync_service
@@ -482,6 +484,8 @@ domains:
     - production_control
     - produktion_mischfutter
     - produktion_rezepturgruppen
+    - psm_sachkunde
+    - psm_stamm
     - rations_controlling
     - rations_integrations
     - rations_lifecycle
@@ -1732,6 +1736,7 @@ domains:
     - article_units_bridge
     - articles_service
     - artikel_kennungen
+    - artikel_pflichtdokumente
     - artikel_protokoll
     - artikel_rollen
     - artikel_vorlagen
@@ -1775,6 +1780,7 @@ domains:
     - artikel_bestandteile
     - artikel_kennungen
     - artikel_mengeneinheiten
+    - artikel_pflichtdokumente
     - artikel_rollen
     - artikel_stamm_ext
     - artikel_stoffstrom
@@ -2512,10 +2518,10 @@ domains:
 mapping_stats:
   frontend_routes_total: 1171
   frontend_routes_mapped: 1171
-  backend_services_total: 394
-  backend_services_mapped: 394
-  backend_endpoints_total: 503
-  backend_endpoints_mapped: 503
+  backend_services_total: 397
+  backend_services_mapped: 397
+  backend_endpoints_total: 506
+  backend_endpoints_mapped: 506
 unmapped:
   frontend_routes: []
   backend_services: []

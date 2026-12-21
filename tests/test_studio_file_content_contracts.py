@@ -50,6 +50,16 @@ def _field(**changes):
     ({"encoding": "utf-8", "maxBytes": 1, "accept": [{}]}, False),
     ({"encoding": "utf-8", "maxBytes": 1, "accept": [None]}, False),
     ({"encoding": "utf-8", "maxBytes": 1, "accept": [".csv"], "uploadEndpoint": "/upload"}, False),
+    ({"encoding": "base64", "maxBytes": 10_485_760, "accept": [".pdf"]}, True),
+    ({"encoding": "base64", "maxBytes": 1, "accept": [".pdf", ".xlsx"]}, True),
+    ({"encoding": "base64", "maxBytes": 10_485_761, "accept": [".pdf"]}, False),
+    ({"encoding": "base64", "maxBytes": 1, "accept": [".csv"]}, False),
+    ({"encoding": "utf-8", "maxBytes": 1, "accept": [".xlsx"]}, False),
+    ({"encoding": "utf-8", "maxBytes": 2_000_000, "accept": [".csv"]}, False),
+    ({"encoding": "base64", "maxBytes": 1, "accept": [".pdf", ".pdf"]}, False),
+    ({"encoding": "base64", "maxBytes": 1, "accept": [".PDF"]}, False),
+    ({"encoding": "binary", "maxBytes": 1, "accept": [".pdf"]}, False),
+    ({"encoding": ["base64"], "maxBytes": 1, "accept": [".pdf"]}, False),
 ])
 def test_frontend_parity_contract_cases(contract, valid):
     definition = {"fields": [_field(fileContent=contract)]}

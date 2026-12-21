@@ -757,26 +757,6 @@
               "type": "text"
             },
             {
-              "name": "ek_preis",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "vk_preis",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "waehrung",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "lagerbestand",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
               "name": "ist_aktiv",
               "nullable": true,
               "type": "boolean"
@@ -894,46 +874,6 @@
               "name": "aussaatstaerke",
               "nullable": true,
               "type": "numeric"
-            },
-            {
-              "name": "ek_preis",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "vk_preis",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "waehrung",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "mindestabnahme",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "lagerbestand",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "reserviert",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "verfuegbar",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "lagerort",
-              "nullable": true,
-              "type": "character varying"
             },
             {
               "name": "ist_aktiv",
@@ -6174,6 +6114,388 @@
           "written_by": [
             "app/services/feeding_ration_editor_service.py",
             "app/services/feeding_requirements_service.py"
+          ]
+        },
+        "psm_abgabepruefungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "header_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "grundlage",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "nachweis_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "inhaber_name",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "nachweis_nr",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "ausstellende_stelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "ausweis_geprueft",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "abholer",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "vollmacht_geprueft",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "kennnummern",
+              "nullable": false,
+              "type": "ARRAY"
+            },
+            {
+              "name": "geprueft_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "geprueft_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "header_id",
+              "references": "domain_docflow.document_headers.id"
+            },
+            {
+              "column": "nachweis_id",
+              "references": "domain_agrar.psm_sachkundenachweise.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_agrar.psm_sachkundenachweise.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_docflow.document_headers.tenant_id"
+            }
+          ],
+          "owner_domain": "agrar",
+          "ownership_reason": "Custodian domain_agrar / Domain agrar.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/psm_sachkunde.py"
+          ],
+          "written_by": [
+            "app/services/psm_sachkunde.py"
+          ]
+        },
+        "psm_datenstaende": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "quelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "stand",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "synthetisch",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "anzahl_neu",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "anzahl_geaendert",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "anzahl_entfallen",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "tabellen",
+              "nullable": false,
+              "type": "ARRAY"
+            },
+            {
+              "name": "angelegt_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "agrar",
+          "ownership_reason": "Custodian domain_agrar / Domain agrar.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/psm_stamm.py"
+          ],
+          "written_by": [
+            "app/services/psm_stamm.py"
+          ]
+        },
+        "psm_sachkundenachweise": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "customer_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "rolle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "inhaber_name",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "dienstleister_firma",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "nachweis_nr",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "ausstellende_stelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "vorgelegt_am",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "ausweis_geprueft",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "geprueft_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "wiedervorlage_am",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "kopie",
+              "nullable": true,
+              "type": "bytea"
+            },
+            {
+              "name": "kopie_sha256",
+              "nullable": true,
+              "type": "character"
+            },
+            {
+              "name": "beendet_am",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "beendet_grund",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "customer_id",
+              "references": "domain_crm.customers.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_crm.customers.tenant_id"
+            }
+          ],
+          "owner_domain": "agrar",
+          "ownership_reason": "Custodian domain_agrar / Domain agrar.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/psm_sachkunde.py"
+          ],
+          "written_by": [
+            "app/services/psm_sachkunde.py"
+          ]
+        },
+        "psm_saetze": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "bigint"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tabelle",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "schluessel",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "kennr",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "awg_id",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "wirknr",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "synthetisch",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "daten",
+              "nullable": false,
+              "type": "jsonb"
+            },
+            {
+              "name": "pruefsumme",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "ab_stand_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bis_stand_id",
+              "nullable": true,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "ab_stand_id",
+              "references": "domain_agrar.psm_datenstaende.id"
+            },
+            {
+              "column": "bis_stand_id",
+              "references": "domain_agrar.psm_datenstaende.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_agrar.psm_datenstaende.tenant_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_agrar.psm_datenstaende.tenant_id"
+            }
+          ],
+          "owner_domain": "agrar",
+          "ownership_reason": "Custodian domain_agrar / Domain agrar.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/psm_sachkunde.py",
+            "app/services/psm_stamm.py"
+          ],
+          "written_by": [
+            "app/services/psm_stamm.py"
           ]
         },
         "ration_audit_events": {
@@ -13929,6 +14251,7 @@
             "app/services/portal_intelligence_service.py",
             "app/services/portal_lohndienst_service.py",
             "app/services/portal_tenant_directory.py",
+            "app/services/psm_sachkunde.py",
             "app/services/sales_credit_service.py",
             "app/services/sales_match_service.py",
             "app/services/sales_offer_import.py",
@@ -16148,6 +16471,7 @@
             "app/services/procurement_match_service.py",
             "app/services/procurement_service.py",
             "app/services/psm_fristen.py",
+            "app/services/psm_sachkunde.py",
             "app/services/sales_credit_service.py",
             "app/services/sales_match_service.py",
             "app/services/sales_offer_import.py",
@@ -16440,6 +16764,7 @@
             "app/services/procurement_match_service.py",
             "app/services/procurement_service.py",
             "app/services/psm_fristen.py",
+            "app/services/psm_sachkunde.py",
             "app/services/saatgut_position.py",
             "app/services/sales_match_service.py",
             "app/services/warehouse_service.py"
@@ -32516,31 +32841,6 @@
               "type": "boolean"
             },
             {
-              "name": "analyse_protein",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "analyse_feuchtigkeit",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "analyse_schadex",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "analyse_fremdstoffe",
-              "nullable": true,
-              "type": "numeric"
-            },
-            {
-              "name": "analyse_sonstiges",
-              "nullable": true,
-              "type": "text"
-            },
-            {
               "name": "steuerschluessel_verkauf",
               "nullable": true,
               "type": "character varying"
@@ -32679,6 +32979,7 @@
             "app/seeds/inventory_seed.py",
             "app/services/agri_flush_booking.py",
             "app/services/artikel_kennungen.py",
+            "app/services/artikel_pflichtdokumente.py",
             "app/services/artikel_vorlagen.py",
             "app/services/beleg_artikel.py",
             "app/services/beleg_positionsauswahl.py",
@@ -32702,6 +33003,7 @@
             "app/services/preisfindung_service.py",
             "app/services/procurement_service.py",
             "app/services/psm_fristen.py",
+            "app/services/psm_sachkunde.py",
             "app/services/saatgut_position.py",
             "app/services/saatgutberatung.py",
             "app/services/spiegel_preise.py",
@@ -33224,6 +33526,117 @@
             "app/services/artikel_vorlagen.py"
           ]
         },
+        "artikel_pflichtdokumente": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "artikel_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "dokumentart",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "fassung",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "dateiname",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "mime_type",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "inhalt",
+              "nullable": false,
+              "type": "bytea"
+            },
+            {
+              "name": "groesse",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "sha256",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "gueltig_ab",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": true,
+              "type": "date"
+            },
+            {
+              "name": "beilage_belegarten",
+              "nullable": false,
+              "type": "ARRAY"
+            },
+            {
+              "name": "quelle",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "artikel_id",
+              "references": "domain_inventory.articles.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_inventory.articles.tenant_id"
+            }
+          ],
+          "owner_domain": "inventory",
+          "ownership_reason": "Custodian domain_inventory / Domain inventory.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/artikel_pflichtdokumente.py"
+          ],
+          "written_by": [
+            "app/services/artikel_pflichtdokumente.py"
+          ]
+        },
         "artikel_rollen": {
           "columns": [
             {
@@ -33379,7 +33792,8 @@
             "schluessel"
           ],
           "read_by": [
-            "app/services/bestandsbuchung_schluessel.py"
+            "app/services/bestandsbuchung_schluessel.py",
+            "app/services/inventory_count_close_service.py"
           ],
           "written_by": [
             "app/services/bestandsbuchung_schluessel.py"
@@ -35765,7 +36179,6 @@
             "app/services/agri_silo_material_flow_service.py",
             "app/services/docflow_lagerzugang.py",
             "app/services/inventory_correction_service.py",
-            "app/services/inventory_count_close_service.py",
             "app/services/mobile_sync_service.py",
             "app/services/warehouse_service.py"
           ]
@@ -45492,75 +45905,6 @@
               "name": "gebuehr",
               "nullable": true,
               "type": "numeric"
-            },
-            {
-              "name": "status",
-              "nullable": true,
-              "type": "character varying"
-            },
-            {
-              "name": "created_at",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            },
-            {
-              "name": "updated_at",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            },
-            {
-              "name": "tenant_id",
-              "nullable": false,
-              "type": "character varying"
-            }
-          ],
-          "foreign_keys": [],
-          "owner_domain": "inventory",
-          "ownership_reason": "Praefix 'ops_' → domain_ops.",
-          "placement": "prefix",
-          "primary_key": [
-            "id"
-          ],
-          "read_by": [
-            "app/domains/operations/models.py"
-          ]
-        },
-        "ops_sachkunde_register": {
-          "columns": [
-            {
-              "name": "id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "kunde",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "kundennr",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "nachweis_nr",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "ausstellungsdatum",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            },
-            {
-              "name": "gueltig_bis",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            },
-            {
-              "name": "ausstellende_stelle",
-              "nullable": true,
-              "type": "character varying"
             },
             {
               "name": "status",
@@ -59841,6 +60185,7 @@
             "app/services/katalog/abgleich.py",
             "app/services/katalog/import_lauf.py",
             "app/services/katalog/lieferantenpreise.py",
+            "app/services/katalog/sorten.py",
             "app/services/psm_fristen.py"
           ],
           "written_by": [

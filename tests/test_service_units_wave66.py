@@ -169,8 +169,3 @@ def test_guard_price_not_below_cost_no_lines() -> None:
     assert ok is True
 
 
-@pytest.mark.unit
-def test_guard_psm_expertise_required_with_cert() -> None:
-    from app.services.workflow_guards import guard_psm_expertise_required
-    ok, _ = guard_psm_expertise_required({"psm_expertise_cert": "valid-cert-id"})
-    assert ok is True

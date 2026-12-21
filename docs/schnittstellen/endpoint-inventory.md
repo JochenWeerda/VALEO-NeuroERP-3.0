@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-17
 version: 3.0.0
 description: Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Beschreibungen sind aus den Modul-Docstrings extrahiert.
 ---
@@ -65,6 +65,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `artikel_bestandteile` | Artikel-Bestandteile — Qualitätsmerkmale und Inhaltsstoffe. |
 | `artikel_kennungen` | Kennungen des Artikels: GTIN je Verpackung, Herstellernummer, BVL-Kennnummer, STV-Zahlencode, Sonstige. |
 | `artikel_mengeneinheiten` | Mengeneinheiten und Mengeneinheitengruppen — Artikelstamm. |
+| `artikel_pflichtdokumente` | Pflichtdokumente des Artikels: Sicherheitsdatenblatt, Gebrauchsanleitung, Kennzeichnung, Anwendungsbestimmungen, |
 | `artikel_rollen` | Artikelrollen (ADR artikelvarianten-katalogquellen-20261215, Punkt 12; Schritt A3). |
 | `artikel_stamm_ext` | Artikelstamm-Erweiterungen: Folgeartikel, Inventurgruppen, Wiegungsgruppen. |
 | `artikel_stoffstrom` | Artikelstoffstrom — THG/CO2-Bewertung und Nachhaltigkeitsattribute je Artikel. |
@@ -135,7 +136,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `crm_account_hierarchy` | CRM Account-Hierarchien — Parent/Child-Beziehungen zwischen Business-Partnern. |
 | `crm_auto_capture` | KIM-AUTOCAPTURE — automatische Kontakt-Erfassung (Telefon/E-Mail/WhatsApp). |
 | `crm_call_transcript` | KIM Telefon-Transkript-Connector — Anrufe automatisch als Kontakt erfassen. |
-| `crm_campaigns` | — |
+| `crm_campaigns` | CRM Campaign Management API |
 | `crm_capture_inbox` | KIM Klärfall-Inbox — nicht zuordenbare Auto-Captures sichten und zuordnen. |
 | `crm_consents` | CRM-Einwilligungen (DSGVO) fuer Maskengenerator und Consent-Masken. |
 | `crm_contacts_ext` | KIM-S4 — Ansprechpartner-Erweiterung: Werbe-Präferenzen + Pseudonymisierung. |
@@ -180,7 +181,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `einkauf_anfrage_kommandos` | Zeilenaktionen der Anfragen-Liste als Fachaktion fuer Maske, CLI und MCP (MASK-STUDIO-ROLLOUT, Welle 1). |
 | `einkauf_angebot_kommandos` | Zeilenaktionen der Angebots-Liste als Fachaktion fuer Maske, CLI und MCP (MASK-STUDIO-ROLLOUT, Welle 1). |
 | `einkauf_avis_kommandos` | Zeilenaktionen der Anlieferavis-Liste als Fachaktion fuer Maske, CLI und MCP (MASK-STUDIO-ROLLOUT, Welle 1). |
-| `einkauf_bestellvorschlag` | Einkauf â€” Bestell-Vorschlag Endpoints |
+| `einkauf_bestellvorschlag` | Einkauf — Bestell-Vorschlag Endpoints |
 | `einkauf_bestellvorschlag_kommandos` | Bestellvorschlag als Fachaktion fuer Maske, CLI und MCP (Familie ``bestellvorschlag``, 09.11.2026). |
 | `einkauf_compat_writes` | Einkauf Angebot/Anlieferavis Write-Endpunkte (Godfile-Auslagerung aus compat). |
 | `einkauf_kpis` | Einkauf — KPIs |
@@ -246,7 +247,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `futter_stamm` | Futtermittel-Stammdaten & Rezepte API |
 | `futtermittel_qs` | FEED-QS-001 — Futtermittel QS: HACCP-Plaene, VLOG-Meldungen, QS-Leitfaden. |
 | `futtermittel_rezepte` | Futtermittel Rezepturverwaltung |
-| `futtermittel_rohwaren` | Futtermittel Rohwaren-Stamm mit NÃ¤hrstoffprofil |
+| `futtermittel_rohwaren` | Futtermittel Rohwaren-Stamm mit Nährstoffprofil |
 | `gap` | GAP Pipeline API Endpoints. |
 | `gdpr` | GDPR API Endpoints |
 | `gdpr_art30_ropa` | DSGVO Art. 30 — Verzeichnis von Verarbeitungstätigkeiten (Records of Processing Activities, RoPA). |
@@ -394,7 +395,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `price_lists` | Price List management endpoints. |
 | `pricing` | Pricing calculation endpoints with hierarchical cascade logic. |
 | `pricing_governance` | Pricing Governance Endpoints — Wave 3 AP4 |
-| `process_kernel_api` | Process Kernel API â€” Wave 11 |
+| `process_kernel_api` | Process Kernel API — Wave 11 |
 | `process_kernel_idempotency_lists` | Idempotenz-Listen und Overview-Parity der Process-Kernel-API (Godfile-Auslagerung). |
 | `process_map` | P2.1 — Workflow-Prozesskarte API. |
 | `process_mining_api` | — |
@@ -408,6 +409,8 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `projekte` | Projekte — vollständiges CRUD inkl. Aufgaben. |
 | `prospecting` | Prospecting API Endpoints |
 | `psm_fristen` | Pflanzenschutz-Fristen: Erfassung aus Bescheid, Arbeitsliste, Pruefung eines Verkaufsbelegs. |
+| `psm_sachkunde` | PSM-Abgabe mit Sachkundepruefung: Register je Kunde und Pruefung je Beleg (Paragraf 23 Abs. 1 PflSchG; P1). |
+| `psm_stamm` | Regulatorischer PSM-Stamm: Datenstaende, Zulassung zum Stichtag, wirkstoffgleiche Mittel, Import |
 | `purchase_invoice_verification` | Einkauf — 3-Wege-Match (Purchase Order / Goods Receipt / Invoice Receipt) |
 | `quadriga_connector` | Quadriga-Connector API – Konfiguration und Sync für Quadriga-Anbindung. |
 | `quality_evidence` | INTEGRATION-EVIDENCE-BOARD-001 — GET /admin/quality-evidence/ aggregiert Qualitätsnachweise. |
@@ -430,7 +433,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `rfq` | Einkauf — RFQ (Request for Quotation) — Anfrageprozess |
 | `rohertrag_vorgaenge` | Rohertrag je Vorgang (Z2d-4, 08.12.2026): erwartet, vorlaeufig, endgueltig - je Vorgang, Artikel, Kontrakt, Kunde, |
 | `rohware_sammelabrechnung` | Rohware-Sammelabrechnung — gebündelte Abrechnung mehrerer Belege (Agrar-Spezialsoftware Feature). |
-| `rohware_schema` | — |
+| `rohware_schema` | ROHWARE-SCHEMA-001 — Abrechnungsschema-Katalog für Rohwaren (Getreide, Raps, Mais, etc.) |
 | `rohwarengruppen` | Rohwarengruppen [RWG] — Stammdaten für Rohwarenabrechnung. |
 | `ruestliste` | Rüstliste (Kommissioniervorbereitung) |
 | `runtime_operations` | Runtime Operations API — Wave 4 AP6 |
@@ -492,7 +495,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `vertreterprovisionen` | Vertreterprovisionsgruppen und -staffeln — Provisionsabrechnung Außendienst. |
 | `vertreterprovisionen_kommandos` | Vertreterprovisionen als Fachaktion fuer Maske, CLI und MCP (Studio-Listen, 09.11.2026). |
 | `vertreterstamm` | Vertreterstamm — Außendienstmitarbeiter und Vertretergruppen. |
-| `waage` | — |
+| `waage` | Waage API Endpoints - SQLAlchemy Version |
 | `waage_mobile` | WGE-MOB-001: Mobile-Sync für Waagenbelege. |
 | `waagen_vorlagen` | Waagenvorlagen / Wiederholfall-Anlieferungen (Agrar-Spezialsoftware Feature). |
 | `waehrung` | Standardwaehrung des Mandanten und amtliche Kurse (Nutzervorgabe 03.12.2026, app/services/waehrungskurse.py). |

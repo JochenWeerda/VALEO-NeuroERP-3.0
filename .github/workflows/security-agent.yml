@@ -44,6 +44,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      - uses: ./.github/actions/docker-hub-spiegel
       - name: Run Gitleaks
         run: |
           rm -rf /tmp/gitleaks-src
@@ -176,6 +177,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: ./.github/actions/docker-hub-spiegel
       - name: Trivy Filesystem Scan
         uses: aquasecurity/trivy-action@master
         with:
@@ -199,6 +201,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: ./.github/actions/docker-hub-spiegel
       - name: Trivy Config Scan
         uses: aquasecurity/trivy-action@master
         with:
@@ -222,6 +225,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: ./.github/actions/docker-hub-spiegel
       - name: Build Image
         run: docker build -t valeo-erp:scan .
 

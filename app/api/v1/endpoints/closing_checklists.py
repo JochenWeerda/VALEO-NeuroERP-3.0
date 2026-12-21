@@ -17,23 +17,19 @@ from app.core.tenant import get_tenant_id
 
 from ....core.database import get_db
 from app.services.closing_checklists_service import (
-    ChecklistItem,
     ChecklistTemplateCreate,
-    ChecklistItemStatus,
     ClosingChecklistCreate,
     ClosingChecklistResponse,
-    ClosingWorkspaceRequest,
+    ClosingWorkspaceRequest,  # noqa: F401 - Re-Export fuer finance_actions
     UpdateItemStatusRequest,
     build_closing_checklist_response,
-    calculate_closing_workspace,
-    close_closing_workspace,
-    lock_closing_workspace,
+    calculate_closing_workspace,  # noqa: F401 - Re-Export: Abschluss-Gateway
+    close_closing_workspace,  # noqa: F401 - Re-Export: Abschluss-Gateway
+    lock_closing_workspace,  # noqa: F401 - Re-Export: Abschluss-Gateway
 )
+from app.api.v1.schemas.closing_checklists_schemas import ClosingChecklistsOut
 
 logger = logging.getLogger(__name__)
-
-from app.api.v1.schemas.base import BaseSchema
-from app.api.v1.schemas.closing_checklists_schemas import ClosingChecklistsOut
 
 
 router = APIRouter(prefix="/closing-checklists", tags=["finance", "closing"])
@@ -94,12 +90,12 @@ async def list_checklist_templates(
             {
                 "id": "1",
                 "template_name": "Standard Monatsabschluss",
-                "description": "Standard-Checkliste fÃ¼r monatlichen Abschluss",
+                "description": "Standard-Checkliste für monatlichen Abschluss",
                 "closing_type": "monthly",
                 "items": [
                     {
                         "item_code": "GL-001",
-                        "description": "Alle Buchungen fÃ¼r Periode erfasst",
+                        "description": "Alle Buchungen für Periode erfasst",
                         "category": "GL",
                         "validation_type": "automatic",
                         "validation_query": "SELECT COUNT(*) FROM journal_entries WHERE period = :period AND status = 'draft'",
@@ -109,7 +105,7 @@ async def list_checklist_templates(
                     },
                     {
                         "item_code": "GL-002",
-                        "description": "SaldenvortrÃ¤ge geprÃ¼ft",
+                        "description": "Saldenvorträge geprüft",
                         "category": "GL",
                         "validation_type": "manual",
                         "required": True,
@@ -118,7 +114,7 @@ async def list_checklist_templates(
                     },
                     {
                         "item_code": "AR-001",
-                        "description": "Debitoren-Abstimmung durchgefÃ¼hrt",
+                        "description": "Debitoren-Abstimmung durchgeführt",
                         "category": "AR",
                         "validation_type": "automatic",
                         "validation_query": "SELECT COUNT(*) FROM domain_erp.offene_posten WHERE debtor_id IS NOT NULL AND offen > 0",
@@ -128,7 +124,7 @@ async def list_checklist_templates(
                     },
                     {
                         "item_code": "AP-001",
-                        "description": "Kreditoren-Abstimmung durchgefÃ¼hrt",
+                        "description": "Kreditoren-Abstimmung durchgeführt",
                         "category": "AP",
                         "validation_type": "automatic",
                         "validation_query": "SELECT COUNT(*) FROM domain_erp.offene_posten WHERE creditor_id IS NOT NULL AND offen > 0",
@@ -175,12 +171,12 @@ async def list_checklist_templates(
             {
                 "id": "2",
                 "template_name": "Standard Jahresabschluss",
-                "description": "Standard-Checkliste fÃ¼r Jahresabschluss",
+                "description": "Standard-Checkliste für Jahresabschluss",
                 "closing_type": "yearly",
                 "items": [
                     {
                         "item_code": "GL-001",
-                        "description": "Alle Buchungen fÃ¼r Jahr erfasst",
+                        "description": "Alle Buchungen für Jahr erfasst",
                         "category": "GL",
                         "validation_type": "automatic",
                         "required": True,
@@ -198,7 +194,7 @@ async def list_checklist_templates(
                     },
                     {
                         "item_code": "INV-001",
-                        "description": "Inventur durchgefÃ¼hrt",
+                        "description": "Inventur durchgeführt",
                         "category": "INVENTORY",
                         "validation_type": "manual",
                         "required": True,
@@ -234,7 +230,7 @@ async def list_checklist_templates(
                     },
                     {
                         "item_code": "TAX-001",
-                        "description": "JahressteuererklÃ¤rung vorbereitet",
+                        "description": "Jahressteuererklärung vorbereitet",
                         "category": "TAX",
                         "validation_type": "manual",
                         "required": True,
@@ -360,7 +356,7 @@ async def create_closing_checklist(
                 items = [
                     {
                         "item_code": "GL-001",
-                        "description": "Alle Buchungen fÃ¼r Jahr erfasst",
+                        "description": "Alle Buchungen für Jahr erfasst",
                         "category": "GL",
                         "validation_type": "automatic",
                         "required": True,
@@ -400,7 +396,7 @@ async def create_closing_checklist(
                     },
                     {
                         "item_code": "TAX-001",
-                        "description": "JahressteuererklÃ¤rung vorbereitet",
+                        "description": "Jahressteuererklärung vorbereitet",
                         "category": "TAX",
                         "validation_type": "manual",
                         "required": True,
@@ -423,7 +419,7 @@ async def create_closing_checklist(
                 items = [
                     {
                         "item_code": "GL-001",
-                        "description": "Alle Buchungen fÃ¼r Periode erfasst",
+                        "description": "Alle Buchungen für Periode erfasst",
                         "category": "GL",
                         "validation_type": "automatic",
                         "required": True,
@@ -433,7 +429,7 @@ async def create_closing_checklist(
                     },
                     {
                         "item_code": "AR-001",
-                        "description": "Debitoren-Abstimmung durchgefÃ¼hrt",
+                        "description": "Debitoren-Abstimmung durchgeführt",
                         "category": "AR",
                         "validation_type": "automatic",
                         "required": True,
@@ -443,7 +439,7 @@ async def create_closing_checklist(
                     },
                     {
                         "item_code": "AP-001",
-                        "description": "Kreditoren-Abstimmung durchgefÃ¼hrt",
+                        "description": "Kreditoren-Abstimmung durchgeführt",
                         "category": "AP",
                         "validation_type": "automatic",
                         "required": True,
@@ -692,7 +688,8 @@ async def validate_checklist_items(
                         "message": "Validation passed" if validation_passed else "Validation failed"
                     })
 
-                except Exception as e:
+                except Exception:  # noqa: BLE001 - Pruefung best effort; Ergebnis haelt den Ausfall fest
+                    logger.warning("closing_checklist_auto_validation_failed", exc_info=True)
                     item["validation_result"] = {
                         "passed": False,
                         "error": "Automatic validation unavailable",
@@ -922,7 +919,7 @@ async def approve_closing_checklist(
     user: dict = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Approve a completed checklist (completed â†’ approved)."""
+    """Approve a completed checklist (completed → approved)."""
     checklist = await get_closing_checklist(checklist_id, tenant_id, db)
     if checklist.status not in {"completed", "approved"}:
         raise HTTPException(
@@ -941,7 +938,7 @@ async def approve_closing_checklist(
     return await get_closing_checklist(checklist_id, tenant_id, db)
 
 
-@router.delete("/{checklist_id}", status_code=204, response_class=Response, response_model=None, summary="Closing checklist lÃ¶schen", dependencies=[Depends(finance_admin)])
+@router.delete("/{checklist_id}", status_code=204, response_class=Response, response_model=None, summary="Closing checklist löschen", dependencies=[Depends(finance_admin)])
 async def delete_closing_checklist(
     checklist_id: str,
     tenant_id: str = Depends(get_tenant_id),

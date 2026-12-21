@@ -112,26 +112,3 @@ def guard_psm_approval_valid(payload: dict) -> tuple[bool, str]:
     if ablauf < business_today():
         return (False, "PSM approval has expired")
     return (True, "ok")
-
-
-def guard_psm_expertise_required(payload: dict) -> tuple[bool, str]:
-    """
-    Prüft ob Sachkunde-Nachweis für PSM-Abgabe erforderlich ist
-
-    Args:
-        payload: Verkaufsdaten mit PSM-Artikeln
-
-    Returns:
-        (ok, reason)
-    """
-    user = payload.get("user_info", {})
-    has_expertise = user.get("psm_sachkunde_gueltig", False)
-
-    # Prüfe ob PSM im Warenkorb sind
-    lines = payload.get("lines", [])
-    has_psm = any(line.get("article_type") == "PSM" for line in lines)
-
-    if has_psm and not has_expertise:
-        return (False, "Valid PSM expertise certificate required for PSM sales")
-
-    return (True, "ok")

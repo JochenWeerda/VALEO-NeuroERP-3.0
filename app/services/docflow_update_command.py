@@ -61,7 +61,7 @@ def _apply_update(self, doc_id: str, payload: Any) -> None:
         raise ConflictError("Posted/Reversed/Cancelled document cannot be edited")
     current_status = str(header.get("status") or "draft")
     if payload.items is not None and current_status != "draft":
-        raise ValidationFailedError("Positionen kÃ¶nnen nur im Status Entwurf (draft) ersetzt werden")
+        raise ValidationFailedError("Positionen können nur im Status Entwurf (draft) ersetzt werden")
     if payload.items is not None:
         linked = self.db.execute(text("""
             SELECT EXISTS (

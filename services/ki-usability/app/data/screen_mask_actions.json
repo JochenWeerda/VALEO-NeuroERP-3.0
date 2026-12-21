@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1061,
-    "screens_with_actions": 500,
+    "actions": 1069,
+    "screens_with_actions": 499,
     "domains": 52
   },
   "actions": [
@@ -3439,6 +3439,29 @@
       }
     },
     {
+      "id": "mask:agrar/psm-liste:bvl_importieren",
+      "label": "Daten vom BVL uebernehmen",
+      "description": "Daten vom BVL uebernehmen (agrar/psm-liste)",
+      "category": "mask-action",
+      "domain": "agrar",
+      "mask": "agrar/psm-liste",
+      "intent_phrases": [
+        "Daten vom BVL uebernehmen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "agrar/psm-liste",
+        "actionKey": "bvl_importieren",
+        "commandEndpoint": "/api/v1/stammdaten/psm-stamm/actions/importieren",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.psm_stamm.importieren",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:agrar/psm-liste:export",
       "label": "CSV-Export",
       "description": "CSV-Export (agrar/psm-liste)",
@@ -3455,27 +3478,6 @@
         "commandEndpoint": null,
         "navigationRoute": null,
         "command": "list.exportCsv",
-        "method": null,
-        "dangerLevel": "safe"
-      }
-    },
-    {
-      "id": "mask:agrar/psm-liste:neu",
-      "label": "Neues Mittel",
-      "description": "Neues Mittel (agrar/psm-liste)",
-      "category": "mask-action",
-      "domain": "agrar",
-      "mask": "agrar/psm-liste",
-      "intent_phrases": [
-        "Neues Mittel"
-      ],
-      "required_data": [],
-      "source": {
-        "screenId": "agrar/psm-liste",
-        "actionKey": "neu",
-        "commandEndpoint": null,
-        "navigationRoute": "/agrar/psm/stamm/neu",
-        "command": null,
         "method": null,
         "dangerLevel": "safe"
       }
@@ -3519,31 +3521,6 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
-        "dangerLevel": "safe"
-      }
-    },
-    {
-      "id": "mask:agrar/psm:edit",
-      "label": "Bearbeiten",
-      "description": "Bearbeiten (agrar/psm)",
-      "category": "mask-action",
-      "domain": "agrar",
-      "mask": "agrar/psm",
-      "intent_phrases": [
-        "Bearbeiten"
-      ],
-      "required_data": [
-        "entity_id"
-      ],
-      "source": {
-        "screenId": "agrar/psm",
-        "actionKey": "edit",
-        "commandEndpoint": "/api/v1/agrar/psm/{entity_id}",
-        "navigationRoute": null,
-        "command": null,
-        "method": "PUT",
-        "permission": "agrar.psm.update",
-        "forbiddenForAgents": true,
         "dangerLevel": "safe"
       }
     },
@@ -5042,6 +5019,56 @@
         "method": "POST",
         "permission": "artikel.merkmal.setzen",
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:artikel/stamm:pflichtdokument_beenden",
+      "label": "Pflichtdokument beenden",
+      "description": "Pflichtdokument beenden (artikel/stamm)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "artikel/stamm",
+      "intent_phrases": [
+        "Pflichtdokument beenden"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "artikel/stamm",
+        "actionKey": "pflichtdokument_beenden",
+        "commandEndpoint": "/api/v1/articles/{entity_id}/pflichtdokumente/actions/beenden",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "artikel.pflichtdokument.beenden",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:artikel/stamm:pflichtdokument_hinterlegen",
+      "label": "Pflichtdokument hinterlegen",
+      "description": "Pflichtdokument hinterlegen (artikel/stamm)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "artikel/stamm",
+      "intent_phrases": [
+        "Pflichtdokument hinterlegen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "artikel/stamm",
+        "actionKey": "pflichtdokument_hinterlegen",
+        "commandEndpoint": "/api/v1/articles/{entity_id}/pflichtdokumente",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "artikel.pflichtdokument.create",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
       }
     },
     {
@@ -8585,6 +8612,57 @@
       }
     },
     {
+      "id": "mask:crm/customer-360:psm_sachkunde_beenden",
+      "label": "Beenden",
+      "description": "Beenden (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Beenden"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "psm_sachkunde_beenden",
+        "commandEndpoint": "/api/v1/stammdaten/psm-sachkunde/{entity_id}/actions/beenden",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/customer-360:psm_sachkunde_hinterlegen",
+      "label": "Sachkundenachweis hinterlegen",
+      "description": "Sachkundenachweis hinterlegen (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Sachkundenachweis hinterlegen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "psm_sachkunde_hinterlegen",
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/psm-sachkunde",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": false,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:crm/customer-360:rabatt_anlegen",
       "label": "Rabatt anlegen",
       "description": "Rabatt anlegen (crm/customer-360)",
@@ -9466,6 +9544,57 @@
         "command": null,
         "method": "POST",
         "permission": "crm.customer.update",
+        "requiresConfirmation": false,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:psm_sachkunde_beenden",
+      "label": "Beenden",
+      "description": "Beenden (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Beenden"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "psm_sachkunde_beenden",
+        "commandEndpoint": "/api/v1/stammdaten/psm-sachkunde/{entity_id}/actions/beenden",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:psm_sachkunde_hinterlegen",
+      "label": "Sachkundenachweis hinterlegen",
+      "description": "Sachkundenachweis hinterlegen (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Sachkundenachweis hinterlegen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "psm_sachkunde_hinterlegen",
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/psm-sachkunde",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "forbiddenForAgents": true,
         "requiresConfirmation": false,
         "dangerLevel": "safe"
       }
@@ -12035,14 +12164,39 @@
       }
     },
     {
-      "id": "mask:einkauf/katalog-dateiquellen:katalog_importieren",
-      "label": "CSV importieren",
-      "description": "CSV importieren (einkauf/katalog-dateiquellen)",
+      "id": "mask:einkauf/katalog-dateiquellen:katalog_dokument_importieren",
+      "label": "Excel importieren",
+      "description": "Excel importieren (einkauf/katalog-dateiquellen)",
       "category": "mask-action",
       "domain": "einkauf",
       "mask": "einkauf/katalog-dateiquellen",
       "intent_phrases": [
-        "CSV importieren"
+        "Excel importieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/katalog-dateiquellen",
+        "actionKey": "katalog_dokument_importieren",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/dateiquellen/{entity_id}/actions/import-dokument",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.katalogdatei.import",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-dateiquellen:katalog_importieren",
+      "label": "Textdatei importieren",
+      "description": "Textdatei importieren (einkauf/katalog-dateiquellen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-dateiquellen",
+      "intent_phrases": [
+        "Textdatei importieren"
       ],
       "required_data": [
         "entity_id"
@@ -12051,6 +12205,31 @@
         "screenId": "einkauf/katalog-dateiquellen",
         "actionKey": "katalog_importieren",
         "commandEndpoint": "/api/v1/stammdaten/katalog/dateiquellen/{entity_id}/actions/import-text",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "stammdaten.katalogdatei.import",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:einkauf/katalog-dateiquellen:katalog_pdf_importieren",
+      "label": "PDF importieren",
+      "description": "PDF importieren (einkauf/katalog-dateiquellen)",
+      "category": "mask-action",
+      "domain": "einkauf",
+      "mask": "einkauf/katalog-dateiquellen",
+      "intent_phrases": [
+        "PDF importieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "einkauf/katalog-dateiquellen",
+        "actionKey": "katalog_pdf_importieren",
+        "commandEndpoint": "/api/v1/stammdaten/katalog/dateiquellen/{entity_id}/actions/import-dokument",
         "navigationRoute": null,
         "command": null,
         "method": "POST",
@@ -19597,6 +19776,61 @@
         "navigationRoute": null,
         "command": "list.exportCsv",
         "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:lager/inventur-liste:positionen",
+      "label": "Positionen anzeigen",
+      "description": "Positionen anzeigen (lager/inventur-liste)",
+      "category": "mask-action",
+      "domain": "lager",
+      "mask": "lager/inventur-liste",
+      "intent_phrases": [
+        "Positionen anzeigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "lager/inventur-liste",
+        "actionKey": "positionen",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": null,
+        "method": "GET",
+        "readView": {
+          "endpoint": "/api/v1/inventory/counts/{entity_id}/lines",
+          "columns": [
+            {
+              "key": "article_id",
+              "label": "Artikel-ID"
+            },
+            {
+              "key": "batch_number",
+              "label": "Charge"
+            },
+            {
+              "key": "expected_qty",
+              "label": "Soll",
+              "renderKind": "quantity"
+            },
+            {
+              "key": "counted_qty",
+              "label": "Gezählt",
+              "renderKind": "quantity"
+            },
+            {
+              "key": "difference",
+              "label": "Differenz",
+              "renderKind": "quantity"
+            },
+            {
+              "key": "unit",
+              "label": "Lagereinheit"
+            }
+          ]
+        },
         "dangerLevel": "safe"
       }
     },

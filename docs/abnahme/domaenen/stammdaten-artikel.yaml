@@ -68,11 +68,16 @@ prozesse:
       Variante = Handelsartikel mit vorlage_id; Identitaetskombination je Vorlage eindeutig, Varianten nur einzeln;
       Hauptartikel ohne Vorlage unveraendert bebuchbar; Artikelmaske mit Registern Merkmale und Aenderungen (A2a).
       Belegposition traegt article_id und Merkmal-Abbild, nach Buchung festgeschrieben (A2b).
+      Analyse-Istwerte (A4c): Protein, Feuchte, Schadex, Fremdstoffe und Sonstiges stehen nicht mehr am Artikel
+      (Register Qualitaet), sondern an der Charge (quality_lot_profiles) und im Qualitaetsprotokoll der Annahme;
+      Rationsvorschlag rechnet Rohasche nicht mehr aus dem Schadindex.
     luecken:
       - text: Lagerbewegungen referenzieren die Artikel-ID; Artikel-ID Pflicht fuer Artikelzeilen
         prio: P2
       - text: Sichtabnahme Variante anlegen und Register Merkmale/Aenderungen
         prio: P2
+      - text: Chargenmaske lager/charge zeigt die Qualitaetswerte der Charge noch nicht (Register Qualitaet)
+        prio: P3
   - id: ST-05
     name: Kennungen - mehrere GTIN je Artikel und Verpackung, Hersteller-, BVL- und STV-Nummern
     l3: Artikel > EAN, Lieferanten-Artikel
@@ -130,6 +135,7 @@ prozesse:
       - tests/test_katalog_lieferantenpreise.py
       - tests/test_katalog_bsa_upov.py
       - tests/test_sorte_referenz.py
+      - tests/test_sorteneigenschaften.py
     status: teilweise
     befund: >-
       Rechteklaerungs-Register mit Status und Einzelrechten je Datensatz, Anfragen mit Wiedervorlage und Nachweis im
@@ -149,15 +155,20 @@ prozesse:
       Zuechter <731> und Vertreter <740> werden beim Lesen verworfen (Punkt 32); Status aus Eintragung, geplantem
       Ende und Endegrund. Sorte als Referenz (K4b): Katalogeintrag "Als Sorte uebernehmen" legt die Sorte
       mit BSA-Kennung, UPOV-Code und Status an oder verknuepft eine gleichnamige; gepflegte Felder bleiben;
-      Sortenschutz ergaenzt Schutzart und Schutzinhaber; Liste Sortengebuehren je Wirtschaftsjahr (ab 1. Juli).
+      Sortenschutz ergaenzt Schutzart und Schutzinhaber; Liste Sortengebuehren je Wirtschaftsjahr (ab 1. Juli). Sorteneigenschaften (K4c): Beschreibende Sortenliste
+      (Quelle bsa_sorten, PDF je Fruchtartgruppe) per Spaltenleser als Noten 1-9 je Sorte und Art; Register
+      "Sorteneigenschaften" in der Sortenmaske, Zuordnung ueber Bezeichnung und botanische Art; dazu LWK-
+      Landessortenversuche Niedersachsen (Quelle lwk_sortenempfehlung) mit Empfehlung je Standortgruppe.
+      Dateien (K5a/K5b): Excel und PDF ueber das Base64-Dateifeld der Maske; PDF-Tabellen ohne KI, Freitext-PDF mit
+      Lesart ki als Vorschlag (ki_vorschlag), der erst im Abgleich uebernommen wird.
     luecken:
       - text: Sichtabnahme der Listenmasken (Freischalten, Rechteanfragen, Katalogdateien, Importieren, Protokoll)
         prio: P2
       - text: Rechteklaerung STV, Bundessortenamt (Beschreibende Sortenliste), LWK, Hersteller (Anfrage durch den
           Betreiber); EU-Sortenportal Drittrechte
         prio: P2
-      - text: Benachrichtigung bei Katalog- und Preisaenderungen, PDF/HTML/KI-Extraktion (K5), BMEcat/DATANORM,
-          Excel-Upload in der Maske, Staffelpreise, Neuanlage eines Artikels als Variante aus dem Katalogeintrag
+      - text: Benachrichtigung bei Katalog- und Preisaenderungen, HTML-Extraktion, BMEcat/DATANORM, Staffelpreise,
+          Neuanlage eines Artikels als Variante aus dem Katalogeintrag
         prio: P2
   - id: ST-08
     name: Pflanzenschutz aus der BVL-PSM-API mit Fristen und Verkaufswirkung
@@ -168,6 +179,8 @@ prozesse:
       - tests/test_psm_list_screen_binding.py
       - tests/test_katalog_register.py
       - tests/test_psm_fristen.py
+      - tests/test_psm_stamm.py
+      - tests/test_psm_sachkunde.py
     status: teilweise
     befund: >-
       BVL-Provider legt Mittel mit Kennnummer, Zulassungsende und Aufbrauchfrist (auch abgelaufene) im Katalog ab
@@ -175,13 +188,39 @@ prozesse:
       die Freigabe von Auftrag, Lieferschein, Rechnung und Bon sperrt, das Angebot zeigt nur den Hinweis (K2).
       Fristen getrennt (16.12.): Aufbrauchfrist sperrt nie; Rechnung aus Lieferung prueft zum Lieferdatum,
       Umwandlung Auftrag -> Lieferschein prueft ebenfalls.
+      Regulatorischer PSM-Stamm (A4a): alle BVL-Tabellen ohne Personenbezug (MITTEL, AWG_*, WIRKSTOFF*, AUFLAGEN,
+      GHS_*, KODE ...) je Datenstand historisiert; Aenderungen schliessen die alte Fassung, nichts wird
+      ueberschrieben (Trigger); Zulassung zum Stichtag mit Anwendungen, Kulturen, Aufwand, Wartezeit und Auflagen,
+      wirkstoffgleiche Mittel ohne Austauschbarkeit, Quellenangabe BVL je Antwort.
+      Masken (A4b-1): Liste "Pflanzenschutzmittel" und Maske "agrar/psm" lesen den Stamm (neuester Datenstand, Suche
+      ueber Mittel, Zulassungsnummer und Wirkstoff) statt des Live-Abrufs; Register Anwendungen, Wirkstoffe,
+      Kennzeichnung und Auflagen; nur lesend, Aenderung nur ueber "Daten vom BVL uebernehmen".
+      Parallelstamm (A4b-2): agrar_saatgut und agrar_psm fuehren keine Preise, Waehrung, Mindestabnahme und
+      Bestaende mehr; Preis und Bestand kommen aus Artikel, Preisstamm und Lagerbuchungen. Saatgutliste ohne
+      VK-Preis/Verfuegbar, Kennzahlen ohne Parallelbestand.
+      Sachkunde des Erwerbers (P1, Paragraf 23 Abs. 1 PflSchG, Leitlinie der Laender 11/2015): Register je Kunde in
+      der Kundenakte (Betrieb oder Dienstleister, Nachweis-Nr., ausstellende Stelle, Vorlage mit Ausweispruefung,
+      Wiedervorlage nach drei Jahren, optional PDF-Kopie; keine Ausweiskopie); Mittel ohne Abpackung fuer
+      nichtberufliche Anwender (BVL-Stamm) sperren die Freigabe von Lieferschein, Bon und Rechnung ohne
+      vorausgehende Lieferung, Angebot/Auftrag zeigen den Bedarf; ohne Registereintrag Vorlage am Beleg mit Abholer
+      und Vollmacht; Pruefentscheidung je Beleg unveraenderlich. Ersetzt ops_sachkunde_register (Freitext).
     luecken:
       - text: Sichtabnahme Fristenliste, Arbeitsliste und Sperrmeldung in der Belegfreigabe
         prio: P2
       - text: Hinweis im Belegkopf vor der Freigabe (ProcessBand-Blocker)
         prio: P2
-      - text: Zulassungsliste liest noch den Parallelstamm agrar_psm (A4)
+      - text: >-
+          Sachkunde (P1) offen: Knopf "Sachkunde-Vorlage erfassen" in der Kassenmaske; Versand (Kopie von Nachweis
+          und Ausweis vor Auslieferung) als eigene Belegart/Kennzeichen; Zuordnung Artikel zu BVL-Abpackung (heute
+          genuegt eine Haus-und-Garten-Abpackung des Mittels); Auslegung Lohnunternehmer mit dem
+          Pflanzenschutzdienst bestaetigen
         prio: P2
+      - text: Beratung, Tankmischung, Wasserschutz und Anwendungsprotokoll lesen noch agrar_psm statt des PSM-Stamms
+        prio: P2
+      - text: Saatgutmaske zeigt das Register Lagerbestaende als leeren Platzhalter; Bestand gehoert zum Artikel
+        prio: P3
+      - text: Stichtag in der Maske waehlbar; monatlicher Import nach Freischaltung
+        prio: P3
   - id: ST-09
     name: Sorte als Referenz, STV-Vertragssortenliste, Lizenz- und Nachbaugebuehren je Wirtschaftsjahr
     l3: Stammdaten > Weitere > Ernte (Sorten)
@@ -190,20 +229,25 @@ prozesse:
     nachweise:
       - tests/test_studio_sorte_detail.py
     status: teilweise
-    befund: Sortenregister je Mandant vorhanden, ohne externe Kennungen und ohne historisierte Gebuehren.
+    befund: >-
+      Sorte als Referenz mit BSA-Kennung, UPOV-Code, Status, Schutzart und Schutzinhaber; Gebuehren je
+      Wirtschaftsjahr (ab 1. Juli); Sorteneigenschaften aus Beschreibender Sortenliste und Landessortenversuchen
+      (K4b, K4c; Nachweise unter ST-07).
     luecken:
-      - text: STV-Zahlencode, BSA-/EU-Kennung, Schutzinhaber; Gebuehren je Wirtschaftsjahr; Lizenz ohne Doppelzaehlung in der Kalkulation (ADR K3)
-        prio: P1
+      - text: STV-Zahlencode und EU-Kennung aus echten Quellen (Rechteklaerung); Lizenz ohne Doppelzaehlung in der
+          Kalkulation pruefen
+        prio: P2
   - id: ST-10
     name: Lieferantenkatalog- und Preislistenimport mit Assistent (Dubletten, Feldzuordnung, Vorschau, Uebernahme)
     l3: Artikelimport
     routen: []
     rolle: Stammdatenpflege; Einkauf (Preise)
-    status: fehlt
+    status: teilweise
+    befund: >-
+      Herstellerkatalog-Framework (K3a-c) mit CSV, Excel, XML, JSON und PDF (K5), Feldzuordnung, Dubletten,
+      Vorschau, Feldherkunft und Preisuebernahme; Nachweise und Einzelheiten unter ST-07.
     luecken:
-      - text: CSV, Excel, XML, JSON, BMEcat, DATANORM; Feldherkunft schuetzt gepflegte kaufmaennische Daten (ADR K4)
-        prio: P1
-      - text: KI-Extraktion aus Datenblaettern und Preislisten als Vorschlag (ADR K5)
+      - text: BMEcat und DATANORM
         prio: P2
   - id: ST-11
     name: Saatgutvorgaenge - Vermehrung, Aufbereitung, Anerkennung, Aufzeichnung SaatAufzV, Lizenzabrechnung, Auskunft
@@ -215,3 +259,22 @@ prozesse:
     luecken:
       - text: Ein-/Ausgangsaufzeichnung mit Sortenbezeichnung, Lohnaufbereitung, Lizenzabrechnung je Sorte, Auskunft nach SortSchG (ADR S1)
         prio: P2
+  - id: ST-12
+    name: Pflichtdokumente je Artikel (SDB, Gebrauchsanleitung, Kennzeichnung) und Beilage zu Belegen
+    l3: Artikel > Dokumente
+    routen: [artikel/:id]
+    rolle: Stammdatenpflege (Schreiben); Verkauf (Versand)
+    nachweise:
+      - tests/test_artikel_pflichtdokumente.py
+      - tests/test_beleg_liste.py
+    status: teilweise
+    befund: >-
+      artikel_pflichtdokumente (D1): PDF unveraendert in der Datenbank, Pruefsumme, Groesse und Unveraenderlichkeit
+      per Datenbankregel und Trigger; neue Fassung beendet die laufende; Register und Aktionen in der Artikelmaske;
+      Belegversand legt die am Belegdatum geltenden Dokumente der Positionsartikel je Datei einmal bei, wenn die
+      Belegart genannt ist; ueber 20 MB Beilagen kein Versand.
+    luecken:
+      - text: Sichtabnahme Register Pflichtdokumente und Hinterlegen per Dateifeld
+        prio: P2
+      - text: Beilage auch beim Belegdruck (Sammel-PDF) und im Kundenportal
+        prio: P3

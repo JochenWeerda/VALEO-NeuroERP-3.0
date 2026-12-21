@@ -1,27 +1,25 @@
 """
-Futtermittel Rohwaren-Stamm mit NÃ¤hrstoffprofil
+Futtermittel Rohwaren-Stamm mit Nährstoffprofil
 
 Endpunkte:
-  GET/POST  /futtermittel/rohwaren                   â€” Liste / Erstellen
-  GET/PATCH /futtermittel/rohwaren/{id}               â€” Detail / Update
-  GET       /futtermittel/rohwaren/{id}/analysen      â€” Analyse-Historie
-  POST      /futtermittel/rohwaren/{id}/analysen      â€” Neue Laboranalyse
-  GET       /futtermittel/rohwaren/vergleich          â€” NÃ¤hrstoffvergleich mehrerer Rohwaren
+  GET/POST  /futtermittel/rohwaren                   — Liste / Erstellen
+  GET/PATCH /futtermittel/rohwaren/{id}               — Detail / Update
+  GET       /futtermittel/rohwaren/{id}/analysen      — Analyse-Historie
+  POST      /futtermittel/rohwaren/{id}/analysen      — Neue Laboranalyse
+  GET       /futtermittel/rohwaren/vergleich          — Nährstoffvergleich mehrerer Rohwaren
 
 Tabellen (schema: domain_futtermittel):
-  feed_raw_materials       â€” Rohwaren-Stamm mit NÃ¤hrstoffprofil
-  raw_material_analyses    â€” Laboranalysen (JSONB werte)
+  feed_raw_materials       — Rohwaren-Stamm mit Nährstoffprofil
+  raw_material_analyses    — Laboranalysen (JSONB werte)
 """
 
 from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -30,11 +28,10 @@ from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.core.uuid7 import uuid7
 
-logger = logging.getLogger(__name__)
-
-from app.api.v1.schemas.base import BaseSchema
 from app.api.v1.schemas.futtermittel_rohwaren_schemas import FuttermittelRohwarenOut
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
+
+logger = logging.getLogger(__name__)
 
 
 router = APIRouter(prefix="/futtermittel/rohwaren", tags=["futtermittel", "rohwaren"])
@@ -137,7 +134,7 @@ async def create_rohware(
 ):
     """Neue Rohware anlegen."""
     if payload.kategorie not in KATEGORIEN:
-        raise HTTPException(status_code=422, detail=f"UngÃ¼ltige Kategorie. Erlaubt: {sorted(KATEGORIEN)}")
+        raise HTTPException(status_code=422, detail=f"Ungültige Kategorie. Erlaubt: {sorted(KATEGORIEN)}")
     try:
         new_id = uuid7()
         sql = text("""
@@ -176,7 +173,7 @@ async def vergleich_rohwaren(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ):
-    """NÃ¤hrstoffvergleich mehrerer Rohwaren nebeneinander."""
+    """Nährstoffvergleich mehrerer Rohwaren nebeneinander."""
     id_list = [i.strip() for i in ids.split(",") if i.strip()]
     if not id_list:
         raise HTTPException(status_code=422, detail="Parameter 'ids' darf nicht leer sein")
@@ -220,7 +217,7 @@ async def get_rohware(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ):
-    """Rohware-Detail inkl. NÃ¤hrstoffprofil."""
+    """Rohware-Detail inkl. Nährstoffprofil."""
     try:
         sql = text("""
             SELECT * FROM domain_futtermittel.feed_raw_materials
@@ -274,7 +271,7 @@ async def list_analysen(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ):
-    """Alle Laboranalysen fÃ¼r eine Rohware."""
+    """Alle Laboranalysen für eine Rohware."""
     try:
         sql = text("""
             SELECT id, material_id, analyse_datum, labor_ref, analysiert_von, werte, created_at
@@ -297,7 +294,7 @@ async def create_analyse(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ):
-    """Neue Laboranalyse fÃ¼r eine Rohware erfassen."""
+    """Neue Laboranalyse für eine Rohware erfassen."""
     try:
         # Verify material exists
         check = db.execute(text("""

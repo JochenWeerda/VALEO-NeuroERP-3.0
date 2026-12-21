@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.core.screen_definitions_admin_ops_thin import ADMIN_OPS_THIN_BUILDERS, ADMIN_OPS_THIN_ROUTEN
 from app.core.screen_definitions_intake_weighing import build_scale_list, build_weighing_tickets
-
 from app.core.stamm_list_parent import (
     build_stamm_list_screen,
     stamm_list_export_action,
@@ -1762,7 +1762,7 @@ def build_einkauf_lieferanten_liste() -> dict[str, Any]:
 def build_agrar_saatgut_liste() -> dict[str, Any]:
     """Saatgut-Stammdaten; Zeile oeffnet die native Objektmaske ``agrar/saatgut``."""
     return _liste(
-        screen_id="agrar/saatgut-liste", domain="agrar", title="Saatgut", subtitle="Sorten, Zulassungen und Bestand",
+        screen_id="agrar/saatgut-liste", domain="agrar", title="Saatgut", subtitle="Sorten, Zulassungen und Zuechter",
         endpoint="/api/v1/agrar/saatgut/", row_route="/agrar/saatgut/{id}", bundle="agrar", fetch_limit=200,
         columns=[
             {"key": "name", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
@@ -1773,13 +1773,11 @@ def build_agrar_saatgut_liste() -> dict[str, Any]:
             {"key": "zuechter", "label": "Zuechter", "filterable": True, "priority": "secondary"},
             {"key": "bsa_zulassung", "label": "BSA", "renderKind": "boolean", "priority": "tertiary"},
             {"key": "eu_zulassung", "label": "EU", "renderKind": "boolean", "priority": "tertiary"},
-            {"key": "vk_preis", "label": "VK-Preis", "numeric": True, "renderKind": "currency", "priority": "secondary"},
-            {"key": "verfuegbar", "label": "Verfuegbar", "numeric": True, "sortable": True, "priority": "secondary"},
         ],
         actions=[_neu("Neues Saatgut", "/agrar/saatgut-stamm"), _EXPORT],
         row_actions=[],
-        purpose="Saatgut-Sorten mit Zulassung, Preis und verfuegbarem Bestand finden.",
-        prompts=["Welche Weizensorten haben BSA-Zulassung?", "Welches Saatgut ist knapp?"],
+        purpose="Saatgut-Sorten mit Zulassung und Zuechter finden; Preis und Bestand fuehrt der Artikel.",
+        prompts=["Welche Weizensorten haben BSA-Zulassung?", "Welche Sorten sind von Zuechter X?"],
         no_workflow="Stammdatenliste ohne eigenen Ablauf.",
     )
 
@@ -1974,8 +1972,7 @@ def build_crm_kampagnen_liste() -> dict[str, Any]:
 
 
 def build_crm_kampagnenvorlagen_liste() -> dict[str, Any]:
-    """Vorlagen fuer Kampagnen: aktivieren, deaktivieren, duplizieren, loeschen."""
-    pfad = "/api/v1/crm/campaigns/templates/{entity_id}"
+    """Vorlagen fuer Kampagnen; aktivieren, deaktivieren, duplizieren und loeschen in der Detailmaske."""
     return _liste(
         screen_id="crm/kampagnenvorlagen-liste", domain="crm", title="Kampagnenvorlagen",
         subtitle="Vorlagen fuer E-Mail-, Brief- und SMS-Kampagnen", endpoint="/api/v1/crm/campaigns/templates",
@@ -2119,23 +2116,33 @@ def build_crm_opportunities_liste() -> dict[str, Any]:
 
 
 def build_agrar_psm_liste() -> dict[str, Any]:
-    """Pflanzenschutzmittel aus dem BVL-Verzeichnis (wie die bisherige Seite)."""
+    """Pflanzenschutzmittel aus dem regulatorischen PSM-Stamm, neuester BVL-Datenstand (ADR artikelvarianten-
+    katalogquellen-20261215, Punkt 33; A4b). Kein Live-Abruf mehr: der Stamm kommt ueber den Import."""
     return _liste(
         screen_id="agrar/psm-liste", domain="agrar", title="Pflanzenschutzmittel",
-        subtitle="Zugelassene Mittel mit Wirkstoff, Kulturen und Zulassungsende",
-        endpoint="/api/v1/agrar/psm/?source=bvl", row_route="/agrar/psm/stamm/{id}", bundle="agrar", fetch_limit=200,
+        subtitle="Zulassungen des BVL mit Wirkstoffen und Zulassungsende (neuester Datenstand)",
+        endpoint="/api/v1/stammdaten/psm-stamm/mittel", row_route="/agrar/psm/stamm/{id}", bundle="agrar",
+        fetch_limit=1000,
         columns=[
-            {"key": "mittel", "label": "Mittel", "sortable": True, "filterable": True, "priority": "primary"},
-            {"key": "wirkstoff", "label": "Wirkstoff", "filterable": True, "priority": "primary"},
-            {"key": "kulturen", "label": "Kulturen", "filterable": True, "priority": "secondary"},
-            {"key": "zulassungBis", "label": "Zulassung bis", "renderKind": "date", "sortable": True,
+            {"key": "mittelname", "label": "Mittel", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "kennr", "label": "Zulassungsnr.", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "wirkstoffe", "label": "Wirkstoffe", "filterable": True, "priority": "primary"},
+            {"key": "formulierung_art", "label": "Formulierung", "filterable": True, "priority": "tertiary"},
+            {"key": "zul_ende", "label": "Zulassung bis", "renderKind": "date", "sortable": True,
              "priority": "primary"},
+            {"key": "aufbrauchfrist", "label": "Aufbrauchfrist", "renderKind": "date", "sortable": True,
+             "priority": "secondary"},
             {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "secondary"},
-            {"key": "erklaerungLandwirtStatus", "label": "Erklaerung Landwirt", "priority": "tertiary"},
         ],
-        actions=[_neu("Neues Mittel", "/agrar/psm/stamm/neu"), _EXPORT],
+        actions=[
+            {"key": "bvl_importieren", "label": "Daten vom BVL uebernehmen", "kind": "primary",
+             "dangerLevel": "moderate", "permission": "stammdaten.psm_stamm.importieren",
+             "commandEndpoint": "/api/v1/stammdaten/psm-stamm/actions/importieren", "method": "POST",
+             "requiresConfirmation": True},
+            _EXPORT,
+        ],
         row_actions=[],
-        purpose="Pflanzenschutzmittel mit Zulassung und Wirkstoff finden und oeffnen.",
+        purpose="Zugelassene und abgelaufene Pflanzenschutzmittel des BVL-Datenstands finden und oeffnen.",
         prompts=["Welche Mittel laufen dieses Jahr aus?", "Welche Mittel enthalten Glyphosat?"],
         no_workflow="Verzeichnisliste ohne eigenen Ablauf.",
     )
@@ -2890,12 +2897,14 @@ def _dateiquelle_felder(neu: bool) -> list[dict[str, Any]]:
         {"key": "anbieter", "label": "Hersteller/Lieferant (Organisation)", "type": "text"},
         {"key": "format", "label": "Format", "type": "select", "required": neu, "options": [
             {"value": "csv", "label": "CSV"}, {"value": "xlsx", "label": "Excel (xlsx)"},
-            {"value": "json", "label": "JSON"}, {"value": "xml", "label": "XML"}]},
+            {"value": "json", "label": "JSON"}, {"value": "xml", "label": "XML"},
+            {"value": "pdf", "label": "PDF (Tabelle oder KI-Vorschlag)"}]},
         {"key": "feldzuordnung", "label": "Feldzuordnung (JSON: Zielfeld -> Spalte)", "type": "textarea",
          "required": neu, "helpText": 'Beispiel: {"externe_id": "Art.-Nr.", "bezeichnung": "Bezeichnung", '
                                       '"koerner_je_eh": "Koerner/EH"}; Merkmale als "merkmal:<name>".'},
         {"key": "einstellungen", "label": "Leseeinstellungen (JSON)", "type": "textarea",
-         "helpText": "trennzeichen, kodierung, kopfzeile, blatt, datensatzpfad, datensatz, dezimal"},
+         "helpText": "trennzeichen, kodierung, kopfzeile, blatt, datensatzpfad, datensatz, dezimal; PDF: "
+                     "lesart tabelle oder ki (KI-Vorschlag ueber das LLM-Gateway, Uebernahme erst im Abgleich)"},
         {"key": "partner_id", "label": "Lieferant (nur Preisdateien)", "type": "select",
          "optionsSource": {"endpoint": "/api/v1/einkauf/lieferanten", "valueKey": "partner_id",
                            "labelKey": "firmenname"},
@@ -2949,13 +2958,33 @@ def build_einkauf_katalog_dateiquellen_liste() -> dict[str, Any]:
             {"key": "dateiquelle_aendern", "label": "Konfiguration aendern", "dangerLevel": "safe",
              "permission": "stammdaten.katalogdatei.update", "commandEndpoint": basis + "/{entity_id}",
              "method": "PUT", "inputFields": _dateiquelle_felder(False)},
-            {"key": "katalog_importieren", "label": "CSV importieren", "dangerLevel": "moderate",
+            {"key": "katalog_importieren", "label": "Textdatei importieren", "dangerLevel": "moderate",
              "permission": "stammdaten.katalogdatei.import",
              "commandEndpoint": basis + "/{entity_id}/actions/import-text", "method": "POST",
+             "visibleWhen": {"field": "format", "values": ["csv", "json", "xml"]},
              "requiresConfirmation": True, "requiresIdempotencyKey": True, "inputFields": [
                  {"key": "inhalt", "label": "Katalogdatei", "type": "file", "required": True,
-                  "helpText": "UTF-8-CSV; Excel, JSON und XML ueber den Dateiweg der Schnittstelle.",
+                  "helpText": "UTF-8-Text (CSV, JSON oder XML) bis 1 MB; groessere Dateien ueber die Schnittstelle.",
                   "fileContent": {"encoding": "utf-8", "accept": [".csv", ".txt"], "maxBytes": 1048576}},
+                 {"key": "synthetisch", "label": "Nur Testdaten (ohne Freischaltung)", "type": "checkbox"}]},
+            {"key": "katalog_dokument_importieren", "label": "Excel importieren", "dangerLevel": "moderate",
+             "permission": "stammdaten.katalogdatei.import",
+             "commandEndpoint": basis + "/{entity_id}/actions/import-dokument", "method": "POST",
+             "visibleWhen": {"field": "format", "values": ["xlsx"]},
+             "requiresConfirmation": True, "requiresIdempotencyKey": True, "inputFields": [
+                 {"key": "inhalt", "label": "Excel-Datei", "type": "file", "required": True,
+                  "helpText": "Excel-Arbeitsmappe (.xlsx) bis 10 MB; die Feldzuordnung der Konfiguration gilt.",
+                  "fileContent": {"encoding": "base64", "accept": [".xlsx"], "maxBytes": 10485760}},
+                 {"key": "synthetisch", "label": "Nur Testdaten (ohne Freischaltung)", "type": "checkbox"}]},
+            {"key": "katalog_pdf_importieren", "label": "PDF importieren", "dangerLevel": "moderate",
+             "permission": "stammdaten.katalogdatei.import",
+             "commandEndpoint": basis + "/{entity_id}/actions/import-dokument", "method": "POST",
+             "visibleWhen": {"field": "format", "values": ["pdf"]},
+             "requiresConfirmation": True, "requiresIdempotencyKey": True, "inputFields": [
+                 {"key": "inhalt", "label": "PDF-Datei", "type": "file", "required": True,
+                  "helpText": "Preisliste oder Datenblatt (.pdf) bis 10 MB; Tabellen werden direkt gelesen, mit "
+                              "Lesart ki schlaegt das Sprachmodell die Datensaetze vor.",
+                  "fileContent": {"encoding": "base64", "accept": [".pdf"], "maxBytes": 10485760}},
                  {"key": "synthetisch", "label": "Nur Testdaten (ohne Freischaltung)", "type": "checkbox"}]},
             {"key": "preise_uebernehmen", "label": "Preise uebernehmen", "dangerLevel": "moderate",
              "permission": "stammdaten.katalog.preise", "requiresConfirmation": True, "requiresIdempotencyKey": True,
@@ -3928,12 +3957,22 @@ def build_lager_inventur_liste() -> dict[str, Any]:
         endpoint="/api/v1/inventory/inventur", row_route=None, bundle="lager",
         columns=[
             {"key": "id", "label": "ID", "filterable": True, "priority": "secondary"},
-            {"key": "name", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "lager", "label": "Lager-ID", "sortable": True, "filterable": True, "priority": "primary"},
             {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
-            {"key": "datum", "label": "Datum", "renderKind": "date", "sortable": True, "priority": "secondary"},
+            {"key": "differenz", "label": "Abweichungen", "renderKind": "number", "sortable": True, "priority": "secondary"},
         ],
         actions=[_EXPORT],
-        row_actions=[],
+        row_actions=[{
+            "key": "positionen", "label": "Positionen anzeigen", "dangerLevel": "safe", "localEffect": "view",
+            "readView": {"endpoint": "/api/v1/inventory/counts/{entity_id}/lines", "columns": [
+                {"key": "article_id", "label": "Artikel-ID"},
+                {"key": "batch_number", "label": "Charge"},
+                {"key": "expected_qty", "label": "Soll", "renderKind": "quantity"},
+                {"key": "counted_qty", "label": "Gezählt", "renderKind": "quantity"},
+                {"key": "difference", "label": "Differenz", "renderKind": "quantity"},
+                {"key": "unit", "label": "Lagereinheit"},
+            ]},
+        }],
         purpose="Inventur: Eintraege finden und Details oeffnen.",
         prompts=["Welche offenen Inventur?", "Zeige aktuelle Inventur."],
         no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
@@ -4252,22 +4291,6 @@ def build_agrar_feldbuch_schlagkartei_liste() -> dict[str, Any]:
         no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
     )
 
-def build_banken_konten_liste() -> dict[str, Any]:
-    return _liste(
-        screen_id="banken/konten-liste", domain="finance", title="Bankkonten", subtitle="Hausbanken und Konten",
-        endpoint="/api/v1/banken/konten", row_route=None, bundle="finance",
-        columns=[
-            {"key": "id", "label": "ID", "filterable": True, "priority": "secondary"},
-            {"key": "name", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
-            {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
-            {"key": "datum", "label": "Datum", "renderKind": "date", "sortable": True, "priority": "secondary"},
-        ],
-        actions=[_EXPORT],
-        row_actions=[],
-        purpose="Bankkonten: Eintraege finden und Details oeffnen.",
-        prompts=["Welche offenen Bankkonten?", "Zeige aktuelle Bankkonten."],
-        no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
-    )
 
 def build_personal_zeiterfassung_liste() -> dict[str, Any]:
     return _liste(
@@ -4286,22 +4309,6 @@ def build_personal_zeiterfassung_liste() -> dict[str, Any]:
         no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
     )
 
-def build_tankstelle_zapfungen_liste() -> dict[str, Any]:
-    return _liste(
-        screen_id="tankstelle/zapfungen-liste", domain="lager", title="Zapfungen", subtitle="Tankstellen-Zapfvorgaenge",
-        endpoint="/api/v1/tankstelle/zapfungen", row_route=None, bundle="lager",
-        columns=[
-            {"key": "id", "label": "ID", "filterable": True, "priority": "secondary"},
-            {"key": "name", "label": "Bezeichnung", "sortable": True, "filterable": True, "priority": "primary"},
-            {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
-            {"key": "datum", "label": "Datum", "renderKind": "date", "sortable": True, "priority": "secondary"},
-        ],
-        actions=[_EXPORT],
-        row_actions=[],
-        purpose="Zapfungen: Eintraege finden und Details oeffnen.",
-        prompts=["Welche offenen Zapfungen?", "Zeige aktuelle Zapfungen."],
-        no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
-    )
 
 def build_verladung_liste() -> dict[str, Any]:
     return _liste(
@@ -4577,15 +4584,20 @@ def build_compliance_vvvo_liste() -> dict[str, Any]:
 def build_compliance_sachkunde_liste() -> dict[str, Any]:
     return _liste(
         screen_id="compliance/sachkunde-liste", domain="compliance", title="Sachkundenachweise",
-        subtitle="Nachweise mit Gueltigkeit und ausstellender Stelle",
-        endpoint="/api/v1/compliance/sachkunde-register", row_route=None, bundle="compliance",
+        subtitle="PSM-Sachkunde der Erwerber je Kunde mit Wiedervorlage (Paragraf 23 PflSchG)",
+        endpoint="/api/v1/stammdaten/psm-sachkunde", row_route="/crm/kunden/{customer_id}", bundle="compliance",
         columns=[
             {"key": "kunde", "label": "Kunde", "sortable": True, "filterable": True, "priority": "primary"},
             {"key": "kundennr", "label": "Kunden-Nr.", "filterable": True, "priority": "secondary"},
-            {"key": "nachweisNr", "label": "Nachweis-Nr.", "filterable": True, "priority": "primary"},
-            {"key": "ausstellungsdatum", "label": "Ausgestellt", "renderKind": "date", "sortable": True,
+            {"key": "inhaber_name", "label": "Sachkundige Person", "filterable": True, "priority": "primary"},
+            {"key": "rolle", "label": "Rolle", "filterable": True, "priority": "tertiary"},
+            {"key": "dienstleister_firma", "label": "Dienstleister", "filterable": True, "priority": "tertiary"},
+            {"key": "nachweis_nr", "label": "Nachweis-Nr.", "filterable": True, "priority": "primary"},
+            {"key": "ausstellende_stelle", "label": "Ausgestellt von", "filterable": True, "priority": "tertiary"},
+            {"key": "vorgelegt_am", "label": "Vorgelegt", "renderKind": "date", "sortable": True,
              "priority": "secondary"},
-            {"key": "gueltigBis", "label": "Gueltig bis", "renderKind": "date", "sortable": True, "priority": "primary"},
+            {"key": "wiedervorlage_am", "label": "Wiedervorlage", "renderKind": "date", "sortable": True,
+             "priority": "primary"},
             {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
         ],
         actions=[_EXPORT],
@@ -4789,16 +4801,24 @@ def build_agrar_psm_beratung_liste() -> dict[str, Any]:
 def build_agrar_psm_sachkunde_register_liste() -> dict[str, Any]:
     return _liste(
         screen_id="agrar/psm-sachkunde-register-liste", domain="agrar", title="PSM Sachkunde",
-        subtitle="Sachkundenachweise Kunden", endpoint="/api/v1/compliance/sachkunde-register", row_route="/agrar/psm/sachkunde/{id}/edit", bundle="agrar",
+        subtitle="Sachkundenachweise Kunden", endpoint="/api/v1/stammdaten/psm-sachkunde", row_route="/crm/kunden/{customer_id}", bundle="agrar",
         columns=[
-            {"key": "kunde", "label": "Kunde", "filterable": True, "priority": "primary"},
-            {"key": "nachweisNr", "label": "Nachweis-Nr.", "filterable": True, "priority": "primary"},
-            {"key": "gueltigBis", "label": "Gueltig bis", "sortable": True, "renderKind": "date", "priority": "primary"},
-            {"key": "status", "label": "Status", "filterable": True, "renderKind": "status", "priority": "primary"},
+            {"key": "kunde", "label": "Kunde", "sortable": True, "filterable": True, "priority": "primary"},
+            {"key": "kundennr", "label": "Kunden-Nr.", "filterable": True, "priority": "secondary"},
+            {"key": "inhaber_name", "label": "Sachkundige Person", "filterable": True, "priority": "primary"},
+            {"key": "rolle", "label": "Rolle", "filterable": True, "priority": "tertiary"},
+            {"key": "dienstleister_firma", "label": "Dienstleister", "filterable": True, "priority": "tertiary"},
+            {"key": "nachweis_nr", "label": "Nachweis-Nr.", "filterable": True, "priority": "primary"},
+            {"key": "ausstellende_stelle", "label": "Ausgestellt von", "filterable": True, "priority": "tertiary"},
+            {"key": "vorgelegt_am", "label": "Vorgelegt", "renderKind": "date", "sortable": True,
+             "priority": "secondary"},
+            {"key": "wiedervorlage_am", "label": "Wiedervorlage", "renderKind": "date", "sortable": True,
+             "priority": "primary"},
+            {"key": "status", "label": "Status", "renderKind": "status", "filterable": True, "priority": "primary"},
         ],
         actions=[_EXPORT],
         row_actions=[],
-        purpose="Sachkundenachweise fuer PSM-Abgabe pruefen.",
+        purpose="Sachkundenachweise der Erwerber fuer die PSM-Abgabe pruefen; erfasst wird in der Kundenakte.",
         prompts=['Welche Nachweise laufen ab?'],
         no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
     )
@@ -5470,10 +5490,51 @@ LISTEN_SCREEN_BUILDERS = {
     "verladung/liste": build_verladung_liste,
     "waage/hofliste": build_waage_hofliste_liste,
     "waage/waagen-liste": build_waage_waagen_liste,
-    "waage/wiegungen-liste": build_waage_wiegungen_liste,    "agrar/bodenproben-liste": build_agrar_bodenproben_liste,    "agrar/ernte-annahme-energiemais-liste": build_agrar_ernte_annahme_energiemais_liste,    "agrar/feldbuch-flurstueck-kataster-liste": build_agrar_feldbuch_flurstueck_kataster_liste,    "agrar/kultur-stamm-liste": build_agrar_kultur_stamm_liste,    "agrar/maschinen-auslastung-liste": build_agrar_maschinen_auslastung_liste,    "agrar/nachhaltigkeit-eudr-liste": build_agrar_nachhaltigkeit_eudr_liste,    "agrar/pflanzenschutz-applikationen-liste": build_agrar_pflanzenschutz_applikationen_liste,    "agrar/psm-abgabedokumentation-liste": build_agrar_psm_abgabedokumentation_liste,    "agrar/psm-beratung-liste": build_agrar_psm_beratung_liste,    "agrar/psm-sachkunde-register-liste": build_agrar_psm_sachkunde_register_liste,    "agrar/psm-wasserschutz-liste": build_agrar_psm_wasserschutz_liste,    "agrar/saatgut-bestellungen-liste": build_agrar_saatgut_bestellungen_liste,    "agrar/saatgut-sortenregister-liste": build_agrar_saatgut_sortenregister_liste,    "agrar/schlaege-liste": build_agrar_schlaege_liste,    "agrar/schlaege-karte-liste": build_agrar_schlaege_karte_liste,    "agrar/schlaege-kulturhistorie-liste": build_agrar_schlaege_kulturhistorie_liste,    "agrar/vertrag-kontingente-liste": build_agrar_vertrag_kontingente_liste,    "charge/wareneingang-liste": build_charge_wareneingang_liste,    "compliance/bvl-umsatzmeldung-liste": build_compliance_bvl_umsatzmeldung_liste,    "compliance/eudr-compliance-liste": build_compliance_eudr_compliance_liste,    "compliance/export-pruefung-liste": build_compliance_export_pruefung_liste,    "compliance/gefahrstoff-doku-liste": build_compliance_gefahrstoff_doku_liste,    "controlling/plan-ist-liste": build_controlling_plan_ist_liste,    "crm/contact-detail-liste": build_crm_contact_detail_liste,    "crm/kontakt-management-liste": build_crm_kontakt_management_liste,    "einkauf/anfragen-create-liste": build_einkauf_anfragen_create_liste,    "einkauf/angebote-vergleich-liste": build_einkauf_angebote_vergleich_liste,    "einkauf/dienstleistungen-haltung-liste": build_einkauf_dienstleistungen_haltung_liste,    "einkauf/einkauf-vorgang-liste": build_einkauf_einkauf_vorgang_liste,    "einkauf/kontrakte-service-liste": build_einkauf_kontrakte_service_liste,    "einkauf/rechnung-abgleich-liste": build_einkauf_rechnung_abgleich_liste,    "einkauf/retouren-liste": build_einkauf_retouren_liste,    "etiketten/druck-liste": build_etiketten_druck_liste,    "export/intrastat-meldung-liste": build_export_intrastat_meldung_liste,    "export/umsatzsteuer-voranmeldung-liste": build_export_umsatzsteuer_voranmeldung_liste,    "fibu/anlagen-liste": build_fibu_anlagen_liste,    "fibu/debitoren-liste": build_fibu_debitoren_liste,    "fibu/hauptbuch-liste": build_fibu_hauptbuch_liste,    "fibu/kassenbuch-liste": build_fibu_kassenbuch_liste,    "fibu/kreditoren-liste": build_fibu_kreditoren_liste,    "fibu/schnittstelle-fibu-liste": build_fibu_schnittstelle_fibu_liste,    "fibu/verbindlichkeiten-liste": build_fibu_verbindlichkeiten_liste,
+    "waage/wiegungen-liste": build_waage_wiegungen_liste,
+    "agrar/bodenproben-liste": build_agrar_bodenproben_liste,
+    "agrar/ernte-annahme-energiemais-liste": build_agrar_ernte_annahme_energiemais_liste,
+    "agrar/feldbuch-flurstueck-kataster-liste": build_agrar_feldbuch_flurstueck_kataster_liste,
+    "agrar/kultur-stamm-liste": build_agrar_kultur_stamm_liste,
+    "agrar/maschinen-auslastung-liste": build_agrar_maschinen_auslastung_liste,
+    "agrar/nachhaltigkeit-eudr-liste": build_agrar_nachhaltigkeit_eudr_liste,
+    "agrar/pflanzenschutz-applikationen-liste": build_agrar_pflanzenschutz_applikationen_liste,
+    "agrar/psm-abgabedokumentation-liste": build_agrar_psm_abgabedokumentation_liste,
+    "agrar/psm-beratung-liste": build_agrar_psm_beratung_liste,
+    "agrar/psm-sachkunde-register-liste": build_agrar_psm_sachkunde_register_liste,
+    "agrar/psm-wasserschutz-liste": build_agrar_psm_wasserschutz_liste,
+    "agrar/saatgut-bestellungen-liste": build_agrar_saatgut_bestellungen_liste,
+    "agrar/saatgut-sortenregister-liste": build_agrar_saatgut_sortenregister_liste,
+    "agrar/schlaege-liste": build_agrar_schlaege_liste,
+    "agrar/schlaege-karte-liste": build_agrar_schlaege_karte_liste,
+    "agrar/schlaege-kulturhistorie-liste": build_agrar_schlaege_kulturhistorie_liste,
+    "agrar/vertrag-kontingente-liste": build_agrar_vertrag_kontingente_liste,
+    "charge/wareneingang-liste": build_charge_wareneingang_liste,
+    "compliance/bvl-umsatzmeldung-liste": build_compliance_bvl_umsatzmeldung_liste,
+    "compliance/eudr-compliance-liste": build_compliance_eudr_compliance_liste,
+    "compliance/export-pruefung-liste": build_compliance_export_pruefung_liste,
+    "compliance/gefahrstoff-doku-liste": build_compliance_gefahrstoff_doku_liste,
+    "controlling/plan-ist-liste": build_controlling_plan_ist_liste,
+    "crm/contact-detail-liste": build_crm_contact_detail_liste,
+    "crm/kontakt-management-liste": build_crm_kontakt_management_liste,
+    "einkauf/anfragen-create-liste": build_einkauf_anfragen_create_liste,
+    "einkauf/angebote-vergleich-liste": build_einkauf_angebote_vergleich_liste,
+    "einkauf/dienstleistungen-haltung-liste": build_einkauf_dienstleistungen_haltung_liste,
+    "einkauf/einkauf-vorgang-liste": build_einkauf_einkauf_vorgang_liste,
+    "einkauf/kontrakte-service-liste": build_einkauf_kontrakte_service_liste,
+    "einkauf/rechnung-abgleich-liste": build_einkauf_rechnung_abgleich_liste,
+    "einkauf/retouren-liste": build_einkauf_retouren_liste,
+    "etiketten/druck-liste": build_etiketten_druck_liste,
+    "export/intrastat-meldung-liste": build_export_intrastat_meldung_liste,
+    "export/umsatzsteuer-voranmeldung-liste": build_export_umsatzsteuer_voranmeldung_liste,
+    "fibu/anlagen-liste": build_fibu_anlagen_liste,
+    "fibu/debitoren-liste": build_fibu_debitoren_liste,
+    "fibu/hauptbuch-liste": build_fibu_hauptbuch_liste,
+    "fibu/kassenbuch-liste": build_fibu_kassenbuch_liste,
+    "fibu/kreditoren-liste": build_fibu_kreditoren_liste,
+    "fibu/schnittstelle-fibu-liste": build_fibu_schnittstelle_fibu_liste,
+    "fibu/verbindlichkeiten-liste": build_fibu_verbindlichkeiten_liste,
 }
 
-from app.core.screen_definitions_admin_ops_thin import ADMIN_OPS_THIN_BUILDERS, ADMIN_OPS_THIN_ROUTEN
 
 LISTEN_SCREEN_BUILDERS.update(ADMIN_OPS_THIN_BUILDERS)
 

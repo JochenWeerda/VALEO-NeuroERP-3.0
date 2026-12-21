@@ -50,11 +50,6 @@ export interface Article {
   lager_zentral?: boolean
   lager_silo?: boolean
   // Analysis fields
-  analyse_protein?: number
-  analyse_feuchtigkeit?: number
-  analyse_schadex?: number
-  analyse_fremdstoffe?: number
-  analyse_sonstiges?: string
   // Search filter fields
   ean_code?: string
   alt_ean_code?: string
@@ -155,11 +150,6 @@ export interface ArticleCreate {
   lager_lagerdauer_tage?: number
   lager_zentral?: boolean
   lager_silo?: boolean
-  analyse_protein?: number
-  analyse_feuchtigkeit?: number
-  analyse_schadex?: number
-  analyse_fremdstoffe?: number
-  analyse_sonstiges?: string
   // Search filter fields
   ean_code?: string
   alt_ean_code?: string
@@ -240,10 +230,6 @@ export interface ArticleUpdate {
   lager_zentral?: boolean
   lager_silo?: boolean
  Analyse_protein?: number
-  analyse_feuchtigkeit?: number
-  analyse_schadex?: number
-  analyse_fremdstoffe?: number
-  analyse_sonstiges?: string
 }
 
 export interface ArticlesResponse {

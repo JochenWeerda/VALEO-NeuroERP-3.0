@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, qa]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-17
 version: 3.0.0
 description: Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Beschreibungen sind aus den Modul-Docstrings extrahiert.
 ---
@@ -48,6 +48,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `article_units_bridge` | Bruecke vom Importformat in das Mengenmodell. |
 | `articles_service` | Helper functions for the Articles domain. |
 | `artikel_kennungen` | Kennungen des Artikels (ADR artikelvarianten-katalogquellen-20261215, Punkt 8; Schritt A1). |
+| `artikel_pflichtdokumente` | Pflichtdokumente des Artikels und ihre Beilage zu Belegen (ADR artikelvarianten-katalogquellen-20261215, Punkt 31). |
 | `artikel_protokoll` | Aenderungsprotokoll des Artikelstamms (ADR artikelvarianten-katalogquellen-20261215, Punkt 15; A2a). |
 | `artikel_rollen` | Rollen eines Artikels, mehrfach (ADR artikelvarianten-katalogquellen-20261215, Punkt 12; Schritt A3). |
 | `artikel_vorlagen` | Merkmale, Artikelvorlagen und Varianten (ADR artikelvarianten-katalogquellen-20261215, Punkte 1-6; A2a). |
@@ -325,6 +326,8 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `production_control_service` | Tenant-scoped production control projection over canonical ERP sources. |
 | `prompt_pack_registry` | Prompt Pack Registry -- NC-G5 |
 | `psm_fristen` | Pflanzenschutz-Fristen und ihre Wirkung im Verkaufsbeleg (ADR artikelvarianten-katalogquellen-20261215, 23; K2). |
+| `psm_sachkunde` | PSM-Abgabe mit Sachkundepruefung (Paragraf 23 Abs. 1 PflSchG; Schritt P1, Auftrag 17.12.2026). |
+| `psm_stamm` | Regulatorischer PSM-Stamm aus der BVL PSM-API, historisiert je Datenstand (ADR artikelvarianten-katalogquellen- |
 | `qs_charge_service` | QS-CHARGE-001: Qualitätsprotokoll → Preisabschlag-Kalkulation. |
 | `query_center_service` | Safe query center over explicitly approved reporting read models. |
 | `rations_controlling_service` | Idempotent daily feeding-control observations and variance read model. |
@@ -373,7 +376,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `studio_entity_evolution` | Reviewable additive evolution from trusted registered Studio master-data contracts. |
 | `studio_entity_router` | One authenticated HTTP command adapter for generated master-data contracts. |
 | `studio_entity_simulation` | Real rollback-only CRUD simulation for an exact registered Studio entity definition. |
-| `studio_file_content_contracts` | Pure validation of bounded local UTF-8 file-content field declarations. |
+| `studio_file_content_contracts` | Pure validation of bounded local file-content field declarations (UTF-8 text or Base64 documents). |
 | `studio_history_view` | Read-only, type-preserving comparison of immutable Studio snapshots. |
 | `studio_list_contracts` | Bounded declarative list behavior; no commands or executable expressions. |
 | `studio_migration` | Studio migration compiler: catalog wiring and reviewable additive Alembic artifacts. |

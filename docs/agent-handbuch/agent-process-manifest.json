@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16",
+  "generatedAt": "2026-12-17",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -4274,7 +4274,7 @@
     },
     {
       "mask_id": "agrar/psm",
-      "title": "PSM",
+      "title": "Pflanzenschutzmittel",
       "domain": "agrar",
       "process_keys": [],
       "rollout_route": "/mask-rollout/agrar__psm/:entityId",
@@ -4282,19 +4282,7 @@
       "screen_definition_url": "/api/v1/masks/agrar/psm/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/psm/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "edit",
-          "label": "Bearbeiten",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": "agrar.psm.update",
-          "commandEndpoint": "/api/v1/agrar/psm/{entity_id}",
-          "method": "PUT",
-          "stubReason": null
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": [
         "agrar.contract.get",
@@ -4383,18 +4371,18 @@
       "agent_contract_url": "/api/v1/masks/agrar/psm-liste/agent-contract",
       "screen_definition_url": "/api/v1/masks/agrar/psm-liste/screen-definition",
       "readiness_url": "/api/v1/masks/agrar/psm-liste/readiness",
-      "risk_summary": "low",
+      "risk_summary": "medium",
       "actions": [
         {
-          "key": "neu",
-          "label": "Neues Mittel",
-          "dangerLevel": "safe",
+          "key": "bvl_importieren",
+          "label": "Daten vom BVL uebernehmen",
+          "dangerLevel": "moderate",
           "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": null,
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": "Oeffnet die Anlage; Rechte prueft deren Anlageweg."
+          "requiresConfirmation": true,
+          "permission": "stammdaten.psm_stamm.importieren",
+          "commandEndpoint": "/api/v1/stammdaten/psm-stamm/actions/importieren",
+          "method": "POST",
+          "stubReason": null
         },
         {
           "key": "export",
@@ -11003,6 +10991,17 @@
           "stubReason": null
         },
         {
+          "key": "psm_sachkunde_hinterlegen",
+          "label": "Sachkundenachweis hinterlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "crm.customer.update",
+          "commandEndpoint": "/api/v1/crm/customers/{entity_id}/psm-sachkunde",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
           "key": "stammdaten_pflegen",
           "label": "Weitere Stammdaten pflegen",
           "dangerLevel": "high",
@@ -11828,6 +11827,17 @@
           "requiresConfirmation": false,
           "permission": "crm.customer.update",
           "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/preis_anlegen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "psm_sachkunde_hinterlegen",
+          "label": "Sachkundenachweis hinterlegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "crm.customer.update",
+          "commandEndpoint": "/api/v1/crm/customers/{entity_id}/psm-sachkunde",
           "method": "POST",
           "stubReason": null
         },
@@ -21076,6 +21086,28 @@
           "permission": "artikel.rollen.setzen",
           "commandEndpoint": "/api/v1/articles/{entity_id}/rollen",
           "method": "PUT",
+          "stubReason": null
+        },
+        {
+          "key": "pflichtdokument_hinterlegen",
+          "label": "Pflichtdokument hinterlegen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "artikel.pflichtdokument.create",
+          "commandEndpoint": "/api/v1/articles/{entity_id}/pflichtdokumente",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "pflichtdokument_beenden",
+          "label": "Pflichtdokument beenden",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "artikel.pflichtdokument.beenden",
+          "commandEndpoint": "/api/v1/articles/{entity_id}/pflichtdokumente/actions/beenden",
+          "method": "POST",
           "stubReason": null
         },
         {

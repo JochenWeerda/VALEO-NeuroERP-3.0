@@ -34,7 +34,7 @@ jobs:
 
     services:
       postgres:
-        image: postgres:15
+        image: mirror.gcr.io/library/postgres:15
         env:
           POSTGRES_DB: valeo_test
           POSTGRES_USER: postgres

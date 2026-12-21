@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -12,6 +11,7 @@ from ....core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.auth.beleg_roles import darf, verlange
 from app.auth.deps import bediener_kuerzel, get_current_user
+from app.api.v1.endpoints import psm_sachkunde as _psm
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
 from app.services.docflow_freigabe import DocflowFreigabe
 from app.services.docflow_service import DocflowService, POS_TYPES
@@ -36,7 +36,7 @@ from app.api.v1.schemas.docflow_schemas import (
     DocflowRecordPrintRequest,
     DocflowRecordExportRequest,
     DocflowCommandResult,
-    DocflowLineInput,
+    DocflowLineInput,  # noqa: F401 - Re-Export: Positionsvertrag der Befehlswege
     PosComplianceInput,
     DocflowCreateRequest,
     DocflowUpdateRequest,
@@ -44,6 +44,8 @@ from app.api.v1.schemas.docflow_schemas import (
     DocflowApprovalDecision,
 )
 from app.auth.bereich_roles import SCHREIBEN  # Schreibrecht je Bereich (WRITE-ROLES)
+# Draft inputs are read-only; tenant identity comes exclusively from request context.
+from app.services.docflow_source_proposals import DocflowSourceProposalService, SourceProposalRequest
 
 router = APIRouter()
 
@@ -57,13 +59,13 @@ def _docflow_tenant(
     return verified_tenant
 
 
-# â”€â”€ Pydantic schemas â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Pydantic schemas ──────────────────────────────────────────────────────────
 
 
-# â”€â”€ helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── helpers ───────────────────────────────────────────────────────────────────
 
 def _akteur(nutzer: Any) -> Optional[str]:
-    """Die Kennung des angemeldeten Benutzers â€” aus der geprueften Anmeldung, nie aus der Anfrage."""
+    """Die Kennung des angemeldeten Benutzers — aus der geprueften Anmeldung, nie aus der Anfrage."""
     wert = nutzer.get("sub") if isinstance(nutzer, dict) else getattr(nutzer, "sub", None) or getattr(nutzer, "id", None)
     return str(wert).strip() or None if wert else None
 
@@ -76,7 +78,7 @@ def _recht(svc: DocflowService, doc_id: str, nutzer: Any, recht: str) -> None:
     """403 ohne das Recht an der Belegart dieses Belegs (``app/auth/beleg_roles.py``).
 
     Steht der Beleg noch nicht in DocFlow, ist er ein Auftrag oder Lieferschein des Verkaufs, der beim ersten
-    Zugriff nachgezogen wird â€” geprueft wird dann das Recht am Auftrag.
+    Zugriff nachgezogen wird — geprueft wird dann das Recht am Auftrag.
     """
     header = svc.fetch_header(doc_id)
     verlange(nutzer, recht, str(header["doc_type"]) if header else "sales_order")
@@ -162,7 +164,7 @@ def _row_to_header_out(svc: DocflowService, header_id: str, snapshot: Optional[d
     )
 
 
-# â”€â”€ routes â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── routes ────────────────────────────────────────────────────────────────────
 
 @router.get("/", response_model=list[DocflowHeaderOut], summary="Documents auflisten")
 async def list_documents(
@@ -322,7 +324,7 @@ async def update_document(
     return _row_to_header_out(svc, doc_id, snapshot)
 
 
-# â”€â”€ Freigaben (APPROVAL-001) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Freigaben (APPROVAL-001) ──────────────────────────────────────────────────
 
 
 @router.get("/{doc_id}/approvals", response_model=list[TypedObjectOut], summary="Freigaben des Belegs")
@@ -531,6 +533,40 @@ async def strecke_bestaetigen(
     return DocflowCommandResult(**result)
 
 
+@router.post("/{doc_id}/psm-sachkunde/vorlage", status_code=201,
+             summary="Sachkunde-Vorlage am Abgabebeleg erfassen (Paragraf 23 Abs. 1 PflSchG)",
+             responses={403: {"description": "Recht oder Anmeldung fehlt"}, 404: {"description": "Beleg unbekannt"},
+                        409: {"description": "Vorlage abgelehnt"}},
+             dependencies=SCHREIBEN["BELEGE"])
+async def psm_sachkunde_vorlage(
+    doc_id: str,
+    payload: _psm.VorlageIn,
+    tenant_id: str = Depends(_docflow_tenant),
+    db: Session = Depends(get_db),
+    nutzer: Any = Depends(get_current_user),
+) -> _psm.PruefungOut:
+    """Vorlage am Tresen, wenn fuer den Kunden kein gueltiger Registereintrag besteht (Schritt P1, 17.12.2026)."""
+    from app.services import psm_sachkunde
+
+    _recht(_svc(db, tenant_id), doc_id, nutzer, "bearbeiten")
+    akteur = _akteur(nutzer)
+    if not akteur:
+        raise HTTPException(status_code=403, detail="Die Pruefung braucht eine angemeldete Person.")
+    try:
+        zeile = psm_sachkunde.vorlage_erfassen(
+            db, tenant_id, doc_id, akteur, inhaber_name=payload.inhaber_name, nachweis_nr=payload.nachweis_nr,
+            ausstellende_stelle=payload.ausstellende_stelle, ausweis_geprueft=payload.ausweis_geprueft,
+            abholer=payload.abholer, vollmacht_geprueft=payload.vollmacht_geprueft)
+    except EntityNotFoundError as exc:
+        db.rollback()
+        raise HTTPException(status_code=404, detail=exc.detail)
+    except ValidationFailedError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail=exc.detail)
+    db.commit()
+    return _psm.PruefungOut.model_validate(zeile)
+
+
 @router.post("/{doc_id}/store", response_model=DocflowCommandResult, summary="Wareneingang einlagern", dependencies=SCHREIBEN["BELEGE"])
 async def store_goods_receipt(
     doc_id: str,
@@ -705,8 +741,6 @@ async def reverse_document(
     return DocflowCommandResult(**result)
 
 
-# Draft inputs are read-only; tenant identity comes exclusively from request context.
-from app.services.docflow_source_proposals import DocflowSourceProposalService, SourceProposalRequest
 
 
 @router.post("/source-proposals", response_model=DocflowOut, summary="Kontrakt- und Fremdlagerquellen vorschlagen", dependencies=SCHREIBEN["BELEGE"])

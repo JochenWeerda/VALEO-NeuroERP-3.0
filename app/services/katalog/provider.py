@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Any, Optional, Protocol
 
-EINTRAGSTYPEN = ("psm_mittel", "sorte", "produkt", "preis")
+EINTRAGSTYPEN = ("psm_mittel", "sorte", "produkt", "preis", "sorteneigenschaft")
 STATUS = ("aktiv", "abgelaufen", "widerrufen", "entfallen")
 
 

@@ -613,6 +613,7 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
         edit["kind"] = "primary"
         definition.setdefault("agentContract", {}).setdefault("testSelectors", {})["primaryAction"] = "[data-testid='action-bearbeiten']"
     _partnerstamm_pflege(definition)
+    _psm_sachkunde_register(definition)
     from app.core.customer_master_profile import apply_customer_master_profile
     apply_customer_master_profile(definition)
     return definition
@@ -622,6 +623,61 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
 _PFLEGE_TABELLEN = {"anschriften": "anschrift", "contacts": "ansprechpartner", "cpd": "cpd", "rabatte": "rabatt",
                     "preise": "preis", "chefanweisungen": "anweisung"}
 
+
+def _psm_sachkunde_register(definition: dict[str, Any]) -> None:
+    """Register "PSM-Sachkunde" der Kundenakte (Paragraf 23 Abs. 1 PflSchG, Schritt P1, 17.12.2026): wer beim Kunden
+    sachkundig ist (Betrieb oder Dienstleister), wann vorgelegt, wann erneut vorzulegen."""
+    from app.services.psm_sachkunde import ROLLEN  # noqa: PLC0415
+
+    definition["dataSources"].append({"key": "psm_sachkunde",
+                                      "endpoint": "/api/v1/crm/customers/{entity_id}/psm-sachkunde", "pageSize": 100})
+    definition["tabs"].append({
+        "key": "psm_sachkunde", "label": "PSM-Sachkunde", "lazy": True, "keepAlive": True,
+        "tables": [{"key": "psm_sachkunde", "label": "Sachkundenachweise", "dataSourceKey": "psm_sachkunde",
+                    "serverPagination": False, "pageSize": 100, "virtualized": False, "rowHeight": 52,
+                    "columns": [
+                        {"key": "inhaber_name", "label": "Sachkundige Person", "width": 180, "sortable": True},
+                        {"key": "rolle", "label": "Rolle", "width": 110, "filterable": True},
+                        {"key": "dienstleister_firma", "label": "Dienstleister", "width": 170},
+                        {"key": "nachweis_nr", "label": "Nachweis-Nr.", "width": 130},
+                        {"key": "ausstellende_stelle", "label": "Ausgestellt von", "width": 170},
+                        {"key": "vorgelegt_am", "label": "Vorgelegt", "renderKind": "date", "width": 110},
+                        {"key": "wiedervorlage_am", "label": "Wiedervorlage", "renderKind": "date", "width": 120,
+                         "sortable": True},
+                        {"key": "geprueft_von", "label": "Geprueft von", "width": 130},
+                        {"key": "kopie_vorhanden", "label": "Kopie", "renderKind": "boolean", "width": 70},
+                        {"key": "status", "label": "Status", "renderKind": "status", "width": 110, "filterable": True},
+                    ],
+                    "rowActions": [
+                        {"key": "psm_sachkunde_beenden", "label": "Beenden", "dangerLevel": "moderate",
+                         "permission": "crm.customer.update",
+                         "commandEndpoint": "/api/v1/stammdaten/psm-sachkunde/{entity_id}/actions/beenden",
+                         "method": "POST", "requiresConfirmation": True,
+                         "visibleWhen": {"field": "status", "values": ["gueltig", "wiedervorlage"]},
+                         "inputFields": [{"key": "grund", "label": "Grund", "type": "text", "required": True,
+                                          "helpText": "z. B. Nachweis entzogen, Person ausgeschieden"}]},
+                    ]}],
+    })
+    definition["actions"].append({
+        "key": "psm_sachkunde_hinterlegen", "label": "Sachkundenachweis hinterlegen", "kind": "secondary",
+        "dangerLevel": "low", "permission": "crm.customer.update", "zone": "header", "forbiddenForAgents": True,
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/psm-sachkunde", "method": "POST",
+        "requiresConfirmation": False, "inputFields": [
+            {"key": "rolle", "label": "Rolle", "type": "select", "required": True,
+             "options": [{"value": r, "label": {"betrieb": "Betrieb (Inhaber, Mitarbeiter)",
+                                                 "dienstleister": "Dienstleister (Lohnunternehmer)"}[r]}
+                         for r in ROLLEN]},
+            {"key": "inhaber_name", "label": "Sachkundige Person", "type": "text", "required": True},
+            {"key": "dienstleister_firma", "label": "Firma des Dienstleisters", "type": "text",
+             "helpText": "Nur bei Rolle Dienstleister."},
+            {"key": "nachweis_nr", "label": "Nachweis-Nr.", "type": "text", "required": True},
+            {"key": "ausstellende_stelle", "label": "Ausstellende Stelle", "type": "text", "required": True},
+            {"key": "vorgelegt_am", "label": "Vorgelegt am", "type": "date", "required": True},
+            {"key": "ausweis_geprueft", "label": "Ausweis geprueft", "type": "boolean", "required": True,
+             "helpText": "Identitaet des Inhabers mit dem Nachweis abgeglichen."},
+            {"key": "kopie", "label": "Kopie des Nachweises (PDF, optional)", "type": "file",
+             "fileContent": {"encoding": "base64", "accept": [".pdf"], "maxBytes": 10485760}},
+        ]})
 
 def _partnerstamm_pflege(definition: dict[str, Any]) -> None:
     """Anlegen, Aendern und Entfernen der Untertabellen in der Maske selbst (09.11.2026).

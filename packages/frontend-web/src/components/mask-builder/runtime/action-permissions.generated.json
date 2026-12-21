@@ -559,17 +559,15 @@
         ]
       ]
     },
-    "agrar/psm": {
-      "agrar.psm.update": [
+    "agrar/psm-liste": {
+      "stammdaten.psm_stamm.importieren": [
         [
-          "AGRAR_ADMIN",
-          "AGRAR_BEARBEITEN",
-          "FUTTERMITTEL_ADMIN",
-          "FUTTERMITTEL_BEARBEITEN",
-          "HARVEST_ADMIN",
-          "HARVEST_BEARBEITEN",
-          "KONTRAKT_ADMIN",
-          "KONTRAKT_BEARBEITEN",
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
           "admin"
         ]
       ]
@@ -964,6 +962,28 @@
           "admin"
         ]
       ],
+      "artikel.pflichtdokument.create": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
+      "artikel.pflichtdokument.beenden": [
+        [
+          "EINKAUF_ADMIN",
+          "EINKAUF_BEARBEITEN",
+          "LAGER_ADMIN",
+          "LAGER_BEARBEITEN",
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ],
       "artikel.kennung.beenden": [
         [
           "EINKAUF_ADMIN",
@@ -1175,8 +1195,6 @@
     "crm/customer-360": {
       "crm.customer.update": [
         [
-          "CRM_ADMIN",
-          "CRM_BEARBEITEN",
           "SALES_ADMIN",
           "SALES_BEARBEITEN",
           "admin"
@@ -1284,8 +1302,6 @@
     "crm/kunden-cockpit": {
       "crm.customer.update": [
         [
-          "CRM_ADMIN",
-          "CRM_BEARBEITEN",
           "SALES_ADMIN",
           "SALES_BEARBEITEN",
           "admin"

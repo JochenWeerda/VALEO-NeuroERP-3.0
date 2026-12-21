@@ -137,7 +137,7 @@
     "dataSources": [
       {
         "key": "list",
-        "endpoint": "/api/v1/compliance/sachkunde-register",
+        "endpoint": "/api/v1/stammdaten/psm-sachkunde",
         "pageSize": 100
       }
     ],
@@ -166,37 +166,75 @@
           {
             "key": "kunde",
             "label": "Kunde",
+            "sortable": true,
             "filterable": true,
             "priority": "primary"
           },
           {
-            "key": "nachweisNr",
+            "key": "kundennr",
+            "label": "Kunden-Nr.",
+            "filterable": true,
+            "priority": "secondary"
+          },
+          {
+            "key": "inhaber_name",
+            "label": "Sachkundige Person",
+            "filterable": true,
+            "priority": "primary"
+          },
+          {
+            "key": "rolle",
+            "label": "Rolle",
+            "filterable": true,
+            "priority": "tertiary"
+          },
+          {
+            "key": "dienstleister_firma",
+            "label": "Dienstleister",
+            "filterable": true,
+            "priority": "tertiary"
+          },
+          {
+            "key": "nachweis_nr",
             "label": "Nachweis-Nr.",
             "filterable": true,
             "priority": "primary"
           },
           {
-            "key": "gueltigBis",
-            "label": "Gueltig bis",
-            "sortable": true,
+            "key": "ausstellende_stelle",
+            "label": "Ausgestellt von",
+            "filterable": true,
+            "priority": "tertiary"
+          },
+          {
+            "key": "vorgelegt_am",
+            "label": "Vorgelegt",
             "renderKind": "date",
+            "sortable": true,
+            "priority": "secondary"
+          },
+          {
+            "key": "wiedervorlage_am",
+            "label": "Wiedervorlage",
+            "renderKind": "date",
+            "sortable": true,
             "priority": "primary"
           },
           {
             "key": "status",
             "label": "Status",
-            "filterable": true,
             "renderKind": "status",
+            "filterable": true,
             "priority": "primary"
           }
         ],
         "rowActions": [],
-        "rowRouteTemplate": "/agrar/psm/sachkunde/{id}/edit"
+        "rowRouteTemplate": "/crm/kunden/{customer_id}"
       }
     ],
     "noWorkflowReason": "Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
     "agentContract": {
-      "businessPurpose": "Sachkundenachweise fuer PSM-Abgabe pruefen.",
+      "businessPurpose": "Sachkundenachweise der Erwerber fuer die PSM-Abgabe pruefen; erfasst wird in der Kundenakte.",
       "examplePrompts": [
         "Welche Nachweise laufen ab?"
       ],

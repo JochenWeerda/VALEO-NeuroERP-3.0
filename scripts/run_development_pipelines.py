@@ -6,7 +6,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 
-# Füge das Hauptverzeichnis zum Python-Pfad hinzu
+# FÃ¼ge das Hauptverzeichnis zum Python-Pfad hinzu
 sys.path.append(str(Path(__file__).parent.parent))
 
 from linkup_mcp.development_pipeline_manager import DevelopmentPipelineManager
@@ -30,7 +30,7 @@ async def main():
         
         logger.info("Starte Ausfuehrung der Entwicklungspipelines...")
         
-        # Alle Pipelines ausführen
+        # Alle Pipelines ausfÃ¼hren
         results = await manager.execute_all_pipelines()
         
         # Ergebnisse ausgeben

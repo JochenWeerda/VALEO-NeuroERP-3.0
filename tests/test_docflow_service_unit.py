@@ -39,7 +39,7 @@ def test_transitions_invoice_credit_memo():
     assert "sales_credit_memo" in TRANSITIONS["sales_invoice"]
 
 def test_pos_types_subset_of_doc_types():
-    # pos_storno is a target only, not a source — check POS_TYPES overlap
+    # pos_storno is a target only, not a source â€” check POS_TYPES overlap
     all_types = set(TRANSITIONS.keys()) | {t for targets in TRANSITIONS.values() for t in targets}
     for pt in POS_TYPES:
         assert pt in all_types

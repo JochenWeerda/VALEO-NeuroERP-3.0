@@ -4,7 +4,7 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-16
+last_reviewed: 2026-12-17
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
@@ -143,10 +143,10 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `agrar/planung/duengeplanung` | Duengeplanung | agrar | niedrig | — | `GET /api/v1/masks/agrar/planung/duengeplanung/agent-contract` |
 | `agrar/planung/fruchtfolge` | Fruchtfolge | agrar | niedrig | — | `GET /api/v1/masks/agrar/planung/fruchtfolge/agent-contract` |
 | `agrar/probenehmer-stamm` | Probenehmer stamm | agrar | niedrig | — | `GET /api/v1/masks/agrar/probenehmer-stamm/agent-contract` |
-| `agrar/psm` | PSM | agrar | niedrig | — | `GET /api/v1/masks/agrar/psm/agent-contract` |
+| `agrar/psm` | Pflanzenschutzmittel | agrar | niedrig | — | `GET /api/v1/masks/agrar/psm/agent-contract` |
 | `agrar/psm-abgabedokumentation-liste` | PSM Abgabedokumentation | agrar | niedrig | — | `GET /api/v1/masks/agrar/psm-abgabedokumentation-liste/agent-contract` |
 | `agrar/psm-beratung-liste` | PSM Beratung | agrar | niedrig | — | `GET /api/v1/masks/agrar/psm-beratung-liste/agent-contract` |
-| `agrar/psm-liste` | Pflanzenschutzmittel | agrar | niedrig | — | `GET /api/v1/masks/agrar/psm-liste/agent-contract` |
+| `agrar/psm-liste` | Pflanzenschutzmittel | agrar | mittel | — | `GET /api/v1/masks/agrar/psm-liste/agent-contract` |
 | `agrar/psm-sachkunde-register-liste` | PSM Sachkunde | agrar | niedrig | — | `GET /api/v1/masks/agrar/psm-sachkunde-register-liste/agent-contract` |
 | `agrar/psm-wasserschutz-liste` | Wasserschutz | agrar | niedrig | — | `GET /api/v1/masks/agrar/psm-wasserschutz-liste/agent-contract` |
 | `agrar/psm/anwendungsprotokoll` | Anwendungsprotokoll | agrar | niedrig | — | `GET /api/v1/masks/agrar/psm/anwendungsprotokoll/agent-contract` |
@@ -4460,9 +4460,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `agrar/psm` — PSM
+### `agrar/psm` — Pflanzenschutzmittel
 
-**Zweck:** PSM-Stammdaten fuer Agrar.
+**Zweck:** Zulassung eines Pflanzenschutzmittels zum BVL-Datenstand: Wirkstoffe, Anwendungen mit Kulturen, Aufwand und Wartezeit, Auflagen und Kennzeichnung.
 
 | | |
 |---|---|
@@ -4474,7 +4474,10 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `entity` → `/api/v1/agrar/psm/{entity_id}`
+- `entity` → `/api/v1/stammdaten/psm-stamm/mittel/{entity_id}/kopf`
+- `anwendungen` → `/api/v1/stammdaten/psm-stamm/mittel/{entity_id}/anwendungen`
+- `wirkstoffe` → `/api/v1/stammdaten/psm-stamm/mittel/{entity_id}/wirkstoffe`
+- `kennzeichnung` → `/api/v1/stammdaten/psm-stamm/mittel/{entity_id}/kennzeichnung`
 
 **MCP-Tools (Domäne):**
 
@@ -4488,13 +4491,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Welche Zulassung hat PSM {entity_id}?
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `edit` | Bearbeiten | safe | nein | `/api/v1/agrar/psm/{entity_id}` |
+- Fuer welche Kulturen ist Mittel {entity_id} zugelassen?
+- Welche Wartezeit hat Mittel {entity_id} in Winterweizen?
 
 ---
 
@@ -4576,7 +4574,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `agrar/psm-liste` — Pflanzenschutzmittel
 
-**Zweck:** Pflanzenschutzmittel mit Zulassung und Wirkstoff finden und oeffnen.
+**Zweck:** Zugelassene und abgelaufene Pflanzenschutzmittel des BVL-Datenstands finden und oeffnen.
 
 | | |
 |---|---|
@@ -4588,7 +4586,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/agrar/psm/?source=bvl`
+- `list` → `/api/v1/stammdaten/psm-stamm/mittel`
 
 **MCP-Tools (Domäne):**
 
@@ -4609,14 +4607,14 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `neu` | Neues Mittel | safe | nein | `Oeffnet die Anlage; Rechte prueft deren Anlageweg.` |
+| `bvl_importieren` | Daten vom BVL uebernehmen | moderate | nein | `/api/v1/stammdaten/psm-stamm/actions/importieren` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
 
 ### `agrar/psm-sachkunde-register-liste` — PSM Sachkunde
 
-**Zweck:** Sachkundenachweise fuer PSM-Abgabe pruefen.
+**Zweck:** Sachkundenachweise der Erwerber fuer die PSM-Abgabe pruefen; erfasst wird in der Kundenakte.
 
 | | |
 |---|---|
@@ -4628,7 +4626,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/compliance/sachkunde-register`
+- `list` → `/api/v1/stammdaten/psm-sachkunde`
 
 **MCP-Tools (Domäne):**
 
@@ -5065,7 +5063,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `agrar/saatgut-liste` — Saatgut
 
-**Zweck:** Saatgut-Sorten mit Zulassung, Preis und verfuegbarem Bestand finden.
+**Zweck:** Saatgut-Sorten mit Zulassung und Zuechter finden; Preis und Bestand fuehrt der Artikel.
 
 | | |
 |---|---|
@@ -5092,7 +5090,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Welche Weizensorten haben BSA-Zulassung?
-- Welches Saatgut ist knapp?
+- Welche Sorten sind von Zuechter X?
 
 **Actions:**
 
@@ -5286,6 +5284,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Data Sources:**
 
 - `entity` → `/api/v1/agrar/varieties/{entity_id}`
+- `eigenschaften` → `/api/v1/stammdaten/sorten/{entity_id}/eigenschaften`
 
 **MCP-Tools (Domäne):**
 
@@ -9257,7 +9256,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/compliance/sachkunde-register`
+- `list` → `/api/v1/stammdaten/psm-sachkunde`
 
 **MCP-Tools (Domäne):**
 
@@ -10994,6 +10993,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `cpd` → `/api/v1/crm/customers/{entity_id}/tabs/cpd`
 - `rabatte` → `/api/v1/crm/customers/{entity_id}/tabs/rabatte`
 - `preise` → `/api/v1/crm/customers/{entity_id}/tabs/preise`
+- `psm_sachkunde` → `/api/v1/crm/customers/{entity_id}/psm-sachkunde`
 
 **MCP-Tools (Domäne):**
 
@@ -11028,6 +11028,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `cpd_anlegen` | CPD-Konto anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/cpd_anlegen` |
 | `rabatt_anlegen` | Rabatt anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/rabatt_anlegen` |
 | `preis_anlegen` | Preisvereinbarung anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/preis_anlegen` |
+| `psm_sachkunde_hinterlegen` | Sachkundenachweis hinterlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/psm-sachkunde` |
 | `stammdaten_pflegen` | Weitere Stammdaten pflegen | high | ja | `/api/v1/crm/customers/{entity_id}/master-profile/actions/bearbeiten` |
 
 ---
@@ -11702,6 +11703,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `cpd` → `/api/v1/crm/customers/{entity_id}/tabs/cpd`
 - `rabatte` → `/api/v1/crm/customers/{entity_id}/tabs/rabatte`
 - `preise` → `/api/v1/crm/customers/{entity_id}/tabs/preise`
+- `psm_sachkunde` → `/api/v1/crm/customers/{entity_id}/psm-sachkunde`
 
 **MCP-Tools (Domäne):**
 
@@ -11736,6 +11738,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `cpd_anlegen` | CPD-Konto anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/cpd_anlegen` |
 | `rabatt_anlegen` | Rabatt anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/rabatt_anlegen` |
 | `preis_anlegen` | Preisvereinbarung anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/preis_anlegen` |
+| `psm_sachkunde_hinterlegen` | Sachkundenachweis hinterlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/psm-sachkunde` |
 | `stammdaten_pflegen` | Weitere Stammdaten pflegen | high | ja | `/api/v1/crm/customers/{entity_id}/master-profile/actions/bearbeiten` |
 
 ---
@@ -20731,6 +20734,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `merkmale` → `/api/v1/articles/{entity_id}/merkmale`
 - `aenderungen` → `/api/v1/articles/{entity_id}/aenderungen`
 - `rollen` → `/api/v1/articles/{entity_id}/rollen`
+- `pflichtdokumente` → `/api/v1/articles/{entity_id}/pflichtdokumente`
 
 **MCP-Tools (Domäne):**
 
@@ -20756,6 +20760,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `kennung_anlegen` | Kennung anlegen | safe | nein | `/api/v1/articles/{entity_id}/kennungen` |
 | `merkmal_setzen` | Merkmal setzen | safe | nein | `/api/v1/articles/{entity_id}/merkmale` |
 | `rollen_setzen` | Rollen setzen | safe | nein | `/api/v1/articles/{entity_id}/rollen` |
+| `pflichtdokument_hinterlegen` | Pflichtdokument hinterlegen | moderate | nein | `/api/v1/articles/{entity_id}/pflichtdokumente` |
+| `pflichtdokument_beenden` | Pflichtdokument beenden | moderate | nein | `/api/v1/articles/{entity_id}/pflichtdokumente/actions/beenden` |
 | `kennung_beenden` | Kennung beenden | moderate | nein | `/api/v1/articles/{entity_id}/kennungen/actions/beenden` |
 
 ---

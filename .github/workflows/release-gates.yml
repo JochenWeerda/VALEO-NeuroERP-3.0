@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:15
+        image: mirror.gcr.io/library/postgres:15
         env:
           POSTGRES_DB: valeo_test
           POSTGRES_USER: postgres
@@ -41,6 +41,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.release_sha || github.sha }}
+      - uses: ./.github/actions/docker-hub-spiegel
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"

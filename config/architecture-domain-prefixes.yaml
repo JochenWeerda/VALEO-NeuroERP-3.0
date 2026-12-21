@@ -644,7 +644,10 @@ exact_service_stems:
   katalog_lieferantenpreise: inventory
   artikel_protokoll: inventory
   psm_fristen: inventory
+  psm_stamm: agrar
+  psm_sachkunde: agrar
   artikel_kennungen: inventory
+  artikel_pflichtdokumente: inventory
   preisbezug_position: inventory
   funktionale_gruppen: inventory
   saatgut_position: inventory
@@ -765,12 +768,15 @@ exact_endpoint_stems:
   funktionale_gruppen: inventory
   katalog_quellen: inventory
   psm_fristen: inventory
+  psm_stamm: agrar
+  psm_sachkunde: agrar
   artikel_vorlagen: inventory
   artikel_rollen: inventory
   katalog_dateiquellen: inventory
   katalog_abgleich: inventory
   katalog_lieferantenpreise: inventory
   artikel_kennungen: inventory
+  artikel_pflichtdokumente: inventory
   eudr_anbindung: dms-compliance
   eudr_chargen: dms-compliance
   eudr_register: dms-compliance

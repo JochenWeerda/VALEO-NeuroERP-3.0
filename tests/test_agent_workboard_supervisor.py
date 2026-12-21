@@ -253,3 +253,64 @@ def test_validate_returns_nonzero_exit_on_error(tmp_path):
     args.json = False
 
     assert cmd_validate(args) == 1
+
+
+@pytest.mark.parametrize("heading", ["## Arbeitsregel", "## CRM-002 — reserviert", "# Archiv"])
+def test_foreign_section_cannot_supply_owner_or_checks(heading):
+    board = f"""## M0-001
+**Stand:** offen
+### Details
+**Ziel des Slices:** Eigenes Ziel
+{heading}
+**Owner:** Fremd
+**Checks:** `pytest fremd.py`
+## M0-003
+**Stand:** reserviert
+"""
+    first, following = parse_workboard(board)
+    assert first.goal == "Eigenes Ziel"
+    assert first.owner is None
+    assert not first.checks
+    assert first.end_line == 4
+    assert following.start_line == 8
+
+
+def test_decorated_heading_is_visible_only_in_inventory():
+    board = "## M4-CRM-001 — reserviert, Codex\n**Stand:** offen"
+    assert parse_workboard(board) == []
+    item, = parse_workboard(board, inventory=True)
+    assert item.slice_id == "M4-CRM-001"
+    assert item.status_class == "reserved"
+
+
+@pytest.mark.parametrize(("title", "expected"), [
+    ("zur Abnahme, Claude Code", "review"),
+    ("zur CI-Abnahme (47 Tests grün)", "ci_review"),
+    ("lokal abgenommen, Integration offen", "local_accepted"),
+    ("abgenommen 15.12.2026", "accepted"),
+    ("offen (Reservierung aufgehoben)", "open"),
+    ("PR 420 in main 62cd5514e", "merged"),
+    ("PR 419 mit 10 grünen Prüfungen in main (c547ec483)", "merged"),
+    ("PR 421 noch nicht in main", "unknown"),
+    ("nicht abgenommen", "unknown"),
+])
+def test_inventory_distinguishes_review_from_acceptance(title, expected):
+    board = f"## M4-CRM-001 — {title}"
+    item, = parse_workboard(board, inventory=True)
+    assert item.status_class == expected
+    assert item.status == title
+    assert not parse_workboard(board)
+
+
+@pytest.mark.parametrize(("title", "stand", "expected"), [
+    ("Adressmodell", "in Arbeit 2026-07-05 — Teil implementiert", "in_progress"),
+    ("Repo-Hygiene", "reserviert 2026-07-02", "reserved"),
+    ("Hinweis, Claude Code (M2)", "offen", "note"),
+    ("API-Vertrag", "unbekannt", "unknown"),
+    ("zur Abnahme, Codex", "reserviert", "review"),
+])
+def test_inventory_uses_explicit_stand_only_for_descriptive_headings(title, stand, expected):
+    board = f"## M4-CRM-001 — {title}\n**Stand:** {stand}"
+    item, = parse_workboard(board, inventory=True)
+    assert item.status_class == expected
+    assert not parse_workboard(board)

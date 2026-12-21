@@ -813,6 +813,12 @@ class DocflowService:
         from app.services.psm_fristen import freigabe_pruefen
 
         freigabe_pruefen(self.db, self.tenant_id, doc_id)
+        # Sachkunde des Erwerbers (Paragraf 23 Abs. 1 PflSchG, Schritt P1): Mittel nur fuer die berufliche Anwendung
+        # sperren Lieferschein, Bon und Rechnung ohne Nachweis; die Pruefentscheidung wird am Beleg festgehalten.
+        from app.services import psm_sachkunde
+
+        psm_sachkunde.freigabe_pruefen(self.db, self.tenant_id, doc_id,
+                                       self._wer(released_by) or "Freigabe ohne Benutzerangabe")
         # Fremde Waehrung: steuerlichen Kurs und Euro-Betraege festhalten (§ 16 Abs. 6 UStG, beleg_umrechnung); fehlt
         # der BMF-Monatskurs noch, ist die Umrechnung vorlaeufig - die Freigabe wird nicht gesperrt.
         from app.services.beleg_umrechnung import umrechnung

@@ -189,6 +189,11 @@ def test_kind_erbt_den_mandanten_vom_kontext(db):
     with tenant_scope(A, "test"):
         for child in NEW_TENANT_COLUMN:
             links = {column: rows[parent, A] for column, parent in _links_of(child)}
+            if child == f"{INV}.drying_rule_lookup_rows":
+                # Die Regel hat bereits eine Zeile. Der zweite Feuchtewert muss
+                # auch nach Rundung auf numeric(5,1) vom ersten abweichen.
+                existing = rows["full", child, A]["moisture_pct"]
+                links["moisture_pct"] = 13.5 if existing == 12.5 else 12.5
             row = support.seed_row(conn, child, None, **links)
             assert row["tenant_id"] == A, child
 

@@ -1,10 +1,10 @@
-﻿"""
+"""
 CRM Campaign Management API
 Full CRUD + State Machine + Templates + Recipients + Analytics
 
 State Machine:
-  draft â†’ active â†’ paused â†’ active â†’ completed â†’ archived
-  draft â†’ archived (discard)
+  draft → active → paused → active → completed → archived
+  draft → archived (discard)
 """
 
 from __future__ import annotations
@@ -34,9 +34,15 @@ class CrmCampaignOut(BaseSchema):
     model_config = _ConfigDict(extra="allow")
 
 
+#: feste Abfragen je Referenzfeld - der Tabellenname kommt nie aus der Anfrage
+_REFERENZ_SQL = {
+    "template_id": text("SELECT id FROM domain_crm.crm_campaign_templates WHERE tenant_id=:tenant AND id=:id FOR SHARE"),
+    "segment_id": text("SELECT id FROM domain_crm.crm_segments WHERE tenant_id=:tenant AND id=:id FOR SHARE"),
+}
+
 router = APIRouter(prefix="/crm/campaigns", tags=["crm", "campaigns", "marketing"])
 
-# â”€â”€â”€ Pydantic Schemas â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─── Pydantic Schemas ─────────────────────────────────────────────────────────
 
 class TemplateCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=255)
@@ -123,7 +129,7 @@ class RecipientStatusUpdate(BaseModel):
     bounce_reason: Optional[str] = None
 
 
-# â”€â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─── Helpers ──────────────────────────────────────────────────────────────────
 
 def _dt(v: Any) -> Optional[str]:
     if v is None:
@@ -196,9 +202,7 @@ def _row_to_campaign(row: Any) -> dict:
 def _own_reference(db: Session, tenant_id: str, field: str, value: str | None) -> None:
     if not value:
         return
-    tables = {"template_id": "domain_crm.crm_campaign_templates", "segment_id": "domain_crm.crm_segments"}
-    table = tables[field]
-    if db.execute(text(f"SELECT id FROM {table} WHERE tenant_id=:tenant AND id=:id FOR SHARE"), {"tenant": tenant_id, "id": value}).scalar() is None:
+    if db.execute(_REFERENZ_SQL[field], {"tenant": tenant_id, "id": value}).scalar() is None:
         raise HTTPException(status_code=404, detail="Kampagnenreferenz nicht gefunden")
 
 
@@ -216,11 +220,11 @@ def _assert_transition(current: str, target: str) -> None:
     if target not in allowed:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=f"StatusÃ¼bergang '{current}' â†’ '{target}' ist nicht erlaubt. Erlaubt: {allowed}",
+            detail=f"Statusübergang '{current}' → '{target}' ist nicht erlaubt. Erlaubt: {allowed}",
         )
 
 
-# â”€â”€â”€ Campaign Templates â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─── Campaign Templates ───────────────────────────────────────────────────────
 
 @router.get("/templates", response_model=list[CrmCampaignOut], summary="Templates auflisten")
 async def list_templates(
@@ -412,7 +416,7 @@ async def deactivate_template(
     return _row_to_template(row)
 
 
-@router.delete("/templates/{template_id}", status_code=204, response_class=Response, summary="Template lÃ¶schen", dependencies=SCHREIBEN["CRM"])
+@router.delete("/templates/{template_id}", status_code=204, response_class=Response, summary="Template löschen", dependencies=SCHREIBEN["CRM"])
 async def delete_template(
     template_id: str,
     tenant_id: str = Depends(get_tenant_id),
@@ -428,7 +432,7 @@ async def delete_template(
     return Response(status_code=204)
 
 
-# â”€â”€â”€ Campaigns CRUD â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─── Campaigns CRUD ───────────────────────────────────────────────────────────
 
 @router.get("", response_model=list[CrmCampaignOut], summary="Campaigns auflisten")
 async def list_campaigns(
@@ -556,7 +560,7 @@ async def update_campaign(
     return _row_to_campaign(updated)
 
 
-@router.delete("/{campaign_id}", status_code=204, response_class=Response, summary="Campaign lÃ¶schen", dependencies=SCHREIBEN["CRM"])
+@router.delete("/{campaign_id}", status_code=204, response_class=Response, summary="Campaign löschen", dependencies=SCHREIBEN["CRM"])
 async def delete_campaign(
     campaign_id: str,
     tenant_id: str = Depends(get_tenant_id),
@@ -569,7 +573,7 @@ async def delete_campaign(
     if not row:
         raise HTTPException(status_code=404, detail="Kampagne nicht gefunden")
     if row.state not in ("draft", "archived"):
-        raise HTTPException(status_code=422, detail="Nur EntwÃ¼rfe und archivierte Kampagnen kÃ¶nnen gelÃ¶scht werden.")
+        raise HTTPException(status_code=422, detail="Nur Entwürfe und archivierte Kampagnen können gelöscht werden.")
     db.execute(
         text("DELETE FROM domain_crm.crm_campaigns WHERE id = :id AND tenant_id = :tid"),
         {"id": campaign_id, "tid": tenant_id},
@@ -578,7 +582,7 @@ async def delete_campaign(
     return Response(status_code=204)
 
 
-# â”€â”€â”€ State Machine â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─── State Machine ────────────────────────────────────────────────────────────
 
 def _transition(campaign_id: str, tenant_id: str, target: str, db: Session) -> dict:
     row = db.execute(
@@ -616,7 +620,7 @@ def _transition(campaign_id: str, tenant_id: str, target: str, db: Session) -> d
 async def activate_campaign(
     campaign_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)
 ) -> dict:
-    """Kampagne aktivieren (draft/paused â†’ active)"""
+    """Kampagne aktivieren (draft/paused → active)"""
     return _transition(campaign_id, tenant_id, "active", db)
 
 
@@ -624,7 +628,7 @@ async def activate_campaign(
 async def pause_campaign(
     campaign_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)
 ) -> dict:
-    """Kampagne pausieren (active â†’ paused)"""
+    """Kampagne pausieren (active → paused)"""
     return _transition(campaign_id, tenant_id, "paused", db)
 
 
@@ -632,7 +636,7 @@ async def pause_campaign(
 async def resume_campaign(
     campaign_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)
 ) -> dict:
-    """Pausierte Kampagne fortsetzen (paused â†’ active)"""
+    """Pausierte Kampagne fortsetzen (paused → active)"""
     return _transition(campaign_id, tenant_id, "active", db)
 
 
@@ -640,7 +644,7 @@ async def resume_campaign(
 async def complete_campaign(
     campaign_id: str, tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)
 ) -> dict:
-    """Kampagne abschlieÃŸen (active â†’ completed)"""
+    """Kampagne abschließen (active → completed)"""
     return _transition(campaign_id, tenant_id, "completed", db)
 
 
@@ -652,7 +656,7 @@ async def archive_campaign(
     return _transition(campaign_id, tenant_id, "archived", db)
 
 
-# â”€â”€â”€ Recipients â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─── Recipients ───────────────────────────────────────────────────────────────
 
 @router.get("/{campaign_id}/recipients", response_model=list[CrmCampaignOut], summary="Recipients auflisten")
 async def list_recipients(
@@ -661,13 +665,11 @@ async def list_recipients(
     status_filter: Optional[str] = Query(None, alias="status"),
     db: Session = Depends(get_db),
 ) -> List[dict]:
-    """EmpfÃ¤nger einer Kampagne auflisten"""
-    sql = "SELECT * FROM domain_crm.crm_campaign_recipients WHERE campaign_id = :cid AND tenant_id = :tid"
-    params: dict = {"cid": campaign_id, "tid": tenant_id}
-    if status_filter:
-        sql += " AND status = :status"
-        params["status"] = status_filter
-    rows = db.execute(text(sql + " ORDER BY created_at"), params).fetchall()
+    """Empfänger einer Kampagne auflisten"""
+    rows = db.execute(text(
+        "SELECT * FROM domain_crm.crm_campaign_recipients WHERE campaign_id = :cid AND tenant_id = :tid "
+        "AND (CAST(:status AS text) IS NULL OR status = :status) ORDER BY created_at"),
+        {"cid": campaign_id, "tid": tenant_id, "status": status_filter or None}).fetchall()
     return [
         {
             "id": r.id, "campaign_id": r.campaign_id, "recipient_id": r.recipient_id,
@@ -681,20 +683,20 @@ async def list_recipients(
     ]
 
 
-@router.post("/{campaign_id}/recipients", response_model=CrmCampaignOut, status_code=201, summary="Recipient hinzufÃ¼gen", dependencies=SCHREIBEN["CRM"])
+@router.post("/{campaign_id}/recipients", response_model=CrmCampaignOut, status_code=201, summary="Recipient hinzufügen", dependencies=SCHREIBEN["CRM"])
 async def add_recipient(
     campaign_id: str,
     payload: RecipientAdd,
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> dict:
-    """EmpfÃ¤nger zu Kampagne hinzufÃ¼gen"""
+    """Empfänger zu Kampagne hinzufügen"""
     existing = db.execute(
         text("SELECT id FROM domain_crm.crm_campaign_recipients WHERE campaign_id = :cid AND recipient_id = :rid"),
         {"cid": campaign_id, "rid": payload.recipient_id},
     ).fetchone()
     if existing:
-        raise HTTPException(status_code=409, detail="EmpfÃ¤nger bereits in dieser Kampagne vorhanden")
+        raise HTTPException(status_code=409, detail="Empfänger bereits in dieser Kampagne vorhanden")
 
     nid = uuid7()
     db.execute(
@@ -721,7 +723,7 @@ async def update_recipient_status(
     tenant_id: str = Depends(get_tenant_id),
     db: Session = Depends(get_db),
 ) -> dict:
-    """EmpfÃ¤nger-Status aktualisieren (z.B. sent, opened, clicked, converted)"""
+    """Empfänger-Status aktualisieren (z.B. sent, opened, clicked, converted)"""
     ts_field = {"sent": "sent_at", "opened": "opened_at", "clicked": "clicked_at", "converted": "converted_at"}.get(payload.status)
     extra = f", {ts_field} = NOW()" if ts_field else ""
     bounce = ", bounce_reason = :bounce" if payload.bounce_reason else ""
@@ -735,7 +737,7 @@ async def update_recipient_status(
         params,
     )
     if result.rowcount == 0:
-        raise HTTPException(status_code=404, detail="EmpfÃ¤nger nicht gefunden")
+        raise HTTPException(status_code=404, detail="Empfänger nicht gefunden")
     db.commit()
     # Rebuild KPI aggregates
     _rebuild_kpis(campaign_id, tenant_id, db)
@@ -746,7 +748,7 @@ async def update_recipient_status(
     return {"id": row.id, "campaign_id": campaign_id, "recipient_id": recipient_id, "status": row.status}
 
 
-# â”€â”€â”€ Analytics â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ─── Analytics ────────────────────────────────────────────────────────────────
 
 def _rebuild_kpis(campaign_id: str, tenant_id: str, db: Session) -> None:
     """KPI-Aggregation aus crm_campaign_recipients neu berechnen"""
@@ -798,7 +800,7 @@ async def get_analytics(
     if not row:
         raise HTTPException(status_code=404, detail="Kampagne nicht gefunden")
 
-    # Zeitverlauf: tÃ¤glich aggregiert
+    # Zeitverlauf: täglich aggregiert
     timeline = db.execute(
         text("""
             SELECT

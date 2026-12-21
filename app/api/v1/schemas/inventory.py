@@ -63,12 +63,6 @@ class ArticleBase(BaseSchema):
     lager_lagerdauer_tage: Optional[int] = Field(None, ge=0, description="Storage duration in days")
     lager_zentral: bool = Field(default=False, description="Central warehouse")
     lager_silo: bool = Field(default=False, description="Silo storage")
-    # Extended analysis
-    analyse_protein: Optional[Decimal] = Field(None, ge=0, le=100, description="Protein content %")
-    analyse_feuchtigkeit: Optional[Decimal] = Field(None, ge=0, le=100, description="Moisture content %")
-    analyse_schadex: Optional[Decimal] = Field(None, ge=0, le=100, description="Schadex (damage index) %")
-    analyse_fremdstoffe: Optional[Decimal] = Field(None, ge=0, le=100, description="Foreign substances %")
-    analyse_sonstiges: Optional[str] = Field(None, description="Other analysis results")
     # Search filter fields
     ean_code: Optional[str] = Field(
         None, max_length=50, description="Haupt-GTIN aus den Artikelkennungen (lesend; bei Anlage als Kennung angelegt)")
@@ -175,12 +169,6 @@ class ArticleUpdate(BaseSchema):
     lager_lagerdauer_tage: Optional[int] = Field(None, ge=0, description="Storage duration in days")
     lager_zentral: Optional[bool] = Field(None, description="Central warehouse")
     lager_silo: Optional[bool] = Field(None, description="Silo storage")
-    # Extended analysis
-    analyse_protein: Optional[Decimal] = Field(None, ge=0, le=100, description="Protein content %")
-    analyse_feuchtigkeit: Optional[Decimal] = Field(None, ge=0, le=100, description="Moisture content %")
-    analyse_schadex: Optional[Decimal] = Field(None, ge=0, le=100, description="Schadex (damage index) %")
-    analyse_fremdstoffe: Optional[Decimal] = Field(None, ge=0, le=100, description="Foreign substances %")
-    analyse_sonstiges: Optional[str] = Field(None, description="Other analysis results")
     unit: Optional[str] = Field(None, max_length=10, description="Unit of measure")
     category: Optional[str] = Field(None, max_length=50, description="Article category")
     subcategory: Optional[str] = Field(None, max_length=50, description="Article subcategory")

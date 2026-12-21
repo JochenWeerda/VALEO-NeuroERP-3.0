@@ -76,7 +76,7 @@ export function TextFileField({ field, value, onChange }: {
     <Input ref={input} id={field.key} type="file" accept={contract.accept.join(',')} disabled={readOnly}
       aria-label={field.label} aria-invalid={Boolean(error)} aria-describedby={`${field.key}-file-help${error ? ` ${field.key}-file-error` : ''}`}
       onChange={event => { void select(event.target.files?.[0]) }} />
-    <p id={`${field.key}-file-help`} className="text-sm text-muted-foreground">UTF-8 · {contract.accept.join(', ')} · maximal {contract.maxBytes} Bytes{field.helpText ? ` · ${field.helpText}` : ''}</p>
+    <p id={`${field.key}-file-help`} className="text-sm text-muted-foreground">{contract.encoding === 'base64' ? 'Dokument' : 'UTF-8'} · {contract.accept.join(', ')} · maximal {contract.maxBytes} Bytes{field.helpText ? ` · ${field.helpText}` : ''}</p>
     {reading && <p role="status">Datei wird gelesen…</p>}
     {!reading && typeof value === 'string' && value.length > 0 && validTextFileValue(field, value) && <p role="status">Textdatei geladen.</p>}
     {error && <p id={`${field.key}-file-error`} role="alert" className="text-sm text-status-error">{error}</p>}
