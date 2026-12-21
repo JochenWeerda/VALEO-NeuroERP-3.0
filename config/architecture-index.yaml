@@ -1,7 +1,7 @@
-# Architecture Index — generiert 2026-12-17
+# Architecture Index — generiert 2026-12-21
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-17T09:32:43Z'
+generated_at: '2026-12-21T05:26:12Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md

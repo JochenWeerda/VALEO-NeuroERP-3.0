@@ -108,3 +108,24 @@ def test_mask_unknown_parameter_fails_before_database():
                                                 user={}, db=db, tenant_id='tenant-a'))
     assert exc.value.status_code == 422
     db.execute.assert_not_called()
+
+
+@pytest.mark.parametrize('kind', ['count_sheet', 'control_run', 'preliminary_valuation', 'opening_balance'])
+def test_unit_changes_only_count_sheet_payload(kind):
+    import json
+    from app.services.inventory_auxiliary_service import InventoryAuxiliaryService, payload_hash
+
+    db = MagicMock()
+    header, rows, duplicate = MagicMock(), MagicMock(), MagicMock()
+    header.mappings.return_value.first.return_value = {'warehouse_id': 'w'}
+    rows.mappings.return_value.all.return_value = [{'line_id': 'L', 'unit': 'kg', 'counted_qty': 3}]
+    duplicate.mappings.return_value.first.return_value = None
+    db.execute.side_effect = [header, rows, duplicate, None, None]
+    result = InventoryAuxiliaryService(db, 'T').create(
+        count_id='C', batch_type=kind, actor='counter', reason='Unit regression', commit=False,
+    )
+    expected = {'line_id': 'L', 'warehouse_id': 'w', 'counted_qty': 3}
+    if kind == 'count_sheet':
+        expected['unit'] = 'kg'
+    assert json.loads(db.execute.call_args_list[3].args[1]['payload']) == [expected]
+    assert result['source_hash'] == payload_hash([expected])

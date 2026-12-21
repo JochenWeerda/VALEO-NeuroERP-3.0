@@ -40,6 +40,7 @@ export default function InventurNebenlaeufePage(): JSX.Element {
       const reason = window.prompt('Grund / Zweck (Audit):')?.trim()
       if (!reason || reason.length < 5 || reason.length > 500) return
       try {
+        let confirmation: { title: string; description?: string } = { title: 'Inventur-Nebenlauf erzeugt' }
         let revision: string | undefined
         if (batchType === 'count_sheet') {
           const { data } = await apiClient.get<{ inventory_count_id: string; revision: string }>(
@@ -59,19 +60,32 @@ export default function InventurNebenlaeufePage(): JSX.Element {
           const intent = JSON.stringify([actionKey, countId, revision, reason])
           const key = createKeys.current.get(intent) ?? crypto.randomUUID()
           createKeys.current.set(intent, key)
-          const response = await apiClient.post<{ success: boolean; error?: string }>(
+          const response = await apiClient.post<{ success: boolean; error?: string; actionKey?: string; mode?: string
+            affectedIds?: string[]; summary?: string }>(
             `/api/v1/inventory/auxiliary/actions/${actionKey}`, {
               inventory_count_id: countId, ...(revision ? { expected_revision: revision } : {}),
               _auditReason: reason, _idempotencyKey: key,
             },
           )
           if (response.data?.success !== true) throw new Error(response.data?.error || 'Inventur-Nebenlauf abgelehnt.')
+          if (batchType === 'count_sheet') {
+            const { actionKey: confirmedAction, mode, affectedIds, summary } = response.data
+            if (confirmedAction !== actionKey || mode !== 'execute' || !Array.isArray(affectedIds)
+              || affectedIds.length !== 1 || typeof affectedIds[0] !== 'string' || !affectedIds[0].trim()) {
+              throw new Error('Zählliste nicht eindeutig bestätigt. Bitte den Nebenlauf prüfen.')
+            }
+            confirmation = {
+              title: summary === 'Zaehlliste bereits erzeugt' ? 'Zählliste bereits vorhanden'
+                : summary === 'Zaehlliste erzeugt' ? 'Zählliste erzeugt' : 'Zählliste bestätigt',
+              description: `Zähllisten-ID: ${affectedIds[0]}`,
+            }
+          }
           createKeys.current.delete(intent)
         }
         await queryClient.invalidateQueries({ queryKey: [SCREEN_ID] })
-        toast({ title: 'Inventur-Nebenlauf erzeugt' })
+        toast(confirmation)
       } catch (error) {
-        toast({ title: 'Erzeugung fehlgeschlagen', description: error instanceof Error ? error.message : 'Unbekannter Fehler', variant: 'destructive' })
+        toast({ title: batchType === 'count_sheet' ? 'Zählliste nicht bestätigt' : 'Erzeugung fehlgeschlagen', description: error instanceof Error ? error.message : 'Unbekannter Fehler', variant: 'destructive' })
       }
       return
     }

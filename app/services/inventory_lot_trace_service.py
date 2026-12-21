@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import logging
+import math
 import uuid
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Any, Dict, List, Optional
 
 from sqlalchemy.orm import Session
@@ -31,6 +33,7 @@ def create_lot(
     received_at: Optional[date] = None,
 ) -> Dict[str, Any]:
     """Register a new inventory lot."""
+    _validate_lot_quantity(initial_qty)
     lot_id = str(uuid.uuid4())
     db.execute(
         text("""
@@ -109,6 +112,14 @@ def list_lots_fefo(
     return [dict(r) for r in rows]
 
 
+def _validate_lot_quantity(quantity: float) -> None:
+    if not math.isfinite(quantity) or quantity <= 0:
+        raise LotTraceError("Menge muss endlich und > 0 sein")
+    amount = Decimal(str(quantity))
+    if amount >= 100_000_000_000 or amount != round(amount, 3):
+        raise LotTraceError("Menge außerhalb NUMERIC(14,3)")
+
+
 def pick_lots_fefo(
     db: Session,
     tenant_id: str,
@@ -119,35 +130,40 @@ def pick_lots_fefo(
     reference_type: str | None = None,
 ) -> list[dict[str, Any]]:
     """Allocate quantity across lots using FEFO (MHD ascending, then created_at)."""
-    if quantity <= 0:
-        raise LotTraceError("Pick-Menge muss > 0 sein")
+    _validate_lot_quantity(quantity)
 
-    lots = list_lots_fefo(db, tenant_id, article_id=article_id, warehouse_id=warehouse_id)
-    allocations: list[dict[str, Any]] = []
-    remaining = float(quantity)
+    try:
+        lots = db.execute(text("""
+            SELECT id, current_qty FROM domain_inventory.inventory_lots
+            WHERE tenant_id = :tenant_id AND article_id = :article_id
+              AND warehouse_id = :warehouse_id AND status = 'AKTIV'
+              AND NULLIF(BTRIM(sperrgrund), '') IS NULL
+              AND current_qty > 0 AND (mhd IS NULL OR mhd >= CURRENT_DATE)
+            ORDER BY mhd ASC NULLS LAST, created_at ASC, id ASC
+            FOR UPDATE
+        """), {"tenant_id": tenant_id, "article_id": article_id,
+               "warehouse_id": warehouse_id}).mappings().all()
+        remaining = Decimal(str(quantity))
+        plan = []
+        for lot in lots:
+            take = min(remaining, Decimal(str(lot["current_qty"])))
+            plan.append((str(lot["id"]), take))
+            remaining -= take
+            if not remaining:
+                break
+        if remaining:
+            raise LotTraceError(f"FEFO-Unterdeckung: {remaining} Einheiten fehlen für Artikel {article_id}")
 
-    for lot in lots:
-        if remaining <= 0:
-            break
-        available = float(lot.get("current_qty") or 0)
-        if available <= 0:
-            continue
-        take = min(remaining, available)
-        result = consume_lot(
-            db,
-            str(lot["id"]),
-            tenant_id,
-            take,
-            reference_id=reference_id,
-            reference_type=reference_type,
-        )
-        allocations.append(result)
-        remaining = round(remaining - take, 3)
-
-    if remaining > 0:
-        raise LotTraceError(f"FEFO-Unterdeckung: {remaining} Einheiten fehlen für Artikel {article_id}")
-
-    return allocations
+        allocations = [
+            consume_lot(db, lot_id, tenant_id, float(take), reference_id=reference_id,
+                        reference_type=reference_type, commit=False)
+            for lot_id, take in plan
+        ]
+        db.commit()
+        return allocations
+    except Exception:
+        db.rollback()
+        raise
 
 
 def consume_lot(
@@ -157,14 +173,16 @@ def consume_lot(
     quantity: float,
     reference_id: Optional[str] = None,
     reference_type: Optional[str] = None,
+    *, commit: bool = True,
 ) -> Dict[str, Any]:
     """Consume quantity from a lot (FEFO-safe, fail-closed).
 
     Raises LotTraceError for: lot not found, wrong tenant, expired, insufficient stock.
     """
+    _validate_lot_quantity(quantity)
     row = db.execute(
-        text("SELECT * FROM domain_inventory.inventory_lots WHERE id = :id"),
-        {"id": lot_id},
+        text("SELECT * FROM domain_inventory.inventory_lots WHERE id = :id AND tenant_id = :tid FOR UPDATE"),
+        {"id": lot_id, "tid": tenant_id},
     ).mappings().first()
     if not row:
         raise LotTraceError(f"Lot {lot_id} nicht gefunden")
@@ -172,6 +190,9 @@ def consume_lot(
 
     if lot.get("tenant_id") and lot["tenant_id"] != tenant_id:
         raise LotTraceError(f"Lot {lot_id} gehört nicht zu Tenant {tenant_id}")
+
+    if lot.get("status") != "AKTIV" or (lot.get("sperrgrund") or "").strip(" "):
+        raise LotTraceError(f"Lot {lot_id} gesperrt oder inaktiv")
 
     # expiry check (fail-closed)
     mhd = lot.get("mhd")
@@ -184,7 +205,8 @@ def consume_lot(
                 text("UPDATE domain_inventory.inventory_lots SET status = 'ABGELAUFEN' WHERE id = :id"),
                 {"id": lot_id},
             )
-            db.commit()
+            if commit:
+                db.commit()
             raise LotTraceError(
                 f"Lot {lot_id} ist abgelaufen (MHD {mhd}) — Verbrauch nicht erlaubt"
             )
@@ -220,7 +242,8 @@ def consume_lot(
             "ref_type": reference_type,
         },
     )
-    db.commit()
+    if commit:
+        db.commit()
     return {
         "lot_id": lot_id,
         "consumed_qty": quantity,

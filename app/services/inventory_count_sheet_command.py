@@ -68,7 +68,7 @@ _SNAPSHOT = text("""
           'line_id', l.id, 'article_id', l.article_id, 'expected_qty', l.expected_qty,
           'counted_qty', l.counted_qty, 'difference', COALESCE(l.counted_qty,0)-COALESCE(l.expected_qty,0),
           'batch_number', l.batch_number, 'warehouse_id', COALESCE(l.warehouse_id,c.warehouse_id),
-          'unit_value', COALESCE(a.purchase_price,0)) ORDER BY l.article_id, l.id)
+          'unit', BTRIM(a.unit), 'unit_value', COALESCE(a.purchase_price,0)) ORDER BY l.article_id, l.id)
         FROM domain_inventory.inventory_count_lines l
         JOIN domain_inventory.articles a ON a.id=l.article_id AND a.tenant_id=:tenant
         WHERE l.inventory_count_id=c.id AND l.tenant_id=:tenant

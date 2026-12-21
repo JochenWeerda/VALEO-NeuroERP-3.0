@@ -240,3 +240,8 @@ def test_match_paths_to_dict_keys():
         "checks_dbfree",
     ):
         assert key in payload
+
+
+def test_list_screen_changes_check_mcp_action_map():
+    report = match_paths(["app/core/screen_definitions_listen.py"], map_path=MAP_PATH)
+    assert "python scripts/generate_mcp_mask_action_map.py --check" in report.checks_dbfree

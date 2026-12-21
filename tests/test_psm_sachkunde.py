@@ -168,6 +168,7 @@ def test_register_wiedervorlage_dienstleister_und_unveraenderlich(k):
     from app.core.exceptions import ValidationFailedError
     from app.services import psm_sachkunde as p
 
+    heute = p.business_today()  # Betriebszeitzone statt UTC-Datum des Testrechners
     _bvl(k)
     alt = _nachweis(k, vorgelegt_am=date(2023, 1, 10))
     assert alt["status"] == "wiedervorlage"  # drei Jahre vorbei
@@ -178,12 +179,12 @@ def test_register_wiedervorlage_dienstleister_und_unveraenderlich(k):
     with pytest.raises(ValidationFailedError, match="Dienstleister"):
         _nachweis(k, rolle="dienstleister", nachweis_nr="SYN-SK-2")
     lu = _nachweis(k, rolle="dienstleister", dienstleister_firma="Lohnunternehmen Probe", nachweis_nr="SYN-SK-2",
-                   inhaber_name="Lars Lohn", vorgelegt_am=date.today() - timedelta(days=1), kopie=PDF)
+                   inhaber_name="Lars Lohn", vorgelegt_am=heute - timedelta(days=1), kopie=PDF)
     assert lu["kopie_vorhanden"]
     assert p.kopie(k["db"], k["t"], lu["id"])[0] == PDF
     _freigeben(k, lieferung)  # der Dienstleister ist sachkundig und beauftragt
 
-    neu = _nachweis(k, vorgelegt_am=date.today())  # erneute Vorlage derselben Nummer loest die alte ab
+    neu = _nachweis(k, vorgelegt_am=heute)  # erneute Vorlage derselben Nummer loest die alte ab
     zeilen = {z["id"]: z for z in p.liste(k["db"], k["t"], k["kunde"])}
     assert zeilen[alt["id"]]["beendet_grund"] == "Erneut vorgelegt" and zeilen[neu["id"]]["status"] == "gueltig"
     with pytest.raises(sa.exc.DBAPIError, match="bleibt unveraendert"):
@@ -195,7 +196,7 @@ def test_register_wiedervorlage_dienstleister_und_unveraenderlich(k):
             k["db"].execute(sa.text("DELETE FROM domain_agrar.psm_sachkundenachweise WHERE id = :id"),
                             {"id": neu["id"]})
     with pytest.raises(ValidationFailedError, match="Zukunft"):
-        _nachweis(k, nachweis_nr="SYN-SK-3", vorgelegt_am=date.today() + timedelta(days=1))
+        _nachweis(k, nachweis_nr="SYN-SK-3", vorgelegt_am=heute + timedelta(days=1))
 
 
 def test_rest_modelle_und_kompatible_compliance_sicht(k):

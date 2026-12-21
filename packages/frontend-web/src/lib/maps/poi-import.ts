@@ -2,7 +2,7 @@
 export type PoiFeature = {
   type: 'Feature'
   geometry: { type: 'Point'; coordinates: [number, number] }
-  properties: { name: string; description: string }
+  properties: { name: string; description: string; sourceProperties: Record<string, unknown> }
 }
 export type PoiLayer = {
   id: string
@@ -43,9 +43,9 @@ function layer(layers: PoiLayer[], name: string): PoiLayer {
   return entry
 }
 
-function feature(coordinates: [number, number], name: unknown, description: unknown): PoiFeature {
+function feature(coordinates: [number, number], name: unknown, description: unknown, sourceProperties: Record<string, unknown> = {}): PoiFeature {
   return { type: 'Feature', geometry: { type: 'Point', coordinates }, properties: {
-    name: text(name), description: text(description),
+    name: text(name), description: text(description), sourceProperties,
   } }
 }
 
@@ -77,13 +77,39 @@ function geojson(source: string, defaultName: string): PoiImport {
     }
     const coordinates = point(entry.geometry.coordinates)
     if (!coordinates) { issues.push({ item, reason: 'coordinates' }); return }
-    target.data.features.push(feature(coordinates, properties.name, properties.description))
+    target.data.features.push(feature(coordinates, properties.name, properties.description, properties))
   })
   return finish(layers, issues)
 }
 
 function childText(element: Element, name: string): string {
   return Array.from(element.children).find(child => child.localName === name)?.textContent?.trim() ?? ''
+}
+
+function kmlProperties(entry: Element): Record<string, unknown> {
+  const values = new Map<string, string[]>()
+  function append(field: Element, value: string) {
+    const key = field.getAttribute('name')
+    if (!key?.trim()) return
+    const previous = values.get(key)
+    if (previous) previous.push(value)
+    else values.set(key, [value])
+  }
+  for (const block of Array.from(entry.children)) {
+    if (block.localName !== 'ExtendedData') continue
+    for (const field of Array.from(block.children)) {
+      if (field.localName === 'Data') {
+        const value = Array.from(field.children).find(child => child.localName === 'value')
+        append(field, value?.textContent ?? '')
+      } else if (field.localName === 'SchemaData') {
+        // Read inline values only. Never resolve schemaUrl.
+        for (const item of Array.from(field.children)) {
+          if (item.localName === 'SimpleData') append(item, item.textContent ?? '')
+        }
+      }
+    }
+  }
+  return Object.fromEntries(Array.from(values, ([key, items]) => [key, items.length === 1 ? items[0] : items]))
 }
 
 function kml(source: string, defaultName: string): PoiImport {
@@ -121,9 +147,9 @@ function kml(source: string, defaultName: string): PoiImport {
     if (!target || points.length !== 1 || unsupported) { issues.push({ item: index + 1, reason: 'geometry' }); return }
     const raw = childText(points[0], 'coordinates')
     const tokens = raw.split(',').map(value => value.trim())
-    const coordinates = tokens.every(value => value.length > 0) ? point(tokens.map(Number)) : null
+    const coordinates = tokens.every(value => value.length > 0 && !/^0[box]/i.test(value)) ? point(tokens.map(Number)) : null
     if (!coordinates) { issues.push({ item: index + 1, reason: 'coordinates' }); return }
-    target.data.features.push(feature(coordinates, childText(entry, 'name'), childText(entry, 'description')))
+    target.data.features.push(feature(coordinates, childText(entry, 'name'), childText(entry, 'description'), kmlProperties(entry)))
   })
   return finish(layers, issues)
 }

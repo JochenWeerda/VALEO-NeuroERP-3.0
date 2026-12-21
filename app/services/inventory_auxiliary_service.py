@@ -56,7 +56,7 @@ class InventoryAuxiliaryService:
             result = self.db.execute(text("""
                 SELECT l.id AS line_id,l.article_id,l.expected_qty,l.counted_qty,
                        COALESCE(l.counted_qty,0)-COALESCE(l.expected_qty,0) AS difference,
-                       l.batch_number,l.warehouse_id,COALESCE(a.purchase_price,0) AS unit_value
+                       l.batch_number,l.warehouse_id,BTRIM(a.unit) AS unit,COALESCE(a.purchase_price,0) AS unit_value
                   FROM domain_inventory.inventory_count_lines l
                   JOIN domain_inventory.articles a ON a.id=l.article_id AND a.tenant_id=:tid
                  WHERE l.inventory_count_id=:id AND l.tenant_id=:tid ORDER BY l.article_id,l.id
@@ -64,6 +64,8 @@ class InventoryAuxiliaryService:
             rows = [{key: float(value) if isinstance(value, Decimal) else value for key, value in dict(row).items()}
                     for row in result.mappings().all()]
             for item in rows:
+                if batch_type != "count_sheet":
+                    item.pop("unit", None)
                 item["warehouse_id"] = item.get("warehouse_id") or count["warehouse_id"]
         digest = payload_hash(rows)
         if declared_hash and declared_hash != digest:
