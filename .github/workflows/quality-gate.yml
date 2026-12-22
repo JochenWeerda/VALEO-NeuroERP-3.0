@@ -581,12 +581,14 @@ jobs:
           set -e
           node scripts/check_npm_backport_audit.cjs npm-audit-report.json "$audit_exit" npm-backport-decision.json
 
-      - name: Upload Node audit evidence
+      - name: Upload dependency audit evidence
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: quality-node-audit-report
+          name: quality-dependency-audit-report
           path: |
+            pip-audit-gate.json
+            pip-audit-decision.json
             npm-audit-report.json
             npm-backport-decision.json
 
