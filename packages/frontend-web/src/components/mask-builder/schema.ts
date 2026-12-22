@@ -28,6 +28,7 @@ export type ScreenColumnNavigation = 'single' | 'listDetail' | 'listDetailDetail
 /** `tabs`: Register, eines sichtbar. `anchors`: alle Abschnitte untereinander, Register als Sprungmarken. */
 export type ScreenSectionNavigation = 'tabs' | 'anchors'
 export type ScreenDensity = 'comfortable' | 'compact' | 'expertDense'
+export type ScreenFieldSize = 'micro' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'wide' | 'full' | 'adaptive'
 export type ScreenContextRail = 'none' | 'audit' | 'copilot' | 'workflow' | 'combined'
 export type ScreenContextRailSection = 'audit' | 'workflow' | 'copilot' | 'collab'
 export type ScreenTableProfile = 'standard' | 'financial' | 'inventory' | 'audit'
@@ -36,7 +37,7 @@ export type ScreenActionZone = 'header' | 'footer' | 'commit'
 export type ScreenVoiceProvider = 'webspeech' | 'server'
 export type ScreenAdapterType = 'native' | 'maskConfig' | 'crmMaskJson' | 'formSchema' | 'specialized'
 /** Nur explizit registrierte Spezialkomponenten. Weitere Typen brauchen eigenen Dateibesitz. */
-export type SpecializedComponentType = 'disposition_board' | 'intake' | 'weighing' | 'finance_workbench' | 'feed_workbench' | 'admin_workbench' | 'agrar_workbench' | 'lager_workbench' | 'pricing_workbench' | 'fleet_workbench'
+export type SpecializedComponentType = 'disposition_board' | 'intake' | 'weighing' | 'finance_workbench' | 'feed_workbench' | 'admin_workbench' | 'agrar_workbench' | 'lager_workbench' | 'pricing_workbench' | 'fleet_workbench' | 'pos_workbench'
 
 export interface ScreenSpecializedComponent {
   type: SpecializedComponentType
@@ -131,6 +132,8 @@ export interface ScreenFieldDefinition {
   key: string
   label: string
   type: ScreenFieldType
+  /** Semantische Darstellungsbreite; begrenzt niemals die fachliche Eingabelaenge. */
+  fieldSize?: ScreenFieldSize
   required?: boolean
   readOnly?: boolean
   placeholder?: string
@@ -319,7 +322,7 @@ export interface ScreenActionDefinition {
   commandBinding?: {
     adapter: 'docflow.v1'
     command: 'update' | 'release' | 'post' | 'reverse' | 'convert' | 'approval_request' | 'approval_decide' | 'confirm' | 'store'
-      | 'strecke_bestaetigen' | 'quelle_uebernehmen' | 'position_korrigieren'
+      | 'strecke_bestaetigen' | 'quelle_uebernehmen' | 'position_korrigieren' | 'psm.sachkunde_vorlage'
     preview: boolean
     defaults?: Record<string, unknown>
     stateAction?: string
@@ -759,6 +762,22 @@ export function validateScreenDefinition(screen: ScreenDefinition): string[] {
   }
   if (!validTextFileDefinitions(screen)) errors.push('fileContent is invalid')
 
+  const validFieldSizes = new Set<ScreenFieldSize>(['micro', 'xs', 'sm', 'md', 'lg', 'xl', 'wide', 'full', 'adaptive'])
+  const validateFieldSizes = (fields: ScreenFieldDefinition[]): void => {
+    for (const field of fields) {
+      if (field.fieldSize !== undefined && !validFieldSizes.has(field.fieldSize)) {
+        errors.push(`field ${field.key} has invalid fieldSize: ${String(field.fieldSize)}`)
+      }
+      validateFieldSizes(field.rowFields ?? [])
+      validateFieldSizes(field.createFields ?? [])
+    }
+  }
+  validateFieldSizes([
+    ...(screen.fields ?? []),
+    ...(screen.tabs ?? []).flatMap((tab) => tab.fields ?? []),
+    ...(screen.actions ?? []).flatMap((action) => action.inputFields ?? []),
+  ])
+
   if (screen.schemaVersion !== 1) errors.push('schemaVersion must be 1')
   if (!screen.id) errors.push('id is required')
   if (!screen.domain) errors.push('domain is required')
@@ -781,7 +800,7 @@ export function validateScreenDefinition(screen: ScreenDefinition): string[] {
 
   for (const action of screen.actions ?? []) {
     if (action.surfaceOnly !== undefined && (typeof action.surfaceOnly !== 'boolean'
-      || (action.surfaceOnly && (!['intake', 'weighing', 'finance_workbench', 'feed_workbench', 'admin_workbench', 'agrar_workbench', 'lager_workbench', 'pricing_workbench', 'fleet_workbench'].includes(screen.specialized?.type ?? '') || (action.zone && action.zone !== 'header'))))) errors.push('surfaceOnly requires a registered domain action')
+      || (action.surfaceOnly && (!['intake', 'weighing', 'finance_workbench', 'feed_workbench', 'admin_workbench', 'agrar_workbench', 'lager_workbench', 'pricing_workbench', 'fleet_workbench', 'pos_workbench'].includes(screen.specialized?.type ?? '') || (action.zone && action.zone !== 'header'))))) errors.push('surfaceOnly requires a registered domain action')
   }
   if (screen.flowSpineWorkspace !== undefined) {
     const key = screen.flowSpineWorkspace.processKey
@@ -912,7 +931,7 @@ export function validateScreenDefinition(screen: ScreenDefinition): string[] {
     errors.push('twin.endpoint is required')
   }
   if (screen.specialized) {
-    if (!['disposition_board', 'intake', 'weighing', 'finance_workbench', 'feed_workbench', 'admin_workbench', 'agrar_workbench', 'lager_workbench', 'pricing_workbench', 'fleet_workbench'].includes(screen.specialized.type)) {
+    if (!['disposition_board', 'intake', 'weighing', 'finance_workbench', 'feed_workbench', 'admin_workbench', 'agrar_workbench', 'lager_workbench', 'pricing_workbench', 'fleet_workbench', 'pos_workbench'].includes(screen.specialized.type)) {
       errors.push(`specialized.type is invalid: ${String(screen.specialized.type)}`)
     }
     const nativeBindings: Record<string, string[]> = {
@@ -939,6 +958,7 @@ export function validateScreenDefinition(screen: ScreenDefinition): string[] {
       lager_workbench: ['lager/materialfluss'],
       pricing_workbench: ['konditionen/konditionssystem'],
       fleet_workbench: ['fuhrpark/fahrzeug-vertiefung'],
+      pos_workbench: ['pos/terminal', 'pos/customer-display'],
     }
     const allowed = nativeBindings[screen.specialized.type]
     if (allowed && (!surfaceScreenId || !allowed.includes(surfaceScreenId) || screen.specialized.id !== surfaceScreenId)) errors.push('specialized native binding is invalid')

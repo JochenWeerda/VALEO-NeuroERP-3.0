@@ -1,456 +1,368 @@
 /**
- * BonDruck-Service — ESC/POS Bondrucker-Integration
- * ──────────────────────────────────────────────────
- * Versucht in dieser Reihenfolge:
- *   1. WebUSB  (USB-Drucker direkt im Browser)
- *   2. WebSerial (serieller Drucker / COM-Port)
- *   3. window.print() (Browser-Druckdialog als Fallback)
+ * Bondruck mit den Pflichtangaben nach § 6 KassenSichV: ESC/POS-Drucker per WebUSB oder WebSerial, sonst Browserdruck.
  *
- * ESC/POS-Kompatibilität: Epson TM-Serie, Star mC-Print, Bixolon, etc.
+ * Gedruckt wird nur, was der Server als bezahlten Bon liefert. Der Prüfwert steht ungekürzt auf dem Bon, zusätzlich der
+ * QR-Code der TSE.
  */
-
+import { createElement } from 'react'
 import { escapeHtml } from '@/lib/export-utils'
+import type { Bon, BonBeleg, Dezimal, GutscheinDruck, Notbon, Tagesabschluss } from '@/components/mask-builder/specialized/pos/pos-api'
 
-// ── Minimale WebUSB/WebSerial Type-Stubs (nicht im std lib.dom.d.ts enthalten) ──
-type USBEndpoint = {
-  direction?: string
-  endpointNumber: number
-}
-
-type USBAlternateInterface = {
-  endpoints: USBEndpoint[]
-}
-
-type USBConfigurationInterface = {
-  interfaceNumber: number
-  alternate: USBAlternateInterface
-}
-
-type USBConfiguration = {
-  interfaces?: USBConfigurationInterface[]
-}
-
-type USBDevice = {
-  configuration?: USBConfiguration
+type Endpunkt = { direction?: string; endpointNumber: number }
+type UsbGeraet = {
+  configuration?: { interfaces?: { interfaceNumber: number; alternate: { endpoints: Endpunkt[] } }[] }
   open(): Promise<void>
-  selectConfiguration(configurationValue: number): Promise<void>
-  claimInterface(interfaceNumber: number): Promise<void>
-  transferOut(endpointNumber: number, data: Uint8Array): Promise<unknown>
+  selectConfiguration(_wert: number): Promise<void>
+  claimInterface(_nummer: number): Promise<void>
+  transferOut(_endpunkt: number, _daten: Uint8Array): Promise<unknown>
   close(): Promise<void>
 }
-
-type SerialWritable = {
-  getWriter(): WritableStreamDefaultWriter<Uint8Array>
+type SeriellerPort = {
+  writable?: { getWriter(): WritableStreamDefaultWriter<Uint8Array> } | null
+  open(_optionen: { baudRate: number }): Promise<void>
+}
+type GeraeteNavigator = Navigator & {
+  usb?: { requestDevice(_o: { filters: { vendorId: number }[] }): Promise<UsbGeraet> }
+  serial?: { requestPort(_o: { filters: object[] }): Promise<SeriellerPort> }
 }
 
-type SerialPort = {
-  writable?: SerialWritable | null
-  open(options: { baudRate: number }): Promise<void>
-  close(): Promise<void>
-}
-type USB = { requestDevice(opts: { filters: { vendorId?: number }[] }): Promise<USBDevice> }
-type Serial = { requestPort(opts: { filters: object[] }): Promise<SerialPort> }
-
-// ── ESC/POS Konstanten ────────────────────────────────────────────────────────
 const ESC = 0x1b
-const GS  = 0x1d
-const LF  = 0x0a
-const CR  = 0x0d
+const GS = 0x1d
+const BREITE = 42
+/** Epson, Star Micronics, Bixolon, Citizen */
+const DRUCKER = [0x04b8, 0x0519, 0x0dd4, 0x1fc9].map((vendorId) => ({ vendorId }))
+const ZAHLART: Record<string, string> = { bar: 'Bar', karte: 'Karte', gutschein: 'Gutschein' }
 
-const CMD = {
-  INIT:           [ESC, 0x40],
-  ALIGN_LEFT:     [ESC, 0x61, 0x00],
-  ALIGN_CENTER:   [ESC, 0x61, 0x01],
-  ALIGN_RIGHT:    [ESC, 0x61, 0x02],
-  BOLD_ON:        [ESC, 0x45, 0x01],
-  BOLD_OFF:       [ESC, 0x45, 0x00],
-  DOUBLE_HEIGHT:  [ESC, 0x21, 0x10],
-  NORMAL_SIZE:    [ESC, 0x21, 0x00],
-  FONT_A:         [ESC, 0x4d, 0x00],
-  CUT_FULL:       [GS,  0x56, 0x00],
-  CUT_PARTIAL:    [GS,  0x56, 0x01],
-  OPEN_DRAWER:    [ESC, 0x70, 0x00, 0x19, 0xfa],
-  LINE_FEED:      [LF],
-  BEEP:           [ESC, 0x42, 0x03, 0x01],
-} as const
+const betrag = (wert: Dezimal | null): string =>
+  Number(wert ?? 0).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const menge = (wert: Dezimal): string => Number(wert).toLocaleString('de-DE', { maximumFractionDigits: 3 })
+const zeit = (wert: string | null): string => (wert ? new Date(wert).toLocaleString('de-DE') : '–')
 
-// ── Typen ─────────────────────────────────────────────────────────────────────
+export type BonZeile = { art: 'mitte' | 'zeile' | 'paar' | 'summe' | 'klein' | 'trenner'; links: string; rechts?: string }
 
-export type BonPosition = {
-  bezeichnung: string
-  menge: number
-  einzelpreis: number
-  gesamtpreis: number
-  rabatt_pct?: number
+export type Druckart = { nachdruck?: boolean }
+type Druckstueck = { titel: string; zeilen: BonZeile[]; qr: string | null }
+
+function kopfzeilen(v: BonBeleg['verkaeufer']): BonZeile[] {
+  return [v.name, v.strasse, [v.plz, v.ort].filter(Boolean).join(' '), v.steuernummer ? `Steuernummer ${v.steuernummer}` : null,
+    v.ust_id ? `USt-IdNr. ${v.ust_id}` : null].filter((text): text is string => Boolean(text)).map((links) => ({ art: 'mitte', links }))
 }
 
-export type BonZahlung = {
-  art: 'bar' | 'ec' | 'paypal' | 'gift_card' | 'b2b'
-  betrag: number
-  wechselgeld?: number
-  referenz?: string
-}
-
-export type MwstZeile = {
-  satz: number   // z.B. 19
-  netto: number
-  mwst: number
-  brutto: number
-}
-
-export type BonData = {
-  bonNr: string
-  datum: Date
-  kassierer: string
-  filiale?: string
-  positionen: BonPosition[]
-  zahlungen: BonZahlung[]
-  gesamt: number
-  mwst_zeilen: MwstZeile[]
-  tseNr?: string
-  tseSig?: string
-  tseSerial?: string
-  isRetoure?: boolean
-  originalBonNr?: string
-}
-
-export type BonDruckMethod = 'usb' | 'serial' | 'browser' | 'none'
-
-// ── Hilfsfunktionen ───────────────────────────────────────────────────────────
-
-function encodeText(text: string): Uint8Array {
-  // Latin-1 für Standard-ESC/POS-Drucker
-  const bytes: number[] = []
-  for (let i = 0; i < text.length; i++) {
-    const code = text.charCodeAt(i)
-    bytes.push(code < 256 ? code : 0x3f) // '?' für nicht-darstellbare Zeichen
+/** Inhalt des Bons, unabhängig vom Drucker: Browser und Bondrucker zeigen dieselben Angaben. */
+export function bonZeilen(b: BonBeleg, { nachdruck = false }: Druckart = {}): BonZeile[] {
+  const zeilen = kopfzeilen(b.verkaeufer)
+  const paar = (links: string, rechts: string): void => { zeilen.push({ art: 'paar', links, rechts }) }
+  const trenner = (): void => { zeilen.push({ art: 'trenner', links: '' }) }
+  trenner()
+  if (nachdruck) zeilen.push({ art: 'mitte', links: '*** NACHDRUCK ***' })
+  if (b.art !== 'verkauf') zeilen.push({ art: 'mitte', links: b.art === 'storno' ? 'STORNO' : 'RÜCKGABE' })
+  paar('Bon', b.nummer)
+  paar('Datum', zeit(b.tse?.ende ?? null))
+  if (b.kunde) paar('Kunde', b.kunde)
+  if (b.original_nummer) paar('Zu Bon', b.original_nummer)
+  if (b.grund) paar('Grund', b.grund)
+  trenner()
+  for (const p of b.positionen) {
+    zeilen.push({ art: 'zeile', links: p.bezeichnung ?? p.artikelnummer })
+    const rabatt = Number(p.rabatt_prozent) > 0 ? ` -${menge(p.rabatt_prozent)} %` : ''
+    paar(`  ${menge(p.menge)} ${p.einheit ?? ''} x ${betrag(p.preis_brutto)}${rabatt}`, `${betrag(p.gesamt_brutto)} (${menge(p.steuersatz)} %)`)
   }
-  return new Uint8Array(bytes)
-}
-
-function line(text: string): Uint8Array {
-  return new Uint8Array([...encodeText(text), LF])
-}
-
-function pad(str: string, width: number, right = false): string {
-  if (str.length >= width) return str.slice(0, width)
-  const padding = ' '.repeat(width - str.length)
-  return right ? padding + str : str + padding
-}
-
-function twoCol(left: string, right: string, width = 42): string {
-  const maxLeft = width - right.length - 1
-  return `${pad(left, maxLeft)} ${right}`
-}
-
-function separator(char = '-', width = 42): string {
-  return char.repeat(width)
-}
-
-const ZAHLUNGSART: Record<BonZahlung['art'], string> = {
-  bar: 'Bargeld',
-  ec: 'EC-Karte',
-  paypal: 'PayPal',
-  gift_card: 'Geschenkkarte',
-  b2b: 'B2B-Rechnung',
-}
-
-// ── Bon-Formatter ─────────────────────────────────────────────────────────────
-
-function buildBonBytes(bon: BonData): Uint8Array {
-  const chunks: Uint8Array[] = []
-
-  const push = (...bytes: number[]) => chunks.push(new Uint8Array(bytes))
-  const pushLine = (text: string) => chunks.push(line(text))
-  const pushSep = (c = '-') => pushLine(separator(c))
-
-  const fmt = (n: number) => `${n.toFixed(2).replace('.', ',')} EUR`
-  const fmtDate = (d: Date) =>
-    `${d.toLocaleDateString('de-DE')}  ${d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`
-
-  // Init
-  push(...CMD.INIT)
-  push(...CMD.FONT_A)
-
-  // Header
-  push(...CMD.ALIGN_CENTER)
-  push(...CMD.BOLD_ON)
-  push(...CMD.DOUBLE_HEIGHT)
-  pushLine(bon.isRetoure ? 'RETOURE' : 'KASSENBON')
-  push(...CMD.NORMAL_SIZE)
-  pushLine(bon.filiale ?? 'VALEO Landhandel')
-  push(...CMD.BOLD_OFF)
-  push(...CMD.ALIGN_LEFT)
-  pushLine('')
-
-  // Meta
-  pushLine(twoCol('Bon-Nr:', bon.bonNr))
-  pushLine(twoCol('Datum:', fmtDate(bon.datum)))
-  pushLine(twoCol('Kassierer:', bon.kassierer))
-  if (bon.isRetoure && bon.originalBonNr) {
-    pushLine(twoCol('Ursprungs-Bon:', bon.originalBonNr))
+  trenner()
+  zeilen.push({ art: 'summe', links: 'Summe EUR', rechts: betrag(b.gesamt) })
+  for (const z of b.zahlungen) {
+    paar(z.code ? `${ZAHLART[z.art] ?? z.art} ${z.code}` : ZAHLART[z.art] ?? z.art, betrag(z.betrag))
+    if (z.terminal_beleg) zeilen.push({ art: 'zeile', links: `  Terminal-Beleg ${z.terminal_beleg}` })
   }
-  pushSep()
+  if (b.gegeben !== null) {
+    paar('Bar erhalten', betrag(b.gegeben))
+    paar('Rückgeld', betrag(b.rueckgeld))
+  }
+  trenner()
+  for (const s of b.steuern) {
+    paar(`${menge(s.steuersatz)} % USt`, `netto ${betrag(s.netto)}  USt ${betrag(s.steuer)}`)
+  }
+  return [...zeilen, ...tseZeilen(b.tse)]
+}
 
-  // Positionen
-  for (const pos of bon.positionen) {
-    const sign = bon.isRetoure ? '-' : ''
-    if (pos.menge !== 1) {
-      pushLine(`${pos.menge} x ${pos.bezeichnung}`)
-      pushLine(twoCol(
-        `  ${fmt(pos.einzelpreis)} x ${pos.menge}`,
-        sign + fmt(pos.gesamtpreis),
-      ))
+/** TSE-Angaben nach § 6 KassenSichV; im Ausfall nur Zeit und Kasse. */
+function tseZeilen(tse: Bon['tse']): BonZeile[] {
+  if (!tse) return []
+  const zeilen: BonZeile[] = [{ art: 'trenner', links: '' }]
+  if (tse.simuliert) zeilen.push({ art: 'mitte', links: 'TESTBETRIEB - simulierte TSE, kein Kassenbeleg' })
+  const angaben: readonly (readonly [string, string | number | null])[] = tse.ausfall
+    ? [['Beginn', zeit(tse.beginn)], ['Ende', zeit(tse.ende)], ['Kasse', tse.kasse]]
+    : [['Beginn', zeit(tse.beginn)], ['Ende', zeit(tse.ende)], ['Transaktion', tse.transaktionsnummer], ['Kasse', tse.kasse],
+        ['Seriennummer TSE', tse.seriennummer], ['Signaturzähler', tse.signaturzaehler], ['Prüfwert', tse.signatur]]
+  if (tse.ausfall) zeilen.push({ art: 'mitte', links: 'TSE AUSGEFALLEN - Beleg ohne Signatur' })
+  for (const [titel, wert] of angaben) zeilen.push({ art: 'klein', links: `${titel}: ${wert ?? '–'}` })
+  return zeilen
+}
+
+/** Verkaufter Gutschein: Code und Wert für den Kunden, zugleich Beleg des Verkaufs mit TSE-Angaben. */
+export function gutscheinZeilen(g: GutscheinDruck, { nachdruck = false }: Druckart = {}): BonZeile[] {
+  const trenner: BonZeile = { art: 'trenner', links: '' }
+  return [
+    ...kopfzeilen(g.verkaeufer), trenner,
+    ...(nachdruck ? [{ art: 'mitte', links: '*** NACHDRUCK ***' } as const] : []),
+    { art: 'mitte', links: 'GUTSCHEIN' },
+    { art: 'summe', links: 'Wert EUR', rechts: betrag(g.wert) },
+    { art: 'mitte', links: g.code },
+    { art: 'paar', links: 'Gültig bis', rechts: new Date(`${g.gueltig_bis}T12:00:00`).toLocaleDateString('de-DE') },
+    { art: 'klein', links: 'Einlösbar für alle Waren; nicht steuerbar (Mehrzweckgutschein).' }, trenner,
+    { art: 'paar', links: 'Verkauft', rechts: zeit(g.ausgegeben_am) },
+    ...g.zahlungen.map((z): BonZeile => ({ art: 'paar', links: ZAHLART[z.art] ?? z.art, rechts: betrag(z.betrag) })),
+    ...tseZeilen(g.tse),
+  ]
+}
+
+/** Notbon ohne Netz: was der Kunde bezahlt hat; der Server bucht ihn später nach (ohne TSE). */
+export function notbonZeilen(n: Notbon): BonZeile[] {
+  const zeilen: BonZeile[] = [{ art: 'mitte', links: 'NOTBON - Netzausfall' }, { art: 'mitte', links: 'ohne TSE, wird nachgebucht' },
+    { art: 'trenner', links: '' }, { art: 'paar', links: 'Datum', rechts: zeit(n.zeit) }, { art: 'paar', links: 'Kennung', rechts: n.kennung.slice(0, 13) },
+    { art: 'trenner', links: '' }]
+  let summe = 0
+  for (const p of n.positionen) {
+    const gesamt = Math.round(Number(p.menge) * Number(p.preis_brutto) * 100)
+    summe += gesamt
+    zeilen.push({ art: 'zeile', links: p.bezeichnung }, { art: 'paar', links: `  ${menge(p.menge)} ${p.einheit ?? ''} x ${betrag(p.preis_brutto)}`, rechts: betrag(gesamt / 100) })
+  }
+  zeilen.push({ art: 'trenner', links: '' }, { art: 'summe', links: 'Summe EUR', rechts: betrag(summe / 100) })
+  for (const z of n.zahlungen) zeilen.push({ art: 'paar', links: ZAHLART[z.art] ?? z.art, rechts: betrag(z.betrag) })
+  if (n.gegeben !== null) {
+    zeilen.push({ art: 'paar', links: 'Bar erhalten', rechts: betrag(n.gegeben) },
+      { art: 'paar', links: 'Rückgeld', rechts: betrag(Number(n.gegeben) - summe / 100) })
+  }
+  return zeilen
+}
+
+/** Tagesabschluss (Z-Bon): was der Server gerechnet und der Kassierer gezählt hat. */
+export function zBonZeilen(z: Tagesabschluss): BonZeile[] {
+  const trenner: BonZeile = { art: 'trenner', links: '' }
+  const paare = (werte: readonly (readonly [string, string])[]): BonZeile[] => werte.map(([links, rechts]) => ({ art: 'paar', links, rechts }))
+  const texte = (werte: [string, string | null][]): BonZeile[] =>
+    werte.filter(([, wert]) => wert).map(([titel, wert]) => ({ art: 'klein', links: `${titel}: ${wert ?? ''}` }))
+  return [
+    ...kopfzeilen(z.verkaeufer), trenner,
+    { art: 'mitte', links: `TAGESABSCHLUSS Z-NR. ${z.z_nr ?? '–'}` },
+    ...(z.simuliert ? [{ art: 'mitte', links: 'TESTBETRIEB - simulierte TSE, nicht gebucht' } as const] : []),
+    ...paare([['Kassentag', new Date(`${z.datum}T12:00:00`).toLocaleDateString('de-DE')], ['Kasse', z.kasse_id],
+      ['Beleg', z.z_bon_nr ?? '–'], ['Vorgänge', String(z.vorgaenge ?? 0)]]),
+    ...(z.ohne_tse ? paare([['davon ohne TSE', String(z.ohne_tse)]]) : []), trenner,
+    { art: 'summe', links: 'Umsatz EUR', rechts: betrag(z.umsatz_brutto_eur) },
+    ...paare([['davon bar', betrag(z.umsatz_bar)], ['davon Karte', betrag(z.umsatz_karte)]]),
+    ...(Number(z.gutscheine_ausgegeben ?? 0) || Number(z.gutscheine_eingeloest ?? 0)
+      ? paare([['davon Gutscheine verkauft', betrag(z.gutscheine_ausgegeben ?? 0)],
+          ['mit Gutschein bezahlt', betrag(z.gutscheine_eingeloest ?? 0)]]) : []),
+    ...paare(Object.entries(z.steuern ?? {}).map(([satz, brutto]) => [`brutto zu ${menge(satz)} % USt`, betrag(brutto)] as const)), trenner,
+    ...paare([['Anfangsbestand', betrag(z.anfangsbestand)], ['+ Bareinnahmen', betrag(z.umsatz_bar)], ['+ Einlagen', betrag(z.einlagen)],
+      ['- Entnahmen', betrag(z.entnahmen)]]),
+    { art: 'summe', links: 'Bestand Soll', rechts: betrag(z.soll_bestand) },
+    ...paare([['Gezählt', betrag(z.gezaehlt)], ['Differenz', betrag(z.differenz)]]),
+    ...texte([['Kassenschnitt Karte', z.karte_abgerechnet === null ? null : betrag(z.karte_abgerechnet)], ['Begründung', z.begruendung]]), trenner,
+    ...texte([['Abgeschlossen von', z.abgeschlossen_von], ['Abgeschlossen am', zeit(z.abgeschlossen_am)]]),
+  ]
+}
+
+const bonStueck = (b: BonBeleg, art?: Druckart): Druckstueck =>
+  ({ titel: `Bon ${b.nummer}`, zeilen: bonZeilen(b, art), qr: b.tse?.qr_code ?? null })
+const zBonStueck = (z: Tagesabschluss): Druckstueck => ({ titel: `Z-Bon ${z.z_bon_nr ?? z.datum}`, zeilen: zBonZeilen(z), qr: null })
+const notbonStueck = (n: Notbon): Druckstueck => ({ titel: 'Notbon', zeilen: notbonZeilen(n), qr: null })
+const gutscheinStueck = (g: GutscheinDruck, art?: Druckart): Druckstueck =>
+  ({ titel: `Gutschein ${g.code}`, zeilen: gutscheinZeilen(g, art), qr: g.tse?.qr_code ?? null })
+
+// ── ESC/POS ───────────────────────────────────────────────────────────────────
+
+/** WPC1252: Umlaute wie Latin-1, Euro auf 0x80; Unbekanntes wird als Fragezeichen gedruckt. */
+function bytes(text: string): number[] {
+  return Array.from(text, (z) => {
+    const code = z.codePointAt(0) ?? 0x3f
+    if (code === 0x20ac) return 0x80
+    if (code === 0x2013) return 0x96
+    return code < 0x80 || (code >= 0xa0 && code < 0x100) ? code : 0x3f
+  })
+}
+
+function umbrechen(text: string): string[] {
+  const teile = text.match(new RegExp(`.{1,${BREITE}}`, 'gu'))
+  return teile ?? ['']
+}
+
+function qrBefehl(inhalt: string): number[] {
+  const daten = bytes(inhalt)
+  const laenge = daten.length + 3
+  return [
+    GS, 0x28, 0x6b, 4, 0, 0x31, 0x41, 0x32, 0, // Modell 2
+    GS, 0x28, 0x6b, 3, 0, 0x31, 0x43, 4, // Punktgröße
+    GS, 0x28, 0x6b, 3, 0, 0x31, 0x45, 0x30, // Fehlerkorrektur L
+    GS, 0x28, 0x6b, laenge & 0xff, laenge >> 8, 0x31, 0x50, 0x30, ...daten,
+    GS, 0x28, 0x6b, 3, 0, 0x31, 0x51, 0x30,
+  ]
+}
+
+export const bonBytes = (b: BonBeleg, art?: Druckart): Uint8Array => alsBytes(bonStueck(b, art))
+
+function alsBytes(stueck: Druckstueck): Uint8Array {
+  const aus: number[] = [ESC, 0x40, ESC, 0x74, 16] // Grundstellung, Zeichensatz WPC1252
+  const schreibe = (text: string): void => { aus.push(...bytes(text), 0x0a) }
+  for (const z of stueck.zeilen) {
+    if (z.art === 'trenner') schreibe('-'.repeat(BREITE))
+    else if (z.art === 'paar' || z.art === 'summe') {
+      const rechts = z.rechts ?? ''
+      if (z.art === 'summe') aus.push(ESC, 0x45, 1)
+      const zeilen = z.links.length + rechts.length + 1 > BREITE ? [z.links, ''] : [z.links]
+      if (zeilen.length > 1) umbrechen(z.links).forEach(schreibe)
+      const letzte = zeilen.length > 1 ? '' : z.links
+      schreibe(letzte + rechts.padStart(BREITE - letzte.length))
+      if (z.art === 'summe') aus.push(ESC, 0x45, 0)
     } else {
-      pushLine(twoCol(pos.bezeichnung, sign + fmt(pos.gesamtpreis)))
+      aus.push(ESC, 0x61, z.art === 'mitte' ? 1 : 0)
+      umbrechen(z.links).forEach(schreibe)
+      aus.push(ESC, 0x61, 0)
     }
-    if (pos.rabatt_pct && pos.rabatt_pct > 0) {
-      pushLine(twoCol(`  Rabatt ${pos.rabatt_pct}%`, `-${fmt(pos.gesamtpreis * pos.rabatt_pct / 100)}`))
-    }
   }
-  pushSep()
-
-  // Gesamt
-  push(...CMD.BOLD_ON)
-  const sign = bon.isRetoure ? '-' : ''
-  pushLine(twoCol('GESAMT', sign + fmt(bon.gesamt)))
-  push(...CMD.BOLD_OFF)
-  pushLine('')
-
-  // MwSt-Aufschlüsselung
-  if (bon.mwst_zeilen.length > 0) {
-    pushLine(twoCol('MwSt%', 'Netto   MwSt   Brutto'))
-    for (const z of bon.mwst_zeilen) {
-      pushLine(twoCol(
-        `${z.satz}%`,
-        `${fmt(z.netto)}  ${fmt(z.mwst)}  ${fmt(z.brutto)}`,
-      ))
-    }
-    pushSep()
-  }
-
-  // Zahlungen
-  for (const z of bon.zahlungen) {
-    pushLine(twoCol(ZAHLUNGSART[z.art], fmt(z.betrag)))
-    if (z.wechselgeld && z.wechselgeld > 0) {
-      pushLine(twoCol('  Wechselgeld', fmt(z.wechselgeld)))
-    }
-    if (z.referenz) pushLine(`  Ref: ${z.referenz}`)
-  }
-
-  // TSE-Block
-  if (bon.tseNr) {
-    pushSep('=')
-    pushLine('TSE-Daten (KassenSichV)')
-    pushLine(`TSE-Nr:     ${bon.tseNr}`)
-    if (bon.tseSerial) pushLine(`Seriennr:   ${bon.tseSerial.slice(0, 30)}`)
-    if (bon.tseSig)    pushLine(`Signatur:   ${bon.tseSig.slice(0, 20)}...`)
-    pushSep('=')
-  }
-
-  // Footer
-  pushLine('')
-  push(...CMD.ALIGN_CENTER)
-  pushLine(bon.isRetoure ? 'Retoure erfolgreich' : 'Vielen Dank fuer Ihren Einkauf!')
-  pushLine('www.valeo-erp.de')
-  pushLine('')
-
-  // Schnitt
-  push(...CMD.LINE_FEED)
-  push(...CMD.LINE_FEED)
-  push(...CMD.LINE_FEED)
-  push(...CMD.CUT_PARTIAL)
-
-  // Alles zusammenfügen
-  const total = chunks.reduce((s, c) => s + c.length, 0)
-  const result = new Uint8Array(total)
-  let offset = 0
-  for (const chunk of chunks) {
-    result.set(chunk, offset)
-    offset += chunk.length
-  }
-  return result
+  if (stueck.qr) aus.push(ESC, 0x61, 1, ...qrBefehl(stueck.qr), 0x0a, ESC, 0x61, 0)
+  aus.push(0x0a, 0x0a, 0x0a, GS, 0x56, 1)
+  return new Uint8Array(aus)
 }
 
-// ── BonDruck-Service ──────────────────────────────────────────────────────────
+// ── Browserdruck ──────────────────────────────────────────────────────────────
 
-export class BonDruckService {
-  private _method: BonDruckMethod = 'none'
-  private _usbDevice: USBDevice | null = null
-  private _usbInterface = 0
-  private _usbEndpoint = 1
-  private _serialPort: SerialPort | null = null
-  private _serialWriter: WritableStreamDefaultWriter<Uint8Array> | null = null
+async function qrSvg(inhalt: string): Promise<string> {
+  const [{ renderToStaticMarkup }, { QRCodeSVG }] = await Promise.all([import('react-dom/server'), import('qrcode.react')])
+  return renderToStaticMarkup(createElement(QRCodeSVG, { value: inhalt, size: 140, level: 'L' }))
+}
 
-  get isConnected(): boolean {
-    return this._method !== 'none' && this._method !== 'browser'
+export const bonHtml = (b: BonBeleg, art?: Druckart): Promise<string> => alsHtml(bonStueck(b, art))
+
+async function alsHtml(stueck: Druckstueck): Promise<string> {
+  const inhalt = stueck.zeilen.map((z) => {
+    if (z.art === 'trenner') return '<hr>'
+    const rechts = z.rechts === undefined ? '' : `<span>${escapeHtml(z.rechts)}</span>`
+    return `<div class="${z.art}"><span>${escapeHtml(z.links)}</span>${rechts}</div>`
+  }).join('')
+  const qr = stueck.qr ? `<div class="mitte">${await qrSvg(stueck.qr)}</div>` : ''
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${escapeHtml(stueck.titel)}</title><style>
+    @page { size: 80mm auto; margin: 4mm; }
+    body { font: 12px 'Courier New', monospace; width: 72mm; margin: 0; color: #000; }
+    hr { border: 0; border-top: 1px dashed #000; }
+    .paar, .summe { display: flex; justify-content: space-between; gap: 8px; }
+    .paar span:first-child { white-space: pre-wrap; } .summe { font-weight: bold; font-size: 15px; }
+    .mitte { text-align: center; } .klein { font-size: 10px; overflow-wrap: anywhere; }
+  </style></head><body>${inhalt}${qr}</body></html>`
+}
+
+/** Eigener Rahmen statt neuem Fenster: kein Popup-Blocker, die Kasse bleibt im Vordergrund. */
+async function browserDruck(stueck: Druckstueck): Promise<void> {
+  const html = await alsHtml(stueck)
+  const rahmen = document.createElement('iframe')
+  rahmen.title = stueck.titel
+  rahmen.setAttribute('aria-hidden', 'true')
+  rahmen.style.cssText = 'position:fixed;width:0;height:0;border:0'
+  rahmen.srcdoc = html
+  await new Promise<void>((fertig, fehler) => {
+    rahmen.onload = () => fertig()
+    rahmen.onerror = () => fehler(new Error('Der Bon konnte nicht zum Druck aufbereitet werden.'))
+    document.body.appendChild(rahmen)
+  })
+  const fenster = rahmen.contentWindow
+  if (!fenster) {
+    rahmen.remove()
+    throw new Error('Der Browser erlaubt keinen Druck.')
+  }
+  fenster.addEventListener('afterprint', () => rahmen.remove())
+  fenster.focus()
+  fenster.print()
+}
+
+// ── Drucker ───────────────────────────────────────────────────────────────────
+
+/** Kein Gerät gewählt ist eine Entscheidung am Gerätedialog, kein Fehler. */
+const abgebrochen = (fehler: unknown): boolean => fehler instanceof DOMException && fehler.name === 'NotFoundError'
+
+export class BonDrucker {
+  private sende: ((_daten: Uint8Array) => Promise<unknown>) | null = null
+
+  get verbunden(): boolean {
+    return this.sende !== null
   }
 
-  get method(): BonDruckMethod {
-    return this._method
-  }
-
-  get label(): string {
-    switch (this._method) {
-      case 'usb':     return 'Drucker verbunden (USB)'
-      case 'serial':  return 'Drucker verbunden (Seriell)'
-      case 'browser': return 'Browser-Druck'
-      default:        return 'Kein Drucker'
-    }
-  }
-
-  /** Verbindung herstellen. Gibt true zurück wenn Hardware-Drucker gefunden. */
-  async connect(): Promise<boolean> {
-    // 1. WebUSB
-    if ('usb' in navigator) {
-      try {
-        const device = await (navigator as Navigator & { usb: USB }).usb.requestDevice({
-          filters: [
-            { vendorId: 0x04b8 }, // Epson
-            { vendorId: 0x0519 }, // Star Micronics
-            { vendorId: 0x0dd4 }, // Bixolon
-            { vendorId: 0x1fc9 }, // Citizen
-          ],
-        })
-        await device.open()
-        await device.selectConfiguration(1)
-        const iface = device.configuration?.interfaces?.[0]
-        if (iface) {
-          await device.claimInterface(iface.interfaceNumber)
-          const ep = iface.alternate.endpoints.find((e) => e.direction === 'out')
-          if (ep) {
-            this._usbInterface = iface.interfaceNumber
-            this._usbEndpoint = ep.endpointNumber
-            this._usbDevice = device
-            this._method = 'usb'
-            return true
-          }
+  /** Bondrucker wählen; `false`, wenn keiner gewählt wurde oder der Browser keine Geräte anbietet. */
+  async verbinden(): Promise<boolean> {
+    const geraete = navigator as GeraeteNavigator
+    try {
+      if (geraete.usb) {
+        const drucker = await geraete.usb.requestDevice({ filters: DRUCKER })
+        await drucker.open()
+        await drucker.selectConfiguration(1)
+        const schnittstelle = drucker.configuration?.interfaces?.[0]
+        const ausgang = schnittstelle?.alternate.endpoints.find((e) => e.direction === 'out')
+        if (!schnittstelle || !ausgang) {
+          await drucker.close()
+          throw new Error('Das gewählte Gerät ist kein Bondrucker.')
         }
-        await device.close()
-      } catch {
-        // User cancelled or no device found
+        await drucker.claimInterface(schnittstelle.interfaceNumber)
+        this.sende = (daten) => drucker.transferOut(ausgang.endpointNumber, daten)
+        return true
       }
+    } catch (fehler) {
+      if (!abgebrochen(fehler)) throw fehler
     }
-
-    // 2. WebSerial
-    if ('serial' in navigator) {
-      try {
-        const port = await (navigator as Navigator & { serial: Serial }).serial.requestPort({
-          filters: [],
-        })
+    try {
+      if (geraete.serial) {
+        const port = await geraete.serial.requestPort({ filters: [] })
         await port.open({ baudRate: 9600 })
-        this._serialWriter = port.writable?.getWriter() ?? null
-        if (this._serialWriter) {
-          this._serialPort = port
-          this._method = 'serial'
-          return true
-        }
-      } catch {
-        // User cancelled or no port
+        const schreiber = port.writable?.getWriter()
+        if (!schreiber) throw new Error('Der serielle Drucker nimmt keine Daten an.')
+        this.sende = (daten) => schreiber.write(daten)
+        return true
       }
+    } catch (fehler) {
+      if (!abgebrochen(fehler)) throw fehler
     }
-
-    // 3. Fallback: Browser-Druck
-    this._method = 'browser'
     return false
   }
 
-  /** Kassenschublade öffnen */
-  async openDrawer(): Promise<void> {
-    const cmd = new Uint8Array([...CMD.INIT, ...CMD.OPEN_DRAWER])
-    await this._send(cmd)
+  /** Bon drucken: am verbundenen Bondrucker, sonst über den Druckdialog des Browsers. */
+  drucken(b: BonBeleg, art?: Druckart): Promise<void> {
+    return this.ausgeben(bonStueck(b, art))
   }
 
-  /** Bon drucken */
-  async print(bon: BonData): Promise<void> {
-    if (this._method === 'browser') {
-      this._printBrowser(bon)
-      return
-    }
-    if (this._method === 'none') {
-      // Auto-fallback to browser
-      this._method = 'browser'
-      this._printBrowser(bon)
-      return
-    }
-    const bytes = buildBonBytes(bon)
-    await this._send(bytes)
+  druckeZBon(z: Tagesabschluss): Promise<void> {
+    return this.ausgeben(zBonStueck(z))
   }
 
-  private async _send(bytes: Uint8Array): Promise<void> {
-    if (this._method === 'usb' && this._usbDevice) {
-      await this._usbDevice.transferOut(this._usbEndpoint, bytes)
-    } else if (this._method === 'serial' && this._serialWriter) {
-      await this._serialWriter.write(bytes)
-    }
+  druckeNotbon(n: Notbon): Promise<void> {
+    return this.ausgeben(notbonStueck(n))
   }
 
-  private _printBrowser(bon: BonData): void {
-    const fmt = (n: number) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(n)
-    const sign = bon.isRetoure ? '-' : ''
-
-    const posHtml = bon.positionen.map((p) => `
-      <tr>
-        <td>${escapeHtml(`${p.menge} × ${p.bezeichnung}`)}${p.rabatt_pct ? ` <small>(-${escapeHtml(p.rabatt_pct)}%)</small>` : ''}</td>
-        <td style="text-align:right">${escapeHtml(`${sign}${fmt(p.gesamtpreis)}`)}</td>
-      </tr>`).join('')
-
-    const zahlHtml = bon.zahlungen.map((z) => `
-      <tr>
-        <td>${escapeHtml(({ bar: 'Bar', ec: 'EC-Karte', paypal: 'PayPal', gift_card: 'Geschenkkarte', b2b: 'B2B' }[z.art]))}</td>
-        <td style="text-align:right">${escapeHtml(fmt(z.betrag))}</td>
-      </tr>${z.wechselgeld ? `<tr><td style="padding-left:1rem">Wechselgeld</td><td style="text-align:right">${escapeHtml(fmt(z.wechselgeld))}</td></tr>` : ''}`).join('')
-
-    const html = `
-      <!DOCTYPE html><html><head><meta charset="utf-8">
-      <style>
-        body { font-family: 'Courier New', monospace; font-size: 12px; width: 80mm; margin: 0 auto; }
-        h2 { text-align: center; font-size: 16px; margin: 4px 0; }
-        table { width: 100%; border-collapse: collapse; }
-        td { padding: 2px 0; }
-        hr { border: 1px dashed #000; }
-        .total { font-weight: bold; font-size: 14px; }
-        .center { text-align: center; }
-        .tse { font-size: 10px; word-break: break-all; }
-      </style></head><body>
-      <h2>${bon.isRetoure ? 'RETOURE' : 'KASSENBON'}</h2>
-      <p class="center">${escapeHtml(bon.filiale ?? 'VALEO Landhandel')}</p>
-      <hr>
-      <table>
-        <tr><td>Bon-Nr:</td><td>${escapeHtml(bon.bonNr)}</td></tr>
-        <tr><td>Datum:</td><td>${escapeHtml(bon.datum.toLocaleString('de-DE'))}</td></tr>
-        <tr><td>Kassierer:</td><td>${escapeHtml(bon.kassierer)}</td></tr>
-      </table>
-      <hr>
-      <table>${posHtml}</table>
-      <hr>
-      <table class="total">
-        <tr><td>GESAMT</td><td style="text-align:right">${escapeHtml(`${sign}${fmt(bon.gesamt)}`)}</td></tr>
-      </table>
-      <hr>
-      <table>${zahlHtml}</table>
-      ${bon.tseNr ? `<hr><p class="tse">TSE-Nr: ${escapeHtml(bon.tseNr)}</p>` : ''}
-      <hr><p class="center">Vielen Dank!</p>
-      </body></html>`
-
-    const w = window.open('', '_blank', 'width=400,height=600')
-    if (w) {
-      w.document.write(html)
-      w.document.close()
-      w.focus()
-      setTimeout(() => { w.print(); w.close() }, 500)
-    }
+  druckeGutschein(g: GutscheinDruck, art?: Druckart): Promise<void> {
+    return this.ausgeben(gutscheinStueck(g, art))
   }
 
-  async disconnect(): Promise<void> {
+  /**
+   * Schublade am Bondrucker öffnen (ESC p, Anschluss 2, 50 ms an, 250 ms aus). `false` ohne verbundenen Bondrucker:
+   * Der Browserdruck kann keine Schublade öffnen, das sagt die Kasse statt eine Öffnung vorzutäuschen.
+   */
+  async schubladeOeffnen(): Promise<boolean> {
+    if (!this.sende) return false
     try {
-      if (this._serialWriter) { this._serialWriter.releaseLock(); this._serialWriter = null }
-      if (this._serialPort) { await this._serialPort.close(); this._serialPort = null }
-      if (this._usbDevice) { await this._usbDevice.close(); this._usbDevice = null }
-    } catch { /* ignore */ }
-    this._method = 'none'
+      await this.sende(new Uint8Array([ESC, 0x70, 0, 25, 125]))
+      return true
+    } catch (fehler) {
+      this.sende = null
+      throw fehler
+    }
+  }
+
+  private async ausgeben(stueck: Druckstueck): Promise<void> {
+    if (!this.sende) return browserDruck(stueck)
+    try {
+      await this.sende(alsBytes(stueck))
+    } catch (fehler) {
+      this.sende = null // Gerät weg: der nächste Versuch druckt über den Browser
+      throw fehler
+    }
   }
 }
 
-// Singleton
-export const bonDruck = new BonDruckService()
+export const bonDrucker = new BonDrucker()

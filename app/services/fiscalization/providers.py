@@ -36,6 +36,10 @@ class FiscalProvider(ABC):
     def finish(self, command: FinishTransactionCommand) -> FiscalTransactionResult: ...
 
     @abstractmethod
+    def cancel(self, command: FinishTransactionCommand) -> FiscalTransactionResult:
+        """Belegabbruch: beendet die begonnene Transaktion ohne Umsatz (AEAO zu § 146a)."""
+
+    @abstractmethod
     def close_cash_point(self, command: CashPointClosingCommand) -> ProviderResult: ...
 
     @abstractmethod
@@ -157,13 +161,13 @@ class FiskalyProvider(_HttpProvider):
         amounts: dict[str, str] = {}
         for line in command.lines:
             # Ein unbekannter Satz wurde bis 27.10.2026 still als Normalsatz signiert.
-            key = DSFINVK_UST_SAETZE.get(line.vat_rate)
+            key = "NULL" if line.gutschein else DSFINVK_UST_SAETZE.get(line.vat_rate)  # Gutschein: nicht steuerbar
             if key is None:
                 raise FiscalProviderError(f"Steuersatz {line.vat_rate} % hat keine DSFinV-K-Zuordnung")
             amounts[key] = str(line.gross_amount + type(line.gross_amount)(amounts.get(key, "0")))
         return {
             "client_id": command.client_id,
-            "type": command.transaction_type,
+            "type": "RECEIPT",  # auch Geldbewegungen; ihre Art steht im eigenen Journal
             "state": state,
             "schema": {
                 "standard_v1": {
@@ -216,6 +220,15 @@ class FiskalyProvider(_HttpProvider):
             json=self._receipt_payload(command, "FINISHED"),
         )
         return self._result(command.transaction_id, "FINISHED", data)
+
+    def cancel(self, command: FinishTransactionCommand) -> FiscalTransactionResult:
+        data = self._request(
+            "PUT",
+            f"{self.sign_base}/tss/{command.cash_register_id}/tx/{command.transaction_id}",
+            headers=self._headers(),
+            json=self._receipt_payload(command, "CANCELLED"),
+        )
+        return self._result(command.transaction_id, "CANCELLED", data)
 
     def close_cash_point(self, command: CashPointClosingCommand) -> ProviderResult:
         data = self._request(
@@ -341,6 +354,9 @@ class SwissbitProvider(_HttpProvider):
     def finish(self, command: FinishTransactionCommand) -> FiscalTransactionResult:
         return self._transaction(command, "FINISHED")
 
+    def cancel(self, command: FinishTransactionCommand) -> FiscalTransactionResult:
+        return self._transaction(command, "CANCELLED")
+
     def close_cash_point(self, command: CashPointClosingCommand) -> ProviderResult:
         raise FiscalProviderError(
             "Swissbit TSE stellt keinen DSFinV-K-Cash-Point-Closing-Service bereit; "
@@ -397,7 +413,7 @@ class SimulationProvider(FiscalProvider):
             serial_number="VALEO-EXPLICIT-SIMULATION",
             qr_code_data=f"V0;SIMULATION;{command.transaction_id};{digest[:24]}",
             started_at=now,
-            finished_at=now if state == "FINISHED" else None,
+            finished_at=now if state in {"FINISHED", "CANCELLED"} else None,
             provider_reference=command.transaction_id,
             raw={"explicit_simulation": True},
             simulated=True,
@@ -408,6 +424,9 @@ class SimulationProvider(FiscalProvider):
 
     def finish(self, command: FinishTransactionCommand) -> FiscalTransactionResult:
         return self._tx(command, "FINISHED")
+
+    def cancel(self, command: FinishTransactionCommand) -> FiscalTransactionResult:
+        return self._tx(command, "CANCELLED")
 
     def close_cash_point(self, command: CashPointClosingCommand) -> ProviderResult:
         if not self.readiness().ready:

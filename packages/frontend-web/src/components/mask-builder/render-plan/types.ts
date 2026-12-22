@@ -170,6 +170,7 @@ export interface RenderFieldPlan {
   createFields?: ScreenFieldDefinition[]
   key: string
   label: string
+  fieldSize?: ScreenFieldDefinition['fieldSize']
   componentKind: RenderComponentKind
   dataPath: string
   tabKey?: string

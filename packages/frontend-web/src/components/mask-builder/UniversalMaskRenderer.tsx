@@ -167,6 +167,7 @@ function renderLegacyFields(
           {
             key: field.key,
             label: field.label,
+            fieldSize: field.fieldSize,
             componentKind: field.type === 'table' && field.rowFields === undefined && field.tableEditing === undefined ? 'text' : field.type,
             dataPath: field.key,
             order: index,
@@ -460,7 +461,7 @@ function RenderFromPlan({
       <SpecializedComponentHost specialized={plan.specialized} plan={plan} onAction={dispatchAction} />
       {plan.sourceProposals ? <SourceProposalRenderer context={effectivePayload[plan.sourceProposals.contextKey]} /> : null}
 
-      {deriveColumns || plan.specialized?.type === 'intake' || plan.specialized?.type === 'weighing' || plan.specialized?.type === 'finance_workbench' || plan.specialized?.type === 'feed_workbench' || plan.specialized?.type === 'admin_workbench' || plan.specialized?.type === 'agrar_workbench' || plan.specialized?.type === 'lager_workbench' || plan.specialized?.type === 'pricing_workbench' || plan.specialized?.type === 'fleet_workbench' ? null : (
+      {deriveColumns || plan.specialized?.type === 'intake' || plan.specialized?.type === 'weighing' || plan.specialized?.type === 'finance_workbench' || plan.specialized?.type === 'feed_workbench' || plan.specialized?.type === 'admin_workbench' || plan.specialized?.type === 'agrar_workbench' || plan.specialized?.type === 'lager_workbench' || plan.specialized?.type === 'pricing_workbench' || plan.specialized?.type === 'fleet_workbench' || plan.specialized?.type === 'pos_workbench' ? null : (
         <>
       <FastFormRenderer
         fieldKeys={plan.rootFieldKeys}

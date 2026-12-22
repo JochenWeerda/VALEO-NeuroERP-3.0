@@ -225,6 +225,7 @@ _UMSATZ_JE_ZAHLART = """
     CROSS JOIN LATERAL jsonb_each_text(COALESCE(t.payment_breakdown, '{}'::jsonb))
         AS z(schluessel, wert)
     WHERE t.tenant_id = :tid AND t.business_date = :tag
+      AND t.transaction_type NOT IN ('ANFANGSBESTAND', 'EINLAGE', 'ENTNAHME')
     GROUP BY z.schluessel
     ORDER BY z.schluessel
 """
@@ -233,15 +234,16 @@ _UMSATZ_JE_ZAHLART = """
 #: Vorgaenge und — fachlich das Wichtigste — wie viele davon **nicht**
 #: abgeschlossen sind. Ein Z-Bon ueber unfertige Vorgaenge ist kein Abschluss.
 _TAGESKENNZAHLEN = """
-    SELECT COALESCE(SUM(gross_total), 0) AS brutto,
-           COUNT(*)                      AS vorgaenge,
-           COUNT(*) FILTER (WHERE state <> 'FINISHED') AS unfertig
+    SELECT COALESCE(SUM(gross_total) FILTER (WHERE transaction_type NOT IN
+               ('ANFANGSBESTAND', 'EINLAGE', 'ENTNAHME')), 0) AS brutto,
+           COUNT(*) FILTER (WHERE transaction_type NOT IN ('ANFANGSBESTAND', 'EINLAGE', 'ENTNAHME')) AS vorgaenge,
+           COUNT(*) FILTER (WHERE state NOT IN ('FINISHED', 'CANCELLED')) AS unfertig
     FROM domain_docflow.pos_fiscal_transactions
     WHERE tenant_id = :tid AND business_date = :tag
 """
 
 #: Ob der Tag abgeschlossen ist, weiss der Tagesabschluss
-#: (``POST /pos/tagesabschluss`` schreibt ``domain_pos.pos_tagesabschluesse``) —
+#: (``app/services/pos_kassentag.py`` schreibt ``domain_pos.pos_tagesabschluesse``) —
 #: nicht der Bericht, der ihn anzeigt. Vorher stand im Z-Bon ``closed: True``
 #: als Zuweisung.
 _ABSCHLUSS_STAND = """

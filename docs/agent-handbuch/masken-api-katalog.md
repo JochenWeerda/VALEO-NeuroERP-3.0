@@ -4,14 +4,14 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (844 Masken).
+> Generiert aus `app/core/screen_definitions.py` (845 Masken).
 
 ## Übersicht
 
@@ -620,7 +620,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `inbox` | Posteingang | dms-compliance | niedrig | — | `GET /api/v1/masks/inbox/agent-contract` |
 | `inventory-reports` | Inventory reports | workspace | niedrig | — | `GET /api/v1/masks/inventory-reports/agent-contract` |
 | `inventory/epcis` | Index | inventory | niedrig | — | `GET /api/v1/masks/inventory/epcis/agent-contract` |
-| `kasse/tagesabschluss` | Tagesabschluss | kasse | niedrig | — | `GET /api/v1/masks/kasse/tagesabschluss/agent-contract` |
+| `kasse/tagesabschluss` | Tagesabschlüsse | kasse | niedrig | — | `GET /api/v1/masks/kasse/tagesabschluss/agent-contract` |
 | `konditionen/konditionssystem` | Konditionssystem | agrar | mittel | — | `GET /api/v1/masks/konditionen/konditionssystem/agent-contract` |
 | `kontrakt-liste/abrechnung` | Abrechnung | agrar | niedrig | — | `GET /api/v1/masks/kontrakt-liste/abrechnung/agent-contract` |
 | `kontrakt-liste/alarme` | Kontrakt-Alarme | agrar | niedrig | — | `GET /api/v1/masks/kontrakt-liste/alarme/agent-contract` |
@@ -716,15 +716,16 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `portal/vertraege` | Verträge | portal | niedrig | — | `GET /api/v1/masks/portal/vertraege/agent-contract` |
 | `portal/whatsapp-simulator` | Whatsapp simulator | portal | niedrig | — | `GET /api/v1/masks/portal/whatsapp-simulator/agent-contract` |
 | `portal/zertifikate` | Zertifikate | portal | niedrig | — | `GET /api/v1/masks/portal/zertifikate/agent-contract` |
-| `pos/customer-display` | Customer display | pos | niedrig | — | `GET /api/v1/masks/pos/customer-display/agent-contract` |
-| `pos/gift-cards` | Gift cards | pos | niedrig | — | `GET /api/v1/masks/pos/gift-cards/agent-contract` |
+| `pos/customer-display` | Kundenanzeige | pos | niedrig | — | `GET /api/v1/masks/pos/customer-display/agent-contract` |
+| `pos/gift-cards` | Gutscheine | pos | niedrig | — | `GET /api/v1/masks/pos/gift-cards/agent-contract` |
+| `pos/klaerfaelle` | Klärliste Kasse | pos | niedrig | — | `GET /api/v1/masks/pos/klaerfaelle/agent-contract` |
 | `pos/promotionen` | Promotionen | pos | niedrig | — | `GET /api/v1/masks/pos/promotionen/agent-contract` |
 | `pos/rabatte` | Rabatte | pos | niedrig | — | `GET /api/v1/masks/pos/rabatte/agent-contract` |
-| `pos/retoure` | Retoure | pos | niedrig | — | `GET /api/v1/masks/pos/retoure/agent-contract` |
-| `pos/suspended-sales` | Suspended sales | pos | niedrig | — | `GET /api/v1/masks/pos/suspended-sales/agent-contract` |
-| `pos/tagesabschluss-enhanced` | Tagesabschluss enhanced | pos | niedrig | — | `GET /api/v1/masks/pos/tagesabschluss-enhanced/agent-contract` |
-| `pos/terminal` | Terminal | pos | niedrig | — | `GET /api/v1/masks/pos/terminal/agent-contract` |
-| `pos/tse-journal` | Tse journal | pos | niedrig | — | `GET /api/v1/masks/pos/tse-journal/agent-contract` |
+| `pos/retoure` | Rückgaben und Stornos | pos | niedrig | — | `GET /api/v1/masks/pos/retoure/agent-contract` |
+| `pos/suspended-sales` | Offene Bons | pos | niedrig | — | `GET /api/v1/masks/pos/suspended-sales/agent-contract` |
+| `pos/tagesabschluss-enhanced` | Tagesabschlüsse | pos | niedrig | — | `GET /api/v1/masks/pos/tagesabschluss-enhanced/agent-contract` |
+| `pos/terminal` | Kasse | pos | mittel | — | `GET /api/v1/masks/pos/terminal/agent-contract` |
+| `pos/tse-journal` | TSE-Journal | pos | niedrig | — | `GET /api/v1/masks/pos/tse-journal/agent-contract` |
 | `pos/uebernahme-kasse` | Uebernahme kasse | pos | niedrig | — | `GET /api/v1/masks/pos/uebernahme-kasse/agent-contract` |
 | `preise/historie` | Historie | preise | niedrig | — | `GET /api/v1/masks/preise/historie/agent-contract` |
 | `preise/individualpreise` | Neuer Individualpreis [PRI] | preise | niedrig | — | `GET /api/v1/masks/preise/individualpreise/agent-contract` |
@@ -16462,7 +16463,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ### `fibu/kassenbuch-liste` — Kassenbuch
 
-**Zweck:** Kassenbuch und Tagesabschluesse finden.
+**Zweck:** Kassenbuch: Anfangsbestand, Einnahmen, Einlagen, Entnahmen und Endbestand je Kassentag.
 
 | | |
 |---|---|
@@ -16474,7 +16475,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/kasse/tagesabschluss/aktuell`
+- `list` → `/api/v1/pos/kassentag/abschluesse`
 
 **MCP-Tools (Domäne):**
 
@@ -16484,7 +16485,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Ist der heutige Abschluss offen?
+- Zeige das Kassenbuch dieses Monats.
 
 **Actions:**
 
@@ -20216,9 +20217,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ## Domäne: kasse
 
-### `kasse/tagesabschluss` — Tagesabschluss
+### `kasse/tagesabschluss` — Tagesabschlüsse
 
-**Zweck:** Tagesabschluss im kasse-Bereich finden und auswerten.
+**Zweck:** Tagesabschlüsse der Kasse mit Umsatz, Zählung und Differenz nachvollziehen.
 
 | | |
 |---|---|
@@ -20230,11 +20231,11 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/kasse/tagesabschluss/aktuell`
+- `list` → `/api/v1/pos/kassentag/abschluesse`
 
 **Beispiel-Prompts:**
 
-- Zeige Tagesabschluss.
+- Zeige die Tagesabschlüsse mit Kassendifferenz.
 - Filtere die Liste.
 
 **Actions:**
@@ -25248,9 +25249,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ## Domäne: pos
 
-### `pos/customer-display` — Customer display
+### `pos/customer-display` — Kundenanzeige
 
-**Zweck:** Customer display im pos-Bereich finden und auswerten.
+**Zweck:** Dem Kunden Positionen, Summe und Rückgeld des laufenden Bons zeigen.
 
 | | |
 |---|---|
@@ -25260,26 +25261,15 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | Rollout-Route | `/mask-rollout/pos__customer-display/:entityId` |
 | Adapter | `native` (temporary=nein) |
 
-**Data Sources:**
-
-- `list` → `/api/v1/pos/dsfinvk/export`
-
 **Beispiel-Prompts:**
 
-- Zeige Customer display.
-- Filtere die Liste.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+- Öffne die Kundenanzeige.
 
 ---
 
-### `pos/gift-cards` — Gift cards
+### `pos/gift-cards` — Gutscheine
 
-**Zweck:** Gift cards im pos-Bereich finden und auswerten.
+**Zweck:** Verkaufte Gutscheine finden: Restwert, Frist und ob sie noch einlösbar sind.
 
 | | |
 |---|---|
@@ -25291,11 +25281,40 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/pos/dsfinvk/export`
+- `list` → `/api/v1/pos/gutscheine`
 
 **Beispiel-Prompts:**
 
-- Zeige Gift cards.
+- Zeige offene Gutscheine.
+- Filtere die Liste.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `pos/klaerfaelle` — Klärliste Kasse
+
+**Zweck:** Notbons aus dem Netzausfall prüfen: abweichende Preise, fehlender Sachkundenachweis, falscher Kassentag.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/pos/klaerfaelle/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/pos/klaerfaelle/agent-contract` |
+| Readiness | `GET /api/v1/masks/pos/klaerfaelle/readiness` |
+| Rollout-Route | `/mask-rollout/pos__klaerfaelle/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/pos/klaerfaelle?offen=false`
+
+**Beispiel-Prompts:**
+
+- Zeige offene Klärfälle der Kasse.
 - Filtere die Liste.
 
 **Actions:**
@@ -25364,9 +25383,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `pos/retoure` — Retoure
+### `pos/retoure` — Rückgaben und Stornos
 
-**Zweck:** Retoure im pos-Bereich finden und auswerten.
+**Zweck:** Rückgaben und Stornos der Kasse mit Grund und Originalbon nachvollziehen.
 
 | | |
 |---|---|
@@ -25378,11 +25397,11 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/pos/dsfinvk/export`
+- `list` → `/api/v1/pos/verkauf/bons?art=ruecknahme&limit=200`
 
 **Beispiel-Prompts:**
 
-- Zeige Retoure.
+- Zeige die Rückgaben von heute.
 - Filtere die Liste.
 
 **Actions:**
@@ -25393,9 +25412,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `pos/suspended-sales` — Suspended sales
+### `pos/suspended-sales` — Offene Bons
 
-**Zweck:** Suspended sales im pos-Bereich finden und auswerten.
+**Zweck:** Offene Bons vor dem Tagesabschluss finden.
 
 | | |
 |---|---|
@@ -25407,11 +25426,11 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/pos/dsfinvk/export`
+- `list` → `/api/v1/pos/verkauf/offene`
 
 **Beispiel-Prompts:**
 
-- Zeige Suspended sales.
+- Welche Bons sind noch offen?
 - Filtere die Liste.
 
 **Actions:**
@@ -25422,9 +25441,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `pos/tagesabschluss-enhanced` — Tagesabschluss enhanced
+### `pos/tagesabschluss-enhanced` — Tagesabschlüsse
 
-**Zweck:** Tagesabschluss enhanced im pos-Bereich finden und auswerten.
+**Zweck:** Tagesabschlüsse der Kasse mit Umsatz, Zählung und Differenz nachvollziehen.
 
 | | |
 |---|---|
@@ -25436,11 +25455,11 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/pos/dsfinvk/status`
+- `list` → `/api/v1/pos/kassentag/abschluesse`
 
 **Beispiel-Prompts:**
 
-- Zeige Tagesabschluss enhanced.
+- Zeige die Tagesabschlüsse mit Kassendifferenz.
 - Filtere die Liste.
 
 **Actions:**
@@ -25451,9 +25470,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `pos/terminal` — Terminal
+### `pos/terminal` — Kasse
 
-**Zweck:** Terminal im pos-Bereich finden und auswerten.
+**Zweck:** Ware am Tresen bar oder mit Karte verkaufen, signierten Bon ausgeben.
 
 | | |
 |---|---|
@@ -25465,24 +25484,38 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/pos/dsfinvk/export`
+- `offene` → `/api/v1/pos/verkauf/offene`
+- `kassentag` → `/api/v1/pos/kassentag`
+- `kacheln` → `/api/v1/pos/verkauf/kacheln`
 
 **Beispiel-Prompts:**
 
-- Zeige Terminal.
-- Filtere die Liste.
+- Öffne die Kasse.
+- Zeige geparkte Bons.
 
 **Actions:**
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
-| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+| `bon_beginnen` | Bon beginnen | moderate | nein | `/api/v1/pos/verkauf` |
+| `positionen_setzen` | Positionen ändern | moderate | nein | `/api/v1/pos/verkauf/{bon_id}/positionen` |
+| `kunde_setzen` | Kunde zuordnen | moderate | nein | `/api/v1/pos/verkauf/{bon_id}/kunde` |
+| `sachkunde_vorlage` | Sachkundenachweis erfassen | moderate | nein | `/api/v1/pos/verkauf/{bon_id}/sachkunde-vorlage` |
+| `bon_parken` | Bon parken | moderate | nein | `/api/v1/pos/verkauf/{bon_id}/parken` |
+| `bon_abbrechen` | Bon abbrechen | moderate | nein | `/api/v1/pos/verkauf/{bon_id}/abbrechen` |
+| `bon_abschliessen` | Bezahlen | moderate | nein | `/api/v1/pos/verkauf/{bon_id}/abschliessen` |
+| `ruecknahme_buchen` | Rückgabe oder Storno buchen | moderate | nein | `/api/v1/pos/verkauf/{bon_id}/ruecknahme` |
+| `ruecknahme_fortsetzen` | Rücknahme abschließen | moderate | nein | `/api/v1/pos/verkauf/{bon_id}/ruecknahme-fortsetzen` |
+| `kasse_oeffnen` | Kasse öffnen | moderate | nein | `/api/v1/pos/kassentag/oeffnen` |
+| `kassenbewegung_buchen` | Einlage oder Entnahme buchen | moderate | nein | `/api/v1/pos/kassentag/bewegungen` |
+| `kassenbewegung_signieren` | Signatur nachholen | moderate | nein | `/api/v1/pos/kassentag/bewegungen/{bewegung_id}/signieren` |
+| `kassentag_abschliessen` | Tagesabschluss | moderate | nein | `/api/v1/pos/kassentag/abschliessen` |
 
 ---
 
-### `pos/tse-journal` — Tse journal
+### `pos/tse-journal` — TSE-Journal
 
-**Zweck:** Tse journal im pos-Bereich finden und auswerten.
+**Zweck:** Signierte Kassenvorgänge mit Signaturzähler und Seriennummer der TSE prüfen.
 
 | | |
 |---|---|
@@ -25494,11 +25527,11 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/pos/dsfinvk/export`
+- `list` → `/api/v1/pos/kassentag/journal?limit=500`
 
 **Beispiel-Prompts:**
 
-- Zeige Tse journal.
+- Zeige Vorgänge ohne abgeschlossene Signatur.
 - Filtere die Liste.
 
 **Actions:**

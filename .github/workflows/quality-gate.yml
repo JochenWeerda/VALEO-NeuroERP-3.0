@@ -554,7 +554,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pip-audit
-          pip-audit -r requirements.txt
+          # Der Scanner meldet alles; ueber die Freigabe entscheidet nur das gepruefte Register
+          # (config/security/dependency-decisions.json): unerreichbar belegt, hoechstens 90 Tage, nie bei vorhandenem Fix.
+          set +e
+          pip-audit -r requirements.txt --format json --output pip-audit-gate.json
+          set -e
+          python scripts/security_dependency_gate.py --report pip-audit-gate.json --manifest requirements.txt --output pip-audit-decision.json
 
       - name: Setup Node.js
         uses: actions/setup-node@v7

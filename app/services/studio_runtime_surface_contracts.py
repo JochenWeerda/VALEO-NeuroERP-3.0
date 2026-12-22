@@ -34,6 +34,7 @@ SPECIALIZED_SCREENS = {
     "lager_workbench": frozenset({"lager/materialfluss"}),
     "pricing_workbench": frozenset({"konditionen/konditionssystem"}),
     "fleet_workbench": frozenset({"fuhrpark/fahrzeug-vertiefung"}),
+    "pos_workbench": frozenset({"pos/terminal", "pos/customer-display"}),
 }
 
 

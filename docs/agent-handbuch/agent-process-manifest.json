@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21",
+  "generatedAt": "2026-12-22",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -20575,7 +20575,7 @@
     },
     {
       "mask_id": "kasse/tagesabschluss",
-      "title": "Tagesabschluss",
+      "title": "Tagesabschlüsse",
       "domain": "kasse",
       "process_keys": [],
       "rollout_route": "/mask-rollout/kasse__tagesabschluss/:entityId",
@@ -25415,13 +25415,27 @@
     },
     {
       "mask_id": "pos/customer-display",
-      "title": "Customer display",
+      "title": "Kundenanzeige",
       "domain": "pos",
       "process_keys": [],
       "rollout_route": "/mask-rollout/pos__customer-display/:entityId",
       "agent_contract_url": "/api/v1/masks/pos/customer-display/agent-contract",
       "screen_definition_url": "/api/v1/masks/pos/customer-display/screen-definition",
       "readiness_url": "/api/v1/masks/pos/customer-display/readiness",
+      "risk_summary": "low",
+      "actions": [],
+      "sensitive_fields": [],
+      "mcp_tool_ids": []
+    },
+    {
+      "mask_id": "pos/gift-cards",
+      "title": "Gutscheine",
+      "domain": "pos",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/pos__gift-cards/:entityId",
+      "agent_contract_url": "/api/v1/masks/pos/gift-cards/agent-contract",
+      "screen_definition_url": "/api/v1/masks/pos/gift-cards/screen-definition",
+      "readiness_url": "/api/v1/masks/pos/gift-cards/readiness",
       "risk_summary": "low",
       "actions": [
         {
@@ -25440,14 +25454,14 @@
       "mcp_tool_ids": []
     },
     {
-      "mask_id": "pos/gift-cards",
-      "title": "Gift cards",
+      "mask_id": "pos/klaerfaelle",
+      "title": "Klärliste Kasse",
       "domain": "pos",
       "process_keys": [],
-      "rollout_route": "/mask-rollout/pos__gift-cards/:entityId",
-      "agent_contract_url": "/api/v1/masks/pos/gift-cards/agent-contract",
-      "screen_definition_url": "/api/v1/masks/pos/gift-cards/screen-definition",
-      "readiness_url": "/api/v1/masks/pos/gift-cards/readiness",
+      "rollout_route": "/mask-rollout/pos__klaerfaelle/:entityId",
+      "agent_contract_url": "/api/v1/masks/pos/klaerfaelle/agent-contract",
+      "screen_definition_url": "/api/v1/masks/pos/klaerfaelle/screen-definition",
+      "readiness_url": "/api/v1/masks/pos/klaerfaelle/readiness",
       "risk_summary": "low",
       "actions": [
         {
@@ -25519,7 +25533,7 @@
     },
     {
       "mask_id": "pos/retoure",
-      "title": "Retoure",
+      "title": "Rückgaben und Stornos",
       "domain": "pos",
       "process_keys": [],
       "rollout_route": "/mask-rollout/pos__retoure/:entityId",
@@ -25545,7 +25559,7 @@
     },
     {
       "mask_id": "pos/suspended-sales",
-      "title": "Suspended sales",
+      "title": "Offene Bons",
       "domain": "pos",
       "process_keys": [],
       "rollout_route": "/mask-rollout/pos__suspended-sales/:entityId",
@@ -25571,7 +25585,7 @@
     },
     {
       "mask_id": "pos/tagesabschluss-enhanced",
-      "title": "Tagesabschluss enhanced",
+      "title": "Tagesabschlüsse",
       "domain": "pos",
       "process_keys": [],
       "rollout_route": "/mask-rollout/pos__tagesabschluss-enhanced/:entityId",
@@ -25597,25 +25611,157 @@
     },
     {
       "mask_id": "pos/terminal",
-      "title": "Terminal",
+      "title": "Kasse",
       "domain": "pos",
       "process_keys": [],
       "rollout_route": "/mask-rollout/pos__terminal/:entityId",
       "agent_contract_url": "/api/v1/masks/pos/terminal/agent-contract",
       "screen_definition_url": "/api/v1/masks/pos/terminal/screen-definition",
       "readiness_url": "/api/v1/masks/pos/terminal/readiness",
-      "risk_summary": "low",
+      "risk_summary": "medium",
       "actions": [
         {
-          "key": "export",
-          "label": "CSV-Export",
-          "dangerLevel": "safe",
+          "key": "bon_beginnen",
+          "label": "Bon beginnen",
+          "dangerLevel": "moderate",
           "humanApprovalRequired": false,
           "requiresConfirmation": false,
-          "permission": null,
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/verkauf",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "positionen_setzen",
+          "label": "Positionen ändern",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/positionen",
+          "method": "PUT",
+          "stubReason": null
+        },
+        {
+          "key": "kunde_setzen",
+          "label": "Kunde zuordnen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/kunde",
+          "method": "PUT",
+          "stubReason": null
+        },
+        {
+          "key": "sachkunde_vorlage",
+          "label": "Sachkundenachweis erfassen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/sachkunde-vorlage",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "bon_parken",
+          "label": "Bon parken",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/parken",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "bon_abbrechen",
+          "label": "Bon abbrechen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/abbrechen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "bon_abschliessen",
+          "label": "Bezahlen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/abschliessen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "ruecknahme_buchen",
+          "label": "Rückgabe oder Storno buchen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/ruecknahme",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "ruecknahme_fortsetzen",
+          "label": "Rücknahme abschließen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/ruecknahme-fortsetzen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "kasse_oeffnen",
+          "label": "Kasse öffnen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/kassentag/oeffnen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "kassenbewegung_buchen",
+          "label": "Einlage oder Entnahme buchen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/kassentag/bewegungen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "kassenbewegung_signieren",
+          "label": "Signatur nachholen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/kassentag/bewegungen/{bewegung_id}/signieren",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "kassentag_abschliessen",
+          "label": "Tagesabschluss",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/kassentag/abschliessen",
+          "method": "POST",
+          "stubReason": null
         }
       ],
       "sensitive_fields": [],
@@ -25623,7 +25769,7 @@
     },
     {
       "mask_id": "pos/tse-journal",
-      "title": "Tse journal",
+      "title": "TSE-Journal",
       "domain": "pos",
       "process_keys": [],
       "rollout_route": "/mask-rollout/pos__tse-journal/:entityId",

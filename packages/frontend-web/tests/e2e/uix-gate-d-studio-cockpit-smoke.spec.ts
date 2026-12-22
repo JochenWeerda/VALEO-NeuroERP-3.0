@@ -26,6 +26,7 @@ type CockpitCase = {
   specializedType?:
     | 'pricing_workbench'
     | 'fleet_workbench'
+    | 'pos_workbench'
     | 'lager_workbench'
     | 'agrar_workbench'
     | 'finance_workbench'
@@ -2393,7 +2394,14 @@ const COCKPIT_CASES: CockpitCase[] = [
     path: '/pos/terminal',
     screenId: 'pos/terminal',
     testId: 'screen-pos/terminal',
-    title: 'Terminal',
+    title: 'Kasse',
+    specializedType: 'pos_workbench',
+    specializedFields: [
+      { key: 'nummer', label: 'Bonnummer' },
+      { key: 'gesamt', label: 'Gesamtbetrag' },
+      { key: 'rueckgeld', label: 'Rückgeld' },
+    ],
+    specializedLandmark: 'Kasse Arbeitsbereich',
   },
   {
     label: 'service/rueckmeldung',

@@ -3177,6 +3177,24 @@
         ]
       ]
     },
+    "pos/klaerfaelle": {
+      "pos.verkauf.write": [
+        [
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
+    "pos/terminal": {
+      "pos.verkauf.write": [
+        [
+          "SALES_ADMIN",
+          "SALES_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "preise/individualpreise": {
       "preise.individualpreis.create": [
         [

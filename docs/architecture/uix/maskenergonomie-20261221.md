@@ -521,6 +521,8 @@ Die bisher verbreitete Aufteilung einer vollständigen Bildschirmbreite in drei 
 
 Die Feldgrößenklasse darf die tatsächliche fachliche Eingabelänge nicht begrenzen.
 
+Umsetzungsstand 21.12.2026: Der typisierte Generatorvertrag und seine mobile Rückfallregel sind im Paket `M2-SEMANTISCHE-FELDGROESSEN-20261221` umgesetzt. Details und kalibrierte Bedienreserven stehen im [Vertrag semantische Feldgrößen](semantic-field-sizes.md). Eine automatische Migration bestehender Masken ist davon ausdrücklich getrennt.
+
 ## 7.5 Vertikale Anordnung
 
 Empfohlen werden folgende Testwerte.

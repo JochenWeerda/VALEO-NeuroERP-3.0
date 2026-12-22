@@ -119,10 +119,10 @@
     "app/seeds/inventory_seed.py:20"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1555",
-    "app/api/v1/endpoints/compat.py:1562",
-    "app/api/v1/endpoints/compat.py:1569",
-    "app/api/v1/endpoints/compat.py:1592"
+    "app/api/v1/endpoints/compat.py:1554",
+    "app/api/v1/endpoints/compat.py:1561",
+    "app/api/v1/endpoints/compat.py:1568",
+    "app/api/v1/endpoints/compat.py:1591"
    ],
    "gemeinsam_stellen": [],
    "daten": {
@@ -324,10 +324,10 @@
     "app/seeds/inventory_seed.py:20"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1555",
-    "app/api/v1/endpoints/compat.py:1562",
-    "app/api/v1/endpoints/compat.py:1569",
-    "app/api/v1/endpoints/compat.py:1592"
+    "app/api/v1/endpoints/compat.py:1554",
+    "app/api/v1/endpoints/compat.py:1561",
+    "app/api/v1/endpoints/compat.py:1568",
+    "app/api/v1/endpoints/compat.py:1591"
    ],
    "gemeinsam_stellen": [],
    "daten": {
@@ -355,6 +355,7 @@
    ],
    "leser": [
     "app/agrar/feldbuch/sachkunde.py",
+    "app/api/v1/endpoints/pos_notbetrieb.py",
     "app/api/v1/endpoints/psm_sachkunde.py",
     "app/api/v1/schemas/agrar.py",
     "app/core/belegkommandos.py",
@@ -363,7 +364,8 @@
     "app/infrastructure/models/__init__.py",
     "app/infrastructure/models/agrar_models.py",
     "app/services/compliance_vvvo_sachkunde_service.py",
-    "app/services/docflow_belegadapter.py"
+    "app/services/docflow_belegadapter.py",
+    "app/services/pos_notbetrieb.py"
    ],
    "schreiber": [
     "app/api/v1/endpoints/compliance.py",
@@ -374,7 +376,8 @@
     "app/core/screen_definitions_listen.py",
     "app/services/calendar_projection_service.py",
     "app/services/docflow_service.py",
-    "app/services/pdf_service.py"
+    "app/services/pdf_service.py",
+    "app/services/pos_verkauf.py"
    ],
    "worker": [],
    "identitaet": {
@@ -1092,7 +1095,6 @@
     "app/core/customer_master_profile.py",
     "app/core/flow_spine_registry.py",
     "app/core/public_kunden_mandant.py",
-    "app/core/screen_definitions_domain_batch15.py",
     "app/core/screen_definitions_finance_capture.py",
     "app/crm/__init__.py",
     "app/domains/crm/domain/entities/__init__.py",
@@ -1143,6 +1145,7 @@
     "app/services/portal_intelligence_service.py",
     "app/services/portal_lohndienst_service.py",
     "app/services/portal_tenant_directory.py",
+    "app/services/pos_verkauf.py",
     "app/services/psm_sachkunde.py",
     "app/services/saatgut_aufzeichnungen.py",
     "app/services/sales_credit_service.py",
@@ -1235,10 +1238,10 @@
     "services/crm-core/app/api/v1/endpoints/leads.py:127"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1555",
-    "app/api/v1/endpoints/compat.py:1562",
-    "app/api/v1/endpoints/compat.py:1569",
-    "app/api/v1/endpoints/compat.py:1592",
+    "app/api/v1/endpoints/compat.py:1554",
+    "app/api/v1/endpoints/compat.py:1561",
+    "app/api/v1/endpoints/compat.py:1568",
+    "app/api/v1/endpoints/compat.py:1591",
     "app/services/mcp_execution_service.py:3138",
     "modules/agrar/services/tax_profile_service.py:159",
     "modules/agrar/services/tax_profile_service.py:175"
@@ -1397,10 +1400,10 @@
     "services/crm-core/app/api/v1/endpoints/leads.py:127"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1555",
-    "app/api/v1/endpoints/compat.py:1562",
-    "app/api/v1/endpoints/compat.py:1569",
-    "app/api/v1/endpoints/compat.py:1592",
+    "app/api/v1/endpoints/compat.py:1554",
+    "app/api/v1/endpoints/compat.py:1561",
+    "app/api/v1/endpoints/compat.py:1568",
+    "app/api/v1/endpoints/compat.py:1591",
     "app/services/mcp_execution_service.py:3138"
    ],
    "gemeinsam_stellen": [
@@ -1504,10 +1507,10 @@
     "services/crm-core/app/api/v1/endpoints/leads.py:127"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1555",
-    "app/api/v1/endpoints/compat.py:1562",
-    "app/api/v1/endpoints/compat.py:1569",
-    "app/api/v1/endpoints/compat.py:1592",
+    "app/api/v1/endpoints/compat.py:1554",
+    "app/api/v1/endpoints/compat.py:1561",
+    "app/api/v1/endpoints/compat.py:1568",
+    "app/api/v1/endpoints/compat.py:1591",
     "app/services/mcp_execution_service.py:3138"
    ],
    "gemeinsam_stellen": [
@@ -1736,10 +1739,10 @@
     "app/finance/router.py:431"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1555",
-    "app/api/v1/endpoints/compat.py:1562",
-    "app/api/v1/endpoints/compat.py:1569",
-    "app/api/v1/endpoints/compat.py:1592",
+    "app/api/v1/endpoints/compat.py:1554",
+    "app/api/v1/endpoints/compat.py:1561",
+    "app/api/v1/endpoints/compat.py:1568",
+    "app/api/v1/endpoints/compat.py:1591",
     "app/services/mcp_execution_service.py:3138"
    ],
    "gemeinsam_stellen": [
@@ -2783,6 +2786,7 @@
     "app/api/v1/endpoints/eudr_register.py",
     "app/api/v1/endpoints/export_service.py",
     "app/api/v1/endpoints/inventory_operations.py",
+    "app/api/v1/endpoints/pos_verkauf.py",
     "app/api/v1/endpoints/saatgutberatung.py",
     "app/api/v1/endpoints/vat_return_export.py",
     "app/api/v1/schemas/eudr_register_schemas.py",
@@ -2820,10 +2824,12 @@
     "app/services/eudr_register_service.py",
     "app/services/feed_produktion_lifecycle_service.py",
     "app/services/lagergeld_rechnung.py",
+    "app/services/pos_ruecknahme.py",
     "app/services/report_print_service.py",
     "app/services/saatgut_aufzeichnungen.py",
     "app/services/saatgut_position.py",
     "app/services/saatgutberatung.py",
+    "app/services/scancode.py",
     "services/ai/app/api/v1/endpoints/agents.py",
     "services/ki-usability/app/services/action_registry.py"
    ],
@@ -2853,6 +2859,7 @@
     "app/services/harvest_acceptance_service.py",
     "app/services/inventory_compat_service.py",
     "app/services/l3_report_catalog_service.py",
+    "app/services/pos_verkauf.py",
     "app/services/warehouse_service.py",
     "modules/agrar/services/partie_service.py",
     "services/ki-usability/app/services/intent_resolver.py"
@@ -2863,7 +2870,7 @@
     "kopfzeile": 1,
     "nutzlast": 1,
     "standardmandant": 3,
-    "token": 17
+    "token": 18
    },
    "standardmandant_stellen": [
     "app/api/v1/endpoints/compliance.py:727",
@@ -2871,10 +2878,10 @@
     "app/infrastructure/models/futtermittel_models.py:92"
    ],
    "null_stellen": [
-    "app/api/v1/endpoints/compat.py:1555",
-    "app/api/v1/endpoints/compat.py:1562",
-    "app/api/v1/endpoints/compat.py:1569",
-    "app/api/v1/endpoints/compat.py:1592"
+    "app/api/v1/endpoints/compat.py:1554",
+    "app/api/v1/endpoints/compat.py:1561",
+    "app/api/v1/endpoints/compat.py:1568",
+    "app/api/v1/endpoints/compat.py:1591"
    ],
    "gemeinsam_stellen": [
     "app/finance/steuerschluessel.py:293"

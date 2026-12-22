@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 version: 3.0.0
 description: Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Beschreibungen sind aus den Modul-Docstrings extrahiert.
 ---
@@ -287,7 +287,6 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `job_runner` | Job Runner API. |
 | `journal_entries` | Finance Journal Entry management endpoints |
 | `kaeufergruppe` | Käufergruppen-Klassifikation — lesen, vorschlagen, bestätigen, überschreiben. |
-| `kasse_tagesabschluss` | Kasse – Tagesabschluss: Aktueller Tag + Buchung |
 | `katalog_abgleich` | Katalogabgleich: Dubletten, Aenderungsvorschau, Uebernahme in Artikel, Pruefkorb (ADR Punkte 21, 22, 30; K3b). |
 | `katalog_dateiquellen` | Dateiquellen des Herstellerkatalog-Frameworks: Konfiguration, Probelesen, Import (ADR Punkte 29-30, Schritt K3a). |
 | `katalog_lieferantenpreise` | Lieferantenpreislisten in die Einkaufskonditionen: Vorschau und Uebernahme (ADR Punkte 22, 28, 30; K3c). |
@@ -382,9 +381,12 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `portal_shop` | Kundenportal Shop API Endpunkte |
 | `pos_dsfinvk` | Compatibility endpoints for provider-backed DSFinV-K exports. |
 | `pos_fiscalization` | — |
+| `pos_gutscheine` | Gutscheine der Kasse: verkaufen, pruefen, auflisten (ADR kasse-neuaufbau-20261221, Schritt K6a). |
+| `pos_kassentag` | Kassentag: oeffnen, Einlage, Entnahme, Tagesabschluss und Kassenjournal (ADR kasse-neuaufbau-20261221, K4). |
+| `pos_notbetrieb` | Notbetrieb der Kasse: Notbons nachreichen und Klaerliste (ADR kasse-neuaufbau-20261221, K5). |
 | `pos_payments` | — |
 | `pos_payments_promotions` | POS payment split and promotions preview endpoints. |
-| `pos_retoure` | POS: Retoure und Abgleich offline kassierter Bons. |
+| `pos_verkauf` | Barverkauf an der Kasse (ADR kasse-neuaufbau-20261221): Bon anlegen, fuehren, bezahlen, abbrechen. |
 | `position_overrides` | Commodity Position Override API (Freigabe anfordern / genehmigen / ablehnen). |
 | `position_rules` | Commodity Position Rules API (No-Speculation Guard Regeln). |
 | `preis_kalkulation_bridge` | Preiskalkulation der Maske ``preise/kalkulation`` (aus ``mask_frontend_bridges`` herausgeloest, 19.10.2026). |

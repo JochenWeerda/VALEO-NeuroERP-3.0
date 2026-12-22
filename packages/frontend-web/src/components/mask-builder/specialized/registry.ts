@@ -9,6 +9,7 @@ import { AgrarWorkbench } from './agrar/agrar-workbench'
 import { LagerWorkbench } from './lager/lager-workbench'
 import { PricingWorkbench } from './pricing/pricing-workbench'
 import { FleetWorkbench } from './fleet/fleet-workbench'
+import { PosWorkbench } from './pos/pos-workbench'
 import type { SpecializedComponentModule } from './types'
 
 const REGISTRY: Record<SpecializedComponentType, SpecializedComponentModule> = {
@@ -22,6 +23,7 @@ const REGISTRY: Record<SpecializedComponentType, SpecializedComponentModule> = {
   lager_workbench: LagerWorkbench,
   pricing_workbench: PricingWorkbench,
   fleet_workbench: FleetWorkbench,
+  pos_workbench: PosWorkbench,
 }
 
 export function resolveSpecializedComponent(

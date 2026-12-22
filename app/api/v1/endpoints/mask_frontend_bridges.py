@@ -27,7 +27,6 @@ from app.core.database import get_db
 from app.core.tenant import get_tenant_id
 from app.infrastructure.models import Customer
 from app.infrastructure.models.agrar_models import FeldbuchSchlag
-from app.services.customer_reference import resolve_reference
 from app.services.pricing_condition_read import read_pricing_conditions
 from app.services.finance_datev_service import FinanceDatevService
 from app.services.finance_period_service import FinancePeriodService, PeriodError
@@ -784,31 +783,6 @@ def close_finance_period(
 # ---------------------------------------------------------------------------
 # POS / Preise / Waage / Qualitaet / Ops
 # ---------------------------------------------------------------------------
-
-
-@router.get("/pos/gift-cards", response_model=list[BridgeOut], summary="Gutscheine auflisten")
-def list_gift_cards(
-    tenant_id: str = Depends(get_tenant_id),
-    db: Session = Depends(get_db),
-) -> list[dict[str, Any]]:
-    rows = _safe_rows(
-        db,
-        "SELECT * FROM domain_erp.gift_cards WHERE tenant_id = :t ORDER BY issued_at DESC LIMIT 200",
-        {"t": tenant_id},
-    )
-    mapping = {"active": "aktiv", "redeemed": "eingeloest", "expired": "abgelaufen"}
-    return [
-        {
-            "id": r["id"],
-            "nummer": r.get("card_number"),
-            "betrag": _dec(r.get("initial_value")),
-            "restbetrag": _dec(r.get("current_balance")),
-            "ausgestellt": _iso(r.get("issued_at")) or "",
-            "gueltigBis": _iso(r.get("expires_at")) or "",
-            "status": mapping.get(str(r.get("status") or "active"), "aktiv"),
-        }
-        for r in rows
-    ]
 
 
 @router.get("/pos/rabatte", response_model=list[BridgeOut], summary="POS-Rabatte auflisten")

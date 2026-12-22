@@ -42,6 +42,15 @@ def test_unbekannte_kennnummer_ist_klaerfall():
     assert stufe(T, None, None, None, im_katalog=False)[0] == "klaerfall"
 
 
+@pytest.mark.parametrize("im_katalog", [True, False])
+def test_erfasste_abverkaufsfrist_gilt_auch_ohne_zulassungsende(im_katalog):
+    """Abnahme ST-08 (21.12.2026): die Frist aus dem Bescheid wurde ohne Katalogeintrag uebergangen."""
+    from app.services.psm_fristen import stufe
+
+    assert stufe(T, None, T - timedelta(days=1), None, im_katalog=im_katalog)[0] == "sperre"
+    assert stufe(T, None, T, None, im_katalog=im_katalog)[0] == "hinweis"
+
+
 # ------------------------------------------------------------------------------------------------ Pruefstand
 
 @pytest.fixture

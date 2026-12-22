@@ -11,6 +11,8 @@ fest, die Rollen stehen im Token. Treiber:
 
 - `server.py` - Backend mit ersetzter Identitaet, laeuft nur gegen `valeo_probe` auf diesem Rechner.
 - `seed.py` - Grundbestand eines Abnahme-Mandanten (Kunde, Lieferant, EH-Saatgut mit Partie), wiederholbar.
+- `seed_psm.py` - synthetischer Pflanzenschutzstand (SYN...) mit drei Artikeln; der Server zeigt ihn in den PSM-Masken.
+- `seed_kasse.py` - Kasse mit simulierter TSE, Lager, Steuerschluesseln und Tresenartikeln (nach `seed_psm.py`).
 - `browser.mjs` - Masken aufrufen, Register anklicken, Bildschirmfoto; meldet je Schritt die `/api`-Fehler.
 
 Alle Pfade gelten ab der Wurzel des Arbeitsbaums. Windows, Git Bash.

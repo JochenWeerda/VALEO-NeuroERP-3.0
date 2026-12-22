@@ -1809,6 +1809,10 @@
       "path": "pos/tagesabschluss-enhanced"
     },
     {
+      "module": "@/pages/pos/klaerfaelle",
+      "path": "pos/klaerfaelle"
+    },
+    {
       "module": "@/pages/pos/terminal",
       "path": "pos/terminal"
     },

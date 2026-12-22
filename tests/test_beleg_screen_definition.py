@@ -322,3 +322,21 @@ def test_offene_freigabe_id_kommt_vom_server(http, satz):
     assert "subject_id" not in approval and "subject_type" not in approval
     assert action["approval_id"] == str(approval["id"])
     assert action["erlaubt"] is True
+
+
+def test_jedes_belegkommando_kennt_der_frontend_adapter():
+    """"Sachkunde-Vorlage erfassen" stand in der Maske, der Adapter kannte das Kommando nicht (Abnahme ST-08)."""
+    import re
+    from pathlib import Path
+
+    from app.core.beleg_maske_parent import beleg_aktionen
+    from app.core.belegvertrag import BELEGARTEN
+
+    quelle = Path(__file__).resolve().parents[1].joinpath(
+        "packages/frontend-web/src/components/mask-builder/runtime/docflow-command-adapter.ts").read_text("utf-8")
+    block = quelle[quelle.index("const paths = {"):quelle.index("} as const")]
+    pfade = {k.strip("'"): v for k, v in re.findall(r"('[\w.]+'|\b\w+): '([^']*)'", block)}
+    fehlend = {(b["command"], a["commandEndpoint"]) for v in BELEGARTEN.values() for a in beleg_aktionen(v)
+               if (b := a.get("commandBinding")) and b["adapter"] == "docflow.v1"
+               and a["commandEndpoint"] != f"/api/v1/docflow/{{entity_id}}{pfade.get(b['command'])}"}
+    assert not fehlend

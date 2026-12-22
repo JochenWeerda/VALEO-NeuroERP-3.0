@@ -8,6 +8,7 @@
 @import './styles/design-tokens-meridian.css' layer(base);
 @import './styles/design-tokens-terra.css' layer(base);
 @import './styles/density.css' layer(base);
+@import './styles/field-sizes.css' layer(base);
 
 /* Keep class discovery independent of workspace size and the launch directory. */
 @import 'tailwindcss' source(none);

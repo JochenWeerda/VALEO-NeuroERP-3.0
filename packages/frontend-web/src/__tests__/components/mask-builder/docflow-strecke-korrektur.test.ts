@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { prepareDocflowCommand } from '@/components/mask-builder/runtime/docflow-command-adapter'
+import { docflowCommandResult, prepareDocflowCommand } from '@/components/mask-builder/runtime/docflow-command-adapter'
 import { docflowKorrekturInput, isDocflowKorrektur } from '@/components/mask-builder/runtime/docflow-korrektur-input'
 import type { ScreenActionDefinition } from '@/components/mask-builder/schema'
 
@@ -46,6 +46,17 @@ describe('Strecke und Rechnungspruefung im Belegdialog', () => {
     for (const falsch of [{ ...beleg, version: 4 }, { ...beleg, status: 'posted' }, { ...beleg, id: 'fremd' }, { ...beleg, items: null }]) {
       expect(() => docflowKorrekturInput(korrektur, falsch, 'doc-1', 3)).toThrow()
     }
+  })
+  it('schickt die Sachkunde-Vorlage ohne Belegversion und prueft die Antwort', () => {
+    const action: ScreenActionDefinition = { key: 'sachkunde_vorlage', label: 'Sachkunde-Vorlage erfassen', method: 'POST',
+      commandEndpoint: '/api/v1/docflow/{entity_id}/psm-sachkunde/vorlage',
+      commandBinding: { adapter: 'docflow.v1', command: 'psm.sachkunde_vorlage', preview: false } }
+    const payload = { inhaber_name: 'Erika Probe', nachweis_nr: 'SYN-1', ausstellende_stelle: 'SYN', ausweis_geprueft: true, abholer: 'erwerber' }
+    const req = { actionKey: action.key, mode: 'execute' as const, payload }
+    expect(prepareDocflowCommand(action, req, opts(action.key), 'schluessel-123')).toEqual({ method: 'POST',
+      url: '/api/v1/docflow/doc-1/psm-sachkunde/vorlage', body: { ...payload, vollmacht_geprueft: false } })
+    expect(docflowCommandResult(action, req, opts(action.key), { id: 'p-1', grundlage: 'vorlage' }).success).toBe(true)
+    expect(docflowCommandResult(action, req, opts(action.key), {}).success).toBe(false)
   })
   it('lehnt unbekannte Eingaben ab', () => {
     expect(() => prepareDocflowCommand(korrektur, { actionKey: korrektur.key, mode: 'execute', payload: { betrag: 1 } },

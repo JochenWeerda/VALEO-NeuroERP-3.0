@@ -394,6 +394,7 @@
     "portal/zertifikate": "/portal/zertifikate",
     "pos/customer-display": "/pos/customer-display",
     "pos/gift-cards": "/pos/gift-cards",
+    "pos/klaerfaelle": "/pos/klaerfaelle",
     "pos/promotionen": "/pos/promotionen",
     "pos/rabatte": "/pos/rabatte",
     "pos/retoure": "/pos/retoure",

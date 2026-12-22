@@ -1,7 +1,7 @@
-# Architecture Index — generiert 2026-12-21
+# Architecture Index — generiert 2026-12-22
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-21T11:09:12Z'
+generated_at: '2026-12-22T11:09:06Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -960,6 +960,7 @@ domains:
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
     - docs/adr/adr-crm-activity-canonical-20261029.md
     - docs/adr/adr-customer-master-profile-20261117.md
+    - docs/adr/adr-kasse-neuaufbau-20261221.md
     - docs/adr/adr-steuerfindung-20261203.md
     - docs/adr/adr-vk05-kontrolle-20261213.md
     status: pilot
@@ -1383,6 +1384,7 @@ domains:
     - /pos/gift-card-neu
     - /pos/gift-card/:id
     - /pos/gift-cards
+    - /pos/klaerfaelle
     - /pos/promotionen
     - /pos/rabatt-neu
     - /pos/rabatt/:id
@@ -1454,8 +1456,12 @@ domains:
     - open_item_read_source
     - payment_run_freigabe
     - pos_accounting_service
-    - pos_compat_service
     - pos_fiscal_document_service
+    - pos_gutschein
+    - pos_kassentag
+    - pos_notbetrieb
+    - pos_ruecknahme
+    - pos_verkauf
     - preisfindung_service
     - pricing_condition_read
     - query_center_service
@@ -1518,7 +1524,6 @@ domains:
     - intrastat
     - inventur_piv
     - journal_entries
-    - kasse_tagesabschluss
     - kontenplan_vorlagen
     - kostenrechnung
     - kundenbanken
@@ -1534,9 +1539,12 @@ domains:
     - periodische_buchungen
     - pos_dsfinvk
     - pos_fiscalization
+    - pos_gutscheine
+    - pos_kassentag
+    - pos_notbetrieb
     - pos_payments
     - pos_payments_promotions
-    - pos_retoure
+    - pos_verkauf
     - preis_rabattgruppen
     - pricing
     - pricing_governance
@@ -1778,6 +1786,7 @@ domains:
     - psm_fristen
     - report_print_service
     - saatgut_position
+    - scancode
     - standardartikel
     - warehouse_service
     - wiegung_service
@@ -1855,6 +1864,7 @@ domains:
     - docs/adr/adr-085-studio-generated-master-data.md
     - docs/adr/adr-artikelmodell-20261210.md
     - docs/adr/adr-artikelvarianten-katalogquellen-20261215.md
+    - docs/adr/adr-kasse-neuaufbau-20261221.md
     - docs/adr/adr-waage-tenant-import-20261030.md
     status: active
   logistics:
@@ -2523,12 +2533,12 @@ domains:
     - docs/adr/adr-artikelvarianten-katalogquellen-20261215.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1173
-  frontend_routes_mapped: 1173
-  backend_services_total: 400
-  backend_services_mapped: 400
-  backend_endpoints_total: 508
-  backend_endpoints_mapped: 508
+  frontend_routes_total: 1174
+  frontend_routes_mapped: 1174
+  backend_services_total: 405
+  backend_services_mapped: 405
+  backend_endpoints_total: 510
+  backend_endpoints_mapped: 510
 unmapped:
   frontend_routes: []
   backend_services: []
