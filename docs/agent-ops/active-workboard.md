@@ -10,6 +10,11 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 ---
 
 # Active Workboard
+
+## M0-PILLOW-EVIDENCE-HARDENING-20261222 — gemergt (#484), Codex
+
+Nachzug zu #481/#482 ohne Akutkorrektur zu duplizieren. Besitz: `scripts/security_dependency_gate.py`, zugehöriger Test, Pillow-Entscheidungen in `config/security/dependency-decisions.json`, ausschließlich der Python-Audit-Artefaktblock in `.github/workflows/quality-gate.yml`, eigener Slice/Handoff und dieser Abschnitt. Ziel: Root-, crm-ai- und crm-analytics-Manifeste sowie Control-Code per SHA-256 an die befristeten Entscheidungen binden; jede Änderung invalidiert die Freigabe. Rohbericht und Entscheidung im Quality Gate erhalten. Keine Dependency-, Servicecode-, Datenbank-, Migrations-, Container- oder Produktivänderung.
+
 ## KASSE-NEUAUFBAU-20261221 — abgeschlossen 22.12.2026 (K1 #471 bis K6b #482, Scanner #485), Claude
 
 Abschluss 22.12.2026: K1 bis K6 und der Handscanner sind in main (a3539050c); die lokale Vorschau läuft auf diesem Stand. Offen bleiben nur die Freigabekriterien beim Nutzer: echte TSE, Bondrucker und Abnahme der Kartenzahlung (Geldtransit 1360/1460) durch den Steuerberater. Die Pillow-Ausnahme im Security-Gate läuft am 21.01.2027 ab.

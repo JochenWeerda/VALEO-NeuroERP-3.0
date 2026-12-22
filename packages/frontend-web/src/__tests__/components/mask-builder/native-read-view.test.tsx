@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { ReadViewDialog, readViewEndpoint } from '@/components/mask-builder/renderers/ReadViewDialog'
@@ -81,8 +81,15 @@ it('keeps inventory quantities, signed differences and units on their own rows',
     <ReadViewDialog screenId="lager/inventur-liste" action={positions} row={{ id: 'count-7' }}
       identity={JSON.stringify(['tenant-a', 'actor-a'])} allowed onClose={() => {}} />
   </QueryClientProvider>)
-  expect(await screen.findByRole('row', { name: /Korn\s+C1\s+2\s+1,875\s+-0,125\s+t$/ })).toBeVisible()
-  expect(screen.getByRole('row', { name: /Mehl\s+C2\s+0\s+4\s+4\s+kg$/ })).toBeVisible()
+  // Zellwerte statt Zeilenname: Der zugaengliche Name verkettet inline gerenderte Zellen ohne
+  // Leerzeichen (jsdom 27 rechnet hier wie die Spezifikation); geprueft wird, dass jede Groesse
+  // in ihrer eigenen Zelle derselben Zeile steht.
+  const cells = (row: HTMLElement) => within(row).getAllByRole('cell').map((cell) => cell.textContent)
+  const korn = (await screen.findByText('Korn')).closest('[role="row"]') as HTMLElement
+  expect(korn).toBeVisible()
+  expect(cells(korn)).toEqual(['Korn', 'C1', '2', '1,875', '-0,125', 't'])
+  const mehl = screen.getByText('Mehl').closest('[role="row"]') as HTMLElement
+  expect(cells(mehl)).toEqual(['Mehl', 'C2', '0', '4', '4', 'kg'])
   expect(get).toHaveBeenCalledTimes(1)
   expect(get.mock.calls[0][0].split('?')[0]).toBe('/api/v1/inventory/counts/count-7/lines')
 })
