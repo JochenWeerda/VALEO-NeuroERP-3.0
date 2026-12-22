@@ -36,6 +36,8 @@ _RLS = """
 
 
 def upgrade() -> None:
+    # destruktiv: domain_erp.gift_cards ist ein Stumpf ohne Fachspalten, frisch leer; keine Maske konnte ihn fuellen
+    # (Entwicklungsphase ohne Produktivdaten). Die Gutscheine der Kasse stehen in domain_pos.pos_gutscheine.
     op.execute("""
         CREATE TABLE domain_pos.pos_gutscheine (
             id             uuid PRIMARY KEY,
