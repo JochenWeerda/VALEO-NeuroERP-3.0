@@ -8932,25 +8932,6 @@
     ]
    ]
   },
-  "domain_erp.gift_cards": {
-   "regeln": [
-    [
-     "primaerschluessel",
-     "gift_cards_pkey",
-     "PRIMARY KEY (id)"
-    ]
-   ],
-   "indizes": [
-    [
-     "gift_cards_pkey",
-     "CREATE UNIQUE INDEX gift_cards_pkey ON domain_erp.gift_cards USING btree (id)"
-    ],
-    [
-     "ix_gift_cards_tenant_id",
-     "CREATE INDEX ix_gift_cards_tenant_id ON domain_erp.gift_cards USING btree (tenant_id)"
-    ]
-   ]
-  },
   "domain_erp.journal_entries": {
    "regeln": [
     [
@@ -18578,6 +18559,87 @@
     [
      "ux_pos_payment_methods_tenant_code",
      "CREATE UNIQUE INDEX ux_pos_payment_methods_tenant_code ON domain_pos.payment_methods USING btree (tenant_id, method_code)"
+    ]
+   ]
+  },
+  "domain_pos.pos_gutschein_bewegungen": {
+   "regeln": [
+    [
+     "check",
+     "ck_pos_gutschein_bewegung_art",
+     "CHECK ((((art = ANY (ARRAY['ausgabe'::text, 'rueckbuchung'::text])) AND (betrag > (0)::numeric)) OR ((art = 'einloesung'::text) AND (betrag < (0)::numeric))))"
+    ],
+    [
+     "eindeutig",
+     "uq_pos_gutschein_bewegung",
+     "UNIQUE (tenant_id, gutschein_id, vorgang, art)"
+    ],
+    [
+     "fremdschluessel",
+     "pos_gutschein_bewegungen_gutschein_id_fkey",
+     "FOREIGN KEY (gutschein_id) REFERENCES domain_pos.pos_gutscheine(id)"
+    ],
+    [
+     "primaerschluessel",
+     "pos_gutschein_bewegungen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_pos_gutschein_bewegung",
+     "CREATE INDEX ix_pos_gutschein_bewegung ON domain_pos.pos_gutschein_bewegungen USING btree (tenant_id, gutschein_id)"
+    ],
+    [
+     "pos_gutschein_bewegungen_pkey",
+     "CREATE UNIQUE INDEX pos_gutschein_bewegungen_pkey ON domain_pos.pos_gutschein_bewegungen USING btree (id)"
+    ],
+    [
+     "uq_pos_gutschein_bewegung",
+     "CREATE UNIQUE INDEX uq_pos_gutschein_bewegung ON domain_pos.pos_gutschein_bewegungen USING btree (tenant_id, gutschein_id, vorgang, art)"
+    ]
+   ]
+  },
+  "domain_pos.pos_gutscheine": {
+   "regeln": [
+    [
+     "check",
+     "ck_pos_gutschein_code",
+     "CHECK ((code ~ '^[A-Z0-9]{4}(-[A-Z0-9]{4}){2}$'::text))"
+    ],
+    [
+     "check",
+     "ck_pos_gutschein_wert",
+     "CHECK (((wert > (0)::numeric) AND (wert <= (10000)::numeric)))"
+    ],
+    [
+     "eindeutig",
+     "uq_pos_gutschein_code",
+     "UNIQUE (tenant_id, code)"
+    ],
+    [
+     "eindeutig",
+     "uq_pos_gutschein_vorgang",
+     "UNIQUE (tenant_id, vorgang)"
+    ],
+    [
+     "primaerschluessel",
+     "pos_gutscheine_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "pos_gutscheine_pkey",
+     "CREATE UNIQUE INDEX pos_gutscheine_pkey ON domain_pos.pos_gutscheine USING btree (id)"
+    ],
+    [
+     "uq_pos_gutschein_code",
+     "CREATE UNIQUE INDEX uq_pos_gutschein_code ON domain_pos.pos_gutscheine USING btree (tenant_id, code)"
+    ],
+    [
+     "uq_pos_gutschein_vorgang",
+     "CREATE UNIQUE INDEX uq_pos_gutschein_vorgang ON domain_pos.pos_gutscheine USING btree (tenant_id, vorgang)"
     ]
    ]
   },

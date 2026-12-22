@@ -1500,7 +1500,7 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
       },
       {
         id: 'gift-cards',
-        label: 'Geschenkkarten',
+        label: 'Gutscheine',
         icon: Euro,
         module: '@/pages/pos/gift-cards',
         mcp: { businessDomain: 'pos', scope: 'pos:read' },

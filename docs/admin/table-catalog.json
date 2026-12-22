@@ -18044,6 +18044,7 @@
           "read_by": [
             "app/api/v1/endpoints/pos_payments.py",
             "app/services/fiscalization/service.py",
+            "app/services/pos_gutschein.py",
             "app/services/pos_kassentag.py",
             "app/services/pos_verkauf.py"
           ],
@@ -23221,36 +23222,6 @@
           ],
           "written_by": [
             "app/finance/steuerfindung/zusammenfassende_meldung.py"
-          ]
-        },
-        "gift_cards": {
-          "columns": [
-            {
-              "name": "id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "tenant_id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "created_at",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            }
-          ],
-          "foreign_keys": [],
-          "owner_domain": "finance",
-          "ownership_reason": "Custodian domain_erp / Domain finance.",
-          "placement": "native",
-          "primary_key": [
-            "id"
-          ],
-          "read_by": [
-            "app/api/v1/endpoints/admin_pos.py",
-            "app/api/v1/endpoints/mask_frontend_bridges.py"
           ]
         },
         "journal_entries": {
@@ -49487,6 +49458,131 @@
             "app/api/v1/endpoints/pos_payments.py"
           ]
         },
+        "pos_gutschein_bewegungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "gutschein_id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "betrag",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "vorgang",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erstellt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "erstellt_von",
+              "nullable": false,
+              "type": "text"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "gutschein_id",
+              "references": "domain_pos.pos_gutscheine.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_pos / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/pos_gutschein.py"
+          ],
+          "written_by": [
+            "app/services/pos_gutschein.py"
+          ]
+        },
+        "pos_gutscheine": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "code",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "wert",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "kasse",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "vorgang",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "ausgegeben_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "ausgegeben_von",
+              "nullable": false,
+              "type": "text"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_pos / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/api/v1/endpoints/admin_pos.py",
+            "app/services/pos_gutschein.py"
+          ],
+          "written_by": [
+            "app/services/pos_gutschein.py"
+          ]
+        },
         "pos_kassenbewegungen": {
           "columns": [
             {
@@ -49791,6 +49887,16 @@
               "name": "journal_id",
               "nullable": true,
               "type": "text"
+            },
+            {
+              "name": "gutscheine_ausgegeben",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "gutscheine_eingeloest",
+              "nullable": false,
+              "type": "numeric"
             }
           ],
           "foreign_keys": [],

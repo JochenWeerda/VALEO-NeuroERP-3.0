@@ -382,6 +382,7 @@ SKR03_KONTEN = (
     # Kasse (Tagesabschluss, app/services/pos_accounting_service.py)
     ("1000", "Kasse", "asset", "current_assets"),
     ("1360", "Geldtransit", "asset", "current_assets"),
+    ("1700", "Verbindlichkeiten aus ausgegebenen Gutscheinen", "liability", "current_liabilities"),  # K6a
     ("1800", "Privatentnahmen", "equity", "equity"),
     ("2150", "Kassendifferenzen", "expense", "operating_expenses"),
     # Saldenvortrag ins neue Geschaeftsjahr (finance_saldenvortrag_service, 23.11.2026).

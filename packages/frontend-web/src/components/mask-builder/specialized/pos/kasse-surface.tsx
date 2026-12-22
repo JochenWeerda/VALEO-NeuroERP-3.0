@@ -12,6 +12,7 @@ import { bonDrucker } from '@/lib/services/bon-druck'
 import type { RenderPlan } from '../../render-plan/types'
 import { canDomainAction } from '../intake/domain-runtime'
 import { BezahlDialog, OffeneDialog, PositionDialog, SachkundeDialog, TextDialog } from './dialoge'
+import { GutscheinVerkaufDialog } from './gutschein'
 import { KassentagDialog, KassentagHinweis, useKassentag } from './kassentag'
 import { NotbetriebKasse } from './notbetrieb'
 import { kassenMandant, useNotbons } from './notbon-warteschlange'
@@ -19,7 +20,7 @@ import { ausCent, cent, euro, posApi, zahl, type BonPosition, type Kachel, type 
 import { BonsDialog } from './ruecknahme'
 import { statusVon, useKasse, type Kasse } from './use-kasse'
 
-type Fenster = { art: 'bezahlen' | 'sachkunde' | 'parken' | 'abbrechen' | 'offene' | 'bons' | 'kassentag' | 'tagesabschluss' } | { art: 'position'; position: BonPosition }
+type Fenster = { art: 'bezahlen' | 'sachkunde' | 'parken' | 'abbrechen' | 'offene' | 'bons' | 'kassentag' | 'tagesabschluss' | 'gutschein' } | { art: 'position'; position: BonPosition }
 
 const DIALOG = '[role="dialog"], [role="alertdialog"]'
 
@@ -296,10 +297,12 @@ export default function KasseSurface({ plan }: { plan: RenderPlan }): JSX.Elemen
             <Button type="button" variant="ghost" size="sm" disabled={!kassentag.stand.data?.tag}
               onClick={() => setFenster({ art: 'kassentag' })}>Kassentag</Button>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             <Button type="button" variant="outline" size="sm" onClick={() => setFenster({ art: 'offene' })}>
               Offene Bons <Badge variant="secondary" className="ml-2">{andereOffene.length}</Badge></Button>
             <Button type="button" variant="outline" size="sm" onClick={() => setFenster({ art: 'bons' })}>Rückgabe</Button>
+            <Button type="button" variant="outline" size="sm" disabled={!darf || !kassentag.stand.data?.tag || kassentag.gesperrt}
+              onClick={() => setFenster({ art: 'gutschein' })}>Gutschein</Button>
           </div>
           {offene.isError ? <p role="alert" className="text-sm text-status-error">Offene Bons nicht geladen: {errorMessage(offene.error)}</p> : null}
           {bon?.status === 'completed' || ruecknahme ? null : (
@@ -374,6 +377,7 @@ export default function KasseSurface({ plan }: { plan: RenderPlan }): JSX.Elemen
         <KassentagDialog kassentag={kassentag} darf={darf} abschluss={fenster.art === 'tagesabschluss'} notbons={notbons.anzahl} zu={zu} />
       ) : null}
       {fenster?.art === 'offene' ? <OffeneDialog kasse={kasse} offene={andereOffene} zu={zu} /> : null}
+      {fenster?.art === 'gutschein' ? <GutscheinVerkaufDialog zu={zu} /> : null}
     </section>
   )
 }

@@ -216,7 +216,8 @@ def test_parken_und_abbrechen(k):
 @pytest.mark.parametrize("zahlungen, gegeben, meldung", [
     (_bar("9.97"), None, "decken den Bon"),
     ([], None, "decken den Bon"),
-    ([{"art": "gutschein", "betrag": D("9.98")}], None, "gibt es an der Kasse nicht"),
+    ([{"art": "scheck", "betrag": D("9.98")}], None, "gibt es hier nicht"),
+    ([{"art": "gutschein", "betrag": D("9.98")}], None, "Gutscheincode hat zwölf Zeichen"),
     (_bar("9.98"), D("5"), "reicht"),
     ([*_bar("9.98"), {"art": "karte", "betrag": D("0")}], None, "größer als 0"),
 ])

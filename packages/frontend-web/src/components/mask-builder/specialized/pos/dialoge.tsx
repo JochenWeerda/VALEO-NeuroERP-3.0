@@ -6,7 +6,11 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import type { Kasse } from './use-kasse'
-import { ausCent, cent, eingabe, euro, zahl, type BonPosition, type OffenerBon, type SachkundeVorlage, type Zahlung } from './pos-api'
+import { errorMessage } from '@/lib/record-utils'
+import {
+  ausCent, cent, eingabe, euro, posApi, zahl, type BonPosition, type Gutschein, type GutscheinZahlung, type OffenerBon,
+  type SachkundeVorlage, type Zahlung,
+} from './pos-api'
 
 export function Feld({ id, titel, hinweis, children }: { id: string; titel: string; hinweis?: string; children: ReactNode }): JSX.Element {
   return (
@@ -81,8 +85,54 @@ export function PositionDialog({ kasse, position, zu }: { kasse: Kasse; position
 const SCHEINE = [500, 1000, 2000, 5000, 10000, 20000]
 const ZAHLWEGE = [['bar', 'Bar'], ['karte', 'Karte'], ['geteilt', 'Geteilt']] as const
 
+/** Gutschein am Bon: Code pruefen, Restwert anrechnen. Eingeloest wird erst beim Bezahlen auf dem Server. */
+function GutscheinFeld({ gutschein, setGutschein }: {
+  gutschein: Gutschein | null; setGutschein: (gutschein: Gutschein | null) => void
+}): JSX.Element {
+  const [code, setCode] = useState('')
+  const [prueft, setPrueft] = useState(false)
+  const [fehler, setFehler] = useState<string | null>(null)
+  const pruefen = async (): Promise<void> => {
+    if (prueft || code.trim() === '') return
+    setPrueft(true)
+    setFehler(null)
+    try {
+      const gefunden = await posApi.gutschein(code.trim())
+      if (gefunden.einloesbar) setGutschein(gefunden)
+      else setFehler(`Gutschein ${gefunden.code}: ${gefunden.hinweis ?? 'nicht einlösbar.'}`)
+    } catch (grund) {
+      setFehler(errorMessage(grund, 'Den Gutschein gibt es nicht.'))
+    } finally {
+      setPrueft(false)
+    }
+  }
+  if (gutschein) {
+    return (
+      <div className="flex items-center justify-between gap-2 rounded-md border p-3">
+        <p className="text-sm">Gutschein <span className="font-mono">{gutschein.code}</span>: noch {euro(gutschein.restwert)}
+          , gültig bis {new Date(gutschein.gueltig_bis).toLocaleDateString('de-DE')}</p>
+        <Button type="button" variant="outline" onClick={() => setGutschein(null)}>Entfernen</Button>
+      </div>
+    )
+  }
+  return (
+    <Feld id="pos-gutschein" titel="Gutschein (Code)" hinweis={fehler ?? undefined}>
+      <div className="flex gap-2">
+        <Input id="pos-gutschein" value={code} autoComplete="off" placeholder="AB2C-D3EF-4GH5"
+          onChange={(e) => { setCode(e.target.value); setFehler(null) }}
+          onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); void pruefen() } }} />
+        <Button type="button" variant="outline" disabled={prueft || code.trim() === ''} onClick={() => void pruefen()}>
+          {prueft ? 'Prüft…' : 'Anrechnen'}</Button>
+      </div>
+    </Feld>
+  )
+}
+
 export function BezahlDialog({ kasse, zu }: { kasse: Kasse; zu: () => void }): JSX.Element {
-  const gesamt = cent(kasse.bon?.gesamt ?? 0)
+  const bonsumme = cent(kasse.bon?.gesamt ?? 0)
+  const [gutschein, setGutschein] = useState<Gutschein | null>(null)
+  const angerechnet = gutschein ? Math.min(cent(gutschein.restwert), bonsumme) : 0
+  const gesamt = bonsumme - angerechnet
   const [art, setArt] = useState<'bar' | 'karte' | 'geteilt'>('bar')
   const [gegeben, setGegeben] = useState('')
   const [karte, setKarte] = useState('')
@@ -96,23 +146,30 @@ export function BezahlDialog({ kasse, zu }: { kasse: Kasse; zu: () => void }): J
   const gegebenCent = gegebenWert === null ? null : cent(gegebenWert)
   const teilungGueltig = art !== 'geteilt' || (karteCent > 0 && barCent > 0)
   const barGueltig = art === 'karte' || gegeben.trim() === '' || (gegebenCent !== null && gegebenCent >= barCent)
-  const gueltig = teilungGueltig && barGueltig && (art === 'bar' || bestaetigt)
+  const gueltig = gesamt === 0 || (teilungGueltig && barGueltig && (art === 'bar' || bestaetigt))
   const rueckgeld = gegebenCent !== null && gegebenCent >= barCent ? gegebenCent - barCent : 0
 
   const senden = (): void => {
     if (!gueltig || kasse.laeuft) return
-    const zahlungen: Zahlung[] = []
-    if (art !== 'karte') zahlungen.push({ art: 'bar', betrag: ausCent(barCent) })
-    if (art !== 'bar') zahlungen.push({ art: 'karte', betrag: ausCent(karteCent) })
-    const erhalten = art === 'karte' || gegebenCent === null ? null : ausCent(gegebenCent)
+    const zahlungen: (Zahlung | GutscheinZahlung)[] = []
+    if (gutschein) zahlungen.push({ art: 'gutschein', betrag: ausCent(angerechnet), code: gutschein.code })
+    if (gesamt > 0 && art !== 'karte') zahlungen.push({ art: 'bar', betrag: ausCent(barCent) })
+    if (gesamt > 0 && art !== 'bar') zahlungen.push({ art: 'karte', betrag: ausCent(karteCent) })
+    const erhalten = gesamt === 0 || art === 'karte' || gegebenCent === null ? null : ausCent(gegebenCent)
     void danach(kasse.bezahlen(zahlungen, erhalten), zu)
   }
 
   return (
-    <Rahmen titel={`${euro(ausCent(gesamt))} bezahlen`} zu={zu} senden={senden}
+    <Rahmen titel={`${euro(ausCent(bonsumme))} bezahlen`} zu={zu} senden={senden}
       text={`Bon ${kasse.bon?.nummer ?? ''}. Nach dem Bezahlen ist der Bon signiert und nicht mehr änderbar.`}
       knoepfe={<Button type="submit" size="touch-xl" className="w-full" disabled={!gueltig || kasse.laeuft}>
         {kasse.laeuft ? 'Wird gebucht…' : 'Bezahlt – Bon abschließen'}</Button>}>
+      <GutscheinFeld gutschein={gutschein} setGutschein={(neu) => { setGutschein(neu); setBestaetigt(false) }} />
+      {gutschein ? (
+        <p className="flex justify-between text-lg font-semibold" aria-live="polite">
+          <span>Noch zu zahlen</span><span className="tabular-nums">{euro(ausCent(gesamt))}</span></p>
+      ) : null}
+      {gesamt === 0 ? null : (<>
       <div role="group" aria-label="Zahlart" className="grid grid-cols-3 gap-2">
         {ZAHLWEGE.map(([wert, titel]) => (
           <Button key={wert} type="button" size="touch" variant={art === wert ? 'default' : 'outline'} aria-pressed={art === wert}
@@ -146,6 +203,7 @@ export function BezahlDialog({ kasse, zu }: { kasse: Kasse; zu: () => void }): J
           Das Kartenterminal hat {euro(ausCent(karteCent))} bestätigt
         </Label>
       )}
+      </>)}
     </Rahmen>
   )
 }

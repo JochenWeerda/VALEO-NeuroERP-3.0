@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 765 Tabellen, 9980 Spalten.**
+**31 Schemas, 766 Tabellen, 9996 Spalten.**
 
 ## Schemas
 
@@ -33,7 +33,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_docflow` | `dms-compliance` | 30 | 388 |
 | `domain_docs` | `platform` | 2 | 25 |
 | `domain_einkauf` | `procurement` | 19 | 291 |
-| `domain_erp` | `finance` | 67 | 859 |
+| `domain_erp` | `finance` | 66 | 856 |
 | `domain_finance` | `finance` | 20 | 205 |
 | `domain_futtermittel` | `agrar` | 8 | 83 |
 | `domain_hr` | `hr` | 30 | 361 |
@@ -47,7 +47,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_nachweisraum` | `dms-compliance` | 3 | 31 |
 | `domain_ops` | `inventory` | 74 | 1072 |
 | `domain_portal` | `crm` | 9 | 150 |
-| `domain_pos` | `finance` | 7 | 86 |
+| `domain_pos` | `finance` | 9 | 105 |
 | `domain_pricing` | `finance` | 5 | 49 |
 | `domain_procurement` | `procurement` | 5 | 52 |
 | `domain_reporting` | `finance` | 6 | 80 |
@@ -257,7 +257,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_docflow.pos_fiscal_closings` | `app/services/fiscalization/service.py` | `app/services/fiscalization/service.py` | — |
 | `domain_docflow.pos_fiscal_exports` | `app/api/v1/endpoints/pos_dsfinvk.py` | `app/services/fiscalization/service.py` | — |
 | `domain_docflow.pos_fiscal_provider_configs` | `app/services/fiscalization/service.py` | `app/services/fiscalization/service.py` | — |
-| `domain_docflow.pos_fiscal_transactions` | `app/api/v1/endpoints/pos_payments.py`, `app/services/fiscalization/service.py`, `app/services/pos_kassentag.py`, `app/services/pos_verkauf.py` | `app/services/fiscalization/service.py` | — |
+| `domain_docflow.pos_fiscal_transactions` | `app/api/v1/endpoints/pos_payments.py`, `app/services/fiscalization/service.py`, `app/services/pos_gutschein.py`, `app/services/pos_kassentag.py`, `app/services/pos_verkauf.py` | `app/services/fiscalization/service.py` | — |
 | `domain_docflow.pos_receipt_compliance` | `app/api/v1/endpoints/admin_pos.py`, `app/api/v1/endpoints/finance_followup.py`, `app/services/docflow_service.py` | `app/services/docflow_service.py` | — |
 | `domain_docflow.pos_regulatory_notices` | `app/api/v1/endpoints/admin_pos.py` | `app/api/v1/endpoints/admin_pos.py` | — |
 | `domain_docflow.pos_terminals` | `app/api/v1/endpoints/admin_pos.py` | `app/api/v1/endpoints/admin_pos.py` | — |
@@ -318,7 +318,6 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_erp.fibu_connector_run_items` | `app/api/v1/endpoints/fibu_connectors.py`, `app/core/connectors/workflow.py` | `app/core/connectors/workflow.py` | — |
 | `domain_erp.fibu_connector_runs` | `app/api/v1/endpoints/fibu_connectors.py`, `app/core/connectors/workflow.py` | `app/core/connectors/workflow.py` | — |
 | `domain_erp.fristen_kalender` | `app/core/fristen.py` | `app/finance/steuerfindung/zusammenfassende_meldung.py` | — |
-| `domain_erp.gift_cards` | `app/api/v1/endpoints/admin_pos.py`, `app/api/v1/endpoints/mask_frontend_bridges.py` | — | — |
 | `domain_erp.journal_entries` | `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/budget_planning.py`, `app/api/v1/endpoints/chart_of_accounts.py`, `app/api/v1/endpoints/finance_actions.py`, `app/api/v1/endpoints/financial_reports.py`, `app/api/v1/endpoints/gobd_archiv.py`, `app/api/v1/endpoints/health.py`, `app/api/v1/endpoints/mask_frontend_bridges.py`, `app/api/v1/endpoints/subsidiary_ledger_reconciliation.py`, `app/api/v1/schemas/finance.py`, `app/core/connectors/workflow.py`, `app/finance/bilanzausweis.py`, `app/finance/gobd.py`, `app/finance/jahresabschluss.py`, `app/finance/personenkonto.py`, `app/finance/rohertrag.py`, `app/finance/router.py`, `app/finance/steuerfindung/anzahlung.py`, `app/finance/steuerfindung/gutschrift.py`, `app/finance/steuerfindung/voranmeldung.py`, `app/finance/steuerfindung/zusammenfassende_meldung.py`, `app/finance/ustva.py`, `app/finance/we_re.py`, `app/infrastructure/models/journal.py`, `app/services/ap_invoice_approval_service.py`, `app/services/closing_checklist_validation.py`, `app/services/finance_belegbuchung.py`, `app/services/finance_closing_service.py`, `app/services/finance_datev_service.py`, `app/services/finance_freigabe.py`, `app/services/finance_read_model_service.py`, `app/services/finance_saldenvortrag_service.py`, `app/services/finance_transaction_service.py`, `app/services/genossenschaft_ergebnisverwendung_service.py`, `app/services/genossenschaft_mitgliederabrechnung_service.py`, `app/services/genossenschaft_nebenbuch_service.py`, `app/services/genossenschaft_rueckverguetung_service.py`, `app/services/genossenschaft_spiegel_service.py`, `app/services/kontrollkorb.py`, `app/services/loeschpruefung.py`, `app/services/open_item_read_source.py`, `app/services/sales_posting_service.py`, `app/workers/monthly_report_worker.py`, `app/workers/weekly_report_worker.py` | — | — |
 | `domain_erp.journal_entry_lines` | `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/budget_planning.py`, `app/api/v1/endpoints/chart_of_accounts.py`, `app/api/v1/endpoints/finance_actions.py`, `app/api/v1/endpoints/financial_reports.py`, `app/api/v1/endpoints/subsidiary_ledger_reconciliation.py`, `app/finance/bilanzausweis.py`, `app/finance/jahresabschluss.py`, `app/finance/personenkonto.py`, `app/finance/rohertrag.py`, `app/finance/router.py`, `app/finance/steuerfindung/anzahlung.py`, `app/finance/steuerfindung/gutschrift.py`, `app/finance/steuerfindung/voranmeldung.py`, `app/finance/ustva.py`, `app/finance/we_re.py`, `app/infrastructure/models/journal.py`, `app/services/finance_closing_service.py`, `app/services/finance_datev_service.py`, `app/services/finance_freigabe.py`, `app/services/genossenschaft_ergebnisverwendung_service.py`, `app/services/genossenschaft_nebenbuch_service.py`, `app/services/genossenschaft_rueckverguetung_service.py`, `app/services/genossenschaft_spiegel_service.py` | — | — |
 | `domain_erp.kontenplan_uebernahmen` | `app/finance/kontenplan_vorlage.py` | `app/finance/kontenplan_vorlage.py` | — |
@@ -597,6 +596,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_portal.lohndienst_auftraege` | `app/services/portal_lohndienst_service.py` | `app/services/portal_lohndienst_service.py` | — |
 | `domain_portal.lohndienst_ereignisse` | `app/services/portal_lohndienst_service.py` | `app/services/portal_lohndienst_service.py` | — |
 | `domain_pos.payment_methods` | `app/api/v1/endpoints/pos_payments.py` | — | — |
+| `domain_pos.pos_gutschein_bewegungen` | `app/services/pos_gutschein.py` | `app/services/pos_gutschein.py` | — |
+| `domain_pos.pos_gutscheine` | `app/api/v1/endpoints/admin_pos.py`, `app/services/pos_gutschein.py` | `app/services/pos_gutschein.py` | — |
 | `domain_pos.pos_kassenbewegungen` | `app/services/pos_kassentag.py` | `app/services/pos_kassentag.py` | — |
 | `domain_pos.pos_klaerfaelle` | `app/services/pos_notbetrieb.py` | `app/services/pos_notbetrieb.py` | — |
 | `domain_pos.pos_tagesabschluesse` | `app/api/v1/endpoints/pos_payments.py`, `app/services/finance_read_model_service.py`, `app/services/fiscalization/service.py`, `app/services/pos_kassentag.py` | `app/services/pos_kassentag.py` | — |
@@ -1110,7 +1111,6 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `fibu_connector_run_items` | `finance` | native | `id` | id, run_id, line_no, item_type, payload, validation_errors, posted_entity_id, status, tenant_id |
 | `fibu_connector_runs` | `finance` | native | `id` | id, tenant_id, connector_type, direction, profile_id, idempotency_key, status, source_artifact_storage_key, source_artifact_sha256, source_artifact_file_name, protocol_artifact_storage_key, protocol_artifact_sha256, counts, totals, error_summary, started_at, finished_at, created_at, created_by |
 | `fristen_kalender` | `finance` | native | `id` | id, tenant_id, frist_art, land, wiedervorlage_tage, gueltig_ab, regelversion, begruendung, freigegeben_von, freigegeben_am |
-| `gift_cards` | `finance` | native | `id` | id, tenant_id, created_at |
 | `journal_entries` | `finance` | native | `id` | id, tenant_id, entry_number, entry_date, posting_date, document_type, document_number, reference, description, total_debit, total_credit, status, posted_by, posted_at, created_at, updated_at, source, reversed_entry_id, hash_prev, hash_current, sequence_number, currency, period, source_user |
 | `journal_entry_lines` | `finance` | native | `id` | id, journal_entry_id, account_id, description, debit, credit, cost_center, project, line_number, created_at, tenant_id, debit_amount, credit_amount, tax_code, profit_center, reference, updated_at, partner_konto, agrar_regel_id |
 | `kontenplan_uebernahmen` | `finance` | native | `id` | id, tenant_id, vorlage_id, gueltig_von, gewaehlt, konten_angelegt, zuordnungen, uebersprungen, ausgefuehrt_von, created_at |
@@ -1473,9 +1473,11 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | Tabelle | Domain | Lage | PK | Spalten |
 |---|---|---|---|---|
 | `payment_methods` | `finance` | native | `id` | id, tenant_id, method_code, name, is_active, created_at, updated_at |
+| `pos_gutschein_bewegungen` | `finance` | native | `id` | id, tenant_id, gutschein_id, art, betrag, vorgang, erstellt_am, erstellt_von |
+| `pos_gutscheine` | `finance` | native | `id` | id, tenant_id, code, wert, gueltig_bis, kasse, vorgang, ausgegeben_am, ausgegeben_von |
 | `pos_kassenbewegungen` | `finance` | native | `id` | id, tenant_id, kassentag_id, vorgang, art, zweck, betrag, grund, erstellt_von, erstellt_am |
 | `pos_klaerfaelle` | `finance` | native | `id` | id, tenant_id, beleg_id, offline_id, anlass, text, erstellt_am, erledigt_am, erledigt_von, erledigung |
-| `pos_tagesabschluesse` | `finance` | native | `id` | id, tenant_id, kasse_id, datum, status, z_bon_nr, tse_signatur, tse_serial, dsfinvk_export_pfad, umsatz_brutto_eur, fehler_grund, operator, created_at, updated_at, z_nr, simuliert, anfangsbestand, umsatz_bar, umsatz_karte, einlagen, entnahmen, soll_bestand, gezaehlt, differenz, karte_abgerechnet, begruendung, zaehlung, vorgaenge, steuern, abgeschlossen_von, abgeschlossen_am, journal_id |
+| `pos_tagesabschluesse` | `finance` | native | `id` | id, tenant_id, kasse_id, datum, status, z_bon_nr, tse_signatur, tse_serial, dsfinvk_export_pfad, umsatz_brutto_eur, fehler_grund, operator, created_at, updated_at, z_nr, simuliert, anfangsbestand, umsatz_bar, umsatz_karte, einlagen, entnahmen, soll_bestand, gezaehlt, differenz, karte_abgerechnet, begruendung, zaehlung, vorgaenge, steuern, abgeschlossen_von, abgeschlossen_am, journal_id, gutscheine_ausgegeben, gutscheine_eingeloest |
 | `pos_tagesabschluss_log` | `finance` | native | `id` | id, abschluss_id, tenant_id, old_status, new_status, operator, created_at |
 | `pos_tse_ausfaelle` | `finance` | native | `id` | id, tenant_id, kasse, beginn, ende, grund, vorgaenge |
 | `promotions` | `finance` | native | `id` | id, tenant_id, name, promo_type, article_id, article_group, discount_value, min_quantity, valid_from, valid_to, is_active, created_at, updated_at |

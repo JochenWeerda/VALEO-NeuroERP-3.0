@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { errorMessage } from '@/lib/record-utils'
-import { alsEingabe, posApi, type Bon, type PositionEingabe, type RuecknahmeEingabe, type SachkundeVorlage, type Zahlung } from './pos-api'
+import { alsEingabe, posApi, type Bon, type PositionEingabe, type RuecknahmeEingabe, type SachkundeVorlage, type GutscheinZahlung, type Zahlung } from './pos-api'
 
 export const statusVon = (fehler: unknown): number | undefined =>
   (fehler as { response?: { status?: number } } | null)?.response?.status
@@ -107,7 +107,7 @@ export function useKasse() {
     sachkunde: (vorlage: SachkundeVorlage) => einreihen(() => posApi.sachkunde(offenerBon().id, vorlage)),
     parken: (notiz: string) => einreihen(async () => { await posApi.parken(offenerBon().id, notiz); return null }),
     abbrechen: (grund: string) => einreihen(async () => { await posApi.abbrechen(offenerBon().id, grund); return null }),
-    bezahlen: (zahlungen: Zahlung[], gegeben: string | null) =>
+    bezahlen: (zahlungen: (Zahlung | GutscheinZahlung)[], gegeben: string | null) =>
       einreihen(() => posApi.abschliessen(offenerBon().id, zahlungen, gegeben)),
     /** Rückgabe oder Storno zu einem bezahlten Bon; angezeigt wird danach der neue Beleg. */
     zuruecknehmen: (id: string, angaben: RuecknahmeEingabe) => einreihen(() => posApi.zuruecknehmen(id, angaben)),

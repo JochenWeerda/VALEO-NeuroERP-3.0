@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any, Literal
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -26,11 +26,26 @@ DSFINVK_UST_SAETZE: dict[Decimal, str] = {
 GELDBEWEGUNGEN = ("ANFANGSBESTAND", "EINLAGE", "ENTNAHME")
 
 
+#: Mehrzweckgutscheine (Paragraf 3 Abs. 15 UStG) sind bei Ausgabe und Einloesung nicht steuerbar: Die TSE meldet sie
+#: zum Satz ``NULL``, das Brutto je Satz fuehrt sie unter diesen Schluesseln, nicht unter 0 %.
+GUTSCHEIN_AUSGABE = "gutschein_ausgabe"
+GUTSCHEIN_EINLOESUNG = "gutschein_einloesung"
+
+
 class FiscalLine(BaseModel):
     text: str
     quantity: Decimal = Decimal("1")
     gross_amount: Decimal
     vat_rate: Decimal
+    #: ``ausgabe`` (Verkauf eines Gutscheins) oder ``einloesung`` (negativ auf dem Bon); sonst ``None``.
+    gutschein: Optional[Literal["ausgabe", "einloesung"]] = None
+
+    @property
+    def satz_schluessel(self) -> str:
+        """Schluessel im Brutto je Satz: der Satz, bei Gutscheinen ihre Art."""
+        if self.gutschein:
+            return GUTSCHEIN_AUSGABE if self.gutschein == "ausgabe" else GUTSCHEIN_EINLOESUNG
+        return format(Decimal(str(self.vat_rate)).normalize(), "f")
 
 
 class PaymentLine(BaseModel):

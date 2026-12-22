@@ -15,6 +15,8 @@ from app.finance.steuerschluessel import schluessel_auswahl
 from .contracts import (
     DSFINVK_UST_SAETZE,
     GELDBEWEGUNGEN,
+    GUTSCHEIN_AUSGABE,
+    GUTSCHEIN_EINLOESUNG,
     CashPointClosingCommand,
     ExportCommand,
     FinishTransactionCommand,
@@ -231,7 +233,7 @@ class FiscalizationService:
         """
         if command.transaction_type in GELDBEWEGUNGEN:
             return  # Bargeld ohne Umsatz traegt keine Steuer
-        saetze = {line.vat_rate for line in command.lines}
+        saetze = {line.vat_rate for line in command.lines if not line.gutschein}  # Gutscheine: nicht steuerbar
         if not saetze:
             return
         nicht_meldbar = sorted(satz for satz in saetze if satz not in DSFINVK_UST_SAETZE)
@@ -445,7 +447,8 @@ class FiscalizationService:
 
     def daily_summary(self, business_date: date, terminal_id: str | None = None) -> dict[str, Any]:
         params: dict[str, Any] = {"tenant_id": self.tenant_id, "business_date": business_date,
-                                  "geld": list(GELDBEWEGUNGEN)}  # kein Umsatz, aber auch sie muessen signiert sein
+                                  "geld": list(GELDBEWEGUNGEN), "ausgabe": GUTSCHEIN_AUSGABE,
+                                  "einloesung": GUTSCHEIN_EINLOESUNG}  # kein Umsatz, aber auch sie muessen signiert sein
         terminal_clause = ""
         if terminal_id:
             params["terminal_id"] = terminal_id
@@ -461,7 +464,9 @@ class FiscalizationService:
                          FILTER (WHERE transaction_type <> ALL(:geld)), 0) AS card_total,
                        COUNT(*) FILTER (WHERE state NOT IN ('FINISHED', 'CANCELLED', 'AUSFALL')
                                          OR (state = 'AUSFALL' AND finished_at IS NULL)) AS incomplete_count,
-                       COUNT(*) FILTER (WHERE state = 'AUSFALL' AND finished_at IS NOT NULL) AS ausfall_count
+                       COUNT(*) FILTER (WHERE state = 'AUSFALL' AND finished_at IS NOT NULL) AS ausfall_count,
+                       COALESCE(SUM((vat_breakdown->>:ausgabe)::numeric), 0) AS gutscheine_ausgegeben,
+                       -COALESCE(SUM((vat_breakdown->>:einloesung)::numeric), 0) AS gutscheine_eingeloest
                 FROM domain_docflow.pos_fiscal_transactions
                 WHERE tenant_id = :tenant_id
                   AND business_date = :business_date
@@ -480,6 +485,7 @@ class FiscalizationService:
                 FROM domain_docflow.pos_fiscal_transactions t, jsonb_each_text(t.vat_breakdown) AS satz
                 WHERE t.tenant_id = :tenant_id
                   AND t.business_date = :business_date AND t.transaction_type <> ALL(:geld)
+                  AND satz.key NOT IN (:ausgabe, :einloesung)
                   {terminal_clause}
                 GROUP BY satz.key
                 """  # nosec B608  # reviewed-safe: SQL-Fragmente sind Code-Literale, Werte sind gebunden
@@ -539,7 +545,7 @@ class FiscalizationService:
         # Brutto je Umsatzsteuersatz (wie die TSE ihn meldet): der Tagesabschluss bucht daraus Erloes und Steuer.
         vat_breakdown: dict[str, Decimal] = {}
         for line in command.lines:
-            satz = format(Decimal(str(line.vat_rate)).normalize(), "f")
+            satz = line.satz_schluessel
             vat_breakdown[satz] = vat_breakdown.get(satz, Decimal("0")) + line.gross_amount
         now = datetime.now(timezone.utc)
         self.db.execute(

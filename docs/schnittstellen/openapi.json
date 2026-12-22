@@ -714,6 +714,18 @@
             ],
             "title": "Gezaehlt"
           },
+          "gutscheine_ausgegeben": {
+            "default": "0",
+            "description": "Verkaufte Gutscheine (in Bar/Karte)",
+            "title": "Gutscheine Ausgegeben",
+            "type": "string"
+          },
+          "gutscheine_eingeloest": {
+            "default": "0",
+            "description": "Mit Gutschein bezahlt",
+            "title": "Gutscheine Eingeloest",
+            "type": "string"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -975,6 +987,18 @@
               }
             ],
             "title": "Gezaehlt"
+          },
+          "gutscheine_ausgegeben": {
+            "default": "0",
+            "description": "Verkaufte Gutscheine (in Bar/Karte)",
+            "title": "Gutscheine Ausgegeben",
+            "type": "string"
+          },
+          "gutscheine_eingeloest": {
+            "default": "0",
+            "description": "Mit Gutschein bezahlt",
+            "title": "Gutscheine Eingeloest",
+            "type": "string"
           },
           "id": {
             "title": "Id",
@@ -28984,6 +29008,17 @@
           "betrag": {
             "title": "Betrag",
             "type": "string"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
           }
         },
         "required": [
@@ -75315,6 +75350,21 @@
             ],
             "title": "Gross Amount"
           },
+          "gutschein": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ausgabe",
+                  "einloesung"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gutschein"
+          },
           "quantity": {
             "anyOf": [
               {
@@ -84447,6 +84497,363 @@
         "description": "Response schema for grundfutter analysen endpoints.",
         "properties": {},
         "title": "GrundfutterAnalysenOut",
+        "type": "object"
+      },
+      "GutscheinBewegungOut": {
+        "properties": {
+          "art": {
+            "title": "Art",
+            "type": "string"
+          },
+          "betrag": {
+            "title": "Betrag",
+            "type": "string"
+          },
+          "erstellt_am": {
+            "format": "date-time",
+            "title": "Erstellt Am",
+            "type": "string"
+          },
+          "erstellt_von": {
+            "title": "Erstellt Von",
+            "type": "string"
+          },
+          "vorgang": {
+            "title": "Vorgang",
+            "type": "string"
+          }
+        },
+        "required": [
+          "art",
+          "betrag",
+          "vorgang",
+          "erstellt_am",
+          "erstellt_von"
+        ],
+        "title": "GutscheinBewegungOut",
+        "type": "object"
+      },
+      "GutscheinDruckOut": {
+        "properties": {
+          "ausgegeben_am": {
+            "format": "date-time",
+            "title": "Ausgegeben Am",
+            "type": "string"
+          },
+          "ausgegeben_von": {
+            "title": "Ausgegeben Von",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "einloesbar": {
+            "title": "Einloesbar",
+            "type": "boolean"
+          },
+          "gueltig_bis": {
+            "format": "date",
+            "title": "Gueltig Bis",
+            "type": "string"
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Warum der Gutschein nicht einloesbar ist",
+            "title": "Hinweis"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kasse": {
+            "title": "Kasse",
+            "type": "string"
+          },
+          "restwert": {
+            "title": "Restwert",
+            "type": "string"
+          },
+          "signiert": {
+            "title": "Signiert",
+            "type": "boolean"
+          },
+          "status": {
+            "description": "offen, eingelöst, abgelaufen oder unsigniert",
+            "title": "Status",
+            "type": "string"
+          },
+          "tse": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BonTseOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verkaeufer": {
+            "$ref": "#/components/schemas/VerkaeuferOut"
+          },
+          "wert": {
+            "title": "Wert",
+            "type": "string"
+          },
+          "zahlungen": {
+            "items": {
+              "$ref": "#/components/schemas/GutscheinZahlungOut"
+            },
+            "title": "Zahlungen",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "wert",
+          "restwert",
+          "gueltig_bis",
+          "kasse",
+          "ausgegeben_am",
+          "ausgegeben_von",
+          "signiert",
+          "einloesbar",
+          "status",
+          "zahlungen",
+          "verkaeufer"
+        ],
+        "title": "GutscheinDruckOut",
+        "type": "object"
+      },
+      "GutscheinOut": {
+        "properties": {
+          "ausgegeben_am": {
+            "format": "date-time",
+            "title": "Ausgegeben Am",
+            "type": "string"
+          },
+          "ausgegeben_von": {
+            "title": "Ausgegeben Von",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "einloesbar": {
+            "title": "Einloesbar",
+            "type": "boolean"
+          },
+          "gueltig_bis": {
+            "format": "date",
+            "title": "Gueltig Bis",
+            "type": "string"
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Warum der Gutschein nicht einloesbar ist",
+            "title": "Hinweis"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kasse": {
+            "title": "Kasse",
+            "type": "string"
+          },
+          "restwert": {
+            "title": "Restwert",
+            "type": "string"
+          },
+          "signiert": {
+            "title": "Signiert",
+            "type": "boolean"
+          },
+          "status": {
+            "description": "offen, eingelöst, abgelaufen oder unsigniert",
+            "title": "Status",
+            "type": "string"
+          },
+          "wert": {
+            "title": "Wert",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "wert",
+          "restwert",
+          "gueltig_bis",
+          "kasse",
+          "ausgegeben_am",
+          "ausgegeben_von",
+          "signiert",
+          "einloesbar",
+          "status"
+        ],
+        "title": "GutscheinOut",
+        "type": "object"
+      },
+      "GutscheinStandOut": {
+        "properties": {
+          "ausgegeben_am": {
+            "format": "date-time",
+            "title": "Ausgegeben Am",
+            "type": "string"
+          },
+          "ausgegeben_von": {
+            "title": "Ausgegeben Von",
+            "type": "string"
+          },
+          "bewegungen": {
+            "items": {
+              "$ref": "#/components/schemas/GutscheinBewegungOut"
+            },
+            "title": "Bewegungen",
+            "type": "array"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "einloesbar": {
+            "title": "Einloesbar",
+            "type": "boolean"
+          },
+          "gueltig_bis": {
+            "format": "date",
+            "title": "Gueltig Bis",
+            "type": "string"
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Warum der Gutschein nicht einloesbar ist",
+            "title": "Hinweis"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kasse": {
+            "title": "Kasse",
+            "type": "string"
+          },
+          "restwert": {
+            "title": "Restwert",
+            "type": "string"
+          },
+          "signiert": {
+            "title": "Signiert",
+            "type": "boolean"
+          },
+          "status": {
+            "description": "offen, eingelöst, abgelaufen oder unsigniert",
+            "title": "Status",
+            "type": "string"
+          },
+          "wert": {
+            "title": "Wert",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "wert",
+          "restwert",
+          "gueltig_bis",
+          "kasse",
+          "ausgegeben_am",
+          "ausgegeben_von",
+          "signiert",
+          "einloesbar",
+          "status",
+          "bewegungen"
+        ],
+        "title": "GutscheinStandOut",
+        "type": "object"
+      },
+      "GutscheinVerkaufIn": {
+        "additionalProperties": false,
+        "properties": {
+          "vorgang": {
+            "description": "Kennung des Verkaufs; Wiederholung setzt fort",
+            "maxLength": 100,
+            "minLength": 8,
+            "title": "Vorgang",
+            "type": "string"
+          },
+          "wert": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 10000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Wert in Euro, auf den Cent genau",
+            "title": "Wert"
+          },
+          "zahlart": {
+            "default": "bar",
+            "enum": [
+              "bar",
+              "karte"
+            ],
+            "title": "Zahlart",
+            "type": "string"
+          }
+        },
+        "required": [
+          "wert",
+          "vorgang"
+        ],
+        "title": "GutscheinVerkaufIn",
+        "type": "object"
+      },
+      "GutscheinZahlungOut": {
+        "properties": {
+          "art": {
+            "title": "Art",
+            "type": "string"
+          },
+          "betrag": {
+            "title": "Betrag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "art",
+          "betrag"
+        ],
+        "title": "GutscheinZahlungOut",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -190134,7 +190541,8 @@
           "art": {
             "enum": [
               "bar",
-              "karte"
+              "karte",
+              "gutschein"
             ],
             "title": "Art",
             "type": "string"
@@ -190150,6 +190558,19 @@
               }
             ],
             "title": "Betrag"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Gutscheincode, nur bei art=gutschein",
+            "title": "Code"
           }
         },
         "required": [
@@ -384394,23 +384815,52 @@
         ]
       }
     },
-    "/api/v1/pos/gift-cards": {
+    "/api/v1/pos/gutscheine": {
       "get": {
-        "operationId": "list_gift_cards_api_v1_pos_gift_cards_get",
+        "operationId": "liste_api_v1_pos_gutscheine_get",
+        "parameters": [
+          {
+            "description": "nur einloesbare",
+            "in": "query",
+            "name": "offen",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "nur einloesbare",
+              "title": "Offen",
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/BridgeOut"
+                    "$ref": "#/components/schemas/GutscheinOut"
                   },
-                  "title": "Response List Gift Cards Api V1 Pos Gift Cards Get",
+                  "title": "Response Liste Api V1 Pos Gutscheine Get",
                   "type": "array"
                 }
               }
             },
             "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
           }
         },
         "security": [
@@ -384418,9 +384868,162 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Gutscheine auflisten",
+        "summary": "Gutscheine, neueste zuerst",
         "tags": [
-          "mask-frontend-bridges"
+          "pos"
+        ]
+      },
+      "post": {
+        "operationId": "verkaufen_api_v1_pos_gutscheine_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GutscheinVerkaufIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GutscheinDruckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gutschein verkaufen und signieren",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/gutscheine/{code}": {
+      "get": {
+        "operationId": "pruefen_api_v1_pos_gutscheine__code__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GutscheinStandOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gutschein pruefen: Restwert, Frist, Konto",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/gutscheine/{gutschein_id}/druck": {
+      "get": {
+        "operationId": "druck_api_v1_pos_gutscheine__gutschein_id__druck_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gutschein_id",
+            "required": true,
+            "schema": {
+              "title": "Gutschein Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GutscheinDruckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gutschein nachdrucken",
+        "tags": [
+          "pos"
         ]
       }
     },

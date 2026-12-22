@@ -37,14 +37,16 @@ from app.services.pos_accounting_service import (
 
 NULL = Decimal("0.00")
 CENT = Decimal("0.01")
-VORGANG = {"ANFANGSBESTAND": "Anfangsbestand", "EINLAGE": "Einlage", "ENTNAHME": "Entnahme"}
+VORGANG = {"ANFANGSBESTAND": "Anfangsbestand", "EINLAGE": "Einlage", "ENTNAHME": "Entnahme",
+           "GUTSCHEIN": "Gutscheinverkauf"}
 SIGNATURSTAND = {"ACTIVE": "Begonnen", "FINISHED": "Signiert", "CANCELLED": "Abgebrochen", "AUSFALL": "TSE-Ausfall"}
 ZAHLART = {"BAR": "Bar", "KARTE": "Karte"}
 
 _TAG = (
     "SELECT id::text AS id, kasse_id, datum, status, z_nr, z_bon_nr, simuliert, anfangsbestand, umsatz_brutto_eur, "
     "umsatz_bar, umsatz_karte, einlagen, entnahmen, soll_bestand, gezaehlt, differenz, karte_abgerechnet, begruendung, "
-    "zaehlung, vorgaenge, steuern, operator, created_at, abgeschlossen_von, abgeschlossen_am, journal_id "
+    "zaehlung, vorgaenge, steuern, operator, created_at, abgeschlossen_von, abgeschlossen_am, journal_id, "
+    "gutscheine_ausgegeben, gutscheine_eingeloest "
     "FROM domain_pos.pos_tagesabschluesse WHERE tenant_id = :t ")
 _SQL_OFFENER_TAG = _TAG + "AND kasse_id = :k AND status <> 'ABGESCHLOSSEN' ORDER BY datum LIMIT 1"
 _SQL_VERKAUFSTAG = _SQL_OFFENER_TAG + " FOR SHARE"
@@ -62,6 +64,7 @@ _SQL_ZAEHLUNG = (
     "umsatz_bar = :bar, umsatz_karte = :karte, einlagen = :einlagen, entnahmen = :entnahmen, soll_bestand = :soll, "
     "gezaehlt = :gezaehlt, differenz = :differenz, karte_abgerechnet = :abgerechnet, begruendung = :grund, "
     "zaehlung = CAST(:zaehlung AS jsonb), vorgaenge = :vorgaenge, steuern = CAST(:steuern AS jsonb), "
+    "gutscheine_ausgegeben = :ausgegeben, gutscheine_eingeloest = :eingeloest, "
     "abgeschlossen_von = :wer, updated_at = NOW() WHERE id = CAST(:id AS uuid) AND tenant_id = :t")
 _SQL_WIEDER_OFFEN = (
     "UPDATE domain_pos.pos_tagesabschluesse SET status = 'OFFEN', updated_at = NOW() "
@@ -289,6 +292,7 @@ class Kassentage:
             "entnahmen": entnahmen, "soll": soll, "gezaehlt": gezaehlt, "differenz": differenz,
             "abgerechnet": karte_abgerechnet, "grund": begruendung, "wer": self.akteur,
             "zaehlung": json.dumps(zaehlung) if zaehlung else None, "vorgaenge": int(umsatz["transaction_count"]),
+            "ausgegeben": umsatz["gutscheine_ausgegeben"], "eingeloest": umsatz["gutscheine_eingeloest"],
             "steuern": json.dumps({format(satz, "f"): str(betrag) for satz, betrag in umsatz["gross_by_rate"].items()})})
 
     def _buchen(self, tag: dict[str, Any], umsatz: dict[str, Any], kasse: dict[str, Any], beleg: str) -> Optional[str]:
@@ -302,8 +306,11 @@ class Kassentage:
         buchung = FinanceTransactionService(self.db, self.tenant_id, commit_on_success=False)
         datum = date.fromisoformat(tag["datum"])
         try:
+            # Verkaufte Gutscheine stehen in Bar oder Karte; die Kassenzeile nimmt sie als ``voucher_issues`` wieder auf.
             zeilen = build_pos_closing_lines(PosClosingAmounts(
-                cash_sales=tag["umsatz_bar"], card_sales=tag["umsatz_karte"], bank_withdrawals=tag["einlagen"],
+                cash_sales=tag["umsatz_bar"] - tag["gutscheine_ausgegeben"], card_sales=tag["umsatz_karte"],
+                voucher_issues=tag["gutscheine_ausgegeben"], voucher_redemptions=tag["gutscheine_eingeloest"],
+                bank_withdrawals=tag["einlagen"],
                 bank_deposits=entnahmen["bank"], cash_withdrawals=entnahmen["privat"],
                 cash_difference=-tag["differenz"]), kassenkonten(self.db, self.tenant_id, kasse.get("settings") or {}))
             zeilen, konten = pos_buchungszeilen_mit_ust(self.db, self.tenant_id, buchung, zeilen, umsatz, datum)
