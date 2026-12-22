@@ -23,6 +23,8 @@ from sqlalchemy import text
 from app.core.business_time import business_today
 from app.core.exceptions import ConflictError, ValidationFailedError
 from app.core.kaufmaennisch import geld
+from app.services.pos_kassentag import Kassentage
+from app.services.fiscalization.service import AUSFALL
 from app.services.pos_verkauf import ART, BELEGART, HUNDERT, RETOURE, STORNO, KassenVerkauf
 
 UEBERGANG = {STORNO: "receipt_to_storno", RETOURE: "receipt_to_retoure"}
@@ -92,7 +94,8 @@ class KassenRuecknahme(KassenVerkauf):
             if self._kopf(vorhanden)["source_ref"] != original_id:
                 raise ConflictError("Diese Vorgangskennung gehört zu einem anderen Bon.")
             return self.fortsetzen(vorhanden)
-        self._kasse()
+        kassentage = Kassentage(self.db, self.tenant_id, self.akteur)
+        tag = kassentage.fuer_verkauf()
         grund = (grund or "").strip()[:300]
         if len(grund) < 3:
             raise ValidationFailedError("Die Rücknahme braucht einen Grund.")
@@ -113,10 +116,14 @@ class KassenRuecknahme(KassenVerkauf):
             raise ValidationFailedError("Auf die Karte geht höchstens zurück, was mit Karte bezahlt wurde.")
         else:
             zahlungen = [(erstattung, summe)]
+        bar = sum((betrag for weg, betrag in zahlungen if weg == "bar"), NULL)
+        if bar > kassentage.bestand(tag):
+            raise ValidationFailedError("So viel Bargeld ist nicht in der Kasse; vorher eine Einlage buchen.")
         doc_id = self._anlegen(original, doc_type, zeilen, summe, zahlungen, grund)
         self.belege.store_create_idempotency(schluessel, doc_id)
         self._probelauf(doc_id)  # was sich nicht buchen laesst, wird gar nicht erst signiert
-        self.fiskal.start(self._kommando(doc_id, []))  # schreibt Beleg und begonnene Transaktion gemeinsam fest
+        # schreibt Beleg und begonnene Transaktion gemeinsam fest; bei TSE-Ausfall ohne Signatur
+        self.fiskal.start(self._kommando(doc_id, []), bei_ausfall=True)
         return self.fortsetzen(doc_id)
 
     def fortsetzen(self, doc_id: str) -> dict[str, Any]:
@@ -126,11 +133,11 @@ class KassenRuecknahme(KassenVerkauf):
             return self.bon(doc_id)
         if kopf["status"] != "draft":
             raise ConflictError("Diese Rücknahme ist abgebrochen.")
-        if self._zustand(doc_id) != "FINISHED":
+        if not self._festgehalten(doc_id):
             self._probelauf(doc_id)
             zeilen = [(z["art"], -Decimal(z["betrag"])) for z in self._zahlungen(kopf)]
-            ergebnis = self.fiskal.finish(self._kommando(doc_id, zeilen, str(kopf["doc_number"])))
-            if ergebnis.state != "FINISHED":
+            ergebnis = self.fiskal.finish(self._kommando(doc_id, zeilen, str(kopf["doc_number"])), bei_ausfall=True)
+            if ergebnis.state not in ("FINISHED", AUSFALL):
                 raise ConflictError(f"Signatur nicht abgeschlossen (Status {ergebnis.state}).")
             if self._kopf(doc_id, sperren=True)["status"] == "completed":  # die Signatur beendet die Transaktion
                 return self.bon(doc_id)

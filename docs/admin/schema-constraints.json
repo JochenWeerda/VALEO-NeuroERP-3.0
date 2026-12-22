@@ -18581,12 +18581,99 @@
     ]
    ]
   },
+  "domain_pos.pos_kassenbewegungen": {
+   "regeln": [
+    [
+     "check",
+     "ck_pos_kassenbewegung_art",
+     "CHECK ((((art = 'anfangsbestand'::text) AND (zweck = 'bestand'::text)) OR ((art = 'einlage'::text) AND (zweck = 'bank'::text)) OR ((art = 'entnahme'::text) AND (zweck = ANY (ARRAY['bank'::text, 'privat'::text])))))"
+    ],
+    [
+     "check",
+     "ck_pos_kassenbewegung_werte",
+     "CHECK (((betrag > (0)::numeric) AND (length(btrim(grund)) > 0)))"
+    ],
+    [
+     "eindeutig",
+     "uq_pos_kassenbewegung_vorgang",
+     "UNIQUE (tenant_id, vorgang)"
+    ],
+    [
+     "fremdschluessel",
+     "fk_pos_kassenbewegung_tag",
+     "FOREIGN KEY (kassentag_id, tenant_id) REFERENCES domain_pos.pos_tagesabschluesse(id, tenant_id)"
+    ],
+    [
+     "primaerschluessel",
+     "pos_kassenbewegungen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_pos_kassenbewegung_tag",
+     "CREATE INDEX ix_pos_kassenbewegung_tag ON domain_pos.pos_kassenbewegungen USING btree (tenant_id, kassentag_id)"
+    ],
+    [
+     "pos_kassenbewegungen_pkey",
+     "CREATE UNIQUE INDEX pos_kassenbewegungen_pkey ON domain_pos.pos_kassenbewegungen USING btree (id)"
+    ],
+    [
+     "uq_pos_kassenbewegung_vorgang",
+     "CREATE UNIQUE INDEX uq_pos_kassenbewegung_vorgang ON domain_pos.pos_kassenbewegungen USING btree (tenant_id, vorgang)"
+    ]
+   ]
+  },
+  "domain_pos.pos_klaerfaelle": {
+   "regeln": [
+    [
+     "check",
+     "ck_pos_klaerfall_anlass",
+     "CHECK ((anlass = ANY (ARRAY['preis'::text, 'sachkunde'::text, 'kassentag'::text, 'artikel'::text, 'freigabe'::text])))"
+    ],
+    [
+     "check",
+     "ck_pos_klaerfall_erledigt",
+     "CHECK ((((erledigt_am IS NULL) AND (erledigt_von IS NULL) AND (erledigung IS NULL)) OR ((erledigt_am IS NOT NULL) AND (erledigt_von IS NOT NULL) AND (length(btrim(erledigung)) > 0))))"
+    ],
+    [
+     "primaerschluessel",
+     "pos_klaerfaelle_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_pos_klaerfall_offen",
+     "CREATE INDEX ix_pos_klaerfall_offen ON domain_pos.pos_klaerfaelle USING btree (tenant_id, erstellt_am DESC) WHERE (erledigt_am IS NULL)"
+    ],
+    [
+     "pos_klaerfaelle_pkey",
+     "CREATE UNIQUE INDEX pos_klaerfaelle_pkey ON domain_pos.pos_klaerfaelle USING btree (id)"
+    ]
+   ]
+  },
   "domain_pos.pos_tagesabschluesse": {
    "regeln": [
+    [
+     "check",
+     "ck_pos_kassentag_bestand",
+     "CHECK (((anfangsbestand >= (0)::numeric) AND (gezaehlt >= (0)::numeric)))"
+    ],
+    [
+     "check",
+     "ck_pos_kassentag_status",
+     "CHECK ((status = ANY (ARRAY['OFFEN'::text, 'IN_ABSCHLUSS'::text, 'ABGESCHLOSSEN'::text])))"
+    ],
     [
      "eindeutig",
      "pos_tagesabschluesse_tenant_id_kasse_id_datum_key",
      "UNIQUE (tenant_id, kasse_id, datum)"
+    ],
+    [
+     "eindeutig",
+     "uq_pos_kassentag_mandant",
+     "UNIQUE (id, tenant_id)"
     ],
     [
      "primaerschluessel",
@@ -18602,6 +18689,18 @@
     [
      "pos_tagesabschluesse_tenant_id_kasse_id_datum_key",
      "CREATE UNIQUE INDEX pos_tagesabschluesse_tenant_id_kasse_id_datum_key ON domain_pos.pos_tagesabschluesse USING btree (tenant_id, kasse_id, datum)"
+    ],
+    [
+     "uq_pos_kassentag_mandant",
+     "CREATE UNIQUE INDEX uq_pos_kassentag_mandant ON domain_pos.pos_tagesabschluesse USING btree (id, tenant_id)"
+    ],
+    [
+     "uq_pos_kassentag_offen",
+     "CREATE UNIQUE INDEX uq_pos_kassentag_offen ON domain_pos.pos_tagesabschluesse USING btree (tenant_id, kasse_id) WHERE (status <> 'ABGESCHLOSSEN'::text)"
+    ],
+    [
+     "uq_pos_kassentag_z_nr",
+     "CREATE UNIQUE INDEX uq_pos_kassentag_z_nr ON domain_pos.pos_tagesabschluesse USING btree (tenant_id, kasse_id, z_nr) WHERE (z_nr IS NOT NULL)"
     ]
    ]
   },
@@ -18617,6 +18716,39 @@
     [
      "pos_tagesabschluss_log_pkey",
      "CREATE UNIQUE INDEX pos_tagesabschluss_log_pkey ON domain_pos.pos_tagesabschluss_log USING btree (id)"
+    ]
+   ]
+  },
+  "domain_pos.pos_tse_ausfaelle": {
+   "regeln": [
+    [
+     "check",
+     "ck_pos_tse_ausfall_vorgaenge",
+     "CHECK ((vorgaenge >= 0))"
+    ],
+    [
+     "check",
+     "ck_pos_tse_ausfall_zeit",
+     "CHECK (((ende IS NULL) OR (ende >= beginn)))"
+    ],
+    [
+     "primaerschluessel",
+     "pos_tse_ausfaelle_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_pos_tse_ausfall_beginn",
+     "CREATE INDEX ix_pos_tse_ausfall_beginn ON domain_pos.pos_tse_ausfaelle USING btree (tenant_id, beginn DESC)"
+    ],
+    [
+     "pos_tse_ausfaelle_pkey",
+     "CREATE UNIQUE INDEX pos_tse_ausfaelle_pkey ON domain_pos.pos_tse_ausfaelle USING btree (id)"
+    ],
+    [
+     "uq_pos_tse_ausfall_offen",
+     "CREATE UNIQUE INDEX uq_pos_tse_ausfall_offen ON domain_pos.pos_tse_ausfaelle USING btree (tenant_id, kasse) WHERE (ende IS NULL)"
     ]
    ]
   },

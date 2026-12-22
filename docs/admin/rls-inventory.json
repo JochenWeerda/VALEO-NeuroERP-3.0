@@ -1,14 +1,14 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 841,
+  "tables": 844,
   "by_class": {
-   "A": 771,
+   "A": 774,
    "B": 22,
    "C": 8,
    "D": 40
   },
-  "rls_enabled": 739,
+  "rls_enabled": 742,
   "tenant_types": {
    "character varying": 332,
    "character varying(100)": 9,
@@ -19,7 +19,7 @@
    "character varying(50)": 1,
    "character varying(64)": 135,
    "character varying(80)": 24,
-   "text": 114,
+   "text": 117,
    "uuid": 4
   }
  },
@@ -4491,6 +4491,22 @@
    "policies": 4
   },
   {
+   "table": "domain_pos.pos_kassenbewegungen",
+   "class": "A",
+   "tenant_type": "text",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_pos.pos_klaerfaelle",
+   "class": "A",
+   "tenant_type": "text",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
    "table": "domain_pos.pos_tagesabschluesse",
    "class": "A",
    "tenant_type": "text",
@@ -4500,6 +4516,14 @@
   },
   {
    "table": "domain_pos.pos_tagesabschluss_log",
+   "class": "A",
+   "tenant_type": "text",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_pos.pos_tse_ausfaelle",
    "class": "A",
    "tenant_type": "text",
    "rls": true,

@@ -15,7 +15,8 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
-from app.services.fiscalization.providers import FiscalProviderError, SimulationProvider
+from app.services.fiscalization.providers import SimulationProvider
+from app.services.pos_kassentag import Kassentage
 from app.services.pos_verkauf import KassenVerkauf, brutto_je_einheit, position_aus_brutto
 
 VORLAGE = {"inhaber_name": "Max Probe", "nachweis_nr": "SYN-SK-9", "ausstellende_stelle": "LWK Probe",
@@ -65,6 +66,7 @@ def k(require_db):
             "cash_register_id, client_id, simulation_allowed) "
             "VALUES (:t, 'simulation', 'simulation', 'KASSE-1', 'CLIENT-1', true)")
         s.commit()
+        Kassentage(s, t, "anna").oeffnen(D("100"))
         yield {"db": s, "t": t, "kunde": kunde, "sql": sql, "kasse": KassenVerkauf(s, t, "anna")}
     finally:
         s.close()
@@ -233,12 +235,13 @@ def test_geteilte_zahlung(k):
     assert _fiskal(k, bon)["payment_breakdown"] == {"BAR": "10", "KARTE": "9.96"}
 
 
-def test_ohne_tse_entsteht_kein_bon(k, monkeypatch):
-    def aus(self, command):
-        raise FiscalProviderError("TSE nicht erreichbar")
+def test_ohne_eingerichtete_tse_entsteht_kein_bon(k, monkeypatch):
+    # Ein Ausfall der TSE haelt den Verkauf nicht auf (test_pos_notbetrieb); eine falsch eingerichtete Kasse schon.
+    def falsch(self, command):
+        raise RuntimeError("Simulation ist fuer diesen Mandanten nicht freigegeben")
 
-    monkeypatch.setattr(SimulationProvider, "start", aus)
-    with pytest.raises(FiscalProviderError):
+    monkeypatch.setattr(SimulationProvider, "start", falsch)
+    with pytest.raises(RuntimeError):
         _beginnen(k, ("SYN-ZANGE", 1))
     k["db"].rollback()
     assert k["sql"]("SELECT count(*) FROM domain_docflow.document_headers WHERE tenant_id = :t").scalar() == 0

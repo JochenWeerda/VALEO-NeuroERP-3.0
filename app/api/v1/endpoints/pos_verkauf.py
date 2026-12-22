@@ -176,6 +176,7 @@ class BonTseOut(BaseModel):
     beginn: datetime
     ende: Optional[datetime] = None
     simuliert: bool
+    ausfall: bool = Field(default=False, description="Ohne Signatur: TSE ausgefallen oder Notbetrieb")
 
 
 class BonOut(BaseModel):
@@ -291,7 +292,7 @@ def _ruecknahme(kasse: KassenVerkauf = Depends(_kasse)) -> KassenRuecknahme:
 
 
 @contextmanager
-def _fehlerweg(kasse: KassenVerkauf) -> Iterator[None]:
+def _fehlerweg(kasse: Any) -> Iterator[None]:
     """Fachliche Ablehnung 422, Stand 409, TSE 503 - in jedem Fall ohne halb gespeicherten Bon."""
     try:
         yield

@@ -5422,17 +5422,22 @@ def build_fibu_hauptbuch_liste() -> dict[str, Any]:
 def build_fibu_kassenbuch_liste() -> dict[str, Any]:
     return _liste(
         screen_id="fibu/kassenbuch-liste", domain="finance", title="Kassenbuch",
-        subtitle="Kassenbuchungen", endpoint="/api/v1/kasse/tagesabschluss/aktuell", row_route=None, bundle="finance",
+        subtitle="Bargeldbestand je Kassentag", endpoint="/api/v1/pos/kassentag/abschluesse", row_route=None, bundle="finance",
         table_profile="financial",
         columns=[
             {"key": "datum", "label": "Datum", "sortable": True, "renderKind": "date", "priority": "primary"},
-            {"key": "saldo", "label": "Saldo", "numeric": True, "renderKind": "currency", "priority": "primary"},
-            {"key": "status", "label": "Status", "filterable": True, "renderKind": "status", "priority": "primary"},
+            {"key": "z_bon_nr", "label": "Beleg", "filterable": True, "priority": "primary"},
+            {"key": "anfangsbestand", "label": "Anfangsbestand", "numeric": True, "renderKind": "currency", "priority": "primary"},
+            {"key": "umsatz_bar", "label": "Bareinnahmen", "numeric": True, "renderKind": "currency", "priority": "primary"},
+            {"key": "einlagen", "label": "Einlagen", "numeric": True, "renderKind": "currency", "priority": "secondary"},
+            {"key": "entnahmen", "label": "Entnahmen", "numeric": True, "renderKind": "currency", "priority": "secondary"},
+            {"key": "differenz", "label": "Differenz", "numeric": True, "renderKind": "currency", "priority": "secondary"},
+            {"key": "gezaehlt", "label": "Endbestand", "numeric": True, "renderKind": "currency", "priority": "primary"},
         ],
         actions=[_EXPORT],
         row_actions=[],
-        purpose="Kassenbuch und Tagesabschluesse finden.",
-        prompts=['Ist der heutige Abschluss offen?'],
+        purpose="Kassenbuch: Anfangsbestand, Einnahmen, Einlagen, Entnahmen und Endbestand je Kassentag.",
+        prompts=['Zeige das Kassenbuch dieses Monats.'],
         no_workflow="Listenmaske ohne eigenen Ablauf; Status steht am Datensatz.",
     )
 def build_fibu_kreditoren_liste() -> dict[str, Any]:

@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-21
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-21T20:09:42Z'
+generated_at: '2026-12-21T22:58:01Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1384,6 +1384,7 @@ domains:
     - /pos/gift-card-neu
     - /pos/gift-card/:id
     - /pos/gift-cards
+    - /pos/klaerfaelle
     - /pos/promotionen
     - /pos/rabatt-neu
     - /pos/rabatt/:id
@@ -1456,6 +1457,8 @@ domains:
     - payment_run_freigabe
     - pos_accounting_service
     - pos_fiscal_document_service
+    - pos_kassentag
+    - pos_notbetrieb
     - pos_ruecknahme
     - pos_verkauf
     - preisfindung_service
@@ -1520,7 +1523,6 @@ domains:
     - intrastat
     - inventur_piv
     - journal_entries
-    - kasse_tagesabschluss
     - kontenplan_vorlagen
     - kostenrechnung
     - kundenbanken
@@ -1536,9 +1538,10 @@ domains:
     - periodische_buchungen
     - pos_dsfinvk
     - pos_fiscalization
+    - pos_kassentag
+    - pos_notbetrieb
     - pos_payments
     - pos_payments_promotions
-    - pos_retoure
     - pos_verkauf
     - preis_rabattgruppen
     - pricing
@@ -2527,10 +2530,10 @@ domains:
     - docs/adr/adr-artikelvarianten-katalogquellen-20261215.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
 mapping_stats:
-  frontend_routes_total: 1173
-  frontend_routes_mapped: 1173
-  backend_services_total: 401
-  backend_services_mapped: 401
+  frontend_routes_total: 1174
+  frontend_routes_mapped: 1174
+  backend_services_total: 403
+  backend_services_mapped: 403
   backend_endpoints_total: 509
   backend_endpoints_mapped: 509
 unmapped:

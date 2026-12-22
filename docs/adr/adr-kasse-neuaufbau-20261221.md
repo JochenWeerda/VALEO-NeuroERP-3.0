@@ -76,6 +76,35 @@ Steuerberatung und echter TSE bleibt Freigabekriterium.
     Teilrueckgabe nimmt den Restbetrag, damit kein Cent stehen bleibt. Auf die Karte geht hoechstens zurueck, was mit
     Karte bezahlt wurde. Nicht wieder verkaeufliche Ware geht nicht ins Lager.
 11. **DocFlow fuehrt Ruecknahmen positiv**, wie die Gutschrift. Negativ werden Betraege nur in Signatur und auf dem Bon.
+12. **Ein Kassentag je Tag und Kasse.** Verkauf und Ruecknahme beginnen nur bei geoeffneter Kasse des laufenden Tages.
+    Nach Mitternacht lassen sich angefangene Bons noch abschliessen; dann ist erst der alte Tag abzuschliessen.
+13. **Anfangsbestand = gezaehlter Endbestand des Vortags.** Frei angegeben wird er nur am ersten Kassentag. Weicht
+    das Geld ab, ist das eine Einlage oder Entnahme, keine stille Korrektur.
+14. **Anfangsbestand, Einlage und Entnahme sind Kassenvorgaenge mit eigener TSE-Transaktion**, aber kein Umsatz.
+15. **Alle Betraege des Abschlusses rechnet der Server** aus den signierten Vorgaengen. Vom Kassierer kommt nur die
+    Zaehlung; den Sollbestand sieht er erst danach. Jede Differenz braucht eine Begruendung.
+16. **Reihenfolge beim Abschluss:** Pruefungen und Probebuchung, Zaehlung festhalten, DSFinV-K-Abschluss, Buchung.
+    Nach einem Abbruch setzt derselbe Aufruf mit der festgehaltenen Zaehlung fort. Danach ist der Tag unveraenderlich.
+17. **Ein Tag mit simulierter TSE wird nie gebucht** und vererbt keinen Bestand an den Echtbetrieb.
+18. **Karte und Bankeinzahlung gehen auf Geldtransit** (SKR03 1360, SKR04 1460), nicht direkt auf das Bankkonto: Das
+    Geld ist erst mit dem Kontoauszug auf der Bank. Konten je Kasse ueberschreibbar (`settings.konten`). Die Konten
+    sind vom Steuerberater abzunehmen.
+19. **Faellt die TSE aus, wird weiter verkauft** (AEAO zu § 146a AO, Nr. 7). Der Vorgang wird ohne Signatur als
+    `AUSFALL` festgehalten, der Bon traegt den Vermerk "TSE ausgefallen". Ein Ausfallzeitraum je Kasse beginnt mit dem
+    ersten Fehler und endet mit der naechsten gelungenen Signatur; er zaehlt seine Vorgaenge. Ein Vorgang, der im
+    Ausfall begann, bleibt ohne Signatur, auch wenn die TSE vor dem Bezahlen zurueckkommt: eine Signatur mit falscher
+    Beginnzeit waere schlechter als keine. Kassenbewegungen (Einlage, Entnahme) warten weiter auf ihre Signatur, sie
+    haben keinen Kunden, der wartet. Der Tagesabschluss nennt die Vorgaenge ohne TSE.
+20. **Ohne Netz verkauft die Kasse im Notbetrieb** mit den zuletzt geladenen Preisen, ohne Kunde, Rabatt und
+    Pflanzenschutz. Der Notbon wird im Browser abgelegt, bevor er gedruckt wird; scheitert die Ablage, wird nicht
+    kassiert. Abgelegt wird je Mandant der Anmeldung, nachgereicht ueber `POST /pos/notbons` genau einmal (Kennung).
+    Solange Notbons warten, laesst sich der Kassentag nicht abschliessen.
+21. **Der Server bucht einen Notbon zum bezahlten Preis** in den offenen Kassentag, ohne Signatur, mit Lagerabgang.
+    Was nicht stimmt, wird nicht verworfen, sondern ein Klaerfall: abweichender Preis (gebucht), anderer Kalendertag
+    (gebucht), Pflanzenschutz ohne Sachkundenachweis, unbekannter Artikel, nicht gedeckte Zahlung (nicht gebucht, alle
+    Angaben im Klaerfall). Ohne offenen Kassentag bleibt der Notbon in der Warteschlange.
+22. **Klaerfaelle werden erledigt, nie geaendert oder geloescht** (Trigger `pos_klaerfall_fest`). Erledigt wird mit
+    einem Vermerk in der Klaerliste `pos/klaerfaelle`.
 
 ## Schritte
 
@@ -91,6 +120,13 @@ Steuerberatung und echter TSE bleibt Freigabekriterium.
 ## Konsequenzen
 
 - `/pos/retoure` (Preise aus der Anfrage) und die alten Wege fuer pausierte Verkaeufe sind entfernt.
-- `/pos/checkout` bleibt der Weg fuer bereits offline kassierte Bons bis K5; es prueft keine Sachkunde.
+- `/pos/checkout` ist entfernt (K5); offline kassierte Bons kommen ueber `POST /pos/notbons` mit Sachkundepruefung
+  und Klaerliste. Die alte Warteschlange `pos-offline-queue.ts` (ungenutzt) ist entfernt.
+- Neue Tabellen `domain_pos.pos_tse_ausfaelle` (Ausfallzeitraeume je Kasse) und `domain_pos.pos_klaerfaelle`, beide
+  mit RLS je Befehl.
+- Der Notbetrieb haelt die Preise nur im Speicher der geoeffneten Seite: Wer die Kasse ohne Netz neu laedt, kann
+  nicht weiterverkaufen. Ein Offline-Start der Seite (Service Worker) ist nicht Teil von K5.
+- `POST /pos/tagesabschluss` (alle Betraege aus dem Browser) und `/kasse/tagesabschluss/aktuell` sind entfernt; Kassenmasken, Kassenbuch und Finanzauswertung lesen `domain_pos.pos_tagesabschluesse`.
+- Kasse und TSE lassen sich nur bei abgeschlossenem Kassentag wechseln.
 - Rabatt von Hand: Grenze je Kasse (`rabatt_max_prozent` der Kasseneinstellung, ohne Eintrag 0 %); darueber nur die Verkaufsleitung. Artikel mit Rabattsperre bekommen nie Rabatt.
 - Der Maskengenerator bekommt nur den neuen Bausteintyp `pos_workbench` (je ein Eintrag in `registry.ts`, `schema.ts` und `UniversalMaskRenderer.tsx`).

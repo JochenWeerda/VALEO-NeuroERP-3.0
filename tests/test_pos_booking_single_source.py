@@ -2,7 +2,7 @@
 Vertragstests fuer den POS-Buchungsweg (Slice POS-FIBU-CLEANUP-20260910).
 
 Hintergrund: es gab zwei Implementierungen. Der produktive Weg ist
-``POST /pos/tagesabschluss`` in ``app/api/v1/endpoints/compat.py``: fiskalisch
+der Kassentag in ``app/services/pos_kassentag.py`` (seit 21.12.2026): fiskalisch
 abgesichert (TSE/DSFinV-K) und mit den Buchungssaetzen aus
 ``app/services/pos_accounting_service.build_pos_closing_lines``.
 
@@ -14,7 +14,6 @@ Soll. Sie ist entfernt; diese Tests halten den Zustand fest.
 Ohne Datenbank und ohne Netzwerk lauffaehig.
 """
 
-import ast
 import io
 import pathlib
 from decimal import Decimal
@@ -46,7 +45,7 @@ class TestEineBuchungsstelle:
             bucht = "FinanceTransactionService" in quelle or "INSERT INTO domain_erp.journal_entries" in quelle
             if bucht and ('source="POS"' in quelle or "'POS', :ref" in quelle):
                 treffer.append(pfad.relative_to(REPO).as_posix())
-        assert treffer == ["app/api/v1/endpoints/compat.py"], treffer
+        assert treffer == ["app/services/pos_kassentag.py"], treffer
 
     def test_keine_nicht_existierenden_spalten_mehr(self):
         """``source_doc_id``, ``source_doc_type`` und ``account_code`` gibt es

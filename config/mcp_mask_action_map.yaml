@@ -5,8 +5,8 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1084
-    screens_with_actions: 500
+    actions: 1090
+    screens_with_actions: 501
     domains: 52
 mcp_write_tools:
 - crm.contact.log
@@ -93,10 +93,10 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 564
-  mask_mutations_considered: 505
+  mask_actions_considered: 569
+  mask_mutations_considered: 510
   by_coverage:
-    blocked_human_only: 205
+    blocked_human_only: 210
     blocked_unreleased: 255
     local_ui: 59
     mapped: 38
@@ -5414,6 +5414,17 @@ mappings:
   mcp_tool_id: planung.calendar.reproject
   coverage: mapped
   notes: MCP-MASK-WRITES-REMAINING-20261008; CalendarProjectionService.reproject.
+- mask_action_id: mask:pos/klaerfaelle:klaerfall_erledigen
+  mask: pos/klaerfaelle
+  domain: pos
+  action_key: klaerfall_erledigen
+  label: Erledigen
+  command_endpoint: /api/v1/pos/klaerfaelle/{entity_id}/erledigen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:pos/terminal:bon_abbrechen
   mask: pos/terminal
   domain: pos
@@ -5450,6 +5461,46 @@ mappings:
   action_key: bon_parken
   label: Bon parken
   command_endpoint: /api/v1/pos/verkauf/{bon_id}/parken
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
+- mask_action_id: mask:pos/terminal:kasse_oeffnen
+  mask: pos/terminal
+  domain: pos
+  action_key: kasse_oeffnen
+  label: Kasse öffnen
+  command_endpoint: /api/v1/pos/kassentag/oeffnen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
+- mask_action_id: mask:pos/terminal:kassenbewegung_buchen
+  mask: pos/terminal
+  domain: pos
+  action_key: kassenbewegung_buchen
+  label: Einlage oder Entnahme buchen
+  command_endpoint: /api/v1/pos/kassentag/bewegungen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
+- mask_action_id: mask:pos/terminal:kassenbewegung_signieren
+  mask: pos/terminal
+  domain: pos
+  action_key: kassenbewegung_signieren
+  label: Signatur nachholen
+  command_endpoint: /api/v1/pos/kassentag/bewegungen/{bewegung_id}/signieren
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: 'surfaceOnly: Spezialoberflaeche besitzt den Ausfuehrungsweg; Agenten gesperrt.'
+- mask_action_id: mask:pos/terminal:kassentag_abschliessen
+  mask: pos/terminal
+  domain: pos
+  action_key: kassentag_abschliessen
+  label: Tagesabschluss
+  command_endpoint: /api/v1/pos/kassentag/abschliessen
   command: null
   mcp_tool_id: null
   coverage: blocked_human_only
@@ -5922,5 +5973,5 @@ mappings:
 next_medium_candidates: []
 classification_complete: true
 classification_notes: 'FUHRPARK-TENANT-CE-20261009: Fuhrpark 5× mapped (tenant_id+CE+MCP Isolation); blocked_missing_tenant
-  0. Rest: open_high 4; open_medium 0; blocked_human_only 205; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
+  0. Rest: open_high 4; open_medium 0; blocked_human_only 210; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
   blocked_adr_076.'

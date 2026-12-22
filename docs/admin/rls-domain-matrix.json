@@ -355,6 +355,7 @@
    ],
    "leser": [
     "app/agrar/feldbuch/sachkunde.py",
+    "app/api/v1/endpoints/pos_notbetrieb.py",
     "app/api/v1/endpoints/psm_sachkunde.py",
     "app/api/v1/schemas/agrar.py",
     "app/core/belegkommandos.py",
@@ -363,7 +364,8 @@
     "app/infrastructure/models/__init__.py",
     "app/infrastructure/models/agrar_models.py",
     "app/services/compliance_vvvo_sachkunde_service.py",
-    "app/services/docflow_belegadapter.py"
+    "app/services/docflow_belegadapter.py",
+    "app/services/pos_notbetrieb.py"
    ],
    "schreiber": [
     "app/api/v1/endpoints/compliance.py",

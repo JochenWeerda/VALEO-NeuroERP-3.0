@@ -27,6 +27,8 @@ export type Bon = {
   tse: {
     zustand: string; transaktion: string; transaktionsnummer: string; kasse: string; seriennummer: string | null; signatur: string | null
     signaturzaehler: number | null; qr_code: string | null; beginn: string; ende: string | null; simuliert: boolean
+    /** Ohne Signatur: TSE ausgefallen oder Notbetrieb */
+    ausfall?: boolean
   } | null
 }
 export type BonBeleg = Bon & {
@@ -59,7 +61,41 @@ export type SachkundeVorlage = {
   abholer: 'erwerber' | 'angehoerige_mitarbeiter' | 'beauftragter' | 'zustellung'; vollmacht_geprueft: boolean
 }
 
+export type Kassenbewegung = {
+  id: string; art: 'anfangsbestand' | 'einlage' | 'entnahme'; zweck: string; betrag: Dezimal; grund: string
+  erstellt_von: string; erstellt_am: string; signiert: boolean
+}
+export type KassentagStand = {
+  kasse: string; heute: string; simuliert: boolean; heute_abgeschlossen: boolean; vortag_bestand: Dezimal | null; hinderung: string | null
+  tag: { id: string; datum: string; status: string; anfangsbestand: Dezimal; bestand: Dezimal; karte: Dezimal; bewegungen: Kassenbewegung[] } | null
+  tse_ausfall?: { beginn: string; grund: string; vorgaenge: number } | null
+}
+export type AbschlussZeile = {
+  id: string; datum: string; z_nr: number | null; z_bon_nr: string | null; kasse_id: string; simuliert: boolean; vorgaenge: number | null
+  umsatz_brutto_eur: Dezimal | null; umsatz_bar: Dezimal | null; umsatz_karte: Dezimal | null; anfangsbestand: Dezimal
+  einlagen: Dezimal | null; entnahmen: Dezimal | null; soll_bestand: Dezimal | null; gezaehlt: Dezimal | null; differenz: Dezimal | null
+  begruendung: string | null; karte_abgerechnet: Dezimal | null; abgeschlossen_von: string | null; abgeschlossen_am: string | null
+}
+export type Tagesabschluss = AbschlussZeile & {
+  steuern: Record<string, Dezimal> | null; bewegungen: Kassenbewegung[]; verkaeufer: BonBeleg['verkaeufer']
+  /** Vorgaenge des Tages ohne Signatur (TSE-Ausfall, Notbetrieb) */
+  ohne_tse?: number
+}
+
+/** Bon aus dem Notbetrieb ohne Netz: bleibt im Browser, bis der Server ihn angenommen hat. */
+export type Notbon = {
+  kennung: string; zeit: string
+  positionen: { artikelnummer: string; bezeichnung: string; einheit: string | null; menge: string; preis_brutto: string }[]
+  zahlungen: Zahlung[]; gegeben: string | null
+}
+export type Klaerfall = {
+  id: string; beleg_id: string | null; beleg: string | null; offline_id: string | null; anlass: string; anlass_text: string; text: string
+  erstellt_am: string; erledigt: boolean; erledigt_am: string | null; erledigt_von: string | null; erledigung: string | null
+}
+export type NotbonErgebnis = { kennung: string; bon: Bon | null; klaerfaelle: { id: string; anlass: string; text: string }[] }
+
 const WEG = '/api/v1/pos/verkauf'
+const TAG = '/api/v1/pos/kassentag'
 const bonWeg = (id: string): string => `${WEG}/${encodeURIComponent(id)}`
 
 export const posApi = {
@@ -92,6 +128,24 @@ export const posApi = {
     (await apiClient.post<Bon>(`${bonWeg(id)}/abbrechen`, { grund })).data,
   abschliessen: async (id: string, zahlungen: Zahlung[], gegeben: string | null): Promise<Bon> =>
     (await apiClient.post<Bon>(`${bonWeg(id)}/abschliessen`, { zahlungen, gegeben })).data,
+  kassentag: async (): Promise<KassentagStand> => (await apiClient.get<KassentagStand>(TAG)).data,
+  kasseOeffnen: async (anfangsbestand: string | null): Promise<KassentagStand> =>
+    (await apiClient.post<KassentagStand>(`${TAG}/oeffnen`, { anfangsbestand })).data,
+  kassenbewegung: async (bewegung: { art: string; zweck: string; betrag: string; grund: string; vorgang: string }): Promise<KassentagStand> =>
+    (await apiClient.post<KassentagStand>(`${TAG}/bewegungen`, bewegung)).data,
+  bewegungSignieren: async (id: string): Promise<KassentagStand> =>
+    (await apiClient.post<KassentagStand>(`${TAG}/bewegungen/${encodeURIComponent(id)}/signieren`, {})).data,
+  kassentagAbschliessen: async (zaehlung: {
+    gezaehlt: string; zaehlung: Record<string, number> | null; karte_abgerechnet: string | null; begruendung: string | null
+  }): Promise<Tagesabschluss> => (await apiClient.post<Tagesabschluss>(`${TAG}/abschliessen`, zaehlung)).data,
+  abschluesse: async (limit: number): Promise<AbschlussZeile[]> =>
+    (await apiClient.get<AbschlussZeile[]>(`${TAG}/abschluesse`, { params: { limit } })).data,
+  abschluss: async (id: string): Promise<Tagesabschluss> =>
+    (await apiClient.get<Tagesabschluss>(`${TAG}/abschluesse/${encodeURIComponent(id)}`)).data,
+  notbon: async (n: Notbon): Promise<NotbonErgebnis> => (await apiClient.post<NotbonErgebnis>('/api/v1/pos/notbons', {
+    kennung: n.kennung, zeit: n.zeit, gegeben: n.gegeben, zahlungen: n.zahlungen,
+    positionen: n.positionen.map(({ artikelnummer, menge, preis_brutto }) => ({ artikelnummer, menge, preis_brutto })),
+  })).data,
 }
 
 // ── Anzeige und Eingabe ───────────────────────────────────────────────────────
