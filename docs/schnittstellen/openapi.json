@@ -29019,6 +29019,17 @@
               }
             ],
             "title": "Code"
+          },
+          "terminal_beleg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminal Beleg"
           }
         },
         "required": [
@@ -190571,6 +190582,19 @@
             ],
             "description": "Gutscheincode, nur bei art=gutschein",
             "title": "Code"
+          },
+          "terminal_beleg": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Belegnummer des Kartenterminals, nur bei art=karte",
+            "title": "Terminal Beleg"
           }
         },
         "required": [

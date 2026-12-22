@@ -15,7 +15,8 @@ export type BonPosition = {
   preis_brutto: Dezimal; rabatt_prozent: Dezimal; rabatt_gewaehlt: Dezimal | null; steuersatz: Dezimal
   gesamt_brutto: Dezimal; charge: string | null; charge_fehlt: boolean
 }
-export type Zahlung = { art: 'bar' | 'karte'; betrag: string }
+/** `terminal_beleg`: Belegnummer des Kartenterminals, von Hand (K6b); steht auf dem Bon. */
+export type Zahlung = { art: 'bar' | 'karte'; betrag: string; terminal_beleg?: string }
 /** Eingeloester Gutschein (K6a); nur mit Netz, der Server prueft den Restwert. */
 export type GutscheinZahlung = { art: 'gutschein'; betrag: string; code: string }
 export type BonArt = 'verkauf' | 'storno' | 'retoure'
@@ -23,7 +24,7 @@ export type Bon = {
   id: string; nummer: string; art: BonArt; grund: string | null; original_nummer: string | null; status: string; version: number; kunde_id: string | null; kunde: string | null
   notiz: string | null; positionen: BonPosition[]
   steuern: { steuersatz: Dezimal; netto: Dezimal; steuer: Dezimal; brutto: Dezimal }[]
-  netto: Dezimal; steuer: Dezimal; gesamt: Dezimal; zahlungen: { art: string; betrag: Dezimal; code?: string | null }[]
+  netto: Dezimal; steuer: Dezimal; gesamt: Dezimal; zahlungen: { art: string; betrag: Dezimal; code?: string | null; terminal_beleg?: string | null }[]
   gegeben: Dezimal | null; rueckgeld: Dezimal | null
   sachkunde: { erforderlich: boolean; erfuellt: boolean; positionen: { position: number; artikelnummer: string }[] }
   tse: {

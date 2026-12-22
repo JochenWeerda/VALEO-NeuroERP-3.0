@@ -137,6 +137,7 @@ export function BezahlDialog({ kasse, zu }: { kasse: Kasse; zu: () => void }): J
   const [gegeben, setGegeben] = useState('')
   const [karte, setKarte] = useState('')
   const [bestaetigt, setBestaetigt] = useState(false)
+  const [terminalBeleg, setTerminalBeleg] = useState('')
 
   const karteWert = eingabe(karte, 2)
   const karteTeil = karteWert === null ? 0 : cent(karteWert)
@@ -154,7 +155,9 @@ export function BezahlDialog({ kasse, zu }: { kasse: Kasse; zu: () => void }): J
     const zahlungen: (Zahlung | GutscheinZahlung)[] = []
     if (gutschein) zahlungen.push({ art: 'gutschein', betrag: ausCent(angerechnet), code: gutschein.code })
     if (gesamt > 0 && art !== 'karte') zahlungen.push({ art: 'bar', betrag: ausCent(barCent) })
-    if (gesamt > 0 && art !== 'bar') zahlungen.push({ art: 'karte', betrag: ausCent(karteCent) })
+    if (gesamt > 0 && art !== 'bar') {
+      zahlungen.push({ art: 'karte', betrag: ausCent(karteCent), ...(terminalBeleg.trim() ? { terminal_beleg: terminalBeleg.trim() } : {}) })
+    }
     const erhalten = gesamt === 0 || art === 'karte' || gegebenCent === null ? null : ausCent(gegebenCent)
     void danach(kasse.bezahlen(zahlungen, erhalten), zu)
   }
@@ -198,10 +201,16 @@ export function BezahlDialog({ kasse, zu }: { kasse: Kasse; zu: () => void }): J
         </div>
       )}
       {art === 'bar' ? null : (
-        <Label className="flex min-h-touch items-center gap-3">
-          <Checkbox checked={bestaetigt} onCheckedChange={(wert) => setBestaetigt(wert === true)} />
-          Das Kartenterminal hat {euro(ausCent(karteCent))} bestätigt
-        </Label>
+        <div className="space-y-2">
+          <p className="text-sm text-muted-foreground">Betrag am Kartenterminal eingeben: {euro(ausCent(karteCent))}</p>
+          <Label className="flex min-h-touch items-center gap-3">
+            <Checkbox checked={bestaetigt} onCheckedChange={(wert) => setBestaetigt(wert === true)} />
+            Das Kartenterminal hat {euro(ausCent(karteCent))} bestätigt
+          </Label>
+          <Feld id="pos-terminal-beleg" titel="Belegnummer des Terminals (freiwillig)">
+            <Input id="pos-terminal-beleg" maxLength={40} value={terminalBeleg} onChange={(e) => setTerminalBeleg(e.target.value)} />
+          </Feld>
+        </div>
       )}
       </>)}
     </Rahmen>

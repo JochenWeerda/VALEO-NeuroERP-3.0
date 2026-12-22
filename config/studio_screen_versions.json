@@ -7412,7 +7412,7 @@
       "version": "1.0.0"
     },
     "pos/customer-display": {
-      "definition_hash": "a675be2977ec7aa2910ab0e6d56bcbeed3e7b6ef3572c6e7e0a225a6654aa7bc",
+      "definition_hash": "71efc9c2e44106f5027fbba84f161c991f14572dfed30b289ba89de1857070a6",
       "gates_passed": [
         "A",
         "B",

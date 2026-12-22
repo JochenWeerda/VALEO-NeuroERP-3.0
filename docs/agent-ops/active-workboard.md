@@ -2128,3 +2128,4 @@ Besitz: scripts/audit_service_dependencies.py und dessen Skripttest, PyPI-Zeitli
 ## M2-ONE-SCROLL-20261221 — gemergt (#459, f3657507b), Codex
 
 P0 Scrollvertrag, UniversalMaskRenderer, Compiler, Tabellen und Browser-Audit.
+K6a = #481. K6b (Zweig `claude/kasse-k6b-20261222`, auf K6a gestapelt): Kundenanzeige als zweites Fenster (pos/customer-display, BroadcastChannel je Mandant), Schublade nur mit Bargeld ueber den Bondrucker, Belegnummer des Kartenterminals am Bon.

@@ -25415,7 +25415,7 @@
     },
     {
       "mask_id": "pos/customer-display",
-      "title": "Customer display",
+      "title": "Kundenanzeige",
       "domain": "pos",
       "process_keys": [],
       "rollout_route": "/mask-rollout/pos__customer-display/:entityId",
@@ -25423,19 +25423,7 @@
       "screen_definition_url": "/api/v1/masks/pos/customer-display/screen-definition",
       "readiness_url": "/api/v1/masks/pos/customer-display/readiness",
       "risk_summary": "low",
-      "actions": [
-        {
-          "key": "export",
-          "label": "CSV-Export",
-          "dangerLevel": "safe",
-          "humanApprovalRequired": false,
-          "requiresConfirmation": false,
-          "permission": null,
-          "commandEndpoint": null,
-          "method": null,
-          "stubReason": "Exportiert die Liste mit ihren Spalten; keine Serverwirkung."
-        }
-      ],
+      "actions": [],
       "sensitive_fields": [],
       "mcp_tool_ids": []
     },

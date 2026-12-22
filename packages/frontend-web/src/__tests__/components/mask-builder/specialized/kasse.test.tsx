@@ -127,6 +127,8 @@ describe('Kasse', () => {
     fireEvent.submit(gegeben)
     await waitFor(() => expect(post).toHaveBeenCalledWith(`${WEG}/b1/abschliessen`, { zahlungen: [{ art: 'bar', betrag: '9.98' }], gegeben: '50.00' }))
     expect(await screen.findByText('Bon POS-1 bezahlt')).toBeInTheDocument()
+    // Bargeld geflossen, kein Bondrucker verbunden: Die Kasse sagt, dass die Schublade nicht von selbst aufgeht.
+    await waitFor(() => expect(meldung.info).toHaveBeenCalledWith(expect.stringContaining('Schublade mit dem Schlüssel')))
     expect(await screen.findByText(/fehlen Pflichtangaben: Straße des Unternehmens/)).toBeInTheDocument()
     expect(screen.getByText(/TSE ist simuliert/)).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Neuer Verkauf' }))

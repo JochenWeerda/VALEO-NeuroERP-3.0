@@ -716,7 +716,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `portal/vertraege` | Verträge | portal | niedrig | — | `GET /api/v1/masks/portal/vertraege/agent-contract` |
 | `portal/whatsapp-simulator` | Whatsapp simulator | portal | niedrig | — | `GET /api/v1/masks/portal/whatsapp-simulator/agent-contract` |
 | `portal/zertifikate` | Zertifikate | portal | niedrig | — | `GET /api/v1/masks/portal/zertifikate/agent-contract` |
-| `pos/customer-display` | Customer display | pos | niedrig | — | `GET /api/v1/masks/pos/customer-display/agent-contract` |
+| `pos/customer-display` | Kundenanzeige | pos | niedrig | — | `GET /api/v1/masks/pos/customer-display/agent-contract` |
 | `pos/gift-cards` | Gutscheine | pos | niedrig | — | `GET /api/v1/masks/pos/gift-cards/agent-contract` |
 | `pos/klaerfaelle` | Klärliste Kasse | pos | niedrig | — | `GET /api/v1/masks/pos/klaerfaelle/agent-contract` |
 | `pos/promotionen` | Promotionen | pos | niedrig | — | `GET /api/v1/masks/pos/promotionen/agent-contract` |
@@ -25249,9 +25249,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ## Domäne: pos
 
-### `pos/customer-display` — Customer display
+### `pos/customer-display` — Kundenanzeige
 
-**Zweck:** Customer display im pos-Bereich finden und auswerten.
+**Zweck:** Dem Kunden Positionen, Summe und Rückgeld des laufenden Bons zeigen.
 
 | | |
 |---|---|
@@ -25261,20 +25261,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | Rollout-Route | `/mask-rollout/pos__customer-display/:entityId` |
 | Adapter | `native` (temporary=nein) |
 
-**Data Sources:**
-
-- `list` → `/api/v1/pos/dsfinvk/export`
-
 **Beispiel-Prompts:**
 
-- Zeige Customer display.
-- Filtere die Liste.
-
-**Actions:**
-
-| key | label | danger | Human-Approval | commandEndpoint |
-|---|---|---|---|---|
-| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+- Öffne die Kundenanzeige.
 
 ---
 

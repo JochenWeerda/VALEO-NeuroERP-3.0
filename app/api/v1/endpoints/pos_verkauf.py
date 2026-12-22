@@ -68,6 +68,8 @@ class ZahlungIn(BaseModel):
     art: Literal["bar", "karte", "gutschein"]
     betrag: Decimal = Field(ge=0)
     code: Optional[str] = Field(default=None, max_length=20, description="Gutscheincode, nur bei art=gutschein")
+    terminal_beleg: Optional[str] = Field(default=None, max_length=40,
+                                          description="Belegnummer des Kartenterminals, nur bei art=karte")
 
 
 class AbschlussIn(BaseModel):
@@ -152,6 +154,7 @@ class BonZahlungOut(BaseModel):
     art: str
     betrag: Decimal
     code: Optional[str] = None
+    terminal_beleg: Optional[str] = None
 
 
 class SachkundePositionOut(BaseModel):

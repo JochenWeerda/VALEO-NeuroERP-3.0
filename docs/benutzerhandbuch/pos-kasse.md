@@ -5,14 +5,15 @@ audience: [endnutzer, power-user]
 owner: Claude
 status: aktiv
 last_reviewed: 2026-12-22
-version: 4.2.0
+version: 4.3.0
 ---
 
 # POS und Kasse
 
 Barverkauf am Tresen mit TSE-Signatur: Kasse öffnen, Bon erfassen, bar oder mit Karte bezahlen, Rückgabe und Storno
-zum Originalbon, Einlage und Entnahme, Tagesabschluss mit Kassensturz und Z-Bon, Gutscheine (Abschnitt 11). Fällt
-die TSE oder das Netz aus, wird weiterverkauft (Abschnitt 10).
+zum Originalbon, Einlage und Entnahme, Tagesabschluss mit Kassensturz und Z-Bon, Gutscheine (Abschnitt 11),
+Kundenanzeige, Schublade und Kartenterminal (Abschnitt 12). Fällt die TSE oder das Netz aus, wird weiterverkauft
+(Abschnitt 10).
 
 Die Bilder zeigen einen Testmandanten mit simulierter TSE. Dort steht auf jedem Bon und jedem Abschluss
 **„Testbetrieb“**; ein Tag mit simulierter TSE wird nie in der Finanzbuchhaltung gebucht.
@@ -58,7 +59,8 @@ Die Bilder zeigen einen Testmandanten mit simulierter TSE. Dort steht auf jedem 
 
 1. **Bezahlen**.
 2. **Bar**: erhaltenen Betrag eintippen oder einen Schein antippen; das Rückgeld steht darunter.
-   **Karte**: erst zahlen, wenn das Kartenterminal den Betrag bestätigt hat, dann das Häkchen setzen.
+   **Karte**: den angezeigten Betrag am Kartenterminal eingeben; erst wenn das Terminal ihn bestätigt hat, das
+   Häkchen setzen. Die Belegnummer vom Terminalstreifen kann eingetragen werden, sie steht dann auf dem Bon.
    **Geteilt**: den Kartenanteil eintragen, der Rest ist bar.
    **Gutschein**: Code eintippen und **Anrechnen** (Abschnitt 11); den Rest wie oben bar oder mit Karte.
 3. **Bezahlt – Bon abschließen**. Jetzt ist der Bon signiert und nicht mehr änderbar.
@@ -292,6 +294,33 @@ Der Z-Bon nennt die verkauften und die eingelösten Gutscheine. Verkaufte Gutsch
 Kartensumme, sind aber kein Umsatz. Sie werden auf das Gutscheinkonto (SKR 03: 1700) gebucht. Eingelöste Gutscheine
 mindern dieses Konto. Der Umsatz ist nur die Ware, zu ihrem Steuersatz.
 
+## 12. Kundenanzeige, Schublade und Kartenterminal
+
+### Kundenanzeige
+
+1. In der Kasse oben **Kundenanzeige**. Es öffnet sich ein eigenes Fenster.
+2. Das Fenster auf den zweiten Bildschirm ziehen, der zum Kunden zeigt, und groß stellen (F11).
+3. Die Anzeige folgt der Kasse: Positionen und Summe des laufenden Bons, nach dem Bezahlen „Vielen Dank!“ und das
+   Rückgeld, ohne Bon „Guten Tag“. Rückgaben und Stornos erscheinen dort nicht.
+
+Die Anzeige braucht denselben Browser und dieselbe Anmeldung wie die Kasse. Sie fragt nichts beim Server ab. Bleibt
+sie leer, das Fenster schließen und über **Kundenanzeige** neu öffnen.
+
+### Schublade
+
+Die Schublade hängt am Bondrucker. Sie geht von selbst auf, wenn Bargeld fließt: nach einer Barzahlung, einer
+Barerstattung, einer Einlage oder einer Entnahme. Nach einer reinen Karten- oder Gutscheinzahlung bleibt sie zu.
+
+Ist kein Bondrucker verbunden, meldet die Kasse **„Kein Bondrucker verbunden: Schublade mit dem Schlüssel
+öffnen“**. Bondrucker verbinden: Abschnitt 3.
+
+### Kartenterminal
+
+Das Kartenterminal ist nicht an die Kasse angeschlossen. Den Betrag zeigt der Bezahldialog an, eingegeben wird er
+am Terminal. Bezahlt ist erst, wenn das Terminal den Betrag bestätigt hat. Dann im Dialog das Häkchen setzen. Die
+Belegnummer vom Terminalstreifen kann eingetragen werden: Sie steht auf dem Bon und hilft beim Kassenschnitt im
+Tagesabschluss. Wird ein Kartenbon storniert, die Gutschrift auch am Terminal buchen.
+
 ## Auf Tablet und Handy
 
 Die Kasse passt sich der Breite an: Auf schmalen Geräten stehen Bon und Artikel untereinander, alle Knöpfe sind groß
@@ -318,6 +347,9 @@ genug zum Antippen, und die Seite scrollt nur in einer Richtung.
 | Gutschein … hat noch … €; mehr lässt sich nicht einlösen. | Restwert kleiner als der angerechnete Betrag | nur den Restwert anrechnen |
 | Gutschein …: abgelaufen am … | Frist vorbei (Ende des dritten Jahres) | nicht einlösen |
 | Ein Gutscheincode hat zwölf Zeichen | Code unvollständig vertippt | Code vom Gutschein ablesen |
+| Kein Bondrucker verbunden: Schublade mit dem Schlüssel öffnen | Bondrucker nicht gekoppelt | Schlüssel nehmen, Bondrucker verbinden (Abschnitt 3) |
+| Die Schublade ging nicht auf | Bondrucker antwortet nicht | Schlüssel nehmen, Bondrucker neu verbinden |
+| Dieser Browser kann die Kundenanzeige nicht mit der Kasse verbinden | sehr alter Browser | aktuellen Browser verwenden |
 
 ## Maskenregister
 
