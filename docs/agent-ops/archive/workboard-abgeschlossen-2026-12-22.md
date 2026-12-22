@@ -6,7 +6,7 @@ owner: Claude Code
 status: archiviert
 last_reviewed: 2026-12-22
 version: 1.0.0
-description: 133 Abschnitte aus dem aktiven Workboard, deren PR oder Zweig nachweislich in main gemergt ist.
+description: 167 Abschnitte aus dem aktiven Workboard, deren PR oder Zweig nachweislich in main gemergt ist.
 ---
 
 # Abgeschlossene Arbeiten bis 22.12.2026
@@ -732,3 +732,214 @@ P0 Scrollvertrag, UniversalMaskRenderer, Compiler, Tabellen und Browser-Audit.
 K6a = #481. K6b (Zweig `claude/kasse-k6b-20261222`, auf K6a gestapelt): Kundenanzeige als zweites Fenster (pos/customer-display, BroadcastChannel je Mandant), Schublade nur mit Bargeld ueber den Bondrucker, Belegnummer des Kartenterminals am Bon.
 
 Kasse Scanner und Handbuchbilder (Zweig `claude/kasse-handbuch-bilder-20261222`, 22.12.): Handscanner liest Strichcode (EAN/UPC/GTIN-14), GS1-Datenmatrix/GS1-128 und QR-Code (GS1 Digital Link) an der Kasse und beim Anlegen einer Artikelkennung (`app/services/scancode.py`); Charge aus dem Code an die Position; GTIN eindeutig ueber alle Laengen. Bilder K6 (Gutschein, Kundenanzeige, Terminal-Beleg) im Handbuch pos-kasse.md v4.4.0.
+
+## Zweite Sichtung: Nachweis je Abschnitt von Hand
+
+Diese Abschnitte nannten keinen PR oder Zweig; Claude hat den Nachweis einzeln in main gesucht und unter jedem Abschnitt vermerkt.
+
+## M4-CRM-POI-VORSCHAU-20261217 — zur CI-Abnahme (32 Tests grün, [Übergabe](../handshakes/codex-poi-vorschau-20261217.md)), Codex
+
+Besitz: neue PoiPreview-Komponente im Studio, zugehöriger Test und Übergabe. Abnahme: lokale Dateiauswahl, Bilanz, schaltbare Ebenen und sichere Detailanzeige ohne Netzabruf.
+
+Nachweis (Abnahme 22.12.2026): PR #417.
+
+## M4-CRM-KML-20261217 — zur CI-Abnahme (27 Parserfälle grün, siehe [Übergabe](../handshakes/codex-kml-20261217.md)), Codex
+
+Besitz: POI-Parser, Parser-Test und eigene Übergabe. KML Data und SchemaData lokal erhalten. Abnahme durch Tests für doppelte Schlüssel, leere Werte und isolierte Punkte ohne Netzabruf.
+
+Nachweis (Abnahme 22.12.2026): PR #416 (KML-Zusatzfelder, SchemaData in poi-import.ts).
+
+## M0-HYBRID-INTELLIGENCE-20261216 — zur Abnahme
+
+**Owner:** ChatGPT (Dokumentation, 16.12.2026). **Ziel:** Zweisprachige öffentliche Positionierung mit nachvollziehbaren Nachweisen, ohne Produktreife oder Freigabestatus zu überzeichnen. **Dateibesitz:** Root-README, docs/project-context/hybrid-enterprise-intelligence.md, dieser Workboard-Eintrag. **Abnahme:** Links zu ADR-086 und datierten Nachweisen, synthetischer Demo-Fall mit negativen Kontrollfällen, menschliche Freigabe bei Pflichtfreigaben, keine Code-/DB-/Runtime-Änderung. Branch: `docs/hybrid-intelligence-sponsoring-20261216`; Review über PR.
+
+Stand 16.12.2026: README DE/EN und [Innovationsprofil](../../project-context/hybrid-enterprise-intelligence.md) erstellt; ADR-086 als normative Grenze verlinkt, Diagramm, Demo-Abnahmeplan und negative Kontrollfälle dokumentiert. Keine laufenden Systeme geändert. Keine neue Testausführung, Screenshots oder Ressourcenmessung; diese bleiben offene Evidenz. Sponsoring-Aufruf auf Wunsch des Projektinhabers entfernt (21.12.2026).
+
+Nachweis (Abnahme 22.12.2026): PR #406.
+
+## BELEG-052-ALTSPEICHER-DROP-S5-20261117 — zur Abnahme, Claude Code (M1)
+
+Owner: Claude Code. Stand: in Arbeit; PR nach Merge von S4. Meilenstein: M1 laut docs/roadmap/fahrplan-verkaufsprodukt.md.
+Ziel: DocFlow ist der einzige Belegspeicher. Migration beleg_altspeicher_entfernen_20261117 entfernt die Sichten domain_crm.sales_orders/_items und die Tabellen der alten Speicher (Lieferschein, Quittung, Rechnung, Gutschrift, Bestellung, Auftrags-Ursprungsdaten) - Inhalt laut Nutzerentscheidung 10.11.2026 Testdaten; haelt an bei gebuchten Altrechnungen/-gutschriften bestehender Mandanten. Rueckweg legt die Speicher leer wieder an (DDL per pg_dump aus frischer DB, beleg_altspeicher_entfernen_20261117.sql).
+Mit entfernt: ORM-Modelle (sales_invoice_models, EinkaufBestellung/-Position), Freigabe-Subjekte sales_credit_note und finance_sales_invoice (ohne Aufrufer), Demo-Seeds Verkauf/Logistik, Tabellenzuordnung, Tabellenkatalog (707 -> 696), Indizes in … (gekuerzt; Volltext unter BELEG-052-ALTSPEICHER-DROP-S5-20261117 in [archive/workboard-bis-2026-11-23.md](../archive/workboard-bis-2026-11-23.md))
+
+Nachweis (Abnahme 22.12.2026): PR #157.
+
+## M3-KASSENABSCHLUSS-EIN-WEG-20261119 — zur Abnahme, Claude Code (M3, Codex-Pause)
+
+Owner: Claude Code (Kasse ist sonst Codex' Bahn, FIN-CONTROL-001; Codex ruht 19.-22.11.2026). Meilenstein M3 (echter Kassen-/Tagesabschluss).
+Ein Weg: POST /pos/tagesabschluss (fiskalischer Abschluss, Buchung ueber den Buchungsdienst) schreibt jetzt auch den Stand des Kassentags in domain_pos.pos_tagesabschluesse (Z-Bon zeigte nach echtem Abschluss "offen").
+Entfernt: POST /kasse/tagesabschluss (meldete "gebucht" ohne Buchung), pos_tagesabschluss_actions (ueberdeckter POST, Statuswechsel, simulierte TSE-Signatur SIM-SIG) samt Dienst, UAT-Skript, Tests, Coverage-Baselines; ungenutzter Frontend-Hook useKasseTagesabschlussSubmit.
+Offen: Maskenaktion "Tagesabschluss buchen" in kasse/tagesabschluss; Umsatzsteuer je Satz (nach S5-Merge, Migration vat_breakdown).
+
+Nachweis (Abnahme 22.12.2026): abgeloest durch KASSE-NEUAUFBAU K4 (PR #474, Kassentag mit Z-Bon).
+
+## M5-AGENTEN-SCHREIBFREIGABE-GESCHLOSSEN-20261124 — zur Abnahme, Claude Code (M5)
+Meilenstein: M5 (Nutzerentscheid 24.11.2026). config/mcp_erp_tools.yaml: agent_write_phase entwicklung entfernt - Agenten schreiben nur ueber ausdruecklich je Aktion freigegebene write_capabilities (Default Deny); Ratsche test_entwicklungsfreigabe_ist_geschlossen. Geheimnis-Inventar und Rotationsplan ohne Werte: docs/security/geheimnis-inventar-rotationsplan.md. Offen beim Nutzer: Umgebungen ausser lokal, .env.example-Literale, Freigabe der produktiven Rotation.
+
+Nachweis (Abnahme 22.12.2026): PR #199.
+
+## M4-KONSOLIDIERUNG-BESTANDSVORTRAG-20261125 — zur Abnahme, Claude Code (M4)
+Meilenstein: M4 (Konsolidierung der Bestandsbuchung). Bestandsvortrag (inventory_auxiliary_service._apply, opening_balance) ueber InventoryService.process_stock_movement: Artikelbestand als Delta wie das Journal statt absolut gesetzt (bei zwei Lagern zeigte der Artikel nur die letzte Zeile, 12 statt 42), Buchungsschluessel bestandsvortrag:<batch>:<zeile>. Dienst akzeptiert opening_balance als vorzeichenbehaftete Art. Ratsche: inventory_auxiliary_service 1->0.
+
+Nachweis (Abnahme 22.12.2026): PR #206.
+
+## M6-SPIEGEL-UEBERNAHME-20261125 — zur Abnahme, Claude Code (M6)
+Meilenstein: M6 Spiegelbetrieb L3 (Nutzerauftrag 25.11.2026). Auf der vorhandenen Adapterstrecke (legacy_adapter_*): Profil l3_spiegel, Uebernahme freigegebener Batches in die Fachtabellen mit Quellreferenz (spiegel_quellreferenzen, Pruefsumme -> idempotent) und fortgeschriebenem Protokoll (spiegel_protokoll) samt Differenzbericht; erste Objektart Artikel. Unbekannte Bezuege und Fremdbestand = Fehlerzeilen, kein Raten. Plan, L3-Tabellen je Objektart (WWS_*), Abnahmekriterien, Blocker: docs/migration/m6-spiegelbetrieb-l3.md. Dateibesitz: app/services/spiegel_uebernahme.py, alembic spiegel_quellreferenz_20261125, tests/test_spiegel_uebernahme.py.
+
+Nachweis (Abnahme 22.12.2026): PRs #212 ff., spiegel_uebernahme.py auf main.
+
+## M6-SPIEGEL-UEBERNAHME-20261125 — zur Abnahme, Claude Code (M6)
+Meilenstein: M6 Spiegelbetrieb L3 (Nutzerauftrag 25.11.2026). Auf der vorhandenen Adapterstrecke (legacy_adapter_*): Profil l3_spiegel, Uebernahme freigegebener Batches in die Fachtabellen mit Quellreferenz (spiegel_quellreferenzen, Pruefsumme -> idempotent) und fortgeschriebenem Protokoll (spiegel_protokoll) samt Differenzbericht; erste Objektart Artikel. Unbekannte Bezuege und Fremdbestand = Fehlerzeilen, kein Raten. Plan, L3-Tabellen je Objektart (WWS_*), Abnahmekriterien, Blocker: docs/migration/m6-spiegelbetrieb-l3.md. Dateibesitz: app/services/spiegel_uebernahme.py, alembic spiegel_quellreferenz_20261125, tests/test_spiegel_uebernahme.py.
+
+Nachweis (Abnahme 22.12.2026): PRs #212 ff., spiegel_uebernahme.py auf main.
+
+## AUFBEWAHRUNG-GELTENDES-RECHT-20261125 — zur Abnahme, Claude Code (M7/M5)
+Nutzerauftrag 25.11.2026: Aufbewahrungspflichten nach geltendem Recht. gobd_retention.py einzige Quelle (BEG IV: Belege/Rechnungen 8 J., Buecher 10, Briefe/Vertraege 6, Lieferschein bis Rechnung, PSM 3, DueV 7, Fristbeginn Kalenderjahresende, Ablaufhemmung). Finance-Router, Standardrichtlinien (Migration aufbewahrung_geltendes_recht_20261125), Governance, Personalakte angeglichen; Ratsche tests/test_aufbewahrungsfristen_recht.py.
+
+Nachweis (Abnahme 22.12.2026): PR #211.
+
+## M8-MANDANTENANTRAG-20261126 — zur Abnahme, Claude Code (M8)
+Mandanten-Selbstanlage mit Freigabe durch eine Person: domain_shared.mandantenantraege (global, Klasse D; DB-Check Freigeber <> Antragsteller; eine offene Anfrage je Domain), Dienst app/services/mandantenantrag.py (nur gepruefte Personen, keine Agenten/technischen Konten; Freigabe legt ueber TenantLifecycleService.create an, verlangt platform:tenants:manage), Wege /tenants/antraege. Offen: Registrierungsmaske, Bestaetigungsmail, Lizenz je neuem Mandanten.
+
+Nachweis (Abnahme 22.12.2026): PR #240.
+
+## BELEGMASKE-SUCHBEGRIFF-20261202 — zur Abnahme, Claude Code
+
+Nutzervorgabe 02.12.2026 (Belegmaske, Schritt 1 von 4): gesucht wird systemweit nach Suchbegriff, gefuehrt am Geschaeftspartner (`business_partners.matchcode`). Vorschlag bei der Anlage: Person "Nachname Vorname", Gesellschaft "Name Rechtsform" (`app/core/suchbegriff.py`); ein gesetzter Suchbegriff bleibt und ist aenderbar. Migration `suchbegriff_suchschluessel_20261202`: fehlende Suchbegriffe nachgetragen, generierte Spalte `suchschluessel` (klein, Umlaute aufgeloest) an Partnern und Artikeln mit Praefix-Index `(tenant_id, suchschluessel text_pattern_ops)`, Nummern-Praefix- und Trigramm-Indizes fuer Lieferanten/Kunden. Belegsuche `search_partners` ueber drei indizierte Teilabfragen, Anzeige "Suchbegriff · Nr · Name"; Plan-Test prueft den Index-Bereich (`tests/test_suchbegriff.py`). Folgt: Suchdialog mit Neuanlage und Ruecksprung, Nummernreservierung, Belegauswahl ueber das Nummernfeld.
+
+Nachweis (Abnahme 22.12.2026): PR #265.
+
+## BELEGMASKE-KOPFAUSWAHL-20261203 — zur Abnahme, Claude Code
+
+Nutzervorgabe 03.12.2026: Felder, die eine Auswahl sein muessen, sind keine Freitexte mehr. Im Belegkopf sind Zahlungsbedingung, Niederlassung, Kostenstelle und Lager jetzt Auswahl aus dem Stamm (`/belege/{art}/kopfauswahl/{baustein}/{feld}`, Vorschlaege beim Anklicken, Nummer-Praefix zuerst, nur aktive Saetze); gespeichert wird die fachliche Nummer. Versandart und Incoterm (Incoterms 2020) sind feste Listen. Beim Speichern prueft der Server jeden Auswahlwert gegen den Stamm des Mandanten (`app/services/beleg_kopfauswahl.py`, eingebunden in Anlegen und Aendern) und fuellt aus der Zahlungsbedingung Skonto, Faelligkeit (Belegdatum + Nettotage) und den Zahlungstext - abweichend Erfasstes bleibt, der Zahlungstext ist nur lesbar und geht in die E-Rechnung. Belegmasken 1.18.0. Tests: `tests/test_beleg_kopfauswahl.py`, `tests/test_docflow_kopfbausteine.py`.
+
+Nachweis (Abnahme 22.12.2026): PR #268.
+
+## BELEGMASKE-POSITIONSAUSWAHL-20261203 — zur Abnahme, Claude Code
+
+Nutzervorgabe 03.12.2026, Fortsetzung von BELEGMASKE-KOPFAUSWAHL: Auch die Felder der Belegposition sind Auswahl statt Freitext (`/belege/{art}/positionsauswahl/{feld}`, `app/services/beleg_positionsauswahl.py`). Charge = Chargen des Artikels der Zeile mit Bestand, ungesperrt, FEFO (MHD und Bestand im Eintrag); Einheit = Einheit des Artikels zuerst, dann die Mengeneinheiten des Mandanten; Steuerschluessel = aktive Schluessel des Mandanten; Kontrakt = offene Kontrakte des Geschaeftspartners; Lager = aktive Lager. Die Tabelle setzt `{article_number}` und `{partner}` aus Zeile bzw. Beleg in den Suchweg ein und nennt, was fehlt ("Erst den Artikel waehlen"). Neu: der Lagerplatz wird je Position gespeichert (`document_items.metadata.lagerplatz`, ohne Migration), beim Speichern gegen die aktiven Lager geprueft, in Folgebelege uebernommen, im Belegvertrag (`Belegposition.lagerplatz`) und in der Positionsliste gezeigt und aus der Artikelwahl vorbelegt. Belegmasken 1.19.0. Tests: `tests/test_beleg_positionsauswahl.py`, `positions-vorbelegung.test.tsx`.
+
+Nachweis (Abnahme 22.12.2026): beleg_positionsauswahl.py auf main (Commit 7ffac9ffe).
+
+## BELEGMASKE-BEARBEITEN-STAND-20261203 — zur Abnahme, Claude Code
+
+Fortsetzung der Nutzervorgabe 03.12.2026. Der Dialog "Beleg bearbeiten" startet jetzt mit dem gespeicherten Stand: `GET /docflow/{id}` liefert die Kopfbausteine (`bausteine`) und je Position Kontrakt und Lager; `docflow-edit-input.ts` belegt die Kopffelder (`<baustein>__<feld>`, nur die der Dialog fuehrt) und die Positionsfelder `contract_ref`/`lagerplatz` vor. Vorher startete der Kopf leer - ein einzelnes geaendertes Feld ersetzte den ganzen Baustein und loeschte dessen uebrige Felder -, und Kontrakt und Lager der Positionen gingen beim Speichern verloren. Waehrung ist Auswahl aus einer festen ISO-Liste (`belegvertrag.WAEHRUNGEN`), Anlegen und Aendern lehnen andere Codes ab. Belegmasken 1.20.0. Tests: `tests/test_beleg_bearbeiten_stand.py`, `docflow-edit-input.test.ts`.
+
+Nachweis (Abnahme 22.12.2026): PR #270.
+
+## BELEGKOPF-WAEHRUNG-NIEDERLASSUNG-20261203 — zur Abnahme, Claude Code
+
+Nutzervorgaben 03.12.2026. (1) Waehrung: Standardwaehrung des Mandanten (`tenants.settings.standardwaehrung`, `GET/PUT /finance/waehrung/standard`, Vorgabe EUR); neuer Beleg ohne Angabe nimmt die Waehrung des Geschaeftspartners, sonst die Standardwaehrung. Amtliche Kurse in `domain_erp.exchange_rates` (`app/services/waehrungskurse.py`): BMF-Umsatzsteuer-Umrechnungskurse je Monat (§ 16 Abs. 6 UStG, BMF-Datenportal CSV, Datenlizenz Deutschland 2.0) und EZB-Referenzkurse je Tag (EZB-Daten-API); Abruf `POST /finance/waehrung/kurse/abrufen`. Bei der Freigabe haelt der Beleg Kurs (Monat der Leistung; ohne BMF-Kurs EZB-Tageskurs), Quelle und Netto/Steuer/Brutto in EUR fest (Systembaustein `umrechnung`, `app/services/beleg_umrechnung.py`); Rechnungen/Gutschriften ohne Kurs werden nicht freigegeben. Druck zeigt Steuer und Brutto in EUR mit Kurs und Quelle, E-Rechnung BT-6/BT-111 plus Hinweis. (2) Niederlassung: Nummer bestimmt die Art (`app/core/niederlassungen.py`): 0 Hauptgeschaeftsstelle (Standard), 1-9 Geschaeftsstellen, 10 Strecke, 11 Vorkaeufe, 12-15 Lieferantenlager, 16-19 Bank/Warenterminboerse. Migration `niederlassungen_standard_20261203` legt 0/10/11 je Mandant an; Beleg ohne Angabe = 0; Auswahl im Kopf mit Ort, nach Nummer. Niederlassungsliste mit Art/Ort und "Niederlassung anlegen". Offen: Maske Systemeinstellungen (Seite hat keine registrierte Definition), Preisumrechnung bei der Artikelwahl, Steuerfindung aus dem Partnerstamm (EU/Drittland/§13b/§24 - Konten und UStVA-Kennzahlen mit dem Nutzer klaeren). Belegmasken 1.21.0.
+
+Nachweis (Abnahme 22.12.2026): PR #271.
+
+## WAEHRUNG-STEUERART-EINSTELLUNGEN-20261203 — zur Abnahme, Claude Code
+
+Fortsetzung der Nutzervorgaben 03.12.2026. (1) Preisvorschlag bei der Artikelwahl wird mit dem EZB-Tageskurs in die Belegwaehrung umgerechnet (Stammpreis/Kaskade in EUR, letzter Einkaufspreis in der Waehrung seines Belegs); der Kurs steht als Hinweis unter der Zeile, ohne Kurs kein Preis mit Grund. (2) Maske Systemeinstellungen (`einstellungen/system`, vorher ohne registrierte Definition): Standardwaehrung, Stand der BMF-/EZB-Kurse, Kursliste, Aktionen "Standardwaehrung festlegen" und "Amtliche Kurse abrufen". (3) Steuerart des Geschaeftspartners als Auswahl (`app/core/steuerarten.py`: Inland, Landwirt pauschalierend § 24, Landwirt optierend, EU-Unternehmer, EU ohne USt-IdNr., Drittland, § 13b); Kundenakte-Aktion "Steuerangaben" schreibt Steuerart/USt-IdNr./Steuernummer an den Geschaeftspartner, EU-Unternehmer und § 13b verlangen die USt-IdNr. Offen: Steuerschluessel aus der Steuerart ableiten (Konten/UStVA-Kennzahlen mit Nutzer klaeren), VIES-Pruefung der USt-IdNr.
+
+Nachweis (Abnahme 22.12.2026): screen_definitions_einstellungen.py auf main.
+
+## STEUER-WAVE-A1-20261203 — zur Abnahme, Claude Code
+
+Verbindliche Steuer-Vorgabe des Nutzers vom 03.12.2026 abgelegt (`docs/specs/steuer/steuerfindung-vorgabe-20261203.md`), Repository-Audit als Ist-Soll (`docs/specs/steuer/ist-soll-20261203.md`), Grundentscheidungen als ADR (`docs/adr/adr-steuerfindung-20261203.md`). Korrekturen, die der Vorgabe widersprachen: (1) Fremdwaehrung - der EZB-Tageskurs ist kein Steuerkurs mehr; fehlt der BMF-Monatskurs, wird die Rechnung nicht gesperrt (Verhaeltnismaessigkeit, Nutzer 03.12.), sondern vorlaeufig freigegeben und nach dem Kursabruf abgeglichen und protokolliert (`beleg_umrechnung.abgleichen`). (2) Die Partner-Steuerart "§ 13b" entfaellt - Reverse Charge haengt am Tatbestand. (3) `app/finance/tax_resolver.py` entfernt (leitete Steuerfreiheit aus dem Land der Anschrift ab; ungenutzt). Naechster Schritt Wave A2: zentrale Steuerfindung mit versionierten Kategorien und Saetzen.
+
+Nachweis (Abnahme 22.12.2026): PR #273.
+
+## STEUER-WAVE-D2-20261204 — zur Abnahme, Claude Code
+
+Freigegebene Steuerzuordnungen wirken (Vorgabe 03.12.2026 Abschn. 10): Freigabe prueft Konten im Kontenplan und legt den genannten Steuerschluessel an bzw. prueft einen vorhandenen auf Widerspruch; Belegpositionen ohne gewaehlten Schluessel bekommen den der freigegebenen Zuordnung, gewaehlte bleiben (Hinweis bei Abweichung). Tests: `tests/test_steuerzuordnungen.py`; 784 Beleg-/DocFlow-Tests gruen.
+
+Nachweis (Abnahme 22.12.2026): Commit cedffb0ec, tests/test_steuerzuordnungen.py auf main.
+
+## STEUER-WAVE-D3A-20261204 — zur Abnahme, Claude Code
+
+UStVA nach freigegebenen Steuerzuordnungen (`app/finance/steuerfindung/voranmeldung.py`): je Monat die gueltige Fassung, Reverse Charge und ig. Erwerb doppelt (Kz 46/47, 84/85 + 67; 89/93 + 61), Konto zaehlt einmal, mehrdeutige Konten als Klaerung, Bemessung in vollen Euro ausgewiesen, Satzpruefung. Ohne Freigabe nur Hinweis - Anmeldung bleibt beim Steuerschluessel-Weg. Steuerjournal je Buchung mit Kennzahl und Beleg. Wege `GET /vat-return/vorberechnung-zuordnungen`, `GET /vat-return/steuerjournal`. Ist-Soll und Wellenplan D3-D7: `docs/specs/steuer/finanzbuchhaltung-ist-soll-20261204.md`. Tests: `tests/test_steuer_voranmeldung.py`.
+
+Nachweis (Abnahme 22.12.2026): PR #283.
+
+## FINANZ-WAVE-D4A-KONTENPLAN-VORLAGE-20261204 — zur Abnahme, Claude Code
+
+Entscheidungen Nutzer 04.12.: (1) mandantenunabhaengige, versionierte Branchenvorlage "Agrarhandel und Agrargenossenschaften", Uebernahme nur ausdruecklich und berechtigt, Entwurf nur in Testmandanten (`tenants.settings.testmandant`), bestehende Konten nie ueberschreiben; (2) saldenabhaengiger Ausweis fuer freigegebene Wechselkonten unter Saldierungsverbot § 246 Abs. 2 HGB (D4b); (3) BWA-Zuordnung eigene versionierte Tabelle, nicht belegte Zuordnungen als Entwurf (D5). Umsetzung: Migration `kontenplan_vorlage_20261204` (`kontenrahmen_vorlagen`/`_konten` ohne Mandant, `konto_berichtszuordnungen` mit `wechselkonto`, `kontenplan_uebernahmen` als Protokoll nur Lesen/Anfuegen), `app/finance/kontenplan_vorlage.py`, Wege `/finance/kontenplan-vorlagen/*`, Betreiberwerkzeug `scripts/kontenplan_vorlage_import.py` (nur ausserhalb des Repos, nur Zahlen). Beschreibung `docs/specs/steuer/kontenplan-vorlage-20261204.md`. Datenlage: privater Probelauf L3 Bilanz-Zuordnungen 895 Zeilen (849 geprueft, 45 offen, 1 Konflikt); BWA-Kontenzuordnung fehlt. Offen: Testimport in einen Testmandanten nach Merge, Bilanz mit Wechselkonten (D4b), BWA-Mapping (D5), Studio-Maske.
+
+Nachweis (Abnahme 22.12.2026): PR #284.
+
+## FINANZ-WAVE-D4B-BILANZAUSWEIS-20261205 — zur Abnahme, Claude Code
+
+Vorgabe #285 (VALEO AGRAR, uebernommen nach `docs/specs/steuer/valeo-agrar-architektur.md`). `app/finance/bilanzausweis.py` erweitert den Jahresabschluss: Ausweis je Berichtscode nach freigegebener Zuordnung - fest, Wechselkonto (Soll aktiv/Haben passiv/Null nichts), Sammelkonto brutto je Personenkonto (kein Netto, § 246 Abs. 2 HGB). Klaerungen (ohne Zuordnung, unpassender Code, Buchung ohne Personenkonto, Ungleichgewicht) machen die Bilanz nicht abschlussfaehig; Periodenabschluss zum Geschaeftsjahresende gesperrt (auch mit force), nur fuer Mandanten mit freigegebenen Berichtszuordnungen. Leseweg `GET /financial-reports/balance-sheet/ausweis`. Tests `tests/test_bilanzausweis.py` (Bilanzgleichheit, kreditorischer Debitor brutto, Wechsel Soll/Haben/Null, Klaerungen, Abschlusssperre). Offen: Restlaufzeiten, Waehrung, Gueltigkeitsueberlappung als DB-Regel, Nicht-Owner-RLS-Test.
+
+Nachweis (Abnahme 22.12.2026): PR #288.
+
+## FINANZ-WAVE-D4C-BERICHTSENGINE-20261205 — zur Abnahme, Claude Code
+
+Berichts-Engine nach Vorgabe D4c (Migration `berichtsschemata_20261205`: Schemata, Zeilen, Selektoren, unveraenderliche Laeufe, RLS je Befehl). `app/finance/berichtsengine.py`: Formeln mit eigenem Parser (kein eval), Zyklus-/Verweispruefung, Ueberschneidungs- und Doppelzaehlungspruefung, nicht zugeordnete Erfolgskonten als Klaerung, Abstimmung mit der SuSa, Drilldown je Zeile, Versionen und Freigabe. BWA-Entwurf Agrarhandel (neutral, SKR03-Bereiche, kein L3-Original), CSV-Import fuer spaetere L3-BWA-Zuordnungen. Wege `/finance/berichtsschemata/*`. Beschreibung `docs/specs/steuer/berichtsengine-20261205.md`. Tests `tests/test_berichtsengine.py`. Offen: Sparten-Dimensionen (D4d), Studio-Maske, Vorjahresvergleich.
+
+Nachweis (Abnahme 22.12.2026): PR #289.
+
+## STEUER-WAVE-D3D-VORSTEUERKORREKTUR-20261206 — zur Abnahme, Claude Code
+
+Vorsteuerkorrektur nach Widerspruch gegen eine Gutschrift (§ 14 Abs. 2 Satz 3 UStG): `vorsteuer_korrigieren` in `app/finance/steuerfindung/gutschrift.py` bucht im Voranmeldungszeitraum des Widerspruchs (ex nunc, BFH XI R 41/20; Abschn. 14.3 Abs. 4 UStAE; BFH XI R 25/11) genau die von der Gutschriftbuchung abgezogene Vorsteuer zurueck (Vorsteuerkonto Haben, fachlich gewaehltes Gegenkonto Soll - Pflichtangabe, nicht geraten); Gutschrift und ihre Buchung unveraendert; `vorsteuer_korrektur` -> erledigt, Bezug in `vorsteuer_korrektur_journal_id` (Migration `gutschrift_vorsteuerkorrektur_20261206`). Weg `POST /self-billing/{id}/vorsteuerkorrektur` (Finance). Die UStVA (beide Wege) liest die Korrektur ueber die Kontensalden. Tests `tests/test_gutschrift_vorsteuerkorrektur.py`.
+
+Nachweis (Abnahme 22.12.2026): PR #295.
+
+## FINANZ-D3C-FOLGE-ZM-DREIECK-20261206 — zur Abnahme, Claude Code
+
+Fachliche Entscheidung 06.12. dokumentiert (`docs/specs/steuer/zusammenfassende-meldung-d3c.md`): ZM-Meldemonat beim Dreiecksgeschaeft = Ausfuehrungsmonat (bleibt), Vorausrechnung bei EU-Lieferung = Klaerung, Regressionstests Monats-/Jahreswechsel und spaete Rechnung. Abgleich zeigt Luecken (Kz 42, Rechnungshinweise § 14a Abs. 7, Entgeltaenderung) -> Folgewave D3e.
+
+Nachweis (Abnahme 22.12.2026): PR #299.
+
+## STEUER-D3E-DREIECKSGESCHAEFT-20261206 — zur Abnahme, Claude Code
+
+§ 25b UStG als rollenbezogener Steuerfall der zentralen Steuerfindung (Vorgabe 06.12.): Belegbaustein `dreiecksgeschaeft` (Rolle, verwendete USt-IdNrn., Transport, Gegenbeleg), Pruefung in `app/finance/steuerfindung/dreieck.py` (fehlend/verletzt = Klaerung), Kategorien INTERMEDIARY_SALE/PURCHASE und FINAL_CUSTOMER, Zuordnungsentwuerfe Kz 42/69/66, Rechnungssperre ohne Pflichtangaben § 14a Abs. 7, ZM-Meldeart aus der Entscheidung. Spec `docs/specs/steuer/dreiecksgeschaeft-d3e.md`. Offen: Entgeltaenderungen, Anzahlungen, EN 16931.
+
+Nachweis (Abnahme 22.12.2026): PR #300.
+
+## FINANZ-WAVE-D5-ROHERTRAG-20261206 — zur Abnahme, Claude Code
+
+Rohertragsrechnung nach ueblicher Definition (Nutzerentscheidung 06.12.): `app/finance/rohertrag.py` ueber ein Rohertragsprofil (Berichtsschema Typ intern: VK, EK, BEST, optional WE), Stichtagsbestaende im Geschaeftsjahr, laufende Bestandsfuehrung mit Inventurdifferenz statt Doppelzaehlung, Sparte nur bei laufender Bestandsfuehrung. Vorlage `rohertrag-agrar` (Entwurf), Weg `GET /finance/berichtsschemata/{id}/rohertrag`. Tests `tests/test_rohertrag.py` (Beispiel aus dem Auftrag: 1.000.000 / 850.000 / 200.000 / 250.000 -> Rohertrag 200.000, 20,0 %).
+
+Nachweis (Abnahme 22.12.2026): PR #298.
+
+## M4-VK05-QUELLSPERRE-RLS-20261213 — zur Abnahme, Codex
+
+Offener Befund im Browser-Vorlauf auf valeo_probe mit valeo_agent. Besitz: tests/test_vk05_quellsperre.py und dieser Eintrag. Ziel: den eigenen synthetischen Mandanten für beide Sitzungen einschließlich Aufbau und Aufräumen setzen. Abnahme: alle drei Sperrfälle mit aktiver Zeilensicherheit. Keine Rollen-, Schema- oder Produktionsänderung.
+
+Stand 13.12.2026: Der eigene UUID-Mandant wird jeder neuen Testverbindung als app.tenant_id mitgegeben. Auf valeo_probe (Revision mengeneinheitengruppe_artikel_20261211) mit valeo_agent und aktiver RLS alle 95 VK-05-Tests bestanden, darunter Nummer, Kennung und Umwandlung mit nachgewiesener Blockierung. Ruff grün. Keine Migration.
+
+Nachweis (Abnahme 22.12.2026): PR #353.
+
+## M2-PICK-20261218 — zur CI-Abnahme, Codex
+
+Besitz: WarehouseService.confirm_pick_list, WMS- und DocFlow-Tests, generierte RLS-Matrix und Übergabe. Fehlenden Lagerplatz vor Buchung ablehnen und Positionen an Mandant und Pickliste binden.
+
+Nachweis (Abnahme 22.12.2026): PR #426.
+
+## M0-STATUSLISTE-20261218 — zur CI-Abnahme, Codex
+
+Besitz: Workboard-Supervisor, Tests und Übergabe. Statuszusätze nur in der Liste auswerten, ohne Claims zu erweitern.
+
+Nachweis (Abnahme 22.12.2026): Statuszusaetze in agent_workboard_supervisor.py auf main.
+
+## M0-ZAP-FULL-20261218 — zur CI-Abnahme, Codex
+
+Besitz: Full-Scan-Berichtsprüfung in security-scan.yml, eigener Test und Übergabe. Leere oder unvollständige Berichte blockieren.
+
+Nachweis (Abnahme 22.12.2026): PR #434.
+
+## M4-WMS-TRANSFER-20261219 — zur CI-Abnahme, Codex
+
+Besitz: WarehouseService.transfer_bin_to_bin, WMS-Test und Übergabe. Beide Bewegungen gemeinsam buchen oder zurückrollen.
+
+Nachweis (Abnahme 22.12.2026): PR #435.
+
+## CRM-POI-INVALID-20261219 — zur CI-Abnahme, Codex
+
+Besitz: check-poi-webgl.mjs und Übergabe. Fehlerhaften Dateiwechsel im Browser prüfen.
+
+Nachweis (Abnahme 22.12.2026): PR #445.
+
+## M4-COUNT-COMPAT-20261220 — zur CI-Abnahme, Codex
+
+Besitz: Mandantengrenze der drei Inventurmethoden im InventoryCompatService und zugehörige Tests.
+
+Nachweis (Abnahme 22.12.2026): Mandantengrenze in inventory_compat_service.py auf main.
