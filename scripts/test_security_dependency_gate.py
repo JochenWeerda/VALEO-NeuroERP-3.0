@@ -120,12 +120,20 @@ class PillowImageMathTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         (self.root / "app").mkdir()
         (self.root / "app/druck.py").write_text("from PIL import Image\n")
+        (self.root / "scripts").mkdir()
+        (self.root / "scripts/security_dependency_gate.py").write_text("# reviewed control\n")
+        (self.root / "requirements.txt").write_text("Pillow==13.0.0\n")
+        for manifest in ("services/crm-ai/requirements.txt", "services/crm-analytics/requirements.txt"):
+            path = self.root / manifest
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("Pillow==13.0.0\n")
         self.report = {"dependencies": [{"name": "pillow", "version": "13.0.0", "vulns": [
             {"id": "CVE-2026-137940", "aliases": ["GHSA-rr9w-vmjp-9cg9"], "fix_versions": []}]}]}
         self.decision = {"manifest": "requirements.txt", "package": "pillow", "version": "13.0.0",
             "advisory": "GHSA-rr9w-vmjp-9cg9", "decision": "not_affected", "exploitability": "unreachable",
             "owner": "reviewer", "reason": "ImageMath unused", "sources": ["https://example.test/advisory"],
-            "reviewed_on": "2026-12-22", "review_by": "2027-01-21", "control": "pillow_imagemath_unused"}
+            "reviewed_on": "2026-12-22", "review_by": "2027-01-21", "control": "pillow_imagemath_unused",
+            "evidence_sha256": fingerprint(self.root, security_dependency_gate.PILLOW_EVIDENCE_GLOBS)}
         self.policy = {"schema_version": 1, "decisions": [self.decision]}
 
     def tearDown(self):
@@ -158,6 +166,19 @@ class PillowImageMathTests(unittest.TestCase):
         self.assertFalse(self.evaluate()["release_allowed"])
         self.report["dependencies"][0]["vulns"].pop()
         self.report["dependencies"][0]["version"] = "13.0.1"
+        self.assertFalse(self.evaluate()["release_allowed"])
+
+    def test_reviewed_service_manifest_passes_with_same_evidence(self):
+        self.decision["manifest"] = "services/crm-ai/requirements.txt"
+        self.assertTrue(self.evaluate("services/crm-ai/requirements.txt")["release_allowed"])
+
+    def test_manifest_or_control_change_invalidates_review(self):
+        (self.root / "requirements.txt").write_text("Pillow==13.0.1\n")
+        self.assertFalse(self.evaluate()["release_allowed"])
+        self.decision["evidence_sha256"] = fingerprint(
+            self.root, security_dependency_gate.PILLOW_EVIDENCE_GLOBS
+        )
+        (self.root / "scripts/security_dependency_gate.py").write_text("# changed control\n")
         self.assertFalse(self.evaluate()["release_allowed"])
 
     def test_control_cannot_cover_another_package(self):

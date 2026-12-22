@@ -16,6 +16,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "config/security/dependency-decisions.json"
 EVIDENCE_GLOBS = ("services/ai/**/*.py", "services/ai/Dockerfile", "services/ai/requirements.txt", "app/infrastructure/rag/vector_store.py", "docker-compose*.yml", "k8s/**/*.yaml", "k8s/**/*.yml")
+PILLOW_EVIDENCE_GLOBS = ("requirements.txt", "services/crm-ai/requirements.txt", "services/crm-analytics/requirements.txt", "scripts/security_dependency_gate.py")
 
 
 def fingerprint(root=ROOT, globs=EVIDENCE_GLOBS):
@@ -72,7 +73,7 @@ CONTROLS = {
         "packages": {"pillow"},
         "manifests": {"requirements.txt", "services/crm-ai/requirements.txt", "services/crm-analytics/requirements.txt"},
         "advisories": {"GHSA-rr9w-vmjp-9cg9", "CVE-2026-137940"},
-        "evidence": (), "check": imagemath_unused,
+        "evidence": PILLOW_EVIDENCE_GLOBS, "check": imagemath_unused,
     },
 }
 

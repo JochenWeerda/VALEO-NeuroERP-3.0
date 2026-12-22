@@ -15,7 +15,13 @@
       ],
       "reviewed_on": "2026-12-22",
       "review_by": "2027-01-21",
-      "control": "pillow_imagemath_unused"
+      "control": "pillow_imagemath_unused",
+      "evidence_sha256": {
+        "requirements.txt": "f88c0e6a4816dce7a3d660e4618ac3672af18447e8e8bd07c2029d91a7f9fdce",
+        "services/crm-ai/requirements.txt": "184dac0cb492694f1b7e61a47eac22aaa00e0144db5a8ed8bea3d0317bcd7414",
+        "services/crm-analytics/requirements.txt": "25fa2427080fa4d4c0b9aacecd0b8f742cd7398f53ad07cbc8f38ebcff7f73a7",
+        "scripts/security_dependency_gate.py": "e27adf7f0311968df8a639702ed723d56aac42e8a75ad24eb22bb055cf6bb463"
+      }
     },
     {
       "manifest": "services/crm-ai/requirements.txt",
@@ -31,7 +37,13 @@
       ],
       "reviewed_on": "2026-12-22",
       "review_by": "2027-01-21",
-      "control": "pillow_imagemath_unused"
+      "control": "pillow_imagemath_unused",
+      "evidence_sha256": {
+        "requirements.txt": "f88c0e6a4816dce7a3d660e4618ac3672af18447e8e8bd07c2029d91a7f9fdce",
+        "services/crm-ai/requirements.txt": "184dac0cb492694f1b7e61a47eac22aaa00e0144db5a8ed8bea3d0317bcd7414",
+        "services/crm-analytics/requirements.txt": "25fa2427080fa4d4c0b9aacecd0b8f742cd7398f53ad07cbc8f38ebcff7f73a7",
+        "scripts/security_dependency_gate.py": "e27adf7f0311968df8a639702ed723d56aac42e8a75ad24eb22bb055cf6bb463"
+      }
     },
     {
       "manifest": "services/crm-analytics/requirements.txt",
@@ -47,7 +59,13 @@
       ],
       "reviewed_on": "2026-12-22",
       "review_by": "2027-01-21",
-      "control": "pillow_imagemath_unused"
+      "control": "pillow_imagemath_unused",
+      "evidence_sha256": {
+        "requirements.txt": "f88c0e6a4816dce7a3d660e4618ac3672af18447e8e8bd07c2029d91a7f9fdce",
+        "services/crm-ai/requirements.txt": "184dac0cb492694f1b7e61a47eac22aaa00e0144db5a8ed8bea3d0317bcd7414",
+        "services/crm-analytics/requirements.txt": "25fa2427080fa4d4c0b9aacecd0b8f742cd7398f53ad07cbc8f38ebcff7f73a7",
+        "scripts/security_dependency_gate.py": "e27adf7f0311968df8a639702ed723d56aac42e8a75ad24eb22bb055cf6bb463"
+      }
     }
   ]
 }
