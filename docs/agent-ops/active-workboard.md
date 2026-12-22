@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M0-CRM-AI-LIGHTGBM-CVE-20261222 — zur CI-Abnahme, Codex
+
+Releaseblocker aus Service Security: `lightgbm==4.6.0` ist von CVE-2026-92786 / GHSA-fhjh-xqqj-cjf5 betroffen; der Scanner nennt keine Fixversion. Die Repository-Suche findet keinen LightGBM-Import, und der bestehende Slice SERVICE-CRM-AI-HF-UNUSED-20260915 dokumentiert LightGBM bereits als ungenutzt. Claude hat den Akutfix parallel in #474 mit Commit 2e407445 integriert. Dieses Paket dupliziert die Entfernung nicht; Ziel ist der unabhängige Nichtimport-/Nichtpin-Vertrag ohne Ignore oder Gate-Ausnahme. Dateibesitz: `services/crm-ai/requirements.txt`, neuer fokussierter Vertragstest, eigener Slice und Handshake sowie nur dieser Workboard-Abschnitt. Keine Datenbank-, Migrations-, Laufzeit- oder Produktivschaltung. Abnahme: Import-/Pin-Prüfung, Service-Abhängigkeitsaudit, fokussierte Tests und vollständige PR-CI. Main-Nachweis: Pin durch #474/2e407445 entfernt. Hier implementiert: AST-Vertrag gegen erneuten Import und Manifest-Vertrag gegen erneuten Pin; keine Ignore-Entscheidung.
+
 ## M0-PILLOW-EVIDENCE-HARDENING-20261222 — gemergt (#484), Codex
 
 Nachzug zu #481/#482 ohne Akutkorrektur zu duplizieren. Besitz: `scripts/security_dependency_gate.py`, zugehöriger Test, Pillow-Entscheidungen in `config/security/dependency-decisions.json`, ausschließlich der Python-Audit-Artefaktblock in `.github/workflows/quality-gate.yml`, eigener Slice/Handoff und dieser Abschnitt. Ziel: Root-, crm-ai- und crm-analytics-Manifeste sowie Control-Code per SHA-256 an die befristeten Entscheidungen binden; jede Änderung invalidiert die Freigabe. Rohbericht und Entscheidung im Quality Gate erhalten. Keine Dependency-, Servicecode-, Datenbank-, Migrations-, Container- oder Produktivänderung.
