@@ -20,8 +20,7 @@ from app.main import app
 
 pytestmark = pytest.mark.unit
 
-KASSE = ("/api/v1/admin/pos/tse/transaction/start", "/api/v1/admin/pos/tse/transaction/finish")
-LEITUNG_FINANZ = ("/api/v1/admin/pos/uebernahme-kasse", "/api/v1/admin/pos/dsfinvk-exports", "/api/v1/admin/pos/tse/export")
+LEITUNG_FINANZ = ("/api/v1/admin/pos/uebernahme-kasse", "/api/v1/admin/pos/dsfinvk-exports")
 
 
 def _schreibwege():
@@ -57,7 +56,7 @@ def _status(client, methode: str, path: str) -> int:
 def test_fachanwender_ohne_adminrolle_wird_abgewiesen(als) -> None:
     client = als("SALES_BEARBEITEN", "LAGER_BEARBEITEN", "FINANCE_BEARBEITEN")  # Fachrollen, keine Leitung
     offen = [f"{m} {p}" for m, p in _schreibwege()
-             if p not in KASSE and _status(client, m, p) != 403]
+             if _status(client, m, p) != 403]
     assert offen == []
 
 
@@ -76,12 +75,14 @@ def _erlaubte_rollen(methode: str, path: str) -> set[str]:
     raise AssertionError(f"{methode} {path} nicht gefunden")
 
 
-def test_kassiervorgang_bleibt_beim_verkauf(als) -> None:
-    for path in KASSE:
-        assert "SALES_BEARBEITEN" in _erlaubte_rollen("POST", path), path
-    client = als("LAGER_BEARBEITEN")
-    for path in KASSE:
-        assert _status(client, "POST", path) == 403, path
+def test_kein_tse_signaturweg_unter_admin() -> None:
+    """Signiert wird nur ueber die Kasse (``app.services.fiscalization``), nie an der Mandantenkonfiguration vorbei.
+
+    Der Altweg ``/admin/pos/tse/*`` signierte mit 0 % USt und frei gewaehlter TSS (ADR-FIN-CASH-001: keine
+    redundanten Buchungswege).
+    """
+    alt = sorted({p for _m, p in _schreibwege() if p.startswith("/api/v1/admin/pos/tse/")})
+    assert alt == []
 
 
 def test_finanzleitung_darf_import_und_steuerexport(als) -> None:

@@ -36,6 +36,8 @@ def _command(command_type=StartTransactionCommand):
 def test_fiskaly_uses_access_token_and_put_for_active_and_finished(monkeypatch):
     monkeypatch.setenv("FISKALY_API_KEY", "key")
     monkeypatch.setenv("FISKALY_API_SECRET", "secret")
+    monkeypatch.setenv("FISKALY_ENV", "TEST")
+    monkeypatch.setenv("APP_ENV", "development")
     requests: list[tuple[str, str, dict, str | None]] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -69,6 +71,8 @@ def test_fiskaly_uses_access_token_and_put_for_active_and_finished(monkeypatch):
 def test_fiskaly_keeps_tse_and_dsfinvk_exports_separate(monkeypatch):
     monkeypatch.setenv("FISKALY_API_KEY", "key")
     monkeypatch.setenv("FISKALY_API_SECRET", "secret")
+    monkeypatch.setenv("FISKALY_ENV", "TEST")
+    monkeypatch.setenv("APP_ENV", "development")
     paths: list[str] = []
 
     def handler(request: httpx.Request) -> httpx.Response:

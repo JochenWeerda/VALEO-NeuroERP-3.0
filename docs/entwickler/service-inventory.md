@@ -403,7 +403,6 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `sync_scheduler` | Advanced Sync Scheduler Service |
 | `tank_adapter_service` | Idempotent tank-system intake, validation and delivery-note handover. |
 | `tenant_lifecycle_service` | Explicit tenant administration; preserve every journal entry before deletion. |
-| `tse_fiskaly_service` | Compatibility facade for the canonical fiscalization provider layer. |
 | `versandprofil_commands` | Versandprofil-Deaktivierung: vorbereiteter transaktionaler Fachcommand v1. |
 | `vies_service` | VIES Service |
 | `voice_adapter` | Voice Adapter Layer — NC-003 |

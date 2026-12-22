@@ -1,0 +1,49 @@
+name: fiskaly Sandbox (SIGN DE v2)
+
+# Ende-zu-Ende gegen die kostenlose fiskaly-Sandbox (ADR-FIN-CASH-001). Zugang nur aus GitHub Secrets
+# FISKALY_API_KEY / FISKALY_API_SECRET (Umgebung TEST im fiskaly HUB). Ohne Secrets meldet der Lauf das und endet
+# gruen: die Vertragstests ohne Netz laufen in jeder Pipeline (tests/test_fiskaly_sign_de_v2.py).
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 4 * * 1'
+  pull_request:
+    paths:
+      - 'app/services/fiscalization/**'
+      - 'tests/test_fiskaly_sandbox.py'
+      - '.github/workflows/fiskaly-sandbox.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fiskaly-sandbox
+  cancel-in-progress: false
+
+jobs:
+  sandbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FISKALY_ENV: TEST
+      APP_ENV: development
+      FISKALY_API_KEY: ${{ secrets.FISKALY_API_KEY }}
+      FISKALY_API_SECRET: ${{ secrets.FISKALY_API_SECRET }}
+    steps:
+      - name: Zugang vorhanden?
+        if: env.FISKALY_API_KEY == '' || env.FISKALY_API_SECRET == ''
+        run: echo "::notice title=fiskaly Sandbox::Keine Secrets FISKALY_API_KEY/FISKALY_API_SECRET - Sandbox-Lauf entfaellt."
+      - uses: actions/checkout@v7
+        if: env.FISKALY_API_KEY != '' && env.FISKALY_API_SECRET != ''
+      - uses: actions/setup-python@v5
+        if: env.FISKALY_API_KEY != '' && env.FISKALY_API_SECRET != ''
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Abhaengigkeiten
+        if: env.FISKALY_API_KEY != '' && env.FISKALY_API_SECRET != ''
+        run: pip install -r requirements.txt
+      - name: Sandbox-Ende-zu-Ende
+        if: env.FISKALY_API_KEY != '' && env.FISKALY_API_SECRET != ''
+        run: python -m pytest --no-cov --noconftest -p no:cacheprovider -rs tests/test_fiskaly_sandbox.py

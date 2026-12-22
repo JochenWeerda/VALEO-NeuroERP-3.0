@@ -25,11 +25,14 @@ from .contracts import (
     StartTransactionCommand,
 )
 from .providers import (
+    FiscalKonfigurationsfehler,
     FiscalProvider,
     FiscalProviderError,
     FiskalyProvider,
     SimulationProvider,
     SwissbitProvider,
+    ist_produktion,
+    pruefe_tse_export,
 )
 
 _SECRET_SETTING_TOKENS = ("secret", "token", "password", "credential", "api_key", "apikey")
@@ -53,7 +56,7 @@ class FiscalTaxRateError(ValueError):
     """Ein Positionssatz ist kein gueltiger Verkaufs-Steuerschluessel des Mandanten oder nicht nach DSFinV-K meldbar."""
 
 
-class FiscalNotConfiguredError(RuntimeError):
+class FiscalNotConfiguredError(FiscalKonfigurationsfehler):
     """Der Mandant hat keine (vollstaendige) Fiskalisierung; der Aufrufer waehlt den HTTP-Status."""
 
 
@@ -171,8 +174,28 @@ class FiscalizationService:
         config = self.get_config()
         name = config["dsfinvk_provider"] if dsfinvk else config["provider"]
         if name == "simulation" and not config.get("simulation_allowed"):
-            raise RuntimeError("Simulation ist fuer diesen Mandanten nicht freigegeben")
-        return self._provider(name)
+            raise FiscalNotConfiguredError("Simulation ist fuer diesen Mandanten nicht freigegeben")
+        provider = self._provider(name)
+        # ADR-FIN-CASH-001: kein Produktivbetrieb mit Mock- oder Test-TSE, gleich was der Mandant freigibt.
+        # Das ist eine fehlende Einrichtung, kein Ausfall: der Vorgang wird abgewiesen, nicht ohne Signatur gefuehrt.
+        if ist_produktion() and provider.umgebung != "LIVE":
+            raise FiscalNotConfiguredError(f"Produktivbetrieb nur mit LIVE-TSE; {name} laeuft als {provider.umgebung}")
+        return provider
+
+    def testbetrieb(self, config: dict[str, Any] | None = None) -> bool:
+        """Wahr, solange Signatur oder DSFinV-K nicht ueber eine LIVE-TSE laufen: Testbelege, kein Buchen."""
+        config = config or self.get_config()
+        return any(self._provider(config[feld]).umgebung != "LIVE"
+                   for feld in ("provider", "dsfinvk_provider") if config.get(feld))
+
+    def zertifikat(self, *, warnung_tage: int = 30) -> dict[str, Any]:
+        """Zertifikatsgueltigkeit der eingerichteten TSE (ADR-FIN-CASH-001: Ueberwachung ist verbindlich)."""
+        config = self.require_config("cash_register_id")
+        provider = self._provider(config["provider"])
+        if not isinstance(provider, FiskalyProvider):
+            return {"tss_id": config["cash_register_id"], "status": "UNBEKANNT", "gueltig_bis": None,
+                    "resttage": None, "hinweis": f"{config['provider']} meldet kein Zertifikat"}
+        return provider.zertifikat(config["cash_register_id"], warnung_tage=warnung_tage)
 
     def readiness(self) -> dict[str, Any]:
         config = self.get_config()
@@ -191,6 +214,10 @@ class FiscalizationService:
         if config["dsfinvk_provider"] == "simulation" and not config.get("simulation_allowed"):
             dsfinvk.ready = False
             dsfinvk.blockers.append("Mandantenkonfiguration erlaubt keine Simulation")
+        for status in (sign, dsfinvk):
+            if ist_produktion() and status.umgebung != "LIVE" and status.ready:
+                status.ready = False
+                status.blockers.append("Produktivbetrieb nur mit LIVE-TSE")
         products = FiskalyProvider().product_readiness()
         return {
             "configured": config["configured"],
@@ -199,6 +226,7 @@ class FiscalizationService:
             "dsfinvk": dsfinvk.model_dump(mode="json"),
             "products": [product.model_dump(mode="json") for product in products],
             "ready": not config_blockers and sign.ready and dsfinvk.ready,
+            "testbetrieb": config["configured"] and self.testbetrieb(config),
         }
 
     @classmethod
@@ -444,6 +472,39 @@ class FiscalizationService:
         )
         self.db.commit()
         return result
+
+    def export_pruefen(self, export_id: str) -> dict[str, Any]:
+        """Stand eines TSE-Exports beim Anbieter; ist er fertig, wird die TAR-Datei geladen und geprueft.
+
+        Die Datei wird nicht gespeichert: Aufbewahrungspflichtig ist sie beim Anbieter und im Export des Pruefers;
+        hier steht nur das Ergebnis der Pruefung am Exportsatz.
+        """
+        satz = self.db.execute(text(
+            "SELECT export_type, provider, cash_register_id, simulated, provider_response "
+            "FROM domain_docflow.pos_fiscal_exports WHERE tenant_id = :t AND export_id = :e"),
+            {"t": self.tenant_id, "e": export_id}).mappings().first()
+        if satz is None:
+            raise ValueError(f"Export {export_id} ist unbekannt")
+        if satz["export_type"] != "tse":
+            raise ValueError("Geprueft wird hier nur der TSE-Export; DSFinV-K prueft das amtliche Werkzeug")
+        if satz["simulated"] and satz["provider"] == "simulation":
+            return {"export_id": export_id, "status": "SIMULATED", "gueltig": None,
+                    "fehler": "Simulierter Export ohne Datei"}
+        provider = self._provider(satz["provider"])
+        if not isinstance(provider, FiskalyProvider):
+            raise ValueError(f"{satz['provider']} liefert keinen pruefbaren TSE-Export")
+        stand = provider.tse_export_status(satz["cash_register_id"], export_id)
+        status = str(stand.get("state") or "PENDING")
+        ergebnis: dict[str, Any] = {"export_id": export_id, "status": status}
+        if status == "COMPLETED":
+            ergebnis.update(pruefe_tse_export(provider.tse_export_datei(satz["cash_register_id"], export_id)))
+        antwort = dict(satz["provider_response"] or {}) | {"pruefung": ergebnis}
+        self.db.execute(text(
+            "UPDATE domain_docflow.pos_fiscal_exports SET status = :s, provider_response = CAST(:r AS jsonb), "
+            "updated_at = NOW() WHERE tenant_id = :t AND export_id = :e"),
+            {"s": status, "r": json.dumps(antwort, default=str), "t": self.tenant_id, "e": export_id})
+        self.db.commit()
+        return ergebnis
 
     def daily_summary(self, business_date: date, terminal_id: str | None = None) -> dict[str, Any]:
         params: dict[str, Any] = {"tenant_id": self.tenant_id, "business_date": business_date,

@@ -8060,13 +8060,6 @@
         "title": "AdminOutputTemplateVersionOut",
         "type": "object"
       },
-      "AdminPosOut": {
-        "additionalProperties": true,
-        "description": "Response schema for admin pos endpoints.",
-        "properties": {},
-        "title": "AdminPosOut",
-        "type": "object"
-      },
       "AdminRoleCreate": {
         "properties": {
           "beschreibung": {
@@ -28981,6 +28974,17 @@
           },
           "transaktionsnummer": {
             "title": "Transaktionsnummer",
+            "type": "string"
+          },
+          "umgebung": {
+            "default": "LIVE",
+            "description": "MOCK simuliert, TEST Sandbox des Anbieters (beide Testbeleg), LIVE zertifiziert",
+            "enum": [
+              "MOCK",
+              "TEST",
+              "LIVE"
+            ],
+            "title": "Umgebung",
             "type": "string"
           },
           "zustand": {
@@ -75348,6 +75352,93 @@
         "title": "FiscalDailySummaryOut",
         "type": "object"
       },
+      "FiscalExportPruefungOut": {
+        "description": "``POST /pos/fiscalization/exports/{export_id}/pruefung``: Stand und Strukturpruefung des TSE-Exports.",
+        "properties": {
+          "dateien": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dateien"
+          },
+          "export_id": {
+            "title": "Export Id",
+            "type": "string"
+          },
+          "fehler": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fehler"
+          },
+          "gueltig": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "nur bei COMPLETED: TAR-Struktur nach BSI TR-03153",
+            "title": "Gueltig"
+          },
+          "info_csv": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Info Csv"
+          },
+          "protokolle": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Protokolle"
+          },
+          "status": {
+            "description": "PENDING | WORKING | COMPLETED | CANCELLED | ERROR | SIMULATED",
+            "title": "Status",
+            "type": "string"
+          },
+          "zertifikate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zertifikate"
+          }
+        },
+        "required": [
+          "export_id",
+          "status"
+        ],
+        "title": "FiscalExportPruefungOut",
+        "type": "object"
+      },
       "FiscalLine": {
         "properties": {
           "gross_amount": {
@@ -75633,6 +75724,18 @@
               }
             ],
             "description": "TSE-Signaturprovider"
+          },
+          "testbetrieb": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "True, solange Signatur oder DSFinV-K nicht ueber eine LIVE-TSE laufen (Testbelege)",
+            "title": "Testbetrieb"
           }
         },
         "title": "FiscalReadinessOut",
@@ -75746,6 +75849,22 @@
           "transaction_id": {
             "title": "Transaction Id",
             "type": "string"
+          },
+          "umgebung": {
+            "anyOf": [
+              {
+                "enum": [
+                  "MOCK",
+                  "TEST",
+                  "LIVE"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Umgebung"
           }
         },
         "required": [
@@ -75754,6 +75873,98 @@
           "state"
         ],
         "title": "FiscalTransactionResult",
+        "type": "object"
+      },
+      "FiscalZertifikatOut": {
+        "description": "``GET /pos/fiscalization/zertifikat``: Gueltigkeit des TSE-Zertifikats (ADR-FIN-CASH-001).",
+        "properties": {
+          "bsi_zertifizierung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bsi Zertifizierung"
+          },
+          "gueltig_bis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gueltig Bis"
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hinweis"
+          },
+          "resttage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resttage"
+          },
+          "seriennummer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seriennummer"
+          },
+          "status": {
+            "description": "GUELTIG | LAEUFT_AB | ABGELAUFEN | UNBEKANNT",
+            "title": "Status",
+            "type": "string"
+          },
+          "tss_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tss Id"
+          },
+          "tss_zustand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tss Zustand"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "FiscalZertifikatOut",
         "type": "object"
       },
       "FixingCreatedOut": {
@@ -145081,6 +145292,22 @@
           "ready": {
             "title": "Ready",
             "type": "boolean"
+          },
+          "umgebung": {
+            "anyOf": [
+              {
+                "enum": [
+                  "MOCK",
+                  "TEST",
+                  "LIVE"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Umgebung"
           }
         },
         "required": [
@@ -177781,34 +178008,6 @@
         "title": "TseAusfallOut",
         "type": "object"
       },
-      "TseFinishRequest": {
-        "properties": {
-          "amount_cents": {
-            "title": "Amount Cents",
-            "type": "integer"
-          },
-          "counter": {
-            "default": 1,
-            "title": "Counter",
-            "type": "integer"
-          },
-          "tss_id": {
-            "title": "Tss Id",
-            "type": "string"
-          },
-          "tx_id": {
-            "title": "Tx Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "tss_id",
-          "tx_id",
-          "amount_cents"
-        ],
-        "title": "TseFinishRequest",
-        "type": "object"
-      },
       "TseSignOut": {
         "description": "``POST /dev/external-mocks/tse/sign``",
         "properties": {
@@ -177945,36 +178144,6 @@
           "betrag_ct"
         ],
         "title": "TseSignRequest",
-        "type": "object"
-      },
-      "TseTransactionRequest": {
-        "properties": {
-          "amount_cents": {
-            "description": "Betrag in Cent",
-            "exclusiveMinimum": 0.0,
-            "title": "Amount Cents",
-            "type": "integer"
-          },
-          "client_id": {
-            "title": "Client Id",
-            "type": "string"
-          },
-          "payment_type": {
-            "default": "Unbar",
-            "title": "Payment Type",
-            "type": "string"
-          },
-          "tss_id": {
-            "title": "Tss Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "tss_id",
-          "client_id",
-          "amount_cents"
-        ],
-        "title": "TseTransactionRequest",
         "type": "object"
       },
       "TwinCellOut": {
@@ -215544,267 +215713,6 @@
           }
         ],
         "summary": "Tse device aktualisieren",
-        "tags": [
-          "admin",
-          "pos",
-          "tse",
-          "dsfinvk"
-        ]
-      }
-    },
-    "/api/v1/admin/pos/tse/create": {
-      "post": {
-        "description": "Legt eine neue Technical Security System (TSS) bei Fiskaly an.",
-        "operationId": "create_tss_api_v1_admin_pos_tse_create_post",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "tss_id",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Tss Id"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminPosOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Neue TSS bei Fiskaly anlegen",
-        "tags": [
-          "admin",
-          "pos",
-          "tse",
-          "dsfinvk"
-        ]
-      }
-    },
-    "/api/v1/admin/pos/tse/export": {
-      "post": {
-        "description": "Initiiert DSFinV-K-konformen Datenexport für Finanzamts-Prüfung (§ 147 AO).",
-        "operationId": "tse_export_api_v1_admin_pos_tse_export_post",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "tss_id",
-            "required": true,
-            "schema": {
-              "title": "Tss Id",
-              "type": "string"
-            }
-          },
-          {
-            "description": "ISO-Datum YYYY-MM-DD",
-            "in": "query",
-            "name": "start_date",
-            "required": true,
-            "schema": {
-              "description": "ISO-Datum YYYY-MM-DD",
-              "title": "Start Date",
-              "type": "string"
-            }
-          },
-          {
-            "description": "ISO-Datum YYYY-MM-DD",
-            "in": "query",
-            "name": "end_date",
-            "required": true,
-            "schema": {
-              "description": "ISO-Datum YYYY-MM-DD",
-              "title": "End Date",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminPosOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "TSE-Export bei fiskaly anfordern",
-        "tags": [
-          "admin",
-          "pos",
-          "tse",
-          "dsfinvk"
-        ]
-      }
-    },
-    "/api/v1/admin/pos/tse/status": {
-      "get": {
-        "description": "Prüft ob Fiskaly-API erreichbar und konfiguriert ist (oder Simulator läuft).",
-        "operationId": "get_tse_status_api_v1_admin_pos_tse_status_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminPosOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Fiskaly-Konnektivität und TSE-Status prüfen",
-        "tags": [
-          "admin",
-          "pos",
-          "tse",
-          "dsfinvk"
-        ]
-      }
-    },
-    "/api/v1/admin/pos/tse/transaction/finish": {
-      "post": {
-        "description": "Schließt eine TSE-Transaktion ab und liefert die finale Signatur für den Bon.",
-        "operationId": "tse_finish_transaction_api_v1_admin_pos_tse_transaction_finish_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TseFinishRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminPosOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Kassentransaktion abschließen (FinishTransaction)",
-        "tags": [
-          "admin",
-          "pos",
-          "tse",
-          "dsfinvk"
-        ]
-      }
-    },
-    "/api/v1/admin/pos/tse/transaction/start": {
-      "post": {
-        "description": "Startet eine signaturpflichtige Kassentransaktion und gibt Fiskaly-Signatur zurück.",
-        "operationId": "tse_start_transaction_api_v1_admin_pos_tse_transaction_start_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TseTransactionRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminPosOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Kassentransaktion starten (StartTransaction)",
         "tags": [
           "admin",
           "pos",
@@ -384587,6 +384495,54 @@
         ]
       }
     },
+    "/api/v1/pos/fiscalization/exports/{export_id}/pruefung": {
+      "post": {
+        "operationId": "export_pruefen_api_v1_pos_fiscalization_exports__export_id__pruefung_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "export_id",
+            "required": true,
+            "schema": {
+              "title": "Export Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FiscalExportPruefungOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stand des TSE-Exports abfragen und fertige TAR-Datei pruefen",
+        "tags": [
+          "pos",
+          "fiscalization"
+        ]
+      }
+    },
     "/api/v1/pos/fiscalization/exports/{export_type}": {
       "post": {
         "operationId": "request_generated_export_api_v1_pos_fiscalization_exports__export_type__post",
@@ -384845,6 +384801,57 @@
           }
         ],
         "summary": "Fiskaltransaktion idempotent starten",
+        "tags": [
+          "pos",
+          "fiscalization"
+        ]
+      }
+    },
+    "/api/v1/pos/fiscalization/zertifikat": {
+      "get": {
+        "operationId": "zertifikat_api_v1_pos_fiscalization_zertifikat_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "warnung_tage",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Warnung Tage",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FiscalZertifikatOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gueltigkeit des TSE-Zertifikats pruefen",
         "tags": [
           "pos",
           "fiscalization"

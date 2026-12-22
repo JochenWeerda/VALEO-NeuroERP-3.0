@@ -351,9 +351,9 @@ class Kassentage:
     def _kasse(self) -> dict[str, Any]:
         return self.fiskal.require_config("cash_register_id", "client_id")
 
-    @staticmethod
-    def _simuliert(kasse: dict[str, Any]) -> bool:
-        return "simulation" in (kasse.get("provider"), kasse.get("dsfinvk_provider"))
+    def _simuliert(self, kasse: dict[str, Any]) -> bool:
+        # Mock- und Sandbox-TSE (fiskaly TEST) sind Testbetrieb: kein Buchen, kein Bestand fuer den Echtbetrieb.
+        return self.fiskal.testbetrieb(kasse)
 
     @staticmethod
     def _terminal(kasse: dict[str, Any]) -> str:

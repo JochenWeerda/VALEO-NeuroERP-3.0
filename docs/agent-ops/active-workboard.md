@@ -1317,3 +1317,7 @@ Die private GitHub App VALEO Doku Snapshots ist nur auf diesem Repository instal
 ## ACTIONS-BUMPS-20261222 — gemergt (#488), Claude
 
 Dependabot #475-#478 gebuendelt (Plan 15.12. Paket 4): codecov/codecov-action 3/5 -> 7, SonarSource/sonarqube-scan-action 6 -> 9, actions/cache 4 -> 6, docker/metadata-action 5 -> 6. Genutzte Eingaben (`args`, `files`, `flags`, `name`, Umgebungsvariablen) gelten unveraendert. Einzel-PRs scheiterten an der Docs/Code-Sync-Pruefung (Workflowaenderung ohne Workboardzeile).
+
+## TSE-FISKALY-SANDBOX-20261222 — zur CI-Abnahme, Claude (M6)
+
+Nutzerauftrag 22.12.2026: fiskaly SIGN DE v2 als erster Referenzprovider. Vorhandene Provider-Schicht `app/services/fiscalization` wiederverwendet; fiskaly vertragsgemaess (tx_revision, CASH/NON_CASH, Betraege mit zwei Stellen, Token-Ablauf), TEST/LIVE strikt getrennt (`FISKALY_ENV`, Gegenpruefung `_env`), in Produktion nur LIVE, Konfigurationsfehler sind kein Ausfall, Testbelege gekennzeichnet und nie gebucht, Zertifikatsueberwachung, TSE-Export mit TAR-Pruefung, TSS-Einrichtung (LIVE nur mit Freigabe), Sandbox-E2E mit Workflow `fiskaly-sandbox` (Secrets). Altweg `/admin/pos/tse/*` entfernt. Offen: Sandbox-Zugang des Nutzers (hub.fiskaly.com) als GitHub Secrets, DSFinV-K-Validierung (TSE-04). [Doku](../architecture/pos-fiscalization-providers.md)

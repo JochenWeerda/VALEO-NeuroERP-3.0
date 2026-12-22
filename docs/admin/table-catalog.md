@@ -255,7 +255,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_docflow.number_reservations` | `app/services/beleg_nummernreservierung.py`, `app/services/docflow_create_command.py` | `app/services/beleg_nummernreservierung.py` | — |
 | `domain_docflow.number_series` | `app/services/beleg_nummernreservierung.py` | `app/services/beleg_nummernreservierung.py` | — |
 | `domain_docflow.pos_fiscal_closings` | `app/services/fiscalization/service.py` | `app/services/fiscalization/service.py` | — |
-| `domain_docflow.pos_fiscal_exports` | `app/api/v1/endpoints/pos_dsfinvk.py` | `app/services/fiscalization/service.py` | — |
+| `domain_docflow.pos_fiscal_exports` | `app/api/v1/endpoints/pos_dsfinvk.py`, `app/services/fiscalization/service.py` | `app/services/fiscalization/service.py` | — |
 | `domain_docflow.pos_fiscal_provider_configs` | `app/services/fiscalization/service.py` | `app/services/fiscalization/service.py` | — |
 | `domain_docflow.pos_fiscal_transactions` | `app/api/v1/endpoints/pos_payments.py`, `app/services/fiscalization/service.py`, `app/services/pos_gutschein.py`, `app/services/pos_kassentag.py`, `app/services/pos_verkauf.py` | `app/services/fiscalization/service.py` | — |
 | `domain_docflow.pos_receipt_compliance` | `app/api/v1/endpoints/admin_pos.py`, `app/api/v1/endpoints/finance_followup.py`, `app/services/docflow_service.py` | `app/services/docflow_service.py` | — |
