@@ -161,7 +161,7 @@ class FiskalyProvider(_HttpProvider):
         amounts: dict[str, str] = {}
         for line in command.lines:
             # Ein unbekannter Satz wurde bis 27.10.2026 still als Normalsatz signiert.
-            key = DSFINVK_UST_SAETZE.get(line.vat_rate)
+            key = "NULL" if line.gutschein else DSFINVK_UST_SAETZE.get(line.vat_rate)  # Gutschein: nicht steuerbar
             if key is None:
                 raise FiscalProviderError(f"Steuersatz {line.vat_rate} % hat keine DSFinV-K-Zuordnung")
             amounts[key] = str(line.gross_amount + type(line.gross_amount)(amounts.get(key, "0")))

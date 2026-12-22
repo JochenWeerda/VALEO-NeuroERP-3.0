@@ -5,14 +5,14 @@ audience: [endnutzer, power-user]
 owner: Claude
 status: aktiv
 last_reviewed: 2026-12-22
-version: 4.1.0
+version: 4.2.0
 ---
 
 # POS und Kasse
 
 Barverkauf am Tresen mit TSE-Signatur: Kasse öffnen, Bon erfassen, bar oder mit Karte bezahlen, Rückgabe und Storno
-zum Originalbon, Einlage und Entnahme, Tagesabschluss mit Kassensturz und Z-Bon. Fällt die TSE oder das Netz aus,
-wird weiterverkauft (Abschnitt 10).
+zum Originalbon, Einlage und Entnahme, Tagesabschluss mit Kassensturz und Z-Bon, Gutscheine (Abschnitt 11). Fällt
+die TSE oder das Netz aus, wird weiterverkauft (Abschnitt 10).
 
 Die Bilder zeigen einen Testmandanten mit simulierter TSE. Dort steht auf jedem Bon und jedem Abschluss
 **„Testbetrieb“**; ein Tag mit simulierter TSE wird nie in der Finanzbuchhaltung gebucht.
@@ -60,6 +60,7 @@ Die Bilder zeigen einen Testmandanten mit simulierter TSE. Dort steht auf jedem 
 2. **Bar**: erhaltenen Betrag eintippen oder einen Schein antippen; das Rückgeld steht darunter.
    **Karte**: erst zahlen, wenn das Kartenterminal den Betrag bestätigt hat, dann das Häkchen setzen.
    **Geteilt**: den Kartenanteil eintragen, der Rest ist bar.
+   **Gutschein**: Code eintippen und **Anrechnen** (Abschnitt 11); den Rest wie oben bar oder mit Karte.
 3. **Bezahlt – Bon abschließen**. Jetzt ist der Bon signiert und nicht mehr änderbar.
 
 ![Kartenzahlung](img/pos-kasse-karte.webp)
@@ -163,6 +164,7 @@ der alte Tag abzuschließen.
 | Rückgaben und Stornos | `/pos/retoure` | Rücknahmen mit Originalbon und Grund |
 | Offene Bons | `/pos/suspended-sales` | Geparkte und angefangene Bons |
 | Klärliste Kasse | `/pos/klaerfaelle` | Nachgebuchte Notbons und was an ihnen zu prüfen ist (Abschnitt 10) |
+| Gutscheine | `/pos/gift-cards` | Verkaufte Gutscheine mit Restwert, Frist und Stand (Abschnitt 11) |
 
 ![Tagesabschlüsse](img/pos__tagesabschluss.webp)
 
@@ -250,6 +252,46 @@ Klärfall wird nie geändert oder gelöscht, nur erledigt.
 
 ![Klärfall erledigen](img/pos-kasse-klaerfall-erledigen.webp)
 
+## 11. Gutscheine
+
+Verkauft wird ein **Wertgutschein**: ein Geldbetrag, einlösbar für alle Waren (Mehrzweckgutschein). Beim Verkauf
+fällt keine Umsatzsteuer an; sie entsteht erst mit der Ware, für die der Gutschein eingelöst wird. Ein Gutschein gilt
+bis zum Ende des dritten Jahres nach dem Verkauf. Ausgezahlt wird er an der Kasse nicht.
+
+### Gutschein verkaufen
+
+1. Über dem Bon **Gutschein** wählen (nur bei geöffneter Kasse).
+2. Wert eintippen oder antippen (10, 20, 25, 50 €), höchstens 10.000 €.
+3. **Bar** oder **Karte**. Bei Karte erst verkaufen, wenn das Kartenterminal den Betrag bestätigt hat, dann das
+   Häkchen setzen.
+4. **Gutschein über … verkaufen**. Der Verkauf wird signiert, der Gutschein mit Code, Wert und Frist gedruckt.
+   Er ist zugleich der Beleg des Verkaufs mit den TSE-Angaben. **Nachdrucken** druckt ihn noch einmal.
+
+Bricht der Verkauf ab (Netz, Drucker), denselben Dialog noch einmal absenden: Er setzt den Verkauf fort und gibt
+keinen zweiten Gutschein aus. Ein Gutschein, dessen Verkauf nicht signiert ist, lässt sich nicht einlösen. Fällt die
+TSE aus, wird er ohne Signatur verkauft und gilt (Abschnitt 10).
+
+### Gutschein einlösen
+
+1. Beim Bezahlen den **Code** eintippen. Groß- und Kleinschreibung, Leerzeichen und Striche sind egal.
+2. **Anrechnen**: Der Restwert wird angerechnet, höchstens die Bonsumme. Darunter steht, was noch zu zahlen ist.
+3. Den Rest bar, mit Karte oder geteilt zahlen. Deckt der Gutschein den Bon, gibt es keine weitere Zahlart.
+4. **Bezahlt – Bon abschließen**. Erst jetzt wird der Betrag vom Gutschein abgebucht.
+
+Auf dem Bon steht der Gutschein mit seinem Code als Zahlung. Ein Rest bleibt auf dem Gutschein. **Entfernen** nimmt
+den Gutschein wieder aus der Zahlung, solange der Bon nicht bezahlt ist.
+
+Ein Storno eines mit Gutschein bezahlten Bons bucht den Betrag auf den Gutschein zurück. Eine Rückgabe erstattet bar
+oder auf die Karte wie jede Rückgabe.
+
+Im Notbetrieb ohne Netz lässt sich kein Gutschein einlösen: Der Restwert kann nicht geprüft werden.
+
+### Im Tagesabschluss
+
+Der Z-Bon nennt die verkauften und die eingelösten Gutscheine. Verkaufte Gutscheine stehen im Bargeld oder in der
+Kartensumme, sind aber kein Umsatz. Sie werden auf das Gutscheinkonto (SKR 03: 1700) gebucht. Eingelöste Gutscheine
+mindern dieses Konto. Der Umsatz ist nur die Ware, zu ihrem Steuersatz.
+
 ## Auf Tablet und Handy
 
 Die Kasse passt sich der Breite an: Auf schmalen Geräten stehen Bon und Artikel untereinander, alle Knöpfe sind groß
@@ -272,6 +314,10 @@ genug zum Antippen, und die Seite scrollt nur in einer Richtung.
 | Keine Verbindung zum Server | Netz oder Server weg | Notbetrieb starten (Abschnitt 10) |
 | Erst den Notbon … nachbuchen | Notbons warten | Jetzt nachbuchen, dann abschließen |
 | Der Notbon wurde nicht gespeichert, bitte nicht kassieren | Speicher des Kassenplatzes voll oder beschädigt | nicht kassieren, Betreuung rufen |
+| Gutschein …: Der Verkauf ist noch nicht signiert. | Gutscheinverkauf wurde unterbrochen | Verkauf am selben Platz wiederholen |
+| Gutschein … hat noch … €; mehr lässt sich nicht einlösen. | Restwert kleiner als der angerechnete Betrag | nur den Restwert anrechnen |
+| Gutschein …: abgelaufen am … | Frist vorbei (Ende des dritten Jahres) | nicht einlösen |
+| Ein Gutscheincode hat zwölf Zeichen | Code unvollständig vertippt | Code vom Gutschein ablesen |
 
 ## Maskenregister
 

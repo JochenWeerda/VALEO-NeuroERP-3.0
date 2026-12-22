@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import audit_service_dependencies
 
+import security_dependency_gate
 from security_dependency_gate import evaluate, fingerprint
 
 
@@ -102,6 +103,83 @@ class GateTests(unittest.TestCase):
     def test_duplicate_decisions_fail(self):
         self.policy["decisions"].append(copy.deepcopy(self.policy["decisions"][0]))
         self.assertFalse(self.evaluate()["release_allowed"])
+
+
+    def test_published_fix_blocks_even_a_reviewed_finding(self):
+        self.report["dependencies"][0]["vulns"][0]["fix_versions"] = ["0.5.24"]
+        result = self.evaluate()
+        self.assertFalse(result["release_allowed"])
+        self.assertIn("upgrade", result["findings"][0]["reason"])
+
+
+class PillowImageMathTests(unittest.TestCase):
+    """GHSA-rr9w-vmjp-9cg9: only passes while no own code names ImageMath and no fixed Pillow exists."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="valeo-pillow-")
+        self.root = Path(self.tmp.name)
+        (self.root / "app").mkdir()
+        (self.root / "app/druck.py").write_text("from PIL import Image\n")
+        self.report = {"dependencies": [{"name": "pillow", "version": "13.0.0", "vulns": [
+            {"id": "CVE-2026-137940", "aliases": ["GHSA-rr9w-vmjp-9cg9"], "fix_versions": []}]}]}
+        self.decision = {"manifest": "requirements.txt", "package": "pillow", "version": "13.0.0",
+            "advisory": "GHSA-rr9w-vmjp-9cg9", "decision": "not_affected", "exploitability": "unreachable",
+            "owner": "reviewer", "reason": "ImageMath unused", "sources": ["https://example.test/advisory"],
+            "reviewed_on": "2026-12-22", "review_by": "2027-01-21", "control": "pillow_imagemath_unused"}
+        self.policy = {"schema_version": 1, "decisions": [self.decision]}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def evaluate(self, manifest="requirements.txt"):
+        return evaluate(self.report, manifest, self.policy, self.root, date(2026, 12, 22))
+
+    def test_passes_while_imagemath_is_unused(self):
+        result = self.evaluate()
+        self.assertTrue(result["release_allowed"])
+        self.assertEqual(result["findings"][0]["decision"], "not_affected")
+
+    def test_any_imagemath_reference_blocks(self):
+        for text in ("from PIL import ImageMath\n", "import PIL.ImageMath as m\n", "importlib.import_module('PIL.ImageMath')\n"):
+            with self.subTest(text=text):
+                (self.root / "app/neu.py").write_text(text)
+                self.assertFalse(self.evaluate()["release_allowed"])
+        (self.root / "app/neu.py").unlink()
+        (self.root / "services/x").mkdir(parents=True)
+        (self.root / "services/x/bild.py").write_text("ImageMath.lambda_eval(f, a=b)\n")
+        self.assertFalse(self.evaluate()["release_allowed"])
+
+    def test_fix_other_advisory_other_manifest_or_version_block(self):
+        self.report["dependencies"][0]["vulns"][0]["fix_versions"] = ["13.0.1"]
+        self.assertFalse(self.evaluate()["release_allowed"])
+        self.report["dependencies"][0]["vulns"][0]["fix_versions"] = []
+        self.assertFalse(self.evaluate("services/ai/requirements.txt")["release_allowed"])
+        self.report["dependencies"][0]["vulns"].append({"id": "CVE-2026-99999", "fix_versions": []})
+        self.assertFalse(self.evaluate()["release_allowed"])
+        self.report["dependencies"][0]["vulns"].pop()
+        self.report["dependencies"][0]["version"] = "13.0.1"
+        self.assertFalse(self.evaluate()["release_allowed"])
+
+    def test_control_cannot_cover_another_package(self):
+        self.report["dependencies"][0]["name"] = "chromadb"
+        self.decision["package"] = "chromadb"
+        self.assertFalse(self.evaluate()["release_allowed"])
+
+    def test_repository_names_no_imagemath(self):
+        self.assertTrue(security_dependency_gate.imagemath_unused())
+
+    def test_cli_exit_codes(self):
+        report = self.root / "report.json"
+        out = self.root / "decision.json"
+        args = ["--report", str(report), "--manifest", "requirements.txt", "--output", str(out)]
+        report.write_text(json.dumps({"dependencies": [{"name": "fastapi", "version": "1.0", "vulns": []}]}))
+        self.assertEqual(security_dependency_gate.main(args), 0)
+        report.write_text(json.dumps({"dependencies": [{"name": "fastapi", "version": "1.0",
+                                                        "vulns": [{"id": "CVE-2026-0001", "fix_versions": []}]}]}))
+        self.assertEqual(security_dependency_gate.main(args), 1)
+        self.assertEqual(json.loads(out.read_text())["blocked"], 1)
+        report.write_text("{}")
+        self.assertEqual(security_dependency_gate.main(args), 2)
 
 
 if __name__ == "__main__":

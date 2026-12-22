@@ -1056,7 +1056,9 @@ def _kassenspalten(*felder: tuple[str, str, int, str | None]) -> list[dict[str, 
 _ABSCHLUSSSPALTEN = _kassenspalten(
     ("datum", "Kassentag", 120, "date"), ("z_nr", "Z-Nr.", 90, "number"), ("z_bon_nr", "Beleg", 150, None),
     ("umsatz_brutto_eur", "Umsatz", 120, "currency"), ("umsatz_bar", "Davon bar", 120, "currency"),
-    ("umsatz_karte", "Davon Karte", 120, "currency"), ("soll_bestand", "Bestand Soll", 120, "currency"),
+    ("umsatz_karte", "Davon Karte", 120, "currency"),
+    ("gutscheine_ausgegeben", "Gutscheine verkauft", 140, "currency"),
+    ("gutscheine_eingeloest", "Gutscheine eingelöst", 140, "currency"), ("soll_bestand", "Bestand Soll", 120, "currency"),
     ("gezaehlt", "Gezählt", 120, "currency"), ("differenz", "Differenz", 110, "currency"),
     ("begruendung", "Begründung", 220, None), ("abgeschlossen_von", "Abgeschlossen von", 170, None),
     ("abgeschlossen_am", "Abgeschlossen am", 170, "datetime"))
@@ -1617,21 +1619,26 @@ def build_pos_customer_display_screen_definition() -> dict[str, Any]:
 
 
 def build_pos_gift_cards_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
+    """Gutscheine der Kasse (K6a): verkauft an der Kasse, eingeloest beim Bezahlen; hier nur Uebersicht."""
     return build_stamm_list_screen(
         screen_id="pos/gift-cards",
         domain="pos",
-        title="Gift cards",
-        subtitle="pos",
-        endpoint="/api/v1/pos/dsfinvk/export",
+        title="Gutscheine",
+        subtitle="An der Kasse verkaufte Gutscheine mit Restwert und Frist",
+        endpoint="/api/v1/pos/gutscheine",
         row_route=None,
-        columns=columns,
+        columns=_kassenspalten(
+            ("code", "Code", 150, None), ("status", "Stand", 110, None), ("wert", "Wert", 110, "currency"),
+            ("restwert", "Restwert", 110, "currency"), ("gueltig_bis", "Gültig bis", 120, "date"),
+            ("ausgegeben_am", "Verkauft am", 170, "datetime"), ("ausgegeben_von", "Verkauft von", 130, None),
+            ("kasse", "Kasse", 130, None)),
         actions=[stamm_list_export_action()],
         row_actions=[],
-        purpose="Gift cards im pos-Bereich finden und auswerten.",
-        prompts=["Zeige Gift cards.", _FILTER_LIST_PROMPT],
+        purpose="Verkaufte Gutscheine finden: Restwert, Frist und ob sie noch einlösbar sind.",
+        prompts=["Zeige offene Gutscheine.", _FILTER_LIST_PROMPT],
         bundle="pos",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Verkauft wird an der Kasse (Gutschein verkaufen), eingelöst beim Bezahlen; geändert wird hier nichts.",
+        table_profile="financial",
     )
 
 

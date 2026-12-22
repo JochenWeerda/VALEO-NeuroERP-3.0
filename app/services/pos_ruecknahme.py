@@ -25,7 +25,9 @@ from app.core.exceptions import ConflictError, ValidationFailedError
 from app.core.kaufmaennisch import geld
 from app.services.pos_kassentag import Kassentage
 from app.services.fiscalization.service import AUSFALL
-from app.services.pos_verkauf import ART, BELEGART, HUNDERT, RETOURE, STORNO, KassenVerkauf
+from app.services.pos_gutschein import KassenGutscheine
+from app.services.pos_verkauf import (ART, BELEGART, HUNDERT, RETOURE, STORNO, KassenVerkauf, ist_gutschein,
+                                     zahlung_gelesen, zahlung_gespeichert)
 
 UEBERGANG = {STORNO: "receipt_to_storno", RETOURE: "receipt_to_retoure"}
 NULL = Decimal("0")
@@ -111,7 +113,7 @@ class KassenRuecknahme(KassenVerkauf):
         zeilen = self._auswahl(original_id, None if doc_type == STORNO else positionen)
         summe = sum((z["brutto"] for z in zeilen), NULL)
         if doc_type == STORNO:
-            zahlungen = [(z["art"], Decimal(z["betrag"])) for z in self._zahlungen(original)]
+            zahlungen = [zahlung_gelesen(z) for z in self._zahlungen(original)]  # Gutscheine bekommen ihr Geld zurueck
         elif erstattung == "karte" and summe > self._karte_offen(original, belege):
             raise ValidationFailedError("Auf die Karte geht höchstens zurück, was mit Karte bezahlt wurde.")
         else:
@@ -135,7 +137,11 @@ class KassenRuecknahme(KassenVerkauf):
             raise ConflictError("Diese Rücknahme ist abgebrochen.")
         if not self._festgehalten(doc_id):
             self._probelauf(doc_id)
-            zeilen = [(z["art"], -Decimal(z["betrag"])) for z in self._zahlungen(kopf)]
+            zeilen = [(art, -betrag) for art, betrag in map(zahlung_gelesen, self._zahlungen(kopf))]
+            gutscheine = KassenGutscheine(self.db, self.tenant_id, self.akteur)
+            for art, betrag in zeilen:  # mit der Signatur festgeschrieben, einmal je Ruecknahme
+                if ist_gutschein(art):
+                    gutscheine.zurueckbuchen(art.split(":", 1)[1], -betrag, doc_id)
             ergebnis = self.fiskal.finish(self._kommando(doc_id, zeilen, str(kopf["doc_number"])), bei_ausfall=True)
             if ergebnis.state not in ("FINISHED", AUSFALL):
                 raise ConflictError(f"Signatur nicht abgeschlossen (Status {ergebnis.state}).")
@@ -240,7 +246,7 @@ class KassenRuecknahme(KassenVerkauf):
         schreibe_saatgut(self.db, self.tenant_id, doc_id)
         self._kasse_merken(doc_id, {
             "grund": grund, "original_nummer": original["doc_number"],
-            "zahlungen": [{"art": a, "betrag": str(betrag)} for a, betrag in zahlungen]})
+            "zahlungen": [zahlung_gespeichert(a, betrag) for a, betrag in zahlungen]})
         return doc_id
 
     def _probelauf(self, doc_id: str) -> None:

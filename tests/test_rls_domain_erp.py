@@ -36,7 +36,7 @@ from rls_domain_support import A, B, SYSTEM
 ERP = "domain_erp"
 RUNS, ITEMS = f"{ERP}.fibu_connector_runs", f"{ERP}.fibu_connector_run_items"
 DEBITORS, CUSTOMERS = f"{ERP}.debitors", "domain_crm.customers"
-ISOLATED = (f"{ERP}.bank_accounts", f"{ERP}.creditors", DEBITORS, f"{ERP}.dunning_notices", f"{ERP}.gift_cards",
+ISOLATED = (f"{ERP}.bank_accounts", f"{ERP}.creditors", DEBITORS, f"{ERP}.dunning_notices",
             f"{ERP}.open_items", ITEMS)
 LINKS = ((ITEMS, "run_id", RUNS), (DEBITORS, "customer_id", CUSTOMERS))
 

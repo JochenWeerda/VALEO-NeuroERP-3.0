@@ -6479,7 +6479,7 @@
       "version": "1.0.0"
     },
     "kasse/tagesabschluss": {
-      "definition_hash": "c879c55b5bd2abde72ca88c83c71e79f3dbe5ee710398a11f90296dbf65bf8ab",
+      "definition_hash": "8d795ae7d8b2382cce78b8423b9ae733633eab964060e5bb9a89a35e77dad0b1",
       "gates_passed": [
         "A",
         "B",
@@ -7423,7 +7423,7 @@
       "version": "1.0.0"
     },
     "pos/gift-cards": {
-      "definition_hash": "9695b21711edf66e504539ae6535a3fb3c94b927d455cdfec0f1b466185fc3fb",
+      "definition_hash": "8a769af535baa5a66c1d163f5b9c3dbb0901c2bf608f01aa90b9ff2d8202cafc",
       "gates_passed": [
         "A",
         "B",
@@ -7489,7 +7489,7 @@
       "version": "1.0.0"
     },
     "pos/tagesabschluss-enhanced": {
-      "definition_hash": "44acfbddbbaccb75cd4fca9c752f90a5830da116b069b1635e77bece2cbd0085",
+      "definition_hash": "350c115c798edb1c0465b6fd4eaf5562540b715190bc5263e962f97776b63b03",
       "gates_passed": [
         "A",
         "B",

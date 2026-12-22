@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, qa]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 version: 3.0.0
 description: Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Beschreibungen sind aus den Modul-Docstrings extrahiert.
 ---
@@ -310,6 +310,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `portal_tenant_directory` | Read-only directory of the authenticated person's own portal trade partners. |
 | `pos_accounting_service` | — |
 | `pos_fiscal_document_service` | — |
+| `pos_gutschein` | Gutscheine der Kasse (ADR kasse-neuaufbau-20261221, Schritt K6a). |
 | `pos_kassentag` | Kassentag: oeffnen, Einlage und Entnahme, Kassensturz und Tagesabschluss (ADR kasse-neuaufbau-20261221, Schritt K4). |
 | `pos_notbetrieb` | Notbetrieb der Kasse: Bons, die ohne Netz im Browser kassiert wurden, nachreichen (ADR kasse-neuaufbau, K5). |
 | `pos_ruecknahme` | Rueckgabe und Storno an der Kasse (ADR kasse-neuaufbau-20261221, Schritt K3). |

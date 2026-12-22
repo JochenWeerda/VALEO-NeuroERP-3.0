@@ -16,12 +16,14 @@ export type BonPosition = {
   gesamt_brutto: Dezimal; charge: string | null; charge_fehlt: boolean
 }
 export type Zahlung = { art: 'bar' | 'karte'; betrag: string }
+/** Eingeloester Gutschein (K6a); nur mit Netz, der Server prueft den Restwert. */
+export type GutscheinZahlung = { art: 'gutschein'; betrag: string; code: string }
 export type BonArt = 'verkauf' | 'storno' | 'retoure'
 export type Bon = {
   id: string; nummer: string; art: BonArt; grund: string | null; original_nummer: string | null; status: string; version: number; kunde_id: string | null; kunde: string | null
   notiz: string | null; positionen: BonPosition[]
   steuern: { steuersatz: Dezimal; netto: Dezimal; steuer: Dezimal; brutto: Dezimal }[]
-  netto: Dezimal; steuer: Dezimal; gesamt: Dezimal; zahlungen: { art: string; betrag: Dezimal }[]
+  netto: Dezimal; steuer: Dezimal; gesamt: Dezimal; zahlungen: { art: string; betrag: Dezimal; code?: string | null }[]
   gegeben: Dezimal | null; rueckgeld: Dezimal | null
   sachkunde: { erforderlich: boolean; erfuellt: boolean; positionen: { position: number; artikelnummer: string }[] }
   tse: {
@@ -80,6 +82,8 @@ export type Tagesabschluss = AbschlussZeile & {
   steuern: Record<string, Dezimal> | null; bewegungen: Kassenbewegung[]; verkaeufer: BonBeleg['verkaeufer']
   /** Vorgaenge des Tages ohne Signatur (TSE-Ausfall, Notbetrieb) */
   ohne_tse?: number
+  /** Verkaufte (in Bar und Karte enthalten) und eingeloeste Gutscheine (K6a) */
+  gutscheine_ausgegeben?: Dezimal; gutscheine_eingeloest?: Dezimal
 }
 
 /** Bon aus dem Notbetrieb ohne Netz: bleibt im Browser, bis der Server ihn angenommen hat. */
@@ -92,10 +96,18 @@ export type Klaerfall = {
   id: string; beleg_id: string | null; beleg: string | null; offline_id: string | null; anlass: string; anlass_text: string; text: string
   erstellt_am: string; erledigt: boolean; erledigt_am: string | null; erledigt_von: string | null; erledigung: string | null
 }
+export type Gutschein = {
+  id: string; code: string; wert: Dezimal; restwert: Dezimal; gueltig_bis: string; kasse: string; ausgegeben_am: string
+  ausgegeben_von: string; signiert: boolean; einloesbar: boolean; status: string; hinweis: string | null
+}
+export type GutscheinDruck = Gutschein & {
+  tse: Bon['tse']; zahlungen: { art: string; betrag: Dezimal }[]; verkaeufer: BonBeleg['verkaeufer']
+}
 export type NotbonErgebnis = { kennung: string; bon: Bon | null; klaerfaelle: { id: string; anlass: string; text: string }[] }
 
 const WEG = '/api/v1/pos/verkauf'
 const TAG = '/api/v1/pos/kassentag'
+const GUTSCHEINE = '/api/v1/pos/gutscheine'
 const bonWeg = (id: string): string => `${WEG}/${encodeURIComponent(id)}`
 
 export const posApi = {
@@ -126,7 +138,7 @@ export const posApi = {
   parken: async (id: string, notiz: string): Promise<Bon> => (await apiClient.post<Bon>(`${bonWeg(id)}/parken`, { notiz })).data,
   abbrechen: async (id: string, grund: string): Promise<Bon> =>
     (await apiClient.post<Bon>(`${bonWeg(id)}/abbrechen`, { grund })).data,
-  abschliessen: async (id: string, zahlungen: Zahlung[], gegeben: string | null): Promise<Bon> =>
+  abschliessen: async (id: string, zahlungen: (Zahlung | GutscheinZahlung)[], gegeben: string | null): Promise<Bon> =>
     (await apiClient.post<Bon>(`${bonWeg(id)}/abschliessen`, { zahlungen, gegeben })).data,
   kassentag: async (): Promise<KassentagStand> => (await apiClient.get<KassentagStand>(TAG)).data,
   kasseOeffnen: async (anfangsbestand: string | null): Promise<KassentagStand> =>
@@ -142,6 +154,10 @@ export const posApi = {
     (await apiClient.get<AbschlussZeile[]>(`${TAG}/abschluesse`, { params: { limit } })).data,
   abschluss: async (id: string): Promise<Tagesabschluss> =>
     (await apiClient.get<Tagesabschluss>(`${TAG}/abschluesse/${encodeURIComponent(id)}`)).data,
+  gutschein: async (code: string): Promise<Gutschein> =>
+    (await apiClient.get<Gutschein>(`${GUTSCHEINE}/${encodeURIComponent(code)}`)).data,
+  gutscheinVerkaufen: async (verkauf: { wert: string; zahlart: 'bar' | 'karte'; vorgang: string }): Promise<GutscheinDruck> =>
+    (await apiClient.post<GutscheinDruck>(GUTSCHEINE, verkauf)).data,
   notbon: async (n: Notbon): Promise<NotbonErgebnis> => (await apiClient.post<NotbonErgebnis>('/api/v1/pos/notbons', {
     kennung: n.kennung, zeit: n.zeit, gegeben: n.gegeben, zahlungen: n.zahlungen,
     positionen: n.positionen.map(({ artikelnummer, menge, preis_brutto }) => ({ artikelnummer, menge, preis_brutto })),

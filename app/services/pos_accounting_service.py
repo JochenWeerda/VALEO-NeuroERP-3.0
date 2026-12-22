@@ -210,7 +210,10 @@ def pos_buchungszeilen_mit_ust(db, tenant_id: str, buchung, lines: list[PosAccou
         buchung.check_period_open(stichtag.strftime("%Y-%m"))
         # Auch ohne Erloeszeile: Verkauf zu 19 % und gleich hohe Rueckgabe zu 7 % heben sich im Brutto auf, nicht in der Steuer.
         if any(line.account_number == ERLOES for line in lines) or any(brutto_je_satz.values()):
-            if summary.get("gross_by_rate_total", ZERO) != Decimal(str(summary.get("gross_total") or 0)):
+            # Gutscheine stehen nicht im Brutto je Satz: verkaufte sind kein Erloes, eingeloeste schon (zum Warensatz).
+            waren = (Decimal(str(summary.get("gross_total") or 0)) - Decimal(str(summary.get("gutscheine_ausgegeben") or 0))
+                     + Decimal(str(summary.get("gutscheine_eingeloest") or 0)))
+            if summary.get("gross_by_rate_total", ZERO) != waren:
                 raise ValueError("Kassiervorgaenge ohne Steuersaetze (vor dem 19.11.2026) - Umsatzsteuer nicht bestimmbar")
             schluessel = {satz: PosVerkaufsschluessel(code, satz, erloes, steuer) for satz, (code, erloes, steuer)
                           in kassen_verkaufsschluessel(db, tenant_id, list(brutto_je_satz)).items()}
