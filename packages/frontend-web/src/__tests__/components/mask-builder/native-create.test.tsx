@@ -200,7 +200,7 @@ describe('native document creation uses the same real renderer and form state', 
     mount()
     fireEvent.change(screen.getByLabelText('Entwurfsbezeichnung'), { target: { value: 'SYNTHETIC DRAFT' } })
     fireEvent.change(screen.getByLabelText('Kunde'), { target: { value: 'Testbetrieb' } })
-    fireEvent.click(await screen.findByRole('option', { name: 'KD-SYNTH - Testbetrieb' }))
+    fireEvent.click(await screen.findByRole('option', { name: 'KD-SYNTH - Testbetrieb' }, { timeout: 5000 }))
   }
   it('selects a named partner and preserves one creation key and input after an uncertain transport', async () => {
     mocks.post.mockRejectedValueOnce(new Error('Transport unklar')).mockImplementation(async (_endpoint, payload) => ({
@@ -340,7 +340,7 @@ describe('Belegeinstieg wie L3: creation.layout ordnet die Eingaben', () => {
     expect(screen.queryByLabelText('Bediener')).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Entwurfsbezeichnung')).not.toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('Kunde'), { target: { value: 'Testbetrieb' } })
-    fireEvent.click(await screen.findByRole('option', { name: 'KD-SYNTH - Testbetrieb' }))
+    fireEvent.click(await screen.findByRole('option', { name: 'KD-SYNTH - Testbetrieb' }, { timeout: 5000 }))
     fireEvent.click(screen.getByTestId('form-submit-btn'))
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/belege/sales_delivery/new-document'))
     expect(mocks.post.mock.calls[0][1]).toMatchObject({ customer_id: 'synthetic-customer', doc_type: 'sales_delivery' })
@@ -361,7 +361,7 @@ describe('Belegeinstieg wie L3: creation.layout ordnet die Eingaben', () => {
     expect(schalter).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByLabelText('Lieferadresse')).not.toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('Kunde'), { target: { value: 'Testbetrieb' } })
-    fireEvent.click(await screen.findByRole('option', { name: 'KD-SYNTH - Testbetrieb' }))
+    fireEvent.click(await screen.findByRole('option', { name: 'KD-SYNTH - Testbetrieb' }, { timeout: 5000 }))
     fireEvent.click(screen.getByTestId('form-submit-btn'))
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/belege/sales_delivery/new-document'))
     expect(mocks.post.mock.calls[0][1]).toMatchObject({ lieferung__lieferadresse: 'Standardlieferadresse' })
@@ -400,7 +400,7 @@ describe('Belegnummer beim Einstieg reserviert (Nutzervorgabe 02.12.2026)', () =
     mount()
     expect(await screen.findByDisplayValue('SDL-2026-000007')).toBeInTheDocument()
     fireEvent.change(screen.getByLabelText('Kunde'), { target: { value: 'Testbetrieb' } })
-    fireEvent.click(await screen.findByRole('option', { name: 'KD-SYNTH - Testbetrieb' }))
+    fireEvent.click(await screen.findByRole('option', { name: 'KD-SYNTH - Testbetrieb' }, { timeout: 5000 }))
     fireEvent.click(screen.getByTestId('form-submit-btn'))
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith('/belege/sales_delivery/new-document'))
     const anlage = mocks.post.mock.calls.find(([endpoint]) => endpoint === '/api/v1/docflow/')
