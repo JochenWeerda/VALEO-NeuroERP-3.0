@@ -1,0 +1,34 @@
+slice_id: M0-PILLOW-EVIDENCE-HARDENING-20261222
+title: Pillow-Entscheidungen an Manifest- und Control-Evidenz binden
+owner: Codex
+status: zur CI-Abnahme
+goal: Den ueber #481/#482 eingefuehrten Live-Control so haerten, dass jede Manifest- oder Control-Aenderung die befristete Entscheidung invalidiert.
+file_ownership:
+  - scripts/security_dependency_gate.py
+  - scripts/test_security_dependency_gate.py
+  - config/security/dependency-decisions.json
+  - .github/workflows/quality-gate.yml
+  - docs/agent-ops/slices/M0-PILLOW-EVIDENCE-HARDENING-20261222.yaml
+  - docs/agent-ops/handshakes/codex-pillow-evidence-hardening-20261222.md
+acceptance:
+  - Root, crm-ai, crm-analytics und Gate-Code sind per SHA-256 gebunden.
+  - Jede Aenderung an einem der vier Evidenzobjekte blockiert bis zur erneuten Pruefung.
+  - Live-Suche, exakte Version, Advisory, Manifest, Ablauf und Fix-Verfuegbarkeit bleiben fail-closed.
+  - Quality Gate archiviert Python-Rohbericht und Entscheidung zusaetzlich zum Node-Audit.
+tests:
+  - python -m py_compile scripts/security_dependency_gate.py scripts/test_security_dependency_gate.py
+  - python scripts/test_security_dependency_gate.py
+  - Quality Gate, Security Scan und Service Security CI
+risks:
+  - Jede legitime Manifest- oder Gate-Aenderung erfordert bewusstes Re-Review und neue Fingerprints.
+ai_harness:
+  fachlicher_vertrag: Keine fachliche oder UI-Aenderung.
+  architektur_vertrag: Bestehenden ADR-071-Control haerten; kein neuer Ausnahmeweg.
+  daten_vertrag: Keine Datenbank, Migration oder produktive Mutation.
+  test_vertrag: Positive Service-Manifest-Pruefung und Negativtests fuer Manifest- und Control-Drift.
+  security_vertrag: Scannerbefunde bleiben sichtbar; kein akzeptiertes Risiko und keine Befundunterdrueckung.
+  betriebs_vertrag: Keine Dependency-, Container-, Deployment- oder Produktiv-Aenderung.
+  dokumentations_vertrag: Workboard, Slice, Handoff und CI-Artefakte dokumentieren den Nachzug.
+external_gates:
+  - Gruene Branchschutzpruefungen und erforderliches Review vor Merge.
+  - Nach Merge main-CI pruefen.
