@@ -25,7 +25,7 @@ overrides:
   '@opentelemetry/instrumentation-http@>=0.204.0 <0.222.0': 0.222.0
   '@opentelemetry/sdk-node': ^0.218.0
   '@xmldom/xmldom': ^0.8.15
-  axios: ^1.18.0
+  axios: ~1.22.0
   defu: ^6.1.5
   drizzle-orm: ^0.45.2
   effect: ^3.22.1
@@ -955,8 +955,8 @@ importers:
         specifier: file:../utilities
         version: link:../utilities
       axios:
-        specifier: ^1.18.0
-        version: 1.20.0
+        specifier: ~1.22.0
+        version: 1.22.0
       dotenv:
         specifier: ^17.2.3
         version: 17.2.3
@@ -1203,8 +1203,8 @@ importers:
         specifier: ^0.10.3
         version: 0.10.9
       axios:
-        specifier: ^1.18.0
-        version: 1.20.0
+        specifier: ~1.22.0
+        version: 1.22.0
       bcrypt:
         specifier: ^6.0.0
         version: 6.0.0
@@ -1402,8 +1402,8 @@ importers:
         specifier: ^12.3.6
         version: 12.11.0(@types/react-dom@18.3.7(@types/react@18.3.24))(@types/react@18.3.24)(immer@9.0.21)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       axios:
-        specifier: ^1.18.0
-        version: 1.20.0
+        specifier: ~1.22.0
+        version: 1.22.0
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -1780,8 +1780,8 @@ importers:
         specifier: ^0.10.3
         version: 0.10.9
       axios:
-        specifier: ^1.18.0
-        version: 1.20.0
+        specifier: ~1.22.0
+        version: 1.22.0
       bcrypt:
         specifier: ^6.0.0
         version: 6.0.0
@@ -1922,8 +1922,8 @@ importers:
         specifier: workspace:*
         version: link:../logistics-domain
       axios:
-        specifier: ^1.18.0
-        version: 1.20.0
+        specifier: ~1.22.0
+        version: 1.22.0
       compression:
         specifier: 1.8.2
         version: 1.8.2
@@ -1965,8 +1965,8 @@ importers:
   packages/logistics-domain:
     dependencies:
       axios:
-        specifier: ^1.18.0
-        version: 1.20.0
+        specifier: ~1.22.0
+        version: 1.22.0
       compression:
         specifier: 1.8.2
         version: 1.8.2
@@ -2089,8 +2089,8 @@ importers:
         specifier: file:../utilities
         version: link:../utilities
       axios:
-        specifier: ^1.18.0
-        version: 1.20.0
+        specifier: ~1.22.0
+        version: 1.22.0
       dotenv:
         specifier: ^17.2.3
         version: 17.2.3
@@ -2228,8 +2228,8 @@ importers:
         specifier: file:../utilities
         version: link:../utilities
       axios:
-        specifier: ^1.18.0
-        version: 1.20.0
+        specifier: ~1.22.0
+        version: 1.22.0
       dotenv:
         specifier: ^17.2.3
         version: 17.2.3
@@ -2331,8 +2331,8 @@ importers:
         specifier: ^0.10.3
         version: 0.10.9
       axios:
-        specifier: ^1.18.0
-        version: 1.20.0
+        specifier: ~1.22.0
+        version: 1.22.0
       bcrypt:
         specifier: ^6.0.0
         version: 6.0.0
@@ -2815,8 +2815,8 @@ importers:
         specifier: file:../utilities
         version: link:../utilities
       axios:
-        specifier: ^1.18.0
-        version: 1.20.0
+        specifier: ~1.22.0
+        version: 1.22.0
       dotenv:
         specifier: ^17.2.3
         version: 17.2.3
@@ -3167,8 +3167,8 @@ importers:
         specifier: file:../contracts
         version: link:../contracts
       axios:
-        specifier: ^1.18.0
-        version: 1.20.0
+        specifier: ~1.22.0
+        version: 1.22.0
       express:
         specifier: ^4.18.2
         version: 4.21.2
@@ -7367,8 +7367,8 @@ packages:
     resolution: {integrity: sha512-KunSNx+TVpkAw/6ULfhnx+HWRecjqZGTOyquAoWHYLRSdK1tB5Ihce1ZW+UY3fj33bYAFWPu7W/GRSmmrCGuxA==}
     engines: {node: '>=4'}
 
-  axios@1.20.0:
-    resolution: {integrity: sha512-r8aOh8j9cGKpgQAqpzrUHnSIc6a59Y3Xf/cv8sy1DrHCkZHzQGEuoq1tARk6qSyDdtQGSDgpb9kFlruzPvrgwg==}
+  axios@1.22.0:
+    resolution: {integrity: sha512-lVasoE0YvI6ep7jo1dAsukB7lV6VO7uqQZv03ylIc4g7Y2Vamnl0Fim+EBPgp24gUPgqbDXRAMvynAW4KK119g==}
 
   b4a@1.7.3:
     resolution: {integrity: sha512-5Q2mfq2WfGuFp3uS//0s6baOJLMoVduPYVeNmDYxu5OUA1/cBfvr2RIS7vi62LdNj/urk1hfmj867I3qt6uZ7Q==}
@@ -10809,10 +10809,6 @@ packages:
   proxy-addr@2.0.8:
     resolution: {integrity: sha512-5nnx0yGyVUcY6t9RnWcARWtwT9F1D8O9rt08htPvnd49W1IgZtmLkhu9WfMzQj1cFxjHIO6connUNVW5k7AVyQ==}
     engines: {node: '>= 0.10'}
-
-  proxy-from-env@2.1.0:
-    resolution: {integrity: sha512-cJ+oHTW1VAEa8cJslgmUZrc+sjRKgAKl3Zyse6+PV38hZe/V6Z14TbCuXcan9F9ghlz4QrFr2c92TNF82UkYHA==}
-    engines: {node: '>=10'}
 
   pstree.remy@1.1.8:
     resolution: {integrity: sha512-77DZwxQmxKnu3aR542U+X8FypNzbfJ+C5XQDk3uWjWxn6151aIMGthWYRXTqT1E5oJvg+ljaa2OJi+VfvCOQ8w==}
@@ -17362,7 +17358,7 @@ snapshots:
       '@valero-neuroerp/data-models': link:packages/data-models
       '@valero-neuroerp/utilities': link:packages/utilities
       amqplib: 0.10.9
-      axios: 1.20.0
+      axios: 1.22.0
       bcrypt: 6.0.0
       compression: 1.8.2
       cors: 2.8.5
@@ -17488,7 +17484,7 @@ snapshots:
       obug: 2.2.1
       std-env: 4.2.0
       tinyrainbow: 3.1.1
-      vitest: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@20.19.17)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@6.4.6(@types/node@20.19.17)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.0))
+      vitest: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@24.6.1)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@6.4.6(@types/node@24.6.1)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.20.6)(yaml@2.9.0))
 
   '@vitest/expect@2.0.5':
     dependencies:
@@ -17569,7 +17565,7 @@ snapshots:
       sirv: 3.0.2
       tinyglobby: 0.2.17
       tinyrainbow: 3.1.1
-      vitest: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@20.19.17)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@6.4.6(@types/node@20.19.17)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.22.4)(yaml@2.9.0))
+      vitest: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@24.6.1)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(jsdom@27.4.0(@noble/hashes@1.8.0))(vite@6.4.6(@types/node@24.6.1)(jiti@2.7.0)(lightningcss@1.32.0)(terser@5.51.4)(tsx@4.20.6)(yaml@2.9.0))
 
   '@vitest/utils@2.0.5':
     dependencies:
@@ -17841,12 +17837,11 @@ snapshots:
 
   axe-core@4.11.4: {}
 
-  axios@1.20.0:
+  axios@1.22.0:
     dependencies:
       follow-redirects: 1.16.2
       form-data: 4.0.6
       https-proxy-agent: 5.0.1
-      proxy-from-env: 2.1.0
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -21146,7 +21141,7 @@ snapshots:
 
   node-ical@0.16.1:
     dependencies:
-      axios: 1.20.0
+      axios: 1.22.0
       moment-timezone: 0.5.48
       rrule: 2.6.4
       uuid: 11.1.1
@@ -21661,8 +21656,6 @@ snapshots:
     dependencies:
       forwarded: 0.2.0
       ipaddr.js: 1.9.1
-
-  proxy-from-env@2.1.0: {}
 
   pstree.remy@1.1.8: {}
 
@@ -23016,7 +23009,7 @@ snapshots:
 
   twilio@5.10.2:
     dependencies:
-      axios: 1.20.0
+      axios: 1.22.0
       dayjs: 1.11.18
       https-proxy-agent: 5.0.1
       jsonwebtoken: 9.0.2
