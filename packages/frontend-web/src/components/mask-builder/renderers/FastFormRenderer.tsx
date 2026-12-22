@@ -66,12 +66,12 @@ const FastFieldItem = memo(function FastFieldItem({
     const binding = lookupBindings[field.key]
     if (!binding && field.lookupEndpoint) {
       // Eigener Suchweg ohne Bindung der Seite (z. B. Abladestelle des Belegpartners).
-      return <div data-meridian-field={field.key} data-field-size={fieldSize}>
+      return <div data-meridian-field={field.key} data-field-size={fieldSize} data-field-group={field.group}>
         <BezugsSuchfeld field={toScreenField(field)} value={value} onChange={isEditable ? handleChange : undefined} />
       </div>
     }
     return (
-      <div data-meridian-field={field.key} data-field-size={fieldSize}>
+      <div data-meridian-field={field.key} data-field-size={fieldSize} data-field-group={field.group}>
         <LookupField
           field={field}
           value={value}
@@ -96,7 +96,7 @@ const FastFieldItem = memo(function FastFieldItem({
   }
 
   return (
-    <div data-meridian-field={field.key} data-field-size={fieldSize}
+    <div data-meridian-field={field.key} data-field-size={fieldSize} data-field-group={field.group}
       className={field.componentKind === 'table' || fieldSize === 'full' ? 'col-span-full min-w-0' : undefined}>
       <FieldRenderer
         field={toScreenField(field)}
