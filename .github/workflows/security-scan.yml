@@ -256,8 +256,17 @@ jobs:
       - name: Install pip-audit
         run: pip install pip-audit
       
-      - name: Run Python dependency audit
-        run: pip-audit -r requirements.txt --format json --output pip-audit-report.json
+      - name: Run Python dependency audit with reviewed reachability gate
+        run: |
+          set +e
+          pip-audit -r requirements.txt --format json --output pip-audit-report.json
+          scanner_exit=$?
+          set -e
+          echo "pip-audit scanner exit: $scanner_exit"
+          python scripts/security_dependency_gate.py \
+            --report pip-audit-report.json \
+            --manifest requirements.txt \
+            --output dependency-decision.json
 
       - uses: actions/setup-node@v7
         with:
@@ -287,6 +296,7 @@ jobs:
           name: dependency-audit-report
           path: |
             pip-audit-report.json
+            dependency-decision.json
             npm-audit-report.json
             npm-backport-decision.json
             bff-npm-audit-report.json

@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import audit_service_dependencies
 
-from security_dependency_gate import evaluate, fingerprint
+from security_dependency_gate import PILLOW_EVIDENCE_GLOBS, evaluate, fingerprint
 
 
 class GateTests(unittest.TestCase):
@@ -101,6 +101,54 @@ class GateTests(unittest.TestCase):
 
     def test_duplicate_decisions_fail(self):
         self.policy["decisions"].append(copy.deepcopy(self.policy["decisions"][0]))
+        self.assertFalse(self.evaluate()["release_allowed"])
+
+
+class PillowGateTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix="valeo-pillow-policy-")
+        self.root = Path(self.tmp.name)
+        (self.root / "app").mkdir()
+        (self.root / "scripts").mkdir()
+        (self.root / "app/image_export.py").write_text("from PIL import Image\n", encoding="utf-8")
+        (self.root / "requirements.txt").write_text("Pillow==13.0.0\n", encoding="utf-8")
+        (self.root / "scripts/security_dependency_gate.py").write_text("# reviewed control\n", encoding="utf-8")
+        self.report = {"dependencies": [{"name": "pillow", "version": "13.0.0", "vulns": [
+            {"id": "GHSA-rr9w-vmjp-9cg9", "aliases": ["CVE-2026-137940"], "fix_versions": []}]}]}
+        self.policy = {"schema_version": 1, "decisions": [{
+            "manifest": "requirements.txt", "package": "pillow", "version": "13.0.0",
+            "advisory": "CVE-2026-137940", "decision": "not_affected",
+            "exploitability": "unreachable", "owner": "VALEO Security Maintainer",
+            "reason": "The vulnerable ImageMath path is absent.",
+            "sources": ["https://github.com/advisories/GHSA-rr9w-vmjp-9cg9"],
+            "reviewed_on": "2026-12-22", "review_by": "2027-01-21",
+            "control": "pillow_imagemath_unreachable",
+            "evidence_sha256": fingerprint(self.root, PILLOW_EVIDENCE_GLOBS)}]}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def evaluate(self):
+        return evaluate(self.report, "requirements.txt", self.policy, self.root, date(2026, 12, 22))
+
+    def refresh(self):
+        self.policy["decisions"][0]["evidence_sha256"] = fingerprint(self.root, PILLOW_EVIDENCE_GLOBS)
+
+    def test_pillow_image_usage_without_imagemath_passes_and_stays_visible(self):
+        result = self.evaluate()
+        self.assertTrue(result["release_allowed"])
+        self.assertEqual(result["findings"][0]["decision"], "not_affected")
+
+    def test_imagemath_reference_blocks_even_with_refreshed_evidence(self):
+        (self.root / "app/image_export.py").write_text("from PIL import ImageMath\n", encoding="utf-8")
+        self.refresh()
+        self.assertFalse(self.evaluate()["release_allowed"])
+
+    def test_manifest_or_control_change_invalidates_review(self):
+        (self.root / "requirements.txt").write_text("Pillow==13.0.1\n", encoding="utf-8")
+        self.assertFalse(self.evaluate()["release_allowed"])
+        self.refresh()
+        (self.root / "scripts/security_dependency_gate.py").write_text("# changed control\n", encoding="utf-8")
         self.assertFalse(self.evaluate()["release_allowed"])
 
 

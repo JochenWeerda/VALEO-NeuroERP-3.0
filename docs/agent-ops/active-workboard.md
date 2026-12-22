@@ -11,7 +11,7 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
-## M0-PILLOW-IMAGEMATH-CVE-20261222 — in Arbeit, Codex
+## M0-PILLOW-IMAGEMATH-CVE-20261222 — zur CI-Abnahme, Codex
 
 Releaseblocker CVE-2026-137940 / GHSA-rr9w-vmjp-9cg9 in Pillow 13.0.0, ohne Hersteller-Fix. Der Angriff benötigt `PIL.ImageMath` mit Ganzzahldivision oder Modulo auf präparierten Mode-I-Bildern. Produktionscode importiert Pillow, aber Repository-Suche und statische Kontrolle finden keinen ImageMath-Pfad. Ziel: Root-Audit über den vorhandenen ADR-071-Entscheidungsgate führen und ausschließlich den maschinenprüfbar unerreichbaren ImageMath-Pfad befristet als `not_affected` bewerten. Unbekannte, geänderte oder erreichbare Pfade blockieren weiterhin. Dateibesitz: `scripts/security_dependency_gate.py`, dessen Test, `config/security/dependency-decisions.json`, Root-Abhängigkeitsaudit in `.github/workflows/security-scan.yml`, eigener Slice/Handoff und nur dieser Workboard-Abschnitt. Keine Pin-, Datenbank-, Migrations-, Produktiv- oder Containeränderung.
 ## KASSE-NEUAUFBAU-20261221 — in Arbeit, Claude
