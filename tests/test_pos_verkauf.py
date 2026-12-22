@@ -259,6 +259,19 @@ def test_ohne_eingerichtete_tse_entsteht_kein_bon(k, monkeypatch):
     assert k["sql"]("SELECT count(*) FROM domain_docflow.document_headers WHERE tenant_id = :t").scalar() == 0
 
 
+@pytest.mark.parametrize("code", [
+    "04006381333931",                                  # GTIN-14 zum EAN-13 im Stamm
+    "]E04006381333931",                                # Symbologie-Kennung des Scanners
+    "(01)04006381333931(10)SYN-LOS-7",                  # GS1-Datenmatrix in Klammerform
+    "0104006381333931\x1d10SYN-LOS-7",                  # ... wie der Scanner sie mit Gruppentrenner tippt
+    "https://id.gs1.org/01/04006381333931/10/SYN-LOS-7",  # QR-Code als GS1 Digital Link
+])
+def test_artikel_ueber_gs1_und_qr_code(k, code):
+    artikel = asyncio.run(k["kasse"].artikel(code))
+    assert artikel["artikelnummer"] == "SYN-FUTTER"
+    assert artikel["charge_aus_code"] == ("SYN-LOS-7" if "SYN-LOS-7" in code else None)
+
+
 def test_artikel_ueber_strichcode_kunde_rabatt_und_version(k):
     assert asyncio.run(k["kasse"].artikel("4006381333931"))["artikelnummer"] == "SYN-FUTTER"
     with pytest.raises(EntityNotFoundError):

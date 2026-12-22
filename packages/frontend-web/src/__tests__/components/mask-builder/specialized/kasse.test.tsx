@@ -105,6 +105,28 @@ describe('Kasse', () => {
     expect(await screen.findByText(/3 Stk ×/)).toBeInTheDocument()
   })
 
+  it('übernimmt die Charge aus dem QR-Code und trennt Positionen je Charge', async () => {
+    const qr = 'https://id.gs1.org/01/04006381333931/10/LOS-7'
+    get.mockImplementation((url: string, optionen?: { params?: { code?: string } }) => {
+      if (url === `${WEG}/artikel`) {
+        const los = optionen?.params?.code === qr ? 'LOS-7' : null
+        return Promise.resolve({ data: { artikelnummer: 'A1', bezeichnung: 'Drahtzange', einheit: 'Stk', code_einheit: null, charge_aus_code: los } })
+      }
+      if (url === `${WEG}/kacheln`) return Promise.resolve({ data: KACHELN })
+      if (url === `${WEG}/offene`) return Promise.resolve({ data: [] })
+      return Promise.resolve({ data: [] })
+    })
+    oeffne()
+    scanne(qr)
+    scanne(qr)
+    scanne('4006381333931')
+    await waitFor(() => expect(put).toHaveBeenCalledTimes(2))
+    expect(get).toHaveBeenCalledWith(`${WEG}/artikel`, { params: { code: qr } })
+    expect(put.mock.lastCall?.[1]).toEqual({ version: 1, positionen: [
+      { artikelnummer: 'A1', menge: '2', rabatt_prozent: null, charge: 'LOS-7' },
+      { artikelnummer: 'A1', menge: '1', rabatt_prozent: null, charge: null }] })
+  })
+
   it('zeigt unverkäufliche Artikel mit Grund und sperrt sie', async () => {
     oeffne()
     expect(await screen.findByRole('button', { name: /Ohne Preis/ })).toBeDisabled()

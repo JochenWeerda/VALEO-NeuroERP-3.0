@@ -62,9 +62,9 @@ export function Kundenanzeige(): JSX.Element {
   }, [])
   if (!verbunden) return <p role="alert" className="p-8 text-2xl">Dieser Browser kann die Kundenanzeige nicht mit der Kasse verbinden.</p>
   return (
-    // Deckt das ganze Fenster ab: Im eigenen Fenster am zweiten Bildschirm sieht der Kunde keine Menüs der Kasse.
+    // Deckt das ganze Fenster ab, auch schwebende Knöpfe (Assistent, Telefon; z-50/z-60): Der Kunde sieht nur den Bon.
     <section aria-label="Kundenanzeige" aria-live="polite"
-      className="fixed inset-0 z-50 flex flex-col justify-between gap-6 overflow-hidden bg-background p-8 text-3xl text-foreground">
+      className="fixed inset-0 z-100 flex flex-col justify-between gap-6 overflow-hidden bg-background p-8 text-3xl text-foreground">
       {anzeige.art === 'leer' ? <p className="m-auto text-5xl font-semibold">Guten Tag</p> : null}
       {anzeige.art === 'bon' ? (
         <>

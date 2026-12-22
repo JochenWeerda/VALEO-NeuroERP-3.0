@@ -22216,7 +22216,7 @@
             "title": "Action"
           },
           "barcode": {
-            "description": "Barcode-String (EAN-13, EAN-8, Code128, interne Nr.)",
+            "description": "Gescannter Code: EAN-8/13, UPC-A, GTIN-14, GS1-128/Datenmatrix, QR-Code als GS1 Digital Link oder Artikelnummer",
             "title": "Barcode",
             "type": "string"
           },
@@ -96417,6 +96417,18 @@
               }
             ],
             "title": "Charge"
+          },
+          "charge_aus_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Charge aus dem gescannten GS1- oder QR-Code",
+            "title": "Charge Aus Code"
           },
           "chargenpflicht": {
             "title": "Chargenpflicht",
@@ -385928,11 +385940,13 @@
         "operationId": "artikel_api_v1_pos_verkauf_artikel_get",
         "parameters": [
           {
+            "description": "Artikelnummer, Strichcode, GS1-Code oder QR-Code (GS1 Digital Link)",
             "in": "query",
             "name": "code",
             "required": true,
             "schema": {
-              "maxLength": 80,
+              "description": "Artikelnummer, Strichcode, GS1-Code oder QR-Code (GS1 Digital Link)",
+              "maxLength": 200,
               "minLength": 1,
               "title": "Code",
               "type": "string"

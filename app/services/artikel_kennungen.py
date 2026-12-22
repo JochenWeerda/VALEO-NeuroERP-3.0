@@ -69,8 +69,17 @@ def anlegen(db: Session, tenant_id: str, artikel_id: str, typ: str, code: str, a
     code = "".join((code or "").split()) if typ == "gtin" else (code or "").strip()
     if not code:
         raise ValidationFailedError("Die Kennung ist leer.")
-    if typ == "gtin" and not gtin_gueltig(code):
-        raise ValidationFailedError(f"{code} ist keine gueltige GTIN (8, 12, 13 oder 14 Ziffern mit Pruefziffer).")
+    formen = [code]
+    if typ == "gtin":
+        from app.services.scancode import gtin_formen, lesen
+
+        # Mit dem Handscanner erfasst: Strichcode, GS1-Datenmatrix oder QR-Code (GS1 Digital Link). Gespeichert wird
+        # die GTIN darin, ein eingetippter Strichcode so, wie er auf der Ware steht.
+        scan = lesen(code)
+        if scan.gtin is None:
+            raise ValidationFailedError(f"{code} ist keine gueltige GTIN (8, 12, 13 oder 14 Ziffern mit Pruefziffer).")
+        formen = gtin_formen(scan.gtin)
+        code = code if code in formen else formen[-1]
     if hauptkennung and typ != "gtin":
         raise ValidationFailedError("Haupt-GTIN kann nur eine GTIN sein.")
     if gueltig_ab and gueltig_bis and gueltig_bis < gueltig_ab:
@@ -79,7 +88,7 @@ def anlegen(db: Session, tenant_id: str, artikel_id: str, typ: str, code: str, a
         fremd = db.execute(text(
             "SELECT a.article_number FROM domain_inventory.artikel_kennungen k JOIN domain_inventory.articles a "
             "ON a.id = k.artikel_id AND a.tenant_id = k.tenant_id WHERE k.tenant_id = :t AND k.typ = 'gtin' "
-            "AND k.code = :c"), {"t": tenant_id, "c": code}).scalar()
+            "AND k.code = ANY(:formen) LIMIT 1"), {"t": tenant_id, "formen": formen}).scalar()
         if fremd is not None:
             raise ValidationFailedError(f"Die GTIN {code} ist schon dem Artikel {fremd} zugeordnet.")
     if hauptkennung:
@@ -122,18 +131,24 @@ def artikel_zu_code(db: Session, tenant_id: str, code: str, stichtag: Optional[d
                     ) -> Optional[dict[str, Any]]:
     """Artikel zu einem gescannten oder eingegebenen Code: aktive Kennung (GTIN zuerst), sonst die Artikelnummer.
 
-    Liefert ``artikel_id``, ``typ`` (``artikelnummer`` beim Nummerntreffer) und ``mengeneinheit`` (Verpackungs-GTIN).
+    Der Code darf ein Strichcode, ein GS1-Code (Datenmatrix, GS1-128) oder ein QR-Code als GS1 Digital Link sein
+    (``scancode.lesen``); gesucht wird die GTIN in allen gaengigen Laengen, dann der Code selbst.
+    Liefert ``artikel_id``, ``typ`` (``artikelnummer`` beim Nummerntreffer), ``mengeneinheit`` (Verpackungs-GTIN) und
+    ``charge`` (aus dem Code, sonst ``None``).
     """
-    code = (code or "").strip()
-    if not code:
+    from app.services.scancode import lesen  # liest GTIN mit gtin_gueltig aus diesem Modul
+
+    scan = lesen(code)
+    if not scan.kandidaten:
         return None
-    treffer = db.execute(text(_SQL_CODE), {"t": tenant_id, "c": code, "heute": stichtag or business_today()}
-                         ).mappings().first()
-    if treffer is not None:
-        return dict(treffer)
+    heute = stichtag or business_today()
+    for kandidat in scan.kandidaten:
+        treffer = db.execute(text(_SQL_CODE), {"t": tenant_id, "c": kandidat, "heute": heute}).mappings().first()
+        if treffer is not None:
+            return {**dict(treffer), "charge": scan.charge}
     artikel_id = db.execute(text("SELECT id FROM domain_inventory.articles WHERE tenant_id = :t "
-                                 "AND article_number = :c"), {"t": tenant_id, "c": code}).scalar()
-    return {"artikel_id": artikel_id, "typ": "artikelnummer", "mengeneinheit": None} if artikel_id else None
+                                 "AND article_number = :c"), {"t": tenant_id, "c": scan.kandidaten[-1]}).scalar()
+    return {"artikel_id": artikel_id, "typ": "artikelnummer", "mengeneinheit": None, "charge": None} if artikel_id else None
 
 
 def kennung_von(db: Session, tenant_id: str, artikel_id: str, typ: str, stichtag: Optional[date] = None
