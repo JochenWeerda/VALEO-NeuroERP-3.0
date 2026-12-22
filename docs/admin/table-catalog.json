@@ -16501,6 +16501,7 @@
             "app/services/mask_rollout_summary_service.py",
             "app/services/mcp_execution_service.py",
             "app/services/o2c_chain_service.py",
+            "app/services/pos_kassentag.py",
             "app/services/pos_ruecknahme.py",
             "app/services/pos_verkauf.py",
             "app/services/preisbezug_position.py",
@@ -18042,6 +18043,7 @@
           "read_by": [
             "app/api/v1/endpoints/pos_payments.py",
             "app/services/fiscalization/service.py",
+            "app/services/pos_kassentag.py",
             "app/services/pos_verkauf.py"
           ],
           "written_by": [
@@ -49485,6 +49487,82 @@
             "app/api/v1/endpoints/pos_payments.py"
           ]
         },
+        "pos_kassenbewegungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "kassentag_id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "vorgang",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "zweck",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "betrag",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "grund",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erstellt_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erstellt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "kassentag_id",
+              "references": "domain_pos.pos_tagesabschluesse.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_pos.pos_tagesabschluesse.tenant_id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_pos / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/pos_kassentag.py"
+          ],
+          "written_by": [
+            "app/services/pos_kassentag.py"
+          ]
+        },
         "pos_tagesabschluesse": {
           "columns": [
             {
@@ -49556,6 +49634,96 @@
               "name": "updated_at",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "z_nr",
+              "nullable": true,
+              "type": "integer"
+            },
+            {
+              "name": "simuliert",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "anfangsbestand",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "umsatz_bar",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "umsatz_karte",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "einlagen",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "entnahmen",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "soll_bestand",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "gezaehlt",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "differenz",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "karte_abgerechnet",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "begruendung",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "zaehlung",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "vorgaenge",
+              "nullable": true,
+              "type": "integer"
+            },
+            {
+              "name": "steuern",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "abgeschlossen_von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "abgeschlossen_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "journal_id",
+              "nullable": true,
+              "type": "text"
             }
           ],
           "foreign_keys": [],
@@ -49566,11 +49734,13 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/kasse_tagesabschluss.py",
-            "app/api/v1/endpoints/pos_payments.py"
+            "app/api/v1/endpoints/pos_payments.py",
+            "app/services/finance_read_model_service.py",
+            "app/services/fiscalization/service.py",
+            "app/services/pos_kassentag.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/kasse_tagesabschluss.py"
+            "app/services/pos_kassentag.py"
           ]
         },
         "pos_tagesabschluss_log": {

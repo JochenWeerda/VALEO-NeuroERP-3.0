@@ -14,6 +14,7 @@ from app.finance.steuerschluessel import schluessel_auswahl
 
 from .contracts import (
     DSFINVK_UST_SAETZE,
+    GELDBEWEGUNGEN,
     CashPointClosingCommand,
     ExportCommand,
     FinishTransactionCommand,
@@ -96,6 +97,7 @@ class FiscalizationService:
                 "Provider-Secrets duerfen nicht in tenantbezogenen POS-Einstellungen "
                 f"gespeichert werden: {', '.join(forbidden)}"
             )
+        self._kein_wechsel_am_kassentag(provider, dsfinvk_provider, cash_register_id, client_id)
         self.db.execute(
             text(
                 """
@@ -127,6 +129,16 @@ class FiscalizationService:
         )
         self.db.commit()
         return self.get_config()
+
+    def _kein_wechsel_am_kassentag(self, *neu: str) -> None:
+        """Kasse und TSE wechseln nur bei geschlossener Kasse: ein Tagesabschluss hat genau eine Kasse und eine TSE."""
+        alt = self.get_config()
+        felder = ("provider", "dsfinvk_provider", "cash_register_id", "client_id")
+        if not alt["configured"] or tuple(alt[f] for f in felder) == neu:
+            return
+        if self.db.execute(text("SELECT 1 FROM domain_pos.pos_tagesabschluesse WHERE tenant_id = :t "
+                                "AND status <> 'ABGESCHLOSSEN' LIMIT 1"), {"t": self.tenant_id}).first():
+            raise ValueError("Kasse und TSE lassen sich nur bei abgeschlossenem Kassentag wechseln.")
 
     @staticmethod
     def _provider(name: str) -> FiscalProvider:
@@ -204,6 +216,8 @@ class FiscalizationService:
 
         Saetze sind laender- und mandantenbezogen und kommen aus ``domain_erp.tax_keys`` — nie vom Client.
         """
+        if command.transaction_type in GELDBEWEGUNGEN:
+            return  # Bargeld ohne Umsatz traegt keine Steuer
         saetze = {line.vat_rate for line in command.lines}
         if not saetze:
             return
@@ -350,7 +364,8 @@ class FiscalizationService:
         return result
 
     def daily_summary(self, business_date: date, terminal_id: str | None = None) -> dict[str, Any]:
-        params: dict[str, Any] = {"tenant_id": self.tenant_id, "business_date": business_date}
+        params: dict[str, Any] = {"tenant_id": self.tenant_id, "business_date": business_date,
+                                  "geld": list(GELDBEWEGUNGEN)}  # kein Umsatz, aber auch sie muessen signiert sein
         terminal_clause = ""
         if terminal_id:
             params["terminal_id"] = terminal_id
@@ -358,12 +373,12 @@ class FiscalizationService:
         row = self.db.execute(
             text(
                 f"""
-                SELECT COUNT(*) AS transaction_count,
-                       COALESCE(SUM(gross_total), 0) AS gross_total,
-                       COALESCE(SUM(CASE WHEN payment_breakdown ? 'BAR'
-                         THEN (payment_breakdown->>'BAR')::numeric ELSE 0 END), 0) AS cash_total,
-                       COALESCE(SUM(CASE WHEN payment_breakdown ? 'KARTE'
-                         THEN (payment_breakdown->>'KARTE')::numeric ELSE 0 END), 0) AS card_total,
+                SELECT COUNT(*) FILTER (WHERE transaction_type <> ALL(:geld)) AS transaction_count,
+                       COALESCE(SUM(gross_total) FILTER (WHERE transaction_type <> ALL(:geld)), 0) AS gross_total,
+                       COALESCE(SUM((payment_breakdown->>'BAR')::numeric)
+                         FILTER (WHERE transaction_type <> ALL(:geld)), 0) AS cash_total,
+                       COALESCE(SUM((payment_breakdown->>'KARTE')::numeric)
+                         FILTER (WHERE transaction_type <> ALL(:geld)), 0) AS card_total,
                        COUNT(*) FILTER (WHERE state NOT IN ('FINISHED', 'CANCELLED')) AS incomplete_count
                 FROM domain_docflow.pos_fiscal_transactions
                 WHERE tenant_id = :tenant_id
@@ -382,7 +397,7 @@ class FiscalizationService:
                 SELECT satz.key AS satz, COALESCE(SUM(satz.value::numeric), 0) AS brutto
                 FROM domain_docflow.pos_fiscal_transactions t, jsonb_each_text(t.vat_breakdown) AS satz
                 WHERE t.tenant_id = :tenant_id
-                  AND t.business_date = :business_date
+                  AND t.business_date = :business_date AND t.transaction_type <> ALL(:geld)
                   {terminal_clause}
                 GROUP BY satz.key
                 """  # nosec B608  # reviewed-safe: SQL-Fragmente sind Code-Literale, Werte sind gebunden

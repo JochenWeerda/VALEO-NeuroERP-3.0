@@ -37,6 +37,7 @@ export function useKasse() {
         return true
       } catch (fehler) {
         toast.error(errorMessage(fehler, 'Die Kasse antwortet nicht.'))
+        void queryClient.invalidateQueries({ queryKey: ['pos', 'kassentag'] }) // vielleicht wurde die Kasse geschlossen
         const stand = aktuell.current
         // 409: an anderer Stelle geaendert. Ohne Antwort ist offen, ob gebucht wurde - der Server weiss es.
         if (stand && (statusVon(fehler) === 409 || statusVon(fehler) === undefined)) {

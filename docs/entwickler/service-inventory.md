@@ -310,6 +310,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `portal_tenant_directory` | Read-only directory of the authenticated person's own portal trade partners. |
 | `pos_accounting_service` | — |
 | `pos_fiscal_document_service` | — |
+| `pos_kassentag` | Kassentag: oeffnen, Einlage und Entnahme, Kassensturz und Tagesabschluss (ADR kasse-neuaufbau-20261221, Schritt K4). |
 | `pos_ruecknahme` | Rueckgabe und Storno an der Kasse (ADR kasse-neuaufbau-20261221, Schritt K3). |
 | `pos_verkauf` | Barverkauf an der Kasse (ADR kasse-neuaufbau-20261221, Schritt K1). |
 | `position_guard_service` | No-Speculation Guard Service for Commodity Positions. |

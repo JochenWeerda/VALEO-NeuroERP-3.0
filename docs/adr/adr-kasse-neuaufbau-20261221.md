@@ -76,6 +76,19 @@ Steuerberatung und echter TSE bleibt Freigabekriterium.
     Teilrueckgabe nimmt den Restbetrag, damit kein Cent stehen bleibt. Auf die Karte geht hoechstens zurueck, was mit
     Karte bezahlt wurde. Nicht wieder verkaeufliche Ware geht nicht ins Lager.
 11. **DocFlow fuehrt Ruecknahmen positiv**, wie die Gutschrift. Negativ werden Betraege nur in Signatur und auf dem Bon.
+12. **Ein Kassentag je Tag und Kasse.** Verkauf und Ruecknahme beginnen nur bei geoeffneter Kasse des laufenden Tages.
+    Nach Mitternacht lassen sich angefangene Bons noch abschliessen; dann ist erst der alte Tag abzuschliessen.
+13. **Anfangsbestand = gezaehlter Endbestand des Vortags.** Frei angegeben wird er nur am ersten Kassentag. Weicht
+    das Geld ab, ist das eine Einlage oder Entnahme, keine stille Korrektur.
+14. **Anfangsbestand, Einlage und Entnahme sind Kassenvorgaenge mit eigener TSE-Transaktion**, aber kein Umsatz.
+15. **Alle Betraege des Abschlusses rechnet der Server** aus den signierten Vorgaengen. Vom Kassierer kommt nur die
+    Zaehlung; den Sollbestand sieht er erst danach. Jede Differenz braucht eine Begruendung.
+16. **Reihenfolge beim Abschluss:** Pruefungen und Probebuchung, Zaehlung festhalten, DSFinV-K-Abschluss, Buchung.
+    Nach einem Abbruch setzt derselbe Aufruf mit der festgehaltenen Zaehlung fort. Danach ist der Tag unveraenderlich.
+17. **Ein Tag mit simulierter TSE wird nie gebucht** und vererbt keinen Bestand an den Echtbetrieb.
+18. **Karte und Bankeinzahlung gehen auf Geldtransit** (SKR03 1360, SKR04 1460), nicht direkt auf das Bankkonto: Das
+    Geld ist erst mit dem Kontoauszug auf der Bank. Konten je Kasse ueberschreibbar (`settings.konten`). Die Konten
+    sind vom Steuerberater abzunehmen.
 
 ## Schritte
 
@@ -92,5 +105,7 @@ Steuerberatung und echter TSE bleibt Freigabekriterium.
 
 - `/pos/retoure` (Preise aus der Anfrage) und die alten Wege fuer pausierte Verkaeufe sind entfernt.
 - `/pos/checkout` bleibt der Weg fuer bereits offline kassierte Bons bis K5; es prueft keine Sachkunde.
+- `POST /pos/tagesabschluss` (alle Betraege aus dem Browser) und `/kasse/tagesabschluss/aktuell` sind entfernt; Kassenmasken, Kassenbuch und Finanzauswertung lesen `domain_pos.pos_tagesabschluesse`.
+- Kasse und TSE lassen sich nur bei abgeschlossenem Kassentag wechseln.
 - Rabatt von Hand: Grenze je Kasse (`rabatt_max_prozent` der Kasseneinstellung, ohne Eintrag 0 %); darueber nur die Verkaufsleitung. Artikel mit Rabattsperre bekommen nie Rabatt.
 - Der Maskengenerator bekommt nur den neuen Bausteintyp `pos_workbench` (je ein Eintrag in `registry.ts`, `schema.ts` und `UniversalMaskRenderer.tsx`).

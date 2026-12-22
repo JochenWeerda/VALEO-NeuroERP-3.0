@@ -29,6 +29,7 @@ from app.services import psm_sachkunde
 from app.services.docflow_service import DocflowService
 from app.services.fiscalization.contracts import FinishTransactionCommand, FiscalLine, PaymentLine
 from app.services.fiscalization.service import FiscalizationService
+from app.services.pos_kassentag import Kassentage
 
 BELEGART = "pos_receipt"
 STORNO, RETOURE = "pos_storno", "pos_retoure"
@@ -211,7 +212,7 @@ class KassenVerkauf:
         from app.api.v1.schemas.docflow_schemas import DocflowCreateRequest
         from app.services.docflow_create_command import _apply_create
 
-        self._kasse()
+        Kassentage(self.db, self.tenant_id, self.akteur).fuer_verkauf()
         if not positionen:
             raise ValidationFailedError("Ein Bon beginnt mit der ersten Position.")
         self._kunde_pruefen(kunde)
@@ -363,19 +364,23 @@ class KassenVerkauf:
         bon = self.bon(doc_id)
         if bon["status"] not in ("completed", "reversed"):  # auch der stornierte Bon bleibt nachdruckbar
             raise ConflictError("Gedruckt wird der bezahlte Bon.")
-        name, einstellungen = self.db.execute(text(
-            "SELECT name, COALESCE(settings, '{}'::jsonb) FROM domain_shared.tenants WHERE id = :t"),
-            {"t": self.tenant_id}).one()
-        anschrift = einstellungen.get("anschrift") or einstellungen.get("standort") or {}
-        verkaeufer = {"name": name, "strasse": anschrift.get("strasse") or None, "plz": anschrift.get("plz") or None,
-                      "ort": anschrift.get("ort") or None, "ust_id": einstellungen.get("ust_id") or None,
-                      "steuernummer": einstellungen.get("steuernummer") or None}
+        verkaeufer = self.verkaeufer()
         fehlend = [f"{titel} des Unternehmens" for feld, titel in VERKAEUFER_PFLICHT.items() if not verkaeufer[feld]]
         for feld, titel in (("seriennummer", "Seriennummer der TSE"), ("signatur", "Prüfwert"),
                             ("signaturzaehler", "Signaturzähler"), ("ende", "Ende des Vorgangs")):
             if bon["tse"][feld] is None:
                 fehlend.append(titel)
         return {**bon, "verkaeufer": verkaeufer, "fehlende_angaben": fehlend}
+
+    def verkaeufer(self) -> dict[str, Any]:
+        """Name und Anschrift des Unternehmens fuer Bon und Z-Bon."""
+        name, einstellungen = self.db.execute(text(
+            "SELECT name, COALESCE(settings, '{}'::jsonb) FROM domain_shared.tenants WHERE id = :t"),
+            {"t": self.tenant_id}).one()
+        anschrift = einstellungen.get("anschrift") or einstellungen.get("standort") or {}
+        return {"name": name, "strasse": anschrift.get("strasse") or None, "plz": anschrift.get("plz") or None,
+                "ort": anschrift.get("ort") or None, "ust_id": einstellungen.get("ust_id") or None,
+                "steuernummer": einstellungen.get("steuernummer") or None}
 
     # ── intern ────────────────────────────────────────────────────────────────
 

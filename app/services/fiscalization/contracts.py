@@ -22,6 +22,10 @@ DSFINVK_UST_SAETZE: dict[Decimal, str] = {
 }
 
 
+#: Bargeld ohne Umsatz (Anfangsbestand, Einlage, Entnahme): eigene TSE-Transaktion ohne Steuer, kein Tagesumsatz.
+GELDBEWEGUNGEN = ("ANFANGSBESTAND", "EINLAGE", "ENTNAHME")
+
+
 class FiscalLine(BaseModel):
     text: str
     quantity: Decimal = Decimal("1")

@@ -42,16 +42,17 @@ def test_forderungen_stehen_nicht_auf_dem_bankkonto() -> None:
 
 
 def test_gutscheine_stehen_nicht_bei_den_lieferantenschulden() -> None:
-    from app.services.pos_accounting_service import ACCOUNT_DEFINITIONS
+    from dataclasses import astuple
+
+    from app.services.pos_accounting_service import ACCOUNT_DEFINITIONS, KONTEN_JE_RAHMEN
 
     assert "1700" in ACCOUNT_DEFINITIONS
     assert "Gutschein" in ACCOUNT_DEFINITIONS["1700"].name
 
-    quelle = (WURZEL / "app" / "services" / "pos_accounting_service.py").read_text(
-        encoding="utf-8"
-    )
-    # 1600 darf im Kassendienst gar nicht mehr vorkommen.
-    assert '"1600"' not in quelle, "Der Kassendienst bucht noch auf 1600"
+    # Im SKR03 darf 1600 im Kassendienst nicht vorkommen; im SKR04 ist 1600 die Kasse selbst.
+    assert "1600" not in astuple(KONTEN_JE_RAHMEN["SKR03"]), "Der Kassendienst bucht noch auf 1600"
+    assert "1600" not in ACCOUNT_DEFINITIONS
+    assert all(konten.gutscheine != "1600" for konten in KONTEN_JE_RAHMEN.values())
 
 
 def test_keine_migration_schreibt_gebuchte_werte_um() -> None:

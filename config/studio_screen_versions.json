@@ -5325,7 +5325,7 @@
       "version": "1.0.0"
     },
     "fibu/kassenbuch-liste": {
-      "definition_hash": "42c4af79bc6126c949da7868ea257a5196a8e135c32c624e03ca188403067832",
+      "definition_hash": "eefe70f688897aeccae8d17023a81207aaf48af03300e1d09a237894fdcf3b40",
       "gates_passed": [
         "A",
         "B",
@@ -6479,7 +6479,7 @@
       "version": "1.0.0"
     },
     "kasse/tagesabschluss": {
-      "definition_hash": "2e91c90d5153e1f7fce1346705fdfe11adeaf04624d0ba546147e76e0cf52f4c",
+      "definition_hash": "c879c55b5bd2abde72ca88c83c71e79f3dbe5ee710398a11f90296dbf65bf8ab",
       "gates_passed": [
         "A",
         "B",
@@ -7478,7 +7478,7 @@
       "version": "1.0.0"
     },
     "pos/tagesabschluss-enhanced": {
-      "definition_hash": "35fc1e70542770fe8b94bcd7ba4ab2f4fd656fd42572891757708b6532244f86",
+      "definition_hash": "44acfbddbbaccb75cd4fca9c752f90a5830da116b069b1635e77bece2cbd0085",
       "gates_passed": [
         "A",
         "B",
@@ -7489,7 +7489,7 @@
       "version": "1.0.0"
     },
     "pos/terminal": {
-      "definition_hash": "735bf173f455dbb112387b248c2fab906fc4aee3483a51ffdb16723ef0540cbc",
+      "definition_hash": "bcf61180e389942e535ef9d9ad86169ac3f8c61b5f9cec5e88a59d6f06f802d8",
       "gates_passed": [
         "A",
         "B",
@@ -7500,7 +7500,7 @@
       "version": "1.0.0"
     },
     "pos/tse-journal": {
-      "definition_hash": "a94260bbb3f6bd7809059d897ec833accb5df421263536407c391e742298b6ec",
+      "definition_hash": "767b649f483cf008e933505b00c8d08ead982a74e2253019f43748b2d135b60b",
       "gates_passed": [
         "A",
         "B",

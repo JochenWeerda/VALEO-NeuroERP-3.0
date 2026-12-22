@@ -212,19 +212,12 @@ def test_ohne_tagesabschluss_ist_der_tag_nicht_geschlossen(client, kassentag):
     assert daten["closed"] is False
 
 
-@pytest.mark.parametrize(
-    "status,erwartet",
-    [
-        ("OFFEN", False),
-        ("Z_BON_ERSTELLT", False),
-        ("TSE_SIGNIERT", False),
-        ("FEHLER", False),
-        ("ABGESCHLOSSEN", True),
-    ],
-)
-def test_closed_folgt_dem_stand_des_abschlusses(client, engine, kassentag, status, erwartet):
+@pytest.mark.parametrize("status,erwartet", [("OFFEN", False), ("IN_ABSCHLUSS", False), ("ABGESCHLOSSEN", True)])
+def test_closed_folgt_dem_stand_des_abschlusses(client, engine, status, erwartet):
     from sqlalchemy import text
 
+    # Ein abgeschlossener Kassentag ist unveraenderlich (Trigger); jeder Lauf nimmt deshalb eine eigene Kennung.
+    haus = f"zbon-{uuid.uuid4().hex[:10]}"
     with engine.begin() as v:
         v.execute(
             text(
@@ -232,23 +225,12 @@ def test_closed_folgt_dem_stand_des_abschlusses(client, engine, kassentag, statu
                 "(id, tenant_id, kasse_id, datum, status, operator, created_at) "
                 "VALUES (:id, :tid, 'K1', :tag, :status, 'test', NOW())"
             ),
-            {"id": str(uuid.uuid4()), "tid": HAUS_A, "tag": kassentag, "status": status},
+            {"id": str(uuid.uuid4()), "tid": haus, "tag": TAG, "status": status},
         )
-    try:
-        antwort = client.get(f"/api/v1/pos/z-report/{kassentag}", headers=kopf(HAUS_A))
-        assert antwort.status_code == 200, antwort.text
-        daten = antwort.json()
-        assert daten["closing_status"] == status
-        assert daten["closed"] is erwartet
-    finally:
-        with engine.begin() as v:
-            v.execute(
-                text(
-                    "DELETE FROM domain_pos.pos_tagesabschluesse "
-                    "WHERE tenant_id = :t AND datum = :tag"
-                ),
-                {"t": HAUS_A, "tag": kassentag},
-            )
+    antwort = client.get(f"/api/v1/pos/z-report/{TAG}", headers=kopf(haus))
+    assert antwort.status_code == 200, antwort.text
+    assert antwort.json()["closing_status"] == status
+    assert antwort.json()["closed"] is erwartet
 
 
 # 4 -- Eine Stoerung ist kein Nullbericht ------------------------------------

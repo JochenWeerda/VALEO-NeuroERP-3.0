@@ -59,7 +59,26 @@ export type SachkundeVorlage = {
   abholer: 'erwerber' | 'angehoerige_mitarbeiter' | 'beauftragter' | 'zustellung'; vollmacht_geprueft: boolean
 }
 
+export type Kassenbewegung = {
+  id: string; art: 'anfangsbestand' | 'einlage' | 'entnahme'; zweck: string; betrag: Dezimal; grund: string
+  erstellt_von: string; erstellt_am: string; signiert: boolean
+}
+export type KassentagStand = {
+  kasse: string; heute: string; simuliert: boolean; heute_abgeschlossen: boolean; vortag_bestand: Dezimal | null; hinderung: string | null
+  tag: { id: string; datum: string; status: string; anfangsbestand: Dezimal; bestand: Dezimal; karte: Dezimal; bewegungen: Kassenbewegung[] } | null
+}
+export type AbschlussZeile = {
+  id: string; datum: string; z_nr: number | null; z_bon_nr: string | null; kasse_id: string; simuliert: boolean; vorgaenge: number | null
+  umsatz_brutto_eur: Dezimal | null; umsatz_bar: Dezimal | null; umsatz_karte: Dezimal | null; anfangsbestand: Dezimal
+  einlagen: Dezimal | null; entnahmen: Dezimal | null; soll_bestand: Dezimal | null; gezaehlt: Dezimal | null; differenz: Dezimal | null
+  begruendung: string | null; karte_abgerechnet: Dezimal | null; abgeschlossen_von: string | null; abgeschlossen_am: string | null
+}
+export type Tagesabschluss = AbschlussZeile & {
+  steuern: Record<string, Dezimal> | null; bewegungen: Kassenbewegung[]; verkaeufer: BonBeleg['verkaeufer']
+}
+
 const WEG = '/api/v1/pos/verkauf'
+const TAG = '/api/v1/pos/kassentag'
 const bonWeg = (id: string): string => `${WEG}/${encodeURIComponent(id)}`
 
 export const posApi = {
@@ -92,6 +111,20 @@ export const posApi = {
     (await apiClient.post<Bon>(`${bonWeg(id)}/abbrechen`, { grund })).data,
   abschliessen: async (id: string, zahlungen: Zahlung[], gegeben: string | null): Promise<Bon> =>
     (await apiClient.post<Bon>(`${bonWeg(id)}/abschliessen`, { zahlungen, gegeben })).data,
+  kassentag: async (): Promise<KassentagStand> => (await apiClient.get<KassentagStand>(TAG)).data,
+  kasseOeffnen: async (anfangsbestand: string | null): Promise<KassentagStand> =>
+    (await apiClient.post<KassentagStand>(`${TAG}/oeffnen`, { anfangsbestand })).data,
+  kassenbewegung: async (bewegung: { art: string; zweck: string; betrag: string; grund: string; vorgang: string }): Promise<KassentagStand> =>
+    (await apiClient.post<KassentagStand>(`${TAG}/bewegungen`, bewegung)).data,
+  bewegungSignieren: async (id: string): Promise<KassentagStand> =>
+    (await apiClient.post<KassentagStand>(`${TAG}/bewegungen/${encodeURIComponent(id)}/signieren`, {})).data,
+  kassentagAbschliessen: async (zaehlung: {
+    gezaehlt: string; zaehlung: Record<string, number> | null; karte_abgerechnet: string | null; begruendung: string | null
+  }): Promise<Tagesabschluss> => (await apiClient.post<Tagesabschluss>(`${TAG}/abschliessen`, zaehlung)).data,
+  abschluesse: async (limit: number): Promise<AbschlussZeile[]> =>
+    (await apiClient.get<AbschlussZeile[]>(`${TAG}/abschluesse`, { params: { limit } })).data,
+  abschluss: async (id: string): Promise<Tagesabschluss> =>
+    (await apiClient.get<Tagesabschluss>(`${TAG}/abschluesse/${encodeURIComponent(id)}`)).data,
 }
 
 // ── Anzeige und Eingabe ───────────────────────────────────────────────────────

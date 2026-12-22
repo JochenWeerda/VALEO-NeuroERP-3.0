@@ -291,7 +291,7 @@ def _ruecknahme(kasse: KassenVerkauf = Depends(_kasse)) -> KassenRuecknahme:
 
 
 @contextmanager
-def _fehlerweg(kasse: KassenVerkauf) -> Iterator[None]:
+def _fehlerweg(kasse: Any) -> Iterator[None]:
     """Fachliche Ablehnung 422, Stand 409, TSE 503 - in jedem Fall ohne halb gespeicherten Bon."""
     try:
         yield

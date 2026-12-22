@@ -181,6 +181,7 @@ from app.api.v1.endpoints import (
     batch,
     agents,
     pos_retoure,
+    pos_kassentag,
     pos_verkauf,
     pos_dsfinvk,
     pos_fiscalization,
@@ -189,7 +190,6 @@ from app.api.v1.endpoints import (
     schaeden,
     etiketten,
     produktion_mischfutter,
-    kasse_tagesabschluss,
     pos_payments,
     central_contracts,
     futtermittel_rohwaren,
@@ -1658,6 +1658,7 @@ api_router.include_router(position_overrides.router)
 api_router.include_router(commodity_positions.router)
 
 # Kasse: Barverkauf (ADR kasse-neuaufbau-20261221)
+api_router.include_router(pos_kassentag.router)
 api_router.include_router(pos_verkauf.router)
 
 # POS Retoure & Checkout
@@ -1732,11 +1733,6 @@ api_router.include_router(
 # Produktion – Mischfutter
 api_router.include_router(
     produktion_mischfutter.router
-)
-
-# Kasse – Tagesabschluss (einfach)
-api_router.include_router(
-    kasse_tagesabschluss.router
 )
 
 # Tours API

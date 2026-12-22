@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1084,
+    "actions": 1088,
     "screens_with_actions": 500,
     "domains": 52
   },
@@ -22338,6 +22338,98 @@
         "screenId": "pos/terminal",
         "actionKey": "bon_parken",
         "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/parken",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "pos.verkauf.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:pos/terminal:kasse_oeffnen",
+      "label": "Kasse öffnen",
+      "description": "Kasse öffnen (pos/terminal)",
+      "category": "mask-action",
+      "domain": "pos",
+      "mask": "pos/terminal",
+      "intent_phrases": [
+        "Kasse öffnen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "pos/terminal",
+        "actionKey": "kasse_oeffnen",
+        "commandEndpoint": "/api/v1/pos/kassentag/oeffnen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "pos.verkauf.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:pos/terminal:kassenbewegung_buchen",
+      "label": "Einlage oder Entnahme buchen",
+      "description": "Einlage oder Entnahme buchen (pos/terminal)",
+      "category": "mask-action",
+      "domain": "pos",
+      "mask": "pos/terminal",
+      "intent_phrases": [
+        "Einlage oder Entnahme buchen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "pos/terminal",
+        "actionKey": "kassenbewegung_buchen",
+        "commandEndpoint": "/api/v1/pos/kassentag/bewegungen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "pos.verkauf.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:pos/terminal:kassenbewegung_signieren",
+      "label": "Signatur nachholen",
+      "description": "Signatur nachholen (pos/terminal)",
+      "category": "mask-action",
+      "domain": "pos",
+      "mask": "pos/terminal",
+      "intent_phrases": [
+        "Signatur nachholen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "pos/terminal",
+        "actionKey": "kassenbewegung_signieren",
+        "commandEndpoint": "/api/v1/pos/kassentag/bewegungen/{bewegung_id}/signieren",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "pos.verkauf.write",
+        "forbiddenForAgents": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:pos/terminal:kassentag_abschliessen",
+      "label": "Tagesabschluss",
+      "description": "Tagesabschluss (pos/terminal)",
+      "category": "mask-action",
+      "domain": "pos",
+      "mask": "pos/terminal",
+      "intent_phrases": [
+        "Tagesabschluss"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "pos/terminal",
+        "actionKey": "kassentag_abschliessen",
+        "commandEndpoint": "/api/v1/pos/kassentag/abschliessen",
         "navigationRoute": null,
         "command": null,
         "method": "POST",

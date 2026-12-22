@@ -287,7 +287,6 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `job_runner` | Job Runner API. |
 | `journal_entries` | Finance Journal Entry management endpoints |
 | `kaeufergruppe` | Käufergruppen-Klassifikation — lesen, vorschlagen, bestätigen, überschreiben. |
-| `kasse_tagesabschluss` | Kasse – Tagesabschluss: Aktueller Tag + Buchung |
 | `katalog_abgleich` | Katalogabgleich: Dubletten, Aenderungsvorschau, Uebernahme in Artikel, Pruefkorb (ADR Punkte 21, 22, 30; K3b). |
 | `katalog_dateiquellen` | Dateiquellen des Herstellerkatalog-Frameworks: Konfiguration, Probelesen, Import (ADR Punkte 29-30, Schritt K3a). |
 | `katalog_lieferantenpreise` | Lieferantenpreislisten in die Einkaufskonditionen: Vorschau und Uebernahme (ADR Punkte 22, 28, 30; K3c). |
@@ -382,6 +381,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `portal_shop` | Kundenportal Shop API Endpunkte |
 | `pos_dsfinvk` | Compatibility endpoints for provider-backed DSFinV-K exports. |
 | `pos_fiscalization` | — |
+| `pos_kassentag` | Kassentag: oeffnen, Einlage, Entnahme, Tagesabschluss und Kassenjournal (ADR kasse-neuaufbau-20261221, K4). |
 | `pos_payments` | — |
 | `pos_payments_promotions` | POS payment split and promotions preview endpoints. |
 | `pos_retoure` | POS: Abgleich offline kassierter Bons. |
