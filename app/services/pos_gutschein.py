@@ -49,6 +49,10 @@ _SQL_GUTSCHEIN = (
     "LEFT JOIN domain_docflow.pos_fiscal_transactions t "
     "       ON t.tenant_id = g.tenant_id AND t.transaction_id = g.id::text "
     "WHERE g.tenant_id = :t ")
+_SQL_LISTE = _SQL_GUTSCHEIN + "ORDER BY g.ausgegeben_am DESC LIMIT :grenze"
+_SQL_NACH_VORGANG = _SQL_GUTSCHEIN + "AND g.vorgang = :v"
+_SQL_NACH_CODE = _SQL_GUTSCHEIN + "AND g.code = :code"
+_SQL_NACH_ID = _SQL_GUTSCHEIN + "AND g.id::text = :id"
 _SQL_NEU = (
     "INSERT INTO domain_pos.pos_gutscheine (id, tenant_id, code, wert, gueltig_bis, kasse, vorgang, ausgegeben_von) "
     "VALUES (CAST(:id AS uuid), :t, :code, :wert, :bis, :kasse, :vorgang, :wer) ON CONFLICT (tenant_id, code) DO NOTHING "
@@ -91,7 +95,7 @@ class KassenGutscheine:
             text(_SQL_BEWEGUNGEN), {"t": self.tenant_id, "g": gutschein["id"]}).mappings()]}
 
     def liste(self, offen: bool = False, grenze: int = 500) -> list[dict[str, Any]]:
-        zeilen = self.db.execute(text(_SQL_GUTSCHEIN + "ORDER BY g.ausgegeben_am DESC LIMIT :grenze"),
+        zeilen = self.db.execute(text(_SQL_LISTE),
                                  {"t": self.tenant_id, "grenze": grenze}).mappings().all()
         alle = [self._zustand(dict(z)) for z in zeilen]
         return [g for g in alle if g["einloesbar"]] if offen else alle
@@ -115,7 +119,7 @@ class KassenGutscheine:
         vorgang = (vorgang or "").strip()
         if not 8 <= len(vorgang) <= 100:
             raise ValidationFailedError("Der Gutscheinverkauf braucht eine Vorgangskennung.")
-        vorhanden = self.db.execute(text(_SQL_GUTSCHEIN + "AND g.vorgang = :v"),
+        vorhanden = self.db.execute(text(_SQL_NACH_VORGANG),
                                     {"t": self.tenant_id, "v": vorgang}).mappings().first()
         if vorhanden:
             return self._signieren(self._zustand(dict(vorhanden)))
@@ -198,14 +202,14 @@ class KassenGutscheine:
                                               "art": art, "betrag": betrag, "vorgang": vorgang, "wer": self.akteur})
 
     def _laden(self, code: str) -> dict[str, Any]:
-        zeile = self.db.execute(text(_SQL_GUTSCHEIN + "AND g.code = :code"),
+        zeile = self.db.execute(text(_SQL_NACH_CODE),
                                 {"t": self.tenant_id, "code": code}).mappings().first()
         if zeile is None:
             raise EntityNotFoundError("Gutschein", code)
         return self._zustand(dict(zeile))
 
     def _nach_id(self, gutschein_id: str) -> dict[str, Any]:
-        zeile = self.db.execute(text(_SQL_GUTSCHEIN + "AND g.id::text = :id"),
+        zeile = self.db.execute(text(_SQL_NACH_ID),
                                 {"t": self.tenant_id, "id": gutschein_id}).mappings().first()
         if zeile is None:
             raise EntityNotFoundError("Gutschein", gutschein_id)
