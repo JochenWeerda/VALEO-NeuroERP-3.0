@@ -76,6 +76,59 @@ Steuerberatung und echter TSE bleibt Freigabekriterium.
     Teilrueckgabe nimmt den Restbetrag, damit kein Cent stehen bleibt. Auf die Karte geht hoechstens zurueck, was mit
     Karte bezahlt wurde. Nicht wieder verkaeufliche Ware geht nicht ins Lager.
 11. **DocFlow fuehrt Ruecknahmen positiv**, wie die Gutschrift. Negativ werden Betraege nur in Signatur und auf dem Bon.
+12. **Ein Kassentag je Tag und Kasse.** Verkauf und Ruecknahme beginnen nur bei geoeffneter Kasse des laufenden Tages.
+    Nach Mitternacht lassen sich angefangene Bons noch abschliessen; dann ist erst der alte Tag abzuschliessen.
+13. **Anfangsbestand = gezaehlter Endbestand des Vortags.** Frei angegeben wird er nur am ersten Kassentag. Weicht
+    das Geld ab, ist das eine Einlage oder Entnahme, keine stille Korrektur.
+14. **Anfangsbestand, Einlage und Entnahme sind Kassenvorgaenge mit eigener TSE-Transaktion**, aber kein Umsatz.
+15. **Alle Betraege des Abschlusses rechnet der Server** aus den signierten Vorgaengen. Vom Kassierer kommt nur die
+    Zaehlung; den Sollbestand sieht er erst danach. Jede Differenz braucht eine Begruendung.
+16. **Reihenfolge beim Abschluss:** Pruefungen und Probebuchung, Zaehlung festhalten, DSFinV-K-Abschluss, Buchung.
+    Nach einem Abbruch setzt derselbe Aufruf mit der festgehaltenen Zaehlung fort. Danach ist der Tag unveraenderlich.
+17. **Ein Tag mit simulierter TSE wird nie gebucht** und vererbt keinen Bestand an den Echtbetrieb.
+18. **Karte und Bankeinzahlung gehen auf Geldtransit** (SKR03 1360, SKR04 1460), nicht direkt auf das Bankkonto: Das
+    Geld ist erst mit dem Kontoauszug auf der Bank. Konten je Kasse ueberschreibbar (`settings.konten`). Die Konten
+    sind vom Steuerberater abzunehmen.
+19. **Faellt die TSE aus, wird weiter verkauft** (AEAO zu § 146a AO, Nr. 7). Der Vorgang wird ohne Signatur als
+    `AUSFALL` festgehalten, der Bon traegt den Vermerk "TSE ausgefallen". Ein Ausfallzeitraum je Kasse beginnt mit dem
+    ersten Fehler und endet mit der naechsten gelungenen Signatur; er zaehlt seine Vorgaenge. Ein Vorgang, der im
+    Ausfall begann, bleibt ohne Signatur, auch wenn die TSE vor dem Bezahlen zurueckkommt: eine Signatur mit falscher
+    Beginnzeit waere schlechter als keine. Kassenbewegungen (Einlage, Entnahme) warten weiter auf ihre Signatur, sie
+    haben keinen Kunden, der wartet. Der Tagesabschluss nennt die Vorgaenge ohne TSE.
+20. **Ohne Netz verkauft die Kasse im Notbetrieb** mit den zuletzt geladenen Preisen, ohne Kunde, Rabatt und
+    Pflanzenschutz. Der Notbon wird im Browser abgelegt, bevor er gedruckt wird; scheitert die Ablage, wird nicht
+    kassiert. Abgelegt wird je Mandant der Anmeldung, nachgereicht ueber `POST /pos/notbons` genau einmal (Kennung).
+    Solange Notbons warten, laesst sich der Kassentag nicht abschliessen.
+21. **Der Server bucht einen Notbon zum bezahlten Preis** in den offenen Kassentag, ohne Signatur, mit Lagerabgang.
+    Was nicht stimmt, wird nicht verworfen, sondern ein Klaerfall: abweichender Preis (gebucht), anderer Kalendertag
+    (gebucht), Pflanzenschutz ohne Sachkundenachweis, unbekannter Artikel, nicht gedeckte Zahlung (nicht gebucht, alle
+    Angaben im Klaerfall). Ohne offenen Kassentag bleibt der Notbon in der Warteschlange.
+22. **Klaerfaelle werden erledigt, nie geaendert oder geloescht** (Trigger `pos_klaerfall_fest`). Erledigt wird mit
+    einem Vermerk in der Klaerliste `pos/klaerfaelle`.
+
+23. **Verkauft wird nur der Mehrzweckgutschein** (Paragraf 3 Abs. 15 UStG): ein Geldwert fuer alle Waren, bei Ausgabe
+    nicht steuerbar. Einzweckgutscheine (Steuer schon bei Ausgabe) gibt es an der Kasse nicht. Gueltig bis zum Ende des
+    dritten Jahres nach dem Verkauf (Paragrafen 195, 199 BGB); an der Kasse wird nicht ausgezahlt.
+24. **Der Gutscheinverkauf ist ein eigener TSE-Vorgang `GUTSCHEIN`**, kein DocFlow-Beleg: Er ist keine Lieferung und
+    hat keinen Lagerabgang. Er traegt eine nicht steuerbare Zeile (TSE-Satz `NULL`), der Gutschein mit Code ist zugleich
+    sein Beleg. Gueltig wird der Gutschein mit der Signatur oder im TSE-Ausfall; die Vorgangskennung setzt einen
+    unterbrochenen Verkauf fort.
+25. **Eingeloest wird als Zahlart `gutschein` mit Code.** Auf der TSE steht die Einloesung als negative nicht steuerbare
+    Zeile, die Ware zu ihrem Satz (DSFinV-K); die Zahlungen decken den Bon genau. Der Gutschein ist bis zur Signatur
+    gesperrt; ein Storno bucht zurueck. Im Notbetrieb gibt es keinen Gutschein (Restwert nicht pruefbar).
+26. **Das Gutscheinkonto wird nur fortgeschrieben** (`pos_gutschein_bewegungen`: Ausgabe, Einloesung, Rueckbuchung;
+    Trigger `pos_gutschein_fest`). Der Restwert ist die Summe. Das Brutto je Satz der TSE fuehrt Gutscheine unter eigenen
+    Schluesseln; der Tagesabschluss bucht Verkauf und Einloesung auf das Gutscheinkonto (SKR 03: 1700), Umsatz ist nur
+    die Ware.
+27. **Die Kundenanzeige ist ein zweites Fenster desselben Browsers** (ScreenDefinition `pos/customer-display`). Die
+    Kasse schickt ihren Stand ueber einen Kanal des Browsers (`BroadcastChannel`, je Mandant). Die Anzeige liest nichts
+    vom Server und schreibt nichts. Rueckgaben und Stornos erscheinen nicht.
+28. **Die Schublade oeffnet nur mit Bargeld**: Barzahlung, Barerstattung, Einlage, Entnahme. Der Impuls geht ueber den
+    verbundenen Bondrucker (ESC/POS). Ohne Bondrucker meldet die Kasse das, statt eine Oeffnung vorzutaeuschen.
+    Eine Oeffnung ohne Vorgang gibt es nicht.
+29. **Das Kartenterminal bleibt eigenstaendig** (Bestaetigung von Hand wie in K2). Die Belegnummer des Terminals kann
+    mitgegeben werden, sie steht an der Kartenzahlung und auf dem Bon, nicht auf der TSE. Eine Anbindung (ZVT, O.P.I.)
+    braucht einen Treiber am Kassenplatz und ist ein eigener Schritt.
 
 ## Schritte
 
@@ -86,11 +139,24 @@ Steuerberatung und echter TSE bleibt Freigabekriterium.
 | K3 | Storno und Retoure zum Originalbon mit eigener Signatur und Lagerzugang |
 | K4 | Kassensitzung: Anfangsbestand, Einlage, Entnahme, Kassensturz, Tagesabschluss |
 | K5 | TSE-Ausfall und Offline-Betrieb; nachtraegliche Bons mit Klaerliste fuer Pflanzenschutzverstoesse |
-| K6 | Gutschein, Kundendisplay, Schublade, Kartenterminal |
+| K6a | Gutschein verkaufen und einloesen, Gutscheinkonto, Tagesabschluss |
+| K6b | Kundendisplay, Schublade, Kartenterminal |
 
 ## Konsequenzen
 
 - `/pos/retoure` (Preise aus der Anfrage) und die alten Wege fuer pausierte Verkaeufe sind entfernt.
-- `/pos/checkout` bleibt der Weg fuer bereits offline kassierte Bons bis K5; es prueft keine Sachkunde.
+- `/pos/checkout` ist entfernt (K5); offline kassierte Bons kommen ueber `POST /pos/notbons` mit Sachkundepruefung
+  und Klaerliste. Die alte Warteschlange `pos-offline-queue.ts` (ungenutzt) ist entfernt.
+- Neue Tabellen `domain_pos.pos_tse_ausfaelle` (Ausfallzeitraeume je Kasse) und `domain_pos.pos_klaerfaelle`, beide
+  mit RLS je Befehl.
+- Der Notbetrieb haelt die Preise nur im Speicher der geoeffneten Seite: Wer die Kasse ohne Netz neu laedt, kann
+  nicht weiterverkaufen. Ein Offline-Start der Seite (Service Worker) ist nicht Teil von K5.
+- `POST /pos/tagesabschluss` (alle Betraege aus dem Browser) und `/kasse/tagesabschluss/aktuell` sind entfernt; Kassenmasken, Kassenbuch und Finanzauswertung lesen `domain_pos.pos_tagesabschluesse`.
+- Kasse und TSE lassen sich nur bei abgeschlossenem Kassentag wechseln.
 - Rabatt von Hand: Grenze je Kasse (`rabatt_max_prozent` der Kasseneinstellung, ohne Eintrag 0 %); darueber nur die Verkaufsleitung. Artikel mit Rabattsperre bekommen nie Rabatt.
 - Der Maskengenerator bekommt nur den neuen Bausteintyp `pos_workbench` (je ein Eintrag in `registry.ts`, `schema.ts` und `UniversalMaskRenderer.tsx`).
+- Neue Tabellen `domain_pos.pos_gutscheine` und `domain_pos.pos_gutschein_bewegungen` (K6a), beide mit RLS je Befehl und
+  unveraenderlich. Der Stumpf `domain_erp.gift_cards` (frisch ohne Fachspalten) und seine Listenbruecke sind entfernt;
+  die Liste `pos/gift-cards` zeigt die Gutscheine der Kasse.
+- Die Rueckgabe eines mit Gutschein bezahlten Bons erstattet bar oder auf die Karte; eine Gutschrift auf den Gutschein
+  ist nicht vorgesehen. Die steuerliche Behandlung bleibt Teil der Abnahme mit der Steuerberatung.

@@ -431,9 +431,9 @@ class TestProjectCashClosingSnapshot:
     def test_tse_transaction_count(self):
         assert _snap("c-8").reference_context.tse_transaction_count == 10
 
-    def test_source_document_refs_include_checkliste(self):
+    def test_source_document_refs_include_tagesabschluss(self):
         s = _snap("c-9")
-        assert any("abschluss_checklisten:c-9" in ref for ref in s.reference_context.source_document_refs)
+        assert any("pos_tagesabschluesse:c-9" in ref for ref in s.reference_context.source_document_refs)
 
 
 class TestProjectCashClosingReadModel:

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import ROUND_HALF_UP, Decimal
 
 
@@ -16,7 +16,7 @@ class PosAccountDefinition:
 
 ACCOUNT_DEFINITIONS: dict[str, PosAccountDefinition] = {
     "1000": PosAccountDefinition("Kasse", "asset", "current_assets"),
-    "1200": PosAccountDefinition("Bank / EC", "asset", "current_assets"),
+    "1360": PosAccountDefinition("Geldtransit (Karte, Bankeinzahlung)", "asset", "current_assets"),
     "1210": PosAccountDefinition("PayPal / Verrechnung", "asset", "current_assets"),
     "1400": PosAccountDefinition("Forderungen aus Lieferungen und Leistungen", "asset", "current_assets"),
     # Gutscheine stehen auf einem eigenen Konto.
@@ -38,6 +38,42 @@ ACCOUNT_DEFINITIONS: dict[str, PosAccountDefinition] = {
 
 
 @dataclass(frozen=True)
+class Kassenkonten:
+    """Konten der Kasse; Vorgabe SKR 03. ``None``: der Kontenrahmen hat keine Vorgabe, das Konto wird je Kasse gesetzt.
+
+    Karte und Bankeinzahlung stehen auf Geldtransit: Das Geld ist erst mit der Gutschrift auf dem Kontoauszug auf der
+    Bank (wie beim Zahlungslauf). Bis 21.12.2026 ging die Kartenzahlung direkt auf das Bankkonto.
+    """
+
+    kasse: str | None = "1000"
+    karte: str | None = "1360"
+    bank: str | None = "1360"
+    paypal: str | None = "1210"
+    forderungen: str | None = "1400"
+    gutscheine: str | None = "1700"
+    privat: str | None = "1800"
+    differenz: str | None = "2150"
+
+
+KONTEN_JE_RAHMEN = {
+    "SKR03": Kassenkonten(),
+    "SKR04": Kassenkonten(kasse="1600", karte="1460", bank="1460", paypal=None, forderungen=None, gutscheine=None,
+                          privat=None, differenz=None),
+}
+
+
+def kassenkonten(db, tenant_id: str, einstellungen: dict) -> Kassenkonten:
+    """Konten nach Kontenrahmen des Mandanten, je Kasse ueberschreibbar (``settings.konten``)."""
+    from app.finance.steuerschluessel import kontenrahmen
+
+    rahmen = kontenrahmen(db, tenant_id)
+    if rahmen not in KONTEN_JE_RAHMEN:
+        raise ValueError("Der Kontenrahmen des Mandanten ist nicht festgelegt")
+    eigene = {k: str(v) for k, v in (einstellungen.get("konten") or {}).items() if k in Kassenkonten.__annotations__ and v}
+    return replace(KONTEN_JE_RAHMEN[rahmen], **eigene)
+
+
+@dataclass(frozen=True)
 class PosClosingAmounts:
     cash_sales: Decimal = ZERO
     card_sales: Decimal = ZERO
@@ -46,6 +82,10 @@ class PosClosingAmounts:
     voucher_redemptions: Decimal = ZERO
     voucher_issues: Decimal = ZERO
     cash_withdrawals: Decimal = ZERO
+    #: Bargeld von der Kasse zur Bank und umgekehrt
+    bank_deposits: Decimal = ZERO
+    bank_withdrawals: Decimal = ZERO
+    #: positiv = Fehlbetrag
     cash_difference: Decimal = ZERO
 
     @property
@@ -67,52 +107,43 @@ class PosAccountingLine:
     description: str
 
 
-def build_pos_closing_lines(amounts: PosClosingAmounts) -> list[PosAccountingLine]:
+#: Platzhalter fuer den Bruttoerloes; ``mit_umsatzsteuer`` ersetzt ihn durch die Konten der Steuerschluessel.
+ERLOES = "8400"
+
+
+def _zeile(konto: str, betrag: Decimal, text: str) -> PosAccountingLine:
+    """Positiver Betrag im Soll, negativer im Haben: An einem Rueckgabetag kehren sich die Seiten um."""
+    return PosAccountingLine(konto, max(betrag, ZERO), max(-betrag, ZERO), text)
+
+
+def build_pos_closing_lines(amounts: PosClosingAmounts, konten: Kassenkonten = Kassenkonten()) -> list[PosAccountingLine]:
     lines: list[PosAccountingLine] = []
 
-    cash_debit = amounts.cash_sales + amounts.voucher_issues
-    if cash_debit > ZERO:
-        lines.append(PosAccountingLine("1000", cash_debit, ZERO, "Kasseneinnahmen Bar"))
-    if amounts.card_sales > ZERO:
-        lines.append(PosAccountingLine("1200", amounts.card_sales, ZERO, "EC- und Kartenzahlungen"))
-    if amounts.paypal_sales > ZERO:
-        lines.append(PosAccountingLine("1210", amounts.paypal_sales, ZERO, "PayPal-Zahlungen"))
-    if amounts.b2b_sales > ZERO:
-        lines.append(PosAccountingLine("1400", amounts.b2b_sales, ZERO, "B2B-Forderungen"))
-    if amounts.voucher_redemptions > ZERO:
-        lines.append(
-            PosAccountingLine("1700", amounts.voucher_redemptions, ZERO, "Eingeloeste Gutscheine")
-        )
-    if amounts.sales_total > ZERO:
-        lines.append(PosAccountingLine("8400", ZERO, amounts.sales_total, "Umsatzerloese POS"))
-    if amounts.voucher_issues > ZERO:
-        lines.append(
-            PosAccountingLine("1700", ZERO, amounts.voucher_issues, "Ausgegebene Gutscheine")
-        )
-    if amounts.cash_withdrawals > ZERO:
-        lines.extend(
-            [
-                PosAccountingLine(
-                    "1800", amounts.cash_withdrawals, ZERO, "Barentnahme / Barauszahlung"
-                ),
-                PosAccountingLine("1000", ZERO, amounts.cash_withdrawals, "Barentnahme aus Kasse"),
-            ]
-        )
-    if amounts.cash_difference > ZERO:
-        lines.extend(
-            [
-                PosAccountingLine("2150", amounts.cash_difference, ZERO, "Kassenfehlbetrag"),
-                PosAccountingLine("1000", ZERO, amounts.cash_difference, "Kassenfehlbetrag Abgang"),
-            ]
-        )
-    elif amounts.cash_difference < ZERO:
-        difference = abs(amounts.cash_difference)
-        lines.extend(
-            [
-                PosAccountingLine("1000", difference, ZERO, "Kassenueberbestand"),
-                PosAccountingLine("2150", ZERO, difference, "Kassenueberbestand"),
-            ]
-        )
+    def soll(feld: str, betrag: Decimal, text: str) -> None:
+        if betrag == ZERO:
+            return
+        konto = getattr(konten, feld)
+        if konto is None:
+            raise ValueError(f"Fuer '{feld}' ist in der Kasse kein Konto hinterlegt")
+        lines.append(_zeile(konto, betrag, text))
+
+    soll("kasse", amounts.cash_sales + amounts.voucher_issues, "Kasseneinnahmen Bar")
+    soll("karte", amounts.card_sales, "EC- und Kartenzahlungen")
+    soll("paypal", amounts.paypal_sales, "PayPal-Zahlungen")
+    soll("forderungen", amounts.b2b_sales, "B2B-Forderungen")
+    soll("gutscheine", amounts.voucher_redemptions, "Eingeloeste Gutscheine")
+    if amounts.sales_total != ZERO:
+        lines.append(_zeile(ERLOES, -amounts.sales_total, "Umsatzerloese POS"))
+    soll("gutscheine", -amounts.voucher_issues, "Ausgegebene Gutscheine")
+    soll("privat", amounts.cash_withdrawals, "Barentnahme / Barauszahlung")
+    soll("kasse", -amounts.cash_withdrawals, "Barentnahme aus Kasse")
+    soll("bank", amounts.bank_deposits, "Bareinzahlung zur Bank")
+    soll("kasse", -amounts.bank_deposits, "Bareinzahlung zur Bank")
+    soll("kasse", amounts.bank_withdrawals, "Wechselgeld von der Bank")
+    soll("bank", -amounts.bank_withdrawals, "Wechselgeld von der Bank")
+    abweichung = "Kassenfehlbetrag" if amounts.cash_difference > ZERO else "Kassenueberbestand"
+    soll("differenz", amounts.cash_difference, abweichung)
+    soll("kasse", -amounts.cash_difference, abweichung)
 
     debit = sum((line.debit for line in lines), ZERO)
     credit = sum((line.credit for line in lines), ZERO)
@@ -142,15 +173,12 @@ def mit_umsatzsteuer(
     zurueckgerechnet: Netto = Brutto * 100 / (100 + Satz), auf Cent gerundet; die Steuer ist der Rest, damit die
     Summe je Satz bitgleich das Brutto bleibt. Konten kommen aus dem Steuerschluessel, nie aus einer Vorgabe.
     """
-    erloes = [line for line in lines if line.account_number == "8400" and line.credit > ZERO]
-    if len(erloes) != 1:
-        return lines
-    if sum(brutto_je_satz.values(), ZERO) != erloes[0].credit:
+    umsatz = sum((line.credit - line.debit for line in lines if line.account_number == ERLOES), ZERO)
+    if sum(brutto_je_satz.values(), ZERO) != umsatz:
         raise ValueError(
-            f"Brutto je Steuersatz ({sum(brutto_je_satz.values(), ZERO)}) deckt den Kassenumsatz "
-            f"({erloes[0].credit}) nicht"
+            f"Brutto je Steuersatz ({sum(brutto_je_satz.values(), ZERO)}) deckt den Kassenumsatz ({umsatz}) nicht"
         )
-    neu: list[PosAccountingLine] = [line for line in lines if line is not erloes[0]]
+    neu: list[PosAccountingLine] = [line for line in lines if line.account_number != ERLOES]
     for satz in sorted(brutto_je_satz):
         brutto = brutto_je_satz[satz]
         if brutto == ZERO:
@@ -158,11 +186,11 @@ def mit_umsatzsteuer(
         k = schluessel[satz]
         netto = (brutto * Decimal("100") / (Decimal("100") + satz)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
         steuer = brutto - netto
-        neu.append(PosAccountingLine(k.erloeskonto, ZERO, netto, f"Umsatzerloese POS {format(satz, 'f')} %"))
+        neu.append(_zeile(k.erloeskonto, -netto, f"Umsatzerloese POS {format(satz, 'f')} %"))
         if steuer != ZERO:
             if not k.steuerkonto:
                 raise ValueError(f"Steuerschluessel {k.code} ({format(satz, 'f')} %) hat kein Umsatzsteuerkonto")
-            neu.append(PosAccountingLine(k.steuerkonto, ZERO, steuer, f"Umsatzsteuer POS {format(satz, 'f')} %"))
+            neu.append(_zeile(k.steuerkonto, -steuer, f"Umsatzsteuer POS {format(satz, 'f')} %"))
     return neu
 
 
@@ -180,8 +208,12 @@ def pos_buchungszeilen_mit_ust(db, tenant_id: str, buchung, lines: list[PosAccou
     brutto_je_satz = dict(summary.get("gross_by_rate") or {})
     try:
         buchung.check_period_open(stichtag.strftime("%Y-%m"))
-        if any(line.account_number == "8400" and line.credit > ZERO for line in lines):
-            if summary.get("gross_by_rate_total", ZERO) != Decimal(str(summary.get("gross_total") or 0)):
+        # Auch ohne Erloeszeile: Verkauf zu 19 % und gleich hohe Rueckgabe zu 7 % heben sich im Brutto auf, nicht in der Steuer.
+        if any(line.account_number == ERLOES for line in lines) or any(brutto_je_satz.values()):
+            # Gutscheine stehen nicht im Brutto je Satz: verkaufte sind kein Erloes, eingeloeste schon (zum Warensatz).
+            waren = (Decimal(str(summary.get("gross_total") or 0)) - Decimal(str(summary.get("gutscheine_ausgegeben") or 0))
+                     + Decimal(str(summary.get("gutscheine_eingeloest") or 0)))
+            if summary.get("gross_by_rate_total", ZERO) != waren:
                 raise ValueError("Kassiervorgaenge ohne Steuersaetze (vor dem 19.11.2026) - Umsatzsteuer nicht bestimmbar")
             schluessel = {satz: PosVerkaufsschluessel(code, satz, erloes, steuer) for satz, (code, erloes, steuer)
                           in kassen_verkaufsschluessel(db, tenant_id, list(brutto_je_satz)).items()}

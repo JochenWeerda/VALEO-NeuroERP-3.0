@@ -66,6 +66,26 @@ def test_kennungen_anlegen_haupt_gtin_und_eindeutigkeit(verbindung):  # noqa: F8
         k.liste(db, "fremder-testmandant", "art-t1")
 
 
+def test_gtin_mit_dem_handscanner_erfassen(verbindung):  # noqa: F811
+    """Strichcode, GS1-Datenmatrix und QR-Code ins Feld gescannt: gespeichert wird die GTIN darin."""
+    from app.core.exceptions import ValidationFailedError
+    from app.services import artikel_kennungen as k
+
+    _bestand(verbindung)
+    db = _sitzung(verbindung)
+    qr = k.anlegen(db, TID, "art-t1", "gtin", f"https://id.gs1.org/01/0{HAUPT}/10/P-42", "pruefer")
+    assert qr["code"] == HAUPT  # GTIN-14 mit fuehrender Null wird zum EAN-13 auf der Ware
+    sack = k.anlegen(db, TID, "art-t1", "gtin", f"]d201000000{SACK}10L1\x1d17271231", "pruefer", mengeneinheit="Sack")
+    assert sack["code"] == SACK
+    assert k.anlegen(db, TID, "art-t1", "gtin", f"]E0{BIGBAG}\r\n", "pruefer")["code"] == BIGBAG
+    # Dieselbe GTIN in anderer Laenge ist dieselbe GTIN: sie gehoert weiter genau einem Artikel.
+    with pytest.raises(ValidationFailedError, match="BA-4711"):
+        k.anlegen(db, TID, "art-t2", "gtin", f"0{HAUPT}", "pruefer")
+    with pytest.raises(ValidationFailedError, match="keine gueltige GTIN"):
+        k.anlegen(db, TID, "art-t2", "gtin", "https://example.test/artikel/42", "pruefer")
+    assert k.artikel_zu_code(db, TID, f"(01)0{SACK.zfill(13)}(10)L2")["charge"] == "L2"
+
+
 def test_datenbank_haelt_pruefziffer_und_eindeutigkeit(verbindung):  # noqa: F811
     from sqlalchemy import exc, text
 
@@ -93,7 +113,7 @@ def test_beenden_und_suche_nach_code(verbindung):  # noqa: F811
     k.anlegen(db, TID, "art-t1", "gtin", SACK, "pruefer", mengeneinheit="Sack")
     k.anlegen(db, TID, "art-t2", "bvl_kennnummer", "SYN002-00", "pruefer", gueltig_ab=date(2026, 1, 1))
 
-    assert k.artikel_zu_code(db, TID, SACK) == {"artikel_id": "art-t1", "typ": "gtin", "mengeneinheit": "Sack"}
+    assert k.artikel_zu_code(db, TID, SACK) == {"artikel_id": "art-t1", "typ": "gtin", "mengeneinheit": "Sack", "charge": None}
     assert k.artikel_zu_code(db, TID, "BA-4712")["artikel_id"] == "art-t2"  # Artikelnummer als Rueckfall
     assert k.artikel_zu_code(db, TID, "SYN002-00", date(2025, 12, 31)) is None  # vor Beginn
     assert k.kennung_von(db, TID, "art-t2", "bvl_kennnummer", date(2026, 6, 1)) == "SYN002-00"

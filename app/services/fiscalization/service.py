@@ -14,23 +14,39 @@ from app.finance.steuerschluessel import schluessel_auswahl
 
 from .contracts import (
     DSFINVK_UST_SAETZE,
+    GELDBEWEGUNGEN,
+    GUTSCHEIN_AUSGABE,
+    GUTSCHEIN_EINLOESUNG,
     CashPointClosingCommand,
     ExportCommand,
     FinishTransactionCommand,
     FiscalTransactionResult,
-    PaymentLine,
-    ProviderReadiness,
     ProviderResult,
     StartTransactionCommand,
 )
 from .providers import (
     FiscalProvider,
+    FiscalProviderError,
     FiskalyProvider,
     SimulationProvider,
     SwissbitProvider,
 )
 
 _SECRET_SETTING_TOKENS = ("secret", "token", "password", "credential", "api_key", "apikey")
+
+
+#: Vorgang ohne Signatur, weil die TSE nicht antwortete (AEAO zu § 146a Nr. 7: bei Ausfall weiter kassieren).
+AUSFALL = "AUSFALL"
+
+_SQL_AUSFALL_OFFEN = (
+    "SELECT id::text AS id, beginn, grund, vorgaenge FROM domain_pos.pos_tse_ausfaelle "
+    "WHERE tenant_id = :t AND kasse = :k AND ende IS NULL")
+_SQL_AUSFALL_NEU = (
+    "INSERT INTO domain_pos.pos_tse_ausfaelle (id, tenant_id, kasse, beginn, grund, vorgaenge) "
+    "VALUES (CAST(:id AS uuid), :t, :k, now(), :grund, 1) "
+    "ON CONFLICT (tenant_id, kasse) WHERE ende IS NULL DO UPDATE SET vorgaenge = pos_tse_ausfaelle.vorgaenge + 1")
+_SQL_AUSFALL_ENDE = (
+    "UPDATE domain_pos.pos_tse_ausfaelle SET ende = now() WHERE tenant_id = :t AND kasse = :k AND ende IS NULL")
 
 
 class FiscalTaxRateError(ValueError):
@@ -96,6 +112,7 @@ class FiscalizationService:
                 "Provider-Secrets duerfen nicht in tenantbezogenen POS-Einstellungen "
                 f"gespeichert werden: {', '.join(forbidden)}"
             )
+        self._kein_wechsel_am_kassentag(provider, dsfinvk_provider, cash_register_id, client_id)
         self.db.execute(
             text(
                 """
@@ -127,6 +144,16 @@ class FiscalizationService:
         )
         self.db.commit()
         return self.get_config()
+
+    def _kein_wechsel_am_kassentag(self, *neu: str) -> None:
+        """Kasse und TSE wechseln nur bei geschlossener Kasse: ein Tagesabschluss hat genau eine Kasse und eine TSE."""
+        alt = self.get_config()
+        felder = ("provider", "dsfinvk_provider", "cash_register_id", "client_id")
+        if not alt["configured"] or tuple(alt[f] for f in felder) == neu:
+            return
+        if self.db.execute(text("SELECT 1 FROM domain_pos.pos_tagesabschluesse WHERE tenant_id = :t "
+                                "AND status <> 'ABGESCHLOSSEN' LIMIT 1"), {"t": self.tenant_id}).first():
+            raise ValueError("Kasse und TSE lassen sich nur bei abgeschlossenem Kassentag wechseln.")
 
     @staticmethod
     def _provider(name: str) -> FiscalProvider:
@@ -204,7 +231,9 @@ class FiscalizationService:
 
         Saetze sind laender- und mandantenbezogen und kommen aus ``domain_erp.tax_keys`` — nie vom Client.
         """
-        saetze = {line.vat_rate for line in command.lines}
+        if command.transaction_type in GELDBEWEGUNGEN:
+            return  # Bargeld ohne Umsatz traegt keine Steuer
+        saetze = {line.vat_rate for line in command.lines if not line.gutschein}  # Gutscheine: nicht steuerbar
         if not saetze:
             return
         nicht_meldbar = sorted(satz for satz in saetze if satz not in DSFINVK_UST_SAETZE)
@@ -217,38 +246,105 @@ class FiscalizationService:
             raise FiscalTaxRateError(
                 f"Steuersatz {ohne_schluessel[0].normalize():f} % hat keinen gueltigen Verkaufs-Steuerschluessel.")
 
-    def start(self, command: StartTransactionCommand) -> FiscalTransactionResult:
+    def start(self, command: StartTransactionCommand, *, bei_ausfall: bool = False) -> FiscalTransactionResult:
+        """TSE-Transaktion beginnen. ``bei_ausfall``: antwortet die TSE nicht, wird der Vorgang ohne Signatur
+        als ``AUSFALL`` festgehalten statt abgewiesen (Verkauf und Ruecknahme; Bargeldbewegungen nie)."""
         existing = self.stored_transaction(command.transaction_id)
-        if existing and existing["state"] in {"ACTIVE", "FINISHED"}:
+        if existing and existing["state"] in {"ACTIVE", "FINISHED", AUSFALL}:
             return self._stored_result(existing)
         self.check_vat_rates(command)
-        result = self.provider().start(command)
+        try:
+            result = self.provider().start(command)
+        except FiscalProviderError as grund:
+            if not bei_ausfall:
+                raise
+            return self._ausfall(command, str(grund), beendet=False)
         self._persist_transaction(command, result)
+        self._ausfall_beenden(command.cash_register_id)
         self.db.commit()
         return result
 
-    def finish(self, command: FinishTransactionCommand) -> FiscalTransactionResult:
+    def finish(self, command: FinishTransactionCommand, *, bei_ausfall: bool = False) -> FiscalTransactionResult:
+        """TSE-Transaktion abschliessen. Ein Vorgang, der im Ausfall begann, bleibt ohne Signatur: eine spaetere
+        Signatur truege eine falsche Beginnzeit."""
         existing = self.stored_transaction(command.transaction_id)
         if existing and existing["state"] == "FINISHED":
             return self._stored_result(existing)
         self.check_vat_rates(command)
-        result = self.provider().finish(command)
+        if existing and existing["state"] == AUSFALL:
+            return self._ausfall(command, (existing["provider_response"] or {}).get("ausfall") or "TSE ausgefallen",
+                                 beendet=True, zaehlen=False)
+        try:
+            result = self.provider().finish(command)
+        except FiscalProviderError as grund:
+            if not bei_ausfall:
+                raise
+            return self._ausfall(command, str(grund), beendet=True)
         self._persist_transaction(command, result)
+        self._ausfall_beenden(command.cash_register_id)
         self.db.commit()
         return result
 
     def cancel(self, command: FinishTransactionCommand) -> FiscalTransactionResult:
-        """Belegabbruch: Transaktion ohne Umsatz beenden. Ein abgeschlossener Bon wird nicht abgebrochen."""
+        """Belegabbruch: Transaktion ohne Umsatz beenden. Ein abgeschlossener Bon wird nicht abgebrochen.
+        Begann der Bon im Ausfall oder antwortet die TSE nicht, wird der Abbruch ohne Signatur festgehalten."""
         existing = self.stored_transaction(command.transaction_id)
         if existing and existing["state"] == "CANCELLED":
             return self._stored_result(existing)
-        if existing and existing["state"] == "FINISHED":
+        if existing and (existing["state"] == "FINISHED" or (existing["state"] == AUSFALL and existing["finished_at"])):
             raise ValueError("Der Bon ist bereits signiert und kann nur storniert werden.")
         leer = command.model_copy(update={"lines": [], "payments": []})
-        result = self.provider().cancel(leer)
+        try:
+            if existing and existing["state"] == AUSFALL:
+                raise FiscalProviderError("Bon begann im TSE-Ausfall")
+            result = self.provider().cancel(leer)
+        except FiscalProviderError as grund:
+            result = self._ohne_signatur(leer, "CANCELLED", str(grund), beendet=True)
         self._persist_transaction(leer, result)
         self.db.commit()
         return result
+
+    def nachtragen(self, command: FinishTransactionCommand, *, beginn: datetime, geschaeftstag: date,
+                   grund: str) -> FiscalTransactionResult:
+        """Notbon ohne Netz: Vorgang ohne Signatur mit seiner Verkaufszeit festhalten; ohne Commit (der Aufrufer
+        schreibt Beleg und Vorgang gemeinsam fest). Eine Wiederholung aendert nichts."""
+        existing = self.stored_transaction(command.transaction_id)
+        if existing:
+            return self._stored_result(existing)
+        self.check_vat_rates(command)
+        result = FiscalTransactionResult(
+            provider=self.get_config()["provider"], transaction_id=command.transaction_id, state=AUSFALL,
+            started_at=beginn, finished_at=beginn, raw={"ausfall": grund[:300], "notbetrieb": True})
+        self._persist_transaction(command, result, geschaeftstag)
+        return result
+
+    def ausfall_offen(self, cash_register_id: str) -> dict[str, Any] | None:
+        """Laufender TSE-Ausfall der Kasse: seit wann, warum, wie viele Vorgaenge ohne Signatur."""
+        zeile = self.db.execute(text(_SQL_AUSFALL_OFFEN), {"t": self.tenant_id, "k": cash_register_id}).mappings().first()
+        return dict(zeile) if zeile else None
+
+    def _ohne_signatur(self, command: StartTransactionCommand, state: str, grund: str, *, beendet: bool
+                       ) -> FiscalTransactionResult:
+        existing = self.stored_transaction(command.transaction_id)
+        jetzt = datetime.now(timezone.utc)
+        return FiscalTransactionResult(
+            provider=self.get_config()["provider"], transaction_id=command.transaction_id, state=state,
+            started_at=existing["started_at"] if existing else jetzt, finished_at=jetzt if beendet else None,
+            raw={"ausfall": grund[:300]})
+
+    def _ausfall(self, command: StartTransactionCommand, grund: str, *, beendet: bool, zaehlen: bool = True
+                 ) -> FiscalTransactionResult:
+        """Vorgang ohne Signatur festhalten und den Ausfallzeitraum der Kasse beginnen oder fortschreiben."""
+        result = self._ohne_signatur(command, AUSFALL, grund, beendet=beendet)
+        self._persist_transaction(command, result)
+        if zaehlen:
+            self.db.execute(text(_SQL_AUSFALL_NEU), {"id": str(uuid4()), "t": self.tenant_id,
+                                                      "k": command.cash_register_id, "grund": grund[:300]})
+        self.db.commit()
+        return result
+
+    def _ausfall_beenden(self, cash_register_id: str) -> None:
+        self.db.execute(text(_SQL_AUSFALL_ENDE), {"t": self.tenant_id, "k": cash_register_id})
 
     def close_cash_point(self, command: CashPointClosingCommand) -> ProviderResult:
         row = self.db.execute(
@@ -350,7 +446,9 @@ class FiscalizationService:
         return result
 
     def daily_summary(self, business_date: date, terminal_id: str | None = None) -> dict[str, Any]:
-        params: dict[str, Any] = {"tenant_id": self.tenant_id, "business_date": business_date}
+        params: dict[str, Any] = {"tenant_id": self.tenant_id, "business_date": business_date,
+                                  "geld": list(GELDBEWEGUNGEN), "ausgabe": GUTSCHEIN_AUSGABE,
+                                  "einloesung": GUTSCHEIN_EINLOESUNG}  # kein Umsatz, aber auch sie muessen signiert sein
         terminal_clause = ""
         if terminal_id:
             params["terminal_id"] = terminal_id
@@ -358,13 +456,17 @@ class FiscalizationService:
         row = self.db.execute(
             text(
                 f"""
-                SELECT COUNT(*) AS transaction_count,
-                       COALESCE(SUM(gross_total), 0) AS gross_total,
-                       COALESCE(SUM(CASE WHEN payment_breakdown ? 'BAR'
-                         THEN (payment_breakdown->>'BAR')::numeric ELSE 0 END), 0) AS cash_total,
-                       COALESCE(SUM(CASE WHEN payment_breakdown ? 'KARTE'
-                         THEN (payment_breakdown->>'KARTE')::numeric ELSE 0 END), 0) AS card_total,
-                       COUNT(*) FILTER (WHERE state NOT IN ('FINISHED', 'CANCELLED')) AS incomplete_count
+                SELECT COUNT(*) FILTER (WHERE transaction_type <> ALL(:geld)) AS transaction_count,
+                       COALESCE(SUM(gross_total) FILTER (WHERE transaction_type <> ALL(:geld)), 0) AS gross_total,
+                       COALESCE(SUM((payment_breakdown->>'BAR')::numeric)
+                         FILTER (WHERE transaction_type <> ALL(:geld)), 0) AS cash_total,
+                       COALESCE(SUM((payment_breakdown->>'KARTE')::numeric)
+                         FILTER (WHERE transaction_type <> ALL(:geld)), 0) AS card_total,
+                       COUNT(*) FILTER (WHERE state NOT IN ('FINISHED', 'CANCELLED', 'AUSFALL')
+                                         OR (state = 'AUSFALL' AND finished_at IS NULL)) AS incomplete_count,
+                       COUNT(*) FILTER (WHERE state = 'AUSFALL' AND finished_at IS NOT NULL) AS ausfall_count,
+                       COALESCE(SUM((vat_breakdown->>:ausgabe)::numeric), 0) AS gutscheine_ausgegeben,
+                       -COALESCE(SUM((vat_breakdown->>:einloesung)::numeric), 0) AS gutscheine_eingeloest
                 FROM domain_docflow.pos_fiscal_transactions
                 WHERE tenant_id = :tenant_id
                   AND business_date = :business_date
@@ -382,7 +484,8 @@ class FiscalizationService:
                 SELECT satz.key AS satz, COALESCE(SUM(satz.value::numeric), 0) AS brutto
                 FROM domain_docflow.pos_fiscal_transactions t, jsonb_each_text(t.vat_breakdown) AS satz
                 WHERE t.tenant_id = :tenant_id
-                  AND t.business_date = :business_date
+                  AND t.business_date = :business_date AND t.transaction_type <> ALL(:geld)
+                  AND satz.key NOT IN (:ausgabe, :einloesung)
                   {terminal_clause}
                 GROUP BY satz.key
                 """  # nosec B608  # reviewed-safe: SQL-Fragmente sind Code-Literale, Werte sind gebunden
@@ -426,6 +529,7 @@ class FiscalizationService:
         self,
         command: StartTransactionCommand,
         result: FiscalTransactionResult,
+        geschaeftstag: date | None = None,
     ) -> None:
         payment_breakdown: dict[str, Decimal] = {}
         for payment in command.payments:
@@ -441,7 +545,7 @@ class FiscalizationService:
         # Brutto je Umsatzsteuersatz (wie die TSE ihn meldet): der Tagesabschluss bucht daraus Erloes und Steuer.
         vat_breakdown: dict[str, Decimal] = {}
         for line in command.lines:
-            satz = format(Decimal(str(line.vat_rate)).normalize(), "f")
+            satz = line.satz_schluessel
             vat_breakdown[satz] = vat_breakdown.get(satz, Decimal("0")) + line.gross_amount
         now = datetime.now(timezone.utc)
         self.db.execute(
@@ -485,7 +589,8 @@ class FiscalizationService:
                 "terminal_id": command.terminal_id,
                 "cash_register_id": command.cash_register_id,
                 "client_id": command.client_id,
-                "business_date": business_date_at(result.started_at or now),  # Betriebszeitzone, nicht UTC
+                # Betriebszeitzone, nicht UTC; ein nachgereichter Notbon zaehlt zum Kassentag, der ihn aufnimmt
+                "business_date": geschaeftstag or business_date_at(result.started_at or now),
                 "transaction_type": command.transaction_type,
                 "state": result.state,
                 "receipt_number": command.receipt_number,

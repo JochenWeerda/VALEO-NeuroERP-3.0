@@ -16501,6 +16501,8 @@
             "app/services/mask_rollout_summary_service.py",
             "app/services/mcp_execution_service.py",
             "app/services/o2c_chain_service.py",
+            "app/services/pos_kassentag.py",
+            "app/services/pos_notbetrieb.py",
             "app/services/pos_ruecknahme.py",
             "app/services/pos_verkauf.py",
             "app/services/preisbezug_position.py",
@@ -18042,6 +18044,8 @@
           "read_by": [
             "app/api/v1/endpoints/pos_payments.py",
             "app/services/fiscalization/service.py",
+            "app/services/pos_gutschein.py",
+            "app/services/pos_kassentag.py",
             "app/services/pos_verkauf.py"
           ],
           "written_by": [
@@ -23218,36 +23222,6 @@
           ],
           "written_by": [
             "app/finance/steuerfindung/zusammenfassende_meldung.py"
-          ]
-        },
-        "gift_cards": {
-          "columns": [
-            {
-              "name": "id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "tenant_id",
-              "nullable": false,
-              "type": "character varying"
-            },
-            {
-              "name": "created_at",
-              "nullable": true,
-              "type": "timestamp with time zone"
-            }
-          ],
-          "foreign_keys": [],
-          "owner_domain": "finance",
-          "ownership_reason": "Custodian domain_erp / Domain finance.",
-          "placement": "native",
-          "primary_key": [
-            "id"
-          ],
-          "read_by": [
-            "app/api/v1/endpoints/admin_pos.py",
-            "app/api/v1/endpoints/mask_frontend_bridges.py"
           ]
         },
         "journal_entries": {
@@ -33007,7 +32981,6 @@
             "app/api/v1/endpoints/inventory_counts.py",
             "app/api/v1/endpoints/inventory_operations.py",
             "app/api/v1/endpoints/mask_frontend_bridges.py",
-            "app/api/v1/endpoints/pos_retoure.py",
             "app/api/v1/endpoints/preis_kalkulation_bridge.py",
             "app/api/v1/endpoints/scan.py",
             "app/api/v1/endpoints/stammdaten_bearbeiten.py",
@@ -49485,6 +49458,274 @@
             "app/api/v1/endpoints/pos_payments.py"
           ]
         },
+        "pos_gutschein_bewegungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "gutschein_id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "betrag",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "vorgang",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erstellt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "erstellt_von",
+              "nullable": false,
+              "type": "text"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "gutschein_id",
+              "references": "domain_pos.pos_gutscheine.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_pos / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/pos_gutschein.py"
+          ],
+          "written_by": [
+            "app/services/pos_gutschein.py"
+          ]
+        },
+        "pos_gutscheine": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "code",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "wert",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "gueltig_bis",
+              "nullable": false,
+              "type": "date"
+            },
+            {
+              "name": "kasse",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "vorgang",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "ausgegeben_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "ausgegeben_von",
+              "nullable": false,
+              "type": "text"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_pos / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/api/v1/endpoints/admin_pos.py",
+            "app/services/pos_gutschein.py"
+          ],
+          "written_by": [
+            "app/services/pos_gutschein.py"
+          ]
+        },
+        "pos_kassenbewegungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "kassentag_id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "vorgang",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "zweck",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "betrag",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "grund",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erstellt_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erstellt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "kassentag_id",
+              "references": "domain_pos.pos_tagesabschluesse.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_pos.pos_tagesabschluesse.tenant_id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_pos / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/pos_kassentag.py"
+          ],
+          "written_by": [
+            "app/services/pos_kassentag.py"
+          ]
+        },
+        "pos_klaerfaelle": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "beleg_id",
+              "nullable": true,
+              "type": "uuid"
+            },
+            {
+              "name": "offline_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "anlass",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "text",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "erstellt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "erledigt_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "erledigt_von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "erledigung",
+              "nullable": true,
+              "type": "text"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_pos / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/pos_notbetrieb.py"
+          ],
+          "written_by": [
+            "app/services/pos_notbetrieb.py"
+          ]
+        },
         "pos_tagesabschluesse": {
           "columns": [
             {
@@ -49556,6 +49797,106 @@
               "name": "updated_at",
               "nullable": true,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "z_nr",
+              "nullable": true,
+              "type": "integer"
+            },
+            {
+              "name": "simuliert",
+              "nullable": false,
+              "type": "boolean"
+            },
+            {
+              "name": "anfangsbestand",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "umsatz_bar",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "umsatz_karte",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "einlagen",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "entnahmen",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "soll_bestand",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "gezaehlt",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "differenz",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "karte_abgerechnet",
+              "nullable": true,
+              "type": "numeric"
+            },
+            {
+              "name": "begruendung",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "zaehlung",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "vorgaenge",
+              "nullable": true,
+              "type": "integer"
+            },
+            {
+              "name": "steuern",
+              "nullable": true,
+              "type": "jsonb"
+            },
+            {
+              "name": "abgeschlossen_von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "abgeschlossen_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "journal_id",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "gutscheine_ausgegeben",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "gutscheine_eingeloest",
+              "nullable": false,
+              "type": "numeric"
             }
           ],
           "foreign_keys": [],
@@ -49566,11 +49907,13 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/kasse_tagesabschluss.py",
-            "app/api/v1/endpoints/pos_payments.py"
+            "app/api/v1/endpoints/pos_payments.py",
+            "app/services/finance_read_model_service.py",
+            "app/services/fiscalization/service.py",
+            "app/services/pos_kassentag.py"
           ],
           "written_by": [
-            "app/api/v1/endpoints/kasse_tagesabschluss.py"
+            "app/services/pos_kassentag.py"
           ]
         },
         "pos_tagesabschluss_log": {
@@ -49617,6 +49960,58 @@
           "placement": "native",
           "primary_key": [
             "id"
+          ]
+        },
+        "pos_tse_ausfaelle": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "kasse",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "beginn",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "ende",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "grund",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "vorgaenge",
+              "nullable": false,
+              "type": "integer"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_pos / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/fiscalization/service.py"
+          ],
+          "written_by": [
+            "app/services/fiscalization/service.py"
           ]
         },
         "promotions": {
