@@ -10,6 +10,7 @@ import { errorMessage } from '@/lib/record-utils'
 import { bonDrucker } from '@/lib/services/bon-druck'
 import { Feld } from './dialoge'
 import { ausCent, cent, eingabe, euro, posApi, type Kassenbewegung, type KassentagStand, type Tagesabschluss } from './pos-api'
+import { schubladeAuf } from './schublade'
 
 const tagText = (datum: string): string => new Date(`${datum}T12:00:00`).toLocaleDateString('de-DE')
 const STUECKELUNG = ['200', '100', '50', '20', '10', '5', '2', '1', '0.50', '0.20', '0.10', '0.05', '0.02', '0.01']
@@ -124,6 +125,7 @@ function Bewegungen({ kassentag, bewegungen, darf }: { kassentag: Kassentag; bew
       art: weg.art, zweck: weg.zweck, betrag: wert, grund: grund.trim(), vorgang: vorgang.current }))
     if (!stand) return
     toast.success(`${weg.titel} gebucht.`)
+    void schubladeAuf() // Einlage und Entnahme sind Bargeld: das Geld kommt in die Schublade oder aus ihr
     setWeg(null)
     setBetrag('')
   }

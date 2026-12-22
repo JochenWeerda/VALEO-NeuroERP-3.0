@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1090,
-    "screens_with_actions": 501,
+    "actions": 1089,
+    "screens_with_actions": 500,
     "domains": 52
   },
   "actions": [
@@ -22099,27 +22099,6 @@
       "required_data": [],
       "source": {
         "screenId": "portal/zertifikate",
-        "actionKey": "export",
-        "commandEndpoint": null,
-        "navigationRoute": null,
-        "command": "list.exportCsv",
-        "method": null,
-        "dangerLevel": "safe"
-      }
-    },
-    {
-      "id": "mask:pos/customer-display:export",
-      "label": "CSV-Export",
-      "description": "CSV-Export (pos/customer-display)",
-      "category": "mask-action",
-      "domain": "pos",
-      "mask": "pos/customer-display",
-      "intent_phrases": [
-        "CSV-Export"
-      ],
-      "required_data": [],
-      "source": {
-        "screenId": "pos/customer-display",
         "actionKey": "export",
         "commandEndpoint": null,
         "navigationRoute": null,

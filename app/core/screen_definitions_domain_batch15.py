@@ -8,7 +8,7 @@ from app.core.screen_definitions_finance_capture import build_debtor_capture
 from app.core.screen_definitions_feed_workbench import build_feed_workbench
 from app.core.screen_definitions_stamm import build_feed_einzel_create, build_feed_misch_create
 
-from app.core.screen_definitions_pos_workbench import build_pos_terminal
+from app.core.screen_definitions_pos_workbench import build_pos_kundendisplay, build_pos_terminal
 from app.core.screen_definitions_intake_weighing import build_scale_create, build_weighing_tickets
 
 from app.core.cockpit_overview_parent import (
@@ -1596,25 +1596,6 @@ def build_portal_zertifikate_screen_definition() -> dict[str, Any]:
         prompts=["Zeige meine Zertifikate.", "Filtere die Zertifikate."],
         bundle="portal",
         no_workflow="Das Portal zeigt nur dem Kundenkonto zugeordnete Zertifikate; ein Detailweg braucht eine gesicherte Dokumentzuordnung.",
-    )
-
-
-def build_pos_customer_display_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
-    return build_stamm_list_screen(
-        screen_id="pos/customer-display",
-        domain="pos",
-        title="Customer display",
-        subtitle="pos",
-        endpoint="/api/v1/pos/dsfinvk/export",
-        row_route=None,
-        columns=columns,
-        actions=[stamm_list_export_action()],
-        row_actions=[],
-        purpose="Customer display im pos-Bereich finden und auswerten.",
-        prompts=["Zeige Customer display.", _FILTER_LIST_PROMPT],
-        bundle="pos",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
     )
 
 
@@ -3397,7 +3378,7 @@ BATCH15_SCREEN_BUILDERS: dict[str, Any] = {
     "portal/rationsoptimierung": build_portal_rationsoptimierung_screen_definition,
     "portal/whatsapp-simulator": build_portal_whatsapp_simulator_screen_definition,
     "portal/zertifikate": build_portal_zertifikate_screen_definition,
-    "pos/customer-display": build_pos_customer_display_screen_definition,
+    "pos/customer-display": build_pos_kundendisplay,
     "pos/gift-cards": build_pos_gift_cards_screen_definition,
     "pos/promotionen": build_pos_promotionen_screen_definition,
     "pos/rabatte": build_pos_rabatte_screen_definition,

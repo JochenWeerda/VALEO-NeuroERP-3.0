@@ -120,6 +120,15 @@ Steuerberatung und echter TSE bleibt Freigabekriterium.
     Trigger `pos_gutschein_fest`). Der Restwert ist die Summe. Das Brutto je Satz der TSE fuehrt Gutscheine unter eigenen
     Schluesseln; der Tagesabschluss bucht Verkauf und Einloesung auf das Gutscheinkonto (SKR 03: 1700), Umsatz ist nur
     die Ware.
+27. **Die Kundenanzeige ist ein zweites Fenster desselben Browsers** (ScreenDefinition `pos/customer-display`). Die
+    Kasse schickt ihren Stand ueber einen Kanal des Browsers (`BroadcastChannel`, je Mandant). Die Anzeige liest nichts
+    vom Server und schreibt nichts. Rueckgaben und Stornos erscheinen nicht.
+28. **Die Schublade oeffnet nur mit Bargeld**: Barzahlung, Barerstattung, Einlage, Entnahme. Der Impuls geht ueber den
+    verbundenen Bondrucker (ESC/POS). Ohne Bondrucker meldet die Kasse das, statt eine Oeffnung vorzutaeuschen.
+    Eine Oeffnung ohne Vorgang gibt es nicht.
+29. **Das Kartenterminal bleibt eigenstaendig** (Bestaetigung von Hand wie in K2). Die Belegnummer des Terminals kann
+    mitgegeben werden, sie steht an der Kartenzahlung und auf dem Bon, nicht auf der TSE. Eine Anbindung (ZVT, O.P.I.)
+    braucht einen Treiber am Kassenplatz und ist ein eigener Schritt.
 
 ## Schritte
 

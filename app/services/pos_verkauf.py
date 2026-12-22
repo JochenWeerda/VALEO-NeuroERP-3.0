@@ -72,6 +72,8 @@ def zahlung_gespeichert(art: str, betrag: Decimal) -> dict[str, Any]:
 def zahlung_gelesen(z: dict[str, Any]) -> tuple[str, Decimal]:
     art = f"{GUTSCHEIN}:{z['code']}" if z["art"] == GUTSCHEIN else str(z["art"])
     return art, Decimal(str(z["betrag"]))
+
+
 MAX_POSITIONEN = 200
 MAX_KACHELN = 24
 #: Pflichtangaben des Verkaeufers auf dem Bon (§ 6 Satz 1 Nr. 1 KassenSichV), gepflegt am Mandanten.
@@ -379,7 +381,8 @@ class KassenVerkauf:
             "netto": v * Decimal(str(kopf["total_net"] or 0)), "steuer": v * Decimal(str(kopf["total_tax"] or 0)),
             "gesamt": v * Decimal(str(kopf["total_gross"] or 0)),
             "zahlungen": [{"art": z["art"], "betrag": v * Decimal(z["betrag"]),
-                           **({"code": z["code"]} if z.get("code") else {})} for z in kasse.get("zahlungen") or []],
+                           **{f: z[f] for f in ("code", "terminal_beleg") if z.get(f)}}
+                          for z in kasse.get("zahlungen") or []],
             "gegeben": kasse.get("gegeben"), "rueckgeld": kasse.get("rueckgeld"),
             "sachkunde": {"erforderlich": sachkunde["erforderlich"], "erfuellt": sachkunde["erfuellt"],
                           "positionen": sachkunde["positionen"]},
@@ -578,8 +581,17 @@ class KassenVerkauf:
         for art, betrag in zeilen:  # gesperrt bis zur Signatur; scheitert sie, rollt die Abbuchung mit zurueck
             if ist_gutschein(art):
                 gutscheine.einloesen(art.split(":", 1)[1], betrag, doc_id)
+        gespeichert = [zahlung_gespeichert(art, betrag) for art, betrag in zeilen]
+        # Belegnummer des Kartenterminals (von Hand, K6b): steht auf dem Bon und hilft beim Kassenschnitt.
+        terminal = iter([str(z.get("terminal_beleg") or "").strip()[:40] or None
+                         for z in zahlungen if str(z.get("art")) == "karte"])
+        for z in gespeichert:
+            if z["art"] == "karte":
+                beleg = next(terminal, None)
+                if beleg:
+                    z["terminal_beleg"] = beleg
         self._kasse_merken(doc_id, {
-            "zahlungen": [zahlung_gespeichert(art, betrag) for art, betrag in zeilen],
+            "zahlungen": gespeichert,
             "gegeben": str(gegeben) if gegeben is not None else None, "rueckgeld": str(rueckgeld)})
         ergebnis = self.fiskal.finish(self._kommando(doc_id, zeilen, str(kopf["doc_number"])), bei_ausfall=True)
         if ergebnis.state not in ("FINISHED", AUSFALL):

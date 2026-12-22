@@ -69,7 +69,10 @@ export function bonZeilen(b: BonBeleg, { nachdruck = false }: Druckart = {}): Bo
   }
   trenner()
   zeilen.push({ art: 'summe', links: 'Summe EUR', rechts: betrag(b.gesamt) })
-  for (const z of b.zahlungen) paar(z.code ? `${ZAHLART[z.art] ?? z.art} ${z.code}` : ZAHLART[z.art] ?? z.art, betrag(z.betrag))
+  for (const z of b.zahlungen) {
+    paar(z.code ? `${ZAHLART[z.art] ?? z.art} ${z.code}` : ZAHLART[z.art] ?? z.art, betrag(z.betrag))
+    if (z.terminal_beleg) zeilen.push({ art: 'zeile', links: `  Terminal-Beleg ${z.terminal_beleg}` })
+  }
   if (b.gegeben !== null) {
     paar('Bar erhalten', betrag(b.gegeben))
     paar('Rückgeld', betrag(b.rueckgeld))
@@ -334,6 +337,21 @@ export class BonDrucker {
 
   druckeGutschein(g: GutscheinDruck, art?: Druckart): Promise<void> {
     return this.ausgeben(gutscheinStueck(g, art))
+  }
+
+  /**
+   * Schublade am Bondrucker öffnen (ESC p, Anschluss 2, 50 ms an, 250 ms aus). `false` ohne verbundenen Bondrucker:
+   * Der Browserdruck kann keine Schublade öffnen, das sagt die Kasse statt eine Öffnung vorzutäuschen.
+   */
+  async schubladeOeffnen(): Promise<boolean> {
+    if (!this.sende) return false
+    try {
+      await this.sende(new Uint8Array([ESC, 0x70, 0, 25, 125]))
+      return true
+    } catch (fehler) {
+      this.sende = null
+      throw fehler
+    }
   }
 
   private async ausgeben(stueck: Druckstueck): Promise<void> {

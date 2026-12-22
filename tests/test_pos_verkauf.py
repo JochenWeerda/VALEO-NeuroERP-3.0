@@ -236,6 +236,17 @@ def test_geteilte_zahlung(k):
     assert _fiskal(k, bon)["payment_breakdown"] == {"BAR": "10", "KARTE": "9.96"}
 
 
+def test_belegnummer_des_kartenterminals_steht_am_bon(k):
+    """K6b: Die Nummer vom Terminalstreifen wird von Hand mitgegeben und nur an der Kartenzahlung gefuehrt."""
+    bon = _beginnen(k, ("SYN-ZANGE", 2))
+    fertig = k["kasse"].abschliessen(bon["id"], [
+        {**_bar("10")[0], "terminal_beleg": "ignoriert"},
+        {"art": "karte", "betrag": D("9.96"), "terminal_beleg": "  004711  "}], D("10"))
+    assert "terminal_beleg" not in fertig["zahlungen"][0]
+    assert fertig["zahlungen"][1]["terminal_beleg"] == "004711"
+    assert _fiskal(k, bon)["payment_breakdown"] == {"BAR": "10", "KARTE": "9.96"}  # die TSE kennt keine Terminalnummer
+
+
 def test_ohne_eingerichtete_tse_entsteht_kein_bon(k, monkeypatch):
     # Ein Ausfall der TSE haelt den Verkauf nicht auf (test_pos_notbetrieb); eine falsch eingerichtete Kasse schon.
     def falsch(self, command):
