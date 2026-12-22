@@ -21,6 +21,13 @@ Klaerungen statt stiller Zuordnung: Anzahlungsschluessel nicht freigegeben, ande
 unbekannt oder einer Kz 41/42 zugeordnet (Abweichung an der Position; im Dreiecksgeschaeft sperrt sie die Freigabe).
 Die Voranmeldung meldet jede gebuchte Anzahlungsrechnung, die ein Kz-41/42-Erloeskonto beruehrt.
 
+## Meldezeitraum der Kz 42
+
+Kz 42 folgt dem Ausfuehrungsmonat (§ 18b Satz 3 UStG), nicht der Buchungsperiode; die Buchung bleibt im
+Rechnungsmonat. Quelle sind die ZM-Nachweise einschliesslich Berichtigungen und Entgeltaenderungen. Betraege ohne
+Ausfuehrungsnachweis stehen nicht in Kz 42, sondern als Klaerung im Buchungsmonat und im Monat davor. Abweichungen
+zwischen Buchung und Nachweis (z. B. Storno) sind ebenfalls Klaerungen.
+
 ## Buchhalterische Verrechnung und E-Rechnung (umgesetzt 07.12.2026)
 
 Beim Buchen der Schlussrechnung (`anzahlung.verrechnung`, eine Quelle fuer Buchung und E-Rechnung):

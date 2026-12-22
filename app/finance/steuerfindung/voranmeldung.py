@@ -152,6 +152,92 @@ def _steuerkonten_aus_schluesseln(db: Session, tenant_id: str, beginn: date, end
     return {str(konto).strip() for zeile in zeilen for konto in zeile if konto and str(konto).strip()}
 
 
+def _folgemonat(periode: str) -> str:
+    jahr, monat = int(periode[:4]), int(periode[5:7])
+    return f"{jahr + monat // 12:04d}-{monat % 12 + 1:02d}"
+
+
+def _kz42_dreieck(db: Session, tenant_id: str, ps: list[str], konten: set[str]) -> tuple[Decimal, list[str]]:
+    """Kz 42 nach Ausfuehrungsmonat (§ 18b Satz 3 UStG) aus den ZM-Nachweisen, dazu der Abgleich mit der Fibu.
+
+    Unbestaetigte Rechnungen erscheinen auch im Monat vor ihrer Buchung als Klaerung: dort fehlt der Umsatz, wenn die
+    Rechnung erst im Folgemonat der Ausfuehrung gestellt wurde.
+    """
+    from app.finance.steuerfindung.zusammenfassende_meldung import _meldedaten
+
+    betrag = sum((z.bemessungsgrundlage for z in _meldedaten(db, tenant_id, ps)[1] if z.meldeart == "dreieck"), NULL)
+    if not konten:
+        return NULL, [f"Kennzahl 42: {betrag:.2f} EUR Dreiecksgeschaefte sind nach Ausfuehrungsmonat zu melden, im "
+                      "Zeitraum ist aber keine Steuerzuordnung mit Kennzahl 42 freigegeben."] if betrag else []
+
+    werte = {"t": tenant_id, "ps": ps, "fenster": [*ps, _folgemonat(ps[-1])], "konten": sorted(konten),
+             "vortrag": SALDENVORTRAG}
+    belege = db.execute(text("""
+        WITH buchungen AS (
+            SELECT p.header_id, je.period, jel.credit_amount - jel.debit_amount AS betrag
+            FROM (SELECT DISTINCT tenant_id, header_id, journal_entry_id FROM domain_docflow.document_postings) p
+            JOIN domain_erp.journal_entries je ON je.tenant_id = p.tenant_id AND je.id = p.journal_entry_id
+            JOIN domain_erp.journal_entry_lines jel ON jel.journal_entry_id = je.id
+            JOIN domain_erp.chart_of_accounts coa ON coa.id = jel.account_id AND coa.tenant_id = je.tenant_id
+            WHERE p.tenant_id = :t AND je.status IN ('posted', 'reversed') AND coa.account_number = ANY(:konten)
+        ), gebucht AS (
+            SELECT header_id, SUM(betrag) AS betrag, MIN(period) AS periode,
+                   bool_or(period = ANY(:fenster)) AS im_fenster
+            FROM buchungen GROUP BY header_id
+        ), nachweise AS (
+            SELECT n.position_id, COALESCE(b.meldeart, n.meldeart) AS meldeart,
+                   COALESCE(b.meldemonat, n.meldemonat) AS meldemonat,
+                   COALESCE(b.bemessungsgrundlage, n.bemessungsgrundlage) AS betrag
+            FROM domain_erp.zm_belegnachweise n
+            LEFT JOIN LATERAL (
+                SELECT meldeart, meldemonat, bemessungsgrundlage FROM domain_erp.zm_belegberichtigungen
+                WHERE tenant_id = n.tenant_id AND position_id = n.position_id ORDER BY version DESC LIMIT 1
+            ) b ON true
+            WHERE n.tenant_id = :t
+            UNION ALL
+            SELECT e.aenderung_position_id, COALESCE(b.meldeart, e.meldeart), e.meldemonat, e.differenz
+            FROM domain_erp.zm_entgeltaenderungen e
+            LEFT JOIN LATERAL (
+                SELECT meldeart FROM domain_erp.zm_belegberichtigungen
+                WHERE tenant_id = e.tenant_id AND position_id = e.position_id ORDER BY version DESC LIMIT 1
+            ) b ON true
+            WHERE e.tenant_id = :t
+        ), bestaetigt AS (
+            SELECT i.header_id, SUM(n.betrag) AS betrag, bool_or(n.meldemonat = ANY(:ps)) AS im_zeitraum
+            FROM nachweise n
+            JOIN domain_docflow.document_items i ON i.tenant_id = :t AND i.id = n.position_id
+            WHERE n.meldeart = 'dreieck' GROUP BY i.header_id
+        )
+        SELECT h.doc_number, g.periode, COALESCE(g.betrag, 0) AS gebucht, COALESCE(n.betrag, 0) AS bestaetigt,
+               n.header_id IS NOT NULL AS hat_nachweis
+        FROM gebucht g FULL JOIN bestaetigt n ON n.header_id = g.header_id
+        JOIN domain_docflow.document_headers h ON h.tenant_id = :t AND h.id = COALESCE(g.header_id, n.header_id)
+        WHERE (g.im_fenster OR n.im_zeitraum) AND COALESCE(g.betrag, 0) <> COALESCE(n.betrag, 0)
+        ORDER BY 2, 1
+    """), werte).all()
+    klaerungen = [
+        f"Kennzahl 42: Beleg {nummer} (gebucht {periode or '-'}) weicht vom Nachweis ab - gebucht {gebucht:.2f}, für die "
+        f"ZM bestätigt {bestaetigt:.2f} EUR. Restbetrag, Storno oder Berichtigung klären." if hat_nachweis else
+        f"Kennzahl 42: Für Beleg {nummer} (gebucht {periode}, {gebucht:.2f} EUR) fehlt der Ausführungsnachweis - "
+        "Meldemonat nach § 18b Satz 3 UStG nicht bestimmbar, Betrag nicht in Kennzahl 42 enthalten."
+        for nummer, periode, gebucht, bestaetigt, hat_nachweis in belege
+    ]
+    ohne_beleg = db.execute(text("""
+        SELECT je.period, SUM(jel.credit_amount - jel.debit_amount)
+        FROM domain_erp.journal_entry_lines jel
+        JOIN domain_erp.journal_entries je ON je.id = jel.journal_entry_id
+        JOIN domain_erp.chart_of_accounts coa ON coa.id = jel.account_id AND coa.tenant_id = je.tenant_id
+        WHERE je.tenant_id = :t AND je.status IN ('posted', 'reversed') AND je.period = ANY(:ps)
+          AND je.source IS DISTINCT FROM :vortrag AND coa.account_number = ANY(:konten)
+          AND NOT EXISTS (SELECT 1 FROM domain_docflow.document_postings p
+                          WHERE p.tenant_id = je.tenant_id AND p.journal_entry_id = je.id)
+        GROUP BY je.period HAVING SUM(jel.credit_amount - jel.debit_amount) <> 0 ORDER BY 1
+    """), werte).all()
+    klaerungen += [f"{periode}: Kennzahl 42: {summe:.2f} EUR sind ohne Beleg gebucht - ohne Ausführungsnachweis nicht in "
+                   "Kennzahl 42 enthalten." for periode, summe in ohne_beleg]
+    return betrag, klaerungen
+
+
 def berechne(db: Session, tenant_id: str, zeitraum: str) -> Voranmeldung:
     """Voranmeldung des Zeitraums (``YYYY-MM`` oder ``YYYY-Qn``) nach den freigegebenen Zuordnungen."""
     ps = perioden(zeitraum)
@@ -163,6 +249,7 @@ def berechne(db: Session, tenant_id: str, zeitraum: str) -> Voranmeldung:
     perioden_ohne_freigabe: list[str] = []
     plausibel: dict[str, list[tuple[str, date]]] = {}
     kz_41_42: set[str] = set()
+    kz_42_konten: set[str] = set()
 
     for periode in ps:
         am = _monatserster(periode)
@@ -179,6 +266,8 @@ def berechne(db: Session, tenant_id: str, zeitraum: str) -> Voranmeldung:
                     erloeskonten.add(konto)
                     if ziel.kennzahl in ("41", "42"):
                         kz_41_42.add(konto)
+                    if ziel.kennzahl == "42":
+                        kz_42_konten.add(konto)
             if z["richtung"] == "verkauf" and kategorie(z["kategorie"]).art == Art.STEUERPFLICHTIG and z.get("kz_bemessung"):
                 plausibel.setdefault(z["kz_bemessung"], []).append((z["kategorie"], am))
         salden = kontensalden(db, tenant_id, [periode])
@@ -213,6 +302,17 @@ def berechne(db: Session, tenant_id: str, zeitraum: str) -> Voranmeldung:
     from app.finance.steuerfindung.anzahlung import ustva_klaerungen
 
     klaerungen += ustva_klaerungen(db, tenant_id, ps, kz_41_42)
+
+    # Kz 42 folgt dem Ausfuehrungsmonat, nicht der Buchungsperiode; die Fibu-Buchung bleibt im Rechnungsmonat.
+    if freigegeben_gesamt:
+        kz42, kz42_klaerungen = _kz42_dreieck(db, tenant_id, ps, kz_42_konten)
+        klaerungen += kz42_klaerungen
+        gebucht = (zeilen.pop("42", None) or {}).get("bemessung") or NULL
+        umsatz_netto += kz42 - gebucht
+        if kz42:
+            zeilen["42"] = {"bemessung": kz42, "steuer": None, "konten": set(kz_42_konten),
+                            "kategorien": {"EU_TRIANGULAR_INTERMEDIARY_SALE"}}
+
     if not freigegeben_gesamt:
         hinweise.append("Keine freigegebene Steuerzuordnung im Zeitraum - die Voranmeldung nach Steuerzuordnungen ist "
                         "nicht aktiv. Massgeblich bleibt die Vorberechnung nach Steuerschluesseln.")

@@ -215,7 +215,11 @@ def test_20_ustva_kz42_kz69_kz66_ueber_freigegebene_zuordnungen():
                                                      "t": t, "s": Decimal(soll), "h": Decimal(haben)})
             va = voranmeldung.berechne(db, t, "2026-11")
             kz = {z.kennzahl: z for z in va.zeilen}
-            assert kz["42"].bemessungsgrundlage == Decimal("1000.00") and kz["42"].steuer is None
+            # Handbuchung ohne Beleg und Ausfuehrungsnachweis: Meldemonat unbekannt (§ 18b Satz 3 UStG), also Klaerung.
+            # Den Betrag in Kz 42 mit Nachweis prueft tests/test_e2e_steuerkette.py.
+            assert "42" not in kz and va.umsatz_netto == Decimal("0.00")
+            (klaerung,) = va.klaerungen
+            assert "Kennzahl 42" in klaerung and "1000.00" in klaerung and "ohne Beleg" in klaerung
             assert kz["69"].steuer == Decimal("95.00") and kz["66"].steuer == Decimal("95.00")
             assert va.zahllast == Decimal("0.00")  # Steuer nach § 25b Abs. 2 und Vorsteuer heben sich auf
         finally:

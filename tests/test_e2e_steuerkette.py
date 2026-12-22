@@ -128,6 +128,22 @@ def _freigeben_und_buchen(db, t, beleg, akteur="e2e"):
     return svc.fetch_header(beleg)
 
 
+def _gegenbuchung(db, t, buchung):
+    from sqlalchemy import text
+
+    neu = str(uuid.uuid4())
+    db.execute(text("INSERT INTO domain_erp.journal_entries (id, tenant_id, entry_number, entry_date, posting_date, "
+                    "document_number, document_type, description, status, period) SELECT :neu, tenant_id, :nr, "
+                    "entry_date, posting_date, document_number, 'storno', 'Gegenbuchung', 'posted', period "
+                    "FROM domain_erp.journal_entries WHERE id = :alt"),
+               {"neu": neu, "alt": buchung, "nr": f"G-{neu[:8]}"})
+    db.execute(text("INSERT INTO domain_erp.journal_entry_lines (id, journal_entry_id, account_id, line_number, "
+                    "tenant_id, debit_amount, credit_amount) SELECT gen_random_uuid(), :neu, account_id, line_number, "
+                    "tenant_id, credit_amount, debit_amount FROM domain_erp.journal_entry_lines "
+                    "WHERE journal_entry_id = :alt"), {"neu": neu, "alt": buchung})
+    return neu
+
+
 def _salden(db, t, periode):
     from sqlalchemy import text
 
@@ -209,6 +225,13 @@ def test_e2e_einkauf_anzahlung_dreieck_schlussrechnung_kosit_fibu_zahlung_zm_ust
     assert salden["8130"] == D("-1000.00") and salden.get("1719", D(0)) == D(0)
     assert salden.get("1400", D(0)) == D(0) and salden["1200"] == D("1000.00")
 
+    # 8a. Ohne Ausfuehrungsnachweis: nirgends in Kz 42, Klaerung im Buchungsmonat und im Monat davor.
+    for monat in ("2026-11", "2026-12"):
+        offen_va = voranmeldung.berechne(db, t, monat)
+        assert "42" not in {z.kennzahl for z in offen_va.zeilen}
+        (klaerung,) = offen_va.klaerungen
+        assert vk_nr in klaerung and "Ausführungsnachweis" in klaerung and "1000.00" in klaerung
+
     # 9. ZM: Dreieck im Ausfuehrungsmonat (November), Anzahlungszeile abgelehnt.
     request = SimpleNamespace(state=SimpleNamespace(token_claims={"sub": "e2e"}))
     from app.api.v1.endpoints import zusammenfassende_meldung as api
@@ -226,12 +249,54 @@ def test_e2e_einkauf_anzahlung_dreieck_schlussrechnung_kosit_fibu_zahlung_zm_ust
     stand = api.meldestand_festhalten(zm.ZmMeldestandIn(zeitraum="2026-Q4", begruendung="E2E Q4"), request, t, db)
     assert api.meldestand_export(stand.id, t, db).meldungsart == "erstmeldung"
 
-    # 10. UStVA: Kz 42 = Gesamtentgelt im Dezember (Buchung der Schlussrechnung), keine Anzahlung in Kz 42.
-    va_okt = voranmeldung.berechne(db, t, "2026-10")
-    assert "42" not in {z.kennzahl for z in va_okt.zeilen} and not va_okt.klaerungen
-    va = voranmeldung.berechne(db, t, "2026-12")
-    kz = {z.kennzahl: z for z in va.zeilen}
-    assert kz["42"].bemessungsgrundlage == D("1000.00") and kz["42"].steuer is None and va.klaerungen == []
+    # 10. UStVA: Kz 42 im Ausfuehrungsmonat November (§ 18b Satz 3 UStG); die Buchung bleibt im Dezember.
+    def kz42(zeitraum):
+        va = voranmeldung.berechne(db, t, zeitraum)
+        assert va.klaerungen == []
+        betrag = next((z.bemessungsgrundlage for z in va.zeilen if z.kennzahl == "42"), D(0))
+        assert va.umsatz_netto == betrag and va.zahllast == D(0)
+        return betrag
+
+    assert [kz42(z) for z in ("2026-10", "2026-11", "2026-12", "2026-Q4")] == [D(0), D(1000), D(0), D(1000)]
+    assert db.execute(text("SELECT je.period FROM domain_docflow.document_postings p JOIN domain_erp.journal_entries je "
+                           "ON je.id = p.journal_entry_id WHERE p.header_id = :h"), {"h": vk}).scalars().all() == ["2026-12"]
+    assert _salden(db, t, "2026-11").get("8130", D(0)) == D(0) and _salden(db, t, "2026-12")["8130"] == D("-1000.00")
+
+    # 10a. Berichtigter Meldemonat (Oktober) und abweichender Betrag schlagen auf die UStVA durch.
+    def berichtige(monat, betrag):
+        zm.beleg_berichtigen(db, t, vk_pos, zm.ZmBelegberichtigung(
+            ust_id=C, meldeart="dreieck", meldemonat=monat, bemessungsgrundlage=D(betrag), nachweisreferenz="E2E",
+            begruendung="Berichtigung", frist_ausnahme="Synthetischer Testfall ohne Frist"), "e2e")
+
+    with db.begin_nested() as punkt:
+        berichtige("2026-10", "1000")
+        assert [kz42(z) for z in ("2026-10", "2026-11", "2026-12")] == [D(1000), D(0), D(0)]
+        berichtige("2026-11", "900")
+        (abweichung,) = voranmeldung.berechne(db, t, "2026-11").klaerungen
+        assert vk_nr in abweichung and "900.00" in abweichung
+        punkt.rollback()
+
+    # 10b. Storno nach der Bestaetigung: Kz 42 bleibt bis zur ZM-Berichtigung stehen, aber nie ohne Klaerung.
+    with db.begin_nested() as punkt:
+        vk_buchung = db.execute(text("SELECT journal_entry_id FROM domain_docflow.document_postings WHERE header_id = :h"),
+                                {"h": vk}).scalar()
+        storno = _gegenbuchung(db, t, vk_buchung)
+        db.execute(text("INSERT INTO domain_docflow.document_postings (id, tenant_id, header_id, posting_type, "
+                        "journal_entry_id, amount, currency, idempotency_key, posted_at) VALUES (gen_random_uuid(), :t, "
+                        ":h, 'reverse', :je, 1000, 'EUR', 'e2e-storno', now())"), {"t": t, "h": vk, "je": storno})
+        for monat in ("2026-11", "2026-12"):
+            (abweichung,) = voranmeldung.berechne(db, t, monat).klaerungen
+            assert "gebucht 0.00" in abweichung and "Storno" in abweichung
+        berichtige("2026-11", "0")
+        assert [kz42(z) for z in ("2026-11", "2026-12")] == [D(0), D(0)]
+        punkt.rollback()
+
+    # 10c. Direktbuchung ohne Beleg: nicht in Kz 42, aber sichtbar.
+    with db.begin_nested() as punkt:
+        _gegenbuchung(db, t, vk_buchung)
+        (direkt,) = voranmeldung.berechne(db, t, "2026-12").klaerungen
+        assert "ohne Beleg" in direkt and "-1000.00" in direkt
+        punkt.rollback()
 
     # 11. Periodenabschluss: Oktober gesperrt - eine spaete Zahlung in die Periode wird weder gebucht noch ausgeziffert.
     from app.services.finance_clearing_service import ClearingError
