@@ -18,7 +18,53 @@
       "control": "pillow_imagemath_unreachable",
       "evidence_sha256": {
         "requirements.txt": "f88c0e6a4816dce7a3d660e4618ac3672af18447e8e8bd07c2029d91a7f9fdce",
-        "scripts/security_dependency_gate.py": "a0e032c5531b8d77539a68ed1208f5294d31820dc238d81af0695d656750e4b0"
+        "services/crm-ai/requirements.txt": "184dac0cb492694f1b7e61a47eac22aaa00e0144db5a8ed8bea3d0317bcd7414",
+        "services/crm-analytics/requirements.txt": "25fa2427080fa4d4c0b9aacecd0b8f742cd7398f53ad07cbc8f38ebcff7f73a7",
+        "scripts/security_dependency_gate.py": "bc1d7e458f752d9dc3f5f93be3e7bffcb7eaf329ae40f31cb4c1438a2086e21d"
+      }
+    },
+    {
+      "manifest": "services/crm-ai/requirements.txt",
+      "package": "pillow",
+      "version": "13.0.0",
+      "advisory": "CVE-2026-137940",
+      "decision": "not_affected",
+      "exploitability": "unreachable",
+      "owner": "VALEO Security Maintainer",
+      "reason": "The advisory requires PIL.ImageMath integer division or modulo on a crafted mode-I image; repository production and operational Python contain no ImageMath path.",
+      "sources": [
+        "https://github.com/advisories/GHSA-rr9w-vmjp-9cg9"
+      ],
+      "reviewed_on": "2026-12-22",
+      "review_by": "2027-01-21",
+      "control": "pillow_imagemath_unreachable",
+      "evidence_sha256": {
+        "requirements.txt": "f88c0e6a4816dce7a3d660e4618ac3672af18447e8e8bd07c2029d91a7f9fdce",
+        "services/crm-ai/requirements.txt": "184dac0cb492694f1b7e61a47eac22aaa00e0144db5a8ed8bea3d0317bcd7414",
+        "services/crm-analytics/requirements.txt": "25fa2427080fa4d4c0b9aacecd0b8f742cd7398f53ad07cbc8f38ebcff7f73a7",
+        "scripts/security_dependency_gate.py": "bc1d7e458f752d9dc3f5f93be3e7bffcb7eaf329ae40f31cb4c1438a2086e21d"
+      }
+    },
+    {
+      "manifest": "services/crm-analytics/requirements.txt",
+      "package": "pillow",
+      "version": "13.0.0",
+      "advisory": "CVE-2026-137940",
+      "decision": "not_affected",
+      "exploitability": "unreachable",
+      "owner": "VALEO Security Maintainer",
+      "reason": "The advisory requires PIL.ImageMath integer division or modulo on a crafted mode-I image; repository production and operational Python contain no ImageMath path.",
+      "sources": [
+        "https://github.com/advisories/GHSA-rr9w-vmjp-9cg9"
+      ],
+      "reviewed_on": "2026-12-22",
+      "review_by": "2027-01-21",
+      "control": "pillow_imagemath_unreachable",
+      "evidence_sha256": {
+        "requirements.txt": "f88c0e6a4816dce7a3d660e4618ac3672af18447e8e8bd07c2029d91a7f9fdce",
+        "services/crm-ai/requirements.txt": "184dac0cb492694f1b7e61a47eac22aaa00e0144db5a8ed8bea3d0317bcd7414",
+        "services/crm-analytics/requirements.txt": "25fa2427080fa4d4c0b9aacecd0b8f742cd7398f53ad07cbc8f38ebcff7f73a7",
+        "scripts/security_dependency_gate.py": "bc1d7e458f752d9dc3f5f93be3e7bffcb7eaf329ae40f31cb4c1438a2086e21d"
       }
     }
   ]

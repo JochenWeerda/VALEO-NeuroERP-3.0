@@ -550,11 +550,19 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
 
-      - name: pip-audit
+      - name: pip-audit with reviewed reachability gate
         run: |
           python -m pip install --upgrade pip
           pip install pip-audit
-          pip-audit -r requirements.txt
+          set +e
+          pip-audit -r requirements.txt --format json --output pip-audit-report.json
+          scanner_exit=$?
+          set -e
+          echo "pip-audit scanner exit: $scanner_exit"
+          python scripts/security_dependency_gate.py \
+            --report pip-audit-report.json \
+            --manifest requirements.txt \
+            --output dependency-decision.json
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -576,12 +584,14 @@ jobs:
           set -e
           node scripts/check_npm_backport_audit.cjs npm-audit-report.json "$audit_exit" npm-backport-decision.json
 
-      - name: Upload Node audit evidence
+      - name: Upload dependency audit evidence
         uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: quality-node-audit-report
+          name: quality-dependency-audit-report
           path: |
+            pip-audit-report.json
+            dependency-decision.json
             npm-audit-report.json
             npm-backport-decision.json
 

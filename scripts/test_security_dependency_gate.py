@@ -113,10 +113,11 @@ class PillowGateTests(unittest.TestCase):
         (self.root / "app/image_export.py").write_text("from PIL import Image\n", encoding="utf-8")
         (self.root / "requirements.txt").write_text("Pillow==13.0.0\n", encoding="utf-8")
         (self.root / "scripts/security_dependency_gate.py").write_text("# reviewed control\n", encoding="utf-8")
+        self.manifest = "requirements.txt"
         self.report = {"dependencies": [{"name": "pillow", "version": "13.0.0", "vulns": [
             {"id": "GHSA-rr9w-vmjp-9cg9", "aliases": ["CVE-2026-137940"], "fix_versions": []}]}]}
         self.policy = {"schema_version": 1, "decisions": [{
-            "manifest": "requirements.txt", "package": "pillow", "version": "13.0.0",
+            "manifest": self.manifest, "package": "pillow", "version": "13.0.0",
             "advisory": "CVE-2026-137940", "decision": "not_affected",
             "exploitability": "unreachable", "owner": "VALEO Security Maintainer",
             "reason": "The vulnerable ImageMath path is absent.",
@@ -129,7 +130,7 @@ class PillowGateTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def evaluate(self):
-        return evaluate(self.report, "requirements.txt", self.policy, self.root, date(2026, 12, 22))
+        return evaluate(self.report, self.manifest, self.policy, self.root, date(2026, 12, 22))
 
     def refresh(self):
         self.policy["decisions"][0]["evidence_sha256"] = fingerprint(self.root, PILLOW_EVIDENCE_GLOBS)
@@ -141,6 +142,24 @@ class PillowGateTests(unittest.TestCase):
 
     def test_imagemath_reference_blocks_even_with_refreshed_evidence(self):
         (self.root / "app/image_export.py").write_text("from PIL import ImageMath\n", encoding="utf-8")
+        self.refresh()
+        self.assertFalse(self.evaluate()["release_allowed"])
+
+    def test_exact_reviewed_service_manifest_passes(self):
+        self.manifest = "services/crm-ai/requirements.txt"
+        service = self.root / self.manifest
+        service.parent.mkdir(parents=True)
+        service.write_text("Pillow==13.0.0\n", encoding="utf-8")
+        self.policy["decisions"][0]["manifest"] = self.manifest
+        self.refresh()
+        self.assertTrue(self.evaluate()["release_allowed"])
+
+    def test_unlisted_service_manifest_blocks(self):
+        self.manifest = "services/other/requirements.txt"
+        service = self.root / self.manifest
+        service.parent.mkdir(parents=True)
+        service.write_text("Pillow==13.0.0\n", encoding="utf-8")
+        self.policy["decisions"][0]["manifest"] = self.manifest
         self.refresh()
         self.assertFalse(self.evaluate()["release_allowed"])
 

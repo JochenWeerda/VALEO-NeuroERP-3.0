@@ -14,7 +14,17 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = ROOT / "config/security/dependency-decisions.json"
 EVIDENCE_GLOBS = ("services/ai/**/*.py", "services/ai/Dockerfile", "services/ai/requirements.txt", "app/infrastructure/rag/vector_store.py", "docker-compose*.yml", "k8s/**/*.yaml", "k8s/**/*.yml")
-PILLOW_EVIDENCE_GLOBS = ("requirements.txt", "scripts/security_dependency_gate.py")
+PILLOW_EVIDENCE_GLOBS = (
+    "requirements.txt",
+    "services/crm-ai/requirements.txt",
+    "services/crm-analytics/requirements.txt",
+    "scripts/security_dependency_gate.py",
+)
+PILLOW_MANIFESTS = {
+    "requirements.txt",
+    "services/crm-ai/requirements.txt",
+    "services/crm-analytics/requirements.txt",
+}
 
 
 def fingerprint(root=ROOT, patterns=EVIDENCE_GLOBS):
@@ -101,7 +111,7 @@ def evaluate(report, manifest, policy, root=ROOT, today=None):
                     elif control == "pillow_imagemath_unreachable":
                         evidence = fingerprint(root, PILLOW_EVIDENCE_GLOBS)
                         control_ok = (package["name"].lower() == "pillow"
-                                      and manifest == "requirements.txt"
+                                      and manifest in PILLOW_MANIFESTS
                                       and decision["advisory"] == "CVE-2026-137940"
                                       and pillow_imagemath_unreachable(root))
                     else:
