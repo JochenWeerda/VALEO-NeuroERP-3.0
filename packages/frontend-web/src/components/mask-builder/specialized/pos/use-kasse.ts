@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { errorMessage } from '@/lib/record-utils'
 import { alsEingabe, posApi, type Bon, type PositionEingabe, type RuecknahmeEingabe, type SachkundeVorlage, type Zahlung } from './pos-api'
 
-const statusVon = (fehler: unknown): number | undefined =>
+export const statusVon = (fehler: unknown): number | undefined =>
   (fehler as { response?: { status?: number } } | null)?.response?.status
 
 export type Kasse = ReturnType<typeof useKasse>

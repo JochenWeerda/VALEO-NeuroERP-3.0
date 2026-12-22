@@ -11,7 +11,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (844 Masken).
+> Generiert aus `app/core/screen_definitions.py` (845 Masken).
 
 ## Übersicht
 
@@ -718,6 +718,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `portal/zertifikate` | Zertifikate | portal | niedrig | — | `GET /api/v1/masks/portal/zertifikate/agent-contract` |
 | `pos/customer-display` | Customer display | pos | niedrig | — | `GET /api/v1/masks/pos/customer-display/agent-contract` |
 | `pos/gift-cards` | Gift cards | pos | niedrig | — | `GET /api/v1/masks/pos/gift-cards/agent-contract` |
+| `pos/klaerfaelle` | Klärliste Kasse | pos | niedrig | — | `GET /api/v1/masks/pos/klaerfaelle/agent-contract` |
 | `pos/promotionen` | Promotionen | pos | niedrig | — | `GET /api/v1/masks/pos/promotionen/agent-contract` |
 | `pos/rabatte` | Rabatte | pos | niedrig | — | `GET /api/v1/masks/pos/rabatte/agent-contract` |
 | `pos/retoure` | Rückgaben und Stornos | pos | niedrig | — | `GET /api/v1/masks/pos/retoure/agent-contract` |
@@ -25296,6 +25297,35 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 **Beispiel-Prompts:**
 
 - Zeige Gift cards.
+- Filtere die Liste.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `pos/klaerfaelle` — Klärliste Kasse
+
+**Zweck:** Notbons aus dem Netzausfall prüfen: abweichende Preise, fehlender Sachkundenachweis, falscher Kassentag.
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/pos/klaerfaelle/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/pos/klaerfaelle/agent-contract` |
+| Readiness | `GET /api/v1/masks/pos/klaerfaelle/readiness` |
+| Rollout-Route | `/mask-rollout/pos__klaerfaelle/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/pos/klaerfaelle?offen=false`
+
+**Beispiel-Prompts:**
+
+- Zeige offene Klärfälle der Kasse.
 - Filtere die Liste.
 
 **Actions:**

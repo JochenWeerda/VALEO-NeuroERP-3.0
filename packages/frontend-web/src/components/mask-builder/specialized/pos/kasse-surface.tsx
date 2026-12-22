@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Printer, ScanBarcode, ShieldAlert } from 'lucide-react'
 import { toast } from 'sonner'
@@ -13,9 +13,11 @@ import type { RenderPlan } from '../../render-plan/types'
 import { canDomainAction } from '../intake/domain-runtime'
 import { BezahlDialog, OffeneDialog, PositionDialog, SachkundeDialog, TextDialog } from './dialoge'
 import { KassentagDialog, KassentagHinweis, useKassentag } from './kassentag'
+import { NotbetriebKasse } from './notbetrieb'
+import { kassenMandant, useNotbons } from './notbon-warteschlange'
 import { ausCent, cent, euro, posApi, zahl, type BonPosition, type Kachel, type Zahlung } from './pos-api'
 import { BonsDialog } from './ruecknahme'
-import { useKasse, type Kasse } from './use-kasse'
+import { statusVon, useKasse, type Kasse } from './use-kasse'
 
 type Fenster = { art: 'bezahlen' | 'sachkunde' | 'parken' | 'abbrechen' | 'offene' | 'bons' | 'kassentag' | 'tagesabschluss' } | { art: 'position'; position: BonPosition }
 
@@ -28,6 +30,21 @@ function useVerzoegert(wert: string, ms = 250): string {
     return () => clearTimeout(uhr)
   }, [wert, ms])
   return spaeter
+}
+
+function useOnline(): boolean {
+  const [online, setOnline] = useState(() => navigator.onLine)
+  useEffect(() => {
+    const an = (): void => setOnline(true)
+    const aus = (): void => setOnline(false)
+    window.addEventListener('online', an)
+    window.addEventListener('offline', aus)
+    return () => {
+      window.removeEventListener('online', an)
+      window.removeEventListener('offline', aus)
+    }
+  }, [])
+  return online
 }
 
 function KachelKnopf({ kachel, gesperrt, waehlen }: { kachel: Kachel; gesperrt: boolean; waehlen: () => void }): JSX.Element {
@@ -192,6 +209,7 @@ function Fertig({ kasse }: { kasse: Kasse }): JSX.Element {
         )}
       </div>
       {bon?.tse?.simuliert ? <Callout variant="warning">Testbetrieb: Die TSE ist simuliert. Dieser Bon ist kein gültiger Kassenbeleg.</Callout> : null}
+      {bon?.tse?.ausfall ? <Callout variant="warning">Die TSE war ausgefallen: Der Bon ist ohne Signatur festgehalten und trägt den Vermerk „TSE ausgefallen“.</Callout> : null}
       {beleg.data && beleg.data.fehlende_angaben.length > 0 ? (
         <Callout variant="warning">Auf dem Bon fehlen Pflichtangaben: {beleg.data.fehlende_angaben.join(', ')}.</Callout>
       ) : null}
@@ -214,6 +232,13 @@ export default function KasseSurface({ plan }: { plan: RenderPlan }): JSX.Elemen
   const kasse = useKasse()
   const kassentag = useKassentag()
   const [fenster, setFenster] = useState<Fenster | null>(null)
+  const [notbetrieb, setNotbetrieb] = useState(false)
+  const online = useOnline()
+  // Der Mandant der Anmeldung beim Öffnen der Kasse: Ein abgelaufenes Token im Ausfall trennt die Notbons nicht.
+  const mandant = useMemo(kassenMandant, [])
+  const notbons = useNotbons(mandant)
+  const ausfall = kassentag.stand.data?.tse_ausfall ?? null
+  const ohneVerbindung = !online || (kassentag.stand.isError && statusVon(kassentag.stand.error) === undefined)
   const offene = useQuery({ queryKey: ['pos', 'offene'], queryFn: posApi.offene, staleTime: 5_000 })
   const zu = (): void => setFenster(null)
   const darf = canDomainAction(plan, 'positionen_setzen')
@@ -229,8 +254,35 @@ export default function KasseSurface({ plan }: { plan: RenderPlan }): JSX.Elemen
     void kasse.bezahlen(zahlungen, null)
   }
 
+  if (notbetrieb) {
+    return (
+      <section aria-label="Kasse Arbeitsbereich" className="px-4 py-3 md:px-8">
+        <NotbetriebKasse mandant={mandant} wartend={notbons.anzahl} beenden={() => {
+          setNotbetrieb(false)
+          void notbons.nachreichen()
+          void kassentag.stand.refetch()
+        }} />
+      </section>
+    )
+  }
+
   return (
     <section aria-label="Kasse Arbeitsbereich" className="grid items-start gap-6 px-4 py-3 md:grid-cols-[minmax(0,1fr)_21rem] xl:grid-cols-[minmax(0,1fr)_26rem] md:px-8">
+      {ohneVerbindung ? (
+        <Callout variant="destructive" className="md:col-span-2">Keine Verbindung zum Server. Weiterverkaufen geht im Notbetrieb.{' '}
+          <Button type="button" size="sm" className="ml-2" onClick={() => { setFenster(null); setNotbetrieb(true) }}>Notbetrieb starten</Button></Callout>
+      ) : null}
+      {notbons.anzahl > 0 && !ohneVerbindung ? (
+        <Callout variant="warning" className="md:col-span-2">
+          {`${notbons.anzahl} Notbon${notbons.anzahl === 1 ? '' : 's'} aus dem Notbetrieb noch nicht nachgebucht. `}
+          <Button type="button" size="sm" className="ml-2" disabled={notbons.laeuft} onClick={() => void notbons.nachreichen()}>
+            {notbons.laeuft ? 'Wird nachgebucht…' : 'Jetzt nachbuchen'}</Button></Callout>
+      ) : null}
+      {ausfall ? (
+        <Callout variant="warning" className="md:col-span-2">
+          <strong>TSE ausgefallen</strong>{` seit ${new Date(ausfall.beginn).toLocaleString('de-DE')} (${ausfall.grund}). Es wird weiter verkauft; `
+            + `${ausfall.vorgaenge} ${ausfall.vorgaenge === 1 ? 'Vorgang' : 'Vorgänge'} ohne Signatur festgehalten. Bitte die Störung beheben lassen.`}</Callout>
+      ) : null}
       {kassentag.gesperrt || kassentag.stand.isError ? (
         <div className="md:col-span-2">
           <KassentagHinweis kassentag={kassentag} darf={darf} abschliessen={() => setFenster({ art: 'tagesabschluss' })} /></div>
@@ -319,7 +371,7 @@ export default function KasseSurface({ plan }: { plan: RenderPlan }): JSX.Elemen
       {fenster?.art === 'parken' || fenster?.art === 'abbrechen' ? <TextDialog kasse={kasse} art={fenster.art} zu={zu} /> : null}
       {fenster?.art === 'bons' ? <BonsDialog kasse={kasse} darf={darf} zu={zu} /> : null}
       {fenster?.art === 'kassentag' || fenster?.art === 'tagesabschluss' ? (
-        <KassentagDialog kassentag={kassentag} darf={darf} abschluss={fenster.art === 'tagesabschluss'} zu={zu} />
+        <KassentagDialog kassentag={kassentag} darf={darf} abschluss={fenster.art === 'tagesabschluss'} notbons={notbons.anzahl} zu={zu} />
       ) : null}
       {fenster?.art === 'offene' ? <OffeneDialog kasse={kasse} offene={andereOffene} zu={zu} /> : null}
     </section>

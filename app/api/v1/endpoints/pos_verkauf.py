@@ -176,6 +176,7 @@ class BonTseOut(BaseModel):
     beginn: datetime
     ende: Optional[datetime] = None
     simuliert: bool
+    ausfall: bool = Field(default=False, description="Ohne Signatur: TSE ausgefallen oder Notbetrieb")
 
 
 class BonOut(BaseModel):

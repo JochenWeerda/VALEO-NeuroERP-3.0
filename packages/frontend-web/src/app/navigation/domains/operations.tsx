@@ -1478,6 +1478,13 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         mcp: { businessDomain: 'pos', scope: 'pos:read' },
       },
       {
+        id: 'pos-klaerfaelle',
+        label: 'Klärliste Kasse',
+        icon: FileText,
+        module: '@/pages/pos/klaerfaelle',
+        mcp: { businessDomain: 'pos', scope: 'pos:read' },
+      },
+      {
         id: 'tse-journal',
         label: 'TSE-Journal',
         icon: FileText,

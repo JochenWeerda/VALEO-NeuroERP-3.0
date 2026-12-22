@@ -4,14 +4,15 @@ type: how-to
 audience: [endnutzer, power-user]
 owner: Claude
 status: aktiv
-last_reviewed: 2026-12-21
-version: 4.0.0
+last_reviewed: 2026-12-22
+version: 4.1.0
 ---
 
 # POS und Kasse
 
 Barverkauf am Tresen mit TSE-Signatur: Kasse öffnen, Bon erfassen, bar oder mit Karte bezahlen, Rückgabe und Storno
-zum Originalbon, Einlage und Entnahme, Tagesabschluss mit Kassensturz und Z-Bon.
+zum Originalbon, Einlage und Entnahme, Tagesabschluss mit Kassensturz und Z-Bon. Fällt die TSE oder das Netz aus,
+wird weiterverkauft (Abschnitt 10).
 
 Die Bilder zeigen einen Testmandanten mit simulierter TSE. Dort steht auf jedem Bon und jedem Abschluss
 **„Testbetrieb“**; ein Tag mit simulierter TSE wird nie in der Finanzbuchhaltung gebucht.
@@ -161,6 +162,7 @@ der alte Tag abzuschließen.
 | Kassenbuch | `/fibu/kassenbuch` | Bargeldbestand je Kassentag |
 | Rückgaben und Stornos | `/pos/retoure` | Rücknahmen mit Originalbon und Grund |
 | Offene Bons | `/pos/suspended-sales` | Geparkte und angefangene Bons |
+| Klärliste Kasse | `/pos/klaerfaelle` | Nachgebuchte Notbons und was an ihnen zu prüfen ist (Abschnitt 10) |
 
 ![Tagesabschlüsse](img/pos__tagesabschluss.webp)
 
@@ -169,6 +171,84 @@ der alte Tag abzuschließen.
 ![Kassenbuch](img/pos-kasse-kassenbuch.webp)
 
 ![Rückgaben und Stornos](img/pos__retoure.webp)
+
+## 10. Wenn die TSE oder das Netz ausfällt
+
+### TSE ausgefallen
+
+Antwortet die TSE nicht (Gerät getrennt, Dienst gestört), verkauft die Kasse weiter. Über der Kasse steht seit wann
+und warum die TSE ausgefallen ist und wie viele Vorgänge seitdem ohne Signatur festgehalten wurden. Sobald die TSE
+wieder signiert, verschwindet der Hinweis von selbst.
+
+![Hinweis „TSE ausgefallen“ über der Kasse](img/pos-kasse-tse-ausfall.webp)
+
+Ein Bon aus dieser Zeit trägt statt Signatur und QR-Code den Vermerk **„TSE AUSGEFALLEN – Beleg ohne Signatur“**,
+dazu Beginn und Ende des Vorgangs. Im TSE-Journal steht bei diesen Vorgängen „TSE-Ausfall“, und der Z-Bon nennt die
+Zahl der Vorgänge ohne TSE.
+
+![Bon während des TSE-Ausfalls](img/pos-kasse-bon-ausfall.webp)
+
+Einlagen und Entnahmen warten dagegen auf die Signatur: Sie lassen sich erst wieder buchen, wenn die TSE antwortet.
+Bitte die Störung beheben lassen und den Ausfall wie im Betrieb üblich dokumentieren.
+
+### Keine Verbindung: Notbetrieb
+
+Hat der Kassenplatz keine Verbindung zum Server, erscheint über der Kasse **„Keine Verbindung zum Server“** mit dem
+Knopf **Notbetrieb starten**.
+
+![Keine Verbindung zum Server](img/pos-kasse-offline.webp)
+
+Im Notbetrieb wird mit den zuletzt geladenen Artikeln und Preisen verkauft:
+
+1. Artikel antippen oder die Artikelnummer scannen; mit **−** und **+** die Menge ändern.
+2. **Bar** oder **Karte** wählen. Bei Bar den erhaltenen Betrag eintragen; Karte nur, wenn das Kartenterminal selbst
+   bezahlen kann – seinen Beleg zum Notbon legen.
+3. **Kassieren und Notbon drucken**. Der Notbon wird zuerst im Kassenplatz gespeichert und dann gedruckt. Kann er
+   nicht gespeichert werden, erscheint „bitte nicht kassieren“ – dann wird nichts verkauft.
+
+![Notbetrieb](img/pos-kasse-notbetrieb.webp)
+
+Im Notbetrieb gibt es keinen Kunden, keinen Rabatt und kein Pflanzenschutzmittel; diese Kacheln sind gesperrt.
+**Die Seite nicht neu laden**: Die Preise liegen nur in der geöffneten Seite.
+
+![Notbon](img/pos-kasse-notbon.webp)
+
+Die Zahl der wartenden Notbons steht im Hinweis oben.
+
+![Ein Notbon wartet auf das Nachbuchen](img/pos-kasse-notbon-wartet.webp)
+
+### Nachbuchen
+
+Ist die Verbindung zurück, **Notbetrieb beenden**. Die Kasse bucht die Notbons nach – auch von selbst, sobald das
+Netz wieder da ist, und danach alle 30 Sekunden. Jeder Notbon wird genau einmal gebucht: zum bezahlten Preis, ohne
+Signatur, mit Lagerabgang, in den offenen Kassentag.
+
+![Notbon nachgebucht](img/pos-kasse-nachgebucht.webp)
+
+Solange Notbons warten, steht über der Kasse **„… noch nicht nachgebucht“** mit dem Knopf **Jetzt nachbuchen**, und
+der Tagesabschluss ist gesperrt: Die Notbons gehören in diesen Kassentag. Ist keine Kasse geöffnet, bleiben die
+Notbons liegen, bis sie geöffnet ist.
+
+### Klärliste
+
+Was beim Nachbuchen nicht stimmt, landet in der **Klärliste Kasse** (`/pos/klaerfaelle`):
+
+| Anlass | Was passiert ist | Gebucht? |
+|--------|------------------|----------|
+| Preis | Bezahlt wurde ein anderer Preis als der heutige | ja, zum bezahlten Preis |
+| Kassentag | Der Notbon stammt von einem anderen Tag als der offene Kassentag | ja, im offenen Kassentag |
+| Sachkunde | Pflanzenschutzmittel ohne Sachkundenachweis | nein |
+| Artikel | Artikel unbekannt oder ohne Steuerschlüssel | nein |
+| Freigabe | Zahlung deckt den Bon nicht oder Buchung abgelehnt | nein |
+
+Ein nicht gebuchter Notbon steht mit allen Angaben im Klärfall; er muss von Hand nachgeholt werden.
+
+![Klärliste Kasse](img/pos-kasse-klaerliste.webp)
+
+Ist ein Fall geklärt, in der Zeile **Erledigen** wählen und eintragen, was geprüft oder nachgeholt wurde. Ein
+Klärfall wird nie geändert oder gelöscht, nur erledigt.
+
+![Klärfall erledigen](img/pos-kasse-klaerfall-erledigen.webp)
 
 ## Auf Tablet und Handy
 
@@ -188,10 +268,14 @@ genug zum Antippen, und die Seite scrollt nur in einer Richtung.
 | Kassendifferenz … bitte begründen | Gezählt ≠ Soll | erneut zählen oder Begründung eintragen |
 | … Bon(s) sind noch offen | geparkter oder angefangener Bon | Bon bezahlen oder abbrechen |
 | Kasse und TSE lassen sich nur bei abgeschlossenem Kassentag wechseln | Einrichtung während des Tages | erst den Tag abschließen |
+| TSE ausgefallen | TSE antwortet nicht | weiterverkaufen, Störung beheben lassen (Abschnitt 10) |
+| Keine Verbindung zum Server | Netz oder Server weg | Notbetrieb starten (Abschnitt 10) |
+| Erst den Notbon … nachbuchen | Notbons warten | Jetzt nachbuchen, dann abschließen |
+| Der Notbon wurde nicht gespeichert, bitte nicht kassieren | Speicher des Kassenplatzes voll oder beschädigt | nicht kassieren, Betreuung rufen |
 
 ## Maskenregister
 
-Vollständige Abdeckung: **17** App-Routen
+Vollständige Abdeckung: **18** App-Routen
 (0 explizit in der Sidebar-Navigation).
 
 | Maske | Route | Modul |
@@ -202,6 +286,7 @@ Vollständige Abdeckung: **17** App-Routen
 | Gift Card Neu | `/pos/gift-card-neu` | `@/pages/pos/gift-cards` |
 | :Id | `/pos/gift-card/:id` | `@/pages/pos/gift-cards` |
 | Gift Cards | `/pos/gift-cards` | `@/pages/pos/gift-cards` |
+| Klaerfaelle | `/pos/klaerfaelle` | `@/pages/pos/klaerfaelle` |
 | Promotionen | `/pos/promotionen` | `@/pages/pos/promotionen` |
 | Rabatt Neu | `/pos/rabatt-neu` | `@/pages/pos/rabatte` |
 | :Id | `/pos/rabatt/:id` | `@/pages/pos/rabatte` |
@@ -360,6 +445,29 @@ Für jede Route: Navigation, Bearbeitung, Ergebnis und typische Fehler.
 **Schritte:**
 
 1. Sidebar oder Suche: **Gift Cards** öffnen (`/pos/gift-cards`).
+2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
+3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
+4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.
+
+**Ergebnis:** Datensatz gespeichert, Liste aktualisiert oder Folgeprozess ausgelöst.
+
+**Häufige Fehler:**
+
+| Symptom | Ursache | Maßnahme |
+|---------|---------|----------|
+| Maske lädt nicht | Modul nicht freigeschaltet oder fehlende Berechtigung | Administrator: Modul/RBAC prüfen |
+| Speichern fehlgeschlagen | Pflichtfeld, Status oder Validierung | Meldung lesen, Pflichtfelder ergänzen |
+| Aktion ausgegraut | Workflow-Status oder Sperre | Vorbeleg freigeben oder Berechtigung klären |
+
+### Klaerfaelle
+
+**Route:** `/pos/klaerfaelle` · **Modul:** `@/pages/pos/klaerfaelle`
+
+**Ziel:** Klaerfaelle in VALEO NeuroERP öffnen, Daten prüfen oder erfassen und das Ergebnis in Liste bzw. Folgebeleg kontrollieren.
+
+**Schritte:**
+
+1. Sidebar oder Suche: **Klaerfaelle** öffnen (`/pos/klaerfaelle`).
 2. Filter und Spalten nach Bedarf setzen; bei ListReport Zeilen per Doppelklick oder Aktion öffnen.
 3. Bei Belegen: Kopfdaten prüfen, Positionen erfassen oder ändern, **Speichern** bzw. workflowgebundene Aktion (Freigabe, Folgebeleg) ausführen.
 4. Ergebnis in Liste, Detailansicht oder Folgebeleg verifizieren; bei Fehlern Meldungstext und Status prüfen.

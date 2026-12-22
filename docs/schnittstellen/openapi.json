@@ -744,6 +744,12 @@
             "title": "Kasse Id",
             "type": "string"
           },
+          "ohne_tse": {
+            "default": 0,
+            "description": "Vorgaenge des Tages ohne Signatur (TSE-Ausfall)",
+            "title": "Ohne Tse",
+            "type": "integer"
+          },
           "simuliert": {
             "title": "Simuliert",
             "type": "boolean"
@@ -28870,6 +28876,12 @@
       },
       "BonTseOut": {
         "properties": {
+          "ausfall": {
+            "default": false,
+            "description": "Ohne Signatur: TSE ausgefallen oder Notbetrieb",
+            "title": "Ausfall",
+            "type": "boolean"
+          },
           "beginn": {
             "format": "date-time",
             "title": "Beginn",
@@ -36438,118 +36450,6 @@
           "items"
         ],
         "title": "ChecklistTemplateCreate",
-        "type": "object"
-      },
-      "CheckoutRequest": {
-        "properties": {
-          "cart": {
-            "items": {
-              "$ref": "#/components/schemas/KassenPosition"
-            },
-            "minItems": 1,
-            "title": "Cart",
-            "type": "array"
-          },
-          "gesamt": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Gesamt"
-          },
-          "kassierer": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Kassierer"
-          },
-          "offline_id": {
-            "maxLength": 120,
-            "minLength": 8,
-            "title": "Offline Id",
-            "type": "string"
-          },
-          "timestamp": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Timestamp"
-          },
-          "zahlungen": {
-            "items": {
-              "$ref": "#/components/schemas/KassenZahlung"
-            },
-            "minItems": 1,
-            "title": "Zahlungen",
-            "type": "array"
-          }
-        },
-        "required": [
-          "offline_id",
-          "cart",
-          "zahlungen",
-          "gesamt"
-        ],
-        "title": "CheckoutRequest",
-        "type": "object"
-      },
-      "CheckoutResponse": {
-        "properties": {
-          "bon_nr": {
-            "title": "Bon Nr",
-            "type": "string"
-          },
-          "gesamt": {
-            "title": "Gesamt",
-            "type": "number"
-          },
-          "offline_id": {
-            "title": "Offline Id",
-            "type": "string"
-          },
-          "signatur_zaehler": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Signatur Zaehler"
-          },
-          "simuliert": {
-            "default": false,
-            "title": "Simuliert",
-            "type": "boolean"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "bon_nr",
-          "status",
-          "offline_id",
-          "gesamt"
-        ],
-        "title": "CheckoutResponse",
         "type": "object"
       },
       "CheckpointRequest": {
@@ -67411,6 +67311,34 @@
         "title": "ErklaerungOut",
         "type": "object"
       },
+      "ErledigenIn": {
+        "additionalProperties": false,
+        "properties": {
+          "_idempotencyKey": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotencykey"
+          },
+          "erledigung": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Erledigung",
+            "type": "string"
+          }
+        },
+        "required": [
+          "erledigung"
+        ],
+        "title": "ErledigenIn",
+        "type": "object"
+      },
       "ErledigtIn": {
         "properties": {
           "ergebnis": {
@@ -96044,120 +95972,6 @@
         "title": "KasseUebernahmeResult",
         "type": "object"
       },
-      "KassenPosition": {
-        "properties": {
-          "artikelnr": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Artikelnr"
-          },
-          "bezeichnung": {
-            "title": "Bezeichnung",
-            "type": "string"
-          },
-          "ean": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ean"
-          },
-          "menge": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Menge"
-          },
-          "preis": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Preis"
-          },
-          "rabatt_pct": {
-            "anyOf": [
-              {
-                "maximum": 100.0,
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "default": "0",
-            "title": "Rabatt Pct"
-          },
-          "vat_rate": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Vat Rate"
-          }
-        },
-        "required": [
-          "bezeichnung",
-          "preis",
-          "menge"
-        ],
-        "title": "KassenPosition",
-        "type": "object"
-      },
-      "KassenZahlung": {
-        "properties": {
-          "art": {
-            "title": "Art",
-            "type": "string"
-          },
-          "betrag": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Betrag"
-          }
-        },
-        "required": [
-          "art",
-          "betrag"
-        ],
-        "title": "KassenZahlung",
-        "type": "object"
-      },
       "KassenartikelOut": {
         "properties": {
           "artikelnummer": {
@@ -96296,6 +96110,17 @@
                 "type": "null"
               }
             ]
+          },
+          "tse_ausfall": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TseAusfallOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Laufender TSE-Ausfall der Kasse"
           },
           "vortag_bestand": {
             "anyOf": [
@@ -97056,6 +96881,135 @@
           "beleg_nr"
         ],
         "title": "Kettenglied",
+        "type": "object"
+      },
+      "KlaerfallKurzOut": {
+        "properties": {
+          "anlass": {
+            "title": "Anlass",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "anlass",
+          "text"
+        ],
+        "title": "KlaerfallKurzOut",
+        "type": "object"
+      },
+      "KlaerfallOut": {
+        "properties": {
+          "anlass": {
+            "title": "Anlass",
+            "type": "string"
+          },
+          "anlass_text": {
+            "title": "Anlass Text",
+            "type": "string"
+          },
+          "beleg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beleg"
+          },
+          "beleg_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beleg Id"
+          },
+          "erledigt": {
+            "title": "Erledigt",
+            "type": "boolean"
+          },
+          "erledigt_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erledigt Am"
+          },
+          "erledigt_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erledigt Von"
+          },
+          "erledigung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erledigung"
+          },
+          "erstellt_am": {
+            "format": "date-time",
+            "title": "Erstellt Am",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "offline_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offline Id"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "anlass",
+          "anlass_text",
+          "text",
+          "erstellt_am",
+          "erledigt"
+        ],
+        "title": "KlaerfallOut",
         "type": "object"
       },
       "KlaerungAufgeloest": {
@@ -122975,6 +122929,175 @@
           "domain"
         ],
         "title": "NextNumberRequest",
+        "type": "object"
+      },
+      "NotbonIn": {
+        "additionalProperties": false,
+        "properties": {
+          "gegeben": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gegeben"
+          },
+          "kennung": {
+            "description": "Im Browser erzeugt; macht das Nachreichen wiederholbar",
+            "maxLength": 120,
+            "minLength": 8,
+            "title": "Kennung",
+            "type": "string"
+          },
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/NotbonPositionIn"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Positionen",
+            "type": "array"
+          },
+          "zahlungen": {
+            "items": {
+              "$ref": "#/components/schemas/NotbonZahlungIn"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Zahlungen",
+            "type": "array"
+          },
+          "zeit": {
+            "description": "Verkaufszeit des Notbons",
+            "format": "date-time",
+            "title": "Zeit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kennung",
+          "zeit",
+          "positionen",
+          "zahlungen"
+        ],
+        "title": "NotbonIn",
+        "type": "object"
+      },
+      "NotbonOut": {
+        "properties": {
+          "bon": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BonOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Gebuchter Bon; fehlt, wenn er nicht buchbar war"
+          },
+          "kennung": {
+            "title": "Kennung",
+            "type": "string"
+          },
+          "klaerfaelle": {
+            "items": {
+              "$ref": "#/components/schemas/KlaerfallKurzOut"
+            },
+            "title": "Klaerfaelle",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kennung",
+          "klaerfaelle"
+        ],
+        "title": "NotbonOut",
+        "type": "object"
+      },
+      "NotbonPositionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "artikelnummer": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Artikelnummer",
+            "type": "string"
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Menge"
+          },
+          "preis_brutto": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Bezahlter Preis je Einheit",
+            "title": "Preis Brutto"
+          }
+        },
+        "required": [
+          "artikelnummer",
+          "menge",
+          "preis_brutto"
+        ],
+        "title": "NotbonPositionIn",
+        "type": "object"
+      },
+      "NotbonZahlungIn": {
+        "additionalProperties": false,
+        "properties": {
+          "art": {
+            "enum": [
+              "bar",
+              "karte"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
+          "betrag": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Betrag"
+          }
+        },
+        "required": [
+          "art",
+          "betrag"
+        ],
+        "title": "NotbonZahlungIn",
         "type": "object"
       },
       "NoteCreate": {
@@ -177201,6 +177324,31 @@
           "ziel_feuchte_pct"
         ],
         "title": "TrocknungsAbrechnungPreviewRequest",
+        "type": "object"
+      },
+      "TseAusfallOut": {
+        "properties": {
+          "beginn": {
+            "format": "date-time",
+            "title": "Beginn",
+            "type": "string"
+          },
+          "grund": {
+            "title": "Grund",
+            "type": "string"
+          },
+          "vorgaenge": {
+            "description": "Vorgaenge ohne Signatur seit Beginn des Ausfalls",
+            "title": "Vorgaenge",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "beginn",
+          "grund",
+          "vorgaenge"
+        ],
+        "title": "TseAusfallOut",
         "type": "object"
       },
       "TseFinishRequest": {
@@ -383554,54 +383702,6 @@
         ]
       }
     },
-    "/api/v1/pos/checkout": {
-      "post": {
-        "description": "Abgleich der Offline-Warteschlange: derselbe signierte Kassenbeleg wie beim Online-Verkauf.",
-        "operationId": "pos_checkout_api_v1_pos_checkout_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CheckoutRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CheckoutResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Offline kassierten Bon nachtraeglich signieren",
-        "tags": [
-          "pos",
-          "retoure"
-        ]
-      }
-    },
     "/api/v1/pos/checkout/preview": {
       "post": {
         "operationId": "preview_checkout_api_v1_pos_checkout_preview_post",
@@ -384702,6 +384802,175 @@
           }
         ],
         "summary": "Kasse oeffnen",
+        "tags": [
+          "Kasse"
+        ]
+      }
+    },
+    "/api/v1/pos/klaerfaelle": {
+      "get": {
+        "operationId": "klaerfaelle_api_v1_pos_klaerfaelle_get",
+        "parameters": [
+          {
+            "description": "Nur offene Faelle",
+            "in": "query",
+            "name": "offen",
+            "required": false,
+            "schema": {
+              "default": true,
+              "description": "Nur offene Faelle",
+              "title": "Offen",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KlaerfallOut"
+                  },
+                  "title": "Response Klaerfaelle Api V1 Pos Klaerfaelle Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Klaerliste der Kasse",
+        "tags": [
+          "Kasse"
+        ]
+      }
+    },
+    "/api/v1/pos/klaerfaelle/{klaerfall_id}/erledigen": {
+      "post": {
+        "operationId": "erledigen_api_v1_pos_klaerfaelle__klaerfall_id__erledigen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "klaerfall_id",
+            "required": true,
+            "schema": {
+              "title": "Klaerfall Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ErledigenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KlaerfallOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Klaerfall erledigen",
+        "tags": [
+          "Kasse"
+        ]
+      }
+    },
+    "/api/v1/pos/notbons": {
+      "post": {
+        "operationId": "notbon_api_v1_pos_notbons_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotbonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotbonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Notbon aus dem Notbetrieb nachreichen",
         "tags": [
           "Kasse"
         ]

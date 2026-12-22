@@ -4766,6 +4766,11 @@
       "source": "auto"
     },
     {
+      "module": "@/pages/pos/klaerfaelle",
+      "path": "pos/klaerfaelle",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/pos/promotionen",
       "path": "pos/promotionen",
       "source": "auto"

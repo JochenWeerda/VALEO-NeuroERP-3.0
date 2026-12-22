@@ -325,7 +325,7 @@ export default function TourFrachtArbeitsraumPage(): JSX.Element {
           <AlertDialogFooter>
             <AlertDialogCancel className="min-h-touch" disabled={cancelBusy}>Abbrechen</AlertDialogCancel>
             <Button type="button" variant="destructive" className="min-h-touch" disabled={cancelBusy} onClick={() => void handleConfirmTariffCancel()}>
-              {cancelBusy ? 'Wird ausgefuehrt…' : 'Stornieren'}
+              {cancelBusy ? 'Wird ausgeführt…' : 'Stornieren'}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -595,6 +595,7 @@
   "mask:personal/schulungen:loeschen",
   "mask:personal/schulungen:speichern",
   "mask:planung/kalender:reproject",
+  "mask:pos/klaerfaelle:klaerfall_erledigen",
   "mask:pos/terminal:bon_beginnen",
   "mask:pos/terminal:kasse_oeffnen",
   "mask:pos/terminal:kassenbewegung_buchen",
@@ -642,7 +643,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 765,
+  "kein_endpunkt": 766,
   "pfadparameter": 16
  }
 }

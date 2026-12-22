@@ -382,9 +382,9 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `pos_dsfinvk` | Compatibility endpoints for provider-backed DSFinV-K exports. |
 | `pos_fiscalization` | — |
 | `pos_kassentag` | Kassentag: oeffnen, Einlage, Entnahme, Tagesabschluss und Kassenjournal (ADR kasse-neuaufbau-20261221, K4). |
+| `pos_notbetrieb` | Notbetrieb der Kasse: Notbons nachreichen und Klaerliste (ADR kasse-neuaufbau-20261221, K5). |
 | `pos_payments` | — |
 | `pos_payments_promotions` | POS payment split and promotions preview endpoints. |
-| `pos_retoure` | POS: Abgleich offline kassierter Bons. |
 | `pos_verkauf` | Barverkauf an der Kasse (ADR kasse-neuaufbau-20261221): Bon anlegen, fuehren, bezahlen, abbrechen. |
 | `position_overrides` | Commodity Position Override API (Freigabe anfordern / genehmigen / ablehnen). |
 | `position_rules` | Commodity Position Rules API (No-Speculation Guard Regeln). |

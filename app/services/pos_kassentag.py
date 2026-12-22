@@ -38,7 +38,7 @@ from app.services.pos_accounting_service import (
 NULL = Decimal("0.00")
 CENT = Decimal("0.01")
 VORGANG = {"ANFANGSBESTAND": "Anfangsbestand", "EINLAGE": "Einlage", "ENTNAHME": "Entnahme"}
-SIGNATURSTAND = {"ACTIVE": "Begonnen", "FINISHED": "Signiert", "CANCELLED": "Abgebrochen"}
+SIGNATURSTAND = {"ACTIVE": "Begonnen", "FINISHED": "Signiert", "CANCELLED": "Abgebrochen", "AUSFALL": "TSE-Ausfall"}
 ZAHLART = {"BAR": "Bar", "KARTE": "Karte"}
 
 _TAG = (
@@ -117,7 +117,8 @@ class Kassentage:
             "tag": self._mit_bestand(tag) if tag else None,
             "heute_abgeschlossen": geschlossen,
             "vortag_bestand": vortag["gezaehlt"] if vortag else None,
-            "hinderung": self._hinderung(tag, heute) if tag else None}
+            "hinderung": self._hinderung(tag, heute) if tag else None,
+            "tse_ausfall": self.fiskal.ausfall_offen(kasse["cash_register_id"])}
 
     def abschluesse(self, grenze: int = 100) -> list[dict[str, Any]]:
         zeilen = self.db.execute(text(_SQL_ABSCHLUESSE), {"t": self.tenant_id, "grenze": grenze}).mappings()
@@ -131,6 +132,7 @@ class Kassentage:
         if tag is None or tag["status"] != "ABGESCHLOSSEN":
             raise EntityNotFoundError("Tagesabschluss", tag_id)
         return {**tag, "bewegungen": self._bewegungen(tag["id"]),
+                "ohne_tse": int(self.fiskal.daily_summary(date.fromisoformat(tag["datum"]))["ausfall_count"]),
                 "verkaeufer": KassenVerkauf(self.db, self.tenant_id, self.akteur).verkaeufer()}
 
     def journal(self, tag: Optional[date] = None, grenze: int = 200) -> list[dict[str, Any]]:
@@ -326,7 +328,8 @@ class Kassentage:
                       PaymentLine(method="KARTE", amount=tag["umsatz_karte"])],
             payload={feld: str(tag[wert]) for feld, wert in (
                 ("opening_cash", "anfangsbestand"), ("cash_in", "einlagen"), ("cash_out", "entnahmen"),
-                ("counted_cash", "gezaehlt"), ("cash_difference", "differenz"))})
+                ("counted_cash", "gezaehlt"), ("cash_difference", "differenz"))}
+            | {"transactions_without_tse": str(umsatz["ausfall_count"])})
 
     async def _ereignis(self, tag: dict[str, Any], beleg: str) -> None:
         from app.services.compat_helpers import enqueue_event

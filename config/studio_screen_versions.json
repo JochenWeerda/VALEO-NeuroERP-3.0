@@ -7433,6 +7433,17 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "pos/klaerfaelle": {
+      "definition_hash": "e54c564e9a9cf05a1a293f3a4ff5da443078ef432f23ef71d6f8315f3d2b68ed",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "pos/promotionen": {
       "definition_hash": "b0c33a088da5c4355bd1c83864fc421a4da364a6edb09e324c80350c3b389de2",
       "gates_passed": [

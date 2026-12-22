@@ -1766,6 +1766,36 @@ def build_pos_tse_journal_screen_definition() -> dict[str, Any]:
     )
 
 
+_KLAERSPALTEN = _kassenspalten(
+    ("erstellt_am", "Angelegt", 170, "datetime"), ("anlass_text", "Anlass", 140, None), ("beleg", "Bon", 160, None),
+    ("text", "Was zu klären ist", 420, None), ("erledigt_von", "Erledigt von", 130, None),
+    ("erledigung", "Erledigung", 260, None), ("erledigt_am", "Erledigt am", 170, "datetime"))
+
+
+def build_pos_klaerfaelle_screen_definition() -> dict[str, Any]:
+    return build_stamm_list_screen(
+        screen_id="pos/klaerfaelle",
+        domain="pos",
+        title="Klärliste Kasse",
+        subtitle="Nachgebuchte Notbons und was an ihnen zu prüfen ist",
+        endpoint="/api/v1/pos/klaerfaelle?offen=false",
+        row_route=None,
+        columns=_KLAERSPALTEN,
+        actions=[stamm_list_export_action()],
+        row_actions=[{"key": "klaerfall_erledigen", "label": "Erledigen", "dangerLevel": "moderate",
+                      "permission": "pos.verkauf.write", "forbiddenForAgents": True,
+                      "commandEndpoint": "/api/v1/pos/klaerfaelle/{entity_id}/erledigen", "method": "POST",
+                      "requiresConfirmation": False, "visibleWhen": {"field": "erledigt", "values": [False]},
+                      "inputFields": [{"key": "erledigung", "label": "Erledigung", "type": "text", "required": True,
+                                       "helpText": "Was geprüft oder nachgeholt wurde, z. B. Preis bestätigt."}]}],
+        purpose="Notbons aus dem Netzausfall prüfen: abweichende Preise, fehlender Sachkundenachweis, falscher Kassentag.",
+        prompts=["Zeige offene Klärfälle der Kasse.", _FILTER_LIST_PROMPT],
+        bundle="pos",
+        no_workflow="Angelegt werden Klärfälle beim Nachbuchen der Notbons; erledigt wird mit einem Vermerk, gelöscht nie.",
+        table_profile="financial",
+    )
+
+
 def build_pos_uebernahme_kasse_screen_definition() -> dict[str, Any]:
     columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
     return build_stamm_list_screen(
@@ -3368,6 +3398,7 @@ BATCH15_SCREEN_BUILDERS: dict[str, Any] = {
     "pos/suspended-sales": build_pos_suspended_sales_screen_definition,
     "pos/tagesabschluss-enhanced": build_pos_tagesabschluss_enhanced_screen_definition,
     "pos/terminal": build_pos_terminal,
+    "pos/klaerfaelle": build_pos_klaerfaelle_screen_definition,
     "pos/tse-journal": build_pos_tse_journal_screen_definition,
     "pos/uebernahme-kasse": build_pos_uebernahme_kasse_screen_definition,
     "preise/historie": build_preise_historie_screen_definition,

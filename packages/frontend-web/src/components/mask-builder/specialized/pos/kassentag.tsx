@@ -234,14 +234,14 @@ function Ergebnis({ z, zu }: { z: Tagesabschluss; zu: () => void }): JSX.Element
       <div className="grid gap-2">
         <Button type="button" size="touch" onClick={() => void druckeZBon(async () => z)}>
           <Printer className="mr-2 h-5 w-5" aria-hidden />Z-Bon drucken</Button>
-        <Button type="button" size="touch" variant="outline" onClick={zu}>Schließen</Button>
+        <Button type="button" size="touch" variant="outline" onClick={zu}>Fertig</Button>
       </div>
     </div>
   )
 }
 
-export function KassentagDialog({ kassentag, darf, abschluss, zu }: {
-  kassentag: Kassentag; darf: boolean; abschluss: boolean; zu: () => void
+export function KassentagDialog({ kassentag, darf, abschluss, notbons = 0, zu }: {
+  kassentag: Kassentag; darf: boolean; abschluss: boolean; notbons?: number; zu: () => void
 }): JSX.Element {
   const [zaehlen, setZaehlen] = useState(abschluss)
   const [ergebnis, setErgebnis] = useState<Tagesabschluss | null>(null)
@@ -258,7 +258,11 @@ export function KassentagDialog({ kassentag, darf, abschluss, zu }: {
         </DialogHeader>
         {ergebnis ? <Ergebnis z={ergebnis} zu={zu} /> : null}
         {!ergebnis && !tag ? <p className="text-sm text-muted-foreground">Es ist kein Kassentag offen.</p> : null}
-        {!ergebnis && tag && zaehlen ? (
+        {!ergebnis && tag && zaehlen && notbons > 0 ? (
+          <Callout variant="warning">{`Erst ${notbons === 1 ? 'den Notbon' : `die ${notbons} Notbons`} aus dem Notbetrieb nachbuchen: `
+            + `${notbons === 1 ? 'Er gehört' : 'Sie gehören'} in diesen Kassentag.`}</Callout>
+        ) : null}
+        {!ergebnis && tag && zaehlen && notbons === 0 ? (
           <Abschluss kassentag={kassentag} inArbeit={tag.status === 'IN_ABSCHLUSS'} darf={darf} fertig={setErgebnis} />
         ) : null}
         {!ergebnis && tag && !zaehlen ? (

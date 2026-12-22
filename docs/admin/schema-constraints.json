@@ -18624,6 +18624,35 @@
     ]
    ]
   },
+  "domain_pos.pos_klaerfaelle": {
+   "regeln": [
+    [
+     "check",
+     "ck_pos_klaerfall_anlass",
+     "CHECK ((anlass = ANY (ARRAY['preis'::text, 'sachkunde'::text, 'kassentag'::text, 'artikel'::text, 'freigabe'::text])))"
+    ],
+    [
+     "check",
+     "ck_pos_klaerfall_erledigt",
+     "CHECK ((((erledigt_am IS NULL) AND (erledigt_von IS NULL) AND (erledigung IS NULL)) OR ((erledigt_am IS NOT NULL) AND (erledigt_von IS NOT NULL) AND (length(btrim(erledigung)) > 0))))"
+    ],
+    [
+     "primaerschluessel",
+     "pos_klaerfaelle_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_pos_klaerfall_offen",
+     "CREATE INDEX ix_pos_klaerfall_offen ON domain_pos.pos_klaerfaelle USING btree (tenant_id, erstellt_am DESC) WHERE (erledigt_am IS NULL)"
+    ],
+    [
+     "pos_klaerfaelle_pkey",
+     "CREATE UNIQUE INDEX pos_klaerfaelle_pkey ON domain_pos.pos_klaerfaelle USING btree (id)"
+    ]
+   ]
+  },
   "domain_pos.pos_tagesabschluesse": {
    "regeln": [
     [
@@ -18687,6 +18716,39 @@
     [
      "pos_tagesabschluss_log_pkey",
      "CREATE UNIQUE INDEX pos_tagesabschluss_log_pkey ON domain_pos.pos_tagesabschluss_log USING btree (id)"
+    ]
+   ]
+  },
+  "domain_pos.pos_tse_ausfaelle": {
+   "regeln": [
+    [
+     "check",
+     "ck_pos_tse_ausfall_vorgaenge",
+     "CHECK ((vorgaenge >= 0))"
+    ],
+    [
+     "check",
+     "ck_pos_tse_ausfall_zeit",
+     "CHECK (((ende IS NULL) OR (ende >= beginn)))"
+    ],
+    [
+     "primaerschluessel",
+     "pos_tse_ausfaelle_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_pos_tse_ausfall_beginn",
+     "CREATE INDEX ix_pos_tse_ausfall_beginn ON domain_pos.pos_tse_ausfaelle USING btree (tenant_id, beginn DESC)"
+    ],
+    [
+     "pos_tse_ausfaelle_pkey",
+     "CREATE UNIQUE INDEX pos_tse_ausfaelle_pkey ON domain_pos.pos_tse_ausfaelle USING btree (id)"
+    ],
+    [
+     "uq_pos_tse_ausfall_offen",
+     "CREATE UNIQUE INDEX uq_pos_tse_ausfall_offen ON domain_pos.pos_tse_ausfaelle USING btree (tenant_id, kasse) WHERE (ende IS NULL)"
     ]
    ]
   },

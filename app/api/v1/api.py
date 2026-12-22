@@ -180,7 +180,7 @@ from app.api.v1.endpoints import (
     position_overrides,
     batch,
     agents,
-    pos_retoure,
+    pos_notbetrieb,
     pos_kassentag,
     pos_verkauf,
     pos_dsfinvk,
@@ -1661,12 +1661,8 @@ api_router.include_router(commodity_positions.router)
 api_router.include_router(pos_kassentag.router)
 api_router.include_router(pos_verkauf.router)
 
-# POS Retoure & Checkout
-api_router.include_router(
-    pos_retoure.router,
-    prefix="/pos",
-    tags=["pos", "retoure"],
-)
+# Kasse: Notbetrieb ohne Netz und Klaerliste (K5; ersetzt POST /pos/checkout)
+api_router.include_router(pos_notbetrieb.router)
 
 # POS DSFinV-K Export (KassenSichV)
 api_router.include_router(
