@@ -958,7 +958,7 @@ export function validateScreenDefinition(screen: ScreenDefinition): string[] {
       lager_workbench: ['lager/materialfluss'],
       pricing_workbench: ['konditionen/konditionssystem'],
       fleet_workbench: ['fuhrpark/fahrzeug-vertiefung'],
-      pos_workbench: ['pos/terminal'],
+      pos_workbench: ['pos/terminal', 'pos/customer-display'],
     }
     const allowed = nativeBindings[screen.specialized.type]
     if (allowed && (!surfaceScreenId || !allowed.includes(surfaceScreenId) || screen.specialized.id !== surfaceScreenId)) errors.push('specialized native binding is invalid')

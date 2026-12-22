@@ -82,4 +82,41 @@ def build_pos_terminal() -> dict[str, Any]:
     }
 
 
-POS_WORKBENCH_BUILDERS = {"pos/terminal": build_pos_terminal}
+def build_pos_kundendisplay() -> dict[str, Any]:
+    """Kundenanzeige am zweiten Bildschirm (K6b): zeigt, was die Kasse im selben Browser gerade kassiert.
+
+    Sie liest nichts vom Server und schreibt nichts; die Kasse schickt ihr den Stand ueber einen Kanal des Browsers.
+    """
+    return {
+        "schemaVersion": 1,
+        "id": "pos/customer-display",
+        "domain": "pos",
+        "mode": "cockpit",
+        "title": "Kundenanzeige",
+        "subtitle": "Zweiter Bildschirm der Kasse",
+        "adapter": {"type": "native", "sourceId": "pos/customer-display", "temporary": False},
+        # Die Leiste bleibt leer: Die Anzeige deckt im eigenen Fenster alles ab, der Kunde sieht nur den Bon.
+        "layout": {"floorplan": "cockpit", "density": "touch", "contextRail": "workflow", "tableProfile": "document"},
+        "dataSources": [],
+        "fields": [
+            {"key": "gesamt", "label": "Summe", "type": "number", "readOnly": True},
+            {"key": "zu_zahlen", "label": "Zu zahlen", "type": "number", "readOnly": True},
+            {"key": "rueckgeld", "label": "Rückgeld", "type": "number", "readOnly": True},
+        ],
+        "actions": [],
+        "specialized": {"type": "pos_workbench", "id": "pos/customer-display"},
+        "noWorkflowReason": "Reine Anzeige: Was hier steht, kassiert die Kasse.",
+        "noProcessChainReason": "Keine Belege; die Anzeige folgt dem Bon der Kasse.",
+        "performance": {"initialPayloadBudgetKb": 60, "requiresLazyTabs": False, "requiresVirtualTables": False,
+                        "lookupMinChars": 2, "bundleGroup": "pos"},
+        "agentContract": {
+            "businessPurpose": "Dem Kunden Positionen, Summe und Rückgeld des laufenden Bons zeigen.",
+            "examplePrompts": ["Öffne die Kundenanzeige."],
+            "sensitiveFields": [],
+            "forbiddenAgentTasks": [],
+            "testSelectors": {"screenRoot": "[data-testid='screen-pos/customer-display']"},
+        },
+    }
+
+
+POS_WORKBENCH_BUILDERS = {"pos/terminal": build_pos_terminal, "pos/customer-display": build_pos_kundendisplay}

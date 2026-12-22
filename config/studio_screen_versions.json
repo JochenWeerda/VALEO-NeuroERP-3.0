@@ -2390,7 +2390,7 @@
       "version": "1.0.0"
     },
     "artikel/stamm": {
-      "definition_hash": "08adf09d175006aecf1ec22d4d9d3fd22205bf51b68aade0c335c843eb17d626",
+      "definition_hash": "b9a94b36416800d1289bf522a50f0c8912c368689324886d6722872b2773493d",
       "gates_passed": [
         "A",
         "B",
@@ -6479,7 +6479,7 @@
       "version": "1.0.0"
     },
     "kasse/tagesabschluss": {
-      "definition_hash": "c879c55b5bd2abde72ca88c83c71e79f3dbe5ee710398a11f90296dbf65bf8ab",
+      "definition_hash": "8d795ae7d8b2382cce78b8423b9ae733633eab964060e5bb9a89a35e77dad0b1",
       "gates_passed": [
         "A",
         "B",
@@ -7412,7 +7412,7 @@
       "version": "1.0.0"
     },
     "pos/customer-display": {
-      "definition_hash": "a675be2977ec7aa2910ab0e6d56bcbeed3e7b6ef3572c6e7e0a225a6654aa7bc",
+      "definition_hash": "71efc9c2e44106f5027fbba84f161c991f14572dfed30b289ba89de1857070a6",
       "gates_passed": [
         "A",
         "B",
@@ -7423,7 +7423,7 @@
       "version": "1.0.0"
     },
     "pos/gift-cards": {
-      "definition_hash": "9695b21711edf66e504539ae6535a3fb3c94b927d455cdfec0f1b466185fc3fb",
+      "definition_hash": "8a769af535baa5a66c1d163f5b9c3dbb0901c2bf608f01aa90b9ff2d8202cafc",
       "gates_passed": [
         "A",
         "B",
@@ -7489,7 +7489,7 @@
       "version": "1.0.0"
     },
     "pos/tagesabschluss-enhanced": {
-      "definition_hash": "44acfbddbbaccb75cd4fca9c752f90a5830da116b069b1635e77bece2cbd0085",
+      "definition_hash": "350c115c798edb1c0465b6fd4eaf5562540b715190bc5263e962f97776b63b03",
       "gates_passed": [
         "A",
         "B",

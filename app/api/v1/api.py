@@ -181,6 +181,7 @@ from app.api.v1.endpoints import (
     batch,
     agents,
     pos_notbetrieb,
+    pos_gutscheine,
     pos_kassentag,
     pos_verkauf,
     pos_dsfinvk,
@@ -1663,6 +1664,9 @@ api_router.include_router(pos_verkauf.router)
 
 # Kasse: Notbetrieb ohne Netz und Klaerliste (K5; ersetzt POST /pos/checkout)
 api_router.include_router(pos_notbetrieb.router)
+
+# Kasse: Gutscheine verkaufen und pruefen; eingeloest wird beim Bezahlen (K6a)
+api_router.include_router(pos_gutscheine.router)
 
 # POS DSFinV-K Export (KassenSichV)
 api_router.include_router(

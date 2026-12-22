@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { errorMessage } from '@/lib/record-utils'
-import { alsEingabe, posApi, type Bon, type PositionEingabe, type RuecknahmeEingabe, type SachkundeVorlage, type Zahlung } from './pos-api'
+import { alsEingabe, posApi, type Bon, type PositionEingabe, type RuecknahmeEingabe, type SachkundeVorlage, type GutscheinZahlung, type Zahlung } from './pos-api'
 
 export const statusVon = (fehler: unknown): number | undefined =>
   (fehler as { response?: { status?: number } } | null)?.response?.status
@@ -63,12 +63,12 @@ export function useKasse() {
     return aktuell.current
   }
 
-  const hinzu = async (artikelnummer: string): Promise<Bon> => {
+  const hinzu = async (artikelnummer: string, charge: string | null = null): Promise<Bon> => {
     const stand = aktuell.current
-    const neu: PositionEingabe = { artikelnummer, menge: '1', rabatt_prozent: null, charge: null }
+    const neu: PositionEingabe = { artikelnummer, menge: '1', rabatt_prozent: null, charge }
     if (!stand || stand.status !== 'draft' || stand.art !== 'verkauf') return posApi.beginnen([neu], stand ? null : vorgemerkt.current)
     const zeilen = stand.positionen.map(alsEingabe)
-    const gleich = zeilen.find((z) => z.artikelnummer === artikelnummer && z.rabatt_prozent === null && z.charge === null)
+    const gleich = zeilen.find((z) => z.artikelnummer === artikelnummer && z.rabatt_prozent === null && z.charge === charge)
     if (gleich) gleich.menge = String(Math.round((Number(gleich.menge) + 1) * 1000) / 1000)
     else zeilen.push(neu)
     return posApi.positionen(stand, zeilen)
@@ -81,7 +81,8 @@ export function useKasse() {
     artikel: (artikelnummer: string) => einreihen(() => hinzu(artikelnummer)),
     scannen: (code: string) => einreihen(async () => {
       const artikel = await posApi.artikel(code)
-      const stand = await hinzu(artikel.artikelnummer)
+      // Ein GS1-/QR-Code nennt die Charge mit; dieselbe Charge zweimal gescannt zählt die Menge hoch.
+      const stand = await hinzu(artikel.artikelnummer, artikel.charge_aus_code ?? null)
       if (artikel.code_einheit && artikel.code_einheit !== artikel.einheit) {
         toast.warning(`Der Strichcode gehört zur Verpackung „${artikel.code_einheit}“, verkauft wird je ${artikel.einheit ?? 'Einheit'}. Bitte Menge prüfen.`)
       }
@@ -107,7 +108,7 @@ export function useKasse() {
     sachkunde: (vorlage: SachkundeVorlage) => einreihen(() => posApi.sachkunde(offenerBon().id, vorlage)),
     parken: (notiz: string) => einreihen(async () => { await posApi.parken(offenerBon().id, notiz); return null }),
     abbrechen: (grund: string) => einreihen(async () => { await posApi.abbrechen(offenerBon().id, grund); return null }),
-    bezahlen: (zahlungen: Zahlung[], gegeben: string | null) =>
+    bezahlen: (zahlungen: (Zahlung | GutscheinZahlung)[], gegeben: string | null) =>
       einreihen(() => posApi.abschliessen(offenerBon().id, zahlungen, gegeben)),
     /** Rückgabe oder Storno zu einem bezahlten Bon; angezeigt wird danach der neue Beleg. */
     zuruecknehmen: (id: string, angaben: RuecknahmeEingabe) => einreihen(() => posApi.zuruecknehmen(id, angaben)),

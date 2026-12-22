@@ -95,6 +95,7 @@ describe('Kassentag', () => {
     await waitFor(() => expect(d.getByRole('button', { name: 'Einlage buchen' })).toBeEnabled())
     fireEvent.click(d.getByRole('button', { name: 'Einlage buchen' }))
     await waitFor(() => expect(meldung.success).toHaveBeenCalledWith('Einlage gebucht.'))
+    await waitFor(() => expect(meldung.info).toHaveBeenCalledWith(expect.stringContaining('Schublade')))
     const [erster, zweiter] = post.mock.calls
     expect(erster[1]).toMatchObject({ art: 'einlage', zweck: 'bank', betrag: '50', grund: 'Wechselgeld geholt' })
     expect(zweiter).toEqual(erster)

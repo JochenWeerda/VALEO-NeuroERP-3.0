@@ -106,6 +106,30 @@ Steuerberatung und echter TSE bleibt Freigabekriterium.
 22. **Klaerfaelle werden erledigt, nie geaendert oder geloescht** (Trigger `pos_klaerfall_fest`). Erledigt wird mit
     einem Vermerk in der Klaerliste `pos/klaerfaelle`.
 
+23. **Verkauft wird nur der Mehrzweckgutschein** (Paragraf 3 Abs. 15 UStG): ein Geldwert fuer alle Waren, bei Ausgabe
+    nicht steuerbar. Einzweckgutscheine (Steuer schon bei Ausgabe) gibt es an der Kasse nicht. Gueltig bis zum Ende des
+    dritten Jahres nach dem Verkauf (Paragrafen 195, 199 BGB); an der Kasse wird nicht ausgezahlt.
+24. **Der Gutscheinverkauf ist ein eigener TSE-Vorgang `GUTSCHEIN`**, kein DocFlow-Beleg: Er ist keine Lieferung und
+    hat keinen Lagerabgang. Er traegt eine nicht steuerbare Zeile (TSE-Satz `NULL`), der Gutschein mit Code ist zugleich
+    sein Beleg. Gueltig wird der Gutschein mit der Signatur oder im TSE-Ausfall; die Vorgangskennung setzt einen
+    unterbrochenen Verkauf fort.
+25. **Eingeloest wird als Zahlart `gutschein` mit Code.** Auf der TSE steht die Einloesung als negative nicht steuerbare
+    Zeile, die Ware zu ihrem Satz (DSFinV-K); die Zahlungen decken den Bon genau. Der Gutschein ist bis zur Signatur
+    gesperrt; ein Storno bucht zurueck. Im Notbetrieb gibt es keinen Gutschein (Restwert nicht pruefbar).
+26. **Das Gutscheinkonto wird nur fortgeschrieben** (`pos_gutschein_bewegungen`: Ausgabe, Einloesung, Rueckbuchung;
+    Trigger `pos_gutschein_fest`). Der Restwert ist die Summe. Das Brutto je Satz der TSE fuehrt Gutscheine unter eigenen
+    Schluesseln; der Tagesabschluss bucht Verkauf und Einloesung auf das Gutscheinkonto (SKR 03: 1700), Umsatz ist nur
+    die Ware.
+27. **Die Kundenanzeige ist ein zweites Fenster desselben Browsers** (ScreenDefinition `pos/customer-display`). Die
+    Kasse schickt ihren Stand ueber einen Kanal des Browsers (`BroadcastChannel`, je Mandant). Die Anzeige liest nichts
+    vom Server und schreibt nichts. Rueckgaben und Stornos erscheinen nicht.
+28. **Die Schublade oeffnet nur mit Bargeld**: Barzahlung, Barerstattung, Einlage, Entnahme. Der Impuls geht ueber den
+    verbundenen Bondrucker (ESC/POS). Ohne Bondrucker meldet die Kasse das, statt eine Oeffnung vorzutaeuschen.
+    Eine Oeffnung ohne Vorgang gibt es nicht.
+29. **Das Kartenterminal bleibt eigenstaendig** (Bestaetigung von Hand wie in K2). Die Belegnummer des Terminals kann
+    mitgegeben werden, sie steht an der Kartenzahlung und auf dem Bon, nicht auf der TSE. Eine Anbindung (ZVT, O.P.I.)
+    braucht einen Treiber am Kassenplatz und ist ein eigener Schritt.
+
 ## Schritte
 
 | Schritt | Inhalt |
@@ -115,7 +139,8 @@ Steuerberatung und echter TSE bleibt Freigabekriterium.
 | K3 | Storno und Retoure zum Originalbon mit eigener Signatur und Lagerzugang |
 | K4 | Kassensitzung: Anfangsbestand, Einlage, Entnahme, Kassensturz, Tagesabschluss |
 | K5 | TSE-Ausfall und Offline-Betrieb; nachtraegliche Bons mit Klaerliste fuer Pflanzenschutzverstoesse |
-| K6 | Gutschein, Kundendisplay, Schublade, Kartenterminal |
+| K6a | Gutschein verkaufen und einloesen, Gutscheinkonto, Tagesabschluss |
+| K6b | Kundendisplay, Schublade, Kartenterminal |
 
 ## Konsequenzen
 
@@ -130,3 +155,8 @@ Steuerberatung und echter TSE bleibt Freigabekriterium.
 - Kasse und TSE lassen sich nur bei abgeschlossenem Kassentag wechseln.
 - Rabatt von Hand: Grenze je Kasse (`rabatt_max_prozent` der Kasseneinstellung, ohne Eintrag 0 %); darueber nur die Verkaufsleitung. Artikel mit Rabattsperre bekommen nie Rabatt.
 - Der Maskengenerator bekommt nur den neuen Bausteintyp `pos_workbench` (je ein Eintrag in `registry.ts`, `schema.ts` und `UniversalMaskRenderer.tsx`).
+- Neue Tabellen `domain_pos.pos_gutscheine` und `domain_pos.pos_gutschein_bewegungen` (K6a), beide mit RLS je Befehl und
+  unveraenderlich. Der Stumpf `domain_erp.gift_cards` (frisch ohne Fachspalten) und seine Listenbruecke sind entfernt;
+  die Liste `pos/gift-cards` zeigt die Gutscheine der Kasse.
+- Die Rueckgabe eines mit Gutschein bezahlten Bons erstattet bar oder auf die Karte; eine Gutschrift auf den Gutschein
+  ist nicht vorgesehen. Die steuerliche Behandlung bleibt Teil der Abnahme mit der Steuerberatung.

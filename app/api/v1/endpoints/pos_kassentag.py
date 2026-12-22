@@ -98,6 +98,8 @@ class AbschlussZeileOut(BaseModel):
     umsatz_brutto_eur: Optional[Decimal] = None
     umsatz_bar: Optional[Decimal] = None
     umsatz_karte: Optional[Decimal] = None
+    gutscheine_ausgegeben: Decimal = Field(default=Decimal("0"), description="Verkaufte Gutscheine (in Bar/Karte)")
+    gutscheine_eingeloest: Decimal = Field(default=Decimal("0"), description="Mit Gutschein bezahlt")
     anfangsbestand: Decimal
     einlagen: Optional[Decimal] = None
     entnahmen: Optional[Decimal] = None

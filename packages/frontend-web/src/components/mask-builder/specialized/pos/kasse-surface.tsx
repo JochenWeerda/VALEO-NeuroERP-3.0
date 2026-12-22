@@ -12,14 +12,17 @@ import { bonDrucker } from '@/lib/services/bon-druck'
 import type { RenderPlan } from '../../render-plan/types'
 import { canDomainAction } from '../intake/domain-runtime'
 import { BezahlDialog, OffeneDialog, PositionDialog, SachkundeDialog, TextDialog } from './dialoge'
+import { GutscheinVerkaufDialog } from './gutschein'
 import { KassentagDialog, KassentagHinweis, useKassentag } from './kassentag'
+import { kundenanzeigeOeffnen, useKundenanzeigeSender } from './kundenanzeige'
 import { NotbetriebKasse } from './notbetrieb'
 import { kassenMandant, useNotbons } from './notbon-warteschlange'
 import { ausCent, cent, euro, posApi, zahl, type BonPosition, type Kachel, type Zahlung } from './pos-api'
 import { BonsDialog } from './ruecknahme'
+import { schubladeAuf } from './schublade'
 import { statusVon, useKasse, type Kasse } from './use-kasse'
 
-type Fenster = { art: 'bezahlen' | 'sachkunde' | 'parken' | 'abbrechen' | 'offene' | 'bons' | 'kassentag' | 'tagesabschluss' } | { art: 'position'; position: BonPosition }
+type Fenster = { art: 'bezahlen' | 'sachkunde' | 'parken' | 'abbrechen' | 'offene' | 'bons' | 'kassentag' | 'tagesabschluss' | 'gutschein' } | { art: 'position'; position: BonPosition }
 
 const DIALOG = '[role="dialog"], [role="alertdialog"]'
 
@@ -166,6 +169,14 @@ function Fertig({ kasse }: { kasse: Kasse }): JSX.Element {
   const ruecknahme = bon?.art !== 'verkauf'
   const zurueck = (art: string): number => -(bon?.zahlungen.filter((z) => z.art === art).reduce((s, z) => s + cent(z.betrag), 0) ?? 0)
   const [barZurueck, karteZurueck] = [zurueck('bar'), zurueck('karte')]
+  const mitBargeld = Boolean(bon?.zahlungen.some((z) => z.art === 'bar' && Number(z.betrag) !== 0))
+  // Die Schublade geht einmal je bezahltem Bon auf, und nur, wenn Bargeld geflossen ist (Barzahlung oder Barerstattung).
+  const geoeffnet = useRef<string | null>(null)
+  useEffect(() => {
+    if (!bon || bon.status !== 'completed' || !mitBargeld || geoeffnet.current === bon.id) return
+    geoeffnet.current = bon.id
+    void schubladeAuf()
+  }, [bon, mitBargeld])
 
   const drucken = async (): Promise<void> => {
     if (!beleg.data || druckt) return
@@ -231,6 +242,7 @@ function Fertig({ kasse }: { kasse: Kasse }): JSX.Element {
 export default function KasseSurface({ plan }: { plan: RenderPlan }): JSX.Element {
   const kasse = useKasse()
   const kassentag = useKassentag()
+  useKundenanzeigeSender(kasse.bon)
   const [fenster, setFenster] = useState<Fenster | null>(null)
   const [notbetrieb, setNotbetrieb] = useState(false)
   const online = useOnline()
@@ -293,13 +305,18 @@ export default function KasseSurface({ plan }: { plan: RenderPlan }): JSX.Elemen
         <header className="space-y-3 border-b p-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-lg font-semibold">{bon ? `${ruecknahme ? 'Rücknahme' : 'Bon'} ${bon.nummer}` : 'Neuer Bon'}</h2>
-            <Button type="button" variant="ghost" size="sm" disabled={!kassentag.stand.data?.tag}
-              onClick={() => setFenster({ art: 'kassentag' })}>Kassentag</Button>
+            <div className="flex gap-1">
+              <Button type="button" variant="ghost" size="sm" onClick={kundenanzeigeOeffnen}>Kundenanzeige</Button>
+              <Button type="button" variant="ghost" size="sm" disabled={!kassentag.stand.data?.tag}
+                onClick={() => setFenster({ art: 'kassentag' })}>Kassentag</Button>
+            </div>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             <Button type="button" variant="outline" size="sm" onClick={() => setFenster({ art: 'offene' })}>
               Offene Bons <Badge variant="secondary" className="ml-2">{andereOffene.length}</Badge></Button>
             <Button type="button" variant="outline" size="sm" onClick={() => setFenster({ art: 'bons' })}>Rückgabe</Button>
+            <Button type="button" variant="outline" size="sm" disabled={!darf || !kassentag.stand.data?.tag || kassentag.gesperrt}
+              onClick={() => setFenster({ art: 'gutschein' })}>Gutschein</Button>
           </div>
           {offene.isError ? <p role="alert" className="text-sm text-status-error">Offene Bons nicht geladen: {errorMessage(offene.error)}</p> : null}
           {bon?.status === 'completed' || ruecknahme ? null : (
@@ -374,6 +391,7 @@ export default function KasseSurface({ plan }: { plan: RenderPlan }): JSX.Elemen
         <KassentagDialog kassentag={kassentag} darf={darf} abschluss={fenster.art === 'tagesabschluss'} notbons={notbons.anzahl} zu={zu} />
       ) : null}
       {fenster?.art === 'offene' ? <OffeneDialog kasse={kasse} offene={andereOffene} zu={zu} /> : null}
+      {fenster?.art === 'gutschein' ? <GutscheinVerkaufDialog zu={zu} /> : null}
     </section>
   )
 }

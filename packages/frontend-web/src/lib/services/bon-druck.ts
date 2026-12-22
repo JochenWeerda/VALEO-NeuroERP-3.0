@@ -6,7 +6,7 @@
  */
 import { createElement } from 'react'
 import { escapeHtml } from '@/lib/export-utils'
-import type { BonBeleg, Dezimal, Notbon, Tagesabschluss } from '@/components/mask-builder/specialized/pos/pos-api'
+import type { Bon, BonBeleg, Dezimal, GutscheinDruck, Notbon, Tagesabschluss } from '@/components/mask-builder/specialized/pos/pos-api'
 
 type Endpunkt = { direction?: string; endpointNumber: number }
 type UsbGeraet = {
@@ -31,7 +31,7 @@ const GS = 0x1d
 const BREITE = 42
 /** Epson, Star Micronics, Bixolon, Citizen */
 const DRUCKER = [0x04b8, 0x0519, 0x0dd4, 0x1fc9].map((vendorId) => ({ vendorId }))
-const ZAHLART: Record<string, string> = { bar: 'Bar', karte: 'Karte' }
+const ZAHLART: Record<string, string> = { bar: 'Bar', karte: 'Karte', gutschein: 'Gutschein' }
 
 const betrag = (wert: Dezimal | null): string =>
   Number(wert ?? 0).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -69,7 +69,10 @@ export function bonZeilen(b: BonBeleg, { nachdruck = false }: Druckart = {}): Bo
   }
   trenner()
   zeilen.push({ art: 'summe', links: 'Summe EUR', rechts: betrag(b.gesamt) })
-  for (const z of b.zahlungen) paar(ZAHLART[z.art] ?? z.art, betrag(z.betrag))
+  for (const z of b.zahlungen) {
+    paar(z.code ? `${ZAHLART[z.art] ?? z.art} ${z.code}` : ZAHLART[z.art] ?? z.art, betrag(z.betrag))
+    if (z.terminal_beleg) zeilen.push({ art: 'zeile', links: `  Terminal-Beleg ${z.terminal_beleg}` })
+  }
   if (b.gegeben !== null) {
     paar('Bar erhalten', betrag(b.gegeben))
     paar('Rückgeld', betrag(b.rueckgeld))
@@ -78,24 +81,38 @@ export function bonZeilen(b: BonBeleg, { nachdruck = false }: Druckart = {}): Bo
   for (const s of b.steuern) {
     paar(`${menge(s.steuersatz)} % USt`, `netto ${betrag(s.netto)}  USt ${betrag(s.steuer)}`)
   }
-  if (b.tse) {
-    trenner()
-    if (b.tse.simuliert) zeilen.push({ art: 'mitte', links: 'TESTBETRIEB - simulierte TSE, kein Kassenbeleg' })
-    if (b.tse.ausfall) {
-      zeilen.push({ art: 'mitte', links: 'TSE AUSGEFALLEN - Beleg ohne Signatur' })
-      for (const [titel, wert] of [['Beginn', zeit(b.tse.beginn)], ['Ende', zeit(b.tse.ende)], ['Kasse', b.tse.kasse]] as const) {
-        zeilen.push({ art: 'klein', links: `${titel}: ${wert}` })
-      }
-      return zeilen
-    }
-    for (const [titel, wert] of [
-      ['Beginn', zeit(b.tse.beginn)], ['Ende', zeit(b.tse.ende)], ['Transaktion', b.tse.transaktionsnummer], ['Kasse', b.tse.kasse],
-      ['Seriennummer TSE', b.tse.seriennummer], ['Signaturzähler', b.tse.signaturzaehler], ['Prüfwert', b.tse.signatur],
-    ] as const) {
-      zeilen.push({ art: 'klein', links: `${titel}: ${wert ?? '–'}` })
-    }
-  }
+  return [...zeilen, ...tseZeilen(b.tse)]
+}
+
+/** TSE-Angaben nach § 6 KassenSichV; im Ausfall nur Zeit und Kasse. */
+function tseZeilen(tse: Bon['tse']): BonZeile[] {
+  if (!tse) return []
+  const zeilen: BonZeile[] = [{ art: 'trenner', links: '' }]
+  if (tse.simuliert) zeilen.push({ art: 'mitte', links: 'TESTBETRIEB - simulierte TSE, kein Kassenbeleg' })
+  const angaben: readonly (readonly [string, string | number | null])[] = tse.ausfall
+    ? [['Beginn', zeit(tse.beginn)], ['Ende', zeit(tse.ende)], ['Kasse', tse.kasse]]
+    : [['Beginn', zeit(tse.beginn)], ['Ende', zeit(tse.ende)], ['Transaktion', tse.transaktionsnummer], ['Kasse', tse.kasse],
+        ['Seriennummer TSE', tse.seriennummer], ['Signaturzähler', tse.signaturzaehler], ['Prüfwert', tse.signatur]]
+  if (tse.ausfall) zeilen.push({ art: 'mitte', links: 'TSE AUSGEFALLEN - Beleg ohne Signatur' })
+  for (const [titel, wert] of angaben) zeilen.push({ art: 'klein', links: `${titel}: ${wert ?? '–'}` })
   return zeilen
+}
+
+/** Verkaufter Gutschein: Code und Wert für den Kunden, zugleich Beleg des Verkaufs mit TSE-Angaben. */
+export function gutscheinZeilen(g: GutscheinDruck, { nachdruck = false }: Druckart = {}): BonZeile[] {
+  const trenner: BonZeile = { art: 'trenner', links: '' }
+  return [
+    ...kopfzeilen(g.verkaeufer), trenner,
+    ...(nachdruck ? [{ art: 'mitte', links: '*** NACHDRUCK ***' } as const] : []),
+    { art: 'mitte', links: 'GUTSCHEIN' },
+    { art: 'summe', links: 'Wert EUR', rechts: betrag(g.wert) },
+    { art: 'mitte', links: g.code },
+    { art: 'paar', links: 'Gültig bis', rechts: new Date(`${g.gueltig_bis}T12:00:00`).toLocaleDateString('de-DE') },
+    { art: 'klein', links: 'Einlösbar für alle Waren; nicht steuerbar (Mehrzweckgutschein).' }, trenner,
+    { art: 'paar', links: 'Verkauft', rechts: zeit(g.ausgegeben_am) },
+    ...g.zahlungen.map((z): BonZeile => ({ art: 'paar', links: ZAHLART[z.art] ?? z.art, rechts: betrag(z.betrag) })),
+    ...tseZeilen(g.tse),
+  ]
 }
 
 /** Notbon ohne Netz: was der Kunde bezahlt hat; der Server bucht ihn später nach (ohne TSE). */
@@ -133,6 +150,9 @@ export function zBonZeilen(z: Tagesabschluss): BonZeile[] {
     ...(z.ohne_tse ? paare([['davon ohne TSE', String(z.ohne_tse)]]) : []), trenner,
     { art: 'summe', links: 'Umsatz EUR', rechts: betrag(z.umsatz_brutto_eur) },
     ...paare([['davon bar', betrag(z.umsatz_bar)], ['davon Karte', betrag(z.umsatz_karte)]]),
+    ...(Number(z.gutscheine_ausgegeben ?? 0) || Number(z.gutscheine_eingeloest ?? 0)
+      ? paare([['davon Gutscheine verkauft', betrag(z.gutscheine_ausgegeben ?? 0)],
+          ['mit Gutschein bezahlt', betrag(z.gutscheine_eingeloest ?? 0)]]) : []),
     ...paare(Object.entries(z.steuern ?? {}).map(([satz, brutto]) => [`brutto zu ${menge(satz)} % USt`, betrag(brutto)] as const)), trenner,
     ...paare([['Anfangsbestand', betrag(z.anfangsbestand)], ['+ Bareinnahmen', betrag(z.umsatz_bar)], ['+ Einlagen', betrag(z.einlagen)],
       ['- Entnahmen', betrag(z.entnahmen)]]),
@@ -147,6 +167,8 @@ const bonStueck = (b: BonBeleg, art?: Druckart): Druckstueck =>
   ({ titel: `Bon ${b.nummer}`, zeilen: bonZeilen(b, art), qr: b.tse?.qr_code ?? null })
 const zBonStueck = (z: Tagesabschluss): Druckstueck => ({ titel: `Z-Bon ${z.z_bon_nr ?? z.datum}`, zeilen: zBonZeilen(z), qr: null })
 const notbonStueck = (n: Notbon): Druckstueck => ({ titel: 'Notbon', zeilen: notbonZeilen(n), qr: null })
+const gutscheinStueck = (g: GutscheinDruck, art?: Druckart): Druckstueck =>
+  ({ titel: `Gutschein ${g.code}`, zeilen: gutscheinZeilen(g, art), qr: g.tse?.qr_code ?? null })
 
 // ── ESC/POS ───────────────────────────────────────────────────────────────────
 
@@ -311,6 +333,25 @@ export class BonDrucker {
 
   druckeNotbon(n: Notbon): Promise<void> {
     return this.ausgeben(notbonStueck(n))
+  }
+
+  druckeGutschein(g: GutscheinDruck, art?: Druckart): Promise<void> {
+    return this.ausgeben(gutscheinStueck(g, art))
+  }
+
+  /**
+   * Schublade am Bondrucker öffnen (ESC p, Anschluss 2, 50 ms an, 250 ms aus). `false` ohne verbundenen Bondrucker:
+   * Der Browserdruck kann keine Schublade öffnen, das sagt die Kasse statt eine Öffnung vorzutäuschen.
+   */
+  async schubladeOeffnen(): Promise<boolean> {
+    if (!this.sende) return false
+    try {
+      await this.sende(new Uint8Array([ESC, 0x70, 0, 25, 125]))
+      return true
+    } catch (fehler) {
+      this.sende = null
+      throw fehler
+    }
   }
 
   private async ausgeben(stueck: Druckstueck): Promise<void> {

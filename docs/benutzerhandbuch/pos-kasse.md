@@ -5,14 +5,15 @@ audience: [endnutzer, power-user]
 owner: Claude
 status: aktiv
 last_reviewed: 2026-12-22
-version: 4.1.0
+version: 4.4.0
 ---
 
 # POS und Kasse
 
 Barverkauf am Tresen mit TSE-Signatur: Kasse öffnen, Bon erfassen, bar oder mit Karte bezahlen, Rückgabe und Storno
-zum Originalbon, Einlage und Entnahme, Tagesabschluss mit Kassensturz und Z-Bon. Fällt die TSE oder das Netz aus,
-wird weiterverkauft (Abschnitt 10).
+zum Originalbon, Einlage und Entnahme, Tagesabschluss mit Kassensturz und Z-Bon, Gutscheine (Abschnitt 11),
+Kundenanzeige, Schublade und Kartenterminal (Abschnitt 12). Fällt die TSE oder das Netz aus, wird weiterverkauft
+(Abschnitt 10).
 
 Die Bilder zeigen einen Testmandanten mit simulierter TSE. Dort steht auf jedem Bon und jedem Abschluss
 **„Testbetrieb“**; ein Tag mit simulierter TSE wird nie in der Finanzbuchhaltung gebucht.
@@ -52,14 +53,36 @@ Die Bilder zeigen einen Testmandanten mit simulierter TSE. Dort steht auf jedem 
 - Preise, Steuer und Summen rechnet der Server. Der Bon zeigt die Umsatzsteuer je Satz.
 - Mit der ersten Position beginnt die TSE-Transaktion; der Bon hat ab dann seine Nummer.
 
+### Was der Scanner lesen kann
+
+Jeder Handscanner, der wie eine Tastatur tippt (USB oder Bluetooth, mit Eingabetaste am Ende), arbeitet an der Kasse.
+Gelesen werden:
+
+| Code | Beispiel | Ergebnis |
+|------|----------|----------|
+| Strichcode EAN-13, EAN-8, UPC-A, GTIN-14 | `4006381333931` | Artikel mit dieser GTIN, gleich in welcher Länge sie im Stamm steht |
+| GS1-Datenmatrix oder GS1-128 | `(01)04006381333931(10)P-42` | Artikel und **Charge** P-42 an der Position |
+| QR-Code (GS1 Digital Link) | `https://id.gs1.org/01/04006381333931/10/P-42` | Artikel und Charge wie oben |
+| Artikelnummer oder Lieferantencode | `SYN-K-ZANGE` | Artikel mit dieser Nummer oder Kennung |
+
+Zweimal dieselbe Charge gescannt zählt die Menge hoch; eine andere Charge wird eine eigene Position. Zweidimensionale
+Codes (Datenmatrix, QR) brauchen einen 2D-Scanner. Der Scanner sollte das Gruppentrennzeichen (FNC1) mitsenden; die
+Klammerform und den Digital Link liest die Kasse auch ohne.
+
+Im Artikelstamm nimmt **Kennung anlegen** dieselben Codes an: in das Feld **Kennung** scannen, bei Art „GTIN/EAN“
+wird die GTIN aus dem Code gespeichert (Register **Kennungen**). Eine GTIN gehört genau einem Artikel, auch wenn sie
+einmal mit 13 und einmal mit 14 Stellen erfasst wird.
+
 ## 3. Bezahlen und Bon drucken
 
 ![Bar bezahlen mit Rückgeld](img/pos-kasse-bezahlen.webp)
 
 1. **Bezahlen**.
 2. **Bar**: erhaltenen Betrag eintippen oder einen Schein antippen; das Rückgeld steht darunter.
-   **Karte**: erst zahlen, wenn das Kartenterminal den Betrag bestätigt hat, dann das Häkchen setzen.
+   **Karte**: den angezeigten Betrag am Kartenterminal eingeben; erst wenn das Terminal ihn bestätigt hat, das
+   Häkchen setzen. Die Belegnummer vom Terminalstreifen kann eingetragen werden, sie steht dann auf dem Bon.
    **Geteilt**: den Kartenanteil eintragen, der Rest ist bar.
+   **Gutschein**: Code eintippen und **Anrechnen** (Abschnitt 11); den Rest wie oben bar oder mit Karte.
 3. **Bezahlt – Bon abschließen**. Jetzt ist der Bon signiert und nicht mehr änderbar.
 
 ![Kartenzahlung](img/pos-kasse-karte.webp)
@@ -163,6 +186,7 @@ der alte Tag abzuschließen.
 | Rückgaben und Stornos | `/pos/retoure` | Rücknahmen mit Originalbon und Grund |
 | Offene Bons | `/pos/suspended-sales` | Geparkte und angefangene Bons |
 | Klärliste Kasse | `/pos/klaerfaelle` | Nachgebuchte Notbons und was an ihnen zu prüfen ist (Abschnitt 10) |
+| Gutscheine | `/pos/gift-cards` | Verkaufte Gutscheine mit Restwert, Frist und Stand (Abschnitt 11) |
 
 ![Tagesabschlüsse](img/pos__tagesabschluss.webp)
 
@@ -250,6 +274,94 @@ Klärfall wird nie geändert oder gelöscht, nur erledigt.
 
 ![Klärfall erledigen](img/pos-kasse-klaerfall-erledigen.webp)
 
+## 11. Gutscheine
+
+Verkauft wird ein **Wertgutschein**: ein Geldbetrag, einlösbar für alle Waren (Mehrzweckgutschein). Beim Verkauf
+fällt keine Umsatzsteuer an; sie entsteht erst mit der Ware, für die der Gutschein eingelöst wird. Ein Gutschein gilt
+bis zum Ende des dritten Jahres nach dem Verkauf. Ausgezahlt wird er an der Kasse nicht.
+
+### Gutschein verkaufen
+
+![Gutschein verkaufen](img/pos-kasse-gutschein-verkaufen.webp)
+
+1. Über dem Bon **Gutschein** wählen (nur bei geöffneter Kasse).
+2. Wert eintippen oder antippen (10, 20, 25, 50 €), höchstens 10.000 €.
+3. **Bar** oder **Karte**. Bei Karte erst verkaufen, wenn das Kartenterminal den Betrag bestätigt hat, dann das
+   Häkchen setzen.
+4. **Gutschein über … verkaufen**. Der Verkauf wird signiert, der Gutschein mit Code, Wert und Frist gedruckt.
+   Er ist zugleich der Beleg des Verkaufs mit den TSE-Angaben. **Nachdrucken** druckt ihn noch einmal.
+
+![Gutschein verkauft](img/pos-kasse-gutschein-verkauft.webp)
+
+![Gedruckter Gutschein](img/pos-kasse-gutschein-druck.webp)
+
+Bricht der Verkauf ab (Netz, Drucker), denselben Dialog noch einmal absenden: Er setzt den Verkauf fort und gibt
+keinen zweiten Gutschein aus. Ein Gutschein, dessen Verkauf nicht signiert ist, lässt sich nicht einlösen. Fällt die
+TSE aus, wird er ohne Signatur verkauft und gilt (Abschnitt 10).
+
+### Gutschein einlösen
+
+1. Beim Bezahlen den **Code** eintippen. Groß- und Kleinschreibung, Leerzeichen und Striche sind egal.
+2. **Anrechnen**: Der Restwert wird angerechnet, höchstens die Bonsumme. Darunter steht, was noch zu zahlen ist.
+3. Den Rest bar, mit Karte oder geteilt zahlen. Deckt der Gutschein den Bon, gibt es keine weitere Zahlart.
+4. **Bezahlt – Bon abschließen**. Erst jetzt wird der Betrag vom Gutschein abgebucht.
+
+![Gutschein angerechnet, Rest mit Karte](img/pos-kasse-gutschein-einloesen.webp)
+
+![Bon mit Gutschein und Terminal-Beleg](img/pos-kasse-bon-gutschein-terminal.webp)
+
+Auf dem Bon steht der Gutschein mit seinem Code als Zahlung. Ein Rest bleibt auf dem Gutschein. **Entfernen** nimmt
+den Gutschein wieder aus der Zahlung, solange der Bon nicht bezahlt ist.
+
+Ein Storno eines mit Gutschein bezahlten Bons bucht den Betrag auf den Gutschein zurück. Eine Rückgabe erstattet bar
+oder auf die Karte wie jede Rückgabe.
+
+Im Notbetrieb ohne Netz lässt sich kein Gutschein einlösen: Der Restwert kann nicht geprüft werden.
+
+### Gutscheine ansehen
+
+**POS & Filialen → Gutscheine** (`/pos/gift-cards`) listet alle verkauften Gutscheine mit Stand, Wert, Restwert und
+Frist; ein Klick zeigt die Einzelheiten.
+
+![Gutscheinliste](img/pos-kasse-gutscheinliste.webp)
+
+### Im Tagesabschluss
+
+Der Z-Bon nennt die verkauften und die eingelösten Gutscheine. Verkaufte Gutscheine stehen im Bargeld oder in der
+Kartensumme, sind aber kein Umsatz. Sie werden auf das Gutscheinkonto (SKR 03: 1700) gebucht. Eingelöste Gutscheine
+mindern dieses Konto. Der Umsatz ist nur die Ware, zu ihrem Steuersatz.
+
+## 12. Kundenanzeige, Schublade und Kartenterminal
+
+### Kundenanzeige
+
+1. In der Kasse oben **Kundenanzeige**. Es öffnet sich ein eigenes Fenster.
+2. Das Fenster auf den zweiten Bildschirm ziehen, der zum Kunden zeigt, und groß stellen (F11).
+3. Die Anzeige folgt der Kasse: Positionen und Summe des laufenden Bons, nach dem Bezahlen „Vielen Dank!“ und das
+   Rückgeld, ohne Bon „Guten Tag“. Rückgaben und Stornos erscheinen dort nicht.
+
+![Kundenanzeige während des Verkaufs](img/pos-kasse-kundenanzeige.webp)
+
+![Kundenanzeige nach dem Bezahlen](img/pos-kasse-kundenanzeige-bezahlt.webp)
+
+Die Anzeige braucht denselben Browser und dieselbe Anmeldung wie die Kasse. Sie fragt nichts beim Server ab. Bleibt
+sie leer, das Fenster schließen und über **Kundenanzeige** neu öffnen.
+
+### Schublade
+
+Die Schublade hängt am Bondrucker. Sie geht von selbst auf, wenn Bargeld fließt: nach einer Barzahlung, einer
+Barerstattung, einer Einlage oder einer Entnahme. Nach einer reinen Karten- oder Gutscheinzahlung bleibt sie zu.
+
+Ist kein Bondrucker verbunden, meldet die Kasse **„Kein Bondrucker verbunden: Schublade mit dem Schlüssel
+öffnen“**. Bondrucker verbinden: Abschnitt 3.
+
+### Kartenterminal
+
+Das Kartenterminal ist nicht an die Kasse angeschlossen. Den Betrag zeigt der Bezahldialog an, eingegeben wird er
+am Terminal. Bezahlt ist erst, wenn das Terminal den Betrag bestätigt hat. Dann im Dialog das Häkchen setzen. Die
+Belegnummer vom Terminalstreifen kann eingetragen werden: Sie steht auf dem Bon und hilft beim Kassenschnitt im
+Tagesabschluss. Wird ein Kartenbon storniert, die Gutschrift auch am Terminal buchen.
+
 ## Auf Tablet und Handy
 
 Die Kasse passt sich der Breite an: Auf schmalen Geräten stehen Bon und Artikel untereinander, alle Knöpfe sind groß
@@ -272,6 +384,14 @@ genug zum Antippen, und die Seite scrollt nur in einer Richtung.
 | Keine Verbindung zum Server | Netz oder Server weg | Notbetrieb starten (Abschnitt 10) |
 | Erst den Notbon … nachbuchen | Notbons warten | Jetzt nachbuchen, dann abschließen |
 | Der Notbon wurde nicht gespeichert, bitte nicht kassieren | Speicher des Kassenplatzes voll oder beschädigt | nicht kassieren, Betreuung rufen |
+| Gutschein …: Der Verkauf ist noch nicht signiert. | Gutscheinverkauf wurde unterbrochen | Verkauf am selben Platz wiederholen |
+| Gutschein … hat noch … €; mehr lässt sich nicht einlösen. | Restwert kleiner als der angerechnete Betrag | nur den Restwert anrechnen |
+| Gutschein …: abgelaufen am … | Frist vorbei (Ende des dritten Jahres) | nicht einlösen |
+| Ein Gutscheincode hat zwölf Zeichen | Code unvollständig vertippt | Code vom Gutschein ablesen |
+| Kein Bondrucker verbunden: Schublade mit dem Schlüssel öffnen | Bondrucker nicht gekoppelt | Schlüssel nehmen, Bondrucker verbinden (Abschnitt 3) |
+| Die Schublade ging nicht auf | Bondrucker antwortet nicht | Schlüssel nehmen, Bondrucker neu verbinden |
+| Dieser Browser kann die Kundenanzeige nicht mit der Kasse verbinden | sehr alter Browser | aktuellen Browser verwenden |
+| … ist keine gueltige GTIN (beim Anlegen einer Kennung) | Code ohne GTIN oder Ziffer vertippt | Strichcode der Ware scannen oder Art „Sonstige“ wählen |
 
 ## Maskenregister
 

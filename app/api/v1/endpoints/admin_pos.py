@@ -683,7 +683,7 @@ async def uebernahme_kasse(
 
     if body.gutscheine:
         imported["GU - Gutscheine"] = safe_count(
-            "SELECT COUNT(*) FROM domain_erp.gift_cards WHERE tenant_id=:tid",
+            "SELECT COUNT(*) FROM domain_pos.pos_gutscheine WHERE tenant_id=:tid",
             {"tid": tenant_id},
         )
 
