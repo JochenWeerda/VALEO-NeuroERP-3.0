@@ -16468,6 +16468,7 @@
             "app/finance/steuerfindung/beleg.py",
             "app/finance/steuerfindung/gutschrift.py",
             "app/finance/steuerfindung/nachweise.py",
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/finance/we_re.py",
             "app/services/agent_pruefagenten.py",
@@ -16785,6 +16786,7 @@
             "app/finance/rohertrag_vorgang.py",
             "app/finance/steuerfindung/anzahlung.py",
             "app/finance/steuerfindung/beleg.py",
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/finance/we_re.py",
             "app/services/beleg_abladestellen.py",
@@ -17012,6 +17014,7 @@
           "read_by": [
             "app/finance/steuerfindung/anzahlung.py",
             "app/finance/steuerfindung/gutschrift.py",
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/services/docflow_belegadapter.py",
             "app/services/docflow_evidence_service.py",
@@ -26028,6 +26031,7 @@
             "version"
           ],
           "read_by": [
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py"
           ],
           "written_by": [
@@ -26105,6 +26109,7 @@
             "position_id"
           ],
           "read_by": [
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py"
           ],
           "written_by": [
@@ -26200,6 +26205,7 @@
             "aenderung_position_id"
           ],
           "read_by": [
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py"
           ],
           "written_by": [

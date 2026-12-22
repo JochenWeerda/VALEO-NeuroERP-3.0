@@ -1317,3 +1317,7 @@ Die private GitHub App VALEO Doku Snapshots ist nur auf diesem Repository instal
 ## ACTIONS-BUMPS-20261222 — zur CI-Abnahme, Claude
 
 Dependabot #475-#478 gebuendelt (Plan 15.12. Paket 4): codecov/codecov-action 3/5 -> 7, SonarSource/sonarqube-scan-action 6 -> 9, actions/cache 4 -> 6, docker/metadata-action 5 -> 6. Genutzte Eingaben (`args`, `files`, `flags`, `name`, Umgebungsvariablen) gelten unveraendert. Einzel-PRs scheiterten an der Docs/Code-Sync-Pruefung (Workflowaenderung ohne Workboardzeile).
+
+## USTVA-KZ42-AUSFUEHRUNGSMONAT-20261222 — Entwurf zur fachlichen Pruefung, Claude
+
+Kz 42 folgt dem Ausfuehrungsmonat aus den ZM-Nachweisen (Paragraf 18b Satz 3 UStG), die Fibu-Buchung bleibt im Rechnungsmonat. Ohne Ausfuehrungsnachweis, nach Storno und bei Direktbuchung ohne Beleg: Klaerung statt Kz 42. Besitz: `app/finance/steuerfindung/voranmeldung.py`, `docs/specs/steuer/anzahlungen-kz42.md`, `docs/specs/steuer/e2e-steuerkette.md`, zwei Steuertests, Tabellenkatalog-Lineage. Merge erst nach fachlicher Freigabe durch den Nutzer.
