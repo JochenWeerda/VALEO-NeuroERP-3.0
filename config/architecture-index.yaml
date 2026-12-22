@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-22
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-22T11:09:06Z'
+generated_at: '2026-12-22T20:38:27Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1586,6 +1586,7 @@ domains:
     - docs/adr/adr-087-genossenschaftliche-ergebnisverwendung.md
     - docs/adr/adr-089-organe-und-beschluesse.md
     - docs/adr/adr-business-partner-debitoren-kreditoren-20261101.md
+    - docs/adr/adr-fin-cash-001-kasse-steuerfachlich-20261222.md
     - docs/adr/adr-steuerfindung-20261203.md
     status: active
   hr:
