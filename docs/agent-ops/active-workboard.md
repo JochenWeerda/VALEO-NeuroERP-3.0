@@ -1314,3 +1314,6 @@ Beide Generatoren aktualisieren ihre Doku-Seiten ueber eigene Bot-Pull-Requests.
 
 Die private GitHub App VALEO Doku Snapshots ist nur auf diesem Repository installiert. GitHub Actions erzeugt aus der Repository-Variable `DOCS_SNAPSHOT_APP_ID` und dem Actions-Secret `DOCS_SNAPSHOT_APP_PRIVATE_KEY` ein kurzlebiges Installationstoken mit Schreibrechten fuer Inhalte und Pull Requests. Ohne gesetzte Variable bleiben die Snapshots als Workflow-Artefakte verfuegbar. Der Standard-Workflow-Token bleibt lesend. Der Bot aktualisiert ausschliesslich die Snapshot-Zweige und ihre Pull Requests.
 
+## ACTIONS-BUMPS-20261222 — zur CI-Abnahme, Claude
+
+Dependabot #475-#478 gebuendelt (Plan 15.12. Paket 4): codecov/codecov-action 3/5 -> 7, SonarSource/sonarqube-scan-action 6 -> 9, actions/cache 4 -> 6, docker/metadata-action 5 -> 6. Genutzte Eingaben (`args`, `files`, `flags`, `name`, Umgebungsvariablen) gelten unveraendert. Einzel-PRs scheiterten an der Docs/Code-Sync-Pruefung (Workflowaenderung ohne Workboardzeile).

@@ -1,6 +1,7 @@
 """Gescheiterter Sonar-Scan: nur Infrastrukturfehler werden wiederholt (CI-Haertung 04.12.2026)."""
 from __future__ import annotations
 
+import re
 import sys
 import urllib.error
 from pathlib import Path
@@ -50,7 +51,10 @@ def test_ausgabe_fuer_den_workflow(tmp_path, monkeypatch, capsys):
 def test_quality_gate_bleibt_im_workflow_verbindlich():
     text = (WURZEL / ".github/workflows/sonarcloud.yml").read_text(encoding="utf-8")
     assert text.count("continue-on-error: true") == 1  # nur der erste Scan, der eingeordnet wird
-    assert "-Dsonar.qualitygate.wait=true" in text and text.count("sonarqube-scan-action@v6") == 2
+    # Zwei Scans (eingeordnet + verbindlich), beide auf derselben Action-Version; die Version selbst
+    # pflegt Dependabot und ist nicht Gegenstand dieses Vertrags.
+    scans = re.findall(r"sonarqube-scan-action@(v\d+)", text)
+    assert "-Dsonar.qualitygate.wait=true" in text and len(scans) == 2 and len(set(scans)) == 1
     assert "Quality Gate verbindlich" in text and "exit 1" in text
     assert "steps.einordnung.outputs.wiederholen == 'true'" in text
     assert "python scripts/sonar_coverage_preflight.py" in text
