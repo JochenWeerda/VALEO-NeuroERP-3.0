@@ -257,7 +257,12 @@ jobs:
         run: pip install pip-audit
       
       - name: Run Python dependency audit
-        run: pip-audit -r requirements.txt --format json --output pip-audit-report.json
+        # Der Scanner meldet alles; die Freigabe entscheidet das gepruefte Register (scripts/security_dependency_gate.py).
+        run: |
+          set +e
+          pip-audit -r requirements.txt --format json --output pip-audit-report.json
+          set -e
+          python scripts/security_dependency_gate.py --report pip-audit-report.json --manifest requirements.txt --output pip-audit-decision.json
 
       - uses: actions/setup-node@v7
         with:
@@ -287,6 +292,7 @@ jobs:
           name: dependency-audit-report
           path: |
             pip-audit-report.json
+            pip-audit-decision.json
             npm-audit-report.json
             npm-backport-decision.json
             bff-npm-audit-report.json

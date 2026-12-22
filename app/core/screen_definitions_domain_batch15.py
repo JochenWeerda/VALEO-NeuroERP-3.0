@@ -8,7 +8,7 @@ from app.core.screen_definitions_finance_capture import build_debtor_capture
 from app.core.screen_definitions_feed_workbench import build_feed_workbench
 from app.core.screen_definitions_stamm import build_feed_einzel_create, build_feed_misch_create
 
-from app.core.screen_definitions_pos_workbench import build_pos_terminal
+from app.core.screen_definitions_pos_workbench import build_pos_kundendisplay, build_pos_terminal
 from app.core.screen_definitions_intake_weighing import build_scale_create, build_weighing_tickets
 
 from app.core.cockpit_overview_parent import (
@@ -1048,22 +1048,44 @@ def build_inventory_epcis_screen_definition() -> dict[str, Any]:
     )
 
 
+def _kassenspalten(*felder: tuple[str, str, int, str | None]) -> list[dict[str, Any]]:
+    return [{"key": key, "label": label, "sortable": True, "filterable": True, "width": breite,
+             **({"renderKind": art} if art else {})} for key, label, breite, art in felder]
+
+
+_ABSCHLUSSSPALTEN = _kassenspalten(
+    ("datum", "Kassentag", 120, "date"), ("z_nr", "Z-Nr.", 90, "number"), ("z_bon_nr", "Beleg", 150, None),
+    ("umsatz_brutto_eur", "Umsatz", 120, "currency"), ("umsatz_bar", "Davon bar", 120, "currency"),
+    ("umsatz_karte", "Davon Karte", 120, "currency"),
+    ("gutscheine_ausgegeben", "Gutscheine verkauft", 140, "currency"),
+    ("gutscheine_eingeloest", "Gutscheine eingelöst", 140, "currency"), ("soll_bestand", "Bestand Soll", 120, "currency"),
+    ("gezaehlt", "Gezählt", 120, "currency"), ("differenz", "Differenz", 110, "currency"),
+    ("begruendung", "Begründung", 220, None), ("abgeschlossen_von", "Abgeschlossen von", 170, None),
+    ("abgeschlossen_am", "Abgeschlossen am", 170, "datetime"))
+_JOURNALSPALTEN = _kassenspalten(
+    ("started_at", "Beginn", 170, "datetime"), ("receipt_number", "Bon", 160, None),
+    ("vorgang", "Vorgang", 140, None), ("signatur", "Signatur", 130, None),
+    ("gross_total", "Betrag", 120, "currency"), ("zahlarten", "Zahlart", 130, None),
+    ("signature_counter", "Signaturzähler", 140, "number"), ("serial_number", "Seriennummer TSE", 240, None),
+    ("finished_at", "Ende", 170, "datetime"))
+
+
 def build_kasse_tagesabschluss_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
     return build_stamm_list_screen(
         screen_id="kasse/tagesabschluss",
         domain="kasse",
-        title="Tagesabschluss",
-        subtitle="kasse",
-        endpoint="/api/v1/kasse/tagesabschluss/aktuell",
+        title="Tagesabschlüsse",
+        subtitle="Abgeschlossene Kassentage mit Kassensturz",
+        endpoint="/api/v1/pos/kassentag/abschluesse",
         row_route=None,
-        columns=columns,
+        columns=_ABSCHLUSSSPALTEN,
         actions=[stamm_list_export_action()],
         row_actions=[],
-        purpose="Tagesabschluss im kasse-Bereich finden und auswerten.",
-        prompts=["Zeige Tagesabschluss.", _FILTER_LIST_PROMPT],
+        purpose="Tagesabschlüsse der Kasse mit Umsatz, Zählung und Differenz nachvollziehen.",
+        prompts=["Zeige die Tagesabschlüsse mit Kassendifferenz.", _FILTER_LIST_PROMPT],
         bundle="kasse",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Geöffnet, gezählt und abgeschlossen wird an der Kasse; diese Liste ist nur lesend.",
+        table_profile="financial",
     )
 
 
@@ -1577,41 +1599,27 @@ def build_portal_zertifikate_screen_definition() -> dict[str, Any]:
     )
 
 
-def build_pos_customer_display_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
-    return build_stamm_list_screen(
-        screen_id="pos/customer-display",
-        domain="pos",
-        title="Customer display",
-        subtitle="pos",
-        endpoint="/api/v1/pos/dsfinvk/export",
-        row_route=None,
-        columns=columns,
-        actions=[stamm_list_export_action()],
-        row_actions=[],
-        purpose="Customer display im pos-Bereich finden und auswerten.",
-        prompts=["Zeige Customer display.", _FILTER_LIST_PROMPT],
-        bundle="pos",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
-    )
-
-
 def build_pos_gift_cards_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
+    """Gutscheine der Kasse (K6a): verkauft an der Kasse, eingeloest beim Bezahlen; hier nur Uebersicht."""
     return build_stamm_list_screen(
         screen_id="pos/gift-cards",
         domain="pos",
-        title="Gift cards",
-        subtitle="pos",
-        endpoint="/api/v1/pos/dsfinvk/export",
+        title="Gutscheine",
+        subtitle="An der Kasse verkaufte Gutscheine mit Restwert und Frist",
+        endpoint="/api/v1/pos/gutscheine",
         row_route=None,
-        columns=columns,
+        columns=_kassenspalten(
+            ("code", "Code", 150, None), ("status", "Stand", 110, None), ("wert", "Wert", 110, "currency"),
+            ("restwert", "Restwert", 110, "currency"), ("gueltig_bis", "Gültig bis", 120, "date"),
+            ("ausgegeben_am", "Verkauft am", 170, "datetime"), ("ausgegeben_von", "Verkauft von", 130, None),
+            ("kasse", "Kasse", 130, None)),
         actions=[stamm_list_export_action()],
         row_actions=[],
-        purpose="Gift cards im pos-Bereich finden und auswerten.",
-        prompts=["Zeige Gift cards.", _FILTER_LIST_PROMPT],
+        purpose="Verkaufte Gutscheine finden: Restwert, Frist und ob sie noch einlösbar sind.",
+        prompts=["Zeige offene Gutscheine.", _FILTER_LIST_PROMPT],
         bundle="pos",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Verkauft wird an der Kasse (Gutschein verkaufen), eingelöst beim Bezahlen; geändert wird hier nichts.",
+        table_profile="financial",
     )
 
 
@@ -1709,40 +1717,69 @@ def build_pos_suspended_sales_screen_definition() -> dict[str, Any]:
 
 
 def build_pos_tagesabschluss_enhanced_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
     return build_stamm_list_screen(
         screen_id="pos/tagesabschluss-enhanced",
         domain="pos",
-        title="Tagesabschluss enhanced",
-        subtitle="pos",
-        endpoint="/api/v1/pos/dsfinvk/status",
+        title="Tagesabschlüsse",
+        subtitle="Abgeschlossene Kassentage mit Kassensturz",
+        endpoint="/api/v1/pos/kassentag/abschluesse",
         row_route=None,
-        columns=columns,
+        columns=_ABSCHLUSSSPALTEN,
         actions=[stamm_list_export_action()],
         row_actions=[],
-        purpose="Tagesabschluss enhanced im pos-Bereich finden und auswerten.",
-        prompts=["Zeige Tagesabschluss enhanced.", _FILTER_LIST_PROMPT],
+        purpose="Tagesabschlüsse der Kasse mit Umsatz, Zählung und Differenz nachvollziehen.",
+        prompts=["Zeige die Tagesabschlüsse mit Kassendifferenz.", _FILTER_LIST_PROMPT],
         bundle="pos",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Geöffnet, gezählt und abgeschlossen wird an der Kasse; diese Liste ist nur lesend.",
+        table_profile="financial",
     )
 
 
 def build_pos_tse_journal_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
     return build_stamm_list_screen(
         screen_id="pos/tse-journal",
         domain="pos",
-        title="Tse journal",
-        subtitle="pos",
-        endpoint="/api/v1/pos/dsfinvk/export",
+        title="TSE-Journal",
+        subtitle="Signierte Vorgänge der Kasse, neueste zuerst",
+        endpoint="/api/v1/pos/kassentag/journal?limit=500",
         row_route=None,
-        columns=columns,
+        columns=_JOURNALSPALTEN,
         actions=[stamm_list_export_action()],
         row_actions=[],
-        purpose="Tse journal im pos-Bereich finden und auswerten.",
-        prompts=["Zeige Tse journal.", _FILTER_LIST_PROMPT],
+        purpose="Signierte Kassenvorgänge mit Signaturzähler und Seriennummer der TSE prüfen.",
+        prompts=["Zeige Vorgänge ohne abgeschlossene Signatur.", _FILTER_LIST_PROMPT],
         bundle="pos",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Geöffnet, gezählt und abgeschlossen wird an der Kasse; diese Liste ist nur lesend.",
+        table_profile="financial",
+    )
+
+
+_KLAERSPALTEN = _kassenspalten(
+    ("erstellt_am", "Angelegt", 170, "datetime"), ("anlass_text", "Anlass", 140, None), ("beleg", "Bon", 160, None),
+    ("text", "Was zu klären ist", 420, None), ("erledigt_von", "Erledigt von", 130, None),
+    ("erledigung", "Erledigung", 260, None), ("erledigt_am", "Erledigt am", 170, "datetime"))
+
+
+def build_pos_klaerfaelle_screen_definition() -> dict[str, Any]:
+    return build_stamm_list_screen(
+        screen_id="pos/klaerfaelle",
+        domain="pos",
+        title="Klärliste Kasse",
+        subtitle="Nachgebuchte Notbons und was an ihnen zu prüfen ist",
+        endpoint="/api/v1/pos/klaerfaelle?offen=false",
+        row_route=None,
+        columns=_KLAERSPALTEN,
+        actions=[stamm_list_export_action()],
+        row_actions=[{"key": "klaerfall_erledigen", "label": "Erledigen", "dangerLevel": "moderate",
+                      "permission": "pos.verkauf.write", "forbiddenForAgents": True,
+                      "commandEndpoint": "/api/v1/pos/klaerfaelle/{entity_id}/erledigen", "method": "POST",
+                      "requiresConfirmation": False, "visibleWhen": {"field": "erledigt", "values": [False]},
+                      "inputFields": [{"key": "erledigung", "label": "Erledigung", "type": "text", "required": True,
+                                       "helpText": "Was geprüft oder nachgeholt wurde, z. B. Preis bestätigt."}]}],
+        purpose="Notbons aus dem Netzausfall prüfen: abweichende Preise, fehlender Sachkundenachweis, falscher Kassentag.",
+        prompts=["Zeige offene Klärfälle der Kasse.", _FILTER_LIST_PROMPT],
+        bundle="pos",
+        no_workflow="Angelegt werden Klärfälle beim Nachbuchen der Notbons; erledigt wird mit einem Vermerk, gelöscht nie.",
         table_profile="financial",
     )
 
@@ -3341,7 +3378,7 @@ BATCH15_SCREEN_BUILDERS: dict[str, Any] = {
     "portal/rationsoptimierung": build_portal_rationsoptimierung_screen_definition,
     "portal/whatsapp-simulator": build_portal_whatsapp_simulator_screen_definition,
     "portal/zertifikate": build_portal_zertifikate_screen_definition,
-    "pos/customer-display": build_pos_customer_display_screen_definition,
+    "pos/customer-display": build_pos_kundendisplay,
     "pos/gift-cards": build_pos_gift_cards_screen_definition,
     "pos/promotionen": build_pos_promotionen_screen_definition,
     "pos/rabatte": build_pos_rabatte_screen_definition,
@@ -3349,6 +3386,7 @@ BATCH15_SCREEN_BUILDERS: dict[str, Any] = {
     "pos/suspended-sales": build_pos_suspended_sales_screen_definition,
     "pos/tagesabschluss-enhanced": build_pos_tagesabschluss_enhanced_screen_definition,
     "pos/terminal": build_pos_terminal,
+    "pos/klaerfaelle": build_pos_klaerfaelle_screen_definition,
     "pos/tse-journal": build_pos_tse_journal_screen_definition,
     "pos/uebernahme-kasse": build_pos_uebernahme_kasse_screen_definition,
     "preise/historie": build_preise_historie_screen_definition,

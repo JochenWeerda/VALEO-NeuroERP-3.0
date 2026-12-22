@@ -158,7 +158,7 @@ export function NativeListPage({ screenId, testId }: { screenId: string; testId?
       // Entity queries start with screenId; tenant-isolated table queries with tenantId.
       await queryClient.invalidateQueries({ predicate: query =>
         query.queryKey[0] === screenId || query.queryKey[1] === screenId })
-      toast({ title: aktion.label, description: data?.summary ?? 'Ausgefuehrt.' })
+      toast({ title: aktion.label, description: data?.summary ?? 'Ausgeführt.' })
       absicht.current = null
       schliessen()
     } catch (error) {
@@ -324,8 +324,8 @@ export function NativeListPage({ screenId, testId }: { screenId: string; testId?
               <DialogTitle>{aktion.label}</DialogTitle>
               <DialogDescription>
                 {ernst.has(aktion.dangerLevel ?? '')
-                  ? 'Diese Aktion aendert den Vorgang. Bitte bestaetigen Sie die Ausfuehrung.'
-                  : 'Aktion fuer den gewaehlten Eintrag ausfuehren?'}
+                  ? 'Diese Aktion ändert den Vorgang. Bitte bestätigen Sie die Ausführung.'
+                  : 'Aktion für den gewählten Eintrag ausführen?'}
               </DialogDescription>
             </DialogHeader>
             {grundPflicht && (
@@ -341,7 +341,7 @@ export function NativeListPage({ screenId, testId }: { screenId: string; testId?
                 disabled={sendet || !grundOk}
                 onClick={() => { void ausfuehren(aktion, auftrag.row, auftrag.werte, grund.trim()) }}
               >
-                {sendet ? 'Wird ausgefuehrt…' : aktion.label}
+                {sendet ? 'Wird ausgeführt…' : aktion.label}
               </Button>
             </DialogFooter>
           </DialogContent>

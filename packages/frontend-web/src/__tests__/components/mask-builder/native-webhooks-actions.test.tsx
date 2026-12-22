@@ -62,7 +62,7 @@ it('loads real event options, validates URL and confirms before registering', as
   fireEvent.change(screen.getByLabelText(/Ziel-URL/), { target: { value: 'https://example.test/hook' } })
   fireEvent.click(screen.getByRole('button', { name: 'Weiter' }))
   const confirmation = await screen.findByRole('dialog')
-  expect(within(confirmation).getByText(/Bitte bestaetigen Sie die Ausfuehrung/)).toBeVisible()
+  expect(within(confirmation).getByText(/Bitte bestätigen Sie die Ausführung/)).toBeVisible()
   expect(request).not.toHaveBeenCalled()
   fireEvent.click(within(confirmation).getByRole('button', { name: 'Neuer Webhook' }))
   await waitFor(() => expect(request).toHaveBeenCalledWith(expect.objectContaining({

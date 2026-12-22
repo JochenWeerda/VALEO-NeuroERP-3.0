@@ -95,7 +95,7 @@ def test_strecke_produktion_kasse_and_ustva_endpoints_work():
         json={"rezept_id": "R-001", "menge_t": 12.5},
         headers=AUTH_HEADERS,
     )
-    kasse = client.get("/api/v1/kasse/tagesabschluss/aktuell", headers=AUTH_HEADERS)
+    kasse = client.get("/api/v1/pos/kassentag/abschluesse", headers=AUTH_HEADERS)
     ustva = client.get("/api/v1/finance/vat-return/vorberechnung?zeitraum=2026-03", headers=AUTH_HEADERS)
 
     assert strecke.status_code == 200, strecke.text
@@ -107,5 +107,5 @@ def test_strecke_produktion_kasse_and_ustva_endpoints_work():
     assert isinstance(strecke.json(), list)
     assert isinstance(verfuegbarkeit.json(), list)
     assert isinstance(rezepte.json(), list)
-    assert "umsatz_gesamt" in kasse.json()
+    assert isinstance(kasse.json(), list)
     assert "zahllast" in ustva.json()
