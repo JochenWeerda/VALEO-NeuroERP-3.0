@@ -88,7 +88,7 @@ _SQL_OFFEN = (
     "JOIN domain_docflow.pos_fiscal_transactions f ON f.tenant_id = h.tenant_id AND f.transaction_id = h.id "
     "LEFT JOIN domain_crm.customers c ON c.id = h.customer_id AND c.tenant_id = h.tenant_id "
     "WHERE h.tenant_id = :t AND h.doc_type IN ('pos_receipt', 'pos_storno', 'pos_retoure') "
-    "AND h.source_system = 'kasse' AND h.status = 'draft' AND h.deleted_at IS NULL ORDER BY h.created_at LIMIT 200")
+    "AND h.source_system = 'kasse' AND h.status = 'draft' AND h.deleted_at IS NULL ORDER BY h.created_at, h.doc_number LIMIT 200")
 _SQL_BONS = (
     "SELECT h.id, h.doc_number AS nummer, h.doc_type, h.status, h.total_gross, h.document_date AS datum, "
     "h.created_by AS kassiert_von, c.company_name AS kunde, o.doc_number AS original_nummer, "
@@ -212,6 +212,8 @@ class KassenVerkauf:
             "steuerschluessel": daten["tax_code"], "steuersatz": satz, "preis_netto": netto,
             "preis_brutto": brutto_je_einheit(netto, satz), "rabatt_prozent": Decimal(str(preis.discount or 0)),
             "preisquelle": preis.source, "chargenpflicht": daten["chargenpflicht"], "charge": daten["charge"],
+            # Charge aus dem gescannten GS1-/QR-Code (Datenbezeichner 10); die Kasse setzt sie an die Position.
+            "charge_aus_code": treffer.get("charge"),
             "sachkunde_noetig": bool(kennr) and psm_sachkunde.nur_beruflich(self.db, self.tenant_id, str(kennr)),
             "rabatt_sperrgrund": preis.rabatt_sperrgrund if preis.rabatt_gesperrt else None,
         }

@@ -8,7 +8,10 @@ export type Kachel = {
   bestand: Dezimal | null; preis_brutto: Dezimal | null; sachkunde_noetig: boolean; hinderung: string | null
 }
 export type Warengruppe = { warengruppe: string; artikel: number }
-export type Kassenartikel = { artikelnummer: string; bezeichnung: string | null; einheit: string | null; code_einheit: string | null }
+/** `charge_aus_code`: Charge, die ein GS1- oder QR-Code mitbringt (Datenbezeichner 10). */
+export type Kassenartikel = {
+  artikelnummer: string; bezeichnung: string | null; einheit: string | null; code_einheit: string | null; charge_aus_code?: string | null
+}
 export type PositionEingabe = { artikelnummer: string; menge: string; rabatt_prozent: string | null; charge: string | null }
 export type BonPosition = {
   position: number; artikelnummer: string; bezeichnung: string | null; menge: Dezimal; einheit: string | null
