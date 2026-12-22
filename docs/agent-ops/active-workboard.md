@@ -19,6 +19,10 @@ Releaseblocker aus Service Security: `lightgbm==4.6.0` ist von CVE-2026-92786 / 
 
 Nachzug zu #481/#482 ohne Akutkorrektur zu duplizieren. Besitz: `scripts/security_dependency_gate.py`, zugehöriger Test, Pillow-Entscheidungen in `config/security/dependency-decisions.json`, ausschließlich der Python-Audit-Artefaktblock in `.github/workflows/quality-gate.yml`, eigener Slice/Handoff und dieser Abschnitt. Ziel: Root-, crm-ai- und crm-analytics-Manifeste sowie Control-Code per SHA-256 an die befristeten Entscheidungen binden; jede Änderung invalidiert die Freigabe. Rohbericht und Entscheidung im Quality Gate erhalten. Keine Dependency-, Servicecode-, Datenbank-, Migrations-, Container- oder Produktivänderung.
 
+## KASSE-FREIGABE-ADR-FIN-CASH-001 — offen, Claude (M3/M6)
+
+Vorgabe des Nutzers 22.12.2026: [ADR-FIN-CASH-001](../adr/adr-fin-cash-001-kasse-steuerfachlich-20261222.md) (TSE herstellerunabhaengig, kein Produktivbetrieb ohne TSE, Belegausgabe statt Bondrucker als Tor, Geldtransit 1360/1460 zweistufig mit Referenz, Karte auf eigenem Verrechnungskonto, GoBD). Freigabeliste mit Iststand in der ADR. Offen: TSE-01..04, BON-01..04, GT-01..04, FIBU-01..03, GOBD-01..02, ABN-01 sowie Zertifikatsueberwachung und Kassenmeldepflicht. Reihenfolge: FIBU-03, Zertifikat, Meldepflicht, E-Bon, Transitreferenz, Verfahrensdokumentation, Tests; TSE-01..04 und ABN-01 nur mit echter TSE und Steuerberatung.
+
 ## KASSE-NEUAUFBAU-20261221 — abgeschlossen 22.12.2026 (K1 #471 bis K6b #482, Scanner #485), Claude
 
 Abschluss 22.12.2026: K1 bis K6 und der Handscanner sind in main (a3539050c); die lokale Vorschau läuft auf diesem Stand. Offen bleiben nur die Freigabekriterien beim Nutzer: echte TSE, Bondrucker und Abnahme der Kartenzahlung (Geldtransit 1360/1460) durch den Steuerberater. Die Pillow-Ausnahme im Security-Gate läuft am 21.01.2027 ab.
