@@ -26,7 +26,7 @@ router = APIRouter(prefix="/scan", tags=["scan", "mobile"])
 
 
 class BarcodeScanRequest(BaseModel):
-    barcode: str = Field(..., description="Barcode-String (EAN-13, EAN-8, Code128, interne Nr.)")
+    barcode: str = Field(..., description="Gescannter Code: EAN-8/13, UPC-A, GTIN-14, GS1-128/Datenmatrix, QR-Code als GS1 Digital Link oder Artikelnummer")
     barcode_type: Optional[str] = Field(None, description="Typ: ean13|ean8|code128|qr|intern")
     warehouse_id: Optional[str] = Field(None, description="Kontext-Lager für Bestandsinfo")
     action: Optional[str] = Field(

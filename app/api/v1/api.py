@@ -180,7 +180,9 @@ from app.api.v1.endpoints import (
     position_overrides,
     batch,
     agents,
-    pos_retoure,
+    pos_notbetrieb,
+    pos_gutscheine,
+    pos_kassentag,
     pos_verkauf,
     pos_dsfinvk,
     pos_fiscalization,
@@ -189,7 +191,6 @@ from app.api.v1.endpoints import (
     schaeden,
     etiketten,
     produktion_mischfutter,
-    kasse_tagesabschluss,
     pos_payments,
     central_contracts,
     futtermittel_rohwaren,
@@ -1658,14 +1659,14 @@ api_router.include_router(position_overrides.router)
 api_router.include_router(commodity_positions.router)
 
 # Kasse: Barverkauf (ADR kasse-neuaufbau-20261221)
+api_router.include_router(pos_kassentag.router)
 api_router.include_router(pos_verkauf.router)
 
-# POS Retoure & Checkout
-api_router.include_router(
-    pos_retoure.router,
-    prefix="/pos",
-    tags=["pos", "retoure"],
-)
+# Kasse: Notbetrieb ohne Netz und Klaerliste (K5; ersetzt POST /pos/checkout)
+api_router.include_router(pos_notbetrieb.router)
+
+# Kasse: Gutscheine verkaufen und pruefen; eingeloest wird beim Bezahlen (K6a)
+api_router.include_router(pos_gutscheine.router)
 
 # POS DSFinV-K Export (KassenSichV)
 api_router.include_router(
@@ -1732,11 +1733,6 @@ api_router.include_router(
 # Produktion – Mischfutter
 api_router.include_router(
     produktion_mischfutter.router
-)
-
-# Kasse – Tagesabschluss (einfach)
-api_router.include_router(
-    kasse_tagesabschluss.router
 )
 
 # Tours API

@@ -459,6 +459,96 @@
         "title": "AbrufstandOut",
         "type": "object"
       },
+      "AbschliessenIn": {
+        "additionalProperties": false,
+        "properties": {
+          "begruendung": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pflicht bei einer Differenz",
+            "title": "Begruendung"
+          },
+          "gezaehlt": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Gezaehltes Bargeld",
+            "title": "Gezaehlt"
+          },
+          "karte_abgerechnet": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Summe laut Kassenschnitt des Kartenterminals",
+            "title": "Karte Abgerechnet"
+          },
+          "zaehlung": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "maximum": 100000.0,
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                "propertyNames": {
+                  "enum": [
+                    "500",
+                    "200",
+                    "100",
+                    "50",
+                    "20",
+                    "10",
+                    "5",
+                    "2",
+                    "1",
+                    "0.50",
+                    "0.20",
+                    "0.10",
+                    "0.05",
+                    "0.02",
+                    "0.01"
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Stueckelung: Wert -> Anzahl",
+            "title": "Zaehlung"
+          }
+        },
+        "required": [
+          "gezaehlt"
+        ],
+        "title": "AbschliessenIn",
+        "type": "object"
+      },
       "AbschlussCreate": {
         "properties": {
           "abschluss_grund": {
@@ -526,6 +616,510 @@
           "zahlungen"
         ],
         "title": "AbschlussIn",
+        "type": "object"
+      },
+      "AbschlussOut": {
+        "properties": {
+          "abgeschlossen_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abgeschlossen Am"
+          },
+          "abgeschlossen_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abgeschlossen Von"
+          },
+          "anfangsbestand": {
+            "title": "Anfangsbestand",
+            "type": "string"
+          },
+          "begruendung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Begruendung"
+          },
+          "bewegungen": {
+            "items": {
+              "$ref": "#/components/schemas/app__api__v1__endpoints__pos_kassentag__BewegungOut"
+            },
+            "title": "Bewegungen",
+            "type": "array"
+          },
+          "datum": {
+            "format": "date",
+            "title": "Datum",
+            "type": "string"
+          },
+          "differenz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Differenz"
+          },
+          "einlagen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einlagen"
+          },
+          "entnahmen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entnahmen"
+          },
+          "gezaehlt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gezaehlt"
+          },
+          "gutscheine_ausgegeben": {
+            "default": "0",
+            "description": "Verkaufte Gutscheine (in Bar/Karte)",
+            "title": "Gutscheine Ausgegeben",
+            "type": "string"
+          },
+          "gutscheine_eingeloest": {
+            "default": "0",
+            "description": "Mit Gutschein bezahlt",
+            "title": "Gutscheine Eingeloest",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "journal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Journal Id"
+          },
+          "karte_abgerechnet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Karte Abgerechnet"
+          },
+          "kasse_id": {
+            "title": "Kasse Id",
+            "type": "string"
+          },
+          "ohne_tse": {
+            "default": 0,
+            "description": "Vorgaenge des Tages ohne Signatur (TSE-Ausfall)",
+            "title": "Ohne Tse",
+            "type": "integer"
+          },
+          "simuliert": {
+            "title": "Simuliert",
+            "type": "boolean"
+          },
+          "soll_bestand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soll Bestand"
+          },
+          "steuern": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bruttoumsatz je Steuersatz",
+            "title": "Steuern"
+          },
+          "umsatz_bar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Umsatz Bar"
+          },
+          "umsatz_brutto_eur": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Umsatz Brutto Eur"
+          },
+          "umsatz_karte": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Umsatz Karte"
+          },
+          "verkaeufer": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Verkaeufer",
+            "type": "object"
+          },
+          "vorgaenge": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorgaenge"
+          },
+          "z_bon_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Z Bon Nr"
+          },
+          "z_nr": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Z Nr"
+          },
+          "zaehlung": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zaehlung"
+          }
+        },
+        "required": [
+          "id",
+          "datum",
+          "kasse_id",
+          "simuliert",
+          "anfangsbestand",
+          "bewegungen",
+          "verkaeufer"
+        ],
+        "title": "AbschlussOut",
+        "type": "object"
+      },
+      "AbschlussZeileOut": {
+        "properties": {
+          "abgeschlossen_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abgeschlossen Am"
+          },
+          "abgeschlossen_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abgeschlossen Von"
+          },
+          "anfangsbestand": {
+            "title": "Anfangsbestand",
+            "type": "string"
+          },
+          "begruendung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Begruendung"
+          },
+          "datum": {
+            "format": "date",
+            "title": "Datum",
+            "type": "string"
+          },
+          "differenz": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Differenz"
+          },
+          "einlagen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einlagen"
+          },
+          "entnahmen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entnahmen"
+          },
+          "gezaehlt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gezaehlt"
+          },
+          "gutscheine_ausgegeben": {
+            "default": "0",
+            "description": "Verkaufte Gutscheine (in Bar/Karte)",
+            "title": "Gutscheine Ausgegeben",
+            "type": "string"
+          },
+          "gutscheine_eingeloest": {
+            "default": "0",
+            "description": "Mit Gutschein bezahlt",
+            "title": "Gutscheine Eingeloest",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "journal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Journal Id"
+          },
+          "karte_abgerechnet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Karte Abgerechnet"
+          },
+          "kasse_id": {
+            "title": "Kasse Id",
+            "type": "string"
+          },
+          "simuliert": {
+            "title": "Simuliert",
+            "type": "boolean"
+          },
+          "soll_bestand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Soll Bestand"
+          },
+          "umsatz_bar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Umsatz Bar"
+          },
+          "umsatz_brutto_eur": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Umsatz Brutto Eur"
+          },
+          "umsatz_karte": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Umsatz Karte"
+          },
+          "vorgaenge": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vorgaenge"
+          },
+          "z_bon_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Z Bon Nr"
+          },
+          "z_nr": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Z Nr"
+          }
+        },
+        "required": [
+          "id",
+          "datum",
+          "kasse_id",
+          "simuliert",
+          "anfangsbestand"
+        ],
+        "title": "AbschlussZeileOut",
         "type": "object"
       },
       "AbsenceImportIn": {
@@ -21622,7 +22216,7 @@
             "title": "Action"
           },
           "barcode": {
-            "description": "Barcode-String (EAN-13, EAN-8, Code128, interne Nr.)",
+            "description": "Gescannter Code: EAN-8/13, UPC-A, GTIN-14, GS1-128/Datenmatrix, QR-Code als GS1 Digital Link oder Artikelnummer",
             "title": "Barcode",
             "type": "string"
           },
@@ -24807,97 +25401,60 @@
         "title": "BewegungCreate",
         "type": "object"
       },
-      "BewegungOut": {
+      "BewegungIn": {
+        "additionalProperties": false,
         "properties": {
-          "beleg_nr": {
+          "art": {
+            "enum": [
+              "einlage",
+              "entnahme"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
+          "betrag": {
             "anyOf": [
               {
-                "type": "string"
+                "exclusiveMinimum": 0.0,
+                "maximum": 10000000.0,
+                "type": "number"
               },
               {
-                "type": "null"
-              }
-            ],
-            "title": "Beleg Nr"
-          },
-          "beleg_typ": {
-            "anyOf": [
-              {
                 "type": "string"
-              },
-              {
-                "type": "null"
               }
             ],
-            "title": "Beleg Typ"
+            "title": "Betrag"
           },
-          "buchungsdatum": {
-            "format": "date",
-            "title": "Buchungsdatum",
+          "grund": {
+            "maxLength": 300,
+            "minLength": 3,
+            "title": "Grund",
             "type": "string"
           },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
+          "vorgang": {
+            "description": "Je Bewegung einmal erzeugt; bucht nur einmal",
+            "maxLength": 100,
+            "minLength": 8,
+            "title": "Vorgang",
             "type": "string"
           },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "kontrakt_nr": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+          "zweck": {
+            "default": "bank",
+            "enum": [
+              "bank",
+              "privat"
             ],
-            "title": "Kontrakt Nr"
-          },
-          "lieferant_nr": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Lieferant Nr"
-          },
-          "massebilanz_id": {
-            "title": "Massebilanz Id",
-            "type": "string"
-          },
-          "menge_kg": {
-            "title": "Menge Kg",
-            "type": "string"
-          },
-          "storniert": {
-            "title": "Storniert",
-            "type": "boolean"
-          },
-          "vorzeichen": {
-            "title": "Vorzeichen",
+            "title": "Zweck",
             "type": "string"
           }
         },
         "required": [
-          "id",
-          "massebilanz_id",
-          "beleg_nr",
-          "beleg_typ",
-          "buchungsdatum",
-          "menge_kg",
-          "vorzeichen",
-          "kontrakt_nr",
-          "lieferant_nr",
-          "storniert",
-          "created_at"
+          "art",
+          "betrag",
+          "grund",
+          "vorgang"
         ],
-        "title": "BewegungOut",
+        "title": "BewegungIn",
         "type": "object"
       },
       "BewerbungIn": {
@@ -28343,6 +28900,12 @@
       },
       "BonTseOut": {
         "properties": {
+          "ausfall": {
+            "default": false,
+            "description": "Ohne Signatur: TSE ausgefallen oder Notbetrieb",
+            "title": "Ausfall",
+            "type": "boolean"
+          },
           "beginn": {
             "format": "date-time",
             "title": "Beginn",
@@ -28445,6 +29008,28 @@
           "betrag": {
             "title": "Betrag",
             "type": "string"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "terminal_beleg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminal Beleg"
           }
         },
         "required": [
@@ -35911,118 +36496,6 @@
           "items"
         ],
         "title": "ChecklistTemplateCreate",
-        "type": "object"
-      },
-      "CheckoutRequest": {
-        "properties": {
-          "cart": {
-            "items": {
-              "$ref": "#/components/schemas/KassenPosition"
-            },
-            "minItems": 1,
-            "title": "Cart",
-            "type": "array"
-          },
-          "gesamt": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Gesamt"
-          },
-          "kassierer": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Kassierer"
-          },
-          "offline_id": {
-            "maxLength": 120,
-            "minLength": 8,
-            "title": "Offline Id",
-            "type": "string"
-          },
-          "timestamp": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Timestamp"
-          },
-          "zahlungen": {
-            "items": {
-              "$ref": "#/components/schemas/KassenZahlung"
-            },
-            "minItems": 1,
-            "title": "Zahlungen",
-            "type": "array"
-          }
-        },
-        "required": [
-          "offline_id",
-          "cart",
-          "zahlungen",
-          "gesamt"
-        ],
-        "title": "CheckoutRequest",
-        "type": "object"
-      },
-      "CheckoutResponse": {
-        "properties": {
-          "bon_nr": {
-            "title": "Bon Nr",
-            "type": "string"
-          },
-          "gesamt": {
-            "title": "Gesamt",
-            "type": "number"
-          },
-          "offline_id": {
-            "title": "Offline Id",
-            "type": "string"
-          },
-          "signatur_zaehler": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Signatur Zaehler"
-          },
-          "simuliert": {
-            "default": false,
-            "title": "Simuliert",
-            "type": "boolean"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "bon_nr",
-          "status",
-          "offline_id",
-          "gesamt"
-        ],
-        "title": "CheckoutResponse",
         "type": "object"
       },
       "CheckpointRequest": {
@@ -66884,6 +67357,34 @@
         "title": "ErklaerungOut",
         "type": "object"
       },
+      "ErledigenIn": {
+        "additionalProperties": false,
+        "properties": {
+          "_idempotencyKey": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotencykey"
+          },
+          "erledigung": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Erledigung",
+            "type": "string"
+          }
+        },
+        "required": [
+          "erledigung"
+        ],
+        "title": "ErledigenIn",
+        "type": "object"
+      },
       "ErledigtIn": {
         "properties": {
           "ergebnis": {
@@ -74859,6 +75360,21 @@
               }
             ],
             "title": "Gross Amount"
+          },
+          "gutschein": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ausgabe",
+                  "einloesung"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gutschein"
           },
           "quantity": {
             "anyOf": [
@@ -83992,6 +84508,363 @@
         "description": "Response schema for grundfutter analysen endpoints.",
         "properties": {},
         "title": "GrundfutterAnalysenOut",
+        "type": "object"
+      },
+      "GutscheinBewegungOut": {
+        "properties": {
+          "art": {
+            "title": "Art",
+            "type": "string"
+          },
+          "betrag": {
+            "title": "Betrag",
+            "type": "string"
+          },
+          "erstellt_am": {
+            "format": "date-time",
+            "title": "Erstellt Am",
+            "type": "string"
+          },
+          "erstellt_von": {
+            "title": "Erstellt Von",
+            "type": "string"
+          },
+          "vorgang": {
+            "title": "Vorgang",
+            "type": "string"
+          }
+        },
+        "required": [
+          "art",
+          "betrag",
+          "vorgang",
+          "erstellt_am",
+          "erstellt_von"
+        ],
+        "title": "GutscheinBewegungOut",
+        "type": "object"
+      },
+      "GutscheinDruckOut": {
+        "properties": {
+          "ausgegeben_am": {
+            "format": "date-time",
+            "title": "Ausgegeben Am",
+            "type": "string"
+          },
+          "ausgegeben_von": {
+            "title": "Ausgegeben Von",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "einloesbar": {
+            "title": "Einloesbar",
+            "type": "boolean"
+          },
+          "gueltig_bis": {
+            "format": "date",
+            "title": "Gueltig Bis",
+            "type": "string"
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Warum der Gutschein nicht einloesbar ist",
+            "title": "Hinweis"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kasse": {
+            "title": "Kasse",
+            "type": "string"
+          },
+          "restwert": {
+            "title": "Restwert",
+            "type": "string"
+          },
+          "signiert": {
+            "title": "Signiert",
+            "type": "boolean"
+          },
+          "status": {
+            "description": "offen, eingelöst, abgelaufen oder unsigniert",
+            "title": "Status",
+            "type": "string"
+          },
+          "tse": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BonTseOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verkaeufer": {
+            "$ref": "#/components/schemas/VerkaeuferOut"
+          },
+          "wert": {
+            "title": "Wert",
+            "type": "string"
+          },
+          "zahlungen": {
+            "items": {
+              "$ref": "#/components/schemas/GutscheinZahlungOut"
+            },
+            "title": "Zahlungen",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "wert",
+          "restwert",
+          "gueltig_bis",
+          "kasse",
+          "ausgegeben_am",
+          "ausgegeben_von",
+          "signiert",
+          "einloesbar",
+          "status",
+          "zahlungen",
+          "verkaeufer"
+        ],
+        "title": "GutscheinDruckOut",
+        "type": "object"
+      },
+      "GutscheinOut": {
+        "properties": {
+          "ausgegeben_am": {
+            "format": "date-time",
+            "title": "Ausgegeben Am",
+            "type": "string"
+          },
+          "ausgegeben_von": {
+            "title": "Ausgegeben Von",
+            "type": "string"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "einloesbar": {
+            "title": "Einloesbar",
+            "type": "boolean"
+          },
+          "gueltig_bis": {
+            "format": "date",
+            "title": "Gueltig Bis",
+            "type": "string"
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Warum der Gutschein nicht einloesbar ist",
+            "title": "Hinweis"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kasse": {
+            "title": "Kasse",
+            "type": "string"
+          },
+          "restwert": {
+            "title": "Restwert",
+            "type": "string"
+          },
+          "signiert": {
+            "title": "Signiert",
+            "type": "boolean"
+          },
+          "status": {
+            "description": "offen, eingelöst, abgelaufen oder unsigniert",
+            "title": "Status",
+            "type": "string"
+          },
+          "wert": {
+            "title": "Wert",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "wert",
+          "restwert",
+          "gueltig_bis",
+          "kasse",
+          "ausgegeben_am",
+          "ausgegeben_von",
+          "signiert",
+          "einloesbar",
+          "status"
+        ],
+        "title": "GutscheinOut",
+        "type": "object"
+      },
+      "GutscheinStandOut": {
+        "properties": {
+          "ausgegeben_am": {
+            "format": "date-time",
+            "title": "Ausgegeben Am",
+            "type": "string"
+          },
+          "ausgegeben_von": {
+            "title": "Ausgegeben Von",
+            "type": "string"
+          },
+          "bewegungen": {
+            "items": {
+              "$ref": "#/components/schemas/GutscheinBewegungOut"
+            },
+            "title": "Bewegungen",
+            "type": "array"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "einloesbar": {
+            "title": "Einloesbar",
+            "type": "boolean"
+          },
+          "gueltig_bis": {
+            "format": "date",
+            "title": "Gueltig Bis",
+            "type": "string"
+          },
+          "hinweis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Warum der Gutschein nicht einloesbar ist",
+            "title": "Hinweis"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kasse": {
+            "title": "Kasse",
+            "type": "string"
+          },
+          "restwert": {
+            "title": "Restwert",
+            "type": "string"
+          },
+          "signiert": {
+            "title": "Signiert",
+            "type": "boolean"
+          },
+          "status": {
+            "description": "offen, eingelöst, abgelaufen oder unsigniert",
+            "title": "Status",
+            "type": "string"
+          },
+          "wert": {
+            "title": "Wert",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "wert",
+          "restwert",
+          "gueltig_bis",
+          "kasse",
+          "ausgegeben_am",
+          "ausgegeben_von",
+          "signiert",
+          "einloesbar",
+          "status",
+          "bewegungen"
+        ],
+        "title": "GutscheinStandOut",
+        "type": "object"
+      },
+      "GutscheinVerkaufIn": {
+        "additionalProperties": false,
+        "properties": {
+          "vorgang": {
+            "description": "Kennung des Verkaufs; Wiederholung setzt fort",
+            "maxLength": 100,
+            "minLength": 8,
+            "title": "Vorgang",
+            "type": "string"
+          },
+          "wert": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 10000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Wert in Euro, auf den Cent genau",
+            "title": "Wert"
+          },
+          "zahlart": {
+            "default": "bar",
+            "enum": [
+              "bar",
+              "karte"
+            ],
+            "title": "Zahlart",
+            "type": "string"
+          }
+        },
+        "required": [
+          "wert",
+          "vorgang"
+        ],
+        "title": "GutscheinVerkaufIn",
+        "type": "object"
+      },
+      "GutscheinZahlungOut": {
+        "properties": {
+          "art": {
+            "title": "Art",
+            "type": "string"
+          },
+          "betrag": {
+            "title": "Betrag",
+            "type": "string"
+          }
+        },
+        "required": [
+          "art",
+          "betrag"
+        ],
+        "title": "GutscheinZahlungOut",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -94914,6 +95787,95 @@
         "title": "JournalEntryUpdate",
         "type": "object"
       },
+      "JournalZeileOut": {
+        "properties": {
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "gross_total": {
+            "title": "Gross Total",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "receipt_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Number"
+          },
+          "serial_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial Number"
+          },
+          "signatur": {
+            "title": "Signatur",
+            "type": "string"
+          },
+          "signature_counter": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signature Counter"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "vorgang": {
+            "title": "Vorgang",
+            "type": "string"
+          },
+          "zahlarten": {
+            "title": "Zahlarten",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "started_at",
+          "vorgang",
+          "signatur",
+          "gross_total",
+          "zahlarten",
+          "simulated"
+        ],
+        "title": "JournalZeileOut",
+        "type": "object"
+      },
       "Journalzeile": {
         "properties": {
           "beleg": {
@@ -95428,120 +96390,6 @@
         "title": "KasseUebernahmeResult",
         "type": "object"
       },
-      "KassenPosition": {
-        "properties": {
-          "artikelnr": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Artikelnr"
-          },
-          "bezeichnung": {
-            "title": "Bezeichnung",
-            "type": "string"
-          },
-          "ean": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ean"
-          },
-          "menge": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Menge"
-          },
-          "preis": {
-            "anyOf": [
-              {
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Preis"
-          },
-          "rabatt_pct": {
-            "anyOf": [
-              {
-                "maximum": 100.0,
-                "minimum": 0.0,
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "default": "0",
-            "title": "Rabatt Pct"
-          },
-          "vat_rate": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Vat Rate"
-          }
-        },
-        "required": [
-          "bezeichnung",
-          "preis",
-          "menge"
-        ],
-        "title": "KassenPosition",
-        "type": "object"
-      },
-      "KassenZahlung": {
-        "properties": {
-          "art": {
-            "title": "Art",
-            "type": "string"
-          },
-          "betrag": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Betrag"
-          }
-        },
-        "required": [
-          "art",
-          "betrag"
-        ],
-        "title": "KassenZahlung",
-        "type": "object"
-      },
       "KassenartikelOut": {
         "properties": {
           "artikelnummer": {
@@ -95569,6 +96417,18 @@
               }
             ],
             "title": "Charge"
+          },
+          "charge_aus_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Charge aus dem gescannten GS1- oder QR-Code",
+            "title": "Charge Aus Code"
           },
           "chargenpflicht": {
             "title": "Chargenpflicht",
@@ -95638,6 +96498,80 @@
           "sachkunde_noetig"
         ],
         "title": "KassenartikelOut",
+        "type": "object"
+      },
+      "KassentagStandOut": {
+        "properties": {
+          "heute": {
+            "format": "date",
+            "title": "Heute",
+            "type": "string"
+          },
+          "heute_abgeschlossen": {
+            "title": "Heute Abgeschlossen",
+            "type": "boolean"
+          },
+          "hinderung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Grund, warum kein neuer Vorgang beginnt",
+            "title": "Hinderung"
+          },
+          "kasse": {
+            "title": "Kasse",
+            "type": "string"
+          },
+          "simuliert": {
+            "title": "Simuliert",
+            "type": "boolean"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OffenerTagOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tse_ausfall": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TseAusfallOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Laufender TSE-Ausfall der Kasse"
+          },
+          "vortag_bestand": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Anfangsbestand beim naechsten Oeffnen",
+            "title": "Vortag Bestand"
+          }
+        },
+        "required": [
+          "kasse",
+          "heute",
+          "simuliert",
+          "heute_abgeschlossen"
+        ],
+        "title": "KassentagStandOut",
         "type": "object"
       },
       "KatalogEintraegeOut": {
@@ -96377,6 +97311,135 @@
           "beleg_nr"
         ],
         "title": "Kettenglied",
+        "type": "object"
+      },
+      "KlaerfallKurzOut": {
+        "properties": {
+          "anlass": {
+            "title": "Anlass",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "anlass",
+          "text"
+        ],
+        "title": "KlaerfallKurzOut",
+        "type": "object"
+      },
+      "KlaerfallOut": {
+        "properties": {
+          "anlass": {
+            "title": "Anlass",
+            "type": "string"
+          },
+          "anlass_text": {
+            "title": "Anlass Text",
+            "type": "string"
+          },
+          "beleg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beleg"
+          },
+          "beleg_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beleg Id"
+          },
+          "erledigt": {
+            "title": "Erledigt",
+            "type": "boolean"
+          },
+          "erledigt_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erledigt Am"
+          },
+          "erledigt_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erledigt Von"
+          },
+          "erledigung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erledigung"
+          },
+          "erstellt_am": {
+            "format": "date-time",
+            "title": "Erstellt Am",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "offline_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Offline Id"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "anlass",
+          "anlass_text",
+          "text",
+          "erstellt_am",
+          "erledigt"
+        ],
+        "title": "KlaerfallOut",
         "type": "object"
       },
       "KlaerungAufgeloest": {
@@ -122298,6 +123361,175 @@
         "title": "NextNumberRequest",
         "type": "object"
       },
+      "NotbonIn": {
+        "additionalProperties": false,
+        "properties": {
+          "gegeben": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gegeben"
+          },
+          "kennung": {
+            "description": "Im Browser erzeugt; macht das Nachreichen wiederholbar",
+            "maxLength": 120,
+            "minLength": 8,
+            "title": "Kennung",
+            "type": "string"
+          },
+          "positionen": {
+            "items": {
+              "$ref": "#/components/schemas/NotbonPositionIn"
+            },
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Positionen",
+            "type": "array"
+          },
+          "zahlungen": {
+            "items": {
+              "$ref": "#/components/schemas/NotbonZahlungIn"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Zahlungen",
+            "type": "array"
+          },
+          "zeit": {
+            "description": "Verkaufszeit des Notbons",
+            "format": "date-time",
+            "title": "Zeit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kennung",
+          "zeit",
+          "positionen",
+          "zahlungen"
+        ],
+        "title": "NotbonIn",
+        "type": "object"
+      },
+      "NotbonOut": {
+        "properties": {
+          "bon": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BonOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Gebuchter Bon; fehlt, wenn er nicht buchbar war"
+          },
+          "kennung": {
+            "title": "Kennung",
+            "type": "string"
+          },
+          "klaerfaelle": {
+            "items": {
+              "$ref": "#/components/schemas/KlaerfallKurzOut"
+            },
+            "title": "Klaerfaelle",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kennung",
+          "klaerfaelle"
+        ],
+        "title": "NotbonOut",
+        "type": "object"
+      },
+      "NotbonPositionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "artikelnummer": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Artikelnummer",
+            "type": "string"
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100000.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Menge"
+          },
+          "preis_brutto": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Bezahlter Preis je Einheit",
+            "title": "Preis Brutto"
+          }
+        },
+        "required": [
+          "artikelnummer",
+          "menge",
+          "preis_brutto"
+        ],
+        "title": "NotbonPositionIn",
+        "type": "object"
+      },
+      "NotbonZahlungIn": {
+        "additionalProperties": false,
+        "properties": {
+          "art": {
+            "enum": [
+              "bar",
+              "karte"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
+          "betrag": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Betrag"
+          }
+        },
+        "required": [
+          "art",
+          "betrag"
+        ],
+        "title": "NotbonZahlungIn",
+        "type": "object"
+      },
       "NoteCreate": {
         "properties": {
           "body": {
@@ -123284,6 +124516,30 @@
         "title": "ObservationOut",
         "type": "object"
       },
+      "OeffnenIn": {
+        "additionalProperties": false,
+        "properties": {
+          "anfangsbestand": {
+            "anyOf": [
+              {
+                "maximum": 10000000.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Nur beim ersten Kassentag; sonst gilt der gezaehlte Endbestand des Vortags",
+            "title": "Anfangsbestand"
+          }
+        },
+        "title": "OeffnenIn",
+        "type": "object"
+      },
       "OffenerBonOut": {
         "properties": {
           "art": {
@@ -123375,6 +124631,55 @@
           "signiert"
         ],
         "title": "OffenerBonOut",
+        "type": "object"
+      },
+      "OffenerTagOut": {
+        "properties": {
+          "anfangsbestand": {
+            "title": "Anfangsbestand",
+            "type": "string"
+          },
+          "bestand": {
+            "description": "Rechnerischer Bargeldbestand",
+            "title": "Bestand",
+            "type": "string"
+          },
+          "bewegungen": {
+            "items": {
+              "$ref": "#/components/schemas/app__api__v1__endpoints__pos_kassentag__BewegungOut"
+            },
+            "title": "Bewegungen",
+            "type": "array"
+          },
+          "datum": {
+            "format": "date",
+            "title": "Datum",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "karte": {
+            "description": "Kartenumsatz des Tages",
+            "title": "Karte",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "datum",
+          "status",
+          "anfangsbestand",
+          "bestand",
+          "karte",
+          "bewegungen"
+        ],
+        "title": "OffenerTagOut",
         "type": "object"
       },
       "OmniboxActionFieldOut": {
@@ -171830,172 +173135,6 @@
         "title": "SystemsOverviewOut",
         "type": "object"
       },
-      "TagesabschlussAktuell": {
-        "properties": {
-          "barverkauf": {
-            "title": "Barverkauf",
-            "type": "number"
-          },
-          "datum": {
-            "title": "Datum",
-            "type": "string"
-          },
-          "kartenzahlung": {
-            "title": "Kartenzahlung",
-            "type": "number"
-          },
-          "retouren": {
-            "title": "Retouren",
-            "type": "integer"
-          },
-          "stornos": {
-            "title": "Stornos",
-            "type": "integer"
-          },
-          "transaktionen": {
-            "title": "Transaktionen",
-            "type": "integer"
-          },
-          "umsatz_gesamt": {
-            "title": "Umsatz Gesamt",
-            "type": "number"
-          }
-        },
-        "required": [
-          "datum",
-          "barverkauf",
-          "kartenzahlung",
-          "umsatz_gesamt",
-          "transaktionen",
-          "stornos",
-          "retouren"
-        ],
-        "title": "TagesabschlussAktuell",
-        "type": "object"
-      },
-      "TagesabschlussIn": {
-        "properties": {
-          "barentnahme": {
-            "default": 0.0,
-            "title": "Barentnahme",
-            "type": "number"
-          },
-          "bargeld_gezaehlt": {
-            "default": 0.0,
-            "title": "Bargeld Gezaehlt",
-            "type": "number"
-          },
-          "datum": {
-            "format": "date",
-            "title": "Datum",
-            "type": "string"
-          },
-          "differenz_bar": {
-            "default": 0.0,
-            "title": "Differenz Bar",
-            "type": "number"
-          },
-          "ec_abrechnung": {
-            "default": 0.0,
-            "title": "Ec Abrechnung",
-            "type": "number"
-          },
-          "gutschein_ausgabe": {
-            "default": 0.0,
-            "title": "Gutschein Ausgabe",
-            "type": "number"
-          },
-          "kassierer": {
-            "default": "",
-            "title": "Kassierer",
-            "type": "string"
-          },
-          "paypal_abrechnung": {
-            "default": 0.0,
-            "title": "Paypal Abrechnung",
-            "type": "number"
-          },
-          "tse_transaktionen": {
-            "default": 0,
-            "title": "Tse Transaktionen",
-            "type": "integer"
-          },
-          "umsatz_b2b": {
-            "default": 0.0,
-            "title": "Umsatz B2B",
-            "type": "number"
-          },
-          "umsatz_bar": {
-            "default": 0.0,
-            "title": "Umsatz Bar",
-            "type": "number"
-          },
-          "umsatz_ec": {
-            "default": 0.0,
-            "title": "Umsatz Ec",
-            "type": "number"
-          },
-          "umsatz_gesamt": {
-            "default": 0.0,
-            "title": "Umsatz Gesamt",
-            "type": "number"
-          },
-          "umsatz_gutschein": {
-            "default": 0.0,
-            "title": "Umsatz Gutschein",
-            "type": "number"
-          },
-          "umsatz_paypal": {
-            "default": 0.0,
-            "title": "Umsatz Paypal",
-            "type": "number"
-          }
-        },
-        "required": [
-          "datum"
-        ],
-        "title": "TagesabschlussIn",
-        "type": "object"
-      },
-      "TagesabschlussOut": {
-        "properties": {
-          "belegnummer": {
-            "title": "Belegnummer",
-            "type": "string"
-          },
-          "datum": {
-            "format": "date",
-            "title": "Datum",
-            "type": "string"
-          },
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "kassierer": {
-            "title": "Kassierer",
-            "type": "string"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          },
-          "umsatz_gesamt": {
-            "title": "Umsatz Gesamt",
-            "type": "number"
-          }
-        },
-        "required": [
-          "id",
-          "datum",
-          "kassierer",
-          "umsatz_gesamt",
-          "status",
-          "belegnummer"
-        ],
-        "title": "TagesabschlussOut",
-        "type": "object"
-      },
       "TanBestaetigenRequest": {
         "properties": {
           "blz": {
@@ -176615,6 +177754,31 @@
           "ziel_feuchte_pct"
         ],
         "title": "TrocknungsAbrechnungPreviewRequest",
+        "type": "object"
+      },
+      "TseAusfallOut": {
+        "properties": {
+          "beginn": {
+            "format": "date-time",
+            "title": "Beginn",
+            "type": "string"
+          },
+          "grund": {
+            "title": "Grund",
+            "type": "string"
+          },
+          "vorgaenge": {
+            "description": "Vorgaenge ohne Signatur seit Beginn des Ausfalls",
+            "title": "Vorgaenge",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "beginn",
+          "grund",
+          "vorgaenge"
+        ],
+        "title": "TseAusfallOut",
         "type": "object"
       },
       "TseFinishRequest": {
@@ -189400,7 +190564,8 @@
           "art": {
             "enum": [
               "bar",
-              "karte"
+              "karte",
+              "gutschein"
             ],
             "title": "Art",
             "type": "string"
@@ -189416,6 +190581,32 @@
               }
             ],
             "title": "Betrag"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Gutscheincode, nur bei art=gutschein",
+            "title": "Code"
+          },
+          "terminal_beleg": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Belegnummer des Kartenterminals, nur bei art=karte",
+            "title": "Terminal Beleg"
           }
         },
         "required": [
@@ -196739,6 +197930,99 @@
         "title": "TourIn",
         "type": "object"
       },
+      "app__api__v1__endpoints__massebilanz__BewegungOut": {
+        "properties": {
+          "beleg_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beleg Nr"
+          },
+          "beleg_typ": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beleg Typ"
+          },
+          "buchungsdatum": {
+            "format": "date",
+            "title": "Buchungsdatum",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kontrakt_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kontrakt Nr"
+          },
+          "lieferant_nr": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferant Nr"
+          },
+          "massebilanz_id": {
+            "title": "Massebilanz Id",
+            "type": "string"
+          },
+          "menge_kg": {
+            "title": "Menge Kg",
+            "type": "string"
+          },
+          "storniert": {
+            "title": "Storniert",
+            "type": "boolean"
+          },
+          "vorzeichen": {
+            "title": "Vorzeichen",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "massebilanz_id",
+          "beleg_nr",
+          "beleg_typ",
+          "buchungsdatum",
+          "menge_kg",
+          "vorzeichen",
+          "kontrakt_nr",
+          "lieferant_nr",
+          "storniert",
+          "created_at"
+        ],
+        "title": "BewegungOut",
+        "type": "object"
+      },
       "app__api__v1__endpoints__neuro_fast_track__ClassifyRequest": {
         "properties": {
           "has_ai_context": {
@@ -197483,6 +198767,60 @@
           "erwartete_version"
         ],
         "title": "StatusWechselBody",
+        "type": "object"
+      },
+      "app__api__v1__endpoints__pos_kassentag__BewegungOut": {
+        "properties": {
+          "art": {
+            "enum": [
+              "anfangsbestand",
+              "einlage",
+              "entnahme"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
+          "betrag": {
+            "title": "Betrag",
+            "type": "string"
+          },
+          "erstellt_am": {
+            "format": "date-time",
+            "title": "Erstellt Am",
+            "type": "string"
+          },
+          "erstellt_von": {
+            "title": "Erstellt Von",
+            "type": "string"
+          },
+          "grund": {
+            "title": "Grund",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "signiert": {
+            "title": "Signiert",
+            "type": "boolean"
+          },
+          "zweck": {
+            "title": "Zweck",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "art",
+          "zweck",
+          "betrag",
+          "grund",
+          "erstellt_von",
+          "erstellt_am",
+          "signiert"
+        ],
+        "title": "BewegungOut",
         "type": "object"
       },
       "app__api__v1__endpoints__pos_payments__PaymentLine": {
@@ -345280,61 +346618,6 @@
         ]
       }
     },
-    "/api/v1/kasse/tagesabschluss/aktuell": {
-      "get": {
-        "description": "Tagesabschluss-Daten fuer den aktuellen (oder angegebenen) Tag.",
-        "operationId": "get_aktuell_api_v1_kasse_tagesabschluss_aktuell_get",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "datum",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Datum"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TagesabschlussAktuell"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Aktuell abrufen",
-        "tags": [
-          "Kasse - Tagesabschluss"
-        ]
-      }
-    },
     "/api/v1/ki/actions": {
       "get": {
         "operationId": "list_actions_api_v1_ki_actions_get",
@@ -365144,7 +366427,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/BewegungOut"
+                    "$ref": "#/components/schemas/app__api__v1__endpoints__massebilanz__BewegungOut"
                   },
                   "title": "Response List Bewegungen Api V1 Massebilanz  Bilanz Id  Bewegungen Get",
                   "type": "array"
@@ -365212,7 +366495,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/BewegungOut"
+                  "$ref": "#/components/schemas/app__api__v1__endpoints__massebilanz__BewegungOut"
                 }
               }
             },
@@ -382876,54 +384159,6 @@
         ]
       }
     },
-    "/api/v1/pos/checkout": {
-      "post": {
-        "description": "Abgleich der Offline-Warteschlange: derselbe signierte Kassenbeleg wie beim Online-Verkauf.",
-        "operationId": "pos_checkout_api_v1_pos_checkout_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CheckoutRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CheckoutResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Offline kassierten Bon nachtraeglich signieren",
-        "tags": [
-          "pos",
-          "retoure"
-        ]
-      }
-    },
     "/api/v1/pos/checkout/preview": {
       "post": {
         "operationId": "preview_checkout_api_v1_pos_checkout_preview_post",
@@ -383616,19 +384851,227 @@
         ]
       }
     },
-    "/api/v1/pos/gift-cards": {
+    "/api/v1/pos/gutscheine": {
       "get": {
-        "operationId": "list_gift_cards_api_v1_pos_gift_cards_get",
+        "operationId": "liste_api_v1_pos_gutscheine_get",
+        "parameters": [
+          {
+            "description": "nur einloesbare",
+            "in": "query",
+            "name": "offen",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "nur einloesbare",
+              "title": "Offen",
+              "type": "boolean"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/BridgeOut"
+                    "$ref": "#/components/schemas/GutscheinOut"
                   },
-                  "title": "Response List Gift Cards Api V1 Pos Gift Cards Get",
+                  "title": "Response Liste Api V1 Pos Gutscheine Get",
                   "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gutscheine, neueste zuerst",
+        "tags": [
+          "pos"
+        ]
+      },
+      "post": {
+        "operationId": "verkaufen_api_v1_pos_gutscheine_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GutscheinVerkaufIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GutscheinDruckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gutschein verkaufen und signieren",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/gutscheine/{code}": {
+      "get": {
+        "operationId": "pruefen_api_v1_pos_gutscheine__code__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "title": "Code",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GutscheinStandOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gutschein pruefen: Restwert, Frist, Konto",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/gutscheine/{gutschein_id}/druck": {
+      "get": {
+        "operationId": "druck_api_v1_pos_gutscheine__gutschein_id__druck_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gutschein_id",
+            "required": true,
+            "schema": {
+              "title": "Gutschein Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GutscheinDruckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Gutschein nachdrucken",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/kassentag": {
+      "get": {
+        "operationId": "stand_api_v1_pos_kassentag_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KassentagStandOut"
                 }
               }
             },
@@ -383640,9 +385083,535 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Gutscheine auflisten",
+        "summary": "Stand des Kassentags",
         "tags": [
-          "mask-frontend-bridges"
+          "Kasse"
+        ]
+      }
+    },
+    "/api/v1/pos/kassentag/abschliessen": {
+      "post": {
+        "operationId": "abschliessen_api_v1_pos_kassentag_abschliessen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AbschliessenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AbschlussOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kassensturz und Tagesabschluss",
+        "tags": [
+          "Kasse"
+        ]
+      }
+    },
+    "/api/v1/pos/kassentag/abschluesse": {
+      "get": {
+        "operationId": "abschluesse_api_v1_pos_kassentag_abschluesse_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AbschlussZeileOut"
+                  },
+                  "title": "Response Abschluesse Api V1 Pos Kassentag Abschluesse Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Tagesabschluesse der Kasse",
+        "tags": [
+          "Kasse"
+        ]
+      }
+    },
+    "/api/v1/pos/kassentag/abschluesse/{tag_id}": {
+      "get": {
+        "operationId": "abschluss_api_v1_pos_kassentag_abschluesse__tag_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tag_id",
+            "required": true,
+            "schema": {
+              "title": "Tag Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AbschlussOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Tagesabschluss fuer den Z-Bon",
+        "tags": [
+          "Kasse"
+        ]
+      }
+    },
+    "/api/v1/pos/kassentag/bewegungen": {
+      "post": {
+        "operationId": "bewegen_api_v1_pos_kassentag_bewegungen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BewegungIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KassentagStandOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Einlage oder Entnahme buchen",
+        "tags": [
+          "Kasse"
+        ]
+      }
+    },
+    "/api/v1/pos/kassentag/bewegungen/{bewegung_id}/signieren": {
+      "post": {
+        "operationId": "nachsignieren_api_v1_pos_kassentag_bewegungen__bewegung_id__signieren_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bewegung_id",
+            "required": true,
+            "schema": {
+              "title": "Bewegung Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KassentagStandOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Signatur einer Kassenbewegung nachholen",
+        "tags": [
+          "Kasse"
+        ]
+      }
+    },
+    "/api/v1/pos/kassentag/journal": {
+      "get": {
+        "operationId": "journal_api_v1_pos_kassentag_journal_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "tag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/JournalZeileOut"
+                  },
+                  "title": "Response Journal Api V1 Pos Kassentag Journal Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Signierte Kassenvorgaenge (TSE-Journal)",
+        "tags": [
+          "Kasse"
+        ]
+      }
+    },
+    "/api/v1/pos/kassentag/oeffnen": {
+      "post": {
+        "operationId": "oeffnen_api_v1_pos_kassentag_oeffnen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OeffnenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KassentagStandOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kasse oeffnen",
+        "tags": [
+          "Kasse"
+        ]
+      }
+    },
+    "/api/v1/pos/klaerfaelle": {
+      "get": {
+        "operationId": "klaerfaelle_api_v1_pos_klaerfaelle_get",
+        "parameters": [
+          {
+            "description": "Nur offene Faelle",
+            "in": "query",
+            "name": "offen",
+            "required": false,
+            "schema": {
+              "default": true,
+              "description": "Nur offene Faelle",
+              "title": "Offen",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KlaerfallOut"
+                  },
+                  "title": "Response Klaerfaelle Api V1 Pos Klaerfaelle Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Klaerliste der Kasse",
+        "tags": [
+          "Kasse"
+        ]
+      }
+    },
+    "/api/v1/pos/klaerfaelle/{klaerfall_id}/erledigen": {
+      "post": {
+        "operationId": "erledigen_api_v1_pos_klaerfaelle__klaerfall_id__erledigen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "klaerfall_id",
+            "required": true,
+            "schema": {
+              "title": "Klaerfall Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ErledigenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KlaerfallOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Klaerfall erledigen",
+        "tags": [
+          "Kasse"
+        ]
+      }
+    },
+    "/api/v1/pos/notbons": {
+      "post": {
+        "operationId": "notbon_api_v1_pos_notbons_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NotbonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotbonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Notbon aus dem Notbetrieb nachreichen",
+        "tags": [
+          "Kasse"
         ]
       }
     },
@@ -383885,54 +385854,6 @@
         ]
       }
     },
-    "/api/v1/pos/tagesabschluss": {
-      "post": {
-        "description": "POS Tagesabschluss buchen — schreibt in abschluss_checklisten UND erzeugt FiBu-Journal-Einträge.",
-        "operationId": "create_tagesabschluss_api_v1_pos_tagesabschluss_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TagesabschlussIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/TagesabschlussOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Tagesabschluss anlegen",
-        "tags": [
-          "compat",
-          "pos"
-        ]
-      }
-    },
     "/api/v1/pos/tse-journal": {
       "get": {
         "operationId": "list_tse_journal_api_v1_pos_tse_journal_get",
@@ -384019,11 +385940,13 @@
         "operationId": "artikel_api_v1_pos_verkauf_artikel_get",
         "parameters": [
           {
+            "description": "Artikelnummer, Strichcode, GS1-Code oder QR-Code (GS1 Digital Link)",
             "in": "query",
             "name": "code",
             "required": true,
             "schema": {
-              "maxLength": 80,
+              "description": "Artikelnummer, Strichcode, GS1-Code oder QR-Code (GS1 Digital Link)",
+              "maxLength": 200,
               "minLength": 1,
               "title": "Code",
               "type": "string"

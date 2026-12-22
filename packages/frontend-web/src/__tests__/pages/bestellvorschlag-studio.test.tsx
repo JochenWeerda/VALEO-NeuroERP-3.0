@@ -26,7 +26,7 @@ async function openSave() {
   fireEvent.change(screen.getByLabelText('Bezeichnung'), { target: { value: 'Testvorschlag' } })
   fireEvent.click(screen.getByRole('button', { name: 'Weiter' }))
   const confirmation = await screen.findByRole('dialog')
-  expect(confirmation).toHaveAccessibleDescription('Aktion fuer den gewaehlten Eintrag ausfuehren?')
+  expect(confirmation).toHaveAccessibleDescription('Aktion für den gewählten Eintrag ausführen?')
   return within(confirmation).getByRole('button', { name: 'Als Vorschlag speichern' })
 }
 
@@ -51,10 +51,11 @@ describe('Bestellvorschlag Studio-Familie', () => {
   })
   it.each(cases)('$name: ohne Recht kein Speichern', async c => {
     mount(c, false)
-    await screen.findByText('Testweizen', {}, { timeout: 10000 })
+    // Zeile und Detailbereich nennen den Artikel; findByText wartete auf genau einen Treffer bis zum Abbruch.
+    expect((await screen.findAllByText('Testweizen', {}, { timeout: 10000 }))[0]).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Als Vorschlag speichern' })).not.toBeInTheDocument()
     expect(transport.request).not.toHaveBeenCalled()
-  })
+  }, 15000) // die Suche wartet bis 10 s, die Vorgabe von 5 s braeche vorher ab
   it.each([403, 409])('HTTP %s zeigt Fehler und keinen Erfolg', async status => {
     transport.request.mockRejectedValueOnce(Object.assign(new Error(`HTTP ${status}`), { response: { status } }))
     mount(cases[0])
@@ -69,8 +70,8 @@ describe('Bestellvorschlag Studio-Familie', () => {
     mount(cases[0])
     const button = await openSave()
     fireEvent.click(button)
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Wird ausgefuehrt…' })).toBeDisabled())
-    fireEvent.click(screen.getByRole('button', { name: 'Wird ausgefuehrt…' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Wird ausgeführt…' })).toBeDisabled())
+    fireEvent.click(screen.getByRole('button', { name: 'Wird ausgeführt…' }))
     expect(transport.request).toHaveBeenCalledTimes(1)
     finish({ data: { success: true } })
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())

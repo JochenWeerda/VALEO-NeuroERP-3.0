@@ -28,7 +28,9 @@ from app.finance.steuerschluessel import Steuerklaerung, satz_des_schluessels
 from app.services import psm_sachkunde
 from app.services.docflow_service import DocflowService
 from app.services.fiscalization.contracts import FinishTransactionCommand, FiscalLine, PaymentLine
-from app.services.fiscalization.service import FiscalizationService
+from app.services.fiscalization.service import AUSFALL, FiscalizationService
+from app.services.pos_gutschein import KassenGutscheine, code_normalisieren
+from app.services.pos_kassentag import Kassentage
 
 BELEGART = "pos_receipt"
 STORNO, RETOURE = "pos_storno", "pos_retoure"
@@ -36,8 +38,42 @@ STORNO, RETOURE = "pos_storno", "pos_retoure"
 ART = {BELEGART: "verkauf", STORNO: "storno", RETOURE: "retoure"}
 KASSENBELEGE = tuple(ART)
 HUNDERT = Decimal("100")
+
+
+def tse_angaben(tse: Optional[dict[str, Any]]) -> Optional[dict[str, Any]]:
+    """TSE-Angaben fuer den Druck (Bon, Gutschein) aus der gespeicherten Transaktion."""
+    if tse is None:
+        return None
+    antwort = tse["provider_response"] or {}
+    return {
+        "zustand": tse["state"], "transaktion": tse["transaction_id"],
+        # Die TSE vergibt eine eigene Transaktionsnummer; ohne sie steht die Kennung des Vorgangs auf dem Bon.
+        "transaktionsnummer": str(antwort.get("number") or antwort.get("transaction_number") or tse["transaction_id"]),
+        "kasse": tse["client_id"], "seriennummer": tse["serial_number"], "signatur": tse["signature"],
+        "signaturzaehler": tse["signature_counter"], "qr_code": tse["qr_code_data"], "beginn": tse["started_at"],
+        "ende": tse["finished_at"], "simuliert": bool(tse["simulated"]), "ausfall": tse["state"] == AUSFALL}
 #: Zahlarten der Kasse -> Zahlart der Fiskalisierung. Kauf auf Rechnung laeuft ueber Lieferschein und Rechnung.
 ZAHLARTEN = {"bar": "CASH", "karte": "NON_CASH"}
+#: Eingeloester Gutschein, intern ``gutschein:<Code>``: keine Zahlung an der TSE, sondern eine negative Zeile (K6a).
+GUTSCHEIN = "gutschein"
+
+
+def ist_gutschein(art: str) -> bool:
+    return art.startswith(GUTSCHEIN + ":")
+
+
+def zahlung_gespeichert(art: str, betrag: Decimal) -> dict[str, Any]:
+    """Zahlung, wie sie am Bon steht: Gutscheine mit ihrem Code."""
+    if ist_gutschein(art):
+        return {"art": GUTSCHEIN, "code": art.split(":", 1)[1], "betrag": str(betrag)}
+    return {"art": art, "betrag": str(betrag)}
+
+
+def zahlung_gelesen(z: dict[str, Any]) -> tuple[str, Decimal]:
+    art = f"{GUTSCHEIN}:{z['code']}" if z["art"] == GUTSCHEIN else str(z["art"])
+    return art, Decimal(str(z["betrag"]))
+
+
 MAX_POSITIONEN = 200
 MAX_KACHELN = 24
 #: Pflichtangaben des Verkaeufers auf dem Bon (§ 6 Satz 1 Nr. 1 KassenSichV), gepflegt am Mandanten.
@@ -52,7 +88,7 @@ _SQL_OFFEN = (
     "JOIN domain_docflow.pos_fiscal_transactions f ON f.tenant_id = h.tenant_id AND f.transaction_id = h.id "
     "LEFT JOIN domain_crm.customers c ON c.id = h.customer_id AND c.tenant_id = h.tenant_id "
     "WHERE h.tenant_id = :t AND h.doc_type IN ('pos_receipt', 'pos_storno', 'pos_retoure') "
-    "AND h.source_system = 'kasse' AND h.status = 'draft' AND h.deleted_at IS NULL ORDER BY h.created_at LIMIT 200")
+    "AND h.source_system = 'kasse' AND h.status = 'draft' AND h.deleted_at IS NULL ORDER BY h.created_at, h.doc_number LIMIT 200")
 _SQL_BONS = (
     "SELECT h.id, h.doc_number AS nummer, h.doc_type, h.status, h.total_gross, h.document_date AS datum, "
     "h.created_by AS kassiert_von, c.company_name AS kunde, o.doc_number AS original_nummer, "
@@ -176,6 +212,8 @@ class KassenVerkauf:
             "steuerschluessel": daten["tax_code"], "steuersatz": satz, "preis_netto": netto,
             "preis_brutto": brutto_je_einheit(netto, satz), "rabatt_prozent": Decimal(str(preis.discount or 0)),
             "preisquelle": preis.source, "chargenpflicht": daten["chargenpflicht"], "charge": daten["charge"],
+            # Charge aus dem gescannten GS1-/QR-Code (Datenbezeichner 10); die Kasse setzt sie an die Position.
+            "charge_aus_code": treffer.get("charge"),
             "sachkunde_noetig": bool(kennr) and psm_sachkunde.nur_beruflich(self.db, self.tenant_id, str(kennr)),
             "rabatt_sperrgrund": preis.rabatt_sperrgrund if preis.rabatt_gesperrt else None,
         }
@@ -211,14 +249,15 @@ class KassenVerkauf:
         from app.api.v1.schemas.docflow_schemas import DocflowCreateRequest
         from app.services.docflow_create_command import _apply_create
 
-        self._kasse()
+        Kassentage(self.db, self.tenant_id, self.akteur).fuer_verkauf()
         if not positionen:
             raise ValidationFailedError("Ein Bon beginnt mit der ersten Position.")
         self._kunde_pruefen(kunde)
         doc_id = _apply_create(self.belege, DocflowCreateRequest(
             doc_type=BELEGART, source_system="kasse", customer_id=kunde, currency="EUR"))
         await self._positionen_schreiben(doc_id, positionen, kunde)
-        self.fiskal.start(self._kommando(doc_id, []))  # schreibt Entwurf und begonnene Transaktion gemeinsam fest
+        # schreibt Entwurf und begonnene Transaktion gemeinsam fest; antwortet die TSE nicht: ohne Signatur (K5)
+        self.fiskal.start(self._kommando(doc_id, []), bei_ausfall=True)
         return self.bon(doc_id)
 
     async def positionen_setzen(self, doc_id: str, positionen: list[dict[str, Any]],
@@ -283,7 +322,7 @@ class KassenVerkauf:
             return self.bon(doc_id)
         if kopf["status"] != "draft":
             raise ConflictError("Der Bon ist nicht mehr offen.")
-        if self._zustand(doc_id) != "FINISHED":
+        if not self._festgehalten(doc_id):
             self._signieren(kopf, zahlungen, gegeben)
             if self._kopf(doc_id, sperren=True)["status"] == "completed":  # die Signatur beendet die Transaktion
                 return self.bon(doc_id)
@@ -334,7 +373,6 @@ class KassenVerkauf:
                 summe[feld] += v * Decimal(str(i[spalte]))
         tse = self.fiskal.stored_transaction(doc_id)
         sachkunde = psm_sachkunde.beleg_status(self.db, self.tenant_id, doc_id)
-        antwort = (tse["provider_response"] or {}) if tse else {}
         return {
             "id": doc_id, "nummer": kopf["doc_number"], "status": kopf["status"], "version": int(kopf["version"]),
             "art": ART[kopf["doc_type"]], "grund": kasse.get("grund"), "original_id": kopf["source_ref"],
@@ -344,18 +382,13 @@ class KassenVerkauf:
             "steuern": [je_satz[s] for s in sorted(je_satz, reverse=True)],
             "netto": v * Decimal(str(kopf["total_net"] or 0)), "steuer": v * Decimal(str(kopf["total_tax"] or 0)),
             "gesamt": v * Decimal(str(kopf["total_gross"] or 0)),
-            "zahlungen": [{"art": z["art"], "betrag": v * Decimal(z["betrag"])} for z in kasse.get("zahlungen") or []],
+            "zahlungen": [{"art": z["art"], "betrag": v * Decimal(z["betrag"]),
+                           **{f: z[f] for f in ("code", "terminal_beleg") if z.get(f)}}
+                          for z in kasse.get("zahlungen") or []],
             "gegeben": kasse.get("gegeben"), "rueckgeld": kasse.get("rueckgeld"),
             "sachkunde": {"erforderlich": sachkunde["erforderlich"], "erfuellt": sachkunde["erfuellt"],
                           "positionen": sachkunde["positionen"]},
-            "tse": None if tse is None else {
-                "zustand": tse["state"], "transaktion": tse["transaction_id"],
-                # Die TSE vergibt eine eigene Transaktionsnummer; ohne sie steht die Kennung des Vorgangs auf dem Bon.
-                "transaktionsnummer": str(antwort.get("number") or antwort.get("transaction_number")
-                                          or tse["transaction_id"]), "kasse": tse["client_id"],
-                "seriennummer": tse["serial_number"], "signatur": tse["signature"],
-                "signaturzaehler": tse["signature_counter"], "qr_code": tse["qr_code_data"],
-                "beginn": tse["started_at"], "ende": tse["finished_at"], "simuliert": bool(tse["simulated"])},
+            "tse": tse_angaben(tse),
         }
 
     def beleg(self, doc_id: str) -> dict[str, Any]:
@@ -363,19 +396,26 @@ class KassenVerkauf:
         bon = self.bon(doc_id)
         if bon["status"] not in ("completed", "reversed"):  # auch der stornierte Bon bleibt nachdruckbar
             raise ConflictError("Gedruckt wird der bezahlte Bon.")
+        verkaeufer = self.verkaeufer()
+        fehlend = [f"{titel} des Unternehmens" for feld, titel in VERKAEUFER_PFLICHT.items() if not verkaeufer[feld]]
+        # Im TSE-Ausfall fehlen Signaturangaben zu Recht; der Bon weist den Ausfall aus.
+        pflicht = (("ende", "Ende des Vorgangs"),) if bon["tse"]["ausfall"] else (
+            ("seriennummer", "Seriennummer der TSE"), ("signatur", "Prüfwert"),
+            ("signaturzaehler", "Signaturzähler"), ("ende", "Ende des Vorgangs"))
+        for feld, titel in pflicht:
+            if bon["tse"][feld] is None:
+                fehlend.append(titel)
+        return {**bon, "verkaeufer": verkaeufer, "fehlende_angaben": fehlend}
+
+    def verkaeufer(self) -> dict[str, Any]:
+        """Name und Anschrift des Unternehmens fuer Bon und Z-Bon."""
         name, einstellungen = self.db.execute(text(
             "SELECT name, COALESCE(settings, '{}'::jsonb) FROM domain_shared.tenants WHERE id = :t"),
             {"t": self.tenant_id}).one()
         anschrift = einstellungen.get("anschrift") or einstellungen.get("standort") or {}
-        verkaeufer = {"name": name, "strasse": anschrift.get("strasse") or None, "plz": anschrift.get("plz") or None,
-                      "ort": anschrift.get("ort") or None, "ust_id": einstellungen.get("ust_id") or None,
-                      "steuernummer": einstellungen.get("steuernummer") or None}
-        fehlend = [f"{titel} des Unternehmens" for feld, titel in VERKAEUFER_PFLICHT.items() if not verkaeufer[feld]]
-        for feld, titel in (("seriennummer", "Seriennummer der TSE"), ("signatur", "Prüfwert"),
-                            ("signaturzaehler", "Signaturzähler"), ("ende", "Ende des Vorgangs")):
-            if bon["tse"][feld] is None:
-                fehlend.append(titel)
-        return {**bon, "verkaeufer": verkaeufer, "fehlende_angaben": fehlend}
+        return {"name": name, "strasse": anschrift.get("strasse") or None, "plz": anschrift.get("plz") or None,
+                "ort": anschrift.get("ort") or None, "ust_id": einstellungen.get("ust_id") or None,
+                "steuernummer": einstellungen.get("steuernummer") or None}
 
     # ── intern ────────────────────────────────────────────────────────────────
 
@@ -429,12 +469,18 @@ class KassenVerkauf:
         zeile = self.fiskal.stored_transaction(doc_id)
         return zeile["state"] if zeile else None
 
+    def _festgehalten(self, doc_id: str) -> bool:
+        """Bezahlt und unveraenderlich: signiert oder im TSE-Ausfall ohne Signatur abgeschlossen."""
+        zeile = self.fiskal.stored_transaction(doc_id)
+        return zeile is not None and (zeile["state"] == "FINISHED"
+                                      or (zeile["state"] == AUSFALL and zeile["finished_at"] is not None))
+
     def _offen(self, doc_id: str, version: Optional[int] = None,
                arten: tuple[str, ...] = (BELEGART,)) -> dict[str, Any]:
         kopf = self._kopf(doc_id, sperren=True, arten=arten)
         if kopf["status"] != "draft":
             raise ConflictError("Der Bon ist nicht mehr offen.")
-        if self._zustand(doc_id) == "FINISHED":
+        if self._festgehalten(doc_id):
             raise ConflictError("Der Bon ist bereits signiert; bitte den Abschluss wiederholen.")
         if version is not None and int(kopf["version"]) != version:
             raise ConflictError("Der Bon wurde inzwischen an anderer Stelle geändert.")
@@ -477,6 +523,10 @@ class KassenVerkauf:
             if menge <= 0 or menge != menge.quantize(Decimal("0.001")):
                 raise ValidationFailedError(f"Position {nr}: Menge größer 0 mit höchstens drei Nachkommastellen.")
             artikel = await self.artikel(str(pos["artikelnummer"]), menge, kunde)
+            if pos.get("preis_brutto_bezahlt") is not None:  # Notbon: der Kunde hat diesen Preis bezahlt (K5)
+                bezahlt = Decimal(str(pos["preis_brutto_bezahlt"]))
+                artikel = {**artikel, "preis_brutto": bezahlt,
+                           "preis_netto": bezahlt * HUNDERT / (HUNDERT + artikel["steuersatz"])}
             gewaehlt = pos.get("rabatt_prozent")
             rabatt = artikel["rabatt_prozent"] if gewaehlt is None else Decimal(str(gewaehlt))
             self._rabatt_pruefen(nr, artikel, rabatt, (erteilt or {}).get(artikel["artikelnummer"], Decimal("0")))
@@ -504,39 +554,65 @@ class KassenVerkauf:
     def _kommando(self, doc_id: str, zahlungen: list[tuple[str, Decimal]],
                   nummer: Optional[str] = None) -> FinishTransactionCommand:
         kasse, v = self._kasse(), _vorzeichen(self._kopf(doc_id)["doc_type"])
-        return FinishTransactionCommand(
+        kommando = FinishTransactionCommand(
             terminal_id=(kasse.get("settings") or {}).get("terminal_id") or kasse["client_id"],
             cash_register_id=kasse["cash_register_id"], client_id=kasse["client_id"], transaction_id=doc_id,
             transaction_type="RECEIPT", receipt_number=nummer,
             lines=[FiscalLine(text=i["description"] or i["article_number"], quantity=v * Decimal(str(i["quantity"])),
                               gross_amount=v * Decimal(str(i["line_total_gross"])), vat_rate=Decimal(str(i["tax_rate"])))
                    for i in self.belege.fetch_items(doc_id)],
-            payments=[PaymentLine(method=ZAHLARTEN[art], amount=betrag) for art, betrag in zahlungen])
+            payments=[PaymentLine(method=ZAHLARTEN[art], amount=betrag) for art, betrag in zahlungen
+                      if not ist_gutschein(art)])
+        # Ein eingeloester Gutschein mindert den Bon als nicht steuerbare Zeile; die Ware traegt ihren Satz.
+        kommando.lines.extend(FiscalLine(text=f"Gutschein {art.split(':', 1)[1]}", gross_amount=-betrag,
+                                         vat_rate=Decimal("0"), gutschein="einloesung")
+                              for art, betrag in zahlungen if ist_gutschein(art))
+        return kommando
 
     def _signieren(self, kopf: dict[str, Any], zahlungen: list[dict[str, Any]], gegeben: Optional[Decimal]) -> None:
         """Zahlung pruefen, alles Weitere zur Probe ausfuehren und zurueckrollen, dann signieren."""
         doc_id = str(kopf["id"])
-        zeilen = self._zahlungen_pruefen(zahlungen, Decimal(str(kopf["total_gross"] or 0)))
+        zeilen = self._zahlungen_pruefen(zahlungen, Decimal(str(kopf["total_gross"] or 0)), mit_gutschein=True)
         rueckgeld = self._rueckgeld(zeilen, gegeben)
         probe = self.db.begin_nested()
         try:
             self._freigeben_und_ausbuchen(doc_id)
         finally:
             probe.rollback()
+        gutscheine = KassenGutscheine(self.db, self.tenant_id, self.akteur)
+        for art, betrag in zeilen:  # gesperrt bis zur Signatur; scheitert sie, rollt die Abbuchung mit zurueck
+            if ist_gutschein(art):
+                gutscheine.einloesen(art.split(":", 1)[1], betrag, doc_id)
+        gespeichert = [zahlung_gespeichert(art, betrag) for art, betrag in zeilen]
+        # Belegnummer des Kartenterminals (von Hand, K6b): steht auf dem Bon und hilft beim Kassenschnitt.
+        terminal = iter([str(z.get("terminal_beleg") or "").strip()[:40] or None
+                         for z in zahlungen if str(z.get("art")) == "karte"])
+        for z in gespeichert:
+            if z["art"] == "karte":
+                beleg = next(terminal, None)
+                if beleg:
+                    z["terminal_beleg"] = beleg
         self._kasse_merken(doc_id, {
-            "zahlungen": [{"art": art, "betrag": str(betrag)} for art, betrag in zeilen],
+            "zahlungen": gespeichert,
             "gegeben": str(gegeben) if gegeben is not None else None, "rueckgeld": str(rueckgeld)})
-        ergebnis = self.fiskal.finish(self._kommando(doc_id, zeilen, str(kopf["doc_number"])))
-        if ergebnis.state != "FINISHED":
+        ergebnis = self.fiskal.finish(self._kommando(doc_id, zeilen, str(kopf["doc_number"])), bei_ausfall=True)
+        if ergebnis.state not in ("FINISHED", AUSFALL):
             raise ConflictError(f"Signatur nicht abgeschlossen (Status {ergebnis.state}).")
 
     @staticmethod
-    def _zahlungen_pruefen(zahlungen: list[dict[str, Any]], gesamt: Decimal) -> list[tuple[str, Decimal]]:
+    def _zahlungen_pruefen(zahlungen: list[dict[str, Any]], gesamt: Decimal,
+                           mit_gutschein: bool = False) -> list[tuple[str, Decimal]]:
+        """``mit_gutschein``: nur mit Netz - offline laesst sich kein Restwert pruefen (Notbetrieb, K5)."""
         zeilen: list[tuple[str, Decimal]] = []
         for z in zahlungen:
             art, betrag = str(z["art"]), Decimal(str(z["betrag"]))
-            if art not in ZAHLARTEN:
-                raise ValidationFailedError(f"Zahlart {art!r} gibt es an der Kasse nicht (bar, karte).")
+            if art == GUTSCHEIN and mit_gutschein:
+                art = f"{GUTSCHEIN}:{code_normalisieren(str(z.get('code') or ''))}"
+                if any(a == art for a, _b in zeilen):
+                    raise ValidationFailedError("Derselbe Gutschein steht zweimal in der Zahlung.")
+            elif art not in ZAHLARTEN:
+                erlaubt = "bar, karte, gutschein" if mit_gutschein else "bar, karte"
+                raise ValidationFailedError(f"Zahlart {art!r} gibt es hier nicht ({erlaubt}).")
             if betrag < 0 or betrag != geld(betrag) or (betrag == 0 and gesamt != 0):
                 raise ValidationFailedError("Zahlbeträge sind größer als 0 und auf den Cent genau.")
             zeilen.append((art, betrag))
@@ -585,6 +661,8 @@ class KassenVerkauf:
         from app.api.v1.schemas.docflow_schemas import PosComplianceInput
 
         tse, kopf = self.fiskal.stored_transaction(doc_id), self._kopf(doc_id)
+        if tse["state"] == AUSFALL:
+            return  # ohne Signatur gibt es keinen TSE-Nachweis; der Ausfall steht in pos_tse_ausfaelle
         korrektur = None if kopf["doc_type"] == BELEGART else ART[kopf["doc_type"]]
         self.belege.upsert_pos_compliance(doc_id, PosComplianceInput(
             terminal_id=str(tse["terminal_id"])[:60], cash_register_id=str(tse["cash_register_id"])[:60],

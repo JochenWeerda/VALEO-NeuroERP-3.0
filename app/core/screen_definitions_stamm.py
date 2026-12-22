@@ -309,7 +309,8 @@ def build_artikel_stamm() -> dict[str, Any]:
              "permission": "artikel.kennung.create", "commandEndpoint": "/api/v1/articles/{entity_id}/kennungen",
              "method": "POST", "inputFields": [
                  {"key": "typ", "label": "Art", "type": "select", "required": True, "options": _KENNUNG_TYPEN},
-                 {"key": "code", "label": "Kennung", "type": "text", "required": True},
+                 # Handscanner tippen wie eine Tastatur: Strichcode, GS1-Datenmatrix oder QR-Code ins Feld scannen.
+                 {"key": "code", "label": "Kennung (eintippen oder scannen)", "type": "text", "required": True},
                  {"key": "mengeneinheit", "label": "Verpackung (bei GTIN)", "type": "text"},
                  {"key": "aussteller_nr", "label": "Aussteller (Partner-Nr.)", "type": "text"},
                  {"key": "hauptkennung", "label": "Haupt-GTIN", "type": "boolean"},
