@@ -21,7 +21,7 @@ actions:
   - action_id: pos-003
     label: "Tagesabschluss (Z-Bericht)"
     route_prefix: "pos"
-    api_method: "POST /pos/tagesabschluss"
+    api_method: "POST /pos/kassentag/abschliessen"
     e2e_tag: "@smoke"
     status: gap
 

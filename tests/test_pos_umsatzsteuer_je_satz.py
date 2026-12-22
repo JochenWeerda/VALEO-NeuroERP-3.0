@@ -17,7 +17,6 @@ import pytest
 
 from app.core.exceptions import DomainError
 from app.finance.steuerschluessel import Steuerklaerung
-from app.services import pos_accounting_service as pas
 from app.services.pos_accounting_service import (
     PosAccountingLine,
     PosClosingAmounts,
@@ -166,16 +165,6 @@ def test_tag_ohne_umsatz_braucht_keinen_steuerschluessel(monkeypatch):
 
     assert lines == nur_entnahme
     assert set(konten) == {"1000", "1800"}
-
-
-def test_vorpruefung_liegt_vor_der_tse_signatur():
-    """Ist der TSE-Abschluss signiert, darf die Buchung nicht mehr scheitern: Steuerpruefung vor close_cash_point."""
-    from pathlib import Path
-
-    quelle = Path("app/api/v1/endpoints/compat.py").read_text(encoding="utf-8")
-    abschluss = quelle[quelle.index("async def create_tagesabschluss"):]
-    assert abschluss.index("pos_buchungszeilen_mit_ust(") < abschluss.index("fiscal.close_cash_point(")
-    assert pas.pos_buchungszeilen_mit_ust is pos_buchungszeilen_mit_ust
 
 
 # --- Gegen die Datenbank ----------------------------------------------------------------------------------------

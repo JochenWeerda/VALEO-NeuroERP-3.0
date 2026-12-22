@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21",
+  "generatedAt": "2026-12-22",
   "schemaVersion": 1,
   "sources": [
     "app/core/flow_spine_registry.py",
@@ -20575,7 +20575,7 @@
     },
     {
       "mask_id": "kasse/tagesabschluss",
-      "title": "Tagesabschluss",
+      "title": "Tagesabschlüsse",
       "domain": "kasse",
       "process_keys": [],
       "rollout_route": "/mask-rollout/kasse__tagesabschluss/:entityId",
@@ -25415,13 +25415,27 @@
     },
     {
       "mask_id": "pos/customer-display",
-      "title": "Customer display",
+      "title": "Kundenanzeige",
       "domain": "pos",
       "process_keys": [],
       "rollout_route": "/mask-rollout/pos__customer-display/:entityId",
       "agent_contract_url": "/api/v1/masks/pos/customer-display/agent-contract",
       "screen_definition_url": "/api/v1/masks/pos/customer-display/screen-definition",
       "readiness_url": "/api/v1/masks/pos/customer-display/readiness",
+      "risk_summary": "low",
+      "actions": [],
+      "sensitive_fields": [],
+      "mcp_tool_ids": []
+    },
+    {
+      "mask_id": "pos/gift-cards",
+      "title": "Gutscheine",
+      "domain": "pos",
+      "process_keys": [],
+      "rollout_route": "/mask-rollout/pos__gift-cards/:entityId",
+      "agent_contract_url": "/api/v1/masks/pos/gift-cards/agent-contract",
+      "screen_definition_url": "/api/v1/masks/pos/gift-cards/screen-definition",
+      "readiness_url": "/api/v1/masks/pos/gift-cards/readiness",
       "risk_summary": "low",
       "actions": [
         {
@@ -25440,14 +25454,14 @@
       "mcp_tool_ids": []
     },
     {
-      "mask_id": "pos/gift-cards",
-      "title": "Gift cards",
+      "mask_id": "pos/klaerfaelle",
+      "title": "Klärliste Kasse",
       "domain": "pos",
       "process_keys": [],
-      "rollout_route": "/mask-rollout/pos__gift-cards/:entityId",
-      "agent_contract_url": "/api/v1/masks/pos/gift-cards/agent-contract",
-      "screen_definition_url": "/api/v1/masks/pos/gift-cards/screen-definition",
-      "readiness_url": "/api/v1/masks/pos/gift-cards/readiness",
+      "rollout_route": "/mask-rollout/pos__klaerfaelle/:entityId",
+      "agent_contract_url": "/api/v1/masks/pos/klaerfaelle/agent-contract",
+      "screen_definition_url": "/api/v1/masks/pos/klaerfaelle/screen-definition",
+      "readiness_url": "/api/v1/masks/pos/klaerfaelle/readiness",
       "risk_summary": "low",
       "actions": [
         {
@@ -25571,7 +25585,7 @@
     },
     {
       "mask_id": "pos/tagesabschluss-enhanced",
-      "title": "Tagesabschluss enhanced",
+      "title": "Tagesabschlüsse",
       "domain": "pos",
       "process_keys": [],
       "rollout_route": "/mask-rollout/pos__tagesabschluss-enhanced/:entityId",
@@ -25704,6 +25718,50 @@
           "commandEndpoint": "/api/v1/pos/verkauf/{bon_id}/ruecknahme-fortsetzen",
           "method": "POST",
           "stubReason": null
+        },
+        {
+          "key": "kasse_oeffnen",
+          "label": "Kasse öffnen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/kassentag/oeffnen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "kassenbewegung_buchen",
+          "label": "Einlage oder Entnahme buchen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/kassentag/bewegungen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "kassenbewegung_signieren",
+          "label": "Signatur nachholen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/kassentag/bewegungen/{bewegung_id}/signieren",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "kassentag_abschliessen",
+          "label": "Tagesabschluss",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "pos.verkauf.write",
+          "commandEndpoint": "/api/v1/pos/kassentag/abschliessen",
+          "method": "POST",
+          "stubReason": null
         }
       ],
       "sensitive_fields": [],
@@ -25711,7 +25769,7 @@
     },
     {
       "mask_id": "pos/tse-journal",
-      "title": "Tse journal",
+      "title": "TSE-Journal",
       "domain": "pos",
       "process_keys": [],
       "rollout_route": "/mask-rollout/pos__tse-journal/:entityId",

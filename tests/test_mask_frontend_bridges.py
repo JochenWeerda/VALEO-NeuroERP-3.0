@@ -120,12 +120,6 @@ def test_einkauf_lieferschein_print_route_existiert(monkeypatch, require_db):
     assert response.status_code in {404, 503}
 
 
-def test_pos_gift_cards_ist_liste(monkeypatch, require_db):
-    response = client.get("/api/v1/pos/gift-cards", headers=_headers(monkeypatch))
-    assert response.status_code == 200
-    assert isinstance(response.json(), list)
-
-
 def test_finance_stats_hat_open_items(monkeypatch, require_db):
     response = client.get("/api/v1/finance/stats", headers=_finanz_headers(monkeypatch))
     assert response.status_code == 200

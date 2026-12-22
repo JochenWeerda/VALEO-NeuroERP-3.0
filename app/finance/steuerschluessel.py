@@ -379,6 +379,12 @@ SKR03_KONTEN = (
     ("3300", "Wareneingang 7 % Vorsteuer", "expense", "cost_of_goods_sold"),
     ("3400", "Wareneingang 19 % Vorsteuer", "expense", "cost_of_goods_sold"),
     ("1600", "Verbindlichkeiten aus Lieferungen und Leistungen", "liability", "current_liabilities"),
+    # Kasse (Tagesabschluss, app/services/pos_accounting_service.py)
+    ("1000", "Kasse", "asset", "current_assets"),
+    ("1360", "Geldtransit", "asset", "current_assets"),
+    ("1700", "Verbindlichkeiten aus ausgegebenen Gutscheinen", "liability", "current_liabilities"),  # K6a
+    ("1800", "Privatentnahmen", "equity", "equity"),
+    ("2150", "Kassendifferenzen", "expense", "operating_expenses"),
     # Saldenvortrag ins neue Geschaeftsjahr (finance_saldenvortrag_service, 23.11.2026).
     ("9000", "Saldenvorträge Sachkonten", "equity", "equity"),
     ("0860", "Gewinnvortrag vor Verwendung", "equity", "equity"),
