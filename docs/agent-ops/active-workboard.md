@@ -2131,3 +2131,7 @@ P0 Scrollvertrag, UniversalMaskRenderer, Compiler, Tabellen und Browser-Audit.
 K6a = #481. K6b (Zweig `claude/kasse-k6b-20261222`, auf K6a gestapelt): Kundenanzeige als zweites Fenster (pos/customer-display, BroadcastChannel je Mandant), Schublade nur mit Bargeld ueber den Bondrucker, Belegnummer des Kartenterminals am Bon.
 
 Kasse Scanner und Handbuchbilder (Zweig `claude/kasse-handbuch-bilder-20261222`, 22.12.): Handscanner liest Strichcode (EAN/UPC/GTIN-14), GS1-Datenmatrix/GS1-128 und QR-Code (GS1 Digital Link) an der Kasse und beim Anlegen einer Artikelkennung (`app/services/scancode.py`); Charge aus dem Code an die Position; GTIN eindeutig ueber alle Laengen. Bilder K6 (Gutschein, Kundenanzeige, Terminal-Beleg) im Handbuch pos-kasse.md v4.4.0.
+
+## ACTIONS-BUMPS-20261222 — zur CI-Abnahme, Claude
+
+Dependabot #475-#478 gebuendelt (Plan 15.12. Paket 4): codecov/codecov-action 3/5 -> 7, SonarSource/sonarqube-scan-action 6 -> 9, actions/cache 4 -> 6, docker/metadata-action 5 -> 6. Genutzte Eingaben (`args`, `files`, `flags`, `name`, Umgebungsvariablen) gelten unveraendert. Einzel-PRs scheiterten an der Docs/Code-Sync-Pruefung (Workflowaenderung ohne Workboardzeile).
