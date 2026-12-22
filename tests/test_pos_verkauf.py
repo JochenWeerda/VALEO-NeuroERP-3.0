@@ -15,7 +15,8 @@ import sqlalchemy as sa
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
-from app.services.fiscalization.providers import FiscalProviderError, SimulationProvider
+from app.services.fiscalization.providers import SimulationProvider
+from app.services.pos_kassentag import Kassentage
 from app.services.pos_verkauf import KassenVerkauf, brutto_je_einheit, position_aus_brutto
 
 VORLAGE = {"inhaber_name": "Max Probe", "nachweis_nr": "SYN-SK-9", "ausstellende_stelle": "LWK Probe",
@@ -65,6 +66,7 @@ def k(require_db):
             "cash_register_id, client_id, simulation_allowed) "
             "VALUES (:t, 'simulation', 'simulation', 'KASSE-1', 'CLIENT-1', true)")
         s.commit()
+        Kassentage(s, t, "anna").oeffnen(D("100"))
         yield {"db": s, "t": t, "kunde": kunde, "sql": sql, "kasse": KassenVerkauf(s, t, "anna")}
     finally:
         s.close()
@@ -214,7 +216,8 @@ def test_parken_und_abbrechen(k):
 @pytest.mark.parametrize("zahlungen, gegeben, meldung", [
     (_bar("9.97"), None, "decken den Bon"),
     ([], None, "decken den Bon"),
-    ([{"art": "gutschein", "betrag": D("9.98")}], None, "gibt es an der Kasse nicht"),
+    ([{"art": "scheck", "betrag": D("9.98")}], None, "gibt es hier nicht"),
+    ([{"art": "gutschein", "betrag": D("9.98")}], None, "Gutscheincode hat zwölf Zeichen"),
     (_bar("9.98"), D("5"), "reicht"),
     ([*_bar("9.98"), {"art": "karte", "betrag": D("0")}], None, "größer als 0"),
 ])
@@ -233,15 +236,40 @@ def test_geteilte_zahlung(k):
     assert _fiskal(k, bon)["payment_breakdown"] == {"BAR": "10", "KARTE": "9.96"}
 
 
-def test_ohne_tse_entsteht_kein_bon(k, monkeypatch):
-    def aus(self, command):
-        raise FiscalProviderError("TSE nicht erreichbar")
+def test_belegnummer_des_kartenterminals_steht_am_bon(k):
+    """K6b: Die Nummer vom Terminalstreifen wird von Hand mitgegeben und nur an der Kartenzahlung gefuehrt."""
+    bon = _beginnen(k, ("SYN-ZANGE", 2))
+    fertig = k["kasse"].abschliessen(bon["id"], [
+        {**_bar("10")[0], "terminal_beleg": "ignoriert"},
+        {"art": "karte", "betrag": D("9.96"), "terminal_beleg": "  004711  "}], D("10"))
+    assert "terminal_beleg" not in fertig["zahlungen"][0]
+    assert fertig["zahlungen"][1]["terminal_beleg"] == "004711"
+    assert _fiskal(k, bon)["payment_breakdown"] == {"BAR": "10", "KARTE": "9.96"}  # die TSE kennt keine Terminalnummer
 
-    monkeypatch.setattr(SimulationProvider, "start", aus)
-    with pytest.raises(FiscalProviderError):
+
+def test_ohne_eingerichtete_tse_entsteht_kein_bon(k, monkeypatch):
+    # Ein Ausfall der TSE haelt den Verkauf nicht auf (test_pos_notbetrieb); eine falsch eingerichtete Kasse schon.
+    def falsch(self, command):
+        raise RuntimeError("Simulation ist fuer diesen Mandanten nicht freigegeben")
+
+    monkeypatch.setattr(SimulationProvider, "start", falsch)
+    with pytest.raises(RuntimeError):
         _beginnen(k, ("SYN-ZANGE", 1))
     k["db"].rollback()
     assert k["sql"]("SELECT count(*) FROM domain_docflow.document_headers WHERE tenant_id = :t").scalar() == 0
+
+
+@pytest.mark.parametrize("code", [
+    "04006381333931",                                  # GTIN-14 zum EAN-13 im Stamm
+    "]E04006381333931",                                # Symbologie-Kennung des Scanners
+    "(01)04006381333931(10)SYN-LOS-7",                  # GS1-Datenmatrix in Klammerform
+    "0104006381333931\x1d10SYN-LOS-7",                  # ... wie der Scanner sie mit Gruppentrenner tippt
+    "https://id.gs1.org/01/04006381333931/10/SYN-LOS-7",  # QR-Code als GS1 Digital Link
+])
+def test_artikel_ueber_gs1_und_qr_code(k, code):
+    artikel = asyncio.run(k["kasse"].artikel(code))
+    assert artikel["artikelnummer"] == "SYN-FUTTER"
+    assert artikel["charge_aus_code"] == ("SYN-LOS-7" if "SYN-LOS-7" in code else None)
 
 
 def test_artikel_ueber_strichcode_kunde_rabatt_und_version(k):

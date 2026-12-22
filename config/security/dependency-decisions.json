@@ -1,4 +1,53 @@
 {
   "schema_version": 1,
-  "decisions": []
+  "decisions": [
+    {
+      "manifest": "requirements.txt",
+      "package": "pillow",
+      "version": "13.0.0",
+      "advisory": "GHSA-rr9w-vmjp-9cg9",
+      "decision": "not_affected",
+      "exploitability": "unreachable",
+      "owner": "Plattform (Freigabe Nutzer)",
+      "reason": "Pillow 13.0.0: GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) loest nur ueber Ausdruecke in PIL.ImageMath aus (Ganzzahldivision/Modulo). Kein eigener Code nennt ImageMath (Kontrolle pillow_imagemath_unused, bei jedem Lauf geprueft); die Pillow-Nutzer reportlab, matplotlib, openpyxl, qrcode rufen ImageMath nicht auf (geprueft am 22.12.2026 an den gepinnten Versionen). Kein behobenes Pillow veroeffentlicht; erscheint es, blockiert der Gate wieder bis zum Upgrade. Freigabe durch den Nutzer am 22.12.2026.",
+      "sources": [
+        "https://github.com/advisories/GHSA-rr9w-vmjp-9cg9"
+      ],
+      "reviewed_on": "2026-12-22",
+      "review_by": "2027-01-21",
+      "control": "pillow_imagemath_unused"
+    },
+    {
+      "manifest": "services/crm-ai/requirements.txt",
+      "package": "pillow",
+      "version": "13.0.0",
+      "advisory": "GHSA-rr9w-vmjp-9cg9",
+      "decision": "not_affected",
+      "exploitability": "unreachable",
+      "owner": "Plattform (Freigabe Nutzer)",
+      "reason": "Pillow 13.0.0: GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) loest nur ueber Ausdruecke in PIL.ImageMath aus (Ganzzahldivision/Modulo). Kein eigener Code nennt ImageMath (Kontrolle pillow_imagemath_unused, bei jedem Lauf geprueft); die Pillow-Nutzer reportlab, matplotlib, openpyxl, qrcode rufen ImageMath nicht auf (geprueft am 22.12.2026 an den gepinnten Versionen). Kein behobenes Pillow veroeffentlicht; erscheint es, blockiert der Gate wieder bis zum Upgrade. Freigabe durch den Nutzer am 22.12.2026.",
+      "sources": [
+        "https://github.com/advisories/GHSA-rr9w-vmjp-9cg9"
+      ],
+      "reviewed_on": "2026-12-22",
+      "review_by": "2027-01-21",
+      "control": "pillow_imagemath_unused"
+    },
+    {
+      "manifest": "services/crm-analytics/requirements.txt",
+      "package": "pillow",
+      "version": "13.0.0",
+      "advisory": "GHSA-rr9w-vmjp-9cg9",
+      "decision": "not_affected",
+      "exploitability": "unreachable",
+      "owner": "Plattform (Freigabe Nutzer)",
+      "reason": "Pillow 13.0.0: GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) loest nur ueber Ausdruecke in PIL.ImageMath aus (Ganzzahldivision/Modulo). Kein eigener Code nennt ImageMath (Kontrolle pillow_imagemath_unused, bei jedem Lauf geprueft); die Pillow-Nutzer reportlab, matplotlib, openpyxl, qrcode rufen ImageMath nicht auf (geprueft am 22.12.2026 an den gepinnten Versionen). Kein behobenes Pillow veroeffentlicht; erscheint es, blockiert der Gate wieder bis zum Upgrade. Freigabe durch den Nutzer am 22.12.2026.",
+      "sources": [
+        "https://github.com/advisories/GHSA-rr9w-vmjp-9cg9"
+      ],
+      "reviewed_on": "2026-12-22",
+      "review_by": "2027-01-21",
+      "control": "pillow_imagemath_unused"
+    }
+  ]
 }

@@ -129,15 +129,27 @@ def test_wiederholung_bucht_nur_einmal(k, r):  # noqa: F811
         _zurueck(r, anderer, (1, 1), vorgang="vorgang-0001")
 
 
-def test_tse_ausfall_laesst_eine_fortsetzbare_ruecknahme(k, r, monkeypatch):  # noqa: F811
+def test_tse_ausfall_bucht_die_ruecknahme_ohne_signatur(k, r, monkeypatch):  # noqa: F811
     bon = _verkauft(k, ("SYN-ZANGE", 2))
-    echt = SimulationProvider.finish
 
     def ausfall(self, command):
         raise FiscalProviderError("TSE antwortet nicht")
 
     monkeypatch.setattr(SimulationProvider, "finish", ausfall)
-    with pytest.raises(FiscalProviderError):
+    fertig = _zurueck(r, bon, (1, 1), vorgang="vorgang-0002")
+    assert fertig["status"] == "completed" and fertig["tse"]["ausfall"] is True
+    assert _bestand(k, "SYN-ZANGE") == 9 and k["kasse"].offene() == []
+
+
+def test_gestoerte_signatur_laesst_eine_fortsetzbare_ruecknahme(k, r, monkeypatch):  # noqa: F811
+    bon = _verkauft(k, ("SYN-ZANGE", 2))
+    echt = SimulationProvider.finish
+
+    def gestoert(self, command):
+        raise RuntimeError("Kasse falsch eingerichtet")  # kein Ausfall: die Ruecknahme bleibt offen
+
+    monkeypatch.setattr(SimulationProvider, "finish", gestoert)
+    with pytest.raises(RuntimeError):
         _zurueck(r, bon, (1, 1), vorgang="vorgang-0002")
     k["db"].rollback()
     [offen] = k["kasse"].offene()
@@ -153,8 +165,8 @@ def test_tse_ausfall_laesst_eine_fortsetzbare_ruecknahme(k, r, monkeypatch):  # 
 def test_angefangene_ruecknahme_laesst_sich_abbrechen(k, r, monkeypatch):  # noqa: F811
     bon = _verkauft(k, ("SYN-ZANGE", 1))
     monkeypatch.setattr(SimulationProvider, "finish",
-                        lambda self, command: (_ for _ in ()).throw(FiscalProviderError("aus")))
-    with pytest.raises(FiscalProviderError):
+                        lambda self, command: (_ for _ in ()).throw(RuntimeError("aus")))
+    with pytest.raises(RuntimeError):
         _zurueck(r, bon, (1, 1))
     k["db"].rollback()
     offen = k["kasse"].offene()[0]

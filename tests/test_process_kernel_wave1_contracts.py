@@ -16,7 +16,6 @@ from app.api.v1.endpoints import (
     ap_approval_workflow,
     ap_invoices,
     closing_checklists,
-    compat,
     finance_actions,
     finance_read_models,
     payment_runs,
@@ -25,7 +24,6 @@ from app.api.v1.endpoints import (
 from app.core.policy_decisions import PolicyOverrideResolution
 from app.core.process_references import build_process_reference_context
 from app.core.workflow_definitions import WorkflowDefinition
-from app.documents import router_helpers
 from app.services.policy_service import Decision
 
 
@@ -699,142 +697,6 @@ def test_payment_return_amount_accepts_current_and_legacy_row_shapes():
     ) == Decimal("42.50")
 
 
-def test_pos_tagesabschluss_enqueues_cash_closing_outbox_event(monkeypatch):
-    captured: dict[str, Any] = {}
-    from app.services.fiscalization import service as fiscal_service_module
-
-    async def fake_enqueue(db, *, event_type, aggregate_id, payload, tenant_id=None):
-        captured["event_type"] = event_type
-        captured["aggregate_id"] = aggregate_id
-        captured["payload"] = payload
-        captured["tenant_id"] = tenant_id
-
-    class FakeDb:
-        def __init__(self):
-            self.commands: list[tuple[str, Any]] = []
-
-        def execute(self, statement, params=None):
-            self.commands.append((str(statement), params))
-            return self
-
-        def commit(self):
-            self.commands.append(("COMMIT", None))
-
-    class FakeFiscalizationService:
-        def __init__(self, db, tenant_id):
-            self.db = db
-            self.tenant_id = tenant_id
-
-        def get_config(self):
-            return {
-                "configured": True,
-                "cash_register_id": "register-1",
-                "client_id": "client-1",
-                "settings": {"terminal_id": "terminal-1"},
-            }
-
-        def require_config(self, *required):
-            return self.get_config()
-
-        def daily_summary(self, business_date):
-            return {
-                "incomplete_count": 0,
-                "gross_total": 407.0,
-                # Seit 19.11.2026 kennt die Tagessumme das Brutto je Umsatzsteuersatz (POS-Umsatzsteuer).
-                "gross_by_rate": {Decimal("19"): Decimal("407.00")},
-                "gross_by_rate_total": Decimal("407.00"),
-                "cash_total": 119.0,
-                "card_total": 238.0,
-                "transaction_count": 5,
-            }
-
-        def close_cash_point(self, command):
-            return fiscal_service_module.ProviderResult(
-                provider="fiskaly",
-                operation="cash_point_closing",
-                provider_reference="closing-1",
-                status="completed",
-                simulated=False,
-            )
-
-    monkeypatch.setattr(compat, "_enqueue_event", fake_enqueue)
-    gebucht: list[dict[str, Any]] = []
-
-    class FakeBuchung:
-        def __init__(self, db, tenant_id, *, commit_on_success=True):
-            assert commit_on_success is False
-
-        def check_period_open(self, period):
-            assert period == "2026-03"
-
-        def account_id_for_number(self, nummer):
-            return nummer
-
-        def create(self, **daten):
-            gebucht.append(daten)
-            return type("Eintrag", (), {"id": "je-pos-1"})()
-
-        def post(self, entry_id, posted_by=None):
-            assert entry_id == "je-pos-1"
-
-    from app.services import finance_transaction_service
-    monkeypatch.setattr(finance_transaction_service, "FinanceTransactionService", FakeBuchung)
-    monkeypatch.setattr(fiscal_service_module, "FiscalizationService", FakeFiscalizationService)
-    from app.finance import steuerschluessel
-    monkeypatch.setattr(steuerschluessel, "kassen_verkaufsschluessel",
-                        lambda db, tenant_id, saetze: {Decimal("19"): ("3", "8400", "1776")})
-
-    payload = compat.TagesabschlussIn(
-        datum=date(2026, 3, 11),
-        kassierer="Kasse 1",
-        tse_transaktionen=5,
-        umsatz_bar=119.0,
-        umsatz_ec=238.0,
-        umsatz_paypal=0.0,
-        umsatz_b2b=0.0,
-        umsatz_gutschein=50.0,
-        gutschein_ausgabe=100.0,
-        barentnahme=80.0,
-        umsatz_gesamt=407.0,
-        bargeld_gezaehlt=139.0,
-        ec_abrechnung=238.0,
-        paypal_abrechnung=0.0,
-        differenz_bar=0.0,
-    )
-
-    db = FakeDb()
-    response = asyncio.run(compat.create_tagesabschluss(payload, tenant_id="tenant-wave1", db=db))
-
-    assert response.status == "gebucht"
-    assert captured["event_type"] == "cash_closing.posted"
-    assert captured["tenant_id"] == "tenant-wave1"
-    assert captured["payload"]["cash_closing_id"] == response.id
-    assert captured["payload"]["belegnummer"] == response.belegnummer
-    assert len(gebucht) == 1 and gebucht[0]["source"] == "POS" and gebucht[0]["reference"] == response.belegnummer
-    # Der Kassentag steht danach als abgeschlossen (Z-Bon, Kassenmasken) - frueher schrieb das nur die
-    # ueberdeckte Zustandsmaschine mit simulierter Signatur.
-    stand = [params for statement, params in db.commands if "INSERT INTO domain_pos.pos_tagesabschluesse" in statement]
-    assert len(stand) == 1 and stand[0]["kasse"] == "register-1" and stand[0]["datum"] == "2026-03-11"
-    assert stand[0]["zbon"] == response.belegnummer and stand[0]["tse"] == "closing-1"
-    journal_lines = gebucht[0]["lines"]
-    assert {
-        (line["account_id"], line["debit_amount"], line["credit_amount"]) for line in journal_lines
-    } == {
-        ("1000", Decimal("219.00"), Decimal("0.00")),
-        ("1200", Decimal("238.00"), Decimal("0.00")),
-        # Gutscheine stehen auf 1700, nicht bei den Lieferantenschulden:
-        # ein Gutschein ist eine Leistungsverpflichtung gegenueber dem
-        # Kunden (GoBD-Kontentrennung, erp_gutscheinkonto_20260928).
-        ("1700", Decimal("50.00"), Decimal("0.00")),
-        # Erloes netto und Umsatzsteuer je Satz statt 407,00 brutto auf 8400 (POS-Umsatzsteuer, 19.11.2026).
-        ("8400", Decimal("0.00"), Decimal("342.02")),
-        ("1776", Decimal("0.00"), Decimal("64.98")),
-        ("1700", Decimal("0.00"), Decimal("100.00")),
-        ("1800", Decimal("80.00"), Decimal("0.00")),
-        ("1000", Decimal("0.00"), Decimal("80.00")),
-    }
-
-
 def test_closing_checklist_response_returns_structured_approval_snapshot():
     row = (
         "cls-1",
@@ -1196,7 +1058,7 @@ def test_cash_closings_read_model_returns_structured_snapshot():
     class DummyDb:
         def execute(self, query, params):
             query_str = str(query)
-            if "FROM abschluss_checklisten" in query_str:
+            if "FROM domain_pos.pos_tagesabschluesse" in query_str:
                 return DummyResult(closing_rows)
             if "FROM domain_erp.journal_entries" in query_str:
                 return DummyResult([journal_row])
@@ -1211,7 +1073,7 @@ def test_cash_closings_read_model_returns_structured_snapshot():
     assert response.items[0].totals.cash_expected == 2450.0
     assert response.items[0].posting.journal_entry_number == "KA-2026-03-11"
     assert response.items[0].reference_context.tse_transaction_count == 42
-    assert "abschluss_checklisten:cash-close-1" in response.items[0].reference_context.source_document_refs
+    assert "pos_tagesabschluesse:cash-close-1" in response.items[0].reference_context.source_document_refs
 
 
 def test_cash_closings_read_model_marks_missing_posting_as_exception():
@@ -1258,7 +1120,7 @@ def test_cash_closings_read_model_marks_missing_posting_as_exception():
     class DummyDb:
         def execute(self, query, params):
             query_str = str(query)
-            if "FROM abschluss_checklisten" in query_str:
+            if "FROM domain_pos.pos_tagesabschluesse" in query_str:
                 return DummyResult(closing_rows)
             if "FROM domain_erp.journal_entries" in query_str:
                 return DummyResult(None)

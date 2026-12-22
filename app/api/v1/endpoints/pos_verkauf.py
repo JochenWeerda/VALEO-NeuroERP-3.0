@@ -65,8 +65,11 @@ class AbbruchIn(BaseModel):
 
 
 class ZahlungIn(BaseModel):
-    art: Literal["bar", "karte"]
+    art: Literal["bar", "karte", "gutschein"]
     betrag: Decimal = Field(ge=0)
+    code: Optional[str] = Field(default=None, max_length=20, description="Gutscheincode, nur bei art=gutschein")
+    terminal_beleg: Optional[str] = Field(default=None, max_length=40,
+                                          description="Belegnummer des Kartenterminals, nur bei art=karte")
 
 
 class AbschlussIn(BaseModel):
@@ -104,6 +107,7 @@ class KassenartikelOut(BaseModel):
     preisquelle: str
     chargenpflicht: bool
     charge: Optional[str] = None
+    charge_aus_code: Optional[str] = Field(default=None, description="Charge aus dem gescannten GS1- oder QR-Code")
     sachkunde_noetig: bool
     rabatt_sperrgrund: Optional[str] = None
 
@@ -150,6 +154,8 @@ class BonSteuerOut(BaseModel):
 class BonZahlungOut(BaseModel):
     art: str
     betrag: Decimal
+    code: Optional[str] = None
+    terminal_beleg: Optional[str] = None
 
 
 class SachkundePositionOut(BaseModel):
@@ -176,6 +182,7 @@ class BonTseOut(BaseModel):
     beginn: datetime
     ende: Optional[datetime] = None
     simuliert: bool
+    ausfall: bool = Field(default=False, description="Ohne Signatur: TSE ausgefallen oder Notbetrieb")
 
 
 class BonOut(BaseModel):
@@ -291,7 +298,7 @@ def _ruecknahme(kasse: KassenVerkauf = Depends(_kasse)) -> KassenRuecknahme:
 
 
 @contextmanager
-def _fehlerweg(kasse: KassenVerkauf) -> Iterator[None]:
+def _fehlerweg(kasse: Any) -> Iterator[None]:
     """Fachliche Ablehnung 422, Stand 409, TSE 503 - in jedem Fall ohne halb gespeicherten Bon."""
     try:
         yield
@@ -312,7 +319,8 @@ def _fehlerweg(kasse: KassenVerkauf) -> Iterator[None]:
 
 @router.get("/artikel", response_model=KassenartikelOut, summary="Kassenartikel zu Nummer oder Strichcode",
             dependencies=SCHREIBRECHT)
-async def artikel(code: str = Query(..., min_length=1, max_length=80), menge: Decimal = Query(Decimal("1"), gt=0),
+async def artikel(code: str = Query(..., min_length=1, max_length=200,
+                                    description="Artikelnummer, Strichcode, GS1-Code oder QR-Code (GS1 Digital Link)"), menge: Decimal = Query(Decimal("1"), gt=0),
                   kunde_id: Optional[str] = Query(None, max_length=64),
                   kasse: KassenVerkauf = Depends(_kasse)) -> dict[str, Any]:
     with _fehlerweg(kasse):

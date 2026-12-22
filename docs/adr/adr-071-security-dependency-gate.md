@@ -82,6 +82,18 @@ Negativ:
   `services/crm-ai` haben transformers/torch 2026-09-15 nach Pfadanalyse
   verloren, nicht per Advisory-Major.
 
+## Nachtrag 2026-12-22: Kontrollen-Register, Hauptaudit, Fix sperrt
+
+- Erreichbarkeitskontrollen stehen im Register `CONTROLS` in `scripts/security_dependency_gate.py`. Jede Kontrolle
+  nennt Pakete, Manifeste und Advisories, die sie abdecken darf, dazu Nachweisdateien (Hash) und eine Prüfung, die
+  bei jedem Lauf neu läuft. Die bisherige Chroma-Kontrolle ist unverändert übernommen.
+- Neue Kontrolle `pillow_imagemath_unused` für Pillow 13.0.0 / GHSA-rr9w-vmjp-9cg9 (ohne veröffentlichten Fix).
+  Der Befund löst nur über `PIL.ImageMath` aus. Die Kontrolle sperrt, sobald eigener Code `ImageMath` nennt. Freigabe
+  durch den Nutzer am 22.12.2026; je Manifest eine Bewertung, 30 Tage gültig.
+- Eine Bewertung gilt nie für einen Befund mit veröffentlichter Fix-Version: dann wird das Paket gehoben.
+- Auch das Hauptaudit (`requirements.txt` in Quality Gate und Security Scan) läuft jetzt über diesen Gate.
+  Der Scanner meldet weiter alles, der Rohbericht bleibt Artefakt, und die Entscheidung liegt daneben.
+
 ## Referenzen
 
 - [Ist-Stand 2026-09-15](../quality-assurance/security-dependency-status-2026-09-15.md)

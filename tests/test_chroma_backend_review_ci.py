@@ -26,4 +26,4 @@ def test_both_chroma_consumers_have_fail_closed_review_contracts():
     )
     assert result.returncode == 0, result.stdout + result.stderr
     # A missing/renamed suite must not silently pass unittest's zero-test run.
-    assert "Ran 12 tests" in result.stderr, result.stdout + result.stderr
+    assert "Ran 13 tests" in result.stderr, result.stdout + result.stderr

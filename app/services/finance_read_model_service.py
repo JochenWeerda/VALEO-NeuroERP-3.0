@@ -785,18 +785,22 @@ def project_process_observation(
 # ── Cash Closing projection ────────────────────────────────────────────────────
 
 def _fetch_cash_closing_rows(db: Session, tenant_id: str) -> list[dict[str, Any]]:
-    try:
-        return db.execute(
-            text("""
-                SELECT id, periode, status, verantwortlicher, abschluss_datum, items, created_at
-                FROM abschluss_checklisten
-                WHERE tenant_id = :tenant_id AND abschluss_art = 'kasse'
-                ORDER BY abschluss_datum DESC NULLS LAST, created_at DESC NULLS LAST
-            """),
-            {"tenant_id": tenant_id},
-        ).mappings().all()
-    except Exception:
-        return []
+    # Ohne Fehlerfang: ein Lesefehler darf nicht wie "keine Abschluesse" aussehen.
+    return db.execute(
+        text("""
+            SELECT id::text AS id, datum AS periode, CASE WHEN simuliert THEN 'simuliert' ELSE 'gebucht' END AS status,
+                   abgeschlossen_von AS verantwortlicher, CAST(datum AS date) AS abschluss_datum, created_at,
+                   jsonb_build_object(
+                     'belegnummer', z_bon_nr, 'umsatz_bar', umsatz_bar, 'umsatz_ec', umsatz_karte,
+                     'umsatz_gesamt', umsatz_brutto_eur, 'kassenbestand_soll', soll_bestand,
+                     'bargeld_gezaehlt', gezaehlt, 'differenz_bar', differenz,
+                     'ec_abrechnung', COALESCE(karte_abgerechnet, umsatz_karte)) AS items
+            FROM domain_pos.pos_tagesabschluesse
+            WHERE tenant_id = :tenant_id AND status = 'ABGESCHLOSSEN'
+            ORDER BY datum DESC
+        """),
+        {"tenant_id": tenant_id},
+    ).mappings().all()
 
 
 def _fetch_cash_movement_count(db: Session, tenant_id: str) -> int:
@@ -858,7 +862,7 @@ def project_cash_closing_snapshot(
     closing_date = _iso_date(row.get("abschluss_datum") or row.get("periode"))
 
     totals = CashClosingTotals(
-        cash_expected=_as_float(raw_items.get("umsatz_bar")),
+        cash_expected=_as_float(raw_items.get("kassenbestand_soll", raw_items.get("umsatz_bar"))),
         cash_counted=_as_float(raw_items.get("bargeld_gezaehlt")),
         cash_difference=_as_float(raw_items.get("differenz_bar")),
         card_expected=_as_float(raw_items.get("umsatz_ec")),
@@ -882,7 +886,7 @@ def project_cash_closing_snapshot(
         has_missing_posting=has_missing_posting,
     )
 
-    source_document_refs = [f"abschluss_checklisten:{row['id']}"]
+    source_document_refs = [f"pos_tagesabschluesse:{row['id']}"]
     if closing_date:
         source_document_refs.append(f"tse-journal:{closing_date}")
     if journal_row and journal_row.get("id"):
