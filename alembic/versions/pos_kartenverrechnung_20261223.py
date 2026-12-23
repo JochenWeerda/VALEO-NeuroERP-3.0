@@ -15,6 +15,7 @@ Revises: pos_gutscheine_20261222
 """
 from __future__ import annotations
 
+import sqlalchemy as sa
 from alembic import op
 
 revision = "pos_kartenverrechnung_20261223"
@@ -25,27 +26,33 @@ depends_on = None
 _KONTO = {"SKR03": "1361", "SKR04": "1461"}
 _NAME = "Verrechnungskonto Kartenzahlungen"
 
+_ANLEGEN = """
+    INSERT INTO domain_erp.chart_of_accounts
+        (id, tenant_id, account_number, account_name, account_type, category, is_active, description,
+         created_at, updated_at)
+    SELECT gen_random_uuid()::text, p.tenant_id, :nummer, :name, 'asset', 'current_assets', TRUE,
+           'Kartenzahlungen der Kasse bis zur Gutschrift des Acquirers (ADR-FIN-CASH-001 FIBU-03)', NOW(), NOW()
+    FROM domain_shared.system_properties p
+    WHERE p.property_key = 'finance.kontenrahmen' AND trim(p.property_value) = :rahmen
+      AND NOT EXISTS (SELECT 1 FROM domain_erp.chart_of_accounts a
+                      WHERE a.tenant_id = p.tenant_id AND a.account_number = :nummer)
+"""
+
+# Nur unbebuchte Konten entfernen: ein bebuchtes Konto ist Teil der Buchfuehrung.
+_ENTFERNEN = """
+    DELETE FROM domain_erp.chart_of_accounts a
+    WHERE a.account_number = :nummer AND a.account_name = :name
+      AND NOT EXISTS (SELECT 1 FROM domain_erp.journal_entry_lines l WHERE l.account_id = a.id)
+"""
+
 
 def upgrade() -> None:
+    verbindung = op.get_bind()
     for rahmen, nummer in _KONTO.items():
-        op.execute(f"""
-            INSERT INTO domain_erp.chart_of_accounts
-                (id, tenant_id, account_number, account_name, account_type, category, is_active, description,
-                 created_at, updated_at)
-            SELECT gen_random_uuid()::text, p.tenant_id, '{nummer}', '{_NAME}', 'asset', 'current_assets', TRUE,
-                   'Kartenzahlungen der Kasse bis zur Gutschrift des Acquirers (ADR-FIN-CASH-001 FIBU-03)', NOW(), NOW()
-            FROM domain_shared.system_properties p
-            WHERE p.property_key = 'finance.kontenrahmen' AND trim(p.property_value) = '{rahmen}'
-              AND NOT EXISTS (SELECT 1 FROM domain_erp.chart_of_accounts a
-                              WHERE a.tenant_id = p.tenant_id AND a.account_number = '{nummer}')
-        """)  # nosec B608 - feste Konstanten dieser Migration
+        verbindung.execute(sa.text(_ANLEGEN), {"rahmen": rahmen, "nummer": nummer, "name": _NAME})
 
 
 def downgrade() -> None:
-    # Nur unbebuchte Konten entfernen: ein bebuchtes Konto ist Teil der Buchfuehrung.
+    verbindung = op.get_bind()
     for nummer in _KONTO.values():
-        op.execute(f"""
-            DELETE FROM domain_erp.chart_of_accounts a
-            WHERE a.account_number = '{nummer}' AND a.account_name = '{_NAME}'
-              AND NOT EXISTS (SELECT 1 FROM domain_erp.journal_entry_lines l WHERE l.account_id = a.id)
-        """)  # nosec B608 - feste Konstanten dieser Migration
+        verbindung.execute(sa.text(_ENTFERNEN), {"nummer": nummer, "name": _NAME})
