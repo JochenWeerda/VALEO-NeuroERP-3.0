@@ -1,3 +1,13 @@
+---
+title: Verfahrensdokumentation Kasse
+type: reference
+audience: [tenant-admin, betrieb, steuerberatung]
+owner: Claude
+status: entwurf
+last_reviewed: 2026-12-23
+version: 1.0.0
+---
+
 # Verfahrensdokumentation Kasse (Barverkauf)
 
 Stand: 23.12.2026 · Grundlage: GoBD Rz. 151 ff., § 146a AO mit KassenSichV, AEAO zu § 146a (Fassung 26.10.2026),
