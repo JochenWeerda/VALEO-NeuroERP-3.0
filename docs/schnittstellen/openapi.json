@@ -101,6 +101,35 @@
         "title": "AbbruchIn",
         "type": "object"
       },
+      "Abgleich": {
+        "properties": {
+          "abweichungen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Abweichungen",
+            "type": "array"
+          },
+          "berichtigungsbedarf": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Berichtigungsbedarf",
+            "type": "array"
+          },
+          "jahr": {
+            "title": "Jahr",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "jahr",
+          "abweichungen",
+          "berichtigungsbedarf"
+        ],
+        "title": "Abgleich",
+        "type": "object"
+      },
       "AbgleichZeileOut": {
         "properties": {
           "anzahl_aenderungen": {
@@ -179969,6 +179998,17 @@
             "title": "Berechnungsquelle",
             "type": "string"
           },
+          "berichtigung_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Berichtigung Von"
+          },
           "calculated_at": {
             "anyOf": [
               {
@@ -180142,6 +180182,11 @@
           "vat_payable": {
             "title": "Vat Payable",
             "type": "string"
+          },
+          "version": {
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
           }
         },
         "required": [
@@ -326873,6 +326918,61 @@
           }
         ],
         "summary": "Vat returns auflisten",
+        "tags": [
+          "finance",
+          "tax",
+          "vat",
+          "finance",
+          "tax",
+          "vat"
+        ]
+      }
+    },
+    "/api/v1/finance/vat-return/abgleich": {
+      "get": {
+        "description": "Rechnerischer Abgleich nach Steuerzuordnungen und je Zeitraum, ob die uebermittelte Fassung noch stimmt.",
+        "operationId": "abgleich_api_v1_finance_vat_return_abgleich_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "jahr",
+            "required": true,
+            "schema": {
+              "maximum": 2100,
+              "minimum": 2000,
+              "title": "Jahr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Abgleich"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Monat, Quartal, Jahr, ZM und uebermittelte Fassungen abgleichen",
         "tags": [
           "finance",
           "tax",

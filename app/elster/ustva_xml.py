@@ -64,6 +64,7 @@ def build_ustva_elster_xml(
     positions: Optional[List[Dict[str, Any]]] = None,
     vat_payable: Optional[Decimal] = None,
     data_lieferant: str = "VALEO NeuroERP",
+    berichtigt: bool = False,
 ) -> bytes:
     """Kennzahlen der Anmeldung (``app.finance.ustva.Kennzahl`` als dict) als XML."""
     ns = "http://finkonsens.de/elster/elsteranmeldung/ustva/v2023"  # NOSONAR - XML-Namensraum ist eine feste Kennung des Standards, kein Netzzugriff
@@ -89,6 +90,8 @@ def build_ustva_elster_xml(
     jahr, zeitraum = zeitraum_code(period)
     ET.SubElement(ustva, "Jahr").text = jahr
     ET.SubElement(ustva, "Zeitraum").text = zeitraum
+    if berichtigt:  # Kz 10: berichtigte Anmeldung
+        ET.SubElement(ustva, "Kz10").text = "1"
 
     for p in positions or []:
         kz = str(p.get("kennzahl") or "")

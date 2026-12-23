@@ -144,6 +144,16 @@ def _gegenbuchung(db, t, buchung):
     return neu
 
 
+def _verknuepfe(db, t, von, nach, art="delivery_to_invoice"):
+    from sqlalchemy import text
+
+    db.execute(text("INSERT INTO domain_docflow.document_links (id, tenant_id, from_header_id, to_header_id, relation_type, "
+                    "from_item_id, to_item_id, quantity_linked, created_at) SELECT gen_random_uuid(), :t, :von, :nach, "
+                    ":art, a.id, b.id, 1, now() FROM domain_docflow.document_items a, domain_docflow.document_items b "
+                    "WHERE a.header_id = :von AND b.header_id = :nach LIMIT 1"),
+               {"t": t, "von": von, "nach": nach, "art": art})
+
+
 def _salden(db, t, periode):
     from sqlalchemy import text
 
@@ -186,12 +196,13 @@ def test_e2e_einkauf_anzahlung_dreieck_schlussrechnung_kosit_fibu_zahlung_zm_ust
                                                  bediener="e2e")
 
     # 3. Lieferung (Ausfuehrung 28.11.) und 4. Schlussrechnung (Dezember) ueber das Gesamtentgelt.
-    _beleg(db, t, "sales_delivery", kunde, [{"article_number": "W-1", "unit": "dt", "quantity": 10, "unit_price": 0}],
-           date(2026, 11, 28), **BEWEGUNG)
+    ls = _beleg(db, t, "sales_delivery", kunde, [{"article_number": "W-1", "unit": "dt", "quantity": 10, "unit_price": 0}],
+                date(2026, 11, 28), **BEWEGUNG)
     vk = _beleg(db, t, "sales_invoice", kunde, [{"article_number": "W-1", "unit": "dt", "quantity": 10, "unit_price": 100,
                                                  "tax_code": "D0"}], date(2026, 12, 2), **BEWEGUNG, **flach,
                 dreiecksgeschaeft__gegenbeleg=ek_nr, abrechnung__rechnungsart="schlussrechnung",
                 abrechnung__anzahlungsrechnungen=str(anz_kopf["doc_number"]), texte__fusstext=TEXTE)
+    _verknuepfe(db, t, ls, vk)  # Belegkette Lieferschein -> Rechnung (Ausfuehrungsmonat aus dem Lieferschein)
     vk_kopf = _freigeben_und_buchen(db, t, vk)
     vk_nr = str(vk_kopf["doc_number"])
     offen = db.execute(text("SELECT offen FROM domain_erp.offene_posten WHERE tenant_id = :t AND rechnungsnr = :nr"),
@@ -225,12 +236,15 @@ def test_e2e_einkauf_anzahlung_dreieck_schlussrechnung_kosit_fibu_zahlung_zm_ust
     assert salden["8130"] == D("-1000.00") and salden.get("1719", D(0)) == D(0)
     assert salden.get("1400", D(0)) == D(0) and salden["1200"] == D("1000.00")
 
-    # 8a. Ohne Ausfuehrungsnachweis: nirgends in Kz 42, Klaerung im Buchungsmonat und im Monat davor.
+    # 8a. Ohne Ausfuehrungsnachweis: nirgends in Kz 42, Klaerung im Ausfuehrungsmonat (Lieferschein) und im
+    # Buchungsmonat, sonst nirgends - kein starres Zeitfenster.
     for monat in ("2026-11", "2026-12"):
         offen_va = voranmeldung.berechne(db, t, monat)
         assert "42" not in {z.kennzahl for z in offen_va.zeilen}
         (klaerung,) = offen_va.klaerungen
         assert vk_nr in klaerung and "Ausführungsnachweis" in klaerung and "1000.00" in klaerung
+        assert "Lieferschein" in klaerung and "2026-11" in klaerung
+    assert voranmeldung.berechne(db, t, "2026-10").klaerungen == []
 
     # 9. ZM: Dreieck im Ausfuehrungsmonat (November), Anzahlungszeile abgelehnt.
     request = SimpleNamespace(state=SimpleNamespace(token_claims={"sub": "e2e"}))

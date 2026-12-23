@@ -106,6 +106,7 @@ WEGE = {
         ("GET", "/vat-return/vorberechnung", "read"),
         ("GET", "/vat-return/vorberechnung-zuordnungen", "read"),
         ("GET", "/vat-return/steuerjournal", "read"),
+        ("GET", "/vat-return/abgleich", "read"),
         ("POST", "/vat-return/calculate", "write"),
         ("POST", "/vat-return/quellenfreigabe", "admin"),
         ("GET", "/vat-return/{return_id}", "read"),

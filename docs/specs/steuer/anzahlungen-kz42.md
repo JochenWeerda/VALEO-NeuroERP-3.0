@@ -24,9 +24,21 @@ Die Voranmeldung meldet jede gebuchte Anzahlungsrechnung, die ein Kz-41/42-Erloe
 ## Meldezeitraum der Kz 42
 
 Kz 42 folgt dem Ausfuehrungsmonat (§ 18b Satz 3 UStG), nicht der Buchungsperiode; die Buchung bleibt im
-Rechnungsmonat. Quelle sind die ZM-Nachweise einschliesslich Berichtigungen und Entgeltaenderungen. Betraege ohne
-Ausfuehrungsnachweis stehen nicht in Kz 42, sondern als Klaerung im Buchungsmonat und im Monat davor. Abweichungen
-zwischen Buchung und Nachweis (z. B. Storno) sind ebenfalls Klaerungen.
+Rechnungsmonat. Quelle sind die ZM-Nachweise einschliesslich Berichtigungen und Entgeltaenderungen
+(`voranmeldung._kz42_dreieck`). Nachbesserung nach der Fachpruefung von PR #490 (23.12.2026):
+
+| Punkt | Umsetzung |
+|---|---|
+| 1 Ausfuehrungsmonat | Kein starres Fenster mehr. Ein gebuchter Beleg ohne Nachweis steht als Klaerung in jedem Monat, in dem er ausgefuehrt wurde - Lieferscheine der Belegkette (`delivery_to_invoice`), sonst `lieferung.liefertermin` - und in jedem Buchungsmonat, auch ueber den Jahreswechsel. Ohne beides: Klaerung im Buchungsmonat, "nicht bestimmbar". |
+| 2 Direktbuchungen | Jede Buchung ohne Beleg auf einem Kz-42-Konto steht einzeln (Buchungsnummer, Betrag); +1.000 und -1.000 heben sich nicht auf. |
+| 3 Zeitliche Gueltigkeit | Ob eine Buchungszeile Kz 42 bedient, entscheidet die in ihrer Periode gueltige freigegebene Zuordnung (`kz42_konten`); ein Nachweis zaehlt nur in einem Monat mit Kz-42-Zuordnung. |
+| 4 § 18b gegen § 17 | Berichtigung (`zm_belegberichtigungen`) ersetzt Meldemonat und Betrag der urspruenglichen Position; Entgeltaenderung (`zm_entgeltaenderungen`) steht mit eigenem Beleg im Monat der Aenderung. Der Abgleich je Beleg deckt eine als Berichtigung erfasste Minderung auf (Rechnung und Gutschrift weichen ab). |
+| 5 Anzahlungen | Anzahlungskonten bedienen keine Kennzahl; Kz 42 nur mit dem Gesamtentgelt der Schlussrechnung im Ausfuehrungsmonat. |
+| 6 Sperre | Klaerungen halten Berechnung, Pruefung, Freigabe **und** Uebermittlung auf; die Uebermittlung prueft den Stand erneut. |
+| 7 Archiv | Uebermittelte Anmeldungen unveraenderlich (Trigger `vat_return_uebermittelt_fest`); eine Berichtigung ist eine neue Fassung (`version`, `berichtigung_von`, ELSTER Kz 10 = 1). Je Zeitraum hoechstens eine uebermittelte Erstmeldung und je Fassung hoechstens eine uebermittelte Berichtigung; ohne Abweichung keine neue Fassung. |
+| 8 Abgleich | `voranmeldung.abgleich` und `GET /vat-return/abgleich?jahr=`: Quartal = Summe der Monate, Jahr = Summe der Quartale, Kz 42 = ZM-Dreieckssumme, dazu der Berichtigungsbedarf je uebermittelter Fassung. |
+
+Hinweis (keine Sperre): Meldemonat eines Nachweises ausserhalb der Liefermonate der Belegkette.
 
 ## Buchhalterische Verrechnung und E-Rechnung (umgesetzt 07.12.2026)
 

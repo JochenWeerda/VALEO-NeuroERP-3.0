@@ -16917,6 +16917,7 @@
             "app/api/v1/endpoints/articles.py",
             "app/api/v1/endpoints/einkauf_kpis.py",
             "app/finance/rohertrag_vorgang.py",
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/finance/we_re.py",
             "app/services/auftrag_lesewege.py",
@@ -25578,9 +25579,24 @@
               "name": "berechnungsquelle",
               "nullable": false,
               "type": "text"
+            },
+            {
+              "name": "version",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "berichtigung_von",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
-          "foreign_keys": [],
+          "foreign_keys": [
+            {
+              "column": "berichtigung_von",
+              "references": "domain_erp.vat_returns.id"
+            }
+          ],
           "owner_domain": "finance",
           "ownership_reason": "Custodian domain_erp / Domain finance.",
           "placement": "native",

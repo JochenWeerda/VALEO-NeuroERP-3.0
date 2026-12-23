@@ -46,7 +46,8 @@ router = APIRouter(prefix="/vat-return", tags=["finance", "tax", "vat"])
 _SPALTEN = (
     "id, period, return_type, taxpayer_name, tax_id, vat_id, total_sales_net, total_input_tax, total_output_tax, "
     "vat_payable, positions, berechnungsquelle, status, calculated_at, calculated_by, validated_at, validated_by, approved_at, "
-    "approved_by, submitted_at, submitted_by, elster_transferticket, notes, created_at, updated_at"
+    "approved_by, submitted_at, submitted_by, elster_transferticket, notes, created_at, updated_at, version, "
+    "berichtigung_von"
 )
 TOLERANZ = Decimal("0.01")
 
@@ -76,6 +77,9 @@ class VATReturnResponse(BaseModel):
     submitted_by: Optional[str] = None
     #: Transferticket der ELSTER-Uebermittlung — die einzige ELSTER-Referenz, die es gibt.
     elster_reference: Optional[str] = None
+    #: Fassung im Zeitraum: 1 = Erstmeldung, ab 2 Berichtigung der in ``berichtigung_von`` genannten Fassung.
+    version: int = 1
+    berichtigung_von: Optional[str] = None
     approval_status: str | None = None
     approval_can_submit: bool = False
     approval_override_resolution: PolicyOverrideResolution | None = None
@@ -212,9 +216,22 @@ def _build_vat_return_response(row: Any, *, positions_data: Optional[list[dict[s
             source_scope="global",
         ),
         notes=r.get("notes"),
+        version=int(r.get("version") or 1),
+        berichtigung_von=None if r.get("berichtigung_von") is None else str(r["berichtigung_von"]),
         created_at=r["created_at"],
         updated_at=r["updated_at"],
     )
+
+
+def _uebermittelt(db: Session, tenant_id: str, period: str) -> dict[str, Any] | None:
+    """Die zuletzt uebermittelte Fassung des Zeitraums - Grundlage jeder Berichtigung."""
+    sql = (f"SELECT {_SPALTEN} FROM domain_erp.vat_returns WHERE tenant_id = :t AND period = :p "  # nosec B608  # reviewed-safe: Spaltenliste ist ein Code-Literal, Werte sind gebunden
+           "AND status = 'submitted' ORDER BY version DESC LIMIT 1")
+    try:
+        row = db.execute(text(sql), {"t": tenant_id, "p": period}).mappings().first()
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+    return dict(row) if row else None
 
 
 def _lies(db: Session, return_id: str, tenant_id: str, *, sperren: bool = False) -> dict[str, Any]:
@@ -311,6 +328,31 @@ def steuerjournal(
         raise _nicht_verfuegbar(db, exc) from exc
 
 
+class Abgleich(BaseModel):
+    jahr: int
+    abweichungen: list[str]
+    berichtigungsbedarf: list[str]
+
+
+@router.get("/abgleich", response_model=Abgleich, dependencies=[Depends(finance_read)],
+            summary="Monat, Quartal, Jahr, ZM und uebermittelte Fassungen abgleichen")
+def abgleich(jahr: int = Query(..., ge=2000, le=2100), tenant_id: str = Depends(get_tenant_id),
+             db: Session = Depends(get_db)) -> Abgleich:
+    """Rechnerischer Abgleich nach Steuerzuordnungen und je Zeitraum, ob die uebermittelte Fassung noch stimmt."""
+    try:
+        abweichungen = voranmeldung.abgleich(db, tenant_id, jahr)
+        bedarf = []
+        for zeitraum in [f"{jahr}-{m:02d}" for m in range(1, 13)] + [f"{jahr}-Q{q}" for q in range(1, 5)]:
+            fassung = _uebermittelt(db, tenant_id, zeitraum)
+            if fassung and _abweichungen(fassung, _stand(db, tenant_id, zeitraum,
+                                                         fassung.get("berechnungsquelle", "steuerschluessel"))):
+                bedarf.append(f"{zeitraum}: Die übermittelte Fassung {fassung['version']} weicht vom Hauptbuch ab - "
+                              "Berichtigung erforderlich.")
+    except SQLAlchemyError as exc:
+        raise _nicht_verfuegbar(db, exc) from exc
+    return Abgleich(jahr=jahr, abweichungen=abweichungen, berichtigungsbedarf=bedarf)
+
+
 class Quellenfreigabe(BaseModel):
     ab_monat: str = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
     begruendung: str = Field(min_length=5, max_length=500)
@@ -356,6 +398,10 @@ async def calculate_vat_return(
     if stand.klaerungen:
         raise HTTPException(status_code=422, detail={"message": "Die Voranmeldung ist nicht eindeutig.",
                                                      "klaerungen": stand.klaerungen})
+    vorgaenger = _uebermittelt(db, effective_tenant_id, request.period)
+    if vorgaenger and not _abweichungen(vorgaenger, stand):
+        raise HTTPException(status_code=409, detail="Die übermittelte Fassung ist aktuell - keine Berichtigung nötig, "
+                                                    "keine Doppelmeldung.")
     try:
         firma = db.execute(
             text("SELECT name FROM domain_shared.tenants WHERE id = :tid"), {"tid": effective_tenant_id}
@@ -365,11 +411,13 @@ async def calculate_vat_return(
                 INSERT INTO domain_erp.vat_returns
                 (id, tenant_id, period, return_type, taxpayer_name, tax_id, vat_id,
                  total_sales_net, total_input_tax, total_output_tax, vat_payable,
-                 positions, berechnungsquelle, status, calculated_at, calculated_by, created_at, updated_at)
+                 positions, berechnungsquelle, status, calculated_at, calculated_by, created_at, updated_at,
+                 version, berichtigung_von)
                 VALUES
                 (:id, :tenant_id, :period, :return_type, :taxpayer_name, NULL, NULL,
                  :total_sales_net, :total_input_tax, :total_output_tax, :vat_payable,
-                 CAST(:positions AS jsonb), :quelle, 'calculated', NOW(), :akteur, NOW(), NOW())
+                 CAST(:positions AS jsonb), :quelle, 'calculated', NOW(), :akteur, NOW(), NOW(),
+                 :version, :vorgaenger)
                 RETURNING {_SPALTEN}
             """),  # nosec B608  # reviewed-safe: Spaltenliste ist ein Code-Literal, Werte sind gebunden
             {
@@ -385,6 +433,8 @@ async def calculate_vat_return(
                 "positions": json.dumps(_positionen(stand)),
                 "quelle": quelle,
                 "akteur": akteur,
+                "version": int(vorgaenger["version"]) + 1 if vorgaenger else 1,
+                "vorgaenger": vorgaenger["id"] if vorgaenger else None,
             },
         ).mappings().one()
         db.commit()
@@ -431,6 +481,7 @@ async def export_elster_xml(
         vat_id=vat_return.vat_id,
         positions=vat_return.positions,
         vat_payable=vat_return.vat_payable,
+        berichtigt=vat_return.berichtigung_von is not None,
     )
     return Response(
         content=xml_bytes,
@@ -548,6 +599,17 @@ async def submit_vat_return(
     gespeichert = _lies(db, return_id, tenant_id, sperren=True)
     if gespeichert["status"] != "approved":
         raise HTTPException(status_code=409, detail="Nur eine freigegebene Anmeldung kann als übermittelt gelten.")
+    # Sperre bis zuletzt (Punkt 6): offene steuerrelevante Sachverhalte halten auch die Uebermittlung auf.
+    stand = _stand(db, tenant_id, gespeichert["period"], gespeichert.get("berechnungsquelle", "steuerschluessel"))
+    if _abweichungen(gespeichert, stand) or stand.klaerungen or stand.offene_entwuerfe:
+        db.rollback()
+        raise HTTPException(status_code=409, detail={"message": "Seit der Freigabe ist ein Sachverhalt offen; bitte neu "
+                                                                "berechnen.", "klaerungen": stand.klaerungen})
+    aktuell = _uebermittelt(db, tenant_id, gespeichert["period"])
+    if (aktuell["id"] if aktuell else None) != gespeichert.get("berichtigung_von"):
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Für den Zeitraum gilt inzwischen eine andere übermittelte Fassung "
+                                                    "- die Berichtigung muss auf ihr aufbauen (keine Doppelmeldung).")
     try:
         db.execute(
             text("""

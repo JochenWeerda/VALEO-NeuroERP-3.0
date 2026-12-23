@@ -978,6 +978,12 @@ def test_vat_return_submit_records_the_elster_transfer_ticket(monkeypatch):
                               submitted_by="tax@example.com", submitted_at=datetime(2026, 3, 12, 9, 0, 0),
                               elster_transferticket="et1234567890")]
     monkeypatch.setattr(vat_return_export, "_lies", lambda db, rid, tid, sperren=False: zeilen.pop(0))
+    # Die Sperre bis zuletzt (#490, Punkt 6) prueft den Stand erneut; hier ohne offenen Sachverhalt, Erstmeldung.
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(vat_return_export, "_stand", lambda *a, **k: SimpleNamespace(klaerungen=[], offene_entwuerfe=0))
+    monkeypatch.setattr(vat_return_export, "_abweichungen", lambda *a: [])
+    monkeypatch.setattr(vat_return_export, "_uebermittelt", lambda *a: None)
     db = _VatDb()
     response = asyncio.run(vat_return_export.submit_vat_return(
         "vat-1", vat_return_export.VATReturnSubmitRequest(transferticket="et1234567890"),

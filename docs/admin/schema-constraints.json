@@ -9715,8 +9715,18 @@
     ],
     [
      "check",
+     "ck_vat_returns_fassung",
+     "CHECK ((((berichtigung_von IS NULL) AND (version = 1)) OR ((berichtigung_von IS NOT NULL) AND (version > 1))))"
+    ],
+    [
+     "check",
      "vat_returns_berechnungsquelle_check",
      "CHECK ((berechnungsquelle = ANY (ARRAY['steuerschluessel'::text, 'steuerzuordnungen'::text])))"
+    ],
+    [
+     "fremdschluessel",
+     "vat_returns_berichtigung_von_fkey",
+     "FOREIGN KEY (berichtigung_von) REFERENCES domain_erp.vat_returns(id)"
     ],
     [
      "primaerschluessel",
@@ -9728,6 +9738,14 @@
     [
      "ix_vat_returns_tenant_id",
      "CREATE INDEX ix_vat_returns_tenant_id ON domain_erp.vat_returns USING btree (tenant_id)"
+    ],
+    [
+     "uq_vat_returns_berichtigung",
+     "CREATE UNIQUE INDEX uq_vat_returns_berichtigung ON domain_erp.vat_returns USING btree (tenant_id, berichtigung_von) WHERE (((status)::text = 'submitted'::text) AND (berichtigung_von IS NOT NULL))"
+    ],
+    [
+     "uq_vat_returns_erstmeldung",
+     "CREATE UNIQUE INDEX uq_vat_returns_erstmeldung ON domain_erp.vat_returns USING btree (tenant_id, period) WHERE (((status)::text = 'submitted'::text) AND (berichtigung_von IS NULL))"
     ],
     [
      "vat_returns_pkey",

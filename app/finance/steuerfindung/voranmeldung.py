@@ -152,90 +152,178 @@ def _steuerkonten_aus_schluesseln(db: Session, tenant_id: str, beginn: date, end
     return {str(konto).strip() for zeile in zeilen for konto in zeile if konto and str(konto).strip()}
 
 
-def _folgemonat(periode: str) -> str:
-    jahr, monat = int(periode[:4]), int(periode[5:7])
-    return f"{jahr + monat // 12:04d}-{monat % 12 + 1:02d}"
+_SQL_KZ42_NACHWEISE = """
+    -- Wirksame ZM-Nachweise im Dreiecksgeschaeft. Zwei getrennte Rechtsgruende (Arbeitsauftrag #490, Punkt 4):
+    -- * § 18b UStG - Berichtigung der urspruenglichen Meldung: die juengste Fassung ersetzt Meldemonat und Betrag der
+    --   Position selbst (zm_belegberichtigungen); der Betrag bleibt beim urspruenglichen Beleg.
+    -- * § 17 UStG - spaetere Entgeltaenderung (Rabatt, Skonto, Bonus, Nachberechnung): eigener Beleg, eigener Monat
+    --   der Aenderung (zm_entgeltaenderungen), nie im Ursprungsmonat und nie durch eine Berichtigung verschoben.
+    SELECT n.position_id, i.header_id, 'beleg' AS art, COALESCE(b.meldeart, n.meldeart) AS meldeart,
+           COALESCE(b.meldemonat, n.meldemonat) AS meldemonat,
+           COALESCE(b.bemessungsgrundlage, n.bemessungsgrundlage) AS betrag
+    FROM domain_erp.zm_belegnachweise n
+    JOIN domain_docflow.document_items i ON i.tenant_id = n.tenant_id AND i.id = n.position_id
+    LEFT JOIN LATERAL (
+        SELECT meldeart, meldemonat, bemessungsgrundlage FROM domain_erp.zm_belegberichtigungen
+        WHERE tenant_id = n.tenant_id AND position_id = n.position_id ORDER BY version DESC LIMIT 1
+    ) b ON true
+    WHERE n.tenant_id = :t
+    UNION ALL
+    SELECT e.aenderung_position_id, i.header_id, 'entgeltaenderung', COALESCE(b.meldeart, e.meldeart), e.meldemonat,
+           e.differenz
+    FROM domain_erp.zm_entgeltaenderungen e
+    JOIN domain_docflow.document_items i ON i.tenant_id = e.tenant_id AND i.id = e.aenderung_position_id
+    LEFT JOIN LATERAL (
+        SELECT meldeart FROM domain_erp.zm_belegberichtigungen
+        WHERE tenant_id = e.tenant_id AND position_id = e.position_id ORDER BY version DESC LIMIT 1
+    ) b ON true
+    WHERE e.tenant_id = :t
+"""
+
+_SQL_KZ42_BUCHUNGEN = """
+    -- Jede gebuchte Zeile auf einem Konto, das irgendwann einer freigegebenen Kz-42-Zuordnung gehoerte; ob sie in
+    -- ihrer Periode zaehlt, entscheidet die dann gueltige Zuordnung (Punkt 3).
+    SELECT je.id AS buchung, je.entry_number, COALESCE(je.period, to_char(je.entry_date, 'YYYY-MM')) AS period,
+           coa.account_number AS konto,
+           jel.credit_amount - jel.debit_amount AS betrag,
+           (SELECT p.header_id FROM domain_docflow.document_postings p
+            WHERE p.tenant_id = je.tenant_id AND p.journal_entry_id = je.id LIMIT 1) AS header_id
+    FROM domain_erp.journal_entry_lines jel
+    JOIN domain_erp.journal_entries je ON je.id = jel.journal_entry_id
+    JOIN domain_erp.chart_of_accounts coa ON coa.id = jel.account_id AND coa.tenant_id = je.tenant_id
+    WHERE je.tenant_id = :t AND je.status IN ('posted', 'reversed') AND je.source IS DISTINCT FROM :vortrag
+      AND coa.account_number = ANY(:konten)
+"""
+
+_SQL_KZ42_AUSFUEHRUNG = """
+    -- Ausfuehrungsmonat aus der Belegkette (Punkt 1): Lieferscheine der Rechnungspositionen, sonst der Liefertermin
+    -- des Belegs. Teillieferungen ergeben mehrere Monate.
+    SELECT h.id AS header_id, to_char(lh.document_date, 'YYYY-MM') AS monat, 'Lieferschein ' || lh.doc_number AS quelle
+    FROM domain_docflow.document_headers h
+    JOIN domain_docflow.document_links l ON l.tenant_id = h.tenant_id AND l.to_header_id = h.id
+         AND l.relation_type = 'delivery_to_invoice'
+    JOIN domain_docflow.document_headers lh ON lh.tenant_id = l.tenant_id AND lh.id = l.from_header_id
+         AND lh.deleted_at IS NULL AND lh.document_date IS NOT NULL
+    WHERE h.tenant_id = :t AND h.id::text = ANY(:koepfe)
+    UNION
+    SELECT h.id, left(h.bausteine #>> '{lieferung,liefertermin}', 7), 'Liefertermin'
+    FROM domain_docflow.document_headers h
+    WHERE h.tenant_id = :t AND h.id::text = ANY(:koepfe)
+      AND h.bausteine #>> '{lieferung,liefertermin}' ~ '^[0-9]{4}-[0-9]{2}'
+"""
 
 
-def _kz42_dreieck(db: Session, tenant_id: str, ps: list[str], konten: set[str]) -> tuple[Decimal, list[str]]:
+def _kz42_konten_aller_zeiten(db: Session, tenant_id: str) -> set[str]:
+    return {str(k).strip() for (k,) in db.execute(text(
+        "SELECT DISTINCT erloes_konto FROM domain_erp.steuerzuordnungen WHERE tenant_id = :t "
+        "AND freigabe = 'freigegeben' AND richtung = 'verkauf' AND kz_bemessung = '42' AND erloes_konto IS NOT NULL"),
+        {"t": tenant_id}).all() if k and str(k).strip()}
+
+
+def kz42_konten(db: Session, tenant_id: str, periode: str, cache: dict[str, set[str]] | None = None) -> set[str]:
+    """Erloeskonten, die in der Periode nach der dann gueltigen freigegebenen Zuordnung Kz 42 bedienen."""
+    if cache is not None and periode in cache:
+        return cache[periode]
+    konten = {konto for z in _freigegeben(db, tenant_id, _monatserster(periode)) if z["richtung"] == "verkauf"
+              for konto, ziel in ziele(z) if ziel.feld == "bemessung" and ziel.kennzahl == "42"}
+    if cache is not None:
+        cache[periode] = konten
+    return konten
+
+
+def _kz42_dreieck(db: Session, tenant_id: str, ps: list[str]) -> tuple[Decimal, list[str], list[str]]:
     """Kz 42 nach Ausfuehrungsmonat (§ 18b Satz 3 UStG) aus den ZM-Nachweisen, dazu der Abgleich mit der Fibu.
 
-    Unbestaetigte Rechnungen erscheinen auch im Monat vor ihrer Buchung als Klaerung: dort fehlt der Umsatz, wenn die
-    Rechnung erst im Folgemonat der Ausfuehrung gestellt wurde.
+    Kein starres Zeitfenster: Ein gebuchter Beleg ohne Nachweis erscheint als Klaerung in jedem Monat, in dem er
+    ausgefuehrt wurde (Lieferschein, Liefertermin) oder gebucht ist - auch ueber den Jahreswechsel. Gibt
+    ``(Betrag, Klaerungen, Hinweise)`` zurueck.
     """
-    from app.finance.steuerfindung.zusammenfassende_meldung import _meldedaten
+    cache: dict[str, set[str]] = {}
+    zeitraum = set(ps)
+    klaerungen: list[str] = []
+    hinweise: list[str] = []
 
-    betrag = sum((z.bemessungsgrundlage for z in _meldedaten(db, tenant_id, ps)[1] if z.meldeart == "dreieck"), NULL)
-    if not konten:
-        return NULL, [f"Kennzahl 42: {betrag:.2f} EUR Dreiecksgeschaefte sind nach Ausfuehrungsmonat zu melden, im "
-                      "Zeitraum ist aber keine Steuerzuordnung mit Kennzahl 42 freigegeben."] if betrag else []
+    nachweise = [dict(r) for r in db.execute(text(_SQL_KZ42_NACHWEISE), {"t": tenant_id}).mappings()
+                 if r["meldeart"] == "dreieck"]
+    betrag = NULL
+    je_monat: dict[str, Decimal] = {}
+    for n in nachweise:
+        if n["meldemonat"] in zeitraum:
+            je_monat[n["meldemonat"]] = je_monat.get(n["meldemonat"], NULL) + n["betrag"]
+    for monat, summe in sorted(je_monat.items()):
+        if kz42_konten(db, tenant_id, monat, cache):
+            betrag += summe
+        elif summe:
+            klaerungen.append(f"{monat}: Kennzahl 42: {summe:.2f} EUR Dreiecksgeschaefte sind nach Ausfuehrungsmonat "
+                              "zu melden, im Monat ist aber keine Steuerzuordnung mit Kennzahl 42 freigegeben.")
 
-    werte = {"t": tenant_id, "ps": ps, "fenster": [*ps, _folgemonat(ps[-1])], "konten": sorted(konten),
-             "vortrag": SALDENVORTRAG}
-    belege = db.execute(text("""
-        WITH buchungen AS (
-            SELECT p.header_id, je.period, jel.credit_amount - jel.debit_amount AS betrag
-            FROM (SELECT DISTINCT tenant_id, header_id, journal_entry_id FROM domain_docflow.document_postings) p
-            JOIN domain_erp.journal_entries je ON je.tenant_id = p.tenant_id AND je.id = p.journal_entry_id
-            JOIN domain_erp.journal_entry_lines jel ON jel.journal_entry_id = je.id
-            JOIN domain_erp.chart_of_accounts coa ON coa.id = jel.account_id AND coa.tenant_id = je.tenant_id
-            WHERE p.tenant_id = :t AND je.status IN ('posted', 'reversed') AND coa.account_number = ANY(:konten)
-        ), gebucht AS (
-            SELECT header_id, SUM(betrag) AS betrag, MIN(period) AS periode,
-                   bool_or(period = ANY(:fenster)) AS im_fenster
-            FROM buchungen GROUP BY header_id
-        ), nachweise AS (
-            SELECT n.position_id, COALESCE(b.meldeart, n.meldeart) AS meldeart,
-                   COALESCE(b.meldemonat, n.meldemonat) AS meldemonat,
-                   COALESCE(b.bemessungsgrundlage, n.bemessungsgrundlage) AS betrag
-            FROM domain_erp.zm_belegnachweise n
-            LEFT JOIN LATERAL (
-                SELECT meldeart, meldemonat, bemessungsgrundlage FROM domain_erp.zm_belegberichtigungen
-                WHERE tenant_id = n.tenant_id AND position_id = n.position_id ORDER BY version DESC LIMIT 1
-            ) b ON true
-            WHERE n.tenant_id = :t
-            UNION ALL
-            SELECT e.aenderung_position_id, COALESCE(b.meldeart, e.meldeart), e.meldemonat, e.differenz
-            FROM domain_erp.zm_entgeltaenderungen e
-            LEFT JOIN LATERAL (
-                SELECT meldeart FROM domain_erp.zm_belegberichtigungen
-                WHERE tenant_id = e.tenant_id AND position_id = e.position_id ORDER BY version DESC LIMIT 1
-            ) b ON true
-            WHERE e.tenant_id = :t
-        ), bestaetigt AS (
-            SELECT i.header_id, SUM(n.betrag) AS betrag, bool_or(n.meldemonat = ANY(:ps)) AS im_zeitraum
-            FROM nachweise n
-            JOIN domain_docflow.document_items i ON i.tenant_id = :t AND i.id = n.position_id
-            WHERE n.meldeart = 'dreieck' GROUP BY i.header_id
-        )
-        SELECT h.doc_number, g.periode, COALESCE(g.betrag, 0) AS gebucht, COALESCE(n.betrag, 0) AS bestaetigt,
-               n.header_id IS NOT NULL AS hat_nachweis
-        FROM gebucht g FULL JOIN bestaetigt n ON n.header_id = g.header_id
-        JOIN domain_docflow.document_headers h ON h.tenant_id = :t AND h.id = COALESCE(g.header_id, n.header_id)
-        WHERE (g.im_fenster OR n.im_zeitraum) AND COALESCE(g.betrag, 0) <> COALESCE(n.betrag, 0)
-        ORDER BY 2, 1
-    """), werte).all()
-    klaerungen = [
-        f"Kennzahl 42: Beleg {nummer} (gebucht {periode or '-'}) weicht vom Nachweis ab - gebucht {gebucht:.2f}, für die "
-        f"ZM bestätigt {bestaetigt:.2f} EUR. Restbetrag, Storno oder Berichtigung klären." if hat_nachweis else
-        f"Kennzahl 42: Für Beleg {nummer} (gebucht {periode}, {gebucht:.2f} EUR) fehlt der Ausführungsnachweis - "
-        "Meldemonat nach § 18b Satz 3 UStG nicht bestimmbar, Betrag nicht in Kennzahl 42 enthalten."
-        for nummer, periode, gebucht, bestaetigt, hat_nachweis in belege
-    ]
-    ohne_beleg = db.execute(text("""
-        SELECT je.period, SUM(jel.credit_amount - jel.debit_amount)
-        FROM domain_erp.journal_entry_lines jel
-        JOIN domain_erp.journal_entries je ON je.id = jel.journal_entry_id
-        JOIN domain_erp.chart_of_accounts coa ON coa.id = jel.account_id AND coa.tenant_id = je.tenant_id
-        WHERE je.tenant_id = :t AND je.status IN ('posted', 'reversed') AND je.period = ANY(:ps)
-          AND je.source IS DISTINCT FROM :vortrag AND coa.account_number = ANY(:konten)
-          AND NOT EXISTS (SELECT 1 FROM domain_docflow.document_postings p
-                          WHERE p.tenant_id = je.tenant_id AND p.journal_entry_id = je.id)
-        GROUP BY je.period HAVING SUM(jel.credit_amount - jel.debit_amount) <> 0 ORDER BY 1
-    """), werte).all()
-    klaerungen += [f"{periode}: Kennzahl 42: {summe:.2f} EUR sind ohne Beleg gebucht - ohne Ausführungsnachweis nicht in "
-                   "Kennzahl 42 enthalten." for periode, summe in ohne_beleg]
-    return betrag, klaerungen
+    konten = _kz42_konten_aller_zeiten(db, tenant_id)
+    gebucht: dict[str, Decimal] = {}
+    gebucht_in: dict[str, set[str]] = {}
+    direkt: dict[str, tuple[str, str, Decimal]] = {}
+    if konten:
+        for z in db.execute(text(_SQL_KZ42_BUCHUNGEN), {"t": tenant_id, "konten": sorted(konten),
+                                                       "vortrag": SALDENVORTRAG}).mappings():
+            if z["konto"] not in kz42_konten(db, tenant_id, z["period"], cache):
+                continue  # Konto bediente in dieser Periode keine Kz 42 (Wechsel der Zuordnung)
+            if z["header_id"] is None:
+                if z["period"] in zeitraum:
+                    nr, periode, summe = direkt.get(str(z["buchung"]), (z["entry_number"], z["period"], NULL))
+                    direkt[str(z["buchung"])] = (nr, periode, summe + z["betrag"])
+                continue
+            kopf = str(z["header_id"])
+            gebucht[kopf] = gebucht.get(kopf, NULL) + z["betrag"]
+            gebucht_in.setdefault(kopf, set()).add(z["period"])
+
+    bestaetigt: dict[str, Decimal] = {}
+    gemeldet_in: dict[str, set[str]] = {}
+    for n in nachweise:
+        kopf = str(n["header_id"])
+        bestaetigt[kopf] = bestaetigt.get(kopf, NULL) + n["betrag"]
+        gemeldet_in.setdefault(kopf, set()).add(n["meldemonat"])
+
+    abweichend = sorted(k for k in set(gebucht) | set(bestaetigt) if gebucht.get(k, NULL) != bestaetigt.get(k, NULL))
+    ausfuehrung: dict[str, list[tuple[str, str]]] = {}
+    pruefen = sorted(set(abweichend) | {str(n["header_id"]) for n in nachweise
+                                        if n["art"] == "beleg" and n["meldemonat"] in zeitraum})
+    if pruefen:
+        for r in db.execute(text(_SQL_KZ42_AUSFUEHRUNG), {"t": tenant_id, "koepfe": pruefen}).mappings():
+            ausfuehrung.setdefault(str(r["header_id"]), []).append((r["monat"], r["quelle"]))
+        nummern = dict(db.execute(text("SELECT id::text, doc_number FROM domain_docflow.document_headers "
+                                       "WHERE tenant_id = :t AND id::text = ANY(:k)"), {"t": tenant_id, "k": pruefen}).all())
+    else:
+        nummern = {}
+
+    for kopf in abweichend:
+        monate_ausfuehrung = sorted({m for m, _ in ausfuehrung.get(kopf, [])})
+        betroffen = gebucht_in.get(kopf, set()) | gemeldet_in.get(kopf, set()) | set(monate_ausfuehrung)
+        if not betroffen & zeitraum:
+            continue
+        nummer, perioden_text = nummern.get(kopf, kopf), ", ".join(sorted(gebucht_in.get(kopf, set()))) or "-"
+        if kopf in bestaetigt:
+            klaerungen.append(
+                f"Kennzahl 42: Beleg {nummer} (gebucht {perioden_text}) weicht vom Nachweis ab - gebucht "
+                f"{gebucht.get(kopf, NULL):.2f}, für die ZM bestätigt {bestaetigt[kopf]:.2f} EUR. Restbetrag, Storno, "
+                "Entgeltänderung (§ 17 UStG) oder Berichtigung (§ 18b UStG) klären.")
+        else:
+            quelle = ", ".join(sorted({f"{q} {m}" for m, q in ausfuehrung.get(kopf, [])}))
+            klaerungen.append(
+                f"Kennzahl 42: Für Beleg {nummer} (gebucht {perioden_text}, {gebucht[kopf]:.2f} EUR) fehlt der "
+                "Ausführungsnachweis - " + (f"ausgeführt laut {quelle}; erst mit dem Nachweis in Kennzahl 42."
+                                           if quelle else "Meldemonat nach § 18b Satz 3 UStG nicht bestimmbar, "
+                                           "Betrag nicht in Kennzahl 42 enthalten."))
+
+    for n in nachweise:  # Plausibilitaet: Meldemonat gegen die Belegkette (der Nachweis bleibt massgeblich)
+        monate = {m for m, _ in ausfuehrung.get(str(n["header_id"]), [])}
+        if n["art"] == "beleg" and n["meldemonat"] in zeitraum and monate and n["meldemonat"] not in monate:
+            hinweise.append(f"Kennzahl 42: Beleg {nummern.get(str(n['header_id']), n['header_id'])} ist für "
+                            f"{n['meldemonat']} bestätigt, die Belegkette nennt {', '.join(sorted(monate))}.")
+
+    klaerungen += [f"{periode}: Kennzahl 42: Buchung {nr or buchung} über {summe:.2f} EUR ist ohne Beleg gebucht - "
+                   "ohne Ausführungsnachweis nicht in Kennzahl 42 enthalten."
+                   for buchung, (nr, periode, summe) in sorted(direkt.items(), key=lambda p: (p[1][1], str(p[1][0])))
+                   if summe]
+    return betrag, klaerungen, hinweise
 
 
 def berechne(db: Session, tenant_id: str, zeitraum: str) -> Voranmeldung:
@@ -305,8 +393,9 @@ def berechne(db: Session, tenant_id: str, zeitraum: str) -> Voranmeldung:
 
     # Kz 42 folgt dem Ausfuehrungsmonat, nicht der Buchungsperiode; die Fibu-Buchung bleibt im Rechnungsmonat.
     if freigegeben_gesamt:
-        kz42, kz42_klaerungen = _kz42_dreieck(db, tenant_id, ps, kz_42_konten)
+        kz42, kz42_klaerungen, kz42_hinweise = _kz42_dreieck(db, tenant_id, ps)
         klaerungen += kz42_klaerungen
+        hinweise += kz42_hinweise
         gebucht = (zeilen.pop("42", None) or {}).get("bemessung") or NULL
         umsatz_netto += kz42 - gebucht
         if kz42:
@@ -402,3 +491,50 @@ def steuerjournal(db: Session, tenant_id: str, zeitraum: str, limit: int = 500) 
         )
         for z in zeilen
     ]
+
+
+def abgleich(db: Session, tenant_id: str, jahr: int) -> list[str]:
+    """Monats-, Quartals- und Jahreswerte und die ZM stimmen ueberein (Arbeitsauftrag #490, Punkt 8).
+
+    Jede Kennzahl eines Quartals ist die Summe ihrer Monate, das Jahr die Summe der Quartale, Kz 42 eines Quartals
+    gleich der Dreieckssumme der ZM. Gibt die Abweichungen zurueck; leer = stimmig.
+    """
+    from app.finance.steuerfindung.zusammenfassende_meldung import _meldedaten
+
+    def werte(va: Voranmeldung) -> dict[tuple[str, str], Decimal]:
+        aus: dict[tuple[str, str], Decimal] = {}
+        for z in va.zeilen:
+            for feld, wert in (("bemessung", z.bemessungsgrundlage), ("steuer", z.steuer)):
+                if wert:
+                    aus[(z.kennzahl, feld)] = wert
+        aus[("zahllast", "")] = va.zahllast
+        return aus
+
+    abweichungen: list[str] = []
+    jahr_summe: dict[tuple[str, str], Decimal] = {}
+    for quartal in range(1, 5):
+        zeitraum = f"{jahr}-Q{quartal}"
+        q = werte(berechne(db, tenant_id, zeitraum))
+        monate: dict[tuple[str, str], Decimal] = {}
+        for periode in perioden(zeitraum):
+            for k, v in werte(berechne(db, tenant_id, periode)).items():
+                monate[k] = monate.get(k, NULL) + v
+        for k in sorted(set(q) | set(monate)):
+            if q.get(k, NULL) != monate.get(k, NULL):
+                abweichungen.append(f"{zeitraum}: {k[0]} {k[1]} Quartal {q.get(k, NULL):.2f} ungleich Summe der Monate "
+                                    f"{monate.get(k, NULL):.2f}.")
+            jahr_summe[k] = jahr_summe.get(k, NULL) + q.get(k, NULL)
+        zm = sum((z.bemessungsgrundlage for z in _meldedaten(db, tenant_id, perioden(zeitraum))[1]
+                  if z.meldeart == "dreieck"), NULL)
+        if zm != q.get(("42", "bemessung"), NULL):
+            abweichungen.append(f"{zeitraum}: Kennzahl 42 {q.get(('42', 'bemessung'), NULL):.2f} ungleich ZM "
+                                f"Dreiecksgeschaefte {zm:.2f}.")
+    monate_jahr: dict[tuple[str, str], Decimal] = {}
+    for monat in range(1, 13):
+        for k, v in werte(berechne(db, tenant_id, f"{jahr}-{monat:02d}")).items():
+            monate_jahr[k] = monate_jahr.get(k, NULL) + v
+    for k in sorted(set(jahr_summe) | set(monate_jahr)):
+        if jahr_summe.get(k, NULL) != monate_jahr.get(k, NULL):
+            abweichungen.append(f"{jahr}: {k[0]} {k[1]} Summe der Quartale {jahr_summe.get(k, NULL):.2f} ungleich Summe "
+                                f"der Monate {monate_jahr.get(k, NULL):.2f}.")
+    return abweichungen
