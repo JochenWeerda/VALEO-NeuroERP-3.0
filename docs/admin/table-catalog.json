@@ -26303,12 +26303,12 @@
           ],
           "foreign_keys": [
             {
-              "column": "tenant_id",
-              "references": "domain_erp.zm_belegnachweise.tenant_id"
-            },
-            {
               "column": "position_id",
               "references": "domain_erp.zm_belegnachweise.position_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_erp.zm_belegnachweise.tenant_id"
             }
           ],
           "owner_domain": "finance",
