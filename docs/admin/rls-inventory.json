@@ -1,14 +1,14 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 845,
+  "tables": 846,
   "by_class": {
-   "A": 775,
+   "A": 776,
    "B": 22,
    "C": 8,
    "D": 40
   },
-  "rls_enabled": 743,
+  "rls_enabled": 744,
   "tenant_types": {
    "character varying": 332,
    "character varying(100)": 9,
@@ -19,7 +19,7 @@
    "character varying(50)": 1,
    "character varying(64)": 134,
    "character varying(80)": 24,
-   "text": 119,
+   "text": 120,
    "uuid": 4
   }
  },
@@ -4478,6 +4478,14 @@
    "table": "domain_pos.payment_methods",
    "class": "A",
    "tenant_type": "character varying(64)",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_pos.pos_ebelege",
+   "class": "A",
+   "tenant_type": "text",
    "rls": true,
    "force_rls": false,
    "policies": 4

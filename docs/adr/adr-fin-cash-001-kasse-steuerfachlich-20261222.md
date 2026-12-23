@@ -58,7 +58,8 @@ Abschnitt 1.14. Keine Rechtsberatung; die mandantenspezifische steuerfachliche A
 - Jeder Transitvorgang trägt eine eindeutige Referenz zur Abstimmung von Ausgangs- und Eingangsbuchung.
   Bankimporte werden idempotent verarbeitet. Offene Transitbeträge bleiben bis zur Abstimmung bestehen.
 - **Kartenzahlungen laufen über separate Verrechnungskonten** und verändern den physischen Bargeldbestand nicht.
-  (Bisher: Karte auf Geldtransit, Entscheidung 18 der Kasse – wird umgestellt.)
+  Umgesetzt 23.12.2026: Karte auf **SKR03 1361 / SKR04 1461** „Verrechnungskonto Kartenzahlungen“ (je Kasse
+  überschreibbar, Nummer mit der Buchhaltung abzustimmen); bis 22.12. stand sie auf Geldtransit.
 
 ### 4. GoBD und Qualitätssicherung
 
@@ -74,32 +75,32 @@ Nachweis (Test, Protokoll, Abnahme).
 
 | ID | Kriterium | Iststand | Nächster Schritt |
 |---|---|---|---|
-| TSE-01 | Echte zertifizierte TSE angebunden | Provider fiskaly (Cloud) und Swissbit (Hardware) im Code; `simulation` in Produktion gesperrt ([Provider](../architecture/pos-fiscalization-providers.md)) | Anbindung an eine echte TSE mit Protokoll |
+| TSE-01 | Echte zertifizierte TSE angebunden | fiskaly SIGN DE v2 als Referenzprovider (#493), TEST/LIVE getrennt, Sandbox-Abnahme als Workflow `fiskaly-sandbox`; Swissbit im Code ([Provider](../architecture/pos-fiscalization-providers.md)) | Sandbox-Lauf mit Zugang des Nutzers (GitHub Secrets); danach LIVE-TSE nach Vertragsfreigabe |
 | TSE-02 | Verkauf, Storno, Ein-/Auszahlung abgesichert | umgesetzt gegen Simulation: Verkauf (K1), Storno/Retoure mit eigener Signatur (K3), Anfangsbestand/Einlage/Entnahme (K4), Gutschein (K6a) | Nachweis mit echter TSE |
 | TSE-03 | TSE-Ausfall und Wiederanlauf getestet | Ausfallzeitraum je Kasse, Bonvermerk, Tagesabschluss nennt Vorgänge ohne TSE (K5) | Test gegen echte TSE; Abgleich mit AEAO 1.14 |
-| TSE-04 | DSFinV-K- und TSE-Export validiert | Export-Endpunkte über den Provider (`/pos/dsfinvk/export`, `/pos/fiscalization/exports`) | Validierung mit amtlichem bzw. Herstellerprüfwerkzeug |
-| – | Überwachung der Zertifikatsgültigkeit | **Lücke**: nur Mock-Zertifikat auf dem Bon | Ablaufdatum je TSE lesen, Warnung vor Ablauf, Sperre danach |
-| – | Kassenmeldepflicht (§ 146a Abs. 4 AO) | **Lücke**: kein Meldedatensatz | Meldedaten je Kasse/TSE (Anschaffung, Außerbetriebnahme) für ELSTER bereitstellen |
-| – | Produktivbetrieb ohne TSE ausgeschlossen | `simulation` in Produktion gesperrt; Tag mit Simulation wird nie gebucht (Kasse E17); Bon trägt „MOCK – NICHT PRODUKTIV“ | Testbetrieb in der Maske sichtbar kennzeichnen (prüfen) |
-| BON-01 | Beleg mit allen Pflichtangaben | Bondaten aus dem Server (K1) | Test gegen den Katalog § 6 KassenSichV |
-| BON-02 | Papier- oder Digitalbeleg | ESC/POS und virtueller Belegdruck vorhanden; **Lücke**: elektronischer Beleg mit Zustimmung | E-Bon mit dokumentierter Zustimmung |
-| BON-03 | Nachdruck ohne erneute Umsatzbuchung | Nachdruck mit Vermerk „Nachdruck“; Erlös bucht nur der Tagesabschluss (Kasse E7) | Test, dass Nachdruck nichts bucht |
-| BON-04 | Druck- und Übertragungsfehler getestet | offen | Fehlerfälle Drucker/Netz testen |
+| TSE-04 | DSFinV-K- und TSE-Export validiert | TSE-Export: anstoßen, abfragen, TAR-Struktur prüfen (`/pos/fiscalization/exports/{id}/pruefung`); DSFinV-K über den Provider | Validierung mit amtlichem bzw. Herstellerprüfwerkzeug (Freigabe, ggf. kostenpflichtig) |
+| – | Überwachung der Zertifikatsgültigkeit | `GET /pos/fiscalization/zertifikat`: Ablauf aus dem TSS-Zertifikat, Warnung 30 Tage vorher; abgelaufen = Ausfall (`E_CERTIFICATE_EXPIRED`) | Warnung in der Kasse und im Leitstand anzeigen |
+| – | Kassenmeldepflicht (§ 146a Abs. 4 AO) | `GET /pos/fiscalization/kassenmeldung`: Datensatz (Unternehmen, Betriebsstätte, TSE, Kassensystem), fehlende Angaben, Frist ein Monat nach Anschaffung oder Außerbetriebnahme, Status; nur LIVE meldepflichtig (23.12.2026) | Übermittlung über ELSTER durch den Mandanten; Anzeige in der Kasse |
+| – | Produktivbetrieb ohne TSE ausgeschlossen | in Produktion nur LIVE-TSE, Mock und Sandbox technisch gesperrt; Tag mit Test-TSE wird nie gebucht; Bon und Z-Bon tragen „TESTBELEG“, die Maske einen Hinweis (#493) | – |
+| BON-01 | Beleg mit allen Pflichtangaben | Bondaten aus dem Server (K1); Test gegen den Katalog § 6 KassenSichV (`test_bon_traegt_alle_pflichtangaben_nach_paragraf_6_kassensichv`) | Abnahme mit echter TSE |
+| BON-02 | Papier- oder Digitalbeleg | ESC/POS, Standarddrucker/PDF; E-Beleg per Mail nur mit angehakter Zustimmung, festgehalten mit Zeit, Kassierer und Message-ID (`POST /pos/verkauf/{id}/ebeleg`, `domain_pos.pos_ebelege`, unveränderlich; 23.12.2026) | – |
+| BON-03 | Nachdruck ohne erneute Umsatzbuchung | Nachdruck mit Vermerk „Nachdruck“; Erlös bucht nur der Tagesabschluss (Kasse E7); Test: Nachdruck bucht nicht, signiert nicht neu, erzeugt kein Ereignis | – |
+| BON-04 | Druck- und Übertragungsfehler getestet | Fehler am Bondrucker: Meldung, Gerät getrennt, Browserdruck als Ausweg, kein Serveraufruf; Nachdruck mit Vermerk, sonst unverändert (`bon-druck-fehler.test.ts`); Netzfehler beim Signieren: TSE-Ausfall bzw. Notbetrieb (K5) | Abnahme am echten Gerät |
 | GT-01 | Geldtransit Kasse → Bank | Bankeinzahlung im Tagesabschluss auf 1360/1460 | eindeutige Transitreferenz; Abstimmung mit Kontoauszug |
 | GT-02 | Geldtransit Bank → Kasse | Einlage vorhanden, nicht über Transit | Einlage aus Bank über Transit mit Referenz |
 | GT-03 | Keine Doppelbuchung beim Bankimport | Zahlungslauf bucht Transit an Bank erst mit Bankbestätigung (Z3) | Idempotenz für Kassen-Transit belegen |
 | GT-04 | Teilbeträge und Jahreswechsel | offen | Tests |
 | FIBU-01 | SKR03 und SKR04 korrekt kontiert | Kontensätze SKR03/SKR04 der Kasse vorhanden | Abnahme Steuerberatung |
 | FIBU-02 | Debitorenzahlung ohne doppelten Umsatz | an der Kasse nicht vorgesehen (Kauf auf Rechnung über Lieferschein, Kasse E8) | klären, ob Zahlungseingang auf offene Posten an der Kasse gefordert ist |
-| FIBU-03 | Karte ohne Erhöhung des Bargeldbestands | Bargeld unberührt; **Abweichung**: Karte auf Geldtransit statt eigenem Verrechnungskonto | Kartenverrechnungskonto je Mandant |
+| FIBU-03 | Karte ohne Erhöhung des Bargeldbestands | Karte auf eigenem Verrechnungskonto 1361/1461, Bargeld unberührt; Migration legt das Konto je Mandant an (23.12.2026) | Ausgleich durch die Acquirer-Gutschrift im Bankabgleich (Gebühren getrennt) |
 | GOBD-01 | Kassenabschluss und Stornoprotokoll | Tag nach Abschluss unveränderlich (Kasse E16); Storno mit eigener Signatur | Stornoprotokoll als Auswertung prüfen |
-| GOBD-02 | Verfahrensdokumentation | **Lücke** für die Kasse | Verfahrensdokumentation Kasse schreiben |
+| GOBD-02 | Verfahrensdokumentation | [Verfahrensdokumentation Kasse](../compliance/verfahrensdokumentation-kasse.md) (23.12.2026): Verfahren, Daten, Fehlerbehandlung, IKS, Aufbewahrung | Angaben des Mandanten ergänzen, Abnahme Steuerberatung |
 | ABN-01 | Mandantenspezifische steuerfachliche Abnahme | offen (extern) | mit Steuerberatung |
 
 ## Konsequenzen
 
 - Workboard-Abschnitt `KASSE-FREIGABE-ADR-FIN-CASH-001` führt die Liste; der Fahrplan nennt sie als Tor (M3 für die
   Fibu-Punkte, M6 für TSE und Belegausgabe).
-- Umsetzung in dieser Reihenfolge: FIBU-03 (Kartenverrechnung), Zertifikatsüberwachung, Kassenmeldepflicht,
-  E-Bon mit Zustimmung, Transitreferenz (GT-01 bis GT-03), Verfahrensdokumentation; danach die Tests BON-01, BON-03,
+- Umsetzung in dieser Reihenfolge: FIBU-03 (Kartenverrechnung, erledigt), Zertifikatsüberwachung (erledigt), Kassenmeldepflicht (Datensatz erledigt),
+  E-Bon mit Zustimmung (erledigt), Transitreferenz (GT-01 bis GT-03), Verfahrensdokumentation; danach die Tests BON-01, BON-03,
   BON-04 und GT-04. TSE-01 bis TSE-04 und ABN-01 brauchen eine echte TSE und die Steuerberatung.

@@ -12,6 +12,7 @@ import { bonDrucker } from '@/lib/services/bon-druck'
 import type { RenderPlan } from '../../render-plan/types'
 import { canDomainAction } from '../intake/domain-runtime'
 import { BezahlDialog, OffeneDialog, PositionDialog, SachkundeDialog, TextDialog } from './dialoge'
+import { EbelegSenden } from './ebeleg'
 import { GutscheinVerkaufDialog } from './gutschein'
 import { KassentagDialog, KassentagHinweis, useKassentag } from './kassentag'
 import { kundenanzeigeOeffnen, useKundenanzeigeSender } from './kundenanzeige'
@@ -238,6 +239,7 @@ function Fertig({ kasse }: { kasse: Kasse }): JSX.Element {
         <Button type="button" size="touch-xl" onClick={kasse.neu} autoFocus>Neuer Verkauf</Button>
         <Button type="button" size="touch" variant="outline" disabled={!beleg.data || druckt} onClick={() => void drucken()}>
           <Printer className="mr-2 h-5 w-5" aria-hidden />{druckt ? 'Druckt…' : 'Bon drucken'}</Button>
+        {bon ? <EbelegSenden bonId={bon.id} /> : null}
         <Button type="button" variant="ghost" onClick={() => void verbinden()}>Bondrucker verbinden</Button>
       </div>
       <Positionen kasse={kasse} />

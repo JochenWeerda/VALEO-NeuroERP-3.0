@@ -517,6 +517,7 @@ nav:
   - Compliance:
       - Überblick: compliance/index.md
       - GoBD-Checkliste: compliance/gobd-checklist.md
+      - Verfahrensdokumentation Kasse: compliance/verfahrensdokumentation-kasse.md
       - GoBD Belegnummer: compliance/GOBD-BELEGNUMMER-ABBRUCH.md
       - GoBD Schritt 3: compliance/GOBD-SCHRITT3-KONZEPT.md
       - Buchungen Audit-Pfad: compliance/BUCHUNGEN-AUDIT-PFAD.md

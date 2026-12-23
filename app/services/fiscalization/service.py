@@ -197,6 +197,21 @@ class FiscalizationService:
                     "resttage": None, "hinweis": f"{config['provider']} meldet kein Zertifikat"}
         return provider.zertifikat(config["cash_register_id"], warnung_tage=warnung_tage)
 
+    def kassenmeldung(self) -> dict[str, Any]:
+        """Meldedatensatz nach Paragraf 146a Abs. 4 AO fuer ELSTER (Uebermittlung durch den Mandanten)."""
+        from app.services.fiscalization.meldung import kassenmeldung
+
+        config = self.require_config("cash_register_id")
+        provider = self._provider(config["provider"])
+        tse: dict[str, Any] = {}
+        if isinstance(provider, FiskalyProvider):
+            try:
+                tse = provider.zertifikat(config["cash_register_id"])
+            except (FiscalProviderError, FiscalKonfigurationsfehler):
+                # Ergaenzend: ohne Antwort des Providers fehlen Seriennummer und BSI-ID, die Meldung nennt sie.
+                tse = {}
+        return kassenmeldung(self.db, self.tenant_id, config, umgebung=provider.umgebung, tse=tse)
+
     def readiness(self) -> dict[str, Any]:
         config = self.get_config()
         sign = self._provider(config["provider"]).readiness()

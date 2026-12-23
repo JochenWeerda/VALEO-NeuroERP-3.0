@@ -13,7 +13,7 @@ Tageswerte brauchen eigene Schemas; ihre Feldlisten stammen aus
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Optional
 
 from pydantic import Field
@@ -64,6 +64,19 @@ class FiscalReadinessOut(BaseSchema):
     testbetrieb: Optional[bool] = Field(
         default=None, description="True, solange Signatur oder DSFinV-K nicht ueber eine LIVE-TSE laufen (Testbelege)"
     )
+
+
+class KassenmeldungOut(BaseSchema):
+    """``GET /pos/fiscalization/kassenmeldung``: Datensatz nach Paragraf 146a Abs. 4 AO (ADR-FIN-CASH-001)."""
+
+    kasse: Optional[str] = None
+    umgebung: str = Field(description="MOCK | TEST | LIVE; gemeldet wird nur LIVE")
+    status: str = Field(description="nicht_meldepflichtig | unvollstaendig | zu_melden | ueberfaellig | gemeldet")
+    anlass: Optional[str] = Field(default=None, description="Anschaffung | Ausserbetriebnahme")
+    frist: Optional[date] = Field(default=None, description="ein Monat nach dem Anlass")
+    gemeldet_am: Optional[date] = None
+    fehlende_angaben: list[str] = Field(default_factory=list)
+    datensatz: dict[str, Any] = Field(default_factory=dict, description="Unternehmen, Betriebsstaette, TSE, Kassensystem")
 
 
 class FiscalZertifikatOut(BaseSchema):

@@ -25,6 +25,7 @@ from __future__ import annotations
 import os
 import pathlib
 import re
+from decimal import Decimal
 
 import pytest
 
@@ -129,3 +130,23 @@ def test_die_getrennten_konten_stehen_im_kontenrahmen() -> None:
         ("1700", "Verbindlichkeiten aus ausgegebenen Gutscheinen"),
     ):
         assert konto in vorhanden, f"Konto {konto} ({zweck}) fehlt im Kontenrahmen"
+
+
+def test_karte_steht_auf_eigenem_verrechnungskonto() -> None:
+    """ADR-FIN-CASH-001 FIBU-03: Kartenzahlungen weder auf Kasse noch auf Geldtransit noch auf der Bank."""
+    from app.finance.steuerschluessel import GELDTRANSITKONTO, SKR03_KONTEN
+    from app.services.pos_accounting_service import (
+        KONTEN_JE_RAHMEN,
+        PosClosingAmounts,
+        build_pos_closing_lines,
+    )
+
+    for rahmen, konten in KONTEN_JE_RAHMEN.items():
+        assert konten.karte not in {konten.kasse, konten.bank, GELDTRANSITKONTO[rahmen]}, rahmen
+        assert konten.bank == GELDTRANSITKONTO[rahmen], rahmen
+    assert {"SKR03": "1361", "SKR04": "1461"} == {r: k.karte for r, k in KONTEN_JE_RAHMEN.items()}
+    assert "1361" in {k[0] for k in SKR03_KONTEN}  # Ersteinrichtung legt es an
+
+    # Karte beruehrt den Bargeldbestand nicht
+    zeilen = build_pos_closing_lines(PosClosingAmounts(card_sales=Decimal("25.00")))
+    assert {z.account_number for z in zeilen} == {"1361", "8400"}

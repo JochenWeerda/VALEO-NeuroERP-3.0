@@ -1325,3 +1325,9 @@ Dependabot #475-#478 gebuendelt (Plan 15.12. Paket 4): codecov/codecov-action 3/
 ## TSE-FISKALY-SANDBOX-20261222 — zur CI-Abnahme, Claude (M6)
 
 Nutzerauftrag 22.12.2026: fiskaly SIGN DE v2 als erster Referenzprovider. Vorhandene Provider-Schicht `app/services/fiscalization` wiederverwendet; fiskaly vertragsgemaess (tx_revision, CASH/NON_CASH, Betraege mit zwei Stellen, Token-Ablauf), TEST/LIVE strikt getrennt (`FISKALY_ENV`, Gegenpruefung `_env`), in Produktion nur LIVE, Konfigurationsfehler sind kein Ausfall, Testbelege gekennzeichnet und nie gebucht, Zertifikatsueberwachung, TSE-Export mit TAR-Pruefung, TSS-Einrichtung (LIVE nur mit Freigabe), Sandbox-E2E mit Workflow `fiskaly-sandbox` (Secrets). Altweg `/admin/pos/tse/*` entfernt. Offen: Sandbox-Zugang des Nutzers (hub.fiskaly.com) als GitHub Secrets, DSFinV-K-Validierung (TSE-04). [Doku](../architecture/pos-fiscalization-providers.md)
+
+## KASSE-KARTENVERRECHNUNG-FIBU03-20261223 — zur CI-Abnahme, Claude (M3)
+
+ADR-FIN-CASH-001 FIBU-03: Kartenzahlungen des Tagesabschlusses auf eigenes Verrechnungskonto SKR03 1361 / SKR04 1461 statt Geldtransit (Bargeldtransit bleibt 1360/1460). Migration `pos_kartenverrechnung_20261223` legt das Konto je Mandant mit Kontenrahmen an, Gebuchtes bleibt. Ersteinrichtung SKR03 fuehrt 1361. Offen: Ausgleich ueber die Acquirer-Gutschrift im Bankabgleich, Nummer mit der Buchhaltung abstimmen (ABN-01).
+
+Im selben Zweig: GOBD-02 Verfahrensdokumentation Kasse (`docs/compliance/verfahrensdokumentation-kasse.md`), Tests BON-01 (Paragraf 6 KassenSichV) und BON-03 (Nachdruck bucht nichts), Kassenmeldung nach Paragraf 146a Abs. 4 AO (`GET /pos/fiscalization/kassenmeldung`, `app/services/fiscalization/meldung.py`), BON-04 Druckfehler, BON-02 E-Beleg mit Zustimmung (`POST /pos/verkauf/{id}/ebeleg`, Migration `pos_ebelege_20261223`).

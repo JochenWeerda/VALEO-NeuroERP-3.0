@@ -91,6 +91,10 @@ REGISTER: list[tuple[str, list[str], str]] = [
     ("Studio-Screen-Katalog", ["python", "scripts/generate_studio_screen_versions.py", "--check"],
      "python scripts/generate_studio_screen_versions.py"),
     ("Docs-Governance", ["node", "scripts/docs-governance-check.cjs"], "siehe Ausgabe"),
+    # 23.12.2026: #495 war in "docs-governance" und "mkdocs build" rot (neue Seite ohne last_reviewed); vor_push
+    # kannte den Staleness-Check der CI nicht.
+    ("Docs-Aktualitaet", ["node", "scripts/docs-staleness-check.cjs", "--max-age-days", "365"],
+     "last_reviewed im Kopf der Seite ergaenzen"),
     # 09.12.2026: #328 war in "docs-governance" rot (app/services/ ohne Doku- oder Workboard-Eintrag);
     # vor_push lief nur docs-governance-check, nicht den Docs/Code-Abgleich der CI.
     ("Docs/Code-Abgleich", ["node", "scripts/docs-code-sync-check.cjs", "--base", "{base}", "--head", "HEAD"],
