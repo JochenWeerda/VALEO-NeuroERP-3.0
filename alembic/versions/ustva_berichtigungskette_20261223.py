@@ -14,14 +14,14 @@
   (Mandant, Zeitraum, IDs, Transfertickets) und bereinigt nichts.
 
 Revision ID: ustva_berichtigungskette_20261223
-Revises: pos_geldtransit_20261223
+Revises: pos_geldtransit_storno_20261223
 """
 from __future__ import annotations
 
 from alembic import op
 
 revision = "ustva_berichtigungskette_20261223"
-down_revision = "pos_geldtransit_20261223"
+down_revision = "pos_geldtransit_storno_20261223"
 branch_labels = None
 depends_on = None
 

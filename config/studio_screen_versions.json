@@ -5743,7 +5743,7 @@
       "version": "1.0.0"
     },
     "finance/geldtransit": {
-      "definition_hash": "5d1ee03e708329a16967bdaf2b6233394757d4bad02932cc9781244d8514a43a",
+      "definition_hash": "0e550e73ac45126b88f66072232876277877dbaf01dfe9a18666a19f98b3ad26",
       "gates_passed": [
         "A",
         "B",

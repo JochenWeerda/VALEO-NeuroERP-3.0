@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1091,
+    "actions": 1093,
     "screens_with_actions": 501,
     "domains": 52
   },
@@ -14708,6 +14708,30 @@
       }
     },
     {
+      "id": "mask:finance/geldtransit:abgleichen",
+      "label": "Automatisch abgleichen",
+      "description": "Bestätigt nur eindeutige Treffer: Referenz im Verwendungszweck und Betrag = offener Betrag.",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "finance/geldtransit",
+      "intent_phrases": [
+        "Automatisch abgleichen"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "finance/geldtransit",
+        "actionKey": "abgleichen",
+        "commandEndpoint": "/api/v1/finance/geldtransit/abgleichen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.geldtransit.bestaetigen",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:finance/geldtransit:bestaetigen",
       "label": "Mit Bankzeile bestätigen",
       "description": "Mit Bankzeile bestätigen (finance/geldtransit)",
@@ -14752,6 +14776,32 @@
         "command": "list.exportCsv",
         "method": null,
         "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:finance/geldtransit:stornieren",
+      "label": "Bestätigung stornieren",
+      "description": "Bestätigung stornieren (finance/geldtransit)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "finance/geldtransit",
+      "intent_phrases": [
+        "Bestätigung stornieren"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "finance/geldtransit",
+        "actionKey": "stornieren",
+        "commandEndpoint": "/api/v1/finance/geldtransit/{entity_id}/stornieren",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.geldtransit.bestaetigen",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "high"
       }
     },
     {

@@ -15931,7 +15931,8 @@
           "written_by": [
             "app/api/v1/endpoints/vat_return_export.py",
             "app/services/agent_autonomie.py",
-            "app/services/freigabe_engine.py"
+            "app/services/freigabe_engine.py",
+            "app/services/pos_geldtransit.py"
           ]
         },
         "create_request_idempotency": {
@@ -21773,7 +21774,8 @@
             "app/services/genossenschaft_nebenbuch_service.py",
             "app/services/genossenschaft_rueckverguetung_service.py",
             "app/services/genossenschaft_satzung_service.py",
-            "app/services/genossenschaft_spiegel_service.py"
+            "app/services/genossenschaft_spiegel_service.py",
+            "app/services/pos_geldtransit.py"
           ],
           "written_by": [
             "app/finance/kontenplan_vorlage.py",
@@ -23421,6 +23423,7 @@
             "app/services/kontrollkorb.py",
             "app/services/loeschpruefung.py",
             "app/services/open_item_read_source.py",
+            "app/services/pos_geldtransit.py",
             "app/services/sales_posting_service.py",
             "app/workers/monthly_report_worker.py",
             "app/workers/weekly_report_worker.py"
@@ -23576,7 +23579,8 @@
             "app/services/genossenschaft_ergebnisverwendung_service.py",
             "app/services/genossenschaft_nebenbuch_service.py",
             "app/services/genossenschaft_rueckverguetung_service.py",
-            "app/services/genossenschaft_spiegel_service.py"
+            "app/services/genossenschaft_spiegel_service.py",
+            "app/services/pos_geldtransit.py"
           ]
         },
         "kontenplan_uebernahmen": {
@@ -50185,12 +50189,74 @@
               "name": "bestaetigt_am",
               "nullable": false,
               "type": "timestamp with time zone"
+            },
+            {
+              "name": "folge",
+              "nullable": false,
+              "type": "integer"
             }
           ],
           "foreign_keys": [
             {
               "column": "bewegung_id",
               "references": "domain_pos.pos_kassenbewegungen.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_pos / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/pos_geldtransit.py"
+          ],
+          "written_by": [
+            "app/services/pos_geldtransit.py"
+          ]
+        },
+        "pos_transit_storni": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "abgleich_id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "grund",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "journal_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "storniert_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "storniert_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "abgleich_id",
+              "references": "domain_pos.pos_transit_abgleiche.id"
             }
           ],
           "owner_domain": "finance",

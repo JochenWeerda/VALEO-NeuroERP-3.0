@@ -25,6 +25,8 @@ ARTEN: dict[str, str] = {
     "abweichung_vorgaenger": "Abweichung vom Vorgänger",
     "geschuetztes_konto": "Geschütztes Konto",
     "gutschrift_ohne_bezug": "Gutschrift ohne Bezug",
+    "transit_offen": "Geldtransit ohne Bankbestätigung",  # ABN-01
+    "transit_differenz": "Geldtransit mit Differenz",  # ABN-01
 }
 VORGAENGE: dict[str, str] = {
     "ustva": "Umsatzsteuer-Voranmeldung",
@@ -35,6 +37,7 @@ VORGAENGE: dict[str, str] = {
     "journal_import": "Massenimport",
     "einkauf_credit_memo": "Lieferantengutschrift",
     "einkauf_debit_memo": "Lieferantenbelastung",
+    "kassentransit": "Geldtransit Kasse/Bank",
 }
 AKTIONEN: dict[str, str] = {"post": "Buchen", "reverse": "Stornieren"}
 SCHWEREN: dict[str, str] = {"kritisch": "Kritisch", "warnung": "Warnung"}

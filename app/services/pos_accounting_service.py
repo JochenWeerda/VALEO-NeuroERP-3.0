@@ -16,9 +16,10 @@ class PosAccountDefinition:
 
 ACCOUNT_DEFINITIONS: dict[str, PosAccountDefinition] = {
     "1000": PosAccountDefinition("Kasse", "asset", "current_assets"),
-    "1360": PosAccountDefinition("Geldtransit (Bankeinzahlung, Bankauszahlung)", "asset", "current_assets"),
-    # ADR-FIN-CASH-001 (FIBU-03): Kartenzahlungen auf eigenem Verrechnungskonto, nicht auf Geldtransit.
-    "1361": PosAccountDefinition("Verrechnungskonto Kartenzahlungen", "asset", "current_assets"),
+    # ABN-01 (23.12.2026): allgemeiner Geldtransit - an der Kasse fuer Kartenzahlungen bis zur Gutschrift des Acquirers.
+    "1360": PosAccountDefinition("Geldtransit", "asset", "current_assets"),
+    # ABN-01: Bargeld zwischen Kasse und Bank (Kontenrolle GELDTRANSIT_KASSE_BANK).
+    "1361": PosAccountDefinition("Geldtransit Kasse/Bank", "asset", "current_assets"),
     "1210": PosAccountDefinition("PayPal / Verrechnung", "asset", "current_assets"),
     "1400": PosAccountDefinition("Forderungen aus Lieferungen und Leistungen", "asset", "current_assets"),
     # Gutscheine stehen auf einem eigenen Konto.
@@ -43,17 +44,19 @@ ACCOUNT_DEFINITIONS: dict[str, PosAccountDefinition] = {
 class Kassenkonten:
     """Konten der Kasse; Vorgabe SKR 03. ``None``: der Kontenrahmen hat keine Vorgabe, das Konto wird je Kasse gesetzt.
 
-    Bargeld zwischen Kasse und Bank steht auf Geldtransit (SKR03 1360 / SKR04 1460): erfolgsneutral, bis der
-    Kontoauszug die Bewegung bestaetigt. Kartenzahlungen stehen auf einem eigenen Verrechnungskonto (SKR03 1361 /
-    SKR04 1461, ADR-FIN-CASH-001 FIBU-03): Der Acquirer schreibt sie spaeter, gesammelt und oft abzueglich Gebuehren
-    gut; auf Geldtransit vermischten sie sich mit dem Bargeldtransit. Den Bargeldbestand beruehren sie nie.
-    Bis 21.12.2026 ging die Kartenzahlung direkt auf das Bankkonto, bis 22.12.2026 auf Geldtransit. Die Nummern sind
-    ein Vorschlag; je Kasse ueberschreibbar (``settings.konten.karte``), mit der Buchhaltung abzustimmen.
+    Fachliche Entscheidung ABN-01 (23.12.2026): Bargeld zwischen Kasse und Bank steht auf dem eigenen Geldtransit
+    Kasse/Bank (Kontenrolle GELDTRANSIT_KASSE_BANK, SKR03 1361 / SKR04 1461), erfolgsneutral und ohne Umsatzsteuer, bis
+    der Kontoauszug die Bewegung bestaetigt. Kartenzahlungen stehen bis zur Gutschrift des Acquirers auf dem
+    allgemeinen Geldtransit (SKR03 1360 / SKR04 1460) - getrennt vom Bargeldtransit (FIBU-03), den Bargeldbestand
+    beruehren sie nie. Bis 21.12.2026 ging die Karte direkt auf die Bank, bis 23.12.2026 auf 1361/1461.
+    Je Kasse ueberschreibbar (``settings.konten.bank`` / ``.karte``); ``pruefe_kassenkonten`` validiert die Wahl vor
+    der ersten Buchung. Produktiv erst nach Abgleich mit dem tatsaechlichen Kontenplan des Mandanten.
     """
 
     kasse: str | None = "1000"
-    karte: str | None = "1361"
-    bank: str | None = "1360"
+    karte: str | None = "1360"
+    #: Geldtransit Kasse/Bank (Kontenrolle GELDTRANSIT_KASSE_BANK)
+    bank: str | None = "1361"
     paypal: str | None = "1210"
     forderungen: str | None = "1400"
     gutscheine: str | None = "1700"
@@ -63,7 +66,7 @@ class Kassenkonten:
 
 KONTEN_JE_RAHMEN = {
     "SKR03": Kassenkonten(),
-    "SKR04": Kassenkonten(kasse="1600", karte="1461", bank="1460", paypal=None, forderungen=None, gutscheine=None,
+    "SKR04": Kassenkonten(kasse="1600", karte="1460", bank="1461", paypal=None, forderungen=None, gutscheine=None,
                           privat=None, differenz=None),
 }
 
@@ -76,7 +79,23 @@ def kassenkonten(db, tenant_id: str, einstellungen: dict) -> Kassenkonten:
     if rahmen not in KONTEN_JE_RAHMEN:
         raise ValueError("Der Kontenrahmen des Mandanten ist nicht festgelegt")
     eigene = {k: str(v) for k, v in (einstellungen.get("konten") or {}).items() if k in Kassenkonten.__annotations__ and v}
-    return replace(KONTEN_JE_RAHMEN[rahmen], **eigene)
+    konten = replace(KONTEN_JE_RAHMEN[rahmen], **eigene)
+    pruefe_kassenkonten(konten)
+    return konten
+
+
+def pruefe_kassenkonten(konten: Kassenkonten) -> None:
+    """Kontenfunktionen der Kasse duerfen sich kein Konto teilen (ABN-01): sonst verschwimmen Bargeldbestand,
+    Bargeldtransit und Kartenverrechnung, und kein offener Posten ist mehr abstimmbar."""
+    belegt: dict[str, str] = {}
+    for rolle in ("kasse", "bank", "karte", "paypal", "privat", "differenz", "gutscheine", "forderungen"):
+        konto = getattr(konten, rolle)
+        if konto is None:
+            continue
+        if konto in belegt:
+            raise ValueError(f"Konto {konto} ist zugleich '{belegt[konto]}' und '{rolle}' - jede Kontenfunktion der "
+                             "Kasse braucht ein eigenes Konto")
+        belegt[konto] = rolle
 
 
 @dataclass(frozen=True)

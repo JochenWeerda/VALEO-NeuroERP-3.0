@@ -178066,6 +178066,20 @@
         "title": "TransitBestaetigung",
         "type": "object"
       },
+      "TransitLauf": {
+        "properties": {
+          "anzahl": {
+            "description": "Automatisch bestaetigte Vorgaenge bzw. neue Befunde im Pruefkorb",
+            "title": "Anzahl",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "anzahl"
+        ],
+        "title": "TransitLauf",
+        "type": "object"
+      },
       "TransitOut": {
         "properties": {
           "bestaetigt": {
@@ -178163,6 +178177,29 @@
           "offen"
         ],
         "title": "TransitOut",
+        "type": "object"
+      },
+      "TransitStorno": {
+        "properties": {
+          "grund": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Grund",
+            "type": "string"
+          },
+          "line_id": {
+            "description": "Kontoauszugszeile der falschen Bestaetigung",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Line Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "grund"
+        ],
+        "title": "TransitStorno",
         "type": "object"
       },
       "TransitVorschlag": {
@@ -320632,6 +320669,88 @@
         ]
       }
     },
+    "/api/v1/finance/geldtransit": {
+      "get": {
+        "operationId": "uebersicht_api_v1_finance_geldtransit_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TransitOut"
+                  },
+                  "title": "Response Uebersicht Api V1 Finance Geldtransit Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Alle Transitvorgaenge Kasse/Bank (offene mit Vorschlaegen)",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/geldtransit/abgleichen": {
+      "post": {
+        "operationId": "abgleichen_api_v1_finance_geldtransit_abgleichen_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransitLauf"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Eindeutige Treffer aus dem Kontoauszug automatisch bestaetigen",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/geldtransit/kontrolle": {
+      "post": {
+        "operationId": "kontrolle_api_v1_finance_geldtransit_kontrolle_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransitLauf"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Alte offene Transitbetraege in den Pruefkorb legen",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
     "/api/v1/finance/geldtransit/offen": {
       "get": {
         "operationId": "offen_api_v1_finance_geldtransit_offen_get",
@@ -320721,6 +320840,63 @@
           }
         ],
         "summary": "Transitvorgang mit der Kontoauszugszeile bestaetigen (Bank gegen Geldtransit)",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/geldtransit/{referenz}/stornieren": {
+      "post": {
+        "operationId": "stornieren_api_v1_finance_geldtransit__referenz__stornieren_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "referenz",
+            "required": true,
+            "schema": {
+              "title": "Referenz",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransitStorno"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bankbestaetigung eines Transitvorgangs stornieren (Gegenbuchung, GoBD)",
         "tags": [
           "finance"
         ]
