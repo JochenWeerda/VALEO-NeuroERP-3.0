@@ -1,0 +1,71 @@
+name: DSFinV-K-Validierung (TSE-04)
+
+# TSE-04 (ADR-FIN-CASH-001): DSFinV-K-Export gegen die amtliche Strukturbeschreibung der Finanzverwaltung.
+# Ein amtliches Pruefwerkzeug fuer DSFinV-K gibt es nicht; verbindlich ist die index.xml der BMF-Dateisammlung
+# (Version 2.4, Pruefsumme in scripts/dsfinvk_referenz.py). Getrennt vom Workflow fiskaly-sandbox (SIGN DE, TSE-TAR).
+#
+# 1. Referenz: config/dsfinvk/v2_4/referenz.json entspricht der amtlichen index.xml (Download beim BZSt, SHA-256).
+# 2. Offline: Vorpruefung und Regressionstests ohne Zugangsdaten.
+# 3. Echter Export: nur mit Secret DSFINVK_EXPORT_URL (Download eines Exports aus der TEST-Umgebung). Ohne Secret
+#    endet der Schritt mit Hinweis - das ist ausdruecklich KEINE Abnahme (TSE04-CI-01).
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 4 * * 1'
+  pull_request:
+    paths:
+      - 'app/services/fiscalization/dsfinvk_vorpruefung.py'
+      - 'config/dsfinvk/**'
+      - 'scripts/dsfinvk_*.py'
+      - 'tests/test_dsfinvk_*.py'
+      - 'tests/dsfinvk_testdaten.py'
+      - '.github/workflows/dsfinvk-validierung.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dsfinvk-validierung-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validierung:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DSFINVK_EXPORT_URL: ${{ secrets.DSFINVK_EXPORT_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Abhaengigkeiten
+        run: pip install -r requirements.txt
+      - name: Referenz gegen die amtliche DSFinV-K-Sammlung 2.4
+        run: python scripts/dsfinvk_referenz.py --check
+      - name: Offline-Vorpruefung und Regressionstests
+        run: python -m pytest --no-cov --noconftest -p no:cacheprovider -q tests/test_dsfinvk_vorpruefung.py tests/test_dsfinvk_pruefen_cli.py
+      - name: Echter Export vorhanden?
+        if: env.DSFINVK_EXPORT_URL == ''
+        run: echo "::notice title=DSFinV-K::Kein Secret DSFINVK_EXPORT_URL - echter Export nicht geprueft, keine TSE-04-Abnahme."
+      - name: Echten Export laden
+        if: env.DSFINVK_EXPORT_URL != ''
+        run: |
+          mkdir -p "$RUNNER_TEMP/dsfinvk"
+          curl --fail --silent --show-error --location --max-time 120 -o "$RUNNER_TEMP/dsfinvk/export.bin" "$DSFINVK_EXPORT_URL"
+      - name: Echten Export pruefen
+        if: env.DSFINVK_EXPORT_URL != ''
+        env:
+          DSFINVK_EXPORT_DATEI: ${{ runner.temp }}/dsfinvk/export.bin
+          DSFINVK_BERICHT_VERZEICHNIS: ${{ runner.temp }}/dsfinvk/bericht
+        run: python -m pytest --no-cov --noconftest -p no:cacheprovider -rs tests/test_dsfinvk_validation.py
+      - name: Pruefbericht archivieren
+        if: always() && env.DSFINVK_EXPORT_URL != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsfinvk-pruefbericht
+          path: ${{ runner.temp }}/dsfinvk/bericht
+          if-no-files-found: error
+          retention-days: 90

@@ -60,8 +60,9 @@ Kassenbestand an den Echtbetrieb.
 - TSE-Export: `POST /exports` stoesst an (`PUT /tss/{id}/export/{export_id}`, Zeitraum in Unix-Sekunden),
   `POST /exports/{export_id}/pruefung` fragt den Stand ab und prueft die fertige TAR-Datei auf `info.csv`,
   Protokolle (`.log`) und Zertifikate nach BSI TR-03153. Die Strukturpruefung ersetzt kein amtliches Werkzeug.
-- DSFinV-K: eigenes fiskaly-Produkt (DSFINVK DE). Validierung mit dem amtlichen Pruefwerkzeug bleibt offen
-  (TSE-04).
+- DSFinV-K: eigenes fiskaly-Produkt (DSFINVK DE). Ein amtliches Pruefwerkzeug gibt es nicht; die Vorpruefung
+  (`dsfinvk_vorpruefung.py`, `scripts/dsfinvk_pruefen.py`) prueft gegen die amtliche `index.xml` der DSFinV-K 2.4
+  (TSE-04, [Spezifikation](../specs/kasse/tse-04-dsfinvk-validierung.md)). Offen: echter Export aus TEST.
 
 ## Kassenmeldung (Paragraf 146a Abs. 4 AO)
 
@@ -200,6 +201,6 @@ Offizielle Referenzen:
 
 - fiskaly Sandbox- und Live-Credentials
 - Swissbit Partnerpaket/API- oder SDK-Vertrag
-- DSFinV-K-Pruefwerkzeugvalidierung
+- echter DSFinV-K-Export aus TEST gegen die amtliche Strukturreferenz (TSE-04)
 - KassenSichV-/GoBD-Fachabnahme
 - reale Drucker-, Offline- und Ausfallszenarien

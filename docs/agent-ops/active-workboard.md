@@ -17,6 +17,8 @@ Fachliche Architekturentscheidung ABN-01 (Nutzer 23.12.2026): Geldtransit Kasse/
 
 ## KASSE-FREIGABE-ADR-FIN-CASH-001 — offen, Claude (M3/M6)
 
+TSE-04 (Expose des Nutzers 23.12.2026), Claude: Ein amtliches DSFinV-K-Pruefwerkzeug gibt es nicht (BZSt-Seite gelesen 23.12.); geprueft wird gegen die amtliche `index.xml` der DSFinV-K 2.4 (Sammlung SHA-256 efd6816f…, Referenz `config/dsfinvk/v2_4/referenz.json`, Generator `scripts/dsfinvk_referenz.py --check`). Vorpruefung `dsfinvk_vorpruefung.py` mit neun Meldungsklassen, Kommandozeile `scripts/dsfinvk_pruefen.py`, Testdatensatz TSE04-DS-01, Workflow `dsfinvk-validierung`. Offen: echter Export aus TEST (Vertrag fiskaly DSFINVK DE klaeren, ggf. kostenpflichtig, Freigabe des Nutzers; Secret `DSFINVK_EXPORT_URL`). [Spezifikation](../specs/kasse/tse-04-dsfinvk-validierung.md).
+
 Vorgabe des Nutzers 22.12.2026: [ADR-FIN-CASH-001](../adr/adr-fin-cash-001-kasse-steuerfachlich-20261222.md) (TSE herstellerunabhaengig, kein Produktivbetrieb ohne TSE, Belegausgabe statt Bondrucker als Tor, Geldtransit 1360/1460 zweistufig mit Referenz, Karte auf eigenem Verrechnungskonto, GoBD). Freigabeliste mit Iststand in der ADR. Stand 23.12.2026: TSE-Anbindung (#493), FIBU-03, BON-01..04, Kassenmeldung, Verfahrensdokumentation GOBD-02 (#495) und GT-01..04 mit Fibu-Maske (#496, #497) sind in main. Offen nur mit Zutun des Nutzers: TSE-01..04 gegen eine echte TSE (fiskaly-TEST-Zugang als GitHub Secrets, DSFinV-K-Pruefwerkzeug freigeben) und ABN-01 (Steuerberatung, u. a. Konten 1361/1461).
 
 ## M4-CRM-POI-OSM — offen
