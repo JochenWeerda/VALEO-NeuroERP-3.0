@@ -5,7 +5,7 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1091
+    actions: 1093
     screens_with_actions: 501
     domains: 52
 mcp_write_tools:
@@ -93,10 +93,10 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 570
-  mask_mutations_considered: 511
+  mask_actions_considered: 572
+  mask_mutations_considered: 513
   by_coverage:
-    blocked_human_only: 211
+    blocked_human_only: 213
     blocked_unreleased: 255
     local_ui: 59
     mapped: 38
@@ -3831,12 +3831,34 @@ mappings:
   coverage: blocked_human_only
   notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
     Endpunkt.
+- mask_action_id: mask:finance/geldtransit:abgleichen
+  mask: finance/geldtransit
+  domain: finance
+  action_key: abgleichen
+  label: Automatisch abgleichen
+  command_endpoint: /api/v1/finance/geldtransit/abgleichen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
 - mask_action_id: mask:finance/geldtransit:bestaetigen
   mask: finance/geldtransit
   domain: finance
   action_key: bestaetigen
   label: Mit Bankzeile bestätigen
   command_endpoint: /api/v1/finance/geldtransit/{entity_id}/bestaetigen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_human_only
+  notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
+    Endpunkt.
+- mask_action_id: mask:finance/geldtransit:stornieren
+  mask: finance/geldtransit
+  domain: finance
+  action_key: stornieren
+  label: Bestätigung stornieren
+  command_endpoint: /api/v1/finance/geldtransit/{entity_id}/stornieren
   command: null
   mcp_tool_id: null
   coverage: blocked_human_only
@@ -5984,5 +6006,5 @@ mappings:
 next_medium_candidates: []
 classification_complete: true
 classification_notes: 'FUHRPARK-TENANT-CE-20261009: Fuhrpark 5× mapped (tenant_id+CE+MCP Isolation); blocked_missing_tenant
-  0. Rest: open_high 4; open_medium 0; blocked_human_only 211; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
+  0. Rest: open_high 4; open_medium 0; blocked_human_only 213; blocked_no_endpoint 0; local_ui 59; FIN-CLOSE
   blocked_adr_076.'

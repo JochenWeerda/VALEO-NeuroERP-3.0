@@ -208,8 +208,8 @@ def test_tagesabschluss_bucht_gutscheine_auf_1700(k, echt):  # noqa: F811
         D("90"), D("20"), D("61.36"), D("40"))
     salden = _buchung(k)
     assert sum(salden.values()) == 0
-    assert (salden["1700"], salden["1000"], salden["1361"]) == (D("-70"), D("61.36"), D("40"))
-    erloes_und_steuer = -sum(b for konto, b in salden.items() if konto not in ("1700", "1000", "1361"))
+    assert (salden["1700"], salden["1000"], salden["1360"]) == (D("-70"), D("61.36"), D("40"))
+    erloes_und_steuer = -sum(b for konto, b in salden.items() if konto not in ("1700", "1000", "1360"))
     assert erloes_und_steuer == D("31.36")  # nur die Ware ist Umsatz
 
 

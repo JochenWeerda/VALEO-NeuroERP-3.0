@@ -208,8 +208,8 @@ def test_echter_abschluss_bucht_umsatz_bewegungen_und_differenz(k, echt):  # noq
     z = _abschliessen(echt, "140.19", begruendung="Fehlbetrag")
     assert (z["soll_bestand"], z["differenz"], z["simuliert"]) == (D("140.69"), D("-0.50"), False)
     assert _buchung(k) == {
-        # Karte auf eigenem Verrechnungskonto, Geldtransit nur fuer Bargeld zur und von der Bank (FIBU-03)
-        "1000": D("-59.81"), "1361": D("9.98"), "1360": D("50.00"), "1800": D("20.00"), "2150": D("0.50"),
+        # ABN-01: Karte auf dem allgemeinen Geldtransit 1360, Bargeld zur und von der Bank auf 1361 (FIBU-03)
+        "1000": D("-59.81"), "1360": D("9.98"), "1361": D("50.00"), "1800": D("20.00"), "2150": D("0.50"),
         "8300": D("-9.99"), "1771": D("-0.70"), "8400": D("-8.39"), "1776": D("-1.59")}
     ereignis = k["sql"]("SELECT payload FROM outbox_events WHERE tenant_id = :t "
                         "AND event_type = 'cash_closing.posted'").scalar_one()
@@ -289,7 +289,7 @@ def test_unbekannter_abschluss_und_offener_tag_haben_keinen_z_bon(k, tage):  # n
 def test_skr04_ohne_hinterlegtes_konto_nennt_das_feld():
     konten = KONTEN_JE_RAHMEN["SKR04"]
     zeilen = build_pos_closing_lines(PosClosingAmounts(cash_sales=D("10"), card_sales=D("5")), konten)
-    assert [(z.account_number, z.debit) for z in zeilen[:2]] == [("1600", D("10")), ("1461", D("5"))]
+    assert [(z.account_number, z.debit) for z in zeilen[:2]] == [("1600", D("10")), ("1460", D("5"))]
     with pytest.raises(ValueError, match="'differenz'"):
         build_pos_closing_lines(PosClosingAmounts(cash_difference=D("1")), konten)
 

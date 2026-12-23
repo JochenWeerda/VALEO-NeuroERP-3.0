@@ -553,7 +553,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `finance/debitoren-liste` | Debitoren | finance | niedrig | — | `GET /api/v1/masks/finance/debitoren-liste/agent-contract` |
 | `finance/debitoren/new` | Debitor | finance | niedrig | — | `GET /api/v1/masks/finance/debitoren/new/agent-contract` |
 | `finance/dunning-editor` | Mahnvorgang | finance | niedrig | — | `GET /api/v1/masks/finance/dunning-editor/agent-contract` |
-| `finance/geldtransit` | Geldtransit Kasse/Bank | finance | niedrig | — | `GET /api/v1/masks/finance/geldtransit/agent-contract` |
+| `finance/geldtransit` | Geldtransit Kasse/Bank | finance | mittel | — | `GET /api/v1/masks/finance/geldtransit/agent-contract` |
 | `finance/kasse` | Kasse | finance | niedrig | — | `GET /api/v1/masks/finance/kasse/agent-contract` |
 | `finance/kreditor` | Kreditor | finance | mittel | — | `GET /api/v1/masks/finance/kreditor/agent-contract` |
 | `finance/kreditoren-liste` | Kreditoren | finance | niedrig | — | `GET /api/v1/masks/finance/kreditoren-liste/agent-contract` |
@@ -17459,7 +17459,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/finance/geldtransit/offen`
+- `list` → `/api/v1/finance/geldtransit`
 
 **MCP-Tools (Domäne):**
 
@@ -17476,6 +17476,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 | key | label | danger | Human-Approval | commandEndpoint |
 |---|---|---|---|---|
+| `abgleichen` | Automatisch abgleichen | moderate | nein | `/api/v1/finance/geldtransit/abgleichen` |
 | `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
 
 ---
