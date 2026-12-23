@@ -342,6 +342,15 @@ export const RAW_NAV_SECTIONS: RawNavItem[] = [
         mcp: { businessDomain: 'finance', scope: 'finance:write' },
       },
       {
+        id: 'geldtransit',
+        label: 'Geldtransit Kasse/Bank',
+        icon: BarChart3,
+        module: '@/pages/finance/geldtransit',
+        preferredPath: 'finance/geldtransit',
+        keywords: ['geldtransit', 'bareinzahlung', 'kasse', 'bank', 'transit', 'wechselgeld'],
+        mcp: { businessDomain: 'finance', scope: 'finance:write' },
+      },
+      {
         id: 'nebenbuch-abstimmung',
         label: 'Nebenbuch-Abstimmung',
         icon: BarChart3,

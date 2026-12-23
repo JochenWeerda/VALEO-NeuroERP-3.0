@@ -2314,6 +2314,15 @@
         ]
       ]
     },
+    "finance/geldtransit": {
+      "finance.geldtransit.bestaetigen": [
+        [
+          "FINANCE_ADMIN",
+          "FINANCE_BEARBEITEN",
+          "admin"
+        ]
+      ]
+    },
     "finance/kreditor": {
       "finance.kreditor.update": [
         [

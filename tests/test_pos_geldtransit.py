@@ -135,3 +135,22 @@ def test_testtag_hat_keinen_transit(k, tage):  # noqa: F811
     stand = _bewegen(tage, "entnahme", 10)
     _abschliessen(tage, str(stand["tag"]["bestand"]))
     assert Geldtransit(k["db"], k["t"], "fibu").vorgaenge() == []
+
+
+def test_bestaetigung_ohne_angabe_nimmt_die_eine_bankzeile_mit_der_referenz(k, echt):  # noqa: F811
+    zur = _abgeschlossen_mit_transit(k, echt)["zur_bank"]["transitreferenz"]
+    auszug = _auszug(k)
+    transit = Geldtransit(k["db"], k["t"], "fibu")
+    with pytest.raises(ValidationFailedError, match="keine Bankzeile"):
+        transit.bestaetigen(zur)
+    _bankzeile(k, auszug, "150.00", f"Einzahlung {zur}")
+    assert transit.bestaetigen(zur)["offen"] == D("0.00")
+
+
+def test_maske_geldtransit_bestaetigt_ueber_den_fibu_weg():
+    from app.core.screen_definitions_cluster_fibu import build_finance_geldtransit
+
+    maske = build_finance_geldtransit()
+    text = repr(maske)
+    assert "/api/v1/finance/geldtransit/offen" in text
+    assert "/api/v1/finance/geldtransit/{entity_id}/bestaetigen" in text and "forbiddenForAgents" in text

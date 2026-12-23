@@ -177806,16 +177806,20 @@
       "TransitBestaetigung": {
         "properties": {
           "line_id": {
-            "description": "Kontoauszugszeile",
-            "maxLength": 64,
-            "minLength": 1,
-            "title": "Line Id",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Kontoauszugszeile; leer = die eine Bankzeile, die die Referenz nennt",
+            "title": "Line Id"
           }
         },
-        "required": [
-          "line_id"
-        ],
         "title": "TransitBestaetigung",
         "type": "object"
       },
@@ -177855,6 +177859,11 @@
               }
             ],
             "title": "Grund"
+          },
+          "id": {
+            "description": "Zeilenkennung = Transitreferenz",
+            "title": "Id",
+            "type": "string"
           },
           "journal_id": {
             "anyOf": [
@@ -177902,6 +177911,7 @@
           }
         },
         "required": [
+          "id",
           "bewegung_id",
           "transitreferenz",
           "richtung",
@@ -320411,11 +320421,18 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/TransitBestaetigung"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/TransitBestaetigung"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {

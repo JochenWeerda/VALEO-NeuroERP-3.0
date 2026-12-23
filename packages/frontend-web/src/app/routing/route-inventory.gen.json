@@ -3576,6 +3576,11 @@
       "source": "auto"
     },
     {
+      "module": "@/pages/finance/geldtransit",
+      "path": "finance/geldtransit",
+      "source": "alias"
+    },
+    {
       "module": "@/pages/finance/invoice-form",
       "path": "finance/invoice-form",
       "source": "auto"

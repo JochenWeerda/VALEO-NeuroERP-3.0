@@ -455,6 +455,7 @@
   "mask:finance/debitoren-liste:entsperren",
   "mask:finance/debitoren-liste:sperren",
   "mask:finance/debitoren/new:edit",
+  "mask:finance/geldtransit:bestaetigen",
   "mask:finance/kreditor:bearbeiten",
   "mask:finance/payment-run:freigeben",
   "mask:finance/pruefkorb:pruefen",
@@ -643,7 +644,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 765,
+  "kein_endpunkt": 766,
   "pfadparameter": 16
  }
 }

@@ -25,6 +25,7 @@ class TransitVorschlag(BaseModel):
 
 
 class TransitOut(BaseModel):
+    id: str = Field(description="Zeilenkennung = Transitreferenz")
     bewegung_id: str
     transitreferenz: str = Field(description="GT-... - gehoert in den Verwendungszweck der Einzahlung")
     richtung: str = Field(description="zur_bank | von_der_bank")
@@ -40,7 +41,8 @@ class TransitOut(BaseModel):
 
 
 class TransitBestaetigung(BaseModel):
-    line_id: str = Field(min_length=1, max_length=64, description="Kontoauszugszeile")
+    line_id: Optional[str] = Field(default=None, min_length=1, max_length=64,
+                                   description="Kontoauszugszeile; leer = die eine Bankzeile, die die Referenz nennt")
 
 
 @router.get("/offen", response_model=list[TransitOut], summary="Offene Transitbetraege Kasse/Bank mit Vorschlaegen",
@@ -52,10 +54,11 @@ def offen(tenant_id: str = Depends(get_tenant_id), db: Session = Depends(get_db)
 @router.post("/{referenz}/bestaetigen", response_model=TransitOut,
              summary="Transitvorgang mit der Kontoauszugszeile bestaetigen (Bank gegen Geldtransit)",
              dependencies=[Depends(finance_write)])
-def bestaetigen(referenz: str, body: TransitBestaetigung, tenant_id: str = Depends(get_tenant_id),
+def bestaetigen(referenz: str, body: Optional[TransitBestaetigung] = None, tenant_id: str = Depends(get_tenant_id),
                 db: Session = Depends(get_db), user: dict = Depends(finance_write)) -> dict:
     try:
-        ergebnis = Geldtransit(db, tenant_id, str(user.get("sub") or "bankabgleich")).bestaetigen(referenz, body.line_id)
+        ergebnis = Geldtransit(db, tenant_id, str(user.get("sub") or "bankabgleich")).bestaetigen(
+            referenz, body.line_id if body else None)
         db.commit()
         return ergebnis
     except DomainError as abgelehnt:

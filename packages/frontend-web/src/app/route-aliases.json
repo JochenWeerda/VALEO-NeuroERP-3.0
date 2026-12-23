@@ -1361,6 +1361,10 @@
       "path": "finance/mahnwesen"
     },
     {
+      "module": "@/pages/finance/geldtransit",
+      "path": "finance/geldtransit"
+    },
+    {
       "module": "@/pages/finance/nebenbuch-abstimmung",
       "path": "finance/nebenbuch-abstimmung"
     },

@@ -130,7 +130,33 @@ def build_finance_nebenbuch_abstimmung() -> dict[str, Any]:
     )
 
 
+def build_finance_geldtransit() -> dict[str, Any]:
+    """Offener Geldtransit Kasse/Bank (ADR-FIN-CASH-001 GT-01 bis GT-04): je Vorgang mit Bankzeile bestaetigen."""
+    return build_stamm_list_screen(
+        bundle="finance", screen_id="finance/geldtransit", domain="finance", title="Geldtransit Kasse/Bank",
+        subtitle="Bareinzahlungen und Wechselgeld je Transitreferenz bis zur Bestätigung durch den Kontoauszug",
+        endpoint="/api/v1/finance/geldtransit/offen",
+        columns=[_text("transitreferenz", "Referenz", "primary"), _datum("datum", "Kassentag", "primary"),
+                 _text("kasse", "Kasse"), _text("richtung", "Richtung", "primary"),
+                 _betrag("betrag", "Betrag"), _betrag("bestaetigt", "Bestätigt"), _betrag("offen", "Offen"),
+                 _text("grund", "Grund", "tertiary")],
+        actions=[_EXPORT], row_route=None,
+        row_actions=[{
+            "key": "bestaetigen", "label": "Mit Bankzeile bestätigen", "dangerLevel": "moderate",
+            "permission": "finance.geldtransit.bestaetigen",
+            "commandEndpoint": "/api/v1/finance/geldtransit/{entity_id}/bestaetigen", "method": "POST",
+            "requiresConfirmation": True, "forbiddenForAgents": True,
+            "inputFields": [{"key": "line_id", "label": "Kontoauszugszeile", "type": "text",
+                             "helpText": "Leer lassen: die eine Bankzeile, deren Verwendungszweck die Referenz nennt."}],
+        }],
+        purpose="Offenen Geldtransit finden und mit der Kontoauszugszeile bestaetigen (Bank gegen Geldtransit).",
+        prompts=["Welche Bareinzahlungen sind noch nicht auf der Bank?", "Was steht auf dem Geldtransit offen?"],
+        no_workflow="Abstimmliste; die Bestaetigung bucht Bank gegen Geldtransit zum Buchungstag der Bank.",
+    )
+
+
 CLUSTER_FIBU_SCREEN_BUILDERS: dict[str, Any] = {
+    "finance/geldtransit": build_finance_geldtransit,
     "fibu/erloeskennziffern": build_fibu_erloeskennziffern,
     "fibu/erloeskontenzuordnung": build_fibu_erloeskontenzuordnung,
     "fibu/forderungsgruppen": build_fibu_forderungsgruppen,
