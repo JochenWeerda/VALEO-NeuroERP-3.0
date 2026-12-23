@@ -266,3 +266,25 @@ def test_offener_transit_ueber_den_jahreswechsel_bucht_ins_neue_jahr(k, echt):  
     jahr, periode = k["sql"]("SELECT extract(year FROM entry_date)::int - extract(year FROM CURRENT_DATE)::int, period "
                              "FROM domain_erp.journal_entries WHERE tenant_id = :t AND source = 'geldtransit'").one()
     assert jahr == 1 and periode.endswith("-01")
+
+
+def test_endpunkte_uebersicht_abgleich_storno_und_pruefkorb(k, echt):  # noqa: F811
+    from fastapi import HTTPException
+
+    from app.api.v1.endpoints import finance_geldtransit as api
+
+    vorgaenge = _abgeschlossen_mit_transit(k, echt)
+    zur = vorgaenge["zur_bank"]["transitreferenz"]
+    zeile = _bankzeile(k, _auszug(k), "150.00", f"Einzahlung {zur}")
+    nutzer = {"sub": "fibu"}
+    assert {t["transitreferenz"] for t in api.uebersicht(k["t"], k["db"])} >= {zur}
+    assert api.abgleichen(k["t"], k["db"], nutzer) == {"anzahl": 1}
+    with pytest.raises(HTTPException) as fehler:  # schon bestaetigt: nichts mehr offen
+        api.bestaetigen(zur, api.TransitBestaetigung(line_id=zeile), k["t"], k["db"], nutzer)
+    assert fehler.value.status_code in (404, 409, 422)
+    storno = api.stornieren(zur, api.TransitStorno(line_id=zeile, grund="falsch zugeordnet"), k["t"], k["db"], nutzer)
+    assert storno["offen"] == D("150.00")
+    with pytest.raises(HTTPException) as fehler:  # zweites Storno
+        api.stornieren(zur, api.TransitStorno(line_id=zeile, grund="noch einmal"), k["t"], k["db"], nutzer)
+    assert fehler.value.status_code == 404
+    assert api.kontrolle(k["t"], k["db"]) == {"anzahl": 0}  # heute ist nichts fuenf Tage alt

@@ -77,10 +77,7 @@ def bestaetigen(referenz: str, body: Optional[TransitBestaetigung] = None, tenan
         db.commit()
         return ergebnis
     except DomainError as abgelehnt:
-        db.rollback()
-        status = 404 if abgelehnt.__class__.__name__ == "EntityNotFoundError" else (
-            409 if abgelehnt.__class__.__name__ == "ConflictError" else 422)
-        raise HTTPException(status_code=status, detail=str(abgelehnt)) from abgelehnt
+        raise _abgelehnt(db, abgelehnt) from abgelehnt
 
 
 def _abgelehnt(db: Session, abgelehnt: DomainError) -> HTTPException:
