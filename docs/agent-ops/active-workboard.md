@@ -1326,9 +1326,9 @@ Dependabot #475-#478 gebuendelt (Plan 15.12. Paket 4): codecov/codecov-action 3/
 
 Nutzerauftrag 22.12.2026: fiskaly SIGN DE v2 als erster Referenzprovider. Vorhandene Provider-Schicht `app/services/fiscalization` wiederverwendet; fiskaly vertragsgemaess (tx_revision, CASH/NON_CASH, Betraege mit zwei Stellen, Token-Ablauf), TEST/LIVE strikt getrennt (`FISKALY_ENV`, Gegenpruefung `_env`), in Produktion nur LIVE, Konfigurationsfehler sind kein Ausfall, Testbelege gekennzeichnet und nie gebucht, Zertifikatsueberwachung, TSE-Export mit TAR-Pruefung, TSS-Einrichtung (LIVE nur mit Freigabe), Sandbox-E2E mit Workflow `fiskaly-sandbox` (Secrets). Altweg `/admin/pos/tse/*` entfernt. Offen: Sandbox-Zugang des Nutzers (hub.fiskaly.com) als GitHub Secrets, DSFinV-K-Validierung (TSE-04). [Doku](../architecture/pos-fiscalization-providers.md)
 
-## KASSE-GELDTRANSIT-GT01-04-20261223 — zur CI-Abnahme, Claude (M3)
+## KASSE-GELDTRANSIT-GT01-04-20261223 — Kern gemergt (#496), Maske zur CI-Abnahme, Claude (M3)
 
-ADR-FIN-CASH-001 GT-01 bis GT-04: Bargeld zwischen Kasse und Bank je Vorgang mit Transitreferenz `GT-…` (Bewegung, Buchungszeile des Tagesabschlusses). Neue Tabelle `domain_pos.pos_transit_abgleiche` (nur fortgeschrieben, RLS), Dienst `app/services/pos_geldtransit.py`, Fibu-Wege `GET /finance/geldtransit/offen` und `POST /finance/geldtransit/{referenz}/bestaetigen` (Bank gegen Geldtransit zum Buchungstag der Bank; Bankzeile genau einmal; Teilbetraege). Tests `tests/test_pos_geldtransit.py` (8). Offen: Maske fuer den Abgleich in der Fibu (heute ueber die API).
+ADR-FIN-CASH-001 GT-01 bis GT-04: Bargeld zwischen Kasse und Bank je Vorgang mit Transitreferenz `GT-…` (Bewegung, Buchungszeile des Tagesabschlusses). Neue Tabelle `domain_pos.pos_transit_abgleiche` (nur fortgeschrieben, RLS), Dienst `app/services/pos_geldtransit.py`, Fibu-Wege `GET /finance/geldtransit/offen` und `POST /finance/geldtransit/{referenz}/bestaetigen` (Bank gegen Geldtransit zum Buchungstag der Bank; Bankzeile genau einmal; Teilbetraege). Tests `tests/test_pos_geldtransit.py` (8). Maske `finance/geldtransit` (Studio-Liste, Zeilenaktion „Mit Bankzeile bestätigen“; ohne Angabe die eine Bankzeile mit der Referenz) nachgezogen 23.12.
 
 ## KASSE-KARTENVERRECHNUNG-FIBU03-20261223 — erledigt (PR #495 gemergt 23.12.), Claude (M3)
 

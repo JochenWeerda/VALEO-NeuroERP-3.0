@@ -88,8 +88,8 @@ lesend).
   Die Konten lassen sich je Kasse überschreiben (`settings.konten`) und sind mit der Buchhaltung abzustimmen.
 - **Geldtransit:** Jede Bareinzahlung zur Bank und jedes Wechselgeld von der Bank erhält eine Transitreferenz
   (`GT-` und zehn Zeichen), die an der Kassenbewegung und an der Buchungszeile des Tagesabschlusses steht. Sie gehört in
-  den Verwendungszweck bzw. auf den Einzahlungsbeleg. Die Fibu ordnet die Kontoauszugszeile über
-  `/finance/geldtransit/offen` (Vorschläge aus dem Verwendungszweck) dem Vorgang zu; die Bestätigung bucht Bank gegen
+  den Verwendungszweck bzw. auf den Einzahlungsbeleg. Die Fibu ordnet die Kontoauszugszeile in der Maske
+  „Geldtransit Kasse/Bank“ (`finance/geldtransit`, Vorschläge aus dem Verwendungszweck) dem Vorgang zu; die Bestätigung bucht Bank gegen
   Geldtransit zum Buchungstag der Bank. Eine Bankzeile bestätigt genau einmal, Teilbeträge bleiben bis zum Ausgleich
   offen.
 - **Exporte:** DSFinV-K über den Provider (`/pos/dsfinvk/export`). Der TSE-Export (TAR nach BSI TR-03153) wird

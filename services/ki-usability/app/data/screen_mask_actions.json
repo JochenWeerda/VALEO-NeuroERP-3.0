@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1089,
-    "screens_with_actions": 500,
+    "actions": 1091,
+    "screens_with_actions": 501,
     "domains": 52
   },
   "actions": [
@@ -14699,6 +14699,53 @@
       "required_data": [],
       "source": {
         "screenId": "finance/dunning-editor",
+        "actionKey": "export",
+        "commandEndpoint": null,
+        "navigationRoute": null,
+        "command": "list.exportCsv",
+        "method": null,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:finance/geldtransit:bestaetigen",
+      "label": "Mit Bankzeile bestätigen",
+      "description": "Mit Bankzeile bestätigen (finance/geldtransit)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "finance/geldtransit",
+      "intent_phrases": [
+        "Mit Bankzeile bestätigen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "finance/geldtransit",
+        "actionKey": "bestaetigen",
+        "commandEndpoint": "/api/v1/finance/geldtransit/{entity_id}/bestaetigen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "finance.geldtransit.bestaetigen",
+        "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:finance/geldtransit:export",
+      "label": "CSV-Export",
+      "description": "CSV-Export (finance/geldtransit)",
+      "category": "mask-action",
+      "domain": "finance",
+      "mask": "finance/geldtransit",
+      "intent_phrases": [
+        "CSV-Export"
+      ],
+      "required_data": [],
+      "source": {
+        "screenId": "finance/geldtransit",
         "actionKey": "export",
         "commandEndpoint": null,
         "navigationRoute": null,

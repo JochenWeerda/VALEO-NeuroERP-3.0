@@ -70,7 +70,7 @@ class Geldtransit:
         for z in self.db.execute(_SQL_TRANSITE, {"t": self.tenant_id}).mappings():
             betrag, bestaetigt = Decimal(str(z["betrag"])), Decimal(str(z["bestaetigt"]))
             zeilen.append({
-                "bewegung_id": z["id"], "transitreferenz": transitreferenz(z["id"]),
+                "id": transitreferenz(z["id"]), "bewegung_id": z["id"], "transitreferenz": transitreferenz(z["id"]),
                 "richtung": "zur_bank" if z["art"] == "entnahme" else "von_der_bank",
                 "betrag": betrag, "bestaetigt": bestaetigt, "offen": betrag - bestaetigt,
                 "kasse": z["kasse_id"], "datum": z["datum"], "grund": z["grund"]})
@@ -91,13 +91,27 @@ class Geldtransit:
                 for z in zeilen if v["transitreferenz"] in referenzen_im_text(z["reference"], z["remittance_info"])]
         return offen
 
-    def bestaetigen(self, referenz: str, line_id: str) -> dict[str, Any]:
+    def vorschlag(self, referenz: str) -> str:
+        """Die eine ungeklaerte Bankzeile, die die Referenz nennt und den offenen Betrag nicht uebersteigt - nie geraten."""
+        vorgang = next((v for v in self.offene() if v["transitreferenz"] == (referenz or "").strip().upper()), None)
+        if vorgang is None:
+            raise EntityNotFoundError("Offener Transitvorgang", referenz)
+        passend = [v["line_id"] for v in vorgang["vorschlaege"] if abs(v["betrag"]) <= vorgang["offen"]]
+        if len(passend) != 1:
+            raise ValidationFailedError(
+                f"{vorgang['transitreferenz']}: " + ("keine Bankzeile nennt die Referenz - Kontoauszugszeile angeben."
+                                                     if not passend else
+                                                     f"{len(passend)} Bankzeilen nennen die Referenz - eine angeben."))
+        return passend[0]
+
+    def bestaetigen(self, referenz: str, line_id: str | None = None) -> dict[str, Any]:
         """Kontoauszugszeile einem Transitvorgang zuordnen und Bank gegen Geldtransit buchen (GT-03: genau einmal).
         Ohne Commit: der Aufrufer schreibt Buchung, Abgleich und Bankzeile gemeinsam fest."""
         from app.finance.zahlungsbuchung import bankkonto_des_auszugs, geldtransitkonto
         from app.services.finance_transaction_service import FinanceTransactionService
 
         referenz = (referenz or "").strip().upper()
+        line_id = line_id or self.vorschlag(referenz)
         vorgang = next((v for v in self.vorgaenge() if v["transitreferenz"] == referenz), None)
         if vorgang is None:
             raise EntityNotFoundError("Transitvorgang", referenz)

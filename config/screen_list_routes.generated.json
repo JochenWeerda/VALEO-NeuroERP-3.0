@@ -289,6 +289,7 @@
     "finance/datev-export": "/finance/datev-export",
     "finance/debitoren/new": "/finance/debitoren",
     "finance/dunning-editor": "/finance/dunning-editor",
+    "finance/geldtransit": "/finance/geldtransit",
     "finance/kasse": "/finance/kasse",
     "finance/lastschriften-debitoren": "/finance/lastschriften-debitoren",
     "finance/nebenbuch-abstimmung": "/finance/nebenbuch-abstimmung",

@@ -5742,6 +5742,17 @@
       "studio_draft_clean": true,
       "version": "1.0.0"
     },
+    "finance/geldtransit": {
+      "definition_hash": "5d1ee03e708329a16967bdaf2b6233394757d4bad02932cc9781244d8514a43a",
+      "gates_passed": [
+        "A",
+        "B",
+        "C",
+        "E"
+      ],
+      "studio_draft_clean": true,
+      "version": "1.0.0"
+    },
     "finance/kasse": {
       "definition_hash": "9a86a3aa6b5f037d0d05c7be8c60ba5f3009a7662a7d69fba42c00c4d3e987d5",
       "gates_passed": [
