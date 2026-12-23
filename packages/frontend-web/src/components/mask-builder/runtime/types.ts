@@ -14,6 +14,8 @@ export interface FilterValue {
   value: unknown
   /** human-readable label for filter chips */
   label?: string
+  /** chip label of the field when it is no visible column (filter taken over from the address bar) */
+  fieldLabel?: string
 }
 
 /** Machine-readable filter structure — both human UI chips and agent queries derive from this */

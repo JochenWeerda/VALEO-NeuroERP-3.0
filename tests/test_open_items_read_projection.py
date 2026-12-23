@@ -109,6 +109,7 @@ def test_list_applies_shared_filters_count_offset_and_stable_order():
         konto_typ="debitoren",
         op_status=None,
         konto_nr=None,
+        kunde_id=None,
         search="Kunde",
         limit=2,
         offset=4,
@@ -148,6 +149,7 @@ def test_only_open_uses_only_open_amount_when_status_column_is_unavailable():
         konto_typ=None,
         op_status=None,
         konto_nr=None,
+        kunde_id=None,
         search=None,
         limit=500,
         offset=0,
@@ -199,3 +201,30 @@ def test_list_query_constraints_reject_out_of_range_values(field, value):
     query = parameter.default
     with pytest.raises(ValidationError):
         TypeAdapter(Annotated[parameter.annotation, *query.metadata]).validate_python(value)
+
+
+def test_kundenfilter_aus_der_kundenakte_trifft_nur_die_posten_des_kunden():
+    """Sprung Kundenakte -> OP-Liste (23.12.2026): exakter Vergleich auf kunde_id, gebunden, nie ILIKE."""
+    from app.api.v1.endpoints.open_items import list_open_items
+
+    db = _DB(total=1, rows=[_row()], columns={"kunde_id", "konto_typ", "offen", "op_status"})
+    _call_sync_endpoint(list_open_items(
+        tenant_id="tenant-a", konto_typ="debitoren", op_status=None, konto_nr=None, kunde_id="customer-1",
+        search=None, limit=500, offset=0, only_open=False, db=db,
+    ))
+    sql, params = db.calls[1]
+    assert "kunde_id::text = :kunde_id" in sql
+    assert params["kunde_id"] == "customer-1"
+
+
+def test_kundenfilter_ohne_kundenspalte_liefert_nichts_statt_alles():
+    from app.api.v1.endpoints.open_items import list_open_items
+
+    db = _DB(total=0, rows=[], columns={"offen"})
+    _call_sync_endpoint(list_open_items(
+        tenant_id="tenant-a", konto_typ=None, op_status=None, konto_nr=None, kunde_id="customer-1",
+        search=None, limit=500, offset=0, only_open=False, db=db,
+    ))
+    sql, params = db.calls[1]
+    assert "FALSE" in sql
+    assert "kunde_id" not in params

@@ -105,8 +105,20 @@ class RoleFocus(Contract):
     options: list[RoleFocusOption] = Field(min_length=1, max_length=8)
     defaultKey: Key = "all"
 
+class UrlFilter(Contract):
+    """Uebernahme eines Filters aus der Adresszeile (Sprung aus einer anderen Maske, z. B. Kundenakte -> OP-Liste).
+
+    Filtert exakt (``eq``) auf ``field``; ``labelParam`` traegt den lesbaren Wert fuer den Filterchip. Das Feld muss
+    die Listenquelle liefern, es muss keine sichtbare Spalte sein (eine Kunden-ID gehoert nicht in die Tabelle).
+    """
+    param: Key
+    field: Key
+    label: Text
+    labelParam: Key | None = None
+
 class ListExperience(Contract):
     roleFocus: RoleFocus | None = None
+    urlFilters: list[UrlFilter] = Field(default_factory=list, max_length=4)
     presets: list[ListPreset] = Field(default_factory=list, max_length=8)
     searchFields: list[Key] = Field(min_length=1, max_length=100)
     aggregates: list[Aggregate] = Field(max_length=100)
@@ -127,6 +139,10 @@ class ListExperience(Contract):
             for option in self.roleFocus.options:
                 if option.insightLineKeys is not None and (len(set(option.insightLineKeys)) != len(option.insightLineKeys) or not set(option.insightLineKeys) <= set(insight_keys)):
                     raise ValueError("unknown role focus insight")
+        url_params = [entry.param for entry in self.urlFilters] + [
+            entry.labelParam for entry in self.urlFilters if entry.labelParam]
+        if len(set(url_params)) != len(url_params):
+            raise ValueError("duplicate url filter param")
         preset_keys = [entry.key for entry in self.presets]
         if len(set(preset_keys)) != len(preset_keys):
             raise ValueError("duplicate preset key")

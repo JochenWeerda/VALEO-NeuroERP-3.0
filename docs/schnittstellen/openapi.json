@@ -323163,6 +323163,25 @@
             }
           },
           {
+            "description": "Nur Posten dieses Kunden (Sprung aus der Kundenakte)",
+            "in": "query",
+            "name": "kunde_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Nur Posten dieses Kunden (Sprung aus der Kundenakte)",
+              "title": "Kunde Id"
+            }
+          },
+          {
             "in": "query",
             "name": "search",
             "required": false,

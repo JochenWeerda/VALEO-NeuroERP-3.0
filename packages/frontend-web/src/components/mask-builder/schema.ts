@@ -610,6 +610,8 @@ export interface ListExperience {
   /** View context only; never grants permissions or filters business records. */
   roleFocus?: { options: { key: string; label: string; description?: string; insightLineKeys?: string[] }[]; defaultKey?: string }
   presets?: ListPreset[]
+  /** Filter taken over from the address bar (jump from another mask); exact match on ``field``. */
+  urlFilters?: { param: string; field: string; label: string; labelParam?: string }[]
   searchFields: string[]
   aggregates: { key: string; label: string; kind?: 'count' | 'sum'; field?: string; format?: 'currency'; currencyField?: string; conditions: { field: string; op: 'eq' | 'neq'; value: string }[] }[]
   export: { filenamePrefix: string; delimiter: ';'; columns: { key: string; label: string }[] }
@@ -846,6 +848,14 @@ export function validateScreenDefinition(screen: ScreenDefinition): string[] {
           && (p.completionValues === undefined || (p.kind === 'date' && Array.isArray(p.completionValues) && p.completionValues.length > 0 && p.completionValues.length <= 20 && p.completionValues.every(str))))
         && new Set(x.presets.map(p => p.key)).size === x.presets.length
         && (!x.presets.length || screen.tables?.[0]?.serverPagination !== true)
+    }
+    if (valid && x.urlFilters !== undefined) {
+      const params = Array.isArray(x.urlFilters) ? x.urlFilters.flatMap(f => obj(f) ? [f.param, ...(f.labelParam ? [f.labelParam] : [])] : []) : []
+      valid = Array.isArray(x.urlFilters) && x.urlFilters.length <= 4
+        && x.urlFilters.every(f => obj(f) && key(f.param) && key(f.field) && str(f.label)
+          && (f.labelParam === undefined || key(f.labelParam))
+          && Object.keys(f).every(k => ['param', 'field', 'label', 'labelParam'].includes(k)))
+        && new Set(params).size === params.length
     }
     const columns = new Set((screen.tables?.[0]?.columns ?? []).map(column => column.key))
     if (valid) valid = screen.mode === 'list' && columns.size > 0
