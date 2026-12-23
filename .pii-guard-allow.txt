@@ -2,3 +2,5 @@
 # NUR fuer nachweislich anonyme/synthetische Testdaten. Jede Zeile im Commit begruenden.
 # Beispiel:
 #   tests/fixtures/synthetic_customers_anonymized.json
+# TSE-04: synthetische DSFinV-K-Golden-Fixtures (Firma "Musterhof eG", erfundene Steuernummer, keine Person)
+tests/fixtures/dsfinvk/**
