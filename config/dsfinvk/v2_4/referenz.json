@@ -1,0 +1,1585 @@
+{
+  "version": "2.4",
+  "quelle": "https://www.bzst.de/SharedDocs/Downloads/DE/Aussenpruefung/dsfinv_k_v_2_4.zip",
+  "stand": "Januar 2024 (Beschreibung 20231215_DSFinV_K_2_4.pdf)",
+  "sammlung_sha256": "efd6816f95d86d773015c38e8a80fd0c9eca1bc2bba9968b900cfd9564e7b1a7",
+  "index_sha256": "d0b1fed31a50dc6370d7a54528034a1e0ac2f982f82e3c0a9250a15c64c85160",
+  "dtd_sha256": "af3d4c5a19e991f2d8c53995bc708680bbd7ff9326fde539c55b7e2c63f848a2",
+  "hinweis": "Erzeugt von scripts/dsfinvk_referenz.py aus der amtlichen index.xml; nicht von Hand aendern.",
+  "tabellen": [
+    {
+      "datei": "cashpointclosing.csv",
+      "name": "Stamm_Abschluss",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "Z_BUCHUNGSTAG",
+          "beschreibung": "Vom Erstellungsdatum abweichender Verbuchungstag",
+          "typ": "text",
+          "max_laenge": 25
+        },
+        {
+          "name": "TAXONOMIE_VERSION",
+          "beschreibung": "Version der DFKA-Taxonomie-Kasse",
+          "typ": "text",
+          "max_laenge": 10
+        },
+        {
+          "name": "Z_START_ID",
+          "beschreibung": "Erste BON_ID im Abschluss",
+          "typ": "text",
+          "max_laenge": 40
+        },
+        {
+          "name": "Z_ENDE_ID",
+          "beschreibung": "Letzte BON_ID im Abschluss",
+          "typ": "text",
+          "max_laenge": 40
+        },
+        {
+          "name": "NAME",
+          "beschreibung": "Name des Unternehmens",
+          "typ": "text",
+          "max_laenge": 60
+        },
+        {
+          "name": "STRASSE",
+          "beschreibung": "Straße",
+          "typ": "text",
+          "max_laenge": 60
+        },
+        {
+          "name": "PLZ",
+          "beschreibung": "Postleitzahl",
+          "typ": "text",
+          "max_laenge": 10
+        },
+        {
+          "name": "ORT",
+          "beschreibung": "Ort",
+          "typ": "text",
+          "max_laenge": 62
+        },
+        {
+          "name": "LAND",
+          "beschreibung": "Land",
+          "typ": "text",
+          "max_laenge": 3
+        },
+        {
+          "name": "STNR",
+          "beschreibung": "Steuernummer des Unternehmens",
+          "typ": "text",
+          "max_laenge": 20
+        },
+        {
+          "name": "USTID",
+          "beschreibung": "USTID",
+          "typ": "text",
+          "max_laenge": 15
+        },
+        {
+          "name": "Z_SE_ZAHLUNGEN",
+          "beschreibung": "Summe aller Zahlungen",
+          "typ": "numerisch",
+          "nachkommastellen": 2
+        },
+        {
+          "name": "Z_SE_BARZAHLUNGEN",
+          "beschreibung": "Summe aller Barzahlungen",
+          "typ": "numerisch",
+          "nachkommastellen": 2
+        }
+      ]
+    },
+    {
+      "datei": "location.csv",
+      "name": "Stamm_Orte",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "LOC_NAME",
+          "beschreibung": "Name des Standortes",
+          "typ": "text",
+          "max_laenge": 60
+        },
+        {
+          "name": "LOC_STRASSE",
+          "beschreibung": "Straße",
+          "typ": "text",
+          "max_laenge": 60
+        },
+        {
+          "name": "LOC_PLZ",
+          "beschreibung": "Postleitzahl",
+          "typ": "text",
+          "max_laenge": 10
+        },
+        {
+          "name": "LOC_ORT",
+          "beschreibung": "Ort",
+          "typ": "text",
+          "max_laenge": 62
+        },
+        {
+          "name": "LOC_LAND",
+          "beschreibung": "Land",
+          "typ": "text",
+          "max_laenge": 3
+        },
+        {
+          "name": "LOC_USTID",
+          "beschreibung": "USTID",
+          "typ": "text",
+          "max_laenge": 15
+        }
+      ]
+    },
+    {
+      "datei": "cashregister.csv",
+      "name": "Stamm_Kassen",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "KASSE_BRAND",
+          "beschreibung": "Marke der Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "KASSE_MODELL",
+          "beschreibung": "Modellbezeichnung",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "KASSE_SERIENNR",
+          "beschreibung": "Seriennummer der Kasse",
+          "typ": "text",
+          "max_laenge": 70
+        },
+        {
+          "name": "KASSE_SW_BRAND",
+          "beschreibung": "Markenbezeichnung der Software",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "KASSE_SW_VERSION",
+          "beschreibung": "Version der Software",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "KASSE_BASISWAEH_CODE",
+          "beschreibung": "Basiswährung der Kasse",
+          "typ": "text",
+          "max_laenge": 3
+        },
+        {
+          "name": "KEINE_UST_ZUORDNUNG",
+          "beschreibung": "UmsatzsteuerNichtErmittelbar (bei späterem Zahlungseingang)",
+          "typ": "text",
+          "max_laenge": 1
+        }
+      ]
+    },
+    {
+      "datei": "slaves.csv",
+      "name": "Stamm_Terminals",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "TERMINAL_ID",
+          "beschreibung": "ID des Terminals",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "TERMINAL_BRAND",
+          "beschreibung": "Marke der Terminals",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "TERMINAL_MODELL",
+          "beschreibung": "Modellbezeichnung des Terminals",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "TERMINAL_SERIENNR",
+          "beschreibung": "Seriennummer des Terminals",
+          "typ": "text",
+          "max_laenge": 70
+        },
+        {
+          "name": "TERMINAL_SW_BRAND",
+          "beschreibung": "Markenbezeichnung der Software",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "TERMINAL_SW_VERSION",
+          "beschreibung": "Version der Software",
+          "typ": "text",
+          "max_laenge": 50
+        }
+      ]
+    },
+    {
+      "datei": "pa.csv",
+      "name": "Stamm_Agenturen",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "AGENTUR_ID",
+          "beschreibung": "ID der Agentur",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "AGENTUR_NAME",
+          "beschreibung": "Name des Auftraggebers",
+          "typ": "text",
+          "max_laenge": 60
+        },
+        {
+          "name": "AGENTUR_STRASSE",
+          "beschreibung": "Straße",
+          "typ": "text",
+          "max_laenge": 60
+        },
+        {
+          "name": "AGENTUR_PLZ",
+          "beschreibung": "Postleitzahl",
+          "typ": "text",
+          "max_laenge": 10
+        },
+        {
+          "name": "AGENTUR_ORT",
+          "beschreibung": "Ort",
+          "typ": "text",
+          "max_laenge": 62
+        },
+        {
+          "name": "AGENTUR_LAND",
+          "beschreibung": "Land",
+          "typ": "text",
+          "max_laenge": 3
+        },
+        {
+          "name": "AGENTUR_STNR",
+          "beschreibung": "Steuernummer des Auftraggebers",
+          "typ": "text",
+          "max_laenge": 20
+        },
+        {
+          "name": "AGENTUR_USTID",
+          "beschreibung": "USTID des Auftraggebers",
+          "typ": "text",
+          "max_laenge": 15
+        }
+      ]
+    },
+    {
+      "datei": "tse.csv",
+      "name": "Stamm_TSE",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "TSE_ID",
+          "beschreibung": "ID der TSE - wird nur zur Referenzierung innerhalb eines Kassenabschlusses verwendet",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "TSE_SERIAL",
+          "beschreibung": "Seriennummer der TSE (Entspricht laut TR-03153 Abschnitt 7.5. dem Hashwert des im Zertifikat enthaltenen Schlüssels in Octet-String-Darstellung)",
+          "typ": "text",
+          "max_laenge": 68
+        },
+        {
+          "name": "TSE_SIG_ALGO",
+          "beschreibung": "Der von der TSE verwendete Signaturalgo-rithmus",
+          "typ": "text",
+          "max_laenge": 21
+        },
+        {
+          "name": "TSE_ZEITFORMAT",
+          "beschreibung": "Das von der TSE verwendete Format für die Log-Time - 'unixTime', 'utcTime' = YYMMDDhhmmZ, 'utcTimeWithSeconds' = YYMMDDhhmmssZ, 'generalizedTime' = YYYYMMDDhhmmssZ, 'generalizedTimeWithMilliseconds' = YYYYMMDDhhmmss.fffZ",
+          "typ": "text",
+          "max_laenge": 31
+        },
+        {
+          "name": "TSE_PD_ENCODING",
+          "beschreibung": "Das Text-Encoding der ProcessData (UTF-8 oder ASCII)",
+          "typ": "text",
+          "max_laenge": 5
+        },
+        {
+          "name": "TSE_PUBLIC_KEY",
+          "beschreibung": "Öffentlicher Schlüssel - extrahiert aus dem Zertifikat der TSE - in base64-Codierung",
+          "typ": "text",
+          "max_laenge": 512
+        },
+        {
+          "name": "TSE_ZERTIFIKAT_I",
+          "beschreibung": "Erste 1000 Zeichen des base64-codierten Zertifikats der TSE (in base64-Codierung)",
+          "typ": "text",
+          "max_laenge": 1000
+        },
+        {
+          "name": "TSE_ZERTIFIKAT_II",
+          "beschreibung": "Ggf. Rest des base64-codierten Zertifikats der TSE (in base64-Codierung)",
+          "typ": "text",
+          "max_laenge": 1000
+        }
+      ]
+    },
+    {
+      "datei": "vat.csv",
+      "name": "Stamm_USt",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "UST_SCHLUESSEL",
+          "beschreibung": "ID des Umsatzsteuersatzes",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "UST_SATZ",
+          "beschreibung": "Prozentsatz",
+          "typ": "numerisch",
+          "nachkommastellen": 2
+        },
+        {
+          "name": "UST_BESCHR",
+          "beschreibung": "Beschreibung",
+          "typ": "text",
+          "max_laenge": 55
+        }
+      ]
+    },
+    {
+      "datei": "businesscases.csv",
+      "name": "Z_GV_Typ",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "GV_TYP",
+          "beschreibung": "Geschäftsvorfall-Art",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "GV_NAME",
+          "beschreibung": "Name des Geschäftsvorfalls",
+          "typ": "text",
+          "max_laenge": 40
+        },
+        {
+          "name": "AGENTUR_ID",
+          "beschreibung": "ID der Agentur",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "UST_SCHLUESSEL",
+          "beschreibung": "ID des USt-Satzes",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "Z_UMS_BRUTTO",
+          "beschreibung": "Bruttoumsatz",
+          "typ": "numerisch",
+          "nachkommastellen": 5
+        },
+        {
+          "name": "Z_UMS_NETTO",
+          "beschreibung": "Nettoumsatz",
+          "typ": "numerisch",
+          "nachkommastellen": 5
+        },
+        {
+          "name": "Z_UST",
+          "beschreibung": "Umsatzsteuer",
+          "typ": "numerisch",
+          "nachkommastellen": 5
+        }
+      ]
+    },
+    {
+      "datei": "payment.csv",
+      "name": "Z_Zahlart",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "ZAHLART_TYP",
+          "beschreibung": "Typ der Zahlart",
+          "typ": "text",
+          "max_laenge": 25
+        },
+        {
+          "name": "ZAHLART_NAME",
+          "beschreibung": "Name der Zahlart",
+          "typ": "text",
+          "max_laenge": 60
+        },
+        {
+          "name": "Z_ZAHLART_BETRAG",
+          "beschreibung": "Betrag",
+          "typ": "numerisch",
+          "nachkommastellen": 2
+        }
+      ]
+    },
+    {
+      "datei": "cash_per_currency.csv",
+      "name": "Z_Waehrungen",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "ZAHLART_WAEH",
+          "beschreibung": "Währung",
+          "typ": "text",
+          "max_laenge": 3
+        },
+        {
+          "name": "ZAHLART_BETRAG_WAEH",
+          "beschreibung": "Betrag",
+          "typ": "numerisch",
+          "nachkommastellen": 2
+        }
+      ]
+    },
+    {
+      "datei": "transactions.csv",
+      "name": "Bonkopf",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "BON_ID",
+          "beschreibung": "Vorgangs-ID",
+          "typ": "text",
+          "max_laenge": 40
+        },
+        {
+          "name": "BON_NR",
+          "beschreibung": "Bonnummer",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "BON_TYP",
+          "beschreibung": "Bontyp",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "BON_NAME",
+          "beschreibung": "Zusatz-Beschreibung zum Bontyp",
+          "typ": "text",
+          "max_laenge": 60
+        },
+        {
+          "name": "TERMINAL_ID",
+          "beschreibung": "ID des Erfassungsterminals",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "BON_STORNO",
+          "beschreibung": "Storno-Kennzeichen",
+          "typ": "text",
+          "max_laenge": 1
+        },
+        {
+          "name": "BON_START",
+          "beschreibung": "Zeitpunkt des Vorgangsstarts",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "BON_ENDE",
+          "beschreibung": "Zeitpunkt der Vorgangsbeendigung",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "BEDIENER_ID",
+          "beschreibung": "Bediener-ID",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "BEDIENER_NAME",
+          "beschreibung": "Bediener-Name",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "UMS_BRUTTO",
+          "beschreibung": "Brutto-Gesamtumsatz",
+          "typ": "numerisch",
+          "nachkommastellen": 2
+        },
+        {
+          "name": "KUNDE_NAME",
+          "beschreibung": "Name des Leistungsempfängers",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "KUNDE_ID",
+          "beschreibung": "Kundennummer des Leistungsempfängers",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "KUNDE_TYP",
+          "beschreibung": "Art des Leistungsempfängers (z. B. Mitarbeiter)",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "KUNDE_STRASSE",
+          "beschreibung": "Straße und Hausnummer des Leistungsempfängers",
+          "typ": "text",
+          "max_laenge": 60
+        },
+        {
+          "name": "KUNDE_PLZ",
+          "beschreibung": "PLZ des Leistungsempfängers",
+          "typ": "text",
+          "max_laenge": 10
+        },
+        {
+          "name": "KUNDE_ORT",
+          "beschreibung": "Ort des Leistungsempfängers",
+          "typ": "text",
+          "max_laenge": 62
+        },
+        {
+          "name": "KUNDE_LAND",
+          "beschreibung": "Land des Leistungsempfängers",
+          "typ": "text",
+          "max_laenge": 3
+        },
+        {
+          "name": "KUNDE_USTID",
+          "beschreibung": "UStID des Leistungsempfängers",
+          "typ": "text",
+          "max_laenge": 15
+        },
+        {
+          "name": "BON_NOTIZ",
+          "beschreibung": "Zusätzliche Informationen zum Bonkopf",
+          "typ": "text",
+          "max_laenge": 255
+        }
+      ]
+    },
+    {
+      "datei": "datapayment.csv",
+      "name": "Bonkopf_Zahlarten",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "BON_ID",
+          "beschreibung": "Vorgangs-ID",
+          "typ": "text",
+          "max_laenge": 40
+        },
+        {
+          "name": "ZAHLART_TYP",
+          "beschreibung": "Typ der Zahlart",
+          "typ": "text",
+          "max_laenge": 25
+        },
+        {
+          "name": "ZAHLART_NAME",
+          "beschreibung": "Name der Zahlart",
+          "typ": "text",
+          "max_laenge": 60
+        },
+        {
+          "name": "ZAHLWAEH_CODE",
+          "beschreibung": "Währungscode",
+          "typ": "text",
+          "max_laenge": 3
+        },
+        {
+          "name": "ZAHLWAEH_BETRAG",
+          "beschreibung": "Betrag in Fremdwährung",
+          "typ": "numerisch",
+          "nachkommastellen": 2
+        },
+        {
+          "name": "BASISWAEH_BETRAG",
+          "beschreibung": "Betrag in Basiswährung (i.d.R. EUR)",
+          "typ": "numerisch",
+          "nachkommastellen": 2
+        }
+      ]
+    },
+    {
+      "datei": "lines.csv",
+      "name": "Bonpos",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "BON_ID",
+          "beschreibung": "Vorgangs-ID",
+          "typ": "text",
+          "max_laenge": 40
+        },
+        {
+          "name": "POS_ZEILE",
+          "beschreibung": "Zeilennummer",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "GUTSCHEIN_NR",
+          "beschreibung": "Gutschein-Nr.",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "ARTIKELTEXT",
+          "beschreibung": "Artikeltext",
+          "typ": "text",
+          "max_laenge": 255
+        },
+        {
+          "name": "POS_TERMINAL_ID",
+          "beschreibung": "ID des POS-Terminals",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "GV_TYP",
+          "beschreibung": "Geschäftsvorfall-Art",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "GV_NAME",
+          "beschreibung": "Name des Geschäftsvorfalls",
+          "typ": "text",
+          "max_laenge": 40
+        },
+        {
+          "name": "INHAUS",
+          "beschreibung": "Verzehr an Ort und Stelle",
+          "typ": "text",
+          "max_laenge": 1
+        },
+        {
+          "name": "P_STORNO",
+          "beschreibung": "Positionsstorno-Kennzeichnung",
+          "typ": "text",
+          "max_laenge": 1
+        },
+        {
+          "name": "AGENTUR_ID",
+          "beschreibung": "ID der Agentur",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "ART_NR",
+          "beschreibung": "Artikelnummer",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "GTIN",
+          "beschreibung": "GTIN",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "WARENGR_ID",
+          "beschreibung": "Warengruppen-ID",
+          "typ": "text",
+          "max_laenge": 40
+        },
+        {
+          "name": "WARENGR",
+          "beschreibung": "Bezeichnung Warengruppe",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "MENGE",
+          "beschreibung": "Menge",
+          "typ": "numerisch",
+          "nachkommastellen": 3
+        },
+        {
+          "name": "FAKTOR",
+          "beschreibung": "Faktor, z. B. Gebindegrößen",
+          "typ": "numerisch",
+          "nachkommastellen": 3
+        },
+        {
+          "name": "EINHEIT",
+          "beschreibung": "Maßeinheit, z. B. kg, Liter oder Stück",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "STK_BR",
+          "beschreibung": "Preis pro Einheit inkl. USt",
+          "typ": "numerisch",
+          "nachkommastellen": 5
+        }
+      ]
+    },
+    {
+      "datei": "itemamounts.csv",
+      "name": "Bonpos_Preisfindung",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "BON_ID",
+          "beschreibung": "Vorgangs-ID",
+          "typ": "text",
+          "max_laenge": 40
+        },
+        {
+          "name": "POS_ZEILE",
+          "beschreibung": "Zeilennummer",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "TYP",
+          "beschreibung": "Basispreis, Rabatt oder Zuschlag",
+          "typ": "text",
+          "max_laenge": 20
+        },
+        {
+          "name": "UST_SCHLUESSEL",
+          "beschreibung": "ID des USt-Satzes",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "PF_BRUTTO",
+          "beschreibung": "Bruttoumsatz",
+          "typ": "numerisch",
+          "nachkommastellen": 5
+        },
+        {
+          "name": "PF_NETTO",
+          "beschreibung": "Nettoumsatz",
+          "typ": "numerisch",
+          "nachkommastellen": 5
+        },
+        {
+          "name": "PF_UST",
+          "beschreibung": "Umsatzsteuer",
+          "typ": "numerisch",
+          "nachkommastellen": 5
+        }
+      ]
+    },
+    {
+      "datei": "subitems.csv",
+      "name": "Bonpos_Zusatzinfo",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "BON_ID",
+          "beschreibung": "Vorgangs-ID",
+          "typ": "text",
+          "max_laenge": 40
+        },
+        {
+          "name": "POS_ZEILE",
+          "beschreibung": "Zeilennummer",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "ZI_ART_NR",
+          "beschreibung": "Artikelnummer",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "ZI_GTIN",
+          "beschreibung": "GTIN",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "ZI_NAME",
+          "beschreibung": "Artikelbezeichnung",
+          "typ": "text",
+          "max_laenge": 60
+        },
+        {
+          "name": "ZI_WARENGR_ID",
+          "beschreibung": "Warengruppen-ID",
+          "typ": "text",
+          "max_laenge": 40
+        },
+        {
+          "name": "ZI_WARENGR",
+          "beschreibung": "Bezeichnung Warengruppe",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "ZI_MENGE",
+          "beschreibung": "Menge",
+          "typ": "numerisch",
+          "nachkommastellen": 3
+        },
+        {
+          "name": "ZI_FAKTOR",
+          "beschreibung": "Faktor, z. B. Gebindegrößen",
+          "typ": "numerisch",
+          "nachkommastellen": 3
+        },
+        {
+          "name": "ZI_EINHEIT",
+          "beschreibung": "Maßeinheit, z. B. kg, Liter oder Stück",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "ZI_UST_SCHLUESSEL",
+          "beschreibung": "ID USt-Satz des Basispreises",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "ZI_BASISPREIS_BRUTTO",
+          "beschreibung": "Basispreis brutto",
+          "typ": "numerisch",
+          "nachkommastellen": 5
+        },
+        {
+          "name": "ZI_BASISPREIS_NETTO",
+          "beschreibung": "Basispreis netto",
+          "typ": "numerisch",
+          "nachkommastellen": 5
+        },
+        {
+          "name": "ZI_BASISPREIS_UST",
+          "beschreibung": "Basispreis USt",
+          "typ": "numerisch",
+          "nachkommastellen": 5
+        }
+      ]
+    },
+    {
+      "datei": "transactions_tse.csv",
+      "name": "TSE_Transaktionen",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "BON_ID",
+          "beschreibung": "Vorgangs-ID",
+          "typ": "text",
+          "max_laenge": 40
+        },
+        {
+          "name": "TSE_ID",
+          "beschreibung": "Die Id der für eine Transaktion verwendeten TSE",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "TSE_TANR",
+          "beschreibung": "Die Transaktionsnummer der TSE-Transaktion",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "TSE_TA_START",
+          "beschreibung": "Die Log-Time der StartTransaction-Operation",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "TSE_TA_ENDE",
+          "beschreibung": "Die Log-Time der FinishTransaction-Operation",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "TSE_TA_VORGANGSART",
+          "beschreibung": "Der processType der FinishTransaction-Operation",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "TSE_TA_SIGZ",
+          "beschreibung": "Der Signaturzähler der FinishTransaction-Operation",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "TSE_TA_SIG",
+          "beschreibung": "Die Signatur der FinishTransaction-Operation",
+          "typ": "text",
+          "max_laenge": 512
+        },
+        {
+          "name": "TSE_TA_FEHLER",
+          "beschreibung": "Beschreibung des TSE-Ausfalls oder Fehlers",
+          "typ": "text",
+          "max_laenge": 200
+        },
+        {
+          "name": "TSE_VORGANGSDATEN",
+          "beschreibung": "An die zertifizierte technische Sicherheitseinrichtung übergebene Daten des Vorgangs (optional)",
+          "typ": "text",
+          "max_laenge": 1000
+        }
+      ]
+    },
+    {
+      "datei": "transactions_vat.csv",
+      "name": "Bonkopf_USt",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "BON_ID",
+          "beschreibung": "Vorgangs-ID",
+          "typ": "text",
+          "max_laenge": 40
+        },
+        {
+          "name": "UST_SCHLUESSEL",
+          "beschreibung": "ID des USt-Satzes",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "BON_BRUTTO",
+          "beschreibung": "Bruttoumsatz",
+          "typ": "numerisch",
+          "nachkommastellen": 5
+        },
+        {
+          "name": "BON_NETTO",
+          "beschreibung": "Nettoumsatz",
+          "typ": "numerisch",
+          "nachkommastellen": 5
+        },
+        {
+          "name": "BON_UST",
+          "beschreibung": "Umsatzsteuer",
+          "typ": "numerisch",
+          "nachkommastellen": 5
+        }
+      ]
+    },
+    {
+      "datei": "lines_vat.csv",
+      "name": "Bonpos_USt",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "BON_ID",
+          "beschreibung": "Vorgangs-ID",
+          "typ": "text",
+          "max_laenge": 40
+        },
+        {
+          "name": "POS_ZEILE",
+          "beschreibung": "Zeilennummer",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "UST_SCHLUESSEL",
+          "beschreibung": "ID des USt-Satzes",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "POS_BRUTTO",
+          "beschreibung": "Bruttoumsatz",
+          "typ": "numerisch",
+          "nachkommastellen": 5
+        },
+        {
+          "name": "POS_NETTO",
+          "beschreibung": "Nettoumsatz",
+          "typ": "numerisch",
+          "nachkommastellen": 5
+        },
+        {
+          "name": "POS_UST",
+          "beschreibung": "Umsatzsteuer",
+          "typ": "numerisch",
+          "nachkommastellen": 5
+        }
+      ]
+    },
+    {
+      "datei": "allocation_groups.csv",
+      "name": "Bonkopf_AbrKreis",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "BON_ID",
+          "beschreibung": "Vorgangs-ID",
+          "typ": "text",
+          "max_laenge": 40
+        },
+        {
+          "name": "ABRECHNUNGSKREIS",
+          "beschreibung": "z. B. Tischnummer",
+          "typ": "text",
+          "max_laenge": 50
+        }
+      ]
+    },
+    {
+      "datei": "references.csv",
+      "name": "Bon_Referenzen",
+      "utf8": true,
+      "dezimalzeichen": ",",
+      "tausenderzeichen": ".",
+      "erste_datenzeile": 2,
+      "spaltentrenner": ";",
+      "satztrenner": "\r\n",
+      "textbegrenzer": "\"",
+      "spalten": [
+        {
+          "name": "Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "Z_ERSTELLUNG",
+          "beschreibung": "Zeitpunkt des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "BON_ID",
+          "beschreibung": "Vorgangs-ID",
+          "typ": "text",
+          "max_laenge": 40
+        },
+        {
+          "name": "POS_ZEILE",
+          "beschreibung": "Zeilennummer des referenzierenden Vorgangs (nicht bei Verweis aus einem Bonkopf heraus)",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "REF_TYP",
+          "beschreibung": "Art der Referenz",
+          "typ": "text",
+          "max_laenge": 20
+        },
+        {
+          "name": "REF_NAME",
+          "beschreibung": "Beschreibung bei Art “ExterneSonstige”",
+          "typ": "text",
+          "max_laenge": 40
+        },
+        {
+          "name": "REF_DATUM",
+          "beschreibung": "Datum des Kassenabschlusses",
+          "typ": "text",
+          "max_laenge": 30
+        },
+        {
+          "name": "REF_Z_KASSE_ID",
+          "beschreibung": "ID der (Abschluss-) Kasse",
+          "typ": "text",
+          "max_laenge": 50
+        },
+        {
+          "name": "REF_Z_NR",
+          "beschreibung": "Nr. des Kassenabschlusses",
+          "typ": "numerisch",
+          "nachkommastellen": 0
+        },
+        {
+          "name": "REF_BON_ID",
+          "beschreibung": "Vorgangs-ID",
+          "typ": "text",
+          "max_laenge": 40
+        }
+      ]
+    }
+  ]
+}

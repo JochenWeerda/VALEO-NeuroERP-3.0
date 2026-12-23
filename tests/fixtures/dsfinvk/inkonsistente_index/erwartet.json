@@ -1,0 +1,16 @@
+{
+  "fall": "inkonsistente_index",
+  "beschreibung": "index.xml des Exports: Spalte BON_NOTIZ umbenannt",
+  "datensatz": "TSE04-DS-01",
+  "dsfinvk_check": {
+    "valid": false,
+    "codes": [
+      "index_inkonsistent"
+    ]
+  },
+  "vorpruefung": {
+    "bestanden": true,
+    "klassen": []
+  },
+  "hinweis": "Die Vorpruefung des ERP liest die index.xml des Exports nicht; nur dsfinvk-check gleicht sie mit der amtlichen ab. Beabsichtigte Arbeitsteilung der zwei Pruefstrecken."
+}

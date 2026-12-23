@@ -271,6 +271,10 @@ def test_zertifikatsueberwachung(test_env):
     assert zertifikat_status(ablauf, jetzt=jetzt, warnung_tage=7)["status"] == "GUELTIG"
     assert zertifikat_status(ablauf, jetzt=jetzt + timedelta(days=30))["status"] == "ABGELAUFEN"
     assert zertifikat_status(zertifikat_ablauf("kein Zertifikat"))["status"] == "UNBEKANNT"
+    # fiskaly SIGN DE v2 liefert das Zertifikat als nacktes Base64-DER (TEST-Umgebung 23.12.2026)
+    der = "".join(_zertifikat(datetime(2027, 1, 10, tzinfo=timezone.utc)).splitlines()[1:-1])
+    assert zertifikat_ablauf(der) == datetime(2027, 1, 10, tzinfo=timezone.utc)
+    assert zertifikat_ablauf("kein*base64") is None and zertifikat_ablauf("AAAA") is None
 
     fiskaly = Fiskaly()
     fiskaly.tss_state = "INITIALIZED"
@@ -287,6 +291,13 @@ def _tar(**dateien: bytes) -> bytes:
             eintrag.size = len(inhalt)
             archiv.addfile(eintrag, io.BytesIO(inhalt))
     return puffer.getvalue()
+
+
+def test_tse_export_mit_der_zertifikaten_wie_fiskaly():
+    """So sieht der echte fiskaly-Export aus (TEST, 23.12.2026): Zertifikatskette als ``<hash>_X509.der``."""
+    datei = _tar(info__csv=b"a", **{"Unixt_1798060287_Sig-25_Log-Sys_initialize__log": b"x",
+                                    "2d6140dd_X509__der": b"y"})
+    assert pruefe_tse_export(datei)["gueltig"] is True
 
 
 def test_tse_export_ausloesen_abfragen_und_pruefen(test_env):

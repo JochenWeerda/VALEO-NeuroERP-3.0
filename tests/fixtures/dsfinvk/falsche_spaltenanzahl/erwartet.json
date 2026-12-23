@@ -1,0 +1,17 @@
+{
+  "fall": "falsche_spaltenanzahl",
+  "beschreibung": "lines.csv: erste Datenzeile mit einem Feld zu viel",
+  "datensatz": "TSE04-DS-01",
+  "dsfinvk_check": {
+    "valid": false,
+    "codes": [
+      "spaltenanzahl"
+    ]
+  },
+  "vorpruefung": {
+    "bestanden": false,
+    "klassen": [
+      "schema"
+    ]
+  }
+}

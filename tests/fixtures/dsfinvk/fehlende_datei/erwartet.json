@@ -1,0 +1,17 @@
+{
+  "fall": "fehlende_datei",
+  "beschreibung": "tse.csv fehlt",
+  "datensatz": "TSE04-DS-01",
+  "dsfinvk_check": {
+    "valid": false,
+    "codes": [
+      "datei_fehlt"
+    ]
+  },
+  "vorpruefung": {
+    "bestanden": false,
+    "klassen": [
+      "schema"
+    ]
+  }
+}

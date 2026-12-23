@@ -1,0 +1,17 @@
+{
+  "fall": "unaufgeloeste_tse",
+  "beschreibung": "transactions_tse.csv: TSE_ID 2 fehlt in tse.csv",
+  "datensatz": "TSE04-DS-01",
+  "dsfinvk_check": {
+    "valid": false,
+    "codes": [
+      "tse_bezug"
+    ]
+  },
+  "vorpruefung": {
+    "bestanden": false,
+    "klassen": [
+      "referenz"
+    ]
+  }
+}

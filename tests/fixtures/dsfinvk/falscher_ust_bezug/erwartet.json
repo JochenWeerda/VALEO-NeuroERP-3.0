@@ -1,0 +1,19 @@
+{
+  "fall": "falscher_ust_bezug",
+  "beschreibung": "lines_vat.csv: Steuerschluessel 3 fehlt in vat.csv",
+  "datensatz": "TSE04-DS-01",
+  "dsfinvk_check": {
+    "valid": false,
+    "codes": [
+      "ust_bezug"
+    ]
+  },
+  "vorpruefung": {
+    "bestanden": false,
+    "klassen": [
+      "summe",
+      "umsatzsteuer"
+    ]
+  },
+  "hinweis": "Die Vorpruefung meldet zusaetzlich den Summenbruch: Steuerzeilen von Bon 1 je Schluessel gehen nicht mehr auf."
+}

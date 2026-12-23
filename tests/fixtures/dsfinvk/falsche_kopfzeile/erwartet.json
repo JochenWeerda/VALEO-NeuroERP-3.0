@@ -1,0 +1,17 @@
+{
+  "fall": "falsche_kopfzeile",
+  "beschreibung": "vat.csv: Spalten 4 und 5 der Kopfzeile vertauscht",
+  "datensatz": "TSE04-DS-01",
+  "dsfinvk_check": {
+    "valid": false,
+    "codes": [
+      "kopfzeile"
+    ]
+  },
+  "vorpruefung": {
+    "bestanden": false,
+    "klassen": [
+      "schema"
+    ]
+  }
+}
