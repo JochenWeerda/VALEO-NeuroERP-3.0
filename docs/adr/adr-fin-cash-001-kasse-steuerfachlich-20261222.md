@@ -85,7 +85,7 @@ Nachweis (Test, Protokoll, Abnahme).
 | BON-01 | Beleg mit allen Pflichtangaben | Bondaten aus dem Server (K1); Test gegen den Katalog § 6 KassenSichV (`test_bon_traegt_alle_pflichtangaben_nach_paragraf_6_kassensichv`) | Abnahme mit echter TSE |
 | BON-02 | Papier- oder Digitalbeleg | ESC/POS und virtueller Belegdruck vorhanden; **Lücke**: elektronischer Beleg mit Zustimmung | E-Bon mit dokumentierter Zustimmung |
 | BON-03 | Nachdruck ohne erneute Umsatzbuchung | Nachdruck mit Vermerk „Nachdruck“; Erlös bucht nur der Tagesabschluss (Kasse E7); Test: Nachdruck bucht nicht, signiert nicht neu, erzeugt kein Ereignis | – |
-| BON-04 | Druck- und Übertragungsfehler getestet | offen | Fehlerfälle Drucker/Netz testen |
+| BON-04 | Druck- und Übertragungsfehler getestet | Fehler am Bondrucker: Meldung, Gerät getrennt, Browserdruck als Ausweg, kein Serveraufruf; Nachdruck mit Vermerk, sonst unverändert (`bon-druck-fehler.test.ts`); Netzfehler beim Signieren: TSE-Ausfall bzw. Notbetrieb (K5) | Abnahme am echten Gerät |
 | GT-01 | Geldtransit Kasse → Bank | Bankeinzahlung im Tagesabschluss auf 1360/1460 | eindeutige Transitreferenz; Abstimmung mit Kontoauszug |
 | GT-02 | Geldtransit Bank → Kasse | Einlage vorhanden, nicht über Transit | Einlage aus Bank über Transit mit Referenz |
 | GT-03 | Keine Doppelbuchung beim Bankimport | Zahlungslauf bucht Transit an Bank erst mit Bankbestätigung (Z3) | Idempotenz für Kassen-Transit belegen |
