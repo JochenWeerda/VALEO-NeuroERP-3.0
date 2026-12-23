@@ -181,9 +181,28 @@ test.describe('Kundenakte @full', () => {
     await page.getByRole('button', { name: 'Angebot anlegen' }).click()
   })
 
-  test('Beleg aus dem Register Belege oeffnen', async ({ page }) => {
-    test.fixme(true, `${LUECKE}: Belegtabellen der Akte haben keine Zeilenroute in die Belegmaske`)
-    await page.getByTestId('table-auftraege').getByRole('row').nth(1).click()
+  test('Beleg aus dem Register Belege oeffnen', async ({ page, request }) => {
+    const lauf = laufKennung()
+    const kunde = await legeKundeAn(request, lauf)
+    const definition = await request.get('/api/v1/masks/beleg/sales-order/screen-definition', { headers: kopf() })
+    expect(definition.status(), await definition.text()).toBe(200)
+    const auftrag = await request.post('/api/v1/docflow/', {
+      headers: kopf(),
+      data: {
+        doc_type: 'sales_order', doc_number: `E2E-AK-${lauf}`, status: 'draft', idempotency_key: `akte-${lauf}`,
+        customer_id: kunde.id, currency: 'EUR', screen_context: (await definition.json()).creationContext,
+        items: [{ article_number: `E2E-${lauf}`, quantity: 1, unit: 'Stk', unit_price: 10, tax_rate: 0 }],
+      },
+    })
+    expect(auftrag.status(), await auftrag.text()).toBe(200)
+    const { id } = await auftrag.json()
+    const guard = new InteractionGuard(page)
+    await oeffneAkte(page, kunde)
+    const checkpoint = guard.checkpoint()
+    await page.getByRole('navigation', { name: 'Abschnitte' }).getByRole('link', { name: 'Belege', exact: true }).click()
+    await page.getByRole('region', { name: 'Belege', exact: true }).getByText(`E2E-AK-${lauf}`).click()
+    await expect(page).toHaveURL(new RegExp(`/belege/sales_order/${id}$`))
+    await guard.expectNoNewErrors(checkpoint)
   })
 
   test('Offene Posten des Kunden in der OP-Verwaltung oeffnen', async ({ page }) => {
