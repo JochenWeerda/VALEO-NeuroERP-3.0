@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1093,
+    "actions": 1095,
     "screens_with_actions": 501,
     "domains": 52
   },
@@ -8751,6 +8751,30 @@
       }
     },
     {
+      "id": "mask:crm/customer-360:offene_posten",
+      "label": "Offene Posten",
+      "description": "Offene Posten (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Offene Posten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "offene_posten",
+        "commandEndpoint": null,
+        "navigationRoute": "/finance/op-debitoren?kunde={entity_id}&kunde_name={entity.firma}",
+        "command": null,
+        "method": null,
+        "permission": "finance.read",
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:crm/customer-360:preis_anlegen",
       "label": "Preisvereinbarung anlegen",
       "description": "Preisvereinbarung anlegen (crm/customer-360)",
@@ -9685,6 +9709,30 @@
         "requiresConfirmation": true,
         "auditReasonRequired": true,
         "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:offene_posten",
+      "label": "Offene Posten",
+      "description": "Offene Posten (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Offene Posten"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "offene_posten",
+        "commandEndpoint": null,
+        "navigationRoute": "/finance/op-debitoren?kunde={entity_id}&kunde_name={entity.firma}",
+        "command": null,
+        "method": null,
+        "permission": "finance.read",
+        "dangerLevel": "safe"
       }
     },
     {

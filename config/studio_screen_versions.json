@@ -3841,7 +3841,7 @@
       "version": "1.0.0"
     },
     "crm/customer-360": {
-      "definition_hash": "71d3650a967b817c8f819ebd251d8d13b69827628ec8155c641f7c5baedc723d",
+      "definition_hash": "4e68e0b07bba5699af104bc747e97f6e79c6e7c6a804b23b8fef0d8d303c2eda",
       "gates_passed": [
         "A",
         "B",
@@ -4028,7 +4028,7 @@
       "version": "1.0.0"
     },
     "crm/kunden-cockpit": {
-      "definition_hash": "3e2edc27eb0d71a3bdc98de3b8db7ae7c32e1463b48ee0e020e383f375aa166f",
+      "definition_hash": "dcafa81fd4b94eba5ac68031928f9ecc600e2a625655d1e072475675ddfb60d4",
       "gates_passed": [
         "A",
         "B",
@@ -5820,7 +5820,7 @@
       "version": "1.0.0"
     },
     "finance/op-debitoren": {
-      "definition_hash": "638d9e5dc33dd770a5c8d5e4e26d90e7eb53eea95c99db52728445fba62ff510",
+      "definition_hash": "656defd6bebd686c638ff6e493db108d0a1d7c0d375e47ca7e8fcab9110a1814",
       "gates_passed": [
         "A",
         "B",
