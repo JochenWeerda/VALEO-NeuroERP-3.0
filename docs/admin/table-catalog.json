@@ -16493,6 +16493,7 @@
             "app/services/einkauf_compat_service.py",
             "app/services/ers_ernte.py",
             "app/services/finance_freigabe.py",
+            "app/services/fiscalization/dsfinvk_quelle.py",
             "app/services/gebinde_aufloesung.py",
             "app/services/governance_beschluss_service.py",
             "app/services/gutschrift_docflow.py",
@@ -16799,6 +16800,7 @@
             "app/services/docflow_freigabe.py",
             "app/services/docflow_service.py",
             "app/services/docflow_update_command.py",
+            "app/services/fiscalization/dsfinvk_quelle.py",
             "app/services/gebinde_aufloesung.py",
             "app/services/ist_aggregation_service.py",
             "app/services/loeschlauf.py",
@@ -18052,6 +18054,7 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/pos_payments.py",
+            "app/services/fiscalization/dsfinvk_quelle.py",
             "app/services/fiscalization/meldung.py",
             "app/services/fiscalization/service.py",
             "app/services/pos_gutschein.py",
@@ -49837,6 +49840,7 @@
             "id"
           ],
           "read_by": [
+            "app/services/fiscalization/dsfinvk_quelle.py",
             "app/services/pos_geldtransit.py",
             "app/services/pos_kassentag.py"
           ],
@@ -50094,6 +50098,7 @@
           "read_by": [
             "app/api/v1/endpoints/pos_payments.py",
             "app/services/finance_read_model_service.py",
+            "app/services/fiscalization/dsfinvk_quelle.py",
             "app/services/fiscalization/service.py",
             "app/services/pos_geldtransit.py",
             "app/services/pos_kassentag.py"
@@ -66222,6 +66227,7 @@
             "app/services/beleg_kopfauswahl.py",
             "app/services/connector_config.py",
             "app/services/finance_read_model_service.py",
+            "app/services/fiscalization/dsfinvk_quelle.py",
             "app/services/fiscalization/meldung.py",
             "app/services/llm_gateway.py",
             "app/services/mandantenantrag.py",
