@@ -616,6 +616,12 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
         definition.setdefault("agentContract", {}).setdefault("testSelectors", {})["primaryAction"] = "[data-testid='action-bearbeiten']"
     _partnerstamm_pflege(definition)
     _psm_sachkunde_register(definition)
+    # Sprung in die offenen Posten dieses Kunden (CRM-Paritaet M4, 23.12.2026): die OP-Liste uebernimmt den
+    # Kundenfilter aus der Adresszeile (listExperience.urlFilters) und zeigt ihn als entfernbaren Filterchip.
+    definition["actions"].append({
+        "key": "offene_posten", "label": "Offene Posten", "kind": "secondary", "dangerLevel": "safe",
+        "permission": "finance.read", "zone": "header", "localEffect": "navigation",
+        "navigationRoute": "/finance/op-debitoren?kunde={entity_id}&kunde_name={entity.firma}"})
     from app.core.customer_master_profile import apply_customer_master_profile
     apply_customer_master_profile(definition)
     return definition

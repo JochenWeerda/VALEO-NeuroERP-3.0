@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NativeSelect } from '@/components/ui/native-select'
 import { AlertCircle } from 'lucide-react'
 import { useSearchParams } from '@/app/routing/typed-router'
@@ -10,11 +10,34 @@ import { UniversalMaskRenderer } from './UniversalMaskRenderer'
 import { useUniversalMaskRuntime } from './runtime/useUniversalMaskRuntime'
 import { useScreenDefinition } from '@/lib/api/masks'
 import { useScreenPermissions } from './runtime/screen-permissions'
+import { urlFilterPlan } from './runtime/list-url-filters'
+import type { ListExperience } from './schema'
+import type { FilterPlan, TableQueryState } from './runtime/types'
 
 function ListWorkflowBand(): JSX.Element | null {
   const [searchParams] = useSearchParams()
   const context = readWorkflowEntryContext(searchParams)
   return context ? <WorkflowProcessBand context={context} /> : null
+}
+
+/** Uebernimmt deklarierte Filter aus der Adresszeile einmal je Adresse; ein entfernter Chip bleibt entfernt. */
+function ListUrlFilters({ filters, current, apply }: {
+  filters: ListExperience['urlFilters']
+  current: FilterPlan | undefined
+  apply: (patch: Partial<TableQueryState>) => void
+}): null {
+  const [searchParams] = useSearchParams()
+  const query = searchParams.toString()
+  const applied = useRef<string | null>(null)
+  const latest = useRef({ current, apply })
+  latest.current = { current, apply }
+  useEffect(() => {
+    if (applied.current === query) return
+    applied.current = query
+    const { current: plan, apply: setQuery } = latest.current
+    setQuery({ page: 1, filterPlan: urlFilterPlan(filters, new URLSearchParams(query), plan) })
+  }, [query, filters])
+  return null
 }
 
 /**
@@ -95,6 +118,9 @@ export function UniversalNativeCockpitPage({
   return (
     <div data-testid={testId ?? `native-cockpit-${screenId.replace('/', '-')}`} data-runtime="native-cockpit">
       {experience?.workflowResume && <ListWorkflowBand />}
+      {firstKey && Boolean(experience?.urlFilters?.length) && <ListUrlFilters filters={experience?.urlFilters}
+        current={runtime.tableQueryStates[firstKey]?.filterPlan}
+        apply={patch => runtime.setTableQuery(firstKey, patch)} />}
       {firstKey && Boolean(experience?.presets?.length) && <section aria-label="Listenfilter" className="grid gap-3 px-4 py-3 sm:grid-cols-2 xl:grid-cols-4">
         {experience?.presets?.map(preset => <label key={preset.key} className="space-y-1 text-sm text-foreground">
           <span>{preset.label}</span>

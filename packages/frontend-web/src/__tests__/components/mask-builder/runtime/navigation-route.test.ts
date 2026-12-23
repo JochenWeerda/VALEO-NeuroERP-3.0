@@ -23,3 +23,19 @@ describe('resolveNavigationRoute', () => {
     )).toBe('/crm/kunden/cust-1')
   })
 })
+
+describe('resolveNavigationRoute mit Feldern des Datensatzes', () => {
+  it('fuellt Kunden-ID und Firmennamen fuer den Sprung in die offenen Posten', () => {
+    expect(resolveNavigationRoute(
+      '/finance/op-debitoren?kunde={entity_id}&kunde_name={entity.firma}',
+      { entityId: 'cust-1', entity: { firma: ' Müller & Söhne ' } },
+    )).toBe('/finance/op-debitoren?kunde=cust-1&kunde_name=M%C3%BCller%20%26%20S%C3%B6hne')
+  })
+
+  it('laesst ein fehlendes Beschriftungsfeld leer, die Kennung bleibt Pflicht', () => {
+    expect(resolveNavigationRoute('/finance/op-debitoren?kunde={entity_id}&kunde_name={entity.firma}',
+      { entityId: 'cust-1', entity: {} })).toBe('/finance/op-debitoren?kunde=cust-1&kunde_name=')
+    expect(resolveNavigationRoute('/finance/op-debitoren?kunde={entity_id}&kunde_name={entity.firma}',
+      { entity: { firma: 'X' } })).toBeNull()
+  })
+})

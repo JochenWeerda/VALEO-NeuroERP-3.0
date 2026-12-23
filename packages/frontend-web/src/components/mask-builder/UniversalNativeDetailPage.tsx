@@ -304,6 +304,7 @@ function NativeExistingDetailPage({
       const route = resolveNavigationRoute(routeTemplate, {
         entityId,
         businessPartnerId: partnerText(payload.business_partner_id) ?? partnerText(entity.business_partner_id),
+        entity,
       })
       if (!route) {
         setActionError('Zur Pflege fehlt die Partnerkennung.')

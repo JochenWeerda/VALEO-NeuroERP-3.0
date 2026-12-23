@@ -96,12 +96,12 @@ Nachweis (Test, Protokoll, Abnahme).
 | GT-02 | Geldtransit Bank → Kasse | **erledigt (23.12.):** Wechselgeld von der Bank je Vorgang Kasse an Geldtransit mit Referenz; Bankbelastung bucht Geldtransit an Bank | — |
 | GT-03 | Keine Doppelbuchung beim Bankimport | **erledigt (23.12.):** eine Bankzeile bestätigt genau einmal (`uq_pos_transit_abgleich_zeile`, Zeile danach `MATCHED`); Abgleiche nur fortgeschrieben (Trigger) | — |
 | GT-04 | Teilbeträge und Jahreswechsel | **erledigt (23.12.):** Teilbeträge bis zum offenen Betrag, Rest bleibt offen; Buchung zum Buchungstag der Bank, also über den Jahreswechsel in die Periode der Bank (Periodensperre greift) | — |
-| FIBU-01 | SKR03 und SKR04 korrekt kontiert | Kontensätze SKR03/SKR04 der Kasse vorhanden | Abnahme Steuerberatung |
+| FIBU-01 | SKR03 und SKR04 korrekt kontiert | Kontensätze SKR03/SKR04 der Kasse vorhanden; **Kontenplan von der Steuerberatung bestätigt (23.12.2026)** | — |
 | FIBU-02 | Debitorenzahlung ohne doppelten Umsatz | an der Kasse nicht vorgesehen (Kauf auf Rechnung über Lieferschein, Kasse E8) | klären, ob Zahlungseingang auf offene Posten an der Kasse gefordert ist |
 | FIBU-03 | Karte ohne Erhöhung des Bargeldbestands | Karte auf 1360/1460, Bargeldtransit auf 1361/1461 (ABN-01); kein Konto für zwei Kassenfunktionen (`pruefe_kassenkonten`); Bargeld unberührt | Ausgleich durch die Acquirer-Gutschrift im Bankabgleich (Gebühren getrennt) |
 | GOBD-01 | Kassenabschluss und Stornoprotokoll | Tag nach Abschluss unveränderlich (Kasse E16); Storno mit eigener Signatur | Stornoprotokoll als Auswertung prüfen |
 | GOBD-02 | Verfahrensdokumentation | [Verfahrensdokumentation Kasse](../compliance/verfahrensdokumentation-kasse.md) (23.12.2026): Verfahren, Daten, Fehlerbehandlung, IKS, Aufbewahrung | Angaben des Mandanten ergänzen, Abnahme Steuerberatung |
-| ABN-01 | Mandantenspezifische steuerfachliche Abnahme | **Architektur fachlich freigegeben (23.12.):** Kontenrolle `GELDTRANSIT_KASSE_BANK` 1361/1461, Karte 1360/1460, konfigurierbar je Kasse; Transit-ID, automatischer Abgleich nur bei eindeutigem Treffer, Idempotenz, offene Posten über Monats- und Jahreswechsel, Teilbeträge und alte Beträge im Prüfkorb, Storno mit Gegenbuchung | Validierung des tatsächlichen Kontenplans je Mandant; persönliche Abstimmung mit der Steuerberatung |
+| ABN-01 | Mandantenspezifische steuerfachliche Abnahme | **Architektur fachlich freigegeben (23.12.):** Kontenrolle `GELDTRANSIT_KASSE_BANK` 1361/1461, Karte 1360/1460, konfigurierbar je Kasse; Transit-ID, automatischer Abgleich nur bei eindeutigem Treffer, Idempotenz, offene Posten über Monats- und Jahreswechsel, Teilbeträge und alte Beträge im Prüfkorb, Storno mit Gegenbuchung | Kontenplan von der Steuerberatung bestätigt (Nutzer 23.12.2026); offen bleibt die echte TSE (TSE-01 bis TSE-04) |
 
 ## Konsequenzen
 
@@ -109,4 +109,4 @@ Nachweis (Test, Protokoll, Abnahme).
   Fibu-Punkte, M6 für TSE und Belegausgabe).
 - Umsetzung in dieser Reihenfolge: FIBU-03 (Kartenverrechnung, erledigt), Zertifikatsüberwachung (erledigt), Kassenmeldepflicht (Datensatz erledigt),
   E-Bon mit Zustimmung (erledigt), Transitreferenz (GT-01 bis GT-03), Verfahrensdokumentation; danach die Tests BON-01, BON-03,
-  BON-04 und GT-04. TSE-01 bis TSE-04 und ABN-01 brauchen eine echte TSE und die Steuerberatung.
+  BON-04 und GT-04. TSE-01 bis TSE-04 und ABN-01 brauchen eine echte TSE; der Kontenplan ist von der Steuerberatung bestätigt (23.12.2026), die Verfahrensdokumentation (GOBD-02) braucht noch die Angaben des Mandanten und ihre Abnahme.

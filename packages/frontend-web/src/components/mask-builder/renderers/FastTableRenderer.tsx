@@ -155,7 +155,7 @@ function FilterChips({
     >
       {entries.map(([colKey, spec]) => {
         const col = columns.find((c) => c.key === colKey)
-        const colLabel = col?.label ?? colKey
+        const colLabel = col?.label ?? spec.fieldLabel ?? colKey
         const label = spec.label ?? String(spec.value)
         return (
           <span

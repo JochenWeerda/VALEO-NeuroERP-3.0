@@ -185,7 +185,9 @@ def test_actual_writes_and_finance_gaps_remain_visible():
     for liste in set(anlagen) - set(listen_anlagen):
         assert by_id[f"mask:{liste}:neu"]["coverage"] not in ("local_ui", "open_high")
     # 14 feste lokale Aktionen; sales/credit-notes:neu und sales/gutschrift:neu (form_reset) entfielen (BELEG-052).
-    lokal = 14 + len(listen_anlagen)
+    # + 2 Spruenge "Offene Posten" der Kundenakte (crm/customer-360, crm/kunden-cockpit; 23.12.2026).
+    assert by_id["mask:crm/customer-360:offene_posten"]["coverage"] == "local_ui"
+    lokal = 14 + 2 + len(listen_anlagen)
     assert data["stats"]["by_coverage"]["local_ui"] == lokal
     assert data["stats"]["mask_actions_considered"] == len(by_id)
     assert data["stats"]["mask_mutations_considered"] == len(by_id) - lokal

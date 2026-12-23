@@ -205,9 +205,22 @@ test.describe('Kundenakte @full', () => {
     await guard.expectNoNewErrors(checkpoint)
   })
 
-  test('Offene Posten des Kunden in der OP-Verwaltung oeffnen', async ({ page }) => {
-    test.fixme(true, `${LUECKE}: Register Finanzen fuehrt nicht nach finance/op-debitoren mit Kundenfilter`)
-    await page.getByRole('button', { name: 'Offene Posten' }).click()
+  test('Offene Posten des Kunden in der OP-Verwaltung oeffnen', async ({ page, request }) => {
+    // Teilschliessung 23.12.2026: Aktion "Offene Posten" springt mit Kundenfilter in finance/op-debitoren.
+    const kunde = await legeKundeAn(request, laufKennung())
+    const guard = new InteractionGuard(page)
+    await oeffneAkte(page, kunde)
+    const checkpoint = guard.checkpoint()
+    await page.getByTestId('action-offene_posten').click()
+    await expect(page).toHaveURL(new RegExp(`/finance/op-debitoren\\?kunde=${kunde.id}&kunde_name=`))
+    const chip = page.getByTestId('filter-chips').locator('[data-filter-key="kunde_id"]')
+    await expect(chip).toContainText('Kunde:')
+    await expect(chip).toContainText(kunde.company_name)
+    // Neuer Kunde ohne Rechnung: keine Zeile eines anderen Debitors darf durchrutschen.
+    await expect(page.getByRole('row').filter({ hasText: /RE-|VR-/ })).toHaveCount(0)
+    await chip.getByRole('button', { name: /Filter Kunde entfernen/ }).click()
+    await expect(page.getByTestId('filter-chips')).toHaveCount(0)
+    await guard.expectNoNewErrors(checkpoint)
   })
 
   test('Belegkette Auftrag, Lieferschein, Rechnung aus der Akte', async ({ page }) => {

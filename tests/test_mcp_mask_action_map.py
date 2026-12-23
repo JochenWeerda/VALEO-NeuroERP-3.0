@@ -89,7 +89,8 @@ def test_mcp_mask_action_map_covers_top_writes_and_blocks_fin_close():
                          for bau in {**LISTEN_SCREEN_BUILDERS, **CLUSTER_SCREEN_BUILDERS}.values())
     # 14 lokale Formular-Resets (sales/credit-notes und sales/gutschrift entfielen 09.11.2026 - Belegmaske, BELEG-052)
     # + Anlage-Navigation je Studio-Liste
-    assert data["stats"]["by_coverage"].get("local_ui", 0) == 14 + listen_anlagen
+    # + 2 Spruenge "Offene Posten" (crm/customer-360 und das Kunden-Cockpit auf derselben Definition, 23.12.2026)
+    assert data["stats"]["by_coverage"].get("local_ui", 0) == 14 + 2 + listen_anlagen
 
 
 def test_row_commands_reflect_explicit_capability_release():
