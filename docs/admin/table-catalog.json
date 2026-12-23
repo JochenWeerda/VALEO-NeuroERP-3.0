@@ -15929,6 +15929,7 @@
             "app/services/kontrollkorb.py"
           ],
           "written_by": [
+            "app/api/v1/endpoints/vat_return_export.py",
             "app/services/agent_autonomie.py",
             "app/services/freigabe_engine.py",
             "app/services/pos_geldtransit.py"
@@ -16469,6 +16470,7 @@
             "app/finance/steuerfindung/beleg.py",
             "app/finance/steuerfindung/gutschrift.py",
             "app/finance/steuerfindung/nachweise.py",
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/finance/we_re.py",
             "app/services/agent_pruefagenten.py",
@@ -16781,11 +16783,14 @@
             "app/api/v1/endpoints/gobd_archiv.py",
             "app/api/v1/endpoints/sales_reports.py",
             "app/api/v1/endpoints/sustainability.py",
+            "app/api/v1/endpoints/zusammenfassende_meldung.py",
             "app/core/dms_ocr_contracts.py",
             "app/finance/agrar_kontierung.py",
             "app/finance/rohertrag_vorgang.py",
             "app/finance/steuerfindung/anzahlung.py",
             "app/finance/steuerfindung/beleg.py",
+            "app/finance/steuerfindung/meldemonat_festlegung.py",
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/finance/we_re.py",
             "app/services/beleg_abladestellen.py",
@@ -16916,6 +16921,7 @@
             "app/api/v1/endpoints/articles.py",
             "app/api/v1/endpoints/einkauf_kpis.py",
             "app/finance/rohertrag_vorgang.py",
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/finance/we_re.py",
             "app/services/auftrag_lesewege.py",
@@ -17013,6 +17019,7 @@
           "read_by": [
             "app/finance/steuerfindung/anzahlung.py",
             "app/finance/steuerfindung/gutschrift.py",
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py",
             "app/services/docflow_belegadapter.py",
             "app/services/docflow_evidence_service.py",
@@ -25579,9 +25586,24 @@
               "name": "berechnungsquelle",
               "nullable": false,
               "type": "text"
+            },
+            {
+              "name": "version",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "berichtigung_von",
+              "nullable": true,
+              "type": "character varying"
             }
           ],
-          "foreign_keys": [],
+          "foreign_keys": [
+            {
+              "column": "berichtigung_von",
+              "references": "domain_erp.vat_returns.id"
+            }
+          ],
           "owner_domain": "finance",
           "ownership_reason": "Custodian domain_erp / Domain finance.",
           "placement": "native",
@@ -26037,6 +26059,8 @@
             "version"
           ],
           "read_by": [
+            "app/finance/steuerfindung/meldemonat_festlegung.py",
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py"
           ],
           "written_by": [
@@ -26114,6 +26138,8 @@
             "position_id"
           ],
           "read_by": [
+            "app/finance/steuerfindung/meldemonat_festlegung.py",
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py"
           ],
           "written_by": [
@@ -26209,10 +26235,97 @@
             "aenderung_position_id"
           ],
           "read_by": [
+            "app/finance/steuerfindung/voranmeldung.py",
             "app/finance/steuerfindung/zusammenfassende_meldung.py"
           ],
           "written_by": [
             "app/finance/steuerfindung/zusammenfassende_meldung.py"
+          ]
+        },
+        "zm_meldemonat_festlegungen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "position_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "nachweis_fassung",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "meldemonat",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "ausfuehrungsmonate",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "begruendung",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "nachweisreferenz",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "beantragt_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "beantragt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "freigegeben_von",
+              "nullable": true,
+              "type": "text"
+            },
+            {
+              "name": "freigegeben_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "position_id",
+              "references": "domain_erp.zm_belegnachweise.position_id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_erp.zm_belegnachweise.tenant_id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_erp / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/finance/steuerfindung/meldemonat_festlegung.py"
+          ],
+          "written_by": [
+            "app/finance/steuerfindung/meldemonat_festlegung.py"
           ]
         },
         "zm_meldestaende": {

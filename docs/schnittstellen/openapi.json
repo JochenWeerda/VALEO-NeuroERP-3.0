@@ -101,6 +101,35 @@
         "title": "AbbruchIn",
         "type": "object"
       },
+      "Abgleich": {
+        "properties": {
+          "abweichungen": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Abweichungen",
+            "type": "array"
+          },
+          "berichtigungsbedarf": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Berichtigungsbedarf",
+            "type": "array"
+          },
+          "jahr": {
+            "title": "Jahr",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "jahr",
+          "abweichungen",
+          "berichtigungsbedarf"
+        ],
+        "title": "Abgleich",
+        "type": "object"
+      },
       "AbgleichZeileOut": {
         "properties": {
           "anzahl_aenderungen": {
@@ -73329,6 +73358,220 @@
           "quantity_needed"
         ],
         "title": "FefoSuggestionIn",
+        "type": "object"
+      },
+      "Festlegung": {
+        "properties": {
+          "ausfuehrungsmonate": {
+            "title": "Ausfuehrungsmonate",
+            "type": "string"
+          },
+          "beantragt_am": {
+            "format": "date-time",
+            "title": "Beantragt Am",
+            "type": "string"
+          },
+          "beantragt_von": {
+            "title": "Beantragt Von",
+            "type": "string"
+          },
+          "begruendung": {
+            "title": "Begruendung",
+            "type": "string"
+          },
+          "betroffene_monate": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Betroffene Monate",
+            "type": "array"
+          },
+          "freigegeben_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freigegeben Am"
+          },
+          "freigegeben_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freigegeben Von"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "meldemonat": {
+            "title": "Meldemonat",
+            "type": "string"
+          },
+          "nachweis_fassung": {
+            "title": "Nachweis Fassung",
+            "type": "integer"
+          },
+          "nachweisreferenz": {
+            "title": "Nachweisreferenz",
+            "type": "string"
+          },
+          "position_id": {
+            "title": "Position Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "position_id",
+          "nachweis_fassung",
+          "meldemonat",
+          "ausfuehrungsmonate",
+          "begruendung",
+          "nachweisreferenz",
+          "beantragt_von",
+          "beantragt_am"
+        ],
+        "title": "Festlegung",
+        "type": "object"
+      },
+      "FestlegungFreigegeben": {
+        "properties": {
+          "ausfuehrungsmonate": {
+            "title": "Ausfuehrungsmonate",
+            "type": "string"
+          },
+          "beantragt_am": {
+            "format": "date-time",
+            "title": "Beantragt Am",
+            "type": "string"
+          },
+          "beantragt_von": {
+            "title": "Beantragt Von",
+            "type": "string"
+          },
+          "begruendung": {
+            "title": "Begruendung",
+            "type": "string"
+          },
+          "berichtigungsbedarf": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Berichtigungsbedarf",
+            "type": "array"
+          },
+          "betroffene_monate": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Betroffene Monate",
+            "type": "array"
+          },
+          "freigegeben_am": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freigegeben Am"
+          },
+          "freigegeben_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freigegeben Von"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "meldemonat": {
+            "title": "Meldemonat",
+            "type": "string"
+          },
+          "nachweis_fassung": {
+            "title": "Nachweis Fassung",
+            "type": "integer"
+          },
+          "nachweisreferenz": {
+            "title": "Nachweisreferenz",
+            "type": "string"
+          },
+          "position_id": {
+            "title": "Position Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "position_id",
+          "nachweis_fassung",
+          "meldemonat",
+          "ausfuehrungsmonate",
+          "begruendung",
+          "nachweisreferenz",
+          "beantragt_von",
+          "beantragt_am"
+        ],
+        "title": "FestlegungFreigegeben",
+        "type": "object"
+      },
+      "FestlegungIn": {
+        "additionalProperties": false,
+        "properties": {
+          "begruendung": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Begruendung",
+            "type": "string"
+          },
+          "meldemonat": {
+            "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$",
+            "title": "Meldemonat",
+            "type": "string"
+          },
+          "nachweisreferenz": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Nachweisreferenz",
+            "type": "string"
+          },
+          "position_id": {
+            "maxLength": 36,
+            "minLength": 1,
+            "title": "Position Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "position_id",
+          "meldemonat",
+          "begruendung",
+          "nachweisreferenz"
+        ],
+        "title": "FestlegungIn",
         "type": "object"
       },
       "FestschreibenIn": {
@@ -180006,6 +180249,17 @@
             "title": "Berechnungsquelle",
             "type": "string"
           },
+          "berichtigung_von": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Berichtigung Von"
+          },
           "calculated_at": {
             "anyOf": [
               {
@@ -180179,6 +180433,11 @@
           "vat_payable": {
             "title": "Vat Payable",
             "type": "string"
+          },
+          "version": {
+            "default": 1,
+            "title": "Version",
+            "type": "integer"
           }
         },
         "required": [
@@ -327059,6 +327318,61 @@
         ]
       }
     },
+    "/api/v1/finance/vat-return/abgleich": {
+      "get": {
+        "description": "Rechnerischer Abgleich nach Steuerzuordnungen und je Zeitraum, ob die uebermittelte Fassung noch stimmt.",
+        "operationId": "abgleich_api_v1_finance_vat_return_abgleich_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "jahr",
+            "required": true,
+            "schema": {
+              "maximum": 2100,
+              "minimum": 2000,
+              "title": "Jahr",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Abgleich"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Monat, Quartal, Jahr, ZM und uebermittelte Fassungen abgleichen",
+        "tags": [
+          "finance",
+          "tax",
+          "vat",
+          "finance",
+          "tax",
+          "vat"
+        ]
+      }
+    },
     "/api/v1/finance/vat-return/calculate": {
       "post": {
         "description": "Anmeldung aus dem Hauptbuch anlegen. Mit offenen Klaerungen wird nichts angelegt (422).",
@@ -327549,7 +327863,7 @@
     },
     "/api/v1/finance/vat-return/{return_id}/submit": {
       "post": {
-        "description": "Haelt die im ELSTER-Portal erfolgte Uebermittlung mit ihrem Transferticket fest. Uebermittelt selbst nichts.",
+        "description": "Haelt die im ELSTER-Portal erfolgte Uebermittlung mit ihrem Transferticket fest. Uebermittelt selbst nichts.\n\nPruefung und Festschreiben laufen in einer Transaktion unter der Meldesperre (keine ZM-Aenderung, keine\nFestlegung dazwischen) und der Zeilensperre der Anmeldung; die Eindeutigkeit je Fassung sichert die Datenbank.",
         "operationId": "submit_vat_return_api_v1_finance_vat_return__return_id__submit_post",
         "parameters": [
           {
@@ -328168,6 +328482,130 @@
           }
         ],
         "summary": "Regionale Feiertagsregel für die Berichtigungsfrist fachlich freigeben (historisiert)",
+        "tags": [
+          "finance",
+          "tax"
+        ]
+      }
+    },
+    "/api/v1/finance/zusammenfassende-meldung/meldemonat-festlegungen": {
+      "get": {
+        "operationId": "festlegungen_api_v1_finance_zusammenfassende_meldung_meldemonat_festlegungen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Festlegung"
+                  },
+                  "title": "Response Festlegungen Api V1 Finance Zusammenfassende Meldung Meldemonat Festlegungen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Meldemonat-Festlegungen mit Antrag und Freigabe",
+        "tags": [
+          "finance",
+          "tax"
+        ]
+      },
+      "post": {
+        "operationId": "festlegung_beantragen_api_v1_finance_zusammenfassende_meldung_meldemonat_festlegungen_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FestlegungIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Festlegung"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Abweichenden Kz-42-Meldemonat begründet festlegen (Antrag)",
+        "tags": [
+          "finance",
+          "tax"
+        ]
+      }
+    },
+    "/api/v1/finance/zusammenfassende-meldung/meldemonat-festlegungen/{festlegung_id}/freigeben": {
+      "post": {
+        "operationId": "festlegung_freigeben_api_v1_finance_zusammenfassende_meldung_meldemonat_festlegungen__festlegung_id__freigeben_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "festlegung_id",
+            "required": true,
+            "schema": {
+              "title": "Festlegung Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FestlegungFreigegeben"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Meldemonat-Festlegung freigeben (Vier-Augen)",
         "tags": [
           "finance",
           "tax"

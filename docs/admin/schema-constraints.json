@@ -9715,8 +9715,18 @@
     ],
     [
      "check",
+     "ck_vat_returns_fassung",
+     "CHECK ((((berichtigung_von IS NULL) AND (version = 1)) OR ((berichtigung_von IS NOT NULL) AND (version > 1))))"
+    ],
+    [
+     "check",
      "vat_returns_berechnungsquelle_check",
      "CHECK ((berechnungsquelle = ANY (ARRAY['steuerschluessel'::text, 'steuerzuordnungen'::text])))"
+    ],
+    [
+     "fremdschluessel",
+     "vat_returns_berichtigung_von_fkey",
+     "FOREIGN KEY (berichtigung_von) REFERENCES domain_erp.vat_returns(id)"
     ],
     [
      "primaerschluessel",
@@ -9728,6 +9738,14 @@
     [
      "ix_vat_returns_tenant_id",
      "CREATE INDEX ix_vat_returns_tenant_id ON domain_erp.vat_returns USING btree (tenant_id)"
+    ],
+    [
+     "uq_vat_returns_berichtigung",
+     "CREATE UNIQUE INDEX uq_vat_returns_berichtigung ON domain_erp.vat_returns USING btree (tenant_id, berichtigung_von) WHERE (((status)::text = 'submitted'::text) AND (berichtigung_von IS NOT NULL))"
+    ],
+    [
+     "uq_vat_returns_erstmeldung",
+     "CREATE UNIQUE INDEX uq_vat_returns_erstmeldung ON domain_erp.vat_returns USING btree (tenant_id, period) WHERE (((status)::text = 'submitted'::text) AND (berichtigung_von IS NULL))"
     ],
     [
      "vat_returns_pkey",
@@ -10038,6 +10056,70 @@
     [
      "zm_entgeltaenderungen_pkey",
      "CREATE UNIQUE INDEX zm_entgeltaenderungen_pkey ON domain_erp.zm_entgeltaenderungen USING btree (tenant_id, aenderung_position_id)"
+    ]
+   ]
+  },
+  "domain_erp.zm_meldemonat_festlegungen": {
+   "regeln": [
+    [
+     "check",
+     "ck_zm_festlegung_freigabe",
+     "CHECK (((freigegeben_von IS NULL) = (freigegeben_am IS NULL)))"
+    ],
+    [
+     "check",
+     "ck_zm_festlegung_vier_augen",
+     "CHECK (((freigegeben_von IS NULL) OR (freigegeben_von <> beantragt_von)))"
+    ],
+    [
+     "check",
+     "zm_meldemonat_festlegungen_beantragt_von_check",
+     "CHECK ((TRIM(BOTH FROM beantragt_von) <> ''::text))"
+    ],
+    [
+     "check",
+     "zm_meldemonat_festlegungen_begruendung_check",
+     "CHECK ((length(TRIM(BOTH FROM begruendung)) >= 10))"
+    ],
+    [
+     "check",
+     "zm_meldemonat_festlegungen_meldemonat_check",
+     "CHECK ((meldemonat ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text))"
+    ],
+    [
+     "check",
+     "zm_meldemonat_festlegungen_nachweis_fassung_check",
+     "CHECK ((nachweis_fassung >= 0))"
+    ],
+    [
+     "check",
+     "zm_meldemonat_festlegungen_nachweisreferenz_check",
+     "CHECK ((TRIM(BOTH FROM nachweisreferenz) <> ''::text))"
+    ],
+    [
+     "eindeutig",
+     "uq_zm_meldemonat_festlegung",
+     "UNIQUE (tenant_id, position_id, nachweis_fassung)"
+    ],
+    [
+     "fremdschluessel",
+     "zm_meldemonat_festlegungen_tenant_id_position_id_fkey",
+     "FOREIGN KEY (tenant_id, position_id) REFERENCES domain_erp.zm_belegnachweise(tenant_id, position_id)"
+    ],
+    [
+     "primaerschluessel",
+     "zm_meldemonat_festlegungen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "uq_zm_meldemonat_festlegung",
+     "CREATE UNIQUE INDEX uq_zm_meldemonat_festlegung ON domain_erp.zm_meldemonat_festlegungen USING btree (tenant_id, position_id, nachweis_fassung)"
+    ],
+    [
+     "zm_meldemonat_festlegungen_pkey",
+     "CREATE UNIQUE INDEX zm_meldemonat_festlegungen_pkey ON domain_erp.zm_meldemonat_festlegungen USING btree (id)"
     ]
    ]
   },

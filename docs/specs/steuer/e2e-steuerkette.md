@@ -19,7 +19,7 @@ stand: 2026-12-07
 | Zahlung | Restforderung 700 (Bank an Forderung) |
 | Fibu | Erloes 1.000 nur aus der Schlussrechnung, Anzahlungskonto ausgeglichen, Forderung 0, Bank 1.000 |
 | ZM | Dreieck im Ausfuehrungsmonat November, 1.000; Anzahlungszeile abgelehnt; Meldestand Erstmeldung |
-| UStVA | Oktober ohne Kz 42 und ohne Klaerung; Dezember Kz 42 = 1.000, keine Steuer |
+| UStVA | Kz 42 im Ausfuehrungsmonat (§ 18b Satz 3 UStG): Oktober 0, November 1.000, Dezember 0, Q4 1.000; keine Steuer. Ohne Ausfuehrungsnachweis, nach Storno oder bei Direktbuchung: Klaerung |
 | Periodenabschluss | Oktober gesperrt: eine Zahlung in die Periode wird weder gebucht noch ausgeziffert |
 
 Vom E2E gefundene und behobene Zusammenspielfehler:
