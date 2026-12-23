@@ -18814,8 +18814,8 @@
     ],
     [
      "eindeutig",
-     "uq_pos_transit_abgleich_zeile",
-     "UNIQUE (tenant_id, statement_line_id)"
+     "uq_pos_transit_abgleich_zeile_folge",
+     "UNIQUE (tenant_id, statement_line_id, folge)"
     ],
     [
      "fremdschluessel",
@@ -18838,8 +18838,42 @@
      "CREATE UNIQUE INDEX pos_transit_abgleiche_pkey ON domain_pos.pos_transit_abgleiche USING btree (id)"
     ],
     [
-     "uq_pos_transit_abgleich_zeile",
-     "CREATE UNIQUE INDEX uq_pos_transit_abgleich_zeile ON domain_pos.pos_transit_abgleiche USING btree (tenant_id, statement_line_id)"
+     "uq_pos_transit_abgleich_zeile_folge",
+     "CREATE UNIQUE INDEX uq_pos_transit_abgleich_zeile_folge ON domain_pos.pos_transit_abgleiche USING btree (tenant_id, statement_line_id, folge)"
+    ]
+   ]
+  },
+  "domain_pos.pos_transit_storni": {
+   "regeln": [
+    [
+     "check",
+     "ck_pos_transit_storno_grund",
+     "CHECK ((length(btrim(grund)) >= 3))"
+    ],
+    [
+     "eindeutig",
+     "uq_pos_transit_storno_abgleich",
+     "UNIQUE (tenant_id, abgleich_id)"
+    ],
+    [
+     "fremdschluessel",
+     "pos_transit_storni_abgleich_id_fkey",
+     "FOREIGN KEY (abgleich_id) REFERENCES domain_pos.pos_transit_abgleiche(id)"
+    ],
+    [
+     "primaerschluessel",
+     "pos_transit_storni_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "pos_transit_storni_pkey",
+     "CREATE UNIQUE INDEX pos_transit_storni_pkey ON domain_pos.pos_transit_storni USING btree (id)"
+    ],
+    [
+     "uq_pos_transit_storno_abgleich",
+     "CREATE UNIQUE INDEX uq_pos_transit_storno_abgleich ON domain_pos.pos_transit_storni USING btree (tenant_id, abgleich_id)"
     ]
    ]
   },

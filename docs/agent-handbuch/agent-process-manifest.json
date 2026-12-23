@@ -17709,8 +17709,19 @@
       "agent_contract_url": "/api/v1/masks/finance/geldtransit/agent-contract",
       "screen_definition_url": "/api/v1/masks/finance/geldtransit/screen-definition",
       "readiness_url": "/api/v1/masks/finance/geldtransit/readiness",
-      "risk_summary": "low",
+      "risk_summary": "medium",
       "actions": [
+        {
+          "key": "abgleichen",
+          "label": "Automatisch abgleichen",
+          "dangerLevel": "moderate",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": true,
+          "permission": "finance.geldtransit.bestaetigen",
+          "commandEndpoint": "/api/v1/finance/geldtransit/abgleichen",
+          "method": "POST",
+          "stubReason": null
+        },
         {
           "key": "export",
           "label": "CSV-Export",

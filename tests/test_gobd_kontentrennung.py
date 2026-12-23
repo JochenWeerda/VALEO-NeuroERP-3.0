@@ -142,11 +142,12 @@ def test_karte_steht_auf_eigenem_verrechnungskonto() -> None:
     )
 
     for rahmen, konten in KONTEN_JE_RAHMEN.items():
-        assert konten.karte not in {konten.kasse, konten.bank, GELDTRANSITKONTO[rahmen]}, rahmen
-        assert konten.bank == GELDTRANSITKONTO[rahmen], rahmen
-    assert {"SKR03": "1361", "SKR04": "1461"} == {r: k.karte for r, k in KONTEN_JE_RAHMEN.items()}
+        # ABN-01: Karte auf dem allgemeinen Geldtransit, Bargeld Kasse/Bank auf eigenem Transit - nie dasselbe Konto
+        assert konten.karte not in {konten.kasse, konten.bank}, rahmen
+        assert konten.karte == GELDTRANSITKONTO[rahmen], rahmen
+    assert {"SKR03": "1361", "SKR04": "1461"} == {r: k.bank for r, k in KONTEN_JE_RAHMEN.items()}
     assert "1361" in {k[0] for k in SKR03_KONTEN}  # Ersteinrichtung legt es an
 
     # Karte beruehrt den Bargeldbestand nicht
     zeilen = build_pos_closing_lines(PosClosingAmounts(card_sales=Decimal("25.00")))
-    assert {z.account_number for z in zeilen} == {"1361", "8400"}
+    assert {z.account_number for z in zeilen} == {"1360", "8400"}

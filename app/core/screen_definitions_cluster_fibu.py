@@ -135,12 +135,17 @@ def build_finance_geldtransit() -> dict[str, Any]:
     return build_stamm_list_screen(
         bundle="finance", screen_id="finance/geldtransit", domain="finance", title="Geldtransit Kasse/Bank",
         subtitle="Bareinzahlungen und Wechselgeld je Transitreferenz bis zur Bestätigung durch den Kontoauszug",
-        endpoint="/api/v1/finance/geldtransit/offen",
+        endpoint="/api/v1/finance/geldtransit",
         columns=[_text("transitreferenz", "Referenz", "primary"), _datum("datum", "Kassentag", "primary"),
                  _text("kasse", "Kasse"), _text("richtung", "Richtung", "primary"),
                  _betrag("betrag", "Betrag"), _betrag("bestaetigt", "Bestätigt"), _betrag("offen", "Offen"),
                  _text("grund", "Grund", "tertiary")],
-        actions=[_EXPORT], row_route=None,
+        actions=[{
+            "key": "abgleichen", "label": "Automatisch abgleichen", "dangerLevel": "moderate",
+            "permission": "finance.geldtransit.bestaetigen", "commandEndpoint": "/api/v1/finance/geldtransit/abgleichen",
+            "method": "POST", "requiresConfirmation": True, "forbiddenForAgents": True,
+            "description": "Bestätigt nur eindeutige Treffer: Referenz im Verwendungszweck und Betrag = offener Betrag.",
+        }, _EXPORT], row_route=None,
         row_actions=[{
             "key": "bestaetigen", "label": "Mit Bankzeile bestätigen", "dangerLevel": "moderate",
             "permission": "finance.geldtransit.bestaetigen",
@@ -148,6 +153,13 @@ def build_finance_geldtransit() -> dict[str, Any]:
             "requiresConfirmation": True, "forbiddenForAgents": True,
             "inputFields": [{"key": "line_id", "label": "Kontoauszugszeile", "type": "text",
                              "helpText": "Leer lassen: die eine Bankzeile, deren Verwendungszweck die Referenz nennt."}],
+        }, {
+            "key": "stornieren", "label": "Bestätigung stornieren", "dangerLevel": "high",
+            "permission": "finance.geldtransit.bestaetigen",
+            "commandEndpoint": "/api/v1/finance/geldtransit/{entity_id}/stornieren", "method": "POST",
+            "requiresConfirmation": True, "forbiddenForAgents": True,
+            "inputFields": [{"key": "line_id", "label": "Kontoauszugszeile", "type": "text", "required": True},
+                            {"key": "grund", "label": "Begründung", "type": "textarea", "required": True}],
         }],
         purpose="Offenen Geldtransit finden und mit der Kontoauszugszeile bestaetigen (Bank gegen Geldtransit).",
         prompts=["Welche Bareinzahlungen sind noch nicht auf der Bank?", "Was steht auf dem Geldtransit offen?"],

@@ -52,14 +52,20 @@ Abschnitt 1.14. Keine Rechtsberatung; die mandantenspezifische steuerfachliche A
 
 ### 3. Geldtransit und Karte
 
-- Geldbewegungen Kasse ↔ Bank werden zweistufig über ein Geldtransitkonto gebucht. Standard: **SKR03 1360,
-  SKR04 1460**; Zuordnung mandantenspezifisch über die Fibu-Konfiguration.
+- Geldbewegungen Kasse ↔ Bank werden zweistufig über ein Geldtransitkonto gebucht. **Fachliche Entscheidung ABN-01
+  (23.12.2026):** eigenes Konto **Geldtransit Kasse/Bank, SKR03 1361 / SKR04 1461** (Kontenrolle
+  `GELDTRANSIT_KASSE_BANK`); der allgemeine Geldtransit SKR03 1360 / SKR04 1460 bleibt für andere Zahlungswege
+  (Zahlungslauf, Kartenverrechnung). Buchungsregeln: Kassenentnahme Transit an Kasse, Bankgutschrift Bank an
+  Transit, Bankabhebung Transit an Bank, Kasseneinlage Kasse an Transit. Die Konten sind je Kasse konfigurierbar
+  (`settings.konten`) und nicht in der Geschäftslogik verdrahtet; die Bestätigung gleicht das Konto aus, auf dem der
+  Tagesabschluss gebucht hat. Produktiv erst nach Abgleich mit dem tatsächlichen Kontenplan des Mandanten.
 - Geldtransitbuchungen sind erfolgsneutral und ohne Umsatzsteuer.
 - Jeder Transitvorgang trägt eine eindeutige Referenz zur Abstimmung von Ausgangs- und Eingangsbuchung.
   Bankimporte werden idempotent verarbeitet. Offene Transitbeträge bleiben bis zur Abstimmung bestehen.
 - **Kartenzahlungen laufen über separate Verrechnungskonten** und verändern den physischen Bargeldbestand nicht.
-  Umgesetzt 23.12.2026: Karte auf **SKR03 1361 / SKR04 1461** „Verrechnungskonto Kartenzahlungen“ (je Kasse
-  überschreibbar, Nummer mit der Buchhaltung abzustimmen); bis 22.12. stand sie auf Geldtransit.
+  Seit ABN-01 (23.12.2026, Entscheidung des Nutzers): Karte auf dem allgemeinen Geldtransit **SKR03 1360 / SKR04
+  1460** bis zur Gutschrift des Acquirers, getrennt vom Bargeldtransit 1361/1461 (je Kasse überschreibbar). Vom 23.12.
+  bis zur Umsetzung von ABN-01 stand die Karte auf 1361/1461, davor auf Geldtransit.
 
 ### 4. GoBD und Qualitätssicherung
 
@@ -92,10 +98,10 @@ Nachweis (Test, Protokoll, Abnahme).
 | GT-04 | Teilbeträge und Jahreswechsel | **erledigt (23.12.):** Teilbeträge bis zum offenen Betrag, Rest bleibt offen; Buchung zum Buchungstag der Bank, also über den Jahreswechsel in die Periode der Bank (Periodensperre greift) | — |
 | FIBU-01 | SKR03 und SKR04 korrekt kontiert | Kontensätze SKR03/SKR04 der Kasse vorhanden | Abnahme Steuerberatung |
 | FIBU-02 | Debitorenzahlung ohne doppelten Umsatz | an der Kasse nicht vorgesehen (Kauf auf Rechnung über Lieferschein, Kasse E8) | klären, ob Zahlungseingang auf offene Posten an der Kasse gefordert ist |
-| FIBU-03 | Karte ohne Erhöhung des Bargeldbestands | Karte auf eigenem Verrechnungskonto 1361/1461, Bargeld unberührt; Migration legt das Konto je Mandant an (23.12.2026) | Ausgleich durch die Acquirer-Gutschrift im Bankabgleich (Gebühren getrennt) |
+| FIBU-03 | Karte ohne Erhöhung des Bargeldbestands | Karte auf 1360/1460, Bargeldtransit auf 1361/1461 (ABN-01); kein Konto für zwei Kassenfunktionen (`pruefe_kassenkonten`); Bargeld unberührt | Ausgleich durch die Acquirer-Gutschrift im Bankabgleich (Gebühren getrennt) |
 | GOBD-01 | Kassenabschluss und Stornoprotokoll | Tag nach Abschluss unveränderlich (Kasse E16); Storno mit eigener Signatur | Stornoprotokoll als Auswertung prüfen |
 | GOBD-02 | Verfahrensdokumentation | [Verfahrensdokumentation Kasse](../compliance/verfahrensdokumentation-kasse.md) (23.12.2026): Verfahren, Daten, Fehlerbehandlung, IKS, Aufbewahrung | Angaben des Mandanten ergänzen, Abnahme Steuerberatung |
-| ABN-01 | Mandantenspezifische steuerfachliche Abnahme | offen (extern) | mit Steuerberatung |
+| ABN-01 | Mandantenspezifische steuerfachliche Abnahme | **Architektur fachlich freigegeben (23.12.):** Kontenrolle `GELDTRANSIT_KASSE_BANK` 1361/1461, Karte 1360/1460, konfigurierbar je Kasse; Transit-ID, automatischer Abgleich nur bei eindeutigem Treffer, Idempotenz, offene Posten über Monats- und Jahreswechsel, Teilbeträge und alte Beträge im Prüfkorb, Storno mit Gegenbuchung | Validierung des tatsächlichen Kontenplans je Mandant; persönliche Abstimmung mit der Steuerberatung |
 
 ## Konsequenzen
 

@@ -11,6 +11,10 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## ABN-01-GELDTRANSIT-KONTEN-20261223 — zur CI-Abnahme, Claude (M3)
+
+Fachliche Architekturentscheidung ABN-01 (Nutzer 23.12.2026): Geldtransit Kasse/Bank auf eigener Kontenrolle `GELDTRANSIT_KASSE_BANK` SKR03 1361 / SKR04 1461, allgemeiner Geldtransit 1360/1460 bleibt fuer andere Zahlungswege; auf Rueckfrage Kartenverrechnung auf 1360/1460 (kehrt die Kontenwahl aus #495 um). Erfolgsneutral, ohne USt; je Kasse konfigurierbar (`settings.konten`), Validierung `pruefe_kassenkonten` (keine Kontenfunktion teilt sich ein Konto), Bestaetigung gleicht das Konto des Tagesabschlusses aus. Neu: Storno der Bankbestaetigung mit Gegenbuchung (`pos_transit_storni`, nur fortgeschrieben; Bankzeile danach wieder frei, Eindeutigkeit je Folge), automatischer Abgleich nur bei eindeutigem Treffer, Pruefkorb-Befunde `transit_offen` (5 Tage) und `transit_differenz`. Migration `pos_geldtransit_storno_20261223` benennt unbebuchte 1361/1461 um. Tests: `tests/test_pos_geldtransit.py` 17 (Teilbetraege, Doppelimport, eigenes Transitkonto der Kasse und zweites Bankkonto, Jahreswechsel, Storno, Pruefkorb), POS/Fibu-Regression 109. Offen: Validierung des tatsaechlichen Kontenplans je Mandant vor Produktivfreigabe; mehrere Kassen nur ueber die Kontenwahl je Kasse getestet.
+
 ## KASSE-FREIGABE-ADR-FIN-CASH-001 — offen, Claude (M3/M6)
 
 Vorgabe des Nutzers 22.12.2026: [ADR-FIN-CASH-001](../adr/adr-fin-cash-001-kasse-steuerfachlich-20261222.md) (TSE herstellerunabhaengig, kein Produktivbetrieb ohne TSE, Belegausgabe statt Bondrucker als Tor, Geldtransit 1360/1460 zweistufig mit Referenz, Karte auf eigenem Verrechnungskonto, GoBD). Freigabeliste mit Iststand in der ADR. Stand 23.12.2026: TSE-Anbindung (#493), FIBU-03, BON-01..04, Kassenmeldung, Verfahrensdokumentation GOBD-02 (#495) und GT-01..04 mit Fibu-Maske (#496, #497) sind in main. Offen nur mit Zutun des Nutzers: TSE-01..04 gegen eine echte TSE (fiskaly-TEST-Zugang als GitHub Secrets, DSFinV-K-Pruefwerkzeug freigeben) und ABN-01 (Steuerberatung, u. a. Konten 1361/1461).

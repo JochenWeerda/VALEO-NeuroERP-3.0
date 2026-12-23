@@ -78,8 +78,8 @@ lesend).
   | Sachverhalt | SKR03 | SKR04 |
   |---|---|---|
   | Bargeld | 1000 Kasse | 1600 Kasse |
-  | Kartenzahlung bis zur Gutschrift des Acquirers | 1361 Verrechnungskonto Kartenzahlungen | 1461 |
-  | Bargeld zur Bank und von der Bank (erfolgsneutral, ohne USt) | 1360 Geldtransit | 1460 |
+  | Kartenzahlung bis zur Gutschrift des Acquirers | 1360 Geldtransit | 1460 |
+  | Bargeld zur Bank und von der Bank (erfolgsneutral, ohne USt; Kontenrolle GELDTRANSIT_KASSE_BANK) | 1361 Geldtransit Kasse/Bank | 1461 |
   | Gutscheine (Verkauf, Einlösung) | 1700 | je Kasse festzulegen |
   | Erlöse je Steuersatz | aus den Verkaufs-Steuerschlüsseln (z. B. 8300/8400) | ebenso |
   | Kassendifferenz | 2150 | je Kasse festzulegen |
@@ -92,6 +92,10 @@ lesend).
   „Geldtransit Kasse/Bank“ (`finance/geldtransit`, Vorschläge aus dem Verwendungszweck) dem Vorgang zu; die Bestätigung bucht Bank gegen
   Geldtransit zum Buchungstag der Bank. Eine Bankzeile bestätigt genau einmal, Teilbeträge bleiben bis zum Ausgleich
   offen.
+  „Automatisch abgleichen“ bestätigt nur eindeutige Treffer (Referenz im Verwendungszweck, Betrag = offener Betrag).
+  Eine falsche Bestätigung wird mit Begründung storniert (Gegenbuchung; die Bankzeile wird wieder frei), nie gelöscht.
+  Teilbestätigungen und Beträge, die fünf Tage ohne Bankbestätigung offen sind, legt das System als Befund in den
+  Prüfkorb des Controllers.
 - **Exporte:** DSFinV-K über den Provider (`/pos/dsfinvk/export`). Der TSE-Export (TAR nach BSI TR-03153) wird
   angestoßen, abgefragt und auf Vollständigkeit geprüft (`/pos/fiscalization/exports`, `…/{id}/pruefung`). Die
   Validierung mit dem amtlichen Prüfwerkzeug ist offen (TSE-04).
@@ -116,7 +120,7 @@ lesend).
 - Der Tagesabschluss sperrt bei offenen Bons, wartenden Notbons und offenen Rücknahmen.
 - Klärfälle werden erledigt, nie geändert. Der Erledigungsvermerk hält fest, wer wann erledigt hat.
 - Kartenverrechnungskonto und Geldtransit werden regelmäßig mit dem Kontoauszug abgestimmt; offene Beträge bleiben
-  stehen, bis sie abgestimmt sind. Für den Geldtransit zeigt `/finance/geldtransit/offen` jeden offenen Vorgang mit
+  stehen, bis sie abgestimmt sind. Die Maske „Geldtransit Kasse/Bank“ zeigt jeden Vorgang mit
   Referenz; die Abgleiche werden nur fortgeschrieben.
 - Automatisierte Tests in jeder Pipeline: Kassentag, Verkauf, Rücknahme, Gutschein, Notbetrieb, TSE-Vertrag,
   Kontentrennung, Geldtransit. Die Sandbox-Abnahme gegen fiskaly läuft wöchentlich, sobald der Zugang hinterlegt ist.

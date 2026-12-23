@@ -82,7 +82,7 @@ def test_closing_pdf_and_accounting_cover_all_requested_pos_transactions(tmp_pat
     assert debit == credit == Decimal("587.00")
     assert {(line.account_number, line.debit, line.credit) for line in lines} == {
         ("1000", Decimal("219.00"), Decimal("0.00")),
-        ("1361", Decimal("238.00"), Decimal("0.00")),
+        ("1360", Decimal("238.00"), Decimal("0.00")),
         # Gutscheine stehen auf 1700, getrennt von den Lieferanten-
         # verbindlichkeiten auf 1600 (GoBD Rz. 30 ff., Klarheit).
         ("1700", Decimal("50.00"), Decimal("0.00")),
@@ -122,7 +122,7 @@ def test_closing_pdf_and_accounting_cover_all_requested_pos_transactions(tmp_pat
         "Gutscheinausgaben: 100.00 EUR",
         "Gutscheinannahmen: 50.00 EUR",
         "1000 Kasseneinnahmen Bar: Soll 219.00 EUR",
-        "1361 EC- und Kartenzahlungen: Soll 238.00 EUR",
+        "1360 EC- und Kartenzahlungen: Soll 238.00 EUR",
         "1700 Ausgegebene Gutscheine: Soll 0.00 EUR / Haben 100.00 EUR",
         "8400 Umsatzerloese POS: Soll 0.00 EUR / Haben 407.00 EUR",
         "MOCK-TSE-DE-0004711",
