@@ -226,4 +226,4 @@ def test_tse_meldet_gutscheine_zum_satz_null():
         lines=[FiscalLine(text="Ware", gross_amount=D("30"), vat_rate=D("19")),
                FiscalLine(text="Gutschein", gross_amount=D("-20"), vat_rate=D("0"), gutschein="einloesung")])
     raten = FiskalyProvider._receipt_payload(befehl, "FINISHED")["schema"]["standard_v1"]["receipt"]["amounts_per_vat_rate"]
-    assert raten == [{"vat_rate": "NORMAL", "amount": "30"}, {"vat_rate": "NULL", "amount": "-20"}]
+    assert raten == [{"vat_rate": "NORMAL", "amount": "30.00"}, {"vat_rate": "NULL", "amount": "-20.00"}]  # SIGN DE v2: zwei Nachkommastellen

@@ -219,7 +219,13 @@ function Fertig({ kasse }: { kasse: Kasse }): JSX.Element {
           </>
         )}
       </div>
-      {bon?.tse?.simuliert ? <Callout variant="warning">Testbetrieb: Die TSE ist simuliert. Dieser Bon ist kein gültiger Kassenbeleg.</Callout> : null}
+      {bon?.tse?.simuliert ? (
+        <Callout variant="warning">
+          {bon.tse.umgebung === 'TEST'
+            ? 'Testbeleg: Signiert von der Sandbox-TSE des Anbieters. Dieser Bon ist kein gültiger Kassenbeleg.'
+            : 'Testbetrieb: Die TSE ist simuliert. Dieser Bon ist kein gültiger Kassenbeleg.'}
+        </Callout>
+      ) : null}
       {bon?.tse?.ausfall ? <Callout variant="warning">Die TSE war ausgefallen: Der Bon ist ohne Signatur festgehalten und trägt den Vermerk „TSE ausgefallen“.</Callout> : null}
       {beleg.data && beleg.data.fehlende_angaben.length > 0 ? (
         <Callout variant="warning">Auf dem Bon fehlen Pflichtangaben: {beleg.data.fehlende_angaben.join(', ')}.</Callout>

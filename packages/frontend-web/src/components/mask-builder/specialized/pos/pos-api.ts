@@ -33,6 +33,8 @@ export type Bon = {
   tse: {
     zustand: string; transaktion: string; transaktionsnummer: string; kasse: string; seriennummer: string | null; signatur: string | null
     signaturzaehler: number | null; qr_code: string | null; beginn: string; ende: string | null; simuliert: boolean
+    /** MOCK = simulierte TSE, TEST = Sandbox des Anbieters, LIVE = zertifizierte TSE; MOCK und TEST sind Testbelege */
+    umgebung?: 'MOCK' | 'TEST' | 'LIVE'
     /** Ohne Signatur: TSE ausgefallen oder Notbetrieb */
     ausfall?: boolean
   } | null

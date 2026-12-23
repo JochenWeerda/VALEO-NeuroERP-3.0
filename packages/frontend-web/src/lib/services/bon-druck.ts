@@ -88,7 +88,12 @@ export function bonZeilen(b: BonBeleg, { nachdruck = false }: Druckart = {}): Bo
 function tseZeilen(tse: Bon['tse']): BonZeile[] {
   if (!tse) return []
   const zeilen: BonZeile[] = [{ art: 'trenner', links: '' }]
-  if (tse.simuliert) zeilen.push({ art: 'mitte', links: 'TESTBETRIEB - simulierte TSE, kein Kassenbeleg' })
+  if (tse.simuliert) {
+    zeilen.push({ art: 'mitte', links: 'TESTBELEG' })
+    zeilen.push({ art: 'mitte', links: tse.umgebung === 'TEST'
+      ? 'TESTBETRIEB - Sandbox-TSE, kein Kassenbeleg'
+      : 'TESTBETRIEB - simulierte TSE, kein Kassenbeleg' })
+  }
   const angaben: readonly (readonly [string, string | number | null])[] = tse.ausfall
     ? [['Beginn', zeit(tse.beginn)], ['Ende', zeit(tse.ende)], ['Kasse', tse.kasse]]
     : [['Beginn', zeit(tse.beginn)], ['Ende', zeit(tse.ende)], ['Transaktion', tse.transaktionsnummer], ['Kasse', tse.kasse],
@@ -144,7 +149,8 @@ export function zBonZeilen(z: Tagesabschluss): BonZeile[] {
   return [
     ...kopfzeilen(z.verkaeufer), trenner,
     { art: 'mitte', links: `TAGESABSCHLUSS Z-NR. ${z.z_nr ?? '–'}` },
-    ...(z.simuliert ? [{ art: 'mitte', links: 'TESTBETRIEB - simulierte TSE, nicht gebucht' } as const] : []),
+    ...(z.simuliert ? [{ art: 'mitte', links: 'TESTBELEG' } as const,
+      { art: 'mitte', links: 'TESTBETRIEB - Test-TSE, nicht gebucht' } as const] : []),
     ...paare([['Kassentag', new Date(`${z.datum}T12:00:00`).toLocaleDateString('de-DE')], ['Kasse', z.kasse_id],
       ['Beleg', z.z_bon_nr ?? '–'], ['Vorgänge', String(z.vorgaenge ?? 0)]]),
     ...(z.ohne_tse ? paare([['davon ohne TSE', String(z.ohne_tse)]]) : []), trenner,

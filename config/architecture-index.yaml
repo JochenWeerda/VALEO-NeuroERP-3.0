@@ -1,7 +1,7 @@
-# Architecture Index — generiert 2026-12-22
+# Architecture Index — generiert 2026-12-23
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-22T20:38:27Z'
+generated_at: '2026-12-23T00:27:12Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -1466,7 +1466,6 @@ domains:
     - pricing_condition_read
     - query_center_service
     - sepa_xml_generator
-    - tse_fiskaly_service
     - vies_service
     - waehrungskurse
     backend_endpoints:
@@ -2536,8 +2535,8 @@ domains:
 mapping_stats:
   frontend_routes_total: 1174
   frontend_routes_mapped: 1174
-  backend_services_total: 405
-  backend_services_mapped: 405
+  backend_services_total: 404
+  backend_services_mapped: 404
   backend_endpoints_total: 510
   backend_endpoints_mapped: 510
 unmapped:

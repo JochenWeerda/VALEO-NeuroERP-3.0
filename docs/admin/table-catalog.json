@@ -17838,7 +17838,8 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/pos_dsfinvk.py"
+            "app/api/v1/endpoints/pos_dsfinvk.py",
+            "app/services/fiscalization/service.py"
           ],
           "written_by": [
             "app/services/fiscalization/service.py"

@@ -17,7 +17,7 @@ from app.auth.deps import effective_roles
 from app.core.database import get_db
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
 from app.core.tenant import get_tenant_id
-from app.services.fiscalization.providers import FiscalProviderError
+from app.services.fiscalization.providers import FiscalKonfigurationsfehler, FiscalProviderError
 from app.services.fiscalization.service import FiscalNotConfiguredError, FiscalTaxRateError
 from app.services.pos_ruecknahme import KassenRuecknahme
 from app.services.pos_verkauf import KassenVerkauf
@@ -183,6 +183,8 @@ class BonTseOut(BaseModel):
     ende: Optional[datetime] = None
     simuliert: bool
     ausfall: bool = Field(default=False, description="Ohne Signatur: TSE ausgefallen oder Notbetrieb")
+    umgebung: Literal["MOCK", "TEST", "LIVE"] = Field(
+        default="LIVE", description="MOCK simuliert, TEST Sandbox des Anbieters (beide Testbeleg), LIVE zertifiziert")
 
 
 class BonOut(BaseModel):
@@ -312,7 +314,7 @@ def _fehlerweg(kasse: Any) -> Iterator[None]:
             raise HTTPException(status_code=422, detail=exc.detail) from exc
         if isinstance(exc, FiscalTaxRateError):
             raise HTTPException(status_code=422, detail=str(exc)) from exc
-        if isinstance(exc, (FiscalNotConfiguredError, FiscalProviderError)):
+        if isinstance(exc, (FiscalNotConfiguredError, FiscalKonfigurationsfehler, FiscalProviderError)):
             raise HTTPException(status_code=503, detail=f"TSE: {exc}") from exc
         raise
 

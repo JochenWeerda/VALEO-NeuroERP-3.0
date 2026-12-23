@@ -26,6 +26,8 @@ from app.services.pos_ruecknahme import KassenRuecknahme
 
 
 class EchteTse(SimulationProvider):
+    umgebung = "LIVE"
+
     def _tx(self, command, state):
         return super()._tx(command, state).model_copy(update={"provider": "fiskaly", "simulated": False})
 
@@ -324,3 +326,29 @@ def test_weg_ueber_die_schnittstelle(k, weg):  # noqa: F811
     assert weg.get(f"{basis}/abschluesse/unbekannt").status_code == 404
     assert len(weg.get(f"{basis}/journal").json()) == 2
     assert weg.post(f"{basis}/oeffnen", json={}).status_code == 409
+
+
+def test_sandbox_tse_ist_testbetrieb_und_produktion_laesst_nur_live_zu(k, monkeypatch):  # noqa: F811
+    """ADR-FIN-CASH-001: fiskaly TEST bucht nie; in Produktion gilt nur LIVE, gleich was der Mandant freigibt."""
+    monkeypatch.setenv("FISKALY_API_KEY", "k")
+    monkeypatch.setenv("FISKALY_API_SECRET", "s")
+    monkeypatch.setenv("FISKALY_ENV", "TEST")
+    monkeypatch.setenv("APP_ENV", "development")
+    k["sql"]("UPDATE domain_docflow.pos_fiscal_provider_configs SET provider = 'fiskaly', dsfinvk_provider = 'fiskaly' "
+             "WHERE tenant_id = :t")
+    dienst = FiscalizationService(k["db"], k["t"])
+    assert dienst.testbetrieb() is True
+    assert Kassentage(k["db"], k["t"], "anna")._simuliert(dienst.get_config()) is True
+    assert dienst.readiness()["testbetrieb"] is True
+
+    monkeypatch.setenv("APP_ENV", "production")
+    with pytest.raises(RuntimeError, match="nur mit LIVE-TSE"):
+        dienst.provider()
+    monkeypatch.setenv("FISKALY_ENV", "LIVE")
+    assert dienst.provider().umgebung == "LIVE" and dienst.testbetrieb() is False
+
+    k["sql"]("UPDATE domain_docflow.pos_fiscal_provider_configs SET provider = 'simulation', "
+             "dsfinvk_provider = 'simulation', simulation_allowed = true WHERE tenant_id = :t")
+    with pytest.raises(RuntimeError, match="nur mit LIVE-TSE"):
+        dienst.provider()
+    assert dienst.readiness()["ready"] is False
