@@ -126,8 +126,10 @@ def test_unbekannter_steuersatz_wird_nicht_still_zugeordnet():
 
 
 def test_zip_ist_reproduzierbar():
-    assert als_zip(erzeugen([abschluss()])) == als_zip(erzeugen([abschluss()]))
-    with zipfile.ZipFile(io.BytesIO(als_zip(erzeugen([abschluss()])))) as archiv:
+    erster_lauf = als_zip(erzeugen([abschluss()]))
+    zweiter_lauf = als_zip(erzeugen([abschluss()]))
+    assert erster_lauf == zweiter_lauf  # zwei unabhaengige Laeufe, byte-gleich
+    with zipfile.ZipFile(io.BytesIO(erster_lauf)) as archiv:
         assert {"index.xml", "gdpdu-01-09-2004.dtd", "cashpointclosing.csv"} <= set(archiv.namelist())
 
 
