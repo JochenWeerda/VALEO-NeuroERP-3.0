@@ -4,14 +4,14 @@ type: reference
 audience: [ki-agent, entwickler, integrator]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-23
 version: 3.0.0
 description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions.
 ---
 
 # Masken-API-Katalog
 
-> Generiert aus `app/core/screen_definitions.py` (845 Masken).
+> Generiert aus `app/core/screen_definitions.py` (846 Masken).
 
 ## Übersicht
 
@@ -553,6 +553,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `finance/debitoren-liste` | Debitoren | finance | niedrig | — | `GET /api/v1/masks/finance/debitoren-liste/agent-contract` |
 | `finance/debitoren/new` | Debitor | finance | niedrig | — | `GET /api/v1/masks/finance/debitoren/new/agent-contract` |
 | `finance/dunning-editor` | Mahnvorgang | finance | niedrig | — | `GET /api/v1/masks/finance/dunning-editor/agent-contract` |
+| `finance/geldtransit` | Geldtransit Kasse/Bank | finance | niedrig | — | `GET /api/v1/masks/finance/geldtransit/agent-contract` |
 | `finance/kasse` | Kasse | finance | niedrig | — | `GET /api/v1/masks/finance/kasse/agent-contract` |
 | `finance/kreditor` | Kreditor | finance | mittel | — | `GET /api/v1/masks/finance/kreditor/agent-contract` |
 | `finance/kreditoren-liste` | Kreditoren | finance | niedrig | — | `GET /api/v1/masks/finance/kreditoren-liste/agent-contract` |
@@ -17435,6 +17436,41 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Zeige Mahnvorgang.
 - Filtere die Liste.
+
+**Actions:**
+
+| key | label | danger | Human-Approval | commandEndpoint |
+|---|---|---|---|---|
+| `export` | CSV-Export | safe | nein | `Exportiert die Liste mit ihren Spalten; keine Serverwirkung.` |
+
+---
+
+### `finance/geldtransit` — Geldtransit Kasse/Bank
+
+**Zweck:** Offenen Geldtransit finden und mit der Kontoauszugszeile bestaetigen (Bank gegen Geldtransit).
+
+| | |
+|---|---|
+| ScreenDefinition | `GET /api/v1/masks/finance/geldtransit/screen-definition` |
+| Agent-Contract | `GET /api/v1/masks/finance/geldtransit/agent-contract` |
+| Readiness | `GET /api/v1/masks/finance/geldtransit/readiness` |
+| Rollout-Route | `/mask-rollout/finance__geldtransit/:entityId` |
+| Adapter | `native` (temporary=nein) |
+
+**Data Sources:**
+
+- `list` → `/api/v1/finance/geldtransit/offen`
+
+**MCP-Tools (Domäne):**
+
+- `finance.ap_invoice.propose` — scope `finance:write`, Risiko hoch
+- `fibu.open_items.list` — scope `finance:read`, Risiko niedrig
+- `fibu.dunning.status` — scope `finance:read`, Risiko niedrig
+
+**Beispiel-Prompts:**
+
+- Welche Bareinzahlungen sind noch nicht auf der Bank?
+- Was steht auf dem Geldtransit offen?
 
 **Actions:**
 

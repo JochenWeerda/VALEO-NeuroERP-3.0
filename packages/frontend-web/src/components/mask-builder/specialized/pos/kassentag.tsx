@@ -226,7 +226,7 @@ function Abschluss({ kassentag, inArbeit, darf, fertig }: {
 function Ergebnis({ z, zu }: { z: Tagesabschluss; zu: () => void }): JSX.Element {
   return (
     <div className="space-y-4">
-      {z.simuliert ? <Callout variant="warning">Testbetrieb: Die TSE ist simuliert. Dieser Tag wird nicht in die Finanzbuchhaltung gebucht.</Callout> : null}
+      {z.simuliert ? <Callout variant="warning">Testbetrieb: Die TSE ist simuliert oder eine Sandbox-TSE. Dieser Tag wird nicht in die Finanzbuchhaltung gebucht.</Callout> : null}
       <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1">
         {([['Umsatz', z.umsatz_brutto_eur], ['davon bar', z.umsatz_bar], ['davon Karte', z.umsatz_karte], ['Bestand laut Kasse', z.soll_bestand],
           ['Gezählt', z.gezaehlt], ['Differenz', z.differenz]] as const).map(([titel, wert]) => (

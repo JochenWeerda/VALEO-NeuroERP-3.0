@@ -4,7 +4,7 @@ type: reference
 audience: [management, produkt, agent, entwickler]
 owner: Claude Code
 status: aktiv
-last_reviewed: 2026-11-15
+last_reviewed: 2026-12-22
 version: 1.1.0
 description: Verbindlicher Gesamtfahrplan der VALEO NeuroERP Suite - Meilensteine M0 bis M8 mit messbarer Abnahme, Arbeitsteilung der Agenten und Koordinationsregeln.
 ---
@@ -110,6 +110,9 @@ Die Reihenfolge bildet die Abhängigkeit ab. Ein Meilenstein gilt erst mit seine
 - Hauptbuch: Saldenvortrag, Jahresabschluss (Bilanz, GuV), UStVA mit ELSTER, Anlagenbuchhaltung.
 - DATEV-Export als Schnittstelle (Automatikkonten geprüft, keine doppelte Steuer).
 - GoBD-Verfahrensdokumentation.
+- Kasse nach [ADR-FIN-CASH-001](../adr/adr-fin-cash-001-kasse-steuerfachlich-20261222.md) (Vorgabe 22.12.2026): Geldtransit
+  zweistufig mit Referenz (GT-01 bis GT-04), Karte auf eigenem Verrechnungskonto (FIBU-03), SKR03/SKR04 (FIBU-01),
+  keine Doppelumsätze (FIBU-02), Kassenabschluss und Stornoprotokoll, Verfahrensdokumentation Kasse (GOBD-01/02).
 - **Abnahme:** ein Musterjahr mit Monats- und Jahresabschluss läuft durch; Summen- und Saldenliste stimmt mit dem
   Journal überein. Externe Tore: Abnahme durch den Steuerberater (GOBD-04), wahlweise Softwaretestat.
 
@@ -137,7 +140,10 @@ Die Reihenfolge bildet die Abhängigkeit ab. Ein Meilenstein gilt erst mit seine
   Die übrigen Domänen laufen parallel weiter.
 - Jeder L3-Vorgang wird in VALEO nachvollzogen. Abgleich täglich (Belege, Beträge, Bestände) und monatlich
   (offene Posten, Journal, UStVA-Werte). Jede Abweichung wird ein Workboard-Eintrag.
-- Hardware-Tore: Waage, MDE, Tankanlage, TSE (KASSE-04).
+- Hardware-Tore: Waage, MDE, Tankanlage, TSE (KASSE-04). Für die Kasse gilt die Freigabeliste aus
+  [ADR-FIN-CASH-001](../adr/adr-fin-cash-001-kasse-steuerfachlich-20261222.md): echte zertifizierte TSE (TSE-01 bis
+  TSE-04), rechtskonforme Belegausgabe auf Papier oder digital (BON-01 bis BON-04; ein Thermobondrucker ist kein
+  Tor), mandantenspezifische steuerfachliche Abnahme (ABN-01). Kein Produktivbetrieb ohne eingerichtete TSE.
 - **Abnahme:** ein voller Monat einschließlich Monatsabschluss ohne ungeklärte Abweichung; Ernteannahme als Lastprobe.
   Danach Ablösung von L3.
 

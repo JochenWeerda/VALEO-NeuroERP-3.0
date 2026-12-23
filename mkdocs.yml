@@ -475,6 +475,7 @@ nav:
           - Kanonischer CRM-Aktivitaetsspeicher und gemeinsamer Command-Vertrag: adr/adr-crm-activity-canonical-20261029.md
           - Kundenkopf als Studio-Projektion: adr/adr-customer-master-profile-20261117.md
           - Entwicklungsphase ohne Produktivdaten: adr/adr-entwicklungsphase-ohne-produktivdaten-20261208.md
+          - ADR-FIN-CASH-001 – Steuerfachliche Architekturentscheidung Kassenmodul: adr/adr-fin-cash-001-kasse-steuerfachlich-20261222.md
           - Explizite Ernte-Abrechnungsregeln statt impliziter Freigrenze: adr/adr-harvest-deduction-resolver.md
           - Neuaufbau der Kasse (Barverkauf): adr/adr-kasse-neuaufbau-20261221.md
           - Steuerfindung als eigene Kerndomaene: adr/adr-steuerfindung-20261203.md
@@ -516,6 +517,7 @@ nav:
   - Compliance:
       - Überblick: compliance/index.md
       - GoBD-Checkliste: compliance/gobd-checklist.md
+      - Verfahrensdokumentation Kasse: compliance/verfahrensdokumentation-kasse.md
       - GoBD Belegnummer: compliance/GOBD-BELEGNUMMER-ABBRUCH.md
       - GoBD Schritt 3: compliance/GOBD-SCHRITT3-KONZEPT.md
       - Buchungen Audit-Pfad: compliance/BUCHUNGEN-AUDIT-PFAD.md

@@ -39,3 +39,10 @@ def test_explicit_generate_agent_contract_preserves_sensitive_partner_fields():
     assert {'iban', 'bic', 'partner_iban', 'partner_bic', 'partner_account_holder',
             'partner_tax_number', 'partner_email', 'partner_privacy_policy_accepted_at'} <= set(contract['sensitiveFields'])
     assert len(contract['sensitiveFields']) == len(set(contract['sensitiveFields']))
+
+
+def test_auftrag_im_register_belege_oeffnet_die_belegmaske():
+    """M4-CRM-KUNDENAKTE-PARITAET: Die Auftragszeile der Akte fuehrt in die Belegmaske (Zeilen sind DocFlow-Koepfe)."""
+    definition = build_crm_customer_360_screen_definition()
+    tabellen = [t for tab in definition["tabs"] for t in tab.get("tables", []) if t["key"] == "auftraege"]
+    assert [t.get("rowRouteTemplate") for t in tabellen] == ["/belege/sales_order/{id}"]

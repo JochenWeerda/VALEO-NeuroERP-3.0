@@ -13,7 +13,7 @@ Tageswerte brauchen eigene Schemas; ihre Feldlisten stammen aus
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Optional
 
 from pydantic import Field
@@ -61,6 +61,48 @@ class FiscalReadinessOut(BaseSchema):
     ready: Optional[bool] = Field(
         default=None, description="True nur ohne Config-Blocker und mit beiden Providern bereit"
     )
+    testbetrieb: Optional[bool] = Field(
+        default=None, description="True, solange Signatur oder DSFinV-K nicht ueber eine LIVE-TSE laufen (Testbelege)"
+    )
+
+
+class KassenmeldungOut(BaseSchema):
+    """``GET /pos/fiscalization/kassenmeldung``: Datensatz nach Paragraf 146a Abs. 4 AO (ADR-FIN-CASH-001)."""
+
+    kasse: Optional[str] = None
+    umgebung: str = Field(description="MOCK | TEST | LIVE; gemeldet wird nur LIVE")
+    status: str = Field(description="nicht_meldepflichtig | unvollstaendig | zu_melden | ueberfaellig | gemeldet")
+    anlass: Optional[str] = Field(default=None, description="Anschaffung | Ausserbetriebnahme")
+    frist: Optional[date] = Field(default=None, description="ein Monat nach dem Anlass")
+    gemeldet_am: Optional[date] = None
+    fehlende_angaben: list[str] = Field(default_factory=list)
+    datensatz: dict[str, Any] = Field(default_factory=dict, description="Unternehmen, Betriebsstaette, TSE, Kassensystem")
+
+
+class FiscalZertifikatOut(BaseSchema):
+    """``GET /pos/fiscalization/zertifikat``: Gueltigkeit des TSE-Zertifikats (ADR-FIN-CASH-001)."""
+
+    tss_id: Optional[str] = None
+    status: str = Field(description="GUELTIG | LAEUFT_AB | ABGELAUFEN | UNBEKANNT")
+    gueltig_bis: Optional[str] = None
+    resttage: Optional[int] = None
+    tss_zustand: Optional[str] = None
+    seriennummer: Optional[str] = None
+    bsi_zertifizierung: Optional[str] = None
+    hinweis: Optional[str] = None
+
+
+class FiscalExportPruefungOut(BaseSchema):
+    """``POST /pos/fiscalization/exports/{export_id}/pruefung``: Stand und Strukturpruefung des TSE-Exports."""
+
+    export_id: str
+    status: str = Field(description="PENDING | WORKING | COMPLETED | CANCELLED | ERROR | SIMULATED")
+    gueltig: Optional[bool] = Field(default=None, description="nur bei COMPLETED: TAR-Struktur nach BSI TR-03153")
+    fehler: Optional[str] = None
+    dateien: Optional[int] = None
+    protokolle: Optional[int] = None
+    zertifikate: Optional[int] = None
+    info_csv: Optional[bool] = None
 
 
 class FiscalProductRowOut(BaseSchema):

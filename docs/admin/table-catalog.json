@@ -17841,7 +17841,8 @@
             "id"
           ],
           "read_by": [
-            "app/api/v1/endpoints/pos_dsfinvk.py"
+            "app/api/v1/endpoints/pos_dsfinvk.py",
+            "app/services/fiscalization/service.py"
           ],
           "written_by": [
             "app/services/fiscalization/service.py"
@@ -18046,6 +18047,7 @@
           ],
           "read_by": [
             "app/api/v1/endpoints/pos_payments.py",
+            "app/services/fiscalization/meldung.py",
             "app/services/fiscalization/service.py",
             "app/services/pos_gutschein.py",
             "app/services/pos_kassentag.py",
@@ -20907,7 +20909,8 @@
           ],
           "written_by": [
             "app/api/v1/endpoints/auto_matching.py",
-            "app/finance/zahlungsbuchung.py"
+            "app/finance/zahlungsbuchung.py",
+            "app/services/pos_geldtransit.py"
           ]
         },
         "bank_statement_lines": {
@@ -21015,13 +21018,15 @@
             "app/api/v1/endpoints/bank_reconciliation.py",
             "app/api/v1/endpoints/bank_statement_import.py",
             "app/api/v1/endpoints/payment_matching.py",
-            "app/finance/zahlungsbuchung.py"
+            "app/finance/zahlungsbuchung.py",
+            "app/services/pos_geldtransit.py"
           ],
           "written_by": [
             "app/api/v1/endpoints/auto_matching.py",
             "app/api/v1/endpoints/bank_statement_import.py",
             "app/api/v1/endpoints/payment_matching.py",
-            "app/finance/zahlungsbuchung.py"
+            "app/finance/zahlungsbuchung.py",
+            "app/services/pos_geldtransit.py"
           ]
         },
         "bank_statements": {
@@ -49464,6 +49469,68 @@
             "app/api/v1/endpoints/pos_payments.py"
           ]
         },
+        "pos_ebelege": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "bon_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "belegnummer",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "empfaenger",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "zustimmung_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "zustimmung_erfasst_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "message_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "versendet_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_pos / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/pos_ebeleg.py"
+          ],
+          "written_by": [
+            "app/services/pos_ebeleg.py"
+          ]
+        },
         "pos_gutschein_bewegungen": {
           "columns": [
             {
@@ -49659,6 +49726,7 @@
             "id"
           ],
           "read_by": [
+            "app/services/pos_geldtransit.py",
             "app/services/pos_kassentag.py"
           ],
           "written_by": [
@@ -49916,6 +49984,7 @@
             "app/api/v1/endpoints/pos_payments.py",
             "app/services/finance_read_model_service.py",
             "app/services/fiscalization/service.py",
+            "app/services/pos_geldtransit.py",
             "app/services/pos_kassentag.py"
           ],
           "written_by": [
@@ -49966,6 +50035,68 @@
           "placement": "native",
           "primary_key": [
             "id"
+          ]
+        },
+        "pos_transit_abgleiche": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "bewegung_id",
+              "nullable": false,
+              "type": "uuid"
+            },
+            {
+              "name": "statement_line_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "betrag",
+              "nullable": false,
+              "type": "numeric"
+            },
+            {
+              "name": "journal_id",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "bestaetigt_von",
+              "nullable": false,
+              "type": "text"
+            },
+            {
+              "name": "bestaetigt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "bewegung_id",
+              "references": "domain_pos.pos_kassenbewegungen.id"
+            }
+          ],
+          "owner_domain": "finance",
+          "ownership_reason": "Custodian domain_pos / Domain finance.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/pos_geldtransit.py"
+          ],
+          "written_by": [
+            "app/services/pos_geldtransit.py"
           ]
         },
         "pos_tse_ausfaelle": {
@@ -65918,6 +66049,7 @@
             "app/services/beleg_kopfauswahl.py",
             "app/services/connector_config.py",
             "app/services/finance_read_model_service.py",
+            "app/services/fiscalization/meldung.py",
             "app/services/llm_gateway.py",
             "app/services/mandantenantrag.py",
             "app/services/portal_tenant_directory.py",

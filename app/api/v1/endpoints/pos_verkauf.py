@@ -17,8 +17,10 @@ from app.auth.deps import effective_roles
 from app.core.database import get_db
 from app.core.exceptions import ConflictError, EntityNotFoundError, ValidationFailedError
 from app.core.tenant import get_tenant_id
-from app.services.fiscalization.providers import FiscalProviderError
+from app.services.fiscalization.providers import FiscalKonfigurationsfehler, FiscalProviderError
 from app.services.fiscalization.service import FiscalNotConfiguredError, FiscalTaxRateError
+from app.services.mail_versand import MailVersandFehler, MailVersandNichtEingerichtet, MailVersandVerweigert
+from app.services.pos_ebeleg import ebeleg_senden
 from app.services.pos_ruecknahme import KassenRuecknahme
 from app.services.pos_verkauf import KassenVerkauf
 
@@ -183,6 +185,8 @@ class BonTseOut(BaseModel):
     ende: Optional[datetime] = None
     simuliert: bool
     ausfall: bool = Field(default=False, description="Ohne Signatur: TSE ausgefallen oder Notbetrieb")
+    umgebung: Literal["MOCK", "TEST", "LIVE"] = Field(
+        default="LIVE", description="MOCK simuliert, TEST Sandbox des Anbieters (beide Testbeleg), LIVE zertifiziert")
 
 
 class BonOut(BaseModel):
@@ -216,6 +220,26 @@ class VerkaeuferOut(BaseModel):
     ort: Optional[str] = None
     ust_id: Optional[str] = None
     steuernummer: Optional[str] = None
+
+
+class EbelegIn(BaseModel):
+    empfaenger: str = Field(min_length=3, max_length=254, description="E-Mail-Adresse des Empfaengers")
+    zustimmung: bool = Field(description="Der Empfaenger stimmt dem elektronischen Beleg zu (Paragraf 6 KassenSichV)")
+
+
+class EbelegVersandOut(BaseModel):
+    empfaenger: str
+    zustimmung_am: datetime
+    zustimmung_erfasst_von: str
+    versendet_am: datetime
+
+
+class EbelegOut(BaseModel):
+    bon_id: str
+    belegnummer: str
+    empfaenger: str
+    zustimmung_am: datetime
+    versendet: list[EbelegVersandOut]
 
 
 class BonBelegOut(BonOut):
@@ -312,7 +336,7 @@ def _fehlerweg(kasse: Any) -> Iterator[None]:
             raise HTTPException(status_code=422, detail=exc.detail) from exc
         if isinstance(exc, FiscalTaxRateError):
             raise HTTPException(status_code=422, detail=str(exc)) from exc
-        if isinstance(exc, (FiscalNotConfiguredError, FiscalProviderError)):
+        if isinstance(exc, (FiscalNotConfiguredError, FiscalKonfigurationsfehler, FiscalProviderError)):
             raise HTTPException(status_code=503, detail=f"TSE: {exc}") from exc
         raise
 
@@ -374,6 +398,21 @@ def bon(bon_id: str, kasse: KassenVerkauf = Depends(_kasse)) -> dict[str, Any]:
 def beleg(bon_id: str, kasse: KassenVerkauf = Depends(_kasse)) -> dict[str, Any]:
     with _fehlerweg(kasse):
         return kasse.beleg(bon_id)
+
+
+@router.post("/{bon_id}/ebeleg", response_model=EbelegOut,
+             summary="Bezahlten Bon mit Zustimmung des Empfaengers per Mail senden (Paragraf 6 KassenSichV)",
+             dependencies=SCHREIBRECHT)
+def ebeleg(bon_id: str, body: EbelegIn, kasse: KassenVerkauf = Depends(_kasse),
+           nutzer: Any = Depends(get_current_user)) -> dict[str, Any]:
+    try:
+        with _fehlerweg(kasse):
+            return ebeleg_senden(kasse, bon_id, body.empfaenger, zustimmung=body.zustimmung,
+                                 nutzer=nutzer if isinstance(nutzer, dict) else None)
+    except MailVersandVerweigert as fehler:
+        raise HTTPException(status_code=403, detail=str(fehler)) from fehler
+    except (MailVersandNichtEingerichtet, MailVersandFehler) as fehler:
+        raise HTTPException(status_code=503, detail=f"E-Beleg nicht versandt: {fehler}") from fehler
 
 
 @router.put("/{bon_id}/positionen", response_model=BonOut, summary="Positionen des offenen Bons ersetzen",

@@ -9,6 +9,10 @@ from pydantic import BaseModel, Field
 
 ProviderName = Literal["fiskaly", "swissbit_cloud", "swissbit_gateway", "simulation"]
 
+#: Betriebsumgebung einer TSE (ADR-FIN-CASH-001): ``MOCK`` = lokaler Ersatz ohne Zertifikat, ``TEST`` = Sandbox des
+#: Anbieters, ``LIVE`` = zertifizierte TSE. Belege aus MOCK und TEST sind Testbelege; produktiv zaehlt nur LIVE.
+Umgebung = Literal["MOCK", "TEST", "LIVE"]
+
 
 #: Umsatzsteuersaetze, die eine deutsche Kasse nach DSFinV-K signieren kann (§ 146a AO, ``amounts_per_vat_rate``).
 #: Das ist Kassenrecht des Landes, keine Steuerregel: welcher Satz gilt, kommt aus den Steuerschluesseln
@@ -80,7 +84,9 @@ class FiscalTransactionResult(BaseModel):
     finished_at: datetime | None = None
     provider_reference: str | None = None
     raw: dict[str, Any] = Field(default_factory=dict)
+    #: Testbeleg (MOCK oder TEST): nie ein gueltiger Kassenbeleg, nie gebucht.
     simulated: bool = False
+    umgebung: Optional[Umgebung] = None
 
 
 class CashPointClosingCommand(BaseModel):
@@ -119,6 +125,7 @@ class ProviderReadiness(BaseModel):
     blockers: list[str] = Field(default_factory=list)
     capabilities: list[str] = Field(default_factory=list)
     details: dict[str, Any] = Field(default_factory=dict)
+    umgebung: Optional[Umgebung] = None
 
 
 class FiscalProductReadiness(BaseModel):

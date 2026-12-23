@@ -1,14 +1,14 @@
 {
  "_note": "Generiert von scripts/rls_inventory.py; nicht von Hand aendern. Plan: docs/architecture/rls-mandantenkernel-plan.md",
  "summary": {
-  "tables": 845,
+  "tables": 847,
   "by_class": {
-   "A": 775,
+   "A": 777,
    "B": 22,
    "C": 8,
    "D": 40
   },
-  "rls_enabled": 743,
+  "rls_enabled": 745,
   "tenant_types": {
    "character varying": 332,
    "character varying(100)": 9,
@@ -19,7 +19,7 @@
    "character varying(50)": 1,
    "character varying(64)": 134,
    "character varying(80)": 24,
-   "text": 119,
+   "text": 121,
    "uuid": 4
   }
  },
@@ -4483,6 +4483,14 @@
    "policies": 4
   },
   {
+   "table": "domain_pos.pos_ebelege",
+   "class": "A",
+   "tenant_type": "text",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
    "table": "domain_pos.pos_gutschein_bewegungen",
    "class": "A",
    "tenant_type": "text",
@@ -4524,6 +4532,14 @@
   },
   {
    "table": "domain_pos.pos_tagesabschluss_log",
+   "class": "A",
+   "tenant_type": "text",
+   "rls": true,
+   "force_rls": false,
+   "policies": 4
+  },
+  {
+   "table": "domain_pos.pos_transit_abgleiche",
    "class": "A",
    "tenant_type": "text",
    "rls": true,

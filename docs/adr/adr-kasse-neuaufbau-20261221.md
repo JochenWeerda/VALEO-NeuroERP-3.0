@@ -3,7 +3,7 @@ title: Neuaufbau der Kasse (Barverkauf)
 status: accepted
 owner: Claude Code
 type: adr
-last_reviewed: 2026-12-21
+last_reviewed: 2026-12-22
 ---
 
 # Neuaufbau der Kasse (Barverkauf)
@@ -86,7 +86,7 @@ Steuerberatung und echter TSE bleibt Freigabekriterium.
 16. **Reihenfolge beim Abschluss:** Pruefungen und Probebuchung, Zaehlung festhalten, DSFinV-K-Abschluss, Buchung.
     Nach einem Abbruch setzt derselbe Aufruf mit der festgehaltenen Zaehlung fort. Danach ist der Tag unveraenderlich.
 17. **Ein Tag mit simulierter TSE wird nie gebucht** und vererbt keinen Bestand an den Echtbetrieb.
-18. **Karte und Bankeinzahlung gehen auf Geldtransit** (SKR03 1360, SKR04 1460), nicht direkt auf das Bankkonto: Das
+18. *(Fuer Karte ersetzt durch [ADR-FIN-CASH-001](adr-fin-cash-001-kasse-steuerfachlich-20261222.md), Abschnitt 3: Karte auf eigenes Verrechnungskonto; Bankeinzahlung bleibt auf Geldtransit.)* **Karte und Bankeinzahlung gehen auf Geldtransit** (SKR03 1360, SKR04 1460), nicht direkt auf das Bankkonto: Das
     Geld ist erst mit dem Kontoauszug auf der Bank. Konten je Kasse ueberschreibbar (`settings.konten`). Die Konten
     sind vom Steuerberater abzunehmen.
 19. **Faellt die TSE aus, wird weiter verkauft** (AEAO zu § 146a AO, Nr. 7). Der Vorgang wird ohne Signatur als

@@ -208,8 +208,8 @@ def test_tagesabschluss_bucht_gutscheine_auf_1700(k, echt):  # noqa: F811
         D("90"), D("20"), D("61.36"), D("40"))
     salden = _buchung(k)
     assert sum(salden.values()) == 0
-    assert (salden["1700"], salden["1000"], salden["1360"]) == (D("-70"), D("61.36"), D("40"))
-    erloes_und_steuer = -sum(b for konto, b in salden.items() if konto not in ("1700", "1000", "1360"))
+    assert (salden["1700"], salden["1000"], salden["1361"]) == (D("-70"), D("61.36"), D("40"))
+    erloes_und_steuer = -sum(b for konto, b in salden.items() if konto not in ("1700", "1000", "1361"))
     assert erloes_und_steuer == D("31.36")  # nur die Ware ist Umsatz
 
 
@@ -226,4 +226,4 @@ def test_tse_meldet_gutscheine_zum_satz_null():
         lines=[FiscalLine(text="Ware", gross_amount=D("30"), vat_rate=D("19")),
                FiscalLine(text="Gutschein", gross_amount=D("-20"), vat_rate=D("0"), gutschein="einloesung")])
     raten = FiskalyProvider._receipt_payload(befehl, "FINISHED")["schema"]["standard_v1"]["receipt"]["amounts_per_vat_rate"]
-    assert raten == [{"vat_rate": "NORMAL", "amount": "30"}, {"vat_rate": "NULL", "amount": "-20"}]
+    assert raten == [{"vat_rate": "NORMAL", "amount": "30.00"}, {"vat_rate": "NULL", "amount": "-20.00"}]  # SIGN DE v2: zwei Nachkommastellen

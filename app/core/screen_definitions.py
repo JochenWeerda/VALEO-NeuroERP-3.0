@@ -182,6 +182,8 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
             {
                 "key": "auftraege", "label": "Belege", "lazy": True, "keepAlive": True,
                 "tables": [{"key": "auftraege", "label": "Auftraege", "dataSourceKey": "auftraege",
+                            # Zeile oeffnet den Auftrag in der Belegmaske (M4-CRM-KUNDENAKTE-PARITAET, 23.12.2026)
+                            "rowRouteTemplate": "/belege/sales_order/{id}",
                             "serverPagination": True, "pageSize": 25, "virtualized": True, "rowHeight": 52,
                             "columns": [
                                 {"key": "order_number", "label": "Auftrag-Nr.", "width": 130, "sortable": True},

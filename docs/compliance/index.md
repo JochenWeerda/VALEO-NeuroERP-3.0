@@ -25,6 +25,7 @@ Compliance-Nachweises — revisionssicher, versioniert, datierbar.
 | ISO 27001 Gap-Analyse | [iso27001-gap-analysis.md](iso27001-gap-analysis.md) |
 | ISO 27001 Review-Prozess | [iso27001-quarterly-review-process.md](iso27001-quarterly-review-process.md) |
 | A1 Compliance-Roadmap | [a-eins-compliance-roadmap.md](a-eins-compliance-roadmap.md) |
+| Verfahrensdokumentation Kasse | [verfahrensdokumentation-kasse.md](verfahrensdokumentation-kasse.md) |
 
 ## Querschnitt
 

@@ -13,8 +13,11 @@ from app.core.tenant import get_tenant_id
 from app.api.v1.schemas.pos_fiscalization_schemas import (
     FiscalConfigOut,
     FiscalDailySummaryOut,
+    FiscalExportPruefungOut,
     FiscalProductRowOut,
     FiscalReadinessOut,
+    FiscalZertifikatOut,
+    KassenmeldungOut,
 )
 from app.services.fiscalization.contracts import (
     CashPointClosingCommand,
@@ -85,6 +88,30 @@ async def readiness(
     db: Session = Depends(get_db),
 ):
     return _service(db, tenant_id).readiness()
+
+
+@router.get("/zertifikat", response_model=FiscalZertifikatOut, summary="Gueltigkeit des TSE-Zertifikats pruefen")
+async def zertifikat(
+    warnung_tage: int = Query(30, ge=1, le=365),
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+):
+    try:
+        return _service(db, tenant_id).zertifikat(warnung_tage=warnung_tage)
+    except (FiscalProviderError, RuntimeError, ValueError) as exc:
+        raise _provider_error(exc) from exc
+
+
+@router.get("/kassenmeldung", response_model=KassenmeldungOut,
+            summary="Meldedatensatz der Kasse nach Paragraf 146a Abs. 4 AO (ELSTER)")
+async def kassenmeldung(
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+):
+    try:
+        return _service(db, tenant_id).kassenmeldung()
+    except (FiscalProviderError, RuntimeError, ValueError) as exc:
+        raise _provider_error(exc) from exc
 
 
 @router.get("/overview", summary="POS-Fiskalisierung KPI-Ueberblick")
@@ -211,6 +238,19 @@ async def request_export(
 ):
     try:
         return _service(db, tenant_id).request_export(payload)
+    except (FiscalProviderError, RuntimeError, ValueError) as exc:
+        raise _provider_error(exc) from exc
+
+
+@router.post("/exports/{export_id}/pruefung", response_model=FiscalExportPruefungOut,
+             summary="Stand des TSE-Exports abfragen und fertige TAR-Datei pruefen", dependencies=SCHREIBEN["VERKAUF"])
+async def export_pruefen(
+    export_id: str,
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+):
+    try:
+        return _service(db, tenant_id).export_pruefen(export_id)
     except (FiscalProviderError, RuntimeError, ValueError) as exc:
         raise _provider_error(exc) from exc
 

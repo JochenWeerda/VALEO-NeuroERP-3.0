@@ -6,6 +6,7 @@ WORKDIR /workspace
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages/procurement-domain/package.json packages/procurement-domain/package.json
+COPY config/security/npm-patches/ config/security/npm-patches/
 
 RUN pnpm install --frozen-lockfile \
     --filter @valero-neuroerp/procurement-domain...

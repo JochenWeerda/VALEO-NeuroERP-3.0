@@ -26,6 +26,8 @@ from app.services.pos_ruecknahme import KassenRuecknahme
 
 
 class EchteTse(SimulationProvider):
+    umgebung = "LIVE"
+
     def _tx(self, command, state):
         return super()._tx(command, state).model_copy(update={"provider": "fiskaly", "simulated": False})
 
@@ -206,7 +208,8 @@ def test_echter_abschluss_bucht_umsatz_bewegungen_und_differenz(k, echt):  # noq
     z = _abschliessen(echt, "140.19", begruendung="Fehlbetrag")
     assert (z["soll_bestand"], z["differenz"], z["simuliert"]) == (D("140.69"), D("-0.50"), False)
     assert _buchung(k) == {
-        "1000": D("-59.81"), "1360": D("59.98"), "1800": D("20.00"), "2150": D("0.50"),
+        # Karte auf eigenem Verrechnungskonto, Geldtransit nur fuer Bargeld zur und von der Bank (FIBU-03)
+        "1000": D("-59.81"), "1361": D("9.98"), "1360": D("50.00"), "1800": D("20.00"), "2150": D("0.50"),
         "8300": D("-9.99"), "1771": D("-0.70"), "8400": D("-8.39"), "1776": D("-1.59")}
     ereignis = k["sql"]("SELECT payload FROM outbox_events WHERE tenant_id = :t "
                         "AND event_type = 'cash_closing.posted'").scalar_one()
@@ -286,7 +289,7 @@ def test_unbekannter_abschluss_und_offener_tag_haben_keinen_z_bon(k, tage):  # n
 def test_skr04_ohne_hinterlegtes_konto_nennt_das_feld():
     konten = KONTEN_JE_RAHMEN["SKR04"]
     zeilen = build_pos_closing_lines(PosClosingAmounts(cash_sales=D("10"), card_sales=D("5")), konten)
-    assert [(z.account_number, z.debit) for z in zeilen[:2]] == [("1600", D("10")), ("1460", D("5"))]
+    assert [(z.account_number, z.debit) for z in zeilen[:2]] == [("1600", D("10")), ("1461", D("5"))]
     with pytest.raises(ValueError, match="'differenz'"):
         build_pos_closing_lines(PosClosingAmounts(cash_difference=D("1")), konten)
 
@@ -324,3 +327,29 @@ def test_weg_ueber_die_schnittstelle(k, weg):  # noqa: F811
     assert weg.get(f"{basis}/abschluesse/unbekannt").status_code == 404
     assert len(weg.get(f"{basis}/journal").json()) == 2
     assert weg.post(f"{basis}/oeffnen", json={}).status_code == 409
+
+
+def test_sandbox_tse_ist_testbetrieb_und_produktion_laesst_nur_live_zu(k, monkeypatch):  # noqa: F811
+    """ADR-FIN-CASH-001: fiskaly TEST bucht nie; in Produktion gilt nur LIVE, gleich was der Mandant freigibt."""
+    monkeypatch.setenv("FISKALY_API_KEY", "k")
+    monkeypatch.setenv("FISKALY_API_SECRET", "s")
+    monkeypatch.setenv("FISKALY_ENV", "TEST")
+    monkeypatch.setenv("APP_ENV", "development")
+    k["sql"]("UPDATE domain_docflow.pos_fiscal_provider_configs SET provider = 'fiskaly', dsfinvk_provider = 'fiskaly' "
+             "WHERE tenant_id = :t")
+    dienst = FiscalizationService(k["db"], k["t"])
+    assert dienst.testbetrieb() is True
+    assert Kassentage(k["db"], k["t"], "anna")._simuliert(dienst.get_config()) is True
+    assert dienst.readiness()["testbetrieb"] is True
+
+    monkeypatch.setenv("APP_ENV", "production")
+    with pytest.raises(RuntimeError, match="nur mit LIVE-TSE"):
+        dienst.provider()
+    monkeypatch.setenv("FISKALY_ENV", "LIVE")
+    assert dienst.provider().umgebung == "LIVE" and dienst.testbetrieb() is False
+
+    k["sql"]("UPDATE domain_docflow.pos_fiscal_provider_configs SET provider = 'simulation', "
+             "dsfinvk_provider = 'simulation', simulation_allowed = true WHERE tenant_id = :t")
+    with pytest.raises(RuntimeError, match="nur mit LIVE-TSE"):
+        dienst.provider()
+    assert dienst.readiness()["ready"] is False

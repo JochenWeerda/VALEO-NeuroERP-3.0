@@ -18562,6 +18562,30 @@
     ]
    ]
   },
+  "domain_pos.pos_ebelege": {
+   "regeln": [
+    [
+     "check",
+     "ck_pos_ebeleg_empfaenger",
+     "CHECK ((POSITION(('@'::text) IN (empfaenger)) > 1))"
+    ],
+    [
+     "primaerschluessel",
+     "pos_ebelege_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_pos_ebeleg_bon",
+     "CREATE INDEX ix_pos_ebeleg_bon ON domain_pos.pos_ebelege USING btree (tenant_id, bon_id)"
+    ],
+    [
+     "pos_ebelege_pkey",
+     "CREATE UNIQUE INDEX pos_ebelege_pkey ON domain_pos.pos_ebelege USING btree (id)"
+    ]
+   ]
+  },
   "domain_pos.pos_gutschein_bewegungen": {
    "regeln": [
     [
@@ -18778,6 +18802,44 @@
     [
      "pos_tagesabschluss_log_pkey",
      "CREATE UNIQUE INDEX pos_tagesabschluss_log_pkey ON domain_pos.pos_tagesabschluss_log USING btree (id)"
+    ]
+   ]
+  },
+  "domain_pos.pos_transit_abgleiche": {
+   "regeln": [
+    [
+     "check",
+     "ck_pos_transit_abgleich_betrag",
+     "CHECK ((betrag > (0)::numeric))"
+    ],
+    [
+     "eindeutig",
+     "uq_pos_transit_abgleich_zeile",
+     "UNIQUE (tenant_id, statement_line_id)"
+    ],
+    [
+     "fremdschluessel",
+     "pos_transit_abgleiche_bewegung_id_fkey",
+     "FOREIGN KEY (bewegung_id) REFERENCES domain_pos.pos_kassenbewegungen(id)"
+    ],
+    [
+     "primaerschluessel",
+     "pos_transit_abgleiche_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_pos_transit_abgleich_bewegung",
+     "CREATE INDEX ix_pos_transit_abgleich_bewegung ON domain_pos.pos_transit_abgleiche USING btree (tenant_id, bewegung_id)"
+    ],
+    [
+     "pos_transit_abgleiche_pkey",
+     "CREATE UNIQUE INDEX pos_transit_abgleiche_pkey ON domain_pos.pos_transit_abgleiche USING btree (id)"
+    ],
+    [
+     "uq_pos_transit_abgleich_zeile",
+     "CREATE UNIQUE INDEX uq_pos_transit_abgleich_zeile ON domain_pos.pos_transit_abgleiche USING btree (tenant_id, statement_line_id)"
     ]
    ]
   },

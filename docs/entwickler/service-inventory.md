@@ -4,7 +4,7 @@ type: reference
 audience: [entwickler, qa]
 owner: Cursor
 status: aktiv
-last_reviewed: 2026-12-22
+last_reviewed: 2026-12-23
 version: 3.0.0
 description: Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Beschreibungen sind aus den Modul-Docstrings extrahiert.
 ---
@@ -309,7 +309,9 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `portal_preisspiegel_service` | — |
 | `portal_tenant_directory` | Read-only directory of the authenticated person's own portal trade partners. |
 | `pos_accounting_service` | — |
+| `pos_ebeleg` | Elektronischer Beleg der Kasse (ADR-FIN-CASH-001, BON-02; Paragraf 6 Satz 2 KassenSichV). |
 | `pos_fiscal_document_service` | — |
+| `pos_geldtransit` | Geldtransit zwischen Kasse und Bank (ADR-FIN-CASH-001, GT-01 bis GT-04). |
 | `pos_gutschein` | Gutscheine der Kasse (ADR kasse-neuaufbau-20261221, Schritt K6a). |
 | `pos_kassentag` | Kassentag: oeffnen, Einlage und Entnahme, Kassensturz und Tagesabschluss (ADR kasse-neuaufbau-20261221, Schritt K4). |
 | `pos_notbetrieb` | Notbetrieb der Kasse: Bons, die ohne Netz im Browser kassiert wurden, nachreichen (ADR kasse-neuaufbau, K5). |
@@ -403,7 +405,6 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `sync_scheduler` | Advanced Sync Scheduler Service |
 | `tank_adapter_service` | Idempotent tank-system intake, validation and delivery-note handover. |
 | `tenant_lifecycle_service` | Explicit tenant administration; preserve every journal entry before deletion. |
-| `tse_fiskaly_service` | Compatibility facade for the canonical fiscalization provider layer. |
 | `versandprofil_commands` | Versandprofil-Deaktivierung: vorbereiteter transaktionaler Fachcommand v1. |
 | `vies_service` | VIES Service |
 | `voice_adapter` | Voice Adapter Layer — NC-003 |

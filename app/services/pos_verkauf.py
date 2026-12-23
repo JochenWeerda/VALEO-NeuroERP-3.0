@@ -51,7 +51,10 @@ def tse_angaben(tse: Optional[dict[str, Any]]) -> Optional[dict[str, Any]]:
         "transaktionsnummer": str(antwort.get("number") or antwort.get("transaction_number") or tse["transaction_id"]),
         "kasse": tse["client_id"], "seriennummer": tse["serial_number"], "signatur": tse["signature"],
         "signaturzaehler": tse["signature_counter"], "qr_code": tse["qr_code_data"], "beginn": tse["started_at"],
-        "ende": tse["finished_at"], "simuliert": bool(tse["simulated"]), "ausfall": tse["state"] == AUSFALL}
+        "ende": tse["finished_at"], "simuliert": bool(tse["simulated"]), "ausfall": tse["state"] == AUSFALL,
+        # MOCK (Simulation), TEST (Sandbox des Anbieters) oder LIVE; der Bon kennzeichnet MOCK und TEST als Testbeleg.
+        "umgebung": "LIVE" if not tse["simulated"] else "MOCK" if antwort.get("explicit_simulation")
+        else str(antwort.get("_env") or "MOCK").upper()}
 #: Zahlarten der Kasse -> Zahlart der Fiskalisierung. Kauf auf Rechnung laeuft ueber Lieferschein und Rechnung.
 ZAHLARTEN = {"bar": "CASH", "karte": "NON_CASH"}
 #: Eingeloester Gutschein, intern ``gutschein:<Code>``: keine Zahlung an der TSE, sondern eine negative Zeile (K6a).

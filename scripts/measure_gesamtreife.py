@@ -198,7 +198,7 @@ def score_fachlich() -> DimensionScore:
         "lohnabrechnung": os.path.exists("app/services/lohn_service.py"),
         "gis_geojson": os.path.exists("packages/frontend-web/src/components/agrar/SchlagKarte.tsx"),
         "fints_hbci": os.path.exists("app/services/fints_connector.py"),
-        "tse_fiskaly": os.path.exists("app/services/tse_fiskaly_service.py"),
+        "tse_fiskaly": os.path.exists("app/services/fiscalization/providers.py"),
         "elster_ustva": False,
         "llm_ocr": False,
         "dsgvo_art33": os.path.exists("app/api/v1/endpoints/gdpr_art33_breach.py"),
@@ -356,7 +356,7 @@ def main() -> int:
         print(json.dumps(result, indent=2, ensure_ascii=False))
     else:
         print(f"\n{'='*60}")
-        print(f"  VALEO NeuroERP — Gesamtreife-Messung")
+        print("  VALEO NeuroERP — Gesamtreife-Messung")
         print(f"  Stand: {result['gemessen_am']}")
         print(f"{'='*60}")
         print(f"\n  GESAMTREIFE: {result['gesamtreife_prozent']:.1f}%  {result['note']}")

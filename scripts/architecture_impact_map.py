@@ -40,6 +40,7 @@ KNOWN_REGISTER_IDS: frozenset[str] = frozenset(
         "Belegvertrag (Schema und Uebersicht)",
         "Studio-Screen-Katalog",
         "Docs-Governance",
+        "Docs-Aktualitaet",
         "Docs/Code-Abgleich",
     }
 )

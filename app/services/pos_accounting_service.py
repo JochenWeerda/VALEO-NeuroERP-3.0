@@ -16,7 +16,9 @@ class PosAccountDefinition:
 
 ACCOUNT_DEFINITIONS: dict[str, PosAccountDefinition] = {
     "1000": PosAccountDefinition("Kasse", "asset", "current_assets"),
-    "1360": PosAccountDefinition("Geldtransit (Karte, Bankeinzahlung)", "asset", "current_assets"),
+    "1360": PosAccountDefinition("Geldtransit (Bankeinzahlung, Bankauszahlung)", "asset", "current_assets"),
+    # ADR-FIN-CASH-001 (FIBU-03): Kartenzahlungen auf eigenem Verrechnungskonto, nicht auf Geldtransit.
+    "1361": PosAccountDefinition("Verrechnungskonto Kartenzahlungen", "asset", "current_assets"),
     "1210": PosAccountDefinition("PayPal / Verrechnung", "asset", "current_assets"),
     "1400": PosAccountDefinition("Forderungen aus Lieferungen und Leistungen", "asset", "current_assets"),
     # Gutscheine stehen auf einem eigenen Konto.
@@ -41,12 +43,16 @@ ACCOUNT_DEFINITIONS: dict[str, PosAccountDefinition] = {
 class Kassenkonten:
     """Konten der Kasse; Vorgabe SKR 03. ``None``: der Kontenrahmen hat keine Vorgabe, das Konto wird je Kasse gesetzt.
 
-    Karte und Bankeinzahlung stehen auf Geldtransit: Das Geld ist erst mit der Gutschrift auf dem Kontoauszug auf der
-    Bank (wie beim Zahlungslauf). Bis 21.12.2026 ging die Kartenzahlung direkt auf das Bankkonto.
+    Bargeld zwischen Kasse und Bank steht auf Geldtransit (SKR03 1360 / SKR04 1460): erfolgsneutral, bis der
+    Kontoauszug die Bewegung bestaetigt. Kartenzahlungen stehen auf einem eigenen Verrechnungskonto (SKR03 1361 /
+    SKR04 1461, ADR-FIN-CASH-001 FIBU-03): Der Acquirer schreibt sie spaeter, gesammelt und oft abzueglich Gebuehren
+    gut; auf Geldtransit vermischten sie sich mit dem Bargeldtransit. Den Bargeldbestand beruehren sie nie.
+    Bis 21.12.2026 ging die Kartenzahlung direkt auf das Bankkonto, bis 22.12.2026 auf Geldtransit. Die Nummern sind
+    ein Vorschlag; je Kasse ueberschreibbar (``settings.konten.karte``), mit der Buchhaltung abzustimmen.
     """
 
     kasse: str | None = "1000"
-    karte: str | None = "1360"
+    karte: str | None = "1361"
     bank: str | None = "1360"
     paypal: str | None = "1210"
     forderungen: str | None = "1400"
@@ -57,7 +63,7 @@ class Kassenkonten:
 
 KONTEN_JE_RAHMEN = {
     "SKR03": Kassenkonten(),
-    "SKR04": Kassenkonten(kasse="1600", karte="1460", bank="1460", paypal=None, forderungen=None, gutscheine=None,
+    "SKR04": Kassenkonten(kasse="1600", karte="1461", bank="1460", paypal=None, forderungen=None, gutscheine=None,
                           privat=None, differenz=None),
 }
 
@@ -105,27 +111,40 @@ class PosAccountingLine:
     debit: Decimal
     credit: Decimal
     description: str
+    #: Transitreferenz einer Bargeldbewegung zur Bank (ADR-FIN-CASH-001 GT-01): verbindet Ausgangs- und Eingangsbuchung
+    reference: str | None = None
+
+
+@dataclass(frozen=True)
+class Transit:
+    """Bargeld zwischen Kasse und Bank: positiv zur Bank (Einzahlung), negativ von der Bank (Wechselgeld)."""
+
+    referenz: str
+    betrag: Decimal
 
 
 #: Platzhalter fuer den Bruttoerloes; ``mit_umsatzsteuer`` ersetzt ihn durch die Konten der Steuerschluessel.
 ERLOES = "8400"
 
 
-def _zeile(konto: str, betrag: Decimal, text: str) -> PosAccountingLine:
+def _zeile(konto: str, betrag: Decimal, text: str, referenz: str | None = None) -> PosAccountingLine:
     """Positiver Betrag im Soll, negativer im Haben: An einem Rueckgabetag kehren sich die Seiten um."""
-    return PosAccountingLine(konto, max(betrag, ZERO), max(-betrag, ZERO), text)
+    return PosAccountingLine(konto, max(betrag, ZERO), max(-betrag, ZERO), text, referenz)
 
 
-def build_pos_closing_lines(amounts: PosClosingAmounts, konten: Kassenkonten = Kassenkonten()) -> list[PosAccountingLine]:
+def build_pos_closing_lines(amounts: PosClosingAmounts, konten: Kassenkonten = Kassenkonten(),
+                            transite: tuple[Transit, ...] | None = None) -> list[PosAccountingLine]:
+    """Buchungszeilen des Tagesabschlusses. ``transite``: Bargeld zwischen Kasse und Bank je Vorgang mit Referenz
+    (GT-01/GT-02); ihre Summen muessen ``bank_deposits`` und ``bank_withdrawals`` entsprechen."""
     lines: list[PosAccountingLine] = []
 
-    def soll(feld: str, betrag: Decimal, text: str) -> None:
+    def soll(feld: str, betrag: Decimal, text: str, referenz: str | None = None) -> None:
         if betrag == ZERO:
             return
         konto = getattr(konten, feld)
         if konto is None:
             raise ValueError(f"Fuer '{feld}' ist in der Kasse kein Konto hinterlegt")
-        lines.append(_zeile(konto, betrag, text))
+        lines.append(_zeile(konto, betrag, text, referenz))
 
     soll("kasse", amounts.cash_sales + amounts.voucher_issues, "Kasseneinnahmen Bar")
     soll("karte", amounts.card_sales, "EC- und Kartenzahlungen")
@@ -137,10 +156,17 @@ def build_pos_closing_lines(amounts: PosClosingAmounts, konten: Kassenkonten = K
     soll("gutscheine", -amounts.voucher_issues, "Ausgegebene Gutscheine")
     soll("privat", amounts.cash_withdrawals, "Barentnahme / Barauszahlung")
     soll("kasse", -amounts.cash_withdrawals, "Barentnahme aus Kasse")
-    soll("bank", amounts.bank_deposits, "Bareinzahlung zur Bank")
-    soll("kasse", -amounts.bank_deposits, "Bareinzahlung zur Bank")
-    soll("kasse", amounts.bank_withdrawals, "Wechselgeld von der Bank")
-    soll("bank", -amounts.bank_withdrawals, "Wechselgeld von der Bank")
+    if transite is None:
+        transite = tuple(t for t in (Transit("", amounts.bank_deposits), Transit("", -amounts.bank_withdrawals))
+                         if t.betrag != ZERO)
+    elif (sum((t.betrag for t in transite if t.betrag > ZERO), ZERO) != amounts.bank_deposits
+          or -sum((t.betrag for t in transite if t.betrag < ZERO), ZERO) != amounts.bank_withdrawals):
+        raise ValueError("Transitvorgaenge passen nicht zu Einzahlung und Auszahlung des Tages")
+    for t in transite:
+        text = ("Bareinzahlung zur Bank" if t.betrag > ZERO else "Wechselgeld von der Bank") + (
+            f" {t.referenz}" if t.referenz else "")
+        soll("bank", t.betrag, text, t.referenz or None)
+        soll("kasse", -t.betrag, text, t.referenz or None)
     abweichung = "Kassenfehlbetrag" if amounts.cash_difference > ZERO else "Kassenueberbestand"
     soll("differenz", amounts.cash_difference, abweichung)
     soll("kasse", -amounts.cash_difference, abweichung)
