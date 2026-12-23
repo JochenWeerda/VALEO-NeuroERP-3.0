@@ -11092,6 +11092,17 @@
           "stubReason": null
         },
         {
+          "key": "offene_posten",
+          "label": "Offene Posten",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "finance.read",
+          "commandEndpoint": null,
+          "method": null,
+          "stubReason": null
+        },
+        {
           "key": "stammdaten_pflegen",
           "label": "Weitere Stammdaten pflegen",
           "dangerLevel": "high",
@@ -11929,6 +11940,17 @@
           "permission": "crm.customer.update",
           "commandEndpoint": "/api/v1/crm/customers/{entity_id}/psm-sachkunde",
           "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "offene_posten",
+          "label": "Offene Posten",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "finance.read",
+          "commandEndpoint": null,
+          "method": null,
           "stubReason": null
         },
         {
@@ -17939,7 +17961,7 @@
     },
     {
       "mask_id": "finance/op-debitoren",
-      "title": "OP-Lage",
+      "title": "Offene Posten Debitoren",
       "domain": "finance",
       "process_keys": [],
       "rollout_route": "/mask-rollout/finance__op-debitoren/:entityId",

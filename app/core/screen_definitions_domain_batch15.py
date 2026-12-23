@@ -710,22 +710,50 @@ def build_finance_lastschriften_debitoren_screen_definition() -> dict[str, Any]:
 
 
 def build_finance_op_debitoren_screen_definition() -> dict[str, Any]:
-    columns = [{"key": "grunddaten", "label": "Grunddaten", "sortable": True, "filterable": True, "width": 160}, {"key": "betrag", "label": "Betrag", "sortable": True, "filterable": True, "width": 160}, {"key": "zahlungen", "label": "Zahlungen", "sortable": True, "filterable": True, "width": 160}, {"key": "zahlungen_custom", "label": "Zahlungen Custom", "sortable": True, "filterable": True, "width": 160}, {"key": "mahnwesen", "label": "Mahnwesen", "sortable": True, "filterable": True, "width": 160}, {"key": "ausgleichshistorie", "label": "Ausgleichshistorie", "sortable": True, "filterable": True, "width": 160}, {"key": "notizen", "label": "Notizen", "sortable": True, "filterable": True, "width": 160}, {"key": "zahlung", "label": "Zahlung", "sortable": True, "filterable": True, "width": 160}]
-    return build_stamm_list_screen(
-        screen_id="finance/op-debitoren",
-        domain="finance",
-        title="OP-Lage",
-        subtitle="finance",
-        endpoint="/api/v1/finance/dunning",
-        row_route=None,
-        columns=columns,
-        actions=[stamm_list_export_action()],
-        row_actions=[],
-        purpose="OP-Lage im finance-Bereich finden und auswerten.",
-        prompts=["Zeige OP-Lage.", _FILTER_LIST_PROMPT],
+    """Offene Posten der Debitoren (23.12.2026, CRM-Paritaet M4).
+
+    Bis dahin ein Geruest ueber dem Mahnweg mit Spalten wie "Grunddaten" und "Zahlungen Custom". Jetzt die offenen
+    Forderungen aus dem Nebenbuch; die Kundenakte springt mit ``?kunde=<Kunden-ID>`` hierher und sieht nur die
+    Posten dieses Kunden (Filterchip, entfernbar).
+    """
+    columns = [
+        {"key": "rechnungsnr", "label": "Beleg-Nr.", "filterable": True, "sortable": True, "priority": "primary"},
+        {"key": "kunde_name", "label": "Debitor", "filterable": True, "sortable": True, "priority": "primary"},
+        {"key": "konto_nr", "label": "Konto", "filterable": True},
+        {"key": "rechnungsdatum", "label": "Belegdatum", "renderKind": "date", "sortable": True},
+        {"key": "faelligkeit", "label": "Faellig am", "renderKind": "date", "sortable": True},
+        {"key": "op_betrag", "label": "Betrag", "renderKind": "currency", "currencyField": "waehrung", "numeric": True},
+        {"key": "offen", "label": "Offen", "renderKind": "currency", "currencyField": "waehrung", "numeric": True,
+         "priority": "primary"},
+        {"key": "waehrung", "label": "Waehrung", "filterable": True},
+        {"key": "mahn_stufe", "label": "Mahnstufe", "numeric": True, "sortable": True},
+        {"key": "ueberfaellig", "label": "Ueberfaellig", "renderKind": "boolean"},
+        {"key": "op_status", "label": "Status", "renderKind": "status", "filterable": True},
+    ]
+    definition = build_stamm_list_screen(
+        screen_id="finance/op-debitoren", domain="finance", title="Offene Posten Debitoren",
+        subtitle="Offene Forderungen je Kunde",
+        endpoint="/api/v1/finance/open-items?konto_typ=debitoren&only_open=true",
+        row_route="/finance/ar-open-item/{id}", columns=columns, actions=[stamm_list_export_action()], row_actions=[],
+        table_profile="financial", purpose="Offene Forderungen finden, je Kunde eingrenzen und den Posten oeffnen.",
+        prompts=["Zeige die offenen Posten der Debitoren.", "Welche Posten des Kunden sind ueberfaellig?"],
         bundle="finance",
-        no_workflow="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
+        no_workflow="Ausgleich und Mahnung erfolgen am eigenen offenen Posten.",
     )
+    definition["listExperience"] = {
+        "searchFields": ["rechnungsnr", "kunde_name", "konto_nr"],
+        "urlFilters": [{"param": "kunde", "field": "kunde_id", "label": "Kunde", "labelParam": "kunde_name"}],
+        "aggregates": [
+            {"key": "all", "label": "Offene Posten", "conditions": []},
+            {"key": "offen_summe", "label": "Offen gesamt", "kind": "sum", "field": "offen", "format": "currency",
+             "currencyField": "waehrung", "conditions": []},
+            {"key": "ueberfaellig", "label": "Ueberfaellig", "conditions": [{"field": "ueberfaellig", "op": "eq",
+                                                                              "value": "true"}]},
+        ],
+        "export": {"filenamePrefix": "OP-Debitoren-", "delimiter": ";",
+                   "columns": [{"key": c["key"], "label": c["label"]} for c in columns]},
+    }
+    return definition
 
 
 def build_finance_umsatz_screen_definition() -> dict[str, Any]:

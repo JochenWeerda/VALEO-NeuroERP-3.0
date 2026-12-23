@@ -121,6 +121,7 @@ async def list_open_items(
     konto_typ: Optional[str] = Query(None),
     op_status: Optional[str] = Query(None),
     konto_nr: Optional[str] = Query(None),
+    kunde_id: Optional[str] = Query(None, max_length=64, description="Nur Posten dieses Kunden (Sprung aus der Kundenakte)"),
     search: Optional[str] = Query(None),
     limit: int = Query(500, ge=1, le=5000),
     db: Session = Depends(get_db),
@@ -139,6 +140,14 @@ async def list_open_items(
     if konto_nr and "konto_nr" in cols:
         where_clauses.append("konto_nr = :konto_nr")
         params["konto_nr"] = konto_nr
+    if kunde_id:
+        kunde_spalte = _expr(cols, "kunde_id", "debtor_id", default_sql="")
+        if not kunde_spalte:
+            # Ohne Kundenspalte kann der Filter nichts treffen: leer statt ungefiltert.
+            where_clauses.append("FALSE")
+        else:
+            where_clauses.append(f"{kunde_spalte}::text = :kunde_id")
+            params["kunde_id"] = kunde_id
     if search:
         # Nur Spalten, die das Nebenbuch hat: konto_name fuehrt domain_erp nicht (sonst bricht jede Suche).
         felder = [feld for feld in ("rechnungsnr", "kunde_name", "lieferant_name", "konto_name") if feld in cols]

@@ -560,7 +560,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `finance/lastschriften-debitoren` | Debitorenlauf | finance | niedrig | — | `GET /api/v1/masks/finance/lastschriften-debitoren/agent-contract` |
 | `finance/nebenbuch-abstimmung` | Nebenbuch-Abstimmung | finance | niedrig | — | `GET /api/v1/masks/finance/nebenbuch-abstimmung/agent-contract` |
 | `finance/offene-posten-cockpit` | Offene-Posten-Cockpit | finance | niedrig | — | `GET /api/v1/masks/finance/offene-posten-cockpit/agent-contract` |
-| `finance/op-debitoren` | OP-Lage | finance | niedrig | — | `GET /api/v1/masks/finance/op-debitoren/agent-contract` |
+| `finance/op-debitoren` | Offene Posten Debitoren | finance | niedrig | — | `GET /api/v1/masks/finance/op-debitoren/agent-contract` |
 | `finance/payment-matching-liste` | Zahlungsabgleich | finance | niedrig | — | `GET /api/v1/masks/finance/payment-matching-liste/agent-contract` |
 | `finance/payment-run` | Zahlungslauf | finance | niedrig | `procure-to-pay`, `order-to-cash`, `finance-to-close` | `GET /api/v1/masks/finance/payment-run/agent-contract` |
 | `finance/periods-liste` | Buchungsperioden | finance | niedrig | — | `GET /api/v1/masks/finance/periods-liste/agent-contract` |
@@ -11112,6 +11112,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `rabatt_anlegen` | Rabatt anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/rabatt_anlegen` |
 | `preis_anlegen` | Preisvereinbarung anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/preis_anlegen` |
 | `psm_sachkunde_hinterlegen` | Sachkundenachweis hinterlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/psm-sachkunde` |
+| `offene_posten` | Offene Posten | safe | nein | `—` |
 | `stammdaten_pflegen` | Weitere Stammdaten pflegen | high | ja | `/api/v1/crm/customers/{entity_id}/master-profile/actions/bearbeiten` |
 
 ---
@@ -11822,6 +11823,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `rabatt_anlegen` | Rabatt anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/rabatt_anlegen` |
 | `preis_anlegen` | Preisvereinbarung anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/preis_anlegen` |
 | `psm_sachkunde_hinterlegen` | Sachkundenachweis hinterlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/psm-sachkunde` |
+| `offene_posten` | Offene Posten | safe | nein | `—` |
 | `stammdaten_pflegen` | Weitere Stammdaten pflegen | high | ja | `/api/v1/crm/customers/{entity_id}/master-profile/actions/bearbeiten` |
 
 ---
@@ -17697,9 +17699,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `finance/op-debitoren` — OP-Lage
+### `finance/op-debitoren` — Offene Posten Debitoren
 
-**Zweck:** OP-Lage im finance-Bereich finden und auswerten.
+**Zweck:** Offene Forderungen finden, je Kunde eingrenzen und den Posten oeffnen.
 
 | | |
 |---|---|
@@ -17711,7 +17713,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `list` → `/api/v1/finance/dunning`
+- `list` → `/api/v1/finance/open-items?konto_typ=debitoren&only_open=true`
 
 **MCP-Tools (Domäne):**
 
@@ -17721,8 +17723,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Zeige OP-Lage.
-- Filtere die Liste.
+- Zeige die offenen Posten der Debitoren.
+- Welche Posten des Kunden sind ueberfaellig?
 
 **Actions:**
 
