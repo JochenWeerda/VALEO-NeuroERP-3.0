@@ -177803,6 +177803,145 @@
         "title": "TransferPostOut",
         "type": "object"
       },
+      "TransitBestaetigung": {
+        "properties": {
+          "line_id": {
+            "description": "Kontoauszugszeile",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Line Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id"
+        ],
+        "title": "TransitBestaetigung",
+        "type": "object"
+      },
+      "TransitOut": {
+        "properties": {
+          "bestaetigt": {
+            "title": "Bestaetigt",
+            "type": "string"
+          },
+          "betrag": {
+            "title": "Betrag",
+            "type": "string"
+          },
+          "bewegung_id": {
+            "title": "Bewegung Id",
+            "type": "string"
+          },
+          "datum": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datum"
+          },
+          "grund": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grund"
+          },
+          "journal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Journal Id"
+          },
+          "kasse": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kasse"
+          },
+          "offen": {
+            "title": "Offen",
+            "type": "string"
+          },
+          "richtung": {
+            "description": "zur_bank | von_der_bank",
+            "title": "Richtung",
+            "type": "string"
+          },
+          "transitreferenz": {
+            "description": "GT-... - gehoert in den Verwendungszweck der Einzahlung",
+            "title": "Transitreferenz",
+            "type": "string"
+          },
+          "vorschlaege": {
+            "description": "Ungeklaerte Bankzeilen, deren Text die Referenz nennt",
+            "items": {
+              "$ref": "#/components/schemas/TransitVorschlag"
+            },
+            "title": "Vorschlaege",
+            "type": "array"
+          }
+        },
+        "required": [
+          "bewegung_id",
+          "transitreferenz",
+          "richtung",
+          "betrag",
+          "bestaetigt",
+          "offen"
+        ],
+        "title": "TransitOut",
+        "type": "object"
+      },
+      "TransitVorschlag": {
+        "properties": {
+          "betrag": {
+            "title": "Betrag",
+            "type": "string"
+          },
+          "buchungstag": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Buchungstag"
+          },
+          "line_id": {
+            "title": "Line Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "line_id",
+          "betrag"
+        ],
+        "title": "TransitVorschlag",
+        "type": "object"
+      },
       "TranslationCreate": {
         "properties": {
           "context": {
@@ -320221,6 +320360,93 @@
         "tags": [
           "finance",
           "followup"
+        ]
+      }
+    },
+    "/api/v1/finance/geldtransit/offen": {
+      "get": {
+        "operationId": "offen_api_v1_finance_geldtransit_offen_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TransitOut"
+                  },
+                  "title": "Response Offen Api V1 Finance Geldtransit Offen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Offene Transitbetraege Kasse/Bank mit Vorschlaegen",
+        "tags": [
+          "finance"
+        ]
+      }
+    },
+    "/api/v1/finance/geldtransit/{referenz}/bestaetigen": {
+      "post": {
+        "operationId": "bestaetigen_api_v1_finance_geldtransit__referenz__bestaetigen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "referenz",
+            "required": true,
+            "schema": {
+              "title": "Referenz",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransitBestaetigung"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransitOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Transitvorgang mit der Kontoauszugszeile bestaetigen (Bank gegen Geldtransit)",
+        "tags": [
+          "finance"
         ]
       }
     },

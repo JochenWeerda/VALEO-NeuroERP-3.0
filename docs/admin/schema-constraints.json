@@ -18805,6 +18805,44 @@
     ]
    ]
   },
+  "domain_pos.pos_transit_abgleiche": {
+   "regeln": [
+    [
+     "check",
+     "ck_pos_transit_abgleich_betrag",
+     "CHECK ((betrag > (0)::numeric))"
+    ],
+    [
+     "eindeutig",
+     "uq_pos_transit_abgleich_zeile",
+     "UNIQUE (tenant_id, statement_line_id)"
+    ],
+    [
+     "fremdschluessel",
+     "pos_transit_abgleiche_bewegung_id_fkey",
+     "FOREIGN KEY (bewegung_id) REFERENCES domain_pos.pos_kassenbewegungen(id)"
+    ],
+    [
+     "primaerschluessel",
+     "pos_transit_abgleiche_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_pos_transit_abgleich_bewegung",
+     "CREATE INDEX ix_pos_transit_abgleich_bewegung ON domain_pos.pos_transit_abgleiche USING btree (tenant_id, bewegung_id)"
+    ],
+    [
+     "pos_transit_abgleiche_pkey",
+     "CREATE UNIQUE INDEX pos_transit_abgleiche_pkey ON domain_pos.pos_transit_abgleiche USING btree (id)"
+    ],
+    [
+     "uq_pos_transit_abgleich_zeile",
+     "CREATE UNIQUE INDEX uq_pos_transit_abgleich_zeile ON domain_pos.pos_transit_abgleiche USING btree (tenant_id, statement_line_id)"
+    ]
+   ]
+  },
   "domain_pos.pos_tse_ausfaelle": {
    "regeln": [
     [

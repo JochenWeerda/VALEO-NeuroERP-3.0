@@ -311,6 +311,7 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `pos_accounting_service` | — |
 | `pos_ebeleg` | Elektronischer Beleg der Kasse (ADR-FIN-CASH-001, BON-02; Paragraf 6 Satz 2 KassenSichV). |
 | `pos_fiscal_document_service` | — |
+| `pos_geldtransit` | Geldtransit zwischen Kasse und Bank (ADR-FIN-CASH-001, GT-01 bis GT-04). |
 | `pos_gutschein` | Gutscheine der Kasse (ADR kasse-neuaufbau-20261221, Schritt K6a). |
 | `pos_kassentag` | Kassentag: oeffnen, Einlage und Entnahme, Kassensturz und Tagesabschluss (ADR kasse-neuaufbau-20261221, Schritt K4). |
 | `pos_notbetrieb` | Notbetrieb der Kasse: Bons, die ohne Netz im Browser kassiert wurden, nachreichen (ADR kasse-neuaufbau, K5). |

@@ -72,6 +72,7 @@ from app.api.v1.endpoints import (
     dunning,
     ap_approval_workflow,
     payment_runs,
+    finance_geldtransit,
     auto_matching,
     vat_return_export,
     zusammenfassende_meldung,
@@ -804,6 +805,8 @@ api_router.include_router(
     prefix="/finance",
     tags=["finance", "ap", "sepa"]
 )
+# ADR-FIN-CASH-001 GT-01 bis GT-04: Geldtransit Kasse/Bank (Prefix /finance/geldtransit im Router)
+api_router.include_router(finance_geldtransit.router)
 
 api_router.include_router(
     auto_matching.router,
