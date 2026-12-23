@@ -301,3 +301,174 @@ def test_offener_sachverhalt_sperrt_freigabe_und_uebermittlung(kette):  # noqa: 
     with pytest.raises(HTTPException):
         asyncio.run(api.calculate_vat_return(api.VATReturnCalculationRequest(period="2026-11"),
                                              SimpleNamespace(state=SimpleNamespace(token_claims={"sub": "x"})), t, db))
+
+
+# --- Abnahme 23.12.2026, Grenze 2: abweichender Meldemonat nur mit begruendeter Festlegung im Vier-Augen-Prinzip ----
+
+def _quelle(db, t):
+    _sql(db, "INSERT INTO domain_erp.ustva_quellenfreigaben (tenant_id, ab_monat, bearbeiter, begruendung) "
+             "VALUES (:t, '2026-02', 'test', 'Steuerzuordnungen fuer den Test')", t=t)
+
+
+def _abweichend(db, t, lieferung=date(2026, 11, 20), ausfuehrung=date(2026, 12, 3), gebucht=date(2026, 12, 5)):
+    """Lieferschein im November, Nachweis (Ausfuehrung) im Dezember: Meldemonat weicht von der Belegkette ab."""
+    vk, (pos,) = _rechnung(db, t, gebucht, 1000)
+    _lieferschein(db, t, lieferung, vk)
+    _nachweis(db, t, pos, ausfuehrung)
+    return vk, pos
+
+
+def _antrag(db, t, pos, monat="2026-12", wer="sachbearbeitung"):
+    from app.finance.steuerfindung import meldemonat_festlegung as fl
+
+    return fl.beantragen(db, t, fl.FestlegungIn(
+        position_id=pos, meldemonat=monat, begruendung="Gefahruebergang laut Spediteursnachweis erst im Dezember",
+        nachweisreferenz="CMR 4711 vom 03.12."), wer)
+
+
+def _anfrage(wer):
+    return SimpleNamespace(state=SimpleNamespace(token_claims={"sub": wer}))
+
+
+def test_unbegruendete_abweichung_sperrt_die_uebermittlung(kette):  # noqa: F811
+    import asyncio
+
+    from fastapi import HTTPException
+
+    from app.api.v1.endpoints import vat_return_export as api
+
+    db, t = kette
+    _quelle(db, t)
+    _abweichend(db, t)
+    for monat in ("2026-11", "2026-12"):  # Meldemonat und Liefermonat
+        (klaerung,) = _kz42(db, t, monat)[1]
+        assert "Belegkette nennt 2026-11" in klaerung and "Vier-Augen" in klaerung
+    with pytest.raises(HTTPException) as fehler:
+        asyncio.run(api.calculate_vat_return(api.VATReturnCalculationRequest(period="2026-12"), _anfrage("x"), t, db))
+    assert fehler.value.status_code == 422
+
+
+def test_begruendete_freigegebene_abweichung_ermoeglicht_uebermittlung_ohne_doppelmeldung(kette):  # noqa: F811
+    import asyncio
+
+    from fastapi import HTTPException
+
+    from app.api.v1.endpoints import vat_return_export as api
+    from app.api.v1.endpoints import zusammenfassende_meldung as zm_api
+    from app.core.exceptions import ConflictError, ValidationFailedError
+    from app.finance.steuerfindung import meldemonat_festlegung as fl
+
+    db, t = kette
+    _quelle(db, t)
+    _, pos = _abweichend(db, t)
+    with pytest.raises(ValidationFailedError, match="Berichtigung des Nachweises"):  # kein stilles Ueberschreiben
+        _antrag(db, t, pos, monat="2026-11")
+    antrag = _antrag(db, t, pos)
+    assert len(_kz42(db, t, "2026-12")[1]) == 1  # beantragt ist nicht freigegeben
+    with pytest.raises(ValidationFailedError, match="Vier-Augen"):
+        fl.freigeben(db, t, antrag.id, "sachbearbeitung")
+    frei = zm_api.festlegung_freigeben(antrag.id, _anfrage("leitung"), t, db)
+    assert (frei.beantragt_von, frei.freigegeben_von, frei.nachweisreferenz) == (
+        "sachbearbeitung", "leitung", "CMR 4711 vom 03.12.") and frei.freigegeben_am and frei.beantragt_am
+    assert frei.betroffene_monate == ["2026-11", "2026-12"]
+    assert [_kz42(db, t, z) for z in ("2026-11", "2026-12")] == [(D(0), []), (D(1000), [])]
+
+    with pytest.raises(ConflictError):  # wiederholte Freigabe
+        fl.freigeben(db, t, antrag.id, "controlling")
+    with pytest.raises(ConflictError):  # zweiter Antrag zur selben Fassung
+        _antrag(db, t, pos)
+    neu, uebermitteln = _anmeldung(db, t, "2026-12")
+    assert uebermitteln("TT-FEST-0001").status == "submitted"
+    with pytest.raises(HTTPException) as fehler:  # kein zweites Mal
+        asyncio.run(api.calculate_vat_return(api.VATReturnCalculationRequest(period="2026-12"), _anfrage("x"), t, db))
+    assert fehler.value.status_code == 409
+    with pytest.raises(Exception, match="nur fortgeschrieben"):  # Festlegung revisionssicher
+        with db.begin_nested():
+            _sql(db, "UPDATE domain_erp.zm_meldemonat_festlegungen SET begruendung = 'umgeschrieben!' WHERE id::text = :i",
+                 i=antrag.id)
+
+
+def test_nachtraegliche_aenderung_des_nachweises_loest_erneute_klaerung_aus(kette):  # noqa: F811
+    from app.finance.steuerfindung import zusammenfassende_meldung as zm
+
+    db, t = kette
+    _, pos = _abweichend(db, t)
+    from app.api.v1.endpoints import zusammenfassende_meldung as zm_api
+
+    zm_api.festlegung_freigeben(_antrag(db, t, pos).id, _anfrage("leitung"), t, db)
+    assert _kz42(db, t, "2026-12")[1] == []
+    zm.beleg_berichtigen(db, t, pos, zm.ZmBelegberichtigung(
+        ust_id=C, meldeart="dreieck", meldemonat="2026-12", bemessungsgrundlage=D(950), nachweisreferenz="T2",
+        begruendung="Betrag berichtigt", frist_ausnahme="Synthetischer Testfall ohne Frist"), "test")
+    klaerungen = _kz42(db, t, "2026-12")[1]
+    assert any("Belegkette nennt 2026-11" in k for k in klaerungen)  # die Festlegung galt der vorigen Fassung
+
+
+def test_berichtigung_ueber_den_jahreswechsel_legt_bedarf_in_den_pruefkorb(kette):  # noqa: F811
+    from app.api.v1.endpoints import vat_return_export as api
+    from app.api.v1.endpoints import zusammenfassende_meldung as zm_api
+    from app.finance.steuerfindung import zusammenfassende_meldung as zm
+
+    db, t = kette
+    _quelle(db, t)
+    vk, (pos,) = _rechnung(db, t, date(2027, 1, 10), 1000)
+    _lieferschein(db, t, date(2026, 12, 28), vk)
+    _nachweis(db, t, pos, date(2026, 12, 28))
+    erst, uebermitteln = _anmeldung(db, t, "2026-12")
+    assert uebermitteln("TT-DEZ-0001").status == "submitted" and erst.total_sales_net == D(1000)
+
+    # Spaeter belegt: Gefahruebergang erst am 02.01.2027 - Nachweis berichtigen, Abweichung zum Lieferschein festlegen.
+    zm_api.beleg_berichtigen(pos, zm.ZmBelegberichtigung(
+        ust_id=C, meldeart="dreieck", meldemonat="2027-01", bemessungsgrundlage=D(1000), nachweisreferenz="CMR",
+        begruendung="Ausfuehrung im Januar", frist_ausnahme="Synthetischer Testfall ohne Frist"), _anfrage("buchhaltung"),
+        t, db)
+    befund = _sql(db, "SELECT code, subject_id FROM domain_docflow.control_findings WHERE tenant_id = :t "
+                      "AND subject_type = 'ustva'", t=t).all()
+    assert [(c, s) for c, s in befund] == [("ustva_berichtigung", erst.id)]
+    frei = zm_api.festlegung_freigeben(_antrag(db, t, pos, monat="2027-01").id, _anfrage("leitung"), t, db)
+    assert any(b.startswith("2026-12") for b in frei.berichtigungsbedarf)
+    zweit, _ = _anmeldung(db, t, "2026-12")
+    assert (zweit.version, zweit.berichtigung_von, zweit.total_sales_net) == (2, erst.id, D(0))
+    assert _kz42(db, t, "2027-01") == (D(1000), [])
+    assert api.abgleich(2027, t, db).abweichungen == []
+
+
+def test_fehlende_berechtigung_verhindert_die_freigabe():
+    from fastapi import HTTPException
+
+    from app.api.v1.endpoints import zusammenfassende_meldung as zm_api
+    from app.auth.finance_roles import finance_admin, finance_write
+
+    def abhaengigkeiten(pfad):
+        (route,) = [r for r in zm_api.router.routes if r.path.endswith(pfad) and "POST" in r.methods]
+        return {d.dependency for d in route.dependencies}
+
+    assert finance_admin in abhaengigkeiten("/meldemonat-festlegungen/{festlegung_id}/freigeben")
+    assert finance_write in abhaengigkeiten("/meldemonat-festlegungen")
+    with pytest.raises(HTTPException) as fehler:  # Sachbearbeitung darf beantragen, nicht freigeben
+        finance_admin(user={"sub": "sachbearbeitung", "roles": ["FINANCE_BEARBEITEN"]})
+    assert fehler.value.status_code == 403
+
+
+def test_migration_meldet_mehrfache_uebermittlungen_ohne_zu_bereinigen(kette):  # noqa: F811
+    import re
+    from pathlib import Path
+
+    from sqlalchemy.exc import DBAPIError
+
+    db, t = kette
+    quelle = Path(__file__).parents[1].joinpath("alembic/versions/ustva_berichtigungskette_20261223.py").read_text("utf-8")
+    pruefung = re.search(r'op\.execute\("""\s*(DO \$\$.*?END \$\$)\s*"""\)', quelle, re.S).group(1)
+    for nr, ticket in ((1, "TT-A-0001"), (2, "TT-B-0002")):
+        _sql(db, "INSERT INTO domain_erp.vat_returns (id, tenant_id, period, return_type, total_sales_net, "
+                 "total_input_tax, total_output_tax, vat_payable, positions, berechnungsquelle, status, calculated_at, "
+                 "approved_at, approved_by, submitted_at, submitted_by, elster_transferticket, version, berichtigung_von, "
+                 "created_at, updated_at) VALUES (:id, :t, '2026-05', 'monthly', 0, 0, 0, 0, '[]', 'steuerzuordnungen', "
+                 "'submitted', now(), now(), 'x', now(), 'x', :tt, :v, :von, now(), now())",
+             id=f"diag-{nr}-{t}", t=t, tt=ticket, v=nr, von=None if nr == 1 else f"diag-1-{t}")
+    with pytest.raises(DBAPIError) as fehler:
+        with db.begin_nested():
+            _sql(db, pruefung)
+    bericht = str(fehler.value)
+    assert f"{t} 2026-05" in bericht and "TT-A-0001" in bericht and "TT-B-0002" in bericht
+    assert _sql(db, "SELECT count(*) FROM domain_erp.vat_returns WHERE tenant_id = :t", t=t).scalar() == 2

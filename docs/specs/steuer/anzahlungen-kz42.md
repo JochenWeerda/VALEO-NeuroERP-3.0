@@ -38,7 +38,27 @@ Rechnungsmonat. Quelle sind die ZM-Nachweise einschliesslich Berichtigungen und 
 | 7 Archiv | Uebermittelte Anmeldungen unveraenderlich (Trigger `vat_return_uebermittelt_fest`); eine Berichtigung ist eine neue Fassung (`version`, `berichtigung_von`, ELSTER Kz 10 = 1). Je Zeitraum hoechstens eine uebermittelte Erstmeldung und je Fassung hoechstens eine uebermittelte Berichtigung; ohne Abweichung keine neue Fassung. |
 | 8 Abgleich | `voranmeldung.abgleich` und `GET /vat-return/abgleich?jahr=`: Quartal = Summe der Monate, Jahr = Summe der Quartale, Kz 42 = ZM-Dreieckssumme, dazu der Berichtigungsbedarf je uebermittelter Fassung. |
 
-Hinweis (keine Sperre): Meldemonat eines Nachweises ausserhalb der Liefermonate der Belegkette.
+### Abweichender Meldemonat (Abnahme 23.12.2026, Grenze 2)
+
+Liegt der Meldemonat eines Nachweises ausserhalb der Liefermonate der Belegkette, ist das ein **Klaerungsfall**,
+der Berechnung, Freigabe und Uebermittlung im Meldemonat und in den Liefermonaten sperrt. Aufloesen nur durch eine
+begruendete Festlegung (`domain_erp.zm_meldemonat_festlegungen`, `app/finance/steuerfindung/meldemonat_festlegung.py`):
+
+1. Antrag (`POST /finance/zusammenfassende-meldung/meldemonat-festlegungen`, `finance_write`) mit Begruendung
+   (mind. 10 Zeichen) und Nachweisreferenz; Benutzer-ID und Zeitstempel werden festgehalten.
+2. Freigabe (`POST .../{id}/freigeben`, `finance_admin`) durch eine andere Person - Vier-Augen auch als
+   Pruefbedingung der Datenbank; wiederholte Freigabe und zweiter Antrag zur selben Fassung: Konflikt.
+3. Die Festlegung bestaetigt den Monat des Nachweises; ein anderer Monat verlangt zuerst die Berichtigung des
+   Nachweises (§ 18b UStG). Historische Nachweise werden nie ueberschrieben; die Tabelle wird nur fortgeschrieben.
+4. Gebunden an Nachweisfassung und Ausfuehrungsmonate zum Antrag: jede spaetere Berichtigung oder Aenderung der
+   Belegkette erzeugt den Klaerungsfall neu.
+5. Nach Freigabe und nach jeder Bestaetigung oder Berichtigung eines Nachweises legt das System den
+   Berichtigungsbedarf uebermittelter Voranmeldungen aller betroffenen Monate und Quartale in den Pruefkorb
+   (`ustva_berichtigung`, je Fassung einmal).
+
+Transaktionssicherheit: Berechnung, Freigabe und Uebermittlung nehmen dieselbe transaktionsgebundene Sperre wie jede
+ZM-Aenderung und Festlegung; die Uebermittlung prueft unter dieser Sperre und der Zeilensperre der Anmeldung erneut,
+eine gleichzeitige zweite Uebermittlung derselben Fassung scheitert an der Eindeutigkeit (409).
 
 ## Buchhalterische Verrechnung und E-Rechnung (umgesetzt 07.12.2026)
 

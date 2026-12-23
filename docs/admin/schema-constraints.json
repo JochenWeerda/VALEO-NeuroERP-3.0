@@ -10059,6 +10059,70 @@
     ]
    ]
   },
+  "domain_erp.zm_meldemonat_festlegungen": {
+   "regeln": [
+    [
+     "check",
+     "ck_zm_festlegung_freigabe",
+     "CHECK (((freigegeben_von IS NULL) = (freigegeben_am IS NULL)))"
+    ],
+    [
+     "check",
+     "ck_zm_festlegung_vier_augen",
+     "CHECK (((freigegeben_von IS NULL) OR (freigegeben_von <> beantragt_von)))"
+    ],
+    [
+     "check",
+     "zm_meldemonat_festlegungen_beantragt_von_check",
+     "CHECK ((TRIM(BOTH FROM beantragt_von) <> ''::text))"
+    ],
+    [
+     "check",
+     "zm_meldemonat_festlegungen_begruendung_check",
+     "CHECK ((length(TRIM(BOTH FROM begruendung)) >= 10))"
+    ],
+    [
+     "check",
+     "zm_meldemonat_festlegungen_meldemonat_check",
+     "CHECK ((meldemonat ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text))"
+    ],
+    [
+     "check",
+     "zm_meldemonat_festlegungen_nachweis_fassung_check",
+     "CHECK ((nachweis_fassung >= 0))"
+    ],
+    [
+     "check",
+     "zm_meldemonat_festlegungen_nachweisreferenz_check",
+     "CHECK ((TRIM(BOTH FROM nachweisreferenz) <> ''::text))"
+    ],
+    [
+     "eindeutig",
+     "uq_zm_meldemonat_festlegung",
+     "UNIQUE (tenant_id, position_id, nachweis_fassung)"
+    ],
+    [
+     "fremdschluessel",
+     "zm_meldemonat_festlegungen_tenant_id_position_id_fkey",
+     "FOREIGN KEY (tenant_id, position_id) REFERENCES domain_erp.zm_belegnachweise(tenant_id, position_id)"
+    ],
+    [
+     "primaerschluessel",
+     "zm_meldemonat_festlegungen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "uq_zm_meldemonat_festlegung",
+     "CREATE UNIQUE INDEX uq_zm_meldemonat_festlegung ON domain_erp.zm_meldemonat_festlegungen USING btree (tenant_id, position_id, nachweis_fassung)"
+    ],
+    [
+     "zm_meldemonat_festlegungen_pkey",
+     "CREATE UNIQUE INDEX zm_meldemonat_festlegungen_pkey ON domain_erp.zm_meldemonat_festlegungen USING btree (id)"
+    ]
+   ]
+  },
   "domain_erp.zm_meldestaende": {
    "regeln": [
     [

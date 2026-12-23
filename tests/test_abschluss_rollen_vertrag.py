@@ -95,6 +95,9 @@ WEGE = {
     "zusammenfassende_meldung": [
         ("POST", "/finance/zusammenfassende-meldung/belegnachweise", "admin"),
         ("GET", "/finance/zusammenfassende-meldung/vorschau", "read"),
+        ("POST", "/finance/zusammenfassende-meldung/meldemonat-festlegungen", "write"),
+        ("POST", "/finance/zusammenfassende-meldung/meldemonat-festlegungen/{festlegung_id}/freigeben", "admin"),
+        ("GET", "/finance/zusammenfassende-meldung/meldemonat-festlegungen", "read"),
         ("POST", "/finance/zusammenfassende-meldung/belegnachweise/{position_id}/berichtigungen", "admin"),
         ("POST", "/finance/zusammenfassende-meldung/meldestaende", "admin"),
         ("POST", "/finance/zusammenfassende-meldung/entgeltaenderungen", "admin"),

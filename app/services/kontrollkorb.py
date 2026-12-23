@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.core.belegvertrag import BELEGARTEN
 
 ARTEN: dict[str, str] = {
+    "ustva_berichtigung": "Übermittelte Voranmeldung berichtigen",
     "betrag": "Betrag über der Schwelle",
     "stueckelung": "Stückelung",
     "abweichung_ueblich": "Abweichung vom üblichen Betrag",
@@ -26,6 +27,7 @@ ARTEN: dict[str, str] = {
     "gutschrift_ohne_bezug": "Gutschrift ohne Bezug",
 }
 VORGAENGE: dict[str, str] = {
+    "ustva": "Umsatzsteuer-Voranmeldung",
     "docflow_document": "Beleg",
     "finance_ap_invoice": "Finanzrechnung",
     "journal_entry": "Hauptbuchbuchung",

@@ -158,18 +158,19 @@ _SQL_KZ42_NACHWEISE = """
     --   Position selbst (zm_belegberichtigungen); der Betrag bleibt beim urspruenglichen Beleg.
     -- * § 17 UStG - spaetere Entgeltaenderung (Rabatt, Skonto, Bonus, Nachberechnung): eigener Beleg, eigener Monat
     --   der Aenderung (zm_entgeltaenderungen), nie im Ursprungsmonat und nie durch eine Berichtigung verschoben.
-    SELECT n.position_id, i.header_id, 'beleg' AS art, COALESCE(b.meldeart, n.meldeart) AS meldeart,
+    SELECT n.position_id, i.header_id, 'beleg' AS art, COALESCE(b.version, 0) AS fassung,
+           COALESCE(b.meldeart, n.meldeart) AS meldeart,
            COALESCE(b.meldemonat, n.meldemonat) AS meldemonat,
            COALESCE(b.bemessungsgrundlage, n.bemessungsgrundlage) AS betrag
     FROM domain_erp.zm_belegnachweise n
     JOIN domain_docflow.document_items i ON i.tenant_id = n.tenant_id AND i.id = n.position_id
     LEFT JOIN LATERAL (
-        SELECT meldeart, meldemonat, bemessungsgrundlage FROM domain_erp.zm_belegberichtigungen
+        SELECT version, meldeart, meldemonat, bemessungsgrundlage FROM domain_erp.zm_belegberichtigungen
         WHERE tenant_id = n.tenant_id AND position_id = n.position_id ORDER BY version DESC LIMIT 1
     ) b ON true
     WHERE n.tenant_id = :t
     UNION ALL
-    SELECT e.aenderung_position_id, i.header_id, 'entgeltaenderung', COALESCE(b.meldeart, e.meldeart), e.meldemonat,
+    SELECT e.aenderung_position_id, i.header_id, 'entgeltaenderung', 0, COALESCE(b.meldeart, e.meldeart), e.meldemonat,
            e.differenz
     FROM domain_erp.zm_entgeltaenderungen e
     JOIN domain_docflow.document_items i ON i.tenant_id = e.tenant_id AND i.id = e.aenderung_position_id
@@ -284,8 +285,9 @@ def _kz42_dreieck(db: Session, tenant_id: str, ps: list[str]) -> tuple[Decimal, 
 
     abweichend = sorted(k for k in set(gebucht) | set(bestaetigt) if gebucht.get(k, NULL) != bestaetigt.get(k, NULL))
     ausfuehrung: dict[str, list[tuple[str, str]]] = {}
-    pruefen = sorted(set(abweichend) | {str(n["header_id"]) for n in nachweise
-                                        if n["art"] == "beleg" and n["meldemonat"] in zeitraum})
+    # Belegkette fuer abweichende Belege und fuer jeden Belegnachweis: eine Abweichung des Meldemonats betrifft auch
+    # die Liefermonate, nicht nur den Meldemonat.
+    pruefen = sorted(set(abweichend) | {str(n["header_id"]) for n in nachweise if n["art"] == "beleg"})
     if pruefen:
         for r in db.execute(text(_SQL_KZ42_AUSFUEHRUNG), {"t": tenant_id, "koepfe": pruefen}).mappings():
             ausfuehrung.setdefault(str(r["header_id"]), []).append((r["monat"], r["quelle"]))
@@ -313,11 +315,26 @@ def _kz42_dreieck(db: Session, tenant_id: str, ps: list[str]) -> tuple[Decimal, 
                                            if quelle else "Meldemonat nach § 18b Satz 3 UStG nicht bestimmbar, "
                                            "Betrag nicht in Kennzahl 42 enthalten."))
 
-    for n in nachweise:  # Plausibilitaet: Meldemonat gegen die Belegkette (der Nachweis bleibt massgeblich)
-        monate = {m for m, _ in ausfuehrung.get(str(n["header_id"]), [])}
-        if n["art"] == "beleg" and n["meldemonat"] in zeitraum and monate and n["meldemonat"] not in monate:
-            hinweise.append(f"Kennzahl 42: Beleg {nummern.get(str(n['header_id']), n['header_id'])} ist für "
-                            f"{n['meldemonat']} bestätigt, die Belegkette nennt {', '.join(sorted(monate))}.")
+    # Meldemonat gegen die Belegkette (Abnahme 23.12.2026, Grenze 2): eine Abweichung ist ein Klaerungsfall und
+    # sperrt die Uebermittlung, bis eine begruendete Festlegung im Vier-Augen-Prinzip freigegeben ist - gebunden an
+    # die Fassung des Nachweises und die damaligen Ausfuehrungsmonate.
+    from app.finance.steuerfindung.meldemonat_festlegung import freigegeben
+
+    festgelegt = freigegeben(db, tenant_id)
+    for n in nachweise:
+        monate = sorted({m for m, _ in ausfuehrung.get(str(n["header_id"]), [])})
+        betroffen = {n["meldemonat"], *monate} & zeitraum
+        if n["art"] != "beleg" or not monate or n["meldemonat"] in monate or not betroffen:
+            continue
+        nummer = nummern.get(str(n["header_id"]), n["header_id"])
+        if festgelegt.get((str(n["position_id"]), int(n["fassung"]), n["meldemonat"])) == ",".join(monate):
+            hinweise.append(f"Kennzahl 42: Beleg {nummer} - Meldemonat {n['meldemonat']} abweichend von der "
+                            f"Belegkette ({', '.join(monate)}) begründet festgelegt und freigegeben.")
+            continue
+        klaerungen.append(
+            f"Kennzahl 42: Beleg {nummer} ist für {n['meldemonat']} bestätigt, die Belegkette nennt "
+            f"{', '.join(monate)} - Meldemonat begründet festlegen und freigeben lassen (Vier-Augen) oder den "
+            f"Nachweis berichtigen (Position {n['position_id']}).")
 
     klaerungen += [f"{periode}: Kennzahl 42: Buchung {nr or buchung} über {summe:.2f} EUR ist ohne Beleg gebucht - "
                    "ohne Ausführungsnachweis nicht in Kennzahl 42 enthalten."

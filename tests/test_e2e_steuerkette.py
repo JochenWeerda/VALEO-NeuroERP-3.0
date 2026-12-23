@@ -284,7 +284,13 @@ def test_e2e_einkauf_anzahlung_dreieck_schlussrechnung_kosit_fibu_zahlung_zm_ust
 
     with db.begin_nested() as punkt:
         berichtige("2026-10", "1000")
-        assert [kz42(z) for z in ("2026-10", "2026-11", "2026-12")] == [D(1000), D(0), D(0)]
+        # Oktober weicht vom Lieferschein (November) ab: Klaerung in beiden Monaten, bis eine Festlegung freigegeben ist.
+        for monat, betrag in (("2026-10", D(1000)), ("2026-11", D(0))):
+            va = voranmeldung.berechne(db, t, monat)
+            (abweichung,) = va.klaerungen
+            assert "Belegkette nennt 2026-11" in abweichung
+            assert next((z.bemessungsgrundlage for z in va.zeilen if z.kennzahl == "42"), D(0)) == betrag
+        assert kz42("2026-12") == D(0)
         berichtige("2026-11", "900")
         (abweichung,) = voranmeldung.berechne(db, t, "2026-11").klaerungen
         assert vk_nr in abweichung and "900.00" in abweichung
