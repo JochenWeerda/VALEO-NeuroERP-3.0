@@ -83,7 +83,7 @@ Nachweis (Test, Protokoll, Abnahme).
 | – | Kassenmeldepflicht (§ 146a Abs. 4 AO) | `GET /pos/fiscalization/kassenmeldung`: Datensatz (Unternehmen, Betriebsstätte, TSE, Kassensystem), fehlende Angaben, Frist ein Monat nach Anschaffung oder Außerbetriebnahme, Status; nur LIVE meldepflichtig (23.12.2026) | Übermittlung über ELSTER durch den Mandanten; Anzeige in der Kasse |
 | – | Produktivbetrieb ohne TSE ausgeschlossen | in Produktion nur LIVE-TSE, Mock und Sandbox technisch gesperrt; Tag mit Test-TSE wird nie gebucht; Bon und Z-Bon tragen „TESTBELEG“, die Maske einen Hinweis (#493) | – |
 | BON-01 | Beleg mit allen Pflichtangaben | Bondaten aus dem Server (K1); Test gegen den Katalog § 6 KassenSichV (`test_bon_traegt_alle_pflichtangaben_nach_paragraf_6_kassensichv`) | Abnahme mit echter TSE |
-| BON-02 | Papier- oder Digitalbeleg | ESC/POS und virtueller Belegdruck vorhanden; **Lücke**: elektronischer Beleg mit Zustimmung | E-Bon mit dokumentierter Zustimmung |
+| BON-02 | Papier- oder Digitalbeleg | ESC/POS, Standarddrucker/PDF; E-Beleg per Mail nur mit angehakter Zustimmung, festgehalten mit Zeit, Kassierer und Message-ID (`POST /pos/verkauf/{id}/ebeleg`, `domain_pos.pos_ebelege`, unveränderlich; 23.12.2026) | – |
 | BON-03 | Nachdruck ohne erneute Umsatzbuchung | Nachdruck mit Vermerk „Nachdruck“; Erlös bucht nur der Tagesabschluss (Kasse E7); Test: Nachdruck bucht nicht, signiert nicht neu, erzeugt kein Ereignis | – |
 | BON-04 | Druck- und Übertragungsfehler getestet | Fehler am Bondrucker: Meldung, Gerät getrennt, Browserdruck als Ausweg, kein Serveraufruf; Nachdruck mit Vermerk, sonst unverändert (`bon-druck-fehler.test.ts`); Netzfehler beim Signieren: TSE-Ausfall bzw. Notbetrieb (K5) | Abnahme am echten Gerät |
 | GT-01 | Geldtransit Kasse → Bank | Bankeinzahlung im Tagesabschluss auf 1360/1460 | eindeutige Transitreferenz; Abstimmung mit Kontoauszug |
@@ -102,5 +102,5 @@ Nachweis (Test, Protokoll, Abnahme).
 - Workboard-Abschnitt `KASSE-FREIGABE-ADR-FIN-CASH-001` führt die Liste; der Fahrplan nennt sie als Tor (M3 für die
   Fibu-Punkte, M6 für TSE und Belegausgabe).
 - Umsetzung in dieser Reihenfolge: FIBU-03 (Kartenverrechnung, erledigt), Zertifikatsüberwachung (erledigt), Kassenmeldepflicht (Datensatz erledigt),
-  E-Bon mit Zustimmung, Transitreferenz (GT-01 bis GT-03), Verfahrensdokumentation; danach die Tests BON-01, BON-03,
+  E-Bon mit Zustimmung (erledigt), Transitreferenz (GT-01 bis GT-03), Verfahrensdokumentation; danach die Tests BON-01, BON-03,
   BON-04 und GT-04. TSE-01 bis TSE-04 und ABN-01 brauchen eine echte TSE und die Steuerberatung.

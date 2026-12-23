@@ -39,6 +39,11 @@ export type Bon = {
     ausfall?: boolean
   } | null
 }
+export interface EbelegErgebnis {
+  bon_id: string; belegnummer: string; empfaenger: string; zustimmung_am: string
+  versendet: { empfaenger: string; zustimmung_am: string; zustimmung_erfasst_von: string; versendet_am: string }[]
+}
+
 export type BonBeleg = Bon & {
   verkaeufer: { name: string; strasse: string | null; plz: string | null; ort: string | null; ust_id: string | null; steuernummer: string | null }
   fehlende_angaben: string[]
@@ -127,6 +132,9 @@ export const posApi = {
   offene: async (): Promise<OffenerBon[]> => (await apiClient.get<OffenerBon[]>(`${WEG}/offene`)).data,
   bon: async (id: string): Promise<Bon> => (await apiClient.get<Bon>(bonWeg(id))).data,
   beleg: async (id: string): Promise<BonBeleg> => (await apiClient.get<BonBeleg>(`${bonWeg(id)}/beleg`)).data,
+  /** E-Beleg nur mit Zustimmung des Empfängers (§ 6 Satz 2 KassenSichV). */
+  ebeleg: async (id: string, empfaenger: string, zustimmung: boolean): Promise<EbelegErgebnis> =>
+    (await apiClient.post<EbelegErgebnis>(`${bonWeg(id)}/ebeleg`, { empfaenger, zustimmung })).data,
   bons: async (suche: string, signal?: AbortSignal): Promise<BonZeile[]> =>
     (await apiClient.get<BonZeile[]>(`${WEG}/bons`, { params: { suche: suche || undefined }, signal })).data,
   ruecknahmeStand: async (id: string): Promise<RuecknahmeStand> => (await apiClient.get<RuecknahmeStand>(`${bonWeg(id)}/ruecknahme`)).data,

@@ -63594,6 +63594,95 @@
         "title": "ERechnungImportResult",
         "type": "object"
       },
+      "EbelegIn": {
+        "properties": {
+          "empfaenger": {
+            "description": "E-Mail-Adresse des Empfaengers",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Empfaenger",
+            "type": "string"
+          },
+          "zustimmung": {
+            "description": "Der Empfaenger stimmt dem elektronischen Beleg zu (Paragraf 6 KassenSichV)",
+            "title": "Zustimmung",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "empfaenger",
+          "zustimmung"
+        ],
+        "title": "EbelegIn",
+        "type": "object"
+      },
+      "EbelegOut": {
+        "properties": {
+          "belegnummer": {
+            "title": "Belegnummer",
+            "type": "string"
+          },
+          "bon_id": {
+            "title": "Bon Id",
+            "type": "string"
+          },
+          "empfaenger": {
+            "title": "Empfaenger",
+            "type": "string"
+          },
+          "versendet": {
+            "items": {
+              "$ref": "#/components/schemas/EbelegVersandOut"
+            },
+            "title": "Versendet",
+            "type": "array"
+          },
+          "zustimmung_am": {
+            "format": "date-time",
+            "title": "Zustimmung Am",
+            "type": "string"
+          }
+        },
+        "required": [
+          "bon_id",
+          "belegnummer",
+          "empfaenger",
+          "zustimmung_am",
+          "versendet"
+        ],
+        "title": "EbelegOut",
+        "type": "object"
+      },
+      "EbelegVersandOut": {
+        "properties": {
+          "empfaenger": {
+            "title": "Empfaenger",
+            "type": "string"
+          },
+          "versendet_am": {
+            "format": "date-time",
+            "title": "Versendet Am",
+            "type": "string"
+          },
+          "zustimmung_am": {
+            "format": "date-time",
+            "title": "Zustimmung Am",
+            "type": "string"
+          },
+          "zustimmung_erfasst_von": {
+            "title": "Zustimmung Erfasst Von",
+            "type": "string"
+          }
+        },
+        "required": [
+          "empfaenger",
+          "zustimmung_am",
+          "zustimmung_erfasst_von",
+          "versendet_am"
+        ],
+        "title": "EbelegVersandOut",
+        "type": "object"
+      },
       "EbilanzElsterOut": {
         "additionalProperties": true,
         "description": "Response schema for ebilanz elster endpoints.",
@@ -386651,6 +386740,68 @@
           }
         ],
         "summary": "Druckdaten des bezahlten Bons (§ 6 KassenSichV)",
+        "tags": [
+          "pos"
+        ]
+      }
+    },
+    "/api/v1/pos/verkauf/{bon_id}/ebeleg": {
+      "post": {
+        "operationId": "ebeleg_api_v1_pos_verkauf__bon_id__ebeleg_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "bon_id",
+            "required": true,
+            "schema": {
+              "title": "Bon Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EbelegIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EbelegOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "Recht oder Anmeldung fehlt"
+          },
+          "404": {
+            "description": "Bon, Artikel oder Kunde unbekannt"
+          },
+          "409": {
+            "description": "Bon in diesem Stand nicht aenderbar"
+          },
+          "422": {
+            "description": "Fachlich abgelehnt"
+          },
+          "503": {
+            "description": "TSE nicht erreichbar oder nicht eingerichtet"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bezahlten Bon mit Zustimmung des Empfaengers per Mail senden (Paragraf 6 KassenSichV)",
         "tags": [
           "pos"
         ]

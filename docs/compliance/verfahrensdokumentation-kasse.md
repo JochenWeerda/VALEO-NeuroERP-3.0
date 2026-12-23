@@ -18,8 +18,9 @@ Verfahrensdokumentation. Es ersetzt keine steuerrechtliche Prüfung.
 - **Aufzeichnungspflicht:** Jeder Vorgang wird einzeln, vollständig, richtig, zeitgerecht und geordnet aufgezeichnet
   (§ 146 Abs. 1 AO). Es gibt keine Summenerfassung.
 - **Belegausgabe:** Zu jedem Vorgang gibt es einen Beleg nach § 6 KassenSichV: ESC/POS-Bondrucker, Standarddrucker
-  oder PDF. Ein Bondrucker ist kein Freigabekriterium. Der E-Beleg mit Zustimmung des Empfängers ist noch offen
-  (BON-02).
+  oder PDF. Ein Bondrucker ist kein Freigabekriterium. Den E-Beleg per Mail gibt es nur mit Zustimmung des
+  Empfängers (§ 6 Satz 2 KassenSichV): Die Kasse hakt sie ausdrücklich an, der Server hält Empfänger, Zeit, Kassierer
+  und Message-ID unveränderlich fest (`domain_pos.pos_ebelege`).
 
 ## 2. Anwenderdokumentation
 
@@ -57,6 +58,7 @@ lesend).
   | `domain_pos.pos_tse_ausfaelle` | Ausfallzeitraum je Kasse mit Grund und Zahl der Vorgänge |
   | `domain_pos.pos_gutscheine`, `pos_gutschein_bewegungen` | Gutschein und sein Konto |
   | `domain_pos.pos_klaerfaelle` | Klärfälle aus dem Notbetrieb |
+  | `domain_pos.pos_ebelege` | Versandte E-Belege mit Zustimmung (Empfänger, Zeit, Kassierer, Message-ID) |
 
 - **Unveränderbarkeit:** Abgeschlossene Tage, Gutscheinbewegungen und Klärfälle sind durch Trigger gegen Ändern und
   Löschen gesperrt (`pos_gutschein_fest`, `pos_klaerfall_fest`). Korrekturen laufen nur über neue Vorgänge
