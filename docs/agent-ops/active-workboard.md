@@ -4,40 +4,22 @@ type: reference
 audience: [agent, entwickler]
 owner: Claude Code
 status: aktiv
-last_reviewed: 2026-12-11
+last_reviewed: 2026-12-23
 version: 3.3.0
 description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — kanonisches Format mit Von/Owner/Stand/Ziel/Dateibesitz/Abnahme-Feldern.
 ---
 
 # Active Workboard
 
-## M0-CRM-AI-LIGHTGBM-CVE-20261222 — gemergt (#480), Codex
-
-Releaseblocker aus Service Security: `lightgbm==4.6.0` ist von CVE-2026-92786 / GHSA-fhjh-xqqj-cjf5 betroffen; der Scanner nennt keine Fixversion. Die Repository-Suche findet keinen LightGBM-Import, und der bestehende Slice SERVICE-CRM-AI-HF-UNUSED-20260915 dokumentiert LightGBM bereits als ungenutzt. Claude hat den Akutfix parallel in #474 mit Commit 2e407445 integriert. Dieses Paket dupliziert die Entfernung nicht; Ziel ist der unabhängige Nichtimport-/Nichtpin-Vertrag ohne Ignore oder Gate-Ausnahme. Dateibesitz: `services/crm-ai/requirements.txt`, neuer fokussierter Vertragstest, eigener Slice und Handshake sowie nur dieser Workboard-Abschnitt. Keine Datenbank-, Migrations-, Laufzeit- oder Produktivschaltung. Abnahme: Import-/Pin-Prüfung, Service-Abhängigkeitsaudit, fokussierte Tests und vollständige PR-CI. Main-Nachweis: Pin durch #474/2e407445 entfernt. Hier implementiert: AST-Vertrag gegen erneuten Import und Manifest-Vertrag gegen erneuten Pin; keine Ignore-Entscheidung.
-
-## M0-PILLOW-EVIDENCE-HARDENING-20261222 — gemergt (#484), Codex
-
-Nachzug zu #481/#482 ohne Akutkorrektur zu duplizieren. Besitz: `scripts/security_dependency_gate.py`, zugehöriger Test, Pillow-Entscheidungen in `config/security/dependency-decisions.json`, ausschließlich der Python-Audit-Artefaktblock in `.github/workflows/quality-gate.yml`, eigener Slice/Handoff und dieser Abschnitt. Ziel: Root-, crm-ai- und crm-analytics-Manifeste sowie Control-Code per SHA-256 an die befristeten Entscheidungen binden; jede Änderung invalidiert die Freigabe. Rohbericht und Entscheidung im Quality Gate erhalten. Keine Dependency-, Servicecode-, Datenbank-, Migrations-, Container- oder Produktivänderung.
-
 ## KASSE-FREIGABE-ADR-FIN-CASH-001 — offen, Claude (M3/M6)
 
-Vorgabe des Nutzers 22.12.2026: [ADR-FIN-CASH-001](../adr/adr-fin-cash-001-kasse-steuerfachlich-20261222.md) (TSE herstellerunabhaengig, kein Produktivbetrieb ohne TSE, Belegausgabe statt Bondrucker als Tor, Geldtransit 1360/1460 zweistufig mit Referenz, Karte auf eigenem Verrechnungskonto, GoBD). Freigabeliste mit Iststand in der ADR. Offen: TSE-01..04, BON-01..04, GT-01..04, FIBU-01..03, GOBD-01..02, ABN-01 sowie Zertifikatsueberwachung und Kassenmeldepflicht. Reihenfolge: FIBU-03, Zertifikat, Meldepflicht, E-Bon, Transitreferenz, Verfahrensdokumentation, Tests; TSE-01..04 und ABN-01 nur mit echter TSE und Steuerberatung.
-
-## KASSE-NEUAUFBAU-20261221 — abgeschlossen 22.12.2026 (K1 #471 bis K6b #482, Scanner #485), Claude
-
-Abschluss 22.12.2026: K1 bis K6 und der Handscanner sind in main (a3539050c); die lokale Vorschau läuft auf diesem Stand. Offen bleiben nur die Freigabekriterien beim Nutzer: echte TSE, Bondrucker und Abnahme der Kartenzahlung (Geldtransit 1360/1460) durch den Steuerberater. Die Pillow-Ausnahme im Security-Gate läuft am 21.01.2027 ab.
-
-Nutzerauftrag 21.12.2026. [ADR](../adr/adr-kasse-neuaufbau-20261221.md) mit den Schritten K1 bis K6. K1 (Zweig `claude/kasse-k1-20261221`): Verkaufsdienst und API. Dateibesitz: `app/services/pos_verkauf.py`, `app/api/v1/endpoints/pos_verkauf.py`, `app/services/fiscalization/`, `tests/test_pos_verkauf.py`; in K2 `components/mask-builder/specialized/pos/` und ein Eintrag in `specialized/registry.ts`. K1 gemergt (#471). K2 (Zweig `claude/kasse-k2-20261221`): Verkaufsmaske `pos/terminal` mit Spezialbaustein `pos_workbench`. Hinweis an Codex: je ein Listeneintrag in `mask-builder/schema.ts` und `UniversalMaskRenderer.tsx` (neuer Bausteintyp); Compiler, Renderplan, Feldgrößen und Dichte bleiben unberührt. `components/GlobalButtonHandler.tsx` ist entfernt: Der globale Klick-Abfang fing jeden Knopf mit „drucken“, „export“ oder „löschen“ im Text ab, bevor dessen eigene Funktion lief. K2 = #472. K3 (Zweig `claude/kasse-k3-20261221`, auf K2 gestapelt): Rückgabe und Storno zum Originalbon (`app/services/pos_ruecknahme.py`, `specialized/pos/ruecknahme.tsx`), Listen `pos/retoure` und `pos/suspended-sales` mit echten Daten; `/pos/retoure`, die alten Wege für pausierte Verkäufe, `pos_compat_service.py` und `lib/api/pos.ts` entfernt. `Breadcrumbs.tsx`: Menüpunkte heißen in der Brotkrume wie im Menü. K3 = #473. K4 (Zweig `claude/kasse-k4-20261221`, auf K3 gestapelt): Kassentag mit Anfangsbestand, Einlage, Entnahme, Kassensturz und Z-Bon (`app/services/pos_kassentag.py`, `app/api/v1/endpoints/pos_kassentag.py`, `specialized/pos/kassentag.tsx`, Migration `pos_kassentag_20261221`); alter Tagesabschluss in `compat.py` und `kasse_tagesabschluss.py` entfernt; Listen `kasse/tagesabschluss`, `pos/tagesabschluss-enhanced`, `pos/tse-journal`, `fibu/kassenbuch-liste` mit echten Daten. K4 = #474. K5 (Zweig `claude/kasse-k5-20261221`, auf K4 gestapelt): TSE-Ausfall ohne Verkaufsstopp (`fiscalization/service.py`: Zustand `AUSFALL`, Ausfallzeiträume `domain_pos.pos_tse_ausfaelle`), Notbetrieb ohne Netz (`specialized/pos/notbetrieb.tsx`, `notbon-warteschlange.ts`), Nachbuchen `POST /pos/notbons` mit Klärliste `pos/klaerfaelle` (`app/services/pos_notbetrieb.py`, `app/api/v1/endpoints/pos_notbetrieb.py`, Tabelle `domain_pos.pos_klaerfaelle`, Migration `pos_notbetrieb_20261221`); `/pos/checkout` (`pos_retoure.py`) und `lib/services/pos-offline-queue.ts` entfernt. K5 = #479. K6a (Zweig `claude/kasse-k6a-20261222`, auf K5 gestapelt): Gutscheine verkaufen (eigener TSE-Vorgang `GUTSCHEIN`) und als Zahlart einlösen (`app/services/pos_gutschein.py`, `app/api/v1/endpoints/pos_gutscheine.py`, `specialized/pos/gutschein.tsx`, Tabellen `domain_pos.pos_gutscheine`/`pos_gutschein_bewegungen`, Migration `pos_gutscheine_20261222`); `FiscalLine.gutschein` (Satz `NULL`, eigene Schlüssel im Brutto je Satz); Stumpf `domain_erp.gift_cards` und Brücke `/pos/gift-cards` entfernt, Liste `pos/gift-cards` auf das Gutscheinkonto.
-
-## M2-LAYOUT-HINTS — gemergt (#470), Codex Cloud
-
-Offener Folgeauftrag aus #467. Besitz: Renderplan-Helfer, Compiler, FastFormRenderer, Meridian-Prüfung, eigene Tests und Übergabe. Abnahme: optionale automatische Breiten und Gruppen, stabile Layoutvorschläge, unveränderte Standardmaske, Geometrie im Browser. Risiko: kurze Felder mit Bedienicons. Keine DB oder lokale Laufzeit. [Übergabe](handshakes/codex-layout-hints-20261221.md)
+Vorgabe des Nutzers 22.12.2026: [ADR-FIN-CASH-001](../adr/adr-fin-cash-001-kasse-steuerfachlich-20261222.md) (TSE herstellerunabhaengig, kein Produktivbetrieb ohne TSE, Belegausgabe statt Bondrucker als Tor, Geldtransit 1360/1460 zweistufig mit Referenz, Karte auf eigenem Verrechnungskonto, GoBD). Freigabeliste mit Iststand in der ADR. Stand 23.12.2026: TSE-Anbindung (#493), FIBU-03, BON-01..04, Kassenmeldung, Verfahrensdokumentation GOBD-02 (#495) und GT-01..04 mit Fibu-Maske (#496, #497) sind in main. Offen nur mit Zutun des Nutzers: TSE-01..04 gegen eine echte TSE (fiskaly-TEST-Zugang als GitHub Secrets, DSFinV-K-Pruefwerkzeug freigeben) und ABN-01 (Steuerberatung, u. a. Konten 1361/1461).
 
 ## M4-CRM-POI-OSM — offen
 
 Ziel: alle eigenen POI-Ebenen auf der OSM-Basiskarte mit einzeln schaltbaren Ebenen und sicherer Importvorschau darstellen. Vorher Datenquelle KML/KMZ oder GeoJSON gegen vorhandene Kartenbausteine prüfen. Abnahme: Ebenenanzahl und Punktanzahl stimmen mit Import überein, fehlerhafte Koordinaten werden ausgewiesen, keine stillen Datenverluste und keine Übertragung von Kunden-POIs an OSM. Details in der Info-Karten-Übergabe.
 
-## M2-FACHVERTRAEGE-20261203 — in Arbeit, Codex (M2)
+## M2-FACHVERTRAEGE-20261203 — offen (Claim verfallen 23.12.2026: lokaler Zweig nie gepusht, seit 04.12. ohne Aktivitaet; vorher: in Arbeit, Codex (M2))
 
 Dateibesitz im lokalen Zweig `codex/m2-fachvertraege-20261203`: Kontaktpflege, bestehende Formulare für Einwilligung, Postfachanmeldung und Versand, zugehörige Tests und Register. Basis ist der gemergte Stand von PR #264. Vor einem gemeinsamen PostgreSQL-Lauf oder der Übernahme konkurrierender Änderungen erfolgt die Abstimmung über den Handshake.
 
@@ -49,7 +31,7 @@ Fachlich offen bleiben Fahrzeugdruck, Druckereinrichtung und Unfallanzeige (Plat
 
 > M0-Bereinigung 23.11.2026: Hier stehen nur offene Eintraege (offen, reserviert, in Arbeit, zur Abnahme), jeder mit Meilenstein-ID nach docs/roadmap/fahrplan-verkaufsprodukt.md. Abgeschlossene und Altabschnitte ohne Status stehen woertlich in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md). Statuswoerter: offen, reserviert, in Arbeit, zur Abnahme, abgeschlossen, verworfen. Abgeschlossenes wandert beim naechsten Aufraeumen ins Archiv.
 
-## M3-M7-ABNAHMESIMULATION — reserviert, Codex
+## M3-M7-ABNAHMESIMULATION — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Meilensteine M3 bis M7. Owner: Codex. Dateibesitz: Abnahme-Skill, assessornahe Simulation und Szenariobericht. Abnahme: synthetische Praxisfaelle mit Gegenproben; externe Freigaben bleiben separat.
 
@@ -66,12 +48,12 @@ Die Gegenprobe aus der Abnahmesimulation hat einen L3-Nullbetrag gegen 42,00 im 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Cursor Grok. **Stand:** reserviert 2026-10-22. **Ziel:** Adaptive Workspace Framework INNERHALB von VALEO, Phase 1 — zentrale Registry fuer Module/Views/typisierte Fachaktionen/User-Context; Command Center (Strg+K) auf berechtigte Fachaktionen; deterministische Priorisierung (KI nur leerer Hook); Pin/Fixieren der Startseite. **Dateibesitz (exklusiv):** `packages/frontend-web/src/workspace/**`, `packages/frontend-web/src/app/navigation/**`, Command-Palette-Mapping (`command-palette-model.ts` / `CommandPalette.tsx`), `docs/architecture/adaptive-workspace-framework.md`, Slice-YAML, Workboard, eigene Tests. **Nicht anfassen:** Inbox/Documents/CaptureScreenHost; Touren/Dispo/Fuhrpark-Godfiles; `mcp_execution_service.py` / `mask_action_runtime_service.py` / NATS-Core; Geschwister-Docs `adaptive-workspace-inbox.md`, `-disposition.md`, `-events-mcp.md`, `-erpclow-lessons.md`; Codex … (gekuerzt; Volltext unter ADAPTIVE-WORKSPACE-20261022 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## UIX-MASKENFAMILIEN-TAXONOMIE-20261022 — offen (Plan), Cursor Composer
+## UIX-MASKENFAMILIEN-TAXONOMIE-20261022 — offen (Claim freigegeben 23.12.2026: Cursor entfernt; vorher: offen (Plan), Cursor Composer)
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** — (Status `offen`, nicht reserviert). **Stand:** Planartefakt 2026-10-22. **Ziel:** Beleg-Vererbungsprinzip systemweit auf Ein-/Ausgabemasken: Kategorien Beleg/Stamm/Liste/Worklist/Ausnahme, Parent-Vertraege, reale Cluster aus Inventar (941 Routen / ~61 runtime_wired / ~120 legacy / ~760 hand_built) und ScreenDefinitions, Roadmap P0–P3. **Artefakt:** `docs/architecture/uix/maskenfamilien-taxonomie.md`; Slice-YAML `docs/agent-ops/slices/UIX-MASKENFAMILIEN-TAXONOMIE-20261022.yaml`; Handshake `docs/agent-ops/handshakes/maskenfamilien-taxonomie-20261022.md`. **Nicht anfassen:** Beleg-Slice `UIX-BELEG-FAMILIE-VERERBUNG-20261022` (bleibt separat offen); STUDIO-BELEG-THEME / STUDIO-MODEL / CI-GRUEN; Touren/Training/Bestellvorschlag; keine Page-Migration. **Abnahme:** Taxonomie + Roadmap + Handshake; keine Implementierungspflicht.
 
-## UIX-BELEG-FAMILIE-VERERBUNG-20261022 — offen (Plan), Cursor Composer
+## UIX-BELEG-FAMILIE-VERERBUNG-20261022 — offen (Claim freigegeben 23.12.2026: Cursor entfernt; vorher: offen (Plan), Cursor Composer)
 
 Meilenstein: M1 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** — (Status `offen`, nicht reserviert). **Stand:** Planartefakt 2026-10-22. **Ziel:** Eingehende/ausgehende Belegfolgen als Parent/Child-Familie einer Maske planen (Taxonomie, Vererbungsmodell ScreenDefinition/Studio, Mapping ~9–14 Einstiege, Migrationsreihenfolge, Abgrenzung Studio-Import vs Runtime). **Artefakt:** `docs/architecture/uix/beleg-maskenfamilie-vererbung.md`; Slice-YAML `docs/agent-ops/slices/UIX-BELEG-FAMILIE-VERERBUNG-20261022.yaml`; Querverweis in `docs/design/beleg-studio-variantenmatrix.md`. Systemweite Erweiterung: `docs/architecture/uix/maskenfamilien-taxonomie.md`. **Nicht anfassen:** STUDIO-BELEG-THEME / STUDIO-MODEL / `screen_definitions_beleg.py` / `document_screen_versions.json` ohne Codex-Handshake; Bestellung-Create/Listen-WIP nicht ueberschreiben. **Abnahme dieses Plan-Slices:** Doku vollstaendig; keine Implementierungspflicht.
@@ -331,26 +313,7 @@ gruen; keine fremden Arbeitsbaumdateien im Commit.
 **Risiken:** Jeder spaetere Router-Commit muss die Spezifikation erneut
 regenerieren; der Workflow bleibt bewusst read-only und fail-closed.
 
-## BUSINESS-TIME-RATCHET-20260930 — offen (Reservierung aufgehoben 15.12.2026)
-> Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „reserviert, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
-
-Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
-**Ziel:** Neue direkte Ableitungen fachlicher Tageswerte aus Host- oder UTC-Zeit
-systemweit verhindern. Ein AST-basiertes Ratchet-Gate misst den vorhandenen
-Altbestand unter `app/`, blockiert neue oder verschobene Verstoesse und zwingt
-bei Abbau zur abgesenkten Baseline.
-**Dateibesitz:** `scripts/check_business_time_usage.py`,
-`config/business_time_usage_baseline.json`,
-`tests/test_business_time_usage_gate.py`, `.github/workflows/quality-gate.yml`
-(nur neuer Gate-Schritt), eigene Slice-/QA-Doku, BUSINESS-TIME-Abschnitt in
-Open-Gaps und dieser Abschnitt.
-**Abnahme:** Direkte `date.today()`- sowie `datetime.now/utcnow().date()`-Muster
-werden aliasfest erkannt; der Bestand ist exakt inventarisiert; neue, verschobene
-oder wieder eingefuehrte Verstoesse lassen das Gate fehlschlagen; Abbau verlangt
-eine kleinere Baseline; Unit-Tests, Gate und Doku-Gates sind gruen.
-**Risiken:** Der Bestand … (gekuerzt; Volltext unter BUSINESS-TIME-RATCHET-20260930 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
-
-## HOME-UIX-ANWENDER-BEDIENWEGE — Touch, Sprache, Agent 2026-09-17, Cursor
+## HOME-UIX-ANWENDER-BEDIENWEGE — offen (Claim freigegeben 23.12.2026: Cursor entfernt; vorher: Touch, Sprache, Agent 2026-09-17, Cursor)
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Stand:** in Arbeit 2026-09-29, Code auf main (`e7aa92913`). BWA, Bilanz, GuV und Lastschriften:
@@ -368,7 +331,7 @@ bedienbar machen; Lücken dokumentieren statt Dynamics-MCP vortäuschen.
 
 **Dateibesitz:** `TopBar.tsx`, … (gekuerzt; Volltext unter HOME-UIX-ANWENDER-BEDIENWEGE in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## FSX-ARTIKEL-IMPORT - reserviert 2026-09-15
+## FSX-ARTIKEL-IMPORT — offen (Claim verfallen 23.12.2026; vorher: reserviert 2026-09-15)
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Claude Code. **Ziel:** Kanonisches XML-Zwischenformat fuer den
@@ -385,7 +348,7 @@ eigener Schritt mit eigener Abnahme.
 keine gedeutete Bedeutung; 49 x 25 kg = 1225 kg wird geprueft statt geglaubt;
 Preis ohne Preisbasis wird abgewiesen.
 
-## FSX-MENGENMODELL - reserviert 2026-09-15
+## FSX-MENGENMODELL — offen (Claim verfallen 23.12.2026; vorher: reserviert 2026-09-15)
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Claude Code. **Ziel:** Positionsbezogenes n:m-Mengenmodell (K5) mit
@@ -399,7 +362,7 @@ Migration fuer die Positionszuordnung, zugehoerige Tests, Slice, dieser Abschnit
 Standardgroesse; Pack-Aufloesung und -Sperre modelliert; Split/Merge auf
 Positionsebene mit Restmengenfuehrung.
 
-## FSX-LS-KONSOLIDIERUNG - reserviert 2026-09-15
+## FSX-LS-KONSOLIDIERUNG — offen (Claim verfallen 23.12.2026; vorher: reserviert 2026-09-15)
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Owner:** Claude Code. **Ziel:** Die dritte, aeltere `capture-then-resolve`-Umsetzung
@@ -434,7 +397,7 @@ schliessen — keine Schwellensenkung, keine Testentschaerfung.
 `app/services/agrar_settlement_service.py` (nur Datumsfallback),
 `app/services/settlement_drying_service.py` (nur … (gekuerzt; Volltext unter RESTFEHLER-20260911 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## DESIGN-STATUS-COLORS-020 - in Arbeit
+## DESIGN-STATUS-COLORS-020 — offen (Claim verfallen 23.12.2026; vorher: in Arbeit)
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Von:** Welle 6 aus DESIGN-STATUS-COLORS-019, User-Auftrag „Rest nach Best
@@ -453,7 +416,7 @@ einzige Traeger einer Information sein.
 
 **Der Befund widerspricht … (gekuerzt; Volltext unter DESIGN-STATUS-COLORS-020 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## DESIGN-STATUS-COLORS-018 - in arbeit
+## DESIGN-STATUS-COLORS-018 — offen (Claim verfallen 23.12.2026; vorher: in arbeit)
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Von:** Welle 4 aus DESIGN-STATUS-COLORS-017. **Owner:** Claude Code.
@@ -471,7 +434,7 @@ begruendet ausgenommen, `tsc --noEmit` exit 0, Vitest identisch zur Baseline.
 
 **Messung … (gekuerzt; Volltext unter DESIGN-STATUS-COLORS-018 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## DESIGN-STATUS-COLORS-015 - in arbeit
+## DESIGN-STATUS-COLORS-015 — offen (Claim verfallen 23.12.2026; vorher: in arbeit)
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 **Von:** Aufgeschobener Sweep aus dem Frontend-Design-Audit, aufgenommen waehrend
@@ -487,29 +450,6 @@ rohen Status-Textklassen ohne `bg-`/`border-`-Begleiter.
 einzige Datei unter `packages/frontend-web/src`**. Vor dem Commit erneut geprueft.
 **Abnahme:** Welle-1-Vorkommen auf 0, TypeScript und Vitest gruen,
 Badge-Tripel … (gekuerzt; Volltext unter DESIGN-STATUS-COLORS-015 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
-
-## L3-JOURNAL-SOURCE-20260910 — offen (Reservierung aufgehoben 15.12.2026)
-> Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in arbeit“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
-
-Meilenstein: M3 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
-**Von:** User-Auftrag zur Parallelaufgabe fuer Claude Code.
-**Owner:** Claude Code.
-**Stand:** in arbeit 2026-09-10, geclaimt durch Claude Code.
-
-**Ziel:** HTTP 500 bei `GET /api/v1/journal-entries/` an der Ursache beheben:
-der Lesevertrag lehnt vorhandene fachliche `source`-Werte ab.
-
-**Dateibesitz:** `app/api/v1/schemas/finance.py`, falls erforderlich
-`app/api/v1/endpoints/journal_entries.py`, neue fokussierte Journal-Source-Tests,
-dieser Abschnitt, eigene Slice-YAML und eigener Abnahmebericht. Bestehende
-Buchungsservices, historische Migrationen und Buchungsdaten nur lesen.
-Weitere Dateien erst nach Abstimmung ueber diesen Abschnitt.
-
-**Abnahme:** Reale Journal-Liste HTTP 200; vorhandene Herkunft unveraendert
-sichtbar; Regressionen fuer fachliche Quellen und weiterhin ungueltige
-Schreibeingaben; vorhandene Journal-Tests gruen; isolierter Commit + Push.
-
-**Risiken:** Keine historische … (gekuerzt; Volltext unter L3-JOURNAL-SOURCE-20260910 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
 ## ADDRESS-VALUE-OBJECT — kanonisches Adressmodell (P2-Fundament)
 
@@ -718,13 +658,6 @@ keine ungemergte Migration auf dem Pruefstand gestempelt. Fachslices werden vor 
 separat mit Dateien und Abnahme reserviert. Stand: #102 Security/Frontend/Smoke gruen,
 Backend und Test & Lint laufen; #103 basiert noch auf #102. A/B/C/E/F im Code bestaetigt offen.
 
-## VVVO-FAELLIGKEIT-20261105 — lokal abgenommen, Codex Lead
-
-Meilenstein: M1 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
-Folgeslice im eigenen VVVO-Zweig: Faelligkeitsliste muss ueberfaellige und heute/bis Stichtag faellige eigene Eintraege sowie offene Eintraege ohne Prueftermin zeigen. NULL bedeutet Klaerungsbedarf, keine behauptete erfolgte Pruefung. Mandantenfilter bleibt fuer die gesamte ODER-Gruppe verbindlich; Stichtag aus business_today statt Serverdatum. Dateibesitz: list_faellige_vvvo_pruefungen im vorhandenen Service, zugehoeriger PostgreSQL-TEMP-Test, abgesenkte Business-Time-Baseline und eigene QA/Handshake. Abnahme: Grenzen 0/30 Tage, NULL, Ueberfaelligkeit, Fremdmandant und Gegenprobe; keine neue API/Maske/Migration.
-
-VVVO-FAELLIGKEIT Recherche-Nachtrag: Nutzer fragt nach Einsatzpflicht der VVVO-Nummer. Besitz zusaetzlich eigene Fachnotiz docs/quality-assurance/vvvo-nummer-fachgrundlagen-20261105.md. Primaerquellen ViehVerkV §26, QS Futtermittelwirtschaft 2026 §4.20.1, Niedersaechsische … (gekuerzt; Volltext unter VVVO-FAELLIGKEIT-20261105 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
-
 ## STUDIO-WEBHOOKS-NATIVE-20261105 — offen (Reservierung aufgehoben 15.12.2026)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in Arbeit, Codex Lead“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 
@@ -777,51 +710,51 @@ Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Ziel: groessere Listen-Testgruppe auf echte Studio-Runtime umstellen: neun Agrar-Dateien, betrieb/listen-uix und mask-listen-family-nav. Besitz diese Testdateien, neue gemeinsame Listenverhaltenstests/Fixtures, tests/test_frontend_native_list_fixtures.py und QA studio-test-listen-final-20261113.md. Enge bestaetigte Routingkorrektur packages/frontend-web/src/pages/zertifikate/liste.tsx erlaubt; app/core/screen_definitions_listen.py nur nach erneut belegtem Ziel und Lead-Abstimmung. Keine erfundene Kulturdetailroute. Abnahme: fachliche Navigation/Suche/Export/Aktionen/Rechte, echte Renderer und passende Schema-Fixtures; kein Quelltext-Mimikry und keine Funktionsluecke wegloeschen. Bestehende echte Funktionsluecken separat benennen, erforderliche Erweiterung Lead melden.
 AI-Harness: Fachvertrag je Liste aus vorhandenen Wegen und bisherigen gueltigen Erwartungen; Architektur gemeinsame … (gekuerzt; Volltext unter STUDIO-TEST-LISTEN-FINAL-20261113 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## CI-PYTHON-OTEL-20261114 — lokal abgenommen, Codex Subagent ci_dependency_audit
+## CI-PYTHON-OTEL-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Subagent ci_dependency_audit)
 
 Meilenstein: M5 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Ziel: aktuelles pip-audit blockiert opentelemetry-api1.45.1 (CVE-2026-126360/GHSA-mf5v-w3w3-f6cg), Herstellerfix1.45.2. Besitz direkte Root-Requirements und nur erforderliche gekoppelte OTel-Pins/zugehoerige Constraints, gezielter Security-Vertrag und QA. Kein Ignore oder Gatebypass. Abnahme: Primaeradvisory und kompatible SDK-/Exporter-Kette, Aufloesung/Imports, ReDoS-Negativ- und validerTrace-Vertrag, aktueller Audit. Keine DB/Container.
 AI-Harness: Fach-/Securityvertrag sichere TraceContext-Verarbeitung auch MCP-Metadaten; Architektur bestehende OTel-Instrumentierung, keine Paralleltelemetrie; Daten synthetische Tracewerte; Tests begrenzt auf betroffene Pakete plus Audit; Betrieb keine Vollbuilds/DB; Doku QA/Workboard/Handshake. Externes Gate: Security-Scan auf exaktem Commit.
 
-## CI-STUDIO-PROJEKTIONEN-20261114 — lokal abgenommen, Codex Subagent test_migration_lists
+## CI-STUDIO-PROJEKTIONEN-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Subagent test_migration_lists)
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Ziel: drei konkrete rote Backend-Gates auf Main eb42a87fc korrigieren: screen_action_catalog (796/797), screen_list_routes Drift, test_identitaet_je_belegmaske fehlende neue Sortenmaske. Besitz services/ki-usability/app/data/screen_mask_actions.json, config/screen_list_routes.generated.json und tests/test_meridian_beleg_systemweit.py ausschliesslich kanonischer Identitaetseintrag agrar/saatgut/sorte=name. Keine Altlastbaseline erhoehen. Generatoren unveraendert ausser nachweislichem Fehler; passende Generator-/Identitaetstests gezielt ausfuehren.
 AI-Harness: Fachvertrag reale Identitaet und aktuelle Kataloge; Architektur vorhandene Generatoren; Daten keine DB; Tests keine PG-/Devtoken-Testfaelle ausfuehren, nur reine Identitaets-/Katalogvertraege; Security keine Freigabe-/Scopeaenderung; Betrieb keine DB/Container/Builds; Doku QA und Lead-Handoff. Externes Gate: CI-Nachlauf, keine … (gekuerzt; Volltext unter CI-STUDIO-PROJEKTIONEN-20261114 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## ACTION-MATRIX-NACHWEIS-20261114 — lokal abgenommen, Codex Subagent test_migration_workflows
+## ACTION-MATRIX-NACHWEIS-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Subagent test_migration_workflows)
 
 Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Ziel: Nutzerbefund action-matrix-report.md (32 Gaps/38 Aktionen) ehrlich integrieren: zwei green/vier partial sind nur YAML-Status, ohne Aktions-ID/Testfall/Run/SHA-Verknuepfung und mit schwachen/veralteten Tests. Besitz scripts/generate_action_matrix_report.py, generierter Bericht, neue gezielte Generatorvertraege und QA action-matrix-audit-20261114.md. Bestehende acht YAML-Gaps nicht gruenfaerben, keine API-/Browserabnahme vortaeuschen. Abnahme: deklarierte Statuszahlen deutlich von verifiziertem Laufnachweis trennen; Tags/Dateiexistenz duerfen kein bestandenes Ergebnis erzeugen. Nachweisbedarf/konkrete alte-Routen-/Fehlerakzeptanzbefunde dokumentieren; fehlerhafte/duplizierte/ungueltige Matrixeintraege nicht still als gruen behandeln. --check bleibt hart.
 AI-Harness: Fachvertrag Nachweis fachlicher Wirkung statt Navigation/503; Architektur bestehende Matrix und Evidencekette, kein … (gekuerzt; Volltext unter ACTION-MATRIX-NACHWEIS-20261114 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## STUDIO-TEILMENGEN-20261114 — lokal abgenommen, Codex Lead
+## STUDIO-TEILMENGEN-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Lead)
 
 Meilenstein: M2 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Ziel: bestehende DocFlow-Teilumwandlung sicher in der gemeinsamen Studio-Belegmaske bedienbar machen; Versions-/Idempotenz-/Rollen-/Mandantenvertrag erhalten. Dateibesitz app/core/beleg_maske_parent.py, app/services/docflow_belegaktionen.py und nur erforderliche vorhandene Docflow-Adapter/Schema/Runtimekomponenten nach Istpruefung, gezielte Tests, QA/Handbuch/Generatorprojektionen. Keine eigene Fachlogik oder neue Tabellen; kanonische DocflowConvertRequest verwenden. Abnahme: explizite Positionsmengen, negative Mengen/ueber Rest/fremde Position abgewiesen, keine unbeabsichtigte Volluebernahme, sichere Wiederholung und fachlicher Readback. Annahme: bestehende API-Umwandlung bleibt einziger Domain-Command; Browser-/OIDC-Nachweis separat bis real erbracht. Doku/Open-Gaps/Handshakes nachziehen.
 
 CI-134-NACHLAUF Ergebnis: Security-Summary e733d8828 erfolgreich. Vollsuite nur ein echter … (gekuerzt; Volltext unter STUDIO-TEILMENGEN-20261114 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## PROBE-DATENRECHTE-20261114 — lokal abgenommen, Codex Subagent test_migration_workflows
+## PROBE-DATENRECHTE-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Subagent test_migration_workflows)
 
 Meilenstein: M0 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Ziel: bestehende technische Datenrechte nach Schemaaufbau gezielt anwenden koennen, ohne clusterweite Rollen, Passwoerter, BYPASSRLS, Eigentum oder fremde Schemata zu veraendern. Besitz scripts/provision_db_roles.py, eigene enge Unit-/CLI-Vertraege und QA. Bestehende DML-/USAGE-Politik zentral wiederverwenden; explizite Schema-/Datrollenliste, Default Plan/optional Rollback, unbekannte/reservierte Namen ablehnen. Wartungsanwendung durch Lead ausschliesslich auf bestehendem valeo_probe nach Status-/Nutzungskontrolle, keine neue DB/Container, kein Reset/Tabellen-DDL. Nicht fuer Produktionsdaten verwenden.
 
-## DOCFLOW-TEILMENGEN-SQL-20261114 — lokal abgenommen, Codex Lead
+## DOCFLOW-TEILMENGEN-SQL-20261114 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Lead)
 
 Meilenstein: M1 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Ziel: echte PostgreSQL-Wirkung der Studio-Teilumwandlung nachweisen: Optionsabruf, Vorschau, 4 aus10, Readback/Rest6, Replay, Versions-/Uebermengen-/Fremdpositions-/Mandantenfehler, keine Doppelwirkung. Besitz neue gezielte PostgreSQL-Testdatei, QA/Handshake/Open-Gaps und Workboard. Vorhandenen valeo_probe nur als valeo_agent nutzen, eigene synthetische Datensaetze in aeusserer Transaktion mit Savepoints und Rollback; keine Datenbankkopie, keine dauerhaften Testdaten, keine Migration/Reset. Fachkommandos und reale Rollen-/Tenantgrenzen beibehalten; SQL-/API-Abnahme getrennt von noch fehlender Browser-/OIDC-Abnahme ausweisen. Lokale Berechtigungsluecke nicht durch Fachtests als Superuser umgehen.
 
 Nachlauf15.11: 82 gezielte No-DB-Consumer-/Rechte-/Improvement-Vertraege gruen, drei echte PG-Teilmengen-/Replay-/RLS-Faelle gruen ohneSkip. Pruefstand … (gekuerzt; Volltext unter DOCFLOW-TEILMENGEN-SQL-20261114 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## RLS-ALTTEST-BESTELLUNGEN-20261115 — reserviert, Codex Lead
+## RLS-ALTTEST-BESTELLUNGEN-20261115 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex Lead)
 
 Meilenstein: M1 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Ziel: genau2alteTestbestellungenmitLieferantenverweisineinenanderenMandanten blockierenregulaeresEinkauf-RLS. LesenderNachweis: 2Bestellkoepfe(Statusbestellt,Testmandant00000000-0000-0000-0000-000000000001)und3Positionen; bei11geprueftenBestell-ID-SpaltenkeineweiterenVerweise, einzigerFKzeigtvonPositionenzumKopf. AufgrundbestehenderUserfreigabeAlt-TestdatenentfernenstattMandantenzuerraten: vollstaendige lokaleSicherunggenaudieser5Zeilen, atomareUUID-/Status-/Tenant-/Referenzvorbedingungen, Reihenfolge3Positionen/2Koepfe, HashvergleichalleranderenZeilen. AbbruchbeiAbweichung, keineFremdschluessel-/RLS-/Rechteaenderung, keinpauschalerReset. NurvorhandenencrashendenBackendkurzfuerOperationsfensterstoppen/starten; keineanderenDienste/DB/Container. LeadDokumentationimInventoryOperationsnachlauf/Handshake, keinevertraulichenZeilendatennachGitHub.
 
 INVENTORY-AISLE-DRIFT-20261115 und … (gekuerzt; Volltext unter RLS-ALTTEST-BESTELLUNGEN-20261115 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## M0-CI-GESAMTBASIS-20261115 — reserviert, Codex Lead
+## M0-CI-GESAMTBASIS-20261115 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex Lead)
 
 Meilenstein M0 des freigegebenen Verkaufsprodukt-Fahrplans. Ziel: rote main-
 Workflows Quality Gate/Sonar, CI/CD, E2E Full UAT und Runtime API Sweep konkret
@@ -837,21 +770,7 @@ Keine neuen Testdatenbanken/Container, keine fremden Prozesse abbrechen.
 
 M0-CI-GESAMTBASIS-20261115 Erweiterung vor … (gekuerzt; Volltext unter M0-CI-GESAMTBASIS-20261115 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## M0-ROHWARE-TENANT-20261115 — reserviert, Codex
-
-Meilenstein M0/M2: vor Aktivierung der Rohware-Schemata ausschliesslich geprueften
-Mandantenkontext in allen zehn Lese-/Schreibwegen durchsetzen. Aktuell optionaler
-Querymandant bei Listen, payloadmandant bei Anlage und ungefilterte Einzelwege.
-Dateibesitz app/api/v1/endpoints/rohware_schema.py, neuer enger Test
- tests/test_rohware_schema_tenant_contract.py, eigene QA; Lead besitzt Doku/Integration.
-Keine Tabelle erfinden, keine Migration/DDL/DB/Docker, kein neuer Sicherheitskern;
-bestehende Rollen und get_tenant_id nutzen. Existierende Fachregeln und berechnete
-Werte erhalten; Fremdbeleg/-zeile wie nicht vorhanden, Payload kann Mandant nicht
-ueberschreiben. Guards vor Lesen/Mutation, keine DB-Details in Antworten. Gegenproben
-mit zwei isolierten Kontexten, verweigerten Mutationen und erhaltenem Zustand;
-wo Datenbankgrenzen simuliert werden, ausdruecklich keine echte RLS-Abnahme … (gekuerzt; Volltext unter M0-ROHWARE-TENANT-20261115 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
-
-## M0-SCHEMA-BUDGET-ROHWARE-20261115 — reserviert, Codex
+## M0-SCHEMA-BUDGET-ROHWARE-20261115 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Nutzerauftrag15.11: fehlende Tabellen und Routen ergaenzen. Strukturentscheidung:
 Budgetplaene/-zeilen in domain_finance als tenantgebundene Tabellen einfuehren;
@@ -867,7 +786,7 @@ Positions-Leseweg nur wenn realer vorhandener Verbraucher ihn benoetigt.
 Besitz Budget-Subagent: app/api/v1/endpoints/budget_planning.py, Migration
 alembic/versions/budget_planning_schema_20261115.py … (gekuerzt; Volltext unter M0-SCHEMA-BUDGET-ROHWARE-20261115 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## M0-ROHWARE-FORMEL-SAFETY-20261115 — reserviert, Codex
+## M0-ROHWARE-FORMEL-SAFETY-20261115 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Vor Aktivierung neuer Tabellen gefunden: _eval_formula nutzt echtes eval mit
 leerem builtins-Dict, aber ohne AST-Zugriffsbeschraenkung. Objektzugriffe bleiben
@@ -882,7 +801,7 @@ Lead ersetzt zusaetzlich ausschliesslich konstante SQL-Identifier-Fstrings im
 neuen Schemadienst durch gleichwertige Literalabfragen, statt Scanner-Ausnahmen
 aufzunehmen. Keine … (gekuerzt; Volltext unter M0-ROHWARE-FORMEL-SAFETY-20261115 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## M0-LOCAL-SCHEMA-ROLLOUT-20261116 — lokal abgenommen, Codex Lead; Preview-Integration offen
+## M0-LOCAL-SCHEMA-ROLLOUT-20261116 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Lead; Preview-Integration offen)
 
 Ziel: abgenommenen main a5f60738a lokal bereitstellen. Besitz: bestehende
 Backend-/Frontend-Container im Projekt valeo-neuro-erp, fuenf ausschliesslich
@@ -898,7 +817,7 @@ betraf nur die externe Review, kein Testgate. main/develop auf a5f60738a.
 M0-LOCAL-SCHEMA-ROLLOUT-20261116 Erweiterung vor Edit: Nutzer meldet SSO Failed to fetch.
 Lesend bestaetigt: … (gekuerzt; Volltext unter M0-LOCAL-SCHEMA-ROLLOUT-20261116 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## WORKSPACE-HOME-USABILITY-20261116 — lokal abgenommen, Codex Lead; GitHub-Integration offen
+## WORKSPACE-HOME-USABILITY-20261116 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Lead; GitHub-Integration offen)
 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Nutzerbefund: Start zeigt technische Diagnosen, doppelte operative Listen und
@@ -914,7 +833,7 @@ erweitern oder Fehler als leere Daten tarnen. Gezielte Verhaltenstests, Typpruef
 und visuelle Hell-/Dunkelpruefung; nur ein Build zur lokalen Bereitstellung.
 Keine DB-Schreibtests, neuen Container oder … (gekuerzt; Volltext unter WORKSPACE-HOME-USABILITY-20261116 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## GROUPED-APP-LAUNCHER-20261116 — lokal abgenommen, Codex Lead; GitHub-Integration offen
+## GROUPED-APP-LAUNCHER-20261116 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: lokal abgenommen, Codex Lead; GitHub-Integration offen)
 
 Meilenstein: M4 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
 Nutzerpraezisierung mit drei Bildern: Start ist primaer funktional gruppierter
@@ -929,23 +848,7 @@ Keine Attrappen, Rechteerweiterung, neue Datenbank oder Container.
 
 GROUPED-APP-LAUNCHER-20261116 implementiert: Nutzerbilder praezisieren Appstarter statt Dashboard. Default zeigt vorhandene Navigation als gruppierte Symbole und echte Maskenlinks mit Suche; keine operativen Dashboard-GETs. … (gekuerzt; Volltext unter GROUPED-APP-LAUNCHER-20261116 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
-## CUSTOMER-MASTER-COMPLETENESS-20261117 — reserviert, Codex Lead
-
-Meilenstein: M3 (Zuordnung M0-Bereinigung 23.11.2026, bitte pruefen).
-Ziel: sichtbare Kunden-/Kundenkartenfelder gegen vorhandenes Feldregister und
-Nutzerreferenz Kundenstammdaten Extraktion pruefen und vollstaendige native
-Studio-Pflege mit Bank-/Zahlungs-/Steuerungsdaten wiederherstellen. Kein
-Rueckbau auf handgemachte Maske, keine pauschale Freigabe interner Daten im
-Kundenportal. Bestehende Modelle/Adapter nutzen, keine zweite Kundenquelle.
-Besitz: betroffene kanonische CRM-ScreenDefinitions, Kundenfeldprojektionen
-und deren vorhandene native Routen/Vertraege nach Inventar; eigene QA,
-Feldparitaetsmatrix und Workboard/Handshake. Referenzchat/Anhang nur fuer
-Feldnamen/Fachfunktionen, keine Echtdaten oder Originalscreens nach Git.
-Vor Aenderungen an Persistenz/Schema Dateibesitz konkret nachtragen.
-Abnahme: Bestandsfeldinventar, sichtbare/bedienbare Gruppen, echte Speicher-
-und Wiederlesevertraege, Rollen-/Mandantengrenzen, passende Browserabnahme.
-
-## RUNTIME-FIVE-503-20261117 — reserviert, Codex Lead
+## RUNTIME-FIVE-503-20261117 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex Lead)
 
 Ziel: fuenf noch offene Runtime503 aus M0-Nachlauf konkret zuordnen und
 beheben; keine erfundenen Erfolgswerte oder gelockerten Fehler-Gates.
@@ -970,18 +873,7 @@ Ziel: Bilanz/GuV an /api/v1/financial-reports/balance-sheet bzw. /profit-loss mi
 
 Seit der Feldvertrag gegen die produktive OpenAPI prueft (PR #153): crm/betriebsprofil (vvvo_nr, ort, status fehlen in BetriebsProfil und in der Tabelle), crm/kontakt (position fehlt), finance/bank-stamm (Kopf liest die Nebenbuchabstimmung statt des Bankstamms). In config/mask_field_contract_altlast.json als Abweichung gefuehrt, darf nur schrumpfen. Dazu Lookups fuer Zahlungsbedingung, Standardtour, Spediteur im Kundenprofil.
 
-## CUSTOMER-COMMUNITY-ISOLATION-20261117 — in Arbeit, Codex Lead
-Ziel: bestaetigte mandantenuebergreifende Leser/Schreiber bei Partner-Gemeinschaftsmitgliedern schliessen: Community bleibt gemeinsamer Katalog, Mitglied muss eigenem Partner und URL-Community entsprechen; globale Katalogpflege mit vorhandener Adminrolle absichern. Besitzer profile_backend: app/services/business_partner_service.py nur Community-Mitglieder, app/api/v1/endpoints/business_partners.py nur Community-Katalog-/Mitgliedswege und entfallender globaler Partnerpruefer; neue kleine Hilfsmodule/Tests falls erforderlich, Quell-Godfile darf nicht wachsen. Lead besitzt QA/Handshakes/Inventare. Kein neues Tabellenmodell/DDL/DB/Container, gemeinsamer Probe nur abgestimmt und rollbackisoliert. PR153-CI laeuft unveraendert auf cd2644b92; neuer Sicherheits-Slice separat, kein Abbruch laufender gruener Nachweise.
-
-CUSTOMER-COMMUNITY Zwischenabnahme: 9 Unit+1 PostgreSQL-Vertrag als valeo_agent
-mit zwei Mandanten gruen; fremde Mitgliederdaten und falsche URL-Community
-abgewiesen, erlaubte Wirkung nachgewiesen, alleszurueckgerollt. Angrenzende49
-Partner-/Profil-/HTTP-Vertraege plus3 Metadatenvertraege gruen. Endpoint2704LOC,
-Baseline nurgesenkt. Expliziter Kunden-Agentenvertrag kennzeichnet neue Bank-/
-Steuer-/Kontakt-/Datenschutzfelder sensibel; keine Rechte durch Tool-Sichtbarkeit.
-Quell- und Rechtekorrektur lokal fertig, generierte Artefakte/Integration folgen.
-
-## M0-PROBE-SAFETY-20261123 — in Arbeit, Codex Lead
+## M0-PROBE-SAFETY-20261123 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: in Arbeit, Codex Lead)
 Ziel: vor_push standardmaessig lesend, explizit konfigurierte Testverbindung, Abbruch bei nicht bereitem Pruefstand vor Folgepruefungen. Keine impliziten Resets/Migrationen/Seeds/Rechtewechsel oder Klartext-Zugangsdefaults. Besitzer ci_failures_review: scripts/vor_push.py, tests/test_vor_push.py; Lead QA/Runbook/Handshakes. Effiziente Testauswahl/Blockgroesse und entfernte-Tabellen-Erkennung erhalten; Konfliktmarkierungen vor Push abweisen. Keine reale DB-Aktion bei Umsetzung/Unit-Tests; Wartung separat koordiniert.
 
 M0-PROBE-SAFETY Dateibesitzpraezisierung23.11: Lead gleicht CLAUDE.md (Abschnitt vor jedem Push), Pruefstand-Runbook und eigene QA mit dem lesenden Vor-Push-Vertrag ab. Keine Aenderung an Claudes laufenden Worktrees oder Datenbanken.
@@ -995,79 +887,54 @@ expliziter Volltestmodus ohne Wartung. Probe hat3 fremde agent:vor_push-
 Sitzungen; keine Fachtests/DDL/Resets durch Root. Claudes PR160/161-Integration
 bleibt bei Claude; eigener Zweig ergaenzt Mitgliedschafts- und Ressourcenschutz.
 
-## M0-CONSOLIDATED-CI-20261123 — in Arbeit, Codex Lead
-Ziel: aktualisierten Kundenstamm-PR160 mit eigenem Mandanten-/Vor-Push-/Effect-Schutz konsolidieren, engen Integrationsdiff pruefen, einen PR-CI-Nachlauf starten. Dateibesitz: eigene Integrationscommits, QA/Handshake/Workboard; Claudes PR161 unveraendert. Keine DB-Wartung, keine doppelten Volltests. Abnahme: finaler Head im PR nachvollziehbar, CI-Ergebnis ehrlich je Gate, keine roten Checks umgehen.
-
-M0 konsolidiert23.11: PR160-Head9b27b57d9 integriert,36 gezielte Tests gruen, keine fachliche Aenderung im Integrationsdiff. Effect ist Ursache der neuen Dependency-Rotlaeufe; Backend-Evidence bleibt absichtlich an erfolgreiches Gesamtgate gebunden. QA m0-consolidated-ci-20261123; neuer PR-Nachlauf folgt, keine Gesamtfreigabe.
-
-## M0-ZAP-WORKSPACE-20261123 — in Arbeit, Codex Lead
+## M0-ZAP-WORKSPACE-20261123 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: in Arbeit, Codex Lead)
 Ziel: belegten ZAP-Arbeitsverzeichnisfehler in CI beheben (PR160 Job137506796501 Permission denied /zap/wrk/zap.yaml), ohne Gate-Absenkung. Besitzer Codex: .github/workflows/ci.yml nur ZAP-Schritte, enger Workflowvertrag, QA/Handshake. Dediziertes beschreibbares Scannerverzeichnis statt Repository-Schreibfreigabe, fehlender/ungueltiger Bericht und Scannerfehler bleiben blockierend. Keine DB/Docker-Lokalbauten; gezielte Tests ohne Dienste.
 
 ZAP23.11: dedizierter Mount statt Checkout-Schreibfreigabe, strenger Status-/Berichtsvertrag, Bericht bei Fehler hochgeladen;12 Mock-Verhaltenstests bestanden6,95s. Keine DB/Docker-Lokaltests. QA/Handshake nachgezogen; echte neue CI-Abnahme offen.
 
-## M5-IMAGE-DRIFT-EVIDENCE-20261123 — in Arbeit, Codex Lead
+## M5-IMAGE-DRIFT-EVIDENCE-20261123 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: in Arbeit, Codex Lead)
 Ziel: offenen RUNTIME-FIVE-503-Imagebericht aus vollstaendigen Buildquellen erzeugen und nur JSON in produktives Backendimage uebernehmen. Besitzer Lead: Dockerfile.backend (neue leichte Berichtsstufe), Dockerfile.backend.dockerignore (Root-Regeln plus benoetigte Markdown-Doku), enger Buildquellenvertrag und Docker-Smoke-Validierung in quality-gate.yml, QA/Runbook. Keine unvollstaendige Doku, keine lokalen Artefakte/Geheimnisse kopieren, keine Gate-Absenkung. Buildkontext-Erweiterung nur backend-spezifisch; keine konkurrierenden lokalen Builds/DB-Sitzungen.
 
 M5 Image23.11: vollstaendiger Buildquellenvergleich identisch; permanente kleine Quellketten-/Ignore-/Schema-Paketvertraege4/4 in1,77s. Docker Smoke erweitert um echte Ausschlussmarker und Bericht im Laufzeitimage. Keine lokale DB/Buildlast. QA backend-image-drift-evidence-20261123; CI-/Bereitstellungsabnahme noch offen.
 
-## M2-SERVICE-ENTRY-SOURCE-20261123 — in Arbeit, Codex Lead
+## M2-SERVICE-ENTRY-SOURCE-20261123 — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: in Arbeit, Codex Lead)
 Ziel: bestaetigten Anfrage-Platzhalter der nativen Leistungsnachweisliste durch bestehenden tenantgebundenen SES-Listenvertrag samt echten Fachspalten ersetzen. Besitzer Lead: nur build_einkauf_service_entry_sheets_screen_definition in screen_definitions_domain_batch15.py, enger Definition-/Listen-/Tenantvertrag, abgeleitete Artefakte/QA. Keine Freigabe oder sichere Schreibparitaet behaupten; bestehende SES-Create/Patch-Vertragsluecken getrennt fortfuehren. Kein neues Fachmodell, keine DB/Container/Handmade-Seite; keine Aenderung an Claudes Finance/Kundenclaims.
 
 M2-SERVICE-ENTRY Dateibesitzpraezisierung vor Edit: Lead besitzt zusaetzlich typisierten SES-Lesevertrag in compat_schemas.py und GET-Bindung in compat.py; Subagent ausschliesslich nativen Builder+neuen Verhaltenstest. Kein konkurrierender Edit an Schreibwegen. OpenAPI soll die tatsaechlichen Fachspalten statt extra=allow ohne Feldvertrag beschreiben.
 
 Leistungsnachweis-Leseweg umgesetzt. Gezielter Vertrag prueft Statusfilter, Mandantentrennung am Repository-Aufruf, Felder und typisierte Antwort. Quelle auf 1.000 Datensaetze begrenzt. Browserabnahme und Studio-Schreibwege offen.
 
-## M0-PR163-SONAR - reserviert, Codex Lead
-Sonar auf dfabfb63c: 75,6 Prozent neue Coverage und Wartbarkeit B. Besitz: Community-Routen/Tests, gezielte weitere Befunde und OpenAPI. Kanalzweig bleibt getrennt; keine Gate-Absenkung.
-
-PR163-Sonar: 14 nicht abgedeckte neue Zeilen in Community-Routen ermittelt. Sechs HTTP-Fehlerfaelle und vertrauenswuerdige Mandantweitergabe neu getestet. 16 gezielte Tests bestanden. Fehlercodes dokumentiert, doppelte Meldung zentralisiert, Testassertionen getrennt, OpenAPI und Studio-Artefakte erzeugt. Gatebewertung auf neuem Head offen.
-
-PR163 auf main 602394bd9 nachgezogen. Abdeckung war im Nachlauf gruen; einziger offener Sonar-Befund S1192 zum Filterhinweis im Maskenbatch zentralisiert. 43 gezielte Tests und Godfile-Pruefung gruen; OpenAPI und Studio-/Handbuch-Artefakte synchron. Neue Gesamt-CI und Review offen.
-
-## M2-NAVIGATION-CONTRACTS - reserviert, Codex Lead
-Besitz: reine vorhandene DMS- und Duengemittel-Navigationen in den kanonischen Maskendefinitionen und deren erzeugte Register. Nur bereits verdrahtete UI-Aktionen deklarieren; Funktionsumfang und Ratschenabnahme pruefen.
-
-M2-NAVIGATION-CONTRACTS: DMS-Vorschau und Artikelnavigation sowie Duengemittel-Quellbeleg als bestehende lokale Effekte deklariert. Inventar auf Basis 602394bd9 gruen: genau drei undeclarierte Eintraege entfallen, 292 -> 289. Andere Listen unveraendert. Studio-Katalog synchron; kein neuer Serverbefehl. Browserabnahme offen.
-M2-NAVIGATION-CONTRACTS: Besitz erweitert auf vorhandene Quellspruenge in Dokumentenruecklauf, Produktionsleitstand, Chargenbearbeitung, Inventurnebenlaeufen, Fremdware und Rechnungstapel.
-
-M2-NAVIGATION-CONTRACTS: sieben vorhandene Quellspruenge deklariert, Inventar gruen 289 -> 282. Uebrige Ratschen unveraendert. GitHub-/Browserabnahme offen. PR163 inzwischen konfliktbehaftet und Sonar weiterhin rot; separat an aktuellen main-Stand angleichen.
-
-## M2-HARVEST-INSPECT - reserviert, Codex Lead
-Besitz: inspect_rule in der Ernte-Regeldefinition und generierte Register. Vorhandene Zeilenauswahl als lokale Aktion freistellen und Ratsche pruefen.
-
-M2-HARVEST-INSPECT: vorhandene Regelwahl als lokale Aktion load_row deklariert. Sie verwendet bereits geladene Regelzeilen und denselben Handler wie die Zeilenauswahl. Zwei Fachvertraege gruen, Inventar 18 -> 17 nicht verfuegbare Aktionen, uebrige Ratschen unveraendert. Browserabnahme offen.
-
-## M2-TOUR-NAVIGATION - reserviert, Codex
+## M2-TOUR-NAVIGATION — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: Disposition und Beladung als bestehende lokale Navigation deklarieren. Dateibesitz: Tour-Definition und daraus erzeugte Inventare. Abnahme: beide Zielrouten und genaue Ratschen-Differenz. Browsernachweis offen.
 
 M2-TOUR-NAVIGATION umgesetzt: Dispo-Arbeitsraum und Beladung verwenden den vorhandenen Browser-Handler. Python-Definition, Frontend-Fallback und Versionenkatalog sind synchron. Mit der Regelinspektion sinken die nicht verfuegbaren Aktionen von 18 auf 15. Browserabnahme offen.
 
-## M2-FEED-NAVIGATION - reserviert, Codex
+## M2-FEED-NAVIGATION — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: drei bestehende Navigationen der Fuetterungsberatung deklarieren. Dateibesitz: ScreenDefinitions der Fuetterungsberatung und erzeugter Versionskatalog. Abnahme: vorhandene Zielrouten, unveraenderte Rollen und Inventar.
 
 M2-FEED-NAVIGATION umgesetzt: Bestandsliste und mobile Fuetterungsdokumentation sind in drei Aktionen als Browser-Navigation deklariert. Zielrouten und vorhandene Handler abgeglichen. Geprueft: Studio-Inventar 292 -> 289 auf diesem Zweig, 15 nicht verfuegbare Aktionen. Browserabnahme offen.
 
-## M2-LOCAL-PRINT - reserviert, Codex
+## M2-LOCAL-PRINT — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: vorhandenen Browserdruck fuer Fuetterungsplan, Fremdware, Inventur und Abfrage-Center deklarieren. Dateibesitz: ScreenDefinitions und erzeugte Inventare. Abnahme: Handlerabgleich und Studio-Ratsche.
 
 M2-LOCAL-PRINT umgesetzt. Alle vier UI-Handler oeffnen den Browserdruck; es entsteht kein Server-Command. Studio-Ratsche 289 -> 285 undeklarierte Aktionen. Versionskatalog synchron, Katalog der Agentenwerkzeuge unveraendert. Die vorherige Fuetterungsnavigation ist mit sieben Definitionstests abgenommen.
 
-## M2-WORKSPACE-PRODUCTION-NAV - reserviert, Codex
+## M2-WORKSPACE-PRODUCTION-NAV — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: bestehende Navigation zur Druckmaske und zum zuletzt geoeffneten Dokument deklarieren. Dateibesitz: zugehoerige ScreenDefinitions. Abnahme: Handler, Zielroute, Inventar.
 
 M2-WORKSPACE-PRODUCTION-NAV umgesetzt. Druckaktion fuehrt zur vorhandenen Druckmaske; Dokumentaktion nutzt den vorhandenen Link der eigenen Historie. Studio-Inventar 285 -> 283. Browserabnahme offen.
 
-## M2-PRUEFKORB-NAV - reserviert, Codex
+## M2-PRUEFKORB-NAV — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: vorhandenen Belegsprung deklarieren. Dateibesitz: Definition des Pruefkorbs und abgeleiteter Versionskatalog. Abnahme: serverseitige Belegroute, bestehender UI-Handler und Studio-Inventar.
 
 M2-PRUEFKORB-NAV umgesetzt: Zum Beleg nutzt die serverseitig abgeleitete Belegroute. Drei gezielte Maskenvertraege bestanden, Studio-Inventar 283 -> 282 auf diesem Zweig. Browserabnahme offen.
 
-## M2-ADMIN-BRANCHES-RUNTIME - reserviert, Codex
+## M2-ADMIN-BRANCHES-RUNTIME — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Befund: /admin/branches hat keinen ID-Parameter und mountet ausschliesslich MadeByStudioDetailRuntimeWire. Deshalb endet der normale Einstieg vor dem Datenabruf bei der Datensatzauswahl. Die Detaildefinition erwartet bezeichnung/status, die vorhandene mandantengebundene Branch-API liefert branch_number/name/is_active. Folgeauftrag: Listenquelle am Einstieg anbinden, Auswahl und typgerechte Details belegen. Bearbeiten erst mit passendem Feldschema, bestehender Admin-Autorisierung und einem registrierten Kommando anbinden; ein Deklarationswechsel allein behebt den Laufzeitfehler nicht.
 
@@ -1093,14 +960,14 @@ Browserabnahme konkret eingegrenzt: Lokales Backend-Image accepted-a5f60738a und
 
 Frontend-Abnahme auf Komponentenebene: Umbenennen ueber echten Eingabedialog, Vorbelegung, Trockenlauf, Vorschau und Begründigung. Der Ausfuehrungsaufruf sendet nur Name, gelesene Version und Auditgrund. Ein neuer und 17 angrenzende Vitest-Faelle gruen. Reale Browserabnahme bleibt offen.
 
-## M2-READVIEW-IMPORT - reserviert, Codex
+## M2-READVIEW-IMPORT — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: direkten Rueckimport des Lese-Dialogs in das Mask-Builder-Paket aufloesen. Dateibesitz: ReadViewDialog.tsx. Abnahme: bestehender Test des Lese-Dialogs.
 
 Lese-Dialog importiert Renderer und Laufzeit direkt. 13 Vitest-Faelle bestanden. Weitere Rueckimporte und Auswirkungen auf die Rollup-Warnungen sind offen.
 
 Folgeschritt M2-READVIEW-IMPORT: direkter Import in UniversalNativeDetailPage und UniversalNativeCockpitPage; betroffene Vitest-Mocks auf dieselben Module umstellen.
-## M0-I18NEXT-DEPENDENCY - reserviert, Codex
+## M0-I18NEXT-DEPENDENCY — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: Auditbefund GHSA-6jcc-5g8w-32mx durch korrigierte i18next-Version schliessen. Dateibesitz: Frontend-Paket, pnpm-Lock und Migrationsnachweis. Abnahme: Installations- und i18n-Vertrag.
 
@@ -1108,68 +975,38 @@ GHSA-6jcc-5g8w-32mx behoben: i18next 26.3.4 im Frontend und Lockfile. Frozen-Loc
 
 Nachweis fuer den Major-Wechsel: Echter i18next-Laufzeittest mit Deutsch, Englisch und Spanisch inklusive Speicherung der Sprachauswahl. 19 Vitest-Faelle inklusive Bestellvorschlag und Prozessstudio bestanden.
 
-## M0-KI-ROUTER-DUPLIKAT - reserviert, Codex
+## M0-KI-ROUTER-DUPLIKAT — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: zweiten Mount desselben KI-Usability-Routers unter /api/v1 entfernen. Dateibesitz: KI-Mount in main.py und generierte API-Doku. Abnahme: bestehende Pfade bleiben erhalten, doppelte OpenAPI-Operationen der KI entfallen.
 
 Doppelten KI-Usability-Mount entfernt. 4.052 HTTP-Operationen behalten unveraenderte Methoden, Pfade und IDs. OpenAPI zeigt nun die Bearer-Pflicht der beiden Aktionsabfragen. Drei KI-Duplikatwarnungen entfallen, acht POS-/Reporting-/CRM-Warnungen bleiben separat offen.
 
-## M0-POS-REPORTS-ROUTER-DUPLIKATE - reserviert, Codex
+## M0-POS-REPORTS-ROUTER-DUPLIKATE — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: zwei verdeckte Platzhalter fuer Zahlarten und Berichtsexport entfernen. Dateibesitz: deren Routendeklarationen und OpenAPI. Abnahme: fuehrende Handler und Pfade bleiben erhalten.
 
 Verdeckten statischen Zahlarten-Handler und leeren Berichtsexport entfernt. OpenAPI beschreibt jetzt die bereits wirksamen Handler. Abgleich: 3.221 Pfade, unveraenderte Methoden und Operation-IDs; nur die beiden erwarteten GET-Vertraege geaendert. Sechs CRM-Duplikatwarnungen offen.
 
-## M0-CRM-ROUTER-DUPLIKATE - reserviert, Codex
+## M0-CRM-ROUTER-DUPLIKATE — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: sechs ueberschattete CRM-Registrierungen entfernen. Dateibesitz: betroffene Dekoratoren in app/crm/router.py, API-Artefakte. Abnahme: alle HTTP-Pfade und IDs bleiben erhalten, OpenAPI beschreibt die zuerst registrierten Handler.
 
 Sechs ueberschattete CRM-Registrierungen entfernt. OpenAPI ohne Duplikatwarnungen erzeugt. 3.221 Pfade, Methoden und IDs erhalten. Das Endpoint-Inventar zur Entfernung des Reporting-Stubs nachgezogen.
-## M0-I18NEXT-GHSA-6JCC-20261123 — in arbeit, Cursor (M0)
-Meilenstein: M0 (main ohne rote Laeufe). Owner: Cursor.
-Befund: Advisory GHSA-6jcc-5g8w-32mx (i18next deepExtend, DoS, moderate, veroeffentlicht 23.11.2026 20:53 UTC) sperrt den Node-Dependency-Gate aller PRs (i18next 25.5.3, behoben ab 26.3.4).
-Ziel: Herstellerfix statt Backport (ADR-080): i18next auf ^26.3.4 im Frontend, Lockfile; react-i18next 16 erlaubt i18next >= 25.10.9. Code nutzt keine in 26.0.0 entfernte Option (initImmediate, interpolation.format, simplifyPluralSuffix).
-Dateibesitz: packages/frontend-web/package.json (nur i18next), pnpm-lock.yaml, QA docs/quality-assurance/i18next-ghsa-6jcc-20261123.md.
-Abnahme: Dependency Scan, Python and Node Dependency Audit, Frontend-Tests und -Build gruen.
-
-main 4859a973d integriert. Dessen i18next-Aufloesung 26.7.2 uebernommen; Frozen-Lockfile-Installation und echter Sprachwechseltest gruen.
-
-Review PR 179: Rollenzuordnung aus dem Endpunkt erzeugt (admin erforderlich), HTTP prueft jetzt menschliche Identitaet entsprechend CLI und Studio. 10 HTTP-Tests, 17 Frontend-Rollentests sowie 11 Registrierungs- und OpenAPI-Vertraege bestanden. GitHub-Pflichtreview braucht eine berechtigte Kennung ausserhalb der PR-Autorenschaft.
-
-## M2-ADMIN-USERS-LIST - reserviert, Codex
+## M2-ADMIN-USERS-LIST — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: /admin/users mit der bestehenden Studio-Benutzerliste verdrahten; keine zweite fachliche Liste. Dateibesitz: beide Definitionen, Routeneinstieg und abgeleitete Artefakte. Abnahme: gleiche Spalten, Datenquelle und Listenlaufzeit.
 
 /admin/users verwendet denselben Studio-Listenbuilder und denselben geschuetzten Lese-Endpunkt wie /admin/benutzer. Unwirksame Bearbeitungsdeklaration entfiel. Zwei Regressionstests und Studio-Gates A/B/C/E gruen; 280 undeklarierte Aktionen auf diesem Zweig. Browserabnahme offen.
 
-## M2-ADMIN-TENANTS-LIST - reserviert, Codex
+## M2-ADMIN-TENANTS-LIST — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: Mandanteneinstieg als Studio-Liste ueber den kanonischen, serverseitig autorisierten Leseweg. Dateibesitz: ScreenDefinition, Einstieg und erzeugte Kataloge. Abnahme: Felder und paginierter GET-Vertrag.
 
 Mandanteneinstieg als Studio-Liste umgesetzt. Der bestehende Lifecycle-Dienst bestimmt weiterhin den sichtbaren Verwaltungsbereich. Die Liste zeigt Name, Domain und Aktivstatus und verwendet die gemeinsame Projektion fuer Pagination. Drei Vertragspruefungen und Studio-Inventar gruen. Browserabnahme und Lifecycle-Aktionen in Studio offen.
 
-## M0-L3-ARCHITECTURE-CI - reserviert, Codex
+## M0-L3-ARCHITECTURE-CI — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: Architekturindex nach aktuellen Routen abgleichen und den beschaedigten Vorspann der L3-Zuordnung entfernen. Abnahme: CI-Validatoren.
-
-## M0-E2E-FULL-UAT-20261123 — in arbeit, Cursor (M0)
-Meilenstein: M0 (main ohne rote Laeufe). Owner: Cursor. Abgegrenzter Teil aus M0-CI-GESAMTBASIS-20261115 (Codex); Sonar-Abdeckung und Runtime API Sweep bleiben bei Codex. Handshake: docs/agent-ops/handshakes/cursor-an-codex-m0-e2e-full-uat-20261123.md.
-Befund (Lauf 45156197226, main bbe18fb8f): alle 21 roten @full-Tests (CRM 360 16, Zahlungsabgleich 3, POS-Fiskalisierung 2) stehen auf der SSO-Anmeldeseite. .github/workflows/e2e-full.yml startet weder Test-Keycloak noch Postgres/Redis, installiert keine Python-Abhaengigkeiten und migriert nicht; seit dem Wegfall des Dev-Tokens (12.10.2026) ist der Lauf deshalb unangemeldet. Workflow rot seit mindestens 09.11.2026.
-Ziel: Full-UAT-Workflow wie e2e-critical.yml mit echter Anmeldung (scripts/ci/e2e_keycloak.sh), Datenbank und Backend; Browser-Specs mit echter Sitzung; danach echte Fachfehler einzeln beheben. Keine Gates senken, keine Tests entschaerfen oder ueberspringen.
-Dateibesitz: .github/workflows/e2e-full.yml, playwright.config.ts (nur Projekt full), playwright.anmeldung.mjs (Browser-Sitzung als storageState), .gitignore (nur playwright/.auth/), playwright-tests/helpers/anmeldung.ts, playwright-tests/specs/crm/crm360-*.spec.ts, playwright-tests/specs/finance/payment-matching.spec.ts, playwright-tests/specs/pos/fiscalization-admin.spec.ts, QA docs/quality-assurance/m0-e2e-full-uat-20261123.md.
-Abnahme: workflow_dispatch von e2e-full.yml auf dem Branch gruen; danach naechtlicher Lauf auf main gruen.
-Stand 23.11.2026: Anmeldung und Stack laufen (Lauf 45173550757). Restliche Fehlschlaege pruefen Funktionen der Altmasken, die in den Studio-Masken fehlen. Nutzerentscheid 23.11.2026: Specs auf die heutigen Masken umschreiben; Tests fuer fehlende Funktionen bleiben als test.fixme mit Luecken-ID stehen und werden mit Schliessen der Luecke wieder scharf. Zahlungsabgleich: Import und Saldenvergleich echt geprueft, Zuordnung -> M3-BANK-ZUORDNUNG-UI. POS: Tagesabschluss -> M3-KASSENABSCHLUSS-EIN-WEG-20261119 (offen: Maskenaktion). CRM: crm360-model-based und crm360-revenue-handover (gemockte KIM-API gegen das entfallene Cockpit #crm-main-viewport) ersetzt durch crm360-kundenakte.spec.ts gegen den echten Stack (Neuanlage, Register, Bearbeiten, Aktivitaet samt Pflichtfeldfehler); fehlende Cockpit-Funktionen -> M4-CRM-KUNDENAKTE-PARITAET. Zusaetzlicher Dateibesitz: playwright-tests/specs/crm/crm360-*.ts, playwright-tests/helpers/interactionGuard.ts (nur expectCrm360RoundTrip entfernt).
-Fachfehler aus Lauf 45281437646 behoben: Sprungnavigation der durchgehenden Belegseite (SectionPageRenderer) landete zu frueh, weil auf dem Weg nachgeladene Abschnitte das Ziel verschoben (Kundenakte: Klick auf "Praesente" endet bei "Historie"). Das Ziel bleibt nach dem Sprung JUMP_PIN_MS lang angeheftet und wird bei Hoehenaenderung nachgefuehrt; eigenes Scrollen (Rad, Touch, Zeiger, Scrolltasten) loest es. Dateibesitz zusaetzlich: packages/frontend-web/src/components/mask-builder/renderers/SectionPageRenderer.tsx, packages/frontend-web/src/__tests__/components/mask-builder/section-page.test.tsx. Befund 422 bei Aktivitaet anlegen -> Codex (CRM-ACTIVITY-CANONICAL-20261029, Handshake-Nachtrag).
-Stand 23.11.2026 abends: workflow_dispatch-Lauf 45285135642 auf d8963888a gruen (9 bestanden, 15 test.fixme mit Luecken-ID, 0 rot). Offen: Merge von PR #182, danach naechtlicher Lauf auf main. Nach Merge #183 (i18next) Branch auf aktuellen main gebracht.
-
-## M3-BANK-ZUORDNUNG-UI-20261123 — in Arbeit, Codex, P1 (M3, Bahn Fibu)
-
-Dateibesitz: Bank-Workbench, ScreenDefinition, generierte Verträge und Bankabgleich-Browserfälle. Die manuelle Bestätigung nutzt die vorhandene transaktionale Zahlungszuordnung.
-
-Dateibesitz erweitert auf die lesende Vorschlagsabfrage in `payment_matching.py` und ihre gezielten Tests. Vorschläge müssen dieselbe Zahlungsrichtung, Währung und Betragsgrenze wie die Bestätigung einhalten. Der automatische Buchungsweg behält seine Regeln.
-
-Die Workbench verwendet stabile Bankzeilen-IDs, lädt Vorschläge lesend und bestätigt die Zuordnung über den Zahlungsabgleich. Die Auto-Match-Quote verwendet die Herkunft aus dem Buchungsprotokoll. Browserabnahme mit echtem offenem Posten steht aus.
-Befund aus M0-E2E-FULL-UAT: finance/bank-abgleich (bank-surface.tsx) kann Kontoauszuege importieren und Salden vergleichen, bietet aber weder manuelle Zuordnung einer Bankzeile zu einem offenen Posten noch Zuordnungsvorschlaege noch Abgleichkennzahlen. Das Backend hat /api/v1/finance/auto-matching/match und /match/{line_id}/apply. Abnahme: die drei test.fixme in playwright-tests/specs/finance/payment-matching.spec.ts sind scharf und gruen.
 
 ## M4-CRM-KUNDENAKTE-PARITAET-20261123 — offen, P1 (M4, Bahn CRM)
 
@@ -1184,7 +1021,7 @@ main 5f5888862 integriert. Architekturindex frisch und vollstaendig (1.146 Route
 
 Mandantenliste: Laufzeitvertrag mit 51 synthetischen Zeilen geprueft. Der gemeinsame Datenleser ruft beide Seiten mit skip=0 und skip=50 ab und leitet das Bearer-Token ohne Mandantenheader weiter. Der Transport war simuliert.
 
-## M2-ADMIN-API-KEYS-LIST - reserviert, Codex
+## M2-ADMIN-API-KEYS-LIST — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: API-Schluessel-Einstieg an die bereits autorisierte Metadatenliste anbinden. Dateibesitz: ScreenDefinition, Routeneinstieg und generierte Artefakte. Abnahme: Schema, bestehender GET und Studio-Gates.
 
@@ -1192,7 +1029,7 @@ API-Schluessel-Einstieg als Studio-Liste umgesetzt. Verwendet den geschuetzten G
 
 CLI-Register nach Entfernung der wirkungslosen Admin-Aktionen neu erzeugt. 380 ausfuehrbare CLI-Aktionen; zwei ueberholte Eintraege aus der Statistik entfernt. CLI-, MCP- und Listenrouten-Generatoren ohne Drift.
 
-## M0-COMMAND-MONITOR-TENANT - reserviert, Codex
+## M0-COMMAND-MONITOR-TENANT — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: Betriebszaehler des Command Monitors auf den geprueften aktiven Mandanten begrenzen. Dateibesitz: Overview-Handler, Idempotenz-Store und zugehoeriger Vertragstest. Abnahme: lokale und Gesamtstatistik des Stores.
 
@@ -1210,7 +1047,7 @@ PR 179: Der CI-Integritaetscheck meldete den Process-Kernel-Router mit 6115 gege
 
 PostgreSQL-CI zu PR 179: Acht Fehler liefen ueber einen Test-Adapter, der execute_action direkt aufrief und die FastAPI-Mandanten-Dependency ausliess. Der gemeinsame AP-Kernel-Test mountet jetzt die echte Route und behaelt die signierten Test-Identitaeten und die transaktionale Test-DB bei.
 
-## M0-BACKGROUND-JOBS-TENANT - reserviert, Codex
+## M0-BACKGROUND-JOBS-TENANT — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: Hintergrundjob-Daten und Statuswechsel ueber HTTP an den verifizierten Mandanten binden. Dateibesitz: Background-Job-Router, Registry und Wave-86-Vertrag. Abnahme: tenantgebundene Listen, Zaehler, Einzelabrufe und Statuswechsel; bestehende interne Aufrufer vor der Umstellung pruefen.
 
@@ -1218,7 +1055,7 @@ HTTP-Liste und Queue-Statistik, Einreihen, Entnahme, Einzelabruf, Abschluss und 
 
 Studio-Folgebefund: process/background-jobs liest bisher den Metadatenknoten queue als Zeilenliste und erwartet job_type, created_at und attempts. Die mandantengebundene Listenroute liefert jobs mit job_id, typ, erstellt_am und retry_count. Die Arbeit an der eigenen Studio-Route muss diese tatsaechliche Zeilenform verwenden.
 
-## M2-BACKGROUND-JOBS-STUDIO - reserviert, Codex
+## M2-BACKGROUND-JOBS-STUDIO — offen (Claim verfallen 23.12.2026: seit November ohne Aktivitaet; vorher: reserviert, Codex)
 
 Ziel: eigene Studio-Listenroute fuer Hintergrundjobs. Dateibesitz: ScreenDefinition, Routeneinstieg und abgeleitete Kataloge. Abnahme: echte mandantengebundene Jobzeilen, keine Scheinaktionen und keine Doppelbelegung der Monitorroute.
 
@@ -1226,53 +1063,8 @@ Die Hintergrundjob-Worklist hat den eigenen Einstieg /admin/background-jobs und 
 
 Unbekannte Werte fuer Jobstatus oder Jobtyp liefern HTTP 422. Wave 86 deckt beide Filter ab. Vier Tests unter der gemeinsamen Pruefsperre bestanden.
 
-## STAMM-GEBINDE-STAMM-BELEG-20261124 — in arbeit, Claude Code (M4)
-Meilenstein: M4 (Mengeneinheiten nach a.eins, Schnitt 2b-1, gestapelt auf PR #186 und #187). Gebindefelder und LVS-Relevanz 0/1/2 am Mengeneinheiten-Stamm, Stufenfaktoren (domain_shared.artikel_gebindefaktoren, RLS je Befehl) mit serverseitiger Pflegepruefung, unveraenderliches Berechnungsabbild je Belegposition (document_items.gebinde_berechnung, Trigger), app/services/gebinde_aufloesung.py als einziger Rechenweg mit Stammdaten. Offen 2b-2: LVS-Buchungsverantwortung mit persistenter Idempotenz, Masken, Belegfluesse (Verwiegung, Teillieferung, Retoure, Storno).
-## M4-BESTANDSBUCHUNG-KONSOLIDIERUNG-20261124 — in arbeit, Claude Code (M4)
-Meilenstein: M4 (LVS-Zielarchitektur, Nutzerentscheid 24.11.2026). Analyse: 13 Stellen schreiben am Buchungsdienst InventoryService.process_stock_movement vorbei ins Bestandsjournal, neun davon ohne Artikelbestand. Zielbild und Reihenfolge docs/design/bestandsbuchung-wege-konsolidierung.md; Ratsche tests/test_bestandsjournal_schreiber_ratsche.py (Baseline nur senken). Naechste Schritte: Dienst um Buchungsschluessel erweitern, Wege umstellen, LVS 2 buchend.
-
-## M4-BESTANDSBUCHUNG-KONSOLIDIERUNG-20261124 — in arbeit, Claude Code (M4)
-Meilenstein: M4 (LVS-Zielarchitektur, Nutzerentscheid 24.11.2026). Analyse: 13 Stellen schreiben am Buchungsdienst InventoryService.process_stock_movement vorbei ins Bestandsjournal, neun davon ohne Artikelbestand. Zielbild und Reihenfolge docs/design/bestandsbuchung-wege-konsolidierung.md; Ratsche tests/test_bestandsjournal_schreiber_ratsche.py (Baseline nur senken). Naechste Schritte: Dienst um Buchungsschluessel erweitern, Wege umstellen, LVS 2 buchend.
-
 ## M2-UEBERNAHME-CODEX-CLAIMS-FREI-20261125 — Hinweis, Claude Code (M2)
 Nutzer 25.11.2026: Codex arbeitet nicht mehr, M2 uebernimmt Claude Code. Alle offenen Codex-Claims dieses Workboards (STUDIO-*, QUALITY-GATE-MASK-CONTRACT, Runtime46 u. a.) gelten als freigegeben; offene Codex-PRs (#163, #178, #179) fuehrt Claude Code weiter.
-
-## SELF-BILLING-ATOMIC-M3-KONSOLIDIERUNG — in Arbeit, Cursor Cloud (Claim-Owner)
-
-Meilenstein: M3. Lead-Plan freigegeben (Agent-Store `docs/self-billing-atomic-plan.md`).
-**Owner:** Cursor Cloud (User: Claude/Cursor uebernimmt; Codex nicht aktiv am Slice).
-**Stand:** in Arbeit 2026-11-27; Branch `cursor/self-billing-atomic-m3-34fe`.
-**Ziel:** Konsolidierung Self-Billing auf einen kreditorischen Kern (`buche_eingangsrechnung`), Multi-Parameter-Steuer, DocFlow BELEG-052 fuehrend (`purchase_invoice` + Agrar-Erweiterung `SelfBillingInvoice`), endgueltige Freigabe posted+Personenkonto+1 OP, API nur Adapter, Storno Originalkontext, Vereinbarungspflicht (`self_billing_purchase`), DB-Idempotenz.
-**Dateibesitz:** `app/api/v1/endpoints/self_billing.py`, `app/services/harvest_acceptance_service.py` (Self-Billing-Buchungsweg), `modules/agrar/services/tax_profile_service.py`, `modules/agrar/services/harvest_rule_store.py` (`_accounting_context`), `modules/agrar/services/self_billing_service.py`, `modules/agrar/repositories/self_billing_repo.py`, neu `app/services/self_billing_buchung.py`, neu `app/services/self_billing_docflow.py`, Migration Self-Billing-Erweiterung, zugehoerige Tests/QA/Handshake/Workboard.
-**Nicht anfassen:** fremde M3-Personenkonto-Slices ausser Nutzung von `buche_eingangsrechnung`/`personenkonto`; kein Reset Prüfstand.
-**Abnahme:** P0 laut Plan; Contract + PostgreSQL-Verhaltenstests; Claude-Admin-Merge (kein Self-Merge).
-**Hinweis:** Historischer Slice `SELF-BILLING-ATOMIC-20261014` bleibt abgeschlossen — kein aktiver Claim.
-
-M3-GENO-MASKEN-20261130 (Claude, Branch claude/m3-geno-masken-20261130, ADR-087 Schnitt 8): Studio-Masken der
-Ergebnisverwendung - Objektmaske genossenschaft/ergebnisverwendung (alle Laufschritte als Aktionen, ProcessBand aus den
-Zustaenden, Reiter Verwendungsrechnung/Kontrollen/Mitgliederabrechnung/Protokoll) und Listen Laeufe, Satzungsprofile,
-Kontenrollen, Mitglieder-Nebenbuch, Abstimmung. Neuer Maskenweg .../{jahr}/actions/{schritt} mit Trockenlauf, Audit und
-Wiederholschutz (der REST-Schritt haette den Trockenlauf der Maske ausgefuehrt). Offen: Spartensaetze im Dialog,
-Organrollen je Schritt; Schnitt 9 (Musterjahr, DATEV-Export, Saldenvortrag).
-
-M3-VORSCHAU-SCHRANKE-20261130 (Claude, Branch claude/vorschau-schranke-20261130, ADR-088, Schnitt 10a): Vorschau
-ohne Wirkung systemweit. Befund: 128 von 342 Maskenaktionen ignorierten _mode - CLI --modus dryRun und die
-Objektmaske (ab moderate) haetten ausgefuehrt, u. a. Loeschen von Vordrucken und Sammelabrechnungen. Zentral in
-app/core/vorschau.py: Schranke vor dem Fachweg (nur Wege mit MaskActionResult oder @vorschaufaehig, sonst 409
-vorschau_nicht_unterstuetzt), nur lesende Transaktionen waehrend der Vorschau, Vertragstest ueber alle Maskenaktionen
-gegen den Pruefstand. Gap-Analyse A-H: docs/quality-assurance/m3-gap-analyse-architekturhaertung-20261130.md.
-
-M3-GENO-MUSTERJAHR-20261130 (Claude, Branch claude/m3-geno-musterjahr-20261130, ADR-087 Schnitt 9): Musterjahr ueber
-drei Geschaeftsjahre (Gewinn mit Rueckverguetung/Dividende/KapESt, Verlust mit Deckung aus Ruecklagen und Guthaben,
-Erholung mit Wiederauffuellung), Ruecklagen- und Mitgliederkapitalspiegel (GET /genossenschaft/spiegel/{jahr}/...),
-DATEV-Journal mit Kontonummer und Gegenkonto statt interner IDs. Perioden-/Abschlusssperre, Wiederanlauf, paralleler
-Buchungsversuch und Mandantentrennung im Musterjahrtest.
-
-M3-GOVERNANCE-KERN-20261201 (Claude, Branch claude/m3-governance-beschluesse-20261201, ADR-089 Schnitt 11a):
-Governance-Kern fuer Organe, Mandate, Sitzungen und Beschluesse (domain_shared.governance_*), Beschlussordnung als
-Abschnitt governance des Satzungsprofils (Referenzsatzung §§ 19, 23, 25, 31, 33), gefasst != wirksam (Protokoll,
-Zweitbestaetigung mit Vorsitzmandat, Nachtragspruefung § 48 Abs. 2 GenG), Ausfuehrung einmalig und nur mit dem
-beschlossenen Inhalt. Lauf-Anbindung (11b) und Masken (11c) folgen.
 
 ## D4d – AGRAR-Rollenkatalog (Codex)
 Version 1 über die Kontenplan-Vorlagen-API: neun Sparten, getrennte Waren- und Dienstleistungsrollen sowie ein separat prüfpflichtiges Genossenschaftsprofil. Freigegebene Regeln mit Zeitraum, Mandantenkonto, Artikelgruppe und Belegart. DocFlow-Ausgangsrechnungen buchen die Spartenreferenz positionsweise. Die BWA kann nach der gebuchten Sparte filtern. Die DocFlow-Eingangsrechnung und bewertete Lagerabgänge verwenden dieselben Regeln. Kontraktabrufe bleiben in der vorhandenen DocFlow-Belegkette. Steuerkonten kommen weiterhin aus dem Steuerschlüssel.
@@ -1318,20 +1110,3 @@ Beide Generatoren aktualisieren ihre Doku-Seiten ueber eigene Bot-Pull-Requests.
 
 Die private GitHub App VALEO Doku Snapshots ist nur auf diesem Repository installiert. GitHub Actions erzeugt aus der Repository-Variable `DOCS_SNAPSHOT_APP_ID` und dem Actions-Secret `DOCS_SNAPSHOT_APP_PRIVATE_KEY` ein kurzlebiges Installationstoken mit Schreibrechten fuer Inhalte und Pull Requests. Ohne gesetzte Variable bleiben die Snapshots als Workflow-Artefakte verfuegbar. Der Standard-Workflow-Token bleibt lesend. Der Bot aktualisiert ausschliesslich die Snapshot-Zweige und ihre Pull Requests.
 
-## ACTIONS-BUMPS-20261222 — gemergt (#488), Claude
-
-Dependabot #475-#478 gebuendelt (Plan 15.12. Paket 4): codecov/codecov-action 3/5 -> 7, SonarSource/sonarqube-scan-action 6 -> 9, actions/cache 4 -> 6, docker/metadata-action 5 -> 6. Genutzte Eingaben (`args`, `files`, `flags`, `name`, Umgebungsvariablen) gelten unveraendert. Einzel-PRs scheiterten an der Docs/Code-Sync-Pruefung (Workflowaenderung ohne Workboardzeile).
-
-## TSE-FISKALY-SANDBOX-20261222 — zur CI-Abnahme, Claude (M6)
-
-Nutzerauftrag 22.12.2026: fiskaly SIGN DE v2 als erster Referenzprovider. Vorhandene Provider-Schicht `app/services/fiscalization` wiederverwendet; fiskaly vertragsgemaess (tx_revision, CASH/NON_CASH, Betraege mit zwei Stellen, Token-Ablauf), TEST/LIVE strikt getrennt (`FISKALY_ENV`, Gegenpruefung `_env`), in Produktion nur LIVE, Konfigurationsfehler sind kein Ausfall, Testbelege gekennzeichnet und nie gebucht, Zertifikatsueberwachung, TSE-Export mit TAR-Pruefung, TSS-Einrichtung (LIVE nur mit Freigabe), Sandbox-E2E mit Workflow `fiskaly-sandbox` (Secrets). Altweg `/admin/pos/tse/*` entfernt. Offen: Sandbox-Zugang des Nutzers (hub.fiskaly.com) als GitHub Secrets, DSFinV-K-Validierung (TSE-04). [Doku](../architecture/pos-fiscalization-providers.md)
-
-## KASSE-GELDTRANSIT-GT01-04-20261223 — Kern gemergt (#496), Maske zur CI-Abnahme, Claude (M3)
-
-ADR-FIN-CASH-001 GT-01 bis GT-04: Bargeld zwischen Kasse und Bank je Vorgang mit Transitreferenz `GT-…` (Bewegung, Buchungszeile des Tagesabschlusses). Neue Tabelle `domain_pos.pos_transit_abgleiche` (nur fortgeschrieben, RLS), Dienst `app/services/pos_geldtransit.py`, Fibu-Wege `GET /finance/geldtransit/offen` und `POST /finance/geldtransit/{referenz}/bestaetigen` (Bank gegen Geldtransit zum Buchungstag der Bank; Bankzeile genau einmal; Teilbetraege). Tests `tests/test_pos_geldtransit.py` (8). Maske `finance/geldtransit` (Studio-Liste, Zeilenaktion „Mit Bankzeile bestätigen“; ohne Angabe die eine Bankzeile mit der Referenz) nachgezogen 23.12.
-
-## KASSE-KARTENVERRECHNUNG-FIBU03-20261223 — erledigt (PR #495 gemergt 23.12.), Claude (M3)
-
-ADR-FIN-CASH-001 FIBU-03: Kartenzahlungen des Tagesabschlusses auf eigenes Verrechnungskonto SKR03 1361 / SKR04 1461 statt Geldtransit (Bargeldtransit bleibt 1360/1460). Migration `pos_kartenverrechnung_20261223` legt das Konto je Mandant mit Kontenrahmen an, Gebuchtes bleibt. Ersteinrichtung SKR03 fuehrt 1361. Offen: Ausgleich ueber die Acquirer-Gutschrift im Bankabgleich, Nummer mit der Buchhaltung abstimmen (ABN-01).
-
-Im selben Zweig: GOBD-02 Verfahrensdokumentation Kasse (`docs/compliance/verfahrensdokumentation-kasse.md`), Tests BON-01 (Paragraf 6 KassenSichV) und BON-03 (Nachdruck bucht nichts), Kassenmeldung nach Paragraf 146a Abs. 4 AO (`GET /pos/fiscalization/kassenmeldung`, `app/services/fiscalization/meldung.py`), BON-04 Druckfehler, BON-02 E-Beleg mit Zustimmung (`POST /pos/verkauf/{id}/ebeleg`, Migration `pos_ebelege_20261223`).
