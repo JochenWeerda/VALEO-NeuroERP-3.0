@@ -436,3 +436,50 @@ def test_bondruck_nennt_pflichtangaben_und_luecken(k):
     beleg = k["kasse"].beleg(bon["id"])
     assert beleg["fehlende_angaben"] == [] and beleg["verkaeufer"]["ort"] == "Probedorf"
     assert beleg["tse"]["beginn"] <= beleg["tse"]["ende"] and beleg["tse"]["signatur"]
+
+
+def test_nachdruck_bucht_nichts_und_signiert_nicht_neu(k):
+    """ADR-FIN-CASH-001 BON-03: Nachdruck und Druckfehler erzeugen keine Umsatzbuchung und keine zweite Signatur."""
+    bon = _beginnen(k, ("SYN-ZANGE", 1))
+    k["kasse"].abschliessen(bon["id"], _bar("9.98"))
+
+    def stand():
+        return (
+            k["sql"]("SELECT count(*) FROM domain_erp.journal_entries WHERE tenant_id = :t").scalar_one(),
+            k["sql"]("SELECT count(*) FROM domain_docflow.pos_fiscal_transactions WHERE tenant_id = :t").scalar_one(),
+            k["sql"]("SELECT count(*) FROM outbox_events WHERE tenant_id = :t").scalar_one(),
+        )
+
+    vorher, erster = stand(), k["kasse"].beleg(bon["id"])
+    for _ in range(3):  # Nachdruck, auch nach einem Druckfehler wiederholt
+        nachdruck = k["kasse"].beleg(bon["id"])
+        assert nachdruck["tse"] == erster["tse"] and nachdruck["gesamt"] == erster["gesamt"]
+    assert stand() == vorher
+
+
+def test_bon_traegt_alle_pflichtangaben_nach_paragraf_6_kassensichv(k):
+    """ADR-FIN-CASH-001 BON-01: Katalog des § 6 KassenSichV gegen die Druckdaten des Servers."""
+    k["sql"]("UPDATE domain_shared.tenants SET settings = CAST(:s AS jsonb) WHERE id = :t",
+             s='{"anschrift": {"strasse": "Hofweg 1", "plz": "26000", "ort": "Probedorf"}, "steuernummer": "SYN-1"}')
+    bon = _beginnen(k, ("SYN-ZANGE", 1), ("SYN-FUTTER", 2))
+    k["kasse"].abschliessen(bon["id"], _bar("31.36"))
+    b = k["kasse"].beleg(bon["id"])
+    tse = b["tse"]
+    katalog = {
+        "Nr. 1 vollstaendiger Name und Anschrift des leistenden Unternehmers":
+            all(b["verkaeufer"][f] for f in ("name", "strasse", "plz", "ort")),
+        "Nr. 2 Datum der Belegausstellung, Beginn und Ende des Vorgangs":
+            tse["beginn"] is not None and tse["ende"] is not None and tse["beginn"] <= tse["ende"],
+        "Nr. 3 Menge und Art der Lieferung": bool(b["positionen"]) and all(
+            p["menge"] > 0 and (p["bezeichnung"] or p["artikelnummer"]) for p in b["positionen"]),
+        "Nr. 4 Transaktionsnummer": bool(tse["transaktionsnummer"]),
+        "Nr. 5 Entgelt und Steuerbetrag mit Steuersatz": D(str(b["gesamt"])) == D("31.36") and bool(b["steuern"])
+            and all(s["steuersatz"] is not None and s["steuer"] is not None for s in b["steuern"])
+            and sum(D(str(s["brutto"])) for s in b["steuern"]) == D("31.36"),
+        "Nr. 6 Seriennummer des Aufzeichnungssystems oder des Sicherheitsmoduls": bool(tse["seriennummer"]),
+        "Signaturzaehler und Pruefwert": tse["signaturzaehler"] is not None and bool(tse["signatur"]),
+    }
+    assert [angabe for angabe, erfuellt in katalog.items() if not erfuellt] == []
+    assert b["fehlende_angaben"] == []
+    # Beide Steuersaetze stehen getrennt auf dem Bon
+    assert {D(str(s["steuersatz"])) for s in b["steuern"]} == {D("19"), D("7")}

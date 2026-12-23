@@ -82,9 +82,9 @@ Nachweis (Test, Protokoll, Abnahme).
 | – | Überwachung der Zertifikatsgültigkeit | `GET /pos/fiscalization/zertifikat`: Ablauf aus dem TSS-Zertifikat, Warnung 30 Tage vorher; abgelaufen = Ausfall (`E_CERTIFICATE_EXPIRED`) | Warnung in der Kasse und im Leitstand anzeigen |
 | – | Kassenmeldepflicht (§ 146a Abs. 4 AO) | **Lücke**: kein Meldedatensatz | Meldedaten je Kasse/TSE (Anschaffung, Außerbetriebnahme) für ELSTER bereitstellen |
 | – | Produktivbetrieb ohne TSE ausgeschlossen | in Produktion nur LIVE-TSE, Mock und Sandbox technisch gesperrt; Tag mit Test-TSE wird nie gebucht; Bon und Z-Bon tragen „TESTBELEG“, die Maske einen Hinweis (#493) | – |
-| BON-01 | Beleg mit allen Pflichtangaben | Bondaten aus dem Server (K1) | Test gegen den Katalog § 6 KassenSichV |
+| BON-01 | Beleg mit allen Pflichtangaben | Bondaten aus dem Server (K1); Test gegen den Katalog § 6 KassenSichV (`test_bon_traegt_alle_pflichtangaben_nach_paragraf_6_kassensichv`) | Abnahme mit echter TSE |
 | BON-02 | Papier- oder Digitalbeleg | ESC/POS und virtueller Belegdruck vorhanden; **Lücke**: elektronischer Beleg mit Zustimmung | E-Bon mit dokumentierter Zustimmung |
-| BON-03 | Nachdruck ohne erneute Umsatzbuchung | Nachdruck mit Vermerk „Nachdruck“; Erlös bucht nur der Tagesabschluss (Kasse E7) | Test, dass Nachdruck nichts bucht |
+| BON-03 | Nachdruck ohne erneute Umsatzbuchung | Nachdruck mit Vermerk „Nachdruck“; Erlös bucht nur der Tagesabschluss (Kasse E7); Test: Nachdruck bucht nicht, signiert nicht neu, erzeugt kein Ereignis | – |
 | BON-04 | Druck- und Übertragungsfehler getestet | offen | Fehlerfälle Drucker/Netz testen |
 | GT-01 | Geldtransit Kasse → Bank | Bankeinzahlung im Tagesabschluss auf 1360/1460 | eindeutige Transitreferenz; Abstimmung mit Kontoauszug |
 | GT-02 | Geldtransit Bank → Kasse | Einlage vorhanden, nicht über Transit | Einlage aus Bank über Transit mit Referenz |
