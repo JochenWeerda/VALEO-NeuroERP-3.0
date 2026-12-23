@@ -21,7 +21,7 @@ Nachzug zu #481/#482 ohne Akutkorrektur zu duplizieren. Besitz: `scripts/securit
 
 ## KASSE-FREIGABE-ADR-FIN-CASH-001 — offen, Claude (M3/M6)
 
-Vorgabe des Nutzers 22.12.2026: [ADR-FIN-CASH-001](../adr/adr-fin-cash-001-kasse-steuerfachlich-20261222.md) (TSE herstellerunabhaengig, kein Produktivbetrieb ohne TSE, Belegausgabe statt Bondrucker als Tor, Geldtransit 1360/1460 zweistufig mit Referenz, Karte auf eigenem Verrechnungskonto, GoBD). Freigabeliste mit Iststand in der ADR. Offen: TSE-01..04, BON-01..04, GT-01..04, FIBU-01..03, GOBD-01..02, ABN-01 sowie Zertifikatsueberwachung und Kassenmeldepflicht. Reihenfolge: FIBU-03, Zertifikat, Meldepflicht, E-Bon, Transitreferenz, Verfahrensdokumentation, Tests; TSE-01..04 und ABN-01 nur mit echter TSE und Steuerberatung.
+Vorgabe des Nutzers 22.12.2026: [ADR-FIN-CASH-001](../adr/adr-fin-cash-001-kasse-steuerfachlich-20261222.md) (TSE herstellerunabhaengig, kein Produktivbetrieb ohne TSE, Belegausgabe statt Bondrucker als Tor, Geldtransit 1360/1460 zweistufig mit Referenz, Karte auf eigenem Verrechnungskonto, GoBD). Freigabeliste mit Iststand in der ADR. Stand 23.12.2026: TSE-Anbindung (#493), FIBU-03, BON-01..04, Kassenmeldung, Verfahrensdokumentation GOBD-02 (#495) und GT-01..04 mit Fibu-Maske (#496, #497) sind in main. Offen nur mit Zutun des Nutzers: TSE-01..04 gegen eine echte TSE (fiskaly-TEST-Zugang als GitHub Secrets, DSFinV-K-Pruefwerkzeug freigeben) und ABN-01 (Steuerberatung, u. a. Konten 1361/1461).
 
 ## KASSE-NEUAUFBAU-20261221 — abgeschlossen 22.12.2026 (K1 #471 bis K6b #482, Scanner #485), Claude
 
@@ -1322,11 +1322,11 @@ Die private GitHub App VALEO Doku Snapshots ist nur auf diesem Repository instal
 
 Dependabot #475-#478 gebuendelt (Plan 15.12. Paket 4): codecov/codecov-action 3/5 -> 7, SonarSource/sonarqube-scan-action 6 -> 9, actions/cache 4 -> 6, docker/metadata-action 5 -> 6. Genutzte Eingaben (`args`, `files`, `flags`, `name`, Umgebungsvariablen) gelten unveraendert. Einzel-PRs scheiterten an der Docs/Code-Sync-Pruefung (Workflowaenderung ohne Workboardzeile).
 
-## TSE-FISKALY-SANDBOX-20261222 — zur CI-Abnahme, Claude (M6)
+## TSE-FISKALY-SANDBOX-20261222 — gemergt (#493, 23.12.); Sandbox-Abnahme wartet auf die Secrets FISKALY_API_KEY/FISKALY_API_SECRET, Claude (M6)
 
 Nutzerauftrag 22.12.2026: fiskaly SIGN DE v2 als erster Referenzprovider. Vorhandene Provider-Schicht `app/services/fiscalization` wiederverwendet; fiskaly vertragsgemaess (tx_revision, CASH/NON_CASH, Betraege mit zwei Stellen, Token-Ablauf), TEST/LIVE strikt getrennt (`FISKALY_ENV`, Gegenpruefung `_env`), in Produktion nur LIVE, Konfigurationsfehler sind kein Ausfall, Testbelege gekennzeichnet und nie gebucht, Zertifikatsueberwachung, TSE-Export mit TAR-Pruefung, TSS-Einrichtung (LIVE nur mit Freigabe), Sandbox-E2E mit Workflow `fiskaly-sandbox` (Secrets). Altweg `/admin/pos/tse/*` entfernt. Offen: Sandbox-Zugang des Nutzers (hub.fiskaly.com) als GitHub Secrets, DSFinV-K-Validierung (TSE-04). [Doku](../architecture/pos-fiscalization-providers.md)
 
-## KASSE-GELDTRANSIT-GT01-04-20261223 — Kern gemergt (#496), Maske zur CI-Abnahme, Claude (M3)
+## KASSE-GELDTRANSIT-GT01-04-20261223 — erledigt (#496 Kern, #497 Maske, 23.12.), Claude (M3)
 
 ADR-FIN-CASH-001 GT-01 bis GT-04: Bargeld zwischen Kasse und Bank je Vorgang mit Transitreferenz `GT-…` (Bewegung, Buchungszeile des Tagesabschlusses). Neue Tabelle `domain_pos.pos_transit_abgleiche` (nur fortgeschrieben, RLS), Dienst `app/services/pos_geldtransit.py`, Fibu-Wege `GET /finance/geldtransit/offen` und `POST /finance/geldtransit/{referenz}/bestaetigen` (Bank gegen Geldtransit zum Buchungstag der Bank; Bankzeile genau einmal; Teilbetraege). Tests `tests/test_pos_geldtransit.py` (8). Maske `finance/geldtransit` (Studio-Liste, Zeilenaktion „Mit Bankzeile bestätigen“; ohne Angabe die eine Bankzeile mit der Referenz) nachgezogen 23.12.
 
