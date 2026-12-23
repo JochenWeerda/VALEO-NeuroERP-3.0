@@ -80,7 +80,7 @@ Nachweis (Test, Protokoll, Abnahme).
 | TSE-03 | TSE-Ausfall und Wiederanlauf getestet | Ausfallzeitraum je Kasse, Bonvermerk, Tagesabschluss nennt Vorgänge ohne TSE (K5) | Test gegen echte TSE; Abgleich mit AEAO 1.14 |
 | TSE-04 | DSFinV-K- und TSE-Export validiert | TSE-Export: anstoßen, abfragen, TAR-Struktur prüfen (`/pos/fiscalization/exports/{id}/pruefung`); DSFinV-K über den Provider | Validierung mit amtlichem bzw. Herstellerprüfwerkzeug (Freigabe, ggf. kostenpflichtig) |
 | – | Überwachung der Zertifikatsgültigkeit | `GET /pos/fiscalization/zertifikat`: Ablauf aus dem TSS-Zertifikat, Warnung 30 Tage vorher; abgelaufen = Ausfall (`E_CERTIFICATE_EXPIRED`) | Warnung in der Kasse und im Leitstand anzeigen |
-| – | Kassenmeldepflicht (§ 146a Abs. 4 AO) | **Lücke**: kein Meldedatensatz | Meldedaten je Kasse/TSE (Anschaffung, Außerbetriebnahme) für ELSTER bereitstellen |
+| – | Kassenmeldepflicht (§ 146a Abs. 4 AO) | `GET /pos/fiscalization/kassenmeldung`: Datensatz (Unternehmen, Betriebsstätte, TSE, Kassensystem), fehlende Angaben, Frist ein Monat nach Anschaffung oder Außerbetriebnahme, Status; nur LIVE meldepflichtig (23.12.2026) | Übermittlung über ELSTER durch den Mandanten; Anzeige in der Kasse |
 | – | Produktivbetrieb ohne TSE ausgeschlossen | in Produktion nur LIVE-TSE, Mock und Sandbox technisch gesperrt; Tag mit Test-TSE wird nie gebucht; Bon und Z-Bon tragen „TESTBELEG“, die Maske einen Hinweis (#493) | – |
 | BON-01 | Beleg mit allen Pflichtangaben | Bondaten aus dem Server (K1); Test gegen den Katalog § 6 KassenSichV (`test_bon_traegt_alle_pflichtangaben_nach_paragraf_6_kassensichv`) | Abnahme mit echter TSE |
 | BON-02 | Papier- oder Digitalbeleg | ESC/POS und virtueller Belegdruck vorhanden; **Lücke**: elektronischer Beleg mit Zustimmung | E-Bon mit dokumentierter Zustimmung |
@@ -101,6 +101,6 @@ Nachweis (Test, Protokoll, Abnahme).
 
 - Workboard-Abschnitt `KASSE-FREIGABE-ADR-FIN-CASH-001` führt die Liste; der Fahrplan nennt sie als Tor (M3 für die
   Fibu-Punkte, M6 für TSE und Belegausgabe).
-- Umsetzung in dieser Reihenfolge: FIBU-03 (Kartenverrechnung, erledigt), Zertifikatsüberwachung (erledigt), Kassenmeldepflicht,
+- Umsetzung in dieser Reihenfolge: FIBU-03 (Kartenverrechnung, erledigt), Zertifikatsüberwachung (erledigt), Kassenmeldepflicht (Datensatz erledigt),
   E-Bon mit Zustimmung, Transitreferenz (GT-01 bis GT-03), Verfahrensdokumentation; danach die Tests BON-01, BON-03,
   BON-04 und GT-04. TSE-01 bis TSE-04 und ABN-01 brauchen eine echte TSE und die Steuerberatung.

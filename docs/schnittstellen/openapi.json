@@ -96711,6 +96711,88 @@
         "title": "KassenartikelOut",
         "type": "object"
       },
+      "KassenmeldungOut": {
+        "description": "``GET /pos/fiscalization/kassenmeldung``: Datensatz nach Paragraf 146a Abs. 4 AO (ADR-FIN-CASH-001).",
+        "properties": {
+          "anlass": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Anschaffung | Ausserbetriebnahme",
+            "title": "Anlass"
+          },
+          "datensatz": {
+            "additionalProperties": true,
+            "description": "Unternehmen, Betriebsstaette, TSE, Kassensystem",
+            "title": "Datensatz",
+            "type": "object"
+          },
+          "fehlende_angaben": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Fehlende Angaben",
+            "type": "array"
+          },
+          "frist": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ein Monat nach dem Anlass",
+            "title": "Frist"
+          },
+          "gemeldet_am": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gemeldet Am"
+          },
+          "kasse": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kasse"
+          },
+          "status": {
+            "description": "nicht_meldepflichtig | unvollstaendig | zu_melden | ueberfaellig | gemeldet",
+            "title": "Status",
+            "type": "string"
+          },
+          "umgebung": {
+            "description": "MOCK | TEST | LIVE; gemeldet wird nur LIVE",
+            "title": "Umgebung",
+            "type": "string"
+          }
+        },
+        "required": [
+          "umgebung",
+          "status"
+        ],
+        "title": "KassenmeldungOut",
+        "type": "object"
+      },
       "KassentagStandOut": {
         "properties": {
           "heute": {
@@ -384618,6 +384700,33 @@
           }
         ],
         "summary": "Export mit generierter ID anfordern",
+        "tags": [
+          "pos",
+          "fiscalization"
+        ]
+      }
+    },
+    "/api/v1/pos/fiscalization/kassenmeldung": {
+      "get": {
+        "operationId": "kassenmeldung_api_v1_pos_fiscalization_kassenmeldung_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KassenmeldungOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Meldedatensatz der Kasse nach Paragraf 146a Abs. 4 AO (ELSTER)",
         "tags": [
           "pos",
           "fiscalization"

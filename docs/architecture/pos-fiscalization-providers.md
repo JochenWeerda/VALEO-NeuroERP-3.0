@@ -63,6 +63,17 @@ Kassenbestand an den Echtbetrieb.
 - DSFinV-K: eigenes fiskaly-Produkt (DSFINVK DE). Validierung mit dem amtlichen Pruefwerkzeug bleibt offen
   (TSE-04).
 
+## Kassenmeldung (Paragraf 146a Abs. 4 AO)
+
+`GET /api/v1/pos/fiscalization/kassenmeldung` stellt den Datensatz fuer die Mitteilung ueber ELSTER zusammen:
+Unternehmen und Steuernummer, Betriebsstaette, TSE (Art, BSI-Zertifizierungs-ID, Seriennummer) und Kassensystem
+(Software, Hersteller, Modell, Seriennummer, Anschaffung, Ausserbetriebnahme). Was nur der Mandant kennt, steht in
+`settings.meldung` der Konfiguration (`hersteller`, `modell`, `seriennummer`, `softwareversion`,
+`tse_bsi_zertifizierungs_id`, `tse_seriennummer`, `betriebsstaette`, `anschaffung`, `ausserbetriebnahme`,
+`gemeldet_am`); Seriennummer und BSI-ID der TSE ergaenzt fiskaly. Frist: ein Monat nach Anschaffung oder
+Ausserbetriebnahme; die Ausserbetriebnahme ist eine eigene Meldung. Status `nicht_meldepflichtig` (Mock, Sandbox),
+`unvollstaendig`, `zu_melden`, `ueberfaellig`, `gemeldet`. VALEO uebermittelt nicht selbst.
+
 ## Fehlerbehandlung und Wiederanlauf (GoBD)
 
 | Lage | Verhalten | Nachweis |

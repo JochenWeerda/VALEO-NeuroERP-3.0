@@ -113,7 +113,7 @@ technisch gesperrt. Der Datenzugriff der Finanzverwaltung erfolgt über den DSFi
 |---|---|
 | Kassenstandorte und Kassen (Kennung, Seriennummer) | |
 | TSE je Kasse (Anbieter, Seriennummer, Zertifikats-ID, Inbetriebnahme) | |
-| Meldung nach § 146a Abs. 4 AO (Datum, Übermittlung) | Kassenmeldepflicht: Datensatz im System offen |
+| Meldung nach § 146a Abs. 4 AO (Datum, Übermittlung) | Datensatz und Frist: `GET /pos/fiscalization/kassenmeldung`; Angaben in `settings.meldung`, Tag der Meldung als `gemeldet_am` |
 | Kontenplan (SKR03/SKR04) und abweichende Kassenkonten | |
 | Kartenterminal und Acquirer | |
 | Verantwortliche (Kasse, Buchhaltung, Administration) | |

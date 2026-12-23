@@ -17,6 +17,7 @@ from app.api.v1.schemas.pos_fiscalization_schemas import (
     FiscalProductRowOut,
     FiscalReadinessOut,
     FiscalZertifikatOut,
+    KassenmeldungOut,
 )
 from app.services.fiscalization.contracts import (
     CashPointClosingCommand,
@@ -97,6 +98,18 @@ async def zertifikat(
 ):
     try:
         return _service(db, tenant_id).zertifikat(warnung_tage=warnung_tage)
+    except (FiscalProviderError, RuntimeError, ValueError) as exc:
+        raise _provider_error(exc) from exc
+
+
+@router.get("/kassenmeldung", response_model=KassenmeldungOut,
+            summary="Meldedatensatz der Kasse nach Paragraf 146a Abs. 4 AO (ELSTER)")
+async def kassenmeldung(
+    tenant_id: str = Depends(get_tenant_id),
+    db: Session = Depends(get_db),
+):
+    try:
+        return _service(db, tenant_id).kassenmeldung()
     except (FiscalProviderError, RuntimeError, ValueError) as exc:
         raise _provider_error(exc) from exc
 
