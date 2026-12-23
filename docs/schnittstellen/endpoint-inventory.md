@@ -231,6 +231,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `finance_datev` | DATEV-Export (DOM-FIN-004.5). |
 | `finance_dunning` | Mahnlauf & Mahnstufen-Eskalation (DOM-FIN-004.2). |
 | `finance_followup` | Finance Follow-up API — Wave 4 AP5 |
+| `finance_geldtransit` | Geldtransit Kasse/Bank in der Fibu (ADR-FIN-CASH-001, GT-01 bis GT-04): offene Betraege und Bankbestaetigung. |
 | `finance_op` | Offene-Posten-Cockpit / OP-Aging (DOM-FIN-004) — read-only. |
 | `finance_period` | Periodenabschluss & Storno-Konsistenz (DOM-FIN-004.4). |
 | `finance_read_models` | Finance Read-Models — Wave 2 AP2 |

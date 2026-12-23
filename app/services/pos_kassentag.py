@@ -30,10 +30,12 @@ from app.services.fiscalization.contracts import (
 from app.services.fiscalization.service import FiscalizationService
 from app.services.pos_accounting_service import (
     PosClosingAmounts,
+    Transit,
     build_pos_closing_lines,
     kassenkonten,
     pos_buchungszeilen_mit_ust,
 )
+from app.services.pos_geldtransit import mit_transitreferenz
 
 NULL = Decimal("0.00")
 CENT = Decimal("0.01")
@@ -300,9 +302,12 @@ class Kassentage:
         from app.services.finance_transaction_service import FinanceTransactionService
 
         entnahmen = {"bank": NULL, "privat": NULL}
+        transite: list[Transit] = []  # Bargeld zwischen Kasse und Bank je Vorgang mit Referenz (ADR-FIN-CASH-001 GT-01)
         for b in self._bewegungen(tag["id"]):
             if b["art"] == "entnahme":
                 entnahmen[b["zweck"]] += b["betrag"]
+            if b["zweck"] == "bank":
+                transite.append(Transit(b["transitreferenz"], b["betrag"] if b["art"] == "entnahme" else -b["betrag"]))
         buchung = FinanceTransactionService(self.db, self.tenant_id, commit_on_success=False)
         datum = date.fromisoformat(tag["datum"])
         try:
@@ -312,14 +317,16 @@ class Kassentage:
                 voucher_issues=tag["gutscheine_ausgegeben"], voucher_redemptions=tag["gutscheine_eingeloest"],
                 bank_withdrawals=tag["einlagen"],
                 bank_deposits=entnahmen["bank"], cash_withdrawals=entnahmen["privat"],
-                cash_difference=-tag["differenz"]), kassenkonten(self.db, self.tenant_id, kasse.get("settings") or {}))
+                cash_difference=-tag["differenz"]), kassenkonten(self.db, self.tenant_id, kasse.get("settings") or {}),
+                tuple(transite))
             zeilen, konten = pos_buchungszeilen_mit_ust(self.db, self.tenant_id, buchung, zeilen, umsatz, datum)
             if not zeilen:
                 return None
             eintrag = buchung.create(
                 entry_number=beleg, description=f"Tagesabschluss Kasse {datum:%d.%m.%Y}", entry_date=datum,
                 lines=[{"account_id": konten[z.account_number], "debit_amount": z.debit, "credit_amount": z.credit,
-                        "description": z.description} for z in zeilen], reference=beleg, source="POS")
+                        "description": z.description} | ({"reference": z.reference} if z.reference else {})
+                       for z in zeilen], reference=beleg, source="POS")
             buchung.post(str(eintrag.id))
         except (ValueError, DomainError) as fehler:
             raise ConflictError(f"Tagesabschluss nicht buchbar: {getattr(fehler, 'detail', fehler)}") from fehler
@@ -390,12 +397,12 @@ class Kassentage:
     def _bewegungen(self, tag_id: str) -> list[dict[str, Any]]:
         zeilen = self.db.execute(text(_SQL_BEWEGUNGEN_DES_TAGS),
                                  {"t": self.tenant_id, "tag": tag_id}).mappings()
-        return [dict(z) for z in zeilen]
+        return [mit_transitreferenz(dict(z)) for z in zeilen]
 
     def _bewegung(self, abfrage: str, **werte: Any) -> Optional[dict[str, Any]]:
         """Eine Kassenbewegung; ``abfrage`` ist eine der festen Abfragen ``_SQL_BEWEGUNG_*``."""
         zeile = self.db.execute(text(abfrage), {"t": self.tenant_id, **werte}).mappings().first()
-        return dict(zeile) if zeile else None
+        return mit_transitreferenz(dict(zeile)) if zeile else None
 
     @staticmethod
     def _summen(bewegungen: list[dict[str, Any]]) -> tuple[Decimal, Decimal]:

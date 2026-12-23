@@ -468,6 +468,7 @@ Vollständiges Inventar aller Alembic-Migrationsskripte mit Kurzbeschreibung. Be
 | `portal_order_idempotency_20261014` | Portal-Bestellungen: Spalte idempotency_key, eindeutig je Mandant und Kunde. |
 | `pos_ebelege_20261223` | Elektronischer Beleg der Kasse mit Zustimmung des Empfaengers (ADR-FIN-CASH-001, BON-02). |
 | `pos_fiscal_providers_20260609` | POS fiscal provider abstraction and evidence tables. |
+| `pos_geldtransit_20261223` | Abgleich des Geldtransits zwischen Kasse und Bank (ADR-FIN-CASH-001, GT-01 bis GT-04). |
 | `pos_gutscheine_20261222` | Gutscheine der Kasse (ADR kasse-neuaufbau-20261221, Schritt K6a). |
 | `pos_kartenverrechnung_20261223` | Kartenzahlungen der Kasse auf eigenem Verrechnungskonto (ADR-FIN-CASH-001, FIBU-03). |
 | `pos_kassentag_20261221` | Kassentag mit Anfangsbestand, Kassensturz und Kassenbewegungen (ADR kasse-neuaufbau-20261221, Schritt K4). |

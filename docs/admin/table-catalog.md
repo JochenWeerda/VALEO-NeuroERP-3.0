@@ -17,7 +17,7 @@ Quelle: `information_schema` nach `alembic upgrade head`. Verbraucher: SQL/ORM u
 Logisches Modell: [ERD Canonical Domain](../architecture/views/erd-canonical-domain.md).
 Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell-tenancy.md).
 
-**31 Schemas, 767 Tabellen, 10005 Spalten.**
+**31 Schemas, 768 Tabellen, 10013 Spalten.**
 
 ## Schemas
 
@@ -47,7 +47,7 @@ Lebenszyklus (Maske ≠ Drop): [Datenmodell & Tenancy](../entwickler/datenmodell
 | `domain_nachweisraum` | `dms-compliance` | 3 | 31 |
 | `domain_ops` | `inventory` | 74 | 1072 |
 | `domain_portal` | `crm` | 9 | 150 |
-| `domain_pos` | `finance` | 10 | 114 |
+| `domain_pos` | `finance` | 11 | 122 |
 | `domain_pricing` | `finance` | 5 | 49 |
 | `domain_procurement` | `procurement` | 5 | 52 |
 | `domain_reporting` | `finance` | 6 | 80 |
@@ -288,8 +288,8 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_erp.ap_approval_rules` | `app/api/v1/endpoints/ap_approval_workflow.py` | `app/api/v1/endpoints/ap_approval_workflow.py` | — |
 | `domain_erp.ap_approvals` | `app/api/v1/endpoints/system_metrics.py`, `app/services/ap_invoice_approval_service.py` | `app/services/ap_invoice_approval_service.py` | — |
 | `domain_erp.bank_accounts` | `app/api/v1/endpoints/bank_accounts.py`, `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/liquidity_planning.py`, `app/api/v1/endpoints/subsidiary_ledger_reconciliation.py`, `app/finance/zahlungsbuchung.py` | `app/api/v1/endpoints/bank_accounts.py` | — |
-| `domain_erp.bank_matches` | `app/api/v1/endpoints/auto_matching.py` | `app/api/v1/endpoints/auto_matching.py`, `app/finance/zahlungsbuchung.py` | — |
-| `domain_erp.bank_statement_lines` | `app/api/v1/endpoints/auto_matching.py`, `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py`, `app/finance/zahlungsbuchung.py` | `app/api/v1/endpoints/auto_matching.py`, `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py`, `app/finance/zahlungsbuchung.py` | — |
+| `domain_erp.bank_matches` | `app/api/v1/endpoints/auto_matching.py` | `app/api/v1/endpoints/auto_matching.py`, `app/finance/zahlungsbuchung.py`, `app/services/pos_geldtransit.py` | — |
+| `domain_erp.bank_statement_lines` | `app/api/v1/endpoints/auto_matching.py`, `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py`, `app/finance/zahlungsbuchung.py`, `app/services/pos_geldtransit.py` | `app/api/v1/endpoints/auto_matching.py`, `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py`, `app/finance/zahlungsbuchung.py`, `app/services/pos_geldtransit.py` | — |
 | `domain_erp.bank_statements` | `app/api/v1/endpoints/bank_reconciliation.py`, `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py`, `app/finance/zahlungsbuchung.py` | `app/api/v1/endpoints/bank_statement_import.py`, `app/api/v1/endpoints/payment_matching.py` | — |
 | `domain_erp.berichtslaeufe` | `app/finance/berichtsengine.py` | `app/finance/berichtsengine.py` | — |
 | `domain_erp.berichtsschemata` | `app/finance/berichtsengine.py` | `app/finance/berichtsengine.py` | — |
@@ -599,9 +599,10 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `domain_pos.pos_ebelege` | `app/services/pos_ebeleg.py` | `app/services/pos_ebeleg.py` | — |
 | `domain_pos.pos_gutschein_bewegungen` | `app/services/pos_gutschein.py` | `app/services/pos_gutschein.py` | — |
 | `domain_pos.pos_gutscheine` | `app/api/v1/endpoints/admin_pos.py`, `app/services/pos_gutschein.py` | `app/services/pos_gutschein.py` | — |
-| `domain_pos.pos_kassenbewegungen` | `app/services/pos_kassentag.py` | `app/services/pos_kassentag.py` | — |
+| `domain_pos.pos_kassenbewegungen` | `app/services/pos_geldtransit.py`, `app/services/pos_kassentag.py` | `app/services/pos_kassentag.py` | — |
 | `domain_pos.pos_klaerfaelle` | `app/services/pos_notbetrieb.py` | `app/services/pos_notbetrieb.py` | — |
-| `domain_pos.pos_tagesabschluesse` | `app/api/v1/endpoints/pos_payments.py`, `app/services/finance_read_model_service.py`, `app/services/fiscalization/service.py`, `app/services/pos_kassentag.py` | `app/services/pos_kassentag.py` | — |
+| `domain_pos.pos_tagesabschluesse` | `app/api/v1/endpoints/pos_payments.py`, `app/services/finance_read_model_service.py`, `app/services/fiscalization/service.py`, `app/services/pos_geldtransit.py`, `app/services/pos_kassentag.py` | `app/services/pos_kassentag.py` | — |
+| `domain_pos.pos_transit_abgleiche` | `app/services/pos_geldtransit.py` | `app/services/pos_geldtransit.py` | — |
 | `domain_pos.pos_tse_ausfaelle` | `app/services/fiscalization/service.py` | `app/services/fiscalization/service.py` | — |
 | `domain_pos.promotions` | `app/api/v1/endpoints/pos_payments.py` | `app/api/v1/endpoints/pos_payments.py` | — |
 | `domain_pricing.discount_rules` | `app/services/preisfindung_service.py` | — | — |
@@ -1481,6 +1482,7 @@ Quelle: SQL und ORM unter `app/`, native ScreenDefinition-`dataSources`.
 | `pos_klaerfaelle` | `finance` | native | `id` | id, tenant_id, beleg_id, offline_id, anlass, text, erstellt_am, erledigt_am, erledigt_von, erledigung |
 | `pos_tagesabschluesse` | `finance` | native | `id` | id, tenant_id, kasse_id, datum, status, z_bon_nr, tse_signatur, tse_serial, dsfinvk_export_pfad, umsatz_brutto_eur, fehler_grund, operator, created_at, updated_at, z_nr, simuliert, anfangsbestand, umsatz_bar, umsatz_karte, einlagen, entnahmen, soll_bestand, gezaehlt, differenz, karte_abgerechnet, begruendung, zaehlung, vorgaenge, steuern, abgeschlossen_von, abgeschlossen_am, journal_id, gutscheine_ausgegeben, gutscheine_eingeloest |
 | `pos_tagesabschluss_log` | `finance` | native | `id` | id, abschluss_id, tenant_id, old_status, new_status, operator, created_at |
+| `pos_transit_abgleiche` | `finance` | native | `id` | id, tenant_id, bewegung_id, statement_line_id, betrag, journal_id, bestaetigt_von, bestaetigt_am |
 | `pos_tse_ausfaelle` | `finance` | native | `id` | id, tenant_id, kasse, beginn, ende, grund, vorgaenge |
 | `promotions` | `finance` | native | `id` | id, tenant_id, name, promo_type, article_id, article_group, discount_value, min_quantity, valid_from, valid_to, is_active, created_at, updated_at |
 

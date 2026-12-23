@@ -86,6 +86,12 @@ lesend).
   | Privatentnahme | 1800 | je Kasse festzulegen |
 
   Die Konten lassen sich je Kasse überschreiben (`settings.konten`) und sind mit der Buchhaltung abzustimmen.
+- **Geldtransit:** Jede Bareinzahlung zur Bank und jedes Wechselgeld von der Bank erhält eine Transitreferenz
+  (`GT-` und zehn Zeichen), die an der Kassenbewegung und an der Buchungszeile des Tagesabschlusses steht. Sie gehört in
+  den Verwendungszweck bzw. auf den Einzahlungsbeleg. Die Fibu ordnet die Kontoauszugszeile über
+  `/finance/geldtransit/offen` (Vorschläge aus dem Verwendungszweck) dem Vorgang zu; die Bestätigung bucht Bank gegen
+  Geldtransit zum Buchungstag der Bank. Eine Bankzeile bestätigt genau einmal, Teilbeträge bleiben bis zum Ausgleich
+  offen.
 - **Exporte:** DSFinV-K über den Provider (`/pos/dsfinvk/export`). Der TSE-Export (TAR nach BSI TR-03153) wird
   angestoßen, abgefragt und auf Vollständigkeit geprüft (`/pos/fiscalization/exports`, `…/{id}/pruefung`). Die
   Validierung mit dem amtlichen Prüfwerkzeug ist offen (TSE-04).
@@ -110,9 +116,10 @@ lesend).
 - Der Tagesabschluss sperrt bei offenen Bons, wartenden Notbons und offenen Rücknahmen.
 - Klärfälle werden erledigt, nie geändert. Der Erledigungsvermerk hält fest, wer wann erledigt hat.
 - Kartenverrechnungskonto und Geldtransit werden regelmäßig mit dem Kontoauszug abgestimmt; offene Beträge bleiben
-  stehen, bis sie abgestimmt sind.
+  stehen, bis sie abgestimmt sind. Für den Geldtransit zeigt `/finance/geldtransit/offen` jeden offenen Vorgang mit
+  Referenz; die Abgleiche werden nur fortgeschrieben.
 - Automatisierte Tests in jeder Pipeline: Kassentag, Verkauf, Rücknahme, Gutschein, Notbetrieb, TSE-Vertrag,
-  Kontentrennung. Die Sandbox-Abnahme gegen fiskaly läuft wöchentlich, sobald der Zugang hinterlegt ist.
+  Kontentrennung, Geldtransit. Die Sandbox-Abnahme gegen fiskaly läuft wöchentlich, sobald der Zugang hinterlegt ist.
 
 ## 6. Aufbewahrung
 

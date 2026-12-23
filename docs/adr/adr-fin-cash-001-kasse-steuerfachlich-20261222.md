@@ -86,10 +86,10 @@ Nachweis (Test, Protokoll, Abnahme).
 | BON-02 | Papier- oder Digitalbeleg | ESC/POS, Standarddrucker/PDF; E-Beleg per Mail nur mit angehakter Zustimmung, festgehalten mit Zeit, Kassierer und Message-ID (`POST /pos/verkauf/{id}/ebeleg`, `domain_pos.pos_ebelege`, unveränderlich; 23.12.2026) | – |
 | BON-03 | Nachdruck ohne erneute Umsatzbuchung | Nachdruck mit Vermerk „Nachdruck“; Erlös bucht nur der Tagesabschluss (Kasse E7); Test: Nachdruck bucht nicht, signiert nicht neu, erzeugt kein Ereignis | – |
 | BON-04 | Druck- und Übertragungsfehler getestet | Fehler am Bondrucker: Meldung, Gerät getrennt, Browserdruck als Ausweg, kein Serveraufruf; Nachdruck mit Vermerk, sonst unverändert (`bon-druck-fehler.test.ts`); Netzfehler beim Signieren: TSE-Ausfall bzw. Notbetrieb (K5) | Abnahme am echten Gerät |
-| GT-01 | Geldtransit Kasse → Bank | Bankeinzahlung im Tagesabschluss auf 1360/1460 | eindeutige Transitreferenz; Abstimmung mit Kontoauszug |
-| GT-02 | Geldtransit Bank → Kasse | Einlage vorhanden, nicht über Transit | Einlage aus Bank über Transit mit Referenz |
-| GT-03 | Keine Doppelbuchung beim Bankimport | Zahlungslauf bucht Transit an Bank erst mit Bankbestätigung (Z3) | Idempotenz für Kassen-Transit belegen |
-| GT-04 | Teilbeträge und Jahreswechsel | offen | Tests |
+| GT-01 | Geldtransit Kasse → Bank | **erledigt (23.12.):** je Einzahlung Transitreferenz `GT-…` an Bewegung und Buchungszeile; `GET /finance/geldtransit/offen` mit Vorschlägen aus dem Verwendungszweck; `POST /finance/geldtransit/{referenz}/bestaetigen` bucht Bank an Geldtransit | — |
+| GT-02 | Geldtransit Bank → Kasse | **erledigt (23.12.):** Wechselgeld von der Bank je Vorgang Kasse an Geldtransit mit Referenz; Bankbelastung bucht Geldtransit an Bank | — |
+| GT-03 | Keine Doppelbuchung beim Bankimport | **erledigt (23.12.):** eine Bankzeile bestätigt genau einmal (`uq_pos_transit_abgleich_zeile`, Zeile danach `MATCHED`); Abgleiche nur fortgeschrieben (Trigger) | — |
+| GT-04 | Teilbeträge und Jahreswechsel | **erledigt (23.12.):** Teilbeträge bis zum offenen Betrag, Rest bleibt offen; Buchung zum Buchungstag der Bank, also über den Jahreswechsel in die Periode der Bank (Periodensperre greift) | — |
 | FIBU-01 | SKR03 und SKR04 korrekt kontiert | Kontensätze SKR03/SKR04 der Kasse vorhanden | Abnahme Steuerberatung |
 | FIBU-02 | Debitorenzahlung ohne doppelten Umsatz | an der Kasse nicht vorgesehen (Kauf auf Rechnung über Lieferschein, Kasse E8) | klären, ob Zahlungseingang auf offene Posten an der Kasse gefordert ist |
 | FIBU-03 | Karte ohne Erhöhung des Bargeldbestands | Karte auf eigenem Verrechnungskonto 1361/1461, Bargeld unberührt; Migration legt das Konto je Mandant an (23.12.2026) | Ausgleich durch die Acquirer-Gutschrift im Bankabgleich (Gebühren getrennt) |
