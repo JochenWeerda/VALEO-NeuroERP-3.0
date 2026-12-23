@@ -16,7 +16,9 @@ class PosAccountDefinition:
 
 ACCOUNT_DEFINITIONS: dict[str, PosAccountDefinition] = {
     "1000": PosAccountDefinition("Kasse", "asset", "current_assets"),
-    "1360": PosAccountDefinition("Geldtransit (Karte, Bankeinzahlung)", "asset", "current_assets"),
+    "1360": PosAccountDefinition("Geldtransit (Bankeinzahlung, Bankauszahlung)", "asset", "current_assets"),
+    # ADR-FIN-CASH-001 (FIBU-03): Kartenzahlungen auf eigenem Verrechnungskonto, nicht auf Geldtransit.
+    "1361": PosAccountDefinition("Verrechnungskonto Kartenzahlungen", "asset", "current_assets"),
     "1210": PosAccountDefinition("PayPal / Verrechnung", "asset", "current_assets"),
     "1400": PosAccountDefinition("Forderungen aus Lieferungen und Leistungen", "asset", "current_assets"),
     # Gutscheine stehen auf einem eigenen Konto.
@@ -41,12 +43,16 @@ ACCOUNT_DEFINITIONS: dict[str, PosAccountDefinition] = {
 class Kassenkonten:
     """Konten der Kasse; Vorgabe SKR 03. ``None``: der Kontenrahmen hat keine Vorgabe, das Konto wird je Kasse gesetzt.
 
-    Karte und Bankeinzahlung stehen auf Geldtransit: Das Geld ist erst mit der Gutschrift auf dem Kontoauszug auf der
-    Bank (wie beim Zahlungslauf). Bis 21.12.2026 ging die Kartenzahlung direkt auf das Bankkonto.
+    Bargeld zwischen Kasse und Bank steht auf Geldtransit (SKR03 1360 / SKR04 1460): erfolgsneutral, bis der
+    Kontoauszug die Bewegung bestaetigt. Kartenzahlungen stehen auf einem eigenen Verrechnungskonto (SKR03 1361 /
+    SKR04 1461, ADR-FIN-CASH-001 FIBU-03): Der Acquirer schreibt sie spaeter, gesammelt und oft abzueglich Gebuehren
+    gut; auf Geldtransit vermischten sie sich mit dem Bargeldtransit. Den Bargeldbestand beruehren sie nie.
+    Bis 21.12.2026 ging die Kartenzahlung direkt auf das Bankkonto, bis 22.12.2026 auf Geldtransit. Die Nummern sind
+    ein Vorschlag; je Kasse ueberschreibbar (``settings.konten.karte``), mit der Buchhaltung abzustimmen.
     """
 
     kasse: str | None = "1000"
-    karte: str | None = "1360"
+    karte: str | None = "1361"
     bank: str | None = "1360"
     paypal: str | None = "1210"
     forderungen: str | None = "1400"
@@ -57,7 +63,7 @@ class Kassenkonten:
 
 KONTEN_JE_RAHMEN = {
     "SKR03": Kassenkonten(),
-    "SKR04": Kassenkonten(kasse="1600", karte="1460", bank="1460", paypal=None, forderungen=None, gutscheine=None,
+    "SKR04": Kassenkonten(kasse="1600", karte="1461", bank="1460", paypal=None, forderungen=None, gutscheine=None,
                           privat=None, differenz=None),
 }
 

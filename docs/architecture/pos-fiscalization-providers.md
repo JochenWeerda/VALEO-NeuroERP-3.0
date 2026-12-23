@@ -136,7 +136,7 @@ Die POS-Fibu-Uebergabe verwendet eine zentrale, ausgeglichene Buchungsmatrix:
 | Vorgang | Soll | Haben | Umsatzwirkung |
 |---|---|---|---|
 | Barverkauf | 1000 Kasse | 8400 POS-Umsatz | ja |
-| EC-/Kartenzahlung | 1200 Bank / EC (Stand 06/2026; heute Geldtransit, Ziel: eigenes Verrechnungskonto nach ADR-FIN-CASH-001) | 8400 POS-Umsatz | ja |
+| EC-/Kartenzahlung | 1361 Verrechnungskonto Kartenzahlungen (SKR04 1461, ADR-FIN-CASH-001 FIBU-03) | 8400 POS-Umsatz | ja |
 | B2B-Verkauf | 1400 Forderungen | 8400 POS-Umsatz | ja |
 | Gutscheinannahme | 1600 Gutscheinverbindlichkeit | 8400 POS-Umsatz | ja |
 | Gutscheinausgabe gegen Bar | 1000 Kasse | 1600 Gutscheinverbindlichkeit | nein |

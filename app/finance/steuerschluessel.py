@@ -382,6 +382,7 @@ SKR03_KONTEN = (
     # Kasse (Tagesabschluss, app/services/pos_accounting_service.py)
     ("1000", "Kasse", "asset", "current_assets"),
     ("1360", "Geldtransit", "asset", "current_assets"),
+    ("1361", "Verrechnungskonto Kartenzahlungen", "asset", "current_assets"),  # ADR-FIN-CASH-001 FIBU-03
     ("1700", "Verbindlichkeiten aus ausgegebenen Gutscheinen", "liability", "current_liabilities"),  # K6a
     ("1800", "Privatentnahmen", "equity", "equity"),
     ("2150", "Kassendifferenzen", "expense", "operating_expenses"),
