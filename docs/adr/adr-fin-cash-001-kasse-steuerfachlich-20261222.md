@@ -94,7 +94,7 @@ Nachweis (Test, Protokoll, Abnahme).
 | FIBU-02 | Debitorenzahlung ohne doppelten Umsatz | an der Kasse nicht vorgesehen (Kauf auf Rechnung über Lieferschein, Kasse E8) | klären, ob Zahlungseingang auf offene Posten an der Kasse gefordert ist |
 | FIBU-03 | Karte ohne Erhöhung des Bargeldbestands | Karte auf eigenem Verrechnungskonto 1361/1461, Bargeld unberührt; Migration legt das Konto je Mandant an (23.12.2026) | Ausgleich durch die Acquirer-Gutschrift im Bankabgleich (Gebühren getrennt) |
 | GOBD-01 | Kassenabschluss und Stornoprotokoll | Tag nach Abschluss unveränderlich (Kasse E16); Storno mit eigener Signatur | Stornoprotokoll als Auswertung prüfen |
-| GOBD-02 | Verfahrensdokumentation | **Lücke** für die Kasse | Verfahrensdokumentation Kasse schreiben |
+| GOBD-02 | Verfahrensdokumentation | [Verfahrensdokumentation Kasse](../compliance/verfahrensdokumentation-kasse.md) (23.12.2026): Verfahren, Daten, Fehlerbehandlung, IKS, Aufbewahrung | Angaben des Mandanten ergänzen, Abnahme Steuerberatung |
 | ABN-01 | Mandantenspezifische steuerfachliche Abnahme | offen (extern) | mit Steuerberatung |
 
 ## Konsequenzen
