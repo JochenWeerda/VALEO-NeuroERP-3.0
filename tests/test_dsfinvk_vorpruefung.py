@@ -165,3 +165,21 @@ def test_ci_03_gleicher_datensatz_gleiches_normalisiertes_ergebnis():
 def test_referenzdatei_wird_nur_vom_generator_geschrieben():
     text = (Path(__file__).resolve().parents[1] / "config/dsfinvk/v2_4/referenz.json").read_text(encoding="utf-8")
     assert "scripts/dsfinvk_referenz.py" in json.loads(text)["hinweis"]
+
+
+def test_regression_ganz_fehlender_steuerschluessel_der_positionen_ist_ein_summenfehler():
+    """Gefunden 23.12.2026 ueber die Golden Fixture falscher_ust_bezug: fehlten die Positions-Steuerzeilen eines
+    Schluessels ganz, verglich die Vorpruefung nichts - der Bon ging unbemerkt nicht auf."""
+    daten = zeilen()
+    daten["lines_vat.csv"][1]["UST_SCHLUESSEL"] = "1"  # Eier (7 %) als 19 % gefuehrt: Schluessel 2 fehlt ganz
+    meldungen = [m for m in pruefe(als_dateien(daten)).meldungen if m.klasse == "summe"]
+    assert {m.text for m in meldungen} == {
+        "Positionen des Bons 1 mit Schluessel 1 ergeben 22.60000 statt 11.90000",
+        "Positionen des Bons 1 mit Schluessel 2 ergeben 0 statt 10.70000"}
+
+
+def test_regression_kaputte_struktur_erzeugt_keine_folgefehler():
+    """Erst Struktur, dann Inhalt: eine kaputte vat.csv meldet nicht zusaetzlich jeden Steuerbezug."""
+    dateien = als_dateien()
+    dateien["vat.csv"] = dateien["vat.csv"].replace(b"UST_SATZ;", b"UST_RATE;", 1)
+    assert {m.klasse for m in pruefe(dateien).meldungen} == {"schema"}

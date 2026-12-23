@@ -1,0 +1,17 @@
+{
+  "fall": "fehlerhafte_summe",
+  "beschreibung": "transactions.csv: UMS_BRUTTO von Bon 1 22,70 statt 22,60",
+  "datensatz": "TSE04-DS-01",
+  "dsfinvk_check": {
+    "valid": false,
+    "codes": [
+      "summe"
+    ]
+  },
+  "vorpruefung": {
+    "bestanden": false,
+    "klassen": [
+      "summe"
+    ]
+  }
+}

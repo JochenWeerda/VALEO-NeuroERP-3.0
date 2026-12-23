@@ -1,0 +1,17 @@
+{
+  "fall": "unbekannte_zahlart",
+  "beschreibung": "datapayment.csv: ZAHLART_TYP 'Karte' (nicht in Anhang D)",
+  "datensatz": "TSE04-DS-01",
+  "dsfinvk_check": {
+    "valid": false,
+    "codes": [
+      "zahlart"
+    ]
+  },
+  "vorpruefung": {
+    "bestanden": false,
+    "klassen": [
+      "zahlungsart"
+    ]
+  }
+}

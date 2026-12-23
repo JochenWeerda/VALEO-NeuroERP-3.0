@@ -1,0 +1,17 @@
+{
+  "fall": "fehlender_kassenabschluss",
+  "beschreibung": "location.csv: Z_NR 2 ohne Kassenabschluss",
+  "datensatz": "TSE04-DS-01",
+  "dsfinvk_check": {
+    "valid": false,
+    "codes": [
+      "abschluss_fehlt"
+    ]
+  },
+  "vorpruefung": {
+    "bestanden": false,
+    "klassen": [
+      "referenz"
+    ]
+  }
+}

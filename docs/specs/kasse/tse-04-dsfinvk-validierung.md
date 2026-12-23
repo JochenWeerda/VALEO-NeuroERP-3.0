@@ -48,6 +48,40 @@ aktualisieren.
 3. **Workflow** `.github/workflows/dsfinvk-validierung.yml`: Referenzabgleich mit dem BZSt, Offline-Tests, echter
    Export nur mit Secret `DSFINVK_EXPORT_URL`; Bericht als Artefakt (90 Tage).
 
+## Zweite Prüfstrecke `tools/dsfinvk_check` (Nutzerauftrag 23.12.2026)
+
+Vorbild war die Bewertung von `tweecore/dsfinvk` (Go-Bibliothek, Apache 2.0, ohne CLI und ohne Releases): als
+gepinntes, vom ERP getrenntes Prüfprogramm mit JSON-Ausgabe, auf Wunsch in Python oder Rust statt Go. Umgesetzt in
+**Python**, weil hier keine Rust-Toolchain vorhanden ist und das Werkzeug lokal und in der CI gleich laufen muss. Es
+übernimmt keinen Code aus `tweecore/dsfinvk`.
+
+Unabhängigkeit vom ERP:
+
+- nur Standardbibliothek, kein Import aus `app/`, eigene Regelumsetzung (Test `test_werkzeug_ist_unabhaengig_vom_erp`);
+- liest die **amtliche** `index.xml` selbst (`--sammlung` BMF-ZIP oder `--index`), Prüfsumme im Werkzeug
+  festgeschrieben, nicht die vom ERP abgeleitete Referenz;
+- gleicht zusätzlich die `index.xml` **im Export** mit der amtlichen ab (das tut die ERP-Vorprüfung nicht).
+
+```text
+python tools/dsfinvk_check/dsfinvk_check.py validate EXPORT --sammlung dsfinv_k_v_2_4.zip
+python tools/dsfinvk_check/dsfinvk_check.py read-index EXPORT
+python tools/dsfinvk_check/dsfinvk_check.py list-files EXPORT
+```
+
+Ausgabe `{"tool", "valid", "version", "files", "errors": [{"code", "file", "line", "column", "message"}],
+"warnings"}`; Exit 0 gültig, 1 ungültig, 2 Aufruf- oder Lesefehler. Werkzeugversion 1.0.0.
+
+**Golden Fixtures** `tests/fixtures/dsfinvk/` (Generator `erzeuge.py`, `--check` gegen Drift): `gueltig`,
+`fehlende_datei`, `falsche_kopfzeile`, `falsche_spaltenanzahl`, `unbekannte_zahlart`, `falscher_ust_bezug`,
+`unaufgeloeste_tse`, `fehlerhafte_summe`, `fehlender_kassenabschluss`, `inkonsistente_index`. Jede mit
+`erwartet.json` – von Hand festgelegt, nie aus einem Prüfprogramm abgeleitet. Beide Strecken müssen sie treffen
+(`tests/test_dsfinvk_check.py`). Die Dateien sind byte-genau eingecheckt (`.gitattributes`: `-text`, CRLF und
+amtliche Prüfsummen bleiben erhalten).
+
+Ertrag des ersten Laufs: die Fixtures fanden drei Schwächen der ERP-Vorprüfung – Folgefehler bei kaputter
+Kopfzeile, Folgefehler bei falscher Feldzahl und eine echte Lücke: fehlten die Positions-Steuerzeilen eines
+Schlüssels ganz, wurde die Summe nicht verglichen. Behoben, je mit Regressionstest.
+
 ## Testdatensatz `TSE04-DS-01`
 
 `tests/dsfinvk_testdaten.py`: ein Abschluss mit Barverkauf zu 19 % und 7 %, Kartenzahlung, Storno der Kartenzahlung
@@ -66,7 +100,8 @@ aktualisieren.
 | TSE04-E2E-03 | Rohprotokoll als Artefakt | Workflow, Artefakt `dsfinvk-pruefbericht` |
 | TSE04-CI-01 | ohne Export kein falsches Grün | Test übersprungen mit Grund, Workflow-Hinweis „keine Abnahme“ |
 | TSE04-CI-02 | Validatorfehler macht rot | `test_ci_02_…` (Exit 1) |
-| TSE04-CI-03 | Wiederholung gleich | `test_ci_03_…` |
+| TSE04-CI-03 | Wiederholung gleich | `test_ci_03_…`, `test_zip_variante_und_wiederholung_liefern_dasselbe` |
+| TSE04-GF-* | Golden Fixtures, beide Prüfstrecken | `tests/test_dsfinvk_check.py` |
 
 ## Stand der Abnahme
 

@@ -180,7 +180,8 @@ def pruefe(dateien: dict[str, bytes], referenz: dict | None = None) -> Ergebnis:
         zeilen[datei] = datensaetze
         ergebnis.zeilen[datei] = len(datensaetze)
 
-    if any(m.klasse == "schema" and "Pflichtdatei" in m.text for m in ergebnis.meldungen) or not zeilen:
+    # Erst die Struktur, dann der Inhalt: auf einer kaputten Datei waere jede Bezugs- und Summenmeldung ein Folgefehler.
+    if any(m.klasse == "schema" for m in ergebnis.meldungen) or not zeilen:
         return ergebnis
     _pruefe_inhalt(zeilen, melde)
     return ergebnis
@@ -283,10 +284,16 @@ def _pruefe_inhalt(t: dict[str, list[dict]], melde) -> None:
         if schluessel in zahlung and abs(zahlung[schluessel] - brutto) > _TOLERANZ:
             melde(Meldung("summe", "datapayment.csv", f"Zahlungen {zahlung[schluessel]} des Bons {bon['BON_ID']} "
                           f"ergeben nicht UMS_BRUTTO {brutto}", zeile=bon["_zeile"], spalte="BASISWAEH_BETRAG"))
-    for schluessel, betrag in bon_ust_schluessel.items():
-        if schluessel in pos_ust and abs(pos_ust[schluessel] - betrag) > _TOLERANZ:
-            melde(Meldung("summe", "lines_vat.csv", f"Positionen des Bons {schluessel[1]} mit Schluessel "
-                          f"{schluessel[2]} ergeben {pos_ust[schluessel]} statt {betrag}", spalte="POS_BRUTTO"))
+    # Je Bon mit Positions-Steuerzeilen ueber alle Schluessel beider Seiten: ein ganz fehlender Schluessel zaehlt 0.
+    bons_mit_positionen = {(z, bon) for (z, bon, _) in pos_ust}
+    for z, bon in sorted(bons_mit_positionen):
+        schluessel_beider = {k for (zz, b, k) in bon_ust_schluessel if (zz, b) == (z, bon)} | {
+            k for (zz, b, k) in pos_ust if (zz, b) == (z, bon)}
+        for k in sorted(schluessel_beider):
+            soll, ist = bon_ust_schluessel.get((z, bon, k), Decimal("0")), pos_ust.get((z, bon, k), Decimal("0"))
+            if abs(ist - soll) > _TOLERANZ:
+                melde(Meldung("summe", "lines_vat.csv", f"Positionen des Bons {bon} mit Schluessel {k} ergeben "
+                              f"{ist} statt {soll}", spalte="POS_BRUTTO"))
 
     # Kassenabschluss
     zahlarten: dict[tuple, Decimal] = defaultdict(Decimal)

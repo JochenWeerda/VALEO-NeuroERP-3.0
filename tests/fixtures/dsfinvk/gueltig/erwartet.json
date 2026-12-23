@@ -1,0 +1,13 @@
+{
+  "fall": "gueltig",
+  "beschreibung": "Barverkauf 19 %/7 %, Karte, Storno, Einlage, Entnahme, Abschluss - gueltig",
+  "datensatz": "TSE04-DS-01",
+  "dsfinvk_check": {
+    "valid": true,
+    "codes": []
+  },
+  "vorpruefung": {
+    "bestanden": true,
+    "klassen": []
+  }
+}
