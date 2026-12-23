@@ -15,7 +15,7 @@ on:
     - cron: '41 4 * * 1'
   pull_request:
     paths:
-      - 'app/services/fiscalization/dsfinvk_vorpruefung.py'
+      - 'app/services/fiscalization/dsfinvk_*.py'
       - 'config/dsfinvk/**'
       - 'scripts/dsfinvk_*.py'
       - 'tests/test_dsfinvk_*.py'
@@ -52,7 +52,7 @@ jobs:
           python scripts/dsfinvk_referenz.py --check --zip "$RUNNER_TEMP/dsfinv_k_v_2_4.zip"
           python tools/dsfinvk_check/dsfinvk_check.py validate tests/fixtures/dsfinvk/gueltig --sammlung "$RUNNER_TEMP/dsfinv_k_v_2_4.zip"
       - name: Offline-Pruefungen und Golden Fixtures
-        run: python -m pytest --no-cov --noconftest -p no:cacheprovider -q tests/test_dsfinvk_vorpruefung.py tests/test_dsfinvk_pruefen_cli.py tests/test_dsfinvk_check.py
+        run: python -m pytest --no-cov --noconftest -p no:cacheprovider -q tests/test_dsfinvk_vorpruefung.py tests/test_dsfinvk_pruefen_cli.py tests/test_dsfinvk_check.py tests/test_dsfinvk_export.py
       - name: Echter Export vorhanden?
         if: env.DSFINVK_EXPORT_URL == ''
         run: echo "::notice title=DSFinV-K::Kein Secret DSFINVK_EXPORT_URL - echter Export nicht geprueft, keine TSE-04-Abnahme."

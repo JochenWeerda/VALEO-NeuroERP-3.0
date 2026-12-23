@@ -380,7 +380,7 @@ Vollständiges Inventar aller FastAPI-Endpoint-Module mit Kurzbeschreibung. Besc
 | `portal_lohndienst` | — |
 | `portal_preisspiegel` | PORTAL-PREISSPIEGEL-001 — Getreidekurs-API fuer Kundenportal und Innendienst. |
 | `portal_shop` | Kundenportal Shop API Endpunkte |
-| `pos_dsfinvk` | Compatibility endpoints for provider-backed DSFinV-K exports. |
+| `pos_dsfinvk` | DSFinV-K-Exporte: eigener, anbieterneutraler Export (``/dsfinvk/export-datei``) und der Weg ueber den Provider. |
 | `pos_fiscalization` | — |
 | `pos_gutscheine` | Gutscheine der Kasse: verkaufen, pruefen, auflisten (ADR kasse-neuaufbau-20261221, Schritt K6a). |
 | `pos_kassentag` | Kassentag: oeffnen, Einlage, Entnahme, Tagesabschluss und Kassenjournal (ADR kasse-neuaufbau-20261221, K4). |

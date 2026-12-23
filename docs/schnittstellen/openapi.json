@@ -385265,6 +385265,82 @@
         ]
       }
     },
+    "/api/v1/pos/dsfinvk/export-datei": {
+      "get": {
+        "description": "Abgeschlossene Kassentage im Zeitraum als DSFinV-K-2.4-Export, mit jeder TSE (§ 146a AO).\n\nDer Export wird vor der Auslieferung gegen die amtliche Strukturbeschreibung geprueft; besteht er nicht, kommt\nstatt der Datei eine 422 mit den Meldungen - nie ein fehlerhafter Export.",
+        "operationId": "dsfinvk_export_datei_api_v1_pos_dsfinvk_export_datei_get",
+        "parameters": [
+          {
+            "description": "Erster Buchungstag",
+            "in": "query",
+            "name": "von",
+            "required": true,
+            "schema": {
+              "description": "Erster Buchungstag",
+              "format": "date",
+              "title": "Von",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Letzter Buchungstag",
+            "in": "query",
+            "name": "bis",
+            "required": true,
+            "schema": {
+              "description": "Letzter Buchungstag",
+              "format": "date",
+              "title": "Bis",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Nur diese Kasse (Z_KASSE_ID)",
+            "in": "query",
+            "name": "kasse",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 120,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Nur diese Kasse (Z_KASSE_ID)",
+              "title": "Kasse"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "DSFinV-K-Export 2.4 aus eigenen Kassendaten (anbieterneutral, ZIP)",
+        "tags": [
+          "pos",
+          "dsfinvk"
+        ]
+      }
+    },
     "/api/v1/pos/dsfinvk/status": {
       "get": {
         "operationId": "dsfinvk_status_api_v1_pos_dsfinvk_status_get",

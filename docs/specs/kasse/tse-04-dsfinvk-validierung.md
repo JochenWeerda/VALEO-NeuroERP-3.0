@@ -82,6 +82,30 @@ Ertrag des ersten Laufs: die Fixtures fanden drei Schwächen der ERP-Vorprüfung
 Kopfzeile, Folgefehler bei falscher Feldzahl und eine echte Lücke: fehlten die Positions-Steuerzeilen eines
 Schlüssels ganz, wurde die Summe nicht verglichen. Behoben, je mit Regressionstest.
 
+## Eigener Export (anbieterneutral, Entscheidung des Nutzers 23.12.2026)
+
+„Da das Produkt TSE Anbieter Neutral vertrieben werden soll …“ – der DSFinV-K-Export ist Pflicht des
+Kassensystems, nicht der TSE. VALEO erzeugt ihn deshalb selbst, mit jeder TSE; der Weg über ein DSFinV-K-Produkt eines
+Anbieters bleibt nur als Option.
+
+- `app/services/fiscalization/dsfinvk_export.py`: fachliches Modell (Abschluss, Bon, Position, Zahlung, Signatur,
+  Bezug) → 20 Dateien im amtlichen Format, `index.xml` und DTD byte-genau aus `config/dsfinvk/v2_4/`. Bonwerte
+  kommen aus den gespeicherten Belegen, nur die Abschlusssummen werden gebildet. **Jeder Export wird vor der
+  Ausgabe geprüft; besteht er nicht, wird er nicht ausgeliefert.**
+- `app/services/fiscalization/dsfinvk_quelle.py`: lädt abgeschlossene Kassentage. Leitfaden ist das TSE-Journal:
+  Verkauf, Storno, Retoure (mit `references.csv`), Anfangsbestand, Geldtransit, Privatentnahme, Gutscheinverkauf
+  (`MehrzweckgutscheinKauf`), eingelöster Gutschein (`MehrzweckgutscheinEinloesung`, nicht steuerbar), Abbruch
+  (`AVBelegabbruch`), TSE-Ausfall mit `TSE_TA_FEHLER`. TSE-Angaben aus der gespeicherten Antwort jedes Anbieters.
+- `GET /api/v1/pos/dsfinvk/export-datei?von=&bis=&kasse=`: ZIP; 422 mit den Meldungen statt fehlerhafter Datei,
+  404 ohne abgeschlossenen Kassentag, höchstens ein Jahr.
+- Nachweis: `tests/test_dsfinvk_export.py` (Modell, beide Prüfstrecken) und `tests/test_dsfinvk_export_db.py`
+  (echter Kassentag auf dem Prüfstand: Einlage, Bar- und Kartenverkauf, Retoure, Abbruch, Privatentnahme → besteht
+  beide Prüfstrecken; ohne Steuernummer/USt-IdNr. kein Export).
+
+Grenzen: Steuersätze nur nach Anhang I (19, 7, 10,7, 5,5 %, nicht steuerbar); ein anderer Satz bricht den Export
+ab, statt still zugeordnet zu werden. Das TSE-Zertifikat steht noch nicht in `tse.csv` (`TSE_ZERTIFIKAT_I`); es
+kommt je Anbieter aus der TSS-Abfrage, die bisher nur fiskaly kennt.
+
 ## Testdatensatz `TSE04-DS-01`
 
 `tests/dsfinvk_testdaten.py`: ein Abschluss mit Barverkauf zu 19 % und 7 %, Kartenzahlung, Storno der Kartenzahlung
@@ -110,7 +134,7 @@ Schlüssels ganz, wurde die Summe nicht verglichen. Behoben, je mit Regressionst
 | Version, Werkzeug, Prüfsumme dokumentiert | erledigt (kein Werkzeug vorhanden, Referenz `index.xml`) |
 | Reproduzierbarer Testdatensatz | erledigt (`TSE04-DS-01`) |
 | Offline-Vorprüfung und Regressionstests grün | erledigt |
-| Echter TEST-Export erzeugt und geprüft | **offen**: DSFINVK-DE-Vertrag von fiskaly klären (eigenes, ggf. kostenpflichtiges Produkt; Freigabe des Nutzers). Der Kassenabschluss des Providers sendet bisher nur einen vereinfachten Rumpf und ist nicht gegen die echte API geprüft. |
+| Echter Export erzeugt und geprüft | **erledigt mit eigenem Export** (23.12.2026): ein echter Kassentag auf dem Prüfstand besteht beide Prüfstrecken. Ein fiskaly-DSFINVK-Vertrag ist nach der Entscheidung „anbieterneutral“ nicht nötig. Offen: derselbe Lauf mit Daten aus dem Betrieb (Abnahme) |
 | Prüfbericht mit Export-ID, Zeitraum, Version | nach dem ersten echten Lauf (Artefakt) |
 
 Eine bestandene Vorprüfung ist eine technische Entwicklungsabnahme, keine steuerliche Freigabe, keine

@@ -22,4 +22,6 @@ tests/fixtures/katalog/*.sgml -text
 
 # DSFinV-K-Fixtures (TSE-04): CRLF und amtliche Pruefsummen byte-genau erhalten
 tests/fixtures/dsfinvk/** -text
-config/dsfinvk/** text eol=lf
+config/dsfinvk/**/*.json text eol=lf
+config/dsfinvk/**/index.xml -text
+config/dsfinvk/**/*.dtd -text
