@@ -118,15 +118,25 @@ def _zeitpunkt(wert: Any) -> Optional[datetime]:
     return datetime.fromisoformat(str(wert).replace("Z", "+00:00"))
 
 
-def zertifikat_ablauf(pem: str | None) -> Optional[datetime]:
-    """Ende der Gueltigkeit des TSE-Zertifikats (``notAfter``); ``None`` ohne lesbares Zertifikat."""
-    if not pem:
+def zertifikat_ablauf(zertifikat: str | None) -> Optional[datetime]:
+    """Ende der Gueltigkeit des TSE-Zertifikats (``notAfter``); ``None`` ohne lesbares Zertifikat.
+
+    Nimmt PEM und Base64-DER ohne Kopfzeilen: fiskaly SIGN DE v2 liefert ``certificate`` als nacktes Base64-DER
+    (festgestellt in der TEST-Umgebung am 23.12.2026), andere Anbieter als PEM.
+    """
+    if not zertifikat:
         return None
+    import base64
+    import binascii
+
     from cryptography import x509
 
+    text = zertifikat.strip()
     try:
-        return x509.load_pem_x509_certificate(pem.encode()).not_valid_after_utc
-    except ValueError:
+        if text.startswith("-----BEGIN"):
+            return x509.load_pem_x509_certificate(text.encode()).not_valid_after_utc
+        return x509.load_der_x509_certificate(base64.b64decode(text, validate=True)).not_valid_after_utc
+    except (ValueError, binascii.Error):
         return None
 
 
@@ -151,7 +161,8 @@ def pruefe_tse_export(inhalt: bytes) -> dict[str, Any]:
     except (tarfile.TarError, EOFError) as exc:
         return {"gueltig": False, "fehler": f"kein lesbares TAR: {exc}", "dateien": 0}
     logs = [n for n in namen if n.lower().endswith(".log")]
-    zertifikate = [n for n in namen if n.lower().endswith((".cer", ".crt", ".pem"))]
+    # fiskaly legt die Zertifikatskette als ``<hash>_X509.der`` ab (TEST, 23.12.2026)
+    zertifikate = [n for n in namen if n.lower().endswith((".cer", ".crt", ".pem", ".der"))]
     info = any(n.rsplit("/", 1)[-1].lower() == "info.csv" for n in namen)
     fehler = [text for text, fehlt in (("info.csv fehlt", not info), ("keine Protokolldatei (.log)", not logs),
                                        ("kein Zertifikat", not zertifikate)) if fehlt]
