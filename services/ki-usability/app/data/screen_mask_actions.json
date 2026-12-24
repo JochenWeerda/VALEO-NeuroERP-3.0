@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1103,
+    "actions": 1105,
     "screens_with_actions": 501,
     "domains": 52
   },
@@ -8597,6 +8597,34 @@
       }
     },
     {
+      "id": "mask:crm/customer-360:anrufen",
+      "label": "Anrufen",
+      "description": "Anrufen (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Anrufen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "anrufen",
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/anrufen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.activity.create",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": false,
+        "auditReasonRequired": false,
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:crm/customer-360:anschrift_anlegen",
       "label": "Anschrift anlegen",
       "description": "Anschrift anlegen (crm/customer-360)",
@@ -9652,6 +9680,34 @@
         "command": null,
         "method": null,
         "permission": "belege.bearbeiten",
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:anrufen",
+      "label": "Anrufen",
+      "description": "Anrufen (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Anrufen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "anrufen",
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/anrufen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.activity.create",
+        "forbiddenForAgents": true,
+        "humanApprovalRequired": false,
+        "requiresConfirmation": false,
+        "auditReasonRequired": false,
         "dangerLevel": "safe"
       }
     },

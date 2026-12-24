@@ -43,6 +43,7 @@ export function renderPlanToScreenDefinition(plan: RenderPlan): ScreenDefinition
       serverPagination: table.serverPagination,
       rowRouteTemplate: table.rowRouteTemplate,
       rowDetail: table.rowDetail,
+      map: table.map,
     })),
   }))
 
@@ -72,6 +73,7 @@ export function renderPlanToScreenDefinition(plan: RenderPlan): ScreenDefinition
         serverPagination: table.serverPagination,
         rowRouteTemplate: table.rowRouteTemplate,
         rowDetail: table.rowDetail,
+        map: table.map,
       })),
     actions: plan.actions.map((action) => ({
       key: action.key,

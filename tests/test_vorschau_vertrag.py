@@ -128,6 +128,7 @@ def test_eine_pruefung_mit_zeilensperre_laeuft_in_der_vorschau():
 GEPRUEFT_VORSCHAUFAEHIG = {
     "activities.create_activity_action", "activities.update_activity_action", "activities.delete_activity_action",
     "crm_360.create_activity_action",
+    "crm_360.anrufen_action",  # Vorschau nur preview_activity (tests/test_kunden_anruf.py)
     "feeding_feed_analyses.release_action", "feeding_feed_analyses.reject_action",
     "feeding_feed_analyses.validate_action",
 }

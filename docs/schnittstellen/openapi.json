@@ -2885,6 +2885,17 @@
               }
             ],
             "title": "Validationerrors"
+          },
+          "waehlUri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waehluri"
           }
         },
         "required": [
@@ -64174,6 +64185,17 @@
       "EinkaufAngebotOut": {
         "additionalProperties": true,
         "properties": {
+          "anfrageId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anfrageid"
+          },
           "angebotNummer": {
             "anyOf": [
               {
@@ -64195,6 +64217,28 @@
               }
             ],
             "title": "Artikel"
+          },
+          "bemerkungen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkungen"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
           },
           "gueltigBis": {
             "anyOf": [
@@ -64218,6 +64262,17 @@
             ],
             "title": "Id"
           },
+          "incoterms": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incoterms"
+          },
           "lieferant": {
             "anyOf": [
               {
@@ -64228,6 +64283,46 @@
               }
             ],
             "title": "Lieferant"
+          },
+          "lieferantId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferantid"
+          },
+          "lieferzeit": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferzeit"
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Menge"
+          },
+          "mindestabnahme": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mindestabnahme"
           },
           "preis": {
             "anyOf": [
@@ -64250,6 +64345,28 @@
               }
             ],
             "title": "Status"
+          },
+          "waehrung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waehrung"
+          },
+          "zahlungsbedingungen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zahlungsbedingungen"
           }
         },
         "title": "EinkaufAngebotOut",
@@ -64371,6 +64488,17 @@
             ],
             "title": "Avisnummer"
           },
+          "bemerkungen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkungen"
+          },
           "bestellung": {
             "anyOf": [
               {
@@ -64381,6 +64509,28 @@
               }
             ],
             "title": "Bestellung"
+          },
+          "bestellungId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestellungid"
+          },
+          "fahrer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fahrer"
           },
           "geplantesAnlieferDatum": {
             "anyOf": [
@@ -64426,6 +64576,25 @@
             ],
             "title": "Lieferant"
           },
+          "lieferantId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferantid"
+          },
+          "positionen": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Positionen",
+            "type": "array"
+          },
           "status": {
             "anyOf": [
               {
@@ -64436,6 +64605,17 @@
               }
             ],
             "title": "Status"
+          },
+          "telefon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefon"
           }
         },
         "title": "EinkaufAnlieferavisOut",
@@ -103667,6 +103847,59 @@
         "title": "KundenIdentitaet",
         "type": "object"
       },
+      "KundenLeadZeileOut": {
+        "properties": {
+          "angelegt": {
+            "title": "Angelegt",
+            "type": "string"
+          },
+          "ansprechpartner": {
+            "title": "Ansprechpartner",
+            "type": "string"
+          },
+          "firma": {
+            "title": "Firma",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "opportunity": {
+            "title": "Opportunity",
+            "type": "string"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "potenzial": {
+            "title": "Potenzial",
+            "type": "string"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "firma",
+          "ansprechpartner",
+          "quelle",
+          "potenzial",
+          "status",
+          "opportunity",
+          "phase",
+          "angelegt"
+        ],
+        "title": "KundenLeadZeileOut",
+        "type": "object"
+      },
       "KundenLieferungZahlungResponse": {
         "properties": {
           "einzel_sammelversand_avis": {
@@ -104602,6 +104835,54 @@
           "dateiname"
         ],
         "title": "KundenStammblattOut",
+        "type": "object"
+      },
+      "KundenStandortZeileOut": {
+        "properties": {
+          "anschrift": {
+            "title": "Anschrift",
+            "type": "string"
+          },
+          "breite": {
+            "title": "Breite",
+            "type": "string"
+          },
+          "genauigkeit": {
+            "title": "Genauigkeit",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "karte": {
+            "title": "Karte",
+            "type": "string"
+          },
+          "laenge": {
+            "title": "Laenge",
+            "type": "string"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "stand": {
+            "title": "Stand",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "anschrift",
+          "breite",
+          "laenge",
+          "genauigkeit",
+          "quelle",
+          "stand",
+          "karte"
+        ],
+        "title": "KundenStandortZeileOut",
         "type": "object"
       },
       "KundenVersandResponse": {
@@ -276364,6 +276645,71 @@
         ]
       }
     },
+    "/api/v1/crm/customers/{customer_id}/actions/anrufen": {
+      "post": {
+        "description": "Waehlt eine beim Kunden hinterlegte Nummer und protokolliert den Anruf als Aktivitaet \"Anruf\".\n\nDer Server waehlt nicht selbst: er gibt ``waehlUri`` (``tel:``) zurueck, die Maske uebergibt sie der am Arbeitsplatz\nregistrierten Telefonie (TAPI/Softphone). Eine nicht hinterlegte Nummer wird abgewiesen.",
+        "operationId": "anrufen_action_api_v1_crm_customers__customer_id__actions_anrufen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kunden anrufen und den Anruf protokollieren (ActionRuntime)",
+        "tags": [
+          "crm",
+          "customers",
+          "360",
+          "crm",
+          "customers",
+          "actions"
+        ]
+      }
+    },
     "/api/v1/crm/customers/{customer_id}/actions/create_activity": {
       "post": {
         "description": "ActionRuntime-Endpoint für 'create_activity'.\n\nUnterstützt _mode: execute | dryRun | validate | propose.\n- validate / dryRun: validiert Payload, schreibt nichts.\n- propose: gibt vorausgefüllten Payload-Vorschlag zurück.\n- execute: legt Aktivität an, schreibt Audit-Log-Eintrag.",
@@ -276426,6 +276772,58 @@
           "crm",
           "customers",
           "actions"
+        ]
+      }
+    },
+    "/api/v1/crm/customers/{customer_id}/leads": {
+      "get": {
+        "description": "Leads, die fuer diesen Kunden qualifiziert wurden; Lead und Opportunity im Mandanten.",
+        "operationId": "customer_leads_api_v1_crm_customers__customer_id__leads_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KundenLeadZeileOut"
+                  },
+                  "title": "Response Customer Leads Api V1 Crm Customers  Customer Id  Leads Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Leads der Kundenakte (als Opportunity qualifiziert)",
+        "tags": [
+          "customer-master-profile"
         ]
       }
     },
@@ -277929,6 +278327,58 @@
           }
         ],
         "summary": "Kundenstammblatt als PDF (Akte drucken)",
+        "tags": [
+          "customer-master-profile"
+        ]
+      }
+    },
+    "/api/v1/crm/customers/{customer_id}/standort": {
+      "get": {
+        "description": "Anschrift und Koordinaten (``kunden_geo``); ohne Geokodierung bleibt der Standort \"nicht geokodiert\".",
+        "operationId": "customer_standort_api_v1_crm_customers__customer_id__standort_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KundenStandortZeileOut"
+                  },
+                  "title": "Response Customer Standort Api V1 Crm Customers  Customer Id  Standort Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Standort und Geodaten der Kundenakte",
         "tags": [
           "customer-master-profile"
         ]

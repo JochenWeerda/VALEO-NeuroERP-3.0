@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-24
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-24T06:52:55Z'
+generated_at: '2026-12-24T19:09:21Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -840,9 +840,11 @@ domains:
     - kaeufer_klassifikator
     - kaeufer_signal_service
     - kaeufergruppe
+    - kunden_anruf
     - kunden_backfill
     - kunden_dossier
     - kunden_geocode_service
+    - kunden_leads_standort
     - kunden_merge
     - kunden_stammblatt
     - kunden_unterlagen
@@ -2544,8 +2546,8 @@ domains:
 mapping_stats:
   frontend_routes_total: 1175
   frontend_routes_mapped: 1175
-  backend_services_total: 409
-  backend_services_mapped: 409
+  backend_services_total: 411
+  backend_services_mapped: 411
   backend_endpoints_total: 512
   backend_endpoints_mapped: 512
 unmapped:

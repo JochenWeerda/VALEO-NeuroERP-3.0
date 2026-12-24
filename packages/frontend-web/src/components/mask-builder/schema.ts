@@ -260,6 +260,18 @@ export interface ScreenTableDefinition {
    * `false` schaltet es ab.
    */
   rowDetail?: { fields?: ScreenRowDetailField[] } | false
+  /**
+   * Karte der Zeilen (24.12.2026): Punkte aus den Feldern fuer Breite/Laenge; OpenStreetMap laedt erst auf Klick.
+   * Zeilen ohne gueltige Koordinaten fehlen auf der Karte, bleiben aber in der Tabelle.
+   */
+  map?: ScreenTableMap
+}
+
+export interface ScreenTableMap {
+  latField: string
+  lonField: string
+  labelField?: string
+  descriptionField?: string
 }
 
 export interface ScreenRowDetailField {

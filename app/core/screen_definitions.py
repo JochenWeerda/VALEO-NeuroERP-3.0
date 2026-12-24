@@ -631,6 +631,7 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
     _psm_sachkunde_register(definition)
     _ki_zusammenfassung_register(definition)
     _unterlagen_register(definition)
+    _leads_standort_register(definition)
     # Sprung in die offenen Posten dieses Kunden (CRM-Paritaet M4, 23.12.2026): die OP-Liste uebernimmt den
     # Kundenfilter aus der Adresszeile (listExperience.urlFilters) und zeigt ihn als entfernbaren Filterchip.
     definition["actions"].append({
@@ -657,6 +658,19 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
         "permission": "belege.bearbeiten", "zone": "header", "localEffect": "navigation",
         "navigationRoute": "/belege/sales_order/neu?uebernahme=customer_id&uebernahmeId={entity_id}"
                            "&uebernahmeLabel={entity.firma}"})
+    # Waehlen mit Kontaktprotokoll (24.12.2026): der Server prueft, dass die Nummer beim Kunden hinterlegt ist,
+    # protokolliert den Anruf als Aktivitaet und gibt eine tel:-Adresse zurueck; gewaehlt wird ueber die am
+    # Arbeitsplatz registrierte Telefonie (TAPI/Softphone). Gespraechsinhalt: Transkript-Weg oder Notiz.
+    definition["actions"].append({
+        "key": "anrufen", "label": "Anrufen", "kind": "secondary", "dangerLevel": "safe",
+        "permission": "crm.activity.create", "zone": "header", "requiresIdempotencyKey": True,
+        "forbiddenForAgents": True,
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/anrufen", "method": "POST",
+        "requiresConfirmation": False, "humanApprovalRequired": False, "auditReasonRequired": False,
+        "inputFields": [
+            {"key": "nummer", "label": "Nummer", "type": "text",
+             "helpText": "leer = erste hinterlegte Nummer (Zentrale); nur hinterlegte Nummern werden gewaehlt"},
+            {"key": "notiz", "label": "Notiz", "type": "textarea"}]})
     from app.core.customer_master_profile import apply_customer_master_profile
     apply_customer_master_profile(definition)
     return definition
@@ -730,6 +744,45 @@ def _ki_zusammenfassung_register(definition: dict[str, Any]) -> None:
                         {"key": "art", "label": "Art", "width": 110, "filterable": True},
                         {"key": "aussage", "label": "Aussage", "width": 640},
                     ]}],
+    })
+
+
+def _leads_standort_register(definition: dict[str, Any]) -> None:
+    """Register "Leads und Standort" der Kundenakte (M4 CRM-Paritaet, 24.12.2026): als Opportunity dieses Kunden
+    qualifizierte Leads und die Geodaten (Anschrift, Koordinaten aus kunden_geo); app/services/kunden_leads_standort.py.
+    """
+    definition["dataSources"].append({"key": "leads", "endpoint": "/api/v1/crm/customers/{entity_id}/leads",
+                                      "pageSize": 200})
+    definition["dataSources"].append({"key": "standort", "endpoint": "/api/v1/crm/customers/{entity_id}/standort",
+                                      "pageSize": 1})
+    definition["tabs"].append({
+        "key": "leads_standort", "label": "Leads und Standort", "lazy": True, "keepAlive": True,
+        "tables": [
+            {"key": "leads", "label": "Leads", "dataSourceKey": "leads", "serverPagination": False, "pageSize": 200,
+             "virtualized": False, "rowHeight": 44, "rowRouteTemplate": "/crm/lead/{id}",
+             "columns": [
+                 {"key": "firma", "label": "Firma", "width": 200, "sortable": True, "filterable": True},
+                 {"key": "ansprechpartner", "label": "Ansprechpartner", "width": 160},
+                 {"key": "quelle", "label": "Quelle", "width": 120, "filterable": True},
+                 {"key": "potenzial", "label": "Potenzial", "width": 120},
+                 {"key": "status", "label": "Status", "width": 120, "filterable": True},
+                 {"key": "opportunity", "label": "Opportunity", "width": 200},
+                 {"key": "phase", "label": "Phase", "width": 120},
+                 {"key": "angelegt", "label": "Angelegt", "width": 110, "sortable": True},
+             ]},
+            {"key": "standort", "label": "Standort", "dataSourceKey": "standort", "serverPagination": False,
+             "pageSize": 1, "virtualized": False, "rowHeight": 44,
+             # Karte des Standorts (OpenStreetMap erst auf Klick); ohne Koordinaten keine Karte.
+             "map": {"latField": "breite", "lonField": "laenge", "labelField": "anschrift"},
+             "columns": [
+                 {"key": "anschrift", "label": "Anschrift", "width": 260},
+                 {"key": "breite", "label": "Breite", "width": 110},
+                 {"key": "laenge", "label": "Laenge", "width": 110},
+                 {"key": "genauigkeit", "label": "Genauigkeit", "width": 130},
+                 {"key": "quelle", "label": "Quelle", "width": 140},
+                 {"key": "stand", "label": "Geokodiert am", "width": 120},
+             ]},
+        ],
     })
 
 

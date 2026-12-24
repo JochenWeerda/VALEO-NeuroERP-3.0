@@ -11147,6 +11147,17 @@
           "stubReason": null
         },
         {
+          "key": "anrufen",
+          "label": "Anrufen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "crm.activity.create",
+          "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/anrufen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
           "key": "stammdaten_pflegen",
           "label": "Weitere Stammdaten pflegen",
           "dangerLevel": "high",
@@ -12039,6 +12050,17 @@
           "permission": "belege.bearbeiten",
           "commandEndpoint": null,
           "method": null,
+          "stubReason": null
+        },
+        {
+          "key": "anrufen",
+          "label": "Anrufen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "crm.activity.create",
+          "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/anrufen",
+          "method": "POST",
           "stubReason": null
         },
         {
@@ -17484,7 +17506,7 @@
     },
     {
       "mask_id": "finance/bank-stamm",
-      "title": "Bank stamm",
+      "title": "Bankkonten (Bankstamm)",
       "domain": "finance",
       "process_keys": [],
       "rollout_route": "/mask-rollout/finance__bank-stamm/:entityId",
@@ -17493,7 +17515,10 @@
       "readiness_url": "/api/v1/masks/finance/bank-stamm/readiness",
       "risk_summary": "low",
       "actions": [],
-      "sensitive_fields": [],
+      "sensitive_fields": [
+        "iban",
+        "bic"
+      ],
       "mcp_tool_ids": [
         "finance.ap_invoice.propose",
         "fibu.open_items.list",
@@ -28057,7 +28082,9 @@
       "readiness_url": "/api/v1/masks/stammdaten/hausbanken/readiness",
       "risk_summary": "low",
       "actions": [],
-      "sensitive_fields": [],
+      "sensitive_fields": [
+        "iban"
+      ],
       "mcp_tool_ids": []
     },
     {

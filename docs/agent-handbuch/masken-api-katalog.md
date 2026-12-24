@@ -543,7 +543,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `finance/audit-trail-liste` | Audit-Trail | finance | niedrig | — | `GET /api/v1/masks/finance/audit-trail-liste/agent-contract` |
 | `finance/bank-abgleich` | Bankabgleich | finance | niedrig | — | `GET /api/v1/masks/finance/bank-abgleich/agent-contract` |
 | `finance/bank-account` | Bankkonto | finance | niedrig | — | `GET /api/v1/masks/finance/bank-account/agent-contract` |
-| `finance/bank-stamm` | Bank stamm | finance | niedrig | — | `GET /api/v1/masks/finance/bank-stamm/agent-contract` |
+| `finance/bank-stamm` | Bankkonten (Bankstamm) | finance | niedrig | — | `GET /api/v1/masks/finance/bank-stamm/agent-contract` |
 | `finance/bankkonto` | Bankkonto | finance | mittel | — | `GET /api/v1/masks/finance/bankkonto/agent-contract` |
 | `finance/buchungserfassung` | Vorgang | finance | niedrig | — | `GET /api/v1/masks/finance/buchungserfassung/agent-contract` |
 | `finance/buchungsimport` | Buchungsimport | finance | niedrig | — | `GET /api/v1/masks/finance/buchungsimport/agent-contract` |
@@ -11079,6 +11079,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `psm_sachkunde` → `/api/v1/crm/customers/{entity_id}/psm-sachkunde`
 - `zusammenfassung` → `/api/v1/crm/customers/{entity_id}/zusammenfassung`
 - `unterlagen` → `/api/v1/crm/customers/{entity_id}/unterlagen`
+- `leads` → `/api/v1/crm/customers/{entity_id}/leads`
+- `standort` → `/api/v1/crm/customers/{entity_id}/standort`
 
 **MCP-Tools (Domäne):**
 
@@ -11119,6 +11121,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `angebot_anlegen` | Angebot anlegen | safe | nein | `—` |
 | `drucken` | Drucken | safe | nein | `—` |
 | `auftrag_anlegen` | Auftrag anlegen | safe | nein | `—` |
+| `anrufen` | Anrufen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/anrufen` |
 | `stammdaten_pflegen` | Weitere Stammdaten pflegen | high | ja | `/api/v1/crm/customers/{entity_id}/master-profile/actions/bearbeiten` |
 
 ---
@@ -11796,6 +11799,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `psm_sachkunde` → `/api/v1/crm/customers/{entity_id}/psm-sachkunde`
 - `zusammenfassung` → `/api/v1/crm/customers/{entity_id}/zusammenfassung`
 - `unterlagen` → `/api/v1/crm/customers/{entity_id}/unterlagen`
+- `leads` → `/api/v1/crm/customers/{entity_id}/leads`
+- `standort` → `/api/v1/crm/customers/{entity_id}/standort`
 
 **MCP-Tools (Domäne):**
 
@@ -11836,6 +11841,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `angebot_anlegen` | Angebot anlegen | safe | nein | `—` |
 | `drucken` | Drucken | safe | nein | `—` |
 | `auftrag_anlegen` | Auftrag anlegen | safe | nein | `—` |
+| `anrufen` | Anrufen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/anrufen` |
 | `stammdaten_pflegen` | Weitere Stammdaten pflegen | high | ja | `/api/v1/crm/customers/{entity_id}/master-profile/actions/bearbeiten` |
 
 ---
@@ -17101,9 +17107,9 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 ---
 
-### `finance/bank-stamm` — Bank stamm
+### `finance/bank-stamm` — Bankkonten (Bankstamm)
 
-**Zweck:** Bank stamm als Stammblatt pflegen.
+**Zweck:** Bankkonto des Mandanten als Stammblatt pflegen.
 
 | | |
 |---|---|
@@ -17115,7 +17121,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Data Sources:**
 
-- `entity` → `/api/v1/finance/abstimmung/nebenbuch/{entity_id}`
+- `entity` → `/api/v1/banken/konten/{entity_id}`
 
 **MCP-Tools (Domäne):**
 
@@ -17125,8 +17131,10 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 **Beispiel-Prompts:**
 
-- Oeffne Bank stamm.
-- Bearbeite Stammdaten.
+- Oeffne das Bankkonto.
+- Welche IBAN hat das Konto?
+
+**Sensible Felder:** `iban, bic`
 
 ---
 
@@ -27782,6 +27790,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 
 - Oeffne Neue Hausbank anlegen.
 - Bearbeite Stammdaten.
+
+**Sensible Felder:** `iban`
 
 ---
 

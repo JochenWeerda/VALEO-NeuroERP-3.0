@@ -3841,7 +3841,7 @@
       "version": "1.0.0"
     },
     "crm/customer-360": {
-      "definition_hash": "14ee5c56474f6006576fc0486bcc803a3225abe9bc00694a7e34c271bc27ec53",
+      "definition_hash": "dd8bb2e1c461adefb21f92476cb5e5ee4eb99963dee724c45c6a80358a14cac1",
       "gates_passed": [
         "A",
         "B",
@@ -4028,7 +4028,7 @@
       "version": "1.0.0"
     },
     "crm/kunden-cockpit": {
-      "definition_hash": "41456457db9966ca182e83657c5835c991dfe0b8e27f2a90d250d98ad7a561c1",
+      "definition_hash": "a47d0eea795912e1481fdbd2368bcdd6e98d900d8345982e363c52125f693e0a",
       "gates_passed": [
         "A",
         "B",
@@ -5633,7 +5633,7 @@
       "version": "1.0.0"
     },
     "finance/bank-stamm": {
-      "definition_hash": "197bdfd37d82bf0916c93e4f498c3a24208cea74753fc74b9869dc7d9042b4b2",
+      "definition_hash": "035cc4158e1460230484a9cbc07d3e561cc111540feee779ad123326e124863f",
       "gates_passed": [
         "A",
         "B",
@@ -7555,7 +7555,7 @@
       "version": "1.0.0"
     },
     "preise/individualpreise": {
-      "definition_hash": "2de5171fc0e019233cbcafce97c159e97a663b16a9a890e8a219d616f299f05f",
+      "definition_hash": "47ae591379802c678849cd6298894b957dfb9a2d4b624170b714f605bb167d66",
       "gates_passed": [
         "A",
         "B",
@@ -7577,7 +7577,7 @@
       "version": "1.0.0"
     },
     "preise/rabattgruppen": {
-      "definition_hash": "de5db6a4e1a32914796320ea5ad878b8bf1452d8d26111627f2e319160f67c4c",
+      "definition_hash": "137fe796b002a5ef9180a1697af7febf0a03471af1dae3aa19ba58b9da7fb0d8",
       "gates_passed": [
         "A",
         "B",
@@ -7588,7 +7588,7 @@
       "version": "1.0.0"
     },
     "preise/zu-abschlaggruppen": {
-      "definition_hash": "e339780cabfba9293cc71970a66582df61efb7c13f813c2f9b1cae885683e464",
+      "definition_hash": "95a4c0d8851d431ed2c0ee45109798f5f0a56e24aaee9ae0ac5cd3a2b8d0fa69",
       "gates_passed": [
         "A",
         "B",
@@ -7674,7 +7674,7 @@
       "version": "1.0.0"
     },
     "produktion/rezepturgruppen": {
-      "definition_hash": "73d4eaa50262f58320a564f01eebb60231966876aee5b219e0e2bc0ee47831d0",
+      "definition_hash": "5765770684714af0aba4c2d41e99746668175904c7b44ebdd939479ab9e73bdd",
       "gates_passed": [
         "A",
         "B",
@@ -8036,7 +8036,7 @@
       "version": "1.0.0"
     },
     "stammdaten/artikel-stoffstrom": {
-      "definition_hash": "d6e26a0a4669033a47fd8282e69b2004d5fa3fbc04fb385c426c6023797c1e40",
+      "definition_hash": "e562dd8e4caabdfe3b0fd47905e4f182a4ecb832dba9eae7a078bf68d4157a8b",
       "gates_passed": [
         "A",
         "B",
@@ -8047,7 +8047,7 @@
       "version": "1.0.0"
     },
     "stammdaten/artikelbestandteile": {
-      "definition_hash": "9dea20cc629df50054894346b4c4c95155b37235e98ca80ed8d41f98e1c4aea1",
+      "definition_hash": "f7babce88f78b89a8350c6ec6bdff8b246e1ae9527d11940f1c63545a4a00c79",
       "gates_passed": [
         "A",
         "B",
@@ -8058,7 +8058,7 @@
       "version": "1.0.0"
     },
     "stammdaten/betriebsstaetten": {
-      "definition_hash": "1647c3ca38a5236f2e66aca1e1e95e16baf61957ed8311230e4eba0bfd968f62",
+      "definition_hash": "36628eea9eac560a3bf5af00a7f1b09bd30bf015e0b830d7c3d2134333a70dcd",
       "gates_passed": [
         "A",
         "B",
@@ -8080,7 +8080,7 @@
       "version": "1.0.0"
     },
     "stammdaten/hausbanken": {
-      "definition_hash": "d4ae88b0b44af2bc9ce1984284522756bd5325c2931ef3581ee21c2b5686571f",
+      "definition_hash": "32180dae0be4301d91116f16e66e9b3080e48d542f67603e83d5d03f3d6b1a73",
       "gates_passed": [
         "A",
         "B",
@@ -8102,7 +8102,7 @@
       "version": "1.0.0"
     },
     "stammdaten/individuelle-artikelnummern": {
-      "definition_hash": "1b2e2e8f3922adf5a8e87640e8c6412ffb053cbca4994cee85b6cc7ba4363f74",
+      "definition_hash": "2ad6ffbffb64bf3709a149eefaa0e8dd3fdfb6b18cfef5118517c77ecc6172eb",
       "gates_passed": [
         "A",
         "B",
@@ -8124,7 +8124,7 @@
       "version": "1.0.0"
     },
     "stammdaten/mengeneinheiten": {
-      "definition_hash": "ba1abfac58eafdf94361beb16a7d3496ab7563286709bdae4d614968351e3313",
+      "definition_hash": "cd34152903c68a93797fd1ce44c7224e2d6b79485d72422287995a485b20fb6f",
       "gates_passed": [
         "A",
         "B",
@@ -8376,7 +8376,7 @@
       "version": "1.0.0"
     },
     "verkauf/auftraege/neu": {
-      "definition_hash": "d0904206559ec8dfc3c841774ec54db6ba2b0fd39ad872b5f5ca758458803c59",
+      "definition_hash": "fb400e04f4b54c87ee250f9d584fb7837d9bf6139415e1f05c4c96e649fe4b6f",
       "gates_passed": [
         "A",
         "B",
@@ -8464,7 +8464,7 @@
       "version": "1.0.0"
     },
     "verkauf/kunde-neu": {
-      "definition_hash": "acdf0dc74b776a1fa69c86f4d726b8a65de290d2729c790f1930257fc6fa1237",
+      "definition_hash": "5ef67b41d822d5adc8e10173b5b656f5ef0f452c3fccd1f75ccb2bf5491e7ebd",
       "gates_passed": [
         "A",
         "B",
@@ -8475,7 +8475,7 @@
       "version": "1.0.0"
     },
     "verkauf/kunden-stamm": {
-      "definition_hash": "c99582a2539d7ed220d80537f8c0adc69bb70b5e0d70effbf35a7227c9205162",
+      "definition_hash": "de34904d49dc6f51d20c03e02d771c1d3ebbdf7bcadcdbcb03c57067ac97c9e2",
       "gates_passed": [
         "A",
         "B",
@@ -8486,7 +8486,7 @@
       "version": "1.0.0"
     },
     "verkauf/kunden-stamm-enhanced": {
-      "definition_hash": "e8b9109bc64d0a1e64aeab87a74debb5f8b0714a7e41c391b67059e3eb387eb7",
+      "definition_hash": "79fb343ea35d356987bcc8b487e7959067a68aa4dc126e18278de3d423312981",
       "gates_passed": [
         "A",
         "B",

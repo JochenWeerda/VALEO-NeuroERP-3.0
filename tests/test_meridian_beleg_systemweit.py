@@ -139,6 +139,22 @@ def test_aenderbarer_bezug_hat_lesbares_gegenstueck(mask_id: str, definition: di
 
 
 _IDENTITAET = {
+    # Feldvertrag (24.12.2026): Kopf aus dem Antwortschema, vorher Platzhalter "id".
+    "finance/bank-stamm": "iban",  # liest Bankkonten statt Nebenbuch-Abstimmung
+    "preise/individualpreise": "artikel_nr",
+    "preise/rabattgruppen": "gruppe_nr",
+    "preise/zu-abschlaggruppen": "gruppe_nr",
+    "produktion/rezepturgruppen": "gruppe_nr",
+    "stammdaten/artikel-stoffstrom": "artikel_nr",
+    "stammdaten/artikelbestandteile": "bestandteil_nr",
+    "stammdaten/betriebsstaetten": "filial_nr",
+    "stammdaten/hausbanken": "bank_nr",
+    "stammdaten/individuelle-artikelnummern": "indiv_artikel_nr",
+    "stammdaten/mengeneinheiten": "einheit_kuerzel",
+    "verkauf/auftraege/neu": "kunden_nr",
+    "verkauf/kunde-neu": "customer_number",
+    "verkauf/kunden-stamm": "kunden_nr",
+    "verkauf/kunden-stamm-enhanced": "customer_number",
     "admin/branches/detail": "name",
     "annahme/labor": "charge",  # Batch 8 (03.11.2026), vorher Platzhalter
     "qualitaet/labor-detail": "charge",

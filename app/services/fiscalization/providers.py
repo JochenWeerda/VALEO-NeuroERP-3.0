@@ -70,6 +70,15 @@ class FiscalProvider(ABC):
     @abstractmethod
     def request_export(self, command: ExportCommand) -> ProviderResult: ...
 
+    def tse_zertifikat(self, tss_id: str) -> Optional[dict[str, str]]:
+        """Seriennummer und Zertifikat der TSE fuer ``tse.csv`` der DSFinV-K (TSE_ZERTIFIKAT_I/II).
+
+        Anbieterneutral: ein Anbieter, der das Zertifikat abfragen kann, ueberschreibt das und liefert
+        ``{"seriennummer": ..., "zertifikat": ...}`` (PEM oder Base64-DER). Ohne Abfrageweg ``None``; der Export
+        nimmt dann das Zertifikat aus der gespeicherten Transaktionsantwort, sofern der Anbieter es dort mitgibt.
+        """
+        return None
+
 
 class _HttpProvider(FiscalProvider):
     def __init__(self, *, timeout: float = 15.0, transport: httpx.BaseTransport | None = None):
@@ -116,6 +125,28 @@ def _zeitpunkt(wert: Any) -> Optional[datetime]:
     if isinstance(wert, (int, float)) or str(wert).isdigit():
         return datetime.fromtimestamp(int(wert), tz=timezone.utc)
     return datetime.fromisoformat(str(wert).replace("Z", "+00:00"))
+
+
+def zertifikat_base64(zertifikat: str | None) -> str:
+    """Zertifikat als Base64 ohne PEM-Kopf und ohne Zeilenumbrueche (DSFinV-K ``TSE_ZERTIFIKAT_I/II``).
+
+    Unlesbares bleibt leer statt halb im Export zu landen; die Vorpruefung meldet dann die fehlende Angabe.
+    """
+    import base64
+    import binascii
+
+    text = (zertifikat or "").strip()
+    if text.startswith("-----BEGIN"):
+        text = "".join(zeile.strip() for zeile in text.splitlines() if zeile.strip() and not zeile.startswith("-----"))
+    else:
+        text = "".join(text.split())
+    if not text:
+        return ""
+    try:
+        base64.b64decode(text, validate=True)
+    except (ValueError, binascii.Error):
+        return ""
+    return text
 
 
 def zertifikat_ablauf(zertifikat: str | None) -> Optional[datetime]:
@@ -386,6 +417,12 @@ class FiskalyProvider(_HttpProvider):
         return {"tss_id": tss_id, "tss_zustand": tss.get("state"), "seriennummer": tss.get("serial_number"),
                 "bsi_zertifizierung": tss.get("bsi_certification_id"),
                 **zertifikat_status(zertifikat_ablauf(tss.get("certificate")), warnung_tage=warnung_tage)}
+
+    def tse_zertifikat(self, tss_id: str) -> Optional[dict[str, str]]:
+        tss = self.tss_lesen(tss_id)
+        if not tss.get("certificate") or not tss.get("serial_number"):
+            return None
+        return {"seriennummer": str(tss["serial_number"]), "zertifikat": str(tss["certificate"])}
 
     def tss_einrichten(self, tss_id: str, client_id: str, seriennummer: str, admin_pin: str) -> dict[str, Any]:
         """Neue TSS bis zum Zustand INITIALIZED mit registriertem Client (Schnellstart SIGN DE v2).

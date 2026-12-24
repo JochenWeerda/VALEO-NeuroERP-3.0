@@ -13806,6 +13806,7 @@
             "app/api/v1/endpoints/crm_reports.py",
             "app/api/v1/endpoints/opportunities.py",
             "app/domains/crm/models.py",
+            "app/services/kunden_leads_standort.py",
             "app/services/mask_rollout_summary_service.py"
           ],
           "written_by": [

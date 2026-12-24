@@ -103,8 +103,15 @@ Anbieters bleibt nur als Option.
   beide Prüfstrecken; ohne Steuernummer/USt-IdNr. kein Export).
 
 Grenzen: Steuersätze nur nach Anhang I (19, 7, 10,7, 5,5 %, nicht steuerbar); ein anderer Satz bricht den Export
-ab, statt still zugeordnet zu werden. Das TSE-Zertifikat steht noch nicht in `tse.csv` (`TSE_ZERTIFIKAT_I`); es
-kommt je Anbieter aus der TSS-Abfrage, die bisher nur fiskaly kennt.
+ab, statt still zugeordnet zu werden.
+
+TSE-Zertifikat in `tse.csv` (24.12.2026, anbieterneutral): `TSE_ZERTIFIKAT_I/II` kommen zuerst aus der gespeicherten
+Transaktionsantwort (`certificate`/`tss_certificate`, falls der Anbieter es mitgibt), sonst von der eingerichteten TSE
+über `FiscalProvider.tse_zertifikat(tss_id)` → `FiscalizationService.tse_zertifikate()` (Seriennummer → Zertifikat).
+Der Standard liefert `None`; fiskaly liest die TSS (`certificate`, Base64-DER). Ein weiterer Anbieter überschreibt nur
+diese Methode. Geschrieben wird Base64 ohne PEM-Kopf und Umbrüche; ein Zertifikat über 2000 Zeichen bricht den Export
+ab statt still gekürzt zu werden. Ohne Antwort des Anbieters bleibt das Feld leer (ergänzend, kein Exportabbruch).
+Nachweis: `tests/test_dsfinvk_tse_zertifikat.py`.
 
 ## Testdatensatz `TSE04-DS-01`
 

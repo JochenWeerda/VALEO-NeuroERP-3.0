@@ -241,9 +241,11 @@ Vollständiges Inventar aller Backend-Service-Module mit Kurzbeschreibung. Besch
 | `kontrakte_adapters` | — |
 | `kontrakte_service` | — |
 | `kontrollkorb` | Lesemodell des Pruefkorbs (FIN-CONTROL-002): Arbeitsliste und Lagebild fuer den Controller. |
+| `kunden_anruf` | Waehlen aus der Kundenakte mit Kontaktprotokoll (M4 CRM-Paritaet, 24.12.2026). |
 | `kunden_backfill` | Phase 2D Schritt 3: Backfill public.kunden -> Domänensatelliten. |
 | `kunden_dossier` | KI-Zusammenfassung der Kundenakte (M4 CRM-Paritaet, 24.12.2026). |
 | `kunden_geocode_service` | Befüllt public.kunden_geo mit präzisen Koordinaten je Kunde. |
+| `kunden_leads_standort` | Register "Leads und Standort" der Kundenakte (M4 CRM-Paritaet, 24.12.2026). |
 | `kunden_merge` | Kunden/Business-Partner-Merge — Dry-Run / Reconciliation (Phase 2A). |
 | `kunden_stammblatt` | Kundenstammblatt als PDF (M4 CRM-Paritaet "Kundenakte drucken", 24.12.2026). |
 | `kunden_unterlagen` | Unterlagen der Kundenakte: ablegen, ansehen, entfernen (M4 CRM-Paritaet, 24.12.2026). |

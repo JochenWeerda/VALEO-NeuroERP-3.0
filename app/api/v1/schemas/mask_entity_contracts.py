@@ -37,6 +37,16 @@ class EinkaufAngebotOut(_MaskEntityOut):
     gueltigBis: Optional[str] = None
     preis: Optional[float] = None
     status: Optional[str] = None
+    anfrageId: Optional[str] = None
+    lieferantId: Optional[str] = None
+    menge: Optional[float] = None
+    einheit: Optional[str] = None
+    waehrung: Optional[str] = None
+    lieferzeit: Optional[Any] = None
+    mindestabnahme: Optional[Any] = None
+    zahlungsbedingungen: Optional[str] = None
+    incoterms: Optional[str] = None
+    bemerkungen: Optional[str] = None
 
 
 class EinkaufAnlieferavisOut(_MaskEntityOut):
@@ -47,6 +57,12 @@ class EinkaufAnlieferavisOut(_MaskEntityOut):
     bestellung: Optional[str] = None
     kennzeichen: Optional[str] = None
     status: Optional[str] = None
+    bestellungId: Optional[str] = None
+    lieferantId: Optional[str] = None
+    fahrer: Optional[str] = None
+    telefon: Optional[str] = None
+    positionen: list[dict[str, Any]] = Field(default_factory=list)
+    bemerkungen: Optional[str] = None
 
 
 class EinkaufAuftragsbestaetigungOut(_MaskEntityOut):
