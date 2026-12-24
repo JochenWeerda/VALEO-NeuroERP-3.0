@@ -1027,6 +1027,8 @@ Befund aus M0-E2E-FULL-UAT: Die native Kundenakte crm/customer-360 bietet Bearbe
 
 Teilschliessung 23.12.2026 (Claude): "Beleg aus dem Register Belege oeffnen" ist scharf - die Tabelle Auftraege der Akte fuehrt ueber `rowRouteTemplate` `/belege/sales_order/{id}` in die Belegmaske. Offen: Drucken, Waehlen/TAPI, Ansprechpartner-Detail, KI-Zusammenfassung, Angebot mit Kundenkontext, Belegkette, Leads/Karte, Unterlagenablage.
 
+Teilschliessung 24.12.2026 (Claude): "KI-Zusammenfassung" ist scharf. Lazy-Register `zusammenfassung` liest `GET /api/v1/crm/customers/{id}/zusammenfassung`: Score/Status/Risiken/Chancen regelbasiert aus den Registern der Akte (`app/services/kunden_dossier.py`), ein eingerichtetes Sprachmodell formuliert nur Text und Hinweise und bekommt nur Kennzahlen (keine Namen/Kontakte). Offen: Waehlen/TAPI, Leads/Karte, Unterlagenablage.
+
 Teilschliessung 24.12.2026 (Claude): "Ansprechpartner im Detail" ist scharf. Die Tabelle Ansprechpartner deklariert `rowDetail`; der Zeilenklick oeffnet das Detailband (Anrede, Vor-/Nachname, Funktion, Abteilung, Telefon 1/2, Mobil, E-Mail). Beide Lesewege (`kunden_ansprechpartner`, `business_partner_contacts`) liefern die Felder; der Zeilenvertrag `CustomerContactRowOut` deklariert sie. Offen: Waehlen/TAPI, KI-Zusammenfassung, Leads/Karte, Unterlagenablage.
 
 Teilschliessung 24.12.2026 (Claude): "Kundenakte drucken" ist scharf. `drucken` ist ein Lesedownload (`crm.read`) von `GET /api/v1/crm/customers/{id}/stammblatt`: Kundenstammblatt-PDF aus Profil und Ansprechpartnern, ohne Bankverbindung (Datenminimierung), bytegleich bei gleichen Daten. Offen: Waehlen/TAPI, Ansprechpartner-Detail, KI-Zusammenfassung, Leads/Karte, Unterlagenablage.

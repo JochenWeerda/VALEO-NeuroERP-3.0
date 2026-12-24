@@ -11077,6 +11077,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `rabatte` → `/api/v1/crm/customers/{entity_id}/tabs/rabatte`
 - `preise` → `/api/v1/crm/customers/{entity_id}/tabs/preise`
 - `psm_sachkunde` → `/api/v1/crm/customers/{entity_id}/psm-sachkunde`
+- `zusammenfassung` → `/api/v1/crm/customers/{entity_id}/zusammenfassung`
 
 **MCP-Tools (Domäne):**
 
@@ -11791,6 +11792,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `rabatte` → `/api/v1/crm/customers/{entity_id}/tabs/rabatte`
 - `preise` → `/api/v1/crm/customers/{entity_id}/tabs/preise`
 - `psm_sachkunde` → `/api/v1/crm/customers/{entity_id}/psm-sachkunde`
+- `zusammenfassung` → `/api/v1/crm/customers/{entity_id}/zusammenfassung`
 
 **MCP-Tools (Domäne):**
 

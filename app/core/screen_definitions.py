@@ -629,6 +629,7 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
         definition.setdefault("agentContract", {}).setdefault("testSelectors", {})["primaryAction"] = "[data-testid='action-bearbeiten']"
     _partnerstamm_pflege(definition)
     _psm_sachkunde_register(definition)
+    _ki_zusammenfassung_register(definition)
     # Sprung in die offenen Posten dieses Kunden (CRM-Paritaet M4, 23.12.2026): die OP-Liste uebernimmt den
     # Kundenfilter aus der Adresszeile (listExperience.urlFilters) und zeigt ihn als entfernbaren Filterchip.
     definition["actions"].append({
@@ -663,6 +664,23 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
 # Tabelle der Kundenakte -> Bereich der Partnerstamm-Pflege (app/api/v1/endpoints/kunden_stamm_pflege.py).
 _PFLEGE_TABELLEN = {"anschriften": "anschrift", "contacts": "ansprechpartner", "cpd": "cpd", "rabatte": "rabatt",
                     "preise": "preis", "chefanweisungen": "anweisung"}
+
+
+def _ki_zusammenfassung_register(definition: dict[str, Any]) -> None:
+    """Register "KI-Zusammenfassung" der Kundenakte (M4 CRM-Paritaet, 24.12.2026): lazy, damit ein Sprachmodell nur
+    beim Oeffnen gefragt wird. Bewertung regelbasiert, Text optional vom Modell (app/services/kunden_dossier.py)."""
+    definition["dataSources"].append({"key": "zusammenfassung",
+                                      "endpoint": "/api/v1/crm/customers/{entity_id}/zusammenfassung", "pageSize": 50})
+    definition["tabs"].append({
+        "key": "zusammenfassung", "label": "KI-Zusammenfassung", "lazy": True, "keepAlive": True,
+        "tables": [{"key": "zusammenfassung", "label": "Zusammenfassung", "dataSourceKey": "zusammenfassung",
+                    "serverPagination": False, "pageSize": 50, "virtualized": False, "rowHeight": 52,
+                    "rowDetail": False,
+                    "columns": [
+                        {"key": "art", "label": "Art", "width": 110, "filterable": True},
+                        {"key": "aussage", "label": "Aussage", "width": 640},
+                    ]}],
+    })
 
 
 def _psm_sachkunde_register(definition: dict[str, Any]) -> None:

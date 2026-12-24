@@ -195,9 +195,19 @@ test.describe('Kundenakte @full', () => {
     await guard.expectNoNewErrors(checkpoint)
   })
 
-  test('KI-Zusammenfassung zum Kunden', async ({ page }) => {
-    test.fixme(true, `${LUECKE}: keine Zusammenfassungsaktion in der Akte`)
-    await page.getByRole('button', { name: 'Zusammenfassung' }).click()
+  test('KI-Zusammenfassung zum Kunden', async ({ page, request }) => {
+    // Teilschliessung 24.12.2026: Register "KI-Zusammenfassung" - regelbasierte Bewertung, Text optional vom Modell.
+    const kunde = await legeKundeAn(request, laufKennung())
+    const guard = new InteractionGuard(page)
+    await oeffneAkte(page, kunde)
+    const checkpoint = guard.checkpoint()
+    await page.getByRole('navigation', { name: 'Abschnitte' }).getByRole('link', { name: 'KI-Zusammenfassung', exact: true }).click()
+    const register = page.getByRole('region', { name: 'KI-Zusammenfassung', exact: true })
+    // Neuer Kunde ohne Auftrag: die Regel schlaegt das Erstgeschaeft vor und nennt ihre Quelle.
+    await expect(register.getByText(/Score \d+ von 100/)).toBeVisible()
+    await expect(register.getByText(/Erstgeschaeft/)).toBeVisible()
+    await expect(register.getByText(/^(regelbasiert|KI)$/)).toBeVisible()
+    await guard.expectNoNewErrors(checkpoint)
   })
 
   test('Angebot aus der Akte mit Kundenkontext anlegen', async ({ page, request }) => {

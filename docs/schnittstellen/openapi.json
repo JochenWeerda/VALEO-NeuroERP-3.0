@@ -103337,6 +103337,29 @@
         "title": "KundenDetail",
         "type": "object"
       },
+      "KundenDossierZeileOut": {
+        "properties": {
+          "art": {
+            "title": "Art",
+            "type": "string"
+          },
+          "aussage": {
+            "title": "Aussage",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "art",
+          "aussage"
+        ],
+        "title": "KundenDossierZeileOut",
+        "type": "object"
+      },
       "KundenEmailVerteilerResponse": {
         "properties": {
           "bezeichnung": {
@@ -279902,6 +279925,58 @@
           "crm",
           "customers",
           "screen-summary"
+        ]
+      }
+    },
+    "/api/v1/crm/customers/{customer_id}/zusammenfassung": {
+      "get": {
+        "description": "Regelbasierte Bewertung aus den Lesewegen der Akte; ein eingerichtetes Sprachmodell formuliert nur den Text.",
+        "operationId": "customer_zusammenfassung_api_v1_crm_customers__customer_id__zusammenfassung_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KundenDossierZeileOut"
+                  },
+                  "title": "Response Customer Zusammenfassung Api V1 Crm Customers  Customer Id  Zusammenfassung Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "KI-Zusammenfassung der Kundenakte",
+        "tags": [
+          "customer-master-profile"
         ]
       }
     },
