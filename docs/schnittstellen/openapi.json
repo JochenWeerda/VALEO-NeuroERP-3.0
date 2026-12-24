@@ -104542,6 +104542,25 @@
         "title": "KundenStammAggregatedResponse",
         "type": "object"
       },
+      "KundenStammblattOut": {
+        "properties": {
+          "dateiname": {
+            "title": "Dateiname",
+            "type": "string"
+          },
+          "pdf": {
+            "description": "PDF, Base64-kodiert",
+            "title": "Pdf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pdf",
+          "dateiname"
+        ],
+        "title": "KundenStammblattOut",
+        "type": "object"
+      },
       "KundenVersandResponse": {
         "properties": {
           "dispo_nummer": {
@@ -277664,6 +277683,54 @@
           "crm",
           "customers",
           "screen-summary"
+        ]
+      }
+    },
+    "/api/v1/crm/customers/{customer_id}/stammblatt": {
+      "get": {
+        "description": "Reiner Lesedruck: dasselbe Profil wie die Akte plus Ansprechpartner, ohne Bankverbindung.",
+        "operationId": "customer_stammblatt_api_v1_crm_customers__customer_id__stammblatt_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KundenStammblattOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kundenstammblatt als PDF (Akte drucken)",
+        "tags": [
+          "customer-master-profile"
         ]
       }
     },
