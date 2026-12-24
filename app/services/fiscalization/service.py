@@ -197,6 +197,24 @@ class FiscalizationService:
                     "resttage": None, "hinweis": f"{config['provider']} meldet kein Zertifikat"}
         return provider.zertifikat(config["cash_register_id"], warnung_tage=warnung_tage)
 
+    def tse_zertifikate(self) -> dict[str, str]:
+        """Zertifikate der eingerichteten TSE je Seriennummer fuer den DSFinV-K-Export (anbieterneutral).
+
+        Ergaenzend: ohne Einrichtung oder ohne Antwort des Anbieters leer; der Export nimmt dann, was die
+        gespeicherten Transaktionsantworten mitbringen.
+        """
+        config = self.get_config()
+        tss_id = config.get("cash_register_id")
+        if not config.get("configured") or not tss_id:
+            return {}
+        try:
+            angabe = self._provider(config["provider"]).tse_zertifikat(tss_id)
+        except (FiscalProviderError, FiscalKonfigurationsfehler, ValueError):
+            return {}
+        if not angabe:
+            return {}
+        return {angabe["seriennummer"]: angabe["zertifikat"]}
+
     def kassenmeldung(self) -> dict[str, Any]:
         """Meldedatensatz nach Paragraf 146a Abs. 4 AO fuer ELSTER (Uebermittlung durch den Mandanten)."""
         from app.services.fiscalization.meldung import kassenmeldung
