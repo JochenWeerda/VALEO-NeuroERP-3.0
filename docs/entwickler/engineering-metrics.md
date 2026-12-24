@@ -36,7 +36,7 @@ generated: 2026-12-22
 
 ## Rework-Rate
 
-**165.6 %** der Feature-Commits werden von mindestens einem `fix`/`revert`-Commit gefolgt.
+**62.3 %** aller `feat`-/`fix`-Commits sind Korrekturen (`fix`/`revert`); die Quote ist `fix / (feat + fix)` und bleibt zwischen 0 und 1 (bis 24.12.2026 `fix / feat`, dort 165.6 %).
 
 ### Top Rework-Slices
 
