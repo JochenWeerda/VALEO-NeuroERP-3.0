@@ -1300,6 +1300,8 @@
     "crm/customer-360": {
       "crm.customer.update": [
         [
+          "CRM_ADMIN",
+          "CRM_BEARBEITEN",
           "SALES_ADMIN",
           "SALES_BEARBEITEN",
           "admin"
@@ -1421,6 +1423,8 @@
     "crm/kunden-cockpit": {
       "crm.customer.update": [
         [
+          "CRM_ADMIN",
+          "CRM_BEARBEITEN",
           "SALES_ADMIN",
           "SALES_BEARBEITEN",
           "admin"

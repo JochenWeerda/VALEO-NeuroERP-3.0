@@ -50,3 +50,17 @@ def test_ansprechpartner_haben_ein_detailband_mit_allen_feldern_des_lesewegs():
                       "email"]
     # Jedes Feld des Bands ist im deklarierten Zeilenvertrag des Registers, sonst bliebe es leer.
     assert set(felder) <= set(CustomerContactRowOut.model_fields)
+
+
+def test_unterlagen_register_bietet_ablegen_ansehen_und_entfernen():
+    definition = build_crm_customer_360_screen_definition()
+    tabelle = next(t for tab in definition["tabs"] for t in tab.get("tables", []) if t["key"] == "unterlagen")
+    zeile = {a["key"]: a for a in tabelle["rowActions"]}
+    assert zeile["unterlage_ansehen"]["download"]["endpoint"] == "/api/v1/crm/kunden-unterlagen/{entity_id}/inhalt"
+    assert "commandEndpoint" not in zeile["unterlage_ansehen"]
+    entfernen = zeile["unterlage_entfernen"]
+    assert entfernen["requiresConfirmation"] is True
+    assert [f["key"] for f in entfernen["inputFields"] if f.get("required")] == ["grund"]
+    ablegen = _aktion(definition, "unterlage_ablegen")
+    datei = next(f for f in ablegen["inputFields"] if f["key"] == "inhalt")
+    assert datei["fileContent"] == {"encoding": "base64", "accept": [".pdf"], "maxBytes": 10485760}

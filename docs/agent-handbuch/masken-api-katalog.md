@@ -11078,6 +11078,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `preise` → `/api/v1/crm/customers/{entity_id}/tabs/preise`
 - `psm_sachkunde` → `/api/v1/crm/customers/{entity_id}/psm-sachkunde`
 - `zusammenfassung` → `/api/v1/crm/customers/{entity_id}/zusammenfassung`
+- `unterlagen` → `/api/v1/crm/customers/{entity_id}/unterlagen`
 
 **MCP-Tools (Domäne):**
 
@@ -11113,6 +11114,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `rabatt_anlegen` | Rabatt anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/rabatt_anlegen` |
 | `preis_anlegen` | Preisvereinbarung anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/preis_anlegen` |
 | `psm_sachkunde_hinterlegen` | Sachkundenachweis hinterlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/psm-sachkunde` |
+| `unterlage_ablegen` | Unterlage ablegen | safe | nein | `/api/v1/crm/customers/{entity_id}/unterlagen` |
 | `offene_posten` | Offene Posten | safe | nein | `—` |
 | `angebot_anlegen` | Angebot anlegen | safe | nein | `—` |
 | `drucken` | Drucken | safe | nein | `—` |
@@ -11793,6 +11795,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - `preise` → `/api/v1/crm/customers/{entity_id}/tabs/preise`
 - `psm_sachkunde` → `/api/v1/crm/customers/{entity_id}/psm-sachkunde`
 - `zusammenfassung` → `/api/v1/crm/customers/{entity_id}/zusammenfassung`
+- `unterlagen` → `/api/v1/crm/customers/{entity_id}/unterlagen`
 
 **MCP-Tools (Domäne):**
 
@@ -11828,6 +11831,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `rabatt_anlegen` | Rabatt anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/rabatt_anlegen` |
 | `preis_anlegen` | Preisvereinbarung anlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/preis_anlegen` |
 | `psm_sachkunde_hinterlegen` | Sachkundenachweis hinterlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/psm-sachkunde` |
+| `unterlage_ablegen` | Unterlage ablegen | safe | nein | `/api/v1/crm/customers/{entity_id}/unterlagen` |
 | `offene_posten` | Offene Posten | safe | nein | `—` |
 | `angebot_anlegen` | Angebot anlegen | safe | nein | `—` |
 | `drucken` | Drucken | safe | nein | `—` |

@@ -1,7 +1,7 @@
 # Architecture Index — generiert 2026-12-24
 # Nicht manuell bearbeiten. Prefix-Regeln: config/architecture-domain-prefixes.yaml
 schema_version: 1.1.0
-generated_at: '2026-12-24T05:41:20Z'
+generated_at: '2026-12-24T06:49:16Z'
 generated_by: scripts/generate_architecture_index.py
 prefix_rules: config/architecture-domain-prefixes.yaml
 delivery_ref: docs/architecture/process-kernel/STATUS.md
@@ -845,6 +845,7 @@ domains:
     - kunden_geocode_service
     - kunden_merge
     - kunden_stammblatt
+    - kunden_unterlagen
     - lieferschein_pdf
     - mail_workspace_service
     - milchvieh_crosssell_service
@@ -2542,14 +2543,15 @@ domains:
 mapping_stats:
   frontend_routes_total: 1175
   frontend_routes_mapped: 1175
-  backend_services_total: 408
-  backend_services_mapped: 408
-  backend_endpoints_total: 511
+  backend_services_total: 409
+  backend_services_mapped: 409
+  backend_endpoints_total: 512
   backend_endpoints_mapped: 511
 unmapped:
   frontend_routes: []
   backend_services: []
-  backend_endpoints: []
+  backend_endpoints:
+  - kunden_unterlagen
 status:
   architecture_os_mvp: active
   last_review: 2026-06-27

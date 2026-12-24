@@ -14277,6 +14277,7 @@
             "app/services/gdpr_request_processor.py",
             "app/services/gutschrift_docflow.py",
             "app/services/kunden_merge.py",
+            "app/services/kunden_unterlagen.py",
             "app/services/mcp_execution_service.py",
             "app/services/o2c_chain_service.py",
             "app/services/portal_intelligence_service.py",

@@ -5,7 +5,7 @@ sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1099
+    actions: 1103
     screens_with_actions: 501
     domains: 52
 mcp_write_tools:
@@ -93,11 +93,11 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 578
-  mask_mutations_considered: 513
+  mask_actions_considered: 582
+  mask_mutations_considered: 517
   by_coverage:
     blocked_human_only: 213
-    blocked_unreleased: 255
+    blocked_unreleased: 259
     local_ui: 65
     mapped: 38
     mapped_generic: 1
@@ -2398,6 +2398,26 @@ mappings:
   coverage: blocked_human_only
   notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
     Endpunkt.
+- mask_action_id: mask:crm/customer-360:unterlage_ablegen
+  mask: crm/customer-360
+  domain: crm
+  action_key: unterlage_ablegen
+  label: Unterlage ablegen
+  command_endpoint: /api/v1/crm/customers/{entity_id}/unterlagen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/customer-360:unterlage_entfernen
+  mask: crm/customer-360
+  domain: crm
+  action_key: unterlage_entfernen
+  label: Entfernen
+  command_endpoint: /api/v1/crm/kunden-unterlagen/{entity_id}/actions/entfernen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:crm/dsgvo-anfragen-liste:ablehnen
   mask: crm/dsgvo-anfragen-liste
   domain: crm
@@ -2730,6 +2750,26 @@ mappings:
   coverage: blocked_human_only
   notes: Maske behaelt die Aktion Menschen vor (fuer_agenten_gesperrt); CLI und Maske nutzen denselben
     Endpunkt.
+- mask_action_id: mask:crm/kunden-cockpit:unterlage_ablegen
+  mask: crm/kunden-cockpit
+  domain: crm
+  action_key: unterlage_ablegen
+  label: Unterlage ablegen
+  command_endpoint: /api/v1/crm/customers/{entity_id}/unterlagen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/kunden-cockpit:unterlage_entfernen
+  mask: crm/kunden-cockpit
+  domain: crm
+  action_key: unterlage_entfernen
+  label: Entfernen
+  command_endpoint: /api/v1/crm/kunden-unterlagen/{entity_id}/actions/entfernen
+  command: null
+  mcp_tool_id: null
+  coverage: blocked_unreleased
+  notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
 - mask_action_id: mask:crm/kunden-liste:neu
   mask: crm/kunden-liste
   domain: crm

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1099,
+    "actions": 1103,
     "screens_with_actions": 501,
     "domains": 52
   },
@@ -9003,6 +9003,56 @@
       }
     },
     {
+      "id": "mask:crm/customer-360:unterlage_ablegen",
+      "label": "Unterlage ablegen",
+      "description": "Unterlage ablegen (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Unterlage ablegen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "unterlage_ablegen",
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/unterlagen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": false,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:crm/customer-360:unterlage_entfernen",
+      "label": "Entfernen",
+      "description": "Entfernen (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Entfernen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "unterlage_entfernen",
+        "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/entfernen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
       "id": "mask:crm/dsgvo-anfragen-liste:ablehnen",
       "label": "Ablehnen",
       "description": "Ablehnen (crm/dsgvo-anfragen-liste)",
@@ -10007,6 +10057,56 @@
         "method": "POST",
         "permission": "crm.customer.update",
         "forbiddenForAgents": true,
+        "requiresConfirmation": true,
+        "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:unterlage_ablegen",
+      "label": "Unterlage ablegen",
+      "description": "Unterlage ablegen (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Unterlage ablegen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "unterlage_ablegen",
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/unterlagen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
+        "requiresConfirmation": false,
+        "dangerLevel": "safe"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:unterlage_entfernen",
+      "label": "Entfernen",
+      "description": "Entfernen (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Entfernen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "unterlage_entfernen",
+        "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/entfernen",
+        "navigationRoute": null,
+        "command": null,
+        "method": "POST",
+        "permission": "crm.customer.update",
         "requiresConfirmation": true,
         "dangerLevel": "moderate"
       }

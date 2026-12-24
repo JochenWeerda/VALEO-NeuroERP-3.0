@@ -2306,6 +2306,8 @@ api_router.include_router(warengruppen.router)
 api_router.include_router(funktionale_gruppen.router)  # Plan 15.12.2026, Paket 2.2
 api_router.include_router(artikel_kennungen.router)  # ADR artikelvarianten-katalogquellen-20261215, A1
 api_router.include_router(artikel_pflichtdokumente.router)  # ADR artikelvarianten-katalogquellen-20261215, D1
+from app.api.v1.endpoints import kunden_unterlagen  # noqa: E402
+api_router.include_router(kunden_unterlagen.router)  # M4 CRM-Paritaet: Unterlagen der Kundenakte (24.12.2026)
 api_router.include_router(artikel_vorlagen.router)  # ADR artikelvarianten-katalogquellen-20261215, A2a
 api_router.include_router(artikel_rollen.router)  # ADR artikelvarianten-katalogquellen-20261215, A3
 api_router.include_router(katalog_quellen.router)  # ADR artikelvarianten-katalogquellen-20261215, K1

@@ -326,6 +326,8 @@
   "mask:crm/customer-360:stammdaten_pflegen",
   "mask:crm/customer-360:steuern",
   "mask:crm/customer-360:steuerstatus",
+  "mask:crm/customer-360:unterlage_ablegen",
+  "mask:crm/customer-360:unterlage_entfernen",
   "mask:crm/dsgvo-anfragen-liste:ablehnen",
   "mask:crm/dsgvo-anfragen-liste:pruefen",
   "mask:crm/gdpr-request:delete",
@@ -350,6 +352,8 @@
   "mask:crm/kunden-cockpit:stammdaten_pflegen",
   "mask:crm/kunden-cockpit:steuern",
   "mask:crm/kunden-cockpit:steuerstatus",
+  "mask:crm/kunden-cockpit:unterlage_ablegen",
+  "mask:crm/kunden-cockpit:unterlage_entfernen",
   "mask:crm/lead:bearbeiten",
   "mask:crm/lead:qualifizieren",
   "mask:crm/mail-arbeitsplatz:assign",
@@ -646,7 +650,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 774,
+  "kein_endpunkt": 776,
   "pfadparameter": 16
  }
 }

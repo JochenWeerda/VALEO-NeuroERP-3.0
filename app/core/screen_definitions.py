@@ -630,6 +630,7 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
     _partnerstamm_pflege(definition)
     _psm_sachkunde_register(definition)
     _ki_zusammenfassung_register(definition)
+    _unterlagen_register(definition)
     # Sprung in die offenen Posten dieses Kunden (CRM-Paritaet M4, 23.12.2026): die OP-Liste uebernimmt den
     # Kundenfilter aus der Adresszeile (listExperience.urlFilters) und zeigt ihn als entfernbaren Filterchip.
     definition["actions"].append({
@@ -664,6 +665,55 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
 # Tabelle der Kundenakte -> Bereich der Partnerstamm-Pflege (app/api/v1/endpoints/kunden_stamm_pflege.py).
 _PFLEGE_TABELLEN = {"anschriften": "anschrift", "contacts": "ansprechpartner", "cpd": "cpd", "rabatte": "rabatt",
                     "preise": "preis", "chefanweisungen": "anweisung"}
+
+
+def _unterlagen_register(definition: dict[str, Any]) -> None:
+    """Register "Unterlagen" der Kundenakte (M4 CRM-Paritaet, 24.12.2026): PDF ablegen, ansehen, entfernen.
+    Entfernen blendet aus (Aufbewahrung), die Datei bleibt unveraendert (app/services/kunden_unterlagen.py)."""
+    from app.services.kunden_unterlagen import ARTEN  # noqa: PLC0415
+
+    definition["dataSources"].append({"key": "unterlagen",
+                                      "endpoint": "/api/v1/crm/customers/{entity_id}/unterlagen", "pageSize": 100})
+    definition["tabs"].append({
+        "key": "unterlagen", "label": "Unterlagen", "lazy": True, "keepAlive": True,
+        "tables": [{"key": "unterlagen", "label": "Unterlagen", "dataSourceKey": "unterlagen",
+                    "serverPagination": False, "pageSize": 100, "virtualized": False, "rowHeight": 52,
+                    "rowDetail": False,
+                    "columns": [
+                        {"key": "bezeichnung", "label": "Bezeichnung", "width": 220, "sortable": True},
+                        {"key": "art_anzeige", "label": "Art", "width": 130, "filterable": True},
+                        {"key": "dateiname", "label": "Datei", "width": 200},
+                        {"key": "groesse_kb", "label": "KB", "numeric": True, "width": 80},
+                        {"key": "angelegt_am", "label": "Abgelegt", "renderKind": "date", "width": 110,
+                         "sortable": True},
+                        {"key": "angelegt_von", "label": "Von", "width": 140},
+                    ],
+                    "rowActions": [
+                        {"key": "unterlage_ansehen", "label": "Ansehen", "dangerLevel": "safe",
+                         "permission": "crm.read", "localEffect": "download",
+                         "download": {"endpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/inhalt",
+                                      "contentField": "pdf", "filenameField": "dateiname",
+                                      "mediaType": "application/pdf", "contentEncoding": "base64"}},
+                        {"key": "unterlage_entfernen", "label": "Entfernen", "dangerLevel": "moderate",
+                         "permission": "crm.customer.update",
+                         "commandEndpoint": "/api/v1/crm/kunden-unterlagen/{entity_id}/actions/entfernen",
+                         "method": "POST", "requiresConfirmation": True,
+                         "inputFields": [{"key": "grund", "label": "Grund", "type": "text", "required": True,
+                                          "helpText": "Die Datei bleibt aufbewahrt und wird nur ausgeblendet."}]},
+                    ]}],
+    })
+    definition["actions"].append({
+        "key": "unterlage_ablegen", "label": "Unterlage ablegen", "kind": "secondary", "dangerLevel": "low",
+        "permission": "crm.customer.update", "zone": "header",
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/unterlagen", "method": "POST",
+        "requiresConfirmation": False, "inputFields": [
+            {"key": "art", "label": "Art", "type": "select", "required": True,
+             "options": [{"value": wert, "label": anzeige} for wert, anzeige in ARTEN.items()]},
+            {"key": "bezeichnung", "label": "Bezeichnung", "type": "text", "required": True},
+            {"key": "inhalt", "label": "PDF-Datei", "type": "file", "required": True,
+             "fileContent": {"encoding": "base64", "accept": [".pdf"], "maxBytes": 10485760}},
+            {"key": "dateiname", "label": "Dateiname (Standard: Bezeichnung.pdf)", "type": "text"},
+        ]})
 
 
 def _ki_zusammenfassung_register(definition: dict[str, Any]) -> None:

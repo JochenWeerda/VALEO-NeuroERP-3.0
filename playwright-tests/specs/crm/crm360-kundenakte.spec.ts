@@ -283,8 +283,30 @@ test.describe('Kundenakte @full', () => {
     await page.getByRole('region', { name: 'Leads' }).scrollIntoViewIfNeeded()
   })
 
-  test('Unterlagen ablegen, ansehen und entfernen', async ({ page }) => {
-    test.fixme(true, `${LUECKE}: Register Dokumente zeigt offene Posten, keine Ablage ueber DocFlow`)
-    await page.getByRole('region', { name: 'Dokumente' }).getByRole('button', { name: 'Unterlage ablegen' }).click()
+  test('Unterlagen ablegen, ansehen und entfernen', async ({ page, request }) => {
+    // Teilschliessung 24.12.2026: Register "Unterlagen" - PDF unveraendert abgelegt, Entfernen blendet nur aus.
+    const lauf = laufKennung()
+    const kunde = await legeKundeAn(request, lauf)
+    const pdf = Buffer.from(`%PDF-1.4\n% Pachtvertrag ${lauf}\n%%EOF\n`).toString('base64')
+    const ablage = await request.post(`/api/v1/crm/customers/${kunde.id}/unterlagen`, {
+      headers: kopf(), data: { art: 'vertrag', bezeichnung: `Pachtvertrag ${lauf}`, inhalt: pdf },
+    })
+    expect(ablage.status(), await ablage.text()).toBe(201)
+    const guard = new InteractionGuard(page)
+    await oeffneAkte(page, kunde)
+    const checkpoint = guard.checkpoint()
+    await page.getByRole('navigation', { name: 'Abschnitte' }).getByRole('link', { name: 'Unterlagen', exact: true }).click()
+    const register = page.getByRole('region', { name: 'Unterlagen', exact: true })
+    const zeile = register.getByRole('row').filter({ hasText: `Pachtvertrag ${lauf}` })
+    await expect(zeile).toBeVisible()
+    const [download] = await Promise.all([page.waitForEvent('download'),
+      zeile.getByRole('button', { name: 'Ansehen' }).click()])
+    expect(download.suggestedFilename()).toBe(`Pachtvertrag ${lauf}.pdf`)
+    await zeile.getByRole('button', { name: 'Entfernen' }).click()
+    await page.getByRole('dialog').getByLabel(/Grund/).fill('Testlauf')
+    await page.getByRole('dialog').getByRole('button', { name: 'Weiter' }).click()
+    await page.getByRole('alertdialog').getByRole('button').last().click()
+    await expect(register.getByText(`Pachtvertrag ${lauf}`)).toHaveCount(0)
+    await guard.expectNoNewErrors(checkpoint)
   })
 })
