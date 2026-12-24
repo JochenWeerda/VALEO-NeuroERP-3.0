@@ -69,7 +69,7 @@ class EngMetricsReport:
     slices_with_external_gates: int
     median_cycle_time_hours: Optional[float]
     p90_cycle_time_hours: Optional[float]
-    overall_rework_rate: float           # rework_commits / total feat-commits
+    overall_rework_rate: float           # fix-Commits / (feat- + fix-Commits)
     slices_without_doc_files: int
     agent_commit_counts: dict[str, int]  # owner → commit count (from YAMLs)
     slice_details: list[SliceMetric]
@@ -245,7 +245,9 @@ def compute_report(since: Optional[str] = None) -> EngMetricsReport:
     completed = [d for d in details if "complet" in d.status.lower() or "abgeschlossen" in d.status.lower()]
     ext_gate_count = sum(1 for d in details if d.has_external_gates)
     no_doc_count = sum(1 for d in details if not d.has_doc_files)
-    rework_rate = round(total_rework / total_feat, 3) if total_feat else 0.0
+    # Anteil der Korrekturen an allen feat-/fix-Commits: bleibt zwischen 0 und 1, auch wenn mehr
+    # korrigiert als gebaut wird (fix/feat war ab dem Tag, an dem fixes ueberwogen, groesser als 1).
+    rework_rate = round(total_rework / (total_feat + total_rework), 3) if (total_feat + total_rework) else 0.0
 
     return EngMetricsReport(
         generated_at=datetime.now(timezone.utc).isoformat(),
