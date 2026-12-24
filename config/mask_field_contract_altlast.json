@@ -45,8 +45,6 @@
     "auswertungen/lieferantenbewertung",
     "auswertungen/rohertrag",
     "crm/lieferant",
-    "einkauf/angebot",
-    "einkauf/anlieferavis",
     "fibu/abschluss-checklist",
     "finance/bank-account",
     "finance/bank-stamm",
