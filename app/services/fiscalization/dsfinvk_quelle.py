@@ -12,12 +12,13 @@ from __future__ import annotations
 
 from datetime import date, datetime, time, timezone
 from decimal import Decimal
-from typing import Any, Optional
+from typing import Any, Mapping, Optional
 
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import EntityNotFoundError, ValidationFailedError
+from app.services.fiscalization.providers import zertifikat_base64
 from app.services.fiscalization.dsfinvk_export import (
     Abschluss,
     Bezug,
@@ -72,8 +73,9 @@ def _utc(wert: Optional[datetime], ersatz: datetime) -> datetime:
 
 
 class DsfinvkQuelle:
-    def __init__(self, db: Session, tenant_id: str) -> None:
-        self.db, self.tenant_id = db, tenant_id
+    def __init__(self, db: Session, tenant_id: str, zertifikate: Optional[Mapping[str, str]] = None) -> None:
+        # Zertifikate je TSE-Seriennummer vom Anbieter (FiscalizationService.tse_zertifikate); anbieterneutral.
+        self.db, self.tenant_id, self.zertifikate = db, tenant_id, dict(zertifikate or {})
 
     def abschluesse(self, von: date, bis: date, kasse: Optional[str] = None) -> list[Abschluss]:
         if bis < von:
@@ -115,13 +117,20 @@ class DsfinvkQuelle:
             return None
         if seriennummer not in tses:
             antwort = v["provider_response"] or {}
+            zertifikat = zertifikat_base64(antwort.get("certificate") or antwort.get("tss_certificate")
+                                           or self.zertifikate.get(seriennummer))
+            # TSE_ZERTIFIKAT_I und _II fassen je 1000 Zeichen; ein laengeres Zertifikat wuerde still gekuerzt.
+            if len(zertifikat) > 2000:
+                raise ValidationFailedError(f"Das Zertifikat der TSE {seriennummer} ist laenger als die 2000 Zeichen, "
+                                            "die die DSFinV-K in tse.csv vorsieht.")
             signatur = antwort.get("signature") if isinstance(antwort.get("signature"), dict) else {}
             tses[seriennummer] = Tse(
                 tse_id=len(tses) + 1, seriennummer=seriennummer,
                 signaturalgorithmus=str(signatur.get("algorithm") or antwort.get("signature_algorithm") or ""),
                 zeitformat=str((antwort.get("log") or {}).get("timestamp_format")
                                or antwort.get("signature_timestamp_format") or "unixTime"),
-                oeffentlicher_schluessel=str(signatur.get("public_key") or antwort.get("public_key") or ""))
+                oeffentlicher_schluessel=str(signatur.get("public_key") or antwort.get("public_key") or ""),
+                zertifikat=zertifikat)
         return tses[seriennummer].tse_id
 
     def _signatur(self, nr: int, v: dict[str, Any], tses: dict[str, Tse], ende: datetime) -> Optional[Signatur]:
