@@ -30,6 +30,8 @@ export interface ActionRequest {
 
 export interface ActionResult {
   resourceId?: string
+  /** `tel:`-Adresse, die die Maske nach Erfolg an die Telefonie uebergibt (Aktion `anrufen`). */
+  waehlUri?: string
   actionKey: string
   mode: ActionExecutionMode
   success: boolean

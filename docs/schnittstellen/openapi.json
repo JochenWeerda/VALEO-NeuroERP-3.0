@@ -2885,6 +2885,17 @@
               }
             ],
             "title": "Validationerrors"
+          },
+          "waehlUri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waehluri"
           }
         },
         "required": [
@@ -276204,6 +276215,71 @@
           "360",
           "crm",
           "customers"
+        ]
+      }
+    },
+    "/api/v1/crm/customers/{customer_id}/actions/anrufen": {
+      "post": {
+        "description": "Waehlt eine beim Kunden hinterlegte Nummer und protokolliert den Anruf als Aktivitaet \"Anruf\".\n\nDer Server waehlt nicht selbst: er gibt ``waehlUri`` (``tel:``) zurueck, die Maske uebergibt sie der am Arbeitsplatz\nregistrierten Telefonie (TAPI/Softphone). Eine nicht hinterlegte Nummer wird abgewiesen.",
+        "operationId": "anrufen_action_api_v1_crm_customers__customer_id__actions_anrufen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Body",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActionResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Kunden anrufen und den Anruf protokollieren (ActionRuntime)",
+        "tags": [
+          "crm",
+          "customers",
+          "360",
+          "crm",
+          "customers",
+          "actions"
         ]
       }
     },

@@ -656,6 +656,19 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
         "permission": "belege.bearbeiten", "zone": "header", "localEffect": "navigation",
         "navigationRoute": "/belege/sales_order/neu?uebernahme=customer_id&uebernahmeId={entity_id}"
                            "&uebernahmeLabel={entity.firma}"})
+    # Waehlen mit Kontaktprotokoll (24.12.2026): der Server prueft, dass die Nummer beim Kunden hinterlegt ist,
+    # protokolliert den Anruf als Aktivitaet und gibt eine tel:-Adresse zurueck; gewaehlt wird ueber die am
+    # Arbeitsplatz registrierte Telefonie (TAPI/Softphone). Gespraechsinhalt: Transkript-Weg oder Notiz.
+    definition["actions"].append({
+        "key": "anrufen", "label": "Anrufen", "kind": "secondary", "dangerLevel": "safe",
+        "permission": "crm.activity.create", "zone": "header", "requiresIdempotencyKey": True,
+        "forbiddenForAgents": True,
+        "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/anrufen", "method": "POST",
+        "requiresConfirmation": False, "humanApprovalRequired": False, "auditReasonRequired": False,
+        "inputFields": [
+            {"key": "nummer", "label": "Nummer", "type": "text",
+             "helpText": "leer = erste hinterlegte Nummer (Zentrale); nur hinterlegte Nummern werden gewaehlt"},
+            {"key": "notiz", "label": "Notiz", "type": "textarea"}]})
     from app.core.customer_master_profile import apply_customer_master_profile
     apply_customer_master_profile(definition)
     return definition
