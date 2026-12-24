@@ -11136,6 +11136,17 @@
           "stubReason": null
         },
         {
+          "key": "anrufen",
+          "label": "Anrufen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "crm.activity.create",
+          "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/anrufen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
           "key": "stammdaten_pflegen",
           "label": "Weitere Stammdaten pflegen",
           "dangerLevel": "high",
@@ -12017,6 +12028,17 @@
           "permission": "belege.bearbeiten",
           "commandEndpoint": null,
           "method": null,
+          "stubReason": null
+        },
+        {
+          "key": "anrufen",
+          "label": "Anrufen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "crm.activity.create",
+          "commandEndpoint": "/api/v1/crm/customers/{entity_id}/actions/anrufen",
+          "method": "POST",
           "stubReason": null
         },
         {

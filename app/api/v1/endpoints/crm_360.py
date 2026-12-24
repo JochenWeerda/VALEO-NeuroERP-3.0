@@ -531,6 +531,8 @@ class ActionResult(BaseModel):
     affectedIds: Optional[list[str]] = None
     auditEntryId: Optional[str] = None
     error: Optional[str] = None
+    #: Nur bei ``anrufen``: ``tel:``-Adresse, die die Maske an die Telefonie des Arbeitsplatzes uebergibt.
+    waehlUri: Optional[str] = None
 
 
 def _validate_create_activity(payload: dict[str, Any]) -> list[dict[str, Any]]:
@@ -588,3 +590,67 @@ async def create_activity_action(
     result=execute_activity(db,tenant_id,"create",command)
     return ActionResult(actionKey="create_activity",mode=mode,success=True,
         summary="Aktivitaet angelegt",affectedIds=[result["activity_id"]],auditEntryId=result["auditEntryId"])
+
+
+@router.post(
+    "/{customer_id}/actions/anrufen",
+    response_model=ActionResult,
+    summary="Kunden anrufen und den Anruf protokollieren (ActionRuntime)",
+    tags=["crm", "customers", "actions"], dependencies=SCHREIBEN["CRM"])
+@vorschaufaehig
+async def anrufen_action(
+    customer_id: str,
+    body: dict[str, Any] = Body(...),
+    db: Session = Depends(get_db),
+    tenant_id: str = Depends(get_tenant_id),
+) -> ActionResult:
+    """Waehlt eine beim Kunden hinterlegte Nummer und protokolliert den Anruf als Aktivitaet "Anruf".
+
+    Der Server waehlt nicht selbst: er gibt ``waehlUri`` (``tel:``) zurueck, die Maske uebergibt sie der am Arbeitsplatz
+    registrierten Telefonie (TAPI/Softphone). Eine nicht hinterlegte Nummer wird abgewiesen.
+    """
+    from app.api.v1.endpoints.crm_360_reads import _fetch_customer_tab_items
+    from app.core.business_time import business_now
+    from app.domains.crm.activity_contracts import ActivityCreateCommand
+    from app.services import kunden_anruf
+    from app.services.crm_activity_service import execute_activity, preview_activity
+    from app.services.customer_master_profile_service import read_profile
+    from pydantic import ValidationError
+    body = dict(body)
+    mode = body.pop("_mode", "execute")
+    reason = body.pop("_auditReason", None)
+    key = body.pop("_idempotencyKey", None)
+    if mode not in {"execute", "dryRun", "validate", "propose"} or set(body) - {"nummer", "notiz"}:
+        raise HTTPException(422, "Invalid call action envelope")
+    kunde = _kunde_finden(db, customer_id, tenant_id)
+    if kunde is None:
+        raise HTTPException(404, "Customer not found")
+    profil = read_profile(db, tenant_id, customer_id)
+    _, kontakte = _fetch_customer_tab_items(
+        db, customer_id=str(kunde.get("id") or customer_id), tenant_id=tenant_id, tab_key="contacts",
+        kunden_nr=kunde.get("kunden_nr"), kunden_name=kunde.get("name"), partner_id=kunde.get("business_partner_id"))
+    verfuegbar = kunden_anruf.nummern(profil, kontakte[:200])
+    nummer = kunden_anruf.waehle(verfuegbar, body.get("nummer"))
+    if nummer is None:
+        meldung = ("Die Nummer ist beim Kunden nicht hinterlegt." if (body.get("nummer") or "").strip()
+                   else "Beim Kunden ist keine Telefonnummer hinterlegt.")
+        return ActionResult(actionKey="anrufen", mode=mode, success=False,
+                            validationErrors=[{"field": "nummer", "message": meldung, "severity": "blocking"}])
+    try:
+        command = ActivityCreateCommand(
+            type="call", title=kunden_anruf.betreff(nummer), customer_id=str(kunde["id"]),
+            customer=str(kunde.get("name") or "")[:100], contact_person=nummer.kontakt[:100],
+            date=business_now(), status="completed", description=(body.get("notiz") or None),
+            idempotency_key=key or ("preview" if mode != "execute" else ""), audit_reason=reason)
+    except (ValidationError, ValueError) as error:
+        raise HTTPException(422, "Invalid call parameters") from error
+    uri = kunden_anruf.tel_uri(nummer)
+    if mode != "execute":
+        values = preview_activity(db, tenant_id, "create", command)
+        return ActionResult(actionKey="anrufen", mode=mode, success=True, waehlUri=uri,
+                            summary=f"Waehlt {nummer.nummer} und protokolliert den Anruf",
+                            proposedChanges=[values])
+    result = execute_activity(db, tenant_id, "create", command)
+    return ActionResult(actionKey="anrufen", mode=mode, success=True, waehlUri=uri,
+                        summary=f"{nummer.bezeichnung}: {nummer.nummer} - Anruf protokolliert",
+                        affectedIds=[result["activity_id"]], auditEntryId=result["auditEntryId"])

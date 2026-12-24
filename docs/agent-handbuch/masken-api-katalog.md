@@ -11117,6 +11117,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `angebot_anlegen` | Angebot anlegen | safe | nein | `—` |
 | `drucken` | Drucken | safe | nein | `—` |
 | `auftrag_anlegen` | Auftrag anlegen | safe | nein | `—` |
+| `anrufen` | Anrufen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/anrufen` |
 | `stammdaten_pflegen` | Weitere Stammdaten pflegen | high | ja | `/api/v1/crm/customers/{entity_id}/master-profile/actions/bearbeiten` |
 
 ---
@@ -11832,6 +11833,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `angebot_anlegen` | Angebot anlegen | safe | nein | `—` |
 | `drucken` | Drucken | safe | nein | `—` |
 | `auftrag_anlegen` | Auftrag anlegen | safe | nein | `—` |
+| `anrufen` | Anrufen | safe | nein | `/api/v1/crm/customers/{entity_id}/actions/anrufen` |
 | `stammdaten_pflegen` | Weitere Stammdaten pflegen | high | ja | `/api/v1/crm/customers/{entity_id}/master-profile/actions/bearbeiten` |
 
 ---

@@ -1,6 +1,7 @@
 import { printTable } from '@/lib/export-utils'
 import { prefillDeclaredInputs } from './runtime/resource-response-adapter'
 import { readDownload, saveReadDownload } from './runtime/read-download'
+import { waehle } from './runtime/waehlen'
 /**
  * Generic page wrapper for native ScreenDefinitions (temporary=False).
  * Replaces legacy handcrafted detail pages when a non-temporary SD is available.
@@ -237,6 +238,7 @@ function NativeExistingDetailPage({
     setValidationErrors([])
     const label = schemaQuery.data?.actions?.find((a: { key: string }) => a.key === actionKey)?.label ?? actionKey
     toast({ title: `${label} erfolgreich`, description: result.summary })
+    waehle(result.waehlUri)
     const action = schemaQuery.data?.actions?.find(candidate => candidate.key === actionKey)
     if (action?.download && action.commandEndpoint) {
       try {

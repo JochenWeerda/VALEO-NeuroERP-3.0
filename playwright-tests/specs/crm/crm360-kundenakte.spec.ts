@@ -167,9 +167,31 @@ test.describe('Kundenakte @full', () => {
     await guard.expectNoNewErrors(checkpoint)
   })
 
-  test('Telefonat mit Ansprechpartner waehlen und protokollieren', async ({ page }) => {
-    test.fixme(true, `${LUECKE}: kein Waehl-/TAPI-Kommando; Anrufe nur als generische Aktivitaet Typ "Anruf"`)
-    await page.getByRole('button', { name: 'Anrufen' }).click()
+  test('Telefonat mit Ansprechpartner waehlen und protokollieren', async ({ page, request }) => {
+    // Teilschliessung 24.12.2026: "Anrufen" waehlt eine hinterlegte Nummer ueber tel: (TAPI/Softphone des
+    // Arbeitsplatzes) und protokolliert den Anruf als Aktivitaet in der Akte.
+    const lauf = laufKennung()
+    const kunde = await legeKundeAn(request, lauf)
+    const anlage = await request.post(`/api/v1/crm/customers/${kunde.id}/actions/ansprechpartner_anlegen`, {
+      headers: kopf(),
+      data: { first_name: 'Erika', last_name: `Muster${lauf}`, phone_1: '0491 4711' },
+    })
+    expect(anlage.status(), await anlage.text()).toBe(200)
+    const guard = new InteractionGuard(page)
+    await oeffneAkte(page, kunde)
+    const checkpoint = guard.checkpoint()
+    await page.getByTestId('action-anrufen').click()
+    const dialog = page.getByRole('dialog', { name: 'Anrufen' })
+    await dialog.getByLabel('Notiz', { exact: true }).fill('Liefertermin Saatgut abgestimmt.')
+    const [antwort] = await Promise.all([
+      page.waitForResponse(r => r.url().includes('/actions/anrufen') && r.request().method() === 'POST'),
+      dialog.getByRole('button', { name: 'Weiter' }).click(),
+    ])
+    expect((await antwort.json()).waehlUri).toBe('tel:04914711')
+    await expect(page.getByText('Anrufen erfolgreich').first()).toBeVisible()
+    await page.getByRole('navigation', { name: 'Abschnitte' }).getByRole('link', { name: 'Aktivitaeten', exact: true }).click()
+    await expect(page.getByTestId('table-aktivitaeten')).toContainText(`Anruf an Erika Muster${lauf}`)
+    await guard.expectNoNewErrors(checkpoint)
   })
 
   test('Ansprechpartner im Detail oeffnen', async ({ page, request }) => {
