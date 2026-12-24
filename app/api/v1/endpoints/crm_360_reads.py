@@ -80,7 +80,11 @@ def _fetch_customer_tab_items(
                        COALESCE(vorname, '') AS "firstName",
                        COALESCE(position, '') AS position,
                        COALESCE(email, '') AS email,
-                       COALESCE(telefon1, '') AS phone1
+                       COALESCE(telefon1, '') AS phone1,
+                       COALESCE(anrede, '') AS salutation,
+                       COALESCE(abteilung, '') AS department,
+                       COALESCE(telefon2, '') AS phone2,
+                       COALESCE(mobil, '') AS mobile
                 FROM public.kunden_ansprechpartner
                 WHERE kunden_nr = :kunden_nr
                 ORDER BY prioritaet NULLS LAST, nachname
@@ -98,7 +102,11 @@ def _fetch_customer_tab_items(
                        COALESCE(first_name, '') AS "firstName",
                        COALESCE(position, '') AS position,
                        COALESCE(email, '') AS email,
-                       COALESCE(phone_1, '') AS phone1
+                       COALESCE(phone_1, '') AS phone1,
+                       COALESCE(salutation, '') AS salutation,
+                       COALESCE(department, '') AS department,
+                       COALESCE(phone_2, '') AS phone2,
+                       COALESCE(mobile, '') AS mobile
                 FROM domain_crm.business_partner_contacts
                 WHERE partner_id::text = :pid
                 ORDER BY priority, last_name

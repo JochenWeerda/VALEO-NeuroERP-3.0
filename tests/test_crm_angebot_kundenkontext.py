@@ -38,3 +38,15 @@ def test_akte_springt_mit_dem_kunden_in_die_auftragsanlage_als_einstieg_der_bele
     felder = {feld["key"]: feld for feld in auftrag["creation"]["fields"]}
     assert felder["customer_id"]["type"] == "lookup" and not felder["customer_id"].get("readOnly")
     assert aktion["permission"] == auftrag["creation"]["permission"]
+
+
+def test_ansprechpartner_haben_ein_detailband_mit_allen_feldern_des_lesewegs():
+    from app.api.v1.schemas.crm_customer_tab import CustomerContactRowOut
+
+    definition = build_crm_customer_360_screen_definition()
+    tabelle = next(t for tab in definition["tabs"] for t in tab.get("tables", []) if t["key"] == "contacts")
+    felder = [feld["key"] for feld in tabelle["rowDetail"]["fields"]]
+    assert felder == ["salutation", "firstName", "name", "position", "department", "phone1", "phone2", "mobile",
+                      "email"]
+    # Jedes Feld des Bands ist im deklarierten Zeilenvertrag des Registers, sonst bliebe es leer.
+    assert set(felder) <= set(CustomerContactRowOut.model_fields)

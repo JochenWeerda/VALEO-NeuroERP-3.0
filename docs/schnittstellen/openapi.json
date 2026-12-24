@@ -46148,6 +46148,11 @@
         "additionalProperties": true,
         "description": "Eine Zeile im Register Ansprechpartner.",
         "properties": {
+          "department": {
+            "default": "",
+            "title": "Department",
+            "type": "string"
+          },
           "email": {
             "default": "",
             "title": "Email",
@@ -46162,6 +46167,11 @@
             "title": "Id",
             "type": "string"
           },
+          "mobile": {
+            "default": "",
+            "title": "Mobile",
+            "type": "string"
+          },
           "name": {
             "default": "",
             "title": "Name",
@@ -46172,9 +46182,19 @@
             "title": "Phone1",
             "type": "string"
           },
+          "phone2": {
+            "default": "",
+            "title": "Phone2",
+            "type": "string"
+          },
           "position": {
             "default": "",
             "title": "Position",
+            "type": "string"
+          },
+          "salutation": {
+            "default": "",
+            "title": "Salutation",
             "type": "string"
           }
         },

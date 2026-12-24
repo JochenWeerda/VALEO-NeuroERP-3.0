@@ -31,6 +31,10 @@ class CustomerContactRowOut(BaseSchema):
     position: str = ""
     email: str = ""
     phone1: str = ""
+    salutation: str = ""
+    department: str = ""
+    phone2: str = ""
+    mobile: str = ""
 
 
 class CustomerOrderRowOut(BaseSchema):
