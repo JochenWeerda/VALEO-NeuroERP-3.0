@@ -96,6 +96,56 @@ class KundenDossierZeileOut(BaseModel):
     aussage: str
 
 
+class KundenLeadZeileOut(BaseModel):
+    id: str
+    firma: str
+    ansprechpartner: str
+    quelle: str
+    potenzial: str
+    status: str
+    opportunity: str
+    phase: str
+    angelegt: str
+
+
+class KundenStandortZeileOut(BaseModel):
+    id: str
+    anschrift: str
+    breite: str
+    laenge: str
+    genauigkeit: str
+    quelle: str
+    stand: str
+    karte: str
+
+
+@router.get('/crm/customers/{customer_id}/leads', summary='Leads der Kundenakte (als Opportunity qualifiziert)',
+            response_model=list[KundenLeadZeileOut], dependencies=[Depends(read_role)])
+def customer_leads(customer_id: str, db: Session = Depends(get_db),
+                   tenant_id: str = Depends(get_tenant_id)) -> list[dict[str, str]]:
+    """Leads, die fuer diesen Kunden qualifiziert wurden; Lead und Opportunity im Mandanten."""
+    from app.api.v1.endpoints.crm_360_sql import _kunde_finden
+    from app.services import kunden_leads_standort
+
+    kunde = _kunde_finden(db, customer_id, tenant_id)
+    if kunde is None:
+        raise HTTPException(404, 'Kunde nicht gefunden.')
+    return kunden_leads_standort.leads(db, tenant_id, str(kunde['id']))
+
+
+@router.get('/crm/customers/{customer_id}/standort', summary='Standort und Geodaten der Kundenakte',
+            response_model=list[KundenStandortZeileOut], dependencies=[Depends(read_role)])
+def customer_standort(customer_id: str, db: Session = Depends(get_db),
+                      tenant_id: str = Depends(get_tenant_id)) -> list[dict[str, str]]:
+    """Anschrift und Koordinaten (``kunden_geo``); ohne Geokodierung bleibt der Standort "nicht geokodiert"."""
+    from app.api.v1.endpoints.crm_360_sql import _kunde_finden
+    from app.services import kunden_leads_standort
+
+    profil = read_profile(db, tenant_id, customer_id)
+    kunde = _kunde_finden(db, customer_id, tenant_id)
+    return kunden_leads_standort.standort(db, profil, (kunde or {}).get('kunden_nr'))
+
+
 @router.get('/crm/customers/{customer_id}/zusammenfassung', summary='KI-Zusammenfassung der Kundenakte',
             response_model=list[KundenDossierZeileOut], dependencies=[Depends(read_role)])
 def customer_zusammenfassung(customer_id: str, db: Session = Depends(get_db),

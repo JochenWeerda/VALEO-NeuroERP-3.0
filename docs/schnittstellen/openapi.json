@@ -103678,6 +103678,59 @@
         "title": "KundenIdentitaet",
         "type": "object"
       },
+      "KundenLeadZeileOut": {
+        "properties": {
+          "angelegt": {
+            "title": "Angelegt",
+            "type": "string"
+          },
+          "ansprechpartner": {
+            "title": "Ansprechpartner",
+            "type": "string"
+          },
+          "firma": {
+            "title": "Firma",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "opportunity": {
+            "title": "Opportunity",
+            "type": "string"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "string"
+          },
+          "potenzial": {
+            "title": "Potenzial",
+            "type": "string"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "firma",
+          "ansprechpartner",
+          "quelle",
+          "potenzial",
+          "status",
+          "opportunity",
+          "phase",
+          "angelegt"
+        ],
+        "title": "KundenLeadZeileOut",
+        "type": "object"
+      },
       "KundenLieferungZahlungResponse": {
         "properties": {
           "einzel_sammelversand_avis": {
@@ -104613,6 +104666,54 @@
           "dateiname"
         ],
         "title": "KundenStammblattOut",
+        "type": "object"
+      },
+      "KundenStandortZeileOut": {
+        "properties": {
+          "anschrift": {
+            "title": "Anschrift",
+            "type": "string"
+          },
+          "breite": {
+            "title": "Breite",
+            "type": "string"
+          },
+          "genauigkeit": {
+            "title": "Genauigkeit",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "karte": {
+            "title": "Karte",
+            "type": "string"
+          },
+          "laenge": {
+            "title": "Laenge",
+            "type": "string"
+          },
+          "quelle": {
+            "title": "Quelle",
+            "type": "string"
+          },
+          "stand": {
+            "title": "Stand",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "anschrift",
+          "breite",
+          "laenge",
+          "genauigkeit",
+          "quelle",
+          "stand",
+          "karte"
+        ],
+        "title": "KundenStandortZeileOut",
         "type": "object"
       },
       "KundenVersandResponse": {
@@ -276348,6 +276449,58 @@
         ]
       }
     },
+    "/api/v1/crm/customers/{customer_id}/leads": {
+      "get": {
+        "description": "Leads, die fuer diesen Kunden qualifiziert wurden; Lead und Opportunity im Mandanten.",
+        "operationId": "customer_leads_api_v1_crm_customers__customer_id__leads_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KundenLeadZeileOut"
+                  },
+                  "title": "Response Customer Leads Api V1 Crm Customers  Customer Id  Leads Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Leads der Kundenakte (als Opportunity qualifiziert)",
+        "tags": [
+          "customer-master-profile"
+        ]
+      }
+    },
     "/api/v1/crm/customers/{customer_id}/master-profile": {
       "get": {
         "operationId": "customer_master_profile_api_v1_crm_customers__customer_id__master_profile_get",
@@ -277848,6 +278001,58 @@
           }
         ],
         "summary": "Kundenstammblatt als PDF (Akte drucken)",
+        "tags": [
+          "customer-master-profile"
+        ]
+      }
+    },
+    "/api/v1/crm/customers/{customer_id}/standort": {
+      "get": {
+        "description": "Anschrift und Koordinaten (``kunden_geo``); ohne Geokodierung bleibt der Standort \"nicht geokodiert\".",
+        "operationId": "customer_standort_api_v1_crm_customers__customer_id__standort_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KundenStandortZeileOut"
+                  },
+                  "title": "Response Customer Standort Api V1 Crm Customers  Customer Id  Standort Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Standort und Geodaten der Kundenakte",
         "tags": [
           "customer-master-profile"
         ]
