@@ -1027,7 +1027,9 @@ Befund aus M0-E2E-FULL-UAT: Die native Kundenakte crm/customer-360 bietet Bearbe
 
 Teilschliessung 23.12.2026 (Claude): "Beleg aus dem Register Belege oeffnen" ist scharf - die Tabelle Auftraege der Akte fuehrt ueber `rowRouteTemplate` `/belege/sales_order/{id}` in die Belegmaske. Offen: Drucken, Waehlen/TAPI, Ansprechpartner-Detail, KI-Zusammenfassung, Angebot mit Kundenkontext, Belegkette, Leads/Karte, Unterlagenablage.
 
-Teilschliessung 24.12.2026 (Claude): "Belegkette aus der Akte" ist scharf. `auftrag_anlegen` fuehrt mit demselben Uebernahmeweg nach `/belege/sales_order/neu`; Lieferschein und Rechnung entstehen als Folgebelege des Auftrags (VK-01..VK-05). Offen: Drucken, Waehlen/TAPI, Ansprechpartner-Detail, KI-Zusammenfassung, Leads/Karte, Unterlagenablage.
+Teilschliessung 24.12.2026 (Claude): "Kundenakte drucken" ist scharf. `drucken` ist ein Lesedownload (`crm.read`) von `GET /api/v1/crm/customers/{id}/stammblatt`: Kundenstammblatt-PDF aus Profil und Ansprechpartnern, ohne Bankverbindung (Datenminimierung), bytegleich bei gleichen Daten. Offen: Waehlen/TAPI, Ansprechpartner-Detail, KI-Zusammenfassung, Leads/Karte, Unterlagenablage.
+
+Teilschliessung 24.12.2026 (Claude): "Belegkette aus der Akte" ist scharf. `auftrag_anlegen` fuehrt mit demselben Uebernahmeweg nach `/belege/sales_order/neu`; Lieferschein und Rechnung entstehen als Folgebelege des Auftrags (VK-01..VK-05). Offen damals: Drucken, Waehlen/TAPI, Ansprechpartner-Detail, KI-Zusammenfassung, Leads/Karte, Unterlagenablage.
 
 Teilschliessung 24.12.2026 (Claude): "Angebot mit Kundenkontext" ist scharf. Die Akte bietet `angebot_anlegen` (reiner Sprung, Recht `belege.bearbeiten` wie die Anlage) nach `/belege/sales_offer/neu?uebernahme=customer_id&uebernahmeId={entity_id}&uebernahmeLabel={entity.firma}` - derselbe Uebernahmeweg wie nach der Stammanlage aus dem Beleg; der Kunde ist Eingabe, der Server prueft ihn beim Speichern. Offen: Drucken, Waehlen/TAPI, Ansprechpartner-Detail, KI-Zusammenfassung, Belegkette, Leads/Karte, Unterlagenablage.
 

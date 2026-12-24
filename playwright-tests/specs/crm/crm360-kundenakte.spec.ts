@@ -156,9 +156,15 @@ test.describe('Kundenakte @full', () => {
     expect(anlagen).toEqual([])
   })
 
-  test('Kundenakte drucken', async ({ page }) => {
-    test.fixme(true, `${LUECKE}: keine Druckaktion und keine Druckansicht in crm/customer-360`)
-    await page.getByRole('button', { name: 'Drucken' }).click()
+  test('Kundenakte drucken', async ({ page, request }) => {
+    // Teilschliessung 24.12.2026: "Drucken" laedt das Kundenstammblatt als PDF vom Server (ohne Bankverbindung).
+    const kunde = await legeKundeAn(request, laufKennung())
+    const guard = new InteractionGuard(page)
+    await oeffneAkte(page, kunde)
+    const checkpoint = guard.checkpoint()
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByTestId('action-drucken').click()])
+    expect(download.suggestedFilename()).toBe(`Kundenstammblatt_${kunde.customer_number}.pdf`)
+    await guard.expectNoNewErrors(checkpoint)
   })
 
   test('Telefonat mit Ansprechpartner waehlen und protokollieren', async ({ page }) => {

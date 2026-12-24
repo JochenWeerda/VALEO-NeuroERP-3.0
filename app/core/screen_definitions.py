@@ -629,6 +629,12 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
         "permission": "belege.bearbeiten", "zone": "header", "localEffect": "navigation",
         "navigationRoute": "/belege/sales_offer/neu?uebernahme=customer_id&uebernahmeId={entity_id}"
                            "&uebernahmeLabel={entity.firma}"})
+    # Akte drucken (24.12.2026): reiner Lesedruck als Kundenstammblatt-PDF vom Server, ohne Bankverbindung.
+    definition["actions"].append({
+        "key": "drucken", "label": "Drucken", "kind": "secondary", "dangerLevel": "safe",
+        "permission": "crm.read", "zone": "header", "localEffect": "download",
+        "download": {"endpoint": "/api/v1/crm/customers/{entity_id}/stammblatt", "contentField": "pdf",
+                     "filenameField": "dateiname", "mediaType": "application/pdf", "contentEncoding": "base64"}})
     # Einstieg in die Belegkette mit Kundenkontext (24.12.2026): Auftrag -> Lieferschein -> Rechnung laeuft danach
     # ueber die Folgebelege des Auftrags (Verkauf VK-01..VK-05), nicht ueber weitere Aktionen der Akte.
     definition["actions"].append({

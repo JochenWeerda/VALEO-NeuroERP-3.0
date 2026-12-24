@@ -3841,7 +3841,7 @@
       "version": "1.0.0"
     },
     "crm/customer-360": {
-      "definition_hash": "63fb8af2dc35e8b81f0f980bc56f7bfb3e1497c6c0d56b3d994f753664b7612a",
+      "definition_hash": "0ee6a0a9364bfaf4cc4ac30883ab5a7d7b1155386053624f6c9c0d6ec2133a31",
       "gates_passed": [
         "A",
         "B",
@@ -4028,7 +4028,7 @@
       "version": "1.0.0"
     },
     "crm/kunden-cockpit": {
-      "definition_hash": "460638ba466fc30d1e59c6938e05d5a60df6d825b44c20abfefc67c013b59298",
+      "definition_hash": "c749e0560158cc5e0e019997fe4c4abb43f394d9aee9f6754b9430c24ff7f10c",
       "gates_passed": [
         "A",
         "B",

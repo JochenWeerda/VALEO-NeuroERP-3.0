@@ -1,11 +1,13 @@
 """Staff-only customer master profile and audited update command."""
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
+from datetime import date
 from typing import Any, Literal
 from copy import deepcopy
-from pydantic import ConfigDict, Field, create_model
+from pydantic import BaseModel, ConfigDict, Field, create_model
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
@@ -61,6 +63,31 @@ def command_schema() -> dict[str, Any]:
 @router.get('/crm/customers/{customer_id}/master-profile', summary='Interne Kundenstammdaten abrufen', response_model=CustomerMasterProfileOut, dependencies=[Depends(read_role)])
 def customer_master_profile(customer_id: str, db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id)) -> dict[str, Any]:
     return read_profile(db, tenant_id, customer_id)
+
+
+class KundenStammblattOut(BaseModel):
+    pdf: str = Field(..., description='PDF, Base64-kodiert')
+    dateiname: str
+
+
+@router.get('/crm/customers/{customer_id}/stammblatt', summary='Kundenstammblatt als PDF (Akte drucken)',
+            response_model=KundenStammblattOut, dependencies=[Depends(read_role)])
+def customer_stammblatt(customer_id: str, db: Session = Depends(get_db),
+                        tenant_id: str = Depends(get_tenant_id)) -> KundenStammblattOut:
+    """Reiner Lesedruck: dasselbe Profil wie die Akte plus Ansprechpartner, ohne Bankverbindung."""
+    from app.api.v1.endpoints.crm_360_reads import _fetch_customer_tab_items
+    from app.api.v1.endpoints.crm_360_sql import _kunde_finden
+    from app.services.kunden_stammblatt import dateiname, stammblatt_pdf
+
+    profil = read_profile(db, tenant_id, customer_id)
+    kunde = _kunde_finden(db, customer_id, tenant_id)
+    kontakte: list[dict[str, Any]] = []
+    if kunde is not None:
+        _, kontakte = _fetch_customer_tab_items(
+            db, customer_id=str(kunde.get('id') or customer_id), tenant_id=tenant_id, tab_key='contacts',
+            kunden_nr=kunde.get('kunden_nr'), kunden_name=kunde.get('name'), partner_id=kunde.get('business_partner_id'))
+    pdf = stammblatt_pdf(profil, kontakte[:200], date.today())
+    return KundenStammblattOut(pdf=base64.b64encode(pdf).decode('ascii'), dateiname=dateiname(profil))
 
 
 @router.post('/crm/customers/{customer_id}/master-profile/actions/bearbeiten', summary='Kundenstammdaten versionsgebunden pflegen', response_model=MaskActionResult, dependencies=SCHREIBEN['CRM'])

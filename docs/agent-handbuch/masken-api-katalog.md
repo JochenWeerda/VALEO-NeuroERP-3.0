@@ -11114,6 +11114,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `psm_sachkunde_hinterlegen` | Sachkundenachweis hinterlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/psm-sachkunde` |
 | `offene_posten` | Offene Posten | safe | nein | `—` |
 | `angebot_anlegen` | Angebot anlegen | safe | nein | `—` |
+| `drucken` | Drucken | safe | nein | `—` |
 | `auftrag_anlegen` | Auftrag anlegen | safe | nein | `—` |
 | `stammdaten_pflegen` | Weitere Stammdaten pflegen | high | ja | `/api/v1/crm/customers/{entity_id}/master-profile/actions/bearbeiten` |
 
@@ -11827,6 +11828,7 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 | `psm_sachkunde_hinterlegen` | Sachkundenachweis hinterlegen | safe | nein | `/api/v1/crm/customers/{entity_id}/psm-sachkunde` |
 | `offene_posten` | Offene Posten | safe | nein | `—` |
 | `angebot_anlegen` | Angebot anlegen | safe | nein | `—` |
+| `drucken` | Drucken | safe | nein | `—` |
 | `auftrag_anlegen` | Auftrag anlegen | safe | nein | `—` |
 | `stammdaten_pflegen` | Weitere Stammdaten pflegen | high | ja | `/api/v1/crm/customers/{entity_id}/master-profile/actions/bearbeiten` |
 
