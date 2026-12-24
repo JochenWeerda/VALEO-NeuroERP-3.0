@@ -1,11 +1,11 @@
 schema_version: '1.0'
 slice_id: MCP-MASK-WRITE-PARITY-20261008
-generated_on: '2026-12-23'
+generated_on: '2026-12-24'
 sources:
   screen_mask_actions: services/ki-usability/app/data/screen_mask_actions.json
   mcp_erp_tools: config/mcp_erp_tools.yaml
   action_stats:
-    actions: 1095
+    actions: 1097
     screens_with_actions: 501
     domains: 52
 mcp_write_tools:
@@ -93,12 +93,12 @@ fin_close:
   notes: FIN-CLOSE absichtlich nicht als MCP-Tool. Kein Adapter, kein Scheinabschluss. Bleibt offener
     Fachvertrag ausserhalb Mask-Write-Parität.
 stats:
-  mask_actions_considered: 574
+  mask_actions_considered: 576
   mask_mutations_considered: 513
   by_coverage:
     blocked_human_only: 213
     blocked_unreleased: 255
-    local_ui: 61
+    local_ui: 63
     mapped: 38
     mapped_generic: 1
     mapped_propose_only: 1
@@ -2224,6 +2224,16 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/customer-360:angebot_anlegen
+  mask: crm/customer-360
+  domain: crm
+  action_key: angebot_anlegen
+  label: Angebot anlegen
+  command_endpoint: null
+  command: null
+  coverage: local_ui
+  mcp_tool_id: null
+  notes: Reine Oberflaechenwirkung (localEffect/navigationRoute) ohne Serverwirkung.
 - mask_action_id: mask:crm/customer-360:anschrift_anlegen
   mask: crm/customer-360
   domain: crm
@@ -2535,6 +2545,16 @@ mappings:
   mcp_tool_id: null
   coverage: blocked_unreleased
   notes: MCP-Schreibfähigkeit ohne explizit freigegebene Capability gesperrt.
+- mask_action_id: mask:crm/kunden-cockpit:angebot_anlegen
+  mask: crm/kunden-cockpit
+  domain: crm
+  action_key: angebot_anlegen
+  label: Angebot anlegen
+  command_endpoint: null
+  command: null
+  coverage: local_ui
+  mcp_tool_id: null
+  notes: Reine Oberflaechenwirkung (localEffect/navigationRoute) ohne Serverwirkung.
 - mask_action_id: mask:crm/kunden-cockpit:anschrift_anlegen
   mask: crm/kunden-cockpit
   domain: crm
@@ -6026,5 +6046,5 @@ mappings:
 next_medium_candidates: []
 classification_complete: true
 classification_notes: 'FUHRPARK-TENANT-CE-20261009: Fuhrpark 5× mapped (tenant_id+CE+MCP Isolation); blocked_missing_tenant
-  0. Rest: open_high 4; open_medium 0; blocked_human_only 213; blocked_no_endpoint 0; local_ui 61; FIN-CLOSE
+  0. Rest: open_high 4; open_medium 0; blocked_human_only 213; blocked_no_endpoint 0; local_ui 63; FIN-CLOSE
   blocked_adr_076.'

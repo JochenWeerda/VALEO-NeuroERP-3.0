@@ -646,7 +646,7 @@
   "mask:workspace/letzte-dokumente:remove"
  ],
  "nicht_unterstuetzt": {
-  "kein_endpunkt": 768,
+  "kein_endpunkt": 770,
   "pfadparameter": 16
  }
 }
