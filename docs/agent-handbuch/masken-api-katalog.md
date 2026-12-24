@@ -27785,6 +27785,8 @@ description: ScreenDefinitions mit AgentMaskContract, REST-Endpoints und Actions
 - Oeffne Neue Hausbank anlegen.
 - Bearbeite Stammdaten.
 
+**Sensible Felder:** `iban`
+
 ---
 
 ### `stammdaten/individuelle-artikelnummern` — Neue Zuordnung anlegen

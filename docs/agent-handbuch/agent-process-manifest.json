@@ -28057,7 +28057,9 @@
       "readiness_url": "/api/v1/masks/stammdaten/hausbanken/readiness",
       "risk_summary": "low",
       "actions": [],
-      "sensitive_fields": [],
+      "sensitive_fields": [
+        "iban"
+      ],
       "mcp_tool_ids": []
     },
     {
