@@ -108,7 +108,7 @@ generated: {gen}
 
 ## Rework-Rate
 
-**{rework_pct} %** der Feature-Commits werden von mindestens einem `fix`/`revert`-Commit gefolgt.
+**{rework_pct} %** aller `feat`-/`fix`-Commits sind Korrekturen (`fix`/`revert`).
 
 ### Top Rework-Slices
 
