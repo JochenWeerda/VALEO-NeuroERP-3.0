@@ -53,8 +53,15 @@ vi.mock('@/components/mask-builder/runtime/useActionRuntime', () => ({
   useHumanActionDispatch: () => ({ executeAction: mocks.execute, loadingActionKey: null }),
 }))
 vi.mock('@/components/mask-builder/UniversalMaskRenderer', () => ({
-  UniversalMaskRenderer: ({ onAction }: { onAction: (k: string, p: Record<string, unknown>) => void }) => (
-    <button onClick={() => onAction(mocks.key, mocks.row)}>Zeilenaktion</button>
+  // Die Seite reicht Aktionsfehler als messages an den Renderer; der Mock zeigt sie.
+  UniversalMaskRenderer: ({ onAction, messages }: {
+    onAction: (k: string, p: Record<string, unknown>) => void
+    messages?: { key: string; message: string }[]
+  }) => (
+    <div>
+      <button onClick={() => onAction(mocks.key, mocks.row)}>Zeilenaktion</button>
+      {(messages ?? []).map(m => <p key={m.key}>{m.message}</p>)}
+    </div>
   ),
 }))
 
