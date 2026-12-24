@@ -49,6 +49,7 @@ domains:
     endpoint_prefixes:
       - crm
       - kunden_stamm_pflege
+      - kunden_unterlagen
       - business_partner
       - verkauf
       - sales_
