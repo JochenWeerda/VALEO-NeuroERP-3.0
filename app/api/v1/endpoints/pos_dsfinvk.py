@@ -76,7 +76,8 @@ def dsfinvk_export_datei(
     if (bis - von).days > 366:
         raise HTTPException(status_code=422, detail="Ein Export umfasst hoechstens ein Jahr.")
     try:
-        dateien = erzeugen(DsfinvkQuelle(db, tenant_id).abschluesse(von, bis, kasse))
+        zertifikate = FiscalizationService(db, tenant_id).tse_zertifikate()
+        dateien = erzeugen(DsfinvkQuelle(db, tenant_id, zertifikate).abschluesse(von, bis, kasse))
     except EntityNotFoundError as exc:
         raise HTTPException(status_code=404, detail="Im Zeitraum gibt es keinen abgeschlossenen Kassentag.") from exc
     except ValidationFailedError as exc:
