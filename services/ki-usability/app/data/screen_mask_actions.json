@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "generator": "scripts/generate_screen_action_catalog.py",
   "stats": {
-    "actions": 1095,
+    "actions": 1097,
     "screens_with_actions": 501,
     "domains": 52
   },
@@ -8573,6 +8573,30 @@
       }
     },
     {
+      "id": "mask:crm/customer-360:angebot_anlegen",
+      "label": "Angebot anlegen",
+      "description": "Angebot anlegen (crm/customer-360)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/customer-360",
+      "intent_phrases": [
+        "Angebot anlegen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/customer-360",
+        "actionKey": "angebot_anlegen",
+        "commandEndpoint": null,
+        "navigationRoute": "/belege/sales_offer/neu?uebernahme=customer_id&uebernahmeId={entity_id}&uebernahmeLabel={entity.firma}",
+        "command": null,
+        "method": null,
+        "permission": "belege.bearbeiten",
+        "dangerLevel": "safe"
+      }
+    },
+    {
       "id": "mask:crm/customer-360:anschrift_anlegen",
       "label": "Anschrift anlegen",
       "description": "Anschrift anlegen (crm/customer-360)",
@@ -9531,6 +9555,30 @@
         "permission": "crm.customer.update",
         "requiresConfirmation": false,
         "dangerLevel": "moderate"
+      }
+    },
+    {
+      "id": "mask:crm/kunden-cockpit:angebot_anlegen",
+      "label": "Angebot anlegen",
+      "description": "Angebot anlegen (crm/kunden-cockpit)",
+      "category": "mask-action",
+      "domain": "crm",
+      "mask": "crm/kunden-cockpit",
+      "intent_phrases": [
+        "Angebot anlegen"
+      ],
+      "required_data": [
+        "entity_id"
+      ],
+      "source": {
+        "screenId": "crm/kunden-cockpit",
+        "actionKey": "angebot_anlegen",
+        "commandEndpoint": null,
+        "navigationRoute": "/belege/sales_offer/neu?uebernahme=customer_id&uebernahmeId={entity_id}&uebernahmeLabel={entity.firma}",
+        "command": null,
+        "method": null,
+        "permission": "belege.bearbeiten",
+        "dangerLevel": "safe"
       }
     },
     {

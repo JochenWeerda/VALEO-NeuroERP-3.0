@@ -176,9 +176,17 @@ test.describe('Kundenakte @full', () => {
     await page.getByRole('button', { name: 'Zusammenfassung' }).click()
   })
 
-  test('Angebot aus der Akte mit Kundenkontext anlegen', async ({ page }) => {
-    test.fixme(true, `${LUECKE}: Register Angebote und Belege sind lesend, keine Anlageaktion mit Kundenkontext`)
-    await page.getByRole('button', { name: 'Angebot anlegen' }).click()
+  test('Angebot aus der Akte mit Kundenkontext anlegen', async ({ page, request }) => {
+    // Teilschliessung 24.12.2026: Aktion "Angebot anlegen" springt in die Angebotsanlage, der Kunde ist gesetzt.
+    const kunde = await legeKundeAn(request, laufKennung())
+    const guard = new InteractionGuard(page)
+    await oeffneAkte(page, kunde)
+    const checkpoint = guard.checkpoint()
+    await page.getByTestId('action-angebot_anlegen').click()
+    await expect(page).toHaveURL(new RegExp(`/belege/sales_offer/neu\\?uebernahme=customer_id&uebernahmeId=${kunde.id}&`))
+    // Das Kundenfeld zeigt den Kunden der Akte; gespeichert wird erst in der Belegmaske, der Server prueft den Bezug.
+    await expect(page.getByText(kunde.company_name).first()).toBeVisible()
+    await guard.expectNoNewErrors(checkpoint)
   })
 
   test('Beleg aus dem Register Belege oeffnen', async ({ page, request }) => {

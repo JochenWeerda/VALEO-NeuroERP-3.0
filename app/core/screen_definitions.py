@@ -622,6 +622,13 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
         "key": "offene_posten", "label": "Offene Posten", "kind": "secondary", "dangerLevel": "safe",
         "permission": "finance.read", "zone": "header", "localEffect": "navigation",
         "navigationRoute": "/finance/op-debitoren?kunde={entity_id}&kunde_name={entity.firma}"})
+    # Angebot mit Kundenkontext (CRM-Paritaet M4, 24.12.2026): dieselbe Uebernahme wie nach der Stammanlage aus dem
+    # Beleg (stamm-ruecksprung.ts) - der Kunde ist Eingabe, nicht Vorgabe; der Server prueft ihn beim Speichern.
+    definition["actions"].append({
+        "key": "angebot_anlegen", "label": "Angebot anlegen", "kind": "secondary", "dangerLevel": "safe",
+        "permission": "belege.bearbeiten", "zone": "header", "localEffect": "navigation",
+        "navigationRoute": "/belege/sales_offer/neu?uebernahme=customer_id&uebernahmeId={entity_id}"
+                           "&uebernahmeLabel={entity.firma}"})
     from app.core.customer_master_profile import apply_customer_master_profile
     apply_customer_master_profile(definition)
     return definition
