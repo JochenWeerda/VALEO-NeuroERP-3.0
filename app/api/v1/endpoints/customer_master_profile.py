@@ -90,6 +90,39 @@ def customer_stammblatt(customer_id: str, db: Session = Depends(get_db),
     return KundenStammblattOut(pdf=base64.b64encode(pdf).decode('ascii'), dateiname=dateiname(profil))
 
 
+class KundenDossierZeileOut(BaseModel):
+    id: str
+    art: str
+    aussage: str
+
+
+@router.get('/crm/customers/{customer_id}/zusammenfassung', summary='KI-Zusammenfassung der Kundenakte',
+            response_model=list[KundenDossierZeileOut], dependencies=[Depends(read_role)])
+def customer_zusammenfassung(customer_id: str, db: Session = Depends(get_db),
+                             tenant_id: str = Depends(get_tenant_id)) -> list[dict[str, str]]:
+    """Regelbasierte Bewertung aus den Lesewegen der Akte; ein eingerichtetes Sprachmodell formuliert nur den Text."""
+    from app.api.v1.endpoints.crm_360_reads import _fetch_customer_tab_items
+    from app.api.v1.endpoints.crm_360_sql import _kunde_finden
+    from app.services import kunden_dossier
+    from app.services.llm_gateway import LLMGateway, parse_json_object
+
+    profil = read_profile(db, tenant_id, customer_id)
+    kunde = _kunde_finden(db, customer_id, tenant_id)
+    register: dict[str, list[dict[str, Any]]] = {'dokumente': [], 'auftraege': [], 'aktivitaeten': []}
+    if kunde is not None:
+        for tab in register:
+            _, register[tab] = _fetch_customer_tab_items(
+                db, customer_id=str(kunde.get('id') or customer_id), tenant_id=tenant_id, tab_key=tab,
+                kunden_nr=kunde.get('kunden_nr'), kunden_name=kunde.get('name'),
+                partner_id=kunde.get('business_partner_id'))
+    fakten = kunden_dossier.fakten(profil, register['dokumente'], register['auftraege'], register['aktivitaeten'])
+    regel = kunden_dossier.bewerten(fakten)
+    gateway = LLMGateway(db, tenant_id)
+    dossier = kunden_dossier.mit_sprachmodell(
+        fakten, regel, lambda prompt: gateway.complete_or_none(prompt, max_tokens=400), parse_json_object)
+    return kunden_dossier.zeilen(dossier)
+
+
 @router.post('/crm/customers/{customer_id}/master-profile/actions/bearbeiten', summary='Kundenstammdaten versionsgebunden pflegen', response_model=MaskActionResult, dependencies=SCHREIBEN['CRM'])
 async def edit_customer_master_profile(customer_id: str, request: Request, body: dict[str, Any] = Body(..., json_schema_extra=command_schema()),
                                        db: Session = Depends(get_db), tenant_id: str = Depends(get_tenant_id)) -> MaskActionResult:
