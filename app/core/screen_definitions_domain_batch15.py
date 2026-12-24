@@ -29,6 +29,8 @@ from app.core.stamm_object_page_parent import (
 
 
 _FILTER_LIST_PROMPT = "Filtere die Liste."
+_LABEL_PARTNER_NR = "Partner-Nr."
+_LABEL_PREIS_EUR = "Preis EUR"
 
 def build_einkauf_reports_screen_definition() -> dict[str, Any]:
     cols = [{"key": "id", "label": "Id", "sortable": True, "filterable": True, "width": 160}, {"key": "name", "label": "Name", "sortable": True, "filterable": True, "width": 160}, {"key": "status", "label": "Status", "sortable": True, "filterable": True, "width": 160}, {"key": "updated_at", "label": "Updated At", "sortable": True, "filterable": True, "width": 160}]
@@ -590,15 +592,15 @@ def build_finance_bank_stamm_screen_definition() -> dict[str, Any]:
     return build_stamm_object_page(
         screen_id="finance/bank-stamm",
         domain="finance",
-        title="Bank stamm",
-        subtitle="finance",
-        identity_field="id",
-        data_sources=[stamm_entity_source("/api/v1/finance/abstimmung/nebenbuch/{entity_id}")],
-        tabs=[stamm_kopf_tab([{"key": "id", "label": "Id", "type": "text"}, {"key": "name", "label": "Name", "type": "text"}, {"key": "status", "label": "Status", "type": "text"}, {"key": "updated_at", "label": "Updated At", "type": "text"}])],
+        title="Bankkonten (Bankstamm)",
+        subtitle="Finance / Bankkonten-Stamm",
+        identity_field="iban",
+        data_sources=[stamm_entity_source("/api/v1/banken/konten/{entity_id}")],
+        tabs=[stamm_kopf_tab([{"key": "iban", "label": "IBAN", "type": "text"}, {"key": "bank", "label": "Bank", "type": "text"}, {"key": "bic", "label": "BIC", "type": "text"}, {"key": "waehrung", "label": "Waehrung", "type": "text"}, {"key": "saldo", "label": "Saldo", "type": "number"}, {"key": "status", "label": "Status", "type": "text"}])],
         edit_permission="finance.write",
         no_workflow_reason="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
-        business_purpose="Bank stamm als Stammblatt pflegen.",
-        example_prompts=["Oeffne Bank stamm.", "Bearbeite Stammdaten."],
+        business_purpose="Bankkonto des Mandanten als Stammblatt pflegen.",
+        example_prompts=["Oeffne das Bankkonto.", "Welche IBAN hat das Konto?"],
         test_id="finance-bank-stamm",
     )
 
@@ -1858,7 +1860,7 @@ def build_preise_individualpreise_screen_definition() -> dict[str, Any]:
         subtitle="preise",
         identity_field="artikel_nr",
         data_sources=[stamm_entity_source("/api/v1/preise/individualpreise/{entity_id}")],
-        tabs=[stamm_kopf_tab([{"key": "partner_nr", "label": "Partner-Nr.", "type": "text"}, {"key": "artikel_nr", "label": "Artikel-Nr.", "type": "text"}, {"key": "preis_typ", "label": "Preisart", "type": "text"}, {"key": "preis_eur", "label": "Preis EUR", "type": "number"}, {"key": "gueltig_von", "label": "Gueltig ab", "type": "date"}, {"key": "gueltig_bis", "label": "Gueltig bis", "type": "date"}])],
+        tabs=[stamm_kopf_tab([{"key": "partner_nr", "label": _LABEL_PARTNER_NR, "type": "text"}, {"key": "artikel_nr", "label": "Artikel-Nr.", "type": "text"}, {"key": "preis_typ", "label": "Preisart", "type": "text"}, {"key": "preis_eur", "label": _LABEL_PREIS_EUR, "type": "number"}, {"key": "gueltig_von", "label": "Gueltig ab", "type": "date"}, {"key": "gueltig_bis", "label": "Gueltig bis", "type": "date"}])],
         edit_permission="preise.write",
         creation={
             "endpoint": "/api/v1/preise/individualpreise",
@@ -1869,10 +1871,10 @@ def build_preise_individualpreise_screen_definition() -> dict[str, Any]:
                 {"key": "preis_typ", "label": "Preis-Typ", "type": "select", "required": True,
                  "options": [{"value": "VK", "label": "Verkauf"}, {"value": "EK", "label": "Einkauf"}]},
                 {"key": "artikel_nr", "label": "Artikel-Nr.", "type": "text", "required": True},
-                {"key": "partner_nr", "label": "Partner-Nr.", "type": "text"},
+                {"key": "partner_nr", "label": _LABEL_PARTNER_NR, "type": "text"},
                 {"key": "gueltig_von", "label": "Gueltig von", "type": "date", "required": True},
                 {"key": "gueltig_bis", "label": "Gueltig bis", "type": "date"},
-                {"key": "preis_eur", "label": "Preis EUR", "type": "number", "required": True},
+                {"key": "preis_eur", "label": _LABEL_PREIS_EUR, "type": "number", "required": True},
                 {"key": "mengeneinheit", "label": "Mengeneinheit", "type": "text"},
                 {"key": "staffel_menge", "label": "Staffelmenge", "type": "number"},
                 {"key": "waehrung", "label": "Waehrung", "type": "text"},
@@ -2499,7 +2501,7 @@ def build_stammdaten_individuelle_artikelnummern_screen_definition() -> dict[str
         subtitle="stammdaten",
         identity_field="indiv_artikel_nr",
         data_sources=[stamm_entity_source("/api/v1/artikel/individuelle-nummern/{entity_id}")],
-        tabs=[stamm_kopf_tab([{"key": "indiv_artikel_nr", "label": "Individuelle Nr.", "type": "text"}, {"key": "indiv_bezeichnung", "label": "Bezeichnung", "type": "text"}, {"key": "artikel_nr", "label": "Artikel-Nr.", "type": "text"}, {"key": "partner_nr", "label": "Partner-Nr.", "type": "text"}, {"key": "aktiv", "label": "Aktiv", "type": "boolean"}])],
+        tabs=[stamm_kopf_tab([{"key": "indiv_artikel_nr", "label": "Individuelle Nr.", "type": "text"}, {"key": "indiv_bezeichnung", "label": "Bezeichnung", "type": "text"}, {"key": "artikel_nr", "label": "Artikel-Nr.", "type": "text"}, {"key": "partner_nr", "label": _LABEL_PARTNER_NR, "type": "text"}, {"key": "aktiv", "label": "Aktiv", "type": "boolean"}])],
         edit_permission="stammdaten.write",
         creation={
             "endpoint": "/api/v1/artikel/individuelle-nummern",
@@ -2508,7 +2510,7 @@ def build_stammdaten_individuelle_artikelnummern_screen_definition() -> dict[str
             "defaults": {"partner_typ": "kunden"},
             "fields": [
                 {"key": "artikel_nr", "label": "Artikel-Nr.", "type": "text", "required": True},
-                {"key": "partner_nr", "label": "Partner-Nr.", "type": "text", "required": True},
+                {"key": "partner_nr", "label": _LABEL_PARTNER_NR, "type": "text", "required": True},
                 {"key": "partner_typ", "label": "Partner-Typ", "type": "select",
                  "options": [{"value": "kunden", "label": "Kunden"}, {"value": "lieferanten", "label": "Lieferanten"}]},
                 {"key": "indiv_artikel_nr", "label": "Indiv. Artikel-Nr.", "type": "text", "required": True},
@@ -2758,7 +2760,7 @@ def build_verkauf_dauerauftraege_screen_definition() -> dict[str, Any]:
                      {"key": "artikel_nr", "label": "Artikel-Nr.", "type": "text", "required": True},
                      {"key": "menge", "label": "Menge", "type": "number", "required": True},
                      {"key": "mengeneinheit", "label": "ME", "type": "text"},
-                     {"key": "preis_eur", "label": "Preis EUR", "type": "number"},
+                     {"key": "preis_eur", "label": _LABEL_PREIS_EUR, "type": "number"},
                  ],
                  "tableEditing": {"allowAdd": True, "allowDelete": True}},
             ],

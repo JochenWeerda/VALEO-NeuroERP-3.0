@@ -645,6 +645,8 @@ Felder des Antwortschemas und eine fachliche Kennung. `einkauf/angebot` und `ein
 Konditionen, Fahrzeug, Positionen schon, das Antwortmodell (`mask_entity_contracts.py`) deklariert sie jetzt.
 16 Masken aus `config/mask_field_contract_altlast.json`. Offen: `finance/bank-stamm` ("Bankkonten") liest die
 Nebenbuch-Abstimmung statt des Bankstamms - falscher Leseweg, eigener Schritt.
+24.12.2026 (Claude): `finance/bank-stamm` liest jetzt `/api/v1/banken/konten/{id}` (wie die Route `finance/bankkonto`),
+Kopf IBAN/Bank/BIC/Waehrung/Saldo/Status. Feldvertrag 0 Abweichungen.
 
 ## PSM-ZULASSUNGEN-20261104 — offen (Reservierung aufgehoben 15.12.2026)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in Arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.

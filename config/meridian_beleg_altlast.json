@@ -89,7 +89,6 @@
     "fibu/stammdaten": "id",
     "fibu/zahlungsmeldungen": "id",
     "finance/bank-account": "iban",
-    "finance/bank-stamm": "id",
     "finance/debitoren/new": "debtor_number",
     "futter/einzel": "artikel_nummer",
     "futter/misch": "produkt_code",

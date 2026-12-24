@@ -5633,7 +5633,7 @@
       "version": "1.0.0"
     },
     "finance/bank-stamm": {
-      "definition_hash": "197bdfd37d82bf0916c93e4f498c3a24208cea74753fc74b9869dc7d9042b4b2",
+      "definition_hash": "035cc4158e1460230484a9cbc07d3e561cc111540feee779ad123326e124863f",
       "gates_passed": [
         "A",
         "B",
