@@ -4,7 +4,6 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
-from datetime import date
 from typing import Any, Literal
 from copy import deepcopy
 from pydantic import BaseModel, ConfigDict, Field, create_model
@@ -77,6 +76,7 @@ def customer_stammblatt(customer_id: str, db: Session = Depends(get_db),
     """Reiner Lesedruck: dasselbe Profil wie die Akte plus Ansprechpartner, ohne Bankverbindung."""
     from app.api.v1.endpoints.crm_360_reads import _fetch_customer_tab_items
     from app.api.v1.endpoints.crm_360_sql import _kunde_finden
+    from app.core.business_time import business_today
     from app.services.kunden_stammblatt import dateiname, stammblatt_pdf
 
     profil = read_profile(db, tenant_id, customer_id)
@@ -86,7 +86,7 @@ def customer_stammblatt(customer_id: str, db: Session = Depends(get_db),
         _, kontakte = _fetch_customer_tab_items(
             db, customer_id=str(kunde.get('id') or customer_id), tenant_id=tenant_id, tab_key='contacts',
             kunden_nr=kunde.get('kunden_nr'), kunden_name=kunde.get('name'), partner_id=kunde.get('business_partner_id'))
-    pdf = stammblatt_pdf(profil, kontakte[:200], date.today())
+    pdf = stammblatt_pdf(profil, kontakte[:200], business_today())
     return KundenStammblattOut(pdf=base64.b64encode(pdf).decode('ascii'), dateiname=dateiname(profil))
 
 
