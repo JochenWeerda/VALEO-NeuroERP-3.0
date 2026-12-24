@@ -187,9 +187,10 @@ def test_actual_writes_and_finance_gaps_remain_visible():
     # 14 feste lokale Aktionen; sales/credit-notes:neu und sales/gutschrift:neu (form_reset) entfielen (BELEG-052).
     # + 2 Spruenge "Offene Posten" der Kundenakte (crm/customer-360, crm/kunden-cockpit; 23.12.2026).
     # + 2 Spruenge "Angebot anlegen" mit Kundenkontext (dieselben zwei Masken; 24.12.2026).
+    # + 2 Spruenge "Auftrag anlegen" als Einstieg der Belegkette (dieselben zwei Masken; 24.12.2026).
     assert by_id["mask:crm/customer-360:offene_posten"]["coverage"] == "local_ui"
     assert by_id["mask:crm/customer-360:angebot_anlegen"]["coverage"] == "local_ui"
-    lokal = 14 + 2 + 2 + len(listen_anlagen)
+    lokal = 14 + 2 + 2 + 2 + len(listen_anlagen)
     assert data["stats"]["by_coverage"]["local_ui"] == lokal
     assert data["stats"]["mask_actions_considered"] == len(by_id)
     assert data["stats"]["mask_mutations_considered"] == len(by_id) - lokal

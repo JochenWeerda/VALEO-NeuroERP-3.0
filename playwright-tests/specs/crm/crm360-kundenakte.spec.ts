@@ -231,9 +231,17 @@ test.describe('Kundenakte @full', () => {
     await guard.expectNoNewErrors(checkpoint)
   })
 
-  test('Belegkette Auftrag, Lieferschein, Rechnung aus der Akte', async ({ page }) => {
-    test.fixme(true, `${LUECKE}: Uebergabe aus der Akte in die Belegkette fehlt; Belegkette selbst: Verkauf VK-01..VK-05`)
-    await page.getByRole('button', { name: 'Auftrag anlegen' }).click()
+  test('Belegkette Auftrag, Lieferschein, Rechnung aus der Akte', async ({ page, request }) => {
+    // Teilschliessung 24.12.2026: Einstieg "Auftrag anlegen" mit Kundenkontext; Lieferschein und Rechnung folgen
+    // als Folgebelege des Auftrags und sind in Verkauf VK-01..VK-05 abgedeckt.
+    const kunde = await legeKundeAn(request, laufKennung())
+    const guard = new InteractionGuard(page)
+    await oeffneAkte(page, kunde)
+    const checkpoint = guard.checkpoint()
+    await page.getByTestId('action-auftrag_anlegen').click()
+    await expect(page).toHaveURL(new RegExp(`/belege/sales_order/neu\\?uebernahme=customer_id&uebernahmeId=${kunde.id}&`))
+    await expect(page.getByText(kunde.company_name).first()).toBeVisible()
+    await guard.expectNoNewErrors(checkpoint)
   })
 
   test('Leads und Geodaten des Kunden', async ({ page }) => {

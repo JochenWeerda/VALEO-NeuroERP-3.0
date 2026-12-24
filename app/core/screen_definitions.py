@@ -629,6 +629,13 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
         "permission": "belege.bearbeiten", "zone": "header", "localEffect": "navigation",
         "navigationRoute": "/belege/sales_offer/neu?uebernahme=customer_id&uebernahmeId={entity_id}"
                            "&uebernahmeLabel={entity.firma}"})
+    # Einstieg in die Belegkette mit Kundenkontext (24.12.2026): Auftrag -> Lieferschein -> Rechnung laeuft danach
+    # ueber die Folgebelege des Auftrags (Verkauf VK-01..VK-05), nicht ueber weitere Aktionen der Akte.
+    definition["actions"].append({
+        "key": "auftrag_anlegen", "label": "Auftrag anlegen", "kind": "secondary", "dangerLevel": "safe",
+        "permission": "belege.bearbeiten", "zone": "header", "localEffect": "navigation",
+        "navigationRoute": "/belege/sales_order/neu?uebernahme=customer_id&uebernahmeId={entity_id}"
+                           "&uebernahmeLabel={entity.firma}"})
     from app.core.customer_master_profile import apply_customer_master_profile
     apply_customer_master_profile(definition)
     return definition
