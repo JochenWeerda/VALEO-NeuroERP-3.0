@@ -99,3 +99,62 @@ def test_leads_nur_ueber_opportunity_des_kunden_und_im_mandanten(db):
     # Lead im Mandanten, Opportunity im fremden Mandanten mit gleicher Kunden-ID: gehoert nicht dazu.
     lead(mandant, "Querverweis", opportunity(fremd, kunde))
     assert [z["firma"] for z in ls.leads(db, mandant, kunde)] == ["Hof Nord"]
+
+
+class _Ergebnis:
+    def __init__(self, zeilen):
+        self._zeilen = zeilen
+
+    def mappings(self):
+        return self
+
+    def all(self):
+        return self._zeilen
+
+    def first(self):
+        return self._zeilen[0] if self._zeilen else None
+
+
+class _FakeDb:
+    def __init__(self, zeilen):
+        self.zeilen = zeilen
+        self.parameter = []
+
+    def execute(self, _sql, parameter):
+        self.parameter.append(parameter)
+        return _Ergebnis(self.zeilen)
+
+
+def test_betrag_leer_bleibt_leer():
+    assert ls._betrag(None) == "" and ls._betrag("") == ""
+
+
+def test_standort_liest_geo_nur_mit_kundennummer():
+    profil = {"address": "Deichweg 3", "postal_code": "26789", "city": "Leer"}
+    db = _FakeDb([{"lat": 53.2, "lon": 7.4, "precision": "place", "source": "x", "geocoded_at": None}])
+    assert ls.standort(db, profil, "K-1")[0]["breite"] == "53.200000"
+    assert db.parameter == [{"nr": "K-1"}]
+    leer = _FakeDb([])
+    assert ls.standort(leer, profil, "K-2")[0]["genauigkeit"] == "nicht geokodiert"
+    ohne_nr = _FakeDb([])
+    assert ls.standort(ohne_nr, profil, None)[0]["genauigkeit"] == "nicht geokodiert"
+    assert ohne_nr.parameter == []
+
+
+def test_endpunkte_leads_und_standort(monkeypatch):
+    from fastapi import HTTPException
+
+    from app.api.v1.endpoints import crm_360_sql
+    from app.api.v1.endpoints import customer_master_profile as ep
+
+    monkeypatch.setattr(crm_360_sql, "_kunde_finden",
+                        lambda _db, cid, _tid: {"id": "u-1", "kunden_nr": "K-1"} if cid == "da" else None)
+    monkeypatch.setattr(ep, "read_profile", lambda _db, _tid, _cid: {"address": "Weg 1", "city": "Leer"})
+    db = _FakeDb([{"id": "L1", "company": "Hof", "status": "NEW"}])
+    assert ep.customer_leads("da", db=db, tenant_id="t1")[0]["firma"] == "Hof"
+    assert db.parameter == [{"tid": "t1", "kunde": "u-1"}]
+    with pytest.raises(HTTPException) as fehler:
+        ep.customer_leads("weg", db=_FakeDb([]), tenant_id="t1")
+    assert fehler.value.status_code == 404
+    zeile = ep.customer_standort("weg", db=_FakeDb([]), tenant_id="t1")[0]
+    assert (zeile["anschrift"], zeile["genauigkeit"]) == ("Weg 1, Leer", "nicht geokodiert")
