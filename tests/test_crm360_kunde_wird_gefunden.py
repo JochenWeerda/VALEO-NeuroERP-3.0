@@ -340,9 +340,11 @@ def test_partnerfelder_kontakte_und_kontrakte_liegen_in_der_akte(client, kunde) 
             text(
                 "INSERT INTO domain_crm.business_partner_contacts "
                 "(id, partner_id, priority, first_name, last_name, email, position, contact_type, "
-                "invoice_email_recipient, reminder_email_recipient, is_data_protection_officer, tenant_id) "
+                "invoice_email_recipient, reminder_email_recipient, is_data_protection_officer, tenant_id, "
+                "salutation, department, phone_2, mobile) "
                 "VALUES (:id, :pid, 0, 'Ada', 'Meyer', 'ada@sonnenacker.test', 'Geschaeftsfuehrung', "
-                "'other', false, false, false, (SELECT tenant_id FROM domain_crm.business_partners WHERE partner_id = :pid))"
+                "'other', false, false, false, (SELECT tenant_id FROM domain_crm.business_partners WHERE partner_id = :pid), "
+                "'Frau', 'Einkauf', '0491 2', '0170 3')"
             ),
             {"id": kontakt, "pid": kunde["partner_id"]},
         )
@@ -369,7 +371,10 @@ def test_partnerfelder_kontakte_und_kontrakte_liegen_in_der_akte(client, kunde) 
             f"/api/v1/crm/customers/{kunde['id']}/tabs/contacts", headers=kopf(kunde["mandant"])
         )
         assert kontakte.status_code == 200, kontakte.text
-        assert any(zeile.get("name") == "Meyer" for zeile in kontakte.json()["items"])
+        ada = next(zeile for zeile in kontakte.json()["items"] if zeile.get("name") == "Meyer")
+        # Felder des Detailbands (Ansprechpartner im Detail, 24.12.2026)
+        assert (ada["salutation"], ada["department"], ada["phone2"], ada["mobile"]) == (
+            "Frau", "Einkauf", "0491 2", "0170 3")
 
         kontrakte = client.get(
             f"/api/v1/crm/customers/{kunde['id']}/tabs/kontrakte", headers=kopf(kunde["mandant"])

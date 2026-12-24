@@ -165,7 +165,20 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
                                 {"key": "position", "label": "Funktion", "width": 140, "filterable": True},
                                 {"key": "phone1", "label": "Telefon", "width": 130},
                                 {"key": "email", "label": "E-Mail", "width": 200},
-                            ]}],
+                            ],
+                            # Ansprechpartner im Detail (M4 CRM-Paritaet, 24.12.2026): Zeilenklick oeffnet das
+                            # Detailband unter der Tabelle mit allem, was die Spalten nicht zeigen.
+                            "rowDetail": {"fields": [
+                                {"key": "salutation", "label": "Anrede"},
+                                {"key": "firstName", "label": "Vorname"},
+                                {"key": "name", "label": "Nachname"},
+                                {"key": "position", "label": "Funktion"},
+                                {"key": "department", "label": "Abteilung"},
+                                {"key": "phone1", "label": "Telefon"},
+                                {"key": "phone2", "label": "Telefon 2"},
+                                {"key": "mobile", "label": "Mobil"},
+                                {"key": "email", "label": "E-Mail"},
+                            ]}}],
             },
             {
                 "key": "finance", "label": "Finanzen", "lazy": True, "keepAlive": True,

@@ -172,9 +172,27 @@ test.describe('Kundenakte @full', () => {
     await page.getByRole('button', { name: 'Anrufen' }).click()
   })
 
-  test('Ansprechpartner im Detail oeffnen', async ({ page }) => {
-    test.fixme(true, `${LUECKE}: Tabelle Ansprechpartner hat nur Aendern/Entfernen, keinen Detaildialog`)
-    await page.getByTestId('table-contacts').getByRole('row').nth(1).click()
+  test('Ansprechpartner im Detail oeffnen', async ({ page, request }) => {
+    // Teilschliessung 24.12.2026: Zeilenklick oeffnet das Detailband mit allen Angaben des Ansprechpartners.
+    const lauf = laufKennung()
+    const kunde = await legeKundeAn(request, lauf)
+    const anlage = await request.post(`/api/v1/crm/customers/${kunde.id}/actions/ansprechpartner_anlegen`, {
+      headers: kopf(),
+      data: { salutation: 'Frau', first_name: 'Erika', last_name: `Muster${lauf}`, position: 'Einkauf',
+              department: 'Agrarhandel', mobile: '0170 000000', email: 'erika@example.invalid' },
+    })
+    expect(anlage.status(), await anlage.text()).toBe(200)
+    expect((await anlage.json()).success, await anlage.text()).toBe(true)
+    const guard = new InteractionGuard(page)
+    await oeffneAkte(page, kunde)
+    const checkpoint = guard.checkpoint()
+    await page.getByRole('navigation', { name: 'Abschnitte' }).getByRole('link', { name: 'Ansprechpartner', exact: true }).click()
+    await page.getByRole('region', { name: 'Ansprechpartner', exact: true }).getByText(`Muster${lauf}`).click()
+    const band = page.getByTestId('row-detail-band-contacts')
+    await expect(band).toBeVisible()
+    for (const wert of ['Frau', 'Erika', 'Agrarhandel', '0170 000000']) await expect(band).toContainText(wert)
+    await page.keyboard.press('Escape')
+    await guard.expectNoNewErrors(checkpoint)
   })
 
   test('KI-Zusammenfassung zum Kunden', async ({ page }) => {
