@@ -34,7 +34,8 @@ vi.mock('@/lib/api/masks', () => ({
   useScreenDefinition: () => ({ data: SD, isLoading: false, isFetching: false, error: null, refetch: vi.fn() }),
 }))
 vi.mock('@/lib/api-client', () => ({
-  apiClient: { post: vi.fn(), get: vi.fn() },
+  // Das Merken "zuletzt geoeffnet" (recent-documents/touch) erwartet ein Promise.
+  apiClient: { post: vi.fn(() => Promise.resolve({ data: {} })), get: vi.fn(() => Promise.resolve({ data: {} })) },
   getAxiosErrorMessage: (e: unknown) => String(e),
 }))
 vi.mock('@/components/mask-builder/runtime/read-download', () => ({
