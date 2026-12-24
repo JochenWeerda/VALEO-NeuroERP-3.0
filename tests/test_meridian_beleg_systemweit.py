@@ -140,6 +140,7 @@ def test_aenderbarer_bezug_hat_lesbares_gegenstueck(mask_id: str, definition: di
 
 _IDENTITAET = {
     # Feldvertrag (24.12.2026): Kopf aus dem Antwortschema, vorher Platzhalter "id".
+    "finance/bank-stamm": "iban",  # liest Bankkonten statt Nebenbuch-Abstimmung
     "preise/individualpreise": "artikel_nr",
     "preise/rabattgruppen": "gruppe_nr",
     "preise/zu-abschlaggruppen": "gruppe_nr",

@@ -590,15 +590,15 @@ def build_finance_bank_stamm_screen_definition() -> dict[str, Any]:
     return build_stamm_object_page(
         screen_id="finance/bank-stamm",
         domain="finance",
-        title="Bank stamm",
-        subtitle="finance",
-        identity_field="id",
-        data_sources=[stamm_entity_source("/api/v1/finance/abstimmung/nebenbuch/{entity_id}")],
-        tabs=[stamm_kopf_tab([{"key": "id", "label": "Id", "type": "text"}, {"key": "name", "label": "Name", "type": "text"}, {"key": "status", "label": "Status", "type": "text"}, {"key": "updated_at", "label": "Updated At", "type": "text"}])],
+        title="Bankkonten (Bankstamm)",
+        subtitle="Finance / Bankkonten-Stamm",
+        identity_field="iban",
+        data_sources=[stamm_entity_source("/api/v1/banken/konten/{entity_id}")],
+        tabs=[stamm_kopf_tab([{"key": "iban", "label": "IBAN", "type": "text"}, {"key": "bank", "label": "Bank", "type": "text"}, {"key": "bic", "label": "BIC", "type": "text"}, {"key": "waehrung", "label": "Waehrung", "type": "text"}, {"key": "saldo", "label": "Saldo", "type": "number"}, {"key": "status", "label": "Status", "type": "text"}])],
         edit_permission="finance.write",
         no_workflow_reason="Die Maske ist ein Read-Model-/Listen-Workspace; Statuswechsel erfolgen in den verlinkten Fachmasken.",
-        business_purpose="Bank stamm als Stammblatt pflegen.",
-        example_prompts=["Oeffne Bank stamm.", "Bearbeite Stammdaten."],
+        business_purpose="Bankkonto des Mandanten als Stammblatt pflegen.",
+        example_prompts=["Oeffne das Bankkonto.", "Welche IBAN hat das Konto?"],
         test_id="finance-bank-stamm",
     )
 

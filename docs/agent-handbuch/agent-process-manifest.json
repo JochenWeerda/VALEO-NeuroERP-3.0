@@ -17484,7 +17484,7 @@
     },
     {
       "mask_id": "finance/bank-stamm",
-      "title": "Bank stamm",
+      "title": "Bankkonten (Bankstamm)",
       "domain": "finance",
       "process_keys": [],
       "rollout_route": "/mask-rollout/finance__bank-stamm/:entityId",
@@ -17493,7 +17493,10 @@
       "readiness_url": "/api/v1/masks/finance/bank-stamm/readiness",
       "risk_summary": "low",
       "actions": [],
-      "sensitive_fields": [],
+      "sensitive_fields": [
+        "iban",
+        "bic"
+      ],
       "mcp_tool_ids": [
         "finance.ap_invoice.propose",
         "fibu.open_items.list",
