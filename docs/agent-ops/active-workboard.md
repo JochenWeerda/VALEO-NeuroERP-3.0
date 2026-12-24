@@ -639,6 +639,13 @@ Altmuster-Routen (5): admin/control-center/agent-ops, admin/control-center/super
 annahme/rohware, einkauf/bestellungen/neu.
 Nicht deklarierte … (gekuerzt; Volltext unter STUDIO-UMBAU-RUNTIME46 in [archive/workboard-bis-2026-11-23.md](archive/workboard-bis-2026-11-23.md))
 
+24.12.2026 (Claude, Feldvertrag): `check_field_contracts.py` 54 -> 1 Abweichung. 14 Stammmasken aus batch15
+zeigten im Kopf die Platzhalter id/name/status/updated_at, die ihr Endpunkt nicht liefert (Kopf leer); jetzt
+Felder des Antwortschemas und eine fachliche Kennung. `einkauf/angebot` und `einkauf/anlieferavis` lieferten
+Konditionen, Fahrzeug, Positionen schon, das Antwortmodell (`mask_entity_contracts.py`) deklariert sie jetzt.
+16 Masken aus `config/mask_field_contract_altlast.json`. Offen: `finance/bank-stamm` ("Bankkonten") liest die
+Nebenbuch-Abstimmung statt des Bankstamms - falscher Leseweg, eigener Schritt.
+
 ## PSM-ZULASSUNGEN-20261104 — offen (Reservierung aufgehoben 15.12.2026)
 > Rueckgabe 15.12.2026 (Plan Paket 4.2): vorher „in Arbeit, Codex“, ohne Commit auf main seit 15.11.2026. Wer weitermacht, reserviert neu und prueft den Stand gegen main.
 

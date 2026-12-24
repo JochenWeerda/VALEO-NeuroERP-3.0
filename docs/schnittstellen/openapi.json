@@ -64185,6 +64185,17 @@
       "EinkaufAngebotOut": {
         "additionalProperties": true,
         "properties": {
+          "anfrageId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anfrageid"
+          },
           "angebotNummer": {
             "anyOf": [
               {
@@ -64206,6 +64217,28 @@
               }
             ],
             "title": "Artikel"
+          },
+          "bemerkungen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkungen"
+          },
+          "einheit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Einheit"
           },
           "gueltigBis": {
             "anyOf": [
@@ -64229,6 +64262,17 @@
             ],
             "title": "Id"
           },
+          "incoterms": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incoterms"
+          },
           "lieferant": {
             "anyOf": [
               {
@@ -64239,6 +64283,46 @@
               }
             ],
             "title": "Lieferant"
+          },
+          "lieferantId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferantid"
+          },
+          "lieferzeit": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferzeit"
+          },
+          "menge": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Menge"
+          },
+          "mindestabnahme": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mindestabnahme"
           },
           "preis": {
             "anyOf": [
@@ -64261,6 +64345,28 @@
               }
             ],
             "title": "Status"
+          },
+          "waehrung": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waehrung"
+          },
+          "zahlungsbedingungen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zahlungsbedingungen"
           }
         },
         "title": "EinkaufAngebotOut",
@@ -64382,6 +64488,17 @@
             ],
             "title": "Avisnummer"
           },
+          "bemerkungen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bemerkungen"
+          },
           "bestellung": {
             "anyOf": [
               {
@@ -64392,6 +64509,28 @@
               }
             ],
             "title": "Bestellung"
+          },
+          "bestellungId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bestellungid"
+          },
+          "fahrer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fahrer"
           },
           "geplantesAnlieferDatum": {
             "anyOf": [
@@ -64437,6 +64576,25 @@
             ],
             "title": "Lieferant"
           },
+          "lieferantId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieferantid"
+          },
+          "positionen": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Positionen",
+            "type": "array"
+          },
           "status": {
             "anyOf": [
               {
@@ -64447,6 +64605,17 @@
               }
             ],
             "title": "Status"
+          },
+          "telefon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Telefon"
           }
         },
         "title": "EinkaufAnlieferavisOut",
