@@ -48,6 +48,7 @@ import { resolveNavigationRoute } from '@/components/mask-builder/runtime/naviga
 import { useMaskPilotState } from '@/features/mask-pilot/use-mask-pilot-state'
 import { apiClient, getAxiosErrorMessage } from '@/lib/api-client'
 import { useScreenDefinition } from '@/lib/api/masks'
+import type { ScreenActionDefinition, ScreenDefinition, ScreenTableDefinition } from './schema'
 import { useToast } from '@/hooks/use-toast'
 import type { ActionResult } from '@/components/mask-builder/runtime/useActionRuntime'
 import { ActionInputDialog } from '@/components/mask-builder/renderers/ActionInputDialog'
@@ -74,6 +75,23 @@ interface PendingAction {
   expectedVersion?: number
   approvalId?: string
   bindingSnapshot?: string
+  /** Zeilenaktion: Kennung der Zeile, an die das Kommando geht (statt der Seite). */
+  targetId?: string
+}
+
+type RowActionDefinition = NonNullable<ScreenTableDefinition['rowActions']>[number]
+
+/** Zeilenaktionen aller Register der Definition (Kopfaktionen haben Vorrang, siehe ``handleAction``). */
+function rowActionsOf(definition: ScreenDefinition | undefined): RowActionDefinition[] {
+  const tables = [...(definition?.tables ?? []), ...(definition?.tabs ?? []).flatMap(tab => tab.tables ?? [])]
+  return tables.flatMap(table => table.rowActions ?? [])
+}
+
+/** Deklarierte Eingaben der Zeilenaktion, vorbelegt aus der Zeile (wie in der Liste); nie die ganze Zeile. */
+function rowInputs(action: RowActionDefinition, row: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries((action.inputFields ?? [])
+    .filter(field => row[field.key] !== undefined && row[field.key] !== null)
+    .map(field => [field.key, row[field.key]]))
 }
 
 interface ProposedChange {
@@ -179,7 +197,14 @@ function NativeExistingDetailPage({
       trackedRecentKey.current = null
     })
   }, [entityId, runtime.entityData, schemaQuery.data, screenId])
-  const actionRuntime = useHumanActionDispatch(schemaQuery.data?.actions ?? [], {
+  const rowActions = rowActionsOf(schemaQuery.data)
+  const headerActionKeys = new Set((schemaQuery.data?.actions ?? []).map(action => action.key))
+  const findRowAction = (key: string): RowActionDefinition | undefined =>
+    headerActionKeys.has(key) ? undefined : rowActions.find(action => action.key === key)
+  const actionRuntime = useHumanActionDispatch([
+    ...(schemaQuery.data?.actions ?? []),
+    ...rowActions.filter(action => !headerActionKeys.has(action.key)) as ScreenActionDefinition[],
+  ], {
     screenId,
     entityId,
     permissions,
@@ -187,6 +212,11 @@ function NativeExistingDetailPage({
   })
 
   function actionIsAvailable(actionKey: string): boolean {
+    const rowAction = findRowAction(actionKey)
+    if (rowAction) {
+      return Boolean(!runtime.isEntityLoading && !runtime.entityError
+        && (!rowAction.permission || permissions.includes(rowAction.permission)))
+    }
     const action = schemaQuery.data?.actions?.find(candidate => candidate.key === actionKey)
     return Boolean(!runtime.isEntityLoading && !runtime.entityError && action && (!action.permission || permissions.includes(action.permission))
       && actionIsEnabled(action, runtime.entityData))
@@ -201,14 +231,14 @@ function NativeExistingDetailPage({
   // --- Worker: final execute (no UI state ownership) ---
   async function doExecute(pending: PendingAction, reason?: string): Promise<void> {
     const context = inputContextRef.current
-    const { actionKey, payload, expectedVersion, approvalId, bindingSnapshot } = pending
+    const { actionKey, payload, expectedVersion, approvalId, bindingSnapshot, targetId } = pending
     if (!actionIsAvailable(actionKey)) {
       reportUnavailableAction()
       return
     }
     const result = await actionRuntime.executeAction({
       actionKey,
-      entityId,
+      entityId: targetId ?? entityId,
       payload,
       mode: 'execute',
       auditReason: reason,
@@ -236,7 +266,7 @@ function NativeExistingDetailPage({
     }
     setActionError(null)
     setValidationErrors([])
-    const label = schemaQuery.data?.actions?.find((a: { key: string }) => a.key === actionKey)?.label ?? actionKey
+    const label = schemaQuery.data?.actions?.find((a: { key: string }) => a.key === actionKey)?.label ?? pending.label
     toast({ title: `${label} erfolgreich`, description: result.summary })
     waehle(result.waehlUri)
     const action = schemaQuery.data?.actions?.find(candidate => candidate.key === actionKey)
@@ -269,6 +299,11 @@ function NativeExistingDetailPage({
     setValidationErrors([])
     if (!actionIsAvailable(actionKey)) {
       reportUnavailableAction()
+      return
+    }
+    const rowAction = findRowAction(actionKey)
+    if (rowAction) {
+      await handleRowAction(rowAction, payload)
       return
     }
     const actionDef = schemaQuery.data?.actions?.find((a) => a.key === actionKey)
@@ -362,6 +397,45 @@ function NativeExistingDetailPage({
           inputLoadRef.current = false
         }
       }
+      setPendingAction(pending)
+      setStage('input')
+      return
+    }
+    await advanceFromInput(pending)
+  }
+
+  // --- Zeilenaktion eines Registers: Ziel ist die Zeile, nicht die Seite ---
+  async function handleRowAction(rowAction: RowActionDefinition, row: Record<string, unknown>): Promise<void> {
+    const rowId = typeof row.id === 'string' || typeof row.id === 'number' ? String(row.id) : ''
+    if (!rowId) {
+      setActionError('Zur Zeile fehlt die Kennung.')
+      return
+    }
+    // Lese-Download der Zeile (z. B. Unterlage ansehen): kein Pending-Zustand, kein Kommando.
+    if (rowAction.download && !rowAction.commandEndpoint) {
+      try {
+        saveReadDownload(await readDownload(rowAction as ScreenActionDefinition, {}, rowId))
+      } catch (error) {
+        setActionError(error instanceof Error ? error.message : 'Der Download ist fehlgeschlagen.')
+      }
+      return
+    }
+    if (!rowAction.commandEndpoint || rowAction.inputFlow || rowAction.navigationRoute || rowAction.localRowPatch) {
+      reportUnavailableAction()
+      return
+    }
+    const pending: PendingAction = {
+      actionKey: rowAction.key,
+      payload: rowInputs(rowAction, row),
+      label: rowAction.label,
+      dangerLevel: rowAction.dangerLevel ?? 'safe',
+      requiresConfirmation: rowAction.requiresConfirmation ?? false,
+      auditReasonRequired: rowAction.auditReasonRequired ?? false,
+      // Zeilenkommandos haben keinen Vorschauvertrag; Bestaetigung und Pflichtgrund sichern sie ab.
+      hasDryRun: false,
+      targetId: rowId,
+    }
+    if (rowAction.inputFields?.length) {
       setPendingAction(pending)
       setStage('input')
       return
@@ -570,6 +644,7 @@ function NativeExistingDetailPage({
 
       {stage === 'input' && pendingAction && (() => {
         const actionDef = schemaQuery.data?.actions?.find((a) => a.key === pendingAction.actionKey)
+          ?? findRowAction(pendingAction.actionKey) as ScreenActionDefinition | undefined
         return actionDef ? (
           <BezugsKontext.Provider value={{ partner: bezugsPartner(runtime.entityData) }}>
           <ActionInputDialog

@@ -5652,6 +5652,69 @@
     ]
    ]
   },
+  "domain_crm.kunden_unterlagen": {
+   "regeln": [
+    [
+     "check",
+     "ck_kunden_unterlagen_art",
+     "CHECK (((art)::text = ANY ((ARRAY['vertrag'::character varying, 'nachweis'::character varying, 'schriftverkehr'::character varying, 'sonstiges'::character varying])::text[])))"
+    ],
+    [
+     "check",
+     "ck_kunden_unterlagen_bezeichnung",
+     "CHECK ((length(btrim((bezeichnung)::text)) > 0))"
+    ],
+    [
+     "check",
+     "ck_kunden_unterlagen_dateiname",
+     "CHECK (((dateiname)::text ~* '^[^/\\\\]+\\.pdf$'::text))"
+    ],
+    [
+     "check",
+     "ck_kunden_unterlagen_entfernt",
+     "CHECK ((((entfernt_am IS NULL) AND (entfernt_von IS NULL) AND (entfernt_grund IS NULL)) OR ((entfernt_am IS NOT NULL) AND (entfernt_von IS NOT NULL) AND (length(btrim((COALESCE(entfernt_grund, ''::character varying))::text)) > 0))))"
+    ],
+    [
+     "check",
+     "ck_kunden_unterlagen_groesse",
+     "CHECK (((groesse = octet_length(inhalt)) AND ((groesse >= 5) AND (groesse <= 10485760))))"
+    ],
+    [
+     "check",
+     "ck_kunden_unterlagen_pdf",
+     "CHECK ((SUBSTRING(inhalt FROM 1 FOR 5) = '\\x255044462d'::bytea))"
+    ],
+    [
+     "check",
+     "ck_kunden_unterlagen_sha256",
+     "CHECK (((sha256)::text = encode(sha256(inhalt), 'hex'::text)))"
+    ],
+    [
+     "fremdschluessel",
+     "fk_kunden_unterlagen_kunde",
+     "FOREIGN KEY (customer_id, tenant_id) REFERENCES domain_crm.customers(id, tenant_id) ON DELETE CASCADE"
+    ],
+    [
+     "primaerschluessel",
+     "kunden_unterlagen_pkey",
+     "PRIMARY KEY (id)"
+    ]
+   ],
+   "indizes": [
+    [
+     "ix_kunden_unterlagen_kunde",
+     "CREATE INDEX ix_kunden_unterlagen_kunde ON domain_crm.kunden_unterlagen USING btree (tenant_id, customer_id)"
+    ],
+    [
+     "kunden_unterlagen_pkey",
+     "CREATE UNIQUE INDEX kunden_unterlagen_pkey ON domain_crm.kunden_unterlagen USING btree (id)"
+    ],
+    [
+     "uq_kunden_unterlagen_aktiv",
+     "CREATE UNIQUE INDEX uq_kunden_unterlagen_aktiv ON domain_crm.kunden_unterlagen USING btree (tenant_id, customer_id, sha256) WHERE (entfernt_am IS NULL)"
+    ]
+   ]
+  },
   "domain_crm.leads": {
    "regeln": [
     [

@@ -240,6 +240,8 @@ export interface ScreenTableDefinition {
     inputFields?: ScreenActionInputField[]
     /** Reine Navigation; Platzhalter wie {id} kommen aus der Zeile. */
     navigationRoute?: string
+    /** Lese-Download der Zeile ({entity_id} = Zeilenkennung), z. B. eine abgelegte Unterlage ansehen. */
+    download?: ScreenActionDefinition['download']
   }>
   /** Selection-based actions; payload contains selectedRows and selectedIds. */
   bulkActions?: Array<{

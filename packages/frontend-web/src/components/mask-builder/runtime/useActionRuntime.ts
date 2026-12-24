@@ -111,8 +111,11 @@ export function useActionRuntime(
           return result
         }
         const method = actionDef.method ?? 'POST'
+        // Zeilenaktionen nennen ihr Ziel im Aufruf (req.entityId = Zeilenkennung); sonst gilt die Seite.
+        const zeile = req.entityId !== undefined && req.entityId !== opts.entityId
+        const ziel = zeile ? req.entityId : opts.entityId
         const endpoint = actionDef.commandEndpoint
-          .replace('{entity_id}', actionDef.responseAdapter ? encodeURIComponent(opts.entityId ?? '') : opts.entityId ?? '')
+          .replace('{entity_id}', actionDef.responseAdapter || zeile ? encodeURIComponent(ziel ?? '') : ziel ?? '')
           .replace('{screen_id}', opts.screenId)
 
         const expectedVersion = req.expectedVersion ?? opts.entityData?.version
@@ -121,7 +124,7 @@ export function useActionRuntime(
         }
         let intentKey = req.idempotencyKey
         if (actionDef.requiresIdempotencyKey) {
-          const signature = JSON.stringify([opts.screenId, opts.entityId, req.actionKey, expectedVersion, req.payload ?? {}, req.auditReason ?? ''])
+          const signature = JSON.stringify([opts.screenId, ziel, req.actionKey, expectedVersion, req.payload ?? {}, req.auditReason ?? ''])
           if (intentRef.current?.signature !== signature) intentRef.current = {signature, key: crypto.randomUUID()}
           intentKey = intentKey ?? intentRef.current.key
         }

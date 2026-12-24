@@ -14278,6 +14278,7 @@
             "app/services/gdpr_request_processor.py",
             "app/services/gutschrift_docflow.py",
             "app/services/kunden_merge.py",
+            "app/services/kunden_unterlagen.py",
             "app/services/mcp_execution_service.py",
             "app/services/o2c_chain_service.py",
             "app/services/portal_intelligence_service.py",
@@ -14385,6 +14386,102 @@
           ],
           "read_by": [
             "app/infrastructure/models/__init__.py"
+          ]
+        },
+        "kunden_unterlagen": {
+          "columns": [
+            {
+              "name": "id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "tenant_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "customer_id",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "art",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "bezeichnung",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "dateiname",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "inhalt",
+              "nullable": false,
+              "type": "bytea"
+            },
+            {
+              "name": "groesse",
+              "nullable": false,
+              "type": "integer"
+            },
+            {
+              "name": "sha256",
+              "nullable": false,
+              "type": "character"
+            },
+            {
+              "name": "angelegt_von",
+              "nullable": false,
+              "type": "character varying"
+            },
+            {
+              "name": "angelegt_am",
+              "nullable": false,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "entfernt_am",
+              "nullable": true,
+              "type": "timestamp with time zone"
+            },
+            {
+              "name": "entfernt_von",
+              "nullable": true,
+              "type": "character varying"
+            },
+            {
+              "name": "entfernt_grund",
+              "nullable": true,
+              "type": "character varying"
+            }
+          ],
+          "foreign_keys": [
+            {
+              "column": "customer_id",
+              "references": "domain_crm.customers.id"
+            },
+            {
+              "column": "tenant_id",
+              "references": "domain_crm.customers.tenant_id"
+            }
+          ],
+          "owner_domain": "crm",
+          "ownership_reason": "Custodian domain_crm / Domain crm.",
+          "placement": "native",
+          "primary_key": [
+            "id"
+          ],
+          "read_by": [
+            "app/services/kunden_unterlagen.py"
+          ],
+          "written_by": [
+            "app/services/kunden_unterlagen.py"
           ]
         },
         "leads": {

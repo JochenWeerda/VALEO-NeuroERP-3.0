@@ -180045,6 +180045,163 @@
         "title": "UnitDefinitionOut",
         "type": "object"
       },
+      "UnterlageEntfernenIn": {
+        "properties": {
+          "grund": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Grund",
+            "type": "string"
+          }
+        },
+        "required": [
+          "grund"
+        ],
+        "title": "UnterlageEntfernenIn",
+        "type": "object"
+      },
+      "UnterlageEntferntOut": {
+        "properties": {
+          "entfernt": {
+            "default": true,
+            "title": "Entfernt",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "UnterlageEntferntOut",
+        "type": "object"
+      },
+      "UnterlageIn": {
+        "properties": {
+          "art": {
+            "enum": [
+              "vertrag",
+              "nachweis",
+              "schriftverkehr",
+              "sonstiges"
+            ],
+            "title": "Art",
+            "type": "string"
+          },
+          "bezeichnung": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "dateiname": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dateiname"
+          },
+          "inhalt": {
+            "description": "PDF als Base64",
+            "maxLength": 13981016,
+            "minLength": 8,
+            "title": "Inhalt",
+            "type": "string"
+          }
+        },
+        "required": [
+          "art",
+          "bezeichnung",
+          "inhalt"
+        ],
+        "title": "UnterlageIn",
+        "type": "object"
+      },
+      "UnterlageInhaltOut": {
+        "properties": {
+          "dateiname": {
+            "title": "Dateiname",
+            "type": "string"
+          },
+          "pdf": {
+            "description": "PDF, Base64-kodiert",
+            "title": "Pdf",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pdf",
+          "dateiname"
+        ],
+        "title": "UnterlageInhaltOut",
+        "type": "object"
+      },
+      "UnterlageOut": {
+        "properties": {
+          "angelegt_am": {
+            "format": "date-time",
+            "title": "Angelegt Am",
+            "type": "string"
+          },
+          "angelegt_von": {
+            "title": "Angelegt Von",
+            "type": "string"
+          },
+          "art": {
+            "title": "Art",
+            "type": "string"
+          },
+          "art_anzeige": {
+            "title": "Art Anzeige",
+            "type": "string"
+          },
+          "bezeichnung": {
+            "title": "Bezeichnung",
+            "type": "string"
+          },
+          "dateiname": {
+            "title": "Dateiname",
+            "type": "string"
+          },
+          "groesse": {
+            "title": "Groesse",
+            "type": "integer"
+          },
+          "groesse_kb": {
+            "title": "Groesse Kb",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "art",
+          "art_anzeige",
+          "bezeichnung",
+          "dateiname",
+          "groesse",
+          "groesse_kb",
+          "sha256",
+          "angelegt_von",
+          "angelegt_am"
+        ],
+        "title": "UnterlageOut",
+        "type": "object"
+      },
       "UpdateItemStatusRequest": {
         "properties": {
           "completed_by": {
@@ -280378,6 +280535,113 @@
         ]
       }
     },
+    "/api/v1/crm/customers/{customer_id}/unterlagen": {
+      "get": {
+        "operationId": "liste_api_v1_crm_customers__customer_id__unterlagen_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UnterlageOut"
+                  },
+                  "title": "Response Liste Api V1 Crm Customers  Customer Id  Unterlagen Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unterlagen des Kunden",
+        "tags": [
+          "crm",
+          "customers"
+        ]
+      },
+      "post": {
+        "operationId": "ablegen_api_v1_crm_customers__customer_id__unterlagen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnterlageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnterlageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Kunde unbekannt"
+          },
+          "409": {
+            "description": "Abgelehnt"
+          },
+          "422": {
+            "description": "Datei kein gueltiges Base64"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unterlage in der Kundenakte ablegen",
+        "tags": [
+          "crm",
+          "customers"
+        ]
+      }
+    },
     "/api/v1/crm/customers/{customer_id}/zusammenfassung": {
       "get": {
         "description": "Regelbasierte Bewertung aus den Lesewegen der Akte; ein eingerichtetes Sprachmodell formuliert nur den Text.",
@@ -285327,6 +285591,112 @@
         "tags": [
           "crm",
           "mask-actions"
+        ]
+      }
+    },
+    "/api/v1/crm/kunden-unterlagen/{unterlage_id}/actions/entfernen": {
+      "post": {
+        "operationId": "entfernen_api_v1_crm_kunden_unterlagen__unterlage_id__actions_entfernen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "unterlage_id",
+            "required": true,
+            "schema": {
+              "title": "Unterlage Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UnterlageEntfernenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnterlageEntferntOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unterlage aus der Akte entfernen (ausblenden, nicht loeschen)",
+        "tags": [
+          "crm",
+          "customers"
+        ]
+      }
+    },
+    "/api/v1/crm/kunden-unterlagen/{unterlage_id}/inhalt": {
+      "get": {
+        "operationId": "ansehen_api_v1_crm_kunden_unterlagen__unterlage_id__inhalt_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "unterlage_id",
+            "required": true,
+            "schema": {
+              "title": "Unterlage Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnterlageInhaltOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unterlage ansehen (PDF)",
+        "tags": [
+          "crm",
+          "customers"
         ]
       }
     },

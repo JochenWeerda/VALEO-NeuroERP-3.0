@@ -11092,6 +11092,17 @@
           "stubReason": null
         },
         {
+          "key": "unterlage_ablegen",
+          "label": "Unterlage ablegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "crm.customer.update",
+          "commandEndpoint": "/api/v1/crm/customers/{entity_id}/unterlagen",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
           "key": "offene_posten",
           "label": "Offene Posten",
           "dangerLevel": "safe",
@@ -11983,6 +11994,17 @@
           "requiresConfirmation": false,
           "permission": "crm.customer.update",
           "commandEndpoint": "/api/v1/crm/customers/{entity_id}/psm-sachkunde",
+          "method": "POST",
+          "stubReason": null
+        },
+        {
+          "key": "unterlage_ablegen",
+          "label": "Unterlage ablegen",
+          "dangerLevel": "safe",
+          "humanApprovalRequired": false,
+          "requiresConfirmation": false,
+          "permission": "crm.customer.update",
+          "commandEndpoint": "/api/v1/crm/customers/{entity_id}/unterlagen",
           "method": "POST",
           "stubReason": null
         },
