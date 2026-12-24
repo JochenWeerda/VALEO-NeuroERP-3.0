@@ -1,4 +1,4 @@
-import { memo, useState } from 'react'
+import { lazy, memo, Suspense, useState } from 'react'
 import type { RenderPlan } from '../render-plan/types'
 import type { ScreenOverlay } from '../render-plan/overlay'
 import type { TableQueryState } from '../runtime/types'
@@ -7,6 +7,10 @@ import { FastTableRenderer } from './FastTableRenderer'
 import { RowDetailBand } from './RowDetailBand'
 import { layoutClasses, repeatsCaption } from './render-utils'
 import { rowIdentity } from './row-identity'
+import { tabellenKarte } from './table-map'
+
+// MapLibre nur laden, wenn eine Tabelle eine Karte deklariert.
+const PoiMap = lazy(() => import('../specialized/poi-map').then((modul) => ({ default: modul.PoiMap })))
 
 export const FastTabRenderer = memo(function FastTabRenderer({
   plan,
@@ -98,6 +102,14 @@ export const FastTabRenderer = memo(function FastTabRenderer({
               onRowAction={onRowAction}
               suppressHeading={repeatsCaption(tablePlan.label, plan.shell.title)}
             />
+            {tablePlan.map ? (() => {
+              const ebene = tabellenKarte(tablePlan.map, tablePlan.label, rows)
+              return ebene.data.features.length > 0 ? (
+                <section aria-label={`Karte ${tablePlan.label}`} data-testid={`table-map-${tableKey}`} className="mt-3">
+                  <Suspense fallback={null}><PoiMap layers={[ebene]} /></Suspense>
+                </section>
+              ) : null
+            })() : null}
             {detailRow ? (
               <RowDetailBand
                 table={tablePlan}

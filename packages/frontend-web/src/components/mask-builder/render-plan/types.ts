@@ -1,5 +1,6 @@
 import type {
   ScreenDefinition,
+  ScreenTableMap,
   DocumentScreenVariantRef,
   MaskScreenVariantRef,
   ListExperience,
@@ -265,6 +266,8 @@ export interface RenderTablePlan {
   }>
   /** Aufgeloestes Detailband der gewaehlten Zeile; `fields` ist nie leer. */
   rowDetail?: { fields: Array<{ key: string; label: string; renderKind?: RenderColumnKind }> }
+  /** Karte der Zeilen (Breite/Laenge aus Feldern), siehe ScreenTableDefinition.map */
+  map?: ScreenTableMap
   /** Aktive Nutzer-Variante (UIX-071 Overlay) */
   activeVariant?: string
   /** Nutzer-definierte Varianten (UIX-071 Overlay) */

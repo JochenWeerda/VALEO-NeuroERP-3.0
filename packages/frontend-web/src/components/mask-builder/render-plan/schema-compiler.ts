@@ -119,6 +119,7 @@ function compileTable(
     rowActions,
     bulkActions: table.bulkActions,
     rowDetail: compileRowDetail(table, onePage),
+    map: table.map,
   }
 }
 

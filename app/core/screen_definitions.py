@@ -722,6 +722,8 @@ def _leads_standort_register(definition: dict[str, Any]) -> None:
              ]},
             {"key": "standort", "label": "Standort", "dataSourceKey": "standort", "serverPagination": False,
              "pageSize": 1, "virtualized": False, "rowHeight": 44,
+             # Karte des Standorts (OpenStreetMap erst auf Klick); ohne Koordinaten keine Karte.
+             "map": {"latField": "breite", "lonField": "laenge", "labelField": "anschrift"},
              "columns": [
                  {"key": "anschrift", "label": "Anschrift", "width": 260},
                  {"key": "breite", "label": "Breite", "width": 110},

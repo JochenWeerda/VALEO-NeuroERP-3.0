@@ -44,6 +44,7 @@ def test_akte_hat_register_leads_und_standort():
     tab = next(t for t in definition["tabs"] if t["key"] == "leads_standort")
     assert [t["label"] for t in tab["tables"]] == ["Leads", "Standort"] and tab["lazy"]
     assert tab["tables"][0]["rowRouteTemplate"] == "/crm/lead/{id}"
+    assert tab["tables"][1]["map"] == {"latField": "breite", "lonField": "laenge", "labelField": "anschrift"}
     quellen = {q["key"]: q["endpoint"] for q in definition["dataSources"]}
     assert quellen["leads"] == "/api/v1/crm/customers/{entity_id}/leads"
     assert quellen["standort"] == "/api/v1/crm/customers/{entity_id}/standort"
