@@ -630,6 +630,7 @@ def build_crm_customer_360_screen_definition() -> dict[str, Any]:
     _partnerstamm_pflege(definition)
     _psm_sachkunde_register(definition)
     _ki_zusammenfassung_register(definition)
+    _leads_standort_register(definition)
     # Sprung in die offenen Posten dieses Kunden (CRM-Paritaet M4, 23.12.2026): die OP-Liste uebernimmt den
     # Kundenfilter aus der Adresszeile (listExperience.urlFilters) und zeigt ihn als entfernbaren Filterchip.
     definition["actions"].append({
@@ -693,6 +694,43 @@ def _ki_zusammenfassung_register(definition: dict[str, Any]) -> None:
                         {"key": "art", "label": "Art", "width": 110, "filterable": True},
                         {"key": "aussage", "label": "Aussage", "width": 640},
                     ]}],
+    })
+
+
+def _leads_standort_register(definition: dict[str, Any]) -> None:
+    """Register "Leads und Standort" der Kundenakte (M4 CRM-Paritaet, 24.12.2026): als Opportunity dieses Kunden
+    qualifizierte Leads und die Geodaten (Anschrift, Koordinaten aus kunden_geo); app/services/kunden_leads_standort.py.
+    """
+    definition["dataSources"].append({"key": "leads", "endpoint": "/api/v1/crm/customers/{entity_id}/leads",
+                                      "pageSize": 200})
+    definition["dataSources"].append({"key": "standort", "endpoint": "/api/v1/crm/customers/{entity_id}/standort",
+                                      "pageSize": 1})
+    definition["tabs"].append({
+        "key": "leads_standort", "label": "Leads und Standort", "lazy": True, "keepAlive": True,
+        "tables": [
+            {"key": "leads", "label": "Leads", "dataSourceKey": "leads", "serverPagination": False, "pageSize": 200,
+             "virtualized": False, "rowHeight": 44, "rowRouteTemplate": "/crm/lead/{id}",
+             "columns": [
+                 {"key": "firma", "label": "Firma", "width": 200, "sortable": True, "filterable": True},
+                 {"key": "ansprechpartner", "label": "Ansprechpartner", "width": 160},
+                 {"key": "quelle", "label": "Quelle", "width": 120, "filterable": True},
+                 {"key": "potenzial", "label": "Potenzial", "width": 120},
+                 {"key": "status", "label": "Status", "width": 120, "filterable": True},
+                 {"key": "opportunity", "label": "Opportunity", "width": 200},
+                 {"key": "phase", "label": "Phase", "width": 120},
+                 {"key": "angelegt", "label": "Angelegt", "width": 110, "sortable": True},
+             ]},
+            {"key": "standort", "label": "Standort", "dataSourceKey": "standort", "serverPagination": False,
+             "pageSize": 1, "virtualized": False, "rowHeight": 44,
+             "columns": [
+                 {"key": "anschrift", "label": "Anschrift", "width": 260},
+                 {"key": "breite", "label": "Breite", "width": 110},
+                 {"key": "laenge", "label": "Laenge", "width": 110},
+                 {"key": "genauigkeit", "label": "Genauigkeit", "width": 130},
+                 {"key": "quelle", "label": "Quelle", "width": 140},
+                 {"key": "stand", "label": "Geokodiert am", "width": 120},
+             ]},
+        ],
     })
 
 

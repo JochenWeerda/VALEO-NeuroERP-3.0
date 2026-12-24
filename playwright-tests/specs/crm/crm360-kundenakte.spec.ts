@@ -300,9 +300,26 @@ test.describe('Kundenakte @full', () => {
     await guard.expectNoNewErrors(checkpoint)
   })
 
-  test('Leads und Geodaten des Kunden', async ({ page }) => {
-    test.fixme(true, `${LUECKE}: kein Lead-Register und keine Karte, Geodaten nur als Felder`)
-    await page.getByRole('region', { name: 'Leads' }).scrollIntoViewIfNeeded()
+  test('Leads und Geodaten des Kunden', async ({ page, request }) => {
+    // Teilschliessung 24.12.2026: Register "Leads und Standort" - als Opportunity dieses Kunden qualifizierte Leads
+    // und die Geodaten (Anschrift, Koordinaten aus kunden_geo). Eine gezeichnete Karte gibt es noch nicht.
+    const lauf = laufKennung()
+    const kunde = await legeKundeAn(request, lauf)
+    const lead = await request.post('/api/v1/crm/leads/', {
+      headers: kopf(), data: { company_name: `Lead Hof ${lauf}`, source: 'Messe', estimated_value: 12500 },
+    })
+    expect(lead.status(), await lead.text()).toBe(201)
+    const qualifiziert = await request.post(`/api/v1/crm/leads/${(await lead.json()).id}/actions/qualifizieren`, {
+      headers: kopf(), data: { customer_id: kunde.id },
+    })
+    expect((await qualifiziert.json()).success, await qualifiziert.text()).toBe(true)
+    const guard = new InteractionGuard(page)
+    await oeffneAkte(page, kunde)
+    const checkpoint = guard.checkpoint()
+    await page.getByRole('navigation', { name: 'Abschnitte' }).getByRole('link', { name: 'Leads und Standort', exact: true }).click()
+    await expect(page.getByRole('region', { name: 'Leads', exact: true })).toContainText(`Lead Hof ${lauf}`)
+    await expect(page.getByRole('region', { name: 'Standort', exact: true })).toContainText('nicht geokodiert')
+    await guard.expectNoNewErrors(checkpoint)
   })
 
   test('Unterlagen ablegen, ansehen und entfernen', async ({ page }) => {
