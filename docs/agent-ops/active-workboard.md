@@ -11,6 +11,15 @@ description: Aktives Arbeits-Board fuer laufende und abgeschlossene Slices — k
 
 # Active Workboard
 
+## M4-LO02-FAHRERSTAMM-20261225 — zur CI-Abnahme, Claude (M4)
+
+LO-02 (P1): Fahrer im Browser anlegen und aendern. Der Fahrerstamm `transporte/fahrer-detail` legt ueber
+`POST /api/v1/transporte/fahrer` an (Pflicht: Name, Fuehrerschein) und aendert ueber `PATCH /api/v1/transporte/fahrer/{id}`;
+`/transporte/fahrer/neu` oeffnet die Anlage, `/transporte/fahrer/:id` den Stamm, „Neuer Fahrer" navigiert dorthin statt
+ohne Wirkung zu bleiben. Freigabe des PATCH-Wegs in CLI und Frontend-Adapter. Nachweise:
+`tests/test_fahrer_stamm_vertrag.py`, `src/__tests__/pages/transporte/fahrer-route.test.tsx`. Nebenbei: KS-04 ist im Code
+seit cd2251de5 erledigt (native Kontraktmaske Standard), Abnahmeblatt nachgezogen (Zweig claude/m4-lo03-geo-mandant).
+
 ## ABN-01-GELDTRANSIT-KONTEN-20261223 — gemergt #501; Kontenplan von der Steuerberatung bestaetigt (23.12.2026), Claude (M3)
 
 Stand 23.12.2026: #501 nach gruener CI gemergt. Der Nutzer meldet, dass die Steuerberatung mit dem Kontenplan zufrieden ist; damit sind FIBU-01 und die Kontenbedingung von ABN-01 erfuellt. Offen fuer die Produktivfreigabe der Kasse bleiben die echte TSE (TSE-01 bis TSE-04, fiskaly-Secrets) und GOBD-02 (Angaben des Mandanten, Abnahme der Verfahrensdokumentation). 25.12.2026 (Claude): GOBD-02 technisch vorbereitet - Verfahrensdokumentation 1.1.0 mit DSFinV-K 2.4 aus eigenen Kassendaten, fiskaly TEST 4/4, Betrieb (Sicherung, Restore-Test, Verantwortung, Aenderungsprotokoll), Aufbewahrung je Dokumentart nach Paragraf 147 AO und gegliederter Mandantendokumentation (Abschnitt 7, synthetische Referenzwerte). Freigabe erst nach tatsaechlichen Mandantenangaben und Abnahme.

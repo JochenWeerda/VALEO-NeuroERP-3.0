@@ -91,6 +91,8 @@ prozesse:
       - tests/test_m4_lo_p0_fahrer_mandant.py::test_get_fremder_fahrer_404
       - tests/test_m4_lo_p0_fahrer_mandant.py::test_patch_fremder_fahrer_404
       - tests/test_m4_lo_p0_fahrer_mandant.py::test_delete_fremder_fahrer_404
+      - tests/test_fahrer_stamm_vertrag.py
+      - packages/frontend-web/src/__tests__/pages/transporte/fahrer-route.test.tsx
     status: teilweise
     befund: >-
       Mandantengrenze geschlossen: ops_fahrer traegt tenant_id (Migration ops_fahrer_tenant_20261124), FahrerRepository
@@ -100,9 +102,8 @@ prozesse:
       transporte/fahrer/:id rendern nach route-tree.gen.tsx nur pages/transporte/fahrer-liste; die Aktion Neuer Fahrer
       ist ohne Serverwirkung (nur lokale Navigation), Verfuegbaren Fahrer oeffnen und Export sind als nicht verfuegbar
       gekennzeichnet. Ein Fahrer ist im Browser weder anlegbar noch aenderbar.
+      Stand 25.12.2026: Der Fahrerstamm transporte/fahrer-detail legt ueber POST /transporte/fahrer an (creation, Pflichtfelder Name und Fuehrerschein) und aendert ueber PATCH /transporte/fahrer/{id}; /transporte/fahrer/neu oeffnet die Anlage, /transporte/fahrer/:id den Stamm, Neuer Fahrer navigiert dorthin. Felder gegen FahrerPayload/FahrerPatch geprueft.
     luecken:
-      - text: "Fahrer ist im Browser nicht anlegbar oder aenderbar: transporte/fahrer/neu und transporte/fahrer/:id rendern nur die Liste, Aktion Neuer Fahrer ohne Serverwirkung"
-        prio: P1
       - text: "Platzhalterliste transporte/fahrer-liste (id/name/status/datum) ist in der Registry noch vorhanden, wird von keiner Route genutzt"
         prio: P3
 

@@ -1374,16 +1374,39 @@ def build_futter_misch_stamm() -> dict[str, Any]:
 
 
 def build_transporte_fahrer_detail() -> dict[str, Any]:
+    """Fahrerstamm: Anzeige, Anlage (POST) und Aenderung (PATCH) ueber /transporte/fahrer (LO-02)."""
     screen = _stamm(
         screen_id="transporte/fahrer-detail", domain="logistics", title="Fahrer", subtitle="Fahrerdetails",
         endpoint="/api/v1/transporte/fahrer/{entity_id}", identity="name",
-        felder=[_feld("name", "Name"), _feld("vorname", "Vorname"), _feld("status", "Status"),
-                _feld("fahrzeug", "Fahrzeug"), _feld("fuehrerschein", "Führerschein")],
+        felder=[_feld("personalnummer", "Personal-Nr.", readOnly=True), _feld("name", "Name"),
+                _feld("vorname", "Vorname"), _feld("status", "Status"), _feld("fahrzeug", "Fahrzeug", readOnly=True),
+                _feld("telefon", "Telefon"), _feld("email", "E-Mail"), _feld("fuehrerschein", "Führerschein"),
+                _feld("fuehrerschein_gueltig_bis", "Führerschein gültig bis", "date"),
+                _feld("adr_bescheinigung", "ADR-Bescheinigung", "boolean", readOnly=True),
+                _feld("adr_gueltig_bis", "ADR gültig bis", "date", readOnly=True)],
         edit_permission="logistics:write", test_id="transporte-fahrer-detail",
-        purpose="Detailansicht des ausgewählten Fahrers.", prompts=["Welchen Status hat der Fahrer?"],
+        purpose="Fahrerstamm: Kontakt, Führerschein, ADR und Verfügbarkeit des Fahrers.",
+        prompts=["Welchen Status hat der Fahrer?", "Bis wann ist der Führerschein von Fahrer {entity_id} gültig?"],
+        creation={
+            "endpoint": "/api/v1/transporte/fahrer",
+            "permission": "logistics:write",
+            "detailRoute": "/transporte/fahrer/{entity_id}",
+            "defaults": {"status": "verfuegbar"},
+            "fields": [
+                {"key": "personalnummer", "label": "Personal-Nr.", "type": "text"},
+                {"key": "name", "label": "Name", "type": "text", "required": True},
+                {"key": "vorname", "label": "Vorname", "type": "text"},
+                {"key": "telefon", "label": "Telefon", "type": "text"},
+                {"key": "email", "label": "E-Mail", "type": "text"},
+                {"key": "fuehrerschein", "label": "Führerscheinklassen", "type": "text", "required": True},
+                {"key": "fuehrerschein_gueltig_bis", "label": "Führerschein gültig bis", "type": "date"},
+                {"key": "adr_bescheinigung", "label": "ADR-Bescheinigung", "type": "boolean"},
+                {"key": "adr_gueltig_bis", "label": "ADR gültig bis", "type": "date"},
+            ],
+        },
+        extra_actions=[{"key": "liste", "label": "Zur Fahrerliste", "navigationRoute": "/transporte/fahrer",
+                        "localEffect": "navigation", "kind": "secondary", "dangerLevel": "safe", "zone": "footer"}],
     )
-    screen["actions"] = []
-    screen["agentContract"]["testSelectors"].pop("primaryAction", None)
     return screen
 
 
